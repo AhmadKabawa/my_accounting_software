@@ -310,8 +310,8 @@ void main() {
       );
     });
   });
+  salesUnitsActiveFilterTests();
 }
-
 
 void salesUnitsActiveFilterTests() {
   testWidgets('exposes and removes tab-specific active filters', (tester) async {
