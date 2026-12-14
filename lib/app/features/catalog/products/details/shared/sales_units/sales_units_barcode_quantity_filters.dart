@@ -27,8 +27,10 @@ abstract final class SalesUnitsBarcodeQuantityFilters {
         break;
       case SalesUnitsBarcodeSourceFilter.factory:
         if (!active.any((e) => e.source == 'factory')) return false;
+        break;
       case SalesUnitsBarcodeSourceFilter.internal:
         if (!active.any((e) => e.source == 'internal')) return false;
+        break;
     }
     final type = query.barcodeType;
     if (type != null &&
