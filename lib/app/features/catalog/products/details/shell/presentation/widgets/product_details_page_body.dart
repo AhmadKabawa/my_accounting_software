@@ -55,6 +55,7 @@ class ProductDetailsPageBody extends StatelessWidget {
   final ValueChanged<ProductSectionKey> onNavigateToIssue;
 
   static Widget buildSalesUnitsTabs({
+    required BuildContext context,
     required ProductDetailsLocation selected,
     required ValueChanged<ProductDetailsLocation> onNavigate,
     required Widget toolbar,
@@ -148,6 +149,7 @@ class ProductDetailsPageBody extends StatelessWidget {
 
               return ProductSalesUnitsBodyLayout(
                 tabs: buildSalesUnitsTabs(
+                  context: context,
                   selected: location,
                   onNavigate: onNavigate,
                   toolbar: buildProductSalesUnitsToolbarBlock(scope),
