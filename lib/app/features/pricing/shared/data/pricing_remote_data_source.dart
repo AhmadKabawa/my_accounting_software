@@ -26,7 +26,6 @@ abstract interface class PricingRemoteDataSource {
   Future<ApiResult<Unit>> setDefaultPriceList(int id);
   Future<ApiResult<bool>> hasPriceListReferences(int id);
   Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery query);
-  Future<ApiResult<PricingRuleRow>> getPriceRuleDetail(int id);
   Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active);
   Future<ApiResult<Unit>> deletePriceRule(int id);
   Future<ApiResult<List<Map<String, dynamic>>>> getLookup(String table, {String search = ''});
@@ -133,13 +132,6 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       totalPages: total == 0 ? 0 : (total / q.pageSize).ceil(),
     ));
   }
-
-  @override
-  Future<ApiResult<PricingRuleRow>> getPriceRuleDetail(int id) => _api.post(
-    PricingEndpoints.getPricingRuleDetail,
-    data: {'p_rule_id': id},
-    fromJson: (json) => PricingRuleRow(json),
-  );
 
   @override
   Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active) => _api.post(

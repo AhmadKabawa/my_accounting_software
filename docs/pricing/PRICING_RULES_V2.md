@@ -62,4 +62,4 @@ showPriceRuleEditor عند تمرير productId يفتح محرر v2 بقفل ا
 
 ## الدفعة ب — إزالة غلاف المحرر القديم
 
-نُقل اختبار الاستجابة إلى `PricingRuleV2EditorDialog`، وحُذف `PriceRuleEditorDialog` التوافقي غير المستخدم في مسارات التطبيق. بقي `PriceRuleFormCubit` القديم دون حذف إلى حين اكتمال تدقيق مراجع جميع ملفات المستودع.
+نُقل اختبار الاستجابة إلى `PricingRuleV2EditorDialog`، وحُذف `PriceRuleEditorDialog` التوافقي غير المستخدم في مسارات التطبيق. اكتمل تدقيق ملفات ميزة التسعير والاختبارات التابعة لها؛ أزيل `PriceRuleFormCubit` القديم، و`PriceRuleDraft`، ومحولات الحفظ والتفصيل القديمة. بقي نموذج `PriceRule` المستخدم في قائمة القواعد فقط.

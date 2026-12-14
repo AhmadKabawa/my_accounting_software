@@ -77,15 +77,6 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       });
 
   @override
-  Future<Either<Failure, PriceRule>> getPriceRuleDetail(int id) => execute(() async {
-    final result = await _remote.getPriceRuleDetail(id);
-    return switch (result) {
-      ApiSuccess(:final data) => Right(_priceRule(data)),
-      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
-    };
-  });
-
-  @override
   Future<Either<Failure, Unit>> setPriceRuleActive(int id, bool active) =>
       _unit(() => _remote.setPriceRuleActive(id, active));
   @override
