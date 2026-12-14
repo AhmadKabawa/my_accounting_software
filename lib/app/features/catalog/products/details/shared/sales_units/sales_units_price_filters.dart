@@ -27,6 +27,16 @@ abstract final class SalesUnitsPriceFilters {
   }) {
     final search = query.search.trim().toLowerCase();
     final filtered = rows.where((row) {
+      if (query.colorName != null &&
+          (row.colorName ?? '').toLowerCase() !=
+              query.colorName!.toLowerCase()) {
+        return false;
+      }
+      if (query.sizeName != null &&
+          (row.sizeName ?? '').toLowerCase() !=
+              query.sizeName!.toLowerCase()) {
+        return false;
+      }
       if (search.isNotEmpty) {
         final values = [
           row.sku,
