@@ -30,6 +30,7 @@ class _Composer extends StatefulWidget {
 class _ComposerState extends State<_Composer> {
   final _amount = TextEditingController();
   int? _listId;
+  int? _currencyId;
   String _scope = 'all';
   String? _group;
 
@@ -38,6 +39,7 @@ class _ComposerState extends State<_Composer> {
     super.initState();
     final state = context.read<ProductPricingCubit>().state;
     _listId = state.selectedPriceList?.id;
+    _currencyId = state.baseCurrency?.id;
     if (state.selectedVariantIds.isNotEmpty) _scope = 'selected';
   }
 
@@ -60,9 +62,10 @@ class _ComposerState extends State<_Composer> {
 
   bool _valid(ProductPricingState state) {
     final list = state.priceLists.where((item) => item.id == _listId).firstOrNull;
-    if (list == null || _ids(state).isEmpty) return false;
+    final currencyId = _currencyId;
+    if (list == null || currencyId == null || _ids(state).isEmpty) return false;
     try {
-      return Money.parse(_amount.text.trim(), list.currencyId).isPositive;
+      return Money.parse(_amount.text.trim(), currencyId).isPositive;
     } catch (_) {
       return false;
     }
@@ -71,8 +74,9 @@ class _ComposerState extends State<_Composer> {
   Future<void> _save() async {
     final cubit = context.read<ProductPricingCubit>();
     final list = cubit.state.priceLists.where((item) => item.id == _listId).firstOrNull;
-    if (list == null) return;
-    await cubit.setPrice(_ids(cubit.state), _amount.text.trim(), priceListId: _listId, currencyId: list.currencyId);
+    final currencyId = _currencyId;
+    if (list == null || currencyId == null) return;
+    await cubit.setPrice(_ids(cubit.state), _amount.text.trim(), priceListId: _listId, currencyId: currencyId);
     if (mounted && cubit.state.failure == null) Navigator.pop(context, true);
   }
 
@@ -94,6 +98,7 @@ class _ComposerState extends State<_Composer> {
       BlocBuilder<ProductPricingCubit, ProductPricingState>(
         builder: (context, state) {
           String label(AppKey key) => key.tr(context: context);
+          _currencyId ??= state.baseCurrency?.id;
           final ids = _ids(state).toSet();
           final manual = (state.pricesByPriceList[_listId] ?? const [])
               .where((row) => ids.contains(row.variantId) && row.manualPrice != null)
@@ -109,7 +114,7 @@ class _ComposerState extends State<_Composer> {
             onSave: _save,
             saveEnabled: _valid(state),
             busy: state.saving,
-            dirty: _amount.text.isNotEmpty,
+            dirty: _amount.text.isNotEmpty || _currencyId != state.baseCurrency?.id,
             errorKey: state.failure?.messageKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -121,6 +126,17 @@ class _ComposerState extends State<_Composer> {
                   _listId,
                   (value) => _listId = value,
                 ),
+                gap,
+                const AppText(ProductPricingKeys.currency),
+                _choice<int>(
+                  {for (final currency in state.currenciesById.values.where((item) => item.isActive)) currency.id: '${currency.label} (${currency.code})'},
+                  _currencyId,
+                  (value) => _currencyId = value,
+                ),
+                if (_currencyId != null && _currencyId != state.baseCurrency?.id) ...[
+                  gap,
+                  const AppText(ProductPricingKeys.fixedNonBaseWarning),
+                ],
                 gap,
                 _choice<String>(
                   {
