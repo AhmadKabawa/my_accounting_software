@@ -41,13 +41,13 @@ class ProductBarcodesSalesUnitsTab extends StatelessWidget {
       children: [
         if (canManageBarcodes)
           AppSplitButton.raw(
-          primaryAction.tr(
-            context: context,
-            namedArgs: {'count': completeCount.toString()},
-          ),
-          onPressed: onCompleteBarcodes,
-          entries: canManageBarcodes ? menuEntries : const [],
-          menuTooltipKey: menuTooltipKey,
+            primaryAction.tr(
+              context: context,
+              namedArgs: {'count': completeCount.toString()},
+            ),
+            onPressed: onCompleteBarcodes,
+            entries: menuEntries,
+            menuTooltipKey: menuTooltipKey,
           ),
         if (pendingNewVariantCount > 0) ...[
           SizedBox(height: context.ui.spacing.sm),
