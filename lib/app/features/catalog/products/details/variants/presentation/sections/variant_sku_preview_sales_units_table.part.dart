@@ -46,7 +46,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
               if (activeIds.isNotEmpty)
                 BulkAction(
                   labelKey: ProductVariantsKeys.removeVariant,
-                  icon: AppIcons.pause,
+                  icon: AppIcons.block,
                   permission: const Permission('catalog.manage'),
                   destructive: true,
                   confirm: (context, count) => showConfirmDialog(
