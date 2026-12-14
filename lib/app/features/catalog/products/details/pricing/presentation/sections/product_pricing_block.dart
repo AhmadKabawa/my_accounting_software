@@ -20,7 +20,8 @@ class ProductPricingBlock extends StatelessWidget {
       return const InlineBanner(messageKey: ProductPricingKeys.unsavedProduct, variant: InlineBannerVariant.info);
     }
     final access = sl<AccessCubit>();
-    final canAccess = access.can(const Permission('pricing.manage')) ||
+    final canAccess = access.can(const Permission('catalog.manage')) ||
+        access.can(const Permission('pricing.manage')) ||
         access.can(const Permission('costs.view'));
     if (!canAccess) {
       return const InlineBanner(
