@@ -33,6 +33,7 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_block.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_quantity_sales_units_block.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_summary_block.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 
 /// Composition root for the product detail block inventory and section wiring.
@@ -284,6 +285,20 @@ void registerProductDetailBlocks() {
       titleKey: ProductPricingKeys.title,
       descriptionKey: ProductPricingKeys.description,
       anchorId: 'block-04-9',
+      stage: ProductStage.salesUnits,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '03.0',
+      tab: ProductDetailsTab.variants,
+      section: null,
+      subTab: 'summary',
+      order: 0,
+      builder: (_, scope) => ProductSalesUnitsSummaryBlock(scope: scope),
+      titleKey: SalesUnitsKeys.tabSummary,
+      descriptionKey: SalesUnitsKeys.summaryDescription,
+      anchorId: 'block-03-0',
       stage: ProductStage.salesUnits,
     ),
   );
