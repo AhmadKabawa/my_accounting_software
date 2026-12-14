@@ -12,6 +12,9 @@ import 'package:accounting_software/app/features/pricing/price_rules/domain/pric
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_list_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_editor_launcher.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, PriceRuleListCubit> data) =>
@@ -51,6 +54,10 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
     ),
     cardBuilder: (context, row) => _card(context, row),
     gridBuilder: (context, row) => _card(context, row),
+    onRowTap: (row) {
+      final canManage = data.context.read<AccessCubit>().can(Permissions.pricing.manage);
+      showPriceRuleEditor(data.context, item: row, readOnly: !canManage);
+    },
     icon: AppIcons.trendUp,
     emptyTitleKey: PricingKeys.rulesEmpty,
     emptyDescriptionKey: PricingKeys.rulesEmptyDescription,

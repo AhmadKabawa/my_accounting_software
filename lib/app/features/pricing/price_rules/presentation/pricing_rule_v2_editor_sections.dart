@@ -24,10 +24,11 @@ class PricingRuleV2LineDraft {
 }
 
 class PricingRuleV2LinesSection extends StatelessWidget {
-  const PricingRuleV2LinesSection({super.key, required this.priceLists, required this.lines, required this.isSystem, required this.onChanged});
+  const PricingRuleV2LinesSection({super.key, required this.priceLists, required this.lines, required this.isSystem, required this.readOnly, required this.onChanged});
   final List<PricingRulePriceList> priceLists;
   final Map<int, PricingRuleV2LineDraft> lines;
   final bool isSystem;
+  final bool readOnly;
   final VoidCallback onChanged;
 
   @override
@@ -35,7 +36,7 @@ class PricingRuleV2LinesSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const AppText(PricingKeys.rulePriceLists),
-      if (!isSystem) Align(
+      if (!isSystem && !readOnly) Align(
         alignment: AlignmentDirectional.centerStart,
         child: AppButton(PricingKeys.ruleSelectAllLists, onPressed: () {
           for (final line in lines.values) { line.included = true; }
@@ -54,7 +55,7 @@ class PricingRuleV2LinesSection extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           CheckboxListTile(
             value: draft.included,
-            onChanged: (value) { draft.included = value ?? false; onChanged(); },
+            onChanged: readOnly ? null : (value) { draft.included = value ?? false; onChanged(); },
             title: AppText.raw(list.name),
             subtitle: AppText.raw(
               list.code + ' · ' + PricingKeys.ruleDisplayCurrency.tr(context: context) +
@@ -70,10 +71,10 @@ class PricingRuleV2LinesSection extends StatelessWidget {
                 DropdownMenuItem(value: 'markup', child: AppText(PricingKeys.markup)),
                 DropdownMenuItem(value: 'margin', child: AppText(PricingKeys.margin)),
               ],
-              onChanged: (value) { draft.method = value ?? 'markup'; onChanged(); },
+              onChanged: readOnly ? null : (value) { draft.method = value ?? 'markup'; onChanged(); },
             ),
             AppTextField(controller: draft.percentage, labelKey: PricingKeys.percentage,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true), enabled: !readOnly),
             DropdownButtonFormField<String>(
               value: draft.basis,
               decoration: InputDecoration(labelText: PricingKeys.costBasis.tr(context: context)),
@@ -81,12 +82,12 @@ class PricingRuleV2LinesSection extends StatelessWidget {
                 DropdownMenuItem(value: 'last_purchase', child: AppText(PricingKeys.lastPurchase)),
                 DropdownMenuItem(value: 'average', child: AppText(PricingKeys.average)),
               ],
-              onChanged: (value) { draft.basis = value ?? 'last_purchase'; onChanged(); },
+              onChanged: readOnly ? null : (value) { draft.basis = value ?? 'last_purchase'; onChanged(); },
             ),
             AppTextField(controller: draft.rounding, labelKey: PricingKeys.ruleRounding,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true), enabled: !readOnly),
             AppSwitch(value: draft.active, labelKey: PricingKeys.isActive,
-              onChanged: (value) { draft.active = value; onChanged(); }),
+              onChanged: readOnly ? null : (value) { draft.active = value; onChanged(); }),
           ],
         ]),
       ),
@@ -95,10 +96,11 @@ class PricingRuleV2LinesSection extends StatelessWidget {
 }
 
 class PricingRuleV2TargetsSection extends StatelessWidget {
-  const PricingRuleV2TargetsSection({super.key, required this.rule, required this.lookups, required this.selected, required this.onChanged});
+  const PricingRuleV2TargetsSection({super.key, required this.rule, required this.lookups, required this.selected, required this.readOnly, required this.onChanged});
   final PricingRule? rule;
   final Map<String, List<PricingLookupOption>> lookups;
   final Map<String, Set<int>> selected;
+  final bool readOnly;
   final void Function(String type, Set<int> values) onChanged;
   static const _types = ['product', 'category', 'tag', 'brand', 'product_type'];
 
@@ -114,6 +116,7 @@ class PricingRuleV2TargetsSection extends StatelessWidget {
           label: _label(type).tr(context: context),
           options: _options(type),
           selected: (selected[type] ?? const <int>{}).toList(),
+          enabled: !readOnly, readOnly: readOnly,
           onChanged: (values) => onChanged(type, values.toSet()),
         ),
       ],

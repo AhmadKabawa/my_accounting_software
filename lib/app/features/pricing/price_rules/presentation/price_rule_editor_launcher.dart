@@ -12,6 +12,7 @@ Future<int?> showPriceRuleEditor(
   BuildContext context, {
   PriceRule? item,
   bool duplicate = false,
+  bool readOnly = false,
   int? productId,
   int? priceListId,
   int? suggestedPriority,
@@ -56,6 +57,7 @@ Future<int?> showPriceRuleEditor(
       rule: rule,
       priceLists: lists,
       lookups: lookups,
+      readOnly: readOnly,
     ),
   );
   return saved == true ? (rule?.id ?? -1) : null;

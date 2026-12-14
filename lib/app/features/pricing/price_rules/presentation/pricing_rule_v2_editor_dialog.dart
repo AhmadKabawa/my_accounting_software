@@ -14,11 +14,12 @@ import 'package:accounting_software/app/features/pricing/shared/presentation/loc
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_sections.dart';
 
 class PricingRuleV2EditorDialog extends StatefulWidget {
-  const PricingRuleV2EditorDialog({super.key, required this.repository, required this.priceLists, required this.lookups, this.rule});
+  const PricingRuleV2EditorDialog({super.key, required this.repository, required this.priceLists, required this.lookups, this.rule, this.readOnly = false});
   final PricingRepository repository;
   final List<PricingRulePriceList> priceLists;
   final Map<String, List<PricingLookupOption>> lookups;
   final PricingRule? rule;
+  final bool readOnly;
   @override
   State<PricingRuleV2EditorDialog> createState() => _PricingRuleV2EditorDialogState();
 }
@@ -34,6 +35,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   bool _saving = false;
   String? _serverError, _validationError;
   bool get _system => widget.rule?.isSystem ?? false;
+  bool get _readOnly => widget.readOnly;
   bool get _isNew => widget.rule == null;
   static const _targetTypes = ['product', 'category', 'tag', 'brand', 'product_type'];
 
@@ -85,7 +87,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   }
 
   Future<void> _save() async {
-    if (_saving) return;
+    if (_saving || _readOnly) return;
     final priority = int.tryParse(_priority.text.trim());
     if (!_system && _name.text.trim().isEmpty) {
       setState(() => _validationError = PricingKeys.required.tr(context: context)); return;
@@ -145,39 +147,40 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   @override
   Widget build(BuildContext context) => AppFormDialog(
     titleKey: _isNew ? PricingKeys.addRule : PricingKeys.editRule,
-    subtitleKey: PricingKeys.subtitle, isEditing: !_isNew, dirty: true,
-    busy: _saving, saveEnabled: !_saving, onSave: _save,
+    subtitleKey: PricingKeys.subtitle, isEditing: !_isNew, dirty: !_readOnly,
+    busy: _saving, saveEnabled: !_readOnly && !_saving, onSave: _save,
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_system) const AppBadge(label: PricingKeys.ruleSystem),
       if (!_system) ...[
-        AppTextField(controller: _name, labelKey: PricingKeys.entityName),
+        AppTextField(controller: _name, labelKey: PricingKeys.entityName, enabled: !_readOnly),
         SegmentedButton<String>(
           segments: [
             ButtonSegment(value: 'draft', label: AppText(PricingKeys.ruleDraft)),
             ButtonSegment(value: 'active', label: AppText(PricingKeys.active)),
             ButtonSegment(value: 'disabled', label: AppText(PricingKeys.inactive)),
           ],
-          selected: {_status}, onSelectionChanged: (value) => setState(() => _status = value.first),
+          selected: {_status}, onSelectionChanged: _readOnly ? null : (value) => setState(() => _status = value.first),
         ),
         AppTextField(controller: _priority, labelKey: PricingKeys.priority,
-          keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly]),
+          keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], enabled: !_readOnly),
         const AppText(PricingKeys.rulePriorityHint),
-        AppSwitch(value: _forced, labelKey: PricingKeys.ruleForced, onChanged: (value) => setState(() => _forced = value)),
+        AppSwitch(value: _forced, labelKey: PricingKeys.ruleForced, onChanged: _readOnly ? null : (value) => setState(() => _forced = value)),
         const AppText(PricingKeys.ruleForcedHint),
-        AppTextField(controller: _fromText, labelKey: PricingKeys.ruleDateFrom, readOnly: true, onTap: () => _pickDate(start: true)),
-        AppTextField(controller: _toText, labelKey: PricingKeys.ruleDateTo, readOnly: true, onTap: () => _pickDate(start: false)),
+        AppTextField(controller: _fromText, labelKey: PricingKeys.ruleDateFrom, readOnly: true, enabled: !_readOnly, onTap: _readOnly ? null : () => _pickDate(start: true)),
+        AppTextField(controller: _toText, labelKey: PricingKeys.ruleDateTo, readOnly: true, enabled: !_readOnly, onTap: _readOnly ? null : () => _pickDate(start: false)),
         ExpansionTile(title: const AppText(PricingKeys.ruleAdvanced),
-          children: [AppTextField(controller: _code, labelKey: PricingKeys.code, textDirection: TextDirection.ltr)]),
+          children: [AppTextField(controller: _code, labelKey: PricingKeys.code, textDirection: TextDirection.ltr, enabled: !_readOnly)]),
         PricingRuleV2TargetsSection(
           rule: widget.rule, lookups: widget.lookups, selected: _targets,
+          readOnly: _readOnly,
           onChanged: (type, values) => setState(() => _targets[type] = values),
         ),
       ],
       PricingRuleV2LinesSection(
-        priceLists: widget.priceLists, lines: _lines, isSystem: _system,
+        priceLists: widget.priceLists, lines: _lines, isSystem: _system, readOnly: _readOnly,
         onChanged: () => setState(() {}),
       ),
-      AppTextField(controller: _notes, labelKey: PricingKeys.ruleNotes, maxLines: 3),
+      AppTextField(controller: _notes, labelKey: PricingKeys.ruleNotes, maxLines: 3, enabled: !_readOnly),
       if (_validationError != null) AppText.raw(_validationError!),
       if (_serverError != null) AppText.raw(_serverError!),
     ]),
