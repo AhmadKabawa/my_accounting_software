@@ -151,7 +151,20 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
               onChanged: controller.setViewMode,
             )
           : null,
-      trailing: this._trailing(context, controller, variants, canViewCosts),
+      trailing: this._trailing(
+        context,
+        widget.scope,
+        controller,
+        variants,
+        canViewCosts,
+        () {
+          if (mounted) setState(() {});
+        },
+        (count) {
+          if (mounted) setState(() => _requestedInternalCount = count);
+        },
+        () => mounted,
+      ),
       searchSuffix: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
