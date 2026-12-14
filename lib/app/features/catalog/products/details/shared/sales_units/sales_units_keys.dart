@@ -128,6 +128,7 @@ enum SalesUnitsKeys implements AppKey {
   summaryBelowCost(ar: 'تحت التكلفة', en: 'Below cost'),
   summaryInactive(ar: 'موقوف', en: 'Inactive'),
   summaryOpen(ar: 'عرض', en: 'View'),
+  summaryUnavailable(ar: 'غير متاح', en: 'Unavailable'),
   summaryNoLists(ar: 'لا توجد قوائم أسعار فعالة.', en: 'No active price lists.');
 
   const SalesUnitsKeys({required this.ar, required this.en});
