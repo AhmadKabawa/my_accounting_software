@@ -224,7 +224,13 @@ class ProductDetailsPageContent extends StatelessWidget {
           AppComponentSize.detailsPanelWidth,
           mode: ResponsiveMode.adaptiveOnly,
         ),
-        child: previewColumnBuilder(isDesktop: true),
+        child: ValueListenableBuilder<WidgetBuilder?>(
+          valueListenable: scope.desktopSidePanel,
+          builder: (context, panelBuilder, _) =>
+              stage == ProductStage.salesUnits && panelBuilder != null
+                  ? panelBuilder(context)
+                  : previewColumnBuilder(isDesktop: true),
+        ),
       ),
     ],
   );

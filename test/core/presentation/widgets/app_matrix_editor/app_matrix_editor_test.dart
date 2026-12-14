@@ -105,4 +105,53 @@ void main() {
 
     expect(find.byType(MatrixCell), findsNWidgets(4));
   });
+
+  testWidgets('readOnly hides edit toolbar and disables text entry', (
+    tester,
+  ) async {
+    final controller = build()..setCell('price', const MatrixCellKey('r1', 's'), '12');
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: AppMatrixEditor(
+              controller: controller,
+              layout: AppMatrixLayout.grid,
+              readOnly: true,
+              showToolbar: false,
+              showAxisMenus: false,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('12'), findsOneWidget);
+    final field = tester.widget<TextField>(find.byType(TextField).first);
+    expect(field.enabled, isFalse);
+  });
+
+  testWidgets('supports custom cellBuilder', (tester) async {
+    final controller = build();
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: AppMatrixEditor(
+              controller: controller,
+              layout: AppMatrixLayout.grid,
+              showToolbar: false,
+              showAxisMenus: false,
+              cellBuilder: (context, ctrl, layer, key) => Text('${key.rowId}:${key.columnId}'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('r1:s'), findsOneWidget);
+    expect(find.text('r2:m'), findsOneWidget);
+  });
 }

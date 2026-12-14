@@ -79,6 +79,7 @@ class MatrixLayer {
     this.manualSourceLabelKey,
     this.autoSourceLabelKey,
     this.readOnlyLocked = false,
+    this.readOnly = false,
   });
 
   final String id;
@@ -110,6 +111,9 @@ class MatrixLayer {
   /// When true, locked cells are also read-only. Defaults to editable so
   /// barcode matrices can edit values while protecting the combination axis.
   final bool readOnlyLocked;
+
+  /// When true, the entire layer is read-only (cells cannot be edited).
+  final bool readOnly;
 
   bool get canGenerate => generator != null || autoOnSave;
   bool get isNumeric =>

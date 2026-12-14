@@ -13,6 +13,10 @@ enum CatalogUiKeys implements AppKey {
   finishSelection(ar: 'إنهاء التحديد', en: 'Finish selection'),
   selectPage(ar: 'تحديد الكل في الصفحة', en: 'Select all on this page'),
   selectedCount(ar: 'تم تحديد {count} سجل', en: '{count} selected'),
+  selectedCountWithHidden(
+    ar: 'محدد {count} (منهم {hidden} مخفيين)',
+    en: '{count} selected ({hidden} hidden)',
+  ),
   bulkFailed(
     ar: 'فشلت العملية الجماعية لكل السجلات المحددة.',
     en: 'The bulk operation failed for all selected records.',

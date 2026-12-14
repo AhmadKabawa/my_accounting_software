@@ -157,7 +157,9 @@ class _AppFormDialogState extends State<AppFormDialog> {
 
   Widget _buildSurface(BuildContext context) {
     final ui = context.ui;
-    final isDialog = !ui.screen.isMobile;
+    final isSheet =
+        _AppFormDialogResultScope.isSheetFor(context) ?? ui.screen.isMobile;
+    final isDialog = !isSheet;
     final content = <Widget>[
       if (widget.errorKey != null) ...[
         InlineBanner(
@@ -399,10 +401,12 @@ class _AppFormDialogState extends State<AppFormDialog> {
 class _AppFormDialogResultScope extends InheritedWidget {
   const _AppFormDialogResultScope({
     required this.cancelResult,
+    required this.isSheet,
     required super.child,
   });
 
   final Object? cancelResult;
+  final bool isSheet;
 
   static Object? cancelResultFor(BuildContext context) {
     final scope = context
@@ -410,13 +414,24 @@ class _AppFormDialogResultScope extends InheritedWidget {
     return scope == null ? false : scope.cancelResult;
   }
 
+  static bool? isSheetFor(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<_AppFormDialogResultScope>()
+      ?.isSheet;
+
   @override
   bool updateShouldNotify(_AppFormDialogResultScope oldWidget) =>
-      cancelResult != oldWidget.cancelResult;
+      cancelResult != oldWidget.cancelResult || isSheet != oldWidget.isSheet;
 }
 
-Future<T?> showAppFormDialog<T>(BuildContext context, WidgetBuilder builder) {
-  if (context.ui.screen.isMobile) {
+Future<T?> showAppFormDialog<T>(
+  BuildContext context,
+  WidgetBuilder builder, {
+  bool sheetOnTablet = false,
+}) {
+  final useSheet =
+      context.ui.screen.isMobile ||
+      (sheetOnTablet && !context.ui.screen.isDesktop);
+  if (useSheet) {
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
@@ -430,6 +445,7 @@ Future<T?> showAppFormDialog<T>(BuildContext context, WidgetBuilder builder) {
         ),
         child: _AppFormDialogResultScope(
           cancelResult: T == bool ? false : null,
+          isSheet: true,
           child: SizedBox.expand(child: builder(sheetContext)),
         ),
       ),
@@ -444,6 +460,7 @@ Future<T?> showAppFormDialog<T>(BuildContext context, WidgetBuilder builder) {
       insetPadding: EdgeInsets.all(dialogContext.ui.spacing.lg),
       child: _AppFormDialogResultScope(
         cancelResult: T == bool ? false : null,
+        isSheet: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: AppComponentSize.formDialogWidth.of(dialogContext),

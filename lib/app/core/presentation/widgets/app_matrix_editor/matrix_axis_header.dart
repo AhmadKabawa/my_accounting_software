@@ -19,6 +19,7 @@ class MatrixAxisHeader extends StatelessWidget {
     required this.controller,
     required this.onFill,
     this.builder,
+    this.showMenu = true,
   });
 
   final MatrixAxisItem item;
@@ -28,6 +29,7 @@ class MatrixAxisHeader extends StatelessWidget {
   /// Opens the apply panel scoped to this line.
   final ValueChanged<MatrixScope> onFill;
   final Widget Function(BuildContext context, MatrixAxisItem item)? builder;
+  final bool showMenu;
 
   MatrixScope get _scope =>
       isRow ? MatrixScope.row(item.id) : MatrixScope.column(item.id);
@@ -46,7 +48,8 @@ class MatrixAxisHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
         ),
-        AppDropdownMenu(
+        if (showMenu)
+          AppDropdownMenu(
           anchorBuilder: (context, toggle, open) => AppIconButton(
             AppIcons.more,
             tooltipKey: MatrixKeys.menuMore,

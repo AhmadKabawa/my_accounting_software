@@ -44,6 +44,7 @@ class ProductDetailsRuntime {
   late final ProductDraftCoordinatorCubit coordinator;
 
   Future<void> close() async {
+    scope.dispose();
     await coordinator.close();
     registry.dispose();
     await events.close();

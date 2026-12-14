@@ -39,6 +39,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('shows hidden selected count when filters hide selected rows', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BulkActionBar(
+            selectedCount: 6,
+            hiddenSelectedCount: 2,
+            actions: const [],
+            onClear: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('6 selected (2 hidden)'), findsOneWidget);
+  });
+
 
   testWidgets('supports a feature-specific deselect label', (tester) async {
     await tester.pumpWidget(

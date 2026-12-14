@@ -70,10 +70,16 @@ class VariantColorOption extends Equatable {
 }
 
 class VariantSizeOption extends Equatable {
-  const VariantSizeOption({required this.id, required this.name, this.code});
+  const VariantSizeOption({
+    required this.id,
+    required this.name,
+    this.code,
+    this.sortOrder = 0,
+  });
   final int id;
   final String name;
   final String? code;
+  final int sortOrder;
   @override
-  List<Object?> get props => [id, name, code];
+  List<Object?> get props => [id, name, code, sortOrder];
 }

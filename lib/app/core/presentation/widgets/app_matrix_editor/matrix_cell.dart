@@ -23,12 +23,14 @@ class MatrixCell extends StatefulWidget {
     required this.layer,
     required this.cellKey,
     this.allowEnableDisabled = true,
+    this.readOnly = false,
   });
 
   final MatrixController controller;
   final MatrixLayer layer;
   final MatrixCellKey cellKey;
   final bool allowEnableDisabled;
+  final bool readOnly;
 
   @override
   State<MatrixCell> createState() => _MatrixCellState();
@@ -122,7 +124,9 @@ class _MatrixCellState extends State<MatrixCell> {
           child: DecoratedBox(
             decoration: style.disabledFrame,
             child: Center(
-              child: widget.allowEnableDisabled
+              child: widget.allowEnableDisabled &&
+                      !widget.readOnly &&
+                      !widget.layer.readOnly
                   ? AppIconButton(
                       AppIcons.add,
                       tooltipKey: MatrixKeys.enableCell,
@@ -141,7 +145,10 @@ class _MatrixCellState extends State<MatrixCell> {
     final error = controller.errorFor(widget.layer.id, key);
     final selected = controller.isSelected(key);
     final locked = controller.stateOf(key) == MatrixCellState.locked;
-    final readOnly = locked && widget.layer.readOnlyLocked;
+    final readOnly =
+        widget.readOnly ||
+        widget.layer.readOnly ||
+        (locked && widget.layer.readOnlyLocked);
     final cursor =
         controller.scanLayerId == widget.layer.id &&
         controller.scanCursor == key;

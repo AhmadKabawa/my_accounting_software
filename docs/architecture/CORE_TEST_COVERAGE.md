@@ -228,3 +228,11 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `barcode_label_document_test.dart`: صيغ EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14، القيم غير الصالحة/غير المدعومة، حذف الحقول الاختيارية، وتهريب نصوص الملصق.
 - `print_barcode_labels_test.dart`: إرسال المستند إلى FakePrintService، نسخ الطباعة، Unsupported عند غياب باركود صالح أو تجاوز الحدود، وتمرير PrintFailed.
 - `barcode_print_button_test.dart` و`barcode_print_dialog_test.dart`: أهلية الباركود المحفوظ، حالات تعطيل الدعم/dirty/غياب الأهلية، اختيار المتغيرات، حدود النسخ، وRTL/LTR بعرضي 360 و900. الاختبارات مكتوبة؛ CI هو المرجع النهائي.
+
+## توسيعات Core لوحدات البيع (CAT-02) — 2026-12-14
+
+- `app_split_button_test.dart`: النقر الأساسي، القائمة، ودعم `AppSplitButton.raw` في RTL.
+- `app_bulk_action_bar_test.dart`: عرض `hiddenSelectedCount` عند وجود عناصر مخفية بالفلتر.
+- `app_matrix_editor_test.dart`: وضعا `readOnly` و`cellBuilder`.
+- `app_form_dialog_test.dart`: خيار `sheetOnTablet` على التابلت مقابل السلوك الافتراضي.
+- **حالة التشغيل:** اجتاز `flutter analyze --no-fatal-infos` (0 أخطاء، 0 تحذيرات) واجتازت اختبارات `app_form_dialog_test.dart` (21 اختباراً) وباقي اختبارات Core المعدلة.

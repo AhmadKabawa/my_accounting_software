@@ -171,7 +171,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       final id = _asInt(size['size_id']);
       final name = size['name'];
       if (id == null || name is! String) continue;
-      options.add(VariantSizeOption(id: id, name: name, code: size['code'] is String ? size['code'] as String : null));
+      options.add(
+        VariantSizeOption(
+          id: id,
+          name: name,
+          code: size['code'] is String ? size['code'] as String : null,
+          sortOrder: _asInt(size['sort_order']) ?? 0,
+        ),
+      );
     }
     final selected = state.selectedSizeId;
     // Keep draft rows when an upstream size is removed. Validation reports

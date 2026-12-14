@@ -1,0 +1,123 @@
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+
+enum SalesUnitsKeys implements AppKey {
+  tabSummary(ar: 'ملخص', en: 'Summary'),
+  tabVariants(ar: 'المتغيرات', en: 'Variants'),
+  tabPrice(ar: 'السعر', en: 'Price'),
+  tabBarcode(ar: 'الباركود', en: 'Barcode'),
+  tabQuantity(ar: 'الكمية', en: 'Quantity'),
+
+  draftSaveNotice(
+    ar: 'تعديلات المتغيرات والباركود تنتظر زر الحفظ العام أسفل الشاشة.',
+    en: 'Variant and barcode edits wait for the main Save button below.',
+  ),
+  immediateSaveNotice(
+    ar: 'تعديلات الأسعار والتكلفة والقواعد تُحفظ فوراً على الخادم.',
+    en: 'Price, cost, and rule changes are saved immediately on the server.',
+  ),
+  readOnlyTabNotice(
+    ar: 'عرض الكميات المتوفرة — قراءة فقط.',
+    en: 'Available stock quantities — read only.',
+  ),
+  pendingNewVariantsBanner(
+    ar: '{count} متغيرات جديدة تظهر بعد الحفظ.',
+    en: '{count} new variants will appear after saving.',
+  ),
+
+  searchHint(
+    ar: 'بحث باللون أو المقاس أو SKU أو الباركود',
+    en: 'Search color, size, SKU, or barcode',
+  ),
+  filterColor(ar: 'اللون', en: 'Color'),
+  filterSize(ar: 'المقاس', en: 'Size'),
+  filterStatus(ar: 'الحالة', en: 'Status'),
+  statusActive(ar: 'فعال', en: 'Active'),
+  statusInactive(ar: 'موقوف', en: 'Inactive'),
+
+  sortColor(ar: 'اللون', en: 'Color'),
+  sortSize(ar: 'المقاس', en: 'Size'),
+  sortSku(ar: 'SKU', en: 'SKU'),
+  sortStatus(ar: 'الحالة', en: 'Status'),
+  viewMatrix(ar: 'مصفوفة', en: 'Matrix'),
+  viewTable(ar: 'جدول', en: 'Table'),
+  viewCards(ar: 'بطاقات', en: 'Cards'),
+
+  filterRecordState(ar: 'الحفظ', en: 'Save state'),
+  recordDraft(ar: 'مسودة', en: 'Draft'),
+  recordSaved(ar: 'محفوظ', en: 'Saved'),
+  filterBrokenRef(ar: 'لون أو مقاس معطوب', en: 'Broken color or size'),
+  sortDraftsFirst(ar: 'المسودات أولاً', en: 'Drafts first'),
+  addNewVariant(ar: 'متغير جديد', en: 'New variant'),
+  variantDetails(ar: 'تفاصيل المتغير', en: 'Variant details'),
+  closeDetails(ar: 'إغلاق التفاصيل', en: 'Close details'),
+  unsavedVariantEditsTitle(
+    ar: 'تعديلات غير مطبقة',
+    en: 'Unapplied edits',
+  ),
+  unsavedVariantEditsMessage(
+    ar: 'لديك تعديلات غير مطبقة على هذا المتغير. هل تريد تجاهلها؟',
+    en: 'You have unapplied edits on this variant. Discard them?',
+  ),
+  discardEdits(ar: 'تجاهل التعديلات', en: 'Discard edits'),
+  keepEditing(ar: 'متابعة التعديل', en: 'Keep editing'),
+
+  filterPriceList(ar: 'القائمة', en: 'Price list'),
+  filterPriceSource(ar: 'المصدر', en: 'Source'),
+  sourceManual(ar: 'يدوي', en: 'Manual'),
+  sourceRule(ar: 'قاعدة', en: 'Rule'),
+  filterMissingPrice(ar: 'بلا سعر', en: 'Missing price'),
+  filterBelowCost(ar: 'تحت التكلفة', en: 'Below cost'),
+  filterMissingCost(ar: 'بلا تكلفة', en: 'Missing cost'),
+  filterNoRate(ar: 'بلا سعر صرف', en: 'Missing FX rate'),
+  sortPrice(ar: 'السعر', en: 'Price'),
+  sortMargin(ar: 'الهامش', en: 'Margin'),
+  sortCost(ar: 'التكلفة', en: 'Cost'),
+  completePricesCount(
+    ar: 'إكمال الأسعار ({count})',
+    en: 'Complete prices ({count})',
+  ),
+  pricingToolsMenu(ar: 'أدوات التسعير والتكلفة', en: 'Pricing & cost tools'),
+  pricingRulesTool(ar: 'قواعد التسعير', en: 'Pricing rules'),
+  marketCostHistoryTool(ar: 'سجل تكلفة السوق', en: 'Market cost log'),
+  costCorrectionTool(ar: 'تصحيح التكلفة', en: 'Cost correction'),
+
+  filterNoBarcode(ar: 'بلا باركود', en: 'No barcode'),
+  filterBarcodeSource(ar: 'مصدر الباركود', en: 'Barcode source'),
+  filterBarcodeEncoding(ar: 'الترميز', en: 'Encoding'),
+  sortMissingFirst(ar: 'الناقص أولاً', en: 'Missing first'),
+  completeBarcodesCount(
+    ar: 'إكمال الباركود ({count})',
+    en: 'Complete barcodes ({count})',
+  ),
+  barcodeCountColumn(ar: 'العدد', en: 'Count'),
+  primaryBarcodeColumn(ar: 'الأساسي', en: 'Primary'),
+  barcodeTypeColumn(ar: 'النوع', en: 'Type'),
+  barcodeSourceColumn(ar: 'المصدر', en: 'Source'),
+
+  scanFactoryBarcode(ar: 'مسح باركود المصنع', en: 'Scan factory barcode'),
+  generateInternalBarcode(
+    ar: 'توليد باركود داخلي',
+    en: 'Generate internal barcode',
+  ),
+  addMarketCost(ar: 'تكلفة سوق', en: 'Market cost'),
+  addMenuTooltip(ar: 'إجراءات الإضافة', en: 'Add actions'),
+
+  availableQtyColumn(ar: 'المتوفر', en: 'Available'),
+  filterOutOfStock(ar: 'نفد', en: 'Out of stock'),
+  filterInStock(ar: 'متوفر', en: 'In stock'),
+  sortLowestFirst(ar: 'الأقل أولاً', en: 'Lowest first'),
+  quantityPermissionDenied(
+    ar: 'لا تملك صلاحية عرض كميات المخزون.',
+    en: 'You do not have permission to view stock quantities.',
+  );
+
+  const SalesUnitsKeys({required this.ar, required this.en});
+
+  @override
+  final String ar;
+  @override
+  final String en;
+
+  @override
+  String get key => 'cat02.salesUnits.$name';
+}

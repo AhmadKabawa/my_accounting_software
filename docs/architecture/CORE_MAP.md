@@ -394,3 +394,10 @@
 ## CRUD editor lifecycle extensions
 
 `CrudEditorDialog` supports a feature-owned `onClearAll` callback for non-edit modes (including duplicate), separate from `onReset` which restores original values. It also supports `saveLabelBuilder` for step-based editors and `onFailure` for field-level server validation.
+
+## إضافات إعادة تنظيم وحدات البيع (CAT-02) — 2026-12-14
+
+- `AppSplitButton` (`widgets/app_button/app_split_button.dart`): زر أساسي مع قائمة إجراءات ثانوية (`AppMenuEntry`) مبني فوق `AppButtonStyle` ويدعم `AppSplitButton.raw` وRTL.
+- `BulkActionBar.hiddenSelectedCount`: معامل اختياري (افتراضي `0`) يعرض `CatalogUiKeys.selectedCountWithHidden` عند إخفاء بعض العناصر المحددة بسبب الفلاتر.
+- `AppMatrixEditor` / `MatrixLayer`: إضافة `readOnly`، `showToolbar`، `showAxisMenus`، و`cellBuilder` الاختيارية (كلها متوافقة مع الاستخدامات الحالية) وتصدير `MatrixStyle`.
+- `showAppFormDialog(..., sheetOnTablet: false)`: خيار لفتح النموذج كـ BottomSheet على التابلت والهاتف مع الإبقاء على `Dialog` كافتراضي للتابلت في باقي الشاشات.

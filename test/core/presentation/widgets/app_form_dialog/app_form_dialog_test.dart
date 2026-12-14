@@ -33,6 +33,7 @@ Future<void> _open(
   Size size = _desktop,
   bool busy = false,
   bool dirty = false,
+  bool sheetOnTablet = false,
   AppKey? errorKey,
   bool isEditing = false,
   VoidCallback? Function()? onClearAll,
@@ -50,6 +51,7 @@ Future<void> _open(
             onPressed: () async {
               _result = await showAppFormDialog<bool>(
                 context,
+                sheetOnTablet: sheetOnTablet,
                 (_) => AppFormDialog(
                   titleKey: titleKey,
                   subtitleKey: _subtitle,
@@ -390,6 +392,23 @@ void main() {
 
       expect(find.byType(BottomSheet), findsNothing);
       expect(_result, isFalse);
+    });
+
+    testWidgets('sheetOnTablet opens a bottom sheet on tablet while default stays dialog', (
+      tester,
+    ) async {
+      const tablet = Size(900, 1000);
+      await _open(tester, size: tablet, sheetOnTablet: false);
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+
+      await tester.tap(_button(CommonKeys.cancel));
+      await tester.pumpAndSettle();
+
+      await _open(tester, size: tablet, sheetOnTablet: true);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   });
 }

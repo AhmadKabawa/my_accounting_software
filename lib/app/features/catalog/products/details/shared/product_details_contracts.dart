@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -656,6 +657,12 @@ class ProductDetailsScope {
       countAttributeValuesToDelete;
   final Map<String, GlobalKey> navigationTargets = {};
   final Map<ProductSectionKey, ProductSection> _sections = {};
+  final ValueNotifier<WidgetBuilder?> desktopSidePanel =
+      ValueNotifier<WidgetBuilder?>(null);
+
+  void dispose() {
+    desktopSidePanel.dispose();
+  }
 
   GlobalKey navigationTargetKey(String target) =>
       navigationTargets.putIfAbsent(target, GlobalKey.new);
@@ -691,11 +698,13 @@ class ProductDetailsLocation extends Equatable {
     this.tab = ProductDetailsTab.basic,
     this.section,
     this.anchor,
+    this.subTab,
   }) : assert(section == null || tab == ProductDetailsTab.details);
 
   final ProductDetailsTab tab;
   final ProductDetailsSection? section;
   final String? anchor;
+  final String? subTab;
 
   factory ProductDetailsLocation.fromUri(Uri uri) {
     final rawTab = uri.queryParameters['tab'];
@@ -716,6 +725,7 @@ class ProductDetailsLocation extends Equatable {
       tab: resolvedTab,
       section: section,
       anchor: uri.queryParameters['anchor'],
+      subTab: uri.queryParameters['subTab'],
     );
   }
 
@@ -723,14 +733,17 @@ class ProductDetailsLocation extends Equatable {
     ProductDetailsTab? tab,
     ProductDetailsSection? section,
     String? anchor,
+    String? subTab,
     bool clearSection = false,
     bool clearAnchor = false,
+    bool clearSubTab = false,
   }) {
     final nextSection = clearSection ? null : section ?? this.section;
     return ProductDetailsLocation(
       tab: nextSection == null ? tab ?? this.tab : ProductDetailsTab.details,
       section: nextSection,
       anchor: clearAnchor ? null : anchor ?? this.anchor,
+      subTab: clearSubTab ? null : subTab ?? this.subTab,
     );
   }
 
@@ -738,10 +751,11 @@ class ProductDetailsLocation extends Equatable {
     if (tab != ProductDetailsTab.basic) 'tab': tab.name,
     if (section != null) 'section': section!.name,
     if (anchor != null && anchor!.isNotEmpty) 'anchor': anchor!,
+    if (subTab != null && subTab!.isNotEmpty) 'subTab': subTab!,
   };
 
   @override
-  List<Object?> get props => [tab, section, anchor];
+  List<Object?> get props => [tab, section, anchor, subTab];
 }
 
 enum ProductStage { identity, configuration, salesUnits, visualContent, review }

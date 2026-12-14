@@ -36,12 +36,14 @@ class BulkActionBar extends StatefulWidget {
     required this.selectedCount,
     required this.actions,
     required this.onClear,
+    this.hiddenSelectedCount = 0,
     this.pageSelectionState = PageSelectionState.none,
     this.onSelectPage,
     this.clearLabelKey,
   });
 
   final int selectedCount;
+  final int hiddenSelectedCount;
   final List<BulkAction> actions;
   final VoidCallback onClear;
   final PageSelectionState pageSelectionState;
@@ -108,10 +110,18 @@ class _BulkActionBarState extends State<BulkActionBar> {
                 ),
               ],
               AppText.raw(
-                CatalogUiKeys.selectedCount.tr(
-                  context: context,
-                  namedArgs: {'count': widget.selectedCount.toString()},
-                ),
+                widget.hiddenSelectedCount > 0
+                    ? CatalogUiKeys.selectedCountWithHidden.tr(
+                        context: context,
+                        namedArgs: {
+                          'count': widget.selectedCount.toString(),
+                          'hidden': widget.hiddenSelectedCount.toString(),
+                        },
+                      )
+                    : CatalogUiKeys.selectedCount.tr(
+                        context: context,
+                        namedArgs: {'count': widget.selectedCount.toString()},
+                      ),
                 type: AppTextType.labelMedium,
               ),
               for (final action in widget.actions)
