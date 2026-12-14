@@ -105,6 +105,7 @@ enum ProductPricingKeys implements AppKey {
   rulePriceNoRate(ar: 'لا يوجد سعر صرف لهذه القائمة', en: 'No exchange rate for this price list'),
   rulePriceUnknown(ar: 'حالة تسعير القاعدة غير معروفة؛ أعد تحميل البيانات.', en: 'Unknown rule-pricing state; reload the data.'),
   manageDirectTarget(ar: 'إدارة الاستهداف المباشر', en: 'Manage direct target'),
+  ruleAssignmentsUnavailable(ar: 'تعذر تحميل تعيينات القواعد؛ أعد المحاولة قبل تعديل الاستهداف.', en: 'Rule assignments are unavailable; retry before changing targets.'),
   directTargetLastBlocked(ar: 'لا يمكن إزالة آخر هدف من القاعدة.', en: 'The last target cannot be removed.'),
   ruleDataUnavailable(ar: 'تعذر تحميل بيانات القواعد؛ بقية بيانات التسعير متاحة.', en: 'Rule details could not be loaded; the rest of pricing data is available.'),
 

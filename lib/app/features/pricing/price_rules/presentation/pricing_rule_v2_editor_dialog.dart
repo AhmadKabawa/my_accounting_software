@@ -13,6 +13,7 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_sections.dart';
 
 class PricingRuleV2EditorDialog extends StatefulWidget {
@@ -138,7 +139,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
         targets.add(PricingRuleTarget(targetType: 'product', targetId: widget.lockedProductId!));
       }
     }
-    if (!_system && previous != null && previous.targets.isNotEmpty && targets.isEmpty) {
+    if (!_system && widget.rule != null && widget.rule!.targets.isNotEmpty && targets.isEmpty) {
       setState(() => _validationError = ProductPricingKeys.directTargetLastBlocked.tr(context: context)); return;
     }
     if (!_system && _status == 'active' && (targets.isEmpty || !lines.any((line) => line.isActive))) {
