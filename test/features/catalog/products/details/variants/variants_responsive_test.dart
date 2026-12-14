@@ -71,11 +71,13 @@ void main() {
                   direction: direction,
                   locale: const Locale('en'),
                   home: Scaffold(
-                    body: ProductSalesUnitsBodyLayout(
-                      tabs: VariantsBlock(scope: scope),
-                      scope: scope,
-                      previewColumnBuilder: ({required isDesktop}) =>
-                          const Text('Product preview'),
+                    body: SingleChildScrollView(
+                      child: ProductSalesUnitsBodyLayout(
+                        tabs: VariantsBlock(scope: scope),
+                        scope: scope,
+                        previewColumnBuilder: ({required isDesktop}) =>
+                            const Text('Product preview'),
+                      ),
                     ),
                   ),
                 ),
