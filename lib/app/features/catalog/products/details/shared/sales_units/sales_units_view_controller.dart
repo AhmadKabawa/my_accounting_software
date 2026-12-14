@@ -10,6 +10,7 @@ class SalesUnitsViewController extends ChangeNotifier {
   }) : _state = SalesUnitsViewState(activeTab: initialTab);
 
   SalesUnitsViewState _state;
+  bool _disposed = false;
   SalesUnitsViewState get state => _state;
 
   void syncFromTab(
@@ -166,8 +167,15 @@ class SalesUnitsViewController extends ChangeNotifier {
     );
   }
 
+  @override
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    super.dispose();
+  }
+
   void _update(SalesUnitsViewState next) {
-    if (next == _state) return;
+    if (_disposed || next == _state) return;
     _state = next;
     notifyListeners();
   }
