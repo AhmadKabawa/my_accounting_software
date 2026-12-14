@@ -271,12 +271,6 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
     return ExceptionMapper.map(exception);
   }
 
-  void _loadMore() {
-    if (_visibleCount >= _alerts.length) return;
-    setState(() => _visibleCount = math.min(_visibleCount + 40, _alerts.length));
-    unawaited(_loadVisibleProductNames());
-  }
-
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
