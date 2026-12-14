@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_details_blocks_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_sales_tabs_mapper.dart';
@@ -55,6 +56,8 @@ class ProductDetailsPageBody extends StatelessWidget {
     required ProductDetailsLocation selected,
     required ValueChanged<ProductDetailsLocation> onNavigate,
     required Widget content,
+    required Widget summaryContent,
+    required Widget quantityContent,
   }) {
     final tabs = SalesUnitsTab.values;
     final activeTab = ProductDetailsSalesTabsMapper.tabFromLocation(selected);
@@ -73,7 +76,13 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
               SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
             },
-            child: tab == activeTab ? content : const SizedBox.shrink(),
+            child: tab != activeTab
+                ? const SizedBox.shrink()
+                : switch (tab) {
+                    SalesUnitsTab.summary => summaryContent,
+                    SalesUnitsTab.quantity => quantityContent,
+                    _ => content,
+                  },
           ),
       ],
     );
@@ -106,6 +115,8 @@ class ProductDetailsPageBody extends StatelessWidget {
                 selected: location,
                 onNavigate: onNavigate,
                 content: content,
+                summaryContent: buildProductSalesUnitsSummaryBlock(scope),
+                quantityContent: buildProductQuantitySalesUnitsBlock(scope),
               ),
               scope: scope,
               previewColumnBuilder: previewColumnBuilder,
