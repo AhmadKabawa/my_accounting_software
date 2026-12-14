@@ -28,6 +28,11 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
     scope.navigateTo(ProductDetailsSalesTabsMapper.locationForTab(tab));
   }
 
+  void _addVariant() {
+    final added = variants?.addSelectedVariant() ?? false;
+    if (added) _openTab(SalesUnitsTab.variants);
+  }
+
   Future<void> _generateInternalForSelected(BuildContext context) async {
     final controller = scope.salesUnitsViewController;
     if (controller == null) return;
@@ -71,7 +76,7 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
       AppMenuEntry(
         label: SalesUnitsKeys.addNewVariant,
         icon: AppIcons.add,
-        onSelected: () => variants?.addSelectedVariant(),
+        onSelected: _addVariant,
         enabled: variants != null,
       ),
       if (_canManageCatalog || canManagePricing)
@@ -105,7 +110,7 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
     return AppSplitButton(
       labelKey: SalesUnitsKeys.addNewVariant,
       icon: AppIcons.add,
-      onPressed: variants == null ? null : () => variants!.addSelectedVariant(),
+      onPressed: variants == null ? null : _addVariant,
       entries: entries,
       menuTooltipKey: SalesUnitsKeys.addMenuTooltip,
     );
