@@ -35,8 +35,11 @@ class ProductBarcodesSalesUnitsTab extends StatelessWidget {
     builder: (context, _) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSplitButton(
-          labelKey: primaryAction,
+        AppSplitButton.raw(
+          primaryAction.tr(
+            context: context,
+            namedArgs: {'count': pendingNewVariantCount.toString()},
+          ),
           onPressed: onCompleteBarcodes,
           entries: menuEntries,
           menuTooltipKey: menuTooltipKey,
