@@ -80,6 +80,11 @@ class _VariantsContent extends StatefulWidget {
 class _VariantsContentState extends State<_VariantsContent> {
   AppViewMode _viewMode = AppViewMode.grid;
 
+  void _setViewMode(AppViewMode mode) {
+    setState(() => _viewMode = mode);
+    widget.scope.salesUnitsViewController?.setViewMode(mode);
+  }
+
   @override
   Widget build(BuildContext context) => _buildWithSalesUnitsQuery(context);
 
