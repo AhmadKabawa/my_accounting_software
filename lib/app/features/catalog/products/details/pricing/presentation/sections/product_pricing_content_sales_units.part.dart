@@ -107,6 +107,16 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
             messageKey: ProductPricingKeys.missingRateWarning,
             variant: InlineBannerVariant.warning,
           ),
+        if (canManage || canViewCatalog || canManageCosts) ...[
+          ProductPricingSalesUnitsSplitButton(
+            scope: widget.scope,
+            state: state,
+            canManage: canManage,
+            canViewCatalog: canViewCatalog,
+            canManageCosts: canManageCosts,
+          ),
+          gap,
+        ],
         ProductPricingSummary(state: state, canViewCosts: canViewCosts),
         gap,
         ProductPricingOverviewSection(
