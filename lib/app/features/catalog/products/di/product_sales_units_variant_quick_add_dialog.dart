@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -58,6 +59,7 @@ class _ProductSalesUnitsVariantQuickAddFormState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const AppText(ProductVariantsKeys.chooseColor),
+          SizedBox(height: context.ui.spacing.xs),
           AppChipSelect<String>(
             multiple: false,
             options: [
@@ -70,7 +72,9 @@ class _ProductSalesUnitsVariantQuickAddFormState
               _error = null;
             }),
           ),
+          SizedBox(height: context.ui.spacing.md),
           const AppText(ProductVariantsKeys.chooseSize),
+          SizedBox(height: context.ui.spacing.xs),
           AppChipSelect<int>(
             multiple: false,
             options: [
@@ -83,10 +87,14 @@ class _ProductSalesUnitsVariantQuickAddFormState
               _error = null;
             }),
           ),
-          if (state.colors.isEmpty)
+          if (state.colors.isEmpty) ...[
+            SizedBox(height: context.ui.spacing.xs),
             const AppText(ProductVariantsKeys.noColors),
-          if (state.sizes.isEmpty)
+          ],
+          if (state.sizes.isEmpty) ...[
+            SizedBox(height: context.ui.spacing.xs),
             const AppText(ProductVariantsKeys.noSizes),
+          ],
         ],
       ),
     );
