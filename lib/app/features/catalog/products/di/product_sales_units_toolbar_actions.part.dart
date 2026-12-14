@@ -38,6 +38,12 @@ extension _ProductSalesUnitsToolbarActions on _ProductSalesUnitsToolbarState {
         menuTooltipKey: SalesUnitsKeys.pricingToolsMenu,
         entries: [
           AppMenuEntry(
+            label: SalesUnitsKeys.menuNewVariant,
+            icon: AppIcons.add,
+            enabled: canAdd,
+            onSelected: () => unawaited(addVariant()),
+          ),
+          AppMenuEntry(
             label: SalesUnitsKeys.menuPrice,
             icon: AppIcons.sale,
             enabled: canViewPrice,
@@ -99,6 +105,14 @@ extension _ProductSalesUnitsToolbarActions on _ProductSalesUnitsToolbarState {
         menuTooltipKey: SalesUnitsKeys.pricingToolsMenu,
         entries: [
           AppMenuEntry(
+            label: SalesUnitsKeys.menuNewVariant,
+            icon: AppIcons.add,
+            enabled: scope.canManage && !scope.readOnly,
+            onSelected: () => scope.navigateTo(
+              const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+            ),
+          ),
+          AppMenuEntry(
             label: SalesUnitsKeys.menuFactoryBarcode,
             icon: AppIcons.scan,
             enabled: scope.canManage && !scope.readOnly,
@@ -110,6 +124,20 @@ extension _ProductSalesUnitsToolbarActions on _ProductSalesUnitsToolbarState {
             enabled: canViewPrice,
             onSelected: () => scope.navigateTo(
               const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
+            ),
+          ),
+          AppMenuEntry(
+            label: SalesUnitsKeys.menuGenerateInternal,
+            icon: AppIcons.check,
+            enabled: scope.canManage && !scope.readOnly,
+            onSelected: () => unawaited(
+              _generateInternalBarcodes(
+                context,
+                scope,
+                onRefresh,
+                onRequestedCount,
+                isMounted,
+              ),
             ),
           ),
           AppMenuEntry(
