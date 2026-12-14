@@ -13,7 +13,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_configuration_navigation.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_sales_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_save_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 
@@ -24,6 +23,7 @@ class ProductDetailsPageContent extends StatelessWidget {
     required this.summary,
     required this.location,
     required this.stage,
+    required this.salesUnitsTabs,
     required this.blocks,
     required this.stageBlocks,
     required this.scope,
@@ -43,6 +43,7 @@ class ProductDetailsPageContent extends StatelessWidget {
   final ProductHeaderSummary summary;
   final ProductDetailsLocation location;
   final ProductStage stage;
+  final Widget salesUnitsTabs;
   final List<ProductBlockSpec> blocks;
   final List<ProductBlockSpec> stageBlocks;
   final ProductDetailsScope scope;
@@ -147,10 +148,7 @@ class ProductDetailsPageContent extends StatelessWidget {
                             end: gutter,
                             top: context.ui.spacing.sm,
                           ),
-                          child: ProductDetailsSalesNavigation(
-                            selected: location,
-                            onSelected: onNavigate,
-                          ),
+                          child: salesUnitsTabs,
                         ),
                       ),
                     if (stage == ProductStage.identity)
