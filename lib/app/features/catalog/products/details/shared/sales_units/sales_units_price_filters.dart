@@ -26,6 +26,7 @@ abstract final class SalesUnitsPriceFilters {
     required SalesUnitsQuery query,
     required bool canViewCosts,
     Iterable<ProductDetailsBarcode> barcodes = const [],
+    String? Function(int variantId)? variantNameFor,
   }) {
     final search = query.search.trim().toLowerCase();
     final filtered = rows.where((row) {
@@ -44,6 +45,7 @@ abstract final class SalesUnitsPriceFilters {
           row.sku,
           row.colorName ?? '',
           row.sizeName ?? '',
+          variantNameFor?.call(row.variantId) ?? '',
           for (final barcode in barcodes)
             if (barcode.variantId == row.variantId && barcode.isActive)
               barcode.barcode,
