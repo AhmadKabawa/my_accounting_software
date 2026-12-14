@@ -138,6 +138,9 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
         targets.add(PricingRuleTarget(targetType: 'product', targetId: widget.lockedProductId!));
       }
     }
+    if (!_system && previous != null && previous.targets.isNotEmpty && targets.isEmpty) {
+      setState(() => _validationError = ProductPricingKeys.directTargetLastBlocked.tr(context: context)); return;
+    }
     if (!_system && _status == 'active' && (targets.isEmpty || !lines.any((line) => line.isActive))) {
       setState(() => _validationError = PricingKeys.ruleValidationActive.tr(context: context)); return;
     }

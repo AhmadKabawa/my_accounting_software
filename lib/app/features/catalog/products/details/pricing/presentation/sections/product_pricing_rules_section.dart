@@ -12,6 +12,8 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_editor_launcher.dart';
 
 class ProductPricingRulesSection extends StatelessWidget {
   const ProductPricingRulesSection({
@@ -36,6 +38,8 @@ class ProductPricingRulesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppText(ProductPricingKeys.applicableRules, type: AppTextType.titleMedium),
+        if (state.ruleAssignmentsUnavailable)
+          const AppText(ProductPricingKeys.ruleAssignmentsUnavailable, type: AppTextType.bodySmall),
         if (state.applicableRules.isEmpty && !state.applicableRulesUnavailable)
           const AppText(ProductPricingKeys.emptyRules, type: AppTextType.bodySmall),
         for (final rule in state.applicableRules)
@@ -65,8 +69,22 @@ class ProductPricingRulesSection extends StatelessWidget {
                   context: context,
                   namedArgs: {'priority': '\u2066${rule.priority}\u2069'},
                 )),
-                if (state.ruleAssignments.any((item) => item.ruleId == rule.ruleId))
+                if (state.ruleAssignments.any((item) => item.ruleId == rule.ruleId)) ...[
                   ..._assignmentDetails(context, state.ruleAssignments.firstWhere((item) => item.ruleId == rule.ruleId)),
+                  if (canManage && !state.ruleAssignments.firstWhere((item) => item.ruleId == rule.ruleId).isSystem)
+                    AppButton(ProductPricingKeys.manageDirectTarget, variant: AppButtonVariant.secondary,
+                      onPressed: state.saving || state.ruleAssignmentsUnavailable ? null : () async {
+                        final saved = await showPriceRuleEditor(context, item: PriceRule(
+                          id: rule.ruleId, name: rule.ruleName, code: '',
+                          calculationMethod: rule.method, percentage: rule.percentage,
+                          costBasis: 'last_purchase', priority: rule.priority, isActive: true,
+                          productTypeId: null, categoryId: null, brandId: null, productId: null,
+                          priceListId: null, priceListName: null, targetCurrencyId: null,
+                          targetCurrencyCode: null, scopeLabels: const [],
+                        ));
+                        if (saved != null && context.mounted) await cubit.reloadAndCheckRule(saved);
+                      }),
+                ],
               ],
             ),
           ),

@@ -62,7 +62,8 @@ class ProductRulePricingModel {
       'OK' => ProductRulePriceStatus.ok,
       'NO_COST' => ProductRulePriceStatus.noCost,
       'NO_RATE' => ProductRulePriceStatus.noRate,
-      _ => ProductRulePriceStatus.noRule,
+      'NO_RULE' => ProductRulePriceStatus.noRule,
+      _ => ProductRulePriceStatus.unknown,
     },
   );
 }
@@ -98,6 +99,7 @@ class ProductRuleAssignmentModel {
     return ProductRuleAssignment(
       ruleId: int.parse(json['rule_id'].toString()),
       hasDirectTarget: json['has_direct_target'] as bool? ?? false,
+      isSystem: json['is_system'] as bool? ?? false,
       matchedVia: matchedVia,
       priceListIds: ids('price_list_ids'),
       winningPriceListIds: ids('winning_price_list_ids'),

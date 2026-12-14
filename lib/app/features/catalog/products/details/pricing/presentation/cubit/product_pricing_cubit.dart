@@ -37,6 +37,7 @@ class ProductPricingState extends Equatable {
     this.applicableRules = const [],
     this.priceAlerts = const [],
     this.ruleAssignments = const [],
+    this.ruleAssignmentsUnavailable = false,
     this.priceAlertsUnavailable = false,
     this.rulePricingUnavailable = false,
     this.applicableRulesUnavailable = false,
@@ -74,6 +75,7 @@ class ProductPricingState extends Equatable {
   final List<ProductApplicableRule> applicableRules;
   final List<ProductPriceAlert> priceAlerts;
   final List<ProductRuleAssignment> ruleAssignments;
+  final bool ruleAssignmentsUnavailable;
   final bool priceAlertsUnavailable;
   final bool rulePricingUnavailable;
   final bool applicableRulesUnavailable;
@@ -109,6 +111,7 @@ class ProductPricingState extends Equatable {
     List<ProductApplicableRule>? applicableRules,
     List<ProductPriceAlert>? priceAlerts,
     List<ProductRuleAssignment>? ruleAssignments,
+    bool? ruleAssignmentsUnavailable,
     bool? priceAlertsUnavailable,
     bool? rulePricingUnavailable, bool? applicableRulesUnavailable,
     bool? pricingDetailUnavailable,
@@ -144,6 +147,7 @@ class ProductPricingState extends Equatable {
     applicableRules: applicableRules ?? this.applicableRules,
     priceAlerts: priceAlerts ?? this.priceAlerts,
     ruleAssignments: ruleAssignments ?? this.ruleAssignments,
+    ruleAssignmentsUnavailable: ruleAssignmentsUnavailable ?? this.ruleAssignmentsUnavailable,
     priceAlertsUnavailable: priceAlertsUnavailable ?? this.priceAlertsUnavailable,
     rulePricingUnavailable: rulePricingUnavailable ?? this.rulePricingUnavailable,
     applicableRulesUnavailable: applicableRulesUnavailable ?? this.applicableRulesUnavailable,
@@ -166,7 +170,7 @@ class ProductPricingState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [loading, saving, productName, productNameLoading, productNameFailure, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, priceAlerts, ruleAssignments, priceAlertsUnavailable, rulePricingUnavailable, applicableRulesUnavailable, pricingDetailUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId, approvedExchangeRates];
+  List<Object?> get props => [loading, saving, productName, productNameLoading, productNameFailure, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, priceAlerts, ruleAssignments, ruleAssignmentsUnavailable, priceAlertsUnavailable, rulePricingUnavailable, applicableRulesUnavailable, pricingDetailUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId, approvedExchangeRates];
 }
 
 class ProductPricingCubit extends Cubit<ProductPricingState> {
@@ -425,6 +429,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
         priceAlerts: const [],
         priceAlertsUnavailable: priceAlertsResult.isLeft(),
         ruleAssignments: const [],
+        ruleAssignmentsUnavailable: assignmentsResult.isLeft(),
         pricingDetailUnavailable: detailsResult?.isLeft() ?? false,
         marketCosts: marketCosts,
         marketCostAvailable: marketCostAvailable,
@@ -444,6 +449,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
       applicableRules: applicableRules,
       priceAlerts: priceAlerts,
       ruleAssignments: ruleAssignments,
+      ruleAssignmentsUnavailable: assignmentsResult.isLeft(),
       priceAlertsUnavailable: priceAlertsResult.isLeft(),
       rulePricingUnavailable: rulePricesResult.isLeft(),
       applicableRulesUnavailable: applicableRulesResult.isLeft(),

@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 
-enum ProductRulePriceStatus { ok, noRule, noCost, noRate }
+enum ProductRulePriceStatus { ok, noRule, noCost, noRate, unknown }
 
 class ProductRulePricing {
   const ProductRulePricing({
@@ -119,12 +119,14 @@ class ProductRuleAssignment {
   const ProductRuleAssignment({
     required this.ruleId,
     required this.hasDirectTarget,
+    this.isSystem = false,
     this.matchedVia = const [],
     this.priceListIds = const [],
     this.winningPriceListIds = const [],
   });
   final int ruleId;
   final bool hasDirectTarget;
+  final bool isSystem;
   final List<String> matchedVia;
   final List<int> priceListIds;
   final List<int> winningPriceListIds;
