@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
 
@@ -14,6 +15,7 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
     required this.controller,
     required this.content,
     required this.primaryAction,
+    required this.completeCount,
     required this.onCompletePrices,
     required this.menuEntries,
     required this.menuTooltipKey,
@@ -23,6 +25,7 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
   final SalesUnitsViewController controller;
   final Widget content;
   final AppKey primaryAction;
+  final int completeCount;
   final VoidCallback onCompletePrices;
   final List<AppMenuEntry> menuEntries;
   final AppKey menuTooltipKey;
@@ -37,7 +40,7 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
         AppSplitButton.raw(
           primaryAction.tr(
             context: context,
-            namedArgs: {'count': pendingNewVariantCount.toString()},
+            namedArgs: {'count': completeCount.toString()},
           ),
           onPressed: onCompletePrices,
           entries: menuEntries,
