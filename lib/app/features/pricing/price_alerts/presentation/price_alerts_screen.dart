@@ -124,7 +124,7 @@ class PriceAlertsList extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(productNames[row.productId] ?? '#${row.productId}', maxLines: 2, overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 4),
+                SizedBox(height: AppSpacing.xs.of(context)),
                 Text(row.sku, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr),
                 const Spacer(),
                 Wrap(spacing: 6, runSpacing: 4, children: [
