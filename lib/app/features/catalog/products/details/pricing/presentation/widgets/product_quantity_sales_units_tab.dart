@@ -17,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 /// Read-only inventory quantity tab. It deliberately has no mutation surface.
 class ProductQuantitySalesUnitsTab extends StatelessWidget {
@@ -26,12 +27,14 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
     required this.state,
     required this.canViewInventory,
     required this.onRetry,
+    this.barcodeManager,
   });
 
   final SalesUnitsViewController controller;
   final ProductPricingState state;
   final bool canViewInventory;
   final VoidCallback onRetry;
+  final ProductDetailsBarcodeManager? barcodeManager;
 
   int _compareQuantity(String? a, String? b) {
     final left = Decimal.tryParse(a ?? '');
@@ -55,8 +58,15 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
       final query = controller.state.query;
       final search = query.search.trim().toLowerCase();
       final List<ProductVariantPricing> rows = state.variants.where((row) {
+        final rowBarcodes = barcodeManager?.activeBarcodes
+                .where((barcode) =>
+                    barcode.variantId == row.variantId && barcode.isActive)
+                .map((barcode) => barcode.barcode)
+                .join(' ') ??
+            '';
         final searchable =
-            '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
+            '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku} $rowBarcodes'
+                .toLowerCase();
         if (!searchable.contains(search)) return false;
         if (query.colorName != null &&
             (row.colorName ?? '').toLowerCase() !=
