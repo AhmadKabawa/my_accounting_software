@@ -16,6 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_composer_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_cost_dialog.dart';
