@@ -23,7 +23,7 @@ class ProductDetailsPageContent extends StatelessWidget {
     required this.summary,
     required this.location,
     required this.stage,
-    required this.salesUnitsTabs,
+    required this.salesUnitsTabsBuilder,
     required this.blocks,
     required this.stageBlocks,
     required this.scope,
@@ -43,7 +43,7 @@ class ProductDetailsPageContent extends StatelessWidget {
   final ProductHeaderSummary summary;
   final ProductDetailsLocation location;
   final ProductStage stage;
-  final Widget salesUnitsTabs;
+  final Widget Function(Widget content) salesUnitsTabsBuilder;
   final List<ProductBlockSpec> blocks;
   final List<ProductBlockSpec> stageBlocks;
   final ProductDetailsScope scope;
@@ -79,6 +79,13 @@ class ProductDetailsPageContent extends StatelessWidget {
       anchorKeys: anchorKeys,
       highlightedAnchor: location.anchor,
     );
+
+    final salesUnitsTabs = stage == ProductStage.salesUnits
+        ? salesUnitsTabsBuilder(blockList)
+        : null;
+    final bodyContent = stage == ProductStage.salesUnits
+        ? const SizedBox.shrink()
+        : blockList;
 
     return Scaffold(
       bottomNavigationBar: ProductDetailsSaveBar(
@@ -148,7 +155,7 @@ class ProductDetailsPageContent extends StatelessWidget {
                             end: gutter,
                             top: context.ui.spacing.sm,
                           ),
-                          child: salesUnitsTabs,
+                          child: salesUnitsTabs!,
                         ),
                       ),
                     if (stage == ProductStage.identity)
@@ -170,8 +177,8 @@ class ProductDetailsPageContent extends StatelessWidget {
                       ),
                       sliver: SliverToBoxAdapter(
                         child: isDesktop
-                            ? _desktopBody(context, blockList)
-                            : _mobileBody(context, blockList),
+                            ? _desktopBody(context, bodyContent)
+                            : _mobileBody(context, bodyContent),
                       ),
                     ),
                   ],
