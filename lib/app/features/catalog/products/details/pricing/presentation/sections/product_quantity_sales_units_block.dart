@@ -50,6 +50,12 @@ class ProductQuantitySalesUnitsBlock extends StatelessWidget {
           canViewInventory: true,
           colorNamesByKey: SalesUnitsVariantLabels.colors(scope),
           sizeNamesById: SalesUnitsVariantLabels.sizes(scope),
+          pendingNewVariantCount: scope
+                  .latestPreviewSlice<VariantsPreviewSlice>()
+                  ?.values
+                  .where((row) => row['id'] == null)
+                  .length ??
+              0,
           onRetry: () => context.read<ProductPricingCubit>().load(),
         ),
       ),
