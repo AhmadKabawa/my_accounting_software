@@ -132,6 +132,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             section: section,
             salesUnitsQuery: scope.salesUnitsViewController?.state.query ??
                 const SalesUnitsQuery(),
+            salesUnitsController: scope.salesUnitsViewController,
             productName: productName,
             scanBarBuilder: (onFoundHere) => BarcodeScanBar(
               cubit: _scanCubit!,
