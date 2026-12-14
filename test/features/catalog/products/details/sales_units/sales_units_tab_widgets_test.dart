@@ -13,7 +13,7 @@ import '../../../../../helpers/test_key.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('price tab receives its content and renders pending variants', (
+  testWidgets('price tab receives content and renders pending variants', (
     tester,
   ) async {
     final controller = SalesUnitsViewController();
@@ -27,6 +27,7 @@ void main() {
             controller: controller,
             content: const Text('Injected pricing content'),
             primaryAction: SalesUnitsKeys.completePricesCount,
+            completeCount: 4,
             onCompletePrices: () {},
             menuEntries: const [],
             menuTooltipKey: const TestKey('More price actions'),
@@ -36,13 +37,13 @@ void main() {
       ),
     );
 
-    expect(find.text('Complete prices (2)'), findsOneWidget);
+    expect(find.text('Complete prices (4)'), findsOneWidget);
     expect(find.text('2 new variants will appear after saving.'), findsOneWidget);
     expect(find.text('Injected pricing content'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('barcode tab receives its content and renders pending variants', (
+  testWidgets('barcode tab receives content and renders pending variants', (
     tester,
   ) async {
     final controller = SalesUnitsViewController();
@@ -56,6 +57,7 @@ void main() {
             controller: controller,
             content: const Text('Injected barcode content'),
             primaryAction: SalesUnitsKeys.completeBarcodesCount,
+            completeCount: 3,
             onCompleteBarcodes: () {},
             menuEntries: const [],
             menuTooltipKey: const TestKey('More barcode actions'),
