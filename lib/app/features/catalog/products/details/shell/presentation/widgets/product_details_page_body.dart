@@ -107,6 +107,23 @@ class ProductDetailsPageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    void handleNavigate(ProductDetailsLocation next) {
+      final controller = scope.salesUnitsViewController;
+      switch (next.subTab) {
+        case 'missingPrice':
+          controller?.setPriceIssueFilter(
+            SalesUnitsPriceIssueFilter.missingPrice,
+          );
+        case 'missingBarcode':
+          controller?.setBarcodePresenceFilter(
+            SalesUnitsBarcodePresenceFilter.missingOnly,
+          );
+        default:
+          break;
+      }
+      onNavigate(next);
+    }
+
     return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
       bloc: coordinator,
       builder: (context, _) => previewScopeBuilder(
@@ -154,7 +171,7 @@ class ProductDetailsPageBody extends StatelessWidget {
               return ProductSalesUnitsBodyLayout(
                 tabs: buildSalesUnitsTabs(
                   selected: location,
-                  onNavigate: onNavigate,
+                  onNavigate: handleNavigate,
                   saveStatus: buildProductSalesUnitsSaveStatusBlock(coordinator),
                   toolbar: buildProductSalesUnitsToolbarBlock(scope),
                   summaryContent: buildProductSalesUnitsSummaryBlock(scope),
@@ -182,7 +199,7 @@ class ProductDetailsPageBody extends StatelessWidget {
               scope.registry,
             ),
             anchorKeys: anchorKeys,
-            onNavigate: onNavigate,
+            onNavigate: handleNavigate,
             locationForStage: ProductDetailsNavigationMapper.locationForStage,
             groupFor: (value) =>
                 ProductDetailsNavigationMapper.groupFor(value, stageBlocks),
