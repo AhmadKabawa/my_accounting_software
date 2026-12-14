@@ -25,7 +25,9 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
         if (selectionEnabled && selectedIds.isNotEmpty) ...[
           BulkActionBar(
             selectedCount: selectedIds.length,
-            hiddenSelectedCount: selectedIds.difference(visibleIds).length,
+            hiddenSelectedCount: selectedKeys.difference(
+              rows.map((row) => row.key).toSet(),
+            ).length,
             onClear: () => controller?.setSelectedRowKeys(const {}),
             actions: [
               BulkAction(
