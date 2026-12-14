@@ -30,6 +30,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
     required this.onRetry,
     this.barcodeManager,
     this.variantNameFor,
+    this.sizeSortOrderFor,
   });
 
   final SalesUnitsViewController controller;
@@ -38,6 +39,22 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
   final VoidCallback onRetry;
   final ProductDetailsBarcodeManager? barcodeManager;
   final String? Function(int variantId)? variantNameFor;
+  final int? Function(int variantId)? sizeSortOrderFor;
+
+  int _compareSizeOrder(
+    ProductVariantPricing a,
+    ProductVariantPricing b,
+  ) {
+    final aOrder = sizeSortOrderFor?.call(a.variantId);
+    final bOrder = sizeSortOrderFor?.call(b.variantId);
+    if (aOrder != null && bOrder != null) {
+      final order = aOrder.compareTo(bOrder);
+      if (order != 0) return order;
+    }
+    return (a.sizeName ?? '').toLowerCase().compareTo(
+      (b.sizeName ?? '').toLowerCase(),
+    );
+  }
 
   int _compareQuantity(String? a, String? b) {
     final left = Decimal.tryParse(a ?? '');
@@ -98,20 +115,28 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         }
         return true;
       }).toList();
-      final quantitySorts = query.sorts
-          .where((sort) => sort.key == SalesUnitsSortKeys.lowestFirst)
-          .toList(growable: false);
-      final quantitySort =
-          quantitySorts.isEmpty ? null : quantitySorts.first;
-      if (quantitySort != null) {
-        rows.sort((a, b) {
-          final comparison = _compareQuantity(
-            a.quantityOnHand,
-            b.quantityOnHand,
-          );
-          return quantitySort.ascending ? comparison : -comparison;
-        });
-      }
+      rows.sort((a, b) {
+        for (final sort in query.sorts) {
+          final comparison = switch (sort.key) {
+            SalesUnitsSortKeys.color =>
+              (a.colorName ?? '').toLowerCase().compareTo(
+                (b.colorName ?? '').toLowerCase(),
+              ),
+            SalesUnitsSortKeys.size => _compareSizeOrder(a, b),
+            SalesUnitsSortKeys.sku =>
+              a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
+            SalesUnitsSortKeys.status =>
+              (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
+            SalesUnitsSortKeys.lowestFirst =>
+              _compareQuantity(a.quantityOnHand, b.quantityOnHand),
+            _ => 0,
+          };
+          if (comparison != 0) {
+            return sort.ascending ? comparison : -comparison;
+          }
+        }
+        return 0;
+      });
       if (state.loading && state.variants.isEmpty) {
         return const AppSkeleton.tableRow(columns: 2);
       }
