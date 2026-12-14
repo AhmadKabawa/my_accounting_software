@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_support.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
@@ -322,7 +323,7 @@ void salesUnitsActiveFilterTests() {
       ..setPriceSourceFilter(SalesUnitsPriceSourceFilter.manual)
       ..setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice)
       ..setPriceListFilter(17);
-    late List<dynamic> filters;
+    late List<FilterBarFilter> filters;
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
