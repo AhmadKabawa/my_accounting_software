@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:accounting_software/app/features/pricing/shared/domain/pricing_ui_status.dart';
+import 'package:accounting_software/app/core/contracts/pricing/pricing_ui_status.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 
 typedef ProductRulePriceStatus = PricingUiStatus;
