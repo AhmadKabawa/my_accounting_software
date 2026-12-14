@@ -8,6 +8,7 @@ enum SalesUnitsKeys implements AppKey {
   tabQuantity(ar: 'الكمية', en: 'Quantity'),
 
   savePending(ar: 'توجد تعديلات بانتظار الحفظ العام.', en: 'Changes are waiting for the main Save action.'),
+  pendingVariantsAfterSave(ar: 'هناك {count} متغيرات مسودة ستظهر بعد الحفظ العام.', en: '{count} draft variants will appear after the main Save action.'),
   saveSaving(ar: 'جارٍ حفظ وحدات البيع...', en: 'Saving Sales Units...'),
   saveComplete(ar: 'كل التعديلات محفوظة.', en: 'All changes are saved.'),
   saveFailed(ar: 'تعذر حفظ التعديلات.', en: 'Changes could not be saved.'),
