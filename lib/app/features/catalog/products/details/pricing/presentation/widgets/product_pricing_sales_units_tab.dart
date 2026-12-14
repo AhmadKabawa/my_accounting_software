@@ -6,9 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_query.dart';
-import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/sales_units_view_contracts.dart';
 
 /// Standalone price tab composition. Pricing data, mutations, and dialogs stay
 /// owned by the injected content; this widget owns only tab-level actions.
