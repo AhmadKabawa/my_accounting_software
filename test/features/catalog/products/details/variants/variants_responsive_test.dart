@@ -7,6 +7,8 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/view_mode_switcher.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
@@ -69,11 +71,11 @@ void main() {
                   direction: direction,
                   locale: const Locale('en'),
                   home: Scaffold(
-                    body: SingleChildScrollView(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: VariantsBlock(scope: scope),
-                      ),
+                    body: ProductSalesUnitsBodyLayout(
+                      tabs: VariantsBlock(scope: scope),
+                      scope: scope,
+                      previewColumnBuilder: ({required isDesktop}) =>
+                          const Text('Product preview'),
                     ),
                   ),
                 ),
@@ -105,6 +107,9 @@ void main() {
             await tester.tap(find.text('TS01-C7-S').last);
             await tester.pumpAndSettle();
             expect(find.text('Unit assigned to this variant'), findsOneWidget);
+            if (width >= 900) {
+              expect(find.byType(AppDetailsPanel), findsOneWidget);
+            }
             expect(
               find.text(
                 'This unit belongs to this variant only. Adding a unit in Unit Management only makes it available as an option; it does not assign it automatically. Changing the new-variant unit does not affect existing variants.',
@@ -122,6 +127,7 @@ void main() {
             // Stream-controller shutdown needs the real async event loop;
             // run it outside widget-test fake time after the tree is unmounted.
             await tester.runAsync(() => cubit.close());
+            scope.dispose();
             await tester.runAsync(() async {
               await snapshots.close();
               await hub.close();
