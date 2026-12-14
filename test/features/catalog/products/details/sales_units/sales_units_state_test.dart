@@ -189,6 +189,39 @@ void main() {
       expect(report.noRateCount, isNull);
     });
 
+    test('distinguishes missing FX rate from missing price', () {
+      const list = ProductPricingPriceList(
+        id: 3,
+        name: 'Export',
+        currencyId: 2,
+        currencyCode: 'EUR',
+        currencyName: 'Euro',
+        priceType: 'retail',
+        isDefault: false,
+        isActive: true,
+      );
+      const row = ProductVariantPricing(
+        variantId: 30,
+        sku: 'SKU-30',
+        isActive: true,
+        quantityOnHand: '1',
+        hasFuturePrice: false,
+        priceSource: 'NO_RATE',
+      );
+      final report = SalesUnitsSummaryCalculator.compute(
+        source: const SalesUnitsSummaryRead(
+          priceLists: [list],
+          pricesByPriceList: {3: [row]},
+          activePricingRows: [row],
+        ),
+        canViewCatalog: true,
+        canViewCosts: true,
+        canViewPricing: true,
+      );
+      expect(report.priceListRows.single.kind, PriceListUniformityKind.noRate);
+      expect(report.noRateCount, 1);
+    });
+
     test('detects unified, unifiedExcept, varied, and missing price lists', () {
       const lists = [
         ProductPricingPriceList(
