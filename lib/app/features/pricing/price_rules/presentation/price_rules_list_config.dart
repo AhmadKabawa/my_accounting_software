@@ -23,6 +23,7 @@ get priceRulesListConfig => CrudListConfig(
   screenId: 'pricing.priceRules',
   titleKey: PricingKeys.titleRules,
   manageAccess: Permissions.pricing.manage,
+  capabilities: const CrudCapabilities(duplicate: false),
   searchHintKey: PricingKeys.searchRules,
   addLabelKey: PricingKeys.addRule,
   createCubit: () => sl<PriceRuleListCubit>(),
