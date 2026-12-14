@@ -97,8 +97,10 @@ abstract final class SalesUnitsVariantFilterSort {
         break;
       case SalesUnitsVariantRecordFilter.draft:
         if (row.isPersisted) return false;
+        break;
       case SalesUnitsVariantRecordFilter.saved:
         if (!row.isPersisted) return false;
+        break;
     }
     if (query.brokenReferenceOnly && !hasBrokenColorOrSize(row, state)) {
       return false;
