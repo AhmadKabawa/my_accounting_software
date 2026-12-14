@@ -24,6 +24,8 @@ abstract final class SalesUnitsPriceFilters {
     Iterable<ProductVariantPricing> rows, {
     required SalesUnitsQuery query,
     required bool canViewCosts,
+    Map<String, String> colorNamesByKey = const {},
+    Map<int, String> sizeNamesById = const {},
   }) {
     final search = query.search.trim().toLowerCase();
     final filtered = rows.where((row) {
@@ -36,6 +38,14 @@ abstract final class SalesUnitsPriceFilters {
         if (!values.any((value) => value.toLowerCase().contains(search))) {
           return false;
         }
+      }
+      if (query.colorKey != null &&
+          row.colorName != colorNamesByKey[query.colorKey]) {
+        return false;
+      }
+      if (query.sizeId != null &&
+          row.sizeName != sizeNamesById[query.sizeId]) {
+        return false;
       }
       if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
         return false;
