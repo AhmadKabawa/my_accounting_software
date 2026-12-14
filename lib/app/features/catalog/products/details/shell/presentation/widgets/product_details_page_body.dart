@@ -56,6 +56,7 @@ class ProductDetailsPageBody extends StatelessWidget {
   static Widget buildSalesUnitsTabs({
     required ProductDetailsLocation selected,
     required ValueChanged<ProductDetailsLocation> onNavigate,
+    required Widget toolbar,
     required Widget summaryContent,
     required Widget variantsContent,
     required Widget priceContent,
@@ -79,13 +80,20 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
               SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
             },
-            child: switch (tab) {
-              SalesUnitsTab.summary => summaryContent,
-              SalesUnitsTab.variants => variantsContent,
-              SalesUnitsTab.price => priceContent,
-              SalesUnitsTab.barcode => barcodeContent,
-              SalesUnitsTab.quantity => quantityContent,
-            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                toolbar,
+                SizedBox(height: context.ui.spacing.md),
+                switch (tab) {
+                  SalesUnitsTab.summary => summaryContent,
+                  SalesUnitsTab.variants => variantsContent,
+                  SalesUnitsTab.price => priceContent,
+                  SalesUnitsTab.barcode => barcodeContent,
+                  SalesUnitsTab.quantity => quantityContent,
+                },
+              ],
+            ),
           ),
       ],
     );
@@ -141,6 +149,7 @@ class ProductDetailsPageBody extends StatelessWidget {
                 tabs: buildSalesUnitsTabs(
                   selected: location,
                   onNavigate: onNavigate,
+                  toolbar: buildProductSalesUnitsToolbarBlock(scope),
                   summaryContent: buildProductSalesUnitsSummaryBlock(scope),
                   variantsContent: blockListForSalesTab(
                     ProductDetailsTab.variants,
