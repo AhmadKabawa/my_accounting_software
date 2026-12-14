@@ -1,6 +1,6 @@
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
-import 'package:accounting_software/app/features/pricing/shared/domain/pricing_ui_status.dart';
+import 'package:accounting_software/app/core/contracts/pricing/pricing_ui_status.dart';
 
 class ProductVariantPricingModel {
   const ProductVariantPricingModel(this.json);
