@@ -55,6 +55,16 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   }
 
   @override
+  int? sizeSortOrderFor(int variantId) {
+    final row = state.rows.where((item) => item.id == variantId).toList();
+    if (row.isEmpty || row.first.sizeId == null) return null;
+    final size = state.sizes
+        .where((item) => item.id == row.first.sizeId)
+        .toList();
+    return size.isEmpty ? null : size.first.sortOrder;
+  }
+
+  @override
   int get unsavedVariantCount =>
       state.rows.where((row) => !row.isPersisted).length;
 
