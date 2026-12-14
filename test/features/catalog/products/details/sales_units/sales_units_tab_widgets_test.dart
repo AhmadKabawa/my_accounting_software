@@ -26,12 +26,13 @@ void main() {
         home: Scaffold(
           body: ProductPricingSalesUnitsTab(
             controller: controller,
-            contentBuilder: (state, canManage) =>
+            contentBuilder: (state, canManage, canViewCosts) =>
                 const Text('Injected pricing content'),
             primaryAction: SalesUnitsKeys.completePricesCount,
             completeCount: 4,
             canViewPricing: true,
             canManagePricing: true,
+            canViewCosts: true,
             onCompletePrices: () {},
             menuEntries: const [],
             menuTooltipKey: const TestKey('More price actions'),
@@ -66,6 +67,7 @@ void main() {
             completeCount: 4,
             canViewPricing: true,
             canManagePricing: false,
+            canViewCosts: true,
             onCompletePrices: () {},
             menuEntries: const [],
             menuTooltipKey: const TestKey('More price actions'),
@@ -98,6 +100,7 @@ void main() {
             completeCount: 4,
             canViewPricing: false,
             canManagePricing: false,
+            canViewCosts: false,
             onCompletePrices: () {},
             menuEntries: const [],
             menuTooltipKey: const TestKey('More price actions'),
