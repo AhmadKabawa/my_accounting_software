@@ -26,6 +26,7 @@ enum ProductVariantsKeys implements AppKey {
   sizeCode(ar: 'رمز المقاس', en: 'Size code'),
   advanced(ar: 'متقدم', en: 'Advanced'),
   addVariant(ar: 'إضافة متغير', en: 'Add variant'),
+  duplicateCombination(ar: 'هذا اللون والمقاس لهما متغير نشط بالفعل.', en: 'An active variant already exists for this color and size.'),
 
   notSelected(ar: 'غير محدد', en: 'Not selected'),
   chooseColor(ar: 'لون المنتج', en: 'Product color'),
