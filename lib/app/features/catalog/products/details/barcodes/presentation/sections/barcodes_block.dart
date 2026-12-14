@@ -31,6 +31,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   BarcodeScanCubit? _scanCubit;
   BarcodeDraftActions? _draftActions;
   bool _hasUnsavedVariantChanges = false;
+  int _pendingNewVariantCount = 0;
   int? _bulkRequestedCount;
   int? _advancedVariantId;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
@@ -57,6 +58,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     _draftActions = BarcodeDraftActions(_section!);
     _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
+    _pendingNewVariantCount = _pendingVariantsCount(scope);
     // Keep drafts made from the sales-units board.
     if (!_section!.isDirty) unawaited(_section!.load());
     _eventsSubscription = scope.events?.stream.listen((event) {
@@ -76,12 +78,23 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   }
   bool _variantsAreDirty(ProductDetailsScope scope) =>
       scope.registry.dirtyKeys.contains(ProductSectionKey.variants);
+  int _pendingVariantsCount(ProductDetailsScope scope) =>
+      scope.latestPreviewSlice<VariantsPreviewSlice>()?.values
+          .where((row) => row['id'] == null)
+          .length ??
+      0;
+
   void _refreshUnsavedVariantChanges() {
     final scope = widget.scope;
     if (scope == null || !mounted) return;
     final dirty = _variantsAreDirty(scope);
-    if (dirty != _hasUnsavedVariantChanges) {
-      setState(() => _hasUnsavedVariantChanges = dirty);
+    final pending = _pendingVariantsCount(scope);
+    if (dirty != _hasUnsavedVariantChanges ||
+        pending != _pendingNewVariantCount) {
+      setState(() {
+        _hasUnsavedVariantChanges = dirty;
+        _pendingNewVariantCount = pending;
+      });
     }
   }
   BarcodeDraftActions get _actions => _draftActions!;
@@ -147,8 +160,21 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         final scope = widget.scope!;
         final identity = scope.latestPreviewSlice<IdentityPreviewSlice>();
         final productName = identity?.values['name']?.toString();
-        Widget buildContent() => BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
-          builder: (context, saveState) => BarcodesBlockContent(
+        Widget buildContent() => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_pendingNewVariantCount > 0) ...[
+              InlineBanner(
+                messageKey: SalesUnitsKeys.pendingNewVariantsBanner,
+                messageArgs: {
+                  'count': _pendingNewVariantCount.toString(),
+                },
+                variant: InlineBannerVariant.info,
+              ),
+              SizedBox(height: context.ui.spacing.sm),
+            ],
+            BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+              builder: (context, saveState) => BarcodesBlockContent(
             section: section,
             scope: scope,
             salesUnitsQuery: scope.salesUnitsViewController?.state.query ??
@@ -192,7 +218,9 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             advancedVariantId: _advancedVariantId,
             onAdvancedVariantChanged: (id) =>
                 setState(() => _advancedVariantId = id),
-          ),
+              ),
+            ),
+          ],
         );
         final viewController = scope.salesUnitsViewController;
         return viewController == null
