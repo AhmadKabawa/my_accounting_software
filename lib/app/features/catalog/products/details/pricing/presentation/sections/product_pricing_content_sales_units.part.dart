@@ -123,7 +123,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
                 if (canManage)
                   AppMenuEntry(
                     label: SalesUnitsKeys.pricingRulesTool,
-                    icon: AppIcons.rules,
+                    icon: AppIcons.info,
                     onSelectedAsync: () async {
                       final productId = widget.scope.productId;
                       final priceListId = state.selectedPriceList?.id;
@@ -167,7 +167,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
                   ),
                 AppMenuEntry(
                   label: ProductPricingKeys.showBaseCurrency,
-                  icon: AppIcons.currency,
+                  icon: AppIcons.cash,
                   onSelected: context
                       .read<ProductPricingCubit>()
                       .toggleBaseCurrencyPrices,
