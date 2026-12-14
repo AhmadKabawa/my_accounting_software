@@ -103,6 +103,7 @@ enum SalesUnitsKeys implements AppKey {
     en: 'Complete barcodes ({count})',
   ),
   barcodeCountColumn(ar: 'العدد', en: 'Count'),
+  barcodeCountValue(ar: 'عدد الباركودات: {count}', en: 'Barcode count: {count}'),
   primaryBarcodeColumn(ar: 'الأساسي', en: 'Primary'),
   barcodeTypeColumn(ar: 'النوع', en: 'Type'),
   barcodeSourceColumn(ar: 'المصدر', en: 'Source'),
