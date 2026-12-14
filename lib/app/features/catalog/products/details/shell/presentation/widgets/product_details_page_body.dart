@@ -114,10 +114,12 @@ class ProductDetailsPageBody extends StatelessWidget {
           controller?.setPriceIssueFilter(
             SalesUnitsPriceIssueFilter.missingPrice,
           );
+          break;
         case 'missingBarcode':
           controller?.setBarcodePresenceFilter(
             SalesUnitsBarcodePresenceFilter.missingOnly,
           );
+          break;
         default:
           break;
       }
