@@ -23,8 +23,10 @@ void main() {
                 tab: ProductDetailsTab.variants,
               ),
               onNavigate: (location) => selected = location,
-              content: const Text('sales tab content'),
               summaryContent: const Text('summary tab content'),
+              variantsContent: const Text('variants tab content'),
+              priceContent: const Text('price tab content'),
+              barcodeContent: const Text('barcode tab content'),
               quantityContent: const Text('quantity tab content'),
             ),
           ),
@@ -32,7 +34,7 @@ void main() {
       );
 
       expect(find.byType(Tab), findsNWidgets(5));
-      expect(find.text('sales tab content'), findsOneWidget);
+      expect(find.text('variants tab content'), findsOneWidget);
       await tester.tap(find.byType(Tab).at(0));
       await tester.pumpAndSettle();
       expect(find.text('summary tab content'), findsOneWidget);
@@ -41,7 +43,13 @@ void main() {
       expect(find.text('quantity tab content'), findsOneWidget);
       await tester.tap(find.byType(Tab).at(1));
       await tester.pumpAndSettle();
-      expect(find.text('sales tab content'), findsOneWidget);
+      expect(find.text('variants tab content'), findsOneWidget);
+      await tester.tap(find.byType(Tab).at(2));
+      await tester.pumpAndSettle();
+      expect(find.text('price tab content'), findsOneWidget);
+      await tester.tap(find.byType(Tab).at(3));
+      await tester.pumpAndSettle();
+      expect(find.text('barcode tab content'), findsOneWidget);
       await tester.tap(find.byType(Tab).at(3));
       await tester.pumpAndSettle();
 
@@ -67,8 +75,10 @@ void main() {
             body: ProductDetailsPageBody.buildSalesUnitsTabs(
               selected: const ProductDetailsLocation(tab: ProductDetailsTab.variants),
               onNavigate: (location) => selected = location,
-              content: const Text('sales tab content'),
               summaryContent: const Text('summary tab content'),
+              variantsContent: const Text('variants tab content'),
+              priceContent: const Text('price tab content'),
+              barcodeContent: const Text('barcode tab content'),
               quantityContent: const Text('quantity tab content'),
             ),
           ),
