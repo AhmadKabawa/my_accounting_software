@@ -14,6 +14,7 @@ void main() {
       final controller = SalesUnitsViewController(
         initialTab: SalesUnitsTab.variants,
       );
+      controller.toggleSelectionMode();
       controller.setSearch('red');
       controller.setColorFilter('id:1');
       controller.setSelectedRowKeys({'id:10', 'id:11'});
@@ -27,6 +28,7 @@ void main() {
       expect(controller.state.query.search, 'red');
       expect(controller.state.query.colorKey, 'id:1');
       expect(controller.state.selectedRowKeys, {'id:10', 'id:11'});
+      expect(controller.state.selectionMode, isTrue);
       expect(controller.state.query.sorts, [
         const FilterBarSort(SalesUnitsSortKeys.color, true),
       ]);
