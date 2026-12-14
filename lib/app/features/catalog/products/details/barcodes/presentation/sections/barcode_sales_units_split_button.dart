@@ -41,7 +41,8 @@ class BarcodeSalesUnitsSplitButton extends StatelessWidget {
     final access = sl<AccessCubit>();
     final canManageCatalog = scope.canManage && !readOnly;
     final canManagePricing = access.can(const Permission('pricing.manage'));
-    final canManageCosts = access.can(const Permission('costs.manage'));
+    final canManageCosts =
+        !readOnly && access.can(const Permission('costs.manage'));
     final entries = <AppMenuEntry>[
       if (canManageCatalog)
         AppMenuEntry(
