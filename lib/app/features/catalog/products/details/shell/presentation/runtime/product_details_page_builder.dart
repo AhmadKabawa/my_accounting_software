@@ -33,10 +33,12 @@ class ProductDetailsPageBuilder {
     scope.onDraftChanged = coordinator.refreshDirtyCount;
     final location = ProductDetailsNavigationMapper.location(context);
     final stage = ProductDetailsNavigationMapper.stageFor(location);
-    scope.salesUnitsViewController?.syncFromLocation(
-      location,
-      canViewCosts: sl<AccessCubit>().can(const Permission('costs.view')),
-    );
+    if (stage == ProductStage.salesUnits) {
+      scope.salesUnitsViewController?.syncFromLocation(
+        location,
+        canViewCosts: sl<AccessCubit>().can(const Permission('costs.view')),
+      );
+    }
     final stageBlocks = sl<ProductBlockRegistry>().all.toList()
       ..sort((left, right) {
         final stageOrder = left.stage.index.compareTo(right.stage.index);
