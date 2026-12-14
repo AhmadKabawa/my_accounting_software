@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
@@ -39,7 +40,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
       }
       final query = controller.state.query;
       final search = query.search.trim().toLowerCase();
-      final rows = state.variants.where((row) {
+      final List<ProductVariantPricing> rows = state.variants.where((row) {
         final searchable =
             '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
         if (!searchable.contains(search)) return false;
@@ -83,9 +84,9 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
             ),
           const AppText(SalesUnitsKeys.readOnlyTabNotice),
           SizedBox(height: context.ui.spacing.sm),
-          AppDataView(
+          AppDataView<ProductVariantPricing>(
             columns: [
-              DataTableColumn(
+              DataTableColumn<ProductVariantPricing>(
                 labelKey: SalesUnitsKeys.tabVariants,
                 priority: DataTableColumnPriority.primary,
                 flex: 2,
@@ -93,7 +94,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
                   '${row.colorName ?? ''} · ${row.sizeName ?? ''}\n${row.sku}',
                 ),
               ),
-              DataTableColumn(
+              DataTableColumn<ProductVariantPricing>(
                 labelKey: SalesUnitsKeys.availableQtyColumn,
                 numeric: true,
                 cellBuilder: (context, row) =>
@@ -104,6 +105,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
             rowId: (row) => row.variantId,
             loading: state.loading,
             emptyState: const AppEmptyState(
+              icon: AppIcons.info,
               titleKey: SalesUnitsKeys.tabQuantity,
               descriptionKey: SalesUnitsKeys.readOnlyTabNotice,
             ),
