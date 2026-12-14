@@ -62,7 +62,6 @@ class ProductSalesUnitsSummaryActions {
     final controller = scope.salesUnitsViewController;
     if (controller != null) {
       updateFilter(controller);
-      if (!controller.state.showFilters) controller.toggleFilters();
     }
     scope.navigateTo(ProductDetailsSalesTabsMapper.locationForTab(tab));
   }
