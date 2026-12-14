@@ -146,8 +146,11 @@ gates; exchange-rate entry is included in this combined integration, with its re
 - The price-list query filters merged_into_id IS NULL at the PostgREST query boundary, so pagination and count are computed over visible, unmerged rows.
 - Price-list UI labels the field as display currency, explains that it does not rewrite the currency of an existing manual price, and no longer blocks changing it because price/rule references exist. This matches the already-applied PR11 trigger, which permits changes to an active currency only.
 
+**Implemented after the initial batch-C note:**
+- Added the get_product_pricing_detail client contract, mapped its effective/manual/original currency, entry source and fixed_non_base fields, and merged them into selected product rows. Fixed non-base prices show a warning with the original amount and currency identifier.
+- The RPC is not present in the repository's exported PR01–PR11 migration files or backend documentation. Its live availability could not be verified through repository access. If absent, the backend must add/document it; no migration or Supabase write was performed.
+
 **Not yet implemented in this batch:**
-- Merge get_product_pricing_detail into product pricing data and display fixed non-base original amount/currency.
 - Product rule assignment diagnostics and add/remove direct-target actions.
 - Pricing alerts tab and per-variant alerts.
 - Unified rule/price statuses and ERP16/ERP22 handling across all new flows.
