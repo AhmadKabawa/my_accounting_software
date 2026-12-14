@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -78,11 +77,11 @@ Widget _card(BuildContext context, PriceRule row) => Column(
     AppText.raw(_scopeSummary(context, row)),
     if (row.targetsSummary.isNotEmpty) AppText.raw(row.targetsSummary.entries.map((entry) => '${entry.value} ${_targetLabel(context, entry.key)}').join(' · ')),
     AppText.raw(row.priceListIds.isEmpty ? PricingKeys.notAvailable.tr(context: context) : row.priceListIds.join(', ')),
-    AppStatusBadge(isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
+    AppBadge(label: _statusKey(row.status)),
   ],
 );
 
-String _targetLabel(BuildContext context, String type) => switch (type) {
+AppKey _statusKey(String status) => switch (status) {\n  'draft' => PricingKeys.ruleDraft,\n  'active' => PricingKeys.active,\n  _ => PricingKeys.inactive,\n};\n\nString _targetLabel(BuildContext context, String type) => switch (type) {
   'product' => PricingKeys.ruleProducts.tr(context: context),
   'category' => PricingKeys.ruleCategories.tr(context: context),
   'tag' => PricingKeys.ruleTags.tr(context: context),
