@@ -138,7 +138,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
             id: int.parse(row['id'].toString()),
             label: (row['name'] ?? row['code'] ?? '').toString(),
             code: (row['code'] ?? row['model_code'] ?? row['slug'])?.toString(),
-            isActive: row['is_active'] as bool? ?? true,
+            isActive: row['is_active'] as bool? ?? (row['status'] == null || row['status'] == 'active'),
             roundingIncrement: (row['currencies'] as Map<String, dynamic>?)?['rounding_increment']?.toString(),
             decimalPlaces: int.tryParse(((row['currencies'] as Map<String, dynamic>?)?['decimal_places'] ?? '').toString()),
           )).toList()),

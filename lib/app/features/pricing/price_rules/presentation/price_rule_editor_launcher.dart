@@ -18,6 +18,7 @@ Future<int?> showPriceRuleEditor(
   int? priceListId,
   int? suggestedPriority,
 }) async {
+  // TODO(pricing-v2-b): restore product-level assignment against the aggregate RPC model.
   if (productId != null) {
     MessageViewWidgets.showMessage(
       context,
