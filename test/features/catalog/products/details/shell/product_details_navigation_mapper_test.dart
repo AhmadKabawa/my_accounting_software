@@ -71,7 +71,6 @@ void main() {
       ]);
     });
 
-
     test('maps all unified Sales Units tabs to canonical routes', () {
       const tabs = [
         SalesUnitsTab.summary,
@@ -188,7 +187,6 @@ void main() {
         ProductStageGroup.attributes,
       );
     });
-
 
     test('sales summary and quantity routes resolve their own stage groups', () {
       final blocks = [
