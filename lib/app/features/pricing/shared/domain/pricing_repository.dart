@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/contracts/pricing/pricing_rule_target_actions.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/domain/price_list.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/domain/price_list_query.dart';
@@ -24,7 +25,7 @@ class PriceListDraft {
   final bool isActive;
 }
 
-abstract interface class PricingRepository {
+abstract interface class PricingRepository implements PricingRuleTargetActions {
   Future<Either<Failure, PagedResult<PriceList>>> getPriceLists(PriceListQuery query);
   Future<Either<Failure, PriceList>> savePriceList({int? id, required PriceListDraft draft});
   Future<Either<Failure, Unit>> setPriceListActive(int id, bool active);
@@ -39,6 +40,7 @@ abstract interface class PricingRepository {
   Future<Either<Failure, PricingRule>> savePricingRule(PricingRule rule);
   Future<Either<Failure, PricingRule>> setPricingRuleStatus(int id, String status);
   Future<Either<Failure, Unit>> deletePricingRuleV2(int id);
+  Future<Either<Failure, bool>> canRemoveProductTarget(int ruleId, int productId);
   Future<Either<Failure, Unit>> addRuleTarget(int ruleId, String targetType, int targetId);
   Future<Either<Failure, Unit>> removeRuleTarget(int ruleId, String targetType, int targetId);
   Future<Either<Failure, List<PricingRulePriceList>>> getActivePricingRuleLists();
