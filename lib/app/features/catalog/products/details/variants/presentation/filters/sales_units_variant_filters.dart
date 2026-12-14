@@ -65,7 +65,46 @@ abstract final class SalesUnitsVariantFilters {
       }
     }
     return true;
-  }).toList(growable: false);
+  }).toList();
+
+    final sizesById = {for (final size in state.sizes) size.id: size};
+    filtered.sort((a, b) {
+      for (final sort in query.sorts) {
+        final comparison = switch (sort.key) {
+          SalesUnitsSortKeys.draftsFirst =>
+            (a.isPersisted ? 1 : 0).compareTo(b.isPersisted ? 1 : 0),
+          SalesUnitsSortKeys.color =>
+            (a.colorName(state) ?? '').toLowerCase().compareTo(
+              (b.colorName(state) ?? '').toLowerCase(),
+            ),
+          SalesUnitsSortKeys.size => _compareSize(
+            sizesById[a.sizeId],
+            sizesById[b.sizeId],
+          ),
+          SalesUnitsSortKeys.sku =>
+            a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
+          SalesUnitsSortKeys.status =>
+            (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
+          _ => 0,
+        };
+        if (comparison != 0) {
+          return sort.ascending ? comparison : -comparison;
+        }
+      }
+      return 0;
+    });
+    return filtered;
+  }
+
+  static int _compareSize(VariantSizeOption? a, VariantSizeOption? b) {
+    if (a == null && b == null) return 0;
+    if (a == null) return 1;
+    if (b == null) return -1;
+    final order = a.sortOrder.compareTo(b.sortOrder);
+    return order != 0
+        ? order
+        : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  }
 
   static bool hasActiveFilters(SalesUnitsQuery query) =>
       query.search.isNotEmpty ||
