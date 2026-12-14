@@ -81,7 +81,11 @@ get priceRulesListConfig => CrudListConfig(
       deactivateConfirmationTitle: PricingKeys.deactivateTitle, deactivateConfirmationMessage: PricingKeys.deactivateMessage,
     ),
   ),
-  headerExtras: (_) => const [Align(alignment: AlignmentDirectional.centerStart, child: AppBadge(label: PricingKeys.ruleExperimental))],
+  headerExtras: (slot) => [
+    const Align(alignment: AlignmentDirectional.centerStart, child: AppBadge(label: PricingKeys.ruleExperimental)),
+    if (slot.state.result?.items.isNotEmpty == true && slot.state.result!.items.every((row) => row.isSystem))
+      const AppText(PricingKeys.ruleGeneralEmpty),
+  ],
   dataSection: buildPriceRulesDataSection,
 );
 

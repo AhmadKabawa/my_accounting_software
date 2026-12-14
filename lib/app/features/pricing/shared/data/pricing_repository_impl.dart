@@ -72,7 +72,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
           ApiSuccess(:final data) => Right(PagedResult(
             items: data.items.map(_priceRule).toList(), totalCount: data.totalCount,
             currentPage: data.currentPage, totalPages: data.totalPages)),
-          ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
+          ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
         };
       });
 
@@ -81,7 +81,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
     final result = await _remote.getPriceRuleDetail(id);
     return switch (result) {
       ApiSuccess(:final data) => Right(_priceRule(data)),
-      ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
+      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
     };
   });
 
@@ -156,6 +156,12 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       });
 
   Failure _writeFailure(AppException exception) {
+    if (exception is ApiException && exception.errorCode == 'ERP16') {
+      return const PermissionFailure(messageKey: PricingKeys.rulePermissionDenied);
+    }
+    if (exception is ApiException && exception.errorCode == 'ERP22') {
+      return PricingRuleServerFailure(exception.message);
+    }
     if (exception is ApiException && exception.errorCode == '23505') {
       return const PricingDuplicateFailure();
     }
