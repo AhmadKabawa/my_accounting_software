@@ -198,6 +198,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
                   modelPrice: null,
                   showCostsOnly: true,
                   salesUnitsController: widget.scope.salesUnitsViewController,
+                  scope: widget.scope,
                 ),
               ],
             ),
