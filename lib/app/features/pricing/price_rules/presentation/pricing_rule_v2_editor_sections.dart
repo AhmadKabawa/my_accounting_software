@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -141,22 +141,50 @@ class _PricingRuleV2TargetsSectionState extends State<PricingRuleV2TargetsSectio
       const AppText(PricingKeys.ruleTargetsOr),
       for (final type in PricingRuleV2TargetsSection.types) ...[
         AppText(_label(type)),
-        AppEntityPicker<int>(
-          selectionMode: AppEntitySelectionMode.multi,
+        AppEntityPickerAdapter<int>(
           label: _label(type).tr(context: context),
           options: _targetOptions(type),
-          selected: (widget.selected[type] ?? const <int>{}).toList(),
+          selected: const [],
           enabled: !widget.readOnly,
           readOnly: widget.readOnly,
           isLoading: _loading[type] ?? false,
           loadError: _errors[type],
           onRetry: () => _search(type, _queries[type] ?? ''),
-          onSearchChanged: widget.readOnly ? null : (query) => _search(type, query),
-          onChanged: (values) => widget.onChanged(type, values.toSet()),
+          onQueryChanged: (query, filters, sortId, direction) => _search(type, query),
+          onChanged: (values) {
+            if (values.isEmpty) return;
+            widget.onChanged(type, {...(widget.selected[type] ?? <int>{}), values.first});
+          },
         ),
+        _selectedChips(type),
       ],
     ],
   );
+
+
+  Widget _selectedChips(String type) {
+    final options = _targetOptions(type);
+    final selected = widget.selected[type] ?? const <int>{};
+    if (selected.isEmpty) return const SizedBox.shrink();
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: selected.map((id) {
+        final option = options.where((item) => item.value == id).firstOrNull;
+        final isActive = option?.isActive ?? true;
+        return InputChip(
+          label: Row(mainAxisSize: MainAxisSize.min, children: [
+            AppText.raw(option?.label ?? id.toString()),
+            if (!isActive) const AppBadge(label: PricingKeys.ruleInactiveTarget),
+          ]),
+          onDeleted: widget.readOnly ? null : () {
+            final next = {...selected}..remove(id);
+            widget.onChanged(type, next);
+          },
+        );
+      }).toList(),
+    );
+  }
 
   List<AppEntityOption<int>> _targetOptions(String type) {
     final options = (_options[type] ?? []).map((item) => AppEntityOption<int>(
