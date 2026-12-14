@@ -6,12 +6,12 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
     if (controller == null) {
       return _buildForQuery(context, const SalesUnitsQuery(), null, null);
     }
-    return BlocBuilder<SalesUnitsViewController, SalesUnitsViewState>(
-      bloc: controller,
-      builder: (context, viewState) => _buildForQuery(
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) => _buildForQuery(
         context,
-        viewState.query,
-        viewState.viewMode,
+        controller.state.query,
+        controller.state.viewMode,
         controller,
       ),
     );
