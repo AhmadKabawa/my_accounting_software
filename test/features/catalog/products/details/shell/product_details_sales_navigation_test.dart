@@ -26,8 +26,8 @@ void main() {
         ),
       );
 
-      expect(find.byType(ChoiceChip), findsNWidgets(3));
-      await tester.tap(find.byType(ChoiceChip).at(1));
+      expect(find.byType(Tab), findsNWidgets(5));
+      await tester.tap(find.byType(Tab).at(3));
       await tester.pump();
 
       expect(
@@ -56,7 +56,8 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byType(ChoiceChip).last);
+      expect(find.byType(Tab), findsNWidgets(5));
+      await tester.tap(find.byType(Tab).at(2));
       await tester.pump();
       expect(selected, const ProductDetailsLocation(tab: ProductDetailsTab.pricing));
       expect(tester.takeException(), isNull);
