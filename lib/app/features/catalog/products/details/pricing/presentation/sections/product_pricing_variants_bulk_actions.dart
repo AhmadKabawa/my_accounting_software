@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+
+class ProductPricingVariantsBulkActions extends StatelessWidget {
+  const ProductPricingVariantsBulkActions({
+    super.key,
+    required this.state,
+    required this.cubit,
+    required this.rows,
+    required this.list,
+    required this.selectedIds,
+    this.controller,
+  });
+
+  final ProductPricingState state;
+  final ProductPricingCubit cubit;
+  final List<ProductVariantPricing> rows;
+  final ProductPricingPriceList list;
+  final Set<int> selectedIds;
+  final SalesUnitsViewController? controller;
+
+  @override
+  Widget build(BuildContext context) => BulkActionBar(
+    selectedCount: selectedIds.length,
+    hiddenSelectedCount: selectedIds.difference(
+      rows.map((row) => row.variantId).toSet(),
+    ).length,
+    onClear: () {
+      cubit.clearSelection();
+      controller?.setSelectedRowKeys(const {});
+    },
+    clearLabelKey: ProductPricingKeys.deselect,
+    pageSelectionState: rows.isNotEmpty && rows.every(
+      (row) => selectedIds.contains(row.variantId),
+    )
+        ? PageSelectionState.all
+        : rows.any((row) => selectedIds.contains(row.variantId))
+            ? PageSelectionState.partial
+            : PageSelectionState.none,
+    onSelectPage: (select) {
+      final next = Set<int>.from(selectedIds);
+      final visibleIds = rows.map((row) => row.variantId).toSet();
+      select ? next.addAll(visibleIds) : next.removeAll(visibleIds);
+      cubit.setSelectedVariantIds(next);
+      controller?.setSelectedRowKeys(
+        next.map((id) => id.toString()).toSet(),
+      );
+    },
+    actions: [
+      BulkAction(
+        labelKey: ProductPricingKeys.setSelectedPrice,
+        icon: AppIcons.edit,
+        permission: const Permission('pricing.manage'),
+        onRun: () => ProductPricingDialogs.editPrice(
+          context, selectedIds.toList(), rows, list,
+          state.currencyDecimalPlaces, state.currencyRoundingMethod,
+          state.currencyRoundingIncrement, state.exchangeRate,
+          state.exchangeRateIsPriceToBase,
+        ),
+      ),
+      BulkAction(
+        labelKey: ProductPricingKeys.clearAutomatic,
+        icon: AppIcons.restartAlt,
+        permission: const Permission('pricing.manage'),
+        onRun: () => ProductPricingDialogs.clearAutomatic(
+          context, selectedIds.toList(), rows,
+        ),
+      ),
+    ],
+  );
+
+}
