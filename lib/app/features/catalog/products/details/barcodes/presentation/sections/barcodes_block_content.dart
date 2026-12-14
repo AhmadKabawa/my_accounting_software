@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/filters/sales_units_barcode_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_matrix_binding.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_section_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_content.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variants_list_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_bulk_action_bar.dart';
@@ -184,19 +183,13 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
             },
           ),
         ],
-        if (showMatrix && _showMatrix) ...[
-          SizedBox(height: context.ui.spacing.sm),
-          BarcodeMatrixPanel(
+        if (showMatrix && _showMatrix)
+          BarcodeMatrixContent(
             section: section,
             readOnly: widget.readOnly,
             noColorLabel: ProductBarcodesKeys.noColorAxis.tr(context: context),
             noSizeLabel: ProductBarcodesKeys.noSizeAxis.tr(context: context),
-          ),
-          SizedBox(height: context.ui.spacing.md),
-          BarcodeAdvancedPanel(
-            section: section,
             advancedVariantId: widget.advancedVariantId,
-            readOnly: widget.readOnly,
             barcodeTypes: widget.barcodeTypes,
             controllerFor: widget.controllerFor,
             barcodeTypeFor: widget.barcodeTypeFor,
@@ -207,11 +200,14 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
             onGenerateInternal: widget.onGenerateInternal,
             errorsByVariant: widget.errorsByVariant,
             onAdvancedVariantChanged: widget.onAdvancedVariantChanged,
-          ),
-          BarcodeVariantCards(
+            inactiveVariants: inactiveVariants,
+          )
+        else
+          BarcodeVariantsListContent(
+            searchController: _searchController,
+            variants: listVariants,
             section: section,
-            variants: inactiveVariants,
-            readOnly: true,
+            readOnly: widget.readOnly,
             barcodeTypes: widget.barcodeTypes,
             controllerFor: widget.controllerFor,
             barcodeTypeFor: widget.barcodeTypeFor,
@@ -221,40 +217,16 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
             onAddFactory: widget.onAddFactory,
             onGenerateInternal: widget.onGenerateInternal,
             errorsByVariant: widget.errorsByVariant,
+            selectionMode: selectionMode,
+            selectedVariantIds: selectedIds,
+            onSelectionChanged: (id) {
+              final next = Set<String>.from(selectedKeys);
+              final key = 'id:$id';
+              next.contains(key) ? next.remove(key) : next.add(key);
+              controller?.setSelectedRowKeys(next);
+            },
+            onSearchChanged: (_) => setState(() {}),
           ),
-        ] else ...[
-          SizedBox(height: context.ui.spacing.sm),
-          AppTextField(
-            controller: _searchController,
-            labelKey: ProductBarcodesKeys.searchVariants,
-            onChanged: (_) => setState(() {}),
-          ),
-          if (listVariants.isEmpty)
-            const AppText(ProductBarcodesKeys.noSearchResults)
-          else
-            BarcodeVariantCards(
-              section: section,
-              variants: listVariants,
-              readOnly: widget.readOnly,
-              barcodeTypes: widget.barcodeTypes,
-              controllerFor: widget.controllerFor,
-              barcodeTypeFor: widget.barcodeTypeFor,
-              isManualType: widget.isManualType,
-              onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
-              onBarcodeChanged: widget.onBarcodeChanged,
-              onAddFactory: widget.onAddFactory,
-              onGenerateInternal: widget.onGenerateInternal,
-              errorsByVariant: widget.errorsByVariant,
-              selectionMode: selectionMode,
-              selectedVariantIds: selectedIds,
-              onSelectionChanged: (id) {
-                final next = Set<String>.from(selectedKeys);
-                final key = 'id:$id';
-                next.contains(key) ? next.remove(key) : next.add(key);
-                controller?.setSelectedRowKeys(next);
-              },
-            ),
-        ],
       ],
     );
   }
