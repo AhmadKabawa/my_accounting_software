@@ -10,11 +10,13 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 Future<void> showProductSalesUnitsVariantQuickAddDialog(
   BuildContext context, {
   required VariantsSectionCubit cubit,
-}) => showAppFormDialog<bool>(
-  context,
-  (_) => _ProductSalesUnitsVariantQuickAddForm(cubit: cubit),
-  sheetOnTablet: true,
-);
+}) async {
+  await showAppFormDialog<bool>(
+    context,
+    (_) => _ProductSalesUnitsVariantQuickAddForm(cubit: cubit),
+    sheetOnTablet: true,
+  );
+}
 
 class _ProductSalesUnitsVariantQuickAddForm extends StatefulWidget {
   const _ProductSalesUnitsVariantQuickAddForm({required this.cubit});
