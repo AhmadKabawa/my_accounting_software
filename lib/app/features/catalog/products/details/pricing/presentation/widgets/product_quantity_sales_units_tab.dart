@@ -3,6 +3,7 @@ import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -16,6 +17,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_matrix_view.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
@@ -28,12 +30,16 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
     required this.state,
     required this.canViewInventory,
     required this.onRetry,
+    this.colorNamesByKey = const {},
+    this.sizeNamesById = const {},
   });
 
   final SalesUnitsViewController controller;
   final ProductPricingState state;
   final bool canViewInventory;
   final VoidCallback onRetry;
+  final Map<String, String> colorNamesByKey;
+  final Map<int, String> sizeNamesById;
 
   int _compareQuantity(String? a, String? b) {
     final left = Decimal.tryParse(a ?? '');
@@ -67,6 +73,14 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         final searchable =
             '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
         if (!searchable.contains(search)) return false;
+        if (query.colorKey != null &&
+            row.colorName != colorNamesByKey[query.colorKey]) {
+          return false;
+        }
+        if (query.sizeId != null &&
+            row.sizeName != sizeNamesById[query.sizeId]) {
+          return false;
+        }
         if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
           return false;
         }
@@ -160,6 +174,22 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           ],
           const AppText(SalesUnitsKeys.readOnlyTabNotice),
           SizedBox(height: context.ui.spacing.sm),
+          if (rows.isNotEmpty) ...[
+            AppCollapsible(
+              header: const AppText(
+                SalesUnitsKeys.viewMatrix,
+                type: AppTextType.titleSmall,
+              ),
+              initiallyExpanded: true,
+              child: ProductQuantityMatrixView(
+                rows: rows,
+                unavailableLabel: ProductPricingKeys.notAvailable.tr(
+                  context: context,
+                ),
+              ),
+            ),
+            SizedBox(height: context.ui.spacing.md),
+          ],
           AppDataView<ProductVariantPricing>(
             mode: controller.state.viewMode ?? AppViewMode.table,
             cardBuilder: buildQuantityCard,
