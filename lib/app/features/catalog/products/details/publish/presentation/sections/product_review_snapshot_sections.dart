@@ -11,6 +11,8 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_lifecycle_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
 class ProductReviewSnapshotSections extends StatelessWidget {
   const ProductReviewSnapshotSections({
@@ -121,7 +123,7 @@ class ProductReviewSnapshotSections extends StatelessWidget {
                                     variant: AppButtonVariant.secondary,
                                     onPressed: scope.onNavigate == null
                                         ? null
-                                        : () => scope.navigateTo(item.target!),
+                                        : () => _navigateToItem(scope, item),
                                   ),
                                 ],
                               ],
@@ -141,7 +143,7 @@ class ProductReviewSnapshotSections extends StatelessWidget {
                     variant: AppButtonVariant.secondary,
                     onPressed: scope.onNavigate == null
                         ? null
-                        : () => scope.navigateTo(const ProductDetailsLocation(tab: ProductDetailsTab.pricing)),
+                        : () => _navigateToPricing(scope, snapshot.advisoryGaps),
                   ),
                   context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
                 ],
@@ -187,4 +189,38 @@ class ProductReviewSnapshotSections extends StatelessWidget {
       
     ],
   );
+  void _navigateToItem(ProductDetailsScope scope, ReviewItem item) {
+    final controller = scope.salesUnitsViewController;
+    if (controller != null) {
+      if (item.code == 'variants_without_barcode') {
+        controller.setBarcodePresenceFilter(
+          SalesUnitsBarcodePresenceFilter.missingOnly,
+        );
+      } else if (item.code == 'variants_without_price') {
+        controller.setPriceIssueFilter(
+          SalesUnitsPriceIssueFilter.missingPrice,
+        );
+      }
+      if (!controller.state.showFilters) controller.toggleFilters();
+    }
+    scope.navigateTo(item.target!);
+  }
+
+  void _navigateToPricing(
+    ProductDetailsScope scope,
+    List<String> advisoryGaps,
+  ) {
+    final controller = scope.salesUnitsViewController;
+    if (controller != null) {
+      controller.setPriceIssueFilter(
+        advisoryGaps.contains('variants_without_price')
+            ? SalesUnitsPriceIssueFilter.missingPrice
+            : SalesUnitsPriceIssueFilter.missingCost,
+      );
+      if (!controller.state.showFilters) controller.toggleFilters();
+    }
+    scope.navigateTo(
+      const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
+    );
+  }
 }
