@@ -15,7 +15,7 @@ abstract final class SalesUnitsVariantFilters {
     if (query.status == SalesUnitsStatusFilter.inactive && row.isActive) {
       return false;
     }
-    if (query.variantRecord == SalesUnitsVariantRecordFilter.drafts &&
+    if (query.variantRecord == SalesUnitsVariantRecordFilter.draft &&
         row.isPersisted) {
       return false;
     }
