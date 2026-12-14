@@ -12,6 +12,19 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
 void main() {
+  test('preserves size sort_order from the shared size preview', () async {
+    final fixture = await _Fixture.create();
+    fixture.hub.publish(
+      SizesPreviewSlice([
+        {'size_id': 10, 'name': 'Small', 'code': 'S', 'sort_order': 17},
+      ]),
+    );
+    await pumpEventQueue();
+
+    expect(fixture.cubit.state.sizes.single.sortOrder, 17);
+    await fixture.close();
+  });
+
   test('creates explicit color/size rows with per-row generated SKU', () async {
     final fixture = await _Fixture.create();
     final cubit = fixture.cubit;
