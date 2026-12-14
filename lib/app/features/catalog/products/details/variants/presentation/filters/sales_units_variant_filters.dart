@@ -8,64 +8,65 @@ abstract final class SalesUnitsVariantFilters {
     List<VariantDraft> rows,
     VariantsSectionState state,
     SalesUnitsQuery query,
-  ) => rows.where((row) {
-    if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
-      return false;
-    }
-    if (query.status == SalesUnitsStatusFilter.inactive && row.isActive) {
-      return false;
-    }
-    if (query.variantRecord == SalesUnitsVariantRecordFilter.draft &&
-        row.isPersisted) {
-      return false;
-    }
-    if (query.variantRecord == SalesUnitsVariantRecordFilter.saved &&
-        !row.isPersisted) {
-      return false;
-    }
-    if (query.sizeId != null && row.sizeId != query.sizeId) return false;
-    if (query.colorKey != null) {
-      final selected = state.colors
-          .where((color) => color.key == query.colorKey)
-          .toList(growable: false);
-      if (selected.isNotEmpty) {
-        final color = selected.first;
-        if (color.id != null && row.productColorId != color.id) return false;
-        if (color.tempId != null &&
-            row.productColorTempId != color.tempId) {
-          return false;
-        }
-      } else {
-        final colorId = int.tryParse(query.colorKey!.split(':').last);
-        if (colorId != null && row.productColorId != colorId) return false;
-        if (colorId == null &&
-            (row.colorName(state) ?? '').toLowerCase() !=
-                query.colorKey!.toLowerCase()) {
-          return false;
-        }
-      }
-    }
-    if (query.brokenReferenceOnly) {
-      final brokenColor =
-          row.productColorId != null && row.colorName(state) == null;
-      final brokenSize = row.sizeId != null && row.sizeName(state) == null;
-      if (!brokenColor && !brokenSize) return false;
-    }
-    final search = query.search.trim().toLowerCase();
-    if (search.isNotEmpty) {
-      final values = [
-        row.sku,
-        row.variantName,
-        row.colorName(state) ?? '',
-        row.sizeName(state) ?? '',
-        row.unitLabel(state) ?? '',
-      ];
-      if (!values.any((value) => value.toLowerCase().contains(search))) {
+  ) {
+    final filtered = rows.where((row) {
+      if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
         return false;
       }
-    }
-    return true;
-  }).toList();
+      if (query.status == SalesUnitsStatusFilter.inactive && row.isActive) {
+        return false;
+      }
+      if (query.variantRecord == SalesUnitsVariantRecordFilter.draft &&
+          row.isPersisted) {
+        return false;
+      }
+      if (query.variantRecord == SalesUnitsVariantRecordFilter.saved &&
+          !row.isPersisted) {
+        return false;
+      }
+      if (query.sizeId != null && row.sizeId != query.sizeId) return false;
+      if (query.colorKey != null) {
+        final selected = state.colors
+            .where((color) => color.key == query.colorKey)
+            .toList(growable: false);
+        if (selected.isNotEmpty) {
+          final color = selected.first;
+          if (color.id != null && row.productColorId != color.id) return false;
+          if (color.tempId != null &&
+              row.productColorTempId != color.tempId) {
+            return false;
+          }
+        } else {
+          final colorId = int.tryParse(query.colorKey!.split(':').last);
+          if (colorId != null && row.productColorId != colorId) return false;
+          if (colorId == null &&
+              (row.colorName(state) ?? '').toLowerCase() !=
+                  query.colorKey!.toLowerCase()) {
+            return false;
+          }
+        }
+      }
+      if (query.brokenReferenceOnly) {
+        final brokenColor =
+            row.productColorId != null && row.colorName(state) == null;
+        final brokenSize = row.sizeId != null && row.sizeName(state) == null;
+        if (!brokenColor && !brokenSize) return false;
+      }
+      final search = query.search.trim().toLowerCase();
+      if (search.isNotEmpty) {
+        final values = [
+          row.sku,
+          row.variantName,
+          row.colorName(state) ?? '',
+          row.sizeName(state) ?? '',
+          row.unitLabel(state) ?? '',
+        ];
+        if (!values.any((value) => value.toLowerCase().contains(search))) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
 
     final sizesById = {for (final size in state.sizes) size.id: size};
     filtered.sort((a, b) {
