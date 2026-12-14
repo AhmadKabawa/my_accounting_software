@@ -12,8 +12,76 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
-import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
-import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_editor_launcher.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+
+
+class _DirectProductTargetButton extends StatefulWidget {
+  const _DirectProductTargetButton({required this.ruleId, required this.productId, required this.hasDirectTarget, required this.onChanged});
+  final int ruleId, productId;
+  final bool hasDirectTarget;
+  final Future<void> Function() onChanged;
+  @override
+  State<_DirectProductTargetButton> createState() => _DirectProductTargetButtonState();
+}
+
+class _DirectProductTargetButtonState extends State<_DirectProductTargetButton> {
+  bool _busy = false;
+
+  Future<void> _run() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final repository = sl<PricingRepository>();
+      if (widget.hasDirectTarget) {
+        final detail = await repository.getPricingRule(widget.ruleId);
+        if (!mounted) return;
+        final allowed = detail.fold<bool>((failure) {
+          _showFailure(failure.messageKey.tr(context: context));
+          return false;
+        }, (rule) {
+          if (rule.isSystem) {
+            _showFailure(ProductPricingKeys.directTargetSystemBlocked.tr(context: context));
+            return false;
+          }
+          if (rule.targets.length <= 1) {
+            _showFailure(ProductPricingKeys.directTargetLastBlocked.tr(context: context));
+            return false;
+          }
+          return rule.targets.any((target) => target.targetType == 'product' && target.targetId == widget.productId);
+        });
+        if (!allowed || !mounted) return;
+        final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+          content: Text(ProductPricingKeys.directTargetConfirm.tr(context: dialogContext)),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(PricingKeys.cancel.tr(context: dialogContext))),
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(PricingKeys.delete.tr(context: dialogContext))),
+          ],
+        ));
+        if (confirmed != true || !mounted) return;
+      }
+      final result = widget.hasDirectTarget
+          ? await repository.removeRuleTarget(widget.ruleId, 'product', widget.productId)
+          : await repository.addRuleTarget(widget.ruleId, 'product', widget.productId);
+      if (!mounted) return;
+      await result.fold<Future<void>>(
+        (failure) async => _showFailure(failure.messageKey.tr(context: context)),
+        (_) async => widget.onChanged(),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _showFailure(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+
+  @override
+  Widget build(BuildContext context) => AppButton(
+    widget.hasDirectTarget ? ProductPricingKeys.directTargetRemove : ProductPricingKeys.directTargetAdd,
+    variant: AppButtonVariant.secondary,
+    onPressed: _busy ? null : _run,
+  );
+}
 
 class ProductPricingRulesSection extends StatelessWidget {
   const ProductPricingRulesSection({
@@ -72,18 +140,12 @@ class ProductPricingRulesSection extends StatelessWidget {
                 if (state.ruleAssignments.any((item) => item.ruleId == rule.ruleId)) ...[
                   ..._assignmentDetails(context, state.ruleAssignments.firstWhere((item) => item.ruleId == rule.ruleId)),
                   if (canManage && !state.ruleAssignments.firstWhere((item) => item.ruleId == rule.ruleId).isSystem)
-                    AppButton(ProductPricingKeys.manageDirectTarget, variant: AppButtonVariant.secondary,
-                      onPressed: state.saving || state.ruleAssignmentsUnavailable ? null : () async {
-                        final saved = await showPriceRuleEditor(context, item: PriceRule(
-                          id: rule.ruleId, name: rule.ruleName, code: '',
-                          calculationMethod: rule.method, percentage: rule.percentage,
-                          costBasis: 'last_purchase', priority: rule.priority, isActive: true,
-                          productTypeId: null, categoryId: null, brandId: null, productId: null,
-                          priceListId: null, priceListName: null, targetCurrencyId: null,
-                          targetCurrencyCode: null, scopeLabels: const [],
-                        ));
-                        if (saved != null && context.mounted) await cubit.reloadAndCheckRule(saved);
-                      }),
+                    _DirectProductTargetButton(
+                      ruleId: rule.ruleId,
+                      productId: productId,
+                      hasDirectTarget: state.ruleAssignments.firstWhere((item) => item.ruleId == rule.ruleId).hasDirectTarget,
+                      onChanged: () => cubit.reloadAndCheckRule(rule.ruleId),
+                    ),
                 ],
               ],
             ),

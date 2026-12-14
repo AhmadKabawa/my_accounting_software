@@ -256,6 +256,14 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
   });
 
   @override
+  Future<Either<Failure, Unit>> addRuleTarget(int ruleId, String targetType, int targetId) =>
+      _unit(() => _remote.addRuleTarget(ruleId, targetType, targetId));
+
+  @override
+  Future<Either<Failure, Unit>> removeRuleTarget(int ruleId, String targetType, int targetId) =>
+      _unit(() => _remote.removeRuleTarget(ruleId, targetType, targetId));
+
+  @override
   Future<Either<Failure, List<PricingRulePriceList>>> getActivePricingRuleLists() => execute(() async {
     final result = await _remote.getActivePricingRuleLists();
     return switch (result) {

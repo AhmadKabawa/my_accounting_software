@@ -39,5 +39,7 @@ abstract interface class PricingRepository {
   Future<Either<Failure, PricingRule>> savePricingRule(PricingRule rule);
   Future<Either<Failure, PricingRule>> setPricingRuleStatus(int id, String status);
   Future<Either<Failure, Unit>> deletePricingRuleV2(int id);
+  Future<Either<Failure, Unit>> addRuleTarget(int ruleId, String targetType, int targetId);
+  Future<Either<Failure, Unit>> removeRuleTarget(int ruleId, String targetType, int targetId);
   Future<Either<Failure, List<PricingRulePriceList>>> getActivePricingRuleLists();
 }
