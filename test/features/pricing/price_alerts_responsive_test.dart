@@ -4,8 +4,9 @@ import 'package:accounting_software/app/features/pricing/price_alerts/presentati
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_ui_status.dart';
 
 void main() {
-  testWidgets('pricing alerts list remains RTL-safe at supported widths', (tester) async {
-    for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+  testWidgets('pricing alerts list remains RTL-safe and responsive at supported widths', (tester) async {
+    for (final entry in [(360.0, 1), (600.0, 1), (900.0, 2), (1200.0, 3)]) {
+      final width = entry.$1;
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = Size(width, 900);
       await tester.pumpWidget(MaterialApp(
@@ -19,19 +20,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: 'width $width');
       expect(find.text('SKU-3'), findsOneWidget);
+      final grid = tester.widget<GridView>(find.byType(GridView));
+      final delegate = grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+      expect(delegate.crossAxisCount, entry.$2);
     }
-    tester.view.resetPhysicalSize();
-    tester.view.resetDevicePixelRatio();
-  });
-
-  testWidgets('alerts render in a single column below tablet width', (tester) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(600, 900);
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: PriceAlertsList(
-      alerts: [], productNames: {}, visibleCount: 0,
-    ))));
-    await tester.pumpAndSettle();
-    expect(find.text('No alerts for the selected price list.'), findsNothing);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });

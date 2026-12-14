@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/error/failures/permission_failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -91,7 +90,7 @@ class PriceAlertsList extends StatelessWidget {
     if (alerts.isEmpty) return const Center(child: AppText(PricingKeys.alertsEmpty));
     return LayoutBuilder(builder: (context, constraints) {
       final columns = constraints.maxWidth >= 1200 ? 3 : constraints.maxWidth >= 900 ? 2 : 1;
-      final count = math.min(visibleCount, alerts.length);
+      final count = math.min(visibleCount, alerts.length).toInt();
       return GridView.builder(
         padding: const EdgeInsets.all(12),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -244,7 +243,7 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
       Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const AppText(PricingKeys.titleAlerts, type: AppTextType.titleLarge),
+          const AppText(PricingKeys.titleAlerts, type: AppTextType.titleMedium),
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
             value: _selectedListId,
@@ -264,7 +263,7 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
           TextButton(onPressed: _selectedListId == null ? _loadLists : () => _loadAlerts(_selectedListId!), child: const AppText(PricingKeys.retry)),
         ]))),
       if (!_loadingLists && !_loadingAlerts && _failure == null && _lists.isEmpty)
-        const Expanded(child: Center(child: AppText(PricingKeys.noActivePriceLists))),
+        const Expanded(child: Center(child: AppText(PricingKeys.listEmpty))),
       if (!_loadingLists && !_loadingAlerts && _failure == null && _lists.isNotEmpty)
         Expanded(child: PriceAlertsList(alerts: _alerts, productNames: _productNames,
           visibleCount: _visibleCount, onLoadMore: _visibleCount < _alerts.length ? _loadMore : null)),
