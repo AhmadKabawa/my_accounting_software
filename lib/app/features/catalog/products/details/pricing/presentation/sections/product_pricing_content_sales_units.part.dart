@@ -31,6 +31,8 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
         });
       }
     }
+    final colorNamesByKey = SalesUnitsVariantLabels.colors(widget.scope);
+    final sizeNamesById = SalesUnitsVariantLabels.sizes(widget.scope);
     final visibleState = query == null
         ? state
         : state.copyWith(
@@ -38,6 +40,8 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
               state.variants,
               query: query,
               canViewCosts: canViewCosts,
+              colorNamesByKey: colorNamesByKey,
+              sizeNamesById: sizeNamesById,
             ),
           );
     if (state.loading && state.priceLists.isEmpty) {
