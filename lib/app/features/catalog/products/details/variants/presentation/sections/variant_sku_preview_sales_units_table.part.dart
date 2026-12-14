@@ -32,7 +32,9 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                 labelKey: SalesUnitsKeys.bulkActivate,
                 icon: AppIcons.restore,
                 permission: const Permission('catalog.manage'),
-                onRun: () async => widget.cubit.setActiveVariants(selectedIds, true),
+                onRun: () async {
+                  widget.cubit.setActiveVariants(selectedIds, true);
+                },
               ),
               BulkAction(
                 labelKey: SalesUnitsKeys.bulkDeactivate,
@@ -46,7 +48,9 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                   severity: ConfirmDialogSeverity.warning,
                   impactKeys: [SalesUnitsKeys.confirmBulkDeactivateImpact],
                 ),
-                onRun: () async => widget.cubit.setActiveVariants(selectedIds, false),
+                onRun: () async {
+                  widget.cubit.setActiveVariants(selectedIds, false);
+                },
               ),
             ],
           ),
