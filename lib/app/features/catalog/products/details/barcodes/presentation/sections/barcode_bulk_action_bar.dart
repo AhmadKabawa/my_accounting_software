@@ -25,6 +25,10 @@ class BarcodeBulkActionBar extends StatelessWidget {
   final Set<int> selectedIds;
   final List<ProductBarcodeVariant> visibleVariants;
 
+  List<ProductBarcodeVariant> get selectableVariants => visibleVariants
+      .where((variant) => variant.isActive)
+      .toList(growable: false);
+
   @override
   Widget build(BuildContext context) => BulkActionBar(
     selectedCount: selectedIds.length,
@@ -32,17 +36,15 @@ class BarcodeBulkActionBar extends StatelessWidget {
       visibleVariants.map((variant) => 'id:${variant.id}').toSet(),
     ).length,
     onClear: () => controller.setSelectedRowKeys(const {}),
-    pageSelectionState: visibleVariants.isNotEmpty && visibleVariants
-            .where((variant) => variant.isActive)
+    pageSelectionState: selectableVariants.isNotEmpty && selectableVariants
             .every((variant) => selectedIds.contains(variant.id))
         ? PageSelectionState.all
-        : visibleVariants.any((variant) => selectedIds.contains(variant.id))
+        : selectableVariants.any((variant) => selectedIds.contains(variant.id))
             ? PageSelectionState.partial
             : PageSelectionState.none,
     onSelectPage: (select) {
       final next = Set<String>.from(selectedKeys);
-      final visible = visibleVariants
-          .where((variant) => variant.isActive)
+      final visible = selectableVariants
           .map((variant) => 'id:${variant.id}')
           .toSet();
       select ? next.addAll(visible) : next.removeAll(visible);
