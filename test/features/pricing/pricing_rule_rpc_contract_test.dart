@@ -3,7 +3,6 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/shared/data/pricing_remote_data_source.dart';
 import 'package:accounting_software/app/features/pricing/shared/data/pricing_repository_impl.dart';
-import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 
 class _Remote implements PricingRemoteDataSource {
   PricingRule? savedRule;
