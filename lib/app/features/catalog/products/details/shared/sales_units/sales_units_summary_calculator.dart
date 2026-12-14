@@ -30,16 +30,17 @@ class SalesUnitsSummaryReport {
   });
 
   final List<PriceListSummaryRow> priceListRows;
-  final int missingBarcodeCount;
+  final int? missingBarcodeCount;
   final int? missingCostCount;
   final int? belowCostCount;
-  final int noRateCount;
-  final int inactiveVariantsCount;
+  final int? noRateCount;
+  final int? inactiveVariantsCount;
 }
 
 abstract final class SalesUnitsSummaryCalculator {
   static SalesUnitsSummaryReport compute({
     required SalesUnitsSummaryRead source,
+    required bool canViewCatalog,
     required bool canViewCosts,
     required bool canViewPricing,
   }) {
@@ -52,9 +53,11 @@ abstract final class SalesUnitsSummaryCalculator {
       for (final entry in source.barcodeEntries)
         if (entry.isActive && entry.isPrimary) entry.variantId,
     };
-    final missingBarcodeCount = source.activePersistedVariantIds
-        .where((id) => !variantsWithPrimary.contains(id))
-        .length;
+    final missingBarcodeCount = canViewCatalog
+        ? source.activePersistedVariantIds
+            .where((id) => !variantsWithPrimary.contains(id))
+            .length
+        : null;
 
     final missingCostCount = canViewCosts
         ? source.activePricingRows.where(SalesUnitsPriceFilters.hasMissingCost).length
@@ -64,7 +67,7 @@ abstract final class SalesUnitsSummaryCalculator {
         : null;
     final noRateCount = canViewPricing
         ? source.activePricingRows.where(SalesUnitsPriceFilters.hasNoRate).length
-        : 0;
+        : null;
 
     return SalesUnitsSummaryReport(
       priceListRows: priceListRows,
@@ -72,7 +75,7 @@ abstract final class SalesUnitsSummaryCalculator {
       missingCostCount: missingCostCount,
       belowCostCount: belowCostCount,
       noRateCount: noRateCount,
-      inactiveVariantsCount: source.inactiveVariantsCount,
+      inactiveVariantsCount: canViewCatalog ? source.inactiveVariantsCount : null,
     );
   }
 
