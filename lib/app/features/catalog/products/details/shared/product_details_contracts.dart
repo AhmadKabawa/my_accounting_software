@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
@@ -607,6 +609,7 @@ class ProductDetailsScope {
     required this.registry,
     this.previewHub,
     this.events,
+    this.salesUnitsViewController,
   });
 
   factory ProductDetailsScope.fromAccess({
@@ -615,6 +618,7 @@ class ProductDetailsScope {
     required ProductDraftRegistry registry,
     ProductPreviewHub? previewHub,
     ProductDetailsEvents? events,
+    SalesUnitsViewController? salesUnitsViewController,
   }) {
     final canManage = accessCubit.can(const Permission('catalog.manage'));
     return ProductDetailsScope(
@@ -624,6 +628,7 @@ class ProductDetailsScope {
       registry: registry,
       previewHub: previewHub,
       events: events,
+      salesUnitsViewController: salesUnitsViewController,
     );
   }
 
@@ -633,6 +638,7 @@ class ProductDetailsScope {
   final ProductDraftRegistry registry;
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
+  final SalesUnitsViewController? salesUnitsViewController;
 
   /// Read-only replay access for lazily opened sections.
   T? Function<T extends ProductPreviewSlice>()? latestPreview;
@@ -662,6 +668,7 @@ class ProductDetailsScope {
 
   void dispose() {
     desktopSidePanel.dispose();
+    salesUnitsViewController?.dispose();
   }
 
   GlobalKey navigationTargetKey(String target) =>
