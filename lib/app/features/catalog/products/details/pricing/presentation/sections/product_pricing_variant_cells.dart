@@ -53,7 +53,7 @@ class ProductPricingVariantCells {
                         ),
         ),
       ),
-      if (row.fixedNonBase && row.originalAmount != null) ...[
+      if (row.fixedNonBase) ...[
         const AppBadge(
           label: ProductPricingKeys.fixedNonBaseWarning,
           tone: AppBadgeTone.warning,
@@ -62,7 +62,7 @@ class ProductPricingVariantCells {
         AppText.raw(ProductPricingKeys.originalPriceValue.tr(
           context: context,
           namedArgs: {
-            'amount': row.originalAmount!,
+            'amount': row.originalAmount ?? ProductPricingKeys.notAvailable.tr(context: context),
             'currency': row.originalCurrencyId == null
                 ? ProductPricingKeys.notAvailable.tr(context: context)
                 : state.currenciesById[row.originalCurrencyId]?.code ?? row.originalCurrencyId.toString(),

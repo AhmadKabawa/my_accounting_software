@@ -375,6 +375,12 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     final rowsWithDetails = selectedRows?.map((row) {
       final detail = detailByVariant[row.variantId];
       return detail == null ? row : row.copyWith(
+        sku: detail.sku,
+        effectivePrice: detail.effectivePrice,
+        effectiveCurrencyId: detail.effectiveCurrencyId,
+        priceSource: detail.priceSource,
+        manualPrice: detail.manualPrice,
+        manualPriceId: detail.manualPriceId,
         originalAmount: detail.originalAmount,
         originalCurrencyId: detail.originalCurrencyId,
         entrySource: detail.entrySource,
