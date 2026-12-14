@@ -47,6 +47,8 @@ enum SalesUnitsKeys implements AppKey {
   recordSaved(ar: 'محفوظ', en: 'Saved'),
   filterBrokenRef(ar: 'لون أو مقاس معطوب', en: 'Broken color or size'),
   sortDraftsFirst(ar: 'المسودات أولاً', en: 'Drafts first'),
+  selectRows(ar: 'تحديد', en: 'Select'),
+  finishSelection(ar: 'إنهاء التحديد', en: 'Finish selection'),
   addNewVariant(ar: 'متغير جديد', en: 'New variant'),
   variantDetails(ar: 'تفاصيل المتغير', en: 'Variant details'),
   closeDetails(ar: 'إغلاق التفاصيل', en: 'Close details'),
