@@ -41,122 +41,17 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           ),
           gap,
         ],
-        if (canManage || canManageCosts) ...[
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppSplitButton.raw(
-              SalesUnitsKeys.completePricesCount.tr(
-                context: context,
-                namedArgs: {'count': missingPriceCount.toString()},
-              ),
-              icon: AppIcons.add,
-              onPressed: canManage
-                  ? () => unawaited(
-                      showProductPricingComposer(
-                        context,
-                        variantIds: missingPriceIds,
-                      ),
-                    )
-                  : null,
-              menuTooltipKey: SalesUnitsKeys.pricingToolsMenu,
-              entries: [
-                if (widget.scope.canManage && !widget.scope.readOnly)
-                  AppMenuEntry(
-                    label: SalesUnitsKeys.menuNewVariant,
-                    icon: AppIcons.add,
-                    onSelected: () => widget.scope.navigateTo(
-                      const ProductDetailsLocation(
-                        tab: ProductDetailsTab.variants,
-                      ),
-                    ),
-                  ),
-                if (canManage)
-                  AppMenuEntry(
-                    label: SalesUnitsKeys.menuPrice,
-                    icon: AppIcons.sale,
-                    onSelected: () =>
-                        unawaited(showProductPricingComposer(context)),
-                  ),
-                if (widget.scope.canManage && !widget.scope.readOnly)
-                  AppMenuEntry(
-                    label: SalesUnitsKeys.menuFactoryBarcode,
-                    icon: AppIcons.scan,
-                    onSelected: () => widget.scope.navigateTo(
-                      const ProductDetailsLocation(
-                        tab: ProductDetailsTab.details,
-                        section: ProductDetailsSection.barcodes,
-                      ),
-                    ),
-                  ),
-                if (widget.scope.canManage && !widget.scope.readOnly)
-                  AppMenuEntry(
-                    label: SalesUnitsKeys.menuGenerateInternal,
-                    icon: AppIcons.check,
-                    onSelected: () {},
-                    onSelectedAsync: () async {
-                      await requestSalesUnitsInternalBarcodes(
-                        context,
-                        widget.scope,
-                      );
-                    },
-                  ),
-                if (canManage)
-                  AppMenuEntry(
-                    label: SalesUnitsKeys.pricingRulesTool,
-                    icon: AppIcons.info,
-                    onSelectedAsync: () async {
-                      final productId = widget.scope.productId;
-                      final priceListId = state.selectedPriceList?.id;
-                      if (productId == null || priceListId == null) return;
-                      await sl<ProductPriceRuleEditor>().show(
-                        context: context,
-                        productId: productId,
-                        priceListId: priceListId,
-                        suggestedPriority: suggestedPriority,
-                      );
-                    },
-                    onSelected: () {},
-                  ),
-                if (canManageCosts)
-                  AppMenuEntry(
-                    label: SalesUnitsKeys.menuMarketCost,
-                    icon: AppIcons.add,
-                    enabled: state.currenciesById.isNotEmpty,
-                    onSelected: () {},
-                    onSelectedAsync: () async {
-                      await ProductMarketCostDialog.add(
-                        context,
-                        allVariantIds,
-                        state.currenciesById.values.toList(),
-                      );
-                    },
-                  ),
-                if (canManageCosts && state.baseCurrency != null)
-                  AppMenuEntry(
-                    label: SalesUnitsKeys.costCorrectionTool,
-                    icon: AppIcons.edit,
-                    onSelected: () {},
-                    onSelectedAsync: () async {
-                      await ProductPricingCostDialog.edit(
-                        context,
-                        allVariantIds,
-                        null,
-                        state.baseCurrency!,
-                      );
-                    },
-                  ),
-                AppMenuEntry(
-                  label: ProductPricingKeys.showBaseCurrency,
-                  icon: AppIcons.cash,
-                  onSelected: context
-                      .read<ProductPricingCubit>()
-                      .toggleBaseCurrencyPrices,
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-        ],
+        ProductPricingSalesActions(
+          scope: widget.scope,
+          state: state,
+          canManage: canManage,
+          canManageCosts: canManageCosts,
+          missingPriceIds: missingPriceIds,
+          allVariantIds: allVariantIds,
+          missingPriceCount: missingPriceCount,
+          suggestedPriority: suggestedPriority,
+        ),
+        gap,
         ProductPricingSalesAlerts(
           state: state,
           canManage: canManage,
