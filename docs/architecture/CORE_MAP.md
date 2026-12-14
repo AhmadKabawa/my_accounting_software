@@ -409,3 +409,11 @@
 - `ProductSalesUnitsBodyLayout` places the active tabs beside the preview on desktop and replaces the preview with the scope's `AppDetailsPanel` when a variant editor is open; phone/tablet use the form sheet path.
 - The summary consumer uses `AppCard`, `AppButton`, `AppText`, `InlineBanner`, and `AppSkeleton`; the quantity consumer uses `AppDataView` for table/card/grid modes.
 - This is feature-consumer wiring. It does not change Core APIs. The remaining shared toolbar/bulk-action integration is tracked in the CAT-02 specification status section.
+
+
+### CAT-02 Sales Units filter adapters — 2026-12-14
+
+- `SalesUnitsVariantFilters`, `SalesUnitsPriceFilters`, and `SalesUnitsBarcodeFilters` are feature-level adapters over the shared `SalesUnitsQuery`; they do not add dependencies from Core into Features.
+- `ProductDetailsPageBody` composes `AppTabs` with the active details block as the active tab child. `ProductSalesUnitsBodyLayout` places the active tabs beside the preview on desktop and substitutes the scope's `AppDetailsPanel` while a variant editor is open.
+- `ProductQuantitySalesUnitsTab` uses `AppDataView` for table/card/grid presentation. Quantity remains read-only.
+- No Core API was changed by these consumer adapters. Shared toolbar, bulk actions, and the remaining cross-tab view/filter wiring are still outstanding in CAT-02.
