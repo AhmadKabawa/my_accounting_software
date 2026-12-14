@@ -43,7 +43,8 @@ void main() {
       buildTestApp(
         direction: TextDirection.ltr,
         home: Scaffold(
-          body: SalesUnitsSummaryContent(
+          body: SingleChildScrollView(
+            child: SalesUnitsSummaryContent(
             report: report,
             canViewPricing: true,
             pricingAvailable: true,
@@ -54,6 +55,7 @@ void main() {
             onOpenBelowCost: () {},
             onOpenNoRate: () {},
             onOpenInactive: () {},
+            ),
           ),
         ),
       ),
@@ -63,7 +65,7 @@ void main() {
     expect(find.text(SalesUnitsKeys.summaryUnified.en), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     final cards = tester.widgetList<AppCard>(find.byType(AppCard)).toList();
-    expect(cards, hasLength(5));
+    expect(cards, hasLength(6));
     final first = tester.getRect(find.byType(AppCard).at(0));
     final second = tester.getRect(find.byType(AppCard).at(1));
     expect(second.top - first.bottom, greaterThan(0));
