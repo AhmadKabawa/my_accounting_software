@@ -3,6 +3,8 @@ import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
@@ -53,6 +55,13 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         );
       }
       final query = controller.state.query;
+      final selectedKeys = controller.state.selectedRowKeys;
+      final selectedIds = selectedKeys
+          .where((key) => key.startsWith('id:'))
+          .map((key) => int.tryParse(key.substring(3)))
+          .whereType<int>()
+          .toSet();
+      final selectionMode = controller.state.selectionMode;
       final search = query.search.trim().toLowerCase();
       final List<ProductVariantPricing> rows = state.variants.where((row) {
         final searchable =
@@ -118,6 +127,30 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (selectionMode && selectedIds.isNotEmpty) ...[
+            BulkActionBar(
+              selectedCount: selectedIds.length,
+              hiddenSelectedCount: selectedKeys.difference(
+                rows.map((row) => 'id:${row.variantId}').toSet(),
+              ).length,
+              onClear: () => controller.setSelectedRowKeys(const {}),
+              pageSelectionState: rows.isNotEmpty && rows.every(
+                (row) => selectedIds.contains(row.variantId),
+              )
+                  ? PageSelectionState.all
+                  : rows.any((row) => selectedIds.contains(row.variantId))
+                      ? PageSelectionState.partial
+                      : PageSelectionState.none,
+              onSelectPage: (select) {
+                final next = Set<String>.from(selectedKeys);
+                final visible = rows.map((row) => 'id:${row.variantId}').toSet();
+                select ? next.addAll(visible) : next.removeAll(visible);
+                controller.setSelectedRowKeys(next);
+              },
+              actions: const [],
+            ),
+            SizedBox(height: context.ui.spacing.md),
+          ],
           if (state.failure != null) ...[
             InlineBanner(
               messageKey: state.failure!.messageKey,
@@ -151,6 +184,16 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
             ],
             rows: rows,
             rowId: (row) => row.variantId,
+            selectedIds: selectedIds.map<Object>((id) => id).toSet(),
+            onSelectionChanged: selectionMode
+                ? (ids) {
+                    final next = Set<String>.from(
+                      selectedKeys.where((key) => !key.startsWith('id:')),
+                    );
+                    next.addAll(ids.cast<int>().map((id) => 'id:$id'));
+                    controller.setSelectedRowKeys(next);
+                  }
+                : null,
             loading: state.loading,
             emptyState: const AppEmptyState(
               icon: AppIcons.info,
