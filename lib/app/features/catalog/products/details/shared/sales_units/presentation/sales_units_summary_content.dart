@@ -166,7 +166,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: AppText(title, type: AppTextType.titleSmall)),
-          AppText.raw(count?.toString() ?? '—', type: AppTextType.codeMono),
+          AppText.raw(count?.toString() ?? '—', type: AppTextType.bodyMedium),
           SizedBox(width: context.ui.spacing.sm),
           AppButton(
             SalesUnitsKeys.summaryOpen,
