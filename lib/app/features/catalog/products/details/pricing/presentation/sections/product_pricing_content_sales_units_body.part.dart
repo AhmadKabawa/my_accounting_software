@@ -60,12 +60,45 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                   : null,
               menuTooltipKey: SalesUnitsKeys.pricingToolsMenu,
               entries: [
+                if (widget.scope.canManage && !widget.scope.readOnly)
+                  AppMenuEntry(
+                    label: SalesUnitsKeys.menuNewVariant,
+                    icon: AppIcons.add,
+                    onSelected: () => widget.scope.navigateTo(
+                      const ProductDetailsLocation(
+                        tab: ProductDetailsTab.variants,
+                      ),
+                    ),
+                  ),
                 if (canManage)
                   AppMenuEntry(
-                    label: ProductPricingKeys.newPricing,
-                    icon: AppIcons.add,
+                    label: SalesUnitsKeys.menuPrice,
+                    icon: AppIcons.sale,
                     onSelected: () =>
                         unawaited(showProductPricingComposer(context)),
+                  ),
+                if (widget.scope.canManage && !widget.scope.readOnly)
+                  AppMenuEntry(
+                    label: SalesUnitsKeys.menuFactoryBarcode,
+                    icon: AppIcons.scan,
+                    onSelected: () => widget.scope.navigateTo(
+                      const ProductDetailsLocation(
+                        tab: ProductDetailsTab.details,
+                        section: ProductDetailsSection.barcodes,
+                      ),
+                    ),
+                  ),
+                if (widget.scope.canManage && !widget.scope.readOnly)
+                  AppMenuEntry(
+                    label: SalesUnitsKeys.menuGenerateInternal,
+                    icon: AppIcons.check,
+                    onSelected: () {},
+                    onSelectedAsync: () async {
+                      await requestSalesUnitsInternalBarcodes(
+                        context,
+                        widget.scope,
+                      );
+                    },
                   ),
                 if (canManage)
                   AppMenuEntry(
@@ -86,7 +119,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                   ),
                 if (canManageCosts)
                   AppMenuEntry(
-                    label: ProductPricingKeys.addMarketCost,
+                    label: SalesUnitsKeys.menuMarketCost,
                     icon: AppIcons.add,
                     enabled: state.currenciesById.isNotEmpty,
                     onSelected: () {},
