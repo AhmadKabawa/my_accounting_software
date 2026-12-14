@@ -107,7 +107,23 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
             query: widget.salesUnitsQuery,
           ),
         )
-        .toList(growable: false);
+        .toList();
+
+    if (widget.salesUnitsQuery.sorts.any(
+      (sort) => sort.key == SalesUnitsSortKeys.missingFirst,
+    )) {
+      listVariants.sort((a, b) {
+        final aHasPrimary = section.entries.any(
+          (entry) =>
+              entry.variantId == a.id && entry.isActive && entry.isPrimary,
+        );
+        final bHasPrimary = section.entries.any(
+          (entry) =>
+              entry.variantId == b.id && entry.isActive && entry.isPrimary,
+        );
+        return (aHasPrimary ? 1 : 0).compareTo(bHasPrimary ? 1 : 0);
+      });
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
