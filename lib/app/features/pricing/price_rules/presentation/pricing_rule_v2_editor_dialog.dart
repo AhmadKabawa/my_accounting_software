@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -150,7 +151,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
     subtitleKey: PricingKeys.subtitle, isEditing: !_isNew, dirty: !_readOnly,
     busy: _saving, saveEnabled: !_readOnly && !_saving, onSave: _save,
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (_system) const AppBadge(label: PricingKeys.ruleSystem),
+      if (_system) const AppBadge(label: PricingKeys.ruleSystem, icon: AppIcons.lock),
       if (!_system) ...[
         AppTextField(controller: _name, labelKey: PricingKeys.entityName, enabled: !_readOnly),
         SegmentedButton<String>(

@@ -19,11 +19,15 @@ class PriceRuleListCubit extends PagedListCubit<PriceRule, PriceRuleQuery, Price
   }
   final PricingRepository _repository;
   Map<int, String> priceListNames = const {};
+  Failure? priceListNamesFailure;
 
   Future<void> _loadPriceListNames() async {
     final result = await _repository.getActivePricingRuleLists();
     if (isClosed) return;
-    result.fold((_) {}, (lists) {
+    result.fold((failure) {
+      priceListNamesFailure = failure;
+      if (state.result != null) unawaited(refresh());
+    }, (lists) {
       priceListNames = {for (final item in lists) item.id: item.name};
       if (state.result != null) unawaited(refresh());
     });

@@ -90,6 +90,8 @@ get priceRulesListConfig => CrudListConfig(
     const Align(alignment: AlignmentDirectional.centerStart, child: AppBadge(label: PricingKeys.ruleExperimental)),
     if (slot.state.result?.items.isNotEmpty == true && slot.state.result!.items.every((row) => row.isSystem))
       const AppText(PricingKeys.ruleGeneralEmpty),
+    if (slot.cubit.priceListNamesFailure != null)
+      AppText(slot.cubit.priceListNamesFailure!.messageKey),
   ],
   dataSection: buildPriceRulesDataSection,
 );

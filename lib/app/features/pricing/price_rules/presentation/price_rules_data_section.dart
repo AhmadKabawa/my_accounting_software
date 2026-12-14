@@ -26,7 +26,7 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
         cellBuilder: (context, row) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           AppText.raw(row.name), AppText.raw(row.code),
           Wrap(spacing: 6, children: [
-            if (row.isSystem) const AppBadge(label: PricingKeys.ruleSystem),
+            if (row.isSystem) const AppBadge(label: PricingKeys.ruleSystem, icon: AppIcons.lock),
             if (row.isForced) const AppBadge(label: PricingKeys.ruleForced),
           ]),
         ])),

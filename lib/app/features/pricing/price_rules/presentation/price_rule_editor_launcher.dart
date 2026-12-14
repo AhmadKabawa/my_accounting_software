@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_dialog.dart';
@@ -31,7 +32,10 @@ Future<int?> showPriceRuleEditor(
   if (item != null) {
     final result = await repository.getPricingRule(item.id);
     if (!context.mounted) return null;
-    rule = result.fold((_) => null, (value) => value);
+    rule = result.fold((failure) {
+      _showPricingFailure(context, failure);
+      return null;
+    }, (value) => value);
     if (rule == null) return null;
     if (duplicate) {
       rule = PricingRule(
@@ -45,11 +49,17 @@ Future<int?> showPriceRuleEditor(
   final lookupResults = await Future.wait(names.map((name) => repository.getLookup(name)));
   final lookups = <String, List<PricingLookupOption>>{};
   for (var index = 0; index < names.length; index++) {
-    lookups[names[index]] = lookupResults[index].fold((_) => <PricingLookupOption>[], (rows) => rows).toList();
+    lookups[names[index]] = lookupResults[index].fold((failure) {
+      _showPricingFailure(context, failure);
+      return <PricingLookupOption>[];
+    }, (rows) => rows).toList();
   }
   final listsResult = await repository.getActivePricingRuleLists();
   if (!context.mounted) return null;
-  final lists = listsResult.fold((_) => <PricingRulePriceList>[], (rows) => rows);
+  final lists = listsResult.fold((failure) {
+    _showPricingFailure(context, failure);
+    return <PricingRulePriceList>[];
+  }, (rows) => rows);
   final saved = await showAppFormDialog<bool>(
     context,
     (_) => PricingRuleV2EditorDialog(
@@ -61,4 +71,8 @@ Future<int?> showPriceRuleEditor(
     ),
   );
   return saved == true ? (rule?.id ?? -1) : null;
+}
+
+void _showPricingFailure(BuildContext context, Failure failure) {
+  MessageViewWidgets.showMessage(context, messageKey: failure.messageKey, type: MessageType.error);
 }
