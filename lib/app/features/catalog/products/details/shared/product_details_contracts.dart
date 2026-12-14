@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
-
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
@@ -15,6 +13,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
 class ProductDetailsBarcode {
   const ProductDetailsBarcode({
