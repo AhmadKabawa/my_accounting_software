@@ -61,10 +61,10 @@ extension _VariantsContentEditor on _VariantsContentState {
           cancelLabelKey: ProductVariantsKeys.closeEditor,
           isEditing: false,
           dirty: false,
-          sheetOnTablet: true,
           onSave: () async => Navigator.of(dialogContext).pop(true),
           child: _rowEditorContent(rowKey, canManage),
         ),
+        sheetOnTablet: true,
       );
       if (!context.mounted || result == true) return;
       if (!widget.cubit.hasChangesSince(snapshot)) return;
@@ -89,14 +89,13 @@ extension _VariantsContentEditor on _VariantsContentState {
     widget.scope.desktopSidePanel.value = null;
   }
 
-  Future<bool> _confirmDiscard(BuildContext context) async =>
-      await showConfirmDialog(
+  Future<bool> _confirmDiscard(BuildContext context) =>
+      showConfirmDialog(
         context,
         titleKey: ProductVariantsKeys.unsavedEditsTitle,
         messageKey: ProductVariantsKeys.unsavedEditsMessage,
         severity: ConfirmDialogSeverity.warning,
         confirmLabelKey: ProductVariantsKeys.discardEdits,
         cancelLabelKey: ProductVariantsKeys.keepEditing,
-      ) ??
-      false;
+      );
 }
