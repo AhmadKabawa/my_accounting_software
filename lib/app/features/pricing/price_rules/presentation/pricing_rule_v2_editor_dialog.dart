@@ -162,7 +162,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
           selected: {_status}, onSelectionChanged: _readOnly ? null : (value) => setState(() => _status = value.first),
         ),
         AppTextField(controller: _priority, labelKey: PricingKeys.priority,
-          keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^-?\\d*'))], enabled: !_readOnly),
+          keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9-]'))], enabled: !_readOnly),
         const AppText(PricingKeys.rulePriorityHint),
         AppSwitch(value: _forced, labelKey: PricingKeys.ruleForced, onChanged: _readOnly ? null : (value) => setState(() => _forced = value)),
         const AppText(PricingKeys.ruleForcedHint),
