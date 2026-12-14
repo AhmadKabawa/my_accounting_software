@@ -33,9 +33,11 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
       DataTableColumn(labelKey: PricingKeys.scope, priority: DataTableColumnPriority.secondary,
         cellBuilder: (context, row) => AppText.raw(_scopeSummary(context, row))),
       DataTableColumn(labelKey: PricingKeys.priceList, priority: DataTableColumnPriority.secondary,
-        cellBuilder: (context, row) => AppText.raw(row.priceListIds.isEmpty
-          ? PricingKeys.notAvailable.tr(context: context)
-          : row.priceListIds.map((id) => context.read<PriceRuleListCubit>().priceListLabel(id)).join(' · '))),
+        cellBuilder: (context, row) => row.priceListIds.isEmpty
+          ? const AppText(PricingKeys.notAvailable)
+          : Wrap(spacing: 6, runSpacing: 6, children: row.priceListIds.map((id) => Chip(
+              label: AppText.raw(context.read<PriceRuleListCubit>().priceListLabel(id)),
+            )).toList())),
     ],
     labels: const CrudLabels(
       edit: PricingKeys.edit, delete: PricingKeys.delete, duplicate: PricingKeys.duplicateRule,
@@ -49,6 +51,7 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
       labelKey: PricingKeys.status,
       isActive: (row) => row.isSystem ? true : row.isActive,
       badgeBuilder: (_, row) => AppBadge(label: _statusKey(row.status)),
+      canToggleStatus: (row) => !row.isSystem,
     ),
     cardBuilder: (context, row) => _card(context, row),
     gridBuilder: (context, row) => _card(context, row),
@@ -75,7 +78,12 @@ Widget _card(BuildContext context, PriceRule row) => Column(
     AppText.raw('${row.targetsCount} ${PricingKeys.targets.tr(context: context)} · ${row.linesCount} ${PricingKeys.priceLines.tr(context: context)}'),
     AppText.raw(_scopeSummary(context, row)),
     if (row.targetsSummary.isNotEmpty) AppText.raw(row.targetsSummary.entries.map((entry) => '${entry.value} ${_targetLabel(context, entry.key)}').join(' · ')),
-    AppText.raw(row.priceListIds.isEmpty ? PricingKeys.notAvailable.tr(context: context) : row.priceListIds.join(', ')),
+    if (row.priceListIds.isEmpty)
+      const AppText(PricingKeys.notAvailable)
+    else
+      Wrap(spacing: 6, children: row.priceListIds.map((id) => Chip(
+        label: AppText.raw(context.read<PriceRuleListCubit>().priceListLabel(id)),
+      )).toList()),
     AppBadge(label: _statusKey(row.status)),
   ],
 );
