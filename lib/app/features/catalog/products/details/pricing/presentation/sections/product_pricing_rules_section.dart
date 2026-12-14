@@ -37,12 +37,12 @@ class _DirectProductTargetButtonState extends State<_DirectProductTargetButton> 
         final check = await actions.canRemoveProductTarget(widget.ruleId, widget.productId);
         if (!mounted) return;
         final allowed = check.fold<bool>((failure) {
-          _showFailure(failure.messageKey);
+          _showFailure(failure.messageKey.tr(context: context));
           return false;
         }, (value) => value);
         if (!allowed) {
           if (check.isRight()) {
-            _showFailure(ProductPricingKeys.directTargetLastBlocked);
+            _showFailure(ProductPricingKeys.directTargetLastBlocked.tr(context: context));
           }
           return;
         }
@@ -70,9 +70,9 @@ class _DirectProductTargetButtonState extends State<_DirectProductTargetButton> 
     }
   }
 
-  void _showFailure(AppKey messageKey) => MessageViewWidgets.showMessage(
+  void _showFailure(String message) => MessageViewWidgets.showMessage(
     context,
-    messageKey: messageKey,
+    message: message,
     type: MessageType.error,
   );
 
