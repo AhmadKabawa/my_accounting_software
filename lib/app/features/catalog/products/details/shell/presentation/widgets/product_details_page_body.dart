@@ -83,21 +83,20 @@ class ProductDetailsPageBody extends StatelessWidget {
       selected: location,
       onNavigate: onNavigate,
     );
-    return
-      BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
-        bloc: coordinator,
-        builder: (context, _) => previewScopeBuilder(
-          key: ObjectKey(runtime),
-          productName: summary.name,
-          productStatusValue: summary.status,
-          modelCode: summary.modelCode,
-          brandName: summary.brandName,
-          fallbackVariantCount: summary.variantCount,
-          primaryImagePath: summary.primaryImagePath,
-          primaryImageIsPrimary: summary.primaryImageIsPrimary,
-          snapshots: runtime.previewSnapshots,
-          hub: runtime.previewHub,
-          child: BlocProvider.value(
+    return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+      bloc: coordinator,
+      builder: (context, _) => previewScopeBuilder(
+        key: ObjectKey(runtime),
+        productName: summary.name,
+        productStatusValue: summary.status,
+        modelCode: summary.modelCode,
+        brandName: summary.brandName,
+        fallbackVariantCount: summary.variantCount,
+        primaryImagePath: summary.primaryImagePath,
+        primaryImageIsPrimary: summary.primaryImageIsPrimary,
+        snapshots: runtime.previewSnapshots,
+        hub: runtime.previewHub,
+        child: BlocProvider.value(
           value: coordinator,
           child: ProductDetailsPageContent(
             previewColumnBuilder: previewColumnBuilder,
@@ -115,14 +114,15 @@ class ProductDetailsPageBody extends StatelessWidget {
             anchorKeys: anchorKeys,
             onNavigate: onNavigate,
             locationForStage: ProductDetailsNavigationMapper.locationForStage,
-            groupFor: (value) => ProductDetailsNavigationMapper.groupFor(value, stageBlocks),
+            groupFor: (value) =>
+                ProductDetailsNavigationMapper.groupFor(value, stageBlocks),
             onSave: onSave,
             onDiscard: onDiscard,
             onReloadConflict: onReloadConflict,
             onNavigateToIssue: onNavigateToIssue,
           ),
         ),
-        ),
-      );
+      ),
+    );
   }
 }
