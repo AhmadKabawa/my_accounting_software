@@ -8,8 +8,10 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 abstract final class ProductSalesUnitsToolbarSupport {
 static List<FilterBarFilter> activeFilters(
   BuildContext context,
-  SalesUnitsViewController controller,
-) {
+  SalesUnitsViewController controller, {
+  Map<String, String> colorNamesByKey = const {},
+  Map<int, String> sizeNamesById = const {},
+}) {
   final query = controller.state.query;
   final filters = <FilterBarFilter>[
     if (query.search.trim().isNotEmpty)
@@ -23,14 +25,14 @@ static List<FilterBarFilter> activeFilters(
       FilterBarFilter(
         id: 'color',
         label: SalesUnitsKeys.filterColor,
-        value: query.colorKey!,
+        value: colorNamesByKey[query.colorKey] ?? query.colorKey!,
         onRemove: () => controller.setColorFilter(null),
       ),
     if (query.sizeId != null)
       FilterBarFilter(
         id: 'size',
         label: SalesUnitsKeys.filterSize,
-        value: query.sizeId.toString(),
+        value: sizeNamesById[query.sizeId] ?? query.sizeId.toString(),
         onRemove: () => controller.setSizeFilter(null),
       ),
     if (query.status != SalesUnitsStatusFilter.all)
