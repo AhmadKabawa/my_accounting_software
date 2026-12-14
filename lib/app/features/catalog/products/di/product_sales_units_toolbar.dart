@@ -6,6 +6,10 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_support.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/view_mode_switcher.dart';
@@ -136,6 +140,32 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
               onChanged: controller.setViewMode,
             )
           : null,
+      searchSuffix: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppButton(
+            viewState.selectionMode
+                ? SalesUnitsKeys.finishSelection
+                : SalesUnitsKeys.selectRows,
+            size: AppButtonSize.small,
+            variant: AppButtonVariant.outlined,
+            onPressed: controller.toggleSelectionMode,
+          ),
+          if (viewState.selectionMode &&
+              viewState.selectedRowKeys.isNotEmpty) ...[
+            SizedBox(width: context.ui.spacing.xs),
+            AppText.raw(
+              SalesUnitsKeys.selectedRows.tr(
+                context: context,
+                namedArgs: {
+                  'count': viewState.selectedRowKeys.length.toString(),
+                },
+              ),
+              type: AppTextType.labelMedium,
+            ),
+          ],
+        ],
+      ),
       filterControls: [
         ProductSalesUnitsToolbarFilters.build(context, controller, variants, canViewCosts),
       ],
