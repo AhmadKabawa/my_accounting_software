@@ -50,19 +50,6 @@ class _ProductQuantityMatrixViewState extends State<ProductQuantityMatrixView> {
       if (!colors.contains(color)) colors.add(color);
       if (!sizes.contains(size)) sizes.add(size);
     }
-    final values = <MatrixCellKey, MatrixCellValue>{};
-    for (final row in widget.rows) {
-      final color = row.colorName?.trim().isNotEmpty == true
-          ? row.colorName!.trim()
-          : widget.unavailableLabel;
-      final size = row.sizeName?.trim().isNotEmpty == true
-          ? row.sizeName!.trim()
-          : widget.unavailableLabel;
-      values[MatrixCellKey('color:$color', 'size:$size')] =
-          row.quantityOnHand == null
-              ? MatrixCellValue.empty
-              : MatrixCellValue(row.quantityOnHand!, MatrixSource.auto);
-    }
     return MatrixController(
       rows: [
         for (var index = 0; index < colors.length; index++)
