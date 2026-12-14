@@ -40,6 +40,52 @@ abstract final class SalesUnitsVariantFilterSort {
     required SalesUnitsVariantsRead variantsState,
     required List<SalesUnitsBarcodeRead> barcodeEntries,
     required SalesUnitsQuery query,
+  }) {
+    final colorNames = {
+      for (final color in variantsState.colors) color.key: color.name,
+    };
+    final sizeById = {
+      for (final size in variantsState.sizes) size.id: size,
+    };
+    final barcodesByVariant = SalesUnitsFilterSortSupport.barcodesByVariant(barcodeEntries);
+    final q = query.search.trim().toLowerCase();
+
+    final filtered = [
+      for (final row in variantsState.rows)
+        if (SalesUnitsFilterSortSupport.matchesCommon(
+              q: q,
+              colorKey: colorKeyOfVariant(row, variantsState.colors),
+              colorName:
+                  colorNames[colorKeyOfVariant(row, variantsState.colors)] ??
+                  '',
+              sizeId: row.sizeId,
+              sizeName: sizeById[row.sizeId]?.name ?? '',
+              sku: row.sku,
+              variantName: row.variantName,
+              barcodes: row.id == null
+                  ? const []
+                  : (barcodesByVariant[row.id!] ?? const []),
+              isActive: row.isActive,
+              query: query,
+            ) &&
+            _matchesVariantFilters(row, variantsState, query))
+          row,
+    ];
+
+    filtered.sort(
+      (a, b) => SalesUnitsFilterSortSupport.compareBySorts(
+        query.sorts,
+        (sort) => _compareVariantField(
+          a,
+          b,
+          sort.key,
+          variantsState,
+          colorNames,
+          sizeById,
+        ),
+      ),
+    );
+    return filtered;
   }
 
   static bool _matchesVariantFilters(

@@ -15,6 +15,23 @@ abstract final class SalesUnitsFilterSortSupport {
     required List<String> barcodes,
     required bool isActive,
     required SalesUnitsQuery query,
+  }) {
+    if (query.colorKey != null && colorKey != query.colorKey) return false;
+    if (query.sizeId != null && sizeId != query.sizeId) return false;
+    switch (query.status) {
+      case SalesUnitsStatusFilter.all:
+        break;
+      case SalesUnitsStatusFilter.active:
+        if (!isActive) return false;
+      case SalesUnitsStatusFilter.inactive:
+        if (isActive) return false;
+    }
+    if (q.isEmpty) return true;
+    return colorName.toLowerCase().contains(q) ||
+        sizeName.toLowerCase().contains(q) ||
+        sku.toLowerCase().contains(q) ||
+        variantName.toLowerCase().contains(q) ||
+        barcodes.any((code) => code.toLowerCase().contains(q));
   }
 
   static int compareBySorts(
