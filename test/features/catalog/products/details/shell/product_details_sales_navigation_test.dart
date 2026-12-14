@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_body.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_sales_tabs_mapper.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
@@ -21,7 +23,6 @@ void main() {
                 tab: ProductDetailsTab.variants,
               ),
               onNavigate: (location) => selected = location,
-              content: const Text('sales tab content'),
               content: const Text('sales tab content'),
             ),
           ),
@@ -65,6 +66,29 @@ void main() {
       await tester.pumpAndSettle();
       expect(selected, const ProductDetailsLocation(tab: ProductDetailsTab.pricing));
       expect(tester.takeException(), isNull);
+      expect(tester.takeException(), isNull);
     });
   }
+
+  test('all sales tabs round-trip through their locations', () {
+    for (final tab in SalesUnitsTab.values) {
+      final location = ProductDetailsSalesTabsMapper.locationForTab(tab);
+      expect(ProductDetailsSalesTabsMapper.tabFromLocation(location), tab);
+    }
+    expect(
+      ProductDetailsSalesTabsMapper.tabFromLocation(
+        const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.barcodes,
+        ),
+      ),
+      SalesUnitsTab.barcode,
+    );
+    expect(
+      ProductDetailsSalesTabsMapper.tabFromLocation(
+        const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
+      ),
+      SalesUnitsTab.price,
+    );
+  });
 }
