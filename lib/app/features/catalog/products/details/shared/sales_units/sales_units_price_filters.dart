@@ -30,8 +30,10 @@ abstract final class SalesUnitsPriceFilters {
         break;
       case SalesUnitsPriceSourceFilter.manual:
         if (source != 'MANUAL') return false;
+        break;
       case SalesUnitsPriceSourceFilter.rule:
         if (source != 'RULE' && source != 'AUTOMATIC') return false;
+        break;
     }
     switch (query.priceIssue) {
       case SalesUnitsPriceIssueFilter.all:
