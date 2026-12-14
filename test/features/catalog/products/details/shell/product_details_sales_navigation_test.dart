@@ -25,6 +25,7 @@ void main() {
               onNavigate: (location) => selected = location,
               saveStatus: const SizedBox.shrink(),
               toolbar: const SizedBox.shrink(),
+              draftNotice: const SizedBox.shrink(),
               summaryContent: const Text('summary tab content'),
               variantsContent: const Text('variants tab content'),
               priceContent: const Text('price tab content'),
