@@ -17,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
@@ -132,7 +133,12 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       searchController: _search,
       searchHintKey: SalesUnitsKeys.searchHint,
       onSearchChanged: controller.setSearch,
-      activeFilters: ProductSalesUnitsToolbarSupport.activeFilters(context, controller),
+      activeFilters: ProductSalesUnitsToolbarSupport.activeFilters(
+        context,
+        controller,
+        colorNamesByKey: SalesUnitsVariantLabels.colors(widget.scope),
+        sizeNamesById: SalesUnitsVariantLabels.sizes(widget.scope),
+      ),
       onClearAll: controller.clearFilters,
       sorts: query.sorts,
       sortOptions: sortOptions,
