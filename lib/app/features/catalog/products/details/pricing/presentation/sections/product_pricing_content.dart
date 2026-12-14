@@ -45,10 +45,12 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
   @override
   Widget build(BuildContext context) {
     final access = sl<AccessCubit>();
-    final canManage = access.can(const Permission('pricing.manage'));
+    final canManage =
+        access.can(const Permission('pricing.manage')) && !widget.scope.readOnly;
     final canViewCatalog = access.can(const Permission('catalog.manage'));
     final canViewCosts = access.can(const Permission('costs.view'));
-    final canManageCosts = access.can(const Permission('costs.manage'));
+    final canManageCosts =
+        access.can(const Permission('costs.manage')) && !widget.scope.readOnly;
     final controller = widget.scope.salesUnitsViewController;
     if (controller == null) {
       return BlocBuilder<ProductPricingCubit, ProductPricingState>(
