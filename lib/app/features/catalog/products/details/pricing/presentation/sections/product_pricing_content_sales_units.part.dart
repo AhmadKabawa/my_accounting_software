@@ -97,9 +97,10 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
           gap,
         ],
         ProductPricingSuccessBanner(state: state),
-        const InlineBanner(
-          messageKey: SalesUnitsKeys.immediateSaveNotice,
-          variant: InlineBannerVariant.info,
+        AppText(
+          SalesUnitsKeys.immediateSaveNotice,
+          type: AppTextType.bodySmall,
+          color: context.ui.theme.colors.onSurfaceVariant,
         ),
         if (pendingNewVariants > 0)
           InlineBanner(
