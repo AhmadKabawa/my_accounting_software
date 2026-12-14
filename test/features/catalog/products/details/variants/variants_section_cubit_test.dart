@@ -12,6 +12,23 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
 void main() {
+  test('editor snapshot restores only unapplied changes made while editing', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+    cubit.selectSizeForNew(10);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final key = cubit.state.rows.single.key;
+    final snapshot = List.unmodifiable(cubit.state.rows);
+
+    cubit.updateSku(key, 'TEMP-EDITOR-CHANGE');
+    expect(cubit.hasChangesSince(snapshot), isTrue);
+
+    cubit.discardChangesSince(snapshot);
+    expect(cubit.state.rows.single.sku, snapshot.single.sku);
+    expect(cubit.hasChangesSince(snapshot), isFalse);
+    await fixture.close();
+  });
+
   test('preserves size sort_order from the shared size preview', () async {
     final fixture = await _Fixture.create();
     fixture.hub.publish(
