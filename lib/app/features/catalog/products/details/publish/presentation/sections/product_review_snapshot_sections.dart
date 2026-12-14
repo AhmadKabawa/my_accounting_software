@@ -12,7 +12,6 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_lifecycle_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
 class ProductReviewSnapshotSections extends StatelessWidget {
   const ProductReviewSnapshotSections({
