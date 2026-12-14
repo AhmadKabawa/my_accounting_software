@@ -22,6 +22,9 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_matrix_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_market_cost_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_price_filters.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
 class ProductPricingContent extends StatefulWidget {
   const ProductPricingContent({super.key, required this.scope});
@@ -40,10 +43,34 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
     final canViewCatalog = access.can(const Permission('catalog.manage'));
     final canViewCosts = access.can(const Permission('costs.view'));
     final canManageCosts = access.can(const Permission('costs.manage'));
-    return BlocBuilder<ProductPricingCubit, ProductPricingState>(
-      builder: (context, state) => _content(
-        context, state, canManage, canViewCatalog, canViewCosts, canManageCosts,
-      ),
+    final controller = widget.scope.salesUnitsViewController;
+    if (controller == null) {
+      return BlocBuilder<ProductPricingCubit, ProductPricingState>(
+        builder: (context, state) => _content(
+          context,
+          state,
+          canManage,
+          canViewCatalog,
+          canViewCosts,
+          canManageCosts,
+          null,
+        ),
+      );
+    }
+    return BlocBuilder<SalesUnitsViewController, SalesUnitsViewState>(
+      bloc: controller,
+      builder: (context, viewState) =>
+          BlocBuilder<ProductPricingCubit, ProductPricingState>(
+            builder: (context, state) => _content(
+              context,
+              state,
+              canManage,
+              canViewCatalog,
+              canViewCosts,
+              canManageCosts,
+              viewState.query,
+            ),
+          ),
     );
   }
 
@@ -54,6 +81,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
     bool canViewCatalog,
     bool canViewCosts,
     bool canManageCosts,
+    SalesUnitsQuery? query,
   ) {
     if (!canManage && !canViewCatalog && !canViewCosts) {
       return const InlineBanner(
@@ -62,6 +90,24 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
       );
     }
     final cubit = context.read<ProductPricingCubit>();
+    if (query?.priceListId case final requestedId?) {
+      if (state.priceLists.any((list) => list.id == requestedId) &&
+          state.selectedPriceListId != requestedId) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          cubit.selectPriceList(requestedId);
+        });
+      }
+    }
+    final visibleState = query == null
+        ? state
+        : state.copyWith(
+            variants: SalesUnitsPriceFilters.applyRows(
+              state.variants,
+              query: query,
+              canViewCosts: canViewCosts,
+            ),
+          );
     if (state.loading && state.priceLists.isEmpty) {
       return const Center(child: AppLoadingIndicator());
     }
@@ -81,7 +127,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
       );
     }
     return _pricingBody(
-      context, state, canManage, canViewCosts, canManageCosts,
+      context, visibleState, canManage, canViewCosts, canManageCosts,
     );
   }
 
@@ -147,7 +193,10 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
             children: [
               ProductPricingHeader(
                 state: state,
-                onPriceListChanged: context.read<ProductPricingCubit>().selectPriceList,
+                onPriceListChanged: (id) {
+                  cubit.selectPriceList(id);
+                  widget.scope.salesUnitsViewController?.setPriceListFilter(id);
+                },
                 onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
                 onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
                     ? () => PricingPriceCardsPrintAction.show(
