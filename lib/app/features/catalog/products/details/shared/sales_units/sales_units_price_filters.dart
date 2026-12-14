@@ -19,6 +19,33 @@ abstract final class SalesUnitsPriceFilters {
   static bool hasMissingCost(ProductVariantPricing row) =>
       row.averageCost == null && row.lastPurchaseCost == null;
 
+  static List<ProductVariantPricing> applyRows(
+    Iterable<ProductVariantPricing> rows, {
+    required SalesUnitsQuery query,
+    required bool canViewCosts,
+  }) {
+    final search = query.search.trim().toLowerCase();
+    return rows.where((row) {
+      if (search.isNotEmpty) {
+        final values = [
+          row.sku,
+          row.colorName ?? '',
+          row.sizeName ?? '',
+        ];
+        if (!values.any((value) => value.toLowerCase().contains(search))) {
+          return false;
+        }
+      }
+      if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
+        return false;
+      }
+      if (query.status == SalesUnitsStatusFilter.inactive && row.isActive) {
+        return false;
+      }
+      return matches(row, query: query, canViewCosts: canViewCosts);
+    }).toList(growable: false);
+  }
+
   static bool matches(
     ProductVariantPricing row, {
     required SalesUnitsQuery query,
