@@ -15,10 +15,6 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
         .map((key) => int.tryParse(key.substring(3)))
         .whereType<int>()
         .toSet();
-    final visibleIds = rows
-        .where((row) => row.id != null)
-        .map((row) => row.id!)
-        .toSet();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
