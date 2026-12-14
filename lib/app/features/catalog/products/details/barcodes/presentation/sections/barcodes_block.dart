@@ -130,6 +130,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         Widget buildContent() => BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
           builder: (context, saveState) => BarcodesBlockContent(
             section: section,
+            scope: scope,
             salesUnitsQuery: scope.salesUnitsViewController?.state.query ??
                 const SalesUnitsQuery(),
             salesUnitsController: scope.salesUnitsViewController,
