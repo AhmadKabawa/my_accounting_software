@@ -109,6 +109,10 @@ enum SalesUnitsKeys implements AppKey {
   quantityPermissionDenied(
     ar: 'لا تملك صلاحية عرض كميات المخزون.',
     en: 'You do not have permission to view stock quantities.',
+  ),
+  viewStateUnavailable(
+    ar: 'تعذر تهيئة عرض وحدات البيع.',
+    en: 'The Sales Units view could not be initialized.',
   );
 
   const SalesUnitsKeys({required this.ar, required this.en});
