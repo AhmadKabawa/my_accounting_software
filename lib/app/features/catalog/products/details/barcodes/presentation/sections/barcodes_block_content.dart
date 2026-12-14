@@ -63,7 +63,7 @@ class BarcodesBlockContent extends StatefulWidget {
   final ValueChanged<String> Function(int variantId) onBarcodeChanged;
   final VoidCallback Function(int variantId) onAddFactory;
   final VoidCallback Function(int variantId) onGenerateInternal;
-  final VoidCallback onGenerateInternalForEmpty;
+  final Future<void> Function() onGenerateInternalForEmpty;
   final int? advancedVariantId;
   final ValueChanged<int> onAdvancedVariantChanged;
 
