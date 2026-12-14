@@ -53,6 +53,8 @@ enum SalesUnitsKeys implements AppKey {
   menuFactoryBarcode(ar: 'باركود مصنع', en: 'Factory barcode'),
   menuGenerateInternal(ar: 'توليد داخلي', en: 'Generate internal'),
   menuMarketCost(ar: 'تكلفة السوق', en: 'Market cost'),
+  generateInternalConfirmTitle(ar: 'تأكيد توليد الباركود الداخلي', en: 'Confirm internal barcode generation'),
+  generateInternalConfirmMessage(ar: 'سيتم توليد باركود داخلي لـ {count} متغير لا يملك باركوداً أساسياً. لن يتم استبدال أي باركود أساسي موجود.', en: 'An internal barcode will be generated for {count} variants without a primary barcode. Existing primary barcodes will not be replaced.'),
 
   filterRecordState(ar: 'الحفظ', en: 'Save state'),
   recordDraft(ar: 'مسودة', en: 'Draft'),
