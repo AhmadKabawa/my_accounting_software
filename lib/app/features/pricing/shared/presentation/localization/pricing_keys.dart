@@ -85,6 +85,8 @@ enum PricingKeys implements AppKey {
   roundingMethodGap(ar: 'ملاحظة: إعداد rounding_method غير مطبّق حالياً؛ المعاينة تعتمد مقدار التقريب أو عدد المنازل العشرية فقط.', en: 'Gap: rounding_method is not applied yet; the preview uses only rounding_increment or decimal_places.'),
   code(ar: 'الرمز', en: 'Code'),
   currency(ar: 'العملة', en: 'Currency'),
+  displayCurrency(ar: 'عملة العرض', en: 'Display currency'),
+  displayCurrencyHint(ar: 'تحدد هذه العملة طريقة عرض السعر فقط؛ لا تغيّر العملة الأصلية المخزنة للسعر اليدوي.', en: 'This currency controls display only; it does not change the original currency stored with a manual price.'),
   type(ar: 'النوع', en: 'Type'),
   retail(ar: 'مفرق', en: 'Retail'),
   wholesale(ar: 'جملة', en: 'Wholesale'),

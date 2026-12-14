@@ -19,6 +19,7 @@ class _ProductPricingFake implements ProductPricingRepository {
     this.failApplicableRules = false,
     this.failPriceListIds = const {},
     this.failProductName = false,
+    this.pricingDetails = const [],
   });
   final List<ProductVariantPricing> rows;
   final Map<int, List<ProductVariantPricing>> rowsByPriceList = {};
@@ -27,6 +28,7 @@ class _ProductPricingFake implements ProductPricingRepository {
   final List<ProductPricingExchangeRate> rates;
   final List<ProductRulePricing> rulePrices;
   final List<ProductApplicableRule> applicableRules;
+  final List<ProductPricingDetail> pricingDetails;
   final bool failRulePricing;
   final bool failApplicableRules;
   final Set<int> failPriceListIds;
@@ -37,7 +39,7 @@ class _ProductPricingFake implements ProductPricingRepository {
   final List<int> requestedPriceListIds = [];
   List<int>? lastSetIds;
   List<int>? lastClearIds;
-  final List<({List<int> ids, int listId, String amount})> setCalls = [];
+  final List<({List<int> ids, int listId, String amount, int currencyId})> setCalls = [];
   String? lastAmount;
   int? lastListId;
   int reloadCount = 0;
@@ -62,6 +64,8 @@ class _ProductPricingFake implements ProductPricingRepository {
     return Right(rowsByPriceList[priceListId] ?? rows);
   }
   @override
+  Future<Either<Failure, List<ProductPricingDetail>>> getProductPricingDetail(int productId, int priceListId) async => Right(pricingDetails);
+  @override
   Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) {
     rulePricingCalls++;
     if (rulePricingCalls == 1 && firstRulePricingCompleter != null) {
@@ -78,9 +82,13 @@ class _ProductPricingFake implements ProductPricingRepository {
   Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId) async =>
       failApplicableRules ? const Left(ServerFailure()) : Right(applicableRules);
   @override
-  Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount) async {
+  Future<Either<Failure, List<ProductPriceAlert>>> getProductPriceAlerts(int productId, int priceListId) async => const Right([]);
+  @override
+  Future<Either<Failure, List<ProductRuleAssignment>>> getProductRuleAssignments(int productId) async => const Right([]);
+  @override
+  Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount, int currencyId) async {
     lastSetIds = ids; lastListId = priceListId; lastAmount = amount;
-    setCalls.add((ids: ids, listId: priceListId, amount: amount));
+    setCalls.add((ids: ids, listId: priceListId, amount: amount, currencyId: currencyId));
     return const Right(ProductPriceMutationResult(updatedCount: 2, deletedFutureCount: 0));
   }
   @override
@@ -360,16 +368,50 @@ void main() {
       await cubit.close();
     });
 
+    test('merges original-currency detail into the selected variant rows', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [_list(2, isDefault: true)],
+        pricingDetails: const [ProductPricingDetail(
+          variantId: 10, originalAmount: '125.00', originalCurrencyId: 2,
+          entrySource: 'manual', fixedNonBase: true,
+        )],
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      expect(cubit.state.variants.single.originalAmount, '125.00');
+      expect(cubit.state.variants.single.originalCurrencyId, 2);
+      expect(cubit.state.variants.single.entrySource, 'manual');
+      expect(cubit.state.variants.single.fixedNonBase, isTrue);
+      await cubit.close();
+    });
+
     test('sets the selected variants price and reloads immediately', () async {
       final remote = _ProductPricingFake([_variant(10), _variant(11)], priceLists: [_list(2, isDefault: true)]);
       final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
       await cubit.load();
-      await cubit.setPrice([10, 11], '35.50');
+      await cubit.setPrice([10, 11], '35.50', currencyId: 2);
       expect(remote.lastSetIds, [10, 11]);
       expect(remote.lastAmount, '35.50');
       expect(remote.lastListId, 2);
+      expect(remote.setCalls.single.currencyId, 2);
       expect(remote.reloadCount, 2);
       expect(cubit.state.successMessage, ProductPricingSuccess.pricesSaved);
+      await cubit.close();
+    });
+
+    test('manual price can target a non-selected list and reloads the selected view', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [_list(2, isDefault: true), _list(3, currencyId: 7, currencyCode: 'EUR')],
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      await cubit.setPrice([10], '22.00', priceListId: 3, currencyId: 7);
+      expect(remote.setCalls.single.listId, 3);
+      expect(remote.setCalls.single.currencyId, 7);
+      expect(cubit.state.selectedPriceList?.id, 2);
+      expect(remote.reloadCount, 4);
       await cubit.close();
     });
 
@@ -395,14 +437,17 @@ void main() {
       await cubit.saveMatrixPrices(
         {'10': [10, 11], '20': [12]},
         [13],
+        currencyId: 1,
       );
       expect(remote.setCalls, hasLength(2));
       expect(remote.setCalls[0].ids, [10, 11]);
       expect(remote.setCalls[0].listId, 2);
       expect(remote.setCalls[0].amount, '10');
+      expect(remote.setCalls[0].currencyId, 1);
       expect(remote.setCalls[1].ids, [12]);
       expect(remote.setCalls[1].listId, 2);
       expect(remote.setCalls[1].amount, '20');
+      expect(remote.setCalls[1].currencyId, 1);
       expect(remote.lastClearIds, [13]);
       expect(cubit.state.successMessage, ProductPricingSuccess.pricesSaved);
       await cubit.close();

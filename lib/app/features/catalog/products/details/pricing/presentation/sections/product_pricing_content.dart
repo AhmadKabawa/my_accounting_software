@@ -112,6 +112,16 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
             messageKey: ProductPricingKeys.noPermission,
             variant: InlineBannerVariant.info,
           ),
+        if (state.priceAlertsUnavailable)
+          const InlineBanner(
+            messageKey: ProductPricingKeys.alertsUnavailable,
+            variant: InlineBannerVariant.warning,
+          ),
+        if (state.pricingDetailUnavailable)
+          const InlineBanner(
+            messageKey: ProductPricingKeys.pricingDetailUnavailable,
+            variant: InlineBannerVariant.warning,
+          ),
         if (noRate)
           const InlineBanner(
             messageKey: ProductPricingKeys.missingRateWarning,

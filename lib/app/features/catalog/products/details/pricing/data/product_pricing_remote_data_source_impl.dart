@@ -20,6 +20,12 @@ class ProductPricingRemoteDataSourceImpl implements ProductPricingRemoteDataSour
       fromJsonList: (rows) => rows.map((row) => ProductVariantPricingModel(Map<String,dynamic>.from(row as Map))).toList());
 
   @override
+  Future<ApiResult<List<ProductPricingDetailModel>>> getProductPricingDetail(int productId, int priceListId) =>
+    _api.post(ProductPricingEndpoints.getProductPricingDetail,
+      data: {'p_product_id': productId, 'p_price_list_id': priceListId},
+      fromJsonList: (rows) => rows.map((row) => ProductPricingDetailModel(Map<String, dynamic>.from(row as Map))).toList());
+
+  @override
   Future<ApiResult<List<ProductRulePricingModel>>> getProductRulePricing(int productId, int priceListId) =>
     _api.post(ProductPricingEndpoints.getProductRulePricing,
       data: {'p_product_id': productId, 'p_price_list_id': priceListId},
@@ -31,10 +37,24 @@ class ProductPricingRemoteDataSourceImpl implements ProductPricingRemoteDataSour
       data: {'p_product_id': productId, 'p_price_list_id': priceListId},
       fromJsonList: (rows) => rows.map((row) => ProductApplicableRuleModel(Map<String,dynamic>.from(row as Map))).toList());
 
+
+
   @override
-  Future<ApiResult<ProductPriceMutationModel>> setVariantsPrice(List<int> ids, int priceListId, String amount) =>
+  Future<ApiResult<List<ProductRuleAssignmentModel>>> getProductRuleAssignments(int productId) =>
+    _api.post(ProductPricingEndpoints.getProductRuleAssignments,
+      data: {'p_product_id': productId},
+      fromJsonList: (rows) => rows.map((row) => ProductRuleAssignmentModel(Map<String, dynamic>.from(row as Map))).toList());
+
+  @override
+  Future<ApiResult<List<ProductPriceAlertModel>>> getProductPriceAlerts(int productId, int priceListId) =>
+    _api.post(ProductPricingEndpoints.getProductPriceAlerts,
+      data: {'p_product_id': productId, 'p_price_list_id': priceListId},
+      fromJsonList: (rows) => rows.map((row) => ProductPriceAlertModel(Map<String, dynamic>.from(row as Map))).toList());
+
+  @override
+  Future<ApiResult<ProductPriceMutationModel>> setVariantsPrice(List<int> ids, int priceListId, String amount, int currencyId) =>
     _api.post(ProductPricingEndpoints.setVariantsPrice,
-      data: {'p_variant_ids': ids, 'p_price_list_id': priceListId, 'p_amount': amount},
+      data: {'p_variant_ids': ids, 'p_price_list_id': priceListId, 'p_amount': amount, 'p_currency_id': currencyId, 'p_reason': null, 'p_price_source': 'manual'},
       fromJsonList: (rows) => ProductPriceMutationModel(Map<String,dynamic>.from(rows.first as Map)));
 
   @override

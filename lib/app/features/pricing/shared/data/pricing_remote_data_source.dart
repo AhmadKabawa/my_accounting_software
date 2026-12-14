@@ -51,6 +51,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       queryParameters: {
         'select': 'id,name,code,currency_id,price_type,is_default,is_active,updated_at,currencies(id,code,name)',
         'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},id.asc',
+        'merged_into_id': 'is.null',
         if (search.isNotEmpty) 'or': '(name.ilike."*$search*",code.ilike."*$search*")',
         if (q.type != PriceListTypeFilter.all) 'price_type': 'eq.${q.type.name}',
         if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',

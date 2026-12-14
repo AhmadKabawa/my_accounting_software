@@ -42,7 +42,9 @@ class ProductPricingDialogs {
       );
       if (!confirmed || !context.mounted) return;
     }
-    await context.read<ProductPricingCubit>().setPrice([variant.variantId], modelPrice);
+    final list = context.read<ProductPricingCubit>().state.selectedPriceList;
+    if (list == null) return;
+    await context.read<ProductPricingCubit>().setPrice([variant.variantId], modelPrice, currencyId: list.currencyId);
   }
 
   static Future<void> editPrice(
@@ -72,7 +74,7 @@ class ProductPricingDialogs {
       ),
     );
     if (amount == null || !context.mounted) return;
-    await context.read<ProductPricingCubit>().setPrice(ids, amount);
+    await context.read<ProductPricingCubit>().setPrice(ids, amount, currencyId: list.currencyId, priceListId: list.id);
   }
 
   static Future<void> clearAutomatic(

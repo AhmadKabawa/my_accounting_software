@@ -26,6 +26,24 @@ class ProductVariantPricingModel {
   );
 }
 
+class ProductPricingDetailModel {
+  const ProductPricingDetailModel(this.json);
+  final Map<String, dynamic> json;
+  ProductPricingDetail toEntity() => ProductPricingDetail(
+    variantId: int.parse(json['variant_id'].toString()),
+    sku: json['sku']?.toString(),
+    effectivePrice: json['effective_price']?.toString(),
+    effectiveCurrencyId: json['effective_currency_id'] == null ? null : int.parse(json['effective_currency_id'].toString()),
+    priceSource: json['price_source']?.toString(),
+    manualPrice: json['manual_price']?.toString(),
+    manualPriceId: json['manual_price_id'] == null ? null : int.parse(json['manual_price_id'].toString()),
+    originalAmount: json['original_amount']?.toString(),
+    originalCurrencyId: json['original_currency_id'] == null ? null : int.parse(json['original_currency_id'].toString()),
+    entrySource: json['entry_source']?.toString(),
+    fixedNonBase: json['fixed_non_base'] as bool? ?? false,
+  );
+}
+
 class ProductRulePricingModel {
   const ProductRulePricingModel(this.json);
   final Map<String, dynamic> json;
@@ -62,6 +80,42 @@ class ProductApplicableRuleModel {
     isWinning: json['is_winning'] as bool? ?? false,
     scopeType: (json['scope_type'] ?? 'global').toString(),
     costBasis: json['rule_cost_basis']?.toString(),
+  );
+}
+
+class ProductRuleAssignmentModel {
+  const ProductRuleAssignmentModel(this.json);
+  final Map<String, dynamic> json;
+  ProductRuleAssignment toEntity() {
+    final matches = json['matched_via'];
+    final matchedVia = matches is List
+        ? matches.whereType<Map>().map((row) => (row['target_name'] ?? row['target_type'] ?? '').toString()).where((value) => value.isNotEmpty).toList()
+        : <String>[];
+    List<int> ids(String key) {
+      final value = json[key];
+      return value is List ? value.map((item) => int.parse(item.toString())).toList() : const <int>[];
+    }
+    return ProductRuleAssignment(
+      ruleId: int.parse(json['rule_id'].toString()),
+      hasDirectTarget: json['has_direct_target'] as bool? ?? false,
+      matchedVia: matchedVia,
+      priceListIds: ids('price_list_ids'),
+      winningPriceListIds: ids('winning_price_list_ids'),
+    );
+  }
+}
+
+class ProductPriceAlertModel {
+  const ProductPriceAlertModel(this.json);
+  final Map<String, dynamic> json;
+  ProductPriceAlert toEntity() => ProductPriceAlert(
+    priceListId: int.parse(json['price_list_id'].toString()),
+    variantId: int.parse(json['variant_id'].toString()),
+    alertType: (json['alert_type'] ?? '').toString(),
+    status: (json['status'] ?? '').toString(),
+    effectivePrice: json['effective_price']?.toString(),
+    rulePrice: json['rule_price']?.toString(),
+    difference: json['difference']?.toString(),
   );
 }
 

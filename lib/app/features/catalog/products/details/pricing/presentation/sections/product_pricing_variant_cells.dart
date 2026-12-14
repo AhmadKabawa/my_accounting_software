@@ -53,6 +53,31 @@ class ProductPricingVariantCells {
                         ),
         ),
       ),
+
+      for (final alert in state.priceAlerts.where((item) => item.variantId == row.variantId))
+        AppBadge(
+          label: alertKey(alert.alertType),
+          tone: alert.alertType == 'BELOW_COST' || alert.alertType == 'BELOW_MIN_MARGIN'
+              ? AppBadgeTone.warning
+              : AppBadgeTone.info,
+          size: AppBadgeSize.small,
+        ),
+      if (row.fixedNonBase) ...[
+        const AppBadge(
+          label: ProductPricingKeys.fixedNonBaseWarning,
+          tone: AppBadgeTone.warning,
+          size: AppBadgeSize.small,
+        ),
+        AppText.raw(ProductPricingKeys.originalPriceValue.tr(
+          context: context,
+          namedArgs: {
+            'amount': row.originalAmount ?? ProductPricingKeys.notAvailable.tr(context: context),
+            'currency': row.originalCurrencyId == null
+                ? ProductPricingKeys.notAvailable.tr(context: context)
+                : state.currenciesById[row.originalCurrencyId]?.code ?? row.originalCurrencyId.toString(),
+          },
+        )),
+      ],
       AppBadge(
         label: sourceKey(row.priceSource),
         tone: row.priceSource == 'MANUAL'
@@ -193,6 +218,16 @@ class ProductPricingVariantCells {
     textDirection: TextDirection.ltr,
     child: AppText.raw(value),
   );
+
+
+  ProductPricingKeys alertKey(String value) => switch (value) {
+    'BELOW_COST' => ProductPricingKeys.alertBelowCost,
+    'BELOW_MIN_MARGIN' => ProductPricingKeys.alertBelowMargin,
+    'DIFFERS_FROM_RULE' => ProductPricingKeys.alertRuleDifference,
+    'FIXED_NON_BASE' => ProductPricingKeys.fixedNonBaseWarning,
+    'CHECK_SKIPPED' => ProductPricingKeys.alertCheckSkipped,
+    _ => ProductPricingKeys.alertCheckSkipped,
+  };
 
   ProductPricingKeys sourceKey(String value) => switch (value.toUpperCase()) {
     'MANUAL' => ProductPricingKeys.manual,
