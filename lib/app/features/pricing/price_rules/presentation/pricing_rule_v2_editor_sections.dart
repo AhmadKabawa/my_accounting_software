@@ -3,7 +3,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart' show AppEntityOption;
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -113,7 +114,8 @@ class PricingRuleV2TargetsSection extends StatelessWidget {
       const AppText(PricingKeys.ruleTargetsOr),
       for (final type in _types) ...[
         AppText(_label(type)),
-        AppEntityPickerAdapter<int>(
+        AppEntityPicker<int>(
+          selectionMode: AppEntitySelectionMode.multi,
           label: _label(type).tr(context: context),
           options: _options(type),
           selected: (selected[type] ?? const <int>{}).toList(),
