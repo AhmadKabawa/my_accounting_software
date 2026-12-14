@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
@@ -27,6 +29,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
     required this.canManageCosts,
     required this.modelPrice,
     this.showCostsOnly = false,
+    this.salesUnitsController,
   });
 
   final ProductPricingState state;
@@ -35,11 +38,19 @@ class ProductPricingVariantsSection extends StatelessWidget {
   final bool canManageCosts;
   final String? modelPrice;
   final bool showCostsOnly;
+  final SalesUnitsViewController? salesUnitsController;
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ProductPricingCubit>();
     final list = state.selectedPriceList!;
+    final sharedSelection = salesUnitsController?.state.selectionMode == true;
+    final selectedIds = sharedSelection
+        ? salesUnitsController!.state.selectedRowKeys
+              .map(int.tryParse)
+              .whereType<int>()
+              .toSet()
+        : state.selectedVariantIds;
     final cells = ProductPricingVariantCells(state);
     final rules = {for (final rule in state.rulePrices) rule.variantId: rule};
     final rows = !showCostsOnly && state.showMissingPriceOnly
@@ -60,9 +71,9 @@ class ProductPricingVariantsSection extends StatelessWidget {
         ),
         if (canManageCosts && canViewCosts && state.baseCurrency != null)
           ProductPricingCostDialogButton(state: state, rows: rows),
-        if (canManage && state.selectedVariantIds.isNotEmpty) ...[
+        if ((canManage || (showCostsOnly && canManageCosts)) && selectedIds.isNotEmpty) ...[
           SizedBox(height: context.ui.spacing.sm),
-          _bulkActions(context, cubit, rows, list),
+          _bulkActions(context, cubit, rows, list, selectedIds),
         ],
         SizedBox(height: context.ui.spacing.sm),
         AppDataView<ProductVariantPricing>(
@@ -74,8 +85,13 @@ class ProductPricingVariantsSection extends StatelessWidget {
           rows: rows,
           rowId: (row) => row.variantId,
           loading: state.loading,
-          selectedIds: state.selectedVariantIds.map<Object>((id) => id).toSet(),
-          onSelectionChanged: canManage || (showCostsOnly && canManageCosts)
+          selectedIds: selectedIds.map<Object>((id) => id).toSet(),
+          onSelectionChanged: sharedSelection
+              ? (ids) => salesUnitsController!.setSelectedRowKeys(
+                    ids.map((id) => id.toString()).toSet(),
+                  )
+              : salesUnitsController == null &&
+                    (canManage || (showCostsOnly && canManageCosts))
               ? (ids) => cubit.setSelectedVariantIds(ids.cast<int>())
               : null,
           rowActionsBuilder: canManage || canManageCosts
@@ -109,25 +125,35 @@ class ProductPricingVariantsSection extends StatelessWidget {
     ProductPricingCubit cubit,
     List<ProductVariantPricing> rows,
     ProductPricingPriceList list,
+    Set<int> selectedIds,
   ) => BulkActionBar(
-    selectedCount: state.selectedVariantIds.length,
-    onClear: cubit.clearSelection,
+    selectedCount: selectedIds.length,
+    onClear: salesUnitsController?.clearSelection ?? cubit.clearSelection,
     clearLabelKey: ProductPricingKeys.deselect,
-    pageSelectionState: state.selectedVariantIds.isEmpty
+    pageSelectionState: selectedIds.isEmpty
         ? PageSelectionState.none
-        : state.selectedVariantIds.length >= rows.length
+        : selectedIds.length >= rows.length
             ? PageSelectionState.all
             : PageSelectionState.partial,
-    onSelectPage: (select) => cubit.setSelectedVariantIds(
-      select ? rows.map((row) => row.variantId).toSet() : <int>{},
-    ),
+    onSelectPage: (select) {
+      final next = select
+          ? {...selectedIds, ...rows.map((row) => row.variantId)}
+          : selectedIds.difference(rows.map((row) => row.variantId).toSet());
+      if (salesUnitsController?.state.selectionMode == true) {
+        salesUnitsController!.setSelectedRowKeys(
+          next.map((id) => id.toString()).toSet(),
+        );
+      } else {
+        cubit.setSelectedVariantIds(next);
+      }
+    },
     actions: [
       BulkAction(
         labelKey: ProductPricingKeys.setSelectedPrice,
         icon: AppIcons.edit,
         permission: const Permission('pricing.manage'),
         onRun: () => ProductPricingDialogs.editPrice(
-          context, state.selectedVariantIds.toList(), rows, list,
+          context, selectedIds.toList(), rows, list,
           state.currencyDecimalPlaces, state.currencyRoundingMethod,
           state.currencyRoundingIncrement, state.exchangeRate,
           state.exchangeRateIsPriceToBase,
@@ -138,7 +164,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
         icon: AppIcons.restartAlt,
         permission: const Permission('pricing.manage'),
         onRun: () => ProductPricingDialogs.clearAutomatic(
-          context, state.selectedVariantIds.toList(), rows,
+          context, selectedIds.toList(), rows,
         ),
       ),
     ],
