@@ -772,6 +772,7 @@ class ProductBlockSpec {
     required this.id,
     required this.tab,
     required this.section,
+    this.subTab,
     required this.order,
     required this.builder,
     required this.titleKey,
@@ -788,6 +789,7 @@ class ProductBlockSpec {
   final String id;
   final ProductDetailsTab tab;
   final ProductDetailsSection? section;
+  final String? subTab;
   final int order;
   final ProductBlockBuilder builder;
   final AppKey titleKey;
@@ -819,6 +821,7 @@ class ProductBlockRegistry {
           .where(
             (block) =>
                 block.tab == location.tab &&
+                block.subTab == location.subTab &&
                 (location.section == null || block.section == location.section),
           )
           .toList()
