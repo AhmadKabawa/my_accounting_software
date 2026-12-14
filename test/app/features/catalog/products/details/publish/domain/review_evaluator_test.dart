@@ -67,6 +67,16 @@ void main() {
       expect(result.advisoryGaps, contains('variants_without_barcode'));
     });
 
+    test('routes missing prices to the unified price tab', () {
+      final result = evaluator.evaluate(facts(variants: 3, withoutPrice: 2));
+      final priceItem = result.steps[5].items.last;
+      expect(
+        priceItem.target,
+        const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
+      );
+      expect(result.advisoryGaps, contains('variants_without_price'));
+    });
+
     test('keeps failed sources unknown rather than zero', () {
       final result = evaluator.evaluate(facts(colors: null, sizes: null, variants: null, withoutBarcode: null, primaryImage: null, withoutPrice: null, missing: null));
       expect(result.steps[2].items.single.state, ReviewItemState.unknown);
