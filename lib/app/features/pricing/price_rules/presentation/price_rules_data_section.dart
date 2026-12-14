@@ -47,9 +47,8 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
     ),
     statusColumn: CrudStatusColumnConfig<PriceRule>(
       labelKey: PricingKeys.status,
-      isActive: (row) => row.isActive,
-      badgeBuilder: (_, row) => AppStatusBadge(isActive: row.isActive,
-        activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
+      isActive: (row) => row.isSystem ? true : row.isActive,
+      badgeBuilder: (_, row) => AppBadge(label: _statusKey(row.status)),
     ),
     cardBuilder: (context, row) => _card(context, row),
     gridBuilder: (context, row) => _card(context, row),
