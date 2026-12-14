@@ -126,7 +126,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
               ProductPricingHeader(
                 state: state,
                 onPriceListChanged: (list) {
-                  unawaited(cubit.selectPriceList(list));
+                  unawaited(context.read<ProductPricingCubit>().selectPriceList(list));
                   widget.scope.salesUnitsViewController?.setPriceListFilter(
                     list.id,
                   );
