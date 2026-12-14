@@ -16,6 +16,7 @@ void main() {
       isActive: true,
       hasFuturePrice: false,
       priceSource: 'NONE',
+      averageCost: '5',
     );
     const noRate = ProductVariantPricing(
       variantId: 2,
@@ -23,6 +24,7 @@ void main() {
       isActive: true,
       hasFuturePrice: false,
       priceSource: 'NO_RATE',
+      averageCost: '5',
     );
     const belowCost = ProductVariantPricing(
       variantId: 3,
