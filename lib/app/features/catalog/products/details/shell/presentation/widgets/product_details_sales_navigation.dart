@@ -26,22 +26,7 @@ class ProductDetailsSalesNavigation extends StatelessWidget {
     SalesUnitsTab.quantity,
   ];
 
-  static const _locations = <ProductDetailsLocation>[
-    ProductDetailsLocation(
-      tab: ProductDetailsTab.variants,
-      subTab: 'summary',
-    ),
-    ProductDetailsLocation(tab: ProductDetailsTab.variants),
-    ProductDetailsLocation(tab: ProductDetailsTab.pricing),
-    ProductDetailsLocation(
-      tab: ProductDetailsTab.details,
-      section: ProductDetailsSection.barcodes,
-    ),
-    ProductDetailsLocation(
-      tab: ProductDetailsTab.variants,
-      subTab: 'quantity',
-    ),
-  ];
+
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +35,8 @@ class ProductDetailsSalesNavigation extends StatelessWidget {
 
     return AppTabs(
       selectedIndex: selectedIndex < 0 ? 1 : selectedIndex,
-      onChanged: (index) => onSelected(_locations[index]),
+      onChanged: (index) =>
+          onSelected(SalesUnitsViewController.locationForTab(_tabs[index])),
       tabs: [
         for (final tab in _tabs)
           AppTab(
