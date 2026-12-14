@@ -76,7 +76,7 @@ class _ProductQuantitySalesUnitsMatrixState
             : MatrixCellState.locked;
         if (row != null) {
           values[key] = MatrixCellValue(
-            row.quantityOnHand ?? '',
+            row.quantityOnHand ?? '—',
             MatrixSource.manual,
           );
         }
