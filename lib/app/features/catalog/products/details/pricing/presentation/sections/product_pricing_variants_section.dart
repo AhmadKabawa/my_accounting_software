@@ -45,11 +45,13 @@ class ProductPricingVariantsSection extends StatelessWidget {
     final cubit = context.read<ProductPricingCubit>();
     final list = state.selectedPriceList!;
     final sharedSelection = salesUnitsController?.state.selectionMode == true;
-    final selectedIds = sharedSelection
-        ? salesUnitsController!.state.selectedRowKeys
-              .map(int.tryParse)
-              .whereType<int>()
-              .toSet()
+    final selectedIds = salesUnitsController != null
+        ? sharedSelection
+              ? salesUnitsController.state.selectedRowKeys
+                    .map(int.tryParse)
+                    .whereType<int>()
+                    .toSet()
+              : <int>{}
         : state.selectedVariantIds;
     final cells = ProductPricingVariantCells(state);
     final rules = {for (final rule in state.rulePrices) rule.variantId: rule};
@@ -130,9 +132,11 @@ class ProductPricingVariantsSection extends StatelessWidget {
     selectedCount: selectedIds.length,
     onClear: salesUnitsController?.clearSelection ?? cubit.clearSelection,
     clearLabelKey: ProductPricingKeys.deselect,
-    pageSelectionState: selectedIds.isEmpty
+    pageSelectionState: selectedIds.intersection(
+              rows.map((row) => row.variantId).toSet(),
+            ).isEmpty
         ? PageSelectionState.none
-        : selectedIds.length >= rows.length
+        : selectedIds.containsAll(rows.map((row) => row.variantId))
             ? PageSelectionState.all
             : PageSelectionState.partial,
     onSelectPage: (select) {
