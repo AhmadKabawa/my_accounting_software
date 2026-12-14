@@ -49,6 +49,7 @@ enum SalesUnitsKeys implements AppKey {
   selectRows(ar: 'تحديد', en: 'Select'),
   finishSelection(ar: 'إنهاء التحديد', en: 'Finish selection'),
   selectedRows(ar: 'محدد {count}', en: '{count} selected'),
+  menuNewVariant(ar: 'متغير جديد', en: 'New variant'),
   menuPrice(ar: 'السعر', en: 'Price'),
   menuFactoryBarcode(ar: 'باركود مصنع', en: 'Factory barcode'),
   menuGenerateInternal(ar: 'توليد داخلي', en: 'Generate internal'),
