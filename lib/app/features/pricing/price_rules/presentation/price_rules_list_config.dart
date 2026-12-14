@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
@@ -71,6 +72,8 @@ get priceRulesListConfig => CrudListConfig(
     activate: (cubit, row) => cubit.setActive(row, true),
     deactivate: (cubit, row) => cubit.setActive(row, false),
     isActive: (row) => row.isActive,
+    canDelete: (row) => !row.isSystem,
+    deleteDisabledReasonKey: PricingKeys.ruleDeleteBlocked,
     labels: const CrudLabels(
       edit: PricingKeys.edit, delete: PricingKeys.delete, duplicate: PricingKeys.duplicateRule,
       activate: PricingKeys.activate, deactivate: PricingKeys.deactivate,
@@ -78,6 +81,7 @@ get priceRulesListConfig => CrudListConfig(
       deactivateConfirmationTitle: PricingKeys.deactivateTitle, deactivateConfirmationMessage: PricingKeys.deactivateMessage,
     ),
   ),
+  headerExtras: (_) => const [Align(alignment: AlignmentDirectional.centerStart, child: AppBadge(label: PricingKeys.ruleExperimental))],
   dataSection: buildPriceRulesDataSection,
 );
 
