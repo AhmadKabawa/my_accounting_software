@@ -48,6 +48,7 @@ set local role authenticated;
 do $table_lockdown$
 declare
   v_table text;
+  v_update_sql text;
   v_tables text[] := array[
     'public.price_rules',
     'public.price_rule_lines',
@@ -72,8 +73,13 @@ begin
       null;
     end;
 
+    v_update_sql := case v_table
+      when 'public.price_rules' then format('update %s set name = name where false', v_table)
+      when 'public.price_rule_lines' then format('update %s set percentage = percentage where false', v_table)
+      else format('update %s set target_id = target_id where false', v_table)
+    end;
     begin
-      execute format('update %s set id = id where false', v_table);
+      execute v_update_sql;
       raise exception 'UPDATE unexpectedly succeeded on %', v_table;
     exception when insufficient_privilege then
       null;
