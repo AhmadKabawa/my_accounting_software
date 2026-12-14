@@ -14,7 +14,6 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_sections.dart';
 
 class PricingRuleV2EditorDialog extends StatefulWidget {
@@ -146,10 +145,10 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
       remainingTargets: targets.length,
     );
     if (targetBlock == PricingRuleTargetEditBlock.systemRule) {
-      setState(() => _validationError = ProductPricingKeys.directTargetSystemBlocked.tr(context: context)); return;
+      setState(() => _validationError = PricingKeys.ruleSystemReadOnly.tr(context: context)); return;
     }
     if (targetBlock == PricingRuleTargetEditBlock.lastTarget) {
-      setState(() => _validationError = ProductPricingKeys.directTargetLastBlocked.tr(context: context)); return;
+      setState(() => _validationError = PricingKeys.ruleLastTargetBlocked.tr(context: context)); return;
     }
     if (!_system && _status == 'active' && (targets.isEmpty || !lines.any((line) => line.isActive))) {
       setState(() => _validationError = PricingKeys.ruleValidationActive.tr(context: context)); return;
