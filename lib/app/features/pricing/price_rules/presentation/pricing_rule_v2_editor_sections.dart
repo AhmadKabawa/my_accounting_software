@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+
+class PricingRuleV2LineDraft {
+  PricingRuleV2LineDraft({required this.included, required this.method, required String percentage, required this.basis, required String rounding, required this.active})
+      : percentage = TextEditingController(text: percentage), rounding = TextEditingController(text: rounding);
+  bool included;
+  String method;
+  final TextEditingController percentage;
+  String basis;
+  final TextEditingController rounding;
+  bool active;
+  void dispose() { percentage.dispose(); rounding.dispose(); }
+}
+
+class PricingRuleV2LinesSection extends StatelessWidget {
+  const PricingRuleV2LinesSection({super.key, required this.priceLists, required this.lines, required this.isSystem, required this.onChanged});
+  final List<PricingRulePriceList> priceLists;
+  final Map<int, PricingRuleV2LineDraft> lines;
+  final bool isSystem;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const AppText(PricingKeys.rulePriceLists),
+      if (!isSystem) Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: AppButton(PricingKeys.ruleSelectAllLists, onPressed: () {
+          for (final line in lines.values) { line.included = true; }
+          onChanged();
+        }),
+      ),
+      for (final list in priceLists) _priceLine(context, list),
+    ],
+  );
+
+  Widget _priceLine(BuildContext context, PricingRulePriceList list) {
+    final draft = lines[list.id]!;
+    return Card(
+      child: Padding(
+        padding: context.ui.padding.all(AppSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          CheckboxListTile(
+            value: draft.included,
+            onChanged: (value) { draft.included = value ?? false; onChanged(); },
+            title: AppText.raw(list.name),
+            subtitle: AppText.raw(
+              list.code + ' · ' + PricingKeys.ruleDisplayCurrency.tr(context: context) +
+              ': ' + (list.currencyCode ?? list.currencySymbol ?? ''),
+            ),
+            controlAffinity: ListTileControlAffinity.leading,
+          ),
+          if (draft.included) ...[
+            DropdownButtonFormField<String>(
+              value: draft.method,
+              decoration: InputDecoration(labelText: PricingKeys.calculationMethod.tr(context: context)),
+              items: [
+                DropdownMenuItem(value: 'markup', child: AppText(PricingKeys.markup)),
+                DropdownMenuItem(value: 'margin', child: AppText(PricingKeys.margin)),
+              ],
+              onChanged: (value) { draft.method = value ?? 'markup'; onChanged(); },
+            ),
+            AppTextField(controller: draft.percentage, labelKey: PricingKeys.percentage,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+            DropdownButtonFormField<String>(
+              value: draft.basis,
+              decoration: InputDecoration(labelText: PricingKeys.costBasis.tr(context: context)),
+              items: [
+                DropdownMenuItem(value: 'last_purchase', child: AppText(PricingKeys.lastPurchase)),
+                DropdownMenuItem(value: 'average', child: AppText(PricingKeys.average)),
+              ],
+              onChanged: (value) { draft.basis = value ?? 'last_purchase'; onChanged(); },
+            ),
+            AppTextField(controller: draft.rounding, labelKey: PricingKeys.ruleRounding,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+            AppSwitch(value: draft.active, labelKey: PricingKeys.isActive,
+              onChanged: (value) { draft.active = value; onChanged(); }),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+class PricingRuleV2TargetsSection extends StatelessWidget {
+  const PricingRuleV2TargetsSection({super.key, required this.rule, required this.lookups, required this.selected, required this.onChanged});
+  final PricingRule? rule;
+  final Map<String, List<PricingLookupOption>> lookups;
+  final Map<String, Set<int>> selected;
+  final void Function(String type, Set<int> values) onChanged;
+  static const _types = ['product', 'category', 'tag', 'brand', 'product_type'];
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const AppText(PricingKeys.ruleTargets),
+      const AppText(PricingKeys.ruleTargetsOr),
+      for (final type in _types) ...[
+        AppText(_label(type)),
+        AppEntityPickerAdapter<int>(
+          label: _label(type).tr(context: context),
+          options: _options(type),
+          selected: (selected[type] ?? const <int>{}).toList(),
+          onChanged: (values) => onChanged(type, values.toSet()),
+        ),
+      ],
+    ],
+  );
+
+  List<AppEntityOption<int>> _options(String type) {
+    final table = _lookupName(type);
+    final options = (lookups[table] ?? []).map((item) => AppEntityOption<int>(
+      value: item.id, label: item.label, code: item.code, isActive: item.isActive,
+      trailing: item.isActive ? null : const AppBadge(label: PricingKeys.ruleInactiveTarget),
+    )).toList();
+    for (final target in rule?.targets.where((item) => item.targetType == type) ?? const <PricingRuleTarget>[]) {
+      if (options.any((option) => option.value == target.targetId)) continue;
+      options.add(AppEntityOption<int>(
+        value: target.targetId, label: target.targetName ?? target.targetId.toString(),
+        isActive: target.isActive,
+        trailing: target.isActive ? null : const AppBadge(label: PricingKeys.ruleInactiveTarget),
+      ));
+    }
+    return options;
+  }
+
+  String _lookupName(String type) => switch (type) {
+    'product' => 'products', 'category' => 'categories', 'tag' => 'tags',
+    'brand' => 'brands', _ => 'product_types',
+  };
+  AppKey _label(String type) => switch (type) {
+    'product' => PricingKeys.ruleProducts, 'category' => PricingKeys.ruleCategories,
+    'tag' => PricingKeys.ruleTags, 'brand' => PricingKeys.ruleBrands,
+    _ => PricingKeys.ruleProductTypes,
+  };
+}

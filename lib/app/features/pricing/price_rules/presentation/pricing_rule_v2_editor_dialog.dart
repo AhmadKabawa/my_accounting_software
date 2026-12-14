@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -14,6 +11,7 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_sections.dart';
 
 class PricingRuleV2EditorDialog extends StatefulWidget {
   const PricingRuleV2EditorDialog({super.key, required this.repository, required this.priceLists, required this.lookups, this.rule});
@@ -30,7 +28,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   late String _status;
   late bool _forced;
   DateTime? _from, _to;
-  final Map<int, _PricingLineDraft> _lines = {};
+  final Map<int, PricingRuleV2LineDraft> _lines = {};
   final Map<String, Set<int>> _targets = {};
   late final PricingRuleV2FormCubit _formCubit;
   bool _saving = false;
@@ -54,7 +52,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
     _status = rule?.status ?? 'draft'; _forced = rule?.isForced ?? false;
     for (final list in widget.priceLists) {
       final line = rule?.lines.where((item) => item.priceListId == list.id).firstOrNull;
-      _lines[list.id] = _PricingLineDraft(
+      _lines[list.id] = PricingRuleV2LineDraft(
         included: line != null, method: line?.calculationMethod ?? 'markup',
         percentage: line?.percentage.toString() ?? '', basis: line?.costBasis ?? 'last_purchase',
         rounding: line?.roundingIncrement?.toString() ?? '', active: line?.isActive ?? true,
@@ -170,107 +168,19 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
         AppTextField(controller: _toText, labelKey: PricingKeys.ruleDateTo, readOnly: true, onTap: () => _pickDate(start: false)),
         ExpansionTile(title: const AppText(PricingKeys.ruleAdvanced),
           children: [AppTextField(controller: _code, labelKey: PricingKeys.code, textDirection: TextDirection.ltr)]),
-        _buildTargets(),
+        PricingRuleV2TargetsSection(
+          rule: widget.rule, lookups: widget.lookups, selected: _targets,
+          onChanged: (type, values) => setState(() => _targets[type] = values),
+        ),
       ],
-      _buildPriceLines(),
+      PricingRuleV2LinesSection(
+        priceLists: widget.priceLists, lines: _lines, isSystem: _system,
+        onChanged: () => setState(() {}),
+      ),
       AppTextField(controller: _notes, labelKey: PricingKeys.ruleNotes, maxLines: 3),
       if (_validationError != null) AppText.raw(_validationError!),
       if (_serverError != null) AppText.raw(_serverError!),
     ]),
   );
 
-  Widget _buildTargets() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    const AppText(PricingKeys.ruleTargets), const AppText(PricingKeys.ruleTargetsOr),
-    for (final type in _targetTypes) ...[
-      AppText(_targetLabel(type)),
-      AppEntityPickerAdapter<int>(
-        label: _targetLabel(type).tr(context: context), options: _targetOptions(type),
-        selected: (_targets[type] ?? {}).toList(),
-        onChanged: (values) => setState(() => _targets[type] = values.toSet()),
-      ),
-    ],
-  ]);
-
-  Widget _buildPriceLines() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    const AppText(PricingKeys.rulePriceLists),
-    if (!_system) Align(alignment: AlignmentDirectional.centerStart,
-      child: AppButton(PricingKeys.ruleSelectAllLists, onPressed: () => setState(() {
-        for (final line in _lines.values) { line.included = true; }
-      }))),
-    for (final list in widget.priceLists) _priceLine(list),
-  ]);
-
-  Widget _priceLine(PricingRulePriceList list) {
-    final draft = _lines[list.id]!;
-    return Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        CheckboxListTile(
-          value: draft.included, onChanged: (value) => setState(() => draft.included = value ?? false),
-          title: Text(list.name),
-          subtitle: Text(list.code + ' · ' + PricingKeys.ruleDisplayCurrency.tr(context: context) + ': ' + (list.currencyCode ?? list.currencySymbol ?? '')),
-          controlAffinity: ListTileControlAffinity.leading,
-        ),
-        if (draft.included) ...[
-          DropdownButtonFormField<String>(
-            value: draft.method, decoration: InputDecoration(labelText: PricingKeys.calculationMethod.tr(context: context)),
-            items: [
-              DropdownMenuItem(value: 'markup', child: AppText(PricingKeys.markup)),
-              DropdownMenuItem(value: 'margin', child: AppText(PricingKeys.margin)),
-            ],
-            onChanged: (value) => setState(() => draft.method = value ?? 'markup'),
-          ),
-          AppTextField(controller: draft.percentage, labelKey: PricingKeys.percentage,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true)),
-          DropdownButtonFormField<String>(
-            value: draft.basis, decoration: InputDecoration(labelText: PricingKeys.costBasis.tr(context: context)),
-            items: [
-              DropdownMenuItem(value: 'last_purchase', child: AppText(PricingKeys.lastPurchase)),
-              DropdownMenuItem(value: 'average', child: AppText(PricingKeys.average)),
-            ],
-            onChanged: (value) => setState(() => draft.basis = value ?? 'last_purchase'),
-          ),
-          AppTextField(controller: draft.rounding, labelKey: PricingKeys.ruleRounding,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true)),
-          AppSwitch(value: draft.active, labelKey: PricingKeys.isActive,
-            onChanged: (value) => setState(() => draft.active = value)),
-        ],
-      ],
-    )));
-  }
-
-  List<AppEntityOption<int>> _targetOptions(String type) {
-    final options = (widget.lookups[_lookupName(type)] ?? []).map((item) => AppEntityOption<int>(
-      value: item.id, label: item.label, code: item.code, isActive: item.isActive,
-      trailing: item.isActive ? null : const AppBadge(label: PricingKeys.ruleInactiveTarget),
-    )).toList();
-    for (final target in widget.rule?.targets.where((item) => item.targetType == type) ?? const <PricingRuleTarget>[]) {
-      if (options.any((option) => option.value == target.targetId)) continue;
-      options.add(AppEntityOption<int>(value: target.targetId,
-        label: target.targetName ?? target.targetId.toString(), isActive: target.isActive,
-        trailing: target.isActive ? null : const AppBadge(label: PricingKeys.ruleInactiveTarget)));
-    }
-    return options;
-  }
-
-  String _lookupName(String type) => switch (type) {
-    'product' => 'products', 'category' => 'categories', 'tag' => 'tags',
-    'brand' => 'brands', _ => 'product_types',
-  };
-  AppKey _targetLabel(String type) => switch (type) {
-    'product' => PricingKeys.ruleProducts, 'category' => PricingKeys.ruleCategories,
-    'tag' => PricingKeys.ruleTags, 'brand' => PricingKeys.ruleBrands,
-    _ => PricingKeys.ruleProductTypes,
-  };
-}
-
-class _PricingLineDraft {
-  _PricingLineDraft({required this.included, required this.method, required String percentage, required this.basis, required String rounding, required this.active})
-      : percentage = TextEditingController(text: percentage), rounding = TextEditingController(text: rounding);
-  bool included;
-  String method;
-  final TextEditingController percentage;
-  String basis;
-  final TextEditingController rounding;
-  bool active;
-  void dispose() { percentage.dispose(); rounding.dispose(); }
 }

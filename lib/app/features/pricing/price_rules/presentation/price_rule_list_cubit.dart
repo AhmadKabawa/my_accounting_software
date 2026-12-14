@@ -25,7 +25,7 @@ class PriceRuleListCubit extends PagedListCubit<PriceRule, PriceRuleQuery, Price
     if (isClosed) return;
     result.fold((_) {}, (lists) {
       priceListNames = {for (final item in lists) item.id: item.name};
-      unawaited(refresh());
+      if (state.result != null) unawaited(refresh());
     });
   }
 
