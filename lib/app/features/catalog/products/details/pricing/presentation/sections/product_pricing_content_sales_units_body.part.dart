@@ -41,7 +41,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           ),
           gap,
         ],
-        if (canManage || canManageCosts)
+        if (canManage || canManageCosts) ...[
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: AppSplitButton.raw(
@@ -122,6 +122,8 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
               ],
             ),
           ),
+          SizedBox(height: context.ui.spacing.sm),
+        ],
         ProductPricingSuccessBanner(state: state),
         if (!canManage)
           const InlineBanner(
