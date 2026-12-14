@@ -91,9 +91,15 @@ class ProductPricingVariantsSection extends StatelessWidget {
               ? (ids) {
                   final next = ids.cast<int>();
                   cubit.setSelectedVariantIds(next);
-                  controller?.setSelectedRowKeys(
-                    next.map((id) => 'id:$id').toSet(),
-                  );
+                  if (controller != null) {
+                    final preserved = controller.state.selectedRowKeys
+                        .where((key) => !key.startsWith('id:'))
+                        .toSet();
+                    controller.setSelectedRowKeys({
+                      ...preserved,
+                      ...next.map((id) => 'id:$id'),
+                    });
+                  }
                 }
               : null,
           rowActionsBuilder: canManage || canManageCosts
