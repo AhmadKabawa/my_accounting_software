@@ -149,9 +149,23 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
         ProductSalesUnitsToolbarFilters.build(context, controller, variants, canViewCosts),
       ],
       trailing: viewState.activeTab == SalesUnitsTab.variants && canManageCatalog
-          ? ProductSalesUnitsVariantSplitButton(
-              scope: widget.scope,
-              variants: _variants,
+          ? Wrap(
+              spacing: context.ui.spacing.sm,
+              runSpacing: context.ui.spacing.sm,
+              children: [
+                ProductSalesUnitsVariantSplitButton(
+                  scope: widget.scope,
+                  variants: _variants,
+                ),
+                AppButton(
+                  viewState.selectionMode
+                      ? SalesUnitsKeys.finishSelection
+                      : SalesUnitsKeys.selectRows,
+                  size: AppButtonSize.small,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: controller.toggleSelectionMode,
+                ),
+              ],
             )
           : (viewState.activeTab == SalesUnitsTab.price && canManagePricing) ||
                 (viewState.activeTab == SalesUnitsTab.barcode && canManageCatalog) ||
