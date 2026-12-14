@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_anchor_scheduler.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_sales_tabs_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_body.dart';
 
@@ -34,8 +35,8 @@ class ProductDetailsPageBuilder {
     final location = ProductDetailsNavigationMapper.location(context);
     final stage = ProductDetailsNavigationMapper.stageFor(location);
     if (stage == ProductStage.salesUnits) {
-      scope.salesUnitsViewController?.syncFromLocation(
-        location,
+      scope.salesUnitsViewController?.syncFromTab(
+        ProductDetailsSalesTabsMapper.tabFromLocation(location),
         canViewCosts: sl<AccessCubit>().can(const Permission('costs.view')),
       );
     }
