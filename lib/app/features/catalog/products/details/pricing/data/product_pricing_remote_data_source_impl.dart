@@ -82,7 +82,8 @@ class ProductPricingRemoteDataSourceImpl implements ProductPricingRemoteDataSour
     _api.get(ProductPricingEndpoints.priceLists,
       queryParameters: {
         'select': 'id,name,currency_id,price_type,is_default,is_active,currencies(id,code,name)',
-        'is_active': 'eq.true', 'order': 'is_default.desc,name.asc', 'limit': '100',
+        'is_active': 'eq.true', 'merged_into_id': 'is.null',
+        'order': 'is_default.desc,name.asc', 'limit': '100',
       },
       fromJsonList: (rows) => rows.map((row) => ProductPricingPriceListModel(Map<String,dynamic>.from(row as Map))).toList());
 
