@@ -9,6 +9,9 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
@@ -22,6 +25,9 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_quick_add_dialog.dart';
 
 class ProductSalesUnitsToolbar extends StatefulWidget {
   const ProductSalesUnitsToolbar({super.key, required this.scope});
@@ -36,6 +42,9 @@ class ProductSalesUnitsToolbar extends StatefulWidget {
 class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
   late final TextEditingController _search;
   VariantsSectionCubit? _variants;
+  ProductDetailsBarcodeManager? _barcodes;
+  bool _barcodeLoadStarted = false;
+  int? _requestedInternalCount;
 
   @override
   void initState() {
@@ -140,6 +149,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
               onChanged: controller.setViewMode,
             )
           : null,
+      trailing: _trailing(context, controller, variants, canViewCosts),
       searchSuffix: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
