@@ -37,6 +37,7 @@ class PricingRuleV2LinesSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const AppText(PricingKeys.rulePriceLists),
+      const AppText(PricingKeys.ruleDisplayCurrencyHint),
       if (!isSystem && !readOnly) Align(
         alignment: AlignmentDirectional.centerStart,
         child: AppButton(PricingKeys.ruleSelectAllLists, onPressed: () {

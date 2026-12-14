@@ -16,6 +16,7 @@ enum PricingKeys implements AppKey {
   rulePriceLists(ar: 'قوائم الأسعار', en: 'Price lists'),
   ruleSelectAllLists(ar: 'تحديد كل القوائم', en: 'Select all price lists'),
   ruleDisplayCurrency(ar: 'عملة العرض', en: 'Display currency'),
+  ruleDisplayCurrencyHint(ar: 'هذه عملة العرض فقط؛ يجري الحساب بالعملة الأساسية.', en: 'This is the display currency only; calculations use the base currency.'),
   ruleIncluded(ar: 'مشمولة', en: 'Included'),
   ruleTargets(ar: 'الأهداف', en: 'Targets'),
   ruleProducts(ar: 'المنتجات', en: 'Products'),

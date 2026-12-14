@@ -88,7 +88,7 @@ get priceRulesListConfig => CrudListConfig(
   ),
   headerExtras: (slot) => [
     const Align(alignment: AlignmentDirectional.centerStart, child: AppBadge(label: PricingKeys.ruleExperimental)),
-    if (slot.state.result?.items.isNotEmpty == true && slot.state.result!.items.every((row) => row.isSystem))
+    if (slot.state.result?.totalCount == 1 && slot.state.result!.items.length == 1 && slot.state.result!.items.single.isSystem)
       const AppText(PricingKeys.ruleGeneralEmpty),
     if (slot.cubit.priceListNamesFailure != null)
       AppText(slot.cubit.priceListNamesFailure!.messageKey),

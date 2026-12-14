@@ -56,8 +56,10 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
     cardBuilder: (context, row) => _card(context, row),
     gridBuilder: (context, row) => _card(context, row),
     onRowTap: (row) {
-      final canManage = data.context.read<AccessCubit>().can(Permissions.pricing.manage);
-      showPriceRuleEditor(data.context, item: row, readOnly: !canManage);
+      final context = data.context;
+      if (context == null) return;
+      final canManage = context.read<AccessCubit>().can(Permissions.pricing.manage);
+      showPriceRuleEditor(context, item: row, readOnly: !canManage);
     },
     icon: AppIcons.trendUp,
     emptyTitleKey: PricingKeys.rulesEmpty,
