@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
@@ -31,6 +33,10 @@ class ProductDetailsPageBuilder {
     scope.onDraftChanged = coordinator.refreshDirtyCount;
     final location = ProductDetailsNavigationMapper.location(context);
     final stage = ProductDetailsNavigationMapper.stageFor(location);
+    scope.salesUnitsViewController?.syncFromLocation(
+      location,
+      canViewCosts: sl<AccessCubit>().can(const Permission('costs.view')),
+    );
     final stageBlocks = sl<ProductBlockRegistry>().all.toList()
       ..sort((left, right) {
         final stageOrder = left.stage.index.compareTo(right.stage.index);
