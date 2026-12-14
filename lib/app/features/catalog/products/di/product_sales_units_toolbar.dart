@@ -174,7 +174,9 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
                 ),
               ],
             )
-          : (viewState.activeTab == SalesUnitsTab.price && canManagePricing && !widget.scope.readOnly) ||
+          : (viewState.activeTab == SalesUnitsTab.price &&
+                  ((canManagePricing && !widget.scope.readOnly) ||
+                      widget.scope.canManage)) ||
                 (viewState.activeTab == SalesUnitsTab.barcode && canManageCatalog) ||
                 (viewState.activeTab == SalesUnitsTab.quantity && canViewInventory)
           ? AppButton(
