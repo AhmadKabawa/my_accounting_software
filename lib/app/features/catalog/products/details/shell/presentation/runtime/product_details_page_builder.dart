@@ -37,12 +37,25 @@ class ProductDetailsPageBuilder {
     if (stage == ProductStage.salesUnits) {
       final controller = scope.salesUnitsViewController;
       final nextTab = ProductDetailsSalesTabsMapper.tabFromLocation(location);
-      final canViewCosts =
-          sl<AccessCubit>().can(const Permission('costs.view'));
       if (controller != null && controller.state.activeTab != nextTab) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!isMounted() || controller.state.activeTab == nextTab) return;
-          controller.syncFromTab(nextTab, canViewCosts: canViewCosts);
+          if (!isMounted()) return;
+          final currentLocation = ProductDetailsNavigationMapper.location(
+            context,
+          );
+          if (ProductDetailsNavigationMapper.stageFor(currentLocation) !=
+              ProductStage.salesUnits) {
+            return;
+          }
+          final currentTab =
+              ProductDetailsSalesTabsMapper.tabFromLocation(currentLocation);
+          if (controller.state.activeTab == currentTab) return;
+          controller.syncFromTab(
+            currentTab,
+            canViewCosts: sl<AccessCubit>().can(
+              const Permission('costs.view'),
+            ),
+          );
         });
       }
     }
