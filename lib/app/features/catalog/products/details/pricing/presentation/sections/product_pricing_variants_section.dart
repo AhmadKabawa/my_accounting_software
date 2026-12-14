@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
@@ -14,6 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_cost_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_bulk_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variant_cells.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variant_columns.dart';
@@ -128,55 +126,14 @@ class ProductPricingVariantsSection extends StatelessWidget {
     List<ProductVariantPricing> rows,
     ProductPricingPriceList list,
     Set<int> selectedIds,
-  ) => BulkActionBar(
-    selectedCount: selectedIds.length,
-    hiddenSelectedCount: selectedIds.difference(
-      rows.map((row) => row.variantId).toSet(),
-    ).length,
-    onClear: () {
-      cubit.clearSelection();
-      salesUnitsController?.setSelectedRowKeys(const {});
-    },
-    clearLabelKey: ProductPricingKeys.deselect,
-    pageSelectionState: rows.isNotEmpty && rows.every(
-      (row) => selectedIds.contains(row.variantId),
-    )
-        ? PageSelectionState.all
-        : rows.any((row) => selectedIds.contains(row.variantId))
-            ? PageSelectionState.partial
-            : PageSelectionState.none,
-    onSelectPage: (select) {
-      final next = Set<int>.from(selectedIds);
-      final visibleIds = rows.map((row) => row.variantId).toSet();
-      select ? next.addAll(visibleIds) : next.removeAll(visibleIds);
-      cubit.setSelectedVariantIds(next);
-      salesUnitsController?.setSelectedRowKeys(
-        next.map((id) => id.toString()).toSet(),
-      );
-    },
-    actions: [
-      BulkAction(
-        labelKey: ProductPricingKeys.setSelectedPrice,
-        icon: AppIcons.edit,
-        permission: const Permission('pricing.manage'),
-        onRun: () => ProductPricingDialogs.editPrice(
-          context, selectedIds.toList(), rows, list,
-          state.currencyDecimalPlaces, state.currencyRoundingMethod,
-          state.currencyRoundingIncrement, state.exchangeRate,
-          state.exchangeRateIsPriceToBase,
-        ),
-      ),
-      BulkAction(
-        labelKey: ProductPricingKeys.clearAutomatic,
-        icon: AppIcons.restartAlt,
-        permission: const Permission('pricing.manage'),
-        onRun: () => ProductPricingDialogs.clearAutomatic(
-          context, selectedIds.toList(), rows,
-        ),
-      ),
-    ],
+  ) => ProductPricingVariantsBulkActions(
+    state: state,
+    cubit: cubit,
+    rows: rows,
+    list: list,
+    selectedIds: selectedIds,
+    controller: salesUnitsController,
   );
-
 
   Widget _rowActions(
     BuildContext context,
