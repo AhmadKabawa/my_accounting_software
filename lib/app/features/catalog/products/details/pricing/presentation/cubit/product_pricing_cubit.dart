@@ -424,7 +424,6 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
         applicableRulesUnavailable: applicableRulesResult.isLeft(),
         priceAlerts: const [],
         priceAlertsUnavailable: priceAlertsResult.isLeft(),
-      ruleAssignments: ruleAssignments,
         ruleAssignments: const [],
         pricingDetailUnavailable: detailsResult?.isLeft() ?? false,
         marketCosts: marketCosts,
