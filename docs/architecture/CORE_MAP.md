@@ -401,3 +401,11 @@
 - `BulkActionBar.hiddenSelectedCount`: معامل اختياري (افتراضي `0`) يعرض `CatalogUiKeys.selectedCountWithHidden` عند إخفاء بعض العناصر المحددة بسبب الفلاتر.
 - `AppMatrixEditor` / `MatrixLayer`: إضافة `readOnly`، `showToolbar`، `showAxisMenus`، و`cellBuilder` الاختيارية (كلها متوافقة مع الاستخدامات الحالية) وتصدير `MatrixStyle`.
 - `showAppFormDialog(..., sheetOnTablet: false)`: خيار لفتح النموذج كـ BottomSheet على التابلت والهاتف مع الإبقاء على `Dialog` كافتراضي للتابلت في باقي الشاشات.
+
+
+## CAT-02 Sales Units consumer integration — 2026-12-14
+
+- `ProductDetailsPageBody.buildSalesUnitsTabs` composes the five `AppTabs` entries and supplies the active block as the selected tab child.
+- `ProductSalesUnitsBodyLayout` places the active tabs beside the preview on desktop and replaces the preview with the scope's `AppDetailsPanel` when a variant editor is open; phone/tablet use the form sheet path.
+- The summary consumer uses `AppCard`, `AppButton`, `AppText`, `InlineBanner`, and `AppSkeleton`; the quantity consumer uses `AppDataView` for table/card/grid modes.
+- This is feature-consumer wiring. It does not change Core APIs. The remaining shared toolbar/bulk-action integration is tracked in the CAT-02 specification status section.
