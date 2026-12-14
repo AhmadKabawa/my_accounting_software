@@ -23,6 +23,7 @@ void main() {
                 tab: ProductDetailsTab.variants,
               ),
               onNavigate: (location) => selected = location,
+              toolbar: const SizedBox.shrink(),
               summaryContent: const Text('summary tab content'),
               variantsContent: const Text('variants tab content'),
               priceContent: const Text('price tab content'),
