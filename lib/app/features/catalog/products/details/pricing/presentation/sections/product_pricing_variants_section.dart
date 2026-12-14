@@ -47,7 +47,9 @@ class ProductPricingVariantsSection extends StatelessWidget {
     final selectedIds = controller == null
         ? state.selectedVariantIds
         : controller.state.selectedRowKeys
-              .map(int.tryParse)
+              .map((key) => key.startsWith('id:')
+                  ? int.tryParse(key.substring(3))
+                  : int.tryParse(key))
               .whereType<int>()
               .toSet();
     final canSelect = (canManage || (showCostsOnly && canManageCosts)) &&
@@ -90,7 +92,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
                   final next = ids.cast<int>();
                   cubit.setSelectedVariantIds(next);
                   controller?.setSelectedRowKeys(
-                    next.map((id) => id.toString()).toSet(),
+                    next.map((id) => 'id:$id').toSet(),
                   );
                 }
               : null,
