@@ -66,10 +66,11 @@ class SalesUnitsViewController extends ChangeNotifier {
   void setSearch(String value) =>
       _update(_state.copyWith(query: _state.query.copyWith(search: value)));
 
-  void setColorFilter(String? colorKey) => _update(
+  void setColorFilter(String? colorKey, {String? colorName}) => _update(
     _state.copyWith(
       query: _state.query.copyWith(
         colorKey: colorKey,
+        colorName: colorName,
         clearColor: colorKey == null,
       ),
     ),
