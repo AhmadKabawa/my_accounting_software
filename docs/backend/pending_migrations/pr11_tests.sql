@@ -246,6 +246,7 @@ declare
   v_rule_id bigint;
   v_assignment record;
   v_target_count integer;
+  v_error boolean;
 begin
   select p.id into v_product_id from public.products p order by p.id limit 1;
   v_rule := public.save_pricing_rule(jsonb_build_object(
@@ -291,6 +292,30 @@ begin
     from public.get_target_rules('product', v_product_id) t
    where t.rule_id = v_rule_id;
   if v_target_count <> 1 then raise exception 'get_target_rules omitted the direct target rule'; end if;
+
+  v_error := false;
+  begin
+    perform * from public.get_target_rules('not-a-target-kind', v_product_id);
+  exception when sqlstate 'ERP22' then
+    v_error := true;
+  end;
+  if not v_error then raise exception 'get_target_rules did not reject an invalid target type with ERP22'; end if;
+
+  v_error := false;
+  begin
+    perform * from public.get_product_rule_assignments(9223372036854775807);
+  exception when sqlstate 'ERP22' then
+    v_error := true;
+  end;
+  if not v_error then raise exception 'get_product_rule_assignments did not reject a missing product with ERP22'; end if;
+
+  v_error := false;
+  begin
+    perform * from public.get_price_alerts_for_product(9223372036854775807, null);
+  exception when sqlstate 'ERP22' then
+    v_error := true;
+  end;
+  if not v_error then raise exception 'get_price_alerts_for_product did not reject a missing product with ERP22'; end if;
 
   perform public.set_pricing_rule_status(v_rule_id, 'disabled');
   perform public.delete_pricing_rule(v_rule_id);
@@ -349,6 +374,29 @@ begin
     ) then
       raise exception 'System rule 9 missing from assignments for product %', v_product_id;
     end if;
+
+    for v_rule_id in
+      select distinct t.rule_id
+        from public.price_rule_targets t
+       where t.rule_id in (3,4)
+         and (
+           (t.target_type = 'product' and t.target_id = v_product_id)
+           or (t.target_type = 'category' and exists (
+             select 1 from public.product_categories pc where pc.product_id = v_product_id and pc.category_id = t.target_id
+           ))
+           or (t.target_type = 'tag' and exists (
+             select 1 from public.product_tags pt where pt.product_id = v_product_id and pt.tag_id = t.target_id
+           ))
+           or (t.target_type = 'brand' and t.target_id = (select p.brand_id from public.products p where p.id = v_product_id))
+           or (t.target_type = 'product_type' and t.target_id = (select p.product_type_id from public.products p where p.id = v_product_id))
+         )
+    loop
+      if not exists (
+        select 1 from public.get_product_rule_assignments(v_product_id) a where a.rule_id = v_rule_id
+      ) then
+        raise exception 'Assignment RPC omitted matched regression rule % for product %', v_rule_id, v_product_id;
+      end if;
+    end loop;
 
     for v_list_id in
       select id from public.price_lists where is_active and merged_into_id is null order by id
