@@ -6,10 +6,17 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     VariantsSectionState state,
     List<VariantDraft> rows,
     bool canManage,
-  ) => AppDataView<VariantDraft>(
+  ) {
+    final controller = widget.scope.salesUnitsViewController;
+    final selectionEnabled = controller?.state.selectionMode ?? false;
+    return AppDataView<VariantDraft>(
               mode: AppViewMode.table,
               rows: rows,
               rowId: (row) => row.key,
+              selectedIds: controller?.state.selectedRowKeys ?? const <String>{},
+              onSelectionChanged: selectionEnabled
+                  ? (ids) => controller?.setSelectedRowKeys(ids.cast<String>())
+                  : null,
               columns: [
                 DataTableColumn<VariantDraft>(
                   labelKey: ProductVariantsKeys.variantName,
@@ -155,4 +162,5 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                 compact: true,
               ),
             );
+  }
 }
