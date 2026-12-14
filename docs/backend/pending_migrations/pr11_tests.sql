@@ -188,8 +188,8 @@ begin
   end;
   if not v_error then raise exception 'clear_variants_price accepted a merged list'; end if;
 
-  select array_agg(x order by x) into v_allowed
-    from erp.allowed_price_list_ids(null, null) as x;
+  select array_agg(id order by id) into v_allowed
+    from erp.allowed_price_list_ids(null, null) as ids(id);
   if v_allowed @> array[1,3]::bigint[] then
     raise exception 'allowed_price_list_ids returned merged lists: %', v_allowed;
   end if;
@@ -238,8 +238,8 @@ begin
     raise exception 'has_direct_target was not true for a product target';
   end if;
   if not exists (
-    select 1 from jsonb_array_elements(v_assignment.matched_via) m
-     where m->>'target_type' = 'product' and (m->>'target_id')::bigint = v_product_id
+    select 1 from jsonb_array_elements(v_assignment.matched_via) as e(value)
+     where e.value->>'target_type' = 'product' and (e.value->>'target_id')::bigint = v_product_id
   ) then
     raise exception 'matched_via omitted the direct product target';
   end if;
@@ -263,6 +263,87 @@ begin
   end if;
 end
 $assignments$;
+
+-- Resolver regression: rules 3/4/9 remain visible through assignments and the
+-- diagnostic candidate RPC agrees with resolve_price whenever a rule is the source.
+do $resolver_regression$
+declare
+  v_product_id bigint;
+  v_variant_id bigint;
+  v_list_id bigint;
+  v_winner bigint;
+  v_source text;
+  v_rule_id bigint;
+  v_products integer := 0;
+begin
+  if not exists (select 1 from public.price_rules where id = 3 and status = 'active')
+     or not exists (select 1 from public.price_rules where id = 4 and status = 'active')
+     or not exists (select 1 from public.price_rules where id = 9 and is_system) then
+    raise exception 'PR11 regression fixtures 3/4/9 are missing or changed';
+  end if;
+
+  for v_product_id in
+    select distinct p.id
+      from public.products p
+     where exists (
+       select 1 from public.price_rule_targets t
+        where t.rule_id in (3,4)
+          and (
+            (t.target_type = 'product' and t.target_id = p.id)
+            or (t.target_type = 'category' and exists (
+              select 1 from public.product_categories pc where pc.product_id = p.id and pc.category_id = t.target_id
+            ))
+            or (t.target_type = 'tag' and exists (
+              select 1 from public.product_tags pt where pt.product_id = p.id and pt.tag_id = t.target_id
+            ))
+            or (t.target_type = 'brand' and t.target_id = p.brand_id)
+            or (t.target_type = 'product_type' and t.target_id = p.product_type_id)
+          )
+     )
+     order by p.id
+     limit 10
+  loop
+    v_products := v_products + 1;
+    if not exists (
+      select 1 from public.get_product_rule_assignments(v_product_id) a
+       where a.rule_id = 9 and a.is_system
+    ) then
+      raise exception 'System rule 9 missing from assignments for product %', v_product_id;
+    end if;
+
+    for v_list_id in
+      select id from public.price_lists where is_active and merged_into_id is null order by id
+    loop
+      select v.id into v_variant_id
+        from public.product_variants v
+       where v.product_id = v_product_id and v.is_active
+       order by v.is_default desc, v.id
+       limit 1;
+      if v_variant_id is null then continue; end if;
+
+      select a.rule_id into v_winner
+        from public.get_product_applicable_rules(v_product_id, v_list_id) a
+       where a.is_winning
+       limit 1;
+      select rp.source into v_source
+        from public.resolve_price(v_variant_id, v_list_id, null, now()) rp
+       limit 1;
+
+      if v_source like 'RULE:%' then
+        v_rule_id := split_part(v_source, ':', 2)::bigint;
+        if v_winner is distinct from v_rule_id then
+          raise exception 'resolve_price winner mismatch for product %, list %: source %, candidate %',
+            v_product_id, v_list_id, v_source, v_winner;
+        end if;
+      end if;
+    end loop;
+  end loop;
+
+  if v_products = 0 then
+    raise exception 'No product currently matches rules 3 or 4; resolver regression could not run';
+  end if;
+end
+$resolver_regression$;
 
 -- PR11d: old alert RPC remains equivalent for the selected product and every
 -- active/unmerged list; the new all-lists form must identify its source list.
