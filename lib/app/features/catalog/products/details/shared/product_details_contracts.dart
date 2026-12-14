@@ -613,6 +613,7 @@ class ProductDetailsScope {
     required this.readOnly,
     required this.canManage,
     this.canViewCosts = false,
+    this.canViewInventory = false,
     required this.registry,
     this.previewHub,
     this.events,
@@ -629,11 +630,13 @@ class ProductDetailsScope {
   }) {
     final canManage = accessCubit.can(const Permission('catalog.manage'));
     final canViewCosts = accessCubit.can(const Permission('costs.view'));
+    final canViewInventory = accessCubit.can(const Permission('inventory.view'));
     return ProductDetailsScope(
       productId: productId,
       readOnly: !canManage,
       canManage: canManage,
       canViewCosts: canViewCosts,
+      canViewInventory: canViewInventory,
       registry: registry,
       previewHub: previewHub,
       events: events,
@@ -645,6 +648,7 @@ class ProductDetailsScope {
   final bool readOnly;
   final bool canManage;
   final bool canViewCosts;
+  final bool canViewInventory;
   final ProductDraftRegistry registry;
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
