@@ -79,7 +79,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
         ],
         if (canSelect && selectedIds.isNotEmpty) ...[
           SizedBox(height: context.ui.spacing.sm),
-          _bulkActions(context, cubit, rows, list, selectedIds),
+          _bulkActions(context, cubit, rows, state.variants, list, selectedIds),
         ],
         SizedBox(height: context.ui.spacing.sm),
         AppDataView<ProductVariantPricing>(
@@ -137,12 +137,14 @@ class ProductPricingVariantsSection extends StatelessWidget {
     BuildContext context,
     ProductPricingCubit cubit,
     List<ProductVariantPricing> rows,
+    List<ProductVariantPricing> allRows,
     ProductPricingPriceList list,
     Set<int> selectedIds,
   ) => ProductPricingVariantsBulkActions(
     state: state,
     cubit: cubit,
     rows: rows,
+    allRows: allRows,
     list: list,
     selectedIds: selectedIds,
     controller: salesUnitsController,
