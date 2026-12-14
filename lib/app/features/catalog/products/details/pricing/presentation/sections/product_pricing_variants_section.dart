@@ -55,7 +55,10 @@ class ProductPricingVariantsSection extends StatelessWidget {
                   : int.tryParse(key))
               .whereType<int>()
               .toSet();
-    final canSelect = (canManage || (showCostsOnly && canManageCosts)) &&
+    final canSelect =
+        (canManage ||
+            (showCostsOnly && canManageCosts && scope?.readOnly != true) ||
+            scope?.canManage == true) &&
         (controller == null || controller.state.selectionMode);
     final rows = !showCostsOnly && state.showMissingPriceOnly
         ? state.variants.where(_hasNoPrice).toList()
