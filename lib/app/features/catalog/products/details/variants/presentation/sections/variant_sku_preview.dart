@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,6 +17,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_loading/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/filters/sales_units_variant_filters.dart';
 import '../../domain/variants_repository.dart';
 import '../cubit/variant_draft.dart';
 import '../cubit/variants_section_cubit.dart';
@@ -29,6 +31,7 @@ import 'variant_row_labels.dart';
 import 'variant_sku_status_label.dart';
 
 part 'variant_sku_preview_editor.part.dart';
+part 'variant_sku_preview_sales_units.part.dart';
 class VariantsBlock extends StatelessWidget {
   const VariantsBlock({super.key, required this.scope});
   final ProductDetailsScope scope;
@@ -77,161 +80,6 @@ class _VariantsContentState extends State<_VariantsContent> {
   AppViewMode _viewMode = AppViewMode.grid;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
-    bloc: widget.cubit,
-    builder: (context, state) {
-      if (state.status == VariantsLoadStatus.initial || state.status == VariantsLoadStatus.loading) return const Center(child: AppLoadingIndicator());
-      if (state.status == VariantsLoadStatus.error) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            InlineBanner(messageKey: state.failure?.messageKey ?? ProductVariantsKeys.loadFailed, variant: InlineBannerVariant.error),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppButton(ProductVariantsKeys.retry, onPressed: widget.cubit.load, variant: AppButtonVariant.secondary),
-            ),
-          ],
-        );
-      }
-
-      final rows = state.rows;
-      final canManage = widget.canManage;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppText(
-            ProductVariantsKeys.variantsDescription,
-            type: AppTextType.bodyMedium,
-          ),
-          SizedBox(height: context.ui.spacing.md),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ViewModeSwitcher(
-              modes: const [AppViewMode.grid, AppViewMode.table],
-              selected: _viewMode,
-              labelBuilder: (mode) => mode == AppViewMode.grid
-                  ? ProductVariantsKeys.matrixView
-                  : ProductVariantsKeys.listView,
-              iconBuilder: (mode) => mode == AppViewMode.grid
-                  ? AppIcons.gridView
-                  : AppIcons.tableView,
-              onChanged: (mode) => setState(() => _viewMode = mode),
-            ),
-          ),
-          if (_viewMode == AppViewMode.grid)
-            VariantMatrixPanel(
-              productId: widget.cubit.productId,
-              colors: state.colors,
-              sizes: state.sizes,
-              rows: rows,
-              modelCode: state.modelCode,
-              units: state.units,
-              selectedUnitId: state.selectedUnitId,
-              enabled: canManage,
-              onUnitChanged: widget.cubit.selectUnitForNew,
-              onSelectionChanged: widget.cubit.syncMatrixSelection,
-            ),
-          if (_viewMode == AppViewMode.table)
-            AppDataView<VariantDraft>(
-              mode: AppViewMode.table,
-            rows: rows,
-            rowId: (row) => row.key,
-            columns: [
-              DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.variantName,
-                priority: DataTableColumnPriority.primary,
-                cellBuilder: (context, row) => row.variantName.trim().isEmpty
-                    ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodyMedium)
-                    : AppText.raw(row.variantName, type: AppTextType.bodyMedium),
-              ),
-              DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.manualSku,
-                priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => Directionality(textDirection: TextDirection.ltr, child: AppText.raw(row.sku, type: AppTextType.bodyMedium)),
-              ),
-              DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.chooseColor,
-                priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => row.colorName(state) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(row.colorName(state)!, type: AppTextType.bodySmall),
-              ),
-              DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.chooseSize,
-                priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => row.sizeName(state) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(row.sizeName(state)!, type: AppTextType.bodySmall),
-              ),
-              DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.chooseUnit,
-                priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => row.unitLabel(state) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(row.unitLabel(state)!, type: AppTextType.bodySmall),
-              ),
-              DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.skuStatus,
-                priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => AppText(variantSkuStatusLabel(row), type: AppTextType.bodySmall),
-              ),
-              DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.defaultVariant,
-                priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => AppText(row.isDefault ? ProductVariantsKeys.defaultVariant : ProductVariantsKeys.notSelected, type: AppTextType.bodySmall),
-              ),
-              DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.activeVariant,
-                priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => AppText(row.isActive ? ProductVariantsKeys.activeVariant : ProductVariantsKeys.inactiveVariant, type: AppTextType.bodySmall),
-              ),
-            ],
-            cardBuilder: (context, row) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (row.variantName.trim().isEmpty)
-                  AppText(
-                    ProductVariantsKeys.notSelected,
-                    type: AppTextType.titleSmall,
-                  )
-                else
-                  AppText.raw(
-                    row.variantName,
-                    type: AppTextType.titleSmall,
-                  ),
-                SizedBox(height: context.ui.spacing.xs),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: AppText.raw(row.sku, type: AppTextType.bodyMedium),
-                ),
-                SizedBox(height: context.ui.spacing.xs),
-                AppText.raw(
-                  '${row.colorName(state) ?? ''} · ${row.sizeName(state) ?? ''} · ${row.unitLabel(state) ?? ''}',
-                  type: AppTextType.bodySmall,
-                ),
-                SizedBox(height: context.ui.spacing.xs),
-                AppText(
-                  row.isActive
-                      ? ProductVariantsKeys.activeVariant
-                      : ProductVariantsKeys.inactiveVariant,
-                  type: AppTextType.bodySmall,
-                ),
-                SizedBox(height: context.ui.spacing.xs),
-                AppText(
-                  row.isDefault
-                      ? ProductVariantsKeys.defaultVariant
-                      : ProductVariantsKeys.notSelected,
-                  type: AppTextType.bodySmall,
-                ),
-              ],
-            ),
-            onRowActivated: (row) => unawaited(
-              this._openRowEditor(context, row.key, canManage),
-            ),
-            emptyState: const AppEmptyState(
-              icon: AppIcons.products,
-              titleKey: ProductVariantsKeys.noVariants,
-              descriptionKey: ProductVariantsKeys.variantsDescription,
-              compact: true,
-            ),
-          ),
-        ],
-      );
-    },
-  );
+  Widget build(BuildContext context) => _buildWithSalesUnitsQuery(context);
 
 }
