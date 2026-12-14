@@ -30,6 +30,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
     required this.modelPrice,
     this.showCostsOnly = false,
     this.salesUnitsController,
+    this.allRows,
   });
 
   final ProductPricingState state;
@@ -39,6 +40,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
   final String? modelPrice;
   final bool showCostsOnly;
   final SalesUnitsViewController? salesUnitsController;
+  final List<ProductVariantPricing>? allRows;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +60,8 @@ class ProductPricingVariantsSection extends StatelessWidget {
     final rows = !showCostsOnly && state.showMissingPriceOnly
         ? state.variants.where(_hasNoPrice).toList()
         : state.variants;
+    final actionRows = allRows ?? state.variants;
+    final visibleIds = rows.map((row) => row.variantId).toSet();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -75,7 +79,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
           ProductPricingCostDialogButton(state: state, rows: rows),
         if ((canManage || (showCostsOnly && canManageCosts)) && selectedIds.isNotEmpty) ...[
           SizedBox(height: context.ui.spacing.sm),
-          _bulkActions(context, cubit, rows, list, selectedIds),
+          _bulkActions(context, cubit, rows, actionRows, list, selectedIds),
         ],
         SizedBox(height: context.ui.spacing.sm),
         AppDataView<ProductVariantPricing>(
@@ -125,24 +129,28 @@ class ProductPricingVariantsSection extends StatelessWidget {
   Widget _bulkActions(
     BuildContext context,
     ProductPricingCubit cubit,
-    List<ProductVariantPricing> rows,
+    List<ProductVariantPricing> visibleRows,
+    List<ProductVariantPricing> allRows,
     ProductPricingPriceList list,
     Set<int> selectedIds,
   ) => BulkActionBar(
     selectedCount: selectedIds.length,
+    hiddenSelectedCount:
+        selectedIds.difference(visibleRows.map((row) => row.variantId).toSet()).length,
     onClear: salesUnitsController?.clearSelection ?? cubit.clearSelection,
     clearLabelKey: ProductPricingKeys.deselect,
     pageSelectionState: selectedIds.intersection(
-              rows.map((row) => row.variantId).toSet(),
+              visibleRows.map((row) => row.variantId).toSet(),
             ).isEmpty
         ? PageSelectionState.none
-        : selectedIds.containsAll(rows.map((row) => row.variantId))
+        : selectedIds.containsAll(visibleRows.map((row) => row.variantId))
             ? PageSelectionState.all
             : PageSelectionState.partial,
     onSelectPage: (select) {
+      final pageIds = visibleRows.map((row) => row.variantId).toSet();
       final next = select
-          ? {...selectedIds, ...rows.map((row) => row.variantId)}
-          : selectedIds.difference(rows.map((row) => row.variantId).toSet());
+          ? {...selectedIds, ...pageIds}
+          : selectedIds.difference(pageIds);
       if (salesUnitsController?.state.selectionMode == true) {
         salesUnitsController!.setSelectedRowKeys(
           next.map((id) => id.toString()).toSet(),
@@ -157,7 +165,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
         icon: AppIcons.edit,
         permission: const Permission('pricing.manage'),
         onRun: () => ProductPricingDialogs.editPrice(
-          context, selectedIds.toList(), rows, list,
+          context, selectedIds.toList(), allRows, list,
           state.currencyDecimalPlaces, state.currencyRoundingMethod,
           state.currencyRoundingIncrement, state.exchangeRate,
           state.exchangeRateIsPriceToBase,
@@ -168,9 +176,21 @@ class ProductPricingVariantsSection extends StatelessWidget {
         icon: AppIcons.restartAlt,
         permission: const Permission('pricing.manage'),
         onRun: () => ProductPricingDialogs.clearAutomatic(
-          context, selectedIds.toList(), rows,
+          context, selectedIds.toList(), allRows,
         ),
       ),
+      if (canManageCosts && state.baseCurrency != null)
+        BulkAction(
+          labelKey: ProductPricingKeys.editCost,
+          icon: AppIcons.edit,
+          permission: const Permission('costs.manage'),
+          onRun: () => ProductPricingCostDialog.edit(
+            context,
+            selectedIds.toList(),
+            null,
+            state.baseCurrency!,
+          ),
+        ),
     ],
   );
 
