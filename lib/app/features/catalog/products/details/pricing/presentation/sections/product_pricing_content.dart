@@ -26,6 +26,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_header.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_status_banners.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_sales_alerts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_section.dart';
