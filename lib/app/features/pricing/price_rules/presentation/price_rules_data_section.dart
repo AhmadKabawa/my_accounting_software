@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_list_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, PriceRuleListCubit> data) =>
@@ -32,7 +33,7 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
       DataTableColumn(labelKey: PricingKeys.priceList, priority: DataTableColumnPriority.secondary,
         cellBuilder: (context, row) => AppText.raw(row.priceListIds.isEmpty
           ? PricingKeys.notAvailable.tr(context: context)
-          : row.priceListIds.join(', '))),
+          : row.priceListIds.map((id) => context.read<PriceRuleListCubit>().priceListLabel(id)).join(' · '))),
     ],
     labels: const CrudLabels(
       edit: PricingKeys.edit, delete: PricingKeys.delete, duplicate: PricingKeys.duplicateRule,

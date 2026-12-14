@@ -200,7 +200,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
     return Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         CheckboxListTile(
-          value: draft.included, onChanged: _system ? null : (value) => setState(() => draft.included = value ?? false),
+          value: draft.included, onChanged: (value) => setState(() => draft.included = value ?? false),
           title: Text(list.name),
           subtitle: Text(list.code + ' · ' + PricingKeys.ruleDisplayCurrency.tr(context: context) + ': ' + (list.currencyCode ?? list.currencySymbol ?? '')),
           controlAffinity: ListTileControlAffinity.leading,
@@ -236,11 +236,13 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   List<AppEntityOption<int>> _targetOptions(String type) {
     final options = (widget.lookups[_lookupName(type)] ?? []).map((item) => AppEntityOption<int>(
       value: item.id, label: item.label, code: item.code, isActive: item.isActive,
+      trailing: item.isActive ? null : const AppBadge(label: PricingKeys.ruleInactiveTarget),
     )).toList();
     for (final target in widget.rule?.targets.where((item) => item.targetType == type) ?? const <PricingRuleTarget>[]) {
       if (options.any((option) => option.value == target.targetId)) continue;
       options.add(AppEntityOption<int>(value: target.targetId,
-        label: target.targetName ?? target.targetId.toString(), isActive: target.isActive));
+        label: target.targetName ?? target.targetId.toString(), isActive: target.isActive,
+        trailing: target.isActive ? null : const AppBadge(label: PricingKeys.ruleInactiveTarget)));
     }
     return options;
   }
