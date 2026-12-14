@@ -33,6 +33,39 @@ void main() {
       ]);
     });
 
+
+    test('maps every unified tab to its canonical location', () {
+      expect(
+        SalesUnitsViewController.locationForTab(SalesUnitsTab.summary),
+        const ProductDetailsLocation(
+          tab: ProductDetailsTab.variants,
+          subTab: 'summary',
+        ),
+      );
+      expect(
+        SalesUnitsViewController.locationForTab(SalesUnitsTab.variants),
+        const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+      );
+      expect(
+        SalesUnitsViewController.locationForTab(SalesUnitsTab.price),
+        const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
+      );
+      expect(
+        SalesUnitsViewController.locationForTab(SalesUnitsTab.barcode),
+        const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.barcodes,
+        ),
+      );
+      expect(
+        SalesUnitsViewController.locationForTab(SalesUnitsTab.quantity),
+        const ProductDetailsLocation(
+          tab: ProductDetailsTab.variants,
+          subTab: 'quantity',
+        ),
+      );
+    });
+
     test('maps old and new ProductDetailsLocation targets correctly', () {
       expect(
         SalesUnitsViewController.tabFromLocation(
