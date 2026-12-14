@@ -18,7 +18,7 @@ void main() {
     cubit.selectSizeForNew(10);
     expect(cubit.addSelectedVariant(), isTrue);
     final key = cubit.state.rows.single.key;
-    final snapshot = List.unmodifiable(cubit.state.rows);
+    final snapshot = cubit.state.rows.toList(growable: false);
 
     cubit.updateSku(key, 'TEMP-EDITOR-CHANGE');
     expect(cubit.hasChangesSince(snapshot), isTrue);
