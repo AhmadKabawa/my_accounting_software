@@ -84,6 +84,8 @@ enum ProductVariantsKeys implements AppKey {
   activeVariant(ar: 'نشط', en: 'Active'),
   inactiveVariant(ar: 'متوقف', en: 'Inactive'),
   removeVariant(ar: 'إيقاف المتغير', en: 'Deactivate variant'),
+  bulkDeactivateTitle(ar: 'إيقاف المتغيرات المحددة', en: 'Deactivate selected variants'),
+  bulkDeactivateMessage(ar: 'سيتم إيقاف {count} متغيرات محفوظة. هل تريد المتابعة؟', en: '{count} saved variants will be deactivated. Continue?'),
   activateVariant(ar: 'تفعيل المتغير', en: 'Activate variant'),
   protectedVariant(
     ar: 'لون ومقاس المتغير المحفوظ ثابتان. يمكن إكمال الاسم أو وحدة البيع إذا كانا فارغين؛ وتغيير SKU يحتاج تأكيداً صريحاً.',
