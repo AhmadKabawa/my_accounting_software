@@ -23,7 +23,7 @@ static List<FilterBarFilter> activeFilters(
       FilterBarFilter(
         id: 'color',
         label: SalesUnitsKeys.filterColor,
-        value: query.colorKey!,
+        value: query.colorName ?? query.colorKey!,
         onRemove: () => controller.setColorFilter(null),
       ),
     if (query.sizeId != null)
