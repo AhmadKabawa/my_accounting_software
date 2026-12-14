@@ -25,7 +25,7 @@ class BarcodeSalesUnitsSplitButton extends StatelessWidget {
   final ProductDetailsScope scope;
   final ProductBarcodesSection section;
   final bool readOnly;
-  final VoidCallback onComplete;
+  final Future<void> Function() onComplete;
   final VoidCallback onShowList;
 
   int get _missingCount => section.activeVariants
@@ -65,7 +65,9 @@ class BarcodeSalesUnitsSplitButton extends StatelessWidget {
         AppMenuEntry(
           label: SalesUnitsKeys.generateInternalBarcode,
           icon: AppIcons.check,
-          onSelected: onComplete,
+          onSelected: () {
+            onComplete();
+          },
           enabled: _missingCount > 0,
         ),
       if (canManageCosts)
@@ -82,7 +84,11 @@ class BarcodeSalesUnitsSplitButton extends StatelessWidget {
     return AppSplitButton.raw(
       label,
       icon: AppIcons.scan,
-      onPressed: canManageCatalog && _missingCount > 0 ? onComplete : null,
+      onPressed: canManageCatalog && _missingCount > 0
+          ? () {
+              onComplete();
+            }
+          : null,
       entries: entries,
       menuTooltipKey: SalesUnitsKeys.addMenuTooltip,
     );
