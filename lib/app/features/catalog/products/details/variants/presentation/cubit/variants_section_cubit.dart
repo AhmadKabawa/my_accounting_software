@@ -55,6 +55,17 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   }
 
   @override
+  String? variantNameFor(int variantId) {
+    final matches = state.rows
+        .where((row) => row.id == variantId)
+        .toList(growable: false);
+    if (matches.isEmpty) return null;
+    final row = matches.first;
+    final name = row.variantName.trim();
+    return name.isEmpty ? row.sku : name;
+  }
+
+  @override
   ProductSectionKey get sectionKey => ProductSectionKey.variants;
   @override
   bool get isDirty => !_sameRows(state.rows, _baseline);
