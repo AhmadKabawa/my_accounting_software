@@ -104,7 +104,10 @@ void main() {
         repository.getProductApplicableRules(1, 1).then(
           (result) => result.fold((failure) => failure, (_) => null),
         ),
-        repository.getProductRuleAssignments(1).then(\n          (result) => result.fold((failure) => failure, (_) => null),\n        ),\n        repository.getProductPriceAlerts(1, 1).then(
+        repository.getProductRuleAssignments(1).then(
+          (result) => result.fold((failure) => failure, (_) => null),
+        ),
+        repository.getProductPriceAlerts(1, 1).then(
           (result) => result.fold((failure) => failure, (_) => null),
         ),
         repository.setVariantsPrice([1], 1, '10', 1).then(
