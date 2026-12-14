@@ -55,6 +55,7 @@ class ReviewEvaluator {
         ReviewItem(
           code: 'variants_without_price',
           count: facts.activeVariantsWithoutPrice,
+          target: const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
           state: noVariants
               ? ReviewItemState.notApplicable
               : facts.activeVariantsWithoutPrice == null
