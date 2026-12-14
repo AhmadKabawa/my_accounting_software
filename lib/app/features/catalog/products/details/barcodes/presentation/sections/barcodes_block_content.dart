@@ -164,6 +164,12 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           readOnly: widget.readOnly,
           bulkRequestedCount: widget.bulkRequestedCount,
         ),
+        SizedBox(height: context.ui.spacing.xs),
+        AppText(
+          SalesUnitsKeys.draftSaveNotice,
+          type: AppTextType.bodySmall,
+          color: context.ui.theme.colors.onSurfaceVariant,
+        ),
         SizedBox(height: context.ui.spacing.sm),
         BarcodeSalesUnitsSplitButton(
           scope: widget.scope,
