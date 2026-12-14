@@ -50,9 +50,19 @@ static Widget build(
             AppChipOption(value: size.id, label: size.name),
         ],
         selected: query.sizeId == null ? {} : {query.sizeId!},
-        onChanged: (selected) => controller.setSizeFilter(
-          selected.isEmpty ? null : selected.first,
-        ),
+        onChanged: (selected) {
+          if (selected.isEmpty) {
+            controller.setSizeFilter(null);
+            return;
+          }
+          final size = variants!.sizes.firstWhere(
+            (option) => option.id == selected.first,
+          );
+          controller.setSizeFilter(
+            size.id,
+            sizeName: size.name,
+          );
+        },
       ),
     ],
     const AppText(SalesUnitsKeys.filterStatus),
