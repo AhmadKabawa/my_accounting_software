@@ -32,6 +32,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
     required this.onRetry,
     this.colorNamesByKey = const {},
     this.sizeNamesById = const {},
+    this.pendingNewVariantCount = 0,
   });
 
   final SalesUnitsViewController controller;
@@ -40,6 +41,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
   final VoidCallback onRetry;
   final Map<String, String> colorNamesByKey;
   final Map<int, String> sizeNamesById;
+  final int pendingNewVariantCount;
 
   int _compareQuantity(String? a, String? b) {
     final left = Decimal.tryParse(a ?? '');
@@ -173,6 +175,16 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
             SizedBox(height: context.ui.spacing.sm),
           ],
           const AppText(SalesUnitsKeys.readOnlyTabNotice),
+          if (pendingNewVariantCount > 0) ...[
+            SizedBox(height: context.ui.spacing.xs),
+            InlineBanner(
+              messageKey: SalesUnitsKeys.pendingNewVariantsBanner,
+              messageArgs: {
+                'count': pendingNewVariantCount.toString(),
+              },
+              variant: InlineBannerVariant.info,
+            ),
+          ],
           SizedBox(height: context.ui.spacing.sm),
           if (rows.isNotEmpty) ...[
             AppCollapsible(
