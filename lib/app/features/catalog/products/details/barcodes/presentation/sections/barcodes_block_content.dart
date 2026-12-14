@@ -12,11 +12,14 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_bulk_action_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_sales_units_split_button.dart';
 
 class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
     super.key,
     required this.section,
+    required this.scope,
     required this.salesUnitsQuery,
     this.salesUnitsController,
     this.productName,
@@ -41,6 +44,7 @@ class BarcodesBlockContent extends StatefulWidget {
   });
 
   final ProductBarcodesSection section;
+  final ProductDetailsScope scope;
   final SalesUnitsQuery salesUnitsQuery;
   final SalesUnitsViewController? salesUnitsController;
   final String? productName;
@@ -160,6 +164,14 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           readOnly: widget.readOnly,
           bulkRequestedCount: widget.bulkRequestedCount,
           onGenerateInternalForEmpty: widget.onGenerateInternalForEmpty,
+        ),
+        SizedBox(height: context.ui.spacing.sm),
+        BarcodeSalesUnitsSplitButton(
+          scope: widget.scope,
+          section: section,
+          readOnly: widget.readOnly,
+          onComplete: widget.onGenerateInternalForEmpty,
+          onShowList: () => setState(() => _showMatrix = false),
         ),
         if (showMatrix) ...[
           SizedBox(height: context.ui.spacing.sm),
