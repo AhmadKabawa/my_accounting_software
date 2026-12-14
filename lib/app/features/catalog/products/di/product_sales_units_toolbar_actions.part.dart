@@ -50,7 +50,7 @@ Widget? _trailing(
         AppMenuEntry(
           label: SalesUnitsKeys.menuGenerateInternal,
           icon: AppIcons.check,
-          enabled: widget.scope.canManage,
+          enabled: widget.scope.canManage && !widget.scope.readOnly,
           onSelected: () => unawaited(_generateInternalBarcodes()),
         ),
         AppMenuEntry(
@@ -81,7 +81,7 @@ Widget? _trailing(
         AppMenuEntry(
           label: SalesUnitsKeys.menuFactoryBarcode,
           icon: AppIcons.scan,
-          enabled: widget.scope.canManage,
+          enabled: widget.scope.canManage && !widget.scope.readOnly,
           onSelected: _openBarcodeTab,
         ),
         AppMenuEntry(
