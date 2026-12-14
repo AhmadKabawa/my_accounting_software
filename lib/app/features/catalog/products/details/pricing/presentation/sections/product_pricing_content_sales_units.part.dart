@@ -59,7 +59,12 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
       );
     }
     return _pricingBody(
-      context, visibleState, canManage, canViewCosts, canManageCosts,
+      context,
+      visibleState,
+      canManage,
+      canViewCosts,
+      canManageCosts,
+      allRows: state.variants,
     );
   }
 
@@ -68,8 +73,9 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
     ProductPricingState state,
     bool canManage,
     bool canViewCosts,
-    bool canManageCosts,
-  ) {
+    bool canManageCosts, {
+    required List<ProductVariantPricing> allRows,
+  }) {
     final modelPrice = ProductPricingFormatters.inferModelPrice(state.variants);
     final noRate = state.exchangeRate == null ||
         state.variants.any((row) => row.priceSource.toUpperCase() == 'NO_RATE');
@@ -248,6 +254,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
                 canManageCosts: false,
                 modelPrice: modelPrice,
                 salesUnitsController: widget.scope.salesUnitsViewController,
+                allRows: allRows,
               ),
               gap,
               if (rulesUnavailable)
@@ -288,6 +295,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
                   modelPrice: null,
                   showCostsOnly: true,
                   salesUnitsController: widget.scope.salesUnitsViewController,
+                  allRows: allRows,
                 ),
               ],
             ),
