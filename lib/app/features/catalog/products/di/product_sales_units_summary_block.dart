@@ -14,10 +14,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_summary_calculator.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_sales_tabs_mapper.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_summary_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_summary_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
@@ -180,54 +178,15 @@ class _ProductSalesUnitsSummaryBlockState
     ProductPricingState pricing,
     ProductBarcodesSection? barcodes,
   ) {
-    final variantsAvailable =
-        !_canViewCatalog || variants.status == VariantsLoadStatus.ready;
-    final barcodesAvailable =
-        !_canViewCatalog || (barcodes != null && !barcodes.failed);
-    final pricingAvailable = !_canViewPricing ||
-        pricing.failure == null ||
-        pricing.priceLists.isNotEmpty;
-    final source = SalesUnitsSummaryRead(
-      priceLists: pricing.priceLists,
-      pricesByPriceList: pricing.pricesByPriceList,
-      priceListLoadFailures: pricing.priceListLoadFailures,
-      activePersistedVariantIds: {
-        if (_canViewCatalog)
-          for (final row in variants.rows)
-            if (row.id != null && row.isActive) row.id!,
-      },
-      inactiveVariantsCount: _canViewCatalog
-          ? variants.rows
-              .where((row) => row.id != null && !row.isActive)
-              .length
-          : 0,
-      barcodeEntries: [
-        if (_canViewCatalog && barcodesAvailable)
-          for (final row in barcodes!.activeBarcodes)
-            SalesUnitsBarcodeRead(
-              variantId: row.variantId,
-              barcode: row.barcode,
-              barcodeType: row.barcodeType,
-              isPrimary: row.isPrimary,
-              isActive: row.isActive,
-            ),
-      ],
-      activePricingRows: [
-        if (_canViewPricing)
-          for (final rows in pricing.pricesByPriceList.values)
-            for (final row in rows)
-              if (row.isActive) row,
-      ],
-      variantsAvailable: variantsAvailable,
-      barcodesAvailable: barcodesAvailable,
-      pricingAvailable: pricingAvailable,
-    );
-    final report = SalesUnitsSummaryCalculator.compute(
-      source: source,
+    final snapshot = ProductSalesUnitsSummaryData.compute(
+      variants: variants,
+      pricing: pricing,
+      barcodes: barcodes,
       canViewCatalog: _canViewCatalog,
       canViewCosts: _canViewCosts,
       canViewPricing: _canViewPricing,
     );
+    final actions = ProductSalesUnitsSummaryActions(widget.scope);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -239,47 +198,19 @@ class _ProductSalesUnitsSummaryBlockState
           SizedBox(height: context.ui.spacing.sm),
         ],
         SalesUnitsSummaryContent(
-          report: report,
+          report: snapshot.report,
           canViewPricing: _canViewPricing,
-          pricingAvailable: pricingAvailable,
-          hasUnavailableSources: !variantsAvailable ||
-              !barcodesAvailable ||
-              !pricingAvailable,
-          onOpenPriceList: _openPriceList,
-          onOpenMissingBarcode: () => _open(
-            SalesUnitsTab.barcode,
-            (controller) => controller.setBarcodePresenceFilter(
-              SalesUnitsBarcodePresenceFilter.missingOnly,
-            ),
-          ),
-          onOpenMissingCost: () => _open(
-            SalesUnitsTab.price,
-            (controller) => controller.setPriceIssueFilter(
-              SalesUnitsPriceIssueFilter.missingCost,
-            ),
-          ),
-          onOpenBelowCost: () => _open(
-            SalesUnitsTab.price,
-            (controller) => controller.setPriceIssueFilter(
-              SalesUnitsPriceIssueFilter.belowCost,
-            ),
-          ),
-          onOpenNoRate: () => _open(
-            SalesUnitsTab.price,
-            (controller) => controller.setPriceIssueFilter(
-              SalesUnitsPriceIssueFilter.noRate,
-            ),
-          ),
-          onOpenInactive: () => _open(
-            SalesUnitsTab.variants,
-            (controller) => controller.setStatusFilter(
-              SalesUnitsStatusFilter.inactive,
-            ),
-          ),
+          pricingAvailable: snapshot.pricingAvailable,
+          hasUnavailableSources: snapshot.hasUnavailableSources,
+          onOpenPriceList: actions.openPriceList,
+          onOpenMissingBarcode: actions.openMissingBarcode,
+          onOpenMissingCost: actions.openMissingCost,
+          onOpenBelowCost: actions.openBelowCost,
+          onOpenNoRate: actions.openNoRate,
+          onOpenInactive: actions.openInactive,
         ),
       ],
     );
-  }
 
   void _openPriceList(PriceListSummaryRow row) {
     _open(SalesUnitsTab.price, (controller) {
