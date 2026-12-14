@@ -85,9 +85,11 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         }
         return true;
       }).toList();
-      final quantitySort = query.sorts
+      final quantitySorts = query.sorts
           .where((sort) => sort.key == SalesUnitsSortKeys.lowestFirst)
-          .firstOrNull;
+          .toList(growable: false);
+      final quantitySort =
+          quantitySorts.isEmpty ? null : quantitySorts.first;
       if (quantitySort != null) {
         rows.sort((a, b) {
           final comparison = _compareQuantity(
