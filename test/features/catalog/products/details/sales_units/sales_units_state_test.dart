@@ -192,6 +192,7 @@ void main() {
         sizeName: size,
         isActive: true,
         quantityOnHand: '4',
+        hasFuturePrice: false,
         effectivePrice: price,
         priceSource: source,
         profitMargin: margin,
