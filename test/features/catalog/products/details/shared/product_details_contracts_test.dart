@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/catalog/products/di/products_di.dart';
@@ -223,6 +224,24 @@ void main() {
     expect(identical(first, second), isTrue);
     expect(creations, 1);
     expect(registry.section(ProductSectionKey.header), same(first));
+  });
+
+
+  test('scope owns and disposes the shared Sales Units view controller', () {
+    final registry = ProductDraftRegistry();
+    final controller = SalesUnitsViewController();
+    final scope = ProductDetailsScope(
+      productId: 7,
+      readOnly: false,
+      canManage: true,
+      registry: registry,
+      salesUnitsViewController: controller,
+    );
+
+    expect(scope.salesUnitsViewController, same(controller));
+    scope.dispose();
+    expect(() => controller.addListener(() {}), throwsFlutterError);
+    registry.dispose();
   });
 
   group('preview slice contracts', () {
