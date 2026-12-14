@@ -77,8 +77,8 @@ class PricingRule extends Equatable {
   Map<String, dynamic> toSaveJson() => {
     if (id != null) 'id': id, if (code != null && code!.trim().isNotEmpty) 'code': code!.trim(),
     'name': name.trim(), 'status': status, 'priority': priority, 'is_forced': isForced,
-    if (validFrom != null) 'valid_from': validFrom!.toUtc().toIso8601String(),
-    if (validTo != null) 'valid_to': validTo!.toUtc().toIso8601String(),
+    'valid_from': validFrom?.toUtc().toIso8601String(),
+    'valid_to': validTo?.toUtc().toIso8601String(),
     if (notes != null) 'notes': notes,
     'lines': lines.map((line) => line.toSaveJson()).toList(),
     'targets': targets.map((target) => target.toSaveJson()).toList(),
