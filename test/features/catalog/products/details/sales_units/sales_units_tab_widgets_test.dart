@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/sales_units_view_contracts.dart';
 import '../../../../../helpers/localized_app.dart';
 import '../../../../../helpers/test_key.dart';
 
@@ -208,6 +209,53 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(SalesUnitsKeys.availableQtyColumn.en), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('quantity out-of-stock filter excludes unknown quantities', (
+    tester,
+  ) async {
+    final controller = SalesUnitsViewController();
+    addTearDown(controller.dispose);
+    controller.setQuantityFilter(SalesUnitsQuantityFilter.outOfStock);
+    const unknown = ProductVariantPricing(
+      variantId: 8,
+      sku: 'SKU-UNKNOWN',
+      colorName: 'Unknown',
+      sizeName: 'Size',
+      isActive: true,
+      hasFuturePrice: false,
+      priceSource: 'NONE',
+      quantityOnHand: null,
+    );
+    const zero = ProductVariantPricing(
+      variantId: 9,
+      sku: 'SKU-ZERO',
+      colorName: 'Zero',
+      sizeName: 'Size',
+      isActive: true,
+      hasFuturePrice: false,
+      priceSource: 'NONE',
+      quantityOnHand: '0',
+    );
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductQuantitySalesUnitsTab(
+            controller: controller,
+            state: const ProductPricingState(variants: [unknown, zero]),
+            canViewInventory: true,
+            onRetry: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('SKU-UNKNOWN'), findsNothing);
+    expect(find.textContaining('SKU-ZERO'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
