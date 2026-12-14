@@ -411,6 +411,53 @@ void main() {
   });
 
   group('ProductBlockRegistry', () {
+
+    test('matches only the requested subtab while preserving the legacy default', () {
+      final registry = ProductBlockRegistry();
+      final key = ErrorKeys.unknown;
+      ProductBlockSpec block(String id, {String? subTab}) => ProductBlockSpec(
+        id: id,
+        tab: ProductDetailsTab.variants,
+        section: null,
+        subTab: subTab,
+        order: 10,
+        builder: (_, _) => const SizedBox.shrink(),
+        titleKey: key,
+        descriptionKey: key,
+        anchorId: id,
+        stage: ProductStage.salesUnits,
+      );
+
+      registry.register(block('variants'));
+      registry.register(block('summary', subTab: 'summary'));
+      registry.register(block('quantity', subTab: 'quantity'));
+
+      expect(
+        registry.forLocation(
+          const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+        ).map((item) => item.id),
+        ['variants'],
+      );
+      expect(
+        registry.forLocation(
+          const ProductDetailsLocation(
+            tab: ProductDetailsTab.variants,
+            subTab: 'summary',
+          ),
+        ).map((item) => item.id),
+        ['summary'],
+      );
+      expect(
+        registry.forLocation(
+          const ProductDetailsLocation(
+            tab: ProductDetailsTab.variants,
+            subTab: 'quantity',
+          ),
+        ).map((item) => item.id),
+        ['quantity'],
+      );
+    });
+
     test('orders blocks by their explicit order and rejects duplicate ids', () {
       final registry = ProductBlockRegistry();
       final key = ErrorKeys.unknown;
