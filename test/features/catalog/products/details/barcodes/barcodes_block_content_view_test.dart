@@ -6,6 +6,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcodes_block_content.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import '../../../../../helpers/localized_app.dart';
 import '../../../../../helpers/screen_matrix.dart';
 import '../../../support/fake_catalog_api_client.dart';
@@ -63,6 +64,7 @@ void main() {
         body: SingleChildScrollView(
           child: BarcodesBlockContent(
             section: section,
+            salesUnitsQuery: const SalesUnitsQuery(),
             readOnly: false,
             hasUnsavedVariants: false,
             errorsByVariant: const {},
