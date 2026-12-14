@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 
@@ -101,5 +103,30 @@ class _ProductQuantityMatrixViewState extends State<ProductQuantityMatrixView> {
     readOnly: true,
     showToolbar: false,
     showAxisMenus: false,
+  );
+}
+
+
+class ProductQuantityMatrixSection extends StatelessWidget {
+  const ProductQuantityMatrixSection({
+    super.key,
+    required this.rows,
+    required this.unavailableLabel,
+  });
+
+  final List<ProductVariantPricing> rows;
+  final String unavailableLabel;
+
+  @override
+  Widget build(BuildContext context) => AppCollapsible(
+    header: const AppText(
+      SalesUnitsKeys.viewMatrix,
+      type: AppTextType.titleSmall,
+    ),
+    initiallyExpanded: true,
+    child: ProductQuantityMatrixView(
+      rows: rows,
+      unavailableLabel: unavailableLabel,
+    ),
   );
 }
