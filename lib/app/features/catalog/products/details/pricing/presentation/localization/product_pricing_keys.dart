@@ -104,6 +104,17 @@ enum ProductPricingKeys implements AppKey {
   rulePriceNoCost(ar: 'القاعدة منطبقة لكن لا توجد تكلفة', en: 'Rule applies but cost is unavailable'),
   rulePriceNoRate(ar: 'لا يوجد سعر صرف لهذه القائمة', en: 'No exchange rate for this price list'),
   ruleDataUnavailable(ar: 'تعذر تحميل بيانات القواعد؛ بقية بيانات التسعير متاحة.', en: 'Rule details could not be loaded; the rest of pricing data is available.'),
+
+  alertBelowCost(ar: 'السعر أقل من التكلفة', en: 'Below cost'),
+  alertBelowMargin(ar: 'الهامش أقل من الحد الأدنى', en: 'Below minimum margin'),
+  alertRuleDifference(ar: 'السعر اليدوي يختلف عن القاعدة', en: 'Manual price differs from rule'),
+  alertCheckSkipped(ar: 'تعذر إكمال فحص التنبيه', en: 'Alert check could not be completed'),
+  alertsUnavailable(ar: 'تعذر تحميل تنبيهات الأسعار؛ بقية بيانات التسعير متاحة.', en: 'Price alerts are unavailable; other pricing data remains available.'),
+
+  directProductTarget(ar: 'استهداف مباشر للمنتج', en: 'Direct product target'),
+  ruleMatchedVia(ar: 'ينطبق عبر: {targets}', en: 'Matched via: {targets}'),
+  ruleApplicableLists(ar: 'قوائم مرتبطة: {lists}', en: 'Configured price lists: {lists}'),
+  ruleWinningLists(ar: 'القوائم التي تفوز فيها: {lists}', en: 'Winning price lists: {lists}'),
   applicableRules(ar: 'القواعد المنطبقة', en: 'Applicable rules'),
   ruleScope(ar: 'النطاق: {scope}', en: 'Scope: {scope}'),
   ruleMethod(ar: 'الطريقة: {method}', en: 'Method: {method}'),

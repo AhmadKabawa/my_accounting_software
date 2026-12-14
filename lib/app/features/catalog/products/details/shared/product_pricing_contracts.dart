@@ -115,6 +115,28 @@ class ProductPricingDetail {
   final bool fixedNonBase;
 }
 
+class ProductRuleAssignment {
+  const ProductRuleAssignment({
+    required this.ruleId,
+    required this.hasDirectTarget,
+    this.matchedVia = const [],
+    this.priceListIds = const [],
+    this.winningPriceListIds = const [],
+  });
+  final int ruleId;
+  final bool hasDirectTarget;
+  final List<String> matchedVia;
+  final List<int> priceListIds;
+  final List<int> winningPriceListIds;
+}
+
+class ProductPriceAlert {
+  const ProductPriceAlert({required this.priceListId, required this.variantId, required this.alertType, required this.status, this.effectivePrice, this.rulePrice, this.difference});
+  final int priceListId, variantId;
+  final String alertType, status;
+  final String? effectivePrice, rulePrice, difference;
+}
+
 class ProductPriceMutationResult {
   const ProductPriceMutationResult({
     required this.updatedCount,
@@ -199,7 +221,7 @@ abstract interface class ProductPricingRepository {
   Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(int productId, int priceListId);
   Future<Either<Failure, List<ProductPricingDetail>>> getProductPricingDetail(int productId, int priceListId);
   Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId);
-  Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId);
+  Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId);\n  Future<Either<Failure, List<ProductPriceAlert>>> getProductPriceAlerts(int productId, int priceListId);\n  Future<Either<Failure, List<ProductRuleAssignment>>> getProductRuleAssignments(int productId);
   Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount, int currencyId);
   Future<Either<Failure, ProductPriceMutationResult>> clearVariantsPrice(List<int> ids, int priceListId);
   Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(List<int> ids, String newCost);

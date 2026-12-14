@@ -41,7 +41,9 @@ class _PricingApiClient extends Fake implements IApiClient {
     requestedData = Map<String, dynamic>.from(data as Map);
     final rows = path == ProductPricingEndpoints.getProductPricingDetail
         ? [{'variant_id': 10, 'original_amount': '125.00', 'original_currency_id': 2, 'entry_source': 'manual', 'fixed_non_base': true}]
-        : [{'updated_count': 1}];
+        : path == ProductPricingEndpoints.getProductPriceAlerts
+            ? [{'price_list_id': 4, 'variant_id': 10, 'alert_type': 'BELOW_COST', 'status': 'OK', 'effective_price': '8.00'}]
+            : [{'updated_count': 1}];
     return ApiSuccess<T>(fromJsonList!(rows));
   }
 }
@@ -75,6 +77,18 @@ void main() {
     expect(row.originalCurrencyId, 2);
     expect(row.entrySource, 'manual');
     expect(row.fixedNonBase, isTrue);
+  });
+
+  test('product price alerts use the product-scoped RPC and map alert rows', () async {
+    final api = _PricingApiClient();
+    final result = await ProductPricingRemoteDataSourceImpl(api).getProductPriceAlerts(7, 4);
+    expect(api.requestedPath, ProductPricingEndpoints.getProductPriceAlerts);
+    expect(api.requestedData, containsPair('p_product_id', 7));
+    expect(api.requestedData, containsPair('p_price_list_id', 4));
+    final row = (result as ApiSuccess<List<ProductPriceAlertModel>>).data.single.toEntity();
+    expect(row.variantId, 10);
+    expect(row.alertType, 'BELOW_COST');
+    expect(row.effectivePrice, '8.00');
   });
 
   test('active product price lists exclude merged lists at the API boundary', () async {

@@ -82,6 +82,10 @@ class _ProductPricingFake implements ProductPricingRepository {
   Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId) async =>
       failApplicableRules ? const Left(ServerFailure()) : Right(applicableRules);
   @override
+  Future<Either<Failure, List<ProductPriceAlert>>> getProductPriceAlerts(int productId, int priceListId) async => const Right([]);
+  @override
+  Future<Either<Failure, List<ProductRuleAssignment>>> getProductRuleAssignments(int productId) async => const Right([]);
+  @override
   Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount, int currencyId) async {
     lastSetIds = ids; lastListId = priceListId; lastAmount = amount;
     setCalls.add((ids: ids, listId: priceListId, amount: amount, currencyId: currencyId));

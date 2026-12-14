@@ -94,6 +94,20 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
     return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
   });
 
+
+
+  @override
+  Future<Either<Failure, List<ProductRuleAssignment>>> getProductRuleAssignments(int productId) => execute(() async {
+    final result = await _remote.getProductRuleAssignments(productId);
+    return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
+  });
+
+  @override
+  Future<Either<Failure, List<ProductPriceAlert>>> getProductPriceAlerts(int productId, int priceListId) => execute(() async {
+    final result = await _remote.getProductPriceAlerts(productId, priceListId);
+    return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
+  });
+
   @override
   Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int listId, String amount, int currencyId) =>
     _mutation(() => _remote.setVariantsPrice(ids, listId, amount, currencyId));

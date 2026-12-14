@@ -92,6 +92,24 @@ void main() {
     expect(tagged.isWinning, isFalse);
   });
 
+  test('maps matched targets and winning price lists for a product rule', () {
+    final assignment = ProductRuleAssignmentModel({
+      'rule_id': 8,
+      'has_direct_target': true,
+      'matched_via': [
+        {'target_type': 'product', 'target_id': 11, 'target_name': 'Test product'},
+        {'target_type': 'category', 'target_id': 4, 'target_name': 'Accessories'},
+      ],
+      'price_list_ids': [2, 4],
+      'winning_price_list_ids': [2],
+    }).toEntity();
+    expect(assignment.ruleId, 8);
+    expect(assignment.hasDirectTarget, isTrue);
+    expect(assignment.matchedVia, ['Test product', 'Accessories']);
+    expect(assignment.priceListIds, [2, 4]);
+    expect(assignment.winningPriceListIds, [2]);
+  });
+
   test('maps bulk mutation result and clear result shape', () {
     final set = ProductPriceMutationModel({
       'updated_count': 4, 'deleted_future_count': 2,

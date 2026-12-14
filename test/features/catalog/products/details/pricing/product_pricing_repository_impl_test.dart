@@ -33,6 +33,12 @@ class _FailingProductPricingRemoteDataSource
   Future<ApiResult<List<ProductApplicableRuleModel>>> getProductApplicableRules(int productId, int priceListId) async => ApiFailure(exception);
 
   @override
+  Future<ApiResult<List<ProductRuleAssignmentModel>>> getProductRuleAssignments(int productId) async => ApiFailure(exception);
+
+  @override
+  Future<ApiResult<List<ProductPriceAlertModel>>> getProductPriceAlerts(int productId, int priceListId) async => ApiFailure(exception);
+
+  @override
   Future<ApiResult<ProductPriceMutationModel>> setVariantsPrice(
     List<int> ids,
     int priceListId,
@@ -96,6 +102,9 @@ void main() {
           (result) => result.fold((failure) => failure, (_) => null),
         ),
         repository.getProductApplicableRules(1, 1).then(
+          (result) => result.fold((failure) => failure, (_) => null),
+        ),
+        repository.getProductRuleAssignments(1).then(\n          (result) => result.fold((failure) => failure, (_) => null),\n        ),\n        repository.getProductPriceAlerts(1, 1).then(
           (result) => result.fold((failure) => failure, (_) => null),
         ),
         repository.setVariantsPrice([1], 1, '10', 1).then(

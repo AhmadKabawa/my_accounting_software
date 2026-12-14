@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
@@ -64,6 +65,8 @@ class ProductPricingRulesSection extends StatelessWidget {
                   context: context,
                   namedArgs: {'priority': '\u2066${rule.priority}\u2069'},
                 )),
+                if (state.ruleAssignments.any((item) => item.ruleId == rule.ruleId))
+                  ..._assignmentDetails(context, state.ruleAssignments.firstWhere((item) => item.ruleId == rule.ruleId)),
               ],
             ),
           ),
@@ -88,6 +91,22 @@ class ProductPricingRulesSection extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  List<Widget> _assignmentDetails(BuildContext context, ProductRuleAssignment assignment) {
+    final matched = assignment.matchedVia.join(', ');
+    final applicable = state.priceLists.where((list) => assignment.priceListIds.contains(list.id)).map((list) => list.name).join(', ');
+    final winning = state.priceLists.where((list) => assignment.winningPriceListIds.contains(list.id)).map((list) => list.name).join(', ');
+    return [
+      if (assignment.hasDirectTarget)
+        AppText(ProductPricingKeys.directProductTarget, type: AppTextType.bodySmall),
+      if (matched.isNotEmpty)
+        AppText.raw(ProductPricingKeys.ruleMatchedVia.tr(context: context, namedArgs: {'targets': matched})),
+      if (applicable.isNotEmpty)
+        AppText.raw(ProductPricingKeys.ruleApplicableLists.tr(context: context, namedArgs: {'lists': applicable})),
+      if (winning.isNotEmpty)
+        AppText.raw(ProductPricingKeys.ruleWinningLists.tr(context: context, namedArgs: {'lists': winning})),
+    ];
   }
 
   String _scope(BuildContext context, String value) => switch (value) {
