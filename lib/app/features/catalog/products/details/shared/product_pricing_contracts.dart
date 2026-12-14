@@ -221,7 +221,9 @@ abstract interface class ProductPricingRepository {
   Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(int productId, int priceListId);
   Future<Either<Failure, List<ProductPricingDetail>>> getProductPricingDetail(int productId, int priceListId);
   Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId);
-  Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId);\n  Future<Either<Failure, List<ProductPriceAlert>>> getProductPriceAlerts(int productId, int priceListId);\n  Future<Either<Failure, List<ProductRuleAssignment>>> getProductRuleAssignments(int productId);
+  Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId);
+  Future<Either<Failure, List<ProductPriceAlert>>> getProductPriceAlerts(int productId, int priceListId);
+  Future<Either<Failure, List<ProductRuleAssignment>>> getProductRuleAssignments(int productId);
   Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount, int currencyId);
   Future<Either<Failure, ProductPriceMutationResult>> clearVariantsPrice(List<int> ids, int priceListId);
   Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(List<int> ids, String newCost);
