@@ -82,6 +82,35 @@ class _VariantsContent extends StatefulWidget {
 
 class _VariantsContentState extends State<_VariantsContent> {
   AppViewMode _viewMode = AppViewMode.grid;
+  String? _autoOpenedRowKey;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openDraftEditorIfNeeded(widget.cubit.state);
+    });
+  }
+
+  void _openDraftEditorIfNeeded(VariantsSectionState state) {
+    if (!widget.canManage ||
+        !widget.scope.registry.dirtyKeys.contains(ProductSectionKey.variants)) {
+      return;
+    }
+    VariantDraft? target;
+    for (final row in state.rows) {
+      if (!row.isPersisted && row.key != _autoOpenedRowKey) {
+        target = row;
+        break;
+      }
+    }
+    target ??= state.rows.isEmpty || state.rows.first.key == _autoOpenedRowKey
+        ? null
+        : state.rows.first;
+    if (target == null) return;
+    _autoOpenedRowKey = target.key;
+    unawaited(_openRowEditor(context, target.key, widget.canManage));
+  }
 
   void _setViewMode(AppViewMode mode) {
     setState(() => _viewMode = mode);
@@ -89,6 +118,10 @@ class _VariantsContentState extends State<_VariantsContent> {
   }
 
   @override
-  Widget build(BuildContext context) => _buildWithSalesUnitsQuery(context);
+  Widget build(BuildContext context) => BlocListener<VariantsSectionCubit, VariantsSectionState>(
+    bloc: widget.cubit,
+    listener: (context, state) => _openDraftEditorIfNeeded(state),
+    child: _buildWithSalesUnitsQuery(context),
+  );
 
 }
