@@ -158,6 +158,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
                 canViewCosts: false,
                 canManageCosts: false,
                 modelPrice: modelPrice,
+                salesUnitsController: widget.scope.salesUnitsViewController,
               ),
               gap,
               if (rulesUnavailable)
@@ -197,6 +198,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
                   canManageCosts: canManageCosts,
                   modelPrice: null,
                   showCostsOnly: true,
+                  salesUnitsController: widget.scope.salesUnitsViewController,
                 ),
               ],
             ),
