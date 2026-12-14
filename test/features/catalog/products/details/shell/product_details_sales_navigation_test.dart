@@ -24,12 +24,25 @@ void main() {
               ),
               onNavigate: (location) => selected = location,
               content: const Text('sales tab content'),
+              summaryContent: const Text('summary tab content'),
+              quantityContent: const Text('quantity tab content'),
+              summaryContent: const Text('summary tab content'),
+              quantityContent: const Text('quantity tab content'),
             ),
           ),
         ),
       );
 
       expect(find.byType(Tab), findsNWidgets(5));
+      expect(find.text('sales tab content'), findsOneWidget);
+      await tester.tap(find.byType(Tab).at(0));
+      await tester.pumpAndSettle();
+      expect(find.text('summary tab content'), findsOneWidget);
+      await tester.tap(find.byType(Tab).at(4));
+      await tester.pumpAndSettle();
+      expect(find.text('quantity tab content'), findsOneWidget);
+      await tester.tap(find.byType(Tab).at(1));
+      await tester.pumpAndSettle();
       expect(find.text('sales tab content'), findsOneWidget);
       await tester.tap(find.byType(Tab).at(3));
       await tester.pumpAndSettle();
