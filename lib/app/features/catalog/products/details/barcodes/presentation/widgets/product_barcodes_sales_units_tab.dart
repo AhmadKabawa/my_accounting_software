@@ -9,7 +9,7 @@ import 'package:accounting_software/app/features/catalog/products/details/sales_
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
 
 /// Standalone barcode tab composition. Barcode draft lifecycle and scan/print
-/// dependencies are supplied by the caller through [content] and menu entries.
+/// dependencies are supplied by the caller through [contentBuilder] and menu entries.
 class ProductBarcodesSalesUnitsTab extends StatelessWidget {
   const ProductBarcodesSalesUnitsTab({
     super.key,
