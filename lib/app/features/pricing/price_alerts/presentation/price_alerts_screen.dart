@@ -50,6 +50,8 @@ class PriceAlertRow {
     required this.status,
     this.effectivePrice,
     this.currencyId,
+    this.fixedAmount,
+    this.fixedCurrencyId,
     this.rulePrice,
     this.difference,
     this.costBase,
@@ -60,8 +62,8 @@ class PriceAlertRow {
   final int priceListId, productId, variantId;
   final String sku, alertType;
   final PricingUiStatus status;
-  final String? effectivePrice, rulePrice, difference, costBase, marginPercent, minMarginPercent;
-  final int? currencyId;
+  final String? effectivePrice, fixedAmount, rulePrice, difference, costBase, marginPercent, minMarginPercent;
+  final int? currencyId, fixedCurrencyId;
 
   factory PriceAlertRow.fromJson(Map<String, dynamic> json) => PriceAlertRow(
     priceListId: int.parse(json['price_list_id']?.toString() ?? '0'),
@@ -72,6 +74,8 @@ class PriceAlertRow {
     status: PricingUiStatus.fromServer(json['status']),
     effectivePrice: json['effective_price']?.toString(),
     currencyId: json['currency_id'] == null ? null : int.tryParse(json['currency_id'].toString()),
+    fixedAmount: json['fixed_amount']?.toString(),
+    fixedCurrencyId: json['fixed_currency_id'] == null ? null : int.tryParse(json['fixed_currency_id'].toString()),
     rulePrice: json['rule_price']?.toString(),
     difference: json['difference']?.toString(),
     costBase: json['cost_base']?.toString(),
@@ -104,7 +108,7 @@ class PriceAlertsList extends StatelessWidget {
           crossAxisCount: columns,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          mainAxisExtent: 164,
+          mainAxisExtent: 216,
         ),
         itemCount: count + (onLoadMore != null ? 1 : 0),
         itemBuilder: (context, index) {
@@ -127,6 +131,14 @@ class PriceAlertsList extends StatelessWidget {
                 ]),
                 Text('${row.effectivePrice ?? '—'}', textDirection: TextDirection.ltr,
                   style: Theme.of(context).textTheme.titleSmall),
+                if (row.fixedAmount != null || row.rulePrice != null || row.difference != null || row.costBase != null || row.marginPercent != null)
+                  Wrap(spacing: 8, runSpacing: 2, children: [
+                    if (row.fixedAmount != null) Text('${PricingKeys.alertFixedPrice.tr(context: context)}: ${row.fixedAmount} (${row.fixedCurrencyId ?? '—'})'),
+                    if (row.rulePrice != null) Text('${PricingKeys.alertRulePrice.tr(context: context)}: ${row.rulePrice}'),
+                    if (row.difference != null) Text('${PricingKeys.alertDifference.tr(context: context)}: ${row.difference}'),
+                    if (row.costBase != null) Text('${PricingKeys.alertCostBase.tr(context: context)}: ${row.costBase}'),
+                    if (row.marginPercent != null) Text('${PricingKeys.alertMargin.tr(context: context)}: ${row.marginPercent}% / ${row.minMarginPercent ?? '—'}%'),
+                  ]),
               ]),
             ),
           );
@@ -146,8 +158,10 @@ class PriceAlertsList extends StatelessWidget {
 
   static String _alertTypeLabel(BuildContext context, String type) => switch (type.toUpperCase()) {
     'BELOW_COST' => PricingKeys.alertBelowCost.tr(context: context),
-    'BELOW_MARGIN' || 'BELOW_MIN_MARGIN' => PricingKeys.alertBelowMargin.tr(context: context),
-    'RULE_DIFFERENCE' || 'MANUAL_RULE_DIFFERENCE' => PricingKeys.alertRuleDifference.tr(context: context),
+    'BELOW_MIN_MARGIN' => PricingKeys.alertBelowMargin.tr(context: context),
+    'DIFFERS_FROM_RULE' => PricingKeys.alertDiffersFromRule.tr(context: context),
+    'FIXED_NON_BASE' => PricingKeys.alertFixedNonBase.tr(context: context),
+    'CHECK_SKIPPED' => PricingKeys.alertCheckSkipped.tr(context: context),
     _ => PricingKeys.alertUnknown.tr(context: context),
   };
 }
