@@ -168,28 +168,10 @@ extension _ProductSalesUnitsToolbarActions on _ProductSalesUnitsToolbarState {
     ValueChanged<int?> onRequestedCount,
     bool Function() isMounted,
   ) async {
-    if (scope.readOnly || !scope.canManage) return;
-    final manager = _ensureBarcodeManager(scope, onRefresh, isMounted);
-    if (manager == null) return;
-    await manager.load();
-    if (!isMounted()) return;
-    final missingCount = manager.missingPrimaryCount;
-    if (missingCount == 0) {
-      onRequestedCount(0);
-      return;
-    }
-    final confirmed = await showConfirmDialog(
-      context,
-      titleKey: SalesUnitsKeys.generateInternalConfirmTitle,
-      messageKey: SalesUnitsKeys.generateInternalConfirmMessage,
-      messageArgs: {'count': missingCount.toString()},
-      severity: ConfirmDialogSeverity.warning,
-      impactKeys: [SalesUnitsKeys.draftSaveNotice],
-    );
-    if (!confirmed || !isMounted()) return;
-    final count = manager.requestInternalForEmptyVariants();
-    scope.onDraftChanged?.call();
+    final count = await requestSalesUnitsInternalBarcodes(context, scope);
+    if (!isMounted() || count == null) return;
     onRequestedCount(count);
+    onRefresh();
   }
 
   void _openBarcodeTab(ProductDetailsScope scope) => scope.navigateTo(
