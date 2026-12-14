@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 /// Holds UI view state only for the Sales Units section (no data copies, no save logic).
 class SalesUnitsViewController extends ChangeNotifier {
@@ -13,50 +12,10 @@ class SalesUnitsViewController extends ChangeNotifier {
   SalesUnitsViewState _state;
   SalesUnitsViewState get state => _state;
 
-  static SalesUnitsTab tabFromLocation(ProductDetailsLocation location) {
-    if (location.tab == ProductDetailsTab.pricing) {
-      return SalesUnitsTab.price;
-    }
-    if (location.tab == ProductDetailsTab.details &&
-        location.section == ProductDetailsSection.barcodes) {
-      return SalesUnitsTab.barcode;
-    }
-    return switch (location.subTab) {
-      'summary' => SalesUnitsTab.summary,
-      'price' => SalesUnitsTab.price,
-      'barcode' => SalesUnitsTab.barcode,
-      'quantity' => SalesUnitsTab.quantity,
-      _ => SalesUnitsTab.variants,
-    };
-  }
-
-  static ProductDetailsLocation locationForTab(SalesUnitsTab tab) =>
-      switch (tab) {
-        SalesUnitsTab.summary => const ProductDetailsLocation(
-          tab: ProductDetailsTab.variants,
-          subTab: 'summary',
-        ),
-        SalesUnitsTab.variants => const ProductDetailsLocation(
-          tab: ProductDetailsTab.variants,
-        ),
-        SalesUnitsTab.price => const ProductDetailsLocation(
-          tab: ProductDetailsTab.pricing,
-        ),
-        SalesUnitsTab.barcode => const ProductDetailsLocation(
-          tab: ProductDetailsTab.details,
-          section: ProductDetailsSection.barcodes,
-        ),
-        SalesUnitsTab.quantity => const ProductDetailsLocation(
-          tab: ProductDetailsTab.variants,
-          subTab: 'quantity',
-        ),
-      };
-
-  void syncFromLocation(
-    ProductDetailsLocation location, {
+  void syncFromTab(
+    SalesUnitsTab nextTab, {
     required bool canViewCosts,
   }) {
-    final nextTab = tabFromLocation(location);
     if (nextTab == _state.activeTab) return;
     _setTabInternal(nextTab, canViewCosts: canViewCosts);
   }
