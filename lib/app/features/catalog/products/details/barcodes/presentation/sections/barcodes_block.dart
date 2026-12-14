@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -17,6 +18,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_type_options.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
 class BarcodesBlock extends StatefulWidget {
   const BarcodesBlock({super.key, this.scope});
@@ -84,9 +86,27 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   }
   BarcodeDraftActions get _actions => _draftActions!;
 
-  void _generateInternalForEmptyVariants() {
-    final count = _actions.generateInternalForEmptyVariants();
-    setState(() => _bulkRequestedCount = count);
+  Future<void> _generateInternalForEmptyVariants() async {
+    final section = _section;
+    if (section == null) return;
+    final count = section.activeVariants
+        .where((variant) => !section.hasActivePrimary(variant.id))
+        .length;
+    if (count == 0) {
+      setState(() => _bulkRequestedCount = 0);
+      return;
+    }
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: SalesUnitsKeys.confirmBulkBarcodeTitle,
+      messageKey: SalesUnitsKeys.confirmBulkBarcodeMessage,
+      messageArgs: {'count': count.toString()},
+      severity: ConfirmDialogSeverity.warning,
+      impactKeys: [SalesUnitsKeys.confirmBulkBarcodeImpact],
+    );
+    if (!confirmed || !mounted) return;
+    final requested = _actions.generateInternalForEmptyVariants();
+    setState(() => _bulkRequestedCount = requested);
   }
 
   @override
