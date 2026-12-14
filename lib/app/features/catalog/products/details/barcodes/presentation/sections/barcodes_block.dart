@@ -7,10 +7,10 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/barcode_format.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_scan_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_draft_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_scan_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcodes_block_content.dart';
@@ -27,9 +27,7 @@ class BarcodesBlock extends StatefulWidget {
 class _BarcodesBlockState extends State<BarcodesBlock> {
   ProductBarcodesSection? _section;
   BarcodeScanCubit? _scanCubit;
-  final Map<int, TextEditingController> _factoryControllers = {};
-  final Map<int, String> _manualBarcodeTypes = {};
-  final Map<int, AppKey> _errorsByVariant = {};
+  BarcodeDraftActions? _draftActions;
   bool _hasUnsavedVariantChanges = false;
   int? _bulkRequestedCount;
   int? _advancedVariantId;
@@ -54,6 +52,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       param1: _section!,
       param2: scope.canManage && !scope.readOnly,
     );
+    _draftActions = BarcodeDraftActions(_section!);
     _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
     // Keep drafts made from the sales-units board.
@@ -83,70 +82,13 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       setState(() => _hasUnsavedVariantChanges = dirty);
     }
   }
-  TextEditingController _controllerFor(int variantId) =>
-      _factoryControllers.putIfAbsent(variantId, TextEditingController.new);
-  String _barcodeTypeFor(int variantId) {
-    final manual = _manualBarcodeTypes[variantId];
-    if (manual != null) return manual;
-    final value = _controllerFor(variantId).text.trim();
-    return value.isEmpty ? BarcodeFormat.ean13 : BarcodeFormat.detectType(value);
-  }
-  void _setVariantError(int variantId, AppKey? error) {
-    if (error == null) {
-      _errorsByVariant.remove(variantId);
-    } else {
-      _errorsByVariant[variantId] = error;
-    }
-    _section?.markInvalidFactoryDraft(
-      _errorsByVariant.values.contains(ProductBarcodesKeys.invalidCheckDigit),
-    );
-  }
-  void _onFactoryBarcodeChanged(int variantId, String value) {
-    final normalized = value.trim();
-    final type = _barcodeTypeFor(variantId);
-    final error = normalized.isNotEmpty &&
-            !BarcodeFormat.hasValidCheckDigit(normalized, barcodeType: type)
-        ? ProductBarcodesKeys.invalidCheckDigit
-        : null;
-    setState(() {
-      _setVariantError(variantId, error);
-    });
-  }
-  void _addFactoryBarcode(int variantId) {
-    final section = _section;
-    if (section == null) return;
-    final value = _controllerFor(variantId).text.trim();
-    if (value.isEmpty) {
-      setState(() => _setVariantError(variantId, ProductBarcodesKeys.invalidBarcode));
-      return;
-    }
-    final type = _barcodeTypeFor(variantId);
-    if (!BarcodeFormat.hasValidCheckDigit(value, barcodeType: type)) {
-      setState(() => _setVariantError(variantId, ProductBarcodesKeys.invalidCheckDigit));
-      return;
-    }
-    final added = section.addFactoryBarcode(
-      variantId: variantId,
-      barcode: value,
-      barcodeType: type,
-    );
-    setState(() => _setVariantError(
-      variantId,
-      added ? null : ProductBarcodesKeys.duplicateBarcode,
-    ));
-    if (added) _controllerFor(variantId).clear();
-  }
-  void _generateInternalBarcode(int variantId) {
-    final added = _section?.requestInternalBarcode(variantId: variantId) ?? false;
-    setState(() => _setVariantError(
-      variantId,
-      added ? null : ProductBarcodesKeys.duplicateInternalBarcode,
-    ));
-  }
+  BarcodeDraftActions get _actions => _draftActions!;
+
   void _generateInternalForEmptyVariants() {
-    final count = _section?.requestInternalForEmptyVariants() ?? 0;
+    final count = _actions.generateInternalForEmptyVariants();
     setState(() => _bulkRequestedCount = count);
   }
+
   @override
   Widget build(BuildContext context) {
     final section = _section;
@@ -201,28 +143,28 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             readOnly: scope.readOnly || !scope.canManage,
             hasUnsavedVariants: _hasUnsavedVariantChanges ||
                 _variantsAreDirty(scope),
-            errorsByVariant: Map.unmodifiable(_errorsByVariant),
+            errorsByVariant: Map.unmodifiable(_actions.errorsByVariant),
             isSaving: saveState.status == SaveStatus.saving,
             onSave: scope.onSave,
             bulkRequestedCount: _bulkRequestedCount,
             barcodeTypes: productBarcodeTypeOptions,
-            controllerFor: _controllerFor,
-            barcodeTypeFor: _barcodeTypeFor,
-            isManualType: (id) => _manualBarcodeTypes.containsKey(id),
+            controllerFor: _actions.controllerFor,
+            barcodeTypeFor: _actions.barcodeTypeFor,
+            isManualType: (id) => _actions.manualBarcodeTypes.containsKey(id),
             onBarcodeTypeChanged: (id) => (type) => setState(() {
-              _manualBarcodeTypes[id] = type;
-              final value = _controllerFor(id).text.trim();
+              _actions.manualBarcodeTypes[id] = type;
+              final value = _actions.controllerFor(id).text.trim();
               final valid = value.isEmpty ||
                   BarcodeFormat.hasValidCheckDigit(value, barcodeType: type);
-              _setVariantError(
+              _actions.setVariantError(
                 id,
                 valid ? null : ProductBarcodesKeys.invalidCheckDigit,
               );
             }),
             onBarcodeChanged: (id) => (value) =>
-                _onFactoryBarcodeChanged(id, value),
-            onAddFactory: (id) => () => _addFactoryBarcode(id),
-            onGenerateInternal: (id) => () => _generateInternalBarcode(id),
+                _actions.onFactoryBarcodeChanged(id, value),
+            onAddFactory: (id) => () => setState(() => _actions.addFactoryBarcode(id)),
+            onGenerateInternal: (id) => () => setState(() => _actions.generateInternalBarcode(id)),
             onGenerateInternalForEmpty: _generateInternalForEmptyVariants,
             advancedVariantId: _advancedVariantId,
             onAdvancedVariantChanged: (id) =>
@@ -242,14 +184,10 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   @override
   void dispose() {
     _scanCubit?.close();
-    _section?.markInvalidFactoryDraft(false);
-    _errorsByVariant.clear();
+    _draftActions?.dispose();
     _section?.removeListener(_onBarcodeSectionChanged);
     _eventsSubscription?.cancel();
     _previewSubscription?.cancel();
-    for (final controller in _factoryControllers.values) {
-      controller.dispose();
-    }
     super.dispose();
   }
 }
