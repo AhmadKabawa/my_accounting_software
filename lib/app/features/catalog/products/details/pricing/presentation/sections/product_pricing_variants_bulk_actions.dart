@@ -31,9 +31,10 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BulkActionBar(
     selectedCount: selectedIds.length,
-    hiddenSelectedCount: selectedIds.difference(
-      rows.map((row) => row.variantId).toSet(),
-    ).length,
+    hiddenSelectedCount: (controller?.state.selectedRowKeys ??
+            selectedIds.map((id) => 'id:$id').toSet())
+        .difference(rows.map((row) => 'id:${row.variantId}').toSet())
+        .length,
     onClear: () {
       cubit.clearSelection();
       controller?.setSelectedRowKeys(const {});
@@ -47,13 +48,19 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
             ? PageSelectionState.partial
             : PageSelectionState.none,
     onSelectPage: (select) {
-      final next = Set<int>.from(selectedIds);
-      final visibleIds = rows.map((row) => row.variantId).toSet();
-      select ? next.addAll(visibleIds) : next.removeAll(visibleIds);
-      cubit.setSelectedVariantIds(next);
-      controller?.setSelectedRowKeys(
-        next.map((id) => id.toString()).toSet(),
+      final nextKeys = Set<String>.from(
+        controller?.state.selectedRowKeys ??
+            selectedIds.map((id) => 'id:$id').toSet(),
       );
+      final visibleKeys = rows.map((row) => 'id:${row.variantId}').toSet();
+      select ? nextKeys.addAll(visibleKeys) : nextKeys.removeAll(visibleKeys);
+      controller?.setSelectedRowKeys(nextKeys);
+      final nextIds = nextKeys
+          .where((key) => key.startsWith('id:'))
+          .map((key) => int.tryParse(key.substring(3)))
+          .whereType<int>()
+          .toSet();
+      cubit.setSelectedVariantIds(nextIds);
     },
     actions: [
       BulkAction(
