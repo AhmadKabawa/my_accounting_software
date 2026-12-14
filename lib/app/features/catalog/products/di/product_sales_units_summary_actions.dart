@@ -14,6 +14,7 @@ class ProductSalesUnitsSummaryActions {
       controller.setPriceListFilter(row.priceList.id);
       if (row.kind == PriceListUniformityKind.missing) {
         controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
+      controller.setShowFilters(true);
       } else if (row.kind == PriceListUniformityKind.noRate) {
         controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.noRate);
       }
