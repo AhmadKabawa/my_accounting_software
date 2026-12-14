@@ -21,6 +21,7 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
     required this.completeCount,
     required this.canViewPricing,
     required this.canManagePricing,
+    required this.canViewCosts,
     required this.onCompletePrices,
     required this.menuEntries,
     required this.menuTooltipKey,
@@ -28,12 +29,18 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
   });
 
   final SalesUnitsViewController controller;
-  final Widget Function(SalesUnitsViewState state, bool canManagePricing) contentBuilder;
+  final Widget Function(
+    SalesUnitsViewState state,
+    bool canManagePricing,
+    bool canViewCosts,
+  ) contentBuilder;
   final AppKey primaryAction;
   final int completeCount;
   final bool canViewPricing;
   final bool canManagePricing;
+  final bool canViewCosts;
   final VoidCallback onCompletePrices;
+  /// Supply only actions allowed by their individual pricing/cost permissions.
   final List<AppMenuEntry> menuEntries;
   final AppKey menuTooltipKey;
   final int pendingNewVariantCount;
@@ -71,7 +78,7 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
             ),
           ],
           SizedBox(height: context.ui.spacing.sm),
-          contentBuilder(controller.state, canManagePricing),
+          contentBuilder(controller.state, canManagePricing, canViewCosts),
         ],
       );
     },
