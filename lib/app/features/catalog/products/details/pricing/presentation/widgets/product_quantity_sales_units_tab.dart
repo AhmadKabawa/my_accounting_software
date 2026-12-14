@@ -13,6 +13,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/a
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_matrix.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
@@ -127,6 +128,12 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           ],
         );
       }
+      final matrixAvailable = rows.isNotEmpty &&
+          rows.every(
+            (row) =>
+                (row.colorName?.trim().isNotEmpty ?? false) &&
+                (row.sizeName?.trim().isNotEmpty ?? false),
+          );
       Widget buildQuantityCard(
         BuildContext context,
         ProductVariantPricing row,
@@ -158,8 +165,13 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           ],
           const AppText(SalesUnitsKeys.readOnlyTabNotice),
           SizedBox(height: context.ui.spacing.sm),
-          AppDataView<ProductVariantPricing>(
-            mode: controller.state.viewMode ?? AppViewMode.table,
+          if (controller.state.viewMode == AppViewMode.grid && matrixAvailable)
+            ProductQuantitySalesUnitsMatrix(rows: rows)
+          else
+            AppDataView<ProductVariantPricing>(
+            mode: controller.state.viewMode == AppViewMode.grid
+                ? AppViewMode.grid
+                : controller.state.viewMode ?? AppViewMode.table,
             cardBuilder: buildQuantityCard,
             gridItemBuilder: buildQuantityCard,
             columns: [
