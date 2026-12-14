@@ -40,7 +40,10 @@ class BarcodeSectionActions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (scanBarBuilder != null) scanBarBuilder!(onFoundBarcode),
+        if (scanBarBuilder != null) ...[
+          scanBarBuilder!(onFoundBarcode),
+          SizedBox(height: context.ui.spacing.sm),
+        ],
         if (hasUnsavedVariants) ...[
           const InlineBanner(
             messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
@@ -55,6 +58,7 @@ class BarcodeSectionActions extends StatelessWidget {
               onPressed: isSaving || onSave == null ? null : () => onSave!(),
             ),
           ),
+          SizedBox(height: context.ui.spacing.sm),
         ],
         BarcodePrintButton(
           section: section,
