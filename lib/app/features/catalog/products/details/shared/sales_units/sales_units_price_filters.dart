@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
@@ -24,6 +25,7 @@ abstract final class SalesUnitsPriceFilters {
     Iterable<ProductVariantPricing> rows, {
     required SalesUnitsQuery query,
     required bool canViewCosts,
+    Iterable<ProductDetailsBarcode> barcodes = const [],
   }) {
     final search = query.search.trim().toLowerCase();
     final filtered = rows.where((row) {
@@ -42,6 +44,9 @@ abstract final class SalesUnitsPriceFilters {
           row.sku,
           row.colorName ?? '',
           row.sizeName ?? '',
+          for (final barcode in barcodes)
+            if (barcode.variantId == row.variantId && barcode.isActive)
+              barcode.barcode,
         ];
         if (!values.any((value) => value.toLowerCase().contains(search))) {
           return false;
