@@ -2,6 +2,60 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 abstract final class SalesUnitsBarcodeFilters {
+  static List<ProductBarcodeVariant> applyRows({
+    required Iterable<ProductBarcodeVariant> variants,
+    required List<ProductBarcodeEntry> entries,
+    required String localSearch,
+    required SalesUnitsQuery query,
+  }) {
+    final rows = variants
+        .where(
+          (variant) => matches(
+            variant: variant,
+            entries: entries,
+            localSearch: localSearch,
+            query: query,
+          ),
+        )
+        .toList();
+    rows.sort((a, b) {
+      for (final sort in query.sorts) {
+        final comparison = switch (sort.key) {
+          SalesUnitsSortKeys.color =>
+            (a.colorName ?? '').toLowerCase().compareTo(
+              (b.colorName ?? '').toLowerCase(),
+            ),
+          SalesUnitsSortKeys.size =>
+            (a.sizeName ?? '').toLowerCase().compareTo(
+              (b.sizeName ?? '').toLowerCase(),
+            ),
+          SalesUnitsSortKeys.sku =>
+            a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
+          SalesUnitsSortKeys.status =>
+            (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
+          SalesUnitsSortKeys.missingFirst => _hasPrimary(a, entries)
+              .compareTo(_hasPrimary(b, entries)),
+          _ => 0,
+        };
+        if (comparison != 0) {
+          return sort.ascending ? comparison : -comparison;
+        }
+      }
+      return 0;
+    });
+    return rows;
+  }
+
+  static int _hasPrimary(
+    ProductBarcodeVariant variant,
+    List<ProductBarcodeEntry> entries,
+  ) => entries.any(
+    (entry) =>
+        entry.variantId == variant.id && entry.isActive && entry.isPrimary,
+  )
+      ? 1
+      : 0;
+
   static bool hasActiveFilters(SalesUnitsQuery query) =>
       query.search.isNotEmpty ||
       query.colorKey != null ||
