@@ -55,7 +55,6 @@ class ProductDetailsPageBody extends StatelessWidget {
   final ValueChanged<ProductSectionKey> onNavigateToIssue;
 
   static Widget buildSalesUnitsTabs({
-    required BuildContext context,
     required ProductDetailsLocation selected,
     required ValueChanged<ProductDetailsLocation> onNavigate,
     required Widget toolbar,
@@ -86,7 +85,10 @@ class ProductDetailsPageBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 toolbar,
-                SizedBox(height: context.ui.spacing.md),
+                Builder(
+                  builder: (context) =>
+                      SizedBox(height: context.ui.spacing.md),
+                ),
                 switch (tab) {
                   SalesUnitsTab.summary => summaryContent,
                   SalesUnitsTab.variants => variantsContent,
@@ -149,7 +151,6 @@ class ProductDetailsPageBody extends StatelessWidget {
 
               return ProductSalesUnitsBodyLayout(
                 tabs: buildSalesUnitsTabs(
-                  context: context,
                   selected: location,
                   onNavigate: onNavigate,
                   toolbar: buildProductSalesUnitsToolbarBlock(scope),
