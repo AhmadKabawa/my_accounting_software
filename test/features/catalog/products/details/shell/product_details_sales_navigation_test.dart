@@ -66,7 +66,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(selected, const ProductDetailsLocation(tab: ProductDetailsTab.pricing));
       expect(tester.takeException(), isNull);
-      expect(tester.takeException(), isNull);
     });
   }
 
