@@ -693,6 +693,8 @@ class ProductDetailsScope {
     final tab = switch (location.tab) {
       ProductDetailsTab.variants => switch (location.subTab) {
           'summary' => SalesUnitsTab.summary,
+          'price' => SalesUnitsTab.price,
+          'barcode' => SalesUnitsTab.barcode,
           'quantity' => SalesUnitsTab.quantity,
           _ => SalesUnitsTab.variants,
         },
