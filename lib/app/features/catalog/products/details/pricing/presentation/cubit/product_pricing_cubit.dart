@@ -490,11 +490,11 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     );
   }
 
-  Future<void> setPrice(List<int> ids, String amount, {int? priceListId}) async {
-    final list = state.selectedPriceList;
+  Future<void> setPrice(List<int> ids, String amount, {required int currencyId, int? priceListId}) async {
+    final list = state.priceLists.where((item) => item.id == (priceListId ?? state.selectedPriceList?.id)).firstOrNull;
     if (list == null || state.saving || ids.isEmpty) return;
     emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
-    final result = await _productPricing.setVariantsPrice(ids, priceListId ?? list.id, amount);
+    final result = await _productPricing.setVariantsPrice(ids, priceListId ?? list.id, amount, currencyId);
     if (isClosed) return;
     await result.fold<Future<void>>(
       (failure) async => emit(state.copyWith(saving: false, failure: failure)),
@@ -507,14 +507,15 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
 
   Future<void> saveMatrixPrices(
     Map<String, List<int>> priceGroups,
-    List<int> clearIds,
-  ) async {
+    List<int> clearIds, {
+    required int currencyId,
+  }) async {
     final list = state.selectedPriceList;
     if (list == null || state.saving) return;
     final actions = [
       for (final entry in priceGroups.entries)
         if (entry.value.isNotEmpty)
-          _productPricing.setVariantsPrice(entry.value, list.id, entry.key),
+          _productPricing.setVariantsPrice(entry.value, list.id, entry.key, currencyId),
       if (clearIds.isNotEmpty)
         _productPricing.clearVariantsPrice(clearIds, list.id),
     ];

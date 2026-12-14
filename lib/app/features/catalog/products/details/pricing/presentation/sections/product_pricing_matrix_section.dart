@@ -175,9 +175,12 @@ class _ProductPricingMatrixSectionState
   Future<void> _save() async {
     final changes = _changes();
     if (changes.affected == 0 || _matrix.invalidCount('price') > 0) return;
+    final currencyId = widget.state.selectedPriceList?.currencyId;
+    if (currencyId == null) return;
     await context.read<ProductPricingCubit>().saveMatrixPrices(
           changes.groups,
           changes.clearIds,
+          currencyId: currencyId,
         );
   }
 

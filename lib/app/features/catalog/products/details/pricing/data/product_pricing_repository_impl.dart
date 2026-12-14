@@ -89,8 +89,8 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
   });
 
   @override
-  Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int listId, String amount) =>
-    _mutation(() => _remote.setVariantsPrice(ids, listId, amount));
+  Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int listId, String amount, int currencyId) =>
+    _mutation(() => _remote.setVariantsPrice(ids, listId, amount, currencyId));
 
   @override
   Future<Either<Failure, ProductPriceMutationResult>> clearVariantsPrice(List<int> ids, int listId) =>

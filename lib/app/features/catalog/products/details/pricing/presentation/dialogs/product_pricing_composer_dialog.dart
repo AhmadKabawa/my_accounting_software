@@ -70,7 +70,9 @@ class _ComposerState extends State<_Composer> {
 
   Future<void> _save() async {
     final cubit = context.read<ProductPricingCubit>();
-    await cubit.setPrice(_ids(cubit.state), _amount.text.trim(), priceListId: _listId);
+    final list = cubit.state.priceLists.where((item) => item.id == _listId).firstOrNull;
+    if (list == null) return;
+    await cubit.setPrice(_ids(cubit.state), _amount.text.trim(), priceListId: _listId, currencyId: list.currencyId);
     if (mounted && cubit.state.failure == null) Navigator.pop(context, true);
   }
 
