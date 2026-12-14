@@ -3,6 +3,15 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 abstract final class SalesUnitsQuantityFilters {
+  static int _compareQuantity(String? a, String? b) {
+    final left = Decimal.tryParse(a ?? '');
+    final right = Decimal.tryParse(b ?? '');
+    if (left == null && right == null) return 0;
+    if (left == null) return 1;
+    if (right == null) return -1;
+    return left.compareTo(right);
+  }
+
   static List<ProductVariantPricing> applyRows(
     Iterable<ProductVariantPricing> source, {
     required SalesUnitsQuery query,
@@ -40,16 +49,33 @@ abstract final class SalesUnitsQuantityFilters {
       }
       return true;
     }).toList();
-    if (query.sorts.any((sort) => sort.key == SalesUnitsSortKeys.lowestFirst)) {
-      rows.sort((a, b) {
-        final left = Decimal.tryParse(a.quantityOnHand ?? '');
-        final right = Decimal.tryParse(b.quantityOnHand ?? '');
-        if (left == null && right == null) return 0;
-        if (left == null) return 1;
-        if (right == null) return -1;
-        return left.compareTo(right);
-      });
-    }
+    rows.sort((a, b) {
+      for (final sort in query.sorts) {
+        final comparison = switch (sort.key) {
+          SalesUnitsSortKeys.color =>
+            (a.colorName ?? '').toLowerCase().compareTo(
+              (b.colorName ?? '').toLowerCase(),
+            ),
+          SalesUnitsSortKeys.size =>
+            (a.sizeName ?? '').toLowerCase().compareTo(
+              (b.sizeName ?? '').toLowerCase(),
+            ),
+          SalesUnitsSortKeys.sku =>
+            a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
+          SalesUnitsSortKeys.status =>
+            (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
+          SalesUnitsSortKeys.lowestFirst => _compareQuantity(
+            a.quantityOnHand,
+            b.quantityOnHand,
+          ),
+          _ => 0,
+        };
+        if (comparison != 0) {
+          return sort.ascending ? comparison : -comparison;
+        }
+      }
+      return 0;
+    });
     return rows;
   }
 }
