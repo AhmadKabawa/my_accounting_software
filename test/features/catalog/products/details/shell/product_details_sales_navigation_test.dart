@@ -28,7 +28,7 @@ void main() {
 
       expect(find.byType(Tab), findsNWidgets(5));
       await tester.tap(find.byType(Tab).at(3));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(
         selected,
