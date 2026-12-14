@@ -113,7 +113,20 @@ enum SalesUnitsKeys implements AppKey {
   viewStateUnavailable(
     ar: 'تعذر تهيئة عرض وحدات البيع.',
     en: 'The Sales Units view could not be initialized.',
-  );
+  ),
+  summaryPricesTitle(ar: 'ملخص الأسعار حسب القائمة', en: 'Price summary by list'),
+  summaryUnified(ar: 'موحّد', en: 'Unified'),
+  summaryUnifiedExcept(ar: 'موحّد ما عدا', en: 'Unified except'),
+  summaryVaried(ar: 'متفاوت', en: 'Varied'),
+  summaryMissing(ar: 'ناقص', en: 'Missing'),
+  summaryNoRate(ar: 'بلا سعر صرف', en: 'Missing exchange rate'),
+  summaryLoadFailed(ar: 'تعذر تحميل بيانات القائمة', en: 'Price list data could not be loaded'),
+  summaryMissingBarcode(ar: 'بلا باركود أساسي', en: 'Missing primary barcode'),
+  summaryMissingCost(ar: 'بلا تكلفة', en: 'Missing cost'),
+  summaryBelowCost(ar: 'تحت التكلفة', en: 'Below cost'),
+  summaryInactive(ar: 'موقوف', en: 'Inactive'),
+  summaryOpen(ar: 'عرض', en: 'View'),
+  summaryNoLists(ar: 'لا توجد قوائم أسعار فعالة.', en: 'No active price lists.');
 
   const SalesUnitsKeys({required this.ar, required this.en});
 
