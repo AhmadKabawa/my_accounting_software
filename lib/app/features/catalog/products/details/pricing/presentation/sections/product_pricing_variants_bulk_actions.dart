@@ -84,7 +84,8 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
             ),
           ),
         ),
-      BulkAction(
+      if (scope?.readOnly != true) ...[
+        BulkAction(
         labelKey: ProductPricingKeys.setSelectedPrice,
         icon: AppIcons.edit,
         permission: const Permission('pricing.manage'),
@@ -102,7 +103,8 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
         onRun: () => ProductPricingDialogs.clearAutomatic(
           context, selectedIds.toList(), allRows,
         ),
-      ),
+        ),
+      ],
     ],
   );
 
