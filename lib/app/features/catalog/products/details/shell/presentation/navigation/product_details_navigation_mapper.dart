@@ -81,6 +81,7 @@ class ProductDetailsNavigationMapper {
     final candidates = blocks.where(
       (block) =>
           block.tab == location.tab &&
+          block.subTab == location.subTab &&
           (location.section == null || block.section == location.section),
     ).toList()..sort((left, right) => left.order.compareTo(right.order));
     return candidates.isEmpty ? null : candidates.first.stageGroup;
