@@ -64,7 +64,9 @@ Widget _card(PriceList row) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
     AppText.raw(row.name),
-    AppText.raw('${row.code} · ${row.currencyCode}'),
+    AppText.raw(row.code),
+    const AppText(PricingKeys.displayCurrency),
+    AppText.raw(row.currencyCode),
     AppText(_typeKey(row.priceType)),
     if (row.isDefault) const AppText(PricingKeys.defaultList),
     AppStatusBadge(isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
