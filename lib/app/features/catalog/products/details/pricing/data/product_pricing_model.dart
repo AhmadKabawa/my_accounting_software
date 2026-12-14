@@ -59,13 +59,7 @@ class ProductRulePricingModel {
     ruleCostBasis: _optional(json['rule_cost_basis']),
     baseCost: _optional(json['base_cost']),
     rulePrice: _optional(json['rule_price']),
-    status: switch ((json['rule_status'] ?? 'NO_RULE').toString().toUpperCase()) {
-      'OK' => ProductRulePriceStatus.ok,
-      'NO_COST' => ProductRulePriceStatus.noCost,
-      'NO_RATE' => ProductRulePriceStatus.noRate,
-      'NO_RULE' => ProductRulePriceStatus.noRule,
-      _ => ProductRulePriceStatus.unknown,
-    },
+    status: PricingUiStatus.fromServer(json['rule_status']),
   );
 }
 

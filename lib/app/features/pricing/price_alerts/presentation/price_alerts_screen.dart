@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_ui_status.dart';
@@ -91,7 +92,12 @@ class PriceAlertsList extends StatelessWidget {
     return LayoutBuilder(builder: (context, constraints) {
       final columns = constraints.maxWidth >= 1200 ? 3 : constraints.maxWidth >= 900 ? 2 : 1;
       final count = math.min(visibleCount, alerts.length).toInt();
-      return GridView.builder(
+      return NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification.metrics.extentAfter < 400 && count < alerts.length) onLoadMore?.call();
+          return false;
+        },
+        child: GridView.builder(
         padding: const EdgeInsets.all(12),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,
@@ -115,8 +121,8 @@ class PriceAlertsList extends StatelessWidget {
                 Text(row.sku, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr),
                 const Spacer(),
                 Wrap(spacing: 6, runSpacing: 4, children: [
-                  Chip(label: Text(_alertTypeLabel(row.alertType))),
-                  Chip(label: Text(_statusLabel(row.status))),
+                  Chip(label: Text(_alertTypeLabel(context, row.alertType))),
+                  Chip(label: Text(_statusLabel(context, row.status))),
                 ]),
                 Text('${row.effectivePrice ?? '—'}', textDirection: TextDirection.ltr,
                   style: Theme.of(context).textTheme.titleSmall),
@@ -124,23 +130,24 @@ class PriceAlertsList extends StatelessWidget {
             ),
           );
         },
+      ),
       );
     });
   }
 
-  static String _statusLabel(PricingUiStatus status) => switch (status) {
-    PricingUiStatus.ok => 'OK',
-    PricingUiStatus.noRule => 'NO_RULE',
-    PricingUiStatus.noCost => 'NO_COST',
-    PricingUiStatus.noRate => 'NO_RATE',
-    PricingUiStatus.unknown => 'unknown',
+  static String _statusLabel(BuildContext context, PricingUiStatus status) => switch (status) {
+    PricingUiStatus.ok => PricingKeys.alertStatusOk.tr(context: context),
+    PricingUiStatus.noRule => PricingKeys.alertStatusNoRule.tr(context: context),
+    PricingUiStatus.noCost => PricingKeys.alertStatusNoCost.tr(context: context),
+    PricingUiStatus.noRate => PricingKeys.alertStatusNoRate.tr(context: context),
+    PricingUiStatus.unknown => PricingKeys.alertStatusUnknown.tr(context: context),
   };
 
-  static String _alertTypeLabel(String type) => switch (type.toUpperCase()) {
-    'BELOW_COST' => 'Below cost',
-    'BELOW_MARGIN' || 'BELOW_MIN_MARGIN' => 'Below margin',
-    'RULE_DIFFERENCE' || 'MANUAL_RULE_DIFFERENCE' => 'Rule difference',
-    _ => type.isEmpty ? 'Unknown alert' : type,
+  static String _alertTypeLabel(BuildContext context, String type) => switch (type.toUpperCase()) {
+    'BELOW_COST' => PricingKeys.alertBelowCost.tr(context: context),
+    'BELOW_MARGIN' || 'BELOW_MIN_MARGIN' => PricingKeys.alertBelowMargin.tr(context: context),
+    'RULE_DIFFERENCE' || 'MANUAL_RULE_DIFFERENCE' => PricingKeys.alertRuleDifference.tr(context: context),
+    _ => PricingKeys.alertUnknown.tr(context: context),
   };
 }
 
@@ -161,6 +168,7 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
   bool _loadingLists = true, _loadingAlerts = false, _loadingNames = false;
   Failure? _failure;
   bool _nameFailure = false;
+  AppKey? _nameFailureKey;
 
   @override
   void initState() {
@@ -215,8 +223,9 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
           if (id != null && name != null && name.isNotEmpty) _productNames[id] = name;
         }
         setState(() { _loadingNames = false; });
-      case ApiFailure():
-        setState(() { _loadingNames = false; _nameFailure = true; });
+      case ApiFailure(:final exception):
+        final failure = _mapFailure(exception);
+        setState(() { _loadingNames = false; _nameFailure = true; _nameFailureKey = failure.messageKey; });
     }
   }
 
@@ -253,7 +262,8 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
           ),
           if (_nameFailure) Align(alignment: AlignmentDirectional.centerStart,
             child: TextButton(onPressed: _loadVisibleProductNames, child: const AppText(PricingKeys.retry))),
-          if (_nameFailure) const AppText(PricingKeys.alertNamesUnavailable),
+          if (_nameFailure) AppText(_nameFailureKey ?? PricingKeys.alertNamesUnavailable),
+          if (_loadingNames) const LinearProgressIndicator(),
         ]),
       ),
       if (_loadingLists || _loadingAlerts) const Expanded(child: Center(child: CircularProgressIndicator())),

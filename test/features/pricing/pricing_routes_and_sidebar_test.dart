@@ -15,6 +15,7 @@ void main() {
       containsAll([
         PricingRoutes.priceLists.path,
         PricingRoutes.priceRules.path,
+        PricingRoutes.priceAlerts.path,
       ]),
     );
   });
@@ -30,6 +31,7 @@ void main() {
       [
         '/pricing/price-lists',
         '/pricing/price-rules',
+        '/pricing/alerts',
       ],
     );
   });
