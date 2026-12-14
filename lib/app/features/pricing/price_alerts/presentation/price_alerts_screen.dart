@@ -94,7 +94,7 @@ class PriceAlertsList extends StatelessWidget {
       final count = math.min(visibleCount, alerts.length).toInt();
       return NotificationListener<ScrollNotification>(
         onNotification: (notification) {
-          if (notification.metrics.extentAfter < 400 && count < alerts.length) onLoadMore?.call();
+          if (notification.metrics.extentAfter < 400 && onLoadMore != null) onLoadMore!.call();
           return false;
         },
         child: GridView.builder(
@@ -105,7 +105,7 @@ class PriceAlertsList extends StatelessWidget {
           mainAxisSpacing: 12,
           mainAxisExtent: 164,
         ),
-        itemCount: count + (onLoadMore != null && count < alerts.length ? 1 : 0),
+        itemCount: count + (onLoadMore != null ? 1 : 0),
         itemBuilder: (context, index) {
           if (index == count) {
             return Center(child: TextButton(onPressed: onLoadMore, child: const AppText(PricingKeys.alertLoadMore)));
@@ -164,10 +164,11 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
   List<PriceAlertRow> _alerts = const [];
   final Map<int, String> _productNames = {};
   int? _selectedListId;
-  int _visibleCount = 40;
-  bool _loadingLists = true, _loadingAlerts = false, _loadingNames = false;
-  Failure? _failure;
+  bool _hasMoreAlerts = false;
+  bool _loadingLists = true, _loadingAlerts = false, _loadingMoreAlerts = false, _loadingNames = false;
+  Failure? _failure, _loadMoreFailure;
   bool _nameFailure = false;
+  final Set<int> _requestedProductIds = {};
   AppKey? _nameFailureKey;
 
   @override
@@ -186,29 +187,57 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
     });
   }
 
-  Future<void> _loadAlerts(int listId) async {
-    setState(() { _loadingAlerts = true; _failure = null; _alerts = const []; _visibleCount = 40; _productNames.clear(); _nameFailure = false; });
+  Future<void> _loadAlerts(int listId, {bool append = false}) async {
+    final offset = append ? _alerts.length : 0;
+    setState(() {
+      if (append) { _loadingMoreAlerts = true; _loadMoreFailure = null; }
+      else {
+        _loadingAlerts = true; _failure = null; _loadMoreFailure = null;
+        _alerts = const []; _hasMoreAlerts = false; _productNames.clear();
+        _requestedProductIds.clear(); _nameFailure = false; _nameFailureKey = null;
+      }
+    });
     final result = await _api.post<List<Map<String, dynamic>>>(
       AppEndpoint('/rest/v1/rpc/get_price_alerts'),
       data: {'p_price_list_id': listId},
+      queryParameters: {
+        'limit': '41',
+        'offset': offset.toString(),
+        'order': 'product_id.asc,variant_id.asc',
+      },
       fromJsonList: (rows) => rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(),
     );
     if (!mounted) return;
     switch (result) {
       case ApiSuccess(:final data):
-        setState(() { _alerts = data.map(PriceAlertRow.fromJson).toList(); _loadingAlerts = false; });
+        final page = data.take(40).map(PriceAlertRow.fromJson).toList();
+        setState(() {
+          _alerts = append ? [..._alerts, ...page] : page;
+          _hasMoreAlerts = data.length > 40;
+          _loadingAlerts = false; _loadingMoreAlerts = false;
+        });
         unawaited(_loadVisibleProductNames());
       case ApiFailure(:final exception):
-        setState(() { _failure = _mapFailure(exception); _loadingAlerts = false; });
+        final failure = _mapFailure(exception);
+        setState(() {
+          if (append) _loadMoreFailure = failure; else _failure = failure;
+          _loadingAlerts = false; _loadingMoreAlerts = false;
+        });
     }
+  }
+
+  void _loadMoreAlerts() {
+    if (!_hasMoreAlerts || _loadingMoreAlerts || _selectedListId == null) return;
+    unawaited(_loadAlerts(_selectedListId!, append: true));
   }
 
   Future<void> _loadVisibleProductNames() async {
     if (_loadingNames || _alerts.isEmpty) return;
-    final ids = _alerts.take(_visibleCount).map((row) => row.productId).toSet()
-      .where((id) => !_productNames.containsKey(id)).toList();
+    final ids = _alerts.map((row) => row.productId).toSet()
+      .where((id) => !_productNames.containsKey(id) && !_requestedProductIds.contains(id)).toList();
     if (ids.isEmpty) return;
-    setState(() { _loadingNames = true; _nameFailure = false; });
+    _requestedProductIds.addAll(ids);
+    setState(() { _loadingNames = true; _nameFailure = false; _nameFailureKey = null; });
     final result = await _api.get<List<Map<String, dynamic>>>(
       AppEndpoint('/rest/v1/products'),
       queryParameters: {'select': 'id,name', 'id': 'in.(${ids.join(',')})', 'limit': ids.length.toString()},
@@ -223,7 +252,9 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
           if (id != null && name != null && name.isNotEmpty) _productNames[id] = name;
         }
         setState(() { _loadingNames = false; });
+        if (mounted) unawaited(_loadVisibleProductNames());
       case ApiFailure(:final exception):
+        _requestedProductIds.removeAll(ids);
         final failure = _mapFailure(exception);
         setState(() { _loadingNames = false; _nameFailure = true; _nameFailureKey = failure.messageKey; });
     }
@@ -263,7 +294,11 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
           if (_nameFailure) Align(alignment: AlignmentDirectional.centerStart,
             child: TextButton(onPressed: _loadVisibleProductNames, child: const AppText(PricingKeys.retry))),
           if (_nameFailure) AppText(_nameFailureKey ?? PricingKeys.alertNamesUnavailable),
-          if (_loadingNames) const LinearProgressIndicator(),
+          if (_loadingNames || _loadingMoreAlerts) const LinearProgressIndicator(),
+          if (_loadMoreFailure != null) Row(children: [
+            Expanded(child: AppText(_loadMoreFailure!.messageKey)),
+            TextButton(onPressed: _loadMoreAlerts, child: const AppText(PricingKeys.retry)),
+          ]),
         ]),
       ),
       if (_loadingLists || _loadingAlerts) const Expanded(child: Center(child: CircularProgressIndicator())),
@@ -276,7 +311,7 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
         const Expanded(child: Center(child: AppText(PricingKeys.listEmpty))),
       if (!_loadingLists && !_loadingAlerts && _failure == null && _lists.isNotEmpty)
         Expanded(child: PriceAlertsList(alerts: _alerts, productNames: _productNames,
-          visibleCount: _visibleCount, onLoadMore: _visibleCount < _alerts.length ? _loadMore : null)),
+          visibleCount: _alerts.length, onLoadMore: _hasMoreAlerts && !_loadingMoreAlerts ? _loadMoreAlerts : null)),
     ],
   );
 }
