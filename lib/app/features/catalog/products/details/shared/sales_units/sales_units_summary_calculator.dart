@@ -3,7 +3,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_price_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
 
-enum PriceListUniformityKind { unified, unifiedExcept, varied, missing, loadFailed }
+enum PriceListUniformityKind { unified, unifiedExcept, varied, missing, noRate, loadFailed }
 
 class PriceListSummaryRow {
   const PriceListSummaryRow({
@@ -45,7 +45,7 @@ abstract final class SalesUnitsSummaryCalculator {
     required bool canViewPricing,
   }) {
     final priceListRows = <PriceListSummaryRow>[
-      if (canViewPricing)
+      if (canViewPricing && source.pricingAvailable)
         for (final list in source.priceLists) _summarizePriceList(list, source),
     ];
 
@@ -53,19 +53,21 @@ abstract final class SalesUnitsSummaryCalculator {
       for (final entry in source.barcodeEntries)
         if (entry.isActive && entry.isPrimary) entry.variantId,
     };
-    final missingBarcodeCount = canViewCatalog
+    final missingBarcodeCount = canViewCatalog &&
+            source.variantsAvailable &&
+            source.barcodesAvailable
         ? source.activePersistedVariantIds
             .where((id) => !variantsWithPrimary.contains(id))
             .length
         : null;
 
-    final missingCostCount = canViewCosts
+    final missingCostCount = canViewCosts && source.pricingAvailable
         ? source.activePricingRows.where(SalesUnitsPriceFilters.hasMissingCost).length
         : null;
-    final belowCostCount = canViewCosts
+    final belowCostCount = canViewCosts && source.pricingAvailable
         ? source.activePricingRows.where(SalesUnitsPriceFilters.isBelowCost).length
         : null;
-    final noRateCount = canViewPricing
+    final noRateCount = canViewPricing && source.pricingAvailable
         ? source.activePricingRows.where(SalesUnitsPriceFilters.hasNoRate).length
         : null;
 
@@ -75,7 +77,9 @@ abstract final class SalesUnitsSummaryCalculator {
       missingCostCount: missingCostCount,
       belowCostCount: belowCostCount,
       noRateCount: noRateCount,
-      inactiveVariantsCount: canViewCatalog ? source.inactiveVariantsCount : null,
+      inactiveVariantsCount: canViewCatalog && source.variantsAvailable
+          ? source.inactiveVariantsCount
+          : null,
     );
   }
 
@@ -100,14 +104,21 @@ abstract final class SalesUnitsSummaryCalculator {
       );
     }
 
-    final missingCount = rows
-        .where((r) => SalesUnitsPriceFilters.hasNoPrice(r) || SalesUnitsPriceFilters.hasNoRate(r))
-        .length;
+    final missingCount = rows.where(SalesUnitsPriceFilters.hasNoPrice).length;
     if (missingCount > 0) {
       return PriceListSummaryRow(
         priceList: list,
         kind: PriceListUniformityKind.missing,
         missingCount: missingCount,
+      );
+    }
+
+    final noRateCount = rows.where(SalesUnitsPriceFilters.hasNoRate).length;
+    if (noRateCount > 0) {
+      return PriceListSummaryRow(
+        priceList: list,
+        kind: PriceListUniformityKind.noRate,
+        missingCount: noRateCount,
       );
     }
 
