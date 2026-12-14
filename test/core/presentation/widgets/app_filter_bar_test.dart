@@ -177,6 +177,42 @@ void main() {
     },
   );
 
+  testWidgets('sort and filter action buttons keep positive spacing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: FilterBar(
+            onSearchChanged: (_) {},
+            activeFilters: const [],
+            onClearAll: () {},
+            filterControls: const [Text('Color filter')],
+            sortOptions: const [
+              FilterBarSortOption(
+                key: 'sku',
+                label: CatalogUiKeys.filters,
+              ),
+            ],
+            sorts: const [],
+            maxSorts: 1,
+            onSortsChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    final sortRect = tester.getRect(find.text('Sort by'));
+    final filterRect = tester.getRect(find.text('Filters'));
+    final gap = sortRect.left < filterRect.left
+        ? filterRect.left - sortRect.right
+        : sortRect.left - filterRect.right;
+    expect(gap, greaterThan(0));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('wide layout reveals the caller filter editor inline', (
     tester,
   ) async {
