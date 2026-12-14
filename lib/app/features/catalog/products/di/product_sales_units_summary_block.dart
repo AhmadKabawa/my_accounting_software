@@ -124,7 +124,7 @@ class _ProductSalesUnitsSummaryBlockState
             BlocBuilder<ProductPricingCubit, ProductPricingState>(
               bloc: pricing,
               builder: (context, pricingState) =>
-                  _buildWithBarcodes(variantState, pricingState),
+                  _buildWithBarcodes(context, variantState, pricingState),
             ),
       );
     }
@@ -153,6 +153,7 @@ class _ProductSalesUnitsSummaryBlockState
   }
 
   Widget _buildWithBarcodes(
+    BuildContext context,
     VariantsSectionState variants,
     ProductPricingState pricing,
   ) {
@@ -170,10 +171,11 @@ class _ProductSalesUnitsSummaryBlockState
         builder: (context, _) => _summary(variants, pricing, barcodes),
       );
     }
-    return _summary(variants, pricing, barcodes);
+    return _summary(context, variants, pricing, barcodes);
   }
 
   Widget _summary(
+    BuildContext context,
     VariantsSectionState variants,
     ProductPricingState pricing,
     ProductBarcodesSection? barcodes,
