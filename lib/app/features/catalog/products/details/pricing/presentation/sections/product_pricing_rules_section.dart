@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/contracts/pricing/pricing_rule_target_actions.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/navigation/product_price_rule_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -12,8 +13,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
-import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
-import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 
 
 class _DirectProductTargetButton extends StatefulWidget {
@@ -32,37 +32,34 @@ class _DirectProductTargetButtonState extends State<_DirectProductTargetButton> 
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final repository = sl<PricingRepository>();
+      final actions = sl<PricingRuleTargetActions>();
       if (widget.hasDirectTarget) {
-        final detail = await repository.getPricingRule(widget.ruleId);
+        final check = await actions.canRemoveProductTarget(widget.ruleId, widget.productId);
         if (!mounted) return;
-        final allowed = detail.fold<bool>((failure) {
-          _showFailure(failure.messageKey.tr(context: context));
+        final allowed = check.fold<bool>((failure) {
+          _showFailure(failure.messageKey);
           return false;
-        }, (rule) {
-          if (rule.isSystem) {
-            _showFailure(ProductPricingKeys.directTargetSystemBlocked.tr(context: context));
-            return false;
+        }, (value) => value);
+        if (!allowed) {
+          if (check.isRight()) {
+            _showFailure(ProductPricingKeys.directTargetLastBlocked);
           }
-          if (rule.targets.length <= 1) {
-            _showFailure(ProductPricingKeys.directTargetLastBlocked.tr(context: context));
-            return false;
-          }
-          return rule.targets.any((target) => target.targetType == 'product' && target.targetId == widget.productId);
-        });
-        if (!allowed || !mounted) return;
+          return;
+        }
         final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
           content: Text(ProductPricingKeys.directTargetConfirm.tr(context: dialogContext)),
           actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(PricingKeys.cancel.tr(context: dialogContext))),
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(PricingKeys.delete.tr(context: dialogContext))),
+            AppButton(ProductPricingKeys.cancel, variant: AppButtonVariant.secondary,
+              onPressed: () => Navigator.of(dialogContext).pop(false)),
+            AppButton(ProductPricingKeys.directTargetRemove, variant: AppButtonVariant.danger,
+              onPressed: () => Navigator.of(dialogContext).pop(true)),
           ],
         ));
         if (confirmed != true || !mounted) return;
       }
       final result = widget.hasDirectTarget
-          ? await repository.removeRuleTarget(widget.ruleId, 'product', widget.productId)
-          : await repository.addRuleTarget(widget.ruleId, 'product', widget.productId);
+          ? await actions.removeRuleTarget(widget.ruleId, 'product', widget.productId)
+          : await actions.addRuleTarget(widget.ruleId, 'product', widget.productId);
       if (!mounted) return;
       await result.fold<Future<void>>(
         (failure) async => _showFailure(failure.messageKey.tr(context: context)),
@@ -73,7 +70,11 @@ class _DirectProductTargetButtonState extends State<_DirectProductTargetButton> 
     }
   }
 
-  void _showFailure(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  void _showFailure(AppKey messageKey) => MessageViewWidgets.showMessage(
+    context,
+    messageKey: messageKey,
+    type: MessageType.error,
+  );
 
   @override
   Widget build(BuildContext context) => AppButton(
