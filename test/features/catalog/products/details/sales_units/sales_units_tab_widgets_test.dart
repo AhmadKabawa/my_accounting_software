@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/widgets/product_barcodes_sales_units_tab.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_pricing_sales_units_tab.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
@@ -45,6 +46,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('price tab hides its actions and content without price access', (
+    tester,
+  ) async {
+    final controller = SalesUnitsViewController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductPricingSalesUnitsTab(
+            controller: controller,
+            content: const Text('Restricted pricing content'),
+            primaryAction: SalesUnitsKeys.completePricesCount,
+            completeCount: 4,
+            canViewPricing: false,
+            canManagePricing: false,
+            onCompletePrices: () {},
+            menuEntries: const [],
+            menuTooltipKey: const TestKey('More price actions'),
+            pendingNewVariantCount: 0,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text(ProductPricingKeys.noPermission.en), findsOneWidget);
+    expect(find.text('Restricted pricing content'), findsNothing);
+    expect(find.text('Complete prices (4)'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('barcode tab receives content and renders pending variants', (
     tester,
   ) async {
@@ -73,6 +106,36 @@ void main() {
     expect(find.text('Complete barcodes (3)'), findsOneWidget);
     expect(find.text('3 new variants will appear after saving.'), findsOneWidget);
     expect(find.text('Injected barcode content'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('barcode tab hides management actions without catalog.manage', (
+    tester,
+  ) async {
+    final controller = SalesUnitsViewController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductBarcodesSalesUnitsTab(
+            controller: controller,
+            content: const Text('Read-only barcode content'),
+            primaryAction: SalesUnitsKeys.completeBarcodesCount,
+            completeCount: 3,
+            canManageBarcodes: false,
+            onCompleteBarcodes: () {},
+            menuEntries: const [],
+            menuTooltipKey: const TestKey('More barcode actions'),
+            pendingNewVariantCount: 0,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Read-only barcode content'), findsOneWidget);
+    expect(find.text('Complete barcodes (3)'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
