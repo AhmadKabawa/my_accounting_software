@@ -12,7 +12,7 @@ import '../localization/variants_keys.dart';
 import 'variant_draft.dart';
 import 'variants_section_state.dart';
 
-class VariantsSectionCubit extends Cubit<VariantsSectionState> implements ProductSection, ProductDetailsVariantActions {
+class VariantsSectionCubit extends Cubit<VariantsSectionState> implements ProductSection, ProductDetailsVariantActions, ProductDetailsVariantNameSource {
   VariantsSectionCubit({
     required int productId,
     required VariantsRepository repository,
