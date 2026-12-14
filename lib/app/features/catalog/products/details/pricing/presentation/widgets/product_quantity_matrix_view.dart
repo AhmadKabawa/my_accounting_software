@@ -63,7 +63,7 @@ class _ProductQuantityMatrixViewState extends State<ProductQuantityMatrixView> {
         MatrixLayer(
           id: 'quantity',
           labelKey: SalesUnitsKeys.availableQtyColumn,
-          kind: MatrixValueKind.money,
+          kind: MatrixValueKind.text,
           readOnly: true,
         ),
       ],
