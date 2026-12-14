@@ -92,6 +92,15 @@ class _VariantsContentState extends State<_VariantsContent> {
     });
   }
 
+  void _openRowEditorTracked(
+    BuildContext context,
+    String rowKey,
+    bool canManage,
+  ) {
+    _autoOpenedRowKey = rowKey;
+    unawaited(_openRowEditor(context, rowKey, canManage));
+  }
+
   void _openDraftEditorIfNeeded(VariantsSectionState state) {
     if (!widget.canManage ||
         !widget.scope.registry.dirtyKeys.contains(ProductSectionKey.variants)) {
