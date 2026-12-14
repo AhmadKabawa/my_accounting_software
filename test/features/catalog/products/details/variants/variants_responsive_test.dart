@@ -94,6 +94,9 @@ void main() {
             expect(cubit.state.rows, hasLength(1));
             expect(cubit.state.rows.single.unitId, 3);
             expect(find.text('TS01-C7-S'), findsWidgets);
+            expect(find.text('Unit assigned to this variant'), findsOneWidget);
+            await tester.tap(find.text('Done editing'));
+            await tester.pumpAndSettle();
 
             await tester.tap(find.byType(ViewModeSwitcher));
             await tester.pumpAndSettle();
