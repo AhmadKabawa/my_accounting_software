@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_support.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/filters/sales_units_barcode_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
@@ -305,5 +308,49 @@ void main() {
         ['SKU-INACTIVE'],
       );
     });
+  });
+}
+
+
+void salesUnitsActiveFilterTests() {
+  testWidgets('exposes and removes tab-specific active filters', (tester) async {
+    final controller = SalesUnitsViewController(
+      initialTab: SalesUnitsTab.price,
+    );
+    controller
+      ..setSearch('shirt')
+      ..setPriceSourceFilter(SalesUnitsPriceSourceFilter.manual)
+      ..setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice)
+      ..setPriceListFilter(17);
+    late List<dynamic> filters;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            filters = ProductSalesUnitsToolbarSupport.activeFilters(
+              context,
+              controller,
+            );
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    expect(
+      filters.map((filter) => filter.id),
+      containsAll(['search', 'priceSource', 'priceIssue', 'priceList']),
+    );
+    for (final filter in filters) {
+      if (filter.id == 'priceSource') filter.onRemove();
+    }
+    expect(
+      controller.state.query.priceSource,
+      SalesUnitsPriceSourceFilter.all,
+    );
+    expect(
+      controller.state.query.priceIssue,
+      SalesUnitsPriceIssueFilter.missingPrice,
+    );
+    controller.dispose();
   });
 }
