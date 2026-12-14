@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
@@ -34,7 +35,6 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_block.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_quantity_sales_units_block.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_summary_block.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 
 /// Composition root for the product detail block inventory and section wiring.
 void registerProductDetailBlocks() {
@@ -290,35 +290,6 @@ void registerProductDetailBlocks() {
   );
   registry.register(
     ProductBlockSpec(
-      id: '03.0',
-      tab: ProductDetailsTab.variants,
-      section: null,
-      subTab: 'summary',
-      order: 0,
-      builder: (_, scope) => ProductSalesUnitsSummaryBlock(scope: scope),
-      titleKey: SalesUnitsKeys.tabSummary,
-      descriptionKey: SalesUnitsKeys.summaryDescription,
-      anchorId: 'block-03-0',
-      stage: ProductStage.salesUnits,
-    ),
-  );
-  registry.register(
-    ProductBlockSpec(
-      id: '03.4',
-      tab: ProductDetailsTab.variants,
-      section: null,
-      subTab: 'quantity',
-      order: 40,
-      builder: (_, scope) => ProductQuantitySalesUnitsBlock(scope: scope),
-      titleKey: SalesUnitsKeys.tabQuantity,
-      descriptionKey: SalesUnitsKeys.readOnlyTabNotice,
-      anchorId: 'block-03-4',
-      stage: ProductStage.salesUnits,
-      sectionKeys: {ProductSectionKey.variants},
-    ),
-  );
-  registry.register(
-    ProductBlockSpec(
       id: '05.1',
       tab: ProductDetailsTab.review,
       section: null,
@@ -331,3 +302,9 @@ void registerProductDetailBlocks() {
     ),
   );
 }
+
+Widget buildProductSalesUnitsSummaryBlock(ProductDetailsScope scope) =>
+    ProductSalesUnitsSummaryBlock(scope: scope);
+
+Widget buildProductQuantitySalesUnitsBlock(ProductDetailsScope scope) =>
+    ProductQuantitySalesUnitsBlock(scope: scope);
