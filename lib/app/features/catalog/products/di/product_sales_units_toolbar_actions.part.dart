@@ -57,6 +57,7 @@ extension _ProductSalesUnitsToolbarActions on _ProductSalesUnitsToolbarState {
             enabled: scope.canManage && !scope.readOnly,
             onSelected: () => unawaited(
               _generateInternalBarcodes(
+                context,
                 scope,
                 onRefresh,
                 onRequestedCount,
@@ -87,6 +88,7 @@ extension _ProductSalesUnitsToolbarActions on _ProductSalesUnitsToolbarState {
         onPressed: scope.canManage && !scope.readOnly && missingCount > 0
             ? () => unawaited(
                 _generateInternalBarcodes(
+                  context,
                   scope,
                   onRefresh,
                   onRequestedCount,
@@ -160,6 +162,7 @@ extension _ProductSalesUnitsToolbarActions on _ProductSalesUnitsToolbarState {
   }
 
   Future<void> _generateInternalBarcodes(
+    BuildContext context,
     ProductDetailsScope scope,
     VoidCallback onRefresh,
     ValueChanged<int?> onRequestedCount,
@@ -170,6 +173,20 @@ extension _ProductSalesUnitsToolbarActions on _ProductSalesUnitsToolbarState {
     if (manager == null) return;
     await manager.load();
     if (!isMounted()) return;
+    final missingCount = manager.missingPrimaryCount;
+    if (missingCount == 0) {
+      onRequestedCount(0);
+      return;
+    }
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: SalesUnitsKeys.generateInternalConfirmTitle,
+      messageKey: SalesUnitsKeys.generateInternalConfirmMessage,
+      messageArgs: {'count': missingCount.toString()},
+      severity: ConfirmDialogSeverity.warning,
+      impactKeys: [SalesUnitsKeys.draftSaveNotice],
+    );
+    if (!confirmed || !isMounted()) return;
     final count = manager.requestInternalForEmptyVariants();
     scope.onDraftChanged?.call();
     onRequestedCount(count);
