@@ -109,9 +109,10 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
         )
         .toList();
 
-    final missingSort = widget.salesUnitsQuery.sorts
+    final missingSorts = widget.salesUnitsQuery.sorts
         .where((sort) => sort.key == SalesUnitsSortKeys.missingFirst)
-        .firstOrNull;
+        .toList(growable: false);
+    final missingSort = missingSorts.isEmpty ? null : missingSorts.first;
     if (missingSort != null) {
       listVariants.sort((a, b) {
         final aHasPrimary = section.entries.any(
