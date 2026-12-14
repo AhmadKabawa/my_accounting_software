@@ -7,7 +7,24 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 class SalesUnitsViewController extends ChangeNotifier {
   SalesUnitsViewController({
     SalesUnitsTab initialTab = SalesUnitsTab.variants,
-  }) : _state = SalesUnitsViewState(activeTab: initialTab);
+  }) : _state = SalesUnitsViewState(
+         activeTab: initialTab,
+         query: SalesUnitsQuery(sorts: _defaultSortsFor(initialTab)),
+       );
+
+  static List<FilterBarSort> _defaultSortsFor(SalesUnitsTab tab) =>
+      switch (tab) {
+        SalesUnitsTab.variants => const [
+          FilterBarSort(SalesUnitsSortKeys.draftsFirst, true),
+        ],
+        SalesUnitsTab.barcode => const [
+          FilterBarSort(SalesUnitsSortKeys.missingFirst, true),
+        ],
+        SalesUnitsTab.quantity => const [
+          FilterBarSort(SalesUnitsSortKeys.lowestFirst, true),
+        ],
+        _ => const [],
+      };
 
   SalesUnitsViewState _state;
   bool _disposed = false;
@@ -37,7 +54,11 @@ class SalesUnitsViewController extends ChangeNotifier {
     _update(
       _state.copyWith(
         activeTab: tab,
-        query: _state.query.copyWith(sorts: preservedSorts),
+        query: _state.query.copyWith(
+          sorts: preservedSorts.isEmpty
+              ? _defaultSortsFor(tab)
+              : preservedSorts,
+        ),
       ),
     );
   }
@@ -110,7 +131,11 @@ class SalesUnitsViewController extends ChangeNotifier {
   void setSorts(List<FilterBarSort> sorts) =>
       _update(_state.copyWith(query: _state.query.copyWith(sorts: sorts)));
 
-  void clearFilters() => _update(_state.copyWith(query: _state.query.clearAll()));
+  void clearFilters() => _update(
+    _state.copyWith(
+      query: SalesUnitsQuery(sorts: _state.query.sorts),
+    ),
+  );
 
   void toggleFilters() =>
       _update(_state.copyWith(showFilters: !_state.showFilters));
@@ -161,7 +186,11 @@ class SalesUnitsViewController extends ChangeNotifier {
     _update(
       _state.copyWith(
         activeTab: tab,
-        query: baseQuery.copyWith(sorts: filteredSorts),
+        query: baseQuery.copyWith(
+          sorts: filteredSorts.isEmpty
+              ? _defaultSortsFor(tab)
+              : filteredSorts,
+        ),
         showFilters: true,
       ),
     );
