@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -27,6 +28,15 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
   final bool canViewInventory;
   final VoidCallback onRetry;
 
+  int _compareQuantity(String? a, String? b) {
+    final left = Decimal.tryParse(a ?? '');
+    final right = Decimal.tryParse(b ?? '');
+    if (left == null && right == null) return 0;
+    if (left == null) return 1;
+    if (right == null) return -1;
+    return left.compareTo(right);
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: controller,
@@ -49,17 +59,16 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         if (query.status == SalesUnitsStatusFilter.inactive && row.isActive) {
           return false;
         }
-        final quantity = num.tryParse(row.quantityOnHand ?? '');
+        final quantity = Decimal.tryParse(row.quantityOnHand ?? '');
         if (query.quantity == SalesUnitsQuantityFilter.outOfStock &&
-            quantity != 0) return false;
+            (quantity == null || quantity > Decimal.zero)) return false;
         if (query.quantity == SalesUnitsQuantityFilter.inStock &&
-            (quantity == null || quantity <= 0)) return false;
+            (quantity == null || quantity <= Decimal.zero)) return false;
         return true;
       }).toList();
       if (query.sorts.any((sort) => sort.key == SalesUnitsSortKeys.lowestFirst)) {
         rows.sort((a, b) =>
-          (num.tryParse(a.quantityOnHand ?? '') ?? 0)
-            .compareTo(num.tryParse(b.quantityOnHand ?? '') ?? 0));
+          _compareQuantity(a.quantityOnHand, b.quantityOnHand));
       }
       if (state.loading && state.variants.isEmpty) {
         return const AppSkeleton.tableRow(columns: 2);
