@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -55,6 +56,7 @@ class BarcodeVariantsListContent extends StatelessWidget {
         labelKey: ProductBarcodesKeys.searchVariants,
         onChanged: onSearchChanged,
       ),
+      SizedBox(height: context.ui.spacing.md),
       if (variants.isEmpty)
         const AppText(ProductBarcodesKeys.noSearchResults)
       else
