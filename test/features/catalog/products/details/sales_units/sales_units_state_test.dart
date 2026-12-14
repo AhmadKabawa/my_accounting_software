@@ -150,6 +150,26 @@ void main() {
   });
 
   group('SalesUnitsSummaryCalculator', () {
+
+    test('hides catalog and pricing summary counts without their permissions', () {
+      final report = SalesUnitsSummaryCalculator.compute(
+        source: const SalesUnitsSummaryRead(
+          activePersistedVariantIds: {1, 2},
+          inactiveVariantsCount: 3,
+        ),
+        canViewCatalog: false,
+        canViewCosts: false,
+        canViewPricing: false,
+      );
+
+      expect(report.priceListRows, isEmpty);
+      expect(report.missingBarcodeCount, isNull);
+      expect(report.inactiveVariantsCount, isNull);
+      expect(report.missingCostCount, isNull);
+      expect(report.belowCostCount, isNull);
+      expect(report.noRateCount, isNull);
+    });
+
     test('detects unified, unifiedExcept, varied, and missing price lists', () {
       const lists = [
         ProductPricingPriceList(
@@ -222,6 +242,7 @@ void main() {
           barcodeEntries: const [],
           activePricingRows: pricingRows,
         ),
+        canViewCatalog: true,
         canViewCosts: true,
         canViewPricing: true,
       );
