@@ -65,6 +65,8 @@ enum SalesUnitsKeys implements AppKey {
   filterPriceSource(ar: 'المصدر', en: 'Source'),
   sourceManual(ar: 'يدوي', en: 'Manual'),
   sourceRule(ar: 'قاعدة', en: 'Rule'),
+  sourceFactory(ar: 'مصنع', en: 'Factory'),
+  sourceInternal(ar: 'داخلي', en: 'Internal'),
   filterMissingPrice(ar: 'بلا سعر', en: 'Missing price'),
   filterBelowCost(ar: 'تحت التكلفة', en: 'Below cost'),
   filterMissingCost(ar: 'بلا تكلفة', en: 'Missing cost'),
