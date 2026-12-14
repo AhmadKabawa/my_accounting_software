@@ -26,9 +26,19 @@ static Widget build(
             AppChipOption(value: color.key, label: color.name),
         ],
         selected: query.colorKey == null ? {} : {query.colorKey!},
-        onChanged: (selected) => controller.setColorFilter(
-          selected.isEmpty ? null : selected.first,
-        ),
+        onChanged: (selected) {
+          if (selected.isEmpty) {
+            controller.setColorFilter(null);
+            return;
+          }
+          final color = variants!.colors.firstWhere(
+            (option) => option.key == selected.first,
+          );
+          controller.setColorFilter(
+            color.key,
+            colorName: color.name,
+          );
+        },
       ),
     ],
     if (variants?.sizes.isNotEmpty ?? false) ...[
