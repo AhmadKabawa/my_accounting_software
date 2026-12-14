@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
 
 class ProductDetailsPageBody extends StatelessWidget {
   const ProductDetailsPageBody({
@@ -100,10 +101,14 @@ class ProductDetailsPageBody extends StatelessWidget {
             summary: summary,
             location: location,
             stage: stage,
-            salesUnitsTabsBuilder: (content) => buildSalesUnitsTabs(
-              selected: location,
-              onNavigate: onNavigate,
-              content: content,
+            salesUnitsTabsBuilder: (content) => ProductSalesUnitsBodyLayout(
+              tabs: buildSalesUnitsTabs(
+                selected: location,
+                onNavigate: onNavigate,
+                content: content,
+              ),
+              scope: scope,
+              previewColumnBuilder: previewColumnBuilder,
             ),
             blocks: blocks,
             stageBlocks: stageBlocks,
