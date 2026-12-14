@@ -49,7 +49,12 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
         );
       }
 
-      final rows = SalesUnitsVariantFilters.applyRows(state.rows, state, query);
+      final rows = SalesUnitsVariantFilters.applyRows(
+        state.rows,
+        state,
+        query,
+        barcodes: widget.scope.barcodeManager?.activeBarcodes ?? const [],
+      );
       final filtered = SalesUnitsVariantFilters.hasActiveFilters(query);
       final colors = filtered
           ? state.colors
