@@ -18,6 +18,7 @@ class BarcodesBlockContent extends StatefulWidget {
     super.key,
     required this.section,
     required this.salesUnitsQuery,
+    this.variantNameFor,
     this.productName,
     this.scanBarBuilder,
     required this.readOnly,
@@ -41,6 +42,7 @@ class BarcodesBlockContent extends StatefulWidget {
 
   final ProductBarcodesSection section;
   final SalesUnitsQuery salesUnitsQuery;
+  final String? Function(int variantId)? variantNameFor;
   final String? productName;
   final Widget Function(ValueChanged<String> onFoundHere)? scanBarBuilder;
   final bool readOnly;
