@@ -130,6 +130,7 @@ class _ProductSalesUnitsSummaryBlockState
       return BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
         bloc: variants,
         builder: (context, variantState) => _buildWithBarcodes(
+          context,
           variantState,
           const ProductPricingState(),
         ),
@@ -139,12 +140,14 @@ class _ProductSalesUnitsSummaryBlockState
       return BlocBuilder<ProductPricingCubit, ProductPricingState>(
         bloc: pricing,
         builder: (context, pricingState) => _buildWithBarcodes(
+          context,
           const VariantsSectionState(),
           pricingState,
         ),
       );
     }
     return _buildWithBarcodes(
+      context,
       const VariantsSectionState(),
       const ProductPricingState(),
     );
@@ -155,19 +158,29 @@ class _ProductSalesUnitsSummaryBlockState
     VariantsSectionState variants,
     ProductPricingState pricing,
   ) {
-    if ((_canViewCatalog &&
-            (variants.status == VariantsLoadStatus.initial ||
-                variants.status == VariantsLoadStatus.loading ||
-                (_barcodes?.loading ?? false))) ||
-        (_canViewPricing && pricing.loading && pricing.priceLists.isEmpty)) {
-      return const AppSkeleton.tableRow(columns: 2);
-    }
     final barcodes = _barcodes;
     if (_canViewCatalog && barcodes != null) {
       return AnimatedBuilder(
         animation: barcodes,
-        builder: (context, _) => _summary(context, variants, pricing, barcodes),
+        builder: (context, _) =>
+            _summaryOrLoading(context, variants, pricing, barcodes),
       );
+    }
+    return _summaryOrLoading(context, variants, pricing, barcodes);
+  }
+
+  Widget _summaryOrLoading(
+    BuildContext context,
+    VariantsSectionState variants,
+    ProductPricingState pricing,
+    ProductBarcodesSection? barcodes,
+  ) {
+    if ((_canViewCatalog &&
+            (variants.status == VariantsLoadStatus.initial ||
+                variants.status == VariantsLoadStatus.loading ||
+                (barcodes?.loading ?? false))) ||
+        (_canViewPricing && pricing.loading && pricing.priceLists.isEmpty)) {
+      return const AppSkeleton.tableRow(columns: 2);
     }
     return _summary(context, variants, pricing, barcodes);
   }
