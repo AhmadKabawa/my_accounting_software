@@ -7,6 +7,13 @@ enum ProductVariantsKeys implements AppKey {
   editVariant(ar: 'تعديل المتغير', en: 'Edit variant'),
   doneEditing(ar: 'تم', en: 'Done'),
   closeEditor(ar: 'إغلاق المحرر', en: 'Close editor'),
+  unsavedEditsTitle(ar: 'تعديلات غير مطبقة', en: 'Unapplied changes'),
+  unsavedEditsMessage(
+    ar: 'توجد تعديلات لم تُرسل عبر الحفظ العام. هل تريد تجاهلها؟',
+    en: 'There are changes not yet submitted by the main Save action. Discard them?',
+  ),
+  discardEdits(ar: 'تجاهل التعديلات', en: 'Discard changes'),
+  keepEditing(ar: 'متابعة التحرير', en: 'Keep editing'),
   variantNotFound(ar: 'لم يعد هذا المتغير متاحاً.', en: 'This variant is no longer available.'),
   variantsDescription(
     ar: 'أنشئ المتغيرات صراحةً من ألوان المنتج ومقاساته المحددة.',
