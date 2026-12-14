@@ -1,21 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
@@ -108,12 +104,11 @@ class _ProductSalesUnitsSummaryBlockState
             builder: (context, pricingState) {
               final barcodes = _barcodes;
               if (barcodes == null) {
-                return _summary(context, variantState, pricingState, null);
+                return _summary(variantState, pricingState, null);
               }
               return AnimatedBuilder(
                 animation: barcodes,
                 builder: (context, _) => _summary(
-                  context,
                   variantState,
                   pricingState,
                   barcodes,
@@ -125,18 +120,16 @@ class _ProductSalesUnitsSummaryBlockState
   }
 
   Widget _summary(
-    BuildContext context,
     VariantsSectionState variants,
     ProductPricingState pricing,
     ProductBarcodesSection? barcodes,
   ) {
-    final canViewCatalog = sl<AccessCubit>().can(
-      const Permission('catalog.manage'),
-    );
-    final canViewCosts = sl<AccessCubit>().can(const Permission('costs.view'));
+    final access = sl<AccessCubit>();
+    final canViewCatalog = access.can(const Permission('catalog.manage'));
+    final canViewCosts = access.can(const Permission('costs.view'));
     final canViewPricing = canViewCatalog ||
         canViewCosts ||
-        sl<AccessCubit>().can(const Permission('pricing.manage'));
+        access.can(const Permission('pricing.manage'));
     if (!canViewCatalog && !canViewCosts && !canViewPricing) {
       return const InlineBanner(
         messageKey: SalesUnitsKeys.quantityPermissionDenied,
@@ -190,191 +183,57 @@ class _ProductSalesUnitsSummaryBlockState
       canViewCosts: canViewCosts,
       canViewPricing: canViewPricing,
     );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (!variantsAvailable || !barcodesAvailable || !pricingAvailable)
-          const InlineBanner(
-            messageKey: SalesUnitsKeys.summaryLoadFailed,
-            variant: InlineBannerVariant.warning,
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-        if (variants.failure != null)
-          InlineBanner(
-            messageKey: variants.failure!.messageKey,
-            variant: InlineBannerVariant.error,
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-        if (canViewPricing) ...[
-          AppText(
-            SalesUnitsKeys.summaryPricesTitle,
-            type: AppTextType.titleSmall,
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-          if (pricingAvailable && report.priceListRows.isEmpty)
-            const AppText(SalesUnitsKeys.summaryNoLists),
-          for (final row in report.priceListRows) ...[
-            _priceListCard(context, row),
-            SizedBox(height: context.ui.spacing.sm),
-          ],
-        ],
-        if (report.missingBarcodeCount != null) ...[
-          _metricCard(
-            context,
-            SalesUnitsKeys.summaryMissingBarcode,
-            report.missingBarcodeCount,
-            () => _open(
-              SalesUnitsTab.barcode,
-              (controller) => controller.setBarcodePresenceFilter(
-                SalesUnitsBarcodePresenceFilter.missingOnly,
-              ),
-            ),
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-        ],
-        if (report.missingCostCount != null) ...[
-          _metricCard(
-            context,
-            SalesUnitsKeys.summaryMissingCost,
-            report.missingCostCount,
-            () => _open(
-              SalesUnitsTab.price,
-              (controller) => controller.setPriceIssueFilter(
-                SalesUnitsPriceIssueFilter.missingCost,
-              ),
-            ),
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-        ],
-        if (report.belowCostCount != null) ...[
-          _metricCard(
-            context,
-            SalesUnitsKeys.summaryBelowCost,
-            report.belowCostCount,
-            () => _open(
-              SalesUnitsTab.price,
-              (controller) => controller.setPriceIssueFilter(
-                SalesUnitsPriceIssueFilter.belowCost,
-              ),
-            ),
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-        ],
-        if (report.noRateCount != null) ...[
-          _metricCard(
-            context,
-            SalesUnitsKeys.summaryNoRate,
-            report.noRateCount,
-            () => _open(
-              SalesUnitsTab.price,
-              (controller) => controller.setPriceIssueFilter(
-                SalesUnitsPriceIssueFilter.noRate,
-              ),
-            ),
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-        ],
-        if (report.inactiveVariantsCount != null) ...[
-          _metricCard(
-            context,
-            SalesUnitsKeys.summaryInactive,
-            report.inactiveVariantsCount,
-            () => _open(
-              SalesUnitsTab.variants,
-              (controller) => controller.setStatusFilter(
-                SalesUnitsStatusFilter.inactive,
-              ),
-            ),
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-        ],
-      ],
-    );
-  }
-
-  Widget _priceListCard(BuildContext context, PriceListSummaryRow row) {
-    final label = switch (row.kind) {
-      PriceListUniformityKind.unified => SalesUnitsKeys.summaryUnified,
-      PriceListUniformityKind.unifiedExcept => SalesUnitsKeys.summaryUnifiedExcept,
-      PriceListUniformityKind.varied => SalesUnitsKeys.summaryVaried,
-      PriceListUniformityKind.missing => SalesUnitsKeys.summaryMissing,
-      PriceListUniformityKind.noRate => SalesUnitsKeys.summaryNoRate,
-      PriceListUniformityKind.loadFailed => SalesUnitsKeys.summaryLoadFailed,
-    };
-    return AppCard(
-      child: Padding(
-        padding: context.ui.padding.all(AppSpacing.md),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText.raw(row.priceList.name, type: AppTextType.titleSmall),
-                  SizedBox(height: context.ui.spacing.xs),
-                  AppText(label, type: AppTextType.bodySmall),
-                  if (row.exceptionLabels.isNotEmpty) ...[
-                    SizedBox(height: context.ui.spacing.xs),
-                    AppText.raw(row.exceptionLabels.join('، ')),
-                  ],
-                  if (row.missingCount > 0) ...[
-                    SizedBox(height: context.ui.spacing.xs),
-                    AppText.raw(row.missingCount.toString()),
-                  ],
-                ],
-              ),
-            ),
-            SizedBox(width: context.ui.spacing.sm),
-            AppButton(
-              SalesUnitsKeys.summaryOpen,
-              size: AppButtonSize.small,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => _open(
-                SalesUnitsTab.price,
-                (controller) {
-                  controller.setPriceListFilter(row.priceList.id);
-                  if (row.kind == PriceListUniformityKind.missing) {
-                    controller.setPriceIssueFilter(
-                      SalesUnitsPriceIssueFilter.missingPrice,
-                    );
-                  } else if (row.kind == PriceListUniformityKind.noRate) {
-                    controller.setPriceIssueFilter(
-                      SalesUnitsPriceIssueFilter.noRate,
-                    );
-                  }
-                },
-              ),
-            ),
-          ],
+    return SalesUnitsSummaryContent(
+      report: report,
+      canViewPricing: canViewPricing,
+      pricingAvailable: pricingAvailable,
+      hasUnavailableSources: !variantsAvailable ||
+          !barcodesAvailable ||
+          !pricingAvailable,
+      onOpenPriceList: _openPriceList,
+      onOpenMissingBarcode: () => _open(
+        SalesUnitsTab.barcode,
+        (controller) => controller.setBarcodePresenceFilter(
+          SalesUnitsBarcodePresenceFilter.missingOnly,
+        ),
+      ),
+      onOpenMissingCost: () => _open(
+        SalesUnitsTab.price,
+        (controller) => controller.setPriceIssueFilter(
+          SalesUnitsPriceIssueFilter.missingCost,
+        ),
+      ),
+      onOpenBelowCost: () => _open(
+        SalesUnitsTab.price,
+        (controller) => controller.setPriceIssueFilter(
+          SalesUnitsPriceIssueFilter.belowCost,
+        ),
+      ),
+      onOpenNoRate: () => _open(
+        SalesUnitsTab.price,
+        (controller) => controller.setPriceIssueFilter(
+          SalesUnitsPriceIssueFilter.noRate,
+        ),
+      ),
+      onOpenInactive: () => _open(
+        SalesUnitsTab.variants,
+        (controller) => controller.setStatusFilter(
+          SalesUnitsStatusFilter.inactive,
         ),
       ),
     );
   }
 
-  Widget _metricCard(
-    BuildContext context,
-    AppKey title,
-    int? count,
-    VoidCallback onOpen,
-  ) => AppCard(
-    child: Padding(
-      padding: context.ui.padding.all(AppSpacing.md),
-      child: Row(
-        children: [
-          Expanded(child: AppText(title, type: AppTextType.titleSmall)),
-          AppText.raw(count?.toString() ?? '—', type: AppTextType.codeMono),
-          SizedBox(width: context.ui.spacing.sm),
-          AppButton(
-            SalesUnitsKeys.summaryOpen,
-            size: AppButtonSize.small,
-            variant: AppButtonVariant.secondary,
-            onPressed: onOpen,
-          ),
-        ],
-      ),
-    ),
-  );
+  void _openPriceList(PriceListSummaryRow row) {
+    _open(SalesUnitsTab.price, (controller) {
+      controller.setPriceListFilter(row.priceList.id);
+      if (row.kind == PriceListUniformityKind.missing) {
+        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
+      } else if (row.kind == PriceListUniformityKind.noRate) {
+        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.noRate);
+      }
+    });
+  }
 
   void _open(
     SalesUnitsTab tab,
