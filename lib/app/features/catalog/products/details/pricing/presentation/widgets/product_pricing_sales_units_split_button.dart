@@ -107,8 +107,10 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
         .where(SalesUnitsPriceFilters.hasNoPrice)
         .map((row) => row.variantId)
         .toList(growable: false);
+    final canManageCatalog =
+        canViewCatalog && scope.canManage && !scope.readOnly;
     final entries = <AppMenuEntry>[
-      if (canViewCatalog)
+      if (canManageCatalog)
         AppMenuEntry(
           label: SalesUnitsKeys.addNewVariant,
           icon: AppIcons.add,
@@ -120,13 +122,13 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
           icon: AppIcons.sale,
           onSelectedAsync: () => showProductPricingComposer(context),
         ),
-      if (canViewCatalog)
+      if (canManageCatalog)
         AppMenuEntry(
           label: SalesUnitsKeys.scanFactoryBarcode,
           icon: AppIcons.scan,
           onSelected: () => _openTab(SalesUnitsTab.barcode),
         ),
-      if (canViewCatalog)
+      if (canManageCatalog)
         AppMenuEntry(
           label: SalesUnitsKeys.generateInternalBarcode,
           icon: AppIcons.check,
