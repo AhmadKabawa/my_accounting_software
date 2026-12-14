@@ -14,6 +14,8 @@ import 'package:accounting_software/app/features/pricing/price_rules/domain/pric
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_failures.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository {
   const PricingRepositoryImpl(this._remote);
