@@ -185,7 +185,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         final scope = widget.scope!;
         final identity = scope.latestPreviewSlice<IdentityPreviewSlice>();
         final productName = identity?.values['name']?.toString();
-        return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+        Widget buildContent() => BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
           builder: (context, saveState) => BarcodesBlockContent(
             section: section,
             salesUnitsQuery: scope.salesUnitsViewController?.state.query ??
@@ -229,6 +229,13 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                 setState(() => _advancedVariantId = id),
           ),
         );
+        final viewController = scope.salesUnitsViewController;
+        return viewController == null
+            ? buildContent()
+            : AnimatedBuilder(
+                animation: viewController,
+                builder: (context, _) => buildContent(),
+              );
       },
     );
   }
