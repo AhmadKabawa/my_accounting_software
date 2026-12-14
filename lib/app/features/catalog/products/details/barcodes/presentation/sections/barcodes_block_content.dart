@@ -10,11 +10,13 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_section_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
     super.key,
     required this.section,
+    required this.salesUnitsQuery,
     this.productName,
     this.scanBarBuilder,
     required this.readOnly,
@@ -37,6 +39,7 @@ class BarcodesBlockContent extends StatefulWidget {
   });
 
   final ProductBarcodesSection section;
+  final SalesUnitsQuery salesUnitsQuery;
   final String? productName;
   final Widget Function(ValueChanged<String> onFoundHere)? scanBarBuilder;
   final bool readOnly;
@@ -82,16 +85,60 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     super.dispose();
   }
 
-  bool _matches(ProductBarcodeVariant variant, String query) {
-    if (query.isEmpty) return true;
-    final searchParts = <String>[
-      variant.sku,
-      variant.colorName ?? '',
-      variant.sizeName ?? '',
-      for (final entry in widget.section.entries)
-        if (entry.variantId == variant.id) entry.barcode,
-    ];
-    return searchParts.any((part) => part.toLowerCase().contains(query));
+  bool _matches(
+    ProductBarcodeVariant variant,
+    String localSearch,
+    SalesUnitsQuery query,
+  ) {
+    final search = '${localSearch.trim()} ${query.search.trim()}'
+        .trim()
+        .toLowerCase();
+    if (search.isNotEmpty) {
+      final searchParts = <String>[
+        variant.sku,
+        variant.colorName ?? '',
+        variant.sizeName ?? '',
+        for (final entry in widget.section.entries)
+          if (entry.variantId == variant.id) entry.barcode,
+      ];
+      if (!searchParts.any((part) => part.toLowerCase().contains(search))) {
+        return false;
+      }
+    }
+    final colorKey = query.colorKey;
+    if (colorKey != null) {
+      final colorId = int.tryParse(colorKey.split(':').last);
+      if (colorId != null && variant.productColorId != colorId) return false;
+      if (colorId == null &&
+          (variant.colorName ?? '').toLowerCase() != colorKey.toLowerCase()) {
+        return false;
+      }
+    }
+    if (query.sizeId != null && variant.sizeId != query.sizeId) return false;
+    if (query.status == SalesUnitsStatusFilter.active && !variant.isActive) {
+      return false;
+    }
+    if (query.status == SalesUnitsStatusFilter.inactive && variant.isActive) {
+      return false;
+    }
+    final entries = widget.section.entries.where(
+      (entry) => entry.variantId == variant.id && entry.isActive,
+    );
+    if (query.barcodePresence == SalesUnitsBarcodePresenceFilter.missingOnly &&
+        entries.any((entry) => entry.isPrimary)) {
+      return false;
+    }
+    if (query.barcodeSource != SalesUnitsBarcodeSourceFilter.all) {
+      final source = query.barcodeSource == SalesUnitsBarcodeSourceFilter.factory
+          ? 'factory'
+          : 'internal';
+      if (!entries.any((entry) => entry.source == source)) return false;
+    }
+    if (query.barcodeType != null &&
+        !entries.any((entry) => entry.barcodeType == query.barcodeType)) {
+      return false;
+    }
+    return true;
   }
 
   @override
@@ -102,9 +149,19 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
         .where((variant) => !variant.isActive)
         .toList(growable: false);
     final matrixAvailable = BarcodeMatrixBinding.supports(activeVariants);
+    final hasSalesUnitsFilters = widget.salesUnitsQuery.search.isNotEmpty ||
+        widget.salesUnitsQuery.colorKey != null ||
+        widget.salesUnitsQuery.sizeId != null ||
+        widget.salesUnitsQuery.status != SalesUnitsStatusFilter.all ||
+        widget.salesUnitsQuery.barcodePresence !=
+            SalesUnitsBarcodePresenceFilter.all ||
+        widget.salesUnitsQuery.barcodeSource !=
+            SalesUnitsBarcodeSourceFilter.all ||
+        widget.salesUnitsQuery.barcodeType != null;
+    final showMatrix = matrixAvailable && !hasSalesUnitsFilters;
     final query = _searchController.text.trim().toLowerCase();
     final listVariants = section.variants
-        .where((variant) => _matches(variant, query))
+        .where((variant) => _matches(variant, query, widget.salesUnitsQuery))
         .toList(growable: false);
 
     return Column(
@@ -122,7 +179,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           bulkRequestedCount: widget.bulkRequestedCount,
           onGenerateInternalForEmpty: widget.onGenerateInternalForEmpty,
         ),
-        if (matrixAvailable) ...[
+        if (showMatrix) ...[
           SizedBox(height: context.ui.spacing.sm),
           AppChipSelect<bool>(
             multiple: false,
@@ -142,7 +199,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
             },
           ),
         ],
-        if (matrixAvailable && _showMatrix) ...[
+        if (showMatrix && _showMatrix) ...[
           SizedBox(height: context.ui.spacing.sm),
           BarcodeMatrixPanel(
             section: section,
