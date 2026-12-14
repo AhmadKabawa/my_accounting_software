@@ -6,9 +6,11 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/sales_units_view_contracts.dart';
@@ -49,7 +51,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
       }
       final query = controller.state.query;
       final search = query.search.trim().toLowerCase();
-      final rows = state.variants.where((row) {
+      final List<ProductVariantPricing> rows = state.variants.where((row) {
         final searchable =
             '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
         if (!searchable.contains(search)) return false;
@@ -61,14 +63,19 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         }
         final quantity = Decimal.tryParse(row.quantityOnHand ?? '');
         if (query.quantity == SalesUnitsQuantityFilter.outOfStock &&
-            (quantity == null || quantity > Decimal.zero)) return false;
+            (quantity == null || quantity > Decimal.zero)) {
+          return false;
+        }
         if (query.quantity == SalesUnitsQuantityFilter.inStock &&
-            (quantity == null || quantity <= Decimal.zero)) return false;
+            (quantity == null || quantity <= Decimal.zero)) {
+          return false;
+        }
         return true;
       }).toList();
       if (query.sorts.any((sort) => sort.key == SalesUnitsSortKeys.lowestFirst)) {
-        rows.sort((a, b) =>
-          _compareQuantity(a.quantityOnHand, b.quantityOnHand));
+        rows.sort(
+          (a, b) => _compareQuantity(a.quantityOnHand, b.quantityOnHand),
+        );
       }
       if (state.loading && state.variants.isEmpty) {
         return const AppSkeleton.tableRow(columns: 2);
@@ -92,9 +99,9 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
             ),
           const AppText(SalesUnitsKeys.readOnlyTabNotice),
           SizedBox(height: context.ui.spacing.sm),
-          AppDataView(
+          AppDataView<ProductVariantPricing>(
             columns: [
-              DataTableColumn(
+              DataTableColumn<ProductVariantPricing>(
                 labelKey: SalesUnitsKeys.tabVariants,
                 priority: DataTableColumnPriority.primary,
                 flex: 2,
@@ -102,17 +109,20 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
                   '${row.colorName ?? ''} · ${row.sizeName ?? ''}\n${row.sku}',
                 ),
               ),
-              DataTableColumn(
+              DataTableColumn<ProductVariantPricing>(
                 labelKey: SalesUnitsKeys.availableQtyColumn,
                 numeric: true,
-                cellBuilder: (context, row) =>
-                    AppText.raw(row.quantityOnHand ?? ProductPricingKeys.notAvailable.tr(context: context)),
+                cellBuilder: (context, row) => AppText.raw(
+                  row.quantityOnHand ??
+                      ProductPricingKeys.notAvailable.tr(context: context),
+                ),
               ),
             ],
             rows: rows,
             rowId: (row) => row.variantId,
             loading: state.loading,
             emptyState: const AppEmptyState(
+              icon: AppIcons.info,
               titleKey: SalesUnitsKeys.tabQuantity,
               descriptionKey: SalesUnitsKeys.readOnlyTabNotice,
             ),
