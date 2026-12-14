@@ -154,5 +154,5 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                 descriptionKey: ProductVariantsKeys.variantsDescription,
                 compact: true,
               ),
-            )
+            );
 }
