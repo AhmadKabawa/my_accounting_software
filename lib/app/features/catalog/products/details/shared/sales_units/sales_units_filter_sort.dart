@@ -1,95 +1,27 @@
-import 'package:decimal/decimal.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_filter_sort.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_persisted_filter_sort.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_price_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_barcode_quantity_filters.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
 
 abstract final class SalesUnitsFilterSort {
-  static String? colorKeyOfVariant(
-    SalesUnitsVariantRead row,
-    List<SalesUnitsColorRead> colors,
-  ) {
-    for (final color in colors) {
-      if (row.productColorId != null && color.id == row.productColorId) {
-        return color.key;
-      }
-      if (row.productColorTempId != null &&
-          color.tempId == row.productColorTempId) {
-        return color.key;
-      }
-    }
-    return null;
-  }
+  static String? colorKeyOfVariant(SalesUnitsVariantRead row, List<SalesUnitsColorRead> colors) =>
+      SalesUnitsVariantFilterSort.colorKeyOfVariant(row, colors);
 
-  static bool hasBrokenColorOrSize(
-    SalesUnitsVariantRead row,
-    SalesUnitsVariantsRead state,
-  ) {
-    final hasColor =
-        row.productColorId != null || row.productColorTempId != null;
-    if (hasColor && colorKeyOfVariant(row, state.colors) == null) {
-      return true;
-    }
-    if (row.sizeId != null &&
-        !state.sizes.any((size) => size.id == row.sizeId)) {
-      return true;
-    }
-    return false;
-  }
+  static bool hasBrokenColorOrSize(SalesUnitsVariantRead row, SalesUnitsVariantsRead state) =>
+      SalesUnitsVariantFilterSort.hasBrokenColorOrSize(row, state);
 
   static List<SalesUnitsVariantRead> filterAndSortVariants({
     required SalesUnitsVariantsRead variantsState,
     required List<SalesUnitsBarcodeRead> barcodeEntries,
     required SalesUnitsQuery query,
-  }) {
-    final colorNames = {
-      for (final color in variantsState.colors) color.key: color.name,
-    };
-    final sizeById = {
-      for (final size in variantsState.sizes) size.id: size,
-    };
-    final barcodesByVariant = _barcodesByVariant(barcodeEntries);
-    final q = query.search.trim().toLowerCase();
-
-    final filtered = [
-      for (final row in variantsState.rows)
-        if (_matchesCommon(
-              q: q,
-              colorKey: colorKeyOfVariant(row, variantsState.colors),
-              colorName:
-                  colorNames[colorKeyOfVariant(row, variantsState.colors)] ??
-                  '',
-              sizeId: row.sizeId,
-              sizeName: sizeById[row.sizeId]?.name ?? '',
-              sku: row.sku,
-              variantName: row.variantName,
-              barcodes: row.id == null
-                  ? const []
-                  : (barcodesByVariant[row.id!] ?? const []),
-              isActive: row.isActive,
-              query: query,
-            ) &&
-            _matchesVariantFilters(row, variantsState, query))
-          row,
-    ];
-
-    filtered.sort(
-      (a, b) => _compareBySorts(
-        query.sorts,
-        (sort) => _compareVariantField(
-          a,
-          b,
-          sort.key,
-          variantsState,
-          colorNames,
-          sizeById,
-        ),
-      ),
-    );
-    return filtered;
-  }
+  }) => SalesUnitsVariantFilterSort.filterAndSortVariants(
+    variantsState: variantsState,
+    barcodeEntries: barcodeEntries,
+    query: query,
+  );
 
   static List<ProductVariantPricing> filterAndSortPersistedRows({
     required SalesUnitsTab tab,
@@ -99,304 +31,28 @@ abstract final class SalesUnitsFilterSort {
     required List<SalesUnitsBarcodeRead> barcodeEntries,
     required SalesUnitsQuery query,
     required bool canViewCosts,
-  }) {
-    final variantById = {
-      for (final row in variantsState.rows)
-        if (row.id != null) row.id!: row,
-    };
-    final colorNames = {
-      for (final color in variantsState.colors) color.key: color.name,
-    };
-    final sizeById = {
-      for (final size in variantsState.sizes) size.id: size,
-    };
-    final entriesByVariant = _entriesByVariant(barcodeEntries);
-    final selectedListId =
-        query.priceListId ?? pricingState.selectedPriceList?.id;
-    final selectedListRows = {
-      for (final row
-          in (pricingState.pricesByPriceList[selectedListId] ??
-              persistedVariants))
-        row.variantId: row,
-    };
-    final q = query.search.trim().toLowerCase();
-
-    final filtered = <ProductVariantPricing>[];
-    for (final baseRow in persistedVariants) {
-      final row = selectedListRows[baseRow.variantId] ?? baseRow;
-      final draft = variantById[row.variantId];
-      final colorKey = draft == null
-          ? _matchColorKeyByName(row.colorName, variantsState.colors)
-          : colorKeyOfVariant(draft, variantsState.colors);
-      final sizeId =
-          draft?.sizeId ?? _matchSizeIdByName(row.sizeName, variantsState.sizes);
-      final entries = entriesByVariant[row.variantId] ?? const [];
-      final barcodes = [for (final entry in entries) entry.barcode];
-
-      if (!_matchesCommon(
-        q: q,
-        colorKey: colorKey,
-        colorName: row.colorName ?? '',
-        sizeId: sizeId,
-        sizeName: row.sizeName ?? '',
-        sku: row.sku,
-        variantName: draft?.variantName ?? '',
-        barcodes: barcodes,
-        isActive: row.isActive,
-        query: query,
-      )) {
-        continue;
-      }
-
-      if (tab == SalesUnitsTab.price &&
-          !SalesUnitsPriceFilters.matches(
-            row,
-            query: query,
-            canViewCosts: canViewCosts,
-          )) {
-        continue;
-      }
-      if (tab == SalesUnitsTab.barcode &&
-          !SalesUnitsBarcodeQuantityFilters.matchesBarcode(entries, query)) {
-        continue;
-      }
-      if (tab == SalesUnitsTab.quantity &&
-          !SalesUnitsBarcodeQuantityFilters.matchesQuantity(row, query)) {
-        continue;
-      }
-
-      filtered.add(row);
-    }
-
-    filtered.sort(
-      (a, b) => _compareBySorts(
-        query.sorts,
-        (sort) => _comparePersistedField(
-          a,
-          b,
-          sort.key,
-          variantById: variantById,
-          sizeById: sizeById,
-          colors: variantsState.colors,
-          colorNames: colorNames,
-          entriesByVariant: entriesByVariant,
-        ),
-      ),
-    );
-    return filtered;
-  }
+  }) => SalesUnitsPersistedFilterSort.filterAndSortPersistedRows(
+    tab: tab,
+    persistedVariants: persistedVariants,
+    variantsState: variantsState,
+    pricingState: pricingState,
+    barcodeEntries: barcodeEntries,
+    query: query,
+    canViewCosts: canViewCosts,
+  );
 
   static int hiddenSelectedCount({
     required Set<String> selectedKeys,
     required Iterable<String> visibleKeys,
   }) {
-    if (selectedKeys.isEmpty) return 0;
     final visible = visibleKeys.toSet();
-    var hidden = 0;
-    for (final key in selectedKeys) {
-      if (!visible.contains(key)) hidden++;
-    }
-    return hidden;
+    return selectedKeys.where((key) => !visible.contains(key)).length;
   }
 
-  static bool _matchesVariantFilters(
-    SalesUnitsVariantRead row,
-    SalesUnitsVariantsRead state,
-    SalesUnitsQuery query,
-  ) {
-    switch (query.variantRecord) {
-      case SalesUnitsVariantRecordFilter.all:
-        break;
-      case SalesUnitsVariantRecordFilter.draft:
-        if (row.isPersisted) return false;
-      case SalesUnitsVariantRecordFilter.saved:
-        if (!row.isPersisted) return false;
-    }
-    if (query.brokenReferenceOnly && !hasBrokenColorOrSize(row, state)) {
-      return false;
-    }
-    return true;
-  }
-
-  static bool _matchesCommon({
-    required String q,
-    required String? colorKey,
-    required String colorName,
-    required int? sizeId,
-    required String sizeName,
-    required String sku,
-    required String variantName,
-    required List<String> barcodes,
-    required bool isActive,
-    required SalesUnitsQuery query,
-  }) {
-    if (query.colorKey != null && colorKey != query.colorKey) return false;
-    if (query.sizeId != null && sizeId != query.sizeId) return false;
-    switch (query.status) {
-      case SalesUnitsStatusFilter.all:
-        break;
-      case SalesUnitsStatusFilter.active:
-        if (!isActive) return false;
-      case SalesUnitsStatusFilter.inactive:
-        if (isActive) return false;
-    }
-    if (q.isEmpty) return true;
-    return colorName.toLowerCase().contains(q) ||
-        sizeName.toLowerCase().contains(q) ||
-        sku.toLowerCase().contains(q) ||
-        variantName.toLowerCase().contains(q) ||
-        barcodes.any((code) => code.toLowerCase().contains(q));
-  }
-
-  static int _compareBySorts(
-    List<FilterBarSort> sorts,
-    int Function(FilterBarSort sort) compare,
-  ) {
-    for (final sort in sorts) {
-      final raw = compare(sort);
-      if (raw != 0) return sort.ascending ? raw : -raw;
-    }
-    return 0;
-  }
-
-  static int _compareVariantField(
-    SalesUnitsVariantRead a,
-    SalesUnitsVariantRead b,
-    String key,
-    SalesUnitsVariantsRead state,
-    Map<String, String> colorNames,
-    Map<int, SalesUnitsSizeRead> sizeById,
-  ) {
-    switch (key) {
-      case SalesUnitsSortKeys.draftsFirst:
-        return (a.isPersisted ? 1 : 0).compareTo(b.isPersisted ? 1 : 0);
-      case SalesUnitsSortKeys.color:
-        final ca = colorNames[colorKeyOfVariant(a, state.colors)] ?? '';
-        final cb = colorNames[colorKeyOfVariant(b, state.colors)] ?? '';
-        return ca.toLowerCase().compareTo(cb.toLowerCase());
-      case SalesUnitsSortKeys.size:
-        final sa = sizeById[a.sizeId];
-        final sb = sizeById[b.sizeId];
-        final orderCmp = (sa?.sortOrder ?? 1 << 20).compareTo(
-          sb?.sortOrder ?? 1 << 20,
-        );
-        if (orderCmp != 0) return orderCmp;
-        return (sa?.name ?? '').toLowerCase().compareTo(
-          (sb?.name ?? '').toLowerCase(),
-        );
-      case SalesUnitsSortKeys.sku:
-        return a.sku.toLowerCase().compareTo(b.sku.toLowerCase());
-      case SalesUnitsSortKeys.status:
-        return (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1);
-      default:
-        return 0;
-    }
-  }
-
-  static int _comparePersistedField(
-    ProductVariantPricing a,
-    ProductVariantPricing b,
-    String key, {
-    required Map<int, SalesUnitsVariantRead> variantById,
-    required Map<int, SalesUnitsSizeRead> sizeById,
-    required List<SalesUnitsColorRead> colors,
-    required Map<String, String> colorNames,
-    required Map<int, List<SalesUnitsBarcodeRead>> entriesByVariant,
-  }) {
-    switch (key) {
-      case SalesUnitsSortKeys.color:
-        final ca = a.colorName ?? '';
-        final cb = b.colorName ?? '';
-        return ca.toLowerCase().compareTo(cb.toLowerCase());
-      case SalesUnitsSortKeys.size:
-        final sa = sizeById[variantById[a.variantId]?.sizeId];
-        final sb = sizeById[variantById[b.variantId]?.sizeId];
-        final orderCmp = (sa?.sortOrder ?? 1 << 20).compareTo(
-          sb?.sortOrder ?? 1 << 20,
-        );
-        if (orderCmp != 0) return orderCmp;
-        return (a.sizeName ?? '').toLowerCase().compareTo(
-          (b.sizeName ?? '').toLowerCase(),
-        );
-      case SalesUnitsSortKeys.sku:
-        return a.sku.toLowerCase().compareTo(b.sku.toLowerCase());
-      case SalesUnitsSortKeys.status:
-        return (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1);
-      case SalesUnitsSortKeys.price:
-        return _compareDecimal(a.effectivePrice, b.effectivePrice);
-      case SalesUnitsSortKeys.margin:
-        return _compareDecimal(a.profitMargin, b.profitMargin);
-      case SalesUnitsSortKeys.cost:
-        return _compareDecimal(
-          a.averageCost ?? a.lastPurchaseCost,
-          b.averageCost ?? b.lastPurchaseCost,
-        );
-      case SalesUnitsSortKeys.missingFirst:
-        final ma =
-            SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(entriesByVariant[a.variantId] ?? const []) == null
-            ? 0
-            : 1;
-        final mb =
-            SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(entriesByVariant[b.variantId] ?? const []) == null
-            ? 0
-            : 1;
-        return ma.compareTo(mb);
-      case SalesUnitsSortKeys.lowestFirst:
-        return _compareDecimal(a.quantityOnHand, b.quantityOnHand);
-      default:
-        return 0;
-    }
-  }
-
-  static int _compareDecimal(String? a, String? b) {
-    final da = Decimal.tryParse(a ?? '');
-    final db = Decimal.tryParse(b ?? '');
-    if (da == null && db == null) return 0;
-    if (da == null) return 1;
-    if (db == null) return -1;
-    return da.compareTo(db);
-  }
-
-  static Map<int, List<String>> _barcodesByVariant(
-    List<SalesUnitsBarcodeRead> entries,
-  ) {
-    final map = <int, List<String>>{};
-    for (final entry in entries) {
-      if (!entry.isActive || entry.barcode.trim().isEmpty) continue;
-      map.putIfAbsent(entry.variantId, () => []).add(entry.barcode);
-    }
-    return map;
-  }
-
-  static Map<int, List<SalesUnitsBarcodeRead>> _entriesByVariant(
-    List<SalesUnitsBarcodeRead> entries,
-  ) {
-    final map = <int, List<SalesUnitsBarcodeRead>>{};
-    for (final entry in entries) {
-      map.putIfAbsent(entry.variantId, () => []).add(entry);
-    }
-    return map;
-  }
-
-  static String? _matchColorKeyByName(
-    String? name,
-    List<SalesUnitsColorRead> colors,
-  ) {
-    if (name == null) return null;
-    for (final color in colors) {
-      if (color.name == name) return color.key;
-    }
-    return null;
-  }
-
-  static int? _matchSizeIdByName(
-    String? name,
-    List<SalesUnitsSizeRead> sizes,
-  ) {
-    if (name == null) return null;
-    for (final size in sizes) {
-      if (size.name == name) return size.id;
-    }
-    return null;
-  }
+  static bool hasNoPrice(ProductVariantPricing row) => SalesUnitsPriceFilters.hasNoPrice(row);
+  static bool hasNoRate(ProductVariantPricing row) => SalesUnitsPriceFilters.hasNoRate(row);
+  static bool isBelowCost(ProductVariantPricing row) => SalesUnitsPriceFilters.isBelowCost(row);
+  static bool hasMissingCost(ProductVariantPricing row) => SalesUnitsPriceFilters.hasMissingCost(row);
+  static SalesUnitsBarcodeRead? primaryBarcodeOf(List<SalesUnitsBarcodeRead> entries) =>
+      SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(entries);
 }
