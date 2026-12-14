@@ -47,14 +47,12 @@ class ProductPricingVariantsSection extends StatelessWidget {
     final cubit = context.read<ProductPricingCubit>();
     final list = state.selectedPriceList!;
     final sharedSelection = salesUnitsController?.state.selectionMode == true;
-    final selectedIds = salesUnitsController != null
+    final selectedKeys = salesUnitsController != null
         ? sharedSelection
               ? salesUnitsController.state.selectedRowKeys
-                    .map(int.tryParse)
-                    .whereType<int>()
-                    .toSet()
-              : <int>{}
-        : state.selectedVariantIds;
+              : <String>{}
+        : state.selectedVariantIds.map((id) => id.toString()).toSet();
+    final selectedIds = selectedKeys.map(int.tryParse).whereType<int>().toSet();
     final cells = ProductPricingVariantCells(state);
     final rules = {for (final rule in state.rulePrices) rule.variantId: rule};
     final rows = !showCostsOnly && state.showMissingPriceOnly
@@ -76,9 +74,9 @@ class ProductPricingVariantsSection extends StatelessWidget {
         ),
         if (canManageCosts && canViewCosts && state.baseCurrency != null)
           ProductPricingCostDialogButton(state: state, rows: rows),
-        if (canManage && selectedIds.isNotEmpty) ...[
+        if (canManage && selectedKeys.isNotEmpty) ...[
           SizedBox(height: context.ui.spacing.sm),
-          _bulkActions(context, cubit, rows, actionRows, list, selectedIds),
+          _bulkActions(context, cubit, rows, actionRows, list, selectedKeys, selectedIds),
         ],
         SizedBox(height: context.ui.spacing.sm),
         AppDataView<ProductVariantPricing>(
@@ -92,9 +90,17 @@ class ProductPricingVariantsSection extends StatelessWidget {
           loading: state.loading,
           selectedIds: selectedIds.map<Object>((id) => id).toSet(),
           onSelectionChanged: sharedSelection
-              ? (ids) => salesUnitsController!.setSelectedRowKeys(
-                    ids.map((id) => id.toString()).toSet(),
-                  )
+              ? (ids) {
+                  final pageKeys = rows
+                      .map((row) => row.variantId.toString())
+                      .toSet();
+                  final hiddenKeys = salesUnitsController!.state.selectedRowKeys
+                      .difference(pageKeys);
+                  salesUnitsController.setSelectedRowKeys({
+                    ...hiddenKeys,
+                    ...ids.map((id) => id.toString()),
+                  });
+                }
               : salesUnitsController == null &&
                     (canManage || (showCostsOnly && canManageCosts))
               ? (ids) => cubit.setSelectedVariantIds(ids.cast<int>())
@@ -131,35 +137,39 @@ class ProductPricingVariantsSection extends StatelessWidget {
     List<ProductVariantPricing> visibleRows,
     List<ProductVariantPricing> allRows,
     ProductPricingPriceList list,
+    Set<String> selectedKeys,
     Set<int> selectedIds,
-  ) => BulkActionBar(
-    selectedCount: selectedIds.length,
-    hiddenSelectedCount:
-        selectedIds.difference(visibleRows.map((row) => row.variantId).toSet()).length,
-    onClear: salesUnitsController?.clearSelection ?? cubit.clearSelection,
+  ) {
+    final visibleKeys = visibleRows
+        .map((row) => row.variantId.toString())
+        .toSet();
+    return BulkActionBar(
+    selectedCount: selectedKeys.length,
+    hiddenSelectedCount: selectedKeys.difference(visibleKeys).length,
+    onClear: salesUnitsController?.state.selectionMode == true
+        ? salesUnitsController!.clearSelection
+        : cubit.clearSelection,
     clearLabelKey: ProductPricingKeys.deselect,
-    pageSelectionState: selectedIds.intersection(
-              visibleRows.map((row) => row.variantId).toSet(),
-            ).isEmpty
+    pageSelectionState: selectedKeys.intersection(visibleKeys).isEmpty
         ? PageSelectionState.none
-        : selectedIds.containsAll(visibleRows.map((row) => row.variantId))
+        : selectedKeys.containsAll(visibleKeys)
             ? PageSelectionState.all
             : PageSelectionState.partial,
     onSelectPage: (select) {
-      final pageIds = visibleRows.map((row) => row.variantId).toSet();
-      final next = select
-          ? {...selectedIds, ...pageIds}
-          : selectedIds.difference(pageIds);
+      final nextKeys = select
+          ? {...selectedKeys, ...visibleKeys}
+          : selectedKeys.difference(visibleKeys);
       if (salesUnitsController?.state.selectionMode == true) {
-        salesUnitsController!.setSelectedRowKeys(
-          next.map((id) => id.toString()).toSet(),
-        );
+        salesUnitsController!.setSelectedRowKeys(nextKeys);
       } else {
-        cubit.setSelectedVariantIds(next);
+        cubit.setSelectedVariantIds(
+          nextKeys.map(int.tryParse).whereType<int>().toSet(),
+        );
       }
     },
     actions: [
-      BulkAction(
+      if (selectedIds.isNotEmpty)
+        BulkAction(
         labelKey: ProductPricingKeys.setSelectedPrice,
         icon: AppIcons.edit,
         permission: const Permission('pricing.manage'),
