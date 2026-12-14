@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_m
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
 
 /// Standalone price tab composition. Pricing data, mutations, and dialogs stay
@@ -42,7 +43,7 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
     builder: (context, _) {
       if (!canViewPricing) {
         return const InlineBanner(
-          messageKey: SalesUnitsKeys.quantityPermissionDenied,
+          messageKey: ProductPricingKeys.noPermission,
           variant: InlineBannerVariant.warning,
         );
       }
