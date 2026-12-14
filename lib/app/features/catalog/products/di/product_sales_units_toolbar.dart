@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
