@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_body.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_sales_tabs_mapper.dart';
@@ -93,6 +94,36 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('dirty variants and barcode tabs expose dirty markers', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: ProductDetailsPageBody.buildSalesUnitsTabs(
+            selected: const ProductDetailsLocation(
+              tab: ProductDetailsTab.variants,
+            ),
+            onNavigate: (_) {},
+            toolbar: const SizedBox.shrink(),
+            summaryContent: const SizedBox.shrink(),
+            variantsContent: const SizedBox.shrink(),
+            priceContent: const SizedBox.shrink(),
+            barcodeContent: const SizedBox.shrink(),
+            quantityContent: const SizedBox.shrink(),
+            variantsDirty: true,
+            barcodesDirty: true,
+          ),
+        ),
+      ),
+    );
+
+    final tabs = tester.widget<AppTabs>(find.byType(AppTabs)).tabs;
+    expect(tabs.map((tab) => tab.dirty).toList(), [false, true, false, true, false]);
+    expect(tester.takeException(), isNull);
+  });
 
   test('all sales tabs round-trip through their locations', () {
     for (final tab in SalesUnitsTab.values) {
