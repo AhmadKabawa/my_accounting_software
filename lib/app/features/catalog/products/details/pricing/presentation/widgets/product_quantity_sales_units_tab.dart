@@ -3,7 +3,6 @@ import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -187,17 +186,10 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           ],
           SizedBox(height: context.ui.spacing.sm),
           if (rows.isNotEmpty) ...[
-            AppCollapsible(
-              header: const AppText(
-                SalesUnitsKeys.viewMatrix,
-                type: AppTextType.titleSmall,
-              ),
-              initiallyExpanded: true,
-              child: ProductQuantityMatrixView(
-                rows: rows,
-                unavailableLabel: ProductPricingKeys.notAvailable.tr(
-                  context: context,
-                ),
+            ProductQuantityMatrixSection(
+              rows: rows,
+              unavailableLabel: ProductPricingKeys.notAvailable.tr(
+                context: context,
               ),
             ),
             SizedBox(height: context.ui.spacing.md),
