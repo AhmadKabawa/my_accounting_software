@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -10,7 +11,6 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_list_cubit.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_editor_launcher.dart';
@@ -74,12 +74,11 @@ Widget _card(BuildContext context, PriceRule row) => Column(
     AppText.raw('#${row.priority} · ${row.name}'),
     AppText.raw(row.code),
     Wrap(spacing: 6, children: [
-      if (row.isSystem) const AppBadge(label: PricingKeys.ruleSystem),
+      if (row.isSystem) const AppBadge(label: PricingKeys.ruleSystem, icon: AppIcons.lock),
       if (row.isForced) const AppBadge(label: PricingKeys.ruleForced),
     ]),
     AppText.raw('${row.targetsCount} ${PricingKeys.targets.tr(context: context)} · ${row.linesCount} ${PricingKeys.priceLines.tr(context: context)}'),
     AppText.raw(_scopeSummary(context, row)),
-    if (row.targetsSummary.isNotEmpty) AppText.raw(row.targetsSummary.entries.map((entry) => '${entry.value} ${_targetLabel(context, entry.key)}').join(' · ')),
     if (row.priceListIds.isEmpty)
       const AppText(PricingKeys.notAvailable)
     else
