@@ -405,15 +405,17 @@
 
 ## CAT-02 Sales Units consumer integration — 2026-12-14
 
-- `ProductDetailsPageBody.buildSalesUnitsTabs` composes the five `AppTabs` entries and supplies the active block as the selected tab child.
-- `ProductSalesUnitsBodyLayout` places the active tabs beside the preview on desktop and replaces the preview with the scope's `AppDetailsPanel` when a variant editor is open; phone/tablet use the form sheet path.
-- The summary consumer uses `AppCard`, `AppButton`, `AppText`, `InlineBanner`, and `AppSkeleton`; the quantity consumer uses `AppDataView` for table/card/grid modes.
-- This is feature-consumer wiring. It does not change Core APIs. The remaining shared toolbar/bulk-action integration is tracked in the CAT-02 specification status section.
-
+- `ProductSalesUnitsToolbar` composes `FilterBar` with the shared `SalesUnitsViewController`: search, common/private filters, active-filter chips, common/private sorting, view mode and selection mode remain owned by the feature controller.
+- Feature consumers use `AppSplitButton` for the variants, price and barcode tab primary actions; `BulkActionBar.hiddenSelectedCount` reports selected rows hidden by current filters. Bulk-action permissions and impact dialogs remain feature-owned.
+- The variants and pricing tables use `AppDataView` selection callbacks with stable variant keys. Barcode cards and the quantity table use the same controller keys so selection survives tab changes.
+- The quantity tab uses `AppMatrixEditor` in read-only mode inside `AppCollapsible`; the table/card/grid view remains available. The feature maps preview lookup labels to matrix axes; Core remains unaware of catalog colors, sizes, prices or stock.
+- `ProductSalesUnitsBodyLayout` places active tabs beside the preview on desktop and substitutes the scope's `AppDetailsPanel` while a variant editor is open; phone/tablet use the form sheet path.
+- `AppSplitButton`, `BulkActionBar`, `AppMatrixEditor`, `AppCollapsible` and `FilterBar` APIs were reused; no Core API or dependency direction was changed in this consumer pass.
 
 ### CAT-02 Sales Units filter adapters — 2026-12-14
 
-- `SalesUnitsVariantFilters`, `SalesUnitsPriceFilters`, and `SalesUnitsBarcodeFilters` are feature-level adapters over the shared `SalesUnitsQuery`; they do not add dependencies from Core into Features.
-- `ProductDetailsPageBody` composes `AppTabs` with the active details block as the active tab child. `ProductSalesUnitsBodyLayout` places the active tabs beside the preview on desktop and substitutes the scope's `AppDetailsPanel` while a variant editor is open.
-- `ProductQuantitySalesUnitsTab` uses `AppDataView` for table/card/grid presentation. Quantity remains read-only.
-- No Core API was changed by these consumer adapters. Shared toolbar, bulk actions, and the remaining cross-tab view/filter wiring are still outstanding in CAT-02.
+- `SalesUnitsVariantFilters`, `SalesUnitsPriceFilters`, `SalesUnitsBarcodeFilters` and `SalesUnitsQuantityFilters` are feature-level adapters over the shared `SalesUnitsQuery`; they do not add dependencies from Core into Features.
+- `SalesUnitsVariantLabels` maps the existing preview slices into color/size labels for price and quantity filters. It does not cache or duplicate repository data.
+- The quantity matrix is read-only; all inventory values are display-only and do not introduce a stock mutation API.
+- The feature-level `AppSplitButton` menus navigate or invoke existing feature actions under the relevant permissions. Save timing remains unchanged: variants/barcodes wait for the global save; pricing and cost actions save immediately.
+
