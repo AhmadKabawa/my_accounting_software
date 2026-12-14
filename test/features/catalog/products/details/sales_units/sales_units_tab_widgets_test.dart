@@ -26,7 +26,8 @@ void main() {
         home: Scaffold(
           body: ProductPricingSalesUnitsTab(
             controller: controller,
-            contentBuilder: (state, canManage) => const Text('Injected pricing content'),
+            contentBuilder: (state, canManage) =>
+                const Text('Injected pricing content'),
             primaryAction: SalesUnitsKeys.completePricesCount,
             completeCount: 4,
             canViewPricing: true,
@@ -46,6 +47,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('cost-only access keeps prices visible but hides price actions', (
+    tester,
+  ) async {
+    final controller = SalesUnitsViewController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductPricingSalesUnitsTab(
+            controller: controller,
+            contentBuilder: (state, canManage) => Text(
+              canManage ? 'Editable pricing content' : 'Read-only pricing content',
+            ),
+            primaryAction: SalesUnitsKeys.completePricesCount,
+            completeCount: 4,
+            canViewPricing: true,
+            canManagePricing: false,
+            onCompletePrices: () {},
+            menuEntries: const [],
+            menuTooltipKey: const TestKey('More price actions'),
+            pendingNewVariantCount: 0,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Read-only pricing content'), findsOneWidget);
+    expect(find.text('Complete prices (4)'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('price tab hides its actions and content without price access', (
     tester,
   ) async {
@@ -58,7 +92,8 @@ void main() {
         home: Scaffold(
           body: ProductPricingSalesUnitsTab(
             controller: controller,
-            contentBuilder: (state, canManage) => const Text('Restricted pricing content'),
+            contentBuilder: (state, canManage) =>
+                const Text('Restricted pricing content'),
             primaryAction: SalesUnitsKeys.completePricesCount,
             completeCount: 4,
             canViewPricing: false,
@@ -90,7 +125,8 @@ void main() {
         home: Scaffold(
           body: ProductBarcodesSalesUnitsTab(
             controller: controller,
-            contentBuilder: (state, readOnly) => const Text('Injected barcode content'),
+            contentBuilder: (state, readOnly) =>
+                const Text('Injected barcode content'),
             primaryAction: SalesUnitsKeys.completeBarcodesCount,
             completeCount: 3,
             canManageBarcodes: true,
@@ -114,6 +150,7 @@ void main() {
   ) async {
     final controller = SalesUnitsViewController();
     addTearDown(controller.dispose);
+    var contentIsReadOnly = false;
 
     await tester.pumpWidget(
       buildTestApp(
@@ -121,7 +158,10 @@ void main() {
         home: Scaffold(
           body: ProductBarcodesSalesUnitsTab(
             controller: controller,
-            contentBuilder: (state, readOnly) => const Text('Read-only barcode content'),
+            contentBuilder: (state, readOnly) {
+              contentIsReadOnly = readOnly;
+              return const Text('Read-only barcode content');
+            },
             primaryAction: SalesUnitsKeys.completeBarcodesCount,
             completeCount: 3,
             canManageBarcodes: false,
@@ -135,6 +175,7 @@ void main() {
     );
 
     expect(find.text('Read-only barcode content'), findsOneWidget);
+    expect(contentIsReadOnly, isTrue);
     expect(find.text('Complete barcodes (3)'), findsNothing);
     expect(tester.takeException(), isNull);
   });
