@@ -114,32 +114,12 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
         !selectionMode &&
         !SalesUnitsBarcodeFilters.hasActiveFilters(widget.salesUnitsQuery);
     final query = _searchController.text.trim().toLowerCase();
-    final listVariants = section.variants
-        .where(
-          (variant) => SalesUnitsBarcodeFilters.matches(
-            variant: variant,
-            entries: section.entries,
-            localSearch: query,
-            query: widget.salesUnitsQuery,
-          ),
-        )
-        .toList();
-
-    if (widget.salesUnitsQuery.sorts.any(
-      (sort) => sort.key == SalesUnitsSortKeys.missingFirst,
-    )) {
-      listVariants.sort((a, b) {
-        final aHasPrimary = section.entries.any(
-          (entry) =>
-              entry.variantId == a.id && entry.isActive && entry.isPrimary,
-        );
-        final bHasPrimary = section.entries.any(
-          (entry) =>
-              entry.variantId == b.id && entry.isActive && entry.isPrimary,
-        );
-        return (aHasPrimary ? 1 : 0).compareTo(bHasPrimary ? 1 : 0);
-      });
-    }
+    final listVariants = SalesUnitsBarcodeFilters.applyRows(
+      variants: section.variants,
+      entries: section.entries,
+      localSearch: query,
+      query: widget.salesUnitsQuery,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
