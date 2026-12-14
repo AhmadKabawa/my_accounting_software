@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/details/sales_
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_barcode_quantity_filters.dart';
 
 void main() {
   group('SalesUnitsViewController', () {
@@ -146,6 +147,48 @@ void main() {
         query: const SalesUnitsQuery(search: '629100'),
       );
       expect(result.map((e) => e.id), [1]);
+    });
+  });
+
+
+  group('SalesUnitsBarcodeQuantityFilters', () {
+    ProductVariantPricing row(String? quantity) => ProductVariantPricing(
+      variantId: 1,
+      sku: 'SKU-1',
+      isActive: true,
+      quantityOnHand: quantity,
+      hasFuturePrice: false,
+      priceSource: 'NONE',
+    );
+
+    test('does not classify unknown inventory as out of stock', () {
+      const outOfStock = SalesUnitsQuery(
+        quantity: SalesUnitsQuantityFilter.outOfStock,
+      );
+      const inStock = SalesUnitsQuery(
+        quantity: SalesUnitsQuantityFilter.inStock,
+      );
+
+      expect(
+        SalesUnitsBarcodeQuantityFilters.matchesQuantity(row(null), outOfStock),
+        isFalse,
+      );
+      expect(
+        SalesUnitsBarcodeQuantityFilters.matchesQuantity(row('0'), outOfStock),
+        isTrue,
+      );
+      expect(
+        SalesUnitsBarcodeQuantityFilters.matchesQuantity(row('-1'), outOfStock),
+        isTrue,
+      );
+      expect(
+        SalesUnitsBarcodeQuantityFilters.matchesQuantity(row('0.5'), inStock),
+        isTrue,
+      );
+      expect(
+        SalesUnitsBarcodeQuantityFilters.matchesQuantity(row(null), inStock),
+        isFalse,
+      );
     });
   });
 
