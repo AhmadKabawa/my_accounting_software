@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 class ProductDetailsBarcode {
   const ProductDetailsBarcode({
@@ -611,6 +612,7 @@ class ProductDetailsScope {
     required this.productId,
     required this.readOnly,
     required this.canManage,
+    this.canViewCosts = false,
     required this.registry,
     this.previewHub,
     this.events,
@@ -626,10 +628,12 @@ class ProductDetailsScope {
     SalesUnitsViewController? salesUnitsViewController,
   }) {
     final canManage = accessCubit.can(const Permission('catalog.manage'));
+    final canViewCosts = accessCubit.can(const Permission('costs.view'));
     return ProductDetailsScope(
       productId: productId,
       readOnly: !canManage,
       canManage: canManage,
+      canViewCosts: canViewCosts,
       registry: registry,
       previewHub: previewHub,
       events: events,
@@ -640,6 +644,7 @@ class ProductDetailsScope {
   final int? productId;
   final bool readOnly;
   final bool canManage;
+  final bool canViewCosts;
   final ProductDraftRegistry registry;
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
@@ -679,7 +684,41 @@ class ProductDetailsScope {
   GlobalKey navigationTargetKey(String target) =>
       navigationTargets.putIfAbsent(target, GlobalKey.new);
 
-  void navigateTo(ProductDetailsLocation location) => onNavigate?.call(location);
+  void navigateTo(ProductDetailsLocation location) {
+    syncSalesUnitsLocation(location);
+    onNavigate?.call(location);
+  }
+
+  void syncSalesUnitsLocation(ProductDetailsLocation location) {
+    final tab = switch (location.tab) {
+      ProductDetailsTab.variants => switch (location.subTab) {
+          'summary' => SalesUnitsTab.summary,
+          'quantity' => SalesUnitsTab.quantity,
+          _ => SalesUnitsTab.variants,
+        },
+      ProductDetailsTab.pricing => SalesUnitsTab.price,
+      ProductDetailsTab.details when
+        location.section == ProductDetailsSection.barcodes =>
+          SalesUnitsTab.barcode,
+      _ => null,
+    };
+    if (tab == null) return;
+    final controller = salesUnitsViewController;
+    if (controller == null) return;
+    controller.setTab(tab, canViewCosts: canViewCosts);
+    switch (location.subTab) {
+      case 'missingPrice':
+        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
+        break;
+      case 'missingBarcode':
+        controller.setBarcodePresenceFilter(
+          SalesUnitsBarcodePresenceFilter.missingOnly,
+        );
+        break;
+      default:
+        break;
+    }
+  }
 
   ProductSection ensure(
     ProductSectionKey key,
