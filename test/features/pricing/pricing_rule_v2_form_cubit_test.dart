@@ -52,7 +52,7 @@ void main() {
     const rule = PricingRule(name: 'Bad', status: 'draft');
 
     final result = await cubit.save(rule);
-    final failure = result.swap().getOrElse(() => throw StateError('Expected failure'));
+    final failure = result.fold((value) => value, (_) => throw StateError('Expected failure'));
 
     expect(failure, isA<PricingRuleServerFailure>());
     expect((failure as PricingRuleServerFailure).serverMessage, 'تعذر حفظ قاعدة التسعير');

@@ -15,12 +15,14 @@ void main() {
     expect(filtered.copyWith(clearPriceList: true).priceListId, isNull);
   });
 
-  test('active status is the only status filter exposed by the backend RPC', () {
+  test('all supported status filters are preserved and reset correctly', () {
     const initial = PriceRuleQuery();
     final filtered = initial.copyWith(status: PriceRuleStatusFilter.active);
     expect(filtered.status, PriceRuleStatusFilter.active);
     expect(filtered.hasActiveFilters, isTrue);
     expect(filtered.cleared().status, PriceRuleStatusFilter.all);
+    expect(initial.copyWith(status: PriceRuleStatusFilter.draft).status, PriceRuleStatusFilter.draft);
+    expect(initial.copyWith(status: PriceRuleStatusFilter.disabled).status, PriceRuleStatusFilter.disabled);
   });
 
   test('search and page changes preserve supported filters', () {
