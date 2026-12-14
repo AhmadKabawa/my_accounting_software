@@ -42,6 +42,7 @@ abstract interface class ProductDetailsBarcodeSource {
 /// Shared capabilities used by the pricing board without importing sibling owners.
 abstract interface class ProductDetailsVariantNameSource implements ProductSection {
   String? variantNameFor(int variantId);
+  int? sizeSortOrderFor(int variantId);
   int get unsavedVariantCount;
 }
 
@@ -751,6 +752,16 @@ class ProductDetailsScope {
       if (section is ProductDetailsVariantNameSource) {
         final name = section.variantNameFor(variantId);
         if (name != null && name.isNotEmpty) return name;
+      }
+    }
+    return null;
+  }
+
+  int? sizeSortOrderFor(int variantId) {
+    for (final section in loadedSections) {
+      if (section is ProductDetailsVariantNameSource) {
+        final order = section.sizeSortOrderFor(variantId);
+        if (order != null) return order;
       }
     }
     return null;
