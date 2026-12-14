@@ -130,4 +130,12 @@ void main() {
     expect(loaded.validTo, inclusiveEnd);
   });
 
+  test('valid_to uses local calendar-day arithmetic', () {
+    final rule = PricingRule.fromJson({
+      'rule': {'id': 13, 'name': 'Calendar end', 'valid_to': '2026-12-14T00:00:00Z'},
+      'lines': [],
+      'targets': [],
+    });
+    expect(rule.validTo, DateTime(2026, 12, 13));
+  });
 }

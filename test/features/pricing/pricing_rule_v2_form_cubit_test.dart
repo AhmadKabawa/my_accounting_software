@@ -49,6 +49,28 @@ void main() {
     await cubit.close();
   });
 
+  test('product-scoped rule persists only the requested product target', () async {
+    const rule = PricingRule(
+      name: 'Product-only', status: 'draft', priority: -3,
+      lines: [PricingRuleLine(priceListId: 2, calculationMethod: 'markup', percentage: 10, costBasis: 'last_purchase')],
+      targets: [PricingRuleTarget(targetType: 'product', targetId: 77)],
+    );
+    final remote = _Remote(const ApiSuccess(PricingRule(
+      id: 77, name: 'Product-only', status: 'draft', priority: -3,
+      lines: [PricingRuleLine(priceListId: 2, calculationMethod: 'markup', percentage: 10, costBasis: 'last_purchase')],
+      targets: [PricingRuleTarget(targetType: 'product', targetId: 77)],
+    )));
+    final cubit = PricingRuleV2FormCubit(PricingRepositoryImpl(remote));
+
+    final result = await cubit.save(rule);
+
+    expect(result.isRight(), isTrue);
+    expect(remote.savedRule?.targets, hasLength(1));
+    expect(remote.savedRule?.targets.single.targetType, 'product');
+    expect(remote.savedRule?.targets.single.targetId, 77);
+    await cubit.close();
+  });
+
   test('keeps the backend ERP22 Arabic message available to the editor', () async {
     final remote = _Remote(ApiFailure<PricingRule>(
       ApiException.erp(errorCode: 'ERP22', serverMessage: 'تعذر حفظ قاعدة التسعير'),

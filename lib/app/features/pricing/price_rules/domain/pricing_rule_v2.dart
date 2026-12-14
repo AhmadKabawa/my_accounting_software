@@ -149,8 +149,13 @@ DateTime? _localDate(dynamic value) {
 
 /// The backend stores valid_to exclusively; the editor exposes the last
 /// inclusive local calendar day.
-DateTime? _localInclusiveEndDate(dynamic value) =>
-    _localDate(value)?.subtract(const Duration(days: 1));
+DateTime? _localInclusiveEndDate(dynamic value) {
+  final local = _localDate(value);
+  if (local == null) return null;
+  // Use calendar arithmetic rather than subtracting 24 hours: a local day
+  // can be 23 or 25 hours across daylight-saving transitions.
+  return DateTime(local.year, local.month, local.day - 1);
+}
 
 DateTime? _utcStartOfLocalDay(DateTime? value) => value == null
     ? null
