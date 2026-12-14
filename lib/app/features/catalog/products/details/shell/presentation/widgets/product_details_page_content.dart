@@ -43,7 +43,7 @@ class ProductDetailsPageContent extends StatelessWidget {
   final ProductHeaderSummary summary;
   final ProductDetailsLocation location;
   final ProductStage stage;
-  final Widget Function(Widget content) salesUnitsTabsBuilder;
+  final Widget Function() salesUnitsTabsBuilder;
   final List<ProductBlockSpec> blocks;
   final List<ProductBlockSpec> stageBlocks;
   final ProductDetailsScope scope;
@@ -81,7 +81,7 @@ class ProductDetailsPageContent extends StatelessWidget {
     );
 
     final salesUnitsTabs = stage == ProductStage.salesUnits
-        ? salesUnitsTabsBuilder(blockList)
+        ? salesUnitsTabsBuilder()
         : null;
     return Scaffold(
       bottomNavigationBar: ProductDetailsSaveBar(
