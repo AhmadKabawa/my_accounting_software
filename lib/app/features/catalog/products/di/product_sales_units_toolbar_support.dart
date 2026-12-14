@@ -30,7 +30,7 @@ static List<FilterBarFilter> activeFilters(
       FilterBarFilter(
         id: 'size',
         label: SalesUnitsKeys.filterSize,
-        value: query.sizeId.toString(),
+        value: query.sizeName ?? query.sizeId.toString(),
         onRemove: () => controller.setSizeFilter(null),
       ),
     if (query.status != SalesUnitsStatusFilter.all)
