@@ -240,6 +240,13 @@ void main() {
     expect(scope.salesUnitsViewController, same(controller));
     scope.dispose();
     expect(() => controller.addListener(() {}), throwsFlutterError);
+    expect(
+      () => controller.syncFromTab(
+        SalesUnitsTab.price,
+        canViewCosts: false,
+      ),
+      returnsNormally,
+    );
     registry.dispose();
   });
 
