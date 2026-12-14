@@ -124,36 +124,11 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           ),
           SizedBox(height: context.ui.spacing.sm),
         ],
-        ProductPricingSuccessBanner(state: state),
-        gap,
-        if (!canManage) ...[
-          const InlineBanner(
-            messageKey: ProductPricingKeys.noPermission,
-            variant: InlineBannerVariant.info,
-          ),
-          gap,
-        ],
-        if (state.priceAlertsUnavailable) ...[
-          const InlineBanner(
-            messageKey: ProductPricingKeys.alertsUnavailable,
-            variant: InlineBannerVariant.warning,
-          ),
-          gap,
-        ],
-        if (state.pricingDetailUnavailable) ...[
-          const InlineBanner(
-            messageKey: ProductPricingKeys.pricingDetailUnavailable,
-            variant: InlineBannerVariant.warning,
-          ),
-          gap,
-        ],
-        if (noRate) ...[
-          const InlineBanner(
-            messageKey: ProductPricingKeys.missingRateWarning,
-            variant: InlineBannerVariant.warning,
-          ),
-          gap,
-        ],
+        ProductPricingSalesAlerts(
+          state: state,
+          canManage: canManage,
+          noRate: noRate,
+        ),
         ProductPricingSummary(state: state, canViewCosts: canViewCosts),
         gap,
         ProductPricingOverviewSection(
