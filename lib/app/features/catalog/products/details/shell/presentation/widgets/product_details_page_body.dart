@@ -110,6 +110,7 @@ class ProductDetailsPageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    scope.syncSalesUnitsLocation(location);
     void handleNavigate(ProductDetailsLocation next) {
       scope.syncSalesUnitsLocation(next);
       onNavigate(next);
