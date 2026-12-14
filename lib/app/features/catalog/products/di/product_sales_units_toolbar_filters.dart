@@ -6,6 +6,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_type_options.dart';
 
 abstract final class ProductSalesUnitsToolbarFilters {
 static Widget build(
@@ -201,6 +202,18 @@ static Widget build(
             selected.isEmpty
                 ? SalesUnitsBarcodeSourceFilter.all
                 : selected.first,
+          ),
+        ),
+        const AppText(SalesUnitsKeys.filterBarcodeEncoding),
+        AppChipSelect<String>(
+          multiple: false,
+          options: [
+            for (final type in productBarcodeTypeOptions)
+              AppChipOption(value: type, label: type),
+          ],
+          selected: query.barcodeType == null ? {} : {query.barcodeType!},
+          onChanged: (selected) => controller.setBarcodeTypeFilter(
+            selected.isEmpty ? null : selected.first,
           ),
         ),
       ]);
