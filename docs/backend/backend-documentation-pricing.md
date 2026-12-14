@@ -279,7 +279,7 @@ The retired `cost_basis` column had a default of `last_purchase`, which made the
 
 ## Applied migration export and PRICE-3 review
 
-The exact SQL statement text for each applied migration was exported from `supabase_migrations.schema_migrations.statements` (the database's stored migration statements), not reconstructed from current schema. Files are under `docs/backend/pricing_migrations/`, one file per registered PR migration:
+The exact SQL statement text for PR01–PR10 was exported from `supabase_migrations.schema_migrations.statements` (the database's stored migration statements), not reconstructed from current schema. The PR01–PR10 files are under `docs/backend/pricing_migrations/`:
 `pr01_rules_schema`, `pr02_rules_data_migration`, `pr03_pick_rule_engine`, `pr04_rule_rpcs`, `pr05_discounts_tag_priority`, `pr06_variant_price_source`, `pr06b_fix_resolve_price_core_unassigned_record`, `pr07b_price_lists_merge`, `pr08_price_alerts`, `pr09_drop_pricing_baseline`, `pr09_fk_indexes`, `pr10b_legacy_columns_guard`, `pr10a_fix_forced_rule_order`, and `pr10b_fix_legacy_cost_basis_default`. The rollback-only test script is kept separately at `docs/backend/pending_migrations/pr10a_multi_target_tests.sql`; it is not registered as a schema migration.
 
 ### Review of pending files 13 and 14 (read only; neither was applied)
@@ -295,6 +295,15 @@ Neither pending file 13 nor 14 was applied by PR10. No price lists, prices, exch
 ## PR11 — rule-table lockdown, merged-list guards, assignments and product alerts
 
 PR11 is already applied to the connected Supabase project. The files under `docs/backend/pricing_migrations/` are an exact export of the statements stored in `supabase_migrations.schema_migrations`; they are historical migration records, **not instructions to re-apply the migrations**.
+
+PR11 export files (each file is the exact stored statement for its registered migration):
+
+- `docs/backend/pricing_migrations/pr11a_rule_tables_lockdown.sql`
+- `docs/backend/pricing_migrations/pr11b_price_list_guards.sql`
+- `docs/backend/pricing_migrations/pr11c_rule_assignments.sql`
+- `docs/backend/pricing_migrations/pr11d_price_alerts_for_product.sql`
+- `docs/backend/pricing_migrations/pr11d_fix_alerts_for_product_columns.sql`
+- `docs/backend/pricing_migrations/pr11e_drop_duplicate_target_index.sql`
 
 Registered PR11 migrations:
 
