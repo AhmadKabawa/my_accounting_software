@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
@@ -13,7 +14,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_summary_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_summary_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
@@ -212,26 +212,4 @@ class _ProductSalesUnitsSummaryBlockState
       ],
     );
 
-  void _openPriceList(PriceListSummaryRow row) {
-    _open(SalesUnitsTab.price, (controller) {
-      controller.setPriceListFilter(row.priceList.id);
-      if (row.kind == PriceListUniformityKind.missing) {
-        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
-      } else if (row.kind == PriceListUniformityKind.noRate) {
-        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.noRate);
-      }
-    });
-  }
-
-  void _open(
-    SalesUnitsTab tab,
-    void Function(SalesUnitsViewController controller) updateFilter,
-  ) {
-    final controller = widget.scope.salesUnitsViewController;
-    if (controller != null) {
-      updateFilter(controller);
-      if (!controller.state.showFilters) controller.toggleFilters();
-    }
-    widget.scope.navigateTo(ProductDetailsSalesTabsMapper.locationForTab(tab));
-  }
 }
