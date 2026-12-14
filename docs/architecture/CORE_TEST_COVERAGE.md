@@ -247,3 +247,12 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `variants_section_cubit_test.dart`: editor snapshot restore without discarding changes made before the editor opened.
 - `sales_units_state_test.dart`: summary source availability and missing-FX-rate classification.
 - **Run status:** these feature tests have been authored/updated on `feat/cat02-sales-units-reorg`; the final branch CI run is still pending. Test presence is not a pass.
+
+
+### CAT-02 Sales Units filter consumer tests — 2026-12-14
+
+- `sales_units_tab_filters_test.dart`: price issue/source filters, barcode presence/source/type/dimension filters, and variant status/color/size/record/broken-reference/search filters.
+- `product_details_sales_navigation_test.dart`: active content inside the five tabs and legacy route round trips.
+- `sales_units_summary_content_test.dart`: summary cards, callbacks, and positive spacing between adjacent cards.
+- `variants_responsive_test.dart`: desktop details panel and phone/tablet editor presentation.
+- These are consumer tests, not replacements for the Core widget suites. Final CI status must be read from the latest run for the final branch SHA.
