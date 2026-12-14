@@ -70,8 +70,10 @@ class ProductPricingVariantsSection extends StatelessWidget {
           variant: AppButtonVariant.outlined,
           onPressed: cubit.toggleMissingPriceFilter,
         ),
-        if (canManageCosts && canViewCosts && state.baseCurrency != null)
+        if (canManageCosts && canViewCosts && state.baseCurrency != null) ...[
+          SizedBox(height: context.ui.spacing.sm),
           ProductPricingCostDialogButton(state: state, rows: rows),
+        ],
         if (canSelect && selectedIds.isNotEmpty) ...[
           SizedBox(height: context.ui.spacing.sm),
           _bulkActions(context, cubit, rows, list, selectedIds),
