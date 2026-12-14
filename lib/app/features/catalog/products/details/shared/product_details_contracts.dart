@@ -39,6 +39,10 @@ abstract interface class ProductDetailsBarcodeSource {
 }
 
 /// Shared capabilities used by the pricing board without importing sibling owners.
+abstract interface class ProductDetailsVariantNameSource implements ProductSection {
+  String? variantNameFor(int variantId);
+}
+
 abstract interface class ProductDetailsBarcodeManager implements ProductSection {
   bool get isDirty;
   Future<void> load();
@@ -695,6 +699,16 @@ class ProductDetailsScope {
   }
 
   Iterable<ProductSection> get loadedSections => _sections.values;
+
+  String? variantNameFor(int variantId) {
+    for (final section in loadedSections) {
+      if (section is ProductDetailsVariantNameSource) {
+        final name = section.variantNameFor(variantId);
+        if (name != null && name.isNotEmpty) return name;
+      }
+    }
+    return null;
+  }
 }
 
 enum ProductDetailsTab { basic, classification, colors, sizes, variants, details, pricing, review }
