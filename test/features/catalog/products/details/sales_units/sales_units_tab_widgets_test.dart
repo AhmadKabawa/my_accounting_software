@@ -83,6 +83,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('catalog managers can read prices without cost access', (
+    tester,
+  ) async {
+    final controller = SalesUnitsViewController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductPricingSalesUnitsTab(
+            controller: controller,
+            contentBuilder: (state, canManage, canViewCosts) => Text(
+              canViewCosts
+                  ? 'Pricing with costs'
+                  : 'Pricing without costs',
+            ),
+            primaryAction: SalesUnitsKeys.completePricesCount,
+            completeCount: 4,
+            canViewPricing: true,
+            canManagePricing: false,
+            canViewCosts: false,
+            onCompletePrices: () {},
+            menuEntries: const [],
+            menuTooltipKey: const TestKey('More price actions'),
+            pendingNewVariantCount: 0,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Pricing without costs'), findsOneWidget);
+    expect(find.text('Complete prices (4)'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('price tab hides its actions and content without price access', (
     tester,
   ) async {
