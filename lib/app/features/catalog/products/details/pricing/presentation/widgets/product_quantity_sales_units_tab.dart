@@ -28,6 +28,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
     required this.canViewInventory,
     required this.onRetry,
     this.barcodeManager,
+    this.variantNameFor,
   });
 
   final SalesUnitsViewController controller;
@@ -35,6 +36,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
   final bool canViewInventory;
   final VoidCallback onRetry;
   final ProductDetailsBarcodeManager? barcodeManager;
+  final String? Function(int variantId)? variantNameFor;
 
   int _compareQuantity(String? a, String? b) {
     final left = Decimal.tryParse(a ?? '');
@@ -65,7 +67,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
                 .join(' ') ??
             '';
         final searchable =
-            '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku} $rowBarcodes'
+            '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku} ${variantNameFor?.call(row.variantId) ?? ''} $rowBarcodes'
                 .toLowerCase();
         if (!searchable.contains(search)) return false;
         if (query.colorName != null &&
