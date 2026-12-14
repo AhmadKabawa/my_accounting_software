@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -11,6 +12,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 class PricingRuleV2EditorDialog extends StatefulWidget {
@@ -30,6 +32,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   DateTime? _from, _to;
   final Map<int, _PricingLineDraft> _lines = {};
   final Map<String, Set<int>> _targets = {};
+  late final PricingRuleV2FormCubit _formCubit;
   bool _saving = false;
   String? _serverError, _validationError;
   bool get _system => widget.rule?.isSystem ?? false;
@@ -39,6 +42,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   @override
   void initState() {
     super.initState();
+    _formCubit = PricingRuleV2FormCubit(widget.repository);
     final rule = widget.rule;
     _name = TextEditingController(text: rule?.name ?? '');
     _code = TextEditingController(text: rule?.code ?? '');
@@ -67,6 +71,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
     _name.dispose(); _code.dispose(); _priority.dispose(); _notes.dispose();
     _fromText.dispose(); _toText.dispose();
     for (final line in _lines.values) { line.dispose(); }
+    unawaited(_formCubit.close());
     super.dispose();
   }
 
@@ -128,7 +133,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
       validFrom: _system ? previous!.validFrom : _from, validTo: _system ? previous!.validTo : _to,
       lines: lines, targets: _system ? previous!.targets : targets,
     );
-    final result = await widget.repository.savePricingRule(draft);
+    final result = await _formCubit.save(draft);
     if (!mounted) return;
     result.fold(
       (failure) => setState(() {
