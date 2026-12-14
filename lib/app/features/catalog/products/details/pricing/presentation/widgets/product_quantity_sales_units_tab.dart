@@ -5,8 +5,10 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
@@ -39,12 +41,18 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
       final query = controller.state.query;
       final search = query.search.trim().toLowerCase();
       final rows = state.variants.where((row) {
-        final searchable = '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
+        final searchable =
+            '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
         if (!searchable.contains(search)) return false;
-        if (query.colorKey != null && row.colorName != query.colorKey) return false;
-        if (query.sizeId != null && row.sizeId != query.sizeId) return false;
-        if (query.status == SalesUnitsStatusFilter.active && !row.isActive) return false;
-        if (query.status == SalesUnitsStatusFilter.inactive && row.isActive) return false;
+        if (query.colorKey != null && row.colorName != query.colorKey) {
+          return false;
+        }
+        if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
+          return false;
+        }
+        if (query.status == SalesUnitsStatusFilter.inactive && row.isActive) {
+          return false;
+        }
         final quantity = num.tryParse(row.quantityOnHand ?? '');
         if (query.quantity == SalesUnitsQuantityFilter.outOfStock &&
             quantity != 0) return false;
@@ -65,7 +73,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppText(state.failure!.messageKey),
-            AppButton(SalesUnitsKeys.tabQuantity, onPressed: onRetry),
+            AppButton(ProductPricingKeys.retry, onPressed: onRetry),
           ],
         );
       }
@@ -87,9 +95,8 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
               DataTableColumn(
                 labelKey: SalesUnitsKeys.availableQtyColumn,
                 numeric: true,
-                cellBuilder: (context, row) => AppText.raw(
-                  row.quantityOnHand ?? '',
-                ),
+                cellBuilder: (context, row) =>
+                    AppText.raw(row.quantityOnHand ?? ''),
               ),
             ],
             rows: rows,
