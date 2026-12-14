@@ -63,6 +63,8 @@ class ProductDetailsPageBody extends StatelessWidget {
     required Widget priceContent,
     required Widget barcodeContent,
     required Widget quantityContent,
+    bool variantsDirty = false,
+    bool barcodesDirty = false,
   }) {
     final tabs = SalesUnitsTab.values;
     final activeTab = ProductDetailsSalesTabsMapper.tabFromLocation(selected);
@@ -74,6 +76,11 @@ class ProductDetailsPageBody extends StatelessWidget {
       tabs: [
         for (final tab in tabs)
           AppTab(
+            dirty: switch (tab) {
+              SalesUnitsTab.variants => variantsDirty,
+              SalesUnitsTab.barcode => barcodesDirty,
+              _ => false,
+            },
             label: switch (tab) {
               SalesUnitsTab.summary => SalesUnitsKeys.tabSummary,
               SalesUnitsTab.variants => SalesUnitsKeys.tabVariants,
@@ -166,6 +173,12 @@ class ProductDetailsPageBody extends StatelessWidget {
                     section: ProductDetailsSection.barcodes,
                   ),
                   quantityContent: buildProductQuantitySalesUnitsBlock(scope),
+                  variantsDirty: scope.registry.dirtyKeys.contains(
+                    ProductSectionKey.variants,
+                  ),
+                  barcodesDirty: scope.registry.dirtyKeys.contains(
+                    ProductSectionKey.barcodes,
+                  ),
                 ),
                 scope: scope,
                 previewColumnBuilder: previewColumnBuilder,
