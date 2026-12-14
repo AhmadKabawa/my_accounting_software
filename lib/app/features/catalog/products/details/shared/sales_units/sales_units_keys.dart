@@ -7,6 +7,10 @@ enum SalesUnitsKeys implements AppKey {
   tabBarcode(ar: 'الباركود', en: 'Barcode'),
   tabQuantity(ar: 'الكمية', en: 'Quantity'),
 
+  savePending(ar: 'توجد تعديلات بانتظار الحفظ العام.', en: 'Changes are waiting for the main Save action.'),
+  saveSaving(ar: 'جارٍ حفظ وحدات البيع...', en: 'Saving Sales Units...'),
+  saveComplete(ar: 'كل التعديلات محفوظة.', en: 'All changes are saved.'),
+  saveFailed(ar: 'تعذر حفظ التعديلات.', en: 'Changes could not be saved.'),
   draftSaveNotice(
     ar: 'تعديلات المتغيرات والباركود تنتظر زر الحفظ العام أسفل الشاشة.',
     en: 'Variant and barcode edits wait for the main Save button below.',
