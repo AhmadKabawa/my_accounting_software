@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/shared/data/pricing_remote_data_source.dart';
@@ -53,6 +54,17 @@ class _Remote implements PricingRemoteDataSource {
 }
 
 void main() {
+
+  test('ERP22 pricing server failure keeps the server message verbatim', () {
+    const message = 'قوائم الأسعار تُحفظ بالعملة الأساسية فقط';
+    const failure = PricingRuleServerFailure(message);
+    expect(failure.serverMessage, message);
+    expect(failure.messageKey.key, message);
+    expect(failure.messageKey.ar, message);
+    expect(failure.messageKey.en, message);
+  });
+
+
   test('v2 save serializes lines and targets in the aggregate RPC payload', () async {
     final remote = _Remote();
     final repository = PricingRepositoryImpl(remote);
