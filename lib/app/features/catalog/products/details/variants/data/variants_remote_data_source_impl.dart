@@ -26,23 +26,22 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
       );
 
   @override
-  Future<ApiResult<List<String>>> findExistingSkus(List<String> skus) {
-    final values = skus.map((sku) => sku.trim()).where((sku) => sku.isNotEmpty).toSet().toList();
+  Future<ApiResult<List<String>>> reserveVariantSkus(List<String> baseSkus) {
+    final values = baseSkus
+        .map((sku) => sku.trim())
+        .where((sku) => sku.isNotEmpty)
+        .toList(growable: false);
     if (values.isEmpty) return Future.value(const ApiSuccess([]));
-    final filter = values
-        .map((sku) => '"${PostgrestValue.escapeFilter(sku)}"')
-        .join(',');
-    return _api.get<List<String>>(
-      VariantsEndpoints.productVariants,
-      queryParameters: {
-        'select': 'sku',
-        'sku': 'in.($filter)',
-      },
+    return _api.post<List<String>>(
+      VariantsEndpoints.reserveVariantSkus,
+      data: {'p_base_skus': values},
       fromJsonList: (rows) => rows.map((row) {
-        if (row is! Map<Object?, Object?> || row['sku'] is! String) {
-          throw const FormatException('Invalid SKU preflight row');
+        final reservation = _asMap(row);
+        final sku = reservation['reserved_sku'];
+        if (sku is! String || sku.trim().isEmpty) {
+          throw const FormatException('Invalid variant SKU reservation row');
         }
-        return row['sku'] as String;
+        return sku;
       }).toList(growable: false),
       requiresAuth: true,
     );
