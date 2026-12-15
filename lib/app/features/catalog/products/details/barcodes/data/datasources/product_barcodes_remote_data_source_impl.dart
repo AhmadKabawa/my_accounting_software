@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/barcode_endpoints.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/datasources/product_barcodes_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
@@ -121,7 +122,7 @@ class ProductBarcodesRemoteDataSourceImpl
       ProductBarcodeEndpoints.barcodes,
       {
         'select': 'id,variant_id,is_active,source',
-        'barcode': 'eq.$normalized',
+        'barcode': 'eq."${PostgrestValue.escapeFilter(normalized)}"',
         'limit': '1',
       },
     );
