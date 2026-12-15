@@ -287,6 +287,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
       return;
     }
     final hadInvalidFactoryDraft = _section.hasInvalidFactoryDraft;
+    emit(state.copyWith(busy: true, clearOutcome: true));
     final added = await _section.addFactoryBarcodeWithPreflight(
       variantId: variantId,
       barcode: normalized,
@@ -299,9 +300,10 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
     if (!added) {
       final owner = _section.lastDuplicateOwner;
       emit(state.copyWith(
+        busy: false,
         outcome: _section.lastLookupFailed
             ? const BarcodeScanFailed(BarcodeScanKeys.scanFailed)
-            : owner != null
+            : owner != null && owner.productId != _section.productId
                 ? BarcodeFoundElsewhere(owner)
                 : const BarcodeDuplicate(),
       ));
@@ -309,6 +311,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
     }
     final next = _nextWithoutPrimary();
     emit(state.copyWith(
+      busy: false,
       currentVariantId: next,
       clearCurrentVariant: next == null,
       outcome: next == null
