@@ -31,32 +31,36 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         .toSet();
     final canEditPrices = canManage && !state.showBaseCurrencyPrices;
     final priceList = state.selectedPriceList;
-    if (selectionMode &&
-        canEditPrices &&
+    if (canEditPrices &&
         priceList != null &&
-        (selectedIds?.isNotEmpty ?? false)) {
-      widget.scope.salesUnitsPrimaryActions[SalesUnitsTab.price] = () {
-        final selected = controller?.state.selectedRowKeys
-                .map(SalesUnitsRowKey.tryParse)
-                .whereType<SavedSalesUnitsRowKey>()
-                .map((key) => key.id)
-                .toList() ??
-            const <int>[];
-        if (selected.isEmpty) return;
-        ProductPricingDialogs.editPrice(
-          context,
-          selected,
-          cubit.state.variants,
-          priceList,
-          state.currencyDecimalPlaces,
-          state.currencyRoundingMethod,
-          state.currencyRoundingIncrement,
-          state.exchangeRate,
-          state.exchangeRateIsPriceToBase,
-        );
-      };
-    } else {
-      widget.scope.salesUnitsPrimaryActions.remove(SalesUnitsTab.price);
+        !widget.scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.price)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !widget.scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.price)) {
+          if (!mounted) return;
+        }
+        widget.scope.setSalesUnitsPrimaryAction(SalesUnitsTab.price, () {
+          final current = cubit.state;
+          final currentList = current.selectedPriceList;
+          final selected = controller?.state.selectedRowKeys
+                  .map(SalesUnitsRowKey.tryParse)
+                  .whereType<SavedSalesUnitsRowKey>()
+                  .map((key) => key.id)
+                  .toList() ??
+              const <int>[];
+          if (selected.isEmpty || currentList == null) return;
+          ProductPricingDialogs.editPrice(
+            context,
+            selected,
+            current.variants,
+            currentList,
+            current.currencyDecimalPlaces,
+            current.currencyRoundingMethod,
+            current.currencyRoundingIncrement,
+            current.exchangeRate,
+            current.exchangeRateIsPriceToBase,
+          );
+        });
+      });
     }
     final rowActions = priceList == null
         ? null
