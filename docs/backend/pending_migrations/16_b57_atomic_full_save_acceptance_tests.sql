@@ -1,6 +1,7 @@
 -- B-57 integration acceptance: the complete product save must roll back all
 -- earlier variant writes when a later barcode section is invalid, then accept
--- a valid required option value. Run only on a disposable/test project.
+-- a valid required option value. Also verify the database blocks unsafe direct
+-- deactivation through an authenticated UPDATE. All fixture data rolls back.
 begin;
 
 do $fixture$
@@ -10,8 +11,9 @@ declare
   v_set_id bigint;
   v_option_id bigint;
   v_product_id bigint;
-  v_user_id uuid;
   v_updated_at timestamptz;
+  v_user_id uuid;
+  v_warehouse_id bigint;
 begin
   insert into public.product_types(name, code)
   values ('B57 atomic test ' || v_token, 'B57A' || left(v_token, 20))
@@ -33,8 +35,10 @@ begin
   returning id, updated_at into v_product_id, v_updated_at;
 
   select id into v_user_id from auth.users order by created_at limit 1;
-  if v_user_id is null then
-    raise exception 'Test requires an authenticated test user';
+  select id into v_warehouse_id from public.warehouses order by id limit 1;
+
+  if v_user_id is null or v_warehouse_id is null then
+    raise exception 'Test requires an authenticated user and at least one warehouse';
   end if;
 
   perform set_config('request.jwt.claim.sub', v_user_id::text, true);
@@ -47,13 +51,14 @@ begin
   perform set_config('test.b57_updated_at', v_updated_at::text, true);
   perform set_config('test.b57_option_set_id', v_set_id::text, true);
   perform set_config('test.b57_option_id', v_option_id::text, true);
+  perform set_config('test.b57_warehouse_id', v_warehouse_id::text, true);
   perform set_config('test.b57_token', left(v_token, 16), true);
 end;
 $fixture$;
 
 set local role authenticated;
 
-do $acceptance$
+do $atomic_save$
 declare
   v_product_id bigint := current_setting('test.b57_product_id')::bigint;
   v_updated_at timestamptz := current_setting('test.b57_updated_at')::timestamptz;
@@ -63,11 +68,9 @@ declare
   v_result jsonb;
   v_count integer;
   v_variant_id bigint;
-  v_warehouse_id bigint;
-  v_is_protected boolean;
 begin
   -- The valid variant is inserted before the invalid barcode is processed.
-  -- The function error must roll the entire transaction back to its savepoint.
+  -- The function error must roll the entire RPC call back to its savepoint.
   begin
     perform public.save_product_definition_full(
       v_product_id,
@@ -123,7 +126,8 @@ begin
     )
   );
 
-  if nullif(v_result->'variant_id_map'->>'valid-variant', '') is null then
+  v_variant_id := (v_result->'variant_id_map'->>'valid-variant')::bigint;
+  if v_variant_id is null then
     raise exception 'B-57 did not return the persisted variant id map';
   end if;
 
@@ -131,7 +135,7 @@ begin
 
   select count(*) into v_count
     from public.variant_option_values vov
-   where vov.variant_id = (v_result->'variant_id_map'->>'valid-variant')::bigint
+   where vov.variant_id = v_variant_id
      and vov.option_set_id = v_set_id
      and vov.option_id = v_option_id;
 
@@ -139,18 +143,35 @@ begin
     raise exception 'B-57 did not persist the required variant option value';
   end if;
 
-  v_variant_id := (v_result->'variant_id_map'->>'valid-variant')::bigint;
+  perform set_config('test.b57_variant_id', v_variant_id::text, true);
+end;
+$atomic_save$;
 
-  -- A direct authenticated UPDATE must not bypass the all-branch usage check.
-  select id into v_warehouse_id from public.warehouses order by id limit 1;
-  if v_warehouse_id is null then
-    raise exception 'Test requires at least one warehouse';
-  end if;
+-- Stock fixtures are inserted as the database owner because authenticated
+-- users do not have direct INSERT privilege on inventory_balances.
+reset role;
 
+do $stock_fixture$
+begin
   insert into public.inventory_balances(
     variant_id, warehouse_id, quantity_on_hand, quantity_reserved
-  ) values (v_variant_id, v_warehouse_id, 1, 0);
+  ) values (
+    current_setting('test.b57_variant_id')::bigint,
+    current_setting('test.b57_warehouse_id')::bigint,
+    1,
+    0
+  );
+end;
+$stock_fixture$;
 
+set local role authenticated;
+
+do $blocked_deactivation$
+declare
+  v_product_id bigint := current_setting('test.b57_product_id')::bigint;
+  v_variant_id bigint := current_setting('test.b57_variant_id')::bigint;
+  v_is_protected boolean;
+begin
   select s.is_protected
     into v_is_protected
     from public.get_product_variant_usage_status(v_product_id) s
@@ -168,11 +189,28 @@ begin
   exception
     when sqlstate 'ERP22' then null;
   end;
+end;
+$blocked_deactivation$;
 
+reset role;
+
+do $clear_stock$
+begin
   update public.inventory_balances
      set quantity_on_hand = 0, quantity_reserved = 0
-   where variant_id = v_variant_id and warehouse_id = v_warehouse_id;
+   where variant_id = current_setting('test.b57_variant_id')::bigint
+     and warehouse_id = current_setting('test.b57_warehouse_id')::bigint;
+end;
+$clear_stock$;
 
+set local role authenticated;
+
+do $allowed_deactivation$
+declare
+  v_product_id bigint := current_setting('test.b57_product_id')::bigint;
+  v_variant_id bigint := current_setting('test.b57_variant_id')::bigint;
+  v_is_protected boolean;
+begin
   update public.product_variants
      set is_active = false
    where id = v_variant_id;
@@ -186,6 +224,6 @@ begin
     raise exception 'Variant without stock or document usage should be deactivatable';
   end if;
 end;
-$acceptance$;
+$allowed_deactivation$;
 
 rollback;
