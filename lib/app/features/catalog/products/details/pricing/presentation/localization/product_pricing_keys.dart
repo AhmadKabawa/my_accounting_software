@@ -183,6 +183,7 @@ enum ProductPricingKeys implements AppKey {
   marketCostPreview(ar: 'سيُضاف سجل لـ {count} متغيراً. الأسعار اليدوية لن تتغير، وقواعد المتوسط لا تتأثر؛ قواعد آخر شراء ستعيد التقييم بعد الحفظ.', en: 'A market-cost record will be added for {count} variants. Manual prices remain unchanged and average rules are unaffected; last-purchase rules will recalculate after saving.'),
   marketCostSaved(ar: 'تمت إضافة تكلفة السوق دون تعديل التكلفة المحاسبية.', en: 'Market cost was added without changing accounting cost.'),
   marketCostHistory(ar: 'سجل تكلفة السوق', en: 'Market cost history'),
+  closeHistory(ar: 'إغلاق السجل', en: 'Close history'),
   marketCostNoHistory(ar: 'لا يوجد سجل تكلفة سوق لهذا المتغير.', en: 'No market-cost history for this variant.'),
   marketCostCurrent(ar: 'تكلفة السوق الحالية: {amount} · {date}', en: 'Current market cost: {amount} · {date}'),
   marketCostBase(ar: 'بالعملة الأساسية: {amount}', en: 'Base currency: {amount}'),
