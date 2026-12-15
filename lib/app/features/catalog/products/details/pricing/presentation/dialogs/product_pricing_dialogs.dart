@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -42,9 +43,11 @@ class ProductPricingDialogs {
       );
       if (!confirmed || !context.mounted) return;
     }
-    final list = context.read<ProductPricingCubit>().state.selectedPriceList;
-    if (list == null) return;
-    await context.read<ProductPricingCubit>().setPrice([variant.variantId], modelPrice, currencyId: list.currencyId);
+    final pricingState = context.read<ProductPricingCubit>().state;
+    final list = pricingState.selectedPriceList;
+    final baseCurrency = pricingState.baseCurrency;
+    if (list == null || baseCurrency == null) return;
+    await context.read<ProductPricingCubit>().setPrice([variant.variantId], modelPrice, currencyId: baseCurrency.id);
   }
 
   static Future<void> editPrice(
@@ -59,8 +62,10 @@ class ProductPricingDialogs {
     bool rateIsPriceToBase,
   ) async {
     if (ids.isEmpty) return;
+    final cubit = context.read<ProductPricingCubit>();
+    final pricingState = cubit.state;
     final scheduled = variants.where((item) => ids.contains(item.variantId) && item.hasFuturePrice).length;
-    final amount = await showAppFormDialog<String>(
+    final result = await showAppFormDialog<(String, int)>(
       context,
       (_) => _ProductPriceForm(
         list: list,
@@ -71,10 +76,12 @@ class ProductPricingDialogs {
         variants: variants.where((item) => ids.contains(item.variantId)).toList(),
         exchangeRate: exchangeRate,
         rateIsPriceToBase: rateIsPriceToBase,
+        currencies: pricingState.currenciesById.values.where((item) => item.isActive).toList(),
+        baseCurrencyId: pricingState.baseCurrency?.id,
       ),
     );
-    if (amount == null || !context.mounted) return;
-    await context.read<ProductPricingCubit>().setPrice(ids, amount, currencyId: list.currencyId, priceListId: list.id);
+    if (result == null || !context.mounted) return;
+    await cubit.setPrice(ids, result.$1, currencyId: result.$2, priceListId: list.id);
   }
 
   static Future<void> clearAutomatic(
@@ -107,6 +114,8 @@ class _ProductPriceForm extends StatefulWidget {
     required this.variants,
     required this.exchangeRate,
     required this.rateIsPriceToBase,
+    required this.currencies,
+    required this.baseCurrencyId,
   });
   final ProductPricingPriceList list;
   final int? decimalPlaces;
@@ -116,6 +125,8 @@ class _ProductPriceForm extends StatefulWidget {
   final List<ProductVariantPricing> variants;
   final String? exchangeRate;
   final bool rateIsPriceToBase;
+  final List<ProductPricingCurrency> currencies;
+  final int? baseCurrencyId;
 
   @override
   State<_ProductPriceForm> createState() => _ProductPriceFormState();
@@ -124,6 +135,13 @@ class _ProductPriceForm extends StatefulWidget {
 class _ProductPriceFormState extends State<_ProductPriceForm> {
   final _amount = TextEditingController();
   ProductPricingKeys? _error;
+  int? _currencyId;
+
+  @override
+  void initState() {
+    super.initState();
+    _currencyId = widget.baseCurrencyId;
+  }
 
   @override
   void dispose() {
@@ -133,7 +151,8 @@ class _ProductPriceFormState extends State<_ProductPriceForm> {
 
   Future<void> _save() async {
     try {
-      if (!Money.parse(_amount.text.trim(), widget.list.currencyId).isPositive) {
+      final currencyId = _currencyId;
+      if (currencyId == null || !Money.parse(_amount.text.trim(), currencyId).isPositive) {
         setState(() => _error = ProductPricingKeys.amountRequired);
         return;
       }
@@ -141,7 +160,7 @@ class _ProductPriceFormState extends State<_ProductPriceForm> {
       setState(() => _error = ProductPricingKeys.amountRequired);
       return;
     }
-    Navigator.of(context).pop(_amount.text.trim());
+    Navigator.of(context).pop((_amount.text.trim(), _currencyId!));
   }
 
   @override
@@ -164,6 +183,15 @@ class _ProductPriceFormState extends State<_ProductPriceForm> {
             },
           ),
         ),
+        const AppText(ProductPricingKeys.currency),
+        AppChipSelect<int>(
+          multiple: false,
+          options: [for (final currency in widget.currencies) AppChipOption(value: currency.id, label: '${currency.label} (${currency.code})')],
+          selected: _currencyId == null ? const {} : {_currencyId!},
+          onChanged: (values) { if (values.isNotEmpty) setState(() { _currencyId = values.first; _error = null; }); },
+        ),
+        if (_currencyId != null && _currencyId != widget.baseCurrencyId)
+          const InlineBanner(messageKey: ProductPricingKeys.fixedNonBaseWarning, variant: InlineBannerVariant.warning),
         AppTextField(
           controller: _amount,
           labelKey: ProductPricingKeys.amount,
@@ -171,7 +199,7 @@ class _ProductPriceFormState extends State<_ProductPriceForm> {
           textDirection: TextDirection.ltr,
           onChanged: (_) => setState(() => _error = null),
         ),
-        if (widget.decimalPlaces != null &&
+        if (_currencyId == widget.baseCurrencyId && widget.decimalPlaces != null &&
             (ProductPricingFormatters.tryDecimal(_amount.text)?.compareTo(Decimal.zero) ?? 0) > 0)
           Directionality(
             textDirection: TextDirection.ltr,
@@ -185,7 +213,7 @@ class _ProductPriceFormState extends State<_ProductPriceForm> {
           ),
         if (widget.scheduledCount > 0)
           const InlineBanner(messageKey: ProductPricingKeys.scheduledWarning, variant: InlineBannerVariant.warning),
-        if (ProductPricingFormatters.wouldBeBelowCost(
+        if (_currencyId == widget.baseCurrencyId && ProductPricingFormatters.wouldBeBelowCost(
           _amount.text, widget.variants, widget.exchangeRate, widget.rateIsPriceToBase,
         ))
           const InlineBanner(messageKey: ProductPricingKeys.belowCost, variant: InlineBannerVariant.warning),
