@@ -111,6 +111,7 @@ enum ProductVariantsKeys implements AppKey {
   loadFailed(ar: 'تعذر تحميل المتغيرات.', en: 'Could not load variants.'),
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
   duplicateSku(ar: 'رمز SKU مكرر بين المتغيرات النشطة.', en: 'SKU is duplicated among active variants.'),
+  invalidSku(ar: 'يجب أن يتكون SKU من أحرف لاتينية كبيرة وأرقام وشرطة أو نجمة، وبحد أقصى 100 حرف.', en: 'SKU must contain uppercase ASCII letters, digits, hyphens or asterisks, up to 100 characters.'),
   unavailable(ar: 'احفظ المنتج أولاً لإدارة المتغيرات.', en: 'Save the product first to manage variants.');
 
   const ProductVariantsKeys({required this.ar, required this.en});

@@ -290,7 +290,13 @@ void main() {
     fixture.cubit.selectSizeForNew(10);
     fixture.cubit.addSelectedVariant();
     await pumpEventQueue();
-    expect(published.whereType<VariantsPreviewSlice>().last.values, hasLength(1));
+    final variantSlice = published.whereType<VariantsPreviewSlice>().last;
+    expect(variantSlice.values, hasLength(1));
+    expect(variantSlice.values.single.keys.toSet(), {
+      'key', 'id', 'temp_id', 'sku', 'variant_name', 'product_color_id',
+      'product_color_temp_id', 'product_color_name', 'size_id', 'size_name',
+      'unit_id', 'unit_name', 'is_active', 'is_default',
+    });
     final step = published.whereType<StepStatusSlice>().lastWhere((item) => item.source == 'p7');
     expect(step.step, 5);
     expect(step.isComplete, isTrue);

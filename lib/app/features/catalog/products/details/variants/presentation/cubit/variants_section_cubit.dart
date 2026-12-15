@@ -518,6 +518,13 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           fieldKey: row.key,
         ));
       }
+      if (!ProductSkuGenerator.isValidVariantSku(row.sku.trim())) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.variants,
+          messageKey: ProductVariantsKeys.invalidSku,
+          fieldKey: row.key,
+        ));
+      }
       if (!seen.add(row.sku.trim().toUpperCase())) {
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.variants,
@@ -574,6 +581,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     ])));
     _submittedRows = null;
     _publish();
+    _scope.events?.publish(const VariantsChanged());
   }
 
   VariantDraft _applyIdMaps(VariantDraft row, ProductDefinitionSaveResult result) {
@@ -606,15 +614,18 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     _scope.previewHub?.publish(VariantsPreviewSlice([
       for (final row in state.rows)
         {
-          if (row.id != null) 'id': row.id,
-          if (row.tempId != null) 'temp_id': row.tempId,
+          'key': row.key,
+          'id': row.id,
+          'temp_id': row.tempId,
+          'sku': row.sku,
+          'variant_name': row.variantName,
           'product_color_id': row.productColorId,
           'product_color_temp_id': row.productColorTempId,
+          'product_color_name': _colorForRow(row)?.name,
           'size_id': row.sizeId,
+          'size_name': _sizeFor(row.sizeId)?.name,
           'unit_id': row.unitId,
-          'variant_name': row.variantName,
-          'sku': row.sku,
-          'is_sku_manual': row.isSkuManual,
+          'unit_name': _unitFor(row.unitId)?.name,
           'is_active': row.isActive,
           'is_default': row.isDefault,
         },
@@ -625,6 +636,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       0,
       source: 'p7',
     ));
+  }
+
+  VariantUnitRecord? _unitFor(int? id) {
+    if (id == null) return null;
+    for (final unit in state.units) {
+      if (unit.id == id) return unit;
+    }
+    return null;
   }
 
   int? _asInt(Object? value) {
