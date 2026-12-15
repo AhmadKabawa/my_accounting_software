@@ -161,7 +161,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
             onComplete: widget.onGenerateInternalForEmpty,
             onShowList: () => setState(() => _showMatrix = false),
           ),
-        ]
+        ],
         if (showMatrix) ...[
           SizedBox(height: context.ui.spacing.sm),
           AppChipSelect<bool>(
