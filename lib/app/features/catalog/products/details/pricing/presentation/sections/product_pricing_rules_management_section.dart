@@ -127,7 +127,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                       children: [
                         if (rule.isSystem) const AppIcon(AppIcons.lock),
                         AppText.raw(rule.name, maxLines: 2),
-                        if (_appliesToProduct(rule, productId))
+                        if (pricingRuleAppliesToProduct(rule, productId, applicableRuleIds))
                           AppBadge(label: PricingRulesKeys.applies, tone: AppBadgeTone.success, size: AppBadgeSize.small),
                       ],
                     ),
