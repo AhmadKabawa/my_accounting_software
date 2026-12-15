@@ -19,6 +19,11 @@ void main() {
       kind: LookupFieldSpecs.category.kind,
       items: const [],
     );
+    final productPicker = LookupPickerCubit.fromItems(
+      kind: LookupFieldSpecs.product.kind,
+      items: const [],
+      selectedIds: const {7},
+    );
     final fields = CrudEditorFields(initialValues: {
       'name': '',
       'code': '',
@@ -68,8 +73,14 @@ void main() {
               onGlobalChanged: (_) {},
               targetTypes: const ['product', 'category'],
               onTargetTypesChanged: (_) {},
-              targetPickers: {'category': categoryPicker},
-              targetSpecs: {'category': LookupFieldSpecs.category},
+              targetPickers: {
+                'product': productPicker,
+                'category': categoryPicker,
+              },
+              targetSpecs: {
+                'product': LookupFieldSpecs.product,
+                'category': LookupFieldSpecs.category,
+              },
               methodByList: {1: 'markup', 2: 'margin'},
               costBasisByList: {1: 'last_purchase', 2: 'average'},
               setDialogState: (callback) => callback(),
@@ -96,5 +107,6 @@ void main() {
     expect(tester.takeException(), isNull);
     fields.dispose();
     await categoryPicker.close();
+    await productPicker.close();
   });
 }
