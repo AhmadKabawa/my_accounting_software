@@ -307,8 +307,6 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final sizeMatches = state.sizes.where((option) => option.id == state.selectedSizeId);
     final color = colorMatches.isEmpty ? null : colorMatches.first;
     final size = sizeMatches.isEmpty ? null : sizeMatches.first;
-    if (state.colors.isNotEmpty && color == null) return false;
-    if (state.sizes.isNotEmpty && size == null) return false;
     final colorId = color?.id;
     final colorTempId = colorId == null ? color?.tempId : null;
     final existing = state.rows.where((row) {
@@ -457,6 +455,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void updateVariantName(String rowKey, String value) {
     final row = _findRow(rowKey);
     if (row == null || _scope.readOnly) return;
+    final baseline = _findBaseline(rowKey);
+    if (row.isProtected && baseline?.variantName.trim().isNotEmpty == true) return;
     final trimmed = value.trim();
     final generated = _generateVariantName(_colorForRow(row), _sizeFor(row.sizeId));
     _replace(rowKey, row.copyWith(
