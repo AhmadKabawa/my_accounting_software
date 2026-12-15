@@ -29,11 +29,13 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
   }
 
   void _addVariant() {
+    if (!_canManageCatalog) return;
     final added = variants?.addSelectedVariant() ?? false;
     if (added) _openTab(SalesUnitsTab.variants);
   }
 
   Future<void> _generateInternalForSelected(BuildContext context) async {
+    if (!_canManageCatalog) return;
     final controller = scope.salesUnitsViewController;
     if (controller == null) return;
     final selectedIds = controller.state.selectedRowKeys
@@ -73,12 +75,13 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
       const Permission('costs.manage'),
     );
     final entries = <AppMenuEntry>[
-      AppMenuEntry(
-        label: SalesUnitsKeys.addNewVariant,
-        icon: AppIcons.add,
-        onSelected: _addVariant,
-        enabled: variants != null,
-      ),
+      if (_canManageCatalog)
+        AppMenuEntry(
+          label: SalesUnitsKeys.addNewVariant,
+          icon: AppIcons.add,
+          onSelected: _addVariant,
+          enabled: variants != null,
+        ),
       if (_canManageCatalog || canManagePricing)
         AppMenuEntry(
           label: SalesUnitsKeys.tabPrice,
@@ -111,7 +114,7 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
     return AppSplitButton(
       labelKey: SalesUnitsKeys.addNewVariant,
       icon: AppIcons.add,
-      onPressed: variants == null ? null : _addVariant,
+      onPressed: !_canManageCatalog || variants == null ? null : _addVariant,
       entries: entries,
       menuTooltipKey: SalesUnitsKeys.addMenuTooltip,
     );
