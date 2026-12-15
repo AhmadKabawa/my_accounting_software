@@ -149,7 +149,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
   final bool _canManage;
   final Set<int> _skippedVariantIds = {};
   static const int maxQueuedScans = 20;
-  final Queue<ScanEvent> _pendingScans = Queue<ScanEvent>();
+  final Queue<String> _pendingScans = Queue<String>();
   Future<void>? _drainFuture;
 
   String? get currentVariantSku {
@@ -196,9 +196,10 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
   void clearOutcome() => emit(state.copyWith(clearOutcome: true));
 
   Future<void> submit(ScanEvent event) async {
-    if (isClosed || event.value.trim().isEmpty) return;
+    final value = BarcodeFormat.normalize(event.value);
+    if (isClosed || value.isEmpty) return;
     if (_pendingScans.length >= maxQueuedScans) return;
-    _pendingScans.addLast(event);
+    _pendingScans.addLast(value);
     await _ensureScansDraining();
   }
 
@@ -221,8 +222,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
 
   Future<void> _drainScans() async {
     while (!isClosed && _pendingScans.isNotEmpty) {
-      final event = _pendingScans.removeFirst();
-      final value = event.value.trim();
+      final value = _pendingScans.removeFirst();
       if (state.mode == BarcodeScanMode.add) {
         _assign(value);
         continue;
@@ -275,19 +275,20 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
       emit(state.copyWith(outcome: const BarcodeScanSessionDone()));
       return;
     }
-    final type = BarcodeFormat.detectType(value);
-    if (!BarcodeFormat.hasValidCheckDigit(value, barcodeType: type)) {
+    final normalized = BarcodeFormat.normalize(value);
+    final type = BarcodeFormat.detectType(normalized);
+    if (!BarcodeFormat.hasValidCheckDigit(normalized, barcodeType: type)) {
       emit(state.copyWith(outcome: const BarcodeInvalidCheckDigit()));
       return;
     }
-    if (_section.entries.any((entry) => entry.barcode == value)) {
+    if (_section.entries.any((entry) => entry.barcode == normalized)) {
       emit(state.copyWith(outcome: const BarcodeDuplicate()));
       return;
     }
     final hadInvalidFactoryDraft = _section.hasInvalidFactoryDraft;
     final added = _section.addFactoryBarcode(
       variantId: variantId,
-      barcode: value,
+      barcode: normalized,
       barcodeType: type,
       isPrimary: true,
     );
@@ -304,7 +305,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
       clearCurrentVariant: next == null,
       outcome: next == null
           ? const BarcodeScanSessionDone()
-          : BarcodeAssigned(variantId, value),
+          : BarcodeAssigned(variantId, normalized),
     ));
   }
 

@@ -107,7 +107,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     final inactiveVariants = section.variants
         .where((variant) => !variant.isActive)
         .toList(growable: false);
-    final matrixAvailable = BarcodeMatrixBinding.supports(activeVariants);
+    const matrixAvailable = false;
     final controller = widget.salesUnitsController;
     final selectionMode = controller?.state.selectionMode ?? false;
     final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};

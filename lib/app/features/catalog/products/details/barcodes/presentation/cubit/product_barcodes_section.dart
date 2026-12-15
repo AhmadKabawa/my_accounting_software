@@ -26,22 +26,33 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
       BarcodesPreviewSlice([
         for (final entry in entries)
           {
-            'variant_id': entry.variantId,
-            'barcode': entry.barcode,
+            'key': entry.id != null ? 'id:${entry.id}' : 'temp:${entry.tempId}',
+            'id': entry.id,
+            'temp_id': entry.tempId,
+            'variant_ref': 'id:${entry.variantId}',
+            'barcode': entry.generateInternal ? null : entry.barcode,
             'barcode_type': entry.barcodeType,
             'source': entry.source,
             'is_primary': entry.isPrimary,
             'is_active': entry.isActive,
+            'pending_generation': entry.generateInternal,
           },
       ]),
     );
-    final issues = validate();
-    final complete = !loading && !failed && issues.isEmpty;
+    final activeVariants = variants.where((variant) => variant.isActive);
+    final hasActiveVariants = activeVariants.isNotEmpty;
+    final allHaveActiveBarcode = hasActiveVariants && activeVariants.every(
+      (variant) => entries.any(
+        (entry) => entry.variantId == variant.id &&
+            entry.isActive &&
+            (entry.generateInternal || entry.barcode.trim().isNotEmpty),
+      ),
+    );
     _previewHub?.publish(
       StepStatusSlice(
         6,
-        complete,
-        complete ? 0 : issues.isEmpty ? 1 : issues.length,
+        !loading && !failed && allHaveActiveBarcode,
+        0,
         source: 'p8',
       ),
     );
@@ -58,7 +69,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
 
   @override
   List<ProductDetailsBarcode> get activeBarcodes => [
-    for (final entry in entries.where((item) => item.isActive))
+    for (final entry in entries.where((item) => item.isActive && !item.generateInternal && item.barcode.trim().isNotEmpty))
       ProductDetailsBarcode(
         variantId: entry.variantId,
         barcode: entry.barcode,

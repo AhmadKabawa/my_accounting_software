@@ -34,12 +34,15 @@ class ProductBarcodeEntry {
   final int? id;
   final String? tempId;
   final int variantId;
+  String get variantRef => 'id:$variantId';
   final String barcode;
   final String barcodeType;
   final String source;
   final bool isPrimary;
   final bool isActive;
   final bool generateInternal;
+  String get key => id != null ? 'id:$id' : 'temp:$tempId';
+  String get variantRef => 'id:$variantId';
 
   ProductBarcodeEntry copyWith({
     int? id,
