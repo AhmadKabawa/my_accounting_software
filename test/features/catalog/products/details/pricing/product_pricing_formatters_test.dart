@@ -32,14 +32,8 @@ void main() {
       direction: TextDirection.ltr,
       home: Builder(builder: (context) {
         const base = ProductPricingCurrency(
-          id: 1,
-          label: 'US Dollar',
-          code: 'USD',
-          isActive: true,
-          symbol: r'$',
-          decimalPlaces: 2,
-          roundingIncrement: '0.01',
-          roundingMethod: 'HALF_UP',
+          id: 1, label: 'US Dollar', code: 'USD', isActive: true, symbol: r'$',
+          decimalPlaces: 2, roundingIncrement: '0.01', roundingMethod: 'HALF_UP',
           isBase: true,
         );
         converted = ProductPricingFormatters.formatBaseCurrencyApproximation(
@@ -56,7 +50,6 @@ void main() {
     expect(unavailable, 'No exchange rate');
   });
 
-
   testWidgets('base-currency price remains approximate without requiring an exchange rate', (tester) async {
     useTranslations(const Locale('en'));
     late String formatted;
@@ -64,37 +57,9 @@ void main() {
       direction: TextDirection.ltr,
       home: Builder(builder: (context) {
         const base = ProductPricingCurrency(
-          id: 1, label: 'US Dollar', code: 'USD', isActive: true, symbol: r'
-    expect(ProductPricingFormatters.compareManualToRule('120', '100'), RulePriceComparison.manualHigher);
-    expect(ProductPricingFormatters.compareManualToRule('80', '100'), RulePriceComparison.manualLower);
-    expect(ProductPricingFormatters.compareManualToRule('100.00', '100'), RulePriceComparison.matches);
-    expect(ProductPricingFormatters.compareManualToRule(null, '100'), RulePriceComparison.unavailable);
-  });
-
-  testWidgets('difference formatter includes absolute and relative difference', (tester) async {
-    useTranslations(const Locale('en'));
-    late String formatted;
-    await tester.pumpWidget(buildTestApp(
-      direction: TextDirection.ltr,
-      home: Builder(builder: (context) {
-        formatted = ProductPricingFormatters.formatRuleDifference(
-          context, '120', '100',
-          const ProductPricingPriceList(
-            id: 1, name: 'Retail', currencyId: 1, currencyCode: 'USD',
-            currencyName: 'US Dollar', priceType: 'retail',
-            isDefault: true, isActive: true,
-          ),
-          2, 'HALF_UP', '0.01',
-        );
-        return const SizedBox.shrink();
-      }),
-    ));
-    expect(formatted, contains('20.0%'));
-    expect(formatted, contains('+'));
-  });
-}
-,
-          decimalPlaces: 2, roundingIncrement: '0.01', roundingMethod: 'HALF_UP', isBase: true,
+          id: 1, label: 'US Dollar', code: 'USD', isActive: true, symbol: r'$',
+          decimalPlaces: 2, roundingIncrement: '0.01', roundingMethod: 'HALF_UP',
+          isBase: true,
         );
         formatted = ProductPricingFormatters.formatBaseCurrencyApproximation(
           context, '10.00', base, null, true, isAlreadyBaseCurrency: true,
@@ -106,7 +71,6 @@ void main() {
     expect(formatted, contains('10.00'));
     expect(formatted, isNot(contains('No exchange rate')));
   });
-
 
   testWidgets('base-currency approximation does not require currency metadata', (tester) async {
     useTranslations(const Locale('en'));
