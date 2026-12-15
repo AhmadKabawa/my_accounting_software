@@ -9,6 +9,8 @@ class PricingRulesRemoteDataSourceImpl implements PricingRulesRemoteDataSource {
 
   final IApiClient _apiClient;
 
+  static const int _maxRulesPerLoad = 500;
+
   @override
   Future<ApiResult<List<PricingRule>>> list() => _apiClient.post<List<PricingRule>>(
     PricingRulesEndpoints.listDetails,
@@ -16,10 +18,11 @@ class PricingRulesRemoteDataSourceImpl implements PricingRulesRemoteDataSource {
       'p_status': null,
       'p_price_list_id': null,
       'p_search': null,
-      'p_limit': 500,
+      'p_limit': _maxRulesPerLoad,
       'p_offset': 0,
     },
     fromJsonList: (rows) => rows.map(_parseDetail).toList(growable: false),
+    requiresAuth: true,
   );
 
   @override
@@ -27,6 +30,7 @@ class PricingRulesRemoteDataSourceImpl implements PricingRulesRemoteDataSource {
     PricingRulesEndpoints.detail,
     data: {'p_rule_id': id},
     fromJson: _parseDetail,
+    requiresAuth: true,
   );
 
   @override
@@ -34,6 +38,7 @@ class PricingRulesRemoteDataSourceImpl implements PricingRulesRemoteDataSource {
     PricingRulesEndpoints.save,
     data: {'p_rule': _draftPayload(draft)},
     fromJson: _parseDetail,
+    requiresAuth: true,
   );
 
   @override
@@ -41,6 +46,7 @@ class PricingRulesRemoteDataSourceImpl implements PricingRulesRemoteDataSource {
     PricingRulesEndpoints.setStatus,
     data: {'p_rule_id': id, 'p_status': status},
     fromJson: _parseDetail,
+    requiresAuth: true,
   );
 
   @override
@@ -49,6 +55,7 @@ class PricingRulesRemoteDataSourceImpl implements PricingRulesRemoteDataSource {
         PricingRulesEndpoints.delete,
         data: {'p_rule_id': id},
         fromJson: (json) => json,
+        requiresAuth: true,
       );
 
   static Map<String, dynamic> _draftPayload(PricingRuleDraft draft) => {
