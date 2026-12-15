@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand_list_query.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
 
@@ -72,14 +73,20 @@ class BrandsFilterBar extends StatelessWidget {
     BrandListQuery query, {
     required ValueChanged<BrandStatusFilter> onStatusChanged,
   }) => [
-    SearchableDropdown<BrandStatusFilter>(
-      options: const [BrandStatusFilter.active, BrandStatusFilter.inactive],
-      labelKey: BrandsKeys.status,
-      optionLabel: (value) => statusLabel(value).tr(context: context),
-      value: query.status == BrandStatusFilter.all ? null : query.status,
-      allOptionLabel: BrandsKeys.allStatuses,
-      mode: SearchableDropdownMode.panel,
-      onChanged: (value) => onStatusChanged(value ?? BrandStatusFilter.all),
+    CoreEntityPickerField<BrandStatusFilter>(
+      label: BrandsKeys.status.tr(context: context),
+      clearable: false,
+      options: [
+        for (final value in BrandStatusFilter.values)
+          AppEntityOption(
+            value: value,
+            label: statusLabel(value).tr(context: context),
+          ),
+      ],
+      selected: [query.status],
+      onChanged: (values) {
+        if (values.isNotEmpty) onStatusChanged(values.first);
+      },
     ),
   ];
 
