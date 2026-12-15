@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_fields.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_editor_form.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
@@ -77,7 +78,12 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('الاسم'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is AppTextField && identical(widget.controller, fields['name']),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('فئة'), findsOneWidget);
     expect(find.text('منتج'), findsOneWidget);
     expect(find.text('مفرق'), findsOneWidget);
