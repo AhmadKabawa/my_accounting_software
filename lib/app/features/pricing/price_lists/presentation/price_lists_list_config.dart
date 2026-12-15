@@ -75,6 +75,7 @@ get priceListsListConfig => CrudListConfig(
     activate: (cubit, row) => cubit.setActive(row, true),
     deactivate: (cubit, row) => cubit.setActive(row, false),
     isActive: (row) => row.isActive,
+    canEdit: (row) => row.mergedIntoId == null,
     labels: const CrudLabels(
       edit: PricingKeys.edit, duplicate: PricingKeys.duplicateList, activate: PricingKeys.activate, deactivate: PricingKeys.deactivate,
       deactivateConfirmationTitle: PricingKeys.deactivateTitle,
