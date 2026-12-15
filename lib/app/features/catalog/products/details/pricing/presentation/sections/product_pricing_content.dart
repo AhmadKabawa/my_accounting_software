@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_bulk_actions.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';

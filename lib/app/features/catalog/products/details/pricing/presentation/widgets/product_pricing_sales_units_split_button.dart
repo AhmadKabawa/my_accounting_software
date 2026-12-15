@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
@@ -12,8 +11,6 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_price_filters.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/product_details_sales_tabs_mapper.dart';
 
 class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
   const ProductPricingSalesUnitsSplitButton({
@@ -23,6 +20,7 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
     required this.canManage,
     required this.canViewCatalog,
     required this.canManageCosts,
+    this.onPrintPriceCards,
   });
 
   final ProductDetailsScope scope;
@@ -30,46 +28,13 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
   final bool canManage;
   final bool canViewCatalog;
   final bool canManageCosts;
+  final VoidCallback? onPrintPriceCards;
 
   Set<int> get _selectedIds => scope.salesUnitsViewController?.state.selectedRowKeys
       .where((key) => key.startsWith('id:'))
       .map((key) => int.tryParse(key.substring(3)))
       .whereType<int>()
       .toSet() ?? const {};
-
-  void _openTab(SalesUnitsTab tab) {
-    scope.navigateTo(ProductDetailsSalesTabsMapper.locationForTab(tab));
-  }
-
-  Future<void> _generateInternal(BuildContext context) async {
-    final manager = scope.barcodeManager;
-    if (manager == null) return;
-    if (!manager.isDirty) await manager.load();
-    if (!context.mounted) return;
-    final selected = _selectedIds;
-    final candidates = selected.isNotEmpty
-        ? selected
-        : state.variants
-            .where((row) => row.isActive)
-            .map((row) => row.variantId)
-            .toSet();
-    final targets = candidates
-        .where((id) => !manager.hasActivePrimary(id))
-        .toSet();
-    if (targets.isEmpty) return;
-    final confirmed = await showConfirmDialog(
-      context,
-      titleKey: SalesUnitsKeys.confirmBulkBarcodeTitle,
-      messageKey: SalesUnitsKeys.confirmBulkBarcodeMessage,
-      messageArgs: {'count': targets.length.toString()},
-      severity: ConfirmDialogSeverity.warning,
-      impactKeys: [SalesUnitsKeys.confirmBulkBarcodeImpact],
-    );
-    if (!confirmed || !context.mounted) return;
-    for (final id in targets) {
-      manager.useInternalAsPrimary(id);
-    }
-  }
 
   Future<void> _completePrices(BuildContext context, List<int> ids) async {
     final list = state.selectedPriceList;
@@ -108,35 +73,15 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
         .map((row) => row.variantId)
         .toList(growable: false);
     final canManagePricing = canManage && !scope.readOnly;
-    final canManageCatalog =
-        canViewCatalog && scope.canManage && !scope.readOnly;
     final canManageCostActions = canManageCosts && !scope.readOnly;
     final entries = <AppMenuEntry>[
-      if (canManageCatalog)
-        AppMenuEntry(
-          label: SalesUnitsKeys.addNewVariant,
-          icon: AppIcons.add,
-          onSelected: () => _openTab(SalesUnitsTab.variants),
-        ),
       if (canManagePricing)
         AppMenuEntry(
-          label: ProductPricingKeys.newPricing,
+          label: SalesUnitsKeys.completePrices,
           icon: AppIcons.sale,
           onSelected: () {},
-          onSelectedAsync: () => showProductPricingComposer(context),
-        ),
-      if (canManageCatalog)
-        AppMenuEntry(
-          label: SalesUnitsKeys.scanFactoryBarcode,
-          icon: AppIcons.scan,
-          onSelected: () => _openTab(SalesUnitsTab.barcode),
-        ),
-      if (canManageCatalog)
-        AppMenuEntry(
-          label: SalesUnitsKeys.generateInternalBarcode,
-          icon: AppIcons.check,
-          onSelected: () {},
-          onSelectedAsync: () => _generateInternal(context),
+          onSelectedAsync: () => _completePrices(context, missingIds),
+          enabled: missingIds.isNotEmpty,
         ),
       if (canManageCostActions)
         AppMenuEntry(
@@ -146,17 +91,21 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
           onSelectedAsync: () => _addMarketCost(context),
           enabled: state.currenciesById.isNotEmpty,
         ),
+      if (onPrintPriceCards != null)
+        AppMenuEntry(
+          label: ProductPricingKeys.priceCards,
+          icon: AppIcons.image,
+          onSelected: onPrintPriceCards!,
+        ),
     ];
-    final label = SalesUnitsKeys.completePricesCount.tr(
-      context: context,
-      namedArgs: {'count': missingIds.length.toString()},
-    );
-    return AppSplitButton.raw(
-      label,
+    return AppSplitButton(
+      labelKey: ProductPricingKeys.newPricing,
       icon: AppIcons.sale,
-      onPressed: !canManagePricing || missingIds.isEmpty
+      onPressed: !canManagePricing || state.saving || state.variants.isEmpty
           ? null
-          : () => _completePrices(context, missingIds),
+          : () {
+              showProductPricingComposer(context);
+            },
       entries: entries,
       menuTooltipKey: SalesUnitsKeys.addMenuTooltip,
     );

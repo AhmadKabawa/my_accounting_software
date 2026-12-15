@@ -70,14 +70,6 @@ static List<FilterBarFilter> activeFilters(
       }
       break;
     case SalesUnitsTab.price:
-      if (query.priceListId != null) {
-        filters.add(FilterBarFilter(
-          id: 'priceList',
-          label: SalesUnitsKeys.filterPriceList,
-          value: query.priceListId.toString(),
-          onRemove: () => controller.setPriceListFilter(null),
-        ));
-      }
       if (query.priceSource != SalesUnitsPriceSourceFilter.all) {
         filters.add(FilterBarFilter(
           id: 'priceSource',

@@ -34,7 +34,7 @@ class BarcodeBulkActionBar extends StatelessWidget {
     hiddenSelectedCount: selectedKeys.difference(
       visibleVariants.map((variant) => 'id:${variant.id}').toSet(),
     ).length,
-    onClear: () => controller.setSelectedRowKeys(const {}),
+    onClear: controller.clearSelection,
     pageSelectionState: selectableVariants.isNotEmpty && selectableVariants
             .every((variant) => selectedIds.contains(variant.id))
         ? PageSelectionState.all

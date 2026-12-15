@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 
 class BarcodeVariantCards extends StatelessWidget {
   const BarcodeVariantCards({
@@ -54,18 +51,10 @@ class BarcodeVariantCards extends StatelessWidget {
       for (final variant in variants) ...[
         if (selectionMode)
           Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: AppIconButton(
-              selectedVariantIds.contains(variant.id)
-                  ? AppIcons.check
-                  : AppIcons.checklist,
-              tooltipKey: selectedVariantIds.contains(variant.id)
-                  ? SalesUnitsKeys.finishSelection
-                  : SalesUnitsKeys.selectRows,
-              variant: selectedVariantIds.contains(variant.id)
-                  ? AppButtonVariant.secondary
-                  : AppButtonVariant.text,
-              onPressed: () => onSelectionChanged?.call(variant.id),
+            alignment: AlignmentDirectional.centerStart,
+            child: Checkbox(
+              value: selectedVariantIds.contains(variant.id),
+              onChanged: (_) => onSelectionChanged?.call(variant.id),
             ),
           ),
           SizedBox(height: context.ui.spacing.xs),

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,16 +47,15 @@ class _DirectProductTargetButtonState extends State<_DirectProductTargetButton> 
           }
           return;
         }
-        final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-          content: Text(ProductPricingKeys.directTargetConfirm.tr(context: dialogContext)),
-          actions: [
-            AppButton(ProductPricingKeys.cancel, variant: AppButtonVariant.secondary,
-              onPressed: () => Navigator.of(dialogContext).pop(false)),
-            AppButton(ProductPricingKeys.directTargetRemove, variant: AppButtonVariant.danger,
-              onPressed: () => Navigator.of(dialogContext).pop(true)),
-          ],
-        ));
-        if (confirmed != true || !mounted) return;
+        final confirmed = await showConfirmDialog(
+          context,
+          titleKey: ProductPricingKeys.directTargetRemove,
+          messageKey: ProductPricingKeys.directTargetConfirm,
+          severity: ConfirmDialogSeverity.warning,
+          confirmLabelKey: ProductPricingKeys.directTargetRemove,
+          cancelLabelKey: ProductPricingKeys.cancel,
+        );
+        if (!confirmed || !mounted) return;
       }
       final result = widget.hasDirectTarget
           ? await actions.removeRuleTarget(widget.ruleId, 'product', widget.productId)

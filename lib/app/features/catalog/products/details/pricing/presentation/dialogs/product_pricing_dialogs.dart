@@ -1,9 +1,10 @@
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -184,13 +185,30 @@ class _ProductPriceFormState extends State<_ProductPriceForm> {
             },
           ),
         ),
-        const AppText(ProductPricingKeys.currency),
-        AppChipSelect<int>(
-          multiple: false,
-          options: [for (final currency in widget.currencies) AppChipOption(value: currency.id, label: '${currency.label} (${currency.code})')],
-          selected: _currencyId == null ? const {} : {_currencyId!},
-          onChanged: (values) { if (values.isNotEmpty) setState(() { _currencyId = values.first; _error = null; }); },
+        SizedBox(height: context.ui.spacing.md),
+        SearchableDropdown<int>(
+          options: [for (final currency in widget.currencies) currency.id],
+          labelKey: ProductPricingKeys.currency,
+          optionLabel: (id) {
+            final currency = widget.currencies.firstWhere(
+              (item) => item.id == id,
+            );
+            return '${currency.label} (${currency.code})';
+          },
+          value: _currencyId,
+          mode: SearchableDropdownMode.panel,
+          clearable: false,
+          showAllOption: false,
+          onChanged: (value) {
+            if (value != null) {
+              setState(() {
+                _currencyId = value;
+                _error = null;
+              });
+            }
+          },
         ),
+        SizedBox(height: context.ui.spacing.md),
         if (_currencyId != null && _currencyId != widget.baseCurrencyId)
           const InlineBanner(messageKey: ProductPricingKeys.fixedNonBaseWarning, variant: InlineBannerVariant.warning),
         AppTextField(

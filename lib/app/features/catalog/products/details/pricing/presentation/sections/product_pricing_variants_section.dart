@@ -29,7 +29,6 @@ class ProductPricingVariantsSection extends StatelessWidget {
     this.showCostsOnly = false,
     this.salesUnitsController,
     this.scope,
-    this.showMissingPriceButton = true,
   });
 
   final ProductPricingState state;
@@ -40,7 +39,6 @@ class ProductPricingVariantsSection extends StatelessWidget {
   final bool showCostsOnly;
   final SalesUnitsViewController? salesUnitsController;
   final ProductDetailsScope? scope;
-  final bool showMissingPriceButton;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +68,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
       children: [
         const AppText(ProductPricingKeys.variants, type: AppTextType.titleMedium),
         SizedBox(height: context.ui.spacing.sm),
-        if (!showCostsOnly && showMissingPriceButton)
+        if (!showCostsOnly)
           AppButton(
           state.showMissingPriceOnly
               ? ProductPricingKeys.clearMissingPriceFilter
@@ -113,7 +111,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
                 }
               : null,
           rowActionsBuilder: canManage || canManageCosts
-              ? (context, row) => _rowActions(context, row, rows)
+              ? (context, row) => rowActions(context, row, rows)
               : null,
           cardBuilder: (context, row) => cells.compactCard(
             context, row, rules[row.variantId], list,
@@ -156,7 +154,8 @@ class ProductPricingVariantsSection extends StatelessWidget {
     scope: scope,
   );
 
-  Widget _rowActions(
+  /// Also used by the comparison table, which is the main price table.
+  Widget rowActions(
     BuildContext context,
     ProductVariantPricing row,
     List<ProductVariantPricing> rows,

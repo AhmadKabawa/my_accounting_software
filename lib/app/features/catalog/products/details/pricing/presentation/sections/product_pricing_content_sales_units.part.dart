@@ -92,6 +92,25 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
     final gap = SizedBox(height: context.ui.spacing.md);
     final rulesUnavailable =
         state.rulePricingUnavailable || state.applicableRulesUnavailable;
+    final cubit = context.read<ProductPricingCubit>();
+    final controller = widget.scope.salesUnitsViewController;
+    final selectionMode = controller?.state.selectionMode ?? false;
+    final selectedIds = controller?.state.selectedRowKeys
+        .where((key) => key.startsWith('id:'))
+        .map((key) => int.tryParse(key.substring(3)))
+        .whereType<int>()
+        .toSet();
+    final canEditPrices = canManage && !state.showBaseCurrencyPrices;
+    final priceList = state.selectedPriceList;
+    final rowActions = priceList == null
+        ? null
+        : ProductPricingVariantsSection(
+            state: state,
+            canManage: canEditPrices,
+            canViewCosts: false,
+            canManageCosts: false,
+            modelPrice: modelPrice,
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -102,6 +121,71 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
           ),
           gap,
         ],
+        if (canManage || canViewCatalog || canManageCosts) ...[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ProductPricingSalesUnitsSplitButton(
+              scope: widget.scope,
+              state: state,
+              canManage: canManage,
+              canViewCatalog: canViewCatalog,
+              canManageCosts: canManageCosts,
+              onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
+                  ? () => PricingPriceCardsPrintAction.show(
+                      context,
+                      scope: widget.scope,
+                      state: state,
+                    )
+                  : null,
+            ),
+          ),
+          gap,
+        ],
+        ProductPricingHeader(
+          state: state,
+          onPriceListChanged: (list) {
+            unawaited(cubit.selectPriceList(list));
+            controller?.setPriceListFilter(list.id);
+          },
+          priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
+        ),
+        gap,
+        if (selectionMode && priceList != null) ...[
+          ProductPricingVariantsBulkActions(
+            state: state,
+            cubit: cubit,
+            rows: state.variants,
+            allRows: cubit.state.variants,
+            list: priceList,
+            selectedIds: selectedIds ?? const {},
+            controller: controller,
+            scope: widget.scope,
+          ),
+          gap,
+        ],
+        ProductPricingOverviewSection(
+          state: state,
+          canManage: canManage,
+          canViewCosts: canViewCosts,
+          showLocalFilters: controller == null,
+          selectedIds: selectedIds,
+          onSelectionChanged: controller == null || !selectionMode
+              ? null
+              : (ids) {
+                  cubit.setSelectedVariantIds(ids);
+                  controller.setSelectedRowKeys({
+                    ...controller.state.selectedRowKeys.where(
+                      (key) => !key.startsWith('id:'),
+                    ),
+                    ...ids.map((id) => 'id:$id'),
+                  });
+                },
+          rowActionsBuilder: rowActions == null || !canEditPrices
+              ? null
+              : (context, row) =>
+                    rowActions.rowActions(context, row, state.variants),
+        ),
+        gap,
         ProductPricingSuccessBanner(state: state),
         AppText(
           SalesUnitsKeys.immediateSaveNotice,
@@ -134,24 +218,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
             messageKey: ProductPricingKeys.missingRateWarning,
             variant: InlineBannerVariant.warning,
           ),
-        if (canManage || canViewCatalog || canManageCosts) ...[
-          ProductPricingSalesUnitsSplitButton(
-            scope: widget.scope,
-            state: state,
-            canManage: canManage,
-            canViewCatalog: canViewCatalog,
-            canManageCosts: canManageCosts,
-          ),
-          gap,
-        ],
         ProductPricingSummary(state: state, canViewCosts: canViewCosts),
-        gap,
-        ProductPricingOverviewSection(
-          state: state,
-          canManage: canManage,
-          canViewCosts: canViewCosts,
-          showLocalFilters: widget.scope.salesUnitsViewController == null,
-        ),
         gap,
         AppCollapsible(
           header: const AppText(
@@ -161,24 +228,6 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ProductPricingHeader(
-                state: state,
-                onPriceListChanged: (list) {
-                  unawaited(context.read<ProductPricingCubit>().selectPriceList(list));
-                  widget.scope.salesUnitsViewController?.setPriceListFilter(
-                    list.id,
-                  );
-                },
-                onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
-                    ? () => PricingPriceCardsPrintAction.show(
-                          context,
-                          scope: widget.scope,
-                          state: state,
-                        )
-                    : null,
-                priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
-              ),
-              gap,
               if (state.showBaseCurrencyPrices)
                 const InlineBanner(
                   messageKey: ProductPricingKeys.baseCurrencyReadOnly,
@@ -187,16 +236,6 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
               ProductPricingMatrixSection(
                 state: state,
                 canManage: canManage && !state.showBaseCurrencyPrices,
-              ),
-              gap,
-              ProductPricingVariantsSection(
-                state: state,
-                canManage: canManage && !state.showBaseCurrencyPrices,
-                canViewCosts: false,
-                canManageCosts: false,
-                modelPrice: modelPrice,
-                showMissingPriceButton:
-                    widget.scope.salesUnitsViewController == null,
               ),
               gap,
               if (rulesUnavailable)

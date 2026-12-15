@@ -85,6 +85,7 @@ enum SalesUnitsKeys implements AppKey {
   sortPrice(ar: 'السعر', en: 'Price'),
   sortMargin(ar: 'الهامش', en: 'Margin'),
   sortCost(ar: 'التكلفة', en: 'Cost'),
+  completePrices(ar: 'إكمال الأسعار الناقصة', en: 'Complete missing prices'),
   completePricesCount(
     ar: 'إكمال الأسعار ({count})',
     en: 'Complete prices ({count})',

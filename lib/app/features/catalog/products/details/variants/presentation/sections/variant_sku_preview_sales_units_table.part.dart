@@ -19,13 +19,13 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (selectionEnabled && selectedIds.isNotEmpty) ...[
+        if (selectionEnabled) ...[
           BulkActionBar(
             selectedCount: selectedIds.length,
             hiddenSelectedCount: selectedKeys.difference(
               rows.map((row) => row.key).toSet(),
             ).length,
-            onClear: () => controller?.setSelectedRowKeys(const {}),
+            onClear: () => controller?.clearSelection(),
             actions: [
               BulkAction(
                 labelKey: SalesUnitsKeys.bulkActivate,

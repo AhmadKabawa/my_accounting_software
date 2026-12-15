@@ -28,6 +28,9 @@ class ProductPricingOverviewSection extends StatefulWidget {
     this.unified = false,
     this.barcodes,
     this.showLocalFilters = true,
+    this.selectedIds,
+    this.onSelectionChanged,
+    this.rowActionsBuilder,
   });
 
   final ProductPricingState state;
@@ -40,8 +43,15 @@ class ProductPricingOverviewSection extends StatefulWidget {
   /// Active barcodes by variant id; null while unknown.
   final Map<int, List<String>>? barcodes;
 
-  /// False when a shared toolbar already searches and filters the rows.
+  /// False when a shared toolbar and page action already exist.
   final bool showLocalFilters;
+
+  /// Owned by the shared toolbar when [showLocalFilters] is false; a null
+  /// [onSelectionChanged] then hides the checkboxes.
+  final Set<int>? selectedIds;
+  final ValueChanged<Set<int>>? onSelectionChanged;
+  final Widget Function(BuildContext context, ProductVariantPricing row)?
+  rowActionsBuilder;
 
   @override
   State<ProductPricingOverviewSection> createState() => _OverviewState();
@@ -89,8 +99,13 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppText(ProductPricingKeys.overview, type: AppTextType.titleMedium),
-        gap,
+        if (widget.showLocalFilters) ...[
+          const AppText(
+            ProductPricingKeys.overview,
+            type: AppTextType.titleMedium,
+          ),
+          gap,
+        ],
         if (widget.unified) ...[
           AppChipSelect<String>(
             multiple: false,
@@ -108,7 +123,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
           ),
           gap,
         ],
-        if (widget.canManage && _view == 'price') ...[
+        if (widget.showLocalFilters && widget.canManage && _view == 'price') ...[
           AppButton(
             ProductPricingKeys.newPricing,
             onPressed: state.saving || state.variants.isEmpty
@@ -190,10 +205,17 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
           rows: rows,
           rowId: (row) => row.variantId,
           loading: state.loading,
-          selectedIds: state.selectedVariantIds.map<Object>((id) => id).toSet(),
-          onSelectionChanged: widget.canManage || widget.unified
+          selectedIds: (widget.selectedIds ?? state.selectedVariantIds)
+              .map<Object>((id) => id)
+              .toSet(),
+          onSelectionChanged: !widget.showLocalFilters
+              ? (widget.onSelectionChanged == null
+                    ? null
+                    : (ids) => widget.onSelectionChanged!(ids.cast<int>()))
+              : widget.canManage || widget.unified
               ? (ids) => cubit.setSelectedVariantIds(ids.cast<int>())
               : null,
+          rowActionsBuilder: widget.rowActionsBuilder,
           emptyState: const AppEmptyState(
             icon: AppIcons.products,
             titleKey: ProductPricingKeys.noVariants,

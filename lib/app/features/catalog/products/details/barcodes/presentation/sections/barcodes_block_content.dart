@@ -130,7 +130,20 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (selectionMode && selectedIds.isNotEmpty && !widget.readOnly) ...[
+        if (widget.scope != null) ...[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: BarcodeSalesUnitsSplitButton(
+              scope: widget.scope!,
+              section: section,
+              readOnly: widget.readOnly,
+              onComplete: widget.onGenerateInternalForEmpty,
+              onShowList: () => setState(() => _showMatrix = false),
+            ),
+          ),
+          SizedBox(height: context.ui.spacing.md),
+        ],
+        if (selectionMode && !widget.readOnly) ...[
           BarcodeBulkActionBar(
             section: section,
             controller: controller!,
@@ -157,16 +170,6 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           type: AppTextType.bodySmall,
           color: context.ui.theme.colors.onSurfaceVariant,
         ),
-        if (widget.scope != null) ...[
-          SizedBox(height: context.ui.spacing.sm),
-          BarcodeSalesUnitsSplitButton(
-            scope: widget.scope!,
-            section: section,
-            readOnly: widget.readOnly,
-            onComplete: widget.onGenerateInternalForEmpty,
-            onShowList: () => setState(() => _showMatrix = false),
-          ),
-        ],
         if (showMatrix) ...[
           SizedBox(height: context.ui.spacing.sm),
           AppChipSelect<bool>(
