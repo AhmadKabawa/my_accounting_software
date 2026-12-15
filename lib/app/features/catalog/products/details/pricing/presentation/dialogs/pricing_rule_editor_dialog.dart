@@ -27,23 +27,21 @@ Future<void> showPricingRuleEditor(
   if (rule?.isSystem == true) return;
   final cubit = sl<PricingRuleEditorCubit>();
   final rulesCubit = context.read<PricingRulesCubit>();
-  final initialTargetType = rule?.targets.firstOrNull?.targetType ?? 'product';
-  final targetIds = rule?.targets
-      .where((target) => target.targetType == initialTargetType)
-      .map((target) => target.targetId)
-      .toList() ?? [productId];
-  final targetNames = rule?.targets
-      .where((target) => target.targetType == initialTargetType)
-      .map((target) => target.targetName)
-      .toList() ?? [''];
+  final initialTargetTypes = rule == null || rule.targets.isEmpty
+      ? <String>{'product'}
+      : rule.targets.map((target) => target.targetType).toSet();
   final initialValues = <String, String>{
     'name': duplicate ? '${rule?.name ?? ''}${PricingRulesKeys.copySuffix.tr(context: context)}' : rule?.name ?? '',
     'code': duplicate ? '' : rule?.code ?? '',
     'priority': (rule?.priority ?? 0).toString(),
     'notes': rule?.notes ?? '',
-    'targetIds': targetIds.join(','),
-    'targetNames': targetNames.join(','),
   };
+  for (final type in initialTargetTypes) {
+    final targets = rule?.targets.where((target) => target.targetType == type).toList() ??
+        (type == 'product' ? [PricingRuleTarget(targetType: type, targetId: productId, targetName: '')] : <PricingRuleTarget>[]);
+    initialValues['targetIds_$type'] = targets.map((target) => target.targetId).join(',');
+    initialValues['targetNames_$type'] = targets.map((target) => target.targetName).join(',');
+  }
   for (final list in priceLists) {
     final line = rule?.lines.where((item) => item.priceListId == list.id).firstOrNull;
     initialValues['percentage_${list.id}'] = (line?.percentage ?? 30).toString();
@@ -55,9 +53,15 @@ Future<void> showPricingRuleEditor(
   var validTo = rule?.validTo;
   var status = duplicate ? 'draft' : rule?.status ?? 'draft';
   var globalRule = rule?.targets.isEmpty ?? false;
-  var targetType = initialTargetType;
-  LookupPickerCubit? targetPicker = _createTargetPicker(targetType);
-  if (targetPicker != null) unawaited(targetPicker.load());
+  var targetTypes = Set<String>.of(initialTargetTypes);
+  final targetPickers = <String, LookupPickerCubit>{};
+  for (final type in targetTypes) {
+    final picker = _createTargetPicker(type);
+    if (picker != null) {
+      targetPickers[type] = picker;
+      unawaited(picker.load());
+    }
+  }
   final selectedLists = <int>{
     ...?rule?.lines.map((line) => line.priceListId),
     if (rule == null && priceLists.isNotEmpty) priceLists.first.id,
@@ -67,6 +71,7 @@ Future<void> showPricingRuleEditor(
   final initialValidTo = validTo;
   final initialStatus = status;
   final initialGlobalRule = globalRule;
+  final initialTargetTypes = Set<String>.of(targetTypes);
   final methodByList = <int, String>{
     for (final list in priceLists)
       list.id: rule?.lines.where((line) => line.priceListId == list.id).firstOrNull?.calculationMethod ?? 'markup',
@@ -107,7 +112,20 @@ Future<void> showPricingRuleEditor(
               validTo = initialValidTo;
               status = initialStatus;
               globalRule = initialGlobalRule;
-              targetType = initialTargetType;
+              targetTypes
+                ..clear()
+                ..addAll(initialTargetTypes);
+              for (final picker in targetPickers.values) {
+                unawaited(picker.close());
+              }
+              targetPickers.clear();
+              for (final type in targetTypes) {
+                final picker = _createTargetPicker(type);
+                if (picker != null) {
+                  targetPickers[type] = picker;
+                  unawaited(picker.load());
+                }
+              }
               selectedLists
                 ..clear()
                 ..addAll(initialSelectedLists);
@@ -130,7 +148,8 @@ Future<void> showPricingRuleEditor(
               globalRule != initialGlobalRule ||
               !methodByList.entries.every((entry) => initialMethodByList[entry.key] == entry.value) ||
               !costBasisByList.entries.every((entry) => initialCostBasisByList[entry.key] == entry.value) ||
-              targetType != initialTargetType ||
+              targetTypes.length != initialTargetTypes.length ||
+              !targetTypes.containsAll(initialTargetTypes) ||
               selectedLists.length != initialSelectedLists.length ||
               !selectedLists.containsAll(initialSelectedLists),
           onSave: () async {
@@ -146,28 +165,33 @@ Future<void> showPricingRuleEditor(
                   roundingIncrement: num.tryParse(fields['rounding_${list.id}'].text.trim()),
                 ),
             ];
-            final ids = fields['targetIds'].text
-                .split(',')
-                .map((value) => int.tryParse(value.trim()))
-                .whereType<int>()
-                .where((id) => id > 0)
-                .toSet();
-            final names = fields['targetNames'].text.split(',').map((value) => value.trim()).toList();
             final targets = globalRule
                 ? const <PricingRuleTarget>[]
                 : [
-                    ...?rule?.targets.where((target) => target.targetType != targetType),
-                    for (final (index, id) in ids.indexed)
-                      PricingRuleTarget(
-                        targetType: targetType,
-                        targetId: id,
-                        targetName: index < names.length && names[index].isNotEmpty
-                            ? names[index]
-                            : PricingRulesKeys.unknownTarget.tr(
-                                context: dialogContext,
-                                namedArgs: {'type': targetType, 'id': id.toString()},
-                              ),
-                      ),
+                    for (final type in targetTypes)
+                      for (final (index, id) in fields['targetIds_$type'].text
+                          .split(',')
+                          .map((value) => int.tryParse(value.trim()))
+                          .whereType<int>()
+                          .where((id) => id > 0)
+                          .toSet()
+                          .indexed)
+                        PricingRuleTarget(
+                          targetType: type,
+                          targetId: id,
+                          targetName: (() {
+                            final names = fields['targetNames_$type'].text
+                                .split(',')
+                                .map((value) => value.trim())
+                                .toList();
+                            return index < names.length && names[index].isNotEmpty
+                                ? names[index]
+                                : PricingRulesKeys.unknownTarget.tr(
+                                    context: dialogContext,
+                                    namedArgs: {'type': type, 'id': id.toString()},
+                                  );
+                          })(),
+                        ),
                   ];
             await cubit.save(PricingRuleDraft(
               id: duplicate ? null : rule?.id,
@@ -201,19 +225,33 @@ Future<void> showPricingRuleEditor(
             onValidToChanged: (value) => setDialogState(() => validTo = value),
             globalRule: globalRule,
             onGlobalChanged: (value) => setDialogState(() => globalRule = value),
-            targetType: targetType,
-            onTargetTypeChanged: (value) {
-              final oldPicker = targetPicker;
-              targetType = value;
-              targetPicker = _createTargetPicker(value);
-              if (targetPicker != null) unawaited(targetPicker!.load());
-              if (oldPicker != null) unawaited(oldPicker.close());
-              fields['targetIds'].clear();
-              fields['targetNames'].clear();
-              setDialogState(() {});
+            targetTypes: targetTypes,
+            onTargetTypesChanged: (values) {
+              setDialogState(() {
+                for (final type in targetPickers.keys.toList()) {
+                  if (!values.contains(type)) {
+                    unawaited(targetPickers.remove(type)!.close());
+                  }
+                }
+                for (final type in values) {
+                  if (type != 'product' && !targetPickers.containsKey(type)) {
+                    final picker = _createTargetPicker(type);
+                    if (picker != null) {
+                      targetPickers[type] = picker;
+                      unawaited(picker.load());
+                    }
+                  }
+                }
+                targetTypes
+                  ..clear()
+                  ..addAll(values);
+              });
             },
-            targetPicker: targetPicker,
-            targetSpec: _targetLookupSpec(targetType),
+            targetPickers: targetPickers,
+            targetSpecs: {
+              for (final type in targetTypes)
+                if (_targetLookupSpec(type) case final spec?) type: spec,
+            },
             methodByList: methodByList,
             costBasisByList: costBasisByList,
             setDialogState: setDialogState,
@@ -223,8 +261,9 @@ Future<void> showPricingRuleEditor(
     ),
   );
   fields.dispose();
-  final pickerToClose = targetPicker;
-  if (pickerToClose != null) await pickerToClose.close();
+  for (final picker in targetPickers.values) {
+    await picker.close();
+  }
   await cubit.close();
 }
 
