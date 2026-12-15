@@ -21,7 +21,7 @@ Widget buildPriceListsDataSection(CrudDataContext<PriceList, PriceListQuery, Pri
         cellBuilder: (_, row) => AppText.raw(row.name)),
       DataTableColumn(labelKey: PricingKeys.code, sortKey: 'code', priority: DataTableColumnPriority.secondary,
         cellBuilder: (_, row) => AppText.raw(row.code)),
-      DataTableColumn(labelKey: PricingKeys.displayCurrency, priority: DataTableColumnPriority.secondary,
+      DataTableColumn(labelKey: PricingKeys.baseCurrency, priority: DataTableColumnPriority.secondary,
         cellBuilder: (_, row) => AppText.raw(row.currencyCode)),
       DataTableColumn(labelKey: PricingKeys.type, sortKey: 'price_type', priority: DataTableColumnPriority.secondary,
         cellBuilder: (context, row) => AppText(_typeKey(row.priceType))),
@@ -67,7 +67,7 @@ Widget _card(PriceList row) => Column(
   children: [
     AppText.raw(row.name),
     AppText.raw(row.code),
-    const AppText(PricingKeys.displayCurrency),
+    const AppText(PricingKeys.baseCurrency),
     AppText.raw(row.currencyCode),
     AppText(_typeKey(row.priceType)),
     if (row.mergedIntoId != null) const AppText(PricingKeys.merged),
