@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule_validator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule_sorter.dart';
 
 class InMemoryPricingRulesRepository implements PricingRulesRepository {
   InMemoryPricingRulesRepository()
@@ -97,25 +98,5 @@ class InMemoryPricingRulesRepository implements PricingRulesRepository {
     _rules.removeAt(index);
     return Right(unit);
   }
-}
-
-int comparePricingRules(PricingRule a, PricingRule b) {
-  if (a.isForced != b.isForced) return a.isForced ? -1 : 1;
-  final specificity = _specificity(b).compareTo(_specificity(a));
-  if (specificity != 0) return specificity;
-  final priority = a.priority.compareTo(b.priority);
-  if (priority != 0) return priority;
-  return a.id.compareTo(b.id);
-}
-
-int _specificity(PricingRule rule) {
-  if (rule.targets.isEmpty) return 0;
-  return rule.targets.map((target) => switch (target.targetType) {
-    'product' => 5,
-    'product_type' => 4,
-    'category' || 'brand' => 3,
-    'tag' => 2,
-    _ => 0,
-  }).fold<int>(0, (a, b) => a > b ? a : b);
 }
 
