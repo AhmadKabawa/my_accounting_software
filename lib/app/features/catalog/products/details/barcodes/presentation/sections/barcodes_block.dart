@@ -49,6 +49,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             productId: productId,
             repository: sl<ProductBarcodesRepository>(),
             previewHub: scope.previewHub,
+            scope: scope,
           ),
         )
         as ProductBarcodesSection;
