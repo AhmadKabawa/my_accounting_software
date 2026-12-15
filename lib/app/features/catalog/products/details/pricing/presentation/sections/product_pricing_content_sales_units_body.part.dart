@@ -96,7 +96,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           state: state,
           canManage: canManage,
           canViewCosts: canViewCosts,
-          showLocalFilters: controller == null,
+          showLocalFilters: false,
           selectedIds: selectedIds,
           onSelectionChanged: controller == null || !selectionMode
               ? null
@@ -109,7 +109,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                     ...ids.map((id) => 'id:$id'),
                   });
                 },
-          rowActionsBuilder: rowActions == null || (!canEditPrices && !canManageCosts)
+          rowActionsBuilder: rowActions == null || (!canEditPrices && !canManageCosts && !canViewCosts)
               ? null
               : (context, row) =>
                     rowActions.rowActions(context, row, state.variants),
