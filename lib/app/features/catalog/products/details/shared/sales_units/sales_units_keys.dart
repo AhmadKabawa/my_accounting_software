@@ -12,6 +12,8 @@ enum SalesUnitsKeys implements AppKey {
   skuColumn(ar: 'SKU', en: 'SKU'),
   defaultColumn(ar: 'الافتراضي', en: 'Default'),
   activeColumn(ar: 'الحالة', en: 'Status'),
+  activeVariant(ar: 'نشط', en: 'Active'),
+  inactiveVariant(ar: 'غير نشط', en: 'Inactive'),
   barcodeColumn(ar: 'الباركود', en: 'Barcode'),
   priceSourceColumn(ar: 'مصدر السعر', en: 'Price source'),
   costColumn(ar: 'التكلفة', en: 'Cost'),
