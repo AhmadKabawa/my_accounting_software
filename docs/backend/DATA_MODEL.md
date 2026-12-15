@@ -1844,6 +1844,7 @@ This section records the confirmed function behavior supplied after direct Supab
 - `16_b57_atomic_full_save_acceptance_tests.sql`: passed with `SET LOCAL ROLE authenticated` and JWT claim settings. It verifies B-57 rolls back a variant when a later barcode section is invalid, then saves a valid variant with a required option value.
 - `17_pricing_rules_backend_acceptance_tests.sql`: passed; multi-line/multi-target save, product assignments, per-list applicability, and permission denial verified; all test rule data rolled back.
 - `18_cat02_batch_barcode_owner_preflight_tests.sql`: passed against existing test barcode data; read-only.
+- `19_b49_product_draft_atomic_acceptance_tests.sql`: passed with authenticated role; verifies atomic draft creation, server-generated model code, and catalog permission denial; all fixtures rolled back.
 - These are direct SQL acceptance tests, not actual PostgREST HTTP/JWT tests. The full manager/auditor/cashier role matrix and a separate user constrained to another branch remain unverified.
 - No Flutter SDK was run locally. GitHub Actions is the required Flutter verification path.
 
