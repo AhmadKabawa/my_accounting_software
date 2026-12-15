@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 
 abstract final class VariantsEndpoints {
   static const productVariants = AppEndpoint('/rest/v1/product_variants');
+  static const reserveVariantSkus = AppEndpoint('/rest/v1/rpc/reserve_variant_skus');
   static const units = AppEndpoint('/rest/v1/units');
   static const productTypeOptionSets = AppEndpoint('/rest/v1/product_type_option_sets');
   static const products = AppEndpoint('/rest/v1/products');
