@@ -57,7 +57,7 @@ void main() {
 
   test('ERP22 pricing server failure keeps the server message verbatim', () {
     const message = 'قوائم الأسعار تُحفظ بالعملة الأساسية فقط';
-    const failure = PricingRuleServerFailure(message);
+    final failure = PricingRuleServerFailure(message);
     expect(failure.serverMessage, message);
     expect(failure.messageKey.key, message);
     expect(failure.messageKey.ar, message);
