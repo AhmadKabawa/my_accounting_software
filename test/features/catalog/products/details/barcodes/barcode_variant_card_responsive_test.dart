@@ -62,6 +62,9 @@ void main() {
 
               expect(find.byType(BarcodeVariantCard), findsOneWidget);
               expect(find.text('123456789012345678901234567890'), findsOneWidget);
+              await tester.tap(find.text('Add factory barcode'));
+              await tester.pumpAndSettle();
+              expect(find.byType(TextField), findsOneWidget);
               expect(tester.takeException(), isNull);
             },
           );
