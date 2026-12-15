@@ -63,7 +63,7 @@ void main() {
               onValidToChanged: (_) {},
               globalRule: false,
               onGlobalChanged: (_) {},
-              targetTypes: const {'product', 'category'},
+              targetTypes: const ['product', 'category'],
               onTargetTypesChanged: (_) {},
               targetPickers: {'category': categoryPicker},
               targetSpecs: {'category': LookupFieldSpecs.category},
@@ -78,8 +78,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الاسم'), findsOneWidget);
-    expect(find.text('فئة'), findsNWidgets(2));
-    expect(find.text('منتج'), findsNWidgets(2));
+    expect(find.text('فئة'), findsOneWidget);
+    expect(find.text('منتج'), findsOneWidget);
     expect(find.text('مفرق'), findsOneWidget);
     expect(find.text('جملة'), findsOneWidget);
     expect(find.text('النسبة %'), findsNWidgets(2));
