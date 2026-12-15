@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
 import '../cubit/variant_draft.dart';
 import '../../domain/variant_unit_record.dart';
 import '../localization/variants_keys.dart';
 import 'variant_matrix_unit_picker.dart';
+import '../logic/variant_matrix_suggestions.dart';
 
 class VariantMatrixPanel extends StatefulWidget {
   const VariantMatrixPanel({
@@ -55,7 +54,15 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
       context,
       (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
-          final suggestions = _buildSuggestions(selectedColors, selectedSizes);
+          final suggestions = VariantMatrixSuggestions.build(
+            productId: widget.productId,
+            modelCode: widget.modelCode,
+            colors: widget.colors,
+            sizes: widget.sizes,
+            rows: widget.rows,
+            selectedColors: selectedColors,
+            selectedSizes: selectedSizes,
+          );
           final overLimit = suggestions.length > _maxCombinations;
           final canGenerate = suggestions.isNotEmpty && !overLimit;
           return AppFormDialog(
@@ -190,75 +197,6 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
     );
   }
 
-  List<_VariantSuggestion> _buildSuggestions(
-    Set<String> selectedColors,
-    Set<int> selectedSizes,
-  ) {
-    if (widget.colors.isNotEmpty && selectedColors.isEmpty) return const [];
-    if (widget.sizes.isNotEmpty && selectedSizes.isEmpty) return const [];
-
-    final colors = widget.colors.isEmpty
-        ? <VariantColorOption?>[null]
-        : widget.colors
-            .where((color) => selectedColors.contains(color.key))
-            .map<VariantColorOption?>((color) => color)
-            .toList();
-    final sizes = widget.sizes.isEmpty
-        ? <VariantSizeOption?>[null]
-        : widget.sizes
-            .where((size) => selectedSizes.contains(size.id))
-            .map<VariantSizeOption?>((size) => size)
-            .toList();
-
-    final usedSkus = widget.rows.map((row) => row.sku).toList();
-    final suggestions = <_VariantSuggestion>[];
-    for (final color in colors) {
-      for (final size in sizes) {
-        VariantDraft? existing;
-        for (final row in widget.rows) {
-          final sameColor = color == null
-              ? row.productColorId == null && row.productColorTempId == null
-              : (color.id != null && row.productColorId == color.id) ||
-                  (color.tempId != null && row.productColorTempId == color.tempId);
-          if (sameColor && row.sizeId == size?.id) {
-            existing = row;
-            break;
-          }
-        }
-        if (existing != null) {
-          suggestions.add(_VariantSuggestion(
-            color: color,
-            size: size,
-            sku: existing.sku,
-            existing: existing,
-            status: existing.isActive
-                ? ProductVariantsKeys.alreadyExists
-                : ProductVariantsKeys.reactivateExisting,
-          ));
-          continue;
-        }
-        final generated = ProductSkuGenerator.generateVariant(
-          productId: widget.productId,
-          modelCode: widget.modelCode,
-          colorCode: color?.skuCode,
-          colorIdentity: color?.id?.toString(),
-          colorOrdinal: color == null ? null : widget.colors.indexOf(color) + 1,
-          sizeCode: size?.code,
-          sizeId: size?.id,
-        );
-        final unique = ProductSkuGenerator.unique(generated, usedSkus);
-        usedSkus.add(unique);
-        suggestions.add(_VariantSuggestion(
-          color: color,
-          size: size,
-          sku: unique,
-          status: ProductVariantsKeys.newVariant,
-        ));
-      }
-    }
-    return suggestions;
-  }
-
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled) {
@@ -275,18 +213,3 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
   }
 }
 
-class _VariantSuggestion {
-  const _VariantSuggestion({
-    required this.color,
-    required this.size,
-    required this.sku,
-    required this.status,
-    this.existing,
-  });
-
-  final VariantColorOption? color;
-  final VariantSizeOption? size;
-  final String sku;
-  final VariantDraft? existing;
-  final AppKey status;
-}
