@@ -2,7 +2,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum PricingRulesKeys implements AppKey {
   title(ar: 'قواعد التسعير', en: 'Pricing rules'),
-  name(ar: 'الاسم', en: 'Name'),
+  ruleName(ar: 'الاسم', en: 'Name'),
   code(ar: 'الكود', en: 'Code'),
   priority(ar: 'الأولوية', en: 'Priority'),
   notes(ar: 'ملاحظات', en: 'Notes'),
@@ -42,7 +42,7 @@ enum PricingRulesKeys implements AppKey {
   unknownList(ar: 'قائمة {id}', en: 'List {id}'),
   unknownTarget(ar: 'هدف {type}: {id}', en: '{type} target: {id}'),
   noDates(ar: 'دائماً', en: 'Always'),
-  notAvailable(ar: '—', en: '—'),
+  notAvailable(ar: '\u2014', en: '\u2014'),
   percent(ar: '{value}%', en: '{value}%'),
   percentage(ar: 'النسبة %', en: 'Percentage %'),
   allLists(ar: 'كل القوائم', en: 'All price lists'),
