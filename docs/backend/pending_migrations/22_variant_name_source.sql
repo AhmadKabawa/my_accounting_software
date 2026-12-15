@@ -4,22 +4,11 @@
 -- canonical color/size/model name used by the CAT-02 generator.
 
 alter table public.product_variants
-  add column if not exists variant_name_source text;
-
-update public.product_variants
-   set variant_name_source = 'legacy'
- where variant_name_source is null;
-
-alter table public.product_variants
-  alter column variant_name_source set default 'generated',
-  alter column variant_name_source set not null;
-
-alter table public.product_variants
-  drop constraint if exists product_variants_variant_name_source_check;
-
-alter table public.product_variants
-  add constraint product_variants_variant_name_source_check
+  add column if not exists variant_name_source text not null default 'legacy'
   check (variant_name_source in ('generated', 'manual', 'legacy'));
+
+alter table public.product_variants
+  alter column variant_name_source set default 'generated';
 
 create or replace function erp.sync_variant_name_source()
 returns trigger
