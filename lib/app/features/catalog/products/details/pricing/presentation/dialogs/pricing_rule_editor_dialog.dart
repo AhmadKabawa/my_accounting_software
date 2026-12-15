@@ -53,6 +53,22 @@ Future<void> showPricingRuleEditor(
     initialValues['rounding_${list.id}'] = line?.roundingIncrement?.toString() ?? '';
   }
   final fields = CrudEditorFields(initialValues: initialValues);
+  final initialCodeWasManual = !duplicate && (rule?.code.trim().isNotEmpty ?? false);
+  var codeWasManuallyEdited = initialCodeWasManual;
+  var updatingGeneratedCode = false;
+  void syncGeneratedCode() {
+    if (codeWasManuallyEdited) return;
+    updatingGeneratedCode = true;
+    final generated = pricingRuleCodeFromName(fields['name'].text);
+    if (fields['code'].text != generated) fields['code'].text = generated;
+    updatingGeneratedCode = false;
+  }
+  void trackManualCodeEdit() {
+    if (!updatingGeneratedCode) codeWasManuallyEdited = true;
+  }
+  fields['name'].addListener(syncGeneratedCode);
+  fields['code'].addListener(trackManualCodeEdit);
+  syncGeneratedCode();
   var forced = rule?.isForced ?? false;
   var validFrom = rule?.validFrom;
   var validTo = rule?.validTo;
@@ -116,6 +132,8 @@ Future<void> showPricingRuleEditor(
               validTo = initialValidTo;
               status = initialStatus;
               globalRule = initialGlobalRule;
+              codeWasManuallyEdited = initialCodeWasManual;
+              syncGeneratedCode();
               targetTypes
                 ..clear()
                 ..addAll(initialTargetTypes);
@@ -271,6 +289,8 @@ Future<void> showPricingRuleEditor(
       ),
     ),
   );
+  fields['name'].removeListener(syncGeneratedCode);
+  fields['code'].removeListener(trackManualCodeEdit);
   fields.dispose();
   for (final picker in targetPickers.values) {
     await picker.close();
