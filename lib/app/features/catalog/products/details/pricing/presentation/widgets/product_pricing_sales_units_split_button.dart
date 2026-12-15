@@ -121,7 +121,6 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
           label: ProductPricingKeys.newPricing,
           icon: AppIcons.sale,
           onSelected: () {},
-          onSelected: () {},
           onSelectedAsync: () => showProductPricingComposer(context),
         ),
       if (canManageCatalog)
