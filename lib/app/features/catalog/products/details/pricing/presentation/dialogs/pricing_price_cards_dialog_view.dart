@@ -157,9 +157,17 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
                         AppText.raw(productName, type: AppTextType.titleSmall, maxLines: 2),
                         AppText.raw('${cards.first.colorName ?? ''} · ${cards.first.sizeName ?? ''} · ${cards.first.sku}'),
                         if (cards.first.barcode != null) AppText.raw(cards.first.barcode!),
-                        AppText.raw('${cards.first.price} ${cards.first.currencyCode}', type: AppTextType.titleMedium),
+                        AppText.raw('${cards.first.fixedNonBase ? '≈' : ''}${cards.first.price} ${cards.first.currencyCode}', type: AppTextType.titleMedium),
+                        if (cards.first.fixedNonBase && cards.first.originalAmount != null && cards.first.originalCurrencyCode != null) ...[
+                          AppText.raw(widget.fixedNonBaseLabel),
+                          AppText.raw('${widget.originalPriceLabel}: ${cards.first.originalAmount} ${cards.first.originalCurrencyCode}'),
+                        ],
                         if (cards.first.secondPrice != null)
-                          AppText.raw('${cards.first.secondPrice} ${cards.first.secondCurrencyCode}', type: AppTextType.bodyMedium),
+                          AppText.raw('${cards.first.secondFixedNonBase ? '≈' : ''}${cards.first.secondPrice} ${cards.first.secondCurrencyCode}', type: AppTextType.bodyMedium),
+                        if (cards.first.secondFixedNonBase && cards.first.secondOriginalAmount != null && cards.first.secondOriginalCurrencyCode != null) ...[
+                          AppText.raw(widget.fixedNonBaseLabel),
+                          AppText.raw('${widget.originalPriceLabel}: ${cards.first.secondOriginalAmount} ${cards.first.secondOriginalCurrencyCode}'),
+                        ],
                         AppText.raw('${_cardSize == PriceCardSize.mm50x30 ? '50 × 30 mm' : '70 × 50 mm'} · ${_layout == PriceCardLayout.a4Grid ? widget.a4Label : widget.thermalLabel}'),
                         ],
                       ),
