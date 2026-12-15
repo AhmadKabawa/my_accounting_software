@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/presentation/state_management/base_
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule_validator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
 
 class PricingRuleEditorState extends Equatable {
@@ -20,7 +21,13 @@ class PricingRuleEditorCubit extends BaseCubit<PricingRuleEditorState, CrudEdito
     if (state.saving) return;
     final validation = validatePricingRuleDraft(draft);
     if (validation != null) {
-      emitEffect(CrudEditorFailure(validation));
+      emitEffect(CrudEditorFailure(switch (validation) {
+        PricingRuleValidationError.nameRequired => PricingRulesKeys.nameRequired,
+        PricingRuleValidationError.lineRequired => PricingRulesKeys.lineRequired,
+        PricingRuleValidationError.targetRequired => PricingRulesKeys.targetRequired,
+        PricingRuleValidationError.percentageInvalid => PricingRulesKeys.percentageInvalid,
+        PricingRuleValidationError.dateInvalid => PricingRulesKeys.dateInvalid,
+      }));
       return;
     }
     emit(const PricingRuleEditorState(saving: true));
@@ -34,15 +41,3 @@ class PricingRuleEditorCubit extends BaseCubit<PricingRuleEditorState, CrudEdito
   }
 }
 
-PricingRulesKeys? validatePricingRuleDraft(PricingRuleDraft draft) {
-  if (draft.name.trim().isEmpty) return PricingRulesKeys.nameRequired;
-  if (draft.lines.isEmpty) return PricingRulesKeys.lineRequired;
-  if (draft.targets.isEmpty && !draft.isGlobalConfirmed) return PricingRulesKeys.targetRequired;
-  if (draft.lines.any((line) => line.percentage < 0 || line.percentage > 1000)) {
-    return PricingRulesKeys.percentageInvalid;
-  }
-  if (draft.validFrom != null && draft.validTo != null && !draft.validTo!.isAfter(draft.validFrom!)) {
-    return PricingRulesKeys.dateInvalid;
-  }
-  return null;
-}
