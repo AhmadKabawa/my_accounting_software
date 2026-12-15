@@ -25,6 +25,7 @@ enum PricingRulesKeys implements AppKey {
   loadFailed(ar: 'تعذر تحميل قواعد التسعير', en: 'Could not load pricing rules'),
   nameRequired(ar: 'اسم القاعدة مطلوب', en: 'Rule name is required'),
   lineRequired(ar: 'أضف قائمة أسعار واحدة على الأقل', en: 'Add at least one price-list line'),
+  duplicatePriceList(ar: 'لا يمكن تكرار قائمة الأسعار في القاعدة نفسها', en: 'A price list can appear only once in a rule'),
   targetRequired(ar: 'أضف هدفاً واحداً على الأقل أو أكد أنها قاعدة عامة', en: 'Add a target or confirm this is a global rule'),
   percentageInvalid(ar: 'النسبة يجب أن تكون بين 0 و1000', en: 'Percentage must be between 0 and 1000'),
   dateInvalid(ar: 'تاريخ النهاية يجب أن يأتي بعد تاريخ البداية', en: 'End date must be after start date'),
