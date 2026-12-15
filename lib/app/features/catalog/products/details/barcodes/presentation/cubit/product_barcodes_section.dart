@@ -578,8 +578,14 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
         .toSet();
     final removedDraftIds = previousDraftIds.difference(currentDraftIds);
     if (removedDraftIds.isNotEmpty) {
+      final submittedTempIds = (_submittedEntries ?? const <ProductBarcodeEntry>[])
+          .map((entry) => entry.variantTempId)
+          .whereType<String>()
+          .toSet();
       entries = List.unmodifiable(entries.where(
-        (entry) => entry.variantTempId == null || !removedDraftIds.contains(entry.variantTempId),
+        (entry) => entry.variantTempId == null ||
+            !removedDraftIds.contains(entry.variantTempId) ||
+            submittedTempIds.contains(entry.variantTempId),
       ));
     }
     variants = List.unmodifiable(next);
