@@ -5,6 +5,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_options_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
@@ -26,6 +27,24 @@ void main() {
     cubit.discardChangesSince(snapshot);
     expect(cubit.state.rows.single.sku, snapshot.single.sku);
     expect(cubit.hasChangesSince(snapshot), isFalse);
+    await fixture.close();
+  });
+
+  test('direct open loads persisted identity, colors and sizes before previews', () async {
+    final fixture = await _Fixture.create(
+      publishPreviews: false,
+      repository: const _VariantsRepository(
+        [],
+        options: VariantOptionsRecord(
+          modelCode: 'DB-01',
+          colors: [VariantColorRecord(id: 8, name: 'Navy', skuCode: 'NVY')],
+          sizes: [VariantSizeRecord(id: 12, name: 'Large', code: 'L', sortOrder: 3)],
+        ),
+      ),
+    );
+    expect(fixture.cubit.state.modelCode, 'DB-01');
+    expect(fixture.cubit.state.colors.single.id, 8);
+    expect(fixture.cubit.state.sizes.single.id, 12);
     await fixture.close();
   });
 
@@ -492,18 +511,21 @@ class _Fixture {
   static Future<_Fixture> create({
     List<ProductVariantRecord> records = const [],
     VariantsRepository? repository,
+    bool publishPreviews = true,
   }) async {
     final hub = ProductPreviewHub();
     final snapshots = ProductPreviewSnapshotStore(hub);
-    hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
-    hub.publish(ColorsPreviewSlice([
-      {'key': 'temp:color-a', 'temp_id': 'color-a', 'name': 'Navy'},
-      {'key': 'temp:color-b', 'temp_id': 'color-b', 'name': 'Olive'},
-    ]));
-    hub.publish(SizesPreviewSlice([
-      {'size_id': 10, 'name': 'Small', 'code': 'S'},
-      {'size_id': 20, 'name': 'Medium', 'code': 'M'},
-    ]));
+    if (publishPreviews) {
+      hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
+      hub.publish(ColorsPreviewSlice([
+        {'key': 'temp:color-a', 'temp_id': 'color-a', 'name': 'Navy'},
+        {'key': 'temp:color-b', 'temp_id': 'color-b', 'name': 'Olive'},
+      ]));
+      hub.publish(SizesPreviewSlice([
+        {'size_id': 10, 'name': 'Small', 'code': 'S'},
+        {'size_id': 20, 'name': 'Medium', 'code': 'M'},
+      ]));
+    }
     await pumpEventQueue();
     final scope = ProductDetailsScope(
       productId: 7,
@@ -535,11 +557,14 @@ const _units = [
 ];
 
 class _VariantsRepository implements VariantsRepository {
-  const _VariantsRepository(this.records, {this.unitsFailure});
+  const _VariantsRepository(this.records, {this.unitsFailure, this.options = const VariantOptionsRecord(modelCode: 'TS01', colors: [], sizes: [])});
   final List<ProductVariantRecord> records;
   final Failure? unitsFailure;
+  final VariantOptionsRecord options;
   @override
   Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async => Right(records);
+  @override
+  Future<Either<Failure, VariantOptionsRecord>> loadOptions(int productId) async => Right(options);
   @override
   Future<Either<Failure, List<VariantUnitRecord>>> loadUnits() async {
     final failure = unitsFailure;

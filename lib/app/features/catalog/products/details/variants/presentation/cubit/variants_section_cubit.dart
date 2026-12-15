@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import '../../domain/product_variant_record.dart';
 import '../../domain/variant_unit_record.dart';
+import '../../domain/variant_options_record.dart';
 import '../../domain/variants_repository.dart';
 import '../localization/variants_keys.dart';
 import 'variant_draft.dart';
@@ -77,6 +78,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   Future<void> load() async {
     emit(state.copyWith(status: VariantsLoadStatus.loading, clearFailure: true));
     final result = await _repository.load(_productId);
+    final optionsResult = await _repository.loadOptions(_productId);
     // Units are an optional lookup: a failure leaves the list empty instead of
     // blocking the variants editor.
     final unitsResult = await _repository.loadUnits();
@@ -87,18 +89,45 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     );
     result.fold(
       (failure) => emit(state.copyWith(status: VariantsLoadStatus.error, failure: failure)),
-      (records) {
-        final rows = records.map(_fromRecord).toList(growable: false);
-        _baseline = List.unmodifiable(rows);
-        emit(state.copyWith(
-          status: VariantsLoadStatus.ready,
-          rows: List.unmodifiable(rows),
-          units: units,
-          clearSelectedUnit: state.selectedUnitId != null && !units.any((unit) => unit.id == state.selectedUnitId),
-          clearFailure: true,
-        ));
-        _publish();
-      },
+      (records) => optionsResult.fold(
+        (failure) => emit(state.copyWith(status: VariantsLoadStatus.error, failure: failure)),
+        (options) {
+          final rows = records.map(_fromRecord).toList(growable: false);
+          _baseline = List.unmodifiable(rows);
+          emit(state.copyWith(
+            status: VariantsLoadStatus.ready,
+            rows: List.unmodifiable(rows),
+            units: units,
+            modelCode: options.modelCode,
+            colors: [
+              for (final color in options.colors)
+                VariantColorOption(
+                  key: 'id:${color.id}',
+                  id: color.id,
+                  name: color.name,
+                  skuCode: color.skuCode,
+                ),
+            ],
+            sizes: [
+              for (final size in options.sizes)
+                VariantSizeOption(
+                  id: size.id,
+                  name: size.name,
+                  code: size.code,
+                  sortOrder: size.sortOrder,
+                ),
+            ],
+            clearSelectedUnit: state.selectedUnitId != null && !units.any((unit) => unit.id == state.selectedUnitId),
+            clearFailure: true,
+          ));
+          // The database is the direct-open baseline. The latest draft slices
+          // then override it, including an intentionally empty selection.
+          _syncIdentity(_snapshots.latest<IdentityPreviewSlice>());
+          _syncColors(_snapshots.latest<ColorsPreviewSlice>());
+          _syncSizes(_snapshots.latest<SizesPreviewSlice>());
+          _publish();
+        },
+      ),
     );
   }
 
