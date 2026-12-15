@@ -4,6 +4,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
@@ -27,12 +29,14 @@ class ProductPricingMatrixSection extends StatefulWidget {
 class _ProductPricingMatrixSectionState
     extends State<ProductPricingMatrixSection> {
   MatrixController? _controller;
+  int? _currencyId;
   Map<MatrixCellKey, String> _originalValues = const {};
   MatrixController get _matrix => _controller ??= _createController();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _currencyId ??= widget.state.baseCurrency?.id;
     _controller ??= _createController();
   }
 
@@ -101,7 +105,7 @@ class _ProductPricingMatrixSectionState
       }
     }
     _originalValues = originals;
-    final currencyId = widget.state.selectedPriceList?.currencyId ?? 0;
+    final currencyId = _currencyId ?? widget.state.baseCurrency?.id ?? 0;
     return MatrixController(
       rows: rows,
       columns: columns,
@@ -175,7 +179,7 @@ class _ProductPricingMatrixSectionState
   Future<void> _save() async {
     final changes = _changes();
     if (changes.affected == 0 || _matrix.invalidCount('price') > 0) return;
-    final currencyId = widget.state.selectedPriceList?.currencyId;
+    final currencyId = _currencyId ?? widget.state.baseCurrency?.id;
     if (currencyId == null) return;
     await context.read<ProductPricingCubit>().saveMatrixPrices(
           changes.groups,
@@ -196,6 +200,22 @@ class _ProductPricingMatrixSectionState
           ProductPricingKeys.priceMatrix,
           type: AppTextType.titleMedium,
         ),
+        const AppText(ProductPricingKeys.currency),
+        AppChipSelect<int>(
+          multiple: false,
+          options: [for (final currency in widget.state.currenciesById.values.where((item) => item.isActive)) AppChipOption(value: currency.id, label: '${currency.label} (${currency.code})')],
+          selected: _currencyId == null ? const {} : {_currencyId!},
+          onChanged: (values) {
+            if (values.isEmpty) return;
+            setState(() {
+              _currencyId = values.first;
+              _controller?.dispose();
+              _controller = _createController();
+            });
+          },
+        ),
+        if (_currencyId != null && _currencyId != widget.state.baseCurrency?.id)
+          const InlineBanner(messageKey: ProductPricingKeys.fixedNonBaseWarning, variant: InlineBannerVariant.warning),
         SizedBox(height: context.ui.spacing.md),
         AppMatrixEditor(
           controller: _matrix,
