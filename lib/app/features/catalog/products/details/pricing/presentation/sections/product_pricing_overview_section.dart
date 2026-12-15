@@ -299,13 +299,13 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
             isDefault: draft['is_default'] == true,
           ),
     ];
-    final sharedColumnSet = _sharedColumnSet(context, displayedLists);
     final selectedList = state.selectedPriceList ?? state.priceLists.firstOrNull;
     final displayedLists = _showAllLists
         ? state.priceLists
         : selectedList == null
             ? const <ProductPricingPriceList>[]
             : [selectedList];
+    final sharedColumnSet = _sharedColumnSet(context, displayedLists);
     final gap = SizedBox(height: context.ui.spacing.sm);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
