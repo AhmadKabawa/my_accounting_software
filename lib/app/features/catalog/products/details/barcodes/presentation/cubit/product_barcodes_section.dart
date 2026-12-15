@@ -654,7 +654,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
 
   @override
   void dispose() {
-    _previewSubscription?.cancel();
+    unawaited(_previewSubscription?.cancel() ?? Future<void>.value());
     super.dispose();
   }
 
