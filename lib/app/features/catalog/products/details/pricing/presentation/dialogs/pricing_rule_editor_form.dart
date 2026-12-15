@@ -183,15 +183,7 @@ Widget buildPricingRuleEditorForm({
           ),
         ],
       ),
-      if (type == 'product')
-        AppTextField(
-          controller: fields['targetIds_$type'],
-          labelKey: PricingRulesKeys.targets,
-          keyboardType: TextInputType.text,
-          enabled: !globalRule,
-        )
-      else
-        LookupPickerField(
+      LookupPickerField(
           spec: targetSpecs[type]!.copyWith(selectionMode: LookupFieldSelectionMode.multi),
           cubit: targetPickers[type]!,
           value: fields['targetIds_$type'].text
@@ -215,12 +207,6 @@ Widget buildPricingRuleEditorForm({
                 .map((id) => targetPickers[type]!.resolve(id)?.name ?? '')
                 .join(',');
           },
-        ),
-      if (type == 'product')
-        AppTextField(
-          controller: fields['targetNames_$type'],
-          labelKey: PricingRulesKeys.targetName,
-          enabled: !globalRule,
         ),
     ],
     AppButton(
