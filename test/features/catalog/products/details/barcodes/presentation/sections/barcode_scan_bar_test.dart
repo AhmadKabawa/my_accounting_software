@@ -31,7 +31,9 @@ class _Repository implements ProductBarcodesRepository {
   Future<Either<Failure, Map<String, BarcodeOwner>>> findOwners(
     List<String> barcodes,
   ) async {
-    final result = await (completer?.future ?? Future.value(Right(owner)));
+    final Either<Failure, BarcodeOwner?> result = completer == null
+        ? Right(owner)
+        : await completer!.future;
     return result.fold(
       (failure) => Left(failure),
       (value) => Right({
