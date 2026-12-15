@@ -3,9 +3,14 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
 
-bool pricingRuleAppliesToProduct(PricingRule rule, int productId) =>
+bool pricingRuleAppliesToProduct(
+  PricingRule rule,
+  int productId,
+  Set<int> backendApplicableRuleIds,
+) =>
+    backendApplicableRuleIds.contains(rule.id) ||
     rule.targets.isEmpty ||
-    rule.targets.any((target) => target.targetType != 'product' || target.targetId == productId);
+    rule.targets.any((target) => target.targetType == 'product' && target.targetId == productId);
 
 String pricingRuleTargetSummary(BuildContext context, PricingRule rule) {
   if (rule.targets.isEmpty) return PricingRulesKeys.general.tr(context: context);
