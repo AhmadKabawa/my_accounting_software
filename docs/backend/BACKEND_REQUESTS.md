@@ -633,16 +633,16 @@
 - **الاختبارات:** `MODEL_CODE_TESTS_PASS` في معاملة ROLLBACK؛ يشمل create/save collision retry، full save B-57، NULL، وصلاحيات الأمان. جلستان متوازيتان أنشأتا رمزين متتابعين مختلفين، ثم حُذفت صفوف الاختبار. لم يُختبر REST/JWT عبر HTTP، ولم تُشغّل Flutter tests/analyze في جلسة التعديل.
 
 
-## B-63 — All-branch variant usage status RPC (request only; open)
+## B-63 — All-branch variant usage status RPC (implemented on test project; SQL verified; REST/JWT open)
 
-- **Observed frontend constraint:** `VariantsSectionCubit._fromRecord` currently sets `isProtected: true` for every persisted variant because the CAT-02 read contract has no authoritative usage signal. Keep this fail-closed behavior; do not infer protection from the current product view or a single warehouse.
-- **Request:** provide an RPC that, for every variant belonging to the requested product, reports only whether that variant has any movement or document reference anywhere in the company, across all branches and warehouses. The check must not be scoped to the requesting user's branch.
-- **Data minimization:** return the variant identifier and a boolean usage/protection result only. Do not expose movement quantities, balances, costs, document values, or other sensitive operational details.
-- **Security:** enforce the caller's catalog permission and RLS/security contract inside the RPC. The response must not reveal details about which document or branch caused the protection.
-- **Open contract details:** RPC name/signature, exact boolean field name, and the set of movement/document tables to include must be settled against the complete backend data model before implementation. This request does not invent a function name or SQL.
-- **Acceptance evidence:** SQL tests with activity in another branch, no activity, and multiple activity sources; REST/JWT tests for permitted and denied users; prove that response contains no quantities or costs.
-- **Scope boundary:** documentation request only. Do not implement the RPC, migration, trigger, or schema change in this CAT-02 frontend task.
-
+- **Frontend reason:** `VariantsSectionCubit._fromRecord` previously set `isProtected: true` for every persisted variant because no authoritative usage signal existed. Keep this fail-closed behavior until the Flutter repository consumes the new RPC.
+- **RPC:** `public.get_product_variant_usage_status(p_product_id bigint)` returns only `variant_id` and `is_protected`.
+- **Coverage:** non-zero `inventory_balances`; purchase invoice/return items; sales/return items; stock adjustment items; stock movements; stock transfer items; variant discount targets; variant cost adjustments. Document references count regardless of draft/posted status to avoid leaving editable documents pointing at a disabled variant.
+- **Cross-branch guarantee:** the query deliberately has no branch or warehouse predicate. It checks company-wide references, not only the caller's current branch.
+- **Security:** SECURITY DEFINER is limited to this boolean-only check because branch-scoped RLS must not hide other-branch usage. The function enforces a non-null `auth.uid()`, `catalog.manage`, an empty search path, and EXECUTE for `authenticated` only; it returns no branch, document, quantity, balance, or cost details.
+- **Migrations:** `cat02_variant_option_integrity_usage_status` and `fix_variant_option_integrity_trigger_dispatch` are applied to test project `mgtkjmkaydqrugvhplci`.
+- **Acceptance:** SQL test passes for non-zero stock protection and permission denial. The test uses JWT claim settings inside SQL; an actual PostgREST HTTP/JWT role matrix and a distinct cross-branch user test remain open.
+- **Scope update:** the previous “documentation request only” boundary is superseded by the owner's explicit request to implement the backend contract. No product or inventory rows were changed.
 
 ## B-64 — PRICE-3: تكلفة السوق وربط قواعد التسعير (مفتوح — 2026-12-12)
 
@@ -655,3 +655,32 @@
 - **تاريخ آخر شراء:** `variant_costs.last_purchase_cost_at` يتحدث عبر trigger عند تغيير `last_purchase_cost`، بما يشمل كتابة `erp.apply_purchase_cost` و`set_variant_cost` دون إعادة تعريفهما. الصفوف القديمة backfill من `updated_at` كتقدير فقط، وليس تاريخ شراء موثوقاً.
 - **بوابة التطبيق:** يجب مقارنة تعريف `public.resolve_price` الحي قبل تطبيق Migration 14؛ جسم الدالة غير محفوظ في ملفات migrations بالمستودع. التعديل guarded ويفشل إذا لم يجد الاستدعاء المتوقع. يلزم كذلك إثبات REST/JWT واختبارات الصلاحيات والتزامن.
 - **المؤجل:** سجل الشراء من الفواتير، تصنيفات فرعية للقواعد، وتسعير عدة منتجات.
+
+
+## B-65 — Required variant option-set integrity (implemented on test project; SQL verified)
+
+- `erp.assert_variant_option_integrity(bigint)` validates every stored variant option against the product's current `product_type_option_sets` mapping and active option-set/option rows.
+- Every `product_type_option_sets.is_required=true` set must have a selected value for every variant of that product type.
+- A BEFORE trigger rejects an option value whose set is not assigned to the product type, or whose set/option is inactive.
+- Deferred constraint triggers validate the final transaction state after changes to variants, option values, product type mappings, product type assignment, option-set activation, or option activation. Deferral is intentional: B-57 can insert a variant and its option values in one atomic transaction without failing between statements.
+- Existing test database baseline before applying the guard: 43 variants, 2 product-type option-set mappings, 0 required mappings, and 0 variant option values. No existing product rows required backfill; no existing data was rewritten.
+- SQL acceptance passes: missing required value rejected, valid value accepted, unrelated option set rejected, required value removal rejected. A B-57 authenticated-role integration test proves that a later invalid barcode rolls back the previously inserted variant, while a complete variant with required option values commits successfully.
+- REST/PostgREST JWT testing and broader role matrix remain open.
+
+## B-66 — Batch barcode ownership preflight (implemented on test project; SQL verified)
+
+- RPC: `public.find_barcode_owners(p_barcodes text[])`, SECURITY INVOKER, requires `catalog.manage`, authenticated only.
+- Accepts up to 500 values, trims and deduplicates input, and returns only matching `barcode`, `barcode_id`, `variant_id`, `product_id`, `sku`, and barcode `is_active`.
+- Uses existing barcode/variant read policies and indexed owner lookup. No branch filter is applied because barcode uniqueness is global.
+- This is a preflight optimization, not a reservation: the global unique barcode constraint remains the final concurrency-safe guard during B-57 save.
+- SQL acceptance passes for an existing barcode, whitespace/duplicate inputs, a missing value, and an empty batch. REST/JWT integration in Flutter remains open.
+
+## B-67 — PR #207 pricing-rule backend contract (already implemented; SQL acceptance verified)
+
+- The live database already contains `public.save_pricing_rule(p_rule jsonb)`. It requires `pricing.manage`, locks an existing rule for update, and atomically upserts/replaces the complete `lines` and `targets` arrays when those keys are supplied.
+- `public.get_product_rule_assignments(p_product_id)` returns rules matched through product, product type, category, tag, and brand targets, including actual rule IDs and winning price-list IDs.
+- `public.get_product_applicable_rules(p_product_id,p_price_list_id)` returns the applicable candidate rules for a specific price list.
+- SQL acceptance passed with two price-list lines and two target types (direct product + product type), then verified both assignment and applicable-rule RPCs. A caller without `pricing.manage` was rejected with ERP16. All test rule data was rolled back.
+- Therefore, the PR #207 statement that the database lacks the multi-line/multi-target write contract is stale for the connected test project. The remaining `InMemoryPricingRulesRepository` / `PricingRulesBackendConfig.useFake = true` is an app-layer DI/repository integration issue in the PR #207 feature diff, not a missing database RPC. That UI branch is not part of the current `vscode` baseline and was not silently merged or modified here.
+- No new pricing migration was needed. The actual Flutter adapter and product-target lookup integration remain separate client work.
+
