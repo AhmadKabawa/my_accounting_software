@@ -11,7 +11,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
@@ -179,6 +178,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                 emptyState: const AppEmptyState(
                   icon: AppIcons.products,
                   titleKey: PricingRulesKeys.empty,
+                  descriptionKey: PricingRulesKeys.emptyDescription,
                 ),
                 rowActionsBuilder: (context, rule) => rule.isSystem
                     ? const SizedBox.shrink()
