@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
@@ -18,11 +20,11 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
 import '../../../support/fake_finance_repositories.dart';
-import '../../../../../../helpers/localized_app.dart';
+import '../../../../../helpers/localized_app.dart';
 
 class _NoAccessRepository implements AccessRepository {
   @override
-  Future<Either<Failure, dynamic>> getMyAccess() async =>
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async =>
       throw UnimplementedError();
 }
 
