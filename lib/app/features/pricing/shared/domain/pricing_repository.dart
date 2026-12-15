@@ -9,13 +9,14 @@ import 'package:accounting_software/app/features/pricing/price_rules/domain/pric
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 
 class PricingLookupOption {
-  const PricingLookupOption({required this.id, required this.label, this.code, this.isActive = true, this.roundingIncrement, this.decimalPlaces});
+  const PricingLookupOption({required this.id, required this.label, this.code, this.isActive = true, this.roundingIncrement, this.decimalPlaces, this.isBase = false});
   final int id;
   final String label;
   final String? code;
   final bool isActive;
   final String? roundingIncrement;
   final int? decimalPlaces;
+  final bool isBase;
 }
 
 class PriceListDraft {
@@ -30,7 +31,6 @@ abstract interface class PricingRepository implements PricingRuleTargetActions {
   Future<Either<Failure, PriceList>> savePriceList({int? id, required PriceListDraft draft});
   Future<Either<Failure, Unit>> setPriceListActive(int id, bool active);
   Future<Either<Failure, Unit>> setDefaultPriceList(int id);
-  Future<Either<Failure, bool>> canChangePriceListCurrency(int id);
   Future<Either<Failure, PagedResult<PriceRule>>> getPriceRules(PriceRuleQuery query);
   Future<Either<Failure, Unit>> setPriceRuleActive(int id, bool active);
   Future<Either<Failure, Unit>> deletePriceRule(int id);
