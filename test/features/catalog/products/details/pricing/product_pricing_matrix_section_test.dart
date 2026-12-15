@@ -93,7 +93,38 @@ void main() {
 }
 
 const _baseCurrency = ProductPricingCurrency(
-  id: 1, label: 'US Dollar', code: 'USD', isActive: true, symbol: r'$ ',
+  id: 1, label: 'US Dollar', code: 'USD', isActive: true, symbol: r'
+  decimalPlaces: 2, roundingIncrement: '0.01', roundingMethod: 'HALF_UP', isBase: true,
+);
+
+ProductPricingState _state() => ProductPricingState(
+  baseCurrency: _baseCurrency,
+  currenciesById: const {1: _baseCurrency},
+  selectedPriceList: const ProductPricingPriceList(
+    id: 1, name: 'Retail', currencyId: 1, currencyCode: 'USD',
+    currencyName: 'US Dollar', priceType: 'retail',
+    isDefault: true, isActive: true,
+  ),
+  currencyDecimalPlaces: 2,
+  variants: const [
+    ProductVariantPricing(
+      variantId: 1, sku: 'BLACK-S', colorName: 'Black', sizeName: 'S',
+      isActive: true, quantityOnHand: '0', hasFuturePrice: false,
+      manualPrice: '20', effectivePrice: '20', priceSource: 'MANUAL',
+    ),
+    ProductVariantPricing(
+      variantId: 2, sku: 'BLACK-M', colorName: 'Black', sizeName: 'M',
+      isActive: true, quantityOnHand: '0', hasFuturePrice: false,
+      manualPrice: '21', effectivePrice: '21', priceSource: 'MANUAL',
+    ),
+    ProductVariantPricing(
+      variantId: 3, sku: 'BLUE-S', colorName: 'Blue', sizeName: 'S',
+      isActive: true, quantityOnHand: '0', hasFuturePrice: false,
+      manualPrice: '22', effectivePrice: '22', priceSource: 'MANUAL',
+    ),
+  ],
+);
+
   decimalPlaces: 2, roundingIncrement: '0.01', roundingMethod: 'HALF_UP', isBase: true,
 );
 
