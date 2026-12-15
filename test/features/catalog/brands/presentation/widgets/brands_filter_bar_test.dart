@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand_list_query.dart';
@@ -101,4 +104,49 @@ void main() {
     );
     expect(statusCleared, isTrue);
   });
+
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final locale in [const Locale('en'), const Locale('ar')]) {
+      for (final dark in [false, true]) {
+        testWidgets(
+          'status picker renders at $width, ${locale.languageCode}, dark=$dark',
+          (tester) async {
+            useTranslations(locale);
+            setScreenSize(tester, Size(width, 900));
+            await tester.pumpWidget(
+              buildTestApp(
+                locale: locale,
+                direction: locale.languageCode == 'ar'
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                theme: dark ? AppTheme.dark() : AppTheme.light(),
+                home: Scaffold(
+                  body: BrandsFilterBar(
+                    query: const BrandListQuery(),
+                    onSearchChanged: (_) {},
+                    onStatusChanged: (_) {},
+                    onClearAll: () {},
+                    onSort: (_, _) {},
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            final context = tester.element(find.byType(BrandsFilterBar));
+            final filterLabel = CatalogUiKeys.filters.tr(context: context);
+            await tester.tap(find.text(filterLabel));
+            await tester.pumpAndSettle();
+
+            expect(
+              find.byType(CoreEntityPickerField<BrandStatusFilter>),
+              findsOneWidget,
+            );
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+  }
+
 }
