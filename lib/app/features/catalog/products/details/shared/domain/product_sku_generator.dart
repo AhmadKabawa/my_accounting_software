@@ -4,11 +4,7 @@ abstract final class ProductSkuGenerator {
     required String colorCode,
     required String sizeCode,
   }) {
-    final parts = [
-      _token(modelCode),
-      _token(colorCode),
-      _token(sizeCode),
-    ];
+    final parts = [_token(modelCode), _token(colorCode), _token(sizeCode)];
     return parts.join('-');
   }
 
@@ -21,18 +17,22 @@ abstract final class ProductSkuGenerator {
     required String modelCode,
     required String? colorCode,
     required String? colorIdentity,
+    required int? colorOrdinal,
     required String? sizeCode,
     required int? sizeId,
   }) {
-    return generate(
-      modelCode: modelCode.trim().isEmpty ? 'P$productId' : modelCode,
-      colorCode: colorCode == null || colorCode.trim().isEmpty
-          ? colorIdentity == null ? 'C0' : 'C$colorIdentity'
-          : colorCode,
-      sizeCode: sizeCode == null || sizeCode.trim().isEmpty
-          ? sizeId == null ? 'S0' : 'S$sizeId'
-          : sizeCode,
-    );
+    final model = _token(modelCode);
+    final color = _token(colorCode ?? '');
+    final size = _token(sizeCode ?? '');
+    return [
+      model.isEmpty ? 'P$productId' : model,
+      color.isNotEmpty
+          ? color
+          : colorIdentity != null
+              ? 'C$colorIdentity'
+              : 'C${colorOrdinal ?? 0}',
+      size.isNotEmpty ? size : 'S${sizeId ?? 0}',
+    ].join('-');
   }
 
   static String _token(String value) {
@@ -40,7 +40,7 @@ abstract final class ProductSkuGenerator {
         .trim()
         .toUpperCase()
         .replaceAll(RegExp(r'[^A-Z0-9]'), '');
-    return token.isEmpty ? 'X' : token;
+    return token;
   }
 }
 

@@ -432,7 +432,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         colorCode: color?.skuCode,
         // A composite uses its stable product-color identity. Component-code
         // aggregation remains intentionally undefined by the approved decision.
-        colorIdentity: color?.id?.toString() ?? color?.tempId,
+        colorIdentity: color?.id?.toString(),
+        colorOrdinal: color == null ? null : state.colors.indexOf(color) + 1,
         sizeCode: size?.code,
         sizeId: size?.id,
       );

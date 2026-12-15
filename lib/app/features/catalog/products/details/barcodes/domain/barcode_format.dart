@@ -20,18 +20,15 @@ abstract final class BarcodeFormat {
   static final _digits = RegExp(r'^\d+$');
   static final _code39 = RegExp(r'^[0-9A-Z\-.$/+% ]+$');
 
-  /// Detects fixed-length GTIN formats first, then Code 39's unambiguous
-  /// uppercase alphabet. Ambiguous/general input falls back to Code 128.
+  /// Detects GTIN formats only when their required check digit is valid.
+  /// Other values fall back to Code 128; callers may explicitly override it.
   static String detectType(String value) {
     final text = value.trim();
     if (_digits.hasMatch(text)) {
-      if (text.length == 14) return itf14;
-      if (text.length == 13) return ean13;
-      if (text.length == 12) return upc;
-      if (text.length == 8) {
-        if (_isValidUpce(text)) return upce;
-        return ean8;
-      }
+      if (text.length == 14 && _hasGtinCheckDigit(text)) return itf14;
+      if (text.length == 13 && _hasGtinCheckDigit(text)) return ean13;
+      if (text.length == 12 && _hasGtinCheckDigit(text)) return upc;
+      if (text.length == 8 && _hasGtinCheckDigit(text)) return ean8;
     }
     if (text.isNotEmpty &&
         _code39.hasMatch(text) &&

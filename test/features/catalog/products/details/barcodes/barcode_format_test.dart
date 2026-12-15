@@ -6,11 +6,14 @@ void main() {
     expect(BarcodeFormat.detectType('4006381333931'), BarcodeFormat.ean13);
     expect(BarcodeFormat.detectType('036000291452'), BarcodeFormat.upc);
     expect(BarcodeFormat.detectType('05402830'), BarcodeFormat.ean8);
-    expect(BarcodeFormat.detectType('04210007'), BarcodeFormat.upce);
+    expect(BarcodeFormat.detectType('04210007'), BarcodeFormat.ean8);
     expect(BarcodeFormat.detectType('10012345000017'), BarcodeFormat.itf14);
     expect(BarcodeFormat.detectType('ABC-123'), BarcodeFormat.code39);
     expect(BarcodeFormat.detectType('ab-123'), BarcodeFormat.code128);
     expect(BarcodeFormat.detectType('123456789'), BarcodeFormat.code128);
+    expect(BarcodeFormat.detectType('4006381333932'), BarcodeFormat.code128);
+    expect(BarcodeFormat.detectType('036000291453'), BarcodeFormat.code128);
+    expect(BarcodeFormat.detectType('10012345000018'), BarcodeFormat.code128);
     expect(BarcodeFormat.detectType(' 4006381333931 '), BarcodeFormat.ean13);
   });
 

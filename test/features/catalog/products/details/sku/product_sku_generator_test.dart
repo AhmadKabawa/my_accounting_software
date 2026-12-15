@@ -84,7 +84,7 @@ void main() {
         colorCode: ' navy ',
         sizeCode: '',
       ),
-      'X-NAVY-X',
+      '-NAVY-',
     );
     expect(
       ProductSkuGenerator.generate(
@@ -92,11 +92,11 @@ void main() {
         colorCode: '',
         sizeCode: 'XL',
       ),
-      'M01-X-XL',
+      'M01--XL',
     );
     expect(
       ProductSkuGenerator.generate(modelCode: '', colorCode: '', sizeCode: ''),
-      'X-X-X',
+      '--',
     );
   });
 }
