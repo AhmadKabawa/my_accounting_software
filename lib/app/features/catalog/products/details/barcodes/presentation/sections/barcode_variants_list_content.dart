@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
@@ -89,12 +90,8 @@ class BarcodeVariantsListContent extends StatelessWidget {
           SalesUnitsColumn<SalesUnitsTableRow<Object>>(
             id: 'barcodeDetails',
             titleKey: SalesUnitsKeys.barcodeColumn,
-            width: SalesUnitsColumnWidths.wide,
-            controlStateForRow: (row) => row.isDraft
-                ? const SalesUnitsControlState.disabled(
-                    SalesUnitsKeys.bulkSkipDraftRequiresSave,
-                  )
-                : const SalesUnitsControlState.enabled(),
+            width: SalesUnitsColumnWidths.standard,
+            controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
             displayCellBuilder: (context, row) {
               final variant = row.data as ProductBarcodeVariant;
               return BarcodeVariantCard(
