@@ -29,8 +29,8 @@ Future<void> showPricingRuleEditor(
   final cubit = sl<PricingRuleEditorCubit>();
   final rulesCubit = context.read<PricingRulesCubit>();
   final initialTargetTypes = rule == null || rule.targets.isEmpty
-      ? <String>{'product'}
-      : rule.targets.map((target) => target.targetType).toSet();
+      ? <String>['product']
+      : rule.targets.map((target) => target.targetType).toSet().toList();
   final initialValues = <String, String>{
     'name': duplicate ? '${rule?.name ?? ''}${PricingRulesKeys.copySuffix.tr(context: context)}' : rule?.name ?? '',
     'code': duplicate ? '' : rule?.code ?? '',
@@ -74,7 +74,7 @@ Future<void> showPricingRuleEditor(
   var validTo = rule?.validTo;
   var status = duplicate ? 'draft' : rule?.status ?? 'draft';
   var globalRule = rule?.targets.isEmpty ?? false;
-  var targetTypes = Set<String>.of(initialTargetTypes);
+  var targetTypes = List<String>.of(initialTargetTypes);
   final targetPickers = <String, LookupPickerCubit>{};
   for (final type in targetTypes) {
     final picker = _createTargetPicker(type);
@@ -167,7 +167,7 @@ Future<void> showPricingRuleEditor(
               !methodByList.entries.every((entry) => initialMethodByList[entry.key] == entry.value) ||
               !costBasisByList.entries.every((entry) => initialCostBasisByList[entry.key] == entry.value) ||
               targetTypes.length != initialTargetTypes.length ||
-              !targetTypes.containsAll(initialTargetTypes) ||
+              !targetTypes.toSet().containsAll(initialTargetTypes) ||
               selectedLists.length != initialSelectedLists.length ||
               !selectedLists.containsAll(initialSelectedLists),
           onSave: () async {
