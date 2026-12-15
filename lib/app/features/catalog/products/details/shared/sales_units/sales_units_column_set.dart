@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'sales_units_control_state.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
