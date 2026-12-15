@@ -175,25 +175,6 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           applicableRuleIds: state.applicableRules.map((rule) => rule.ruleId).toSet(),
           canManage: canManage,
         ),
-        gap,
-        if (canViewCosts)
-          AppCollapsible(
-            header: const AppText(
-              ProductPricingKeys.costsTab,
-              type: AppTextType.titleMedium,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (canManageCosts && state.baseCurrency == null)
-                  const InlineBanner(
-                    messageKey: ProductPricingKeys.noBaseCurrency,
-                    variant: InlineBannerVariant.warning,
-                  ),
-                ProductMarketCostSection(state: state, canManage: canManageCosts),
-              ],
-            ),
-          ),
       ],
     );
   }
