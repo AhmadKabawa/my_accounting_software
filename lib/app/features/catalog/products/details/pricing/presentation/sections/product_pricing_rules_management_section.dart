@@ -181,6 +181,17 @@ class _PricingRulesManagementBody extends StatelessWidget {
                                 ),
                               ),
                               AppButton(
+                                PricingRulesKeys.duplicate,
+                                variant: AppButtonVariant.text,
+                                onPressed: state.saving ? null : () => showPricingRuleEditor(
+                                  context,
+                                  priceLists: priceLists,
+                                  productId: productId,
+                                  rule: rule,
+                                  duplicate: true,
+                                ),
+                              ),
+                              AppButton(
                                 rule.status == 'active' ? PricingRulesKeys.disabled : PricingRulesKeys.active,
                                 variant: AppButtonVariant.ghost,
                                 onPressed: state.saving ? null : () => cubit.setStatus(
