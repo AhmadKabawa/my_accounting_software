@@ -40,6 +40,7 @@ enum PricingRulesKeys implements AppKey {
   unknownList(ar: 'قائمة {id}', en: 'List {id}'),
   unknownTarget(ar: 'هدف {type}: {id}', en: '{type} target: {id}'),
   noDates(ar: 'دائماً', en: 'Always'),
+  notAvailable(ar: '—', en: '—'),
   percent(ar: '{value}%', en: '{value}%'),
   percentage(ar: 'النسبة %', en: 'Percentage %'),
   allLists(ar: 'كل القوائم', en: 'All price lists'),
