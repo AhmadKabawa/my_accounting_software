@@ -23,7 +23,6 @@ class _Repository implements PricingRepository {
     return const Right(unit);
   }
   @override
-  @override
   Future<Either<Failure, Unit>> setDefaultPriceList(int id) async {
     defaultCalled = true;
     return const Right(unit);
