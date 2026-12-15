@@ -173,7 +173,7 @@ enum PricingKeys implements AppKey {
   conflictWarning(ar: 'توجد قاعدة فعّالة أخرى بنفس النطاق والقائمة والأولوية', en: 'Another active rule has the same scope, list and priority'),
   noScopeTarget(ar: 'اختر قيمة للنطاق المحدد', en: 'Choose a value for the selected scope'),
   saved(ar: 'تم الحفظ بنجاح', en: 'Saved successfully'),
-  defaultCannotDeactivate(ar: 'لا يمكن إيقاف قائمة الأسعار الافتراضية', en: 'The default price list cannot be deactivated'),
+  defaultCannotDeactivate(ar: 'لا يمكن إيقاف قائمة الأسعار الافتراضية', en: 'The default price list cannot be deactivated');
 
   const PricingKeys({required this.ar, required this.en});
   @override final String ar;
