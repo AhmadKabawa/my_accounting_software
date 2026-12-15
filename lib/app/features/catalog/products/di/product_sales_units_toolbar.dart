@@ -128,6 +128,13 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.quantity || SalesUnitsTab.summary => false,
     };
     final isVariants = viewState.activeTab == SalesUnitsTab.variants;
+    final primaryActionCallback =
+        widget.scope.salesUnitsPrimaryActions[viewState.activeTab];
+    final canRunPrimaryAction = switch (viewState.activeTab) {
+      SalesUnitsTab.price => canManagePricing || canManageCatalog,
+      SalesUnitsTab.barcode => canManageCatalog,
+      _ => false,
+    };
     final safeSelectedMode = modes.contains(selectedMode)
         ? selectedMode
         : modes.isEmpty
@@ -189,7 +196,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
         AppIconButton(
           primaryAction.$2,
           tooltipKey: primaryAction.$1,
-          onPressed: null,
+          onPressed: canRunPrimaryAction ? primaryActionCallback : null,
         ),
     ];
     return FilterBar(
