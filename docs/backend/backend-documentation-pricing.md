@@ -292,6 +292,10 @@ The exact SQL statement text for PR01–PR10 was exported from `supabase_migrati
 Neither pending file 13 nor 14 was applied by PR10. No price lists, prices, exchange rates, or accounting valuation records were modified.
 
 
+## توثيق سياسة العملة الأساسية لقوائم الأسعار
+
+تفاصيل قاعدة قوائم الأسعار بالعملة الأساسية، والسعر اليدوي بعملته الأصلية، ودلالات أسعار الصرف: [pricing-lists-base-currency.md](pricing-lists-base-currency.md).
+
 ## PR11 — rule-table lockdown, merged-list guards, assignments and product alerts
 
 PR11 is already applied to the connected Supabase project. The files under `docs/backend/pricing_migrations/` are an exact export of the statements stored in `supabase_migrations.schema_migrations`; they are historical migration records, **not instructions to re-apply the migrations**.

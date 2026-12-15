@@ -22,6 +22,7 @@ class CrudFlowsConfig<T, C> {
     this.deactivate,
     this.isActive,
     this.canDelete,
+    this.canEdit,
     this.messageArgs,
     this.deactivateMessage,
     this.deleteDisabledReason,
@@ -42,6 +43,7 @@ class CrudFlowsConfig<T, C> {
 
   /// Per-row policy: false keeps the Delete menu item visible but disabled.
   final bool Function(T item)? canDelete;
+  final bool Function(T item)? canEdit;
   final Map<String, String> Function(T item)? messageArgs;
 
   /// A deactivation message specific to [item] (key and arguments), for records

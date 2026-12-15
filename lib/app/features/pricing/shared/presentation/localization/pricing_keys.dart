@@ -16,8 +16,8 @@ enum PricingKeys implements AppKey {
   ruleNotes(ar: 'ملاحظات', en: 'Notes'),
   rulePriceLists(ar: 'قوائم الأسعار', en: 'Price lists'),
   ruleSelectAllLists(ar: 'تحديد كل القوائم', en: 'Select all price lists'),
-  ruleDisplayCurrency(ar: 'عملة العرض', en: 'Display currency'),
-  ruleDisplayCurrencyHint(ar: 'هذه عملة العرض فقط؛ يجري الحساب بالعملة الأساسية.', en: 'This is the display currency only; calculations use the base currency.'),
+  ruleDisplayCurrency(ar: 'العملة الأساسية', en: 'Base currency'),
+  ruleDisplayCurrencyHint(ar: 'تُحفظ قوائم الأسعار بالعملة الأساسية، وتُحسب قواعد التسعير بها.', en: 'Price lists are stored in the base currency, and pricing rules are calculated in it.'),
   ruleIncluded(ar: 'مشمولة', en: 'Included'),
   ruleTargets(ar: 'الأهداف', en: 'Targets'),
   ruleProducts(ar: 'المنتجات', en: 'Products'),
@@ -42,7 +42,6 @@ enum PricingKeys implements AppKey {
   rulesExperimental(ar: 'تجريبي', en: 'Experimental'),
   duplicate(ar: 'هذا الرمز مستخدم بالفعل', en: 'This code is already in use'),
   reference(ar: 'تعذر حفظ الارتباط؛ تحقق من القيمة المختارة', en: 'The selected reference could not be saved'),
-  currencyInUse(ar: 'لا يمكن تغيير العملة لوجود أسعار أو قواعد مرتبطة', en: 'Currency cannot change while prices or rules reference this list'),
   readOnly(ar: 'العرض فقط؛ لا تملك صلاحية إدارة التسعير', en: 'Read only; you do not have pricing management permission'),
   titleLists(ar: 'قوائم الأسعار', en: 'Price lists'),
   titleRules(ar: 'قواعد التسعير', en: 'Pricing rules'),
@@ -113,8 +112,11 @@ enum PricingKeys implements AppKey {
   roundingMethodGap(ar: 'ملاحظة: إعداد rounding_method غير مطبّق حالياً؛ المعاينة تعتمد مقدار التقريب أو عدد المنازل العشرية فقط.', en: 'Gap: rounding_method is not applied yet; the preview uses only rounding_increment or decimal_places.'),
   code(ar: 'الرمز', en: 'Code'),
   currency(ar: 'العملة', en: 'Currency'),
-  displayCurrency(ar: 'عملة العرض', en: 'Display currency'),
-  displayCurrencyHint(ar: 'تحدد هذه العملة طريقة عرض السعر فقط؛ لا تغيّر العملة الأصلية المخزنة للسعر اليدوي.', en: 'This currency controls display only; it does not change the original currency stored with a manual price.'),
+  displayCurrency(ar: 'عملة القائمة', en: 'List currency'),
+  baseCurrency(ar: 'العملة الأساسية', en: 'Base currency'),
+  showMerged(ar: 'عرض القوائم المدموجة', en: 'Show merged lists'),
+  merged(ar: 'مدمجة', en: 'Merged'),
+  displayCurrencyHint(ar: 'عملة القائمة هي العملة الأساسية؛ وتبقى عملة السعر اليدوي محفوظة بصورة مستقلة.', en: 'The price-list currency is the base currency; manual-price currency is stored independently.'),
   type(ar: 'النوع', en: 'Type'),
   retail(ar: 'مفرق', en: 'Retail'),
   wholesale(ar: 'جملة', en: 'Wholesale'),
@@ -171,8 +173,7 @@ enum PricingKeys implements AppKey {
   conflictWarning(ar: 'توجد قاعدة فعّالة أخرى بنفس النطاق والقائمة والأولوية', en: 'Another active rule has the same scope, list and priority'),
   noScopeTarget(ar: 'اختر قيمة للنطاق المحدد', en: 'Choose a value for the selected scope'),
   saved(ar: 'تم الحفظ بنجاح', en: 'Saved successfully'),
-  defaultCannotDeactivate(ar: 'لا يمكن إيقاف قائمة الأسعار الافتراضية', en: 'The default price list cannot be deactivated'),
-  currencyLocked(ar: 'العملة ثابتة لوجود أسعار أو قواعد مرتبطة', en: 'Currency is locked by existing prices or rules');
+  defaultCannotDeactivate(ar: 'لا يمكن إيقاف قائمة الأسعار الافتراضية', en: 'The default price list cannot be deactivated');
 
   const PricingKeys({required this.ar, required this.en});
   @override final String ar;

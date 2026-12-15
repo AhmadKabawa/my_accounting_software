@@ -15,6 +15,18 @@ class _UnusedRepository implements ProductPricingRepository {
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+const _baseCurrency = ProductPricingCurrency(
+  id: 1,
+  label: 'US Dollar',
+  code: 'USD',
+  isActive: true,
+  symbol: r'$',
+  decimalPlaces: 2,
+  roundingIncrement: '0.01',
+  roundingMethod: 'HALF_UP',
+  isBase: true,
+);
+
 void main() {
   testWidgets('desktop price matrix disables unavailable combinations', (tester) async {
     useTranslations(const Locale('en'));
@@ -93,6 +105,8 @@ void main() {
 }
 
 ProductPricingState _state() => ProductPricingState(
+  baseCurrency: _baseCurrency,
+  currenciesById: const {1: _baseCurrency},
   selectedPriceList: const ProductPricingPriceList(
     id: 1, name: 'Retail', currencyId: 1, currencyCode: 'USD',
     currencyName: 'US Dollar', priceType: 'retail',

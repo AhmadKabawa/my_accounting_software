@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_matrix_edi
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_matrix_currency_field.dart';
 
 class ProductPricingMatrixSection extends StatefulWidget {
   const ProductPricingMatrixSection({
@@ -23,19 +24,19 @@ class ProductPricingMatrixSection extends StatefulWidget {
   State<ProductPricingMatrixSection> createState() =>
       _ProductPricingMatrixSectionState();
 }
-
 class _ProductPricingMatrixSectionState
     extends State<ProductPricingMatrixSection> {
   MatrixController? _controller;
+  int? _currencyId;
   Map<MatrixCellKey, String> _originalValues = const {};
   MatrixController get _matrix => _controller ??= _createController();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _currencyId ??= widget.state.baseCurrency?.id ?? widget.state.currenciesById.values.where((item) => item.isBase).firstOrNull?.id;
     _controller ??= _createController();
   }
-
   @override
   void didUpdateWidget(covariant ProductPricingMatrixSection oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -46,13 +47,11 @@ class _ProductPricingMatrixSectionState
       _controller = _createController();
     }
   }
-
   @override
   void dispose() {
     _controller?.dispose();
     super.dispose();
   }
-
   MatrixController _createController() {
     final variants = widget.state.variants;
     final unavailable = ProductPricingKeys.notAvailable.tr(context: context);
@@ -101,7 +100,7 @@ class _ProductPricingMatrixSectionState
       }
     }
     _originalValues = originals;
-    final currencyId = widget.state.selectedPriceList?.currencyId ?? 0;
+    final currencyId = _currencyId ?? widget.state.baseCurrency?.id ?? 0;
     return MatrixController(
       rows: rows,
       columns: columns,
@@ -110,7 +109,7 @@ class _ProductPricingMatrixSectionState
           id: 'price',
           labelKey: ProductPricingKeys.price,
           kind: MatrixValueKind.money,
-          fractionDigits: widget.state.currencyDecimalPlaces ?? 2,
+          fractionDigits: widget.state.currenciesById[_currencyId]?.decimalPlaces ?? widget.state.baseCurrency?.decimalPlaces ?? 2,
           validator: (value) {
             try {
               return Money.parse(value, currencyId).isPositive
@@ -126,7 +125,6 @@ class _ProductPricingMatrixSectionState
       initialStates: initialStates,
     );
   }
-
   ({
     Map<String, List<int>> groups,
     List<int> clearIds,
@@ -171,11 +169,10 @@ class _ProductPricingMatrixSectionState
       scheduled: scheduled,
     );
   }
-
   Future<void> _save() async {
     final changes = _changes();
     if (changes.affected == 0 || _matrix.invalidCount('price') > 0) return;
-    final currencyId = widget.state.selectedPriceList?.currencyId;
+    final currencyId = _currencyId ?? widget.state.baseCurrency?.id;
     if (currencyId == null) return;
     await context.read<ProductPricingCubit>().saveMatrixPrices(
           changes.groups,
@@ -183,10 +180,9 @@ class _ProductPricingMatrixSectionState
           currencyId: currencyId,
         );
   }
-
   @override
   Widget build(BuildContext context) {
-    if (!widget.canManage || widget.state.variants.isEmpty) {
+    if (!widget.canManage || widget.state.variants.isEmpty || widget.state.baseCurrency == null) {
       return const SizedBox.shrink();
     }
     return Column(
@@ -195,6 +191,20 @@ class _ProductPricingMatrixSectionState
         const AppText(
           ProductPricingKeys.priceMatrix,
           type: AppTextType.titleMedium,
+        ),
+        ProductPricingMatrixCurrencyField(
+          currencyId: _currencyId,
+          currencies: widget.state.currenciesById.values
+              .where((item) => item.isActive)
+              .toList(),
+          baseCurrencyId: widget.state.baseCurrency?.id,
+          onChanged: (currencyId) {
+            setState(() {
+              _currencyId = currencyId;
+              _controller?.dispose();
+              _controller = _createController();
+            });
+          },
         ),
         SizedBox(height: context.ui.spacing.md),
         AppMatrixEditor(

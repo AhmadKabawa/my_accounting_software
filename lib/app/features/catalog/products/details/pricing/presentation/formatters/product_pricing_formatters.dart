@@ -48,8 +48,19 @@ class ProductPricingFormatters {
     String? amount,
     ProductPricingCurrency? baseCurrency,
     String? exchangeRate,
-    bool rateIsPriceToBase,
-  ) {
+    bool rateIsPriceToBase, {
+    bool isAlreadyBaseCurrency = false,
+  }) {
+    if (isAlreadyBaseCurrency && amount != null) {
+      return ProductPricingKeys.approximatePrice.tr(
+        context: context,
+        namedArgs: {
+          'amount': baseCurrency == null
+              ? amount
+              : formatLookupMoney(context, amount, baseCurrency),
+        },
+      );
+    }
     final value = amount == null ? null : tryDecimal(amount);
     final rate = exchangeRate == null ? null : tryDecimal(exchangeRate);
     if (value == null || rate == null || rate <= Decimal.zero ||

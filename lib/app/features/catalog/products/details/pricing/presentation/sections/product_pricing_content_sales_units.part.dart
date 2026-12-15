@@ -168,7 +168,6 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
                     list.id,
                   );
                 },
-                onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
                 onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
                     ? () => PricingPriceCardsPrintAction.show(
                           context,

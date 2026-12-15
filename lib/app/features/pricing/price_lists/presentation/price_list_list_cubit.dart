@@ -32,13 +32,12 @@ class PriceListListCubit extends PagedListCubit<PriceList, PriceListQuery, Price
 
   Future<void> setType(PriceListTypeFilter value) => applyQueryAndLoad(state.query.copyWith(type: value, page: 1));
   Future<void> setStatus(PriceListStatusFilter value) => applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
-  Future<void> setCurrency(int? id, String? code) => applyQueryAndLoad(
-    state.query.copyWith(currencyId: id, currencyCode: code, clearCurrency: id == null, page: 1),
-  );
+  Future<void> setShowMerged(bool value) => applyQueryAndLoad(state.query.copyWith(showMerged: value, page: 1));
   Future<void> setSort(String field, bool ascending) =>
       applyQueryAndLoad(state.query.copyWith(sort: field, ascending: ascending, page: 1));
 
   Future<Either<Failure, Unit>> setActive(PriceList item, bool active) {
+    if (item.mergedIntoId != null) return Future.value(const Left(UnexpectedFailure()));
     if (!active && item.isDefault) {
       return Future.value(const Left(PricingDefaultCannotDeactivateFailure()));
     }
@@ -51,13 +50,16 @@ class PriceListListCubit extends PagedListCubit<PriceList, PriceListQuery, Price
     );
   }
 
-  Future<Either<Failure, Unit>> setDefault(PriceList item) => runMutation(
-    () => _repository.setDefaultPriceList(item.id),
-    kind: PagedMutationKind.updated,
-    successMessage: PricingKeys.defaultList,
-    flashFailure: true,
-    rowId: item.id,
-  );
+  Future<Either<Failure, Unit>> setDefault(PriceList item) {
+    if (item.mergedIntoId != null) return Future.value(const Left(UnexpectedFailure()));
+    return runMutation(
+      () => _repository.setDefaultPriceList(item.id),
+      kind: PagedMutationKind.updated,
+      successMessage: PricingKeys.defaultList,
+      flashFailure: true,
+      rowId: item.id,
+    );
+  }
 
   Future<void> onSaved({required bool isNew}) => reloadAfterMutation(
     isNew ? PagedMutationKind.created : PagedMutationKind.updated,

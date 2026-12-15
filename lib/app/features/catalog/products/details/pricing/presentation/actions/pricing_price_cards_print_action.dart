@@ -55,6 +55,8 @@ final class PricingPriceCardsPrintAction {
         previewLabel: ProductPricingKeys.priceCardsPreview.tr(context: context),
         invalidCopiesLabel: ProductPricingKeys.priceCardsInvalidCopies.tr(context: context),
         noEligibleVariantsLabel: ProductPricingKeys.priceCardsNoEligibleVariants.tr(context: context),
+        fixedNonBaseLabel: ProductPricingKeys.fixedNonBaseBadge.tr(context: context),
+        originalPriceLabel: ProductPricingKeys.originalPriceLabel.tr(context: context),
         excludedLabel: ProductPricingKeys.priceCardsExcluded.tr(context: context),
         missingBarcodeLabel: ProductPricingKeys.priceCardsMissingBarcode.tr(context: context),
         priceMissingLabel: ProductPricingKeys.priceCardsMissingPrice.tr(context: context),

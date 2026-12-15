@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 class _Repository implements PricingRepository {
   PriceListQuery? lastQuery;
   bool statusCalled = false;
+  bool defaultCalled = false;
   @override
   Future<Either<Failure, PagedResult<PriceList>>> getPriceLists(PriceListQuery query) async {
     lastQuery = query;
@@ -19,6 +20,11 @@ class _Repository implements PricingRepository {
   @override
   Future<Either<Failure, Unit>> setPriceListActive(int id, bool active) async {
     statusCalled = true;
+    return const Right(unit);
+  }
+  @override
+  Future<Either<Failure, Unit>> setDefaultPriceList(int id) async {
+    defaultCalled = true;
     return const Right(unit);
   }
   @override
@@ -32,6 +38,26 @@ void main() {
     await cubit.setType(PriceListTypeFilter.wholesale);
     expect(repository.lastQuery?.type, PriceListTypeFilter.wholesale);
     expect(repository.lastQuery?.page, 1);
+    await cubit.close();
+  });
+
+
+  test('merged lists are opt-in and cannot be activated or made default', () async {
+    final repository = _Repository();
+    final cubit = PriceListListCubit(repository: repository, flashMessages: FlashMessages());
+    await cubit.setShowMerged(true);
+    expect(repository.lastQuery?.showMerged, isTrue);
+    const merged = PriceList(
+      id: 8, name: 'Merged', code: 'OLD', currencyId: 2,
+      currencyCode: 'SYP', currencyName: 'Syrian Pound',
+      priceType: 'retail', isDefault: false, isActive: false, mergedIntoId: 3,
+    );
+    final activate = await cubit.setActive(merged, true);
+    final makeDefault = await cubit.setDefault(merged);
+    expect(activate.isLeft(), isTrue);
+    expect(makeDefault.isLeft(), isTrue);
+    expect(repository.statusCalled, isFalse);
+    expect(repository.defaultCalled, isFalse);
     await cubit.close();
   });
 

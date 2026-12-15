@@ -8,9 +8,8 @@ class PriceListQuery extends Equatable implements PagedQuery<PriceListQuery> {
   const PriceListQuery({
     this.search = '',
     this.type = PriceListTypeFilter.all,
-    this.currencyId,
-    this.currencyCode,
     this.status = PriceListStatusFilter.all,
+    this.showMerged = false,
     this.sort = 'name',
     this.ascending = true,
     this.page = 1,
@@ -19,9 +18,8 @@ class PriceListQuery extends Equatable implements PagedQuery<PriceListQuery> {
 
   @override final String search;
   final PriceListTypeFilter type;
-  final int? currencyId;
-  final String? currencyCode;
   final PriceListStatusFilter status;
+  final bool showMerged;
   final String sort;
   final bool ascending;
   @override final int page;
@@ -29,8 +27,8 @@ class PriceListQuery extends Equatable implements PagedQuery<PriceListQuery> {
 
   @override
   bool get hasActiveFilters => search.trim().isNotEmpty ||
-      type != PriceListTypeFilter.all || currencyId != null ||
-      status != PriceListStatusFilter.all;
+      type != PriceListTypeFilter.all ||
+      status != PriceListStatusFilter.all || showMerged;
 
   @override
   PriceListQuery withSearch(String value) => copyWith(search: value, page: 1);
@@ -40,16 +38,14 @@ class PriceListQuery extends Equatable implements PagedQuery<PriceListQuery> {
   PriceListQuery cleared() => PriceListQuery(pageSize: pageSize, sort: sort, ascending: ascending);
 
   PriceListQuery copyWith({
-    String? search, PriceListTypeFilter? type, int? currencyId,
-    String? currencyCode, bool clearCurrency = false,
-    PriceListStatusFilter? status, String? sort, bool? ascending,
+    String? search, PriceListTypeFilter? type,
+    PriceListStatusFilter? status, bool? showMerged, String? sort, bool? ascending,
     int? page, int? pageSize,
   }) => PriceListQuery(
     search: search ?? this.search,
     type: type ?? this.type,
-    currencyId: clearCurrency ? null : currencyId ?? this.currencyId,
-    currencyCode: clearCurrency ? null : currencyCode ?? this.currencyCode,
     status: status ?? this.status,
+    showMerged: showMerged ?? this.showMerged,
     sort: sort ?? this.sort,
     ascending: ascending ?? this.ascending,
     page: page ?? this.page,
@@ -57,5 +53,5 @@ class PriceListQuery extends Equatable implements PagedQuery<PriceListQuery> {
   );
 
   @override
-  List<Object?> get props => [search, type, currencyId, status, sort, ascending, page, pageSize];
+  List<Object?> get props => [search, type, status, sort, ascending, page, pageSize, showMerged];
 }

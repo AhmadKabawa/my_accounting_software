@@ -127,6 +127,8 @@ void main() {
                   rateMissingLabel: 'Rate missing',
                   invalidCopiesLabel: 'Invalid copies',
                   noEligibleVariantsLabel: 'No eligible variants',
+                  fixedNonBaseLabel: 'Fixed in non-base currency',
+                  originalPriceLabel: 'Original price',
                 ),
               );
             },

@@ -32,14 +32,8 @@ void main() {
       direction: TextDirection.ltr,
       home: Builder(builder: (context) {
         const base = ProductPricingCurrency(
-          id: 1,
-          label: 'US Dollar',
-          code: 'USD',
-          isActive: true,
-          symbol: r'$',
-          decimalPlaces: 2,
-          roundingIncrement: '0.01',
-          roundingMethod: 'HALF_UP',
+          id: 1, label: 'US Dollar', code: 'USD', isActive: true, symbol: r'$',
+          decimalPlaces: 2, roundingIncrement: '0.01', roundingMethod: 'HALF_UP',
           isBase: true,
         );
         converted = ProductPricingFormatters.formatBaseCurrencyApproximation(
@@ -54,6 +48,45 @@ void main() {
     expect(converted, contains('≈'));
     expect(converted, contains('50.00'));
     expect(unavailable, 'No exchange rate');
+  });
+
+  testWidgets('base-currency price remains approximate without requiring an exchange rate', (tester) async {
+    useTranslations(const Locale('en'));
+    late String formatted;
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Builder(builder: (context) {
+        const base = ProductPricingCurrency(
+          id: 1, label: 'US Dollar', code: 'USD', isActive: true, symbol: r'$',
+          decimalPlaces: 2, roundingIncrement: '0.01', roundingMethod: 'HALF_UP',
+          isBase: true,
+        );
+        formatted = ProductPricingFormatters.formatBaseCurrencyApproximation(
+          context, '10.00', base, null, true, isAlreadyBaseCurrency: true,
+        );
+        return const SizedBox.shrink();
+      }),
+    ));
+    expect(formatted, contains('≈'));
+    expect(formatted, contains('10.00'));
+    expect(formatted, isNot(contains('No exchange rate')));
+  });
+
+  testWidgets('base-currency approximation does not require currency metadata', (tester) async {
+    useTranslations(const Locale('en'));
+    late String formatted;
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Builder(builder: (context) {
+        formatted = ProductPricingFormatters.formatBaseCurrencyApproximation(
+          context, '10.00', null, null, true, isAlreadyBaseCurrency: true,
+        );
+        return const SizedBox.shrink();
+      }),
+    ));
+    expect(formatted, contains('≈'));
+    expect(formatted, contains('10.00'));
+    expect(formatted, isNot(contains('No exchange rate')));
   });
 
   test('manual price comparison distinguishes higher, lower and equal', () {

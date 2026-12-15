@@ -10,6 +10,7 @@ class PriceList {
     required this.isDefault,
     required this.isActive,
     this.updatedAt,
+    this.mergedIntoId,
   });
 
   final int id;
@@ -24,4 +25,5 @@ class PriceList {
   /// `price_lists` has no `created_at` column; `updated_at` (+std) is the
   /// only timestamp the table exposes.
   final DateTime? updatedAt;
+  final int? mergedIntoId;
 }

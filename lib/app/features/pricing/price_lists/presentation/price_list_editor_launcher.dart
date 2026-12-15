@@ -12,17 +12,13 @@ Future<int?> showPriceListEditor(BuildContext context, {PriceList? item, bool du
   final repository = sl<PricingRepository>();
   final lookups = await repository.getLookup('currencies');
   final currencies = lookups.fold((_) => <PricingLookupOption>[], (rows) => rows).toList();
-  if (!duplicate && item != null && !currencies.any((row) => row.id == item.currencyId)) {
-    currencies.add(PricingLookupOption(id: item.currencyId, label: item.currencyName.isEmpty ? item.currencyCode : item.currencyName, code: item.currencyCode, isActive: false));
-  }
-  const editable = true;
   if (!context.mounted) return null;
   return showAppFormDialog<int>(
     context,
     (_) => MultiBlocProvider(
       providers: [BlocProvider(create: (_) => sl<PriceListFormCubit>())],
       child: PriceListEditorDialog(item: duplicate ? null : item, seed: duplicate ? source : null,
-        duplicate: duplicate, currencies: currencies, currencyEditable: editable, repository: repository),
+        duplicate: duplicate, currencies: currencies),
     ),
   );
 }

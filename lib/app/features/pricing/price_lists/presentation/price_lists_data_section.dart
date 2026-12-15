@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -21,7 +22,7 @@ Widget buildPriceListsDataSection(CrudDataContext<PriceList, PriceListQuery, Pri
         cellBuilder: (_, row) => AppText.raw(row.name)),
       DataTableColumn(labelKey: PricingKeys.code, sortKey: 'code', priority: DataTableColumnPriority.secondary,
         cellBuilder: (_, row) => AppText.raw(row.code)),
-      DataTableColumn(labelKey: PricingKeys.displayCurrency, priority: DataTableColumnPriority.secondary,
+      DataTableColumn(labelKey: PricingKeys.baseCurrency, priority: DataTableColumnPriority.secondary,
         cellBuilder: (_, row) => AppText.raw(row.currencyCode)),
       DataTableColumn(labelKey: PricingKeys.type, sortKey: 'price_type', priority: DataTableColumnPriority.secondary,
         cellBuilder: (context, row) => AppText(_typeKey(row.priceType))),
@@ -38,12 +39,14 @@ Widget buildPriceListsDataSection(CrudDataContext<PriceList, PriceListQuery, Pri
     statusColumn: CrudStatusColumnConfig<PriceList>(
       labelKey: PricingKeys.status,
       isActive: (row) => row.isActive,
-      canToggleStatus: (row) => !row.isDefault,
-      badgeBuilder: (_, row) => AppStatusBadge(
+      canToggleStatus: (row) => row.mergedIntoId == null && !row.isDefault,
+      badgeBuilder: (_, row) => row.mergedIntoId != null
+          ? const AppBadge(label: PricingKeys.merged, tone: AppBadgeTone.neutral)
+          : AppStatusBadge(
         isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
     ),
     extraRowActions: (context, row) => [
-      if (data.showRowActions && !row.isDefault && row.isActive)
+      if (data.showRowActions && row.mergedIntoId == null && !row.isDefault && row.isActive)
         AppRowAction(icon: AppIcons.star, labelKey: PricingKeys.setDefault,
           onPressed: () => data.cubit.setDefault(row)),
     ],
@@ -65,10 +68,11 @@ Widget _card(PriceList row) => Column(
   children: [
     AppText.raw(row.name),
     AppText.raw(row.code),
-    const AppText(PricingKeys.displayCurrency),
+    const AppText(PricingKeys.baseCurrency),
     AppText.raw(row.currencyCode),
     AppText(_typeKey(row.priceType)),
+    if (row.mergedIntoId != null) const AppBadge(label: PricingKeys.merged, tone: AppBadgeTone.neutral),
     if (row.isDefault) const AppText(PricingKeys.defaultList),
-    AppStatusBadge(isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
+    if (row.mergedIntoId == null) AppStatusBadge(isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
   ],
 );

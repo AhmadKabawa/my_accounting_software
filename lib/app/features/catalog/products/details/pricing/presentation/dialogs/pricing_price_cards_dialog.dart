@@ -54,6 +54,8 @@ class PricingPriceCardsDialog extends StatefulWidget {
     required this.rateMissingLabel,
     required this.invalidCopiesLabel,
     required this.noEligibleVariantsLabel,
+    required this.fixedNonBaseLabel,
+    required this.originalPriceLabel,
   });
 
   final ProductPricingState state;
@@ -67,6 +69,7 @@ class PricingPriceCardsDialog extends StatefulWidget {
   final String thermalLabel, a4Label, previewLabel;
   final String excludedLabel, missingBarcodeLabel, priceMissingLabel, rateMissingLabel;
   final String invalidCopiesLabel, noEligibleVariantsLabel;
+  final String fixedNonBaseLabel, originalPriceLabel;
 
   @override
   State<PricingPriceCardsDialog> createState() => _PricingPriceCardsDialogState();

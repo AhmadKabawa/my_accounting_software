@@ -37,13 +37,14 @@ class ProductPricingVariantCells {
               ? ProductPricingKeys.missingRate.tr(context: context)
               : row.effectivePrice == null
                   ? ProductPricingKeys.missingPrice.tr(context: context)
-                  : state.showBaseCurrencyPrices
+                  : (row.fixedNonBase || state.showBaseCurrencyPrices)
                       ? ProductPricingFormatters.formatBaseCurrencyApproximation(
                           context,
                           row.effectivePrice,
-                          state.baseCurrency,
+                          state.baseCurrency ?? state.currenciesById[list.currencyId],
                           state.exchangeRate,
                           state.exchangeRateIsPriceToBase,
+                          isAlreadyBaseCurrency: true,
                         )
                       : ProductPricingFormatters.formatPrice(
                           context, row.effectivePrice, list,
