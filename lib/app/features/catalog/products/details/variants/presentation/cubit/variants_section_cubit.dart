@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
+import 'package:accounting_software/app/core/storage/storage_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
@@ -8,6 +10,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import '../../domain/product_variant_record.dart';
 import '../../domain/variant_unit_record.dart';
 import '../../domain/variant_options_record.dart';
+import '../../domain/variant_unit_policy.dart';
 import '../../domain/variants_repository.dart';
 import '../localization/variants_keys.dart';
 import 'variant_draft.dart';
@@ -19,10 +22,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     required VariantsRepository repository,
     required ProductDetailsScope scope,
     required ProductPreviewSnapshotStore previewSnapshots,
+    StorageService? storage,
+    VariantUnitPolicy? unitPolicy,
   }) : _productId = productId,
        _repository = repository,
        _scope = scope,
        _snapshots = previewSnapshots,
+       _storage = storage,
+       _unitPolicy = unitPolicy ?? const OptionalVariantUnitPolicy(),
        super(const VariantsSectionState()) {
     _syncIdentity(_snapshots.latest<IdentityPreviewSlice>());
     _syncColors(_snapshots.latest<ColorsPreviewSlice>());
@@ -36,6 +43,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   final VariantsRepository _repository;
   final ProductDetailsScope _scope;
   final ProductPreviewSnapshotStore _snapshots;
+  final StorageService? _storage;
+  final VariantUnitPolicy _unitPolicy;
+  int? _productTypeId;
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
   List<VariantDraft> _baseline = const [];
@@ -82,6 +92,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     // Units are an optional lookup: a failure leaves the list empty instead of
     // blocking the variants editor.
     final unitsResult = await _repository.loadUnits();
+    int? storedUnitId;
+    try {
+      storedUnitId = await _storage?.read<int>(StorageKeys.cat02VariantNewUnit);
+    } catch (_) {
+      // A local preference failure must not block editing the product.
+    }
     if (isClosed) return;
     final units = unitsResult.fold(
       (_) => const <VariantUnitRecord>[],
@@ -94,6 +110,11 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         (options) {
           final rows = records.map(_fromRecord).toList(growable: false);
           _baseline = List.unmodifiable(rows);
+          _productTypeId = options.productTypeId;
+          final preferredUnitId = storedUnitId ?? state.selectedUnitId;
+          final selectedUnitId = units.any((unit) => unit.id == preferredUnitId)
+              ? preferredUnitId
+              : null;
           emit(state.copyWith(
             status: VariantsLoadStatus.ready,
             rows: List.unmodifiable(rows),
@@ -117,7 +138,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
                   sortOrder: size.sortOrder,
                 ),
             ],
-            clearSelectedUnit: state.selectedUnitId != null && !units.any((unit) => unit.id == state.selectedUnitId),
+            selectedUnitId: selectedUnitId,
+            clearSelectedUnit: selectedUnitId == null,
             clearFailure: true,
           ));
           // The database is the direct-open baseline. The latest draft slices
@@ -159,6 +181,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void _syncIdentity(IdentityPreviewSlice? slice) {
     final value = slice?.values['model_code'];
     if (value is String) setModelCode(value);
+    final productTypeId = _asInt(slice?.values['product_type_id']);
+    if (productTypeId != null) _productTypeId = productTypeId;
   }
 
   void _syncColors(ColorsPreviewSlice? slice) {
@@ -262,6 +286,19 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void selectUnitForNew(int? id) {
     if (_scope.readOnly) return;
     emit(state.copyWith(selectedUnitId: id, clearSelectedUnit: id == null));
+    unawaited(_persistSelectedUnit(id));
+  }
+
+  Future<void> _persistSelectedUnit(int? id) async {
+    try {
+      if (id == null) {
+        await _storage?.delete(StorageKeys.cat02VariantNewUnit);
+      } else {
+        await _storage?.write<int>(StorageKeys.cat02VariantNewUnit, id);
+      }
+    } catch (_) {
+      // Local preference storage is best-effort only.
+    }
   }
 
   bool addSelectedVariant() {
@@ -590,6 +627,13 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.variants,
           messageKey: ProductVariantsKeys.duplicateCombination,
+          fieldKey: row.key,
+        ));
+      }
+      if (_unitPolicy.isRequired(productTypeId: _productTypeId) && row.unitId == null) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.variants,
+          messageKey: ProductVariantsKeys.unitRequired,
           fieldKey: row.key,
         ));
       }
