@@ -622,7 +622,13 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           fieldKey: row.key,
         ));
       }
-      final combination = '${row.productColorId ?? 'null'}:${row.productColorTempId ?? 'null'}:${row.sizeId ?? 'null'}';
+      final resolvedColor = _colorForRow(row);
+      final colorIdentity = resolvedColor?.id?.toString() ??
+          resolvedColor?.tempId ??
+          row.productColorId?.toString() ??
+          row.productColorTempId ??
+          'null';
+      final combination = '$colorIdentity:${row.sizeId ?? 'null'}';
       if (!seenCombinations.add(combination)) {
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.variants,

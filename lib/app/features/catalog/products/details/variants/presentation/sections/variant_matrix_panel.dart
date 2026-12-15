@@ -208,9 +208,8 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
         for (final row in widget.rows) {
           final sameColor = color == null
               ? row.productColorId == null && row.productColorTempId == null
-              : color.id != null
-                  ? row.productColorId == color.id
-                  : row.productColorTempId == color.tempId;
+              : (color.id != null && row.productColorId == color.id) ||
+                  (color.tempId != null && row.productColorTempId == color.tempId);
           if (sameColor && row.sizeId == size?.id) {
             existing = row;
             break;
