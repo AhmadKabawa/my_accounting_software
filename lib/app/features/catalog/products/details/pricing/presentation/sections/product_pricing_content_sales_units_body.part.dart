@@ -109,7 +109,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                     ...ids.map((id) => 'id:$id'),
                   });
                 },
-          rowActionsBuilder: rowActions == null || !canEditPrices
+          rowActionsBuilder: rowActions == null || (!canEditPrices && !canManageCosts)
               ? null
               : (context, row) =>
                     rowActions.rowActions(context, row, state.variants),
