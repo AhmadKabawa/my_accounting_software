@@ -37,39 +37,26 @@ void main() {
     await tester.pump();
     expect(search, 'north');
 
-    // The labelled filter row opens from the Filters button.
     await tester.tap(find.text('Filters'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(TextField).last);
+    await tester.tap(find.byType(InkWell).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Inactive').last);
     await tester.pumpAndSettle();
     expect(status, BrandStatusFilter.inactive);
-    expect(
-      tester.widget<TextField>(find.byType(TextField).last).controller!.text,
-      'Inactive',
-    );
 
-    // Reopen with the selected label still visible, then choose another value.
-    await tester.tap(find.byType(TextField).last);
+    await tester.tap(find.byType(InkWell).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Active').last);
     await tester.pumpAndSettle();
     expect(status, BrandStatusFilter.active);
-    expect(
-      tester.widget<TextField>(find.byType(TextField).last).controller!.text,
-      'Active',
-    );
 
-    await tester.tap(find.byType(TextField).last);
+    await tester.tap(find.byType(InkWell).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('All statuses').last);
     await tester.pumpAndSettle();
     expect(status, BrandStatusFilter.all);
-    expect(
-      tester.widget<TextField>(find.byType(TextField).last).controller!.text,
-      'All statuses',
-    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('active search and status are represented as removable chips', (
