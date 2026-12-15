@@ -65,7 +65,7 @@ void main() {
     await tester.tap(find.text('إضافة قاعدة'));
     await tester.pumpAndSettle();
     expect(find.text('الاسم'), findsOneWidget);
-    expect(find.text('قائمة الأسعار'), findsOneWidget);
+    expect(find.text('القوائم المشمولة'), findsOneWidget);
   });
 
   testWidgets('rules section has no overflow across width, direction and theme matrix', (tester) async {
