@@ -134,9 +134,20 @@ class _PricingRulesManagementBody extends StatelessWidget {
                   DataTableColumn(
                     labelKey: PricingRulesKeys.lists,
                     flex: 2,
-                    cellBuilder: (context, rule) => AppText.raw(
-                      rule.lines.map((line) => '${line.priceListName} · ${line.percentage}%').join('، '),
-                      maxLines: 3,
+                    cellBuilder: (context, rule) => Wrap(
+                      spacing: context.ui.spacing.xs,
+                      runSpacing: context.ui.spacing.xs,
+                      children: [
+                        for (final line in rule.lines)
+                          AppBadge(
+                            label: PricingRulesKeys.listChip,
+                            labelArgs: {
+                              'name': line.priceListName,
+                              'percentage': line.percentage.toString(),
+                            },
+                            size: AppBadgeSize.small,
+                          ),
+                      ],
                     ),
                   ),
                   DataTableColumn(
