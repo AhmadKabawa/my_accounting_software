@@ -66,9 +66,8 @@ class BarcodeSalesUnitsSplitButton extends StatelessWidget {
         AppMenuEntry(
           label: SalesUnitsKeys.generateInternalBarcode,
           icon: AppIcons.check,
-          onSelected: () {
-            onComplete();
-          },
+          onSelected: () {},
+          onSelectedAsync: onComplete,
           enabled: _missingCount > 0,
         ),
       if (canManageCosts)
