@@ -63,7 +63,7 @@ class _ComposerState extends State<_Composer> {
   bool _valid(ProductPricingState state) {
     final list = state.priceLists.where((item) => item.id == _listId).firstOrNull;
     final currencyId = _currencyId;
-    if (list == null || currencyId == null || _ids(state).isEmpty) return false;
+    if (list == null || state.baseCurrency == null || currencyId == null || _ids(state).isEmpty) return false;
     try {
       return Money.parse(_amount.text.trim(), currencyId).isPositive;
     } catch (_) {
@@ -75,7 +75,7 @@ class _ComposerState extends State<_Composer> {
     final cubit = context.read<ProductPricingCubit>();
     final list = cubit.state.priceLists.where((item) => item.id == _listId).firstOrNull;
     final currencyId = _currencyId;
-    if (list == null || currencyId == null) return;
+    if (list == null || cubit.state.baseCurrency == null || currencyId == null) return;
     await cubit.setPrice(_ids(cubit.state), _amount.text.trim(), priceListId: _listId, currencyId: currencyId);
     if (mounted && cubit.state.failure == null) Navigator.pop(context, true);
   }
