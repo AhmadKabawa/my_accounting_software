@@ -34,6 +34,7 @@ void main() {
         body: SingleChildScrollView(
           child: ProductPricingRulesManagementSection(
             productId: 245,
+            applicableRuleIds: const {},
             priceLists: [
               ProductPricingPriceList(
                 id: 1, name: 'مفرق', currencyId: 1, currencyCode: 'USD',
@@ -71,6 +72,7 @@ void main() {
                 child: ProductPricingRulesManagementSection(
                   productId: 245,
                   priceLists: [],
+                  applicableRuleIds: const {},
                   canManage: false,
                 ),
               ),
