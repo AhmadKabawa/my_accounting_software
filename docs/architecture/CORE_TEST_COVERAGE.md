@@ -245,6 +245,7 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `sales_units_tab_filters_test.dart`: price issue/source filters, barcode presence/source/type/dimension filters, variant status/color/size/record/broken-reference/search filters, and active filter chips.
 - `sales_units_state_test.dart`: selection keys and selection mode survive tab changes, plus summary source availability and missing-FX-rate classification.
 - `sales_units_price_filters_test.dart`: lookup-backed color/size filters, including fail-closed behavior when a selected lookup key cannot be resolved.
+- `product_pricing_variant_columns_test.dart`: one rendered price column per active price list and correct row/list binding.
 - `sales_units_quantity_filters_test.dart`: combined color/size/status/stock filtering and common/lowest-first sorting.
 - `sales_units_barcode_filters_test.dart`: shared filters and common/missing-first sort priority.
 - `quantity_matrix_view_test.dart`: color-size quantity matrix rendering and read-only cells.
