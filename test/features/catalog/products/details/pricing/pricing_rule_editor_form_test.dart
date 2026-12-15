@@ -78,8 +78,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الاسم'), findsOneWidget);
-    expect(find.text('فئة'), findsOneWidget);
-    expect(find.text('منتج'), findsOneWidget);
+    expect(find.text('فئة'), findsNWidgets(2));
+    expect(find.text('منتج'), findsNWidgets(2));
     expect(find.text('مفرق'), findsOneWidget);
     expect(find.text('جملة'), findsOneWidget);
     expect(find.text('النسبة %'), findsNWidgets(2));
