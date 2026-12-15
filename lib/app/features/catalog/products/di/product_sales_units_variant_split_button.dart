@@ -68,9 +68,10 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canManagePricing = sl<AccessCubit>().can(
-      const Permission('pricing.manage'),
-    );
+    final canViewPricing =
+        _canManageCatalog ||
+        sl<AccessCubit>().can(const Permission('pricing.manage')) ||
+        sl<AccessCubit>().can(const Permission('costs.view'));
     final canManageCosts = !scope.readOnly && sl<AccessCubit>().can(
       const Permission('costs.manage'),
     );
@@ -82,7 +83,7 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
           onSelected: _addVariant,
           enabled: variants != null,
         ),
-      if (_canManageCatalog || canManagePricing)
+      if (canViewPricing)
         AppMenuEntry(
           label: SalesUnitsKeys.tabPrice,
           icon: AppIcons.sale,
