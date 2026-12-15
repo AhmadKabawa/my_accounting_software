@@ -159,3 +159,20 @@ gates; exchange-rate entry is included in this combined integration, with its re
 **Database boundary:** No Supabase writes or migrations were run. PR11 RPCs are consumed only through the documented contracts; any missing server behavior will be recorded as a backend requirement, not implemented from Flutter.
 
 **Verification:** Flutter is not available locally. Draft PR #200 runs GitHub Actions; the current head run is 49197673683 and was still in progress at the time this note was written. Do not treat it as green until all Analyze/test shards and the CI gate complete successfully.
+
+
+## 11. Product page: rule editor opening flow (Deferred / مؤجل)
+
+**Status:** Deferred. Implemented on `integration/pricing-ui-cat02-sales-units`; manual verification from the product page is still pending.
+
+**What changed:** Adding a pricing rule from the product page goes through `ProductPriceRuleEditorImpl` → `showPriceRuleEditor` → `PricingRuleEditorLoader`. The dialog now opens immediately and loads its data inside it.
+
+**Remaining work:**
+- Manually verify that the dialog opens with the current product locked and the selected price list and suggested priority applied.
+- Verify that the product page refreshes after saving, and stays unchanged after cancel.
+- Verify the unavailable or inactive price-list case, load failure with retry, and closing while loading.
+- Add a widget test for this entry path.
+
+**When:** With the next product-screen task, before declaring this flow signed off.
+
+**Verification boundary:** A green CI run does not cover the manual checks above. Do not mark this item as done without recorded results.
