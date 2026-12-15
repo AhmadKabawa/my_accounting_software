@@ -134,10 +134,6 @@ Future<void> showPricingRuleEditor(
               costBasisByList
                 ..clear()
                 ..addAll(initialCostBasisByList);
-              final oldPicker = targetPicker;
-              targetPicker = _createTargetPicker(initialTargetType);
-              if (targetPicker != null) unawaited(targetPicker!.load());
-              if (oldPicker != null) unawaited(oldPicker.close());
             });
           },
           extraDirty: forced != initialForced ||
