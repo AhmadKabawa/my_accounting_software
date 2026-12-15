@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -17,8 +16,8 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_editor_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/pricing_rule_table_helpers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/pricing_rule_table_presentation.dart';
 
 class ProductPricingRulesManagementSection extends StatelessWidget {
   const ProductPricingRulesManagementSection({
@@ -74,28 +73,47 @@ class _PricingRulesManagementBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: AppText(PricingRulesKeys.title, type: AppTextType.titleMedium)),
-                  if (!canManage) const AppBadge(label: PricingRulesKeys.readOnly),
-                  if (canManage)
-                    AppButton(
-                      PricingRulesKeys.add,
-                      onPressed: state.saving ? null : () => showPricingRuleEditor(
-                        context,
-                        priceLists: priceLists,
-                        productId: productId,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppText(
+                          PricingRulesKeys.title,
+                          type: AppTextType.titleMedium,
+                        ),
                       ),
-                    )
-                  else
-                    Tooltip(
-                      message: PricingRulesKeys.readOnly.tr(context: context),
-                      child: const AppButton(PricingRulesKeys.add, onPressed: null),
-                    ),
+                      if (!canManage) const AppBadge(label: PricingRulesKeys.readOnly),
+                    ],
+                  ),
+                  SizedBox(height: context.ui.spacing.sm),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: canManage
+                        ? AppButton(
+                            PricingRulesKeys.add,
+                            onPressed: state.saving
+                                ? null
+                                : () => showPricingRuleEditor(
+                                      context,
+                                      priceLists: priceLists,
+                                      productId: productId,
+                                    ),
+                          )
+                        : Tooltip(
+                            message: PricingRulesKeys.readOnly.tr(context: context),
+                            child: const AppButton(
+                              PricingRulesKeys.add,
+                              onPressed: null,
+                            ),
+                          ),
+                  ),
                 ],
               ),
               SizedBox(height: gap),
               Wrap(
+
                 spacing: context.ui.spacing.sm,
                 children: [
                   AppButton(
@@ -114,75 +132,16 @@ class _PricingRulesManagementBody extends StatelessWidget {
               if (state.failure != null)
                 AppButton(PricingRulesKeys.loadFailed, variant: AppButtonVariant.outlined, onPressed: cubit.refresh),
               AppDataView<PricingRule>(
-                columns: [
-                  DataTableColumn(
-                    labelKey: PricingRulesKeys.ruleName,
-                    priority: DataTableColumnPriority.primary,
-                    flex: 2,
-                    cellBuilder: (context, rule) => Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: context.ui.spacing.xs,
-                      runSpacing: context.ui.spacing.xs,
-                      children: [
-                        if (rule.isSystem) const AppIcon(AppIcons.lock),
-                        AppText.raw(rule.name, maxLines: 2),
-                        if (pricingRuleAppliesToProduct(rule, productId, applicableRuleIds))
-                          AppBadge(label: PricingRulesKeys.applies, tone: AppBadgeTone.success, size: AppBadgeSize.small),
-                      ],
-                    ),
-                  ),
-                  DataTableColumn(
-                    labelKey: PricingRulesKeys.lists,
-                    flex: 2,
-                    cellBuilder: (context, rule) => Wrap(
-                      spacing: context.ui.spacing.xs,
-                      runSpacing: context.ui.spacing.xs,
-                      children: [
-                        for (final line in rule.lines)
-                          AppBadge(
-                            label: PricingRulesKeys.listChip,
-                            labelArgs: {
-                              'name': line.priceListName,
-                              'percentage': line.percentage.toString(),
-                            },
-                            size: AppBadgeSize.small,
-                          ),
-                      ],
-                    ),
-                  ),
-                  DataTableColumn(
-                    labelKey: PricingRulesKeys.targets,
-                    cellBuilder: (context, rule) => AppText.raw(
-                      pricingRuleTargetSummary(context, rule),
-                      maxLines: 2,
-                    ),
-                  ),
-                  DataTableColumn(
-                    labelKey: PricingRulesKeys.priority,
-                    cellBuilder: (context, rule) => rule.isForced
-                        ? const AppBadge(label: PricingRulesKeys.priorityMandatory, tone: AppBadgeTone.warning)
-                        : AppText.raw(rule.priority.toString()),
-                  ),
-                  DataTableColumn(
-                    labelKey: PricingRulesKeys.status,
-                    cellBuilder: (context, rule) => AppBadge(
-                      label: switch (rule.status) {
-                        'active' => PricingRulesKeys.active,
-                        'disabled' => PricingRulesKeys.disabled,
-                        _ => PricingRulesKeys.draft,
-                      },
-                      tone: rule.status == 'active' ? AppBadgeTone.success : AppBadgeTone.neutral,
-                    ),
-                  ),
-                  DataTableColumn(
-                    labelKey: PricingRulesKeys.validity,
-                    cellBuilder: (context, rule) => AppText.raw(
-                      rule.validFrom == null && rule.validTo == null
-                          ? PricingRulesKeys.noDates.tr(context: context)
-                          : '${rule.validFrom?.toIso8601String().split('T').first ?? PricingRulesKeys.notAvailable.tr(context: context)} – ${rule.validTo?.toIso8601String().split('T').first ?? PricingRulesKeys.notAvailable.tr(context: context)}',
-                    ),
-                  ),
-                ],
+                columns: buildPricingRuleTableColumns(
+                  productId: productId,
+                  applicableRuleIds: applicableRuleIds,
+                ),
+                cardBuilder: (context, rule) => buildPricingRuleCardContent(
+                  context,
+                  rule,
+                  productId: productId,
+                  applicableRuleIds: applicableRuleIds,
+                ),
                 rows: rows,
                 rowId: (rule) => rule.id,
                 loading: state.loading,
