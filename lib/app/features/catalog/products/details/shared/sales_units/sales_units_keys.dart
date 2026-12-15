@@ -6,6 +6,7 @@ enum SalesUnitsKeys implements AppKey {
   tabPrice(ar: 'السعر', en: 'Price'),
   tabBarcode(ar: 'الباركود', en: 'Barcode'),
   tabQuantity(ar: 'الكمية', en: 'Quantity'),
+  identityColumn(ar: 'المتغير', en: 'Variant'),
 
   draftSaveNotice(
     ar: 'تعديلات المتغيرات والباركود تنتظر زر الحفظ العام أسفل الشاشة.',

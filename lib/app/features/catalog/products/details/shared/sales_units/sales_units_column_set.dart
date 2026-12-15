@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'sales_units_control_state.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 class SalesUnitsColumn<T> {
   const SalesUnitsColumn({
@@ -26,7 +27,14 @@ class SalesUnitsColumn<T> {
     if (editing && editCellBuilder != null && control.enabled) {
       return editCellBuilder!(context, row);
     }
-    return displayCellBuilder(context, row);
+    final cell = displayCellBuilder(context, row);
+    if (editing && !control.enabled && control.disabledReasonKey != null) {
+      return Tooltip(
+        message: control.disabledReasonKey!.tr(context: context),
+        child: cell,
+      );
+    }
+    return cell;
   }
 }
 
