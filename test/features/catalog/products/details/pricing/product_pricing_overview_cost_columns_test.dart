@@ -30,6 +30,17 @@ void main() {
       averageCost: '60',
       lastPurchaseCost: '65',
     );
+    const row2 = ProductVariantPricing(
+      variantId: 1,
+      sku: 'SKU-001',
+      isActive: true,
+      quantityOnHand: '0',
+      hasFuturePrice: false,
+      effectivePrice: '120',
+      priceSource: 'MANUAL',
+      averageCost: '60',
+      lastPurchaseCost: '65',
+    );
     const list = ProductPricingPriceList(
       id: 1,
       name: 'مفرق',
@@ -40,6 +51,16 @@ void main() {
       isDefault: true,
       isActive: true,
     );
+    const secondList = ProductPricingPriceList(
+      id: 2,
+      name: 'جملة',
+      currencyId: 1,
+      currencyCode: 'USD',
+      currencyName: 'US Dollar',
+      priceType: 'wholesale',
+      isDefault: false,
+      isActive: true,
+    );
     final repository = _NoopPricingRepository();
     final cubit = ProductPricingCubit(
       productId: 1,
@@ -48,10 +69,10 @@ void main() {
     );
     final state = ProductPricingState(
       loading: false,
-      priceLists: const [list],
+      priceLists: const [list, secondList],
       selectedPriceList: list,
       variants: const [row],
-      pricesByPriceList: const {1: [row]},
+      pricesByPriceList: const {1: [row], 2: [row2]},
       baseCurrency: const ProductPricingCurrency(
         id: 1, label: 'US Dollar', code: 'USD', isActive: true, isBase: true,
       ),
@@ -105,4 +126,23 @@ void main() {
     expect(find.text('هامش الربح'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('all-lists view adds list columns without moving the section title', (tester) async {
+    useTranslations(const Locale('ar'));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 900);
+    addTearDown(tester.view.reset);
+
+    await pumpOverview(tester, canViewCosts: true);
+    final title = find.text('أسعار المتغيرات في كل القوائم');
+    final before = tester.getTopLeft(title).dy;
+    expect(find.text('جملة (USD)'), findsNothing);
+
+    await tester.tap(find.text('كل القوائم'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('جملة (USD)'), findsOneWidget);
+    expect(tester.getTopLeft(title).dy, before);
+    expect(tester.takeException(), isNull);
+  });
+
 }
