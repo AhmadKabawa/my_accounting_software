@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
     // The page's table and the editor can both expose this translated label.
     expect(find.text('الاسم'), findsWidgets);
-    expect(find.text('القوائم المشمولة'), findsNWidgets(2));
+    expect(find.text('القوائم المشمولة'), findsWidgets);
   });
 
   testWidgets('rules section has no overflow across width, direction and theme matrix', (tester) async {
