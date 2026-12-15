@@ -135,7 +135,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
                 ),
                 SizedBox(height: context.ui.spacing.md),
                 AppText.raw(
-                  '\${ProductVariantsKeys.generationCount.tr(context: context)}: \${suggestions.length} / $_maxCombinations',
+                  '${ProductVariantsKeys.generationCount.tr(context: context)}: ${suggestions.length} / $_maxCombinations',
                   type: AppTextType.labelMedium,
                 ),
                 if (overLimit) ...[
@@ -160,13 +160,13 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
                     Padding(
                       padding: EdgeInsets.only(bottom: context.ui.spacing.xs),
                       child: AppText.raw(
-                        '\${suggestion.color?.name ?? ProductVariantsKeys.noColor.tr(context: context)} / \${suggestion.size?.name ?? ProductVariantsKeys.noSize.tr(context: context)} — \${suggestion.sku} — \${suggestion.status.tr(context: context)}',
+                        '${suggestion.color?.name ?? ProductVariantsKeys.noColor.tr(context: context)} / ${suggestion.size?.name ?? ProductVariantsKeys.noSize.tr(context: context)} — ${suggestion.sku} — ${suggestion.status.tr(context: context)}',
                         type: AppTextType.bodySmall,
                       ),
                     ),
                   if (suggestions.length > 12)
                     AppText.raw(
-                      '+\${suggestions.length - 12}',
+                      '+${suggestions.length - 12}',
                       type: AppTextType.bodySmall,
                       color: context.ui.theme.colors.onSurfaceVariant,
                     ),
