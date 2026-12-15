@@ -131,6 +131,7 @@ class BarcodeVariantCard extends StatelessWidget {
               return;
             }
             final added = await onAddFactory();
+            if (!dialogContext.mounted) return;
             if (added) {
               Navigator.of(dialogContext).pop();
             } else {
