@@ -13,16 +13,67 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
   final IApiClient _api;
 
   @override
-  Future<ApiResult<List<ProductVariantRecord>>> load(int productId) =>
-      _api.get<List<ProductVariantRecord>>(
-        VariantsEndpoints.productVariants,
-        queryParameters: {
-          'select': 'id,product_color_id,size_id,unit_id,variant_name,variant_name_source,sku,is_active,is_default',
-          'product_id': 'eq.$productId',
-          'order': 'id.asc',
-        },
-        fromJsonList: (rows) => rows.map(_parse).toList(growable: false),
-        requiresAuth: true,
+  Future<ApiResult<List<ProductVariantRecord>>> load(int productId) async {
+    final variantsResult = await _api.get<List<ProductVariantRecord>>(
+      VariantsEndpoints.productVariants,
+      queryParameters: {
+        'select': 'id,product_color_id,size_id,unit_id,variant_name,variant_name_source,sku,is_active,is_default',
+        'product_id': 'eq.$productId',
+        'order': 'id.asc',
+      },
+      fromJsonList: (rows) => rows.map(_parse).toList(growable: false),
+      requiresAuth: true,
+    );
+    if (variantsResult is ApiFailure<List<ProductVariantRecord>>) {
+      return variantsResult;
+    }
+
+    final records = (variantsResult as ApiSuccess<List<ProductVariantRecord>>).data;
+    final usageResult = await _api.post<Map<int, bool>>(
+      VariantsEndpoints.usageStatus,
+      data: {'p_product_id': productId},
+      fromJsonList: (rows) {
+        final result = <int, bool>{};
+        for (final row in rows) {
+          final usage = _asMap(row);
+          final id = _asInt(usage['variant_id']);
+          final isProtected = usage['is_protected'];
+          if (id == null || isProtected is! bool) {
+            throw const FormatException('Invalid variant usage status row');
+          }
+          result[id] = isProtected;
+        }
+        return result;
+      },
+      requiresAuth: true,
+    );
+
+    if (usageResult is ApiFailure<Map<int, bool>>) {
+      // Missing permission or unavailable usage status must never unlock
+      // deactivation; saved variants remain protected by default.
+      return ApiSuccess(records.map((record) => _withProtection(record, true)).toList(growable: false));
+    }
+
+    final usage = (usageResult as ApiSuccess<Map<int, bool>>).data;
+    return ApiSuccess(
+      records
+          .map((record) => _withProtection(record, usage[record.id] ?? true))
+          .toList(growable: false),
+    );
+  }
+
+  ProductVariantRecord _withProtection(ProductVariantRecord record, bool isProtected) =>
+      ProductVariantRecord(
+        id: record.id,
+        productColorId: record.productColorId,
+        sizeId: record.sizeId,
+        unitId: record.unitId,
+        variantName: record.variantName,
+        variantNameSource: record.variantNameSource,
+        sku: record.sku,
+        isActive: record.isActive,
+        isDefault: record.isDefault,
+        isProtected: isProtected,
       );
 
   @override
