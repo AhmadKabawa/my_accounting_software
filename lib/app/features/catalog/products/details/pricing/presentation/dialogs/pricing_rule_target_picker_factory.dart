@@ -9,8 +9,9 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 abstract final class PricingRuleTargetPickerFactory {
   static void sync(
     List<String> targetTypes,
-    Map<String, LookupPickerCubit> pickers,
-  ) {
+    Map<String, LookupPickerCubit> pickers, {
+    Map<String, Set<int>> selectedIdsByType = const {},
+  }) {
     for (final type in pickers.keys.toList()) {
       if (!targetTypes.contains(type)) {
         unawaited(pickers.remove(type)!.close());
@@ -18,17 +19,26 @@ abstract final class PricingRuleTargetPickerFactory {
     }
     for (final type in targetTypes) {
       if (pickers.containsKey(type)) continue;
-      final picker = create(type);
+      final selectedIds = selectedIdsByType[type] ?? const <int>{};
+      final picker = create(type, selectedIds: selectedIds);
       if (picker == null) continue;
       pickers[type] = picker;
       unawaited(picker.load());
+      for (final id in selectedIds) {
+        unawaited(picker.loadById(id));
+      }
     }
   }
 
-  static LookupPickerCubit? create(String targetType) {
+  static LookupPickerCubit? create(
+    String targetType, {
+    Set<int> selectedIds = const {},
+  }) {
     final spec = lookupSpec(targetType);
     if (spec == null) return null;
-    return sl<LookupPickerCubit>(param1: CatalogLookupPickerParams(spec.kind));
+    return sl<LookupPickerCubit>(
+      param1: CatalogLookupPickerParams(spec.kind, selectedIds: selectedIds),
+    );
   }
 
   static LookupFieldSpec? lookupSpec(String targetType) => switch (targetType) {
