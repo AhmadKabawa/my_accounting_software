@@ -14,6 +14,8 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 
 class ProductDetailsBarcode {
   const ProductDetailsBarcode({
@@ -669,9 +671,23 @@ class ProductDetailsScope {
   final Map<ProductSectionKey, ProductSection> _sections = {};
   final ValueNotifier<WidgetBuilder?> desktopSidePanel =
       ValueNotifier<WidgetBuilder?>(null);
+  final ValueNotifier<SalesUnitsSidePanelMode?> desktopSidePanelMode =
+      ValueNotifier<SalesUnitsSidePanelMode?>(null);
+  SalesUnitsTableController? _salesUnitsTableController;
+
+  /// One scroll/selection controller shared by every sales-units tab.
+  SalesUnitsTableController? get salesUnitsTableController {
+    final viewController = salesUnitsViewController;
+    if (viewController == null) return null;
+    return _salesUnitsTableController ??= SalesUnitsTableController(
+      viewController: viewController,
+    );
+  }
 
   void dispose() {
+    _salesUnitsTableController?.dispose();
     desktopSidePanel.dispose();
+    desktopSidePanelMode.dispose();
     salesUnitsViewController?.dispose();
   }
 
