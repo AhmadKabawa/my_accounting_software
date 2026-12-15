@@ -7,6 +7,11 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/barcode_owner.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
@@ -486,4 +491,17 @@ void main() {
     expect(section.entries.map((entry) => entry.barcode), ['222']);
     expect(section.primaryOf(5)!.barcodeType, 'CODE128');
   });
+}
+
+class _OwnerRepository implements ProductBarcodesRepository {
+  const _OwnerRepository(this.ownerResult);
+  final Either<Failure, BarcodeOwner?> ownerResult;
+
+  @override
+  Future<Either<Failure, ProductBarcodesData>> load(int productId) async =>
+      const Right(ProductBarcodesData(variants: [], entries: []));
+
+  @override
+  Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) async =>
+      ownerResult;
 }
