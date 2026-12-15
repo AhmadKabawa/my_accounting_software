@@ -18,6 +18,8 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
+part 'product_pricing_overview_section_cells.part.dart';
+
 /// One place to read every price list side by side.
 class ProductPricingOverviewSection extends StatefulWidget {
   const ProductPricingOverviewSection({
