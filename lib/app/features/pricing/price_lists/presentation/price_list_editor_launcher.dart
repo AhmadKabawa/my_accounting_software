@@ -18,7 +18,7 @@ Future<int?> showPriceListEditor(BuildContext context, {PriceList? item, bool du
     (_) => MultiBlocProvider(
       providers: [BlocProvider(create: (_) => sl<PriceListFormCubit>())],
       child: PriceListEditorDialog(item: duplicate ? null : item, seed: duplicate ? source : null,
-        duplicate: duplicate, currencies: currencies, currencyEditable: false, repository: repository),
+        duplicate: duplicate, currencies: currencies),
     ),
   );
 }
