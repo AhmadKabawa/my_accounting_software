@@ -40,8 +40,8 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
     super.initState();
     final row = widget.item ?? widget.seed;
     _fields = CrudEditorFields(initialValues: {'name': row?.name ?? '', 'code': widget.duplicate ? '' : row?.code ?? ''});
-    final seedCurrencyIsActive = widget.currencies.any((item) => item.id == row?.currencyId && item.isActive);
-    _currencyId = _initialCurrencyId = widget.duplicate && !seedCurrencyIsActive ? null : row?.currencyId;
+    final baseCurrencyId = widget.currencies.where((item) => item.isBase).firstOrNull?.id;
+    _currencyId = _initialCurrencyId = baseCurrencyId;
     _type = _initialType = row?.priceType ?? 'retail';
     _active = _initialActive = row?.isActive ?? true;
   }
@@ -49,7 +49,7 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
   @override
   void dispose() { _fields.dispose(); super.dispose(); }
 
-  bool get _extraDirty => _currencyId != _initialCurrencyId || _type != _initialType || _active != _initialActive;
+  bool get _extraDirty => _type != _initialType || _active != _initialActive;
 
   Future<void> _save() async {
     final currency = _currencyId;
@@ -68,7 +68,7 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
     final active = _active;
     final errors = Map<String, String>.from(_errors);
     setState(() {
-      _currencyId = null;
+      _currencyId = _initialCurrencyId;
       _type = 'retail';
       _active = true;
       _errors.clear();
@@ -109,17 +109,14 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
         textDirection: TextDirection.ltr,
         validator: (v) => _errors['code'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 50})),
       AppEntityPickerAdapter<int>(
-        label: PricingKeys.displayCurrency.tr(context: context),
-        options: [for (final c in widget.currencies) AppEntityOption(value: c.id, label: c.label, code: c.code)],
+        label: PricingKeys.baseCurrency.tr(context: context),
+        options: [for (final c in widget.currencies.where((item) => item.isBase)) AppEntityOption(value: c.id, label: c.label, code: c.code)],
         selected: _currencyId == null ? const [] : [_currencyId!],
-        enabled: widget.currencyEditable || widget.item == null,
-        readOnly: widget.item != null && !widget.currencyEditable,
+        enabled: false,
+        readOnly: true,
         errorText: _errors['currency'],
-        onChanged: (values) { setState(() { _currencyId = values.isEmpty ? null : values.first; _errors.remove('currency'); }); scope.clearFailure(); },
+        onChanged: (_) {},
       ),
-      const AppText(PricingKeys.displayCurrencyHint),
-      if (widget.item != null && !widget.currencyEditable)
-        const AppText(PricingKeys.currencyLocked),
       SearchableDropdown<String>(
         options: const ['retail', 'wholesale', 'special'], labelKey: PricingKeys.type,
         value: _type, optionLabel: (v) => switch (v) {
