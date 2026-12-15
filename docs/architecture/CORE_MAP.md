@@ -416,6 +416,7 @@
 
 - `SalesUnitsVariantFilters`, `SalesUnitsPriceFilters`, `SalesUnitsBarcodeFilters` and `SalesUnitsQuantityFilters` are feature-level adapters over the shared `SalesUnitsQuery`; they do not add dependencies from Core into Features.
 - `SalesUnitsVariantLabels` maps the existing preview slices into color/size labels for price and quantity filters. It does not cache or duplicate repository data.
+- `ProductPricingListPriceCell` formats each list using that list's currency metadata; it is a feature consumer, not a Core pricing abstraction.
 - The quantity matrix is read-only; all inventory values are display-only and do not introduce a stock mutation API.
 - The feature-level `AppSplitButton` menus navigate or invoke existing feature actions under the relevant permissions. Save timing remains unchanged: variants/barcodes wait for the global save; pricing and cost actions save immediately.
 
