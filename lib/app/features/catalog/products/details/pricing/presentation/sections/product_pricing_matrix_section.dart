@@ -4,12 +4,11 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_matrix_currency_field.dart';
 
 class ProductPricingMatrixSection extends StatefulWidget {
   const ProductPricingMatrixSection({
@@ -200,22 +199,20 @@ class _ProductPricingMatrixSectionState
           ProductPricingKeys.priceMatrix,
           type: AppTextType.titleMedium,
         ),
-        const AppText(ProductPricingKeys.currency),
-        AppChipSelect<int>(
-          multiple: false,
-          options: [for (final currency in widget.state.currenciesById.values.where((item) => item.isActive)) AppChipOption(value: currency.id, label: '${currency.label} (${currency.code})')],
-          selected: _currencyId == null ? const {} : {_currencyId!},
-          onChanged: (values) {
-            if (values.isEmpty) return;
+        ProductPricingMatrixCurrencyField(
+          currencyId: _currencyId,
+          currencies: widget.state.currenciesById.values
+              .where((item) => item.isActive)
+              .toList(),
+          baseCurrencyId: widget.state.baseCurrency?.id,
+          onChanged: (currencyId) {
             setState(() {
-              _currencyId = values.first;
+              _currencyId = currencyId;
               _controller?.dispose();
               _controller = _createController();
             });
           },
         ),
-        if (_currencyId != null && _currencyId != widget.state.baseCurrency?.id)
-          const InlineBanner(messageKey: ProductPricingKeys.fixedNonBaseWarning, variant: InlineBannerVariant.warning),
         SizedBox(height: context.ui.spacing.md),
         AppMatrixEditor(
           controller: _matrix,
