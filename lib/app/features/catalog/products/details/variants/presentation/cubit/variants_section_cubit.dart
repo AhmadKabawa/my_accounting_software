@@ -554,6 +554,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       skuCode: previous.skuCode,
     );
     final colors = [...state.colors]..[colorIndex] = renamed;
+    // Update the color option list first so generated SKU calculation keeps
+    // the same stable color ordinal as before the display-name change.
+    emit(state.copyWith(colors: List.unmodifiable(colors)));
     final rows = [
       for (final row in state.rows)
         if ((row.productColorId != null && row.productColorId == renamed.id) ||
@@ -573,13 +576,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         else
           row,
     ];
-    emit(
-      state.copyWith(
-        colors: List.unmodifiable(colors),
-        rows: List.unmodifiable(rows),
-      ),
-    );
-    _publish();
+    _mutate(rows);
     return null;
   }
 
