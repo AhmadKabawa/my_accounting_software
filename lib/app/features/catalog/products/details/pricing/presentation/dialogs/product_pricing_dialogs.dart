@@ -167,8 +167,8 @@ class _ProductPriceFormState extends State<_ProductPriceForm> {
   Widget build(BuildContext context) => AppFormDialog(
     titleKey: ProductPricingKeys.enterPrice,
     onSave: _save,
-    saveEnabled: _amount.text.trim().isNotEmpty,
-    dirty: _amount.text.trim().isNotEmpty,
+    saveEnabled: _amount.text.trim().isNotEmpty && _currencyId != null,
+    dirty: _amount.text.trim().isNotEmpty || _currencyId != widget.baseCurrencyId,
     errorKey: _error,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
