@@ -10,7 +10,14 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
 class ProductPricingHeader extends StatelessWidget {
-  const ProductPricingHeader({super.key, required this.state, required this.onPriceListChanged, this.onPrintPriceCards, this.priceCardsUnsupported = false});
+  const ProductPricingHeader({
+    super.key,
+    required this.state,
+    required this.onPriceListChanged,
+    this.onPrintPriceCards,
+    this.priceCardsUnsupported = false,
+  });
+
   final ProductPricingState state;
   final ValueChanged<ProductPricingPriceList> onPriceListChanged;
   final VoidCallback? onPrintPriceCards;
@@ -52,14 +59,14 @@ class ProductPricingHeader extends StatelessWidget {
             const AppBadge(label: ProductPricingKeys.baseCurrency),
             Directionality(
               textDirection: TextDirection.ltr,
-              child: AppText.raw(state.baseCurrency?.code ?? state.selectedPriceList!.currencyCode),
+              child: AppText.raw(
+                state.baseCurrency?.code ?? state.selectedPriceList!.currencyCode,
+              ),
             ),
             if (state.selectedPriceList!.isDefault)
               const AppBadge(label: ProductPricingKeys.defaultList),
-
           ],
         ),
-,
       ],
     ],
   );
