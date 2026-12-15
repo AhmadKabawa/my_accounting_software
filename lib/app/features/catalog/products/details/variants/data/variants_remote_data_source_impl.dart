@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import '../domain/product_variant_record.dart';
 import '../domain/variant_unit_record.dart';
 import '../domain/variant_options_record.dart';
@@ -23,6 +24,29 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
         fromJsonList: (rows) => rows.map(_parse).toList(growable: false),
         requiresAuth: true,
       );
+
+  @override
+  Future<ApiResult<List<String>>> findExistingSkus(List<String> skus) {
+    final values = skus.map((sku) => sku.trim()).where((sku) => sku.isNotEmpty).toSet().toList();
+    if (values.isEmpty) return Future.value(const ApiSuccess([]));
+    final filter = values
+        .map((sku) => '"${PostgrestValue.escapeFilter(sku)}"')
+        .join(',');
+    return _api.get<List<String>>(
+      VariantsEndpoints.productVariants,
+      queryParameters: {
+        'select': 'sku',
+        'sku': 'in.($filter)',
+      },
+      fromJsonList: (rows) => rows.map((row) {
+        if (row is! Map<Object?, Object?> || row['sku'] is! String) {
+          throw const FormatException('Invalid SKU preflight row');
+        }
+        return row['sku'] as String;
+      }).toList(growable: false),
+      requiresAuth: true,
+    );
+  }
 
   @override
   Future<ApiResult<List<VariantUnitRecord>>> loadUnits() =>
