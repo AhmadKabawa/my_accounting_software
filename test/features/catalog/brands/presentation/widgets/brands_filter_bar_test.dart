@@ -50,6 +50,8 @@ void main() {
       await tester.tap(find.text(label).last);
       await tester.pumpAndSettle();
       expect(status, expected);
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
     }
 
     await chooseStatus('Inactive', BrandStatusFilter.inactive);
