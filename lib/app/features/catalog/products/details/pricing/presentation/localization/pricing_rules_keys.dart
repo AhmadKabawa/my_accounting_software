@@ -67,6 +67,8 @@ enum PricingRulesKeys implements AppKey {
   costAverage(ar: 'متوسط التكلفة', en: 'Average cost'),
   noTargets(ar: 'بلا أهداف (عامة)', en: 'No targets (global)'),
   globalConfirm(ar: 'تأكيد تطبيق القاعدة على كل المنتجات', en: 'Confirm applying this rule to all products'),
+  globalConfirmTitle(ar: 'تأكيد القاعدة العامة', en: 'Confirm global pricing rule'),
+  globalConfirmMessage(ar: 'ستطبق هذه القاعدة على جميع المنتجات. هل تريد المتابعة؟', en: 'This rule will apply to every product. Do you want to continue?'),
   copySuffix(ar: ' (نسخة)', en: ' (Copy)');
 
   const PricingRulesKeys({required this.ar, required this.en});
