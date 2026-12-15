@@ -61,7 +61,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
       final rules = state.rules;
       final rows = state.applicableOnly
           ? rules.where((rule) => rule.targets.isEmpty ||
-              rule.targets.any((target) => target.targetType == 'product' && target.targetId == productId)).toList()
+              rule.targets.any((target) => target.targetType != 'product' || target.targetId == productId)).toList()
           : rules;
       final gap = context.ui.spacing.md;
       return AppCard(
