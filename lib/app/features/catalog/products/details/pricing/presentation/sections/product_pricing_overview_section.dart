@@ -17,6 +17,17 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_composer_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_column_set.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_column_widths.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_identity_column.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_price_filters.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 part 'product_pricing_overview_section_cells.part.dart';
 
@@ -33,6 +44,11 @@ class ProductPricingOverviewSection extends StatefulWidget {
     this.selectedIds,
     this.onSelectionChanged,
     this.rowActionsBuilder,
+    this.tableController,
+    this.salesUnitsQuery,
+    this.pendingDraftRows = const [],
+    this.colorNamesByKey = const {},
+    this.sizeNamesById = const {},
   });
 
   final ProductPricingState state;
@@ -54,6 +70,11 @@ class ProductPricingOverviewSection extends StatefulWidget {
   final ValueChanged<Set<int>>? onSelectionChanged;
   final Widget Function(BuildContext context, ProductVariantPricing row)?
   rowActionsBuilder;
+  final SalesUnitsTableController? tableController;
+  final SalesUnitsQuery? salesUnitsQuery;
+  final List<Map<String, Object?>> pendingDraftRows;
+  final Map<String, String> colorNamesByKey;
+  final Map<int, String> sizeNamesById;
 
   @override
   State<ProductPricingOverviewSection> createState() => _OverviewState();
@@ -94,10 +115,191 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
     };
   }
 
+  bool _draftMatchesSharedQuery(
+    Map<String, Object?> row,
+    SalesUnitsQuery? query,
+  ) {
+    if (query == null) return true;
+    final color = row['product_color_name']?.toString() ?? '';
+    final size = row['size_name']?.toString() ?? '';
+    final sku = row['sku']?.toString() ?? '';
+    final variantName = row['variant_name']?.toString() ?? '';
+    final search = query.search.trim().toLowerCase();
+    if (search.isNotEmpty &&
+        ![color, size, sku, variantName]
+            .any((value) => value.toLowerCase().contains(search))) {
+      return false;
+    }
+    final colorId = row['product_color_id']?.toString();
+    final colorTempId = row['product_color_temp_id']?.toString();
+    if (query.colorKey != null &&
+        query.colorKey != 'id:$colorId' &&
+        query.colorKey != 'draft:$colorTempId' &&
+        query.colorKey != colorId &&
+        query.colorKey != colorTempId) {
+      return false;
+    }
+    final sizeId = row['size_id'];
+    if (query.sizeId != null && sizeId?.toString() != query.sizeId.toString()) {
+      return false;
+    }
+    final active = row['is_active'] != false;
+    if (query.status == SalesUnitsStatusFilter.active && !active) return false;
+    if (query.status == SalesUnitsStatusFilter.inactive && active) return false;
+    if (query.priceSource != SalesUnitsPriceSourceFilter.all) return false;
+    if (query.priceIssue != SalesUnitsPriceIssueFilter.all &&
+        query.priceIssue != SalesUnitsPriceIssueFilter.missingPrice) {
+      return false;
+    }
+    return true;
+  }
+
+  SalesUnitsColumnSet<SalesUnitsTableRow<Object>> _sharedColumnSet(
+    BuildContext context,
+    List<ProductPricingPriceList> displayedLists,
+  ) {
+    SalesUnitsColumn<SalesUnitsTableRow<Object>> textColumn({
+      required String id,
+      required AppKey titleKey,
+      required Widget Function(BuildContext, SalesUnitsTableRow<Object>) builder,
+      double width = SalesUnitsColumnWidths.standard,
+      SalesUnitsControlState Function(SalesUnitsTableRow<Object>)? stateForRow,
+    }) => SalesUnitsColumn(
+      id: id,
+      titleKey: titleKey,
+      width: width,
+      controlStateForRow: stateForRow ??
+          (_) => const SalesUnitsControlState.enabled(),
+      displayCellBuilder: builder,
+    );
+
+    return SalesUnitsColumnSet<SalesUnitsTableRow<Object>>(
+      identityColumn: salesUnitsIdentityColumn<Object>(),
+      columns: [
+        if (_view == 'data')
+          textColumn(
+            id: 'status',
+            titleKey: ProductPricingKeys.status,
+            builder: (context, row) => AppText(
+              row.isActive ? ProductPricingKeys.active : ProductPricingKeys.inactive,
+            ),
+          ),
+        if (_view == 'barcode')
+          textColumn(
+            id: 'barcode',
+            titleKey: ProductPricingKeys.viewBarcode,
+            builder: (context, row) {
+              final data = row.data;
+              if (data is! ProductVariantPricing) return const AppText(ProductPricingKeys.noBarcode);
+              final codes = widget.barcodes?[data.variantId];
+              return _ltr(codes?.join('\\n') ?? ProductPricingKeys.notAvailable.tr(context: context));
+            },
+          ),
+        if (_view == 'quantity')
+          textColumn(
+            id: 'quantity',
+            titleKey: ProductPricingKeys.viewQuantity,
+            builder: (context, row) => _ltr(
+              row.quantity ?? ProductPricingKeys.notAvailable.tr(context: context),
+            ),
+            width: SalesUnitsColumnWidths.compact,
+          ),
+        if (_view == 'price')
+          for (final list in displayedLists)
+            textColumn(
+              id: 'price-${list.id}',
+              titleKey: ProductPricingKeys.price,
+              builder: (context, row) {
+                final data = row.data;
+                return data is ProductVariantPricing
+                    ? _priceCell(context, list, data.variantId)
+                    : _ltr(ProductPricingKeys.notAvailable.tr(context: context));
+              },
+              stateForRow: (row) => row.isDraft
+                  ? const SalesUnitsControlState.disabled(
+                      SalesUnitsKeys.bulkSkipDraftRequiresSave,
+                    )
+                  : const SalesUnitsControlState.enabled(),
+            ),
+        if (widget.canViewCosts && _view == 'price') ...[
+          textColumn(
+            id: 'averageCost',
+            titleKey: ProductPricingKeys.averageCost,
+            builder: (context, row) => _ltr(
+              row.cost ?? ProductPricingKeys.notAvailable.tr(context: context),
+            ),
+            stateForRow: (row) => row.isDraft
+                ? const SalesUnitsControlState.disabled(SalesUnitsKeys.bulkSkipDraftRequiresSave)
+                : const SalesUnitsControlState.enabled(),
+          ),
+        ],
+        if (_view == 'price')
+          textColumn(
+            id: 'status',
+            titleKey: ProductPricingKeys.status,
+            builder: (context, row) => AppBadge(
+              label: row.isActive ? ProductPricingKeys.active : ProductPricingKeys.inactive,
+              tone: row.isActive ? AppBadgeTone.success : AppBadgeTone.neutral,
+              size: AppBadgeSize.small,
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ProductPricingCubit>();
-    final rows = state.variants.where(_matches).toList();
+    final query = widget.salesUnitsQuery;
+    final rows = widget.showLocalFilters
+        ? state.variants.where(_matches).toList()
+        : query == null
+            ? state.variants
+            : SalesUnitsPriceFilters.applyRows(
+                state.variants,
+                query: query,
+                canViewCosts: widget.canViewCosts,
+                colorNamesByKey: widget.colorNamesByKey,
+                sizeNamesById: widget.sizeNamesById,
+              );
+    final tableRows = <SalesUnitsTableRow<Object>>[
+      for (final row in rows)
+        SalesUnitsTableRow<Object>(
+          key: SavedSalesUnitsRowKey(row.variantId),
+          data: row,
+          isActive: row.isActive,
+          identityLabel: [
+            row.colorName ?? '',
+            row.sizeName ?? '',
+            row.sku,
+          ].where((value) => value.isNotEmpty).join(' · '),
+          colorName: row.colorName,
+          sizeName: row.sizeName,
+          sku: row.sku,
+          price: row.effectivePrice,
+          priceSource: row.priceSource,
+          quantity: row.quantityOnHand,
+          cost: row.averageCost ?? row.lastPurchaseCost,
+        ),
+      for (final draft in widget.pendingDraftRows)
+        if (_draftMatchesSharedQuery(draft, query))
+          SalesUnitsTableRow<Object>(
+            key: DraftSalesUnitsRowKey(draft['temp_id']?.toString() ?? draft['key']?.toString() ?? ''),
+            data: draft,
+            isActive: draft['is_active'] != false,
+            identityLabel: [
+              draft['product_color_name']?.toString() ?? '',
+              draft['size_name']?.toString() ?? '',
+              draft['sku']?.toString() ?? '',
+            ].where((value) => value.isNotEmpty).join(' · '),
+            colorName: draft['product_color_name']?.toString(),
+            sizeName: draft['size_name']?.toString(),
+            sku: draft['sku']?.toString(),
+            variantName: draft['variant_name']?.toString(),
+            isDefault: draft['is_default'] == true,
+          ),
+    ];
+    final sharedColumnSet = _sharedColumnSet(context, displayedLists);
     final selectedList = state.selectedPriceList ?? state.priceLists.firstOrNull;
     final displayedLists = _showAllLists
         ? state.priceLists
@@ -184,28 +386,53 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
           ),
           gap,
         ],
-        AppDataView<ProductVariantPricing>(
-          columns: _columns(context, displayedLists),
-          rows: rows,
-          rowId: (row) => row.variantId,
-          loading: state.loading,
-          selectedIds: (widget.selectedIds ?? state.selectedVariantIds)
-              .map<Object>((id) => id)
-              .toSet(),
-          onSelectionChanged: !widget.showLocalFilters
-              ? (widget.onSelectionChanged == null
-                    ? null
-                    : (ids) => widget.onSelectionChanged!(ids.cast<int>()))
-              : widget.canManage || widget.unified
-              ? (ids) => cubit.setSelectedVariantIds(ids.cast<int>())
-              : null,
-          rowActionsBuilder: widget.rowActionsBuilder,
-          emptyState: const AppEmptyState(
-            icon: AppIcons.products,
-            titleKey: ProductPricingKeys.noVariants,
-            descriptionKey: ProductPricingKeys.noVariantsDescription,
+        if (widget.tableController != null)
+          SalesUnitsTable<SalesUnitsTableRow<Object>>(
+            columnSet: sharedColumnSet,
+            rows: tableRows,
+            rowKeyFor: (row) => row.key,
+            controller: widget.tableController!,
+            selectionEnabled: widget.onSelectionChanged != null,
+            onSelectionChanged: widget.onSelectionChanged == null
+                ? null
+                : (ids) => widget.onSelectionChanged!(
+                    ids
+                        .map(SalesUnitsRowKey.tryParse)
+                        .whereType<SavedSalesUnitsRowKey>()
+                        .map((key) => key.id)
+                        .toSet(),
+                  ),
+            rowActionsBuilder: widget.rowActionsBuilder == null
+                ? null
+                : (context, row) {
+                    final data = row.data;
+                    if (data is! ProductVariantPricing) return const SizedBox.shrink();
+                    return widget.rowActionsBuilder!(context, data);
+                  },
+          )
+        else
+          AppDataView<ProductVariantPricing>(
+            columns: _columns(context, displayedLists),
+            rows: rows,
+            rowId: (row) => row.variantId,
+            loading: state.loading,
+            selectedIds: (widget.selectedIds ?? state.selectedVariantIds)
+                .map<Object>((id) => id)
+                .toSet(),
+            onSelectionChanged: !widget.showLocalFilters
+                ? (widget.onSelectionChanged == null
+                      ? null
+                      : (ids) => widget.onSelectionChanged!(ids.cast<int>()))
+                : widget.canManage || widget.unified
+                ? (ids) => cubit.setSelectedVariantIds(ids.cast<int>())
+                : null,
+            rowActionsBuilder: widget.rowActionsBuilder,
+            emptyState: const AppEmptyState(
+              icon: AppIcons.products,
+              titleKey: ProductPricingKeys.noVariants,
+              descriptionKey: ProductPricingKeys.noVariantsDescription,
+            ),
           ),
-        ),
       ],
     );
   }
