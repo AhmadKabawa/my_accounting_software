@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_price_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 
 class ProductPricingVariantsBulkActions extends StatelessWidget {
   const ProductPricingVariantsBulkActions({
@@ -87,9 +88,9 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
       select ? nextKeys.addAll(visibleKeys) : nextKeys.removeAll(visibleKeys);
       controller?.setSelectedRowKeys(nextKeys);
       final nextIds = nextKeys
-          .where((key) => key.startsWith('id:'))
-          .map((key) => int.tryParse(key.substring(3)))
-          .whereType<int>()
+          .map(SalesUnitsRowKey.tryParse)
+          .whereType<SavedSalesUnitsRowKey>()
+          .map((key) => key.id)
           .toSet();
       cubit.setSelectedVariantIds(nextIds);
     },

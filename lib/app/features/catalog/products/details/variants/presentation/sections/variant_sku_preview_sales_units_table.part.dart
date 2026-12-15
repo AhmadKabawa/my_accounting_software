@@ -12,16 +12,16 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
         canManage && (controller?.state.selectionMode ?? false);
     final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};
     final selectedIds = selectedKeys
-        .where((key) => key.startsWith('id:'))
-        .map((key) => int.tryParse(key.substring(3)))
-        .whereType<int>()
+        .map(SalesUnitsRowKey.tryParse)
+        .whereType<SavedSalesUnitsRowKey>()
+        .map((key) => key.id)
         .toSet();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (selectionEnabled) ...[
           BulkActionBar(
-            selectedCount: selectedIds.length,
+            selectedCount: selectedKeys.length,
             hiddenSelectedCount: selectedKeys.difference(
               rows.map((row) => row.key).toSet(),
             ).length,

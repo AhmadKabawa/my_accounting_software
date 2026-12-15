@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variants_list_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_bulk_action_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -101,9 +102,9 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     final selectionMode = controller?.state.selectionMode ?? false;
     final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};
     final selectedIds = selectedKeys
-        .where((key) => key.startsWith('id:'))
-        .map((key) => int.tryParse(key.substring(3)))
-        .whereType<int>()
+        .map(SalesUnitsRowKey.tryParse)
+        .whereType<SavedSalesUnitsRowKey>()
+        .map((key) => key.id)
         .toSet();
     final query = _searchController.text.trim().toLowerCase();
     final listVariants = SalesUnitsBarcodeFilters.applyRows(
@@ -175,7 +176,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           selectedVariantIds: selectedIds,
           onSelectionChanged: (id) {
             final next = Set<String>.from(selectedKeys);
-            final key = 'id:$id';
+            final key = SavedSalesUnitsRowKey(id).value;
             next.contains(key) ? next.remove(key) : next.add(key);
             controller?.setSelectedRowKeys(next);
           },

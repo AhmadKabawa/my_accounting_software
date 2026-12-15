@@ -25,7 +25,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
     final controller = widget.scope.salesUnitsViewController;
     final selectionMode = controller?.state.selectionMode ?? false;
     final selectedIds = controller?.state.selectedRowKeys
-        .map(SalesUnitsRowKey.tryParse)
+         .map(SalesUnitsRowKey.tryParse)
         .whereType<SavedSalesUnitsRowKey>()
         .map((key) => key.id)
         .toSet();
