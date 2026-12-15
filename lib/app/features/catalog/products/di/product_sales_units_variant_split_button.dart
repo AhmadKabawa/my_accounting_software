@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -23,10 +24,16 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
     scope.navigateTo(ProductDetailsSalesTabsMapper.locationForTab(tab));
   }
 
-  void _addVariant() {
+  void _addVariant(BuildContext context) {
     if (!_canManageCatalog) return;
     final added = variants?.addSelectedVariant() ?? false;
-    if (added) _openTab(SalesUnitsTab.variants);
+    if (added) {
+      _openTab(SalesUnitsTab.variants);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: AppText(SalesUnitsKeys.addVariantFailed)),
+    );
   }
 
   @override
@@ -35,7 +42,7 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
     return AppButton(
       SalesUnitsKeys.addNewVariant,
       icon: AppIcons.add,
-      onPressed: variants == null ? null : _addVariant,
+      onPressed: variants == null ? null : () => _addVariant(context),
     );
   }
 }
