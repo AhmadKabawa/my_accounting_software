@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../helpers/localized_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_support.dart';
@@ -13,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/filters/sales_units_variant_filters.dart';
 
 void main() {
+  setUpAll(() => useTranslations(const Locale('en')));
   group('SalesUnitsPriceFilters', () {
     const missingPrice = ProductVariantPricing(
       variantId: 1,
