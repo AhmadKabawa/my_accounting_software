@@ -25,3 +25,13 @@
 - `quantity_matrix_view_test.dart`, `sales_units_quantity_filters_test.dart`, `sales_units_tab_filters_test.dart`.
 - Quantity permission/loading/failure/empty tests under pricing and sales-units.
 - New tests: disabled draft quantity cell, fixed identity/selection columns, stable toolbar slots.
+
+
+## P1 foundation checkpoint
+
+| Foundation item | Implemented | Tested |
+|---|:---:|:---:|
+| Temporary generic quantity column set and read-only tab spec | ☑ (not wired to body) | ☐ |
+| Draft quantity cell has disabled ControlState with save-first reason | ☑ (column contract) | ☐ |
+| Actual quantity body migrated to SalesUnitsTable with draft rows | ☐ | ☐ |
+| Fixed but disabled selection track for read-only quantity | ☐ | ☐ |

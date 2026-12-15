@@ -185,3 +185,25 @@ The appendix did not inspect all barcode bulk/edit/error implementations, barcod
 ## Foundation contracts introduced
 
 See `docs/design/specs/CAT-02_progress/p1.md` for exact paths, extension points, tests and remaining integration work. The initial shared contract layer contains typed row identity, selection scope, control state, tab spec, column set, table controller, table host and side-panel host.
+
+
+## P1 implementation update
+
+The foundation implementation now includes:
+
+- Typed `SalesUnitsRowKey` and saved/draft selection support in variants, price and barcode paths.
+- `SalesUnitsTableRow<T>`, `SalesUnitsColumnSet<T>`, fixed identity column/cell, `SalesUnitsTable<T>` and shared table controller.
+- Generic temporary column groups for variants/barcode/quantity in `details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart`; separate price columns/spec in `pricing/presentation/sales_units/price_column_set.dart`. The shared group imports no sibling feature implementation; the variants rename editor is injected by callback.
+- Stable three-slot toolbar, failure feedback through `MessageViewWidgets`, shared side-panel host and mobile sheet.
+- One `ensureVariantsSection` constructor/registration point.
+- Product-scoped color rename through `ProductColorsCubit` and `VariantsSectionCubit`, with saved confirmation and draft/manual-name behavior.
+- Draft-inclusive variants bulk activation/deactivation and barcode bulk result summaries.
+
+The existing four tab bodies have not all been migrated to the shared table yet. In particular, owner row adapters, fixed disabled selection track for quantity, price/barcode primary-action wiring, and actual shared-table color edit-cell rendering remain follow-up integration work. The parity checklist records these as unchecked rather than claiming completion.
+
+## P1 tests and CI update
+
+- Added `sales_units_foundation_test.dart` for RowKey, selection scope, cross-tab filter/selection retention and table-controller selection adaptation.
+- Updated `product_colors_cubit_test.dart` for saved/draft rename and validation.
+- Updated `variants_section_cubit_test.dart` for saved/draft/manual/generated rename behavior and draft-inclusive bulk activation with protected-row skips.
+- Implementation commit `b4924223b464d707a9e1445b87770f6a297670e0`: Analyze passed, all five full-test shards passed, CI gate passed. The report-only follow-up commit has its own pending PR workflow.

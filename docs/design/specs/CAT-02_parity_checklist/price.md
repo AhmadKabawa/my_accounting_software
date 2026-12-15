@@ -34,3 +34,15 @@
 - `product_pricing_cubit_test.dart`, overview, row actions, bulk actions, currency, rules and print tests: preserve pricing semantics.
 - `sales_units_price_filters_test.dart`, `sales_units_tab_filters_test.dart`, `product_sales_units_variant_split_button_test.dart`: update only changed toolbar contracts.
 - New tests: draft price disabled state, stable toolbar slots, shared table identity and cross-tab state persistence.
+
+
+## P1 foundation checkpoint
+
+| Foundation item | Implemented | Tested |
+|---|:---:|:---:|
+| Typed RowKey parsing for selected saved IDs | ☑ | ☐ |
+| Preserve draft selection and show save-first draft count in bulk actions | ☑ | ☐ |
+| Temporary generic price column set and tab spec | ☑ (not wired to body) | ☐ |
+| Cost column is included only when canViewCosts is true | ☑ (column contract) | ☐ |
+| Actual price body migrated to SalesUnitsTable with draft rows | ☐ | ☐ |
+| Price primary action wired into the shared toolbar slot | ☐ | ☐ |

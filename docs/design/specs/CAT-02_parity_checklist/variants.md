@@ -37,3 +37,17 @@
 - `variant_row_card_attributes_test.dart` where present: preserve “edit from matrix” helper.
 - `sales_units_tab_widgets_test.dart` / `sales_units_state_test.dart`: stable toolbar, tab switching and selection/filter retention.
 - New rename tests: saved color, draft color, duplicate name, empty/overlong name, manually named variant and generated variant name.
+
+
+## P1 foundation checkpoint
+
+| Foundation item | Implemented | Tested |
+|---|:---:|:---:|
+| Typed saved/draft RowKey and legacy-key parser | ☑ | ☑ |
+| Selection-scope classification and cross-tab selection/filter retention | ☑ | ☑ |
+| Draft-inclusive bulk activate/deactivate with protected skip reasons | ☑ | ☑ |
+| Product-scoped saved/draft color rename and manual-name preservation | ☑ | ☑ |
+| Saved-color confirmation and permanent warning in row editor | ☑ | ☐ |
+| Shared variants table edit-cell callback for color rename | ☑ (extension only; table wiring pending) | ☐ |
+| Actual variants body migrated to SalesUnitsTable with fixed identity column | ☐ | ☐ |
+| Stable toolbar control slots and add-failure feedback | ☑ | ☐ |

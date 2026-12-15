@@ -33,3 +33,15 @@
 - `barcode_scan_bar_test.dart`, `barcode_print_button_test.dart`, `barcode_print_dialog_test.dart`, `print_barcode_labels_test.dart`.
 - `product_barcodes_section_test.dart`, `sales_units_barcode_filters_test.dart`, `sales_units_tab_filters_test.dart`.
 - New tests: typed saved/draft selection, draft skip reason and executed/skipped bulk summary.
+
+
+## P1 foundation checkpoint
+
+| Foundation item | Implemented | Tested |
+|---|:---:|:---:|
+| Typed saved/draft RowKey parsing for bulk selection | ☑ | ☐ |
+| Draft-ineligible rows counted as skipped with save-first reason | ☑ | ☐ |
+| Bulk result reports executed/skipped counts and reasons through MessageViewWidgets | ☑ | ☐ |
+| Temporary generic barcode column set and tab spec | ☑ (not wired to body) | ☐ |
+| Actual barcode body migrated to SalesUnitsTable | ☐ | ☐ |
+| Barcode primary action wired into shared toolbar slot | ☐ | ☐ |
