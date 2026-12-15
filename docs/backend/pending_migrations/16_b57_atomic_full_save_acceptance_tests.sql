@@ -226,4 +226,19 @@ begin
 end;
 $allowed_deactivation$;
 
+-- Trusted backend jobs may call the integrity guard without an end-user JWT.
+reset role;
+set local role service_role;
+
+do $service_role_integrity$
+begin
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  perform erp.assert_variant_option_integrity(
+    current_setting('test.b57_variant_id')::bigint
+  );
+end;
+$service_role_integrity$;
+
+reset role;
 rollback;
