@@ -82,6 +82,8 @@ void main() {
             );
 
             expect(find.byType(VariantMatrixPanel), findsOneWidget);
+            await tester.tap(find.text('Generate variants'));
+            await tester.pumpAndSettle();
             expect(find.text('Unit for new variants'), findsOneWidget);
             expect(
               find.text(
@@ -89,9 +91,6 @@ void main() {
               ),
               findsOneWidget,
             );
-            await tester.tap(find.text('Generate variants'));
-            await tester.pumpAndSettle();
-            expect(find.text('Unit for new variants'), findsOneWidget);
             await tester.tap(find.text('Generate variants').last);
             await tester.pumpAndSettle();
             expect(cubit.state.rows, hasLength(1));
