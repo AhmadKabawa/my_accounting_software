@@ -120,6 +120,7 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
         AppMenuEntry(
           label: ProductPricingKeys.newPricing,
           icon: AppIcons.sale,
+          onSelected: () {},
           onSelectedAsync: () => showProductPricingComposer(context),
         ),
       if (canManageCatalog)
@@ -132,12 +133,14 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
         AppMenuEntry(
           label: SalesUnitsKeys.generateInternalBarcode,
           icon: AppIcons.check,
+          onSelected: () {},
           onSelectedAsync: () => _generateInternal(context),
         ),
       if (canManageCosts)
         AppMenuEntry(
           label: SalesUnitsKeys.addMarketCost,
           icon: AppIcons.cash,
+          onSelected: () {},
           onSelectedAsync: () => _addMarketCost(context),
           enabled: state.currenciesById.isNotEmpty,
         ),
