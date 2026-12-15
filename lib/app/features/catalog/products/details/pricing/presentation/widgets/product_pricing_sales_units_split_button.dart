@@ -107,8 +107,10 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
         .where(SalesUnitsPriceFilters.hasNoPrice)
         .map((row) => row.variantId)
         .toList(growable: false);
+    final canManagePricing = canManage && !scope.readOnly;
     final canManageCatalog =
         canViewCatalog && scope.canManage && !scope.readOnly;
+    final canManageCostActions = canManageCosts && !scope.readOnly;
     final entries = <AppMenuEntry>[
       if (canManageCatalog)
         AppMenuEntry(
@@ -116,7 +118,7 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
           icon: AppIcons.add,
           onSelected: () => _openTab(SalesUnitsTab.variants),
         ),
-      if (canManage)
+      if (canManagePricing)
         AppMenuEntry(
           label: ProductPricingKeys.newPricing,
           icon: AppIcons.sale,
@@ -136,7 +138,7 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
           onSelected: () {},
           onSelectedAsync: () => _generateInternal(context),
         ),
-      if (canManageCosts)
+      if (canManageCostActions)
         AppMenuEntry(
           label: SalesUnitsKeys.addMarketCost,
           icon: AppIcons.cash,
@@ -152,7 +154,7 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
     return AppSplitButton.raw(
       label,
       icon: AppIcons.sale,
-      onPressed: !canManage || missingIds.isEmpty
+      onPressed: !canManagePricing || missingIds.isEmpty
           ? null
           : () => _completePrices(context, missingIds),
       entries: entries,
