@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/datasources/product_barcodes_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/repositories/product_barcodes_repository_impl.dart';
@@ -62,7 +63,7 @@ void main() {
 
               expect(find.byType(BarcodeVariantCard), findsOneWidget);
               expect(find.text('123456789012345678901234567890'), findsOneWidget);
-              await tester.tap(find.text('Add factory barcode'));
+              await tester.tap(find.byType(AppButton).first);
               await tester.pumpAndSettle();
               expect(find.byType(TextField), findsOneWidget);
               expect(tester.takeException(), isNull);
