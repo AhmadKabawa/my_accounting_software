@@ -121,7 +121,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     String? barcodeType,
     bool isPrimary = false,
   }) {
-    final normalized = barcode.trim();
+    final normalized = BarcodeFormat.normalize(barcode);
     if (!_hasVariant(variantId) || normalized.isEmpty) return false;
     if (!BarcodeFormat.hasValidCheckDigit(
       normalized,
@@ -357,6 +357,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     final issues = <SectionIssue>[];
     final seen = <String>{};
     final activeInternal = <int>{};
+    final primaryVariants = <int>{};
     for (final entry in entries) {
       if (!_hasVariant(entry.variantId)) continue;
       if (!entry.generateInternal && entry.barcode.trim().isNotEmpty &&
@@ -367,12 +368,33 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
           fieldKey: entry.tempId ?? entry.id?.toString(),
         ));
       }
+      if (entry.isPrimary && !primaryVariants.add(entry.variantId)) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.barcodes,
+          messageKey: ProductBarcodesKeys.duplicatePrimaryBarcode,
+          fieldKey: entry.tempId ?? entry.id?.toString(),
+        ));
+      }
       if (entry.source == 'internal' && entry.isActive &&
           !activeInternal.add(entry.variantId)) {
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.barcodes,
           messageKey: ProductBarcodesKeys.duplicateInternalBarcode,
           fieldKey: entry.tempId ?? entry.id?.toString(),
+        ));
+      }
+    }
+    final baselinePrimaryVariants = _baseline
+        .where((entry) => entry.isPrimary && entry.isActive)
+        .map((entry) => entry.variantId)
+        .toSet();
+    for (final variantId in baselinePrimaryVariants) {
+      if (!_hasVariant(variantId)) continue;
+      if (!entries.any((entry) => entry.variantId == variantId && entry.isActive && entry.isPrimary)) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.barcodes,
+          messageKey: ProductBarcodesKeys.primaryRequired,
+          fieldKey: variantId.toString(),
         ));
       }
     }

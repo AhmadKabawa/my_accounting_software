@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import '../../../support/fake_catalog_api_client.dart';
 
@@ -151,6 +152,21 @@ void main() {
     expect(section.entries, isEmpty);
     expect(section.loading, isFalse);
     expect(api.requests, hasLength(1));
+  });
+
+  test('deactivating the only primary requires a replacement', () async {
+    final section = ProductBarcodesSection(
+      productId: 91,
+      repository: ProductBarcodesRepositoryImpl(
+        ProductBarcodesRemoteDataSourceImpl(_BarcodeApi()),
+      ),
+    );
+    await section.load();
+    expect(section.deactivate(71, null), isTrue);
+    expect(section.validate().map((issue) => issue.messageKey),
+        contains(ProductBarcodesKeys.primaryRequired));
+    expect(section.setPrimary(id: 72, tempId: null), isTrue);
+    expect(section.validate(), isEmpty);
   });
 
   test('duplicate barcode is blocked across the product', () async {

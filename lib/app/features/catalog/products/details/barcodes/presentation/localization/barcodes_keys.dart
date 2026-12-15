@@ -66,6 +66,8 @@ enum ProductBarcodesKeys implements AppKey {
   noBarcodes(ar: 'لا توجد باركودات لهذا المتغير.', en: 'No barcodes exist for this variant.'),
   inactiveVariant(ar: 'المتغير متوقف — عرض فقط', en: 'Inactive variant — read only'),
   duplicateBarcode(ar: 'هذا الباركود مستخدم بالفعل.', en: 'This barcode is already in use.'),
+  duplicatePrimaryBarcode(ar: 'لا يمكن تعيين أكثر من باركود أساسي للمتغير.', en: 'A variant can have only one primary barcode.'),
+  primaryRequired(ar: 'اختر باركوداً بديلاً قبل إيقاف الباركود الأساسي.', en: 'Choose a replacement before deactivating the primary barcode.'),
   duplicateInternalBarcode(
     ar: 'يوجد باركود مالك فعال لهذا المتغير بالفعل.',
     en: 'An active owner barcode already exists for this variant.',
