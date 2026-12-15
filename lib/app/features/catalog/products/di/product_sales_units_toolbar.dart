@@ -17,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
@@ -69,7 +70,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     final variants = _variants;
     if (variants == null) {
       return AnimatedBuilder(
-        animation: controller,
+        animation: Listenable.merge([controller, widget.scope.salesUnitsPrimaryActionsRevision]),
         builder: (context, _) => _toolbar(context, controller, null),
       );
     }
@@ -131,8 +132,13 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     final primaryActionCallback =
         widget.scope.salesUnitsPrimaryActions[viewState.activeTab];
     final canRunPrimaryAction = switch (viewState.activeTab) {
-      SalesUnitsTab.price => canManagePricing || canManageCatalog,
-      SalesUnitsTab.barcode => canManageCatalog,
+      SalesUnitsTab.price =>
+        (canManagePricing || canManageCatalog) &&
+        viewState.selectionMode &&
+        viewState.selectedRowKeys.any(
+          (key) => SalesUnitsRowKey.tryParse(key) is SavedSalesUnitsRowKey,
+        ),
+      SalesUnitsTab.barcode => canManageCatalog && primaryActionCallback != null,
       _ => false,
     };
     final safeSelectedMode = modes.contains(selectedMode)
