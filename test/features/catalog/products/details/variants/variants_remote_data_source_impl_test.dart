@@ -7,12 +7,33 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/variants/data/variants_remote_data_source_impl.dart';
 
 class _ApiClient implements IApiClient {
-  _ApiClient(this.response);
+  _ApiClient(
+    this.response, {
+    this.variantRows = const [],
+    this.usageRows = const [],
+  });
 
   final Object response;
+  final List<Map<String, dynamic>> variantRows;
+  final List<Map<String, dynamic>> usageRows;
   AppEndpoint? endpoint;
   Object? data;
   bool? requiresAuth;
+
+  @override
+  Future<ApiResult<T>> get<T>(
+    AppEndpoint path, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool requiresAuth = true,
+  }) async {
+    endpoint = path;
+    if (fromJsonList == null) throw StateError('Expected variant rows');
+    return ApiSuccess<T>(fromJsonList(variantRows));
+  }
 
   @override
   Future<ApiResult<T>> post<T>(
@@ -29,7 +50,10 @@ class _ApiClient implements IApiClient {
     this.data = data;
     this.requiresAuth = requiresAuth;
     if (fromJsonList != null) {
-      return ApiSuccess<T>(fromJsonList(response as List<dynamic>));
+      final rows = path == VariantsEndpoints.usageStatus
+          ? usageRows
+          : response as List<dynamic>;
+      return ApiSuccess<T>(fromJsonList(rows));
     }
     if (fromJson != null) {
       return ApiSuccess<T>(fromJson(response as Map<String, dynamic>));
@@ -60,6 +84,31 @@ void main() {
     expect(api.data, {
       'p_base_skus': ['TS01-C1-S', 'TS01-C2-M'],
     });
+    expect(api.requiresAuth, isTrue);
+  });
+
+
+  test('load uses usage status to unlock only verified safe variants', () async {
+    final api = _ApiClient(
+      const [],
+      variantRows: [
+        {'id': 91, 'sku': 'SAFE-91', 'is_active': true, 'is_default': false},
+        {'id': 92, 'sku': 'PROTECTED-92', 'is_active': true, 'is_default': false},
+      ],
+      usageRows: [
+        {'variant_id': 91, 'is_protected': false},
+        {'variant_id': 92, 'is_protected': true},
+      ],
+    );
+    final source = VariantsRemoteDataSourceImpl(api);
+
+    final result = await source.load(7);
+
+    expect(result, isA<ApiSuccess<List<ProductVariantRecord>>>());
+    final records = (result as ApiSuccess<List<ProductVariantRecord>>).data;
+    expect(records.map((record) => record.isProtected), [false, true]);
+    expect(api.endpoint, same(VariantsEndpoints.usageStatus));
+    expect(api.data, {'p_product_id': 7});
     expect(api.requiresAuth, isTrue);
   });
 
