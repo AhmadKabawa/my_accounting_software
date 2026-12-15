@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/in_memory_pricing_rules_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_section.dart';
@@ -53,27 +54,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('rules section has no layout overflow at 360, 900 and 1200 widths', (tester) async {
-    useTranslations(const Locale('ar'));
-    for (final width in [360.0, 900.0, 1200.0]) {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = Size(width, 1200);
-      await tester.pumpWidget(buildTestApp(
-        direction: TextDirection.rtl,
-        home: const Scaffold(
-          body: SingleChildScrollView(
-            child: ProductPricingRulesManagementSection(
-              productId: 245,
-              priceLists: [],
-              canManage: false,
+  testWidgets('rules section has no overflow across width, direction and theme matrix', (tester) async {
+    for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+      for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
+        for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+          useTranslations(Locale(direction == TextDirection.rtl ? 'ar' : 'en'));
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = Size(width, 1200);
+          await tester.pumpWidget(buildTestApp(
+            direction: direction,
+            theme: theme,
+            locale: Locale(direction == TextDirection.rtl ? 'ar' : 'en'),
+            home: const Scaffold(
+              body: SingleChildScrollView(
+                child: ProductPricingRulesManagementSection(
+                  productId: 245,
+                  priceLists: [],
+                  canManage: false,
+                ),
+              ),
             ),
-          ),
-        ),
-      ));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: 'width $width');
+          ));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: 'width $width, direction $direction');
+        }
+      }
     }
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.reset);
   });
 }
