@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -17,6 +18,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
 
 Future<void> showPricingRuleEditor(
@@ -56,7 +58,7 @@ Future<void> showPricingRuleEditor(
   var costBasis = rule?.lines.firstOrNull?.costBasis ?? 'last_purchase';
   var targetType = initialTargetType;
   LookupPickerCubit? targetPicker = _createTargetPicker(targetType);
-  if (targetPicker != null) targetPicker.load();
+  if (targetPicker != null) unawaited(targetPicker.load());
   final selectedLists = <int>{
     ...?rule?.lines.map((line) => line.priceListId),
     if (rule == null && priceLists.isNotEmpty) priceLists.first.id,
@@ -250,8 +252,8 @@ Future<void> showPricingRuleEditor(
                   final oldPicker = targetPicker;
                   targetType = nextType;
                   targetPicker = _createTargetPicker(nextType);
-                  if (targetPicker != null) targetPicker!.load();
-                  oldPicker?.close();
+                  if (targetPicker != null) unawaited(targetPicker!.load());
+                  if (oldPicker != null) unawaited(oldPicker.close());
                   fields['targetIds'].clear();
                   fields['targetNames'].clear();
                   setDialogState(() {});
@@ -279,7 +281,7 @@ Future<void> showPricingRuleEditor(
                         .map((value) => int.tryParse(value.trim()))
                         .whereType<int>()
                         .indexed)
-                      id: fields['targetNames'].text.split(',').elementAtOrNull(index) ?? '',
+                      id: fields['targetNames'].text.split(',').asMap()[index] ?? '',
                   },
                   onChanged: (ids) {
                     fields['targetIds'].text = ids.join(',');
@@ -300,7 +302,7 @@ Future<void> showPricingRuleEditor(
     ),
   );
   fields.dispose();
-  await targetPicker?.close();
+  if (targetPicker != null) await targetPicker.close();
   await cubit.close();
 }
 
