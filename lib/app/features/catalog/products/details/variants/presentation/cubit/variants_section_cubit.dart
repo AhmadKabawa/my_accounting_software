@@ -160,7 +160,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     sizeId: record.sizeId,
     unitId: record.unitId,
     variantName: record.variantName ?? '',
-    isVariantNameManual: record.variantName?.trim().isNotEmpty ?? false,
+    isVariantNameManual: record.variantName?.trim().isNotEmpty == true &&
+        record.variantNameSource != 'generated',
     sku: record.sku,
     // B-57 has no persisted override flag. Preserve loaded SKU values.
     isSkuManual: true,
