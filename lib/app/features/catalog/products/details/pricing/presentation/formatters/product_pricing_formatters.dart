@@ -136,9 +136,7 @@ class ProductPricingFormatters {
     if (basePrice <= Decimal.zero) return null;
     final ratio = ((basePrice - cost) / basePrice)
         .toDecimal(scaleOnInfinitePrecision: 18);
-    return (ratio * percentageBase)
-        .toDecimal(scaleOnInfinitePrecision: 8)
-        .toString();
+    return (ratio * percentageBase).toString();
   }
 
   /// Formats percentage values consistently for RTL layouts and keeps the
