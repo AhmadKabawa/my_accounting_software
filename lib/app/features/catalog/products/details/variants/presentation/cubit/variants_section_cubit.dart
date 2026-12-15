@@ -159,6 +159,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     sizeId: record.sizeId,
     unitId: record.unitId,
     variantName: record.variantName ?? '',
+    isVariantNameManual: record.variantName?.trim().isNotEmpty ?? false,
     sku: record.sku,
     // B-57 has no persisted override flag. Preserve loaded SKU values.
     isSkuManual: true,
@@ -333,6 +334,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       productColorTempId: color?.id == null ? color?.tempId : null,
       sizeId: size?.id,
       unitId: state.selectedUnitId,
+      variantName: _generateVariantName(color, size),
       sku: _uniqueSku(_generateSku(color, size)),
     );
     _mutate([...state.rows, row]);
@@ -454,7 +456,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final row = _findRow(rowKey);
     if (row == null || _scope.readOnly) return;
     if (row.isProtected && (_findBaseline(rowKey)?.variantName.trim().isNotEmpty ?? false)) return;
-    _replace(rowKey, row.copyWith(variantName: value));
+    final trimmed = value.trim();
+    final generated = _generateVariantName(_colorForRow(row), _sizeFor(row.sizeId));
+    _replace(rowKey, row.copyWith(
+      variantName: trimmed.isEmpty ? generated : trimmed,
+      isVariantNameManual: trimmed.isNotEmpty && trimmed != generated,
+    ));
   }
 
   void updateSku(String rowKey, String value) {
@@ -542,6 +549,15 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         excludingKey: row.key,
       ),
     );
+  }
+
+  String _generateVariantName(VariantColorOption? color, VariantSizeOption? size) {
+    final parts = [
+      if (color?.name.trim().isNotEmpty == true) color!.name.trim(),
+      if (size?.name.trim().isNotEmpty == true) size!.name.trim(),
+    ];
+    if (parts.isNotEmpty) return parts.join(' / ');
+    return state.modelCode.trim().isEmpty ? 'Variant' : state.modelCode.trim();
   }
 
   String _generateSku(VariantColorOption? color, VariantSizeOption? size) =>

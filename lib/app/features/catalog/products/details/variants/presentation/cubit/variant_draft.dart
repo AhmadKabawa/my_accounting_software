@@ -9,6 +9,7 @@ class VariantDraft extends Equatable {
     this.sizeId,
     this.unitId,
     this.variantName = '',
+    this.isVariantNameManual = false,
     required this.sku,
     this.isSkuManual = false,
     this.isActive = true,
@@ -22,6 +23,7 @@ class VariantDraft extends Equatable {
   final int? sizeId;
   final int? unitId;
   final String variantName;
+  final bool isVariantNameManual;
   final String sku;
   final bool isSkuManual;
   final bool isActive;
@@ -37,7 +39,7 @@ class VariantDraft extends Equatable {
     String? productColorTempId, bool clearProductColorTempId = false,
     int? sizeId, bool clearSizeId = false,
     int? unitId, bool clearUnitId = false, String? variantName, String? sku,
-    bool? isSkuManual, bool? isActive, bool? isDefault, bool? isProtected,
+    bool? isVariantNameManual, bool? isSkuManual, bool? isActive, bool? isDefault, bool? isProtected,
   }) => VariantDraft(
     id: clearId ? null : id ?? this.id,
     tempId: clearTempId ? null : tempId ?? this.tempId,
@@ -46,6 +48,7 @@ class VariantDraft extends Equatable {
     sizeId: clearSizeId ? null : sizeId ?? this.sizeId,
     unitId: clearUnitId ? null : unitId ?? this.unitId,
     variantName: variantName ?? this.variantName,
+    isVariantNameManual: isVariantNameManual ?? this.isVariantNameManual,
     sku: sku ?? this.sku,
     isSkuManual: isSkuManual ?? this.isSkuManual,
     isActive: isActive ?? this.isActive,
@@ -54,7 +57,7 @@ class VariantDraft extends Equatable {
   );
 
   @override
-  List<Object?> get props => [id, tempId, productColorId, productColorTempId, sizeId, unitId, variantName, sku, isSkuManual, isActive, isDefault, isProtected];
+  List<Object?> get props => [id, tempId, productColorId, productColorTempId, sizeId, unitId, variantName, isVariantNameManual, sku, isSkuManual, isActive, isDefault, isProtected];
 }
 
 class VariantColorOption extends Equatable {

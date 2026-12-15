@@ -34,6 +34,24 @@ void main() {
     await fixture.close();
   });
 
+  test('generates variant names from selected axes and preserves manual overrides', () async {
+    final fixture = await _Fixture.create();
+    fixture.cubit.selectColorForNew('temp:color-a');
+    fixture.cubit.selectSizeForNew(10);
+    expect(fixture.cubit.addSelectedVariant(), isTrue);
+    final row = fixture.cubit.state.rows.single;
+    expect(row.variantName, 'Navy / Small');
+    expect(row.isVariantNameManual, isFalse);
+
+    fixture.cubit.updateVariantName(row.key, 'Custom display name');
+    fixture.cubit.selectColorForNew('temp:color-b');
+    fixture.cubit.selectSizeForNew(20);
+    fixture.cubit.updateColor(row.key, 'temp:color-b');
+    expect(fixture.cubit.state.rows.single.variantName, 'Custom display name');
+    expect(fixture.cubit.state.rows.single.isVariantNameManual, isTrue);
+    await fixture.close();
+  });
+
   test('direct open loads persisted identity, colors and sizes before previews', () async {
     final fixture = await _Fixture.create(
       publishPreviews: false,
