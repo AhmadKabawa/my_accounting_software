@@ -5,7 +5,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -14,6 +13,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_count_label.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_entry_row.dart';
 
 class BarcodeVariantCard extends StatelessWidget {
   const BarcodeVariantCard({
@@ -67,7 +67,12 @@ class BarcodeVariantCard extends StatelessWidget {
               size: AppBadgeSize.small,
             ),
           SizedBox(height: context.ui.spacing.xs),
-          for (final entry in entries) _entry(context, entry),
+          for (final entry in entries)
+            BarcodeVariantEntryRow(
+              section: section,
+              entry: entry,
+              readOnly: readOnly,
+            ),
           if (entries.isEmpty) const AppText(ProductBarcodesKeys.noBarcodes),
           if (!readOnly) ...[
             SizedBox(height: context.ui.spacing.sm),
@@ -239,93 +244,4 @@ class BarcodeVariantCard extends StatelessWidget {
     );
   }
 
-  Widget _entry(BuildContext context, ProductBarcodeEntry entry) {
-    final internal = entry.source == 'internal';
-    final sourceKey = internal
-        ? ProductBarcodesKeys.internalSource
-        : ProductBarcodesKeys.factorySource;
-    final typeKey = switch (entry.barcodeType.toUpperCase()) {
-      'EAN13' => ProductBarcodesKeys.typeEan13,
-      'EAN8' => ProductBarcodesKeys.typeEan8,
-      'UPC' => ProductBarcodesKeys.typeUpc,
-      'UPCE' => ProductBarcodesKeys.typeUpce,
-      'ITF14' => ProductBarcodesKeys.typeItf14,
-      'CODE39' => ProductBarcodesKeys.typeCode39,
-      _ => ProductBarcodesKeys.typeCode128,
-    };
-    final actions = <AppMenuEntry>[
-      if (entry.isActive && !entry.isPrimary)
-        AppMenuEntry(
-          label: ProductBarcodesKeys.makePrimaryBarcode,
-          icon: AppIcons.star,
-          onSelected: () => section.setPrimary(
-            id: entry.id,
-            tempId: entry.tempId,
-          ),
-        ),
-      if (entry.isActive)
-        AppMenuEntry(
-          label: ProductBarcodesKeys.deactivateBarcode,
-          icon: AppIcons.block,
-          onSelected: () => section.deactivate(entry.id, entry.tempId),
-        ),
-    ];
-    final foreground = entry.isActive
-        ? context.ui.theme.colors.onSurface
-        : context.ui.theme.colors.onSurfaceVariant;
-
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
-      child: Wrap(
-        spacing: context.ui.spacing.sm,
-        runSpacing: context.ui.spacing.sm,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width,
-            ),
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: entry.generateInternal
-                  ? const AppText(ProductBarcodesKeys.pendingGeneration)
-                  : AppText.raw(
-                      entry.barcode,
-                      type: AppTextType.codeMono,
-                      color: foreground,
-                    ),
-            ),
-          ),
-          AppBadge(
-            label: sourceKey,
-            tone: internal ? AppBadgeTone.neutral : AppBadgeTone.info,
-            size: AppBadgeSize.small,
-          ),
-          AppBadge(
-            label: typeKey,
-            tone: AppBadgeTone.neutral,
-            size: AppBadgeSize.small,
-          ),
-          if (entry.isPrimary && entry.isActive)
-            const AppBadge(
-              label: ProductBarcodesKeys.primaryBarcode,
-              tone: AppBadgeTone.success,
-              size: AppBadgeSize.small,
-            ),
-          if (!entry.isActive)
-            const AppBadge(
-              label: ProductBarcodesKeys.inactiveBarcode,
-              tone: AppBadgeTone.warning,
-              size: AppBadgeSize.small,
-            ),
-          if (!readOnly && actions.isNotEmpty)
-            AppMenu(
-              entries: actions,
-              tooltipKey: ProductBarcodesKeys.barcodeActions,
-              icon: AppIcons.more,
-            ),
-        ],
-      ),
-    );
-  }
 }
