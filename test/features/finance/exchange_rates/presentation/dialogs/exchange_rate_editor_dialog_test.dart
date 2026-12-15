@@ -77,7 +77,6 @@ Future<void> _openEditor(
     await tester.pumpWidget(const SizedBox.shrink());
     await access.close();
     await currencies.close();
-    await form.close();
     if (sl.isRegistered<ExchangeRateFormCubit>()) {
       await sl.unregister<ExchangeRateFormCubit>();
     }
