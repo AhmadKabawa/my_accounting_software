@@ -7,13 +7,17 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/variants/data/variants_remote_data_source_impl.dart';
 
 class _ApiClient implements IApiClient {
-  _ApiClient(this.response);
-  final ApiResult<List<String>> response;
-  final requests = <({AppEndpoint endpoint, Map<String, dynamic>? query, bool auth})>[];
+  _ApiClient(this.rows);
+
+  final List<Map<String, dynamic>> rows;
+  AppEndpoint? endpoint;
+  Object? data;
+  bool? requiresAuth;
 
   @override
-  Future<ApiResult<T>> get<T>(
+  Future<ApiResult<T>> post<T>(
     AppEndpoint path, {
+    dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
     JsonFactory<T>? fromJson,
@@ -21,14 +25,11 @@ class _ApiClient implements IApiClient {
     CancelToken? cancelToken,
     bool requiresAuth = true,
   }) async {
-    requests.add((endpoint: path, query: queryParameters, auth: requiresAuth));
-    if (fromJsonList != null && response is ApiSuccess<List<String>>) {
-      final rows = (response as ApiSuccess<List<String>>).data
-          .map((sku) => <String, dynamic>{'sku': sku})
-          .toList();
-      return ApiSuccess(fromJsonList(rows)) as ApiResult<T>;
-    }
-    return response as ApiResult<T>;
+    endpoint = path;
+    this.data = data;
+    this.requiresAuth = requiresAuth;
+    if (fromJsonList == null) throw StateError('Expected reservation rows');
+    return ApiSuccess<T>(fromJsonList(rows));
   }
 
   @override
@@ -36,29 +37,29 @@ class _ApiClient implements IApiClient {
 }
 
 void main() {
-  test('findExistingSkus batches values in one authenticated PostgREST GET', () async {
-    final api = _ApiClient(const ApiSuccess(['SKU-1', 'SKU-3']));
+  test('reserveVariantSkus uses one authenticated atomic RPC', () async {
+    final api = _ApiClient([
+      {'base_sku': 'SKU-1', 'reserved_sku': 'SKU-1'},
+      {'base_sku': 'SKU-1', 'reserved_sku': 'SKU-1-2'},
+    ]);
     final source = VariantsRemoteDataSourceImpl(api);
 
-    final result = await source.findExistingSkus(['SKU-1', 'SKU-2', 'SKU-3']);
+    final result = await source.reserveVariantSkus(['SKU-1', 'SKU-1']);
 
-    expect((result as ApiSuccess<List<String>>).data, ['SKU-1', 'SKU-3']);
-    expect(api.requests, hasLength(1));
-    expect(api.requests.single.endpoint, VariantsEndpoints.productVariants);
-    expect(api.requests.single.auth, isTrue);
-    expect(api.requests.single.query, {
-      'select': 'sku',
-      'sku': 'in.("SKU-1","SKU-2","SKU-3")',
-    });
+    expect(result, isA<ApiSuccess<List<String>>>());
+    expect((result as ApiSuccess<List<String>>).data, ['SKU-1', 'SKU-1-2']);
+    expect(api.endpoint, same(VariantsEndpoints.reserveVariantSkus));
+    expect(api.data, {'p_base_skus': ['SKU-1', 'SKU-1']});
+    expect(api.requiresAuth, isTrue);
   });
 
-  test('findExistingSkus skips the request for an empty batch', () async {
-    final api = _ApiClient(const ApiSuccess([]));
+  test('empty reservation does not call the backend', () async {
+    final api = _ApiClient(const []);
     final source = VariantsRemoteDataSourceImpl(api);
 
-    final result = await source.findExistingSkus([]);
+    final result = await source.reserveVariantSkus(const []);
 
     expect((result as ApiSuccess<List<String>>).data, isEmpty);
-    expect(api.requests, isEmpty);
+    expect(api.endpoint, isNull);
   });
 }
