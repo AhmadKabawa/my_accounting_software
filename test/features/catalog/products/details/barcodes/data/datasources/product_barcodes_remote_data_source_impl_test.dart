@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/barcode_endpoints.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/datasources/product_barcodes_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/barcode_owner.dart';
 
 class _ApiClient implements IApiClient {
   _ApiClient(this.rows);
@@ -92,9 +93,9 @@ void main() {
 
     final result = await source.findOwners(['A-100', 'B-200', 'A-100']);
 
-    expect(result, isA<ApiSuccess<Map<String, dynamic>>>());
-    final owners = (result as ApiSuccess<Map<String, dynamic>>).data;
-    expect(owners.keys, {'A-100', 'B-200'});
+    expect(result, isA<ApiSuccess<Map<String, BarcodeOwner>>>());
+    final owners = (result as ApiSuccess<Map<String, BarcodeOwner>>).data;
+    expect(owners.keys.toSet(), {'A-100', 'B-200'});
     expect(owners['A-100']?.sku, 'SKU-8');
     expect(owners['B-200']?.isActive, isFalse);
     expect(api.data, {
