@@ -43,13 +43,6 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (state.failure != null) ...[
-          InlineBanner(
-            messageKey: state.failure!.messageKey,
-            variant: InlineBannerVariant.error,
-          ),
-          gap,
-        ],
         if (canManage || canViewCatalog || canManageCosts) ...[
           Align(
             alignment: AlignmentDirectional.centerStart,
