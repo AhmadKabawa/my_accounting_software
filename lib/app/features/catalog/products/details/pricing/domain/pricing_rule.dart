@@ -66,7 +66,7 @@ class PricingRuleTarget extends Equatable {
 }
 
 class PricingRule extends Equatable {
-  const PricingRule({
+  PricingRule({
     required this.id,
     required this.name,
     required this.code,
@@ -78,8 +78,9 @@ class PricingRule extends Equatable {
     this.validTo,
     this.notes,
     this.lines = const [],
-    this.targets = const [],
-  });
+    List<PricingRuleTarget> targets = const [],
+  }) : lines = List.unmodifiable(lines),
+       targets = List.unmodifiable(targets);
 
   final int id;
   final String name;
@@ -119,7 +120,7 @@ class PricingRule extends Equatable {
 }
 
 class PricingRuleDraft extends Equatable {
-  const PricingRuleDraft({
+  PricingRuleDraft({
     this.id,
     required this.name,
     required this.code,
@@ -129,11 +130,12 @@ class PricingRuleDraft extends Equatable {
     this.validFrom,
     this.validTo,
     this.notes,
-    required this.lines,
-    required this.targets,
+    required List<PricingRuleLine> lines,
+    required List<PricingRuleTarget> targets,
     this.isSystem = false,
     this.isGlobalConfirmed = false,
-  });
+  }) : lines = List.unmodifiable(lines),
+       targets = List.unmodifiable(targets);
 
   final int? id;
   final String name, code, status;
@@ -151,7 +153,7 @@ class PricingRuleDraft extends Equatable {
     id: id, name: name.trim(), code: code.trim(), status: status,
     priority: priority,
     isForced: isForced, isSystem: isSystem, validFrom: validFrom,
-    validTo: validTo, notes: notes, lines: List.unmodifiable(lines),
-    targets: List.unmodifiable(targets),
+    validTo: validTo, notes: notes, lines: lines,
+    targets: targets,
   );
 }
