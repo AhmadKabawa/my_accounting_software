@@ -45,6 +45,7 @@ enum PricingRulesKeys implements AppKey {
   percent(ar: '{value}%', en: '{value}%'),
   percentage(ar: 'النسبة %', en: 'Percentage %'),
   allLists(ar: 'كل القوائم', en: 'All price lists'),
+  removeList(ar: 'إزالة القائمة', en: 'Remove list'),
   calculationMethod(ar: 'طريقة الحساب', en: 'Calculation method'),
   costBasis(ar: 'أساس التكلفة', en: 'Cost basis'),
   rounding(ar: 'مقدار التقريب', en: 'Rounding increment'),
