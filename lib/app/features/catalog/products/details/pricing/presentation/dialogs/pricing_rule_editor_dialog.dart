@@ -13,6 +13,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_editor/cr
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
@@ -30,6 +31,7 @@ Future<void> showPricingRuleEditor(
 }) async {
   if (rule?.isSystem == true) return;
   final cubit = sl<PricingRuleEditorCubit>();
+  final rulesCubit = context.read<PricingRulesCubit>();
   final initialTargetType = rule?.targets.firstOrNull?.targetType ?? 'product';
   final targetIds = rule?.targets
       .where((target) => target.targetType == initialTargetType)
@@ -102,6 +104,7 @@ Future<void> showPricingRuleEditor(
           ),
           isSaving: (state) => state.saving,
           outcome: (effect) => effect,
+          onSuccess: (_) => rulesCubit.refresh(),
           onReset: () {
             setDialogState(() {
               forced = initialForced;
