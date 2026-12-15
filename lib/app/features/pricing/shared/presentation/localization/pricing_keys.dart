@@ -42,7 +42,6 @@ enum PricingKeys implements AppKey {
   rulesExperimental(ar: 'تجريبي', en: 'Experimental'),
   duplicate(ar: 'هذا الرمز مستخدم بالفعل', en: 'This code is already in use'),
   reference(ar: 'تعذر حفظ الارتباط؛ تحقق من القيمة المختارة', en: 'The selected reference could not be saved'),
-  currencyInUse(ar: 'لا يمكن تغيير العملة لوجود أسعار أو قواعد مرتبطة', en: 'Currency cannot change while prices or rules reference this list'),
   readOnly(ar: 'العرض فقط؛ لا تملك صلاحية إدارة التسعير', en: 'Read only; you do not have pricing management permission'),
   titleLists(ar: 'قوائم الأسعار', en: 'Price lists'),
   titleRules(ar: 'قواعد التسعير', en: 'Pricing rules'),
@@ -113,7 +112,10 @@ enum PricingKeys implements AppKey {
   roundingMethodGap(ar: 'ملاحظة: إعداد rounding_method غير مطبّق حالياً؛ المعاينة تعتمد مقدار التقريب أو عدد المنازل العشرية فقط.', en: 'Gap: rounding_method is not applied yet; the preview uses only rounding_increment or decimal_places.'),
   code(ar: 'الرمز', en: 'Code'),
   currency(ar: 'العملة', en: 'Currency'),
-  displayCurrency(ar: 'عملة العرض', en: 'Display currency'),
+  displayCurrency(ar: 'عملة القائمة', en: 'List currency'),
+  baseCurrency(ar: 'العملة الأساسية', en: 'Base currency'),
+  showMerged(ar: 'عرض القوائم المدموجة', en: 'Show merged lists'),
+  merged(ar: 'مدمجة', en: 'Merged'),
   displayCurrencyHint(ar: 'تحدد هذه العملة طريقة عرض السعر فقط؛ لا تغيّر العملة الأصلية المخزنة للسعر اليدوي.', en: 'This currency controls display only; it does not change the original currency stored with a manual price.'),
   type(ar: 'النوع', en: 'Type'),
   retail(ar: 'مفرق', en: 'Retail'),
@@ -172,7 +174,6 @@ enum PricingKeys implements AppKey {
   noScopeTarget(ar: 'اختر قيمة للنطاق المحدد', en: 'Choose a value for the selected scope'),
   saved(ar: 'تم الحفظ بنجاح', en: 'Saved successfully'),
   defaultCannotDeactivate(ar: 'لا يمكن إيقاف قائمة الأسعار الافتراضية', en: 'The default price list cannot be deactivated'),
-  currencyLocked(ar: 'العملة ثابتة لوجود أسعار أو قواعد مرتبطة', en: 'Currency is locked by existing prices or rules');
 
   const PricingKeys({required this.ar, required this.en});
   @override final String ar;
