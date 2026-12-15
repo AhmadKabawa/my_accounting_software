@@ -34,7 +34,9 @@ abstract final class BarcodeFormat {
       if (text.length == 14) return itf14;
       if (text.length == 13) return ean13;
       if (text.length == 12) return upc;
-      if (text.length == 8) return ean8;
+      if (text.length == 8) {
+        return text.startsWith('0') || text.startsWith('1') ? upce : ean8;
+      }
     }
     if (text.isNotEmpty &&
         text.length <= 100 &&
