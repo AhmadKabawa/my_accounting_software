@@ -9,7 +9,7 @@ class InMemoryPricingRulesRepository implements PricingRulesRepository {
       : _rules = [
           PricingRule(
             id: 1, name: 'قاعدة النظام العامة', code: 'SYSTEM-ALL',
-            status: 'active', priority: -2147483648, isForced: false,
+            status: 'active', priority: 0, isForced: false,
             isSystem: true,
             lines: const [
               PricingRuleLine(priceListId: 1, priceListName: 'مفرق', calculationMethod: 'markup', percentage: 30, costBasis: 'last_purchase'),
