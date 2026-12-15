@@ -165,8 +165,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     sku: record.sku,
     // B-57 has no persisted override flag. Preserve loaded SKU values.
     isSkuManual: true,
-    // No all-warehouse, catalog-readable usage contract exists yet: fail closed.
-    isProtected: true,
+    isProtected: record.isProtected,
     isActive: record.isActive,
     isDefault: record.isDefault,
   );
@@ -602,8 +601,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void toggleActive(String rowKey) {
     final row = _findRow(rowKey);
     if (row == null || _scope.readOnly) return;
-    // Usage cannot be verified through an approved catalog endpoint yet.
-    // Fail closed rather than deactivating a variant that may be in stock.
+    // Usage status is loaded from the all-branch backend contract. Unknown
+    // status remains protected; the database trigger is the final guard.
     if (row.isProtected && row.isActive) return;
     if (!row.isPersisted) {
       _mutate(state.rows.where((item) => item.key != rowKey).toList());
