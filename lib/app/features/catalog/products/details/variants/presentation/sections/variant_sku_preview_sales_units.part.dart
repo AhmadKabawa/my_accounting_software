@@ -97,6 +97,7 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
               units: state.units,
               selectedUnitId: state.selectedUnitId,
               enabled: canManage,
+              requiresVariantOptionValues: state.requiresVariantOptionValues,
               onUnitChanged: widget.cubit.selectUnitForNew,
               onSelectionChanged: widget.cubit.syncMatrixSelection,
               onPreflightSelection: widget.cubit.preflightAndSyncMatrixSelection,
