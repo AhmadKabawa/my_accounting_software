@@ -54,7 +54,7 @@ void main() {
                     barcodeTypes: const ['EAN13', 'CODE128'],
                     onBarcodeTypeChanged: (_) {},
                     onBarcodeChanged: (_) {},
-                    onAddFactory: () {},
+                    onAddFactory: () async => true,
                     onGenerateInternal: () {},
                   ),
                 ),
