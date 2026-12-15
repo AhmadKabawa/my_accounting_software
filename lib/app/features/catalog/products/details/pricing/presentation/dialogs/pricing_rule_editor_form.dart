@@ -29,10 +29,10 @@ Widget buildPricingRuleEditorForm({
   required ValueChanged<DateTime?> onValidToChanged,
   required bool globalRule,
   required ValueChanged<bool> onGlobalChanged,
-  required String targetType,
-  required ValueChanged<String> onTargetTypeChanged,
-  required LookupPickerCubit? targetPicker,
-  required LookupFieldSpec? targetSpec,
+  required Set<String> targetTypes,
+  required ValueChanged<Set<String>> onTargetTypesChanged,
+  required Map<String, LookupPickerCubit> targetPickers,
+  required Map<String, LookupFieldSpec> targetSpecs,
   required Map<int, String> methodByList,
   required Map<int, String> costBasisByList,
   required StateSetter setDialogState,
@@ -143,7 +143,7 @@ Widget buildPricingRuleEditorForm({
       clearable: true,
     ),
     AppChipSelect<String>(
-      multiple: false,
+      multiple: true,
       options: [
         AppChipOption(value: 'product', label: PricingRulesKeys.productTarget.tr(context: context)),
         AppChipOption(value: 'product_type', label: PricingRulesKeys.productTypeTarget.tr(context: context)),
@@ -151,39 +151,61 @@ Widget buildPricingRuleEditorForm({
         AppChipOption(value: 'brand', label: PricingRulesKeys.brandTarget.tr(context: context)),
         AppChipOption(value: 'tag', label: PricingRulesKeys.tagTarget.tr(context: context)),
       ],
-      selected: {targetType},
+      selected: targetTypes,
       enabled: !globalRule,
-      onChanged: (values) { if (values.isNotEmpty) onTargetTypeChanged(values.first); },
+      onChanged: onTargetTypesChanged,
     ),
-    if (targetType == 'product' || targetPicker == null) ...[
-      AppTextField(controller: fields['targetIds'], labelKey: PricingRulesKeys.targets, keyboardType: TextInputType.text, enabled: !globalRule),
-      AppTextField(controller: fields['targetNames'], labelKey: PricingRulesKeys.targetName, enabled: !globalRule),
-    ] else
-      LookupPickerField(
-        spec: targetSpec!.copyWith(selectionMode: LookupFieldSelectionMode.multi),
-        cubit: targetPicker,
-        value: fields['targetIds'].text
-            .split(',')
-            .map((value) => int.tryParse(value.trim()))
-            .whereType<int>()
-            .toList(),
-        readOnly: globalRule,
-        enabled: !globalRule,
-        fallbackNames: {
-          for (final (index, id) in fields['targetIds'].text
+    for (final type in targetTypes) ...[
+      AppText(
+        switch (type) {
+          'product' => PricingRulesKeys.productTarget,
+          'product_type' => PricingRulesKeys.productTypeTarget,
+          'category' => PricingRulesKeys.categoryTarget,
+          'brand' => PricingRulesKeys.brandTarget,
+          _ => PricingRulesKeys.tagTarget,
+        },
+        type: AppTextType.titleSmall,
+      ),
+      if (type == 'product')
+        AppTextField(
+          controller: fields['targetIds_$type'],
+          labelKey: PricingRulesKeys.targets,
+          keyboardType: TextInputType.text,
+          enabled: !globalRule,
+        )
+      else
+        LookupPickerField(
+          spec: targetSpecs[type]!.copyWith(selectionMode: LookupFieldSelectionMode.multi),
+          cubit: targetPickers[type]!,
+          value: fields['targetIds_$type'].text
               .split(',')
               .map((value) => int.tryParse(value.trim()))
               .whereType<int>()
-              .indexed)
-            id: fields['targetNames'].text.split(',').asMap()[index] ?? '',
-        },
-        onChanged: (ids) {
-          fields['targetIds'].text = ids.join(',');
-          fields['targetNames'].text = ids
-              .map((id) => targetPicker.resolve(id)?.name ?? '')
-              .join(',');
-        },
-      ),
+              .toList(),
+          readOnly: globalRule,
+          enabled: !globalRule,
+          fallbackNames: {
+            for (final (index, id) in fields['targetIds_$type'].text
+                .split(',')
+                .map((value) => int.tryParse(value.trim()))
+                .whereType<int>()
+                .indexed)
+              id: fields['targetNames_$type'].text.split(',').asMap()[index] ?? '',
+          },
+          onChanged: (ids) {
+            fields['targetIds_$type'].text = ids.join(',');
+            fields['targetNames_$type'].text = ids
+                .map((id) => targetPickers[type]!.resolve(id)?.name ?? '')
+                .join(',');
+          },
+        ),
+      if (type == 'product')
+        AppTextField(
+          controller: fields['targetNames_$type'],
+          labelKey: PricingRulesKeys.targetName,
+          enabled: !globalRule,
+        ),
+    ],
     AppSwitch(
       value: globalRule,
       labelKey: PricingRulesKeys.globalConfirm,
