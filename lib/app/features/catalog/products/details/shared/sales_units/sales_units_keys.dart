@@ -42,6 +42,11 @@ enum SalesUnitsKeys implements AppKey {
   viewMatrix(ar: 'مصفوفة', en: 'Matrix'),
   viewTable(ar: 'جدول', en: 'Table'),
   viewCards(ar: 'بطاقات', en: 'Cards'),
+  generateVariants(ar: 'توليد المتغيرات', en: 'Generate variants'),
+  primaryActionPrice(ar: 'إكمال الأسعار المحددة', en: 'Complete selected prices'),
+  primaryActionBarcode(ar: 'توليد باركود داخلي', en: 'Generate internal barcodes'),
+  primaryActionQuantity(ar: 'عرض الكميات للقراءة فقط', en: 'View read-only quantities'),
+  primaryActionSummary(ar: 'عرض الملخص', en: 'View summary'),
 
   filterRecordState(ar: 'الحفظ', en: 'Save state'),
   recordDraft(ar: 'مسودة', en: 'Draft'),

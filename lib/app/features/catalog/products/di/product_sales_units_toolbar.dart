@@ -142,22 +142,68 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.quantity || SalesUnitsTab.summary => false,
     };
     final isVariants = viewState.activeTab == SalesUnitsTab.variants;
+    final safeSelectedMode = modes.contains(selectedMode)
+        ? selectedMode
+        : modes.isEmpty
+            ? AppViewMode.table
+            : modes.first;
+    final primaryAction = switch (viewState.activeTab) {
+      SalesUnitsTab.price => (
+          SalesUnitsKeys.primaryActionPrice,
+          AppIcons.sale,
+        ),
+      SalesUnitsTab.barcode => (
+          SalesUnitsKeys.primaryActionBarcode,
+          AppIcons.scan,
+        ),
+      SalesUnitsTab.quantity => (
+          SalesUnitsKeys.primaryActionQuantity,
+          AppIcons.tableView,
+        ),
+      SalesUnitsTab.summary => (
+          SalesUnitsKeys.primaryActionSummary,
+          AppIcons.info,
+        ),
+      SalesUnitsTab.variants => (
+          SalesUnitsKeys.addNewVariant,
+          AppIcons.add,
+        ),
+    };
     final actions = <Widget>[
       if (modes.length > 1)
         ViewModeSwitcher(
           modes: modes,
-          selected: modes.contains(selectedMode) ? selectedMode : modes.first,
+          selected: safeSelectedMode,
           labelBuilder: isVariants
               ? (mode) => mode == AppViewMode.grid
                     ? ProductVariantsKeys.matrixView
                     : ProductVariantsKeys.listView
               : null,
           onChanged: controller.setViewMode,
+        )
+      else
+        AppIconButton(
+          ViewModeSwitcher.iconOf(safeSelectedMode),
+          tooltipKey: SalesUnitsKeys.viewTable,
+          onPressed: null,
         ),
+      AppIconButton(
+        AppIcons.gridView,
+        tooltipKey: SalesUnitsKeys.generateVariants,
+        onPressed: isVariants && matrixAvailable && safeSelectedMode != AppViewMode.grid
+            ? () => controller.setViewMode(AppViewMode.grid)
+            : null,
+      ),
       if (isVariants && canManageCatalog)
         ProductSalesUnitsVariantSplitButton(
           scope: widget.scope,
           variants: _variants,
+        )
+      else
+        AppIconButton(
+          primaryAction.$2,
+          tooltipKey: primaryAction.$1,
+          onPressed: null,
         ),
     ];
     return FilterBar(
