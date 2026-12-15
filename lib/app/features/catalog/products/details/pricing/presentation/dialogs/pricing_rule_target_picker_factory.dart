@@ -17,7 +17,7 @@ abstract final class PricingRuleTargetPickerFactory {
       }
     }
     for (final type in targetTypes) {
-      if (type == 'product' || pickers.containsKey(type)) continue;
+      if (pickers.containsKey(type)) continue;
       final picker = create(type);
       if (picker == null) continue;
       pickers[type] = picker;
@@ -32,6 +32,7 @@ abstract final class PricingRuleTargetPickerFactory {
   }
 
   static LookupFieldSpec? lookupSpec(String targetType) => switch (targetType) {
+    'product' => LookupFieldSpecs.product,
     'product_type' => LookupFieldSpecs.productType,
     'category' => LookupFieldSpecs.category,
     'brand' => LookupFieldSpecs.brand,
