@@ -479,7 +479,7 @@ void main() {
 
   test('a failing units lookup does not block the variants editor', () async {
     final fixture = await _Fixture.create(
-      repository: const _VariantsRepository([], unitsFailure: ServerFailure()),
+      repository: _VariantsRepository([], unitsFailure: ServerFailure()),
     );
     expect(fixture.cubit.state.status, VariantsLoadStatus.ready);
     expect(fixture.cubit.state.units, isEmpty);
@@ -557,7 +557,15 @@ const _units = [
 ];
 
 class _VariantsRepository implements VariantsRepository {
-  const _VariantsRepository(this.records, {this.unitsFailure, this.options = const VariantOptionsRecord(modelCode: 'TS01', colors: [], sizes: [])});
+  _VariantsRepository(
+    this.records, {
+    this.unitsFailure,
+    VariantOptionsRecord? options,
+  }) : options = options ?? VariantOptionsRecord(
+         modelCode: 'TS01',
+         colors: const [],
+         sizes: const [],
+       );
   final List<ProductVariantRecord> records;
   final Failure? unitsFailure;
   final VariantOptionsRecord options;
