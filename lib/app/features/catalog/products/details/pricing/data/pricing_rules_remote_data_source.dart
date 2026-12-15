@@ -1,5 +1,5 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import '../domain/pricing_rule.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
 
 abstract interface class PricingRulesRemoteDataSource {
   Future<ApiResult<List<PricingRule>>> list();
