@@ -47,13 +47,13 @@ void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
   late AccessCubit accessCubit;
+  late _FakeAccessRepository accessRepository;
 
   setUp(() async {
     await sl.reset();
+    accessRepository = _FakeAccessRepository(Left(NetworkFailure()));
     accessCubit = AccessCubit(
-      getMyAccess: GetMyAccessUseCase(
-        _FakeAccessRepository(Left(NetworkFailure())),
-      ),
+      getMyAccess: GetMyAccessUseCase(accessRepository),
     );
     sl.registerSingleton<AccessCubit>(accessCubit);
   });
@@ -109,12 +109,9 @@ void main() {
   testWidgets('pricing permission exposes navigation without catalog mutations', (
     tester,
   ) async {
-    final repository = _FakeAccessRepository(
-      Right(_snapshot(const {Permission('pricing.manage')})),
+    accessRepository.result = Right(
+      _snapshot(const {Permission('pricing.manage')}),
     );
-    accessCubit = AccessCubit(getMyAccess: GetMyAccessUseCase(repository));
-    sl.unregister<AccessCubit>();
-    sl.registerSingleton<AccessCubit>(accessCubit);
     await accessCubit.load();
 
     final scope = createScope(canManage: false);
@@ -148,17 +145,12 @@ void main() {
   testWidgets('read-only scope retains permitted pricing navigation only', (
     tester,
   ) async {
-    final repository = _FakeAccessRepository(
-      Right(
-        _snapshot(const {
-          Permission('pricing.manage'),
-          Permission('costs.manage'),
-        }),
-      ),
+    accessRepository.result = Right(
+      _snapshot(const {
+        Permission('pricing.manage'),
+        Permission('costs.manage'),
+      }),
     );
-    accessCubit = AccessCubit(getMyAccess: GetMyAccessUseCase(repository));
-    sl.unregister<AccessCubit>();
-    sl.registerSingleton<AccessCubit>(accessCubit);
     await accessCubit.load();
 
     final scope = createScope(canManage: true, readOnly: true);
