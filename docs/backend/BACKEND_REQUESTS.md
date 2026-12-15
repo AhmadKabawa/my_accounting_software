@@ -641,7 +641,7 @@
 - **Coverage:** non-zero `inventory_balances`; purchase invoice/return items; sales/return items; stock adjustment items; stock movements; stock transfer items; variant discount targets; variant cost adjustments. Document references count regardless of draft/posted status to avoid leaving editable documents pointing at a disabled variant.
 - **Cross-branch guarantee:** the query deliberately has no branch or warehouse predicate. It checks company-wide references, not only the caller's current branch.
 - **Security:** SECURITY DEFINER is limited to this boolean-only check because branch-scoped RLS must not hide other-branch usage. The function enforces a non-null `auth.uid()`, `catalog.manage`, an empty search path, and EXECUTE for `authenticated` only; it returns no branch, document, quantity, balance, or cost details.
-- **Migrations:** `cat02_variant_option_integrity_usage_status` and `fix_variant_option_integrity_trigger_dispatch` are applied to test project `mgtkjmkaydqrugvhplci`.
+- **Migrations:** `cat02_variant_option_integrity_usage_status`, `fix_variant_option_integrity_trigger_dispatch`, and `restrict_variant_option_integrity_probe` are applied to test project `mgtkjmkaydqrugvhplci`.
 - **Acceptance:** SQL test passes for non-zero stock protection and permission denial. The test uses JWT claim settings inside SQL; an actual PostgREST HTTP/JWT role matrix and a distinct cross-branch user test remain open.
 - **Scope update:** the previous “documentation request only” boundary is superseded by the owner's explicit request to implement the backend contract. No product or inventory rows were changed.
 
@@ -665,7 +665,7 @@
 - A BEFORE trigger rejects an option value whose set is not assigned to the product type, or whose set/option is inactive.
 - Deferred constraint triggers validate the final transaction state after changes to variants, option values, product type mappings, product type assignment, option-set activation, or option activation. Deferral is intentional: B-57 can insert a variant and its option values in one atomic transaction without failing between statements.
 - Existing test database baseline before applying the guard: 43 variants, 2 product-type option-set mappings, 0 required mappings, and 0 variant option values. No existing product rows required backfill; no existing data was rewritten.
-- SQL acceptance passes: missing required value rejected, valid value accepted, unrelated option set rejected, required value removal rejected. A B-57 authenticated-role integration test proves that a later invalid barcode rolls back the previously inserted variant, while a complete variant with required option values commits successfully.
+- The internal validator itself also rejects direct probing without `catalog.manage` or `masterdata.manage`. SQL acceptance passes: missing required value rejected, valid value accepted, unrelated option set rejected, required value removal rejected. A B-57 authenticated-role integration test proves that a later invalid barcode rolls back the previously inserted variant, while a complete variant with required option values commits successfully.
 - REST/PostgREST JWT testing and broader role matrix remain open.
 
 ## B-66 — Batch barcode ownership preflight (implemented on test project; SQL verified)
