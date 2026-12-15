@@ -124,7 +124,6 @@ class ProductBarcodesRemoteDataSourceImpl
     );
   }
 
-  @override
   Future<ApiResult<Map<String, BarcodeOwner>>> findOwners(
     List<String> barcodes,
   ) async {
