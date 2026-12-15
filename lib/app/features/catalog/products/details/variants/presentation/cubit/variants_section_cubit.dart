@@ -120,6 +120,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
             rows: List.unmodifiable(rows),
             units: units,
             modelCode: options.modelCode,
+            requiresVariantOptionValues: options.requiresVariantOptionValues,
             colors: [
               for (final color in options.colors)
                 VariantColorOption(
@@ -303,7 +304,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   }
 
   bool addSelectedVariant() {
-    if (_scope.readOnly || state.status != VariantsLoadStatus.ready) return false;
+    if (_scope.readOnly || state.status != VariantsLoadStatus.ready ||
+        state.requiresVariantOptionValues) return false;
     final colorMatches = state.colors.where((option) => option.key == state.selectedColorKey);
     final sizeMatches = state.sizes.where((option) => option.id == state.selectedSizeId);
     final color = colorMatches.isEmpty ? null : colorMatches.first;
@@ -344,7 +346,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   Future<bool> preflightAndSyncMatrixSelection(
     List<({String? colorKey, int? sizeId, String sku})> selections,
   ) async {
-    if (_scope.readOnly || state.status != VariantsLoadStatus.ready) return false;
+    if (_scope.readOnly || state.status != VariantsLoadStatus.ready ||
+        state.requiresVariantOptionValues) return false;
     final candidates = <String>[];
     for (final selection in selections) {
       if (selection.sku.trim().isNotEmpty) continue;
@@ -375,7 +378,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void syncMatrixSelection(
     List<({String? colorKey, int? sizeId, String sku})> selections,
   ) {
-    if (_scope.readOnly || state.status != VariantsLoadStatus.ready) return;
+    if (_scope.readOnly || state.status != VariantsLoadStatus.ready ||
+        state.requiresVariantOptionValues) return;
     final next = <VariantDraft>[
       for (final row in state.rows)
         if (row.isProtected) row,
