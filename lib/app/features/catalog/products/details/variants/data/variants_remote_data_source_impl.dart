@@ -59,12 +59,13 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
   Future<ApiResult<VariantOptionsRecord>> loadOptions(int productId) async {
     final productResult = await _rows(
       VariantsEndpoints.products,
-      {'select': 'model_code', 'id': 'eq.$productId', 'limit': '1'},
+      {'select': 'model_code,product_type_id', 'id': 'eq.$productId', 'limit': '1'},
     );
     final productFailure = _failure<VariantOptionsRecord, List<Map<String, dynamic>>>(productResult);
     if (productFailure != null) return productFailure;
     final productRows = (productResult as ApiSuccess<List<Map<String, dynamic>>>).data;
     final modelCode = productRows.isEmpty ? '' : productRows.first['model_code']?.toString() ?? '';
+    final productTypeId = productRows.isEmpty ? null : _asInt(productRows.first['product_type_id']);
 
     final colorsResult = await _rows(
       VariantsEndpoints.productColors,
@@ -136,6 +137,7 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
 
     return ApiSuccess(VariantOptionsRecord(
       modelCode: modelCode,
+      productTypeId: productTypeId,
       colors: colors,
       sizes: sizes,
     ));
