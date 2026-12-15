@@ -50,7 +50,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       fromJson: PricingListRow.new,
       page: q.page, limit: q.pageSize, parser: PaginatedParserPresets.supabase,
       queryParameters: {
-        'select': 'id,name,code,currency_id,price_type,is_default,is_active,updated_at,currencies(id,code,name)',
+        'select': 'id,name,code,currency_id,price_type,is_default,is_active,updated_at,merged_into_id,currencies(id,code,name)',
         'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},id.asc',
         if (!q.showMerged) 'merged_into_id': 'is.null',
         if (search.isNotEmpty) 'or': '(name.ilike."*$search*",code.ilike."*$search*")',
