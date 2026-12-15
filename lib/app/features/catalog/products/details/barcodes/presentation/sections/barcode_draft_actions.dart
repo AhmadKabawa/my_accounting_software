@@ -46,7 +46,7 @@ class BarcodeDraftActions {
     setVariantError(variantId, error);
   }
 
-  bool addFactoryBarcode(int variantId) {
+  Future<bool> addFactoryBarcode(int variantId) async {
     final value = BarcodeFormat.normalize(controllerFor(variantId).text);
     if (value.isEmpty) {
       setVariantError(variantId, ProductBarcodesKeys.invalidBarcode);
@@ -57,14 +57,18 @@ class BarcodeDraftActions {
       setVariantError(variantId, ProductBarcodesKeys.invalidCheckDigit);
       return false;
     }
-    final added = section.addFactoryBarcode(
+    final added = await section.addFactoryBarcodeWithPreflight(
       variantId: variantId,
       barcode: value,
       barcodeType: type,
     );
     setVariantError(
       variantId,
-      added ? null : ProductBarcodesKeys.duplicateBarcode,
+      added
+          ? null
+          : section.lastLookupFailed
+              ? ProductBarcodesKeys.barcodeLookupFailed
+              : ProductBarcodesKeys.duplicateBarcode,
     );
     if (added) controllerFor(variantId).clear();
     return added;

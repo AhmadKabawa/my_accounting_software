@@ -40,7 +40,7 @@ class BarcodeVariantsListContent extends StatelessWidget {
   final bool Function(int variantId) isManualType;
   final ValueChanged<String> Function(int variantId) onBarcodeTypeChanged;
   final ValueChanged<String> Function(int variantId) onBarcodeChanged;
-  final VoidCallback Function(int variantId) onAddFactory;
+  final Future<bool> Function(int variantId) onAddFactory;
   final VoidCallback Function(int variantId) onGenerateInternal;
   final Map<int, AppKey> errorsByVariant;
   final bool selectionMode;

@@ -192,7 +192,11 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             onBarcodeChanged: (id) => (value) => setState(
               () => _actions.onFactoryBarcodeChanged(id, value),
             ),
-            onAddFactory: (id) => () => setState(() => _actions.addFactoryBarcode(id)),
+            onAddFactory: (id) async {
+              final added = await _actions.addFactoryBarcode(id);
+              if (mounted) setState(() {});
+              return added;
+            },
             onGenerateInternal: (id) => () => setState(() => _actions.generateInternalBarcode(id)),
             onGenerateInternalForEmpty: _generateInternalForEmptyVariants,
             advancedVariantId: _advancedVariantId,

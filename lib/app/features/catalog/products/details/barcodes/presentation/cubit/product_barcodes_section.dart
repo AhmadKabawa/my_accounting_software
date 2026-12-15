@@ -141,6 +141,34 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     notifyListeners();
   }
 
+  Future<bool> addFactoryBarcodeWithPreflight({
+    required int variantId,
+    required String barcode,
+    required String barcodeType,
+  }) async {
+    final normalized = BarcodeFormat.normalize(barcode);
+    lastDuplicateOwner = null;
+    lastLookupFailed = false;
+    final lookup = await _repository.findOwner(normalized);
+    return lookup.fold(
+      (_) {
+        lastLookupFailed = true;
+        return false;
+      },
+      (owner) {
+        if (owner != null) {
+          lastDuplicateOwner = owner;
+          return false;
+        }
+        return addFactoryBarcode(
+          variantId: variantId,
+          barcode: normalized,
+          barcodeType: barcodeType,
+        );
+      },
+    );
+  }
+
   bool addFactoryBarcode({
     required int variantId,
     required String barcode,

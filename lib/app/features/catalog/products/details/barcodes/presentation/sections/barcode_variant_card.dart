@@ -40,7 +40,7 @@ class BarcodeVariantCard extends StatelessWidget {
   final List<String> barcodeTypes;
   final ValueChanged<String> onBarcodeTypeChanged;
   final ValueChanged<String> onBarcodeChanged;
-  final VoidCallback onAddFactory;
+  final Future<bool> Function() onAddFactory;
   final VoidCallback onGenerateInternal;
   final AppKey? errorKey;
 
@@ -103,6 +103,7 @@ class BarcodeVariantCard extends StatelessWidget {
     var localError = errorKey;
     var selectedType = barcodeType;
     var manualType = isManualType;
+    String? ownerSku;
     await showAppFormDialog<void>(
       context,
       (dialogContext) => StatefulBuilder(
@@ -113,7 +114,7 @@ class BarcodeVariantCard extends StatelessWidget {
           isEditing: false,
           dirty: false,
           requireDirtyToSave: false,
-          onSave: () {
+          onSave: () async {
             final value = BarcodeFormat.normalize(controller.text);
             if (value.isEmpty) {
               setDialogState(() => localError = ProductBarcodesKeys.invalidBarcode);
@@ -129,12 +130,16 @@ class BarcodeVariantCard extends StatelessWidget {
               setDialogState(() => localError = ProductBarcodesKeys.duplicateBarcode);
               return;
             }
-            final before = section.entries.length;
-            onAddFactory();
-            if (section.entries.length > before) {
+            final added = await onAddFactory();
+            if (added) {
               Navigator.of(dialogContext).pop();
             } else {
-              setDialogState(() => localError = ProductBarcodesKeys.duplicateBarcode);
+              setDialogState(() {
+                localError = section.lastLookupFailed
+                    ? ProductBarcodesKeys.barcodeLookupFailed
+                    : ProductBarcodesKeys.duplicateBarcode;
+                ownerSku = section.lastDuplicateOwner?.sku;
+              });
             }
           },
           child: Column(
@@ -198,6 +203,16 @@ class BarcodeVariantCard extends StatelessWidget {
                     ),
                 ],
               ),
+              if (ownerSku != null) ...[
+                SizedBox(height: context.ui.spacing.xs),
+                AppText.raw(
+                  ProductBarcodesKeys.barcodeOwnerSku.tr(
+                    context: context,
+                    namedArgs: {'sku': ownerSku!},
+                  ),
+                  type: AppTextType.bodySmall,
+                ),
+              ],
               SizedBox(height: context.ui.spacing.xs),
               AppText(
                 manualType
