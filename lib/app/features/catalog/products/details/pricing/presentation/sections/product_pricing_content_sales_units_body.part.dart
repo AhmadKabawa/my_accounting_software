@@ -31,6 +31,33 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         .toSet();
     final canEditPrices = canManage && !state.showBaseCurrencyPrices;
     final priceList = state.selectedPriceList;
+    if (selectionMode &&
+        canEditPrices &&
+        priceList != null &&
+        (selectedIds?.isNotEmpty ?? false)) {
+      widget.scope.salesUnitsPrimaryActions[SalesUnitsTab.price] = () {
+        final selected = controller?.state.selectedRowKeys
+                .map(SalesUnitsRowKey.tryParse)
+                .whereType<SavedSalesUnitsRowKey>()
+                .map((key) => key.id)
+                .toList() ??
+            const <int>[];
+        if (selected.isEmpty) return;
+        ProductPricingDialogs.editPrice(
+          context,
+          selected,
+          cubit.state.variants,
+          priceList,
+          state.currencyDecimalPlaces,
+          state.currencyRoundingMethod,
+          state.currencyRoundingIncrement,
+          state.exchangeRate,
+          state.exchangeRateIsPriceToBase,
+        );
+      };
+    } else {
+      widget.scope.salesUnitsPrimaryActions.remove(SalesUnitsTab.price);
+    }
     final rowActions = priceList == null
         ? null
         : ProductPricingVariantRowActions(
