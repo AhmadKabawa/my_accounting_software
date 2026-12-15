@@ -37,6 +37,7 @@ class PricingRuleEditorCubit extends BaseCubit<PricingRuleEditorState, CrudEdito
 PricingRulesKeys? validatePricingRuleDraft(PricingRuleDraft draft) {
   if (draft.name.trim().isEmpty) return PricingRulesKeys.nameRequired;
   if (draft.lines.isEmpty) return PricingRulesKeys.lineRequired;
+  if (draft.targets.isEmpty && !draft.isGlobalConfirmed) return PricingRulesKeys.targetRequired;
   if (draft.lines.any((line) => line.percentage < 0 || line.percentage > 1000)) {
     return PricingRulesKeys.percentageInvalid;
   }
