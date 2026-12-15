@@ -159,24 +159,3 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
     _ => 'product_types',
   };
 }
-
-class _FormValues {
-  const _FormValues({
-    required this.name, required this.code, required this.priority,
-    required this.notes, required this.status, required this.forced,
-    required this.from, required this.to, required this.lines,
-    required this.targets,
-  });
-
-  final String name, code, priority, notes, status;
-  final bool forced;
-  final DateTime? from, to;
-  final Map<int, (bool, String, String, String, String, bool)> lines;
-  final Map<String, Set<int>> targets;
-
-  /// Comparable form of every value, independent of selection order.
-  String get signature => [
-    name, code, priority, notes, status, forced, from, to, lines,
-    for (final entry in targets.entries) (entry.key, entry.value.toList()..sort()),
-  ].toString();
-}
