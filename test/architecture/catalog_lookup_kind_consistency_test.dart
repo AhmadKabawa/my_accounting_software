@@ -35,7 +35,7 @@ void main() {
       _featureFolders.keys.toSet(),
       kinds.where((kind) => kind != CatalogLookupKind.products).toSet(),
     );
-    expect(kinds.map((kind) => kind.table).toSet(), hasLength(17));
+    expect(kinds.map((kind) => kind.table).toSet(), hasLength(18));
 
     for (final kind in kinds) {
       final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
