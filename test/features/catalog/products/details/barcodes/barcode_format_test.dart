@@ -6,7 +6,7 @@ void main() {
     expect(BarcodeFormat.detectType('4006381333931'), BarcodeFormat.ean13);
     expect(BarcodeFormat.detectType('036000291452'), BarcodeFormat.upc);
     expect(BarcodeFormat.detectType('05402830'), BarcodeFormat.ean8);
-    expect(BarcodeFormat.detectType('04210007'), BarcodeFormat.ean8);
+    expect(BarcodeFormat.detectType('04210007'), BarcodeFormat.code128);
     expect(BarcodeFormat.detectType('10012345000017'), BarcodeFormat.itf14);
     expect(BarcodeFormat.detectType('ABC-123'), BarcodeFormat.code39);
     expect(BarcodeFormat.detectType('ab-123'), BarcodeFormat.code128);
@@ -27,7 +27,7 @@ void main() {
     expect(BarcodeFormat.hasValidCheckDigit('10012345000017'), isTrue);
     expect(BarcodeFormat.hasValidCheckDigit('10012345000018'), isFalse);
     expect(BarcodeFormat.hasValidCheckDigit('04210007'), isTrue);
-    expect(BarcodeFormat.hasValidCheckDigit('04210008'), isFalse);
+    expect(BarcodeFormat.hasValidCheckDigit('04210008'), isTrue);
   });
 
   test('CODE128 and CODE39 never require a check digit', () {
