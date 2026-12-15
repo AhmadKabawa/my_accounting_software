@@ -3,6 +3,7 @@ import 'pricing_rule.dart';
 enum PricingRuleValidationError {
   nameRequired,
   lineRequired,
+  duplicatePriceList,
   targetRequired,
   percentageInvalid,
   dateInvalid,
@@ -11,6 +12,9 @@ enum PricingRuleValidationError {
 PricingRuleValidationError? validatePricingRuleDraft(PricingRuleDraft draft) {
   if (draft.name.trim().isEmpty) return PricingRuleValidationError.nameRequired;
   if (draft.lines.isEmpty) return PricingRuleValidationError.lineRequired;
+  if (draft.lines.map((line) => line.priceListId).toSet().length != draft.lines.length) {
+    return PricingRuleValidationError.duplicatePriceList;
+  }
   if (draft.targets.isEmpty && !draft.isGlobalConfirmed) {
     return PricingRuleValidationError.targetRequired;
   }
