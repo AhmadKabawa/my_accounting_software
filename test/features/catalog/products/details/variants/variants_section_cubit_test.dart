@@ -22,7 +22,7 @@ void main() {
     final fixture = await _Fixture.create();
     fixture.scope.ensure(
       ProductSectionKey.colors,
-      _FakeColorManager(),
+      () => _FakeColorManager(),
     );
     final cubit = fixture.cubit;
     cubit.selectColorForNew('temp:color-a');
@@ -55,7 +55,7 @@ void main() {
         isProtected: true,
       ),
     ]);
-    fixture.scope.ensure(ProductSectionKey.colors, _FakeColorManager());
+    fixture.scope.ensure(ProductSectionKey.colors, () => _FakeColorManager());
     fixture.hub.publish(ColorsPreviewSlice([
       {'key': 'id:7', 'id': 7, 'name': 'Navy'},
     ]));
