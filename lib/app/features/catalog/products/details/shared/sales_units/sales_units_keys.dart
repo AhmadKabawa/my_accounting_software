@@ -7,6 +7,14 @@ enum SalesUnitsKeys implements AppKey {
   tabBarcode(ar: 'الباركود', en: 'Barcode'),
   tabQuantity(ar: 'الكمية', en: 'Quantity'),
   identityColumn(ar: 'المتغير', en: 'Variant'),
+  colorColumn(ar: 'اللون', en: 'Color'),
+  variantNameColumn(ar: 'اسم المتغير', en: 'Variant name'),
+  skuColumn(ar: 'SKU', en: 'SKU'),
+  defaultColumn(ar: 'الافتراضي', en: 'Default'),
+  activeColumn(ar: 'الحالة', en: 'Status'),
+  barcodeColumn(ar: 'الباركود', en: 'Barcode'),
+  priceSourceColumn(ar: 'مصدر السعر', en: 'Price source'),
+  costColumn(ar: 'التكلفة', en: 'Cost'),
 
   draftSaveNotice(
     ar: 'تعديلات المتغيرات والباركود تنتظر زر الحفظ العام أسفل الشاشة.',

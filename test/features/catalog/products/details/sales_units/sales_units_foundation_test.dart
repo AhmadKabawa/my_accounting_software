@@ -82,8 +82,8 @@ void main() {
     test('identifies all rows and exposes homogeneous fields', () {
       final scope = SalesUnitsSelectionScope.fromRows(
         selected: const [
-          SalesUnitsSelectionRow(key: saved, colorKey: 'blue', sizeId: 40),
-          SalesUnitsSelectionRow(key: draft, colorKey: 'red', sizeId: 42),
+          SalesUnitsSelectionRow(key: saved, colorKey: 'blue', sizeId: 40, unitId: 1),
+          SalesUnitsSelectionRow(key: draft, colorKey: 'red', sizeId: 42, unitId: 2),
         ],
         totalCount: 2,
       );

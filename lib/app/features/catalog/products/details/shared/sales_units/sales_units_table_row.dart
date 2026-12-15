@@ -1,8 +1,8 @@
 import 'sales_units_row_key.dart';
 
 /// Normalized row envelope shared by all Sales Units tab column sets.
-/// A null payload is permitted for a draft row in read-only price/quantity
-/// projections that do not yet have a persisted domain record.
+/// A null payload is permitted for a draft row in read-only projections that
+/// do not yet have a persisted domain record.
 class SalesUnitsTableRow<T> {
   const SalesUnitsTableRow({
     required this.key,
@@ -13,6 +13,14 @@ class SalesUnitsTableRow<T> {
     this.sizeName,
     this.unitName,
     this.swatchHex,
+    this.sku,
+    this.variantName,
+    this.barcode,
+    this.quantity,
+    this.price,
+    this.priceSource,
+    this.cost,
+    this.isDefault = false,
   });
 
   final SalesUnitsRowKey key;
@@ -23,6 +31,14 @@ class SalesUnitsTableRow<T> {
   final String? sizeName;
   final String? unitName;
   final String? swatchHex;
+  final String? sku;
+  final String? variantName;
+  final String? barcode;
+  final String? quantity;
+  final String? price;
+  final String? priceSource;
+  final String? cost;
+  final bool isDefault;
 
   bool get isDraft => key is DraftSalesUnitsRowKey;
 }

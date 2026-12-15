@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'sales_units_table_row.dart';
 
@@ -22,18 +23,18 @@ class SalesUnitsIdentityCell<T> extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 8,
-          height: 8,
+          width: context.ui.spacing.sm,
+          height: context.ui.spacing.sm,
           decoration: BoxDecoration(
             color: row.isActive ? scheme.primary : scheme.outline,
             shape: BoxShape.circle,
           ),
         ),
         if (swatch != null) ...[
-          const SizedBox(width: 6),
+          SizedBox(width: context.ui.spacing.xs),
           Container(
-            width: 12,
-            height: 12,
+            width: context.ui.spacing.md,
+            height: context.ui.spacing.md,
             decoration: BoxDecoration(
               color: swatch,
               shape: BoxShape.circle,
@@ -41,7 +42,7 @@ class SalesUnitsIdentityCell<T> extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(width: 8),
+        SizedBox(width: context.ui.spacing.sm),
         Expanded(
           child: AppText.raw(
             row.identityLabel,

@@ -17,7 +17,7 @@ class ProductColorRenameCell extends StatefulWidget {
     required this.enabled,
   });
 
-  final SalesUnitsTableRow<VariantDraft> row;
+  final SalesUnitsTableRow<Object> row;
   final VariantsSectionState state;
   final VariantsSectionCubit cubit;
   final bool enabled;
@@ -32,6 +32,9 @@ class _ProductColorRenameCellState extends State<ProductColorRenameCell> {
   bool _savedColor = false;
   AppKey? _errorKey;
 
+  VariantDraft? get _variant =>
+      widget.row.data is VariantDraft ? widget.row.data as VariantDraft : null;
+
   @override
   void initState() {
     super.initState();
@@ -40,7 +43,7 @@ class _ProductColorRenameCellState extends State<ProductColorRenameCell> {
   }
 
   void _syncColor() {
-    final row = widget.row.data;
+    final row = _variant;
     _colorKey = null;
     _savedColor = false;
     if (row == null) return;
@@ -56,7 +59,7 @@ class _ProductColorRenameCellState extends State<ProductColorRenameCell> {
   }
 
   String _colorName() {
-    final row = widget.row.data;
+    final row = _variant;
     if (row == null) return '';
     for (final color in widget.state.colors) {
       if ((row.productColorId != null && color.id == row.productColorId) ||
@@ -69,7 +72,7 @@ class _ProductColorRenameCellState extends State<ProductColorRenameCell> {
   }
 
   int _variantCount() {
-    final row = widget.row.data;
+    final row = _variant;
     if (row == null) return 0;
     return widget.state.rows.where((item) =>
       (row.productColorId != null &&
