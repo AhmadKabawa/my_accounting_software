@@ -20,12 +20,11 @@ void main() {
       home: BlocProvider(
         create: (_) => PriceListFormCubit(repository),
         child: Scaffold(body: PriceListEditorDialog(
-          duplicate: false, repository: repository,
+          duplicate: false,
           currencies: const [
             PricingLookupOption(id: 1, label: 'US Dollar', code: 'USD', isBase: true),
             PricingLookupOption(id: 2, label: 'Syrian Pound', code: 'SYP'),
           ],
-          currencyEditable: true,
         )),
       ),
     );
@@ -41,10 +40,9 @@ void main() {
         home: BlocProvider(
           create: (_) => PriceListFormCubit(repository),
           child: Scaffold(body: PriceListEditorDialog(
-            duplicate: false, repository: repository,
+            duplicate: false,
             currencies: const [PricingLookupOption(id: 1, label: 'USD', code: 'USD', isBase: true), PricingLookupOption(id: 2, label: 'SYP', code: 'SYP')],
-            currencyEditable: true,
-          )),
+            )),
         ),
       );
     }
