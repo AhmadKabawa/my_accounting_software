@@ -63,6 +63,16 @@ void main() {
     expect(api.requestedData, containsPair('p_price_source', 'manual'));
   });
 
+
+  test('manual price RPC sends selected base and non-base currency ids explicitly', () async {
+    for (final selectedCurrencyId in [1, 2]) {
+      final api = _PricingApiClient();
+      await ProductPricingRemoteDataSourceImpl(api).setVariantsPrice([10], 4, '10.00', selectedCurrencyId);
+      expect(api.requestedData, containsPair('p_currency_id', selectedCurrencyId));
+      expect(api.requestedData!.containsKey('currency_id'), isFalse);
+    }
+  });
+
   test('product pricing detail maps original currency and fixed non-base fields', () async {
     final api = _PricingApiClient();
 
