@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_editor_loader.dart';
@@ -44,90 +45,6 @@ class _LoaderRepository implements PricingRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-
-  testWidgets('new pricing rule clear-all can be undone', (tester) async {
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: PricingRuleV2EditorDialog(
-            repository: _LoaderRepository(),
-            priceLists: const [],
-            lookups: const {},
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    var fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
-    await tester.enterText(find.byType(TextFormField).first, 'Temporary rule');
-    await tester.enterText(find.byType(TextFormField).last, 'Temporary note');
-    await tester.pump();
-
-    final context = tester.element(find.byType(AppFormDialog));
-    await tester.tap(
-      find.byTooltip(TemplateKeys.clearAllFields.tr(context: context)),
-    );
-    await tester.pumpAndSettle();
-
-    fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
-    expect(fields.first.controller.text, isEmpty);
-    expect(fields.last.controller.text, isEmpty);
-
-    await tester.tap(find.text(CommonKeys.undo.tr(context: context)));
-    await tester.pumpAndSettle();
-    fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
-    expect(fields.first.controller.text, 'Temporary rule');
-    expect(fields.last.controller.text, 'Temporary note');
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('editing a pricing rule restores original values and supports undo', (
-    tester,
-  ) async {
-    final original = PricingRule(
-      id: 12,
-      name: 'Original rule',
-      notes: 'Original note',
-      priority: 4,
-    );
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: PricingRuleV2EditorDialog(
-            repository: _LoaderRepository(),
-            priceLists: const [],
-            lookups: const {},
-            rule: original,
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    var fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
-    await tester.enterText(find.byType(TextFormField).first, 'Changed rule');
-    await tester.enterText(find.byType(TextFormField).last, 'Changed note');
-    await tester.pump();
-
-    final context = tester.element(find.byType(AppFormDialog));
-    await tester.tap(
-      find.byTooltip(TemplateKeys.restoreOriginalValues.tr(context: context)),
-    );
-    await tester.pumpAndSettle();
-
-    fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
-    expect(fields.first.controller.text, 'Original rule');
-    expect(fields.last.controller.text, 'Original note');
-
-    await tester.tap(find.text(CommonKeys.undo.tr(context: context)));
-    await tester.pumpAndSettle();
-    fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
-    expect(fields.first.controller.text, 'Changed rule');
-    expect(fields.last.controller.text, 'Changed note');
-    expect(tester.takeException(), isNull);
-  });
-
 }
 
 void main() {
@@ -232,6 +149,87 @@ void main() {
 
     pending.complete(const Right(<PricingRulePriceList>[]));
     await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('new pricing rule clear-all can be undone', (tester) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: PricingRuleV2EditorDialog(
+            repository: _LoaderRepository(),
+            priceLists: const [],
+            lookups: const {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, 'Temporary rule');
+    await tester.enterText(find.byType(TextFormField).last, 'Temporary note');
+    await tester.pump();
+
+    final context = tester.element(find.byType(AppFormDialog));
+    await tester.tap(
+      find.byTooltip(TemplateKeys.clearAllFields.tr(context: context)),
+    );
+    await tester.pumpAndSettle();
+
+    var fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
+    expect(fields.first.controller.text, isEmpty);
+    expect(fields.last.controller.text, isEmpty);
+
+    await tester.tap(find.text(CommonKeys.undo.tr(context: context)));
+    await tester.pumpAndSettle();
+    fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
+    expect(fields.first.controller.text, 'Temporary rule');
+    expect(fields.last.controller.text, 'Temporary note');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('editing a pricing rule restores original values and supports undo', (
+    tester,
+  ) async {
+    final original = PricingRule(
+      id: 12,
+      name: 'Original rule',
+      notes: 'Original note',
+      priority: 4,
+    );
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: PricingRuleV2EditorDialog(
+            repository: _LoaderRepository(),
+            priceLists: const [],
+            lookups: const {},
+            rule: original,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, 'Changed rule');
+    await tester.enterText(find.byType(TextFormField).last, 'Changed note');
+    await tester.pump();
+
+    final context = tester.element(find.byType(AppFormDialog));
+    await tester.tap(
+      find.byTooltip(TemplateKeys.restoreOriginalValues.tr(context: context)),
+    );
+    await tester.pumpAndSettle();
+
+    var fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
+    expect(fields.first.controller.text, 'Original rule');
+    expect(fields.last.controller.text, 'Original note');
+
+    await tester.tap(find.text(CommonKeys.undo.tr(context: context)));
+    await tester.pumpAndSettle();
+    fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
+    expect(fields.first.controller.text, 'Changed rule');
+    expect(fields.last.controller.text, 'Changed note');
     expect(tester.takeException(), isNull);
   });
 }
