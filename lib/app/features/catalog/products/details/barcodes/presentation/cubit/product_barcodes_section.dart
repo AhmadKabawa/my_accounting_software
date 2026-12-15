@@ -73,6 +73,8 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
 
   bool loading = true;
   bool failed = false;
+  BarcodeOwner? lastDuplicateOwner;
+  bool lastLookupFailed = false;
   List<ProductBarcodeVariant> variants = const [];
   List<ProductBarcodeEntry> entries = const [];
   List<ProductBarcodeEntry> _baseline = const [];
