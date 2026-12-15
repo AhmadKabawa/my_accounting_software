@@ -185,7 +185,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         ProductPricingRulesManagementSection(
           productId: widget.scope.productId!,
           priceLists: state.priceLists,
-          canManage: canManage,
+          canManage: canManage || canViewCatalog,
         ),
         gap,
         if (canViewCosts)
