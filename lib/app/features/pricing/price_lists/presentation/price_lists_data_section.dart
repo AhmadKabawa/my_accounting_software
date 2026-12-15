@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -40,7 +41,7 @@ Widget buildPriceListsDataSection(CrudDataContext<PriceList, PriceListQuery, Pri
       isActive: (row) => row.isActive,
       canToggleStatus: (row) => row.mergedIntoId == null && !row.isDefault,
       badgeBuilder: (_, row) => row.mergedIntoId != null
-          ? const AppText(PricingKeys.merged)
+          ? const AppBadge(label: PricingKeys.merged, tone: AppBadgeTone.neutral)
           : AppStatusBadge(
         isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
     ),
@@ -70,8 +71,8 @@ Widget _card(PriceList row) => Column(
     const AppText(PricingKeys.baseCurrency),
     AppText.raw(row.currencyCode),
     AppText(_typeKey(row.priceType)),
-    if (row.mergedIntoId != null) const AppText(PricingKeys.merged),
+    if (row.mergedIntoId != null) const AppBadge(label: PricingKeys.merged, tone: AppBadgeTone.neutral),
     if (row.isDefault) const AppText(PricingKeys.defaultList),
-    AppStatusBadge(isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
+    if (row.mergedIntoId == null) AppStatusBadge(isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
   ],
 );
