@@ -150,9 +150,10 @@ class _PricingRulesManagementBody extends StatelessWidget {
                   titleKey: PricingRulesKeys.empty,
                   descriptionKey: PricingRulesKeys.emptyDescription,
                 ),
-                rowActionsBuilder: (context, rule) => rule.isSystem || !canManage
-                    ? const SizedBox.shrink()
-                    : AppRowActions(
+                rowActionsBuilder: canManage
+                    ? (context, rule) => rule.isSystem
+                        ? const SizedBox.shrink()
+                        : AppRowActions(
                         primary: [
                           AppRowAction(
                             icon: AppIcons.edit,
@@ -208,6 +209,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                           ),
                         ],
                       )
+                    : null,
               ),
             ],
           ),
