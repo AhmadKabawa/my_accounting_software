@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/data/variants_endpoints.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/data/variants_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
 
 class _ApiClient implements IApiClient {
   _ApiClient(
