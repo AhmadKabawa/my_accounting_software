@@ -29,6 +29,24 @@ class _Repository implements ProductBarcodesRepository {
     if (pending.isNotEmpty) return pending.removeAt(0).future;
     return completer?.future ?? ownerResult;
   }
+
+  @override
+  Future<Either<Failure, Map<String, BarcodeOwner>>> findOwners(
+    List<String> barcodes,
+  ) async {
+    lookups++;
+    searchedBarcodes.addAll(barcodes);
+    final result = pending.isNotEmpty
+        ? await pending.removeAt(0).future
+        : await (completer?.future ?? Future.value(ownerResult));
+    return result.fold(
+      Left.new,
+      (owner) => Right({
+        if (owner != null)
+          for (final barcode in barcodes) barcode: owner,
+      }),
+    );
+  }
 }
 
 ScanEvent _event(String value) => ScanEvent(
@@ -384,7 +402,7 @@ void main() {
     repository.completer!.complete(const Right(null));
     await Future.wait([first, ...queued]);
 
-    expect(repository.lookups, BarcodeScanCubit.maxQueuedScans + 1);
+    expect(repository.lookups, 2);
     expect(repository.searchedBarcodes.last, 'QUEUED-19');
     await cubit.close();
     section.dispose();
