@@ -39,23 +39,25 @@ Future<void> showPricingRuleEditor(
       .where((target) => target.targetType == initialTargetType)
       .map((target) => target.targetName)
       .toList() ?? [''];
-  final fields = CrudEditorFields(initialValues: {
+  final initialValues = <String, String>{
     'name': duplicate ? '${rule?.name ?? ''}${PricingRulesKeys.copySuffix.tr(context: context)}' : rule?.name ?? '',
     'code': duplicate ? '' : rule?.code ?? '',
     'priority': (rule?.priority ?? 0).toString(),
-    'percentage': (rule?.lines.firstOrNull?.percentage ?? 30).toString(),
-    'rounding': (rule?.lines.firstOrNull?.roundingIncrement ?? 0).toString(),
     'notes': rule?.notes ?? '',
     'targetIds': targetIds.join(','),
     'targetNames': targetNames.join(','),
-  });
+  };
+  for (final list in priceLists) {
+    final line = rule?.lines.where((item) => item.priceListId == list.id).firstOrNull;
+    initialValues['percentage_${list.id}'] = (line?.percentage ?? 30).toString();
+    initialValues['rounding_${list.id}'] = line?.roundingIncrement?.toString() ?? '';
+  }
+  final fields = CrudEditorFields(initialValues: initialValues);
   var forced = rule?.isForced ?? false;
   var validFrom = rule?.validFrom;
   var validTo = rule?.validTo;
   var status = duplicate ? 'draft' : rule?.status ?? 'draft';
   var globalRule = rule?.targets.isEmpty ?? false;
-  var method = rule?.lines.firstOrNull?.calculationMethod ?? 'markup';
-  var costBasis = rule?.lines.firstOrNull?.costBasis ?? 'last_purchase';
   var targetType = initialTargetType;
   LookupPickerCubit? targetPicker = _createTargetPicker(targetType);
   if (targetPicker != null) unawaited(targetPicker.load());
@@ -68,8 +70,16 @@ Future<void> showPricingRuleEditor(
   final initialValidTo = validTo;
   final initialStatus = status;
   final initialGlobalRule = globalRule;
-  final initialMethod = method;
-  final initialCostBasis = costBasis;
+  final methodByList = <int, String>{
+    for (final list in priceLists)
+      list.id: rule?.lines.where((line) => line.priceListId == list.id).firstOrNull?.calculationMethod ?? 'markup',
+  };
+  final costBasisByList = <int, String>{
+    for (final list in priceLists)
+      list.id: rule?.lines.where((line) => line.priceListId == list.id).firstOrNull?.costBasis ?? 'last_purchase',
+  };
+  final initialMethodByList = Map<int, String>.of(methodByList);
+  final initialCostBasisByList = Map<int, String>.of(costBasisByList);
   final initialSelectedLists = Set<int>.of(selectedLists);
 
   await showDialog<void>(
@@ -97,21 +107,22 @@ Future<void> showPricingRuleEditor(
               validTo != initialValidTo ||
               status != initialStatus ||
               globalRule != initialGlobalRule ||
-              method != initialMethod ||
-              costBasis != initialCostBasis ||
+              !methodByList.entries.every((entry) => initialMethodByList[entry.key] == entry.value) ||
+              !costBasisByList.entries.every((entry) => initialCostBasisByList[entry.key] == entry.value) ||
               targetType != initialTargetType ||
               selectedLists.length != initialSelectedLists.length ||
               !selectedLists.containsAll(initialSelectedLists),
           onSave: () async {
             final lines = [
+              ...?rule?.lines.where((line) => !priceLists.any((list) => list.id == line.priceListId)),
               for (final list in priceLists.where((item) => selectedLists.contains(item.id)))
                 PricingRuleLine(
                   priceListId: list.id,
                   priceListName: list.name,
-                  calculationMethod: method,
-                  percentage: num.tryParse(fields['percentage'].text.trim()) ?? -1,
-                  costBasis: costBasis,
-                  roundingIncrement: num.tryParse(fields['rounding'].text.trim()),
+                  calculationMethod: methodByList[list.id] ?? 'markup',
+                  percentage: num.tryParse(fields['percentage_${list.id}'].text.trim()) ?? -1,
+                  costBasis: costBasisByList[list.id] ?? 'last_purchase',
+                  roundingIncrement: num.tryParse(fields['rounding_${list.id}'].text.trim()),
                 ),
             ];
             final ids = fields['targetIds'].text
@@ -193,26 +204,41 @@ Future<void> showPricingRuleEditor(
                     ..addAll(priceLists.map((list) => list.id));
                 }),
               ),
-              AppChipSelect<String>(
-                multiple: false,
-                options: [
-                  AppChipOption(value: 'markup', label: PricingRulesKeys.methodMarkup.tr(context: context)),
-                  AppChipOption(value: 'margin', label: PricingRulesKeys.methodMargin.tr(context: context)),
-                ],
-                selected: {method},
-                onChanged: (values) { if (values.isNotEmpty) setDialogState(() => method = values.first); },
-              ),
-              AppTextField(controller: fields['percentage'], labelKey: PricingRulesKeys.percentage),
-              AppTextField(controller: fields['rounding'], labelKey: PricingRulesKeys.rounding, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
-              AppChipSelect<String>(
-                multiple: false,
-                options: [
-                  AppChipOption(value: 'last_purchase', label: PricingRulesKeys.costLast.tr(context: context)),
-                  AppChipOption(value: 'average', label: PricingRulesKeys.costAverage.tr(context: context)),
-                ],
-                selected: {costBasis},
-                onChanged: (values) { if (values.isNotEmpty) setDialogState(() => costBasis = values.first); },
-              ),
+              for (final list in priceLists.where((item) => selectedLists.contains(item.id))) ...[
+                AppText.raw(list.name, type: AppTextType.titleSmall),
+                AppTextField(
+                  controller: fields['percentage_${list.id}'],
+                  labelKey: PricingRulesKeys.percentage,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                ),
+                AppChipSelect<String>(
+                  multiple: false,
+                  options: [
+                    AppChipOption(value: 'markup', label: PricingRulesKeys.methodMarkup.tr(context: context)),
+                    AppChipOption(value: 'margin', label: PricingRulesKeys.methodMargin.tr(context: context)),
+                  ],
+                  selected: {methodByList[list.id] ?? 'markup'},
+                  onChanged: (values) {
+                    if (values.isNotEmpty) setDialogState(() => methodByList[list.id] = values.first);
+                  },
+                ),
+                AppChipSelect<String>(
+                  multiple: false,
+                  options: [
+                    AppChipOption(value: 'last_purchase', label: PricingRulesKeys.costLast.tr(context: context)),
+                    AppChipOption(value: 'average', label: PricingRulesKeys.costAverage.tr(context: context)),
+                  ],
+                  selected: {costBasisByList[list.id] ?? 'last_purchase'},
+                  onChanged: (values) {
+                    if (values.isNotEmpty) setDialogState(() => costBasisByList[list.id] = values.first);
+                  },
+                ),
+                AppTextField(
+                  controller: fields['rounding_${list.id}'],
+                  labelKey: PricingRulesKeys.rounding,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                ),
+              ],
               AppTextField(controller: fields['notes'], labelKey: PricingRulesKeys.notes, maxLines: 2),
               AppChipSelect<String>(
                 multiple: false,
