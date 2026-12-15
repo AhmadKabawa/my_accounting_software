@@ -392,6 +392,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
             rows: tableRows,
             rowKeyFor: (row) => row.key,
             controller: widget.tableController!,
+            loading: state.loading,
             selectionEnabled: widget.onSelectionChanged != null,
             onSelectionChanged: widget.onSelectionChanged == null
                 ? null
