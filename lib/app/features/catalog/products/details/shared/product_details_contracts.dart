@@ -47,6 +47,11 @@ abstract interface class ProductDetailsBarcodeManager implements ProductSection 
   bool useInternalAsPrimary(int variantId);
 }
 
+abstract interface class ProductDetailsColorManager {
+  /// Renames a product-owned color. Reference colors are never mutated here.
+  AppKey? renameColor(String colorKey, String newName, {String? newSwatch});
+}
+
 abstract interface class ProductDetailsVariantActions implements ProductSection {
   bool setActiveVariants(Set<int> variantIds, bool active);
 }
@@ -693,6 +698,8 @@ class ProductDetailsScope {
   }
 
   Iterable<ProductSection> get loadedSections => _sections.values;
+
+  ProductSection? section(ProductSectionKey key) => _sections[key];
 }
 
 enum ProductDetailsTab { basic, classification, colors, sizes, variants, details, pricing, review }

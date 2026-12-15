@@ -520,6 +520,65 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     _replace(rowKey, _withGeneratedSku(next));
   }
 
+  /// Renames one product-owned color and refreshes only generated variant names.
+  /// Saved SKU/barcode/price/identity fields are intentionally untouched.
+  AppKey? renameColor(
+    String colorKey,
+    String newName, {
+    String? newSwatch,
+  }) {
+    if (_scope.readOnly) return ProductVariantsKeys.staleColorReference;
+    final colorIndex = state.colors.indexWhere((item) => item.key == colorKey);
+    if (colorIndex < 0) return ProductVariantsKeys.staleColorReference;
+    final owner = _scope.section(ProductSectionKey.colors);
+    if (owner is! ProductDetailsColorManager) {
+      return ProductVariantsKeys.staleColorReference;
+    }
+    final validation = owner.renameColor(
+      colorKey,
+      newName,
+      newSwatch: newSwatch,
+    );
+    if (validation != null) return validation;
+
+    final previous = state.colors[colorIndex];
+    final renamed = VariantColorOption(
+      key: previous.key,
+      id: previous.id,
+      tempId: previous.tempId,
+      name: newName.trim(),
+      skuCode: previous.skuCode,
+    );
+    final colors = [...state.colors]..[colorIndex] = renamed;
+    final rows = [
+      for (final row in state.rows)
+        if ((row.productColorId != null && row.productColorId == renamed.id) ||
+            (row.productColorTempId != null &&
+                row.productColorTempId == renamed.tempId))
+          row.copyWith(
+            variantName: row.isVariantNameManual
+                ? row.variantName
+                : _generateVariantName(renamed, _sizeFor(row.sizeId)),
+            sku: row.isPersisted || row.isSkuManual
+                ? row.sku
+                : _uniqueSku(
+                    _generateSku(renamed, _sizeFor(row.sizeId)),
+                    excludingKey: row.key,
+                  ),
+          )
+        else
+          row,
+    ];
+    emit(
+      state.copyWith(
+        colors: List.unmodifiable(colors),
+        rows: List.unmodifiable(rows),
+      ),
+    );
+    _publish();
+    return null;
+  }
+
   void updateSize(String rowKey, int? sizeId) {
     final row = _findRow(rowKey);
     if (row == null || row.isProtected || _scope.readOnly) return;

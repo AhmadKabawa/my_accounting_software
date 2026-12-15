@@ -11,7 +11,7 @@ import '../localization/colors_keys.dart';
 import 'product_colors_state.dart';
 
 class ProductColorsCubit extends Cubit<ProductColorsState>
-    implements ProductSection {
+    implements ProductSection, ProductDetailsColorManager {
   ProductColorsCubit({
     required int productId,
     required GetProductColorsUseCase getProductColors,
@@ -124,6 +124,36 @@ class ProductColorsCubit extends Cubit<ProductColorsState>
   }
 
   void add(ProductColor color) => _emitColors([...state.colors, color]);
+
+  @override
+  AppKey? renameColor(String colorKey, String newName, {String? newSwatch}) {
+    final normalized = newName.trim();
+    if (normalized.isEmpty) return ProductColorsKeys.nameRequired;
+    final index = state.colors.indexWhere(
+      (color) => _identity(color) == colorKey,
+    );
+    if (index < 0) return ProductColorsKeys.renameUnavailable;
+    final duplicate = state.colors.any(
+      (color) =>
+          _identity(color) != colorKey &&
+          color.name.trim().toLowerCase() == normalized.toLowerCase(),
+    );
+    if (duplicate) return ProductColorsKeys.nameDuplicate;
+
+    final current = state.colors[index];
+    final renamed = ProductColor(
+      id: current.id,
+      tempId: current.tempId,
+      name: normalized,
+      sortOrder: current.sortOrder,
+      parts: current.parts,
+    );
+    final next = [...state.colors]..[index] = renamed;
+    _emitColors(next);
+    // ProductColor has no independent swatch field: its visible swatch is
+    // derived from its component reference colors. Do not mutate shared refs.
+    return null;
+  }
   void update(ProductColor color) => _emitColors([
     for (final current in state.colors)
       if (_identity(current) == _identity(color)) color else current,
