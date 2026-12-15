@@ -26,10 +26,10 @@ void main() {
     final repo = InMemoryPricingRulesRepository();
     final result = await repo.list();
     final rows = result.getOrElse(() => throw StateError('Expected rules'));
-    expect(rows.map((rule) => rule.id).toList(), [1, 2, 3]);
-    expect(rows.first.isSystem, isTrue);
-    expect(rows[1].isForced, isTrue);
-    expect(rows[2].targets.any((target) => target.targetType == 'product'), isTrue);
+    expect(rows.map((rule) => rule.id).toList(), [2, 3, 1]);
+    expect(rows.last.isSystem, isTrue);
+    expect(rows.first.isForced, isTrue);
+    expect(rows[1].targets.any((target) => target.targetType == 'product'), isTrue);
   });
 
   test('editor validation requires a name and a price-list line', () {
