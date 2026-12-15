@@ -49,6 +49,7 @@ class VariantsBlock extends StatelessWidget {
         repository: sl<VariantsRepository>(),
         scope: scope,
         previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
+        storage: sl.isRegistered<StorageService>() ? sl<StorageService>() : null,
       );
       unawaited(cubit.load());
       return cubit;
