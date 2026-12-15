@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_fields.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule_code_generator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
@@ -173,7 +174,7 @@ Future<void> showPricingRuleEditor(
               id: duplicate ? null : rule?.id,
               name: fields['name'].text,
               code: fields['code'].text.trim().isEmpty
-                  ? fields['name'].text.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]+'), '-')
+                  ? pricingRuleCodeFromName(fields['name'].text)
                   : fields['code'].text,
               status: status,
               priority: int.tryParse(fields['priority'].text.trim()) ?? 0,
