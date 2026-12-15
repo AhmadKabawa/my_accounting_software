@@ -107,17 +107,17 @@ void main() {
             await tester.tap(find.text('TS01-C7-S').last);
             await tester.pumpAndSettle();
             expect(find.text('Unit assigned to this variant'), findsOneWidget);
-            await tester.tap(find.text('Done'));
-            await tester.pumpAndSettle();
-            if (width >= 900) {
-              expect(find.byType(AppDetailsPanel), findsOneWidget);
-            }
             expect(
               find.text(
                 'This unit belongs to this variant only. Adding a unit in Unit Management only makes it available as an option; it does not assign it automatically. Changing the new-variant unit does not affect existing variants.',
               ),
               findsOneWidget,
             );
+            await tester.tap(find.text('Done'));
+            await tester.pumpAndSettle();
+            if (width >= 900) {
+              expect(find.byType(AppDetailsPanel), findsOneWidget);
+            }
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());
