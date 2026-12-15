@@ -112,9 +112,9 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
           if (effectiveViewMode == AppViewMode.grid) ...[
             VariantMatrixPanel(
               productId: widget.cubit.productId,
-              colors: colors,
-              sizes: sizes,
-              rows: rows,
+              colors: state.colors,
+              sizes: state.sizes,
+              rows: state.rows,
               modelCode: state.modelCode,
               units: state.units,
               selectedUnitId: state.selectedUnitId,
