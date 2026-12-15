@@ -125,7 +125,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     if (!_hasVariant(variantId) || normalized.isEmpty) return false;
     if (!BarcodeFormat.hasValidCheckDigit(
       normalized,
-      barcodeType: barcodeType ?? BarcodeFormat.detectType(normalized),
+      barcodeType: selectedType,
     )) {
       markInvalidFactoryDraft(true);
       return false;
@@ -242,8 +242,14 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     required String barcode,
     String? barcodeType,
   }) {
-    final normalized = barcode.trim();
+    final normalized = BarcodeFormat.normalize(barcode);
     if (!_hasVariant(variantId) || normalized.isEmpty) return false;
+    final selectedType = barcodeType ?? BarcodeFormat.detectType(normalized);
+    if (!BarcodeFormat.hasValidCheckDigit(normalized, barcodeType: selectedType)) {
+      markInvalidMatrixDraft(true);
+      return false;
+    }
+    markInvalidMatrixDraft(false);
     final current = primaryOf(variantId);
     if (current != null &&
         !current.generateInternal &&

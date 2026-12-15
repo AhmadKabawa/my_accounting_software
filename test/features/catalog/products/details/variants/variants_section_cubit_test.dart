@@ -384,14 +384,14 @@ void main() {
 
     cubit.syncMatrixSelection([
       (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-C1-S'),
-      (colorKey: 'temp:color-a', sizeId: 20, sku: 'TS01-CCOLORA-M'),
+      (colorKey: 'temp:color-a', sizeId: 20, sku: 'TS01-C1-M'),
       (colorKey: 'temp:color-b', sizeId: 10, sku: 'CUSTOM-B-S'),
     ]);
 
     expect(cubit.state.rows, hasLength(3));
     expect(cubit.state.rows.map((row) => row.sku), [
-      'TS01-CCOLORA-S',
-      'TS01-CCOLORA-M',
+      'TS01-C1-S',
+      'TS01-C1-M',
       'CUSTOM-B-S',
     ]);
     expect(cubit.state.rows.map((row) => row.productColorTempId), [
@@ -419,7 +419,7 @@ void main() {
     expect(row.productColorId, isNull);
     expect(row.productColorTempId, isNull);
     expect(row.sizeId, isNull);
-    expect(row.sku, 'TS01-C0-S0');
+    expect(row.sku, 'TS01-NC-NS');
     await fixture.close();
   });
 
@@ -450,8 +450,8 @@ void main() {
       ProductVariantRecord(id: 95, sku: 'SAVED-95', productColorId: 7, sizeId: 10),
     ]);
     fixture.cubit.syncMatrixSelection([
-      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-CCOLORA-S'),
-      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-CCOLORB-M'),
+      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-C1-S'),
+      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-C2-M'),
     ]);
 
     fixture.hub.publish(ColorsPreviewSlice([
@@ -464,8 +464,8 @@ void main() {
 
     expect(fixture.cubit.state.rows.map((row) => row.sku), [
       'SAVED-95',
-      'TS01-CCOLORA-S',
-      'TS01-CCOLORB-M',
+      'TS01-C1-S',
+      'TS01-C2-M',
     ]);
     expect(
       fixture.cubit.validate().map((issue) => issue.messageKey),
