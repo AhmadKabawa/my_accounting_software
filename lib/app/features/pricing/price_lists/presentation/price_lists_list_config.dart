@@ -4,7 +4,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -41,17 +41,31 @@ get priceListsListConfig => CrudListConfig(
   ),
   filterControls: (slot) => [
     AppSwitch(value: slot.state.query.showMerged, labelKey: PricingKeys.showMerged, onChanged: slot.cubit.setShowMerged),
-    SearchableDropdown<PriceListTypeFilter>(
-      options: const [PriceListTypeFilter.retail, PriceListTypeFilter.wholesale, PriceListTypeFilter.special],
-      labelKey: PricingKeys.type, value: slot.state.query.type == PriceListTypeFilter.all ? null : slot.state.query.type,
-      allOptionLabel: PricingKeys.allTypes, mode: SearchableDropdownMode.panel,
-      optionLabel: (v) => _typeLabel(v).tr(context: slot.context), onChanged: (v) => slot.cubit.setType(v ?? PriceListTypeFilter.all)),
-    SearchableDropdown<PriceListStatusFilter>(
-      options: const [PriceListStatusFilter.active, PriceListStatusFilter.inactive],
-      labelKey: PricingKeys.status, value: slot.state.query.status == PriceListStatusFilter.all ? null : slot.state.query.status,
-      allOptionLabel: PricingKeys.allStatuses, mode: SearchableDropdownMode.panel,
-      optionLabel: (v) => v == PriceListStatusFilter.active ? PricingKeys.active.tr(context: slot.context) : PricingKeys.inactive.tr(context: slot.context),
-      onChanged: (v) => slot.cubit.setStatus(v ?? PriceListStatusFilter.all)),
+    CoreEntityPickerField<PriceListTypeFilter>(
+      label: PricingKeys.type.tr(context: slot.context),
+      hint: PricingKeys.allTypes.tr(context: slot.context),
+      options: [
+        AppEntityOption(value: PriceListTypeFilter.retail, label: PricingKeys.retail.tr(context: slot.context)),
+        AppEntityOption(value: PriceListTypeFilter.wholesale, label: PricingKeys.wholesale.tr(context: slot.context)),
+        AppEntityOption(value: PriceListTypeFilter.special, label: PricingKeys.special.tr(context: slot.context)),
+      ],
+      selected: slot.state.query.type == PriceListTypeFilter.all
+          ? const []
+          : [slot.state.query.type],
+      onChanged: (values) => slot.cubit.setType(values.firstOrNull ?? PriceListTypeFilter.all),
+    ),
+    CoreEntityPickerField<PriceListStatusFilter>(
+      label: PricingKeys.status.tr(context: slot.context),
+      hint: PricingKeys.allStatuses.tr(context: slot.context),
+      options: [
+        AppEntityOption(value: PriceListStatusFilter.active, label: PricingKeys.active.tr(context: slot.context)),
+        AppEntityOption(value: PriceListStatusFilter.inactive, label: PricingKeys.inactive.tr(context: slot.context)),
+      ],
+      selected: slot.state.query.status == PriceListStatusFilter.all
+          ? const []
+          : [slot.state.query.status],
+      onChanged: (values) => slot.cubit.setStatus(values.firstOrNull ?? PriceListStatusFilter.all),
+    ),
   ],
   activeFilters: (slot) => [
     if (slot.state.query.search.trim().isNotEmpty) FilterBarFilter(id: FilterBar.searchFilterId, label: PricingKeys.searchLists, value: slot.state.query.search, onRemove: () => slot.cubit.searchChanged('')),
@@ -59,9 +73,8 @@ get priceListsListConfig => CrudListConfig(
     if (slot.state.query.showMerged) FilterBarFilter(id: 'merged', label: PricingKeys.showMerged, value: PricingKeys.merged.tr(context: slot.context), onRemove: () => slot.cubit.setShowMerged(false)),
     if (slot.state.query.status != PriceListStatusFilter.all) FilterBarFilter(id: 'status', label: PricingKeys.status, value: (slot.state.query.status == PriceListStatusFilter.active ? PricingKeys.active : PricingKeys.inactive).tr(context: slot.context), onRemove: () => slot.cubit.setStatus(PriceListStatusFilter.all)),
   ],
-  breadcrumb: (context) => AppBreadcrumb(items: [
-    const AppBreadcrumbItem(label: PricingKeys.titleLists),
-  ]),
+  // A single crumb would only repeat the page title.
+  breadcrumb: (context) => const AppBreadcrumb(items: []),
   flows: CrudFlowsConfig<PriceList, PriceListListCubit>(
     showEditor: (context, {item, duplicate = false}) async {
       if (item?.mergedIntoId != null && !duplicate) return false;

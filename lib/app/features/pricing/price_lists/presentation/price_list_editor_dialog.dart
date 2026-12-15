@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/pricing/price_lists/domain/pric
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/pricing_form_layout.dart';
 
 class PriceListEditorDialog extends StatefulWidget {
   const PriceListEditorDialog({super.key, this.item, this.seed, required this.duplicate, required this.currencies});
@@ -102,10 +103,26 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
       AppTextField(controller: _fields['name'], labelKey: PricingKeys.entityName,
         onChanged: (_) => setState(() { _errors.remove('name'); }),
         validator: (v) => AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 100})),
-      AppTextField(controller: _fields['code'], labelKey: PricingKeys.code, readOnly: widget.item != null,
-        onChanged: (_) => setState(() { _errors.remove('code'); }),
-        textDirection: TextDirection.ltr,
-        validator: (v) => _errors['code'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 50})),
+      PricingFieldRow(
+        first: AppTextField(controller: _fields['code'], labelKey: PricingKeys.code, readOnly: widget.item != null,
+          onChanged: (_) => setState(() { _errors.remove('code'); }),
+          textDirection: TextDirection.ltr,
+          validator: (v) => _errors['code'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 50})),
+        second: CoreEntityPickerField<String>(
+          label: PricingKeys.type.tr(context: context),
+          clearable: false,
+          options: [
+            AppEntityOption(value: 'retail', label: PricingKeys.retail.tr(context: context)),
+            AppEntityOption(value: 'wholesale', label: PricingKeys.wholesale.tr(context: context)),
+            AppEntityOption(value: 'special', label: PricingKeys.special.tr(context: context)),
+          ],
+          selected: [_type],
+          onChanged: (values) {
+            if (values.isNotEmpty) setState(() => _type = values.first);
+            scope.clearFailure();
+          },
+        ),
+      ),
       AppEntityPickerAdapter<int>(
         label: PricingKeys.baseCurrency.tr(context: context),
         options: [for (final c in widget.currencies.where((item) => item.isBase)) AppEntityOption(value: c.id, label: c.label, code: c.code)],
@@ -114,15 +131,6 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
         readOnly: true,
         errorText: _errors['currency'],
         onChanged: (_) {},
-      ),
-      SearchableDropdown<String>(
-        options: const ['retail', 'wholesale', 'special'], labelKey: PricingKeys.type,
-        value: _type, optionLabel: (v) => switch (v) {
-          'retail' => PricingKeys.retail.tr(context: context),
-          'wholesale' => PricingKeys.wholesale.tr(context: context),
-          _ => PricingKeys.special.tr(context: context),
-        },
-        onChanged: (v) { if (v != null) setState(() => _type = v); scope.clearFailure(); },
       ),
       AppSwitch(value: _active, labelKey: PricingKeys.isActive,
         onChanged: (v) { if (widget.item?.isDefault == true && !v) { setState(() => _errors['isActive'] = PricingKeys.defaultCannotDeactivate.tr(context: context)); return; } setState(() { _active = v; _errors.remove('isActive'); }); }),
