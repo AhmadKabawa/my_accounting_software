@@ -1,4 +1,4 @@
-/// Pure barcode helpers: symbology detection and GS1 check digits.
+/// Pure barcode helpers: symbology detection, normalization and GS1 checks.
 abstract final class BarcodeFormat {
   static const ean13 = 'EAN13';
   static const ean8 = 'EAN8';
@@ -19,13 +19,14 @@ abstract final class BarcodeFormat {
 
   static final _digits = RegExp(r'^\d+$');
   static final _code39 = RegExp(r'^[0-9A-Z\-.$/+% ]+$');
+  static final _code128 = RegExp(r'^[\x20-\x7E]{1,100}$');
 
-  /// Removes HID reader terminators before validation or lookup.
+  /// Removes HID reader terminators and trims surrounding whitespace.
   static String normalize(String value) =>
-      value.replaceAll(RegExp(r'[\\r\\n\\t]'), '').trim();
+      value.replaceAll(RegExp(r'[\r\n\t]'), '').trim();
 
-  /// Detects GTIN formats only when their required check digit is valid.
-  /// Other values fall back to Code 128; callers may explicitly override it.
+  /// Detects valid fixed-length GTINs first. UPC-E remains an explicit override
+  /// because its eight digits are ambiguous with EAN-8.
   static String detectType(String value) {
     final text = normalize(value);
     if (_digits.hasMatch(text)) {
@@ -35,6 +36,7 @@ abstract final class BarcodeFormat {
       if (text.length == 8 && _hasGtinCheckDigit(text)) return ean8;
     }
     if (text.isNotEmpty &&
+        text.length <= 100 &&
         _code39.hasMatch(text) &&
         RegExp(r'[A-Z]').hasMatch(text)) {
       return code39;
@@ -42,19 +44,22 @@ abstract final class BarcodeFormat {
     return code128;
   }
 
-  /// CODE128 and CODE39 carry no mandatory GS1 check digit. GTIN symbologies
-  /// are checked only when the caller's selected/detected type requires it.
+  /// Validates the selected symbology and rejects malformed fixed-length GTINs.
   static bool hasValidCheckDigit(String value, {String? barcodeType}) {
-    final text = value.trim();
+    final text = normalize(value);
     if (text.isEmpty) return false;
-    if (_digits.hasMatch(text) &&
+    if (barcodeType != upce &&
+        _digits.hasMatch(text) &&
         const {8, 12, 13, 14}.contains(text.length) &&
         !_hasGtinCheckDigit(text)) {
       return false;
     }
+
     final type = barcodeType ?? detectType(text);
     if (type == code128) return _code128.hasMatch(text);
-    if (type == code39) return text.length <= 100 && _code39.hasMatch(text);
+    if (type == code39) {
+      return text.length <= 100 && _code39.hasMatch(text);
+    }
     if (!_digits.hasMatch(text)) return false;
 
     switch (type) {
