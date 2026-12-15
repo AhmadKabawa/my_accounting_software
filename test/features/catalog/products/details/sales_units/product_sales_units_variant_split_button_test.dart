@@ -5,18 +5,43 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
 import '../../../../../helpers/localized_app.dart';
 
-class _UnusedAccessRepository implements AccessRepository {
+class _FakeAccessRepository implements AccessRepository {
+  _FakeAccessRepository(this.result);
+
+  Either<Failure, AccessSnapshot> result;
+
   @override
-  Future<Either<Failure, AccessSnapshot>> getMyAccess() async =>
-      Left(NetworkFailure());
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async => result;
 }
+
+AccessSnapshot _snapshot(Set<Permission> permissions) => AccessSnapshot(
+  userId: 'test-user',
+  username: 'test',
+  email: null,
+  isSuperAdmin: false,
+  roles: const [],
+  permissions: permissions,
+  branches: const [
+    AccessBranch(
+      id: 1,
+      code: 'MAIN',
+      name: 'Main',
+      canView: true,
+      canOperate: true,
+    ),
+  ],
+  warehouses: const [],
+  posTerminals: const [],
+);
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
@@ -26,7 +51,9 @@ void main() {
   setUp(() async {
     await sl.reset();
     accessCubit = AccessCubit(
-      getMyAccess: GetMyAccessUseCase(_UnusedAccessRepository()),
+      getMyAccess: GetMyAccessUseCase(
+        _FakeAccessRepository(Left(NetworkFailure())),
+      ),
     );
     sl.registerSingleton<AccessCubit>(accessCubit);
   });
@@ -36,20 +63,28 @@ void main() {
     await accessCubit.close();
   });
 
-  testWidgets('read-only scope disables variant creation and hides mutation actions', (
-    tester,
-  ) async {
+  ProductDetailsScope createScope({
+    required bool canManage,
+    bool readOnly = false,
+  }) {
     final registry = ProductDraftRegistry();
     final scope = ProductDetailsScope(
       productId: 7,
-      readOnly: true,
-      canManage: true,
+      readOnly: readOnly,
+      canManage: canManage,
       registry: registry,
     );
     addTearDown(() {
       scope.dispose();
       registry.dispose();
     });
+    return scope;
+  }
+
+  testWidgets('read-only scope disables variant creation and hides mutation actions', (
+    tester,
+  ) async {
+    final scope = createScope(canManage: true, readOnly: true);
 
     await tester.pumpWidget(
       buildTestApp(
@@ -68,6 +103,85 @@ void main() {
     );
     expect(splitButton.onPressed, isNull);
     expect(splitButton.entries, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('pricing permission exposes navigation without catalog mutations', (
+    tester,
+  ) async {
+    final repository = _FakeAccessRepository(
+      Right(_snapshot(const {Permission('pricing.manage')})),
+    );
+    accessCubit = AccessCubit(getMyAccess: GetMyAccessUseCase(repository));
+    sl.unregister<AccessCubit>();
+    sl.registerSingleton<AccessCubit>(accessCubit);
+    await accessCubit.load();
+
+    final scope = createScope(canManage: false);
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductSalesUnitsVariantSplitButton(
+            scope: scope,
+            variants: null,
+          ),
+        ),
+      ),
+    );
+
+    final splitButton = tester.widget<AppSplitButton>(
+      find.byType(AppSplitButton),
+    );
+    expect(splitButton.onPressed, isNull);
+    expect(
+      splitButton.entries.map((entry) => entry.label).toList(),
+      contains(SalesUnitsKeys.tabPrice),
+    );
+    expect(
+      splitButton.entries.map((entry) => entry.label).toList(),
+      isNot(contains(SalesUnitsKeys.addNewVariant)),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('read-only scope retains permitted pricing navigation only', (
+    tester,
+  ) async {
+    final repository = _FakeAccessRepository(
+      Right(
+        _snapshot(const {
+          Permission('pricing.manage'),
+          Permission('costs.manage'),
+        }),
+      ),
+    );
+    accessCubit = AccessCubit(getMyAccess: GetMyAccessUseCase(repository));
+    sl.unregister<AccessCubit>();
+    sl.registerSingleton<AccessCubit>(accessCubit);
+    await accessCubit.load();
+
+    final scope = createScope(canManage: true, readOnly: true);
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductSalesUnitsVariantSplitButton(
+            scope: scope,
+            variants: null,
+          ),
+        ),
+      ),
+    );
+
+    final splitButton = tester.widget<AppSplitButton>(
+      find.byType(AppSplitButton),
+    );
+    expect(splitButton.onPressed, isNull);
+    expect(
+      splitButton.entries.map((entry) => entry.label).toList(),
+      [SalesUnitsKeys.tabPrice],
+    );
     expect(tester.takeException(), isNull);
   });
 }
