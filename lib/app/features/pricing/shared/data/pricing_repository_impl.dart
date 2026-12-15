@@ -55,14 +55,6 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
   Future<Either<Failure, Unit>> setDefaultPriceList(int id) =>
       _unit(() => _remote.setDefaultPriceList(id));
 
-  @override
-  Future<Either<Failure, bool>> canChangePriceListCurrency(int id) => execute(() async {
-    final result = await _remote.hasPriceListReferences(id);
-    return switch (result) {
-      ApiSuccess(:final data) => Right(!data),
-      ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
-    };
-  });
 
   @override
   Future<Either<Failure, PagedResult<PriceRule>>> getPriceRules(PriceRuleQuery query) =>
@@ -95,6 +87,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
             isActive: row['is_active'] as bool? ?? (row['status'] == null || row['status'] == 'active'),
             roundingIncrement: (row['currencies'] as Map<String, dynamic>?)?['rounding_increment']?.toString(),
             decimalPlaces: int.tryParse(((row['currencies'] as Map<String, dynamic>?)?['decimal_places'] ?? '').toString()),
+            isBase: row['is_base'] as bool? ?? false,
           )).toList()),
           ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
         };
@@ -138,6 +131,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       priceType: j['price_type'] as String,
       isDefault: j['is_default'] as bool? ?? false,
       isActive: j['is_active'] as bool? ?? true,
+      mergedIntoId: _int(j['merged_into_id']),
       updatedAt: DateTime.tryParse(j['updated_at']?.toString() ?? ''),
     );
   }
