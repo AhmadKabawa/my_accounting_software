@@ -59,7 +59,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
       final rules = state.rules;
       final rows = state.applicableOnly
           ? rules.where((rule) => rule.targets.isEmpty ||
-              rule.targets.any((target) => target.targetType != 'product' || target.targetId == productId)).toList()
+              _appliesToProduct(rule, productId)).toList()
           : rules;
       final gap = context.ui.spacing.md;
       return AppCard(
@@ -111,6 +111,8 @@ class _PricingRulesManagementBody extends StatelessWidget {
                       children: [
                         if (rule.isSystem) const Icon(Icons.lock_outline, size: 16),
                         Flexible(child: AppText.raw(rule.name, maxLines: 2)),
+                        if (_appliesToProduct(rule, productId))
+                          AppBadge(label: PricingRulesKeys.applies, tone: AppBadgeTone.success, size: AppBadgeSize.small),
                       ],
                     ),
                   ),
@@ -125,9 +127,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                   DataTableColumn(
                     labelKey: PricingRulesKeys.targets,
                     cellBuilder: (context, rule) => AppText.raw(
-                      rule.targets.isEmpty
-                          ? PricingRulesKeys.general.tr(context: context)
-                          : rule.targets.map((target) => target.targetName).join('، '),
+                      _targetSummary(context, rule),
                       maxLines: 2,
                     ),
                   ),
@@ -209,4 +209,27 @@ class _PricingRulesManagementBody extends StatelessWidget {
       );
     },
   );
+}
+
+bool _appliesToProduct(PricingRule rule, int productId) =>
+    rule.targets.isEmpty ||
+    rule.targets.any((target) => target.targetType != 'product' || target.targetId == productId);
+
+String _targetSummary(BuildContext context, PricingRule rule) {
+  if (rule.targets.isEmpty) return PricingRulesKeys.general.tr(context: context);
+  final counts = <String, int>{};
+  for (final target in rule.targets) {
+    counts.update(target.targetType, (value) => value + 1, ifAbsent: () => 1);
+  }
+  return counts.entries.map((entry) {
+    final label = switch (entry.key) {
+      'product' => PricingRulesKeys.productTarget.tr(context: context),
+      'product_type' => PricingRulesKeys.productTypeTarget.tr(context: context),
+      'category' => PricingRulesKeys.categoryTarget.tr(context: context),
+      'brand' => PricingRulesKeys.brandTarget.tr(context: context),
+      'tag' => PricingRulesKeys.tagTarget.tr(context: context),
+      _ => entry.key,
+    };
+    return '${entry.value} $label';
+  }).join('، ');
 }
