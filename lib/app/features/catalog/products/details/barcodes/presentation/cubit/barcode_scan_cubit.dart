@@ -293,7 +293,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
       barcodeType: type,
     );
     if (isClosed) return;
-    if (hadInvalidFactoryDraft && added) {
+    if (hadInvalidFactoryDraft) {
       _section.markInvalidFactoryDraft(true);
     }
     if (!added) {
