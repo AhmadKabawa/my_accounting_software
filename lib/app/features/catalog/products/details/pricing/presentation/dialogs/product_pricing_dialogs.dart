@@ -23,6 +23,10 @@ class ProductPricingDialogs {
     String? exchangeRate,
     bool rateIsPriceToBase,
   ) async {
+    final pricingState = context.read<ProductPricingCubit>().state;
+    final list = pricingState.selectedPriceList;
+    final baseCurrency = pricingState.baseCurrency;
+    if (list == null || baseCurrency == null) return;
     if (variant.hasFuturePrice) {
       final confirmed = await showConfirmDialog(
         context,
@@ -43,10 +47,6 @@ class ProductPricingDialogs {
       );
       if (!confirmed || !context.mounted) return;
     }
-    final pricingState = context.read<ProductPricingCubit>().state;
-    final list = pricingState.selectedPriceList;
-    final baseCurrency = pricingState.baseCurrency;
-    if (list == null || baseCurrency == null) return;
     await context.read<ProductPricingCubit>().setPrice([variant.variantId], modelPrice, currencyId: baseCurrency.id);
   }
 
