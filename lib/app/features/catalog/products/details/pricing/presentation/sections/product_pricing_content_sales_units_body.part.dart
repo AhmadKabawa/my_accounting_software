@@ -106,6 +106,11 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
               ? null
               : (context, row) =>
                     rowActions.build(context, row, state.variants),
+          tableController: widget.scope.salesUnitsTableController,
+          salesUnitsQuery: controller?.state.query,
+          pendingDraftRows: widget.scope.latestPreviewSlice<VariantsPreviewSlice>()?.values ?? const [],
+          colorNamesByKey: SalesUnitsVariantLabels.colors(widget.scope),
+          sizeNamesById: SalesUnitsVariantLabels.sizes(widget.scope),
         ),
         gap,
         ProductPricingSuccessBanner(state: state),
