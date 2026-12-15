@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
@@ -15,6 +16,11 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_quantity_filters.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart';
 
 /// Read-only inventory quantity tab. It deliberately has no mutation surface.
 class ProductQuantitySalesUnitsTab extends StatelessWidget {
@@ -24,6 +30,8 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
     required this.state,
     required this.canViewInventory,
     required this.onRetry,
+    this.tableController,
+    this.pendingDraftRows = const [],
     this.colorNamesByKey = const {},
     this.sizeNamesById = const {},
     this.pendingNewVariantCount = 0,
@@ -33,10 +41,43 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
   final ProductPricingState state;
   final bool canViewInventory;
   final VoidCallback onRetry;
+  final SalesUnitsTableController? tableController;
+  final List<Map<String, Object?>> pendingDraftRows;
   final Map<String, String> colorNamesByKey;
   final Map<int, String> sizeNamesById;
   final int pendingNewVariantCount;
 
+
+  bool _draftMatchesQuery(Map<String, Object?> row, SalesUnitsQuery query) {
+    final values = [
+      row['product_color_name']?.toString() ?? '',
+      row['size_name']?.toString() ?? '',
+      row['sku']?.toString() ?? '',
+      row['variant_name']?.toString() ?? '',
+    ];
+    final search = query.search.trim().toLowerCase();
+    if (search.isNotEmpty &&
+        !values.any((value) => value.toLowerCase().contains(search))) {
+      return false;
+    }
+    final colorId = row['product_color_id']?.toString();
+    final colorTempId = row['product_color_temp_id']?.toString();
+    if (query.colorKey != null &&
+        query.colorKey != 'id:$colorId' &&
+        query.colorKey != 'draft:$colorTempId' &&
+        query.colorKey != colorId &&
+        query.colorKey != colorTempId) {
+      return false;
+    }
+    if (query.sizeId != null &&
+        row['size_id']?.toString() != query.sizeId.toString()) {
+      return false;
+    }
+    final active = row['is_active'] != false;
+    if (query.status == SalesUnitsStatusFilter.active && !active) return false;
+    if (query.status == SalesUnitsStatusFilter.inactive && active) return false;
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -72,6 +113,40 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           ],
         );
       }
+      final tableRows = <SalesUnitsTableRow<Object>>[
+        for (final row in rows)
+          SalesUnitsTableRow<Object>(
+            key: SavedSalesUnitsRowKey(row.variantId),
+            data: row,
+            isActive: row.isActive,
+            identityLabel: [
+              row.colorName ?? '',
+              row.sizeName ?? '',
+              row.sku,
+            ].where((value) => value.isNotEmpty).join(' · '),
+            colorName: row.colorName,
+            sizeName: row.sizeName,
+            sku: row.sku,
+            quantity: row.quantityOnHand,
+          ),
+        for (final draft in pendingDraftRows)
+          if (_draftMatchesQuery(draft, query))
+            SalesUnitsTableRow<Object>(
+              key: DraftSalesUnitsRowKey(
+                draft['temp_id']?.toString() ?? draft['key']?.toString() ?? '',
+              ),
+              data: draft,
+              isActive: draft['is_active'] != false,
+              identityLabel: [
+                draft['product_color_name']?.toString() ?? '',
+                draft['size_name']?.toString() ?? '',
+                draft['sku']?.toString() ?? '',
+              ].where((value) => value.isNotEmpty).join(' · '),
+              colorName: draft['product_color_name']?.toString(),
+              sizeName: draft['size_name']?.toString(),
+              sku: draft['sku']?.toString(),
+            ),
+      ];
       Widget buildQuantityCard(
         BuildContext context,
         ProductVariantPricing row,
