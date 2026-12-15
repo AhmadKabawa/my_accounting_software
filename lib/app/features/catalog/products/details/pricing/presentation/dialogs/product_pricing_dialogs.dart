@@ -64,6 +64,7 @@ class ProductPricingDialogs {
     if (ids.isEmpty) return;
     final cubit = context.read<ProductPricingCubit>();
     final pricingState = cubit.state;
+    if (pricingState.baseCurrency == null) return;
     final scheduled = variants.where((item) => ids.contains(item.variantId) && item.hasFuturePrice).length;
     final result = await showAppFormDialog<(String, int)>(
       context,
