@@ -341,9 +341,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     return true;
   }
 
-  /// Reconciles the enabled matrix cells with the local draft rows.
-  /// Persisted variants remain untouched; only unpersisted combinations are
-  /// created, updated, or removed by this operation.
+  /// Reconciles selected axis combinations with the local draft rows.
+  /// Persisted variants remain protected except for reactivation.
   void syncMatrixSelection(
     List<({String? colorKey, int? sizeId, String sku})> selections,
   ) {
@@ -403,6 +402,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         final updated = previous.copyWith(
           sku: sku,
           isSkuManual: isManual,
+          variantName: previous.isVariantNameManual
+              ? previous.variantName
+              : _generateVariantName(color, _sizeFor(selection.sizeId)),
         );
         if (existingIndex >= 0) {
           next[existingIndex] = updated;
@@ -417,6 +419,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           productColorTempId: colorTempId,
           sizeId: selection.sizeId,
           unitId: state.selectedUnitId,
+          variantName: _generateVariantName(color, _sizeFor(selection.sizeId)),
           sku: sku,
           isSkuManual: isManual,
         ));
