@@ -19,6 +19,15 @@ void main() {
   testWidgets('price editor uses the shared form shell, not a raw alert dialog', (tester) async {
     useTranslations(const Locale('en'));
     final cubit = ProductPricingCubit(productId: 7, productPricing: _UnusedRepository());
+    const baseCurrency = ProductPricingCurrency(
+      id: 1, label: 'US Dollar', code: 'USD', symbol: r'$ ',
+      isActive: true, decimalPlaces: 2, roundingIncrement: '0.01',
+      roundingMethod: 'HALF_UP', isBase: true,
+    );
+    cubit.emit(cubit.state.copyWith(
+      baseCurrency: baseCurrency,
+      currenciesById: const {1: baseCurrency},
+    ));
     addTearDown(cubit.close);
     const list = ProductPricingPriceList(
       id: 1, name: 'Retail', currencyId: 1, currencyCode: 'USD',
