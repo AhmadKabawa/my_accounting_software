@@ -86,6 +86,9 @@ import 'package:accounting_software/app/features/catalog/products/details/attrib
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+// [track-a:begin]
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
+// [track-a:end]
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_report_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
@@ -179,6 +182,9 @@ final List<AppKey> allKeys = <AppKey>[
   ...ProductImagesKeys.values,
   ...ProductPublishKeys.values,
   ...ProductPricingKeys.values,
+  // [track-a:begin]
+  ...PricingRulesKeys.values,
+  // [track-a:end]
   ...SalesUnitsKeys.values,
   ...SalesUnitsReportKeys.values,
   ...PickersKeys.values,
