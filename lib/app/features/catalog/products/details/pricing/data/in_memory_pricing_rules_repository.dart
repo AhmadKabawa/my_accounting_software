@@ -48,7 +48,7 @@ class InMemoryPricingRulesRepository implements PricingRulesRepository {
     final rows = _rules.where((rule) {
       if (productId == null) return true;
       return rule.targets.isEmpty ||
-          rule.targets.any((target) => target.targetType == 'product' && target.targetId == productId);
+          rule.targets.any((target) => target.targetType != 'product' || target.targetId == productId);
     }).toList()
       ..sort(comparePricingRules);
     return Right(List.unmodifiable(rows));
