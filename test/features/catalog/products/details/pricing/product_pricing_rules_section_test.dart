@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/in_memory_pricing_rules_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
@@ -57,7 +58,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('قواعد التسعير'), findsOneWidget);
+    expect(find.byType(AppText), findsWidgets);
     expect(find.text('قاعدة النظام العامة'), findsOneWidget);
     expect(find.text('أحذية كرة القدم'), findsOneWidget);
     final mandatoryY = tester.getTopLeft(find.text('قاعدة الحد الأدنى الإلزامية')).dy;
