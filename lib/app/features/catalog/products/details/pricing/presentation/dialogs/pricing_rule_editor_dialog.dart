@@ -13,6 +13,11 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
 
 Future<void> showPricingRuleEditor(
   BuildContext context, {
@@ -50,6 +55,8 @@ Future<void> showPricingRuleEditor(
   var method = rule?.lines.firstOrNull?.calculationMethod ?? 'markup';
   var costBasis = rule?.lines.firstOrNull?.costBasis ?? 'last_purchase';
   var targetType = initialTargetType;
+  LookupPickerCubit? targetPicker = _createTargetPicker(targetType);
+  if (targetPicker != null) targetPicker.load();
   final selectedLists = <int>{
     ...?rule?.lines.map((line) => line.priceListId),
     if (rule == null && priceLists.isNotEmpty) priceLists.first.id,
@@ -90,7 +97,7 @@ Future<void> showPricingRuleEditor(
               globalRule != initialGlobalRule ||
               method != initialMethod ||
               costBasis != initialCostBasis ||
-              targetType != (rule?.targets.firstOrNull?.targetType ?? 'product') ||
+              targetType != initialTargetType ||
               selectedLists.length != initialSelectedLists.length ||
               !selectedLists.containsAll(initialSelectedLists),
           onSave: () async {
@@ -236,10 +243,51 @@ Future<void> showPricingRuleEditor(
                 ],
                 selected: {targetType},
                 enabled: !globalRule,
-                onChanged: (values) { if (values.isNotEmpty) setDialogState(() => targetType = values.first); },
+                onChanged: (values) {
+                  if (values.isEmpty) return;
+                  final nextType = values.first;
+                  if (nextType == targetType) return;
+                  final oldPicker = targetPicker;
+                  targetType = nextType;
+                  targetPicker = _createTargetPicker(nextType);
+                  if (targetPicker != null) targetPicker!.load();
+                  oldPicker?.close();
+                  fields['targetIds'].clear();
+                  fields['targetNames'].clear();
+                  setDialogState(() {});
+                },
               ),
-              AppTextField(controller: fields['targetIds'], labelKey: PricingRulesKeys.targets, keyboardType: TextInputType.text, enabled: !globalRule),
-              AppTextField(controller: fields['targetNames'], labelKey: PricingRulesKeys.targetName, enabled: !globalRule),
+              if (targetType == 'product' || targetPicker == null) ...[
+                AppTextField(controller: fields['targetIds'], labelKey: PricingRulesKeys.targets, keyboardType: TextInputType.text, enabled: !globalRule),
+                AppTextField(controller: fields['targetNames'], labelKey: PricingRulesKeys.targetName, enabled: !globalRule),
+              ] else
+                LookupPickerField(
+                  spec: _targetLookupSpec(targetType)!.copyWith(
+                    selectionMode: LookupFieldSelectionMode.multi,
+                  ),
+                  cubit: targetPicker!,
+                  value: fields['targetIds'].text
+                      .split(',')
+                      .map((value) => int.tryParse(value.trim()))
+                      .whereType<int>()
+                      .toList(),
+                  readOnly: globalRule,
+                  enabled: !globalRule,
+                  fallbackNames: {
+                    for (final (index, id) in fields['targetIds'].text
+                        .split(',')
+                        .map((value) => int.tryParse(value.trim()))
+                        .whereType<int>()
+                        .indexed)
+                      id: fields['targetNames'].text.split(',').elementAtOrNull(index) ?? '',
+                  },
+                  onChanged: (ids) {
+                    fields['targetIds'].text = ids.join(',');
+                    fields['targetNames'].text = ids
+                        .map((id) => targetPicker!.resolve(id)?.name ?? '')
+                        .join(',');
+                  },
+                ),
               AppSwitch(
                 value: globalRule,
                 labelKey: PricingRulesKeys.globalConfirm,
@@ -252,5 +300,22 @@ Future<void> showPricingRuleEditor(
     ),
   );
   fields.dispose();
+  await targetPicker?.close();
   await cubit.close();
 }
+
+LookupPickerCubit? _createTargetPicker(String targetType) {
+  final spec = _targetLookupSpec(targetType);
+  if (spec == null) return null;
+  return sl<LookupPickerCubit>(
+    param1: CatalogLookupPickerParams(spec.kind),
+  );
+}
+
+LookupFieldSpec? _targetLookupSpec(String targetType) => switch (targetType) {
+  'product_type' => LookupFieldSpecs.productType,
+  'category' => LookupFieldSpecs.category,
+  'brand' => LookupFieldSpecs.brand,
+  'tag' => LookupFieldSpecs.tags,
+  _ => null,
+};
