@@ -85,24 +85,6 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     options: Options(headers: {'Prefer': 'return=minimal'}), fromJson: (_) => unit,
   );
 
-  @override
-  Future<ApiResult<bool>> hasPriceListReferences(int id) async {
-    final prices = await _api.get<List<Map<String, dynamic>>>(PricingEndpoints.variantPrices,
-      queryParameters: {'select': 'id', 'price_list_id': 'eq.$id', 'limit': '1'},
-      fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
-    if (prices is ApiFailure<List<Map<String, dynamic>>>) {
-      return ApiFailure<bool>(prices.exception);
-    }
-    final rules = await _api.post<List<Map<String, dynamic>>>(PricingEndpoints.listPricingRules,
-      data: {'p_price_list_id': id, 'p_limit': 1, 'p_offset': 0},
-      fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
-    if (rules is ApiFailure<List<Map<String, dynamic>>>) {
-      return ApiFailure<bool>(rules.exception);
-    }
-    final hasPrices = (prices as ApiSuccess<List<Map<String, dynamic>>>).data.isNotEmpty;
-    final hasRules = (rules as ApiSuccess<List<Map<String, dynamic>>>).data.isNotEmpty;
-    return ApiSuccess(hasPrices || hasRules);
-  }
 
   @override
   Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery q) async {
