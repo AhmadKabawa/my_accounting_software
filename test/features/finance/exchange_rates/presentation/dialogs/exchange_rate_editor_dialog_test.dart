@@ -50,21 +50,21 @@ Future<void> _openEditor(
   sl.registerFactory<ExchangeRateFormCubit>(() => form);
 
   await tester.pumpWidget(
-    buildTestApp(
-      home: MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: access),
-          BlocProvider.value(value: currencies),
-        ],
-        child: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => showExchangeRateEditor(
-                context,
-                seed: seed,
-                duplicate: duplicate,
+    BlocProvider.value(
+      value: access,
+      child: buildTestApp(
+        home: BlocProvider.value(
+          value: currencies,
+          child: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showExchangeRateEditor(
+                  context,
+                  seed: seed,
+                  duplicate: duplicate,
+                ),
+                child: const Text('Open editor'),
               ),
-              child: const Text('Open editor'),
             ),
           ),
         ),
