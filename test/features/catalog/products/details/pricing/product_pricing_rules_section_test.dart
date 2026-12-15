@@ -89,7 +89,7 @@ void main() {
                 child: ProductPricingRulesManagementSection(
                   productId: 245,
                   priceLists: [],
-                  applicableRuleIds: const {},
+                  applicableRuleIds: {},
                   canManage: false,
                 ),
               ),
