@@ -4,7 +4,8 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -112,7 +113,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                       spacing: context.ui.spacing.xs,
                       runSpacing: context.ui.spacing.xs,
                       children: [
-                        if (rule.isSystem) const Icon(Icons.lock_outline, size: 16),
+                        if (rule.isSystem) const AppIcon(AppIcons.lock, size: AppIconSize.sm),
                         AppText.raw(rule.name, maxLines: 2),
                         if (_appliesToProduct(rule, productId))
                           AppBadge(label: PricingRulesKeys.applies, tone: AppBadgeTone.success, size: AppBadgeSize.small),
@@ -156,7 +157,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                     cellBuilder: (context, rule) => AppText.raw(
                       rule.validFrom == null && rule.validTo == null
                           ? PricingRulesKeys.noDates.tr(context: context)
-                          : '${rule.validFrom?.toIso8601String().substring(0, 10) ?? '—'} – ${rule.validTo?.toIso8601String().substring(0, 10) ?? '—'}',
+                          : '${rule.validFrom?.toIso8601String().substring(0, 10) ?? PricingRulesKeys.notAvailable.tr(context: context)} – ${rule.validTo?.toIso8601String().substring(0, 10) ?? PricingRulesKeys.notAvailable.tr(context: context)}',
                     ),
                   ),
                 ],
@@ -170,12 +171,11 @@ class _PricingRulesManagementBody extends StatelessWidget {
                 rowActionsBuilder: canManage
                     ? (context, rule) => rule.isSystem
                         ? const SizedBox.shrink()
-                        : Wrap(
-                            spacing: context.ui.spacing.xs,
-                            children: [
-                              AppButton(
-                                PricingRulesKeys.edit,
-                                variant: AppButtonVariant.text,
+                        : AppRowActions(
+                            primary: [
+                              AppRowAction(
+                                icon: AppIcons.edit,
+                                labelKey: PricingRulesKeys.edit,
                                 onPressed: state.saving ? null : () => showPricingRuleEditor(
                                   context,
                                   priceLists: priceLists,
@@ -183,9 +183,11 @@ class _PricingRulesManagementBody extends StatelessWidget {
                                   rule: rule,
                                 ),
                               ),
-                              AppButton(
-                                PricingRulesKeys.duplicate,
-                                variant: AppButtonVariant.text,
+                            ],
+                            overflow: [
+                              AppRowAction(
+                                icon: AppIcons.copy,
+                                labelKey: PricingRulesKeys.duplicate,
                                 onPressed: state.saving ? null : () => showPricingRuleEditor(
                                   context,
                                   priceLists: priceLists,
@@ -194,17 +196,30 @@ class _PricingRulesManagementBody extends StatelessWidget {
                                   duplicate: true,
                                 ),
                               ),
-                              AppButton(
-                                rule.status == 'active' ? PricingRulesKeys.disabled : PricingRulesKeys.active,
-                                variant: AppButtonVariant.text,
+                              AppRowAction(
+                                icon: rule.status == 'active' ? AppIcons.block : AppIcons.restore,
+                                labelKey: rule.status == 'active' ? PricingRulesKeys.disabled : PricingRulesKeys.active,
                                 onPressed: state.saving ? null : () => cubit.setStatus(
                                   rule,
                                   rule.status == 'active' ? 'disabled' : 'active',
                                 ),
                               ),
+                              AppRowAction(
+                                icon: AppIcons.delete,
+                                labelKey: PricingRulesKeys.delete,
+                                onPressed: state.saving ? null : () async {
+                                  final confirmed = await showConfirmDialog(
+                                    context,
+                                    titleKey: PricingRulesKeys.deleteTitle,
+                                    messageKey: PricingRulesKeys.deleteConfirm,
+                                    confirmLabelKey: PricingRulesKeys.delete,
+                                  );
+                                  if (confirmed && context.mounted) await cubit.delete(rule);
+                                },
+                              ),
                             ],
                           )
-                    : null,
+                    : null
               ),
             ],
           ),
