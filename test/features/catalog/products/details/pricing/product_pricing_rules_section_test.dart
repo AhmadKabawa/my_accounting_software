@@ -37,6 +37,7 @@ void main() {
 
     await tester.pumpWidget(buildTestApp(
       direction: TextDirection.rtl,
+      locale: const Locale('ar'),
       home: const Scaffold(
         body: SingleChildScrollView(
           child: ProductPricingRulesManagementSection(
