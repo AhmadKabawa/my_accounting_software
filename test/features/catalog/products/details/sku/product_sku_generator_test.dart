@@ -64,7 +64,7 @@ void main() {
         sizeCode: null,
         sizeId: null,
       ),
-      'M01-C0-S0',
+      'M01-NC-NS',
     );
     expect(
       ProductSkuGenerator.generateVariant(

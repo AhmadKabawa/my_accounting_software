@@ -240,7 +240,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       productColorTempId: color?.id == null ? color?.tempId : null,
       sizeId: size?.id,
       unitId: state.selectedUnitId,
-      sku: _generateSku(color, size),
+      sku: _uniqueSku(_generateSku(color, size)),
     );
     _mutate([...state.rows, row]);
     return true;
@@ -286,7 +286,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           : state.rows.where(matches).isEmpty ? null : state.rows.where(matches).first;
       final generated = _generateSku(color, _sizeFor(selection.sizeId));
       final enteredSku = selection.sku.trim();
-      final sku = enteredSku.isEmpty ? generated : enteredSku;
+      final sku = enteredSku.isEmpty
+          ? _uniqueSku(generated, excludingKey: previous?.key)
+          : enteredSku;
       if (previous != null) {
         final updated = previous.copyWith(
           sku: sku,
@@ -401,6 +403,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void toggleActive(String rowKey) {
     final row = _findRow(rowKey);
     if (row == null || _scope.readOnly) return;
+    // Usage cannot be verified through an approved catalog endpoint yet.
+    // Fail closed rather than deactivating a variant that may be in stock.
+    if (row.isProtected && row.isActive) return;
     if (!row.isPersisted) {
       _mutate(state.rows.where((item) => item.key != rowKey).toList());
     } else {
@@ -422,7 +427,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         row.productColorId != null || row.productColorTempId != null;
     if (hasColorReference && _colorForRow(row) == null) return row;
     if (row.sizeId != null && _sizeFor(row.sizeId) == null) return row;
-    return row.copyWith(sku: _generateSku(_colorForRow(row), _sizeFor(row.sizeId)));
+    return row.copyWith(
+      sku: _uniqueSku(
+        _generateSku(_colorForRow(row), _sizeFor(row.sizeId)),
+        excludingKey: row.key,
+      ),
+    );
   }
 
   String _generateSku(VariantColorOption? color, VariantSizeOption? size) =>
@@ -436,6 +446,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         colorOrdinal: color == null ? null : state.colors.indexOf(color) + 1,
         sizeCode: size?.code,
         sizeId: size?.id,
+      );
+
+  String _uniqueSku(String candidate, {String? excludingKey}) =>
+      ProductSkuGenerator.unique(
+        candidate,
+        state.rows
+            .where((row) => row.isActive && row.key != excludingKey)
+            .map((row) => row.sku),
       );
 
   VariantColorOption? _colorForRow(VariantDraft row) {

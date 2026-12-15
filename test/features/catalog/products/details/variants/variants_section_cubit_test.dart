@@ -128,7 +128,7 @@ void main() {
     cubit.addSelectedVariant();
     final row = cubit.state.rows.single;
     cubit.updateSize(row.key, 20);
-    expect(cubit.state.rows.single.sku, 'TS01-C0-M');
+    expect(cubit.state.rows.single.sku, 'TS01-NC-M');
     expect(cubit.state.rows.single.isSkuManual, isFalse);
     await fixture.close();
   });
@@ -162,7 +162,7 @@ void main() {
     expect(cubit.state.rows.single.productColorId, isNull);
     expect(cubit.state.rows.single.productColorTempId, isNull);
     expect(cubit.state.rows.single.sizeId, isNull);
-    expect(cubit.state.rows.single.sku, 'TS01-C0-S0');
+    expect(cubit.state.rows.single.sku, 'TS01-NC-NS');
     cubit.toggleActive(row.key);
     expect(cubit.state.rows, isEmpty);
     await fixture.close();
@@ -193,8 +193,8 @@ void main() {
     expect(updated.sku, 'CONFIRMED-91');
     expect(updated.variantName, 'Saved variant name');
     expect(updated.unitId, 4);
-    expect(updated.isDefault, isFalse);
-    expect(updated.isActive, isFalse);
+    expect(updated.isDefault, isTrue);
+    expect(updated.isActive, isTrue);
     expect(updated.isProtected, isTrue);
     expect(cubit.isDirty, isTrue);
 
@@ -223,7 +223,7 @@ void main() {
 
     expect(cubit.state.rows.single.variantName, 'Existing name');
     expect(cubit.state.rows.single.unitId, 3);
-    expect(cubit.state.rows.single.isActive, isFalse);
+    expect(cubit.state.rows.single.isActive, isTrue);
     await fixture.close();
   });
 

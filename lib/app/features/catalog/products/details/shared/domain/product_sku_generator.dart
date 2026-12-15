@@ -30,9 +30,21 @@ abstract final class ProductSkuGenerator {
           ? color
           : colorIdentity != null
               ? 'C$colorIdentity'
-              : 'C${colorOrdinal ?? 0}',
-      size.isNotEmpty ? size : 'S${sizeId ?? 0}',
+              : colorOrdinal != null
+                  ? 'C$colorOrdinal'
+                  : 'NC',
+      size.isNotEmpty ? size : sizeId == null ? 'NS' : 'S$sizeId',
     ].join('-');
+  }
+
+  static String unique(String candidate, Iterable<String> existing) {
+    final used = existing.map((value) => value.trim().toUpperCase()).toSet();
+    if (!used.contains(candidate.toUpperCase())) return candidate;
+    var suffix = 2;
+    while (used.contains('$candidate-$suffix'.toUpperCase())) {
+      suffix++;
+    }
+    return '$candidate-$suffix';
   }
 
   static String _token(String value) {
