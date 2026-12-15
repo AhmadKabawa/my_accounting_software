@@ -5,9 +5,11 @@ abstract final class ProductSkuGenerator {
     required String sizeCode,
   }) {
     return [
-      _token(modelCode),
-      _token(colorCode, allowStar: true),
-      _token(sizeCode),
+      _token(modelCode).isEmpty ? 'X' : _token(modelCode),
+      _token(colorCode, allowStar: true).isEmpty
+          ? 'X'
+          : _token(colorCode, allowStar: true),
+      _token(sizeCode).isEmpty ? 'X' : _token(sizeCode),
     ].join('-');
   }
 
