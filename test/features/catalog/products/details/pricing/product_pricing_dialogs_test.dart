@@ -20,7 +20,7 @@ void main() {
     useTranslations(const Locale('en'));
     final cubit = ProductPricingCubit(productId: 7, productPricing: _UnusedRepository());
     const baseCurrency = ProductPricingCurrency(
-      id: 1, label: 'US Dollar', code: 'USD', symbol: r'$ ',
+      id: 1, label: 'US Dollar', code: 'USD', symbol: r'$',
       isActive: true, decimalPlaces: 2, roundingIncrement: '0.01',
       roundingMethod: 'HALF_UP', isBase: true,
     );
