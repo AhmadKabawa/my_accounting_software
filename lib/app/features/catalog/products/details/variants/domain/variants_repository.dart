@@ -8,4 +8,5 @@ abstract interface class VariantsRepository {
   Future<Either<Failure, List<ProductVariantRecord>>> load(int productId);
   Future<Either<Failure, List<VariantUnitRecord>>> loadUnits();
   Future<Either<Failure, VariantOptionsRecord>> loadOptions(int productId);
+  Future<Either<Failure, List<String>>> findExistingSkus(List<String> skus);
 }
