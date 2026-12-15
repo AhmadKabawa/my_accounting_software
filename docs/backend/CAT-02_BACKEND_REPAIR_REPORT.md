@@ -126,3 +126,8 @@ The initial option-integrity migration exposed a shared-trigger field-name bug d
 - Draft PR #208 now consumes `reserve_variant_skus` for matrix-generated combinations, `get_product_variant_usage_status` for fail-closed saved-variant deactivation, and `find_barcode_owners` for barcode preflight (queued search scans use the batch RPC). Direct single-row/axis SKU edits still use local preview generation and remain a follow-up.
 - Draft PR #212 connects the pricing rules UI to the real pricing RPCs and adds the Core product target picker. It depends on migrations 24–26 in this PR.
 - Both client PRs remain unmerged. Their current CI runs must complete green before integration. No change has been applied to production.
+
+
+### Final SQL regression rerun
+
+After migration 26, the complete acceptance set was rerun against the test project: migrations/tests 15–19 plus SKU reservation, variant name source, pricing detail list, and wrapper-security tests (20, 22, 25, 26). All returned successfully. Two concurrent reservation calls still received distinct suffixes. A cleanup query confirmed zero residual CAT02 test products, variants, barcodes, or SKU counter rows.
