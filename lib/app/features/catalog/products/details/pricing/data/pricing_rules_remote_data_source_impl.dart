@@ -1,8 +1,8 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import '../domain/pricing_rule.dart';
-import 'pricing_rules_endpoints.dart';
-import 'pricing_rules_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_endpoints.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_remote_data_source.dart';
 
 class PricingRulesRemoteDataSourceImpl implements PricingRulesRemoteDataSource {
   const PricingRulesRemoteDataSourceImpl(this._apiClient);
@@ -118,8 +118,8 @@ class PricingRulesRemoteDataSourceImpl implements PricingRulesRemoteDataSource {
       code: _asString(rule['code'], 'code'),
       status: _asString(rule['status'], 'status'),
       priority: _asInt(rule['priority'] ?? 0, 'priority'),
-      isForced: rule['is_forced'] is bool && rule['is_forced'] as bool,
-      isSystem: rule['is_system'] is bool && rule['is_system'] as bool,
+      isForced: rule['is_forced'] == true,
+      isSystem: rule['is_system'] == true,
       validFrom: _optionalDateTime(rule['valid_from']),
       validTo: _optionalDateTime(rule['valid_to']),
       notes: rule['notes'] as String?,
