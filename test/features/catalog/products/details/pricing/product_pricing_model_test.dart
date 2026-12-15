@@ -110,6 +110,43 @@ void main() {
     expect(assignment.winningPriceListIds, [2]);
   });
 
+
+  test('maps get_product_pricing_detail fixed non-base and rule-derived rows', () {
+    final fixed = ProductPricingDetailModel({
+      'variant_id': 12,
+      'sku': 'TSH-001-BLK-M',
+      'effective_price': '10.00',
+      'effective_currency_id': 1,
+      'price_source': 'manual',
+      'manual_price': '10.00',
+      'manual_price_id': 77,
+      'original_amount': '1550',
+      'original_currency_id': 2,
+      'entry_source': 'manual',
+      'fixed_non_base': true,
+    }).toEntity();
+    expect(fixed.variantId, 12);
+    expect(fixed.effectivePrice, '10.00');
+    expect(fixed.effectiveCurrencyId, 1);
+    expect(fixed.originalAmount, '1550');
+    expect(fixed.originalCurrencyId, 2);
+    expect(fixed.fixedNonBase, isTrue);
+
+    final derived = ProductPricingDetailModel({
+      'variant_id': 13,
+      'effective_price': '12.50',
+      'effective_currency_id': 1,
+      'price_source': 'rule',
+      'original_amount': null,
+      'original_currency_id': 1,
+      'entry_source': 'rule',
+      'fixed_non_base': false,
+    }).toEntity();
+    expect(derived.priceSource, 'rule');
+    expect(derived.originalAmount, isNull);
+    expect(derived.fixedNonBase, isFalse);
+  });
+
   test('maps bulk mutation result and clear result shape', () {
     final set = ProductPriceMutationModel({
       'updated_count': 4, 'deleted_future_count': 2,
