@@ -2,25 +2,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_fields.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_editor_form.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
 
 Future<void> showPricingRuleEditor(
   BuildContext context, {
@@ -191,166 +186,37 @@ Future<void> showPricingRuleEditor(
               isGlobalConfirmed: globalRule,
             ));
           },
-          builder: (context, scope) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppTextField(controller: fields['name'], labelKey: PricingRulesKeys.name),
-              AppTextField(controller: fields['code'], labelKey: PricingRulesKeys.code),
-              AppSwitch(
-                value: forced,
-                labelKey: PricingRulesKeys.forced,
-                onChanged: (value) => setDialogState(() => forced = value),
-              ),
-              AppTextField(
-                controller: fields['priority'],
-                labelKey: PricingRulesKeys.priority,
-                enabled: !forced,
-                keyboardType: TextInputType.number,
-              ),
-              AppText(PricingRulesKeys.lists),
-              AppChipSelect<int>(
-                searchable: true,
-                selected: selectedLists,
-                options: [
-                  for (final list in priceLists)
-                    AppChipOption(value: list.id, label: '${list.name} · ${list.currencyCode}'),
-                ],
-                onChanged: (values) => setDialogState(() {
-                  selectedLists
-                    ..clear()
-                    ..addAll(values);
-                }),
-              ),
-              AppButton(
-                PricingRulesKeys.allLists,
-                variant: AppButtonVariant.text,
-                onPressed: () => setDialogState(() {
-                  selectedLists
-                    ..clear()
-                    ..addAll(priceLists.map((list) => list.id));
-                }),
-              ),
-              for (final list in priceLists.where((item) => selectedLists.contains(item.id))) ...[
-                AppText.raw(list.name, type: AppTextType.titleSmall),
-                AppTextField(
-                  controller: fields['percentage_${list.id}'],
-                  labelKey: PricingRulesKeys.percentage,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                ),
-                AppChipSelect<String>(
-                  multiple: false,
-                  options: [
-                    AppChipOption(value: 'markup', label: PricingRulesKeys.methodMarkup.tr(context: context)),
-                    AppChipOption(value: 'margin', label: PricingRulesKeys.methodMargin.tr(context: context)),
-                  ],
-                  selected: {methodByList[list.id] ?? 'markup'},
-                  onChanged: (values) {
-                    if (values.isNotEmpty) setDialogState(() => methodByList[list.id] = values.first);
-                  },
-                ),
-                AppChipSelect<String>(
-                  multiple: false,
-                  options: [
-                    AppChipOption(value: 'last_purchase', label: PricingRulesKeys.costLast.tr(context: context)),
-                    AppChipOption(value: 'average', label: PricingRulesKeys.costAverage.tr(context: context)),
-                  ],
-                  selected: {costBasisByList[list.id] ?? 'last_purchase'},
-                  onChanged: (values) {
-                    if (values.isNotEmpty) setDialogState(() => costBasisByList[list.id] = values.first);
-                  },
-                ),
-                AppTextField(
-                  controller: fields['rounding_${list.id}'],
-                  labelKey: PricingRulesKeys.rounding,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                ),
-              ],
-              AppTextField(controller: fields['notes'], labelKey: PricingRulesKeys.notes, maxLines: 2),
-              AppChipSelect<String>(
-                multiple: false,
-                options: [
-                  AppChipOption(value: 'draft', label: PricingRulesKeys.draft.tr(context: context)),
-                  AppChipOption(value: 'active', label: PricingRulesKeys.active.tr(context: context)),
-                  AppChipOption(value: 'disabled', label: PricingRulesKeys.disabled.tr(context: context)),
-                ],
-                selected: {status},
-                onChanged: (values) { if (values.isNotEmpty) setDialogState(() => status = values.first); },
-              ),
-              AppDatePickerField(
-                label: PricingRulesKeys.validFrom,
-                value: validFrom,
-                onChanged: (value) => setDialogState(() => validFrom = value),
-                clearable: true,
-              ),
-              AppDatePickerField(
-                label: PricingRulesKeys.validTo,
-                value: validTo,
-                firstDate: validFrom,
-                onChanged: (value) => setDialogState(() => validTo = value),
-                clearable: true,
-              ),
-              AppChipSelect<String>(
-                multiple: false,
-                options: [
-                  AppChipOption(value: 'product', label: PricingRulesKeys.productTarget.tr(context: context)),
-                  AppChipOption(value: 'product_type', label: PricingRulesKeys.productTypeTarget.tr(context: context)),
-                  AppChipOption(value: 'category', label: PricingRulesKeys.categoryTarget.tr(context: context)),
-                  AppChipOption(value: 'brand', label: PricingRulesKeys.brandTarget.tr(context: context)),
-                  AppChipOption(value: 'tag', label: PricingRulesKeys.tagTarget.tr(context: context)),
-                ],
-                selected: {targetType},
-                enabled: !globalRule,
-                onChanged: (values) {
-                  if (values.isEmpty) return;
-                  final nextType = values.first;
-                  if (nextType == targetType) return;
-                  final oldPicker = targetPicker;
-                  targetType = nextType;
-                  targetPicker = _createTargetPicker(nextType);
-                  if (targetPicker != null) unawaited(targetPicker!.load());
-                  if (oldPicker != null) unawaited(oldPicker.close());
-                  fields['targetIds'].clear();
-                  fields['targetNames'].clear();
-                  setDialogState(() {});
-                },
-              ),
-              if (targetType == 'product' || targetPicker == null) ...[
-                AppTextField(controller: fields['targetIds'], labelKey: PricingRulesKeys.targets, keyboardType: TextInputType.text, enabled: !globalRule),
-                AppTextField(controller: fields['targetNames'], labelKey: PricingRulesKeys.targetName, enabled: !globalRule),
-              ] else
-                LookupPickerField(
-                  spec: _targetLookupSpec(targetType)!.copyWith(
-                    selectionMode: LookupFieldSelectionMode.multi,
-                  ),
-                  cubit: targetPicker!,
-                  value: fields['targetIds'].text
-                      .split(',')
-                      .map((value) => int.tryParse(value.trim()))
-                      .whereType<int>()
-                      .toList(),
-                  readOnly: globalRule,
-                  enabled: !globalRule,
-                  fallbackNames: {
-                    for (final (index, id) in fields['targetIds'].text
-                        .split(',')
-                        .map((value) => int.tryParse(value.trim()))
-                        .whereType<int>()
-                        .indexed)
-                      id: fields['targetNames'].text.split(',').asMap()[index] ?? '',
-                  },
-                  onChanged: (ids) {
-                    fields['targetIds'].text = ids.join(',');
-                    fields['targetNames'].text = ids
-                        .map((id) => targetPicker!.resolve(id)?.name ?? '')
-                        .join(',');
-                  },
-                ),
-              AppSwitch(
-                value: globalRule,
-                labelKey: PricingRulesKeys.globalConfirm,
-                onChanged: (value) => setDialogState(() => globalRule = value),
-              ),
-            ],
+          builder: (context, scope) => buildPricingRuleEditorForm(
+            context: context,
+            fields: fields,
+            priceLists: priceLists,
+            selectedLists: selectedLists,
+            forced: forced,
+            onForcedChanged: (value) => setDialogState(() => forced = value),
+            status: status,
+            onStatusChanged: (value) => setDialogState(() => status = value),
+            validFrom: validFrom,
+            onValidFromChanged: (value) => setDialogState(() => validFrom = value),
+            validTo: validTo,
+            onValidToChanged: (value) => setDialogState(() => validTo = value),
+            globalRule: globalRule,
+            onGlobalChanged: (value) => setDialogState(() => globalRule = value),
+            targetType: targetType,
+            onTargetTypeChanged: (value) {
+              final oldPicker = targetPicker;
+              targetType = value;
+              targetPicker = _createTargetPicker(value);
+              if (targetPicker != null) unawaited(targetPicker!.load());
+              if (oldPicker != null) unawaited(oldPicker.close());
+              fields['targetIds'].clear();
+              fields['targetNames'].clear();
+              setDialogState(() {});
+            },
+            targetPicker: targetPicker,
+            targetSpec: _targetLookupSpec(targetType),
+            methodByList: methodByList,
+            costBasisByList: costBasisByList,
+            setDialogState: setDialogState,
           ),
         ),
       ),
@@ -364,9 +230,7 @@ Future<void> showPricingRuleEditor(
 LookupPickerCubit? _createTargetPicker(String targetType) {
   final spec = _targetLookupSpec(targetType);
   if (spec == null) return null;
-  return sl<LookupPickerCubit>(
-    param1: CatalogLookupPickerParams(spec.kind),
-  );
+  return sl<LookupPickerCubit>(param1: CatalogLookupPickerParams(spec.kind));
 }
 
 LookupFieldSpec? _targetLookupSpec(String targetType) => switch (targetType) {
