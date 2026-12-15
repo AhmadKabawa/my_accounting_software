@@ -51,10 +51,14 @@ class ProductPricingFormatters {
     bool rateIsPriceToBase, {
     bool isAlreadyBaseCurrency = false,
   }) {
-    if (isAlreadyBaseCurrency && amount != null && baseCurrency != null) {
+    if (isAlreadyBaseCurrency && amount != null) {
       return ProductPricingKeys.approximatePrice.tr(
         context: context,
-        namedArgs: {'amount': formatLookupMoney(context, amount, baseCurrency)},
+        namedArgs: {
+          'amount': baseCurrency == null
+              ? amount
+              : formatLookupMoney(context, amount, baseCurrency),
+        },
       );
     }
     final value = amount == null ? null : tryDecimal(amount);
