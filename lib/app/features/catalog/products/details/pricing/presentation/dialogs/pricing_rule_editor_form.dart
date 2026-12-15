@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -52,18 +53,17 @@ Widget buildPricingRuleEditorForm({
       keyboardType: TextInputType.number,
     ),
     AppText(PricingRulesKeys.lists),
-    AppChipSelect<int>(
-      searchable: true,
-      selected: selectedLists,
-      options: [
-        for (final list in priceLists)
-          AppChipOption(value: list.id, label: '${list.name} · ${list.currencyCode}'),
-      ],
-      onChanged: (values) => setDialogState(() {
-        selectedLists
-          ..clear()
-          ..addAll(values);
-      }),
+    SearchableDropdown<ProductPricingPriceList>(
+      options: priceLists.where((list) => !selectedLists.contains(list.id)).toList(growable: false),
+      labelKey: PricingRulesKeys.lists,
+      optionLabel: (list) => '${list.name} · ${list.currencyCode}',
+      value: null,
+      clearable: false,
+      showAllOption: false,
+      mode: SearchableDropdownMode.panel,
+      onChanged: (list) {
+        if (list != null) setDialogState(() => selectedLists.add(list.id));
+      },
     ),
     AppButton(
       PricingRulesKeys.allLists,
