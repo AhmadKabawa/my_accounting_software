@@ -66,8 +66,9 @@ extension _OverviewCells on _OverviewState {
           final margin = ProductPricingFormatters.calculateMarginPercent(
             sellingPrice: row.effectivePrice,
             costInBaseCurrency: row.averageCost ?? row.lastPurchaseCost,
-            priceIsBaseCurrency: state.selectedPriceList?.currencyId == state.baseCurrency?.id ||
-                state.showBaseCurrencyPrices,
+            priceIsBaseCurrency: state.showBaseCurrencyPrices ||
+                (state.selectedPriceList != null && state.baseCurrency != null &&
+                    state.selectedPriceList!.currencyId == state.baseCurrency!.id),
             exchangeRate: state.exchangeRate,
             rateIsPriceToBase: state.exchangeRateIsPriceToBase,
           );
