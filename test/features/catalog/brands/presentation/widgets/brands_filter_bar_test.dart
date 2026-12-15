@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand_list_query.dart';
+import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/widgets/brands_filter_bar.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -138,10 +139,32 @@ void main() {
             await tester.tap(find.text(filterLabel));
             await tester.pumpAndSettle();
 
-            expect(
-              find.byType(CoreEntityPickerField<BrandStatusFilter>),
-              findsOneWidget,
+            final picker = find.byType(
+              CoreEntityPickerField<BrandStatusFilter>,
             );
+            expect(picker, findsOneWidget);
+
+            final trigger = find.descendant(
+              of: picker,
+              matching: find.byType(InkWell),
+            );
+            expect(trigger, findsOneWidget);
+            await tester.tap(trigger);
+            await tester.pumpAndSettle();
+
+            for (final key in [
+              BrandsKeys.allStatuses,
+              BrandsKeys.active,
+              BrandsKeys.inactive,
+            ]) {
+              final option = find.text(key.tr(context: context));
+              expect(option, findsWidgets);
+              final rect = tester.getRect(option.last);
+              expect(rect.left, greaterThanOrEqualTo(0));
+              expect(rect.right, lessThanOrEqualTo(width));
+              expect(rect.top, greaterThanOrEqualTo(0));
+              expect(rect.bottom, lessThanOrEqualTo(900));
+            }
             expect(tester.takeException(), isNull);
           },
         );
