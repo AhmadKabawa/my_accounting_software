@@ -16,7 +16,7 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
     },
   );
 
-  void _apply(_FormValues values) {
+  void _apply(_FormValues values, StateSetter update) {
     _name.text = values.name;
     _code.text = values.code;
     _priority.text = values.priority;
@@ -28,7 +28,7 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
       line.percentage.text = percentage;
       line.rounding.text = rounding;
     }
-    setState(() {
+    update(() {
       _status = values.status;
       _forced = values.forced;
       _from = values.from;
@@ -41,16 +41,16 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
     });
   }
 
-  VoidCallback _restore() {
+  VoidCallback _restore(StateSetter update) {
     final previous = _capture();
-    _apply(_initial);
+    _apply(_initial, update);
     return () {
-      if (mounted) _apply(previous);
+      if (mounted) _apply(previous, update);
     };
   }
 
-  void _fail(AppKey key) {
-    setState(() => _validationKey = key);
+  void _fail(AppKey key, StateSetter update) {
+    update(() => _validationKey = key);
     _revealError();
   }
 
@@ -62,17 +62,17 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
   }
 
 
-  Future<void> _save() async {
+  Future<void> _save(StateSetter update) async {
     if (_saving || _readOnly) return;
     final priority = int.tryParse(_priority.text.trim());
     if (!_system && _name.text.trim().isEmpty) {
-      _fail(PricingKeys.required); return;
+      _fail(PricingKeys.required, update); return;
     }
     if (!_system && priority == null) {
-      _fail(PricingKeys.invalidPriority); return;
+      _fail(PricingKeys.invalidPriority, update); return;
     }
     if (!_system && _from != null && _to != null && !_to!.isAfter(_from!)) {
-      _fail(PricingKeys.ruleDateValidation); return;
+      _fail(PricingKeys.ruleDateValidation, update); return;
     }
     final lines = <PricingRuleLine>[];
     for (final entry in _lines.entries) {
@@ -80,14 +80,14 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
       if (!draft.included) continue;
       final percentage = num.tryParse(draft.percentage.text.trim());
       if (percentage == null || percentage < 0 || (draft.method == 'margin' && percentage >= 100)) {
-        _fail(PricingKeys.ruleLineValidation); return;
+        _fail(PricingKeys.ruleLineValidation, update); return;
       }
       lines.add(PricingRuleLine(priceListId: entry.key, calculationMethod: draft.method,
         percentage: percentage, costBasis: draft.basis,
         roundingIncrement: num.tryParse(draft.rounding.text.trim()), isActive: draft.active));
     }
     final targets = <PricingRuleTarget>[];
-    for (final type in _targetTypes) {
+    for (final type in _PricingRuleV2EditorDialogState._targetTypes) {
       final options = widget.lookups[_lookupName(type)] ?? const <PricingLookupOption>[];
       for (final id in _targets[type] ?? const <int>{}) {
         final existing = widget.rule?.targets.where((t) => t.targetType == type && t.targetId == id).firstOrNull;
@@ -108,15 +108,15 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
       remainingTargets: targets.length,
     );
     if (targetBlock == PricingRuleTargetEditBlock.systemRule) {
-      _fail(PricingKeys.ruleSystemReadOnly); return;
+      _fail(PricingKeys.ruleSystemReadOnly, update); return;
     }
     if (targetBlock == PricingRuleTargetEditBlock.lastTarget) {
-      _fail(PricingKeys.ruleLastTargetBlocked); return;
+      _fail(PricingKeys.ruleLastTargetBlocked, update); return;
     }
     if (!_system && _status == 'active' && (targets.isEmpty || !lines.any((line) => line.isActive))) {
-      _fail(PricingKeys.ruleValidationActive); return;
+      _fail(PricingKeys.ruleValidationActive, update); return;
     }
-    setState(() { _saving = true; _serverError = null; _validationKey = null; });
+    update(() { _saving = true; _serverError = null; _validationKey = null; });
     final previous = widget.rule;
     final draft = PricingRule(
       id: previous?.id, code: _system ? previous?.code : _code.text.trim(),
@@ -130,7 +130,7 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
     if (!mounted) return;
     result.fold(
       (failure) {
-        setState(() {
+        update(() {
           _saving = false;
           _serverError = failure is PricingRuleServerFailure ? failure.serverMessage : failure.messageKey.tr(context: context);
         });
@@ -139,7 +139,7 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
       (savedRule) {
         final savedId = savedRule.id;
         if (savedId == null || savedId <= 0) {
-          setState(() {
+          update(() {
             _saving = false;
             _serverError = PricingKeys.ruleSaveMissingId.tr(context: context);
           });

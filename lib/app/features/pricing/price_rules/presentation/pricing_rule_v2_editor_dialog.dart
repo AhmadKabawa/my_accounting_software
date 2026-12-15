@@ -116,9 +116,9 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
     dirty: _dirty,
     busy: _saving,
     saveEnabled: !_readOnly && !_saving,
-    onSave: _save,
-    onClearAll: _isNew && !_readOnly ? _restore : null,
-    onRestoreOriginal: !_isNew && !_readOnly ? _restore : null,
+    onSave: () => _save(setState),
+    onClearAll: _isNew && !_readOnly ? () => _restore(setState) : null,
+    onRestoreOriginal: !_isNew && !_readOnly ? () => _restore(setState) : null,
     child: Padding(
       padding: context.ui.padding.symmetric(vertical: AppSpacing.sm),
       child: Column(
@@ -130,7 +130,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
             alignment: AlignmentDirectional.centerStart,
             child: AppBadge(label: PricingKeys.ruleSystem, icon: AppIcons.lock),
           ),
-          if (!_system) ..._generalFields(context),
+          if (!_system) ..._generalFields(context, setState),
           const AppDivider(),
           PricingRuleV2LinesSection(
             priceLists: widget.priceLists, lines: _lines,

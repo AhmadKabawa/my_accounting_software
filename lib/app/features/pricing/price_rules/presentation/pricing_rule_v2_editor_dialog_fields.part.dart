@@ -8,7 +8,7 @@ extension _PricingRuleV2EditorDialogFields on _PricingRuleV2EditorDialogState {
         : AppText.raw(_serverError!, color: context.ui.theme.colors.error),
   );
 
-  List<Widget> _generalFields(BuildContext context) => [
+  List<Widget> _generalFields(BuildContext context, StateSetter update) => [
     AppTextField(controller: _name, labelKey: PricingKeys.entityName, enabled: !_readOnly),
     const AppText(PricingKeys.status, type: AppTextType.titleMedium),
     AppChipSelect<String>(
@@ -20,25 +20,25 @@ extension _PricingRuleV2EditorDialogFields on _PricingRuleV2EditorDialogState {
       selected: {_status},
       multiple: false,
       enabled: !_readOnly,
-      onChanged: (values) => setState(() => _status = values.firstOrNull ?? _status),
+      onChanged: (values) => update(() => _status = values.firstOrNull ?? _status),
     ),
     AppTextField(controller: _priority, labelKey: PricingKeys.priority,
       keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9-]'))], enabled: !_readOnly),
     const AppText(PricingKeys.rulePriorityHint, type: AppTextType.bodySmall),
-    AppSwitch(value: _forced, labelKey: PricingKeys.ruleForced, onChanged: _readOnly ? null : (value) => setState(() => _forced = value)),
+    AppSwitch(value: _forced, labelKey: PricingKeys.ruleForced, onChanged: _readOnly ? null : (value) => update(() => _forced = value)),
     const AppText(PricingKeys.ruleForcedHint, type: AppTextType.bodySmall),
     PricingFieldRow(
       first: AppDatePickerField(
         label: PricingKeys.ruleDateFrom, value: _from?.toLocal(),
         firstDate: DateTime(2000), lastDate: DateTime(2100),
         enabled: !_readOnly, clearable: !_readOnly,
-        onChanged: (value) => setState(() { _from = value; _validationKey = null; }),
+        onChanged: (value) => update(() { _from = value; _validationKey = null; }),
       ),
       second: AppDatePickerField(
         label: PricingKeys.ruleDateTo, value: _to?.toLocal(),
         firstDate: DateTime(2000), lastDate: DateTime(2100),
         enabled: !_readOnly, clearable: !_readOnly,
-        onChanged: (value) => setState(() { _to = value; _validationKey = null; }),
+        onChanged: (value) => update(() { _to = value; _validationKey = null; }),
       ),
     ),
     const AppText(PricingKeys.ruleDateToHint, type: AppTextType.bodySmall),
@@ -52,7 +52,7 @@ extension _PricingRuleV2EditorDialogFields on _PricingRuleV2EditorDialogState {
       PricingRuleV2TargetsSection(
         repository: widget.repository, rule: widget.rule, lookups: widget.lookups, selected: _targets,
         readOnly: _readOnly,
-        onChanged: (type, values) => setState(() => _targets[type] = values),
+        onChanged: (type, values) => update(() => _targets[type] = values),
       ),
   ];
 
