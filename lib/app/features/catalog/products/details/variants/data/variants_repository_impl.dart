@@ -20,6 +20,10 @@ class VariantsRepositoryImpl with RepositoryExecutor implements VariantsReposito
       execute(() async => (await _remote.loadOptions(productId)).toEither());
 
   @override
+  Future<Either<Failure, List<String>>> findExistingSkus(List<String> skus) =>
+      execute(() async => (await _remote.findExistingSkus(skus)).toEither());
+
+  @override
   Future<Either<Failure, List<VariantUnitRecord>>> loadUnits() =>
       execute(() async => (await _remote.loadUnits()).toEither());
 }
