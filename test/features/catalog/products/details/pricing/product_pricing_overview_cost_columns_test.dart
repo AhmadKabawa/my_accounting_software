@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import '../../../../../helpers/localized_app.dart';
+
+class _NoopPricingRepository implements ProductPricingRepository, ProductMarketCostRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  Future<void> pumpOverview(
+    WidgetTester tester, {
+    required bool canViewCosts,
+  }) async {
+    const row = ProductVariantPricing(
+      variantId: 1,
+      sku: 'SKU-001',
+      isActive: true,
+      quantityOnHand: '0',
+      hasFuturePrice: false,
+      effectivePrice: '100',
+      priceSource: 'MANUAL',
+      averageCost: '60',
+      lastPurchaseCost: '65',
+    );
+    const list = ProductPricingPriceList(
+      id: 1,
+      name: 'مفرق',
+      currencyId: 1,
+      currencyCode: 'USD',
+      currencyName: 'US Dollar',
+      priceType: 'retail',
+      isDefault: true,
+      isActive: true,
+    );
+    final repository = _NoopPricingRepository();
+    final cubit = ProductPricingCubit(
+      productId: 1,
+      productPricing: repository,
+      marketCostPricing: repository,
+    );
+    final state = ProductPricingState(
+      loading: false,
+      priceLists: const [list],
+      selectedPriceList: list,
+      variants: const [row],
+      pricesByPriceList: const {1: [row]},
+      baseCurrency: const ProductPricingCurrency(
+        id: 1, label: 'US Dollar', code: 'USD', isActive: true, isBase: true,
+      ),
+    );
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.rtl,
+      home: BlocProvider.value(
+        value: cubit,
+        child: Scaffold(
+          body: SingleChildScrollView(
+            child: ProductPricingOverviewSection(
+              state: state,
+              canManage: false,
+              canViewCosts: canViewCosts,
+              showLocalFilters: false,
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    addTearDown(cubit.close);
+  }
+
+  testWidgets('main price table includes cost columns for cost viewers', (tester) async {
+    useTranslations(const Locale('ar'));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 900);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpOverview(tester, canViewCosts: true);
+
+    expect(find.text('متوسط التكلفة'), findsOneWidget);
+    expect(find.text('آخر شراء'), findsOneWidget);
+    expect(find.text('الهامش %'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('main price table removes cost columns entirely without permission', (tester) async {
+    useTranslations(const Locale('ar'));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 900);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpOverview(tester, canViewCosts: false);
+
+    expect(find.text('متوسط التكلفة'), findsNothing);
+    expect(find.text('آخر شراء'), findsNothing);
+    expect(find.text('الهامش %'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+}
