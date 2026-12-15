@@ -75,7 +75,16 @@ Widget buildPricingRuleEditorForm({
       }),
     ),
     for (final list in priceLists.where((item) => selectedLists.contains(item.id))) ...[
-      AppText.raw(list.name, type: AppTextType.titleSmall),
+      Row(
+        children: [
+          Expanded(child: AppText.raw(list.name, type: AppTextType.titleSmall)),
+          AppButton(
+            PricingRulesKeys.removeList,
+            variant: AppButtonVariant.text,
+            onPressed: () => setDialogState(() => selectedLists.remove(list.id)),
+          ),
+        ],
+      ),
       AppTextField(
         controller: fields['percentage_${list.id}'],
         labelKey: PricingRulesKeys.percentage,
