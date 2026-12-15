@@ -32,6 +32,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 part 'product_pricing_content_sales_units.part.dart';
+part 'product_pricing_content_sales_units_body.part.dart';
 
 class ProductPricingContent extends StatefulWidget {
   const ProductPricingContent({super.key, required this.scope});
