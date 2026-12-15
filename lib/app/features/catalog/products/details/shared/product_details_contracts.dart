@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 
@@ -675,6 +676,9 @@ class ProductDetailsScope {
       ValueNotifier<SalesUnitsSidePanelMode?>(null);
   SalesUnitsTableController? _salesUnitsTableController;
 
+  /// Active tab owners publish their primary operation for the shared toolbar.
+  final Map<SalesUnitsTab, VoidCallback> salesUnitsPrimaryActions = {};
+
   /// One scroll/selection controller shared by every sales-units tab.
   SalesUnitsTableController? get salesUnitsTableController {
     final viewController = salesUnitsViewController;
@@ -685,6 +689,7 @@ class ProductDetailsScope {
   }
 
   void dispose() {
+    salesUnitsPrimaryActions.clear();
     _salesUnitsTableController?.dispose();
     desktopSidePanel.dispose();
     desktopSidePanelMode.dispose();
