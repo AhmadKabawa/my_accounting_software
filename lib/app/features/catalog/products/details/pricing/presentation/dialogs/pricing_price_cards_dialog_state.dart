@@ -86,6 +86,18 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
         currencyCode: base.currencyCode,
         secondPrice: _withSecondPrice ? second!.effectivePrice : null,
         secondCurrencyCode: _withSecondPrice ? _secondList!.currencyCode : null,
+        fixedNonBase: priced.fixedNonBase,
+        originalAmount: priced.originalAmount,
+        originalCurrencyCode: priced.originalCurrencyId == null
+            ? null
+            : widget.state.currenciesById[priced.originalCurrencyId]?.code ?? priced.originalCurrencyId.toString(),
+        fixedNonBaseLabel: widget.fixedNonBaseLabel,
+        originalPriceLabel: widget.originalPriceLabel,
+        secondFixedNonBase: _withSecondPrice && second!.fixedNonBase,
+        secondOriginalAmount: _withSecondPrice ? second!.originalAmount : null,
+        secondOriginalCurrencyCode: _withSecondPrice && second!.originalCurrencyId != null
+            ? widget.state.currenciesById[second!.originalCurrencyId]?.code ?? second!.originalCurrencyId.toString()
+            : null,
       ));
     }
     return cards;
