@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_chip_selec
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -176,6 +177,13 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
           onChanged: (values) => setState(() => _filter = values.firstOrNull ?? 'all'),
         ),
         gap,
+        ],
+        if (state.failure != null) ...[
+          InlineBanner(
+            messageKey: state.failure!.messageKey,
+            variant: InlineBannerVariant.error,
+          ),
+          gap,
         ],
         AppDataView<ProductVariantPricing>(
           columns: _columns(context, displayedLists),
