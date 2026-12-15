@@ -74,6 +74,32 @@ abstract final class VariantsBarcodeQuantityColumnSets {
             ),
           ),
           SalesUnitsColumn(
+            id: 'size',
+            titleKey: SalesUnitsKeys.sizeColumn,
+            width: SalesUnitsColumnWidths.compact,
+            controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
+            displayCellBuilder: (context, row) =>
+                AppText.raw(row.sizeName ?? '', type: AppTextType.bodySmall),
+          ),
+          SalesUnitsColumn(
+            id: 'unit',
+            titleKey: SalesUnitsKeys.unitColumn,
+            width: SalesUnitsColumnWidths.compact,
+            controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
+            displayCellBuilder: (context, row) =>
+                AppText.raw(row.unitName ?? '', type: AppTextType.bodySmall),
+          ),
+          SalesUnitsColumn(
+            id: 'status',
+            titleKey: SalesUnitsKeys.activeColumn,
+            width: SalesUnitsColumnWidths.narrow,
+            controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
+            displayCellBuilder: (context, row) => AppText(
+              row.isActive ? SalesUnitsKeys.activeVariant : SalesUnitsKeys.inactiveVariant,
+              type: AppTextType.bodySmall,
+            ),
+          ),
+          SalesUnitsColumn(
             id: 'default',
             titleKey: SalesUnitsKeys.defaultColumn,
             width: SalesUnitsColumnWidths.narrow,
