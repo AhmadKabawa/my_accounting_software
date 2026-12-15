@@ -94,7 +94,7 @@ class InMemoryPricingRulesRepository implements PricingRulesRepository {
     final index = _rules.indexWhere((rule) => rule.id == id);
     if (index < 0 || _rules[index].isSystem) return Left(const ValidationFailure());
     _rules.removeAt(index);
-    return const Right(unit);
+    return Right(unit);
   }
 }
 
@@ -121,6 +121,7 @@ int _specificity(PricingRule rule) {
 String? validatePricingRuleDraft(PricingRuleDraft draft) {
   if (draft.name.trim().isEmpty) return 'name_required';
   if (draft.lines.isEmpty) return 'line_required';
+  if (draft.targets.isEmpty && !draft.isGlobalConfirmed) return 'target_required';
   if (draft.lines.any((line) => line.percentage < 0 || line.percentage > 1000)) return 'percentage_invalid';
   if (draft.validFrom != null && draft.validTo != null && !draft.validTo!.isAfter(draft.validFrom!)) return 'date_invalid';
   return null;
