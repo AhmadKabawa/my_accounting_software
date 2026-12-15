@@ -12,7 +12,7 @@ class CrudRowActions extends StatelessWidget {
   const CrudRowActions({
     super.key,
     required this.permission,
-    required this.editLabelKey,
+    this.editLabelKey,
     required this.onEdit,
     required this.deleteLabelKey,
     required this.onDelete,
@@ -29,7 +29,7 @@ class CrudRowActions extends StatelessWidget {
   });
 
   final Permission permission;
-  final AppKey editLabelKey;
+  final AppKey? editLabelKey;
 
   /// Null disables the edit button (the list has no edit flow configured).
   final VoidCallback? onEdit;
@@ -75,11 +75,12 @@ class CrudRowActions extends StatelessWidget {
       permission: permission,
       child: AppRowActions(
         primary: [
-          AppRowAction(
-            icon: AppIcons.edit,
-            labelKey: editLabelKey,
-            onPressed: onEdit,
-          ),
+          if (editLabelKey != null)
+            AppRowAction(
+              icon: AppIcons.edit,
+              labelKey: editLabelKey!,
+              onPressed: onEdit,
+            ),
           if (showDisabledDeleteIcon && deleteAction != null) deleteAction,
         ],
         overflow: [
