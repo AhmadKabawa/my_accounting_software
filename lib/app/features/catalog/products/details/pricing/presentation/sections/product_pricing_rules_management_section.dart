@@ -11,6 +11,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
@@ -141,9 +143,9 @@ class _PricingRulesManagementBody extends StatelessWidget {
                     labelKey: PricingRulesKeys.status,
                     cellBuilder: (context, rule) => AppBadge(
                       label: switch (rule.status) {
-                        'active' => PricingRulesKeys.active.tr(context: context),
-                        'disabled' => PricingRulesKeys.disabled.tr(context: context),
-                        _ => PricingRulesKeys.draft.tr(context: context),
+                        'active' => PricingRulesKeys.active,
+                        'disabled' => PricingRulesKeys.disabled,
+                        _ => PricingRulesKeys.draft,
                       },
                       tone: rule.status == 'active' ? AppBadgeTone.success : AppBadgeTone.neutral,
                     ),
@@ -161,7 +163,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                 rowId: (rule) => rule.id,
                 loading: state.loading,
                 emptyState: const AppEmptyState(
-                  icon: AppIcons.priceTag,
+                  icon: AppIcons.products,
                   titleKey: PricingRulesKeys.empty,
                 ),
                 rowActionsBuilder: canManage
@@ -172,7 +174,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                             children: [
                               AppButton(
                                 PricingRulesKeys.edit,
-                                variant: AppButtonVariant.ghost,
+                                variant: AppButtonVariant.text,
                                 onPressed: state.saving ? null : () => showPricingRuleEditor(
                                   context,
                                   priceLists: priceLists,
