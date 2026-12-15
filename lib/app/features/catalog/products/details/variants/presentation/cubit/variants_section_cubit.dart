@@ -50,6 +50,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   List<VariantDraft> _baseline = const [];
   List<VariantDraft>? _submittedRows;
   int _nextTempId = 0;
+  Set<String> _preflightSkus = const {};
 
   bool canEditVariantName(String rowKey) {
     final row = _findRow(rowKey);
@@ -338,6 +339,37 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     return true;
   }
 
+  /// Checks the generated SKU batch against the globally unique SKU index
+  /// before adding variants. Lookup failure is fail-closed and can be retried.
+  Future<bool> preflightAndSyncMatrixSelection(
+    List<({String? colorKey, int? sizeId, String sku})> selections,
+  ) async {
+    if (_scope.readOnly || state.status != VariantsLoadStatus.ready) return false;
+    final candidates = <String>[];
+    for (final selection in selections) {
+      if (selection.sku.trim().isNotEmpty) continue;
+      final colors = state.colors.where((item) => item.key == selection.colorKey);
+      final color = colors.isEmpty ? null : colors.first;
+      final generated = _generateSku(color, _sizeFor(selection.sizeId));
+      candidates.add(generated);
+    }
+    if (candidates.isEmpty) {
+      syncMatrixSelection(selections);
+      return true;
+    }
+    final result = await _repository.findExistingSkus(candidates);
+    if (isClosed) return false;
+    return result.fold(
+      (_) => false,
+      (existing) {
+        _preflightSkus = existing.map((sku) => sku.toUpperCase()).toSet();
+        syncMatrixSelection(selections);
+        _preflightSkus = const {};
+        return true;
+      },
+    );
+  }
+
   /// Reconciles selected axis combinations with the local draft rows.
   /// Persisted variants remain protected except for reactivation.
   void syncMatrixSelection(
@@ -389,9 +421,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       final sku = enteredSku.isEmpty
           ? ProductSkuGenerator.unique(
               generated,
-              next
-                  .where((row) => row.key != previous?.key)
-                  .map((row) => row.sku),
+              [
+                ...next
+                    .where((row) => row.key != previous?.key)
+                    .map((row) => row.sku),
+                ..._preflightSkus,
+              ],
             )
           : enteredSku;
       final isManual = enteredSku.isNotEmpty && enteredSku != generated;
