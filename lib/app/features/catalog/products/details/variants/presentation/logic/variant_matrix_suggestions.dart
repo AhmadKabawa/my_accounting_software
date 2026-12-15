@@ -23,18 +23,18 @@ abstract final class VariantMatrixSuggestions {
   static List<VariantMatrixSuggestion> build({
     required int productId,
     required String modelCode,
-    required List<VariantColorOption> colors,
+    required List<VariantColorOption> colorOptions,
     required List<VariantSizeOption> sizes,
     required List<VariantDraft> rows,
-    required Set<String> selectedColors,
+    required Set<String> selectedColorKeys,
     required Set<int> selectedSizes,
   }) {
-    if (colors.isNotEmpty && selectedColors.isEmpty) return const [];
+    if (colorOptions.isNotEmpty && selectedColorKeys.isEmpty) return const [];
     if (sizes.isNotEmpty && selectedSizes.isEmpty) return const [];
 
-    final selectedColorOptions = colors.isEmpty
+    final selectedColorOptions = colorOptions.isEmpty
         ? <VariantColorOption?>[null]
-        : colors.where((color) => selectedColors.contains(color.key))
+        : colorOptions.where((color) => selectedColorKeys.contains(color.key))
             .map<VariantColorOption?>((color) => color).toList();
     final selectedSizeOptions = sizes.isEmpty
         ? <VariantSizeOption?>[null]
@@ -73,7 +73,7 @@ abstract final class VariantMatrixSuggestions {
           modelCode: modelCode,
           colorCode: color?.skuCode,
           colorIdentity: color?.id?.toString(),
-          colorOrdinal: color == null ? null : colors.indexOf(color) + 1,
+          colorOrdinal: color == null ? null : colorOptions.indexOf(color) + 1,
           sizeCode: size?.code,
           sizeId: size?.id,
         );
