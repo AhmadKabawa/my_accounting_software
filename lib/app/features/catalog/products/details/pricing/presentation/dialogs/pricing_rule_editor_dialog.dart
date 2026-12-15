@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_fields.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
@@ -60,7 +61,6 @@ Future<void> showPricingRuleEditor(
   final initialGlobalRule = globalRule;
   final initialMethod = method;
   final initialCostBasis = costBasis;
-  final initialTargetType = targetType;
   final initialSelectedLists = Set<int>.of(selectedLists);
 
   await showDialog<void>(
@@ -90,7 +90,7 @@ Future<void> showPricingRuleEditor(
               globalRule != initialGlobalRule ||
               method != initialMethod ||
               costBasis != initialCostBasis ||
-              targetType != initialTargetType ||
+              targetType != (rule?.targets.firstOrNull?.targetType ?? 'product') ||
               selectedLists.length != initialSelectedLists.length ||
               !selectedLists.containsAll(initialSelectedLists),
           onSave: () async {
