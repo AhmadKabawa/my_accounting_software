@@ -36,8 +36,8 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         : ProductPricingVariantsSection(
             state: state,
             canManage: canEditPrices,
-            canViewCosts: false,
-            canManageCosts: false,
+            canViewCosts: canViewCosts,
+            canManageCosts: canManageCosts,
             modelPrice: modelPrice,
           );
     return Column(
@@ -173,14 +173,15 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                   variant: InlineBannerVariant.warning,
                 ),
               ProductPricingRuleOutcomeBanner(state: state),
-              ProductPricingRulesSection(
-                state: state,
-                productId: widget.scope.productId!,
-                canManage: canManage,
-              ),
             ],
           ),
         ),
+        ProductPricingRulesSection(
+          state: state,
+          productId: widget.scope.productId!,
+          canManage: canManage,
+        ),
+        gap,
         if (canViewCosts)
           AppCollapsible(
             header: const AppText(
@@ -196,17 +197,6 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                     variant: InlineBannerVariant.warning,
                   ),
                 ProductMarketCostSection(state: state, canManage: canManageCosts),
-                gap,
-                ProductPricingVariantsSection(
-                  state: state,
-                  canManage: false,
-                  canViewCosts: true,
-                  canManageCosts: canManageCosts,
-                  modelPrice: null,
-                  showCostsOnly: true,
-                  salesUnitsController: widget.scope.salesUnitsViewController,
-                  scope: widget.scope,
-                ),
               ],
             ),
           ),
