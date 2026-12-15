@@ -91,6 +91,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
 
   @override
   void dispose() {
+    widget.scope?.salesUnitsPrimaryActions.remove(SalesUnitsTab.barcode);
     _searchController.dispose();
     super.dispose();
   }
@@ -99,6 +100,12 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
   Widget build(BuildContext context) {
     final section = widget.section;
     final controller = widget.salesUnitsController;
+    if (widget.scope != null && !widget.readOnly) {
+      widget.scope!.salesUnitsPrimaryActions[SalesUnitsTab.barcode] =
+          () => unawaited(widget.onGenerateInternalForEmpty());
+    } else {
+      widget.scope?.salesUnitsPrimaryActions.remove(SalesUnitsTab.barcode);
+    }
     final selectionMode = controller?.state.selectionMode ?? false;
     final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};
     final selectedIds = selectedKeys
