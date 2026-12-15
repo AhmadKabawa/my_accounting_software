@@ -128,7 +128,9 @@ class VariantRowCardContent extends StatelessWidget {
             SizedBox(height: context.ui.spacing.sm),
             ProductColorRenameField(
               controller: colorNameController,
-              enabled: !readOnly,
+              enabled: !readOnly && cubit.state.colors.any((color) =>
+                  (row.productColorId != null && color.id == row.productColorId) ||
+                  (row.productColorTempId != null && color.tempId == row.productColorTempId)),
               savedColor: row.productColorId != null,
               errorKey: colorRenameError,
               onSubmitted: onRenameColor,

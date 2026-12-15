@@ -96,7 +96,7 @@ class _VariantRowCardState extends State<VariantRowCard> {
         messageKey: ProductVariantsKeys.renameColorConfirmMessage,
         messageArgs: {'count': count.toString()},
         severity: ConfirmDialogSeverity.warning,
-        confirmLabelKey: ProductVariantsKeys.confirmSavedSkuAction,
+        confirmLabelKey: ProductVariantsKeys.renameColorConfirmAction,
       );
       if (!mounted || !confirmed) return;
     }
