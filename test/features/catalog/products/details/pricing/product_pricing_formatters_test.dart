@@ -107,6 +107,24 @@ void main() {
     expect(formatted, isNot(contains('No exchange rate')));
   });
 
+
+  testWidgets('base-currency approximation does not require currency metadata', (tester) async {
+    useTranslations(const Locale('en'));
+    late String formatted;
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Builder(builder: (context) {
+        formatted = ProductPricingFormatters.formatBaseCurrencyApproximation(
+          context, '10.00', null, null, true, isAlreadyBaseCurrency: true,
+        );
+        return const SizedBox.shrink();
+      }),
+    ));
+    expect(formatted, contains('≈'));
+    expect(formatted, contains('10.00'));
+    expect(formatted, isNot(contains('No exchange rate')));
+  });
+
   test('manual price comparison distinguishes higher, lower and equal', () {
     expect(ProductPricingFormatters.compareManualToRule('120', '100'), RulePriceComparison.manualHigher);
     expect(ProductPricingFormatters.compareManualToRule('80', '100'), RulePriceComparison.manualLower);
