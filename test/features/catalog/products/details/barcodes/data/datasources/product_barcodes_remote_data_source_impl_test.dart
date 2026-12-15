@@ -59,7 +59,7 @@ void main() {
     expect(owner?.isActive, isTrue);
     expect(api.requests, hasLength(2));
     expect(api.requests.first.endpoint, ProductBarcodeEndpoints.barcodes);
-    expect(api.requests.first.query?['barcode'], 'eq.012345678905');
+    expect(api.requests.first.query?['barcode'], 'eq."012345678905"');
     expect(api.requests.first.query?['limit'], '1');
     expect(api.requests.last.endpoint, ProductBarcodeEndpoints.variants);
   });
