@@ -22,7 +22,7 @@ abstract final class ProductSkuGenerator {
     required int? sizeId,
   }) {
     final model = _token(modelCode);
-    final color = _token(colorCode ?? '');
+    final color = _token(colorCode ?? '', allowStar: true);
     final size = _token(sizeCode ?? '');
     return [
       model.isEmpty ? 'P$productId' : model,
@@ -48,11 +48,11 @@ abstract final class ProductSkuGenerator {
     return '$candidate-$suffix';
   }
 
-  static String _token(String value) {
+  static String _token(String value, {bool allowStar = false}) {
     final token = value
         .trim()
         .toUpperCase()
-        .replaceAll(RegExp(r'[^A-Z0-9]'), '');
+        .replaceAll(RegExp(allowStar ? r'[^A-Z0-9*]' : r'[^A-Z0-9]'), '');
     return token;
   }
 }

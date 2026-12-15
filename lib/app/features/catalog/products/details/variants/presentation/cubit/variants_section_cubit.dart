@@ -143,15 +143,32 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       final rawKey = color['key'];
       final key = rawKey is String ? rawKey : id != null ? 'id:$id' : tempId == null ? null : 'temp:$tempId';
       if (key == null) continue;
-      String? skuCode;
+      final componentCodes = <({String code, int percentage, int order})>[];
       final parts = color['parts'];
-      if (parts is List && parts.length == 1 && parts.single is Map) {
-        final components = (parts.single as Map)['components'];
-        if (components is List && components.length == 1 && components.single is Map) {
-          final code = (components.single as Map)['code'];
-          if (code is String && code.trim().isNotEmpty) skuCode = code;
+      if (parts is List) {
+        for (final part in parts) {
+          if (part is! Map) continue;
+          final components = part['components'];
+          if (components is! List) continue;
+          for (final component in components) {
+            if (component is! Map) continue;
+            final code = component['code'];
+            if (code is! String || code.trim().isEmpty) continue;
+            componentCodes.add((
+              code: code,
+              percentage: _asInt(component['percentage']) ?? 0,
+              order: _asInt(component['sort_order']) ?? 0,
+            ));
+          }
         }
       }
+      componentCodes.sort((left, right) {
+        final percentage = right.percentage.compareTo(left.percentage);
+        return percentage != 0 ? percentage : left.order.compareTo(right.order);
+      });
+      final skuCode = componentCodes.isEmpty
+          ? null
+          : componentCodes.take(3).map((component) => component.code).join('*');
       options.add(VariantColorOption(
         key: key,
         name: name,
@@ -224,15 +241,23 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final sizeMatches = state.sizes.where((option) => option.id == state.selectedSizeId);
     final color = colorMatches.isEmpty ? null : colorMatches.first;
     final size = sizeMatches.isEmpty ? null : sizeMatches.first;
+    if (state.colors.isNotEmpty && color == null) return false;
+    if (state.sizes.isNotEmpty && size == null) return false;
     final colorId = color?.id;
     final colorTempId = colorId == null ? color?.tempId : null;
-    final duplicate = state.rows.any((row) =>
-      row.isActive &&
+    final existing = state.rows.where((row) =>
       row.productColorId == colorId &&
       row.productColorTempId == colorTempId &&
       row.sizeId == size?.id,
     );
-    if (duplicate) return false;
+    if (existing.isNotEmpty) {
+      final match = existing.first;
+      if (!match.isActive && match.isPersisted) {
+        toggleActive(match.key);
+        return true;
+      }
+      return false;
+    }
     final tempId = _productId.toString() + '-' + (++_nextTempId).toString();
     final row = VariantDraft(
       tempId: tempId,
@@ -499,6 +524,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   @override
   List<SectionIssue> validate() {
     final seen = <String>{};
+    final seenCombinations = <String>{};
     final issues = <SectionIssue>[];
     for (final row in state.rows.where((item) => item.isActive)) {
       final hasColor = row.productColorId != null || row.productColorTempId != null;
@@ -515,6 +541,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.variants,
           messageKey: ProductVariantsKeys.staleSizeReference,
+          fieldKey: row.key,
+        ));
+      }
+      final combination = '${row.productColorId ?? 'null'}:${row.productColorTempId ?? 'null'}:${row.sizeId ?? 'null'}';
+      if (!seenCombinations.add(combination)) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.variants,
+          messageKey: ProductVariantsKeys.duplicateCombination,
           fieldKey: row.key,
         ));
       }

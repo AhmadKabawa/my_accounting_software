@@ -102,6 +102,21 @@ void main() {
       '--',
     );
   });
+  test('keeps component separators in composite color codes', () {
+    expect(
+      ProductSkuGenerator.generateVariant(
+        productId: 7,
+        modelCode: 'TS-01',
+        colorCode: 'RED*BLUE',
+        colorIdentity: '88',
+        colorOrdinal: 1,
+        sizeCode: 'L',
+        sizeId: 3,
+      ),
+      'TS01-RED*BLUE-L',
+    );
+  });
+
   test('uses identifiers when tokens contain no Latin letters or digits', () {
     expect(
       ProductSkuGenerator.generateVariant(
