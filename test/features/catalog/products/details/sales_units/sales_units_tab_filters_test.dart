@@ -327,7 +327,8 @@ void salesUnitsActiveFilterTests() {
       ..setPriceListFilter(17);
     late List<FilterBarFilter> filters;
     await tester.pumpWidget(
-      MaterialApp(
+      buildTestApp(
+        direction: TextDirection.ltr,
         home: Builder(
           builder: (context) {
             filters = ProductSalesUnitsToolbarSupport.activeFilters(
