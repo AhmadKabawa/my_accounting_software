@@ -90,7 +90,7 @@ abstract interface class PricingRemoteDataSource {
       ? '(name.ilike."*$escaped*",model_code.ilike."*$escaped*")'
       : '(name.ilike."*$escaped*",$codeField.ilike."*$escaped*")';
     return _api.get(endpoint, queryParameters: {
-      'select': table == 'price_lists' ? 'id,name,code,currency_id,price_type,is_default,is_active,merged_into_id,currencies(code,symbol)' : table == 'currencies' ? 'id,name,code,is_active,is_base' : select, if (table != 'products') 'is_active': 'eq.true', if (table == 'price_lists') if (!q.showMerged) 'merged_into_id': 'is.null', 'order': 'name.asc',
+      'select': table == 'price_lists' ? 'id,name,code,currency_id,price_type,is_default,is_active,merged_into_id,currencies(code,symbol)' : table == 'currencies' ? 'id,name,code,is_active,is_base' : select, if (table != 'products') 'is_active': 'eq.true', if (table == 'price_lists') if (!q.showMerged) if (!q.showMerged) 'merged_into_id': 'is.null', 'order': 'name.asc',
       'limit': '100',
       if (escaped.isNotEmpty) 'or': searchFilter,
     }, fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
