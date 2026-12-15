@@ -29,6 +29,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
     this.showCostsOnly = false,
     this.salesUnitsController,
     this.scope,
+    this.showMissingPriceButton = true,
   });
 
   final ProductPricingState state;
@@ -39,6 +40,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
   final bool showCostsOnly;
   final SalesUnitsViewController? salesUnitsController;
   final ProductDetailsScope? scope;
+  final bool showMissingPriceButton;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +70,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
       children: [
         const AppText(ProductPricingKeys.variants, type: AppTextType.titleMedium),
         SizedBox(height: context.ui.spacing.sm),
-        if (!showCostsOnly)
+        if (!showCostsOnly && showMissingPriceButton)
           AppButton(
           state.showMissingPriceOnly
               ? ProductPricingKeys.clearMissingPriceFilter

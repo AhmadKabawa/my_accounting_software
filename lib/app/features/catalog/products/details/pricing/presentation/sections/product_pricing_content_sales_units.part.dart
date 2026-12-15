@@ -150,6 +150,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
           state: state,
           canManage: canManage,
           canViewCosts: canViewCosts,
+          showLocalFilters: widget.scope.salesUnitsViewController == null,
         ),
         gap,
         AppCollapsible(
@@ -194,6 +195,8 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
                 canViewCosts: false,
                 canManageCosts: false,
                 modelPrice: modelPrice,
+                showMissingPriceButton:
+                    widget.scope.salesUnitsViewController == null,
               ),
               gap,
               if (rulesUnavailable)

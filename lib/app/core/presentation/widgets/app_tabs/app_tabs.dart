@@ -35,7 +35,16 @@ class AppTabs extends StatefulWidget {
     this.initialIndex = 0,
     this.selectedIndex,
     this.onChanged,
+    this.header,
+    this.sizeToActiveTab = false,
   }) : assert(tabs.length > 0);
+
+  /// Shared content shown once between the tab bar and the active tab.
+  final Widget? header;
+
+  /// Takes the height of the active tab instead of the tallest visited one.
+  /// Inactive tabs keep their state.
+  final bool sizeToActiveTab;
 
   final List<AppTab> tabs;
   final int initialIndex;
@@ -114,6 +123,12 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  Widget _tabContent(int index) => _KeepAliveTab(
+    key: ValueKey(index),
+    active: index == _index,
+    child: widget.tabs[index].child,
+  );
+
   @override
   Widget build(BuildContext context) {
     final compact = context.ui.density.isCompact();
@@ -146,18 +161,30 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
               ),
           ],
         ),
-        IndexedStack(
-          index: _index,
-          alignment: AlignmentDirectional.topStart,
-          children: [
-            for (var index = 0; index < widget.tabs.length; index++)
-              _KeepAliveTab(
-                key: ValueKey(index),
-                active: index == _index,
-                child: widget.tabs[index].child,
-              ),
-          ],
-        ),
+        // Both slots are always present so the content below keeps its state.
+        widget.header ?? const SizedBox.shrink(),
+        if (widget.sizeToActiveTab)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var index = 0; index < widget.tabs.length; index++)
+                Visibility(
+                  key: ValueKey(index),
+                  visible: index == _index,
+                  maintainState: true,
+                  child: _tabContent(index),
+                ),
+            ],
+          )
+        else
+          IndexedStack(
+            index: _index,
+            alignment: AlignmentDirectional.topStart,
+            children: [
+              for (var index = 0; index < widget.tabs.length; index++)
+                _tabContent(index),
+            ],
+          ),
       ],
     );
   }

@@ -70,6 +70,16 @@ class ProductDetailsPageBody extends StatelessWidget {
     final activeTab = ProductDetailsSalesTabsMapper.tabFromLocation(selected);
     return AppTabs(
       selectedIndex: tabs.indexOf(activeTab),
+      sizeToActiveTab: true,
+      // The summary is not a list, so search and filters do not apply to it.
+      header: Builder(
+        builder: (context) => Padding(
+          padding: EdgeInsets.symmetric(vertical: context.ui.spacing.sm),
+          child: activeTab == SalesUnitsTab.summary
+              ? const SizedBox.shrink()
+              : toolbar,
+        ),
+      ),
       onChanged: (index) => onNavigate(
         ProductDetailsSalesTabsMapper.locationForTab(tabs[index]),
       ),
@@ -88,23 +98,13 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
               SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
             },
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                toolbar,
-                Builder(
-                  builder: (context) =>
-                      SizedBox(height: context.ui.spacing.md),
-                ),
-                switch (tab) {
-                  SalesUnitsTab.summary => summaryContent,
-                  SalesUnitsTab.variants => variantsContent,
-                  SalesUnitsTab.price => priceContent,
-                  SalesUnitsTab.barcode => barcodeContent,
-                  SalesUnitsTab.quantity => quantityContent,
-                },
-              ],
-            ),
+            child: switch (tab) {
+              SalesUnitsTab.summary => summaryContent,
+              SalesUnitsTab.variants => variantsContent,
+              SalesUnitsTab.price => priceContent,
+              SalesUnitsTab.barcode => barcodeContent,
+              SalesUnitsTab.quantity => quantityContent,
+            },
           ),
       ],
     );

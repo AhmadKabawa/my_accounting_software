@@ -27,6 +27,7 @@ class ProductPricingOverviewSection extends StatefulWidget {
     required this.canViewCosts,
     this.unified = false,
     this.barcodes,
+    this.showLocalFilters = true,
   });
 
   final ProductPricingState state;
@@ -38,6 +39,9 @@ class ProductPricingOverviewSection extends StatefulWidget {
 
   /// Active barcodes by variant id; null while unknown.
   final Map<int, List<String>>? barcodes;
+
+  /// False when a shared toolbar already searches and filters the rows.
+  final bool showLocalFilters;
 
   @override
   State<ProductPricingOverviewSection> createState() => _OverviewState();
@@ -113,6 +117,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
           ),
           gap,
         ],
+        if (widget.showLocalFilters) ...[
         AppTextField(
           controller: _search,
           labelKey: ProductPricingKeys.searchVariants,
@@ -131,6 +136,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
           onChanged: (values) => setState(() => _filter = values.firstOrNull ?? 'all'),
         ),
         gap,
+        ],
         AppDataView<ProductVariantPricing>(
           columns: [
             DataTableColumn(

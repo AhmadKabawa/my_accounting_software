@@ -27,6 +27,7 @@ class BarcodeVariantsListContent extends StatelessWidget {
     required this.selectedVariantIds,
     required this.onSelectionChanged,
     required this.onSearchChanged,
+    this.showSearch = true,
   });
 
   final TextEditingController searchController;
@@ -46,17 +47,20 @@ class BarcodeVariantsListContent extends StatelessWidget {
   final Set<int> selectedVariantIds;
   final ValueChanged<int> onSelectionChanged;
   final ValueChanged<String> onSearchChanged;
+  final bool showSearch;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      AppTextField(
-        controller: searchController,
-        labelKey: ProductBarcodesKeys.searchVariants,
-        onChanged: onSearchChanged,
-      ),
-      SizedBox(height: context.ui.spacing.md),
+      if (showSearch) ...[
+        AppTextField(
+          controller: searchController,
+          labelKey: ProductBarcodesKeys.searchVariants,
+          onChanged: onSearchChanged,
+        ),
+        SizedBox(height: context.ui.spacing.md),
+      ],
       if (variants.isEmpty)
         const AppText(ProductBarcodesKeys.noSearchResults)
       else

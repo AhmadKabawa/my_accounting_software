@@ -9,6 +9,9 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/view_mode_switcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -134,6 +137,32 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
         (viewState.activeTab == SalesUnitsTab.variants && matrixAvailable
             ? AppViewMode.grid
             : AppViewMode.table);
+    final canSelect = switch (viewState.activeTab) {
+      SalesUnitsTab.variants || SalesUnitsTab.barcode => canManageCatalog,
+      SalesUnitsTab.price =>
+        (canManagePricing && !widget.scope.readOnly) || widget.scope.canManage,
+      // Quantity is read-only: there is no bulk action to select rows for.
+      SalesUnitsTab.quantity || SalesUnitsTab.summary => false,
+    };
+    final isVariants = viewState.activeTab == SalesUnitsTab.variants;
+    final actions = <Widget>[
+      if (modes.length > 1)
+        ViewModeSwitcher(
+          modes: modes,
+          selected: modes.contains(selectedMode) ? selectedMode : modes.first,
+          labelBuilder: isVariants
+              ? (mode) => mode == AppViewMode.grid
+                    ? ProductVariantsKeys.matrixView
+                    : ProductVariantsKeys.listView
+              : null,
+          onChanged: controller.setViewMode,
+        ),
+      if (isVariants && canManageCatalog)
+        ProductSalesUnitsVariantSplitButton(
+          scope: widget.scope,
+          variants: _variants,
+        ),
+    ];
     return FilterBar(
       searchController: _search,
       searchHintKey: SalesUnitsKeys.searchHint,
@@ -150,49 +179,35 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       defaultSorts: ProductSalesUnitsToolbarSupport.defaultSorts(viewState.activeTab),
       maxSorts: sortOptions.length,
       onSortsChanged: controller.setSorts,
-      leading: modes.length > 1
-          ? ViewModeSwitcher(
-              modes: modes,
-              selected: modes.contains(selectedMode) ? selectedMode : modes.first,
-              onChanged: controller.setViewMode,
-            )
-          : null,
-      filterControls: [
-        ProductSalesUnitsToolbarFilters.build(context, controller, variants, canViewCosts),
-      ],
-      trailing: viewState.activeTab == SalesUnitsTab.variants && canManageCatalog
-          ? Wrap(
+      // Same place as the CRUD list pages; disabled instead of removed.
+      searchSuffix: Semantics(
+        selected: canSelect && viewState.selectionMode,
+        child: AppIconButton(
+          AppIcons.checklist,
+          tooltipKey: viewState.selectionMode
+              ? SalesUnitsKeys.finishSelection
+              : SalesUnitsKeys.selectRows,
+          variant: canSelect && viewState.selectionMode
+              ? AppButtonVariant.primary
+              : AppButtonVariant.text,
+          onPressed: canSelect ? controller.toggleSelectionMode : null,
+        ),
+      ),
+      filterControls: ProductSalesUnitsToolbarFilters.build(
+        controller,
+        variants,
+        canViewCosts,
+      ),
+      // Everything that differs between tabs goes after sort and filters,
+      // so search, sort and filters never move.
+      trailing: actions.isEmpty
+          ? null
+          : Wrap(
               spacing: context.ui.spacing.sm,
               runSpacing: context.ui.spacing.sm,
-              children: [
-                ProductSalesUnitsVariantSplitButton(
-                  scope: widget.scope,
-                  variants: _variants,
-                ),
-                AppButton(
-                  viewState.selectionMode
-                      ? SalesUnitsKeys.finishSelection
-                      : SalesUnitsKeys.selectRows,
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.outlined,
-                  onPressed: controller.toggleSelectionMode,
-                ),
-              ],
-            )
-          : (viewState.activeTab == SalesUnitsTab.price &&
-                  ((canManagePricing && !widget.scope.readOnly) ||
-                      widget.scope.canManage)) ||
-                (viewState.activeTab == SalesUnitsTab.barcode && canManageCatalog) ||
-                (viewState.activeTab == SalesUnitsTab.quantity && canViewInventory)
-          ? AppButton(
-              viewState.selectionMode
-                  ? SalesUnitsKeys.finishSelection
-                  : SalesUnitsKeys.selectRows,
-              size: AppButtonSize.small,
-              variant: AppButtonVariant.outlined,
-              onPressed: controller.toggleSelectionMode,
-            )
-          : null,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: actions,
+            ),
     );
   }
 

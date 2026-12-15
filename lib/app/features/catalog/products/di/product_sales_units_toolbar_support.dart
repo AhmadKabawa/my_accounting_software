@@ -63,7 +63,7 @@ static List<FilterBarFilter> activeFilters(
       if (query.brokenReferenceOnly) {
         filters.add(FilterBarFilter(
           id: 'brokenReference',
-          label: SalesUnitsKeys.filterBrokenRef,
+          label: SalesUnitsKeys.tabVariants,
           value: SalesUnitsKeys.filterBrokenRef.tr(context: context),
           onRemove: () => controller.setBrokenReferenceOnly(false),
         ));
@@ -100,7 +100,7 @@ static List<FilterBarFilter> activeFilters(
         };
         filters.add(FilterBarFilter(
           id: 'priceIssue',
-          label: label,
+          label: SalesUnitsKeys.tabPrice,
           value: label.tr(context: context),
           onRemove: () => controller.setPriceIssueFilter(
             SalesUnitsPriceIssueFilter.all,
@@ -112,7 +112,7 @@ static List<FilterBarFilter> activeFilters(
       if (query.barcodePresence != SalesUnitsBarcodePresenceFilter.all) {
         filters.add(FilterBarFilter(
           id: 'barcodePresence',
-          label: SalesUnitsKeys.filterNoBarcode,
+          label: SalesUnitsKeys.tabBarcode,
           value: SalesUnitsKeys.filterNoBarcode.tr(context: context),
           onRemove: () => controller.setBarcodePresenceFilter(
             SalesUnitsBarcodePresenceFilter.all,
@@ -148,7 +148,7 @@ static List<FilterBarFilter> activeFilters(
             : SalesUnitsKeys.filterInStock;
         filters.add(FilterBarFilter(
           id: 'quantity',
-          label: label,
+          label: SalesUnitsKeys.availableQtyColumn,
           value: label.tr(context: context),
           onRemove: () => controller.setQuantityFilter(
             SalesUnitsQuantityFilter.all,

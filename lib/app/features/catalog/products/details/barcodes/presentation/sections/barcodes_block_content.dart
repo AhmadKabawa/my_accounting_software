@@ -78,7 +78,12 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
   bool _showMatrix = true;
 
   void _showFoundBarcode(String barcode) {
-    _searchController.text = barcode;
+    final shared = widget.salesUnitsController;
+    if (shared == null) {
+      _searchController.text = barcode;
+    } else {
+      shared.setSearch(barcode);
+    }
     setState(() => _showMatrix = false);
   }
 
@@ -204,6 +209,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
         else
           BarcodeVariantsListContent(
             searchController: _searchController,
+            showSearch: controller == null,
             variants: listVariants,
             section: section,
             readOnly: widget.readOnly,

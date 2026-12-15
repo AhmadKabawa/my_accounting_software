@@ -76,17 +76,21 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(
-            ProductVariantsKeys.variantsDescription,
-            type: AppTextType.bodyMedium,
-          ),
-          SizedBox(height: context.ui.spacing.xs),
+          if (widget.scope.salesUnitsViewController == null) ...[
+            AppText(
+              ProductVariantsKeys.variantsDescription,
+              type: AppTextType.bodyMedium,
+            ),
+            SizedBox(height: context.ui.spacing.xs),
+          ],
           AppText(
             SalesUnitsKeys.draftSaveNotice,
             type: AppTextType.bodySmall,
             color: context.ui.theme.colors.onSurfaceVariant,
           ),
           SizedBox(height: context.ui.spacing.md),
+          // Without the shared toolbar (standalone block) keep a local switcher.
+          if (widget.scope.salesUnitsViewController == null)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ViewModeSwitcher(

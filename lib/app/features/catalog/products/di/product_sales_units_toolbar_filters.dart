@@ -1,241 +1,230 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
 
+/// One dropdown per filter. Each one listens to the controller itself, so it
+/// stays current inside the phone filter sheet too.
 abstract final class ProductSalesUnitsToolbarFilters {
-static Widget build(
-  BuildContext context,
-  SalesUnitsViewController controller,
-  VariantsSectionState? variants,
-  bool canViewCosts,
-) {
-  final query = controller.state.query;
-  final controls = <Widget>[
-    if (variants?.colors.isNotEmpty ?? false) ...[
-      const AppText(SalesUnitsKeys.filterColor),
-      AppChipSelect<String>(
-        multiple: false,
-        options: [
-          for (final color in variants!.colors)
-            AppChipOption(value: color.key, label: color.name),
+  static List<Widget> build(
+    SalesUnitsViewController controller,
+    VariantsSectionState? variants,
+    bool canViewCosts,
+  ) {
+    Widget filter<T extends Object>({
+      required String id,
+      required AppKey labelKey,
+      required List<T> options,
+      required String Function(BuildContext context, T option) label,
+      required T? Function(SalesUnitsQuery query) value,
+      required ValueChanged<T?> onChanged,
+    }) => AnimatedBuilder(
+      key: ValueKey('sales-units-filter-$id'),
+      animation: controller,
+      builder: (context, _) => SearchableDropdown<T>(
+        options: options,
+        labelKey: labelKey,
+        optionLabel: (option) => label(context, option),
+        value: value(controller.state.query),
+        mode: SearchableDropdownMode.panel,
+        onChanged: onChanged,
+      ),
+    );
+
+    String tr(BuildContext context, AppKey key) => key.tr(context: context);
+    final colors = <String, String>{
+      if (variants != null)
+        for (final color in variants.colors) color.key: color.name,
+    };
+    final sizes = <int, String>{
+      if (variants != null)
+        for (final size in variants.sizes) size.id: size.name,
+    };
+
+    return [
+      if (colors.isNotEmpty)
+        filter<String>(
+          id: 'color',
+          labelKey: SalesUnitsKeys.filterColor,
+          options: colors.keys.toList(growable: false),
+          label: (_, key) => colors[key] ?? key,
+          value: (query) => query.colorKey,
+          onChanged: controller.setColorFilter,
+        ),
+      if (sizes.isNotEmpty)
+        filter<int>(
+          id: 'size',
+          labelKey: SalesUnitsKeys.filterSize,
+          options: sizes.keys.toList(growable: false),
+          label: (_, id) => sizes[id] ?? '$id',
+          value: (query) => query.sizeId,
+          onChanged: controller.setSizeFilter,
+        ),
+      filter<SalesUnitsStatusFilter>(
+        id: 'status',
+        labelKey: SalesUnitsKeys.filterStatus,
+        options: const [
+          SalesUnitsStatusFilter.active,
+          SalesUnitsStatusFilter.inactive,
         ],
-        selected: query.colorKey == null ? {} : {query.colorKey!},
-        onChanged: (selected) => controller.setColorFilter(
-          selected.isEmpty ? null : selected.first,
+        label: (context, option) => tr(
+          context,
+          option == SalesUnitsStatusFilter.active
+              ? SalesUnitsKeys.statusActive
+              : SalesUnitsKeys.statusInactive,
         ),
+        value: (query) =>
+            query.status == SalesUnitsStatusFilter.all ? null : query.status,
+        onChanged: (value) =>
+            controller.setStatusFilter(value ?? SalesUnitsStatusFilter.all),
       ),
-    ],
-    if (variants?.sizes.isNotEmpty ?? false) ...[
-      const AppText(SalesUnitsKeys.filterSize),
-      AppChipSelect<int>(
-        multiple: false,
-        options: [
-          for (final size in variants!.sizes)
-            AppChipOption(value: size.id, label: size.name),
-        ],
-        selected: query.sizeId == null ? {} : {query.sizeId!},
-        onChanged: (selected) => controller.setSizeFilter(
-          selected.isEmpty ? null : selected.first,
-        ),
-      ),
-    ],
-    const AppText(SalesUnitsKeys.filterStatus),
-    AppChipSelect<SalesUnitsStatusFilter>(
-      multiple: false,
-      options: [
-        AppChipOption(
-          value: SalesUnitsStatusFilter.active,
-          label: SalesUnitsKeys.statusActive.tr(context: context),
-        ),
-        AppChipOption(
-          value: SalesUnitsStatusFilter.inactive,
-          label: SalesUnitsKeys.statusInactive.tr(context: context),
-        ),
-      ],
-      selected: query.status == SalesUnitsStatusFilter.all
-          ? {}
-          : {query.status},
-      onChanged: (selected) => controller.setStatusFilter(
-        selected.isEmpty ? SalesUnitsStatusFilter.all : selected.first,
-      ),
-    ),
-  ];
-  switch (controller.state.activeTab) {
-    case SalesUnitsTab.variants:
-      controls.addAll([
-        const AppText(SalesUnitsKeys.filterRecordState),
-        AppChipSelect<SalesUnitsVariantRecordFilter>(
-          multiple: false,
-          options: [
-            AppChipOption(
-              value: SalesUnitsVariantRecordFilter.draft,
-              label: SalesUnitsKeys.recordDraft.tr(context: context),
-            ),
-            AppChipOption(
-              value: SalesUnitsVariantRecordFilter.saved,
-              label: SalesUnitsKeys.recordSaved.tr(context: context),
-            ),
-          ],
-          selected: query.variantRecord == SalesUnitsVariantRecordFilter.all
-              ? {}
-              : {query.variantRecord},
-          onChanged: (selected) => controller.setVariantRecordFilter(
-            selected.isEmpty
-                ? SalesUnitsVariantRecordFilter.all
-                : selected.first,
-          ),
-        ),
-        AppChipSelect<bool>(
-          multiple: false,
-          options: [
-            AppChipOption(
-              value: true,
-              label: SalesUnitsKeys.filterBrokenRef.tr(context: context),
-            ),
-          ],
-          selected: query.brokenReferenceOnly ? {true} : {},
-          onChanged: (selected) =>
-              controller.setBrokenReferenceOnly(selected.contains(true)),
-        ),
-      ]);
-    case SalesUnitsTab.price:
-      controls.addAll([
-        const AppText(SalesUnitsKeys.filterPriceSource),
-        AppChipSelect<SalesUnitsPriceSourceFilter>(
-          multiple: false,
-          options: [
-            AppChipOption(
-              value: SalesUnitsPriceSourceFilter.manual,
-              label: SalesUnitsKeys.sourceManual.tr(context: context),
-            ),
-            AppChipOption(
-              value: SalesUnitsPriceSourceFilter.rule,
-              label: SalesUnitsKeys.sourceRule.tr(context: context),
-            ),
-          ],
-          selected: query.priceSource == SalesUnitsPriceSourceFilter.all
-              ? {}
-              : {query.priceSource},
-          onChanged: (selected) => controller.setPriceSourceFilter(
-            selected.isEmpty
-                ? SalesUnitsPriceSourceFilter.all
-                : selected.first,
-          ),
-        ),
-        const AppText(SalesUnitsKeys.filterMissingPrice),
-        AppChipSelect<SalesUnitsPriceIssueFilter>(
-          multiple: false,
-          options: [
-            AppChipOption(
-              value: SalesUnitsPriceIssueFilter.missingPrice,
-              label: SalesUnitsKeys.filterMissingPrice.tr(context: context),
-            ),
-            if (canViewCosts) ...[
-              AppChipOption(
-                value: SalesUnitsPriceIssueFilter.belowCost,
-                label: SalesUnitsKeys.filterBelowCost.tr(context: context),
-              ),
-              AppChipOption(
-                value: SalesUnitsPriceIssueFilter.missingCost,
-                label: SalesUnitsKeys.filterMissingCost.tr(context: context),
-              ),
+      ...switch (controller.state.activeTab) {
+        SalesUnitsTab.variants => [
+          filter<SalesUnitsVariantRecordFilter>(
+            id: 'record',
+            labelKey: SalesUnitsKeys.filterRecordState,
+            options: const [
+              SalesUnitsVariantRecordFilter.draft,
+              SalesUnitsVariantRecordFilter.saved,
             ],
-            AppChipOption(
-              value: SalesUnitsPriceIssueFilter.noRate,
-              label: SalesUnitsKeys.filterNoRate.tr(context: context),
+            label: (context, option) => tr(
+              context,
+              option == SalesUnitsVariantRecordFilter.draft
+                  ? SalesUnitsKeys.recordDraft
+                  : SalesUnitsKeys.recordSaved,
             ),
-          ],
-          selected: query.priceIssue == SalesUnitsPriceIssueFilter.all
-              ? {}
-              : {query.priceIssue},
-          onChanged: (selected) => controller.setPriceIssueFilter(
-            selected.isEmpty
-                ? SalesUnitsPriceIssueFilter.all
-                : selected.first,
+            value: (query) =>
+                query.variantRecord == SalesUnitsVariantRecordFilter.all
+                ? null
+                : query.variantRecord,
+            onChanged: (value) => controller.setVariantRecordFilter(
+              value ?? SalesUnitsVariantRecordFilter.all,
+            ),
           ),
-        ),
-      ]);
-    case SalesUnitsTab.barcode:
-      controls.addAll([
-        const AppText(SalesUnitsKeys.filterNoBarcode),
-        AppChipSelect<SalesUnitsBarcodePresenceFilter>(
-          multiple: false,
-          options: [
-            AppChipOption(
-              value: SalesUnitsBarcodePresenceFilter.missingOnly,
-              label: SalesUnitsKeys.filterNoBarcode.tr(context: context),
-            ),
-          ],
-          selected: query.barcodePresence ==
-                  SalesUnitsBarcodePresenceFilter.missingOnly
-              ? {query.barcodePresence}
-              : {},
-          onChanged: (selected) => controller.setBarcodePresenceFilter(
-            selected.isEmpty
-                ? SalesUnitsBarcodePresenceFilter.all
-                : selected.first,
+          filter<bool>(
+            id: 'broken-reference',
+            labelKey: SalesUnitsKeys.tabVariants,
+            options: const [true],
+            label: (context, _) => tr(context, SalesUnitsKeys.filterBrokenRef),
+            value: (query) => query.brokenReferenceOnly ? true : null,
+            onChanged: (value) =>
+                controller.setBrokenReferenceOnly(value ?? false),
           ),
-        ),
-        const AppText(SalesUnitsKeys.filterBarcodeSource),
-        AppChipSelect<SalesUnitsBarcodeSourceFilter>(
-          multiple: false,
-          options: [
-            AppChipOption(
-              value: SalesUnitsBarcodeSourceFilter.factory,
-              label: SalesUnitsKeys.sourceFactory.tr(context: context),
+        ],
+        SalesUnitsTab.price => [
+          filter<SalesUnitsPriceSourceFilter>(
+            id: 'price-source',
+            labelKey: SalesUnitsKeys.filterPriceSource,
+            options: const [
+              SalesUnitsPriceSourceFilter.manual,
+              SalesUnitsPriceSourceFilter.rule,
+            ],
+            label: (context, option) => tr(
+              context,
+              option == SalesUnitsPriceSourceFilter.manual
+                  ? SalesUnitsKeys.sourceManual
+                  : SalesUnitsKeys.sourceRule,
             ),
-            AppChipOption(
-              value: SalesUnitsBarcodeSourceFilter.internal,
-              label: SalesUnitsKeys.sourceInternal.tr(context: context),
+            value: (query) =>
+                query.priceSource == SalesUnitsPriceSourceFilter.all
+                ? null
+                : query.priceSource,
+            onChanged: (value) => controller.setPriceSourceFilter(
+              value ?? SalesUnitsPriceSourceFilter.all,
             ),
-          ],
-          selected: query.barcodeSource == SalesUnitsBarcodeSourceFilter.all
-              ? {}
-              : {query.barcodeSource},
-          onChanged: (selected) => controller.setBarcodeSourceFilter(
-            selected.isEmpty
-                ? SalesUnitsBarcodeSourceFilter.all
-                : selected.first,
           ),
-        ),
-      ]);
-    case SalesUnitsTab.quantity:
-      controls.add(
-        AppChipSelect<SalesUnitsQuantityFilter>(
-          multiple: false,
-          options: [
-            AppChipOption(
-              value: SalesUnitsQuantityFilter.outOfStock,
-              label: SalesUnitsKeys.filterOutOfStock.tr(context: context),
+          filter<SalesUnitsPriceIssueFilter>(
+            id: 'price-issue',
+            labelKey: SalesUnitsKeys.tabPrice,
+            options: [
+              SalesUnitsPriceIssueFilter.missingPrice,
+              if (canViewCosts) ...[
+                SalesUnitsPriceIssueFilter.belowCost,
+                SalesUnitsPriceIssueFilter.missingCost,
+              ],
+              SalesUnitsPriceIssueFilter.noRate,
+            ],
+            label: (context, option) => tr(context, switch (option) {
+              SalesUnitsPriceIssueFilter.all ||
+              SalesUnitsPriceIssueFilter.missingPrice =>
+                SalesUnitsKeys.filterMissingPrice,
+              SalesUnitsPriceIssueFilter.belowCost =>
+                SalesUnitsKeys.filterBelowCost,
+              SalesUnitsPriceIssueFilter.missingCost =>
+                SalesUnitsKeys.filterMissingCost,
+              SalesUnitsPriceIssueFilter.noRate => SalesUnitsKeys.filterNoRate,
+            }),
+            value: (query) => query.priceIssue == SalesUnitsPriceIssueFilter.all
+                ? null
+                : query.priceIssue,
+            onChanged: (value) => controller.setPriceIssueFilter(
+              value ?? SalesUnitsPriceIssueFilter.all,
             ),
-            AppChipOption(
-              value: SalesUnitsQuantityFilter.inStock,
-              label: SalesUnitsKeys.filterInStock.tr(context: context),
-            ),
-          ],
-          selected: query.quantity == SalesUnitsQuantityFilter.all
-              ? {}
-              : {query.quantity},
-          onChanged: (selected) => controller.setQuantityFilter(
-            selected.isEmpty
-                ? SalesUnitsQuantityFilter.all
-                : selected.first,
           ),
-        ),
-      );
-    case SalesUnitsTab.summary:
-      break;
+        ],
+        SalesUnitsTab.barcode => [
+          filter<SalesUnitsBarcodePresenceFilter>(
+            id: 'barcode-presence',
+            labelKey: SalesUnitsKeys.tabBarcode,
+            options: const [SalesUnitsBarcodePresenceFilter.missingOnly],
+            label: (context, _) => tr(context, SalesUnitsKeys.filterNoBarcode),
+            value: (query) =>
+                query.barcodePresence == SalesUnitsBarcodePresenceFilter.all
+                ? null
+                : query.barcodePresence,
+            onChanged: (value) => controller.setBarcodePresenceFilter(
+              value ?? SalesUnitsBarcodePresenceFilter.all,
+            ),
+          ),
+          filter<SalesUnitsBarcodeSourceFilter>(
+            id: 'barcode-source',
+            labelKey: SalesUnitsKeys.filterBarcodeSource,
+            options: const [
+              SalesUnitsBarcodeSourceFilter.factory,
+              SalesUnitsBarcodeSourceFilter.internal,
+            ],
+            label: (context, option) => tr(
+              context,
+              option == SalesUnitsBarcodeSourceFilter.factory
+                  ? SalesUnitsKeys.sourceFactory
+                  : SalesUnitsKeys.sourceInternal,
+            ),
+            value: (query) =>
+                query.barcodeSource == SalesUnitsBarcodeSourceFilter.all
+                ? null
+                : query.barcodeSource,
+            onChanged: (value) => controller.setBarcodeSourceFilter(
+              value ?? SalesUnitsBarcodeSourceFilter.all,
+            ),
+          ),
+        ],
+        SalesUnitsTab.quantity => [
+          filter<SalesUnitsQuantityFilter>(
+            id: 'quantity',
+            labelKey: SalesUnitsKeys.availableQtyColumn,
+            options: const [
+              SalesUnitsQuantityFilter.outOfStock,
+              SalesUnitsQuantityFilter.inStock,
+            ],
+            label: (context, option) => tr(
+              context,
+              option == SalesUnitsQuantityFilter.outOfStock
+                  ? SalesUnitsKeys.filterOutOfStock
+                  : SalesUnitsKeys.filterInStock,
+            ),
+            value: (query) => query.quantity == SalesUnitsQuantityFilter.all
+                ? null
+                : query.quantity,
+            onChanged: (value) => controller.setQuantityFilter(
+              value ?? SalesUnitsQuantityFilter.all,
+            ),
+          ),
+        ],
+        SalesUnitsTab.summary => const <Widget>[],
+      },
+    ];
   }
-  return Wrap(
-    spacing: context.ui.spacing.sm,
-    runSpacing: context.ui.spacing.sm,
-    children: controls,
-  );
-}
 }
