@@ -163,7 +163,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                     cellBuilder: (context, rule) => AppText.raw(
                       rule.validFrom == null && rule.validTo == null
                           ? PricingRulesKeys.noDates.tr(context: context)
-                          : '${rule.validFrom?.toIso8601String().substring(0, 10) ?? PricingRulesKeys.notAvailable.tr(context: context)} – ${rule.validTo?.toIso8601String().substring(0, 10) ?? PricingRulesKeys.notAvailable.tr(context: context)}',
+                          : '${rule.validFrom?.toIso8601String().split('T').first ?? PricingRulesKeys.notAvailable.tr(context: context)} – ${rule.validTo?.toIso8601String().split('T').first ?? PricingRulesKeys.notAvailable.tr(context: context)}',
                     ),
                   ),
                 ],
