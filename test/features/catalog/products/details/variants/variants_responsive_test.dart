@@ -98,8 +98,6 @@ void main() {
             expect(cubit.state.rows.single.unitId, 3);
             expect(find.text('TS01-C7-S'), findsWidgets);
             expect(find.text('Unit assigned to this variant'), findsOneWidget);
-            await tester.tap(find.text('Done'));
-            await tester.pumpAndSettle();
 
             await tester.tap(find.byType(ViewModeSwitcher));
             await tester.pumpAndSettle();
@@ -110,6 +108,8 @@ void main() {
             await tester.tap(find.text('TS01-C7-S').last);
             await tester.pumpAndSettle();
             expect(find.text('Unit assigned to this variant'), findsOneWidget);
+            await tester.tap(find.text('Done'));
+            await tester.pumpAndSettle();
             if (width >= 900) {
               expect(find.byType(AppDetailsPanel), findsOneWidget);
             }

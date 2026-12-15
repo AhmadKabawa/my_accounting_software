@@ -109,7 +109,7 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
               },
             ),
           ),
-          if (effectiveViewMode == AppViewMode.grid)
+          if (effectiveViewMode == AppViewMode.grid) ...[
             VariantMatrixPanel(
               productId: widget.cubit.productId,
               colors: colors,
@@ -122,6 +122,17 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
               onUnitChanged: widget.cubit.selectUnitForNew,
               onSelectionChanged: widget.cubit.syncMatrixSelection,
             ),
+            for (final row in rows) ...[
+              SizedBox(height: context.ui.spacing.md),
+              VariantRowCard(
+                key: ValueKey('variant-${row.key}'),
+                row: row,
+                state: state,
+                cubit: widget.cubit,
+                readOnly: !canManage,
+              ),
+            ],
+          ],
           if (effectiveViewMode == AppViewMode.table)
             _buildVariantTable(context, state, rows, canManage),
         ],
