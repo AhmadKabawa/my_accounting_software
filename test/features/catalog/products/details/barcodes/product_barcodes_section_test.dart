@@ -550,4 +550,15 @@ class _OwnerRepository implements ProductBarcodesRepository {
   @override
   Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) async =>
       ownerResult;
+
+  @override
+  Future<Either<Failure, Map<String, BarcodeOwner>>> findOwners(
+    List<String> barcodes,
+  ) async => ownerResult.fold(
+    (failure) => Left(failure),
+    (owner) => Right({
+      if (owner != null)
+        for (final barcode in barcodes) barcode: owner,
+    }),
+  );
 }
