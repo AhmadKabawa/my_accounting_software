@@ -7,7 +7,6 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
@@ -16,7 +15,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/usecase/create_exchange_rate_use_case.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rate_form_cubit.dart';
-import 'package:accounting_software/app/features/finance/exchange_rates/presentation/dialogs/exchange_rate_editor_dialog.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/dialogs/exchange_rate_editor_launcher.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
 import '../../../support/fake_finance_repositories.dart';
@@ -44,26 +44,28 @@ Future<void> _openEditor(
     flashMessages: FlashMessages(),
   );
 
+  if (sl.isRegistered<ExchangeRateFormCubit>()) {
+    await sl.unregister<ExchangeRateFormCubit>();
+  }
+  sl.registerFactory<ExchangeRateFormCubit>(() => form);
+
   await tester.pumpWidget(
     buildTestApp(
-      home: Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showAppFormDialog<int>(
-              context,
-              (_) => MultiBlocProvider(
-                providers: [
-                  BlocProvider.value(value: access),
-                  BlocProvider.value(value: currencies),
-                  BlocProvider.value(value: form),
-                ],
-                child: ExchangeRateEditorDialog(
-                  seed: seed,
-                  duplicate: duplicate,
-                ),
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: access),
+          BlocProvider.value(value: currencies),
+        ],
+        child: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showExchangeRateEditor(
+                context,
+                seed: seed,
+                duplicate: duplicate,
               ),
+              child: const Text('Open editor'),
             ),
-            child: const Text('Open editor'),
           ),
         ),
       ),
@@ -76,6 +78,9 @@ Future<void> _openEditor(
     await access.close();
     await currencies.close();
     await form.close();
+    if (sl.isRegistered<ExchangeRateFormCubit>()) {
+      await sl.unregister<ExchangeRateFormCubit>();
+    }
   });
 }
 
@@ -87,7 +92,7 @@ void main() {
   ) async {
     await _openEditor(tester);
 
-    expect(find.byType(AppFormDialog), findsOneWidget);
+    expect(find.byType(AppTextField), findsNWidgets(2));
     final fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
     expect(fields, hasLength(2));
     expect(fields.first.controller.text, isEmpty);
@@ -111,7 +116,7 @@ void main() {
     );
     await _openEditor(tester, seed: seed, duplicate: true);
 
-    expect(find.byType(AppFormDialog), findsOneWidget);
+    expect(find.byType(AppTextField), findsNWidgets(2));
     final fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
     expect(fields, hasLength(2));
     expect(fields.first.controller.text, seed.rate);
