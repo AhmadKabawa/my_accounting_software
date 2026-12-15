@@ -119,7 +119,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                       spacing: context.ui.spacing.xs,
                       runSpacing: context.ui.spacing.xs,
                       children: [
-                        if (rule.isSystem) const AppIcon(AppIcons.lock, size: AppIconSize.sm),
+                        if (rule.isSystem) const AppIcon(AppIcons.lock),
                         AppText.raw(rule.name, maxLines: 2),
                         if (_appliesToProduct(rule, productId))
                           AppBadge(label: PricingRulesKeys.applies, tone: AppBadgeTone.success, size: AppBadgeSize.small),
