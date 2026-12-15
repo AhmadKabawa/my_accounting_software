@@ -85,8 +85,8 @@ extension _OverviewCells on _OverviewState {
         labelKey: ProductPricingKeys.status,
         cellBuilder: (context, row) => AppBadge(
           label: row.isActive
-              ? ProductPricingKeys.active.tr(context: context)
-              : ProductPricingKeys.inactive.tr(context: context),
+              ? ProductPricingKeys.active
+              : ProductPricingKeys.inactive,
           tone: row.isActive ? AppBadgeTone.success : AppBadgeTone.neutral,
           size: AppBadgeSize.small,
         ),
