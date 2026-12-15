@@ -39,7 +39,7 @@ Widget buildPricingRuleEditorForm({
 }) => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
-    AppTextField(controller: fields['name'], labelKey: PricingRulesKeys.name),
+    AppTextField(controller: fields['name'], labelKey: PricingRulesKeys.ruleName),
     AppTextField(controller: fields['code'], labelKey: PricingRulesKeys.code),
     AppSwitch(
       value: forced,
