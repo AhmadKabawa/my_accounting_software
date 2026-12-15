@@ -79,7 +79,7 @@ void main() {
             onBarcodeChanged: (_) => (_) {},
             onAddFactory: (_) => () {},
             onGenerateInternal: (_) => () {},
-            onGenerateInternalForEmpty: () {},
+            onGenerateInternalForEmpty: () async {},
             advancedVariantId: null,
             onAdvancedVariantChanged: (_) {},
           ),
