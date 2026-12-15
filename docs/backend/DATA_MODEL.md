@@ -1864,3 +1864,8 @@ This section records the confirmed function behavior supplied after direct Supab
 - `erp.pricing_rule_json(bigint)` includes the human-readable `price_list_name` in addition to its stable code.
 - `public.list_pricing_rule_details(text,bigint,text,integer,integer)` provides one-call list payloads with complete lines and targets, delegating list filtering/permissions to the existing `list_pricing_rules` function.
 - Applied and SQL acceptance verified on test project `mgtkjmkaydqrugvhplci`; production untouched.
+
+## Security boundary for new CAT-02 RPCs
+
+- Public `reserve_variant_skus` and `list_pricing_rule_details` are SECURITY INVOKER entry points. They delegate privileged operations to private `erp` helpers that enforce `auth.uid()` and permission checks.
+- Anonymous EXECUTE is revoked; authenticated EXECUTE is granted. The private SKU counter table remains inaccessible directly to API roles.
