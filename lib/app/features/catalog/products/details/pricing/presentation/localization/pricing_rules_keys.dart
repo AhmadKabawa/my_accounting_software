@@ -5,6 +5,7 @@ enum PricingRulesKeys implements AppKey {
   ruleName(ar: 'الاسم', en: 'Name'),
   code(ar: 'الكود', en: 'Code'),
   priority(ar: 'الأولوية', en: 'Priority'),
+  priorityNumber(ar: 'الأولوية: {value}', en: 'Priority: {value}'),
   notes(ar: 'ملاحظات', en: 'Notes'),
   lists(ar: 'القوائم المشمولة', en: 'Included price lists'),
   targets(ar: 'الهدف', en: 'Target'),
