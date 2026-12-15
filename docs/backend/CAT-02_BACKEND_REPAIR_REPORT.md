@@ -111,3 +111,11 @@ The initial option-integrity migration exposed a shared-trigger field-name bug d
 - Acceptance SQL passed on the test project: non-empty JSON array, rule details contain lines and targets arrays, and each price line has `price_list_name`.
 - Migrations: `pricing_rule_json_price_list_name` and `pricing_rule_details_list_rpc`.
 - The client adapter and product target picker are being implemented in the separate Draft PR based on `integration/pricing-ui-cat02-sales-units`; they are not yet merged into `vscode`.
+
+### Security hardening of new RPC entry points
+
+- Refactored public `reserve_variant_skus` and `list_pricing_rule_details` to `SECURITY INVOKER` wrappers. Privileged operations moved to private `erp` helpers that check `auth.uid()` and the required permission, use a fixed empty search path, and are not exposed through PostgREST.
+- Verified: anon cannot execute either public RPC; authenticated can execute them; both public wrappers report `prosecdef=false`.
+- Re-ran SKU, name provenance, pricing list-detail, and wrapper-security SQL acceptance scripts successfully. Concurrent reservation still returns distinct base and `-2` values; temporary counter row cleanup verified.
+- Security advisor showed no new findings for the public SKU reservation or pricing detail-list wrappers. Existing project-wide SECURITY DEFINER view/function and Auth configuration findings remain outside this CAT-02 scope.
+- Migration: `private_security_definer_pricing_and_sku_helpers`.
