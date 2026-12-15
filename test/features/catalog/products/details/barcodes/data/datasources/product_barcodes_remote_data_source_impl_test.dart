@@ -68,6 +68,40 @@ void main() {
     expect(api.requiresAuth, isTrue);
   });
 
+
+  test('findOwners deduplicates and resolves a barcode batch in one RPC', () async {
+    final api = _ApiClient([
+      {
+        'barcode': 'A-100',
+        'barcode_id': 21,
+        'variant_id': 8,
+        'product_id': 3,
+        'sku': 'SKU-8',
+        'is_active': true,
+      },
+      {
+        'barcode': 'B-200',
+        'barcode_id': 22,
+        'variant_id': 9,
+        'product_id': 4,
+        'sku': 'SKU-9',
+        'is_active': false,
+      },
+    ]);
+    final source = ProductBarcodesRemoteDataSourceImpl(api);
+
+    final result = await source.findOwners(['A-100', 'B-200', 'A-100']);
+
+    expect(result, isA<ApiSuccess<Map<String, dynamic>>>());
+    final owners = (result as ApiSuccess<Map<String, dynamic>>).data;
+    expect(owners.keys, {'A-100', 'B-200'});
+    expect(owners['A-100']?.sku, 'SKU-8');
+    expect(owners['B-200']?.isActive, isFalse);
+    expect(api.data, {
+      'p_barcodes': ['A-100', 'B-200'],
+    });
+  });
+
   test('findOwner returns null for an empty or unknown barcode', () async {
     final api = _ApiClient(const []);
     final source = ProductBarcodesRemoteDataSourceImpl(api);
