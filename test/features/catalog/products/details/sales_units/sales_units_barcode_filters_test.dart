@@ -9,12 +9,14 @@ void main() {
     ProductBarcodeVariant(
       id: 1,
       sku: 'A-RED',
+      productColorId: 1,
       colorName: 'Red',
       sizeName: 'S',
     ),
     ProductBarcodeVariant(
       id: 2,
       sku: 'B-BLUE',
+      productColorId: 2,
       colorName: 'Blue',
       sizeName: 'M',
     ),
