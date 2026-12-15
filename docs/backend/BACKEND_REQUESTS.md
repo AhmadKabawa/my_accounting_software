@@ -686,3 +686,23 @@
 - Therefore, the PR #207 statement that the database lacks the multi-line/multi-target write contract is stale for the connected test project. The remaining `InMemoryPricingRulesRepository` / `PricingRulesBackendConfig.useFake = true` is an app-layer DI/repository integration issue in the PR #207 feature diff, not a missing database RPC. That UI branch is not part of the current `vscode` baseline and was not silently merged or modified here.
 - No new pricing migration was needed. The actual Flutter adapter and product-target lookup integration remain separate client work.
 
+
+
+## B-68 — Atomic generated variant SKU suffix reservation (implemented on test project; SQL/concurrency verified)
+
+- RPC: `public.reserve_variant_skus(p_base_skus text[])` returns `base_sku,reserved_sku` rows in input order; repeated bases produce distinct reservations.
+- A private `erp.variant_sku_counters` table uses one row per normalized base SKU. Atomic UPSERT increments the suffix under row-level conflict serialization, so simultaneous requests for the same base receive different candidates.
+- Existing `product_variants.sku` values are checked before a candidate is returned. A global UNIQUE constraint remains the final protection against a manual SKU inserted after reservation. Abandoned reservations may leave gaps.
+- Security: non-null `auth.uid()`, `catalog.manage`, fixed empty search path; EXECUTE for authenticated only; no API-role access to the counter table.
+- SQL acceptance passed for normalized inputs, duplicate bases in a batch, suffix progression, invalid length and permission denial. Two separate authenticated SQL requests were executed concurrently against one base and returned distinct candidates; the temporary counter row was removed afterward.
+- Migrations on test project `mgtkjmkaydqrugvhplci`: `cat02_variant_sku_suffix_reservation`, `fix_variant_sku_reservation_name_resolution`, `variant_sku_reservation_duplicate_bases`.
+- **Integration remains open:** PR #208 must call this reservation RPC for generated SKUs before B-57 save. The current GET preflight only checks existing SKUs and does not reserve them.
+
+## B-69 — Persist variant name provenance (implemented on test project; SQL verified)
+
+- Added `product_variants.variant_name_source` with `generated`, `manual`, and `legacy` values.
+- Historical rows are set to `legacy` because their original provenance cannot be reconstructed safely; the test project had 43 existing variants. New rows default to `generated`.
+- A database trigger compares the stored name with the canonical color/size/model-code generated name whenever name or its source dimensions change. A matching/empty name is `generated`; a differing name is `manual`.
+- SQL acceptance passed for manual insert, generated-name update, and subsequent manual edit. All fixture writes rolled back.
+- Migration on test project `mgtkjmkaydqrugvhplci`: `cat02_variant_name_source`.
+- PR #208 was updated to select and parse `variant_name_source`, preserving a persisted manual name across reload. Its fresh CI and end-to-end B-57 integration remain required.
