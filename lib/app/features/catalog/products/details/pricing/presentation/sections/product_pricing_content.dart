@@ -146,7 +146,6 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
               ProductPricingHeader(
                 state: state,
                 onPriceListChanged: context.read<ProductPricingCubit>().selectPriceList,
-                onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
                 onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
                     ? () => PricingPriceCardsPrintAction.show(
                           context,
