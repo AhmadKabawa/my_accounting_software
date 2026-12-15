@@ -38,9 +38,9 @@ Future<void> showPricingRuleEditor(
   final targetNames = rule?.targets
       .where((target) => target.targetType == initialTargetType)
       .map((target) => target.targetName)
-      .toList() ?? ['Product #$productId'];
+      .toList() ?? [''];
   final fields = CrudEditorFields(initialValues: {
-    'name': duplicate ? '${rule?.name ?? ''} (Copy)' : rule?.name ?? '',
+    'name': duplicate ? '${rule?.name ?? ''}${PricingRulesKeys.copySuffix.tr(context: context)}' : rule?.name ?? '',
     'code': duplicate ? '' : rule?.code ?? '',
     'priority': (rule?.priority ?? 0).toString(),
     'percentage': (rule?.lines.firstOrNull?.percentage ?? 30).toString(),
@@ -131,7 +131,10 @@ Future<void> showPricingRuleEditor(
                         targetId: id,
                         targetName: index < names.length && names[index].isNotEmpty
                             ? names[index]
-                            : '${targetType} #$id',
+                            : PricingRulesKeys.unknownTarget.tr(
+                                context: dialogContext,
+                                namedArgs: {'type': targetType, 'id': id.toString()},
+                              ),
                       ),
                   ];
             await cubit.save(PricingRuleDraft(
