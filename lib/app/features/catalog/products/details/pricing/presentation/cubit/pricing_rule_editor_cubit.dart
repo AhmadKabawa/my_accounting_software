@@ -24,6 +24,7 @@ class PricingRuleEditorCubit extends BaseCubit<PricingRuleEditorState, CrudEdito
       emitEffect(CrudEditorFailure(switch (validation) {
         PricingRuleValidationError.nameRequired => PricingRulesKeys.nameRequired,
         PricingRuleValidationError.lineRequired => PricingRulesKeys.lineRequired,
+        PricingRuleValidationError.duplicatePriceList => PricingRulesKeys.duplicatePriceList,
         PricingRuleValidationError.targetRequired => PricingRulesKeys.targetRequired,
         PricingRuleValidationError.percentageInvalid => PricingRulesKeys.percentageInvalid,
         PricingRuleValidationError.dateInvalid => PricingRulesKeys.dateInvalid,
