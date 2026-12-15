@@ -91,6 +91,24 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
     final modelCode = productRows.isEmpty ? '' : productRows.first['model_code']?.toString() ?? '';
     final productTypeId = productRows.isEmpty ? null : _asInt(productRows.first['product_type_id']);
 
+    var requiresVariantOptionValues = false;
+    if (productTypeId != null) {
+      final optionSetsResult = await _rows(
+        VariantsEndpoints.productTypeOptionSets,
+        {
+          'select': 'option_set_id',
+          'product_type_id': 'eq.$productTypeId',
+          'is_required': 'eq.true',
+          'limit': '1',
+        },
+      );
+      final optionSetsFailure =
+          _failure<VariantOptionsRecord, List<Map<String, dynamic>>>(optionSetsResult);
+      if (optionSetsFailure != null) return optionSetsFailure;
+      requiresVariantOptionValues =
+          (optionSetsResult as ApiSuccess<List<Map<String, dynamic>>>).data.isNotEmpty;
+    }
+
     final colorsResult = await _rows(
       VariantsEndpoints.productColors,
       {
@@ -162,6 +180,7 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
     return ApiSuccess(VariantOptionsRecord(
       modelCode: modelCode,
       productTypeId: productTypeId,
+      requiresVariantOptionValues: requiresVariantOptionValues,
       colors: colors,
       sizes: sizes,
     ));
