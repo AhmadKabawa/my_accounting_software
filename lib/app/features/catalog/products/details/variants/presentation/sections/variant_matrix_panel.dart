@@ -24,6 +24,7 @@ class VariantMatrixPanel extends StatefulWidget {
     required this.enabled,
     required this.onUnitChanged,
     required this.onSelectionChanged,
+    this.onPreflightSelection,
   });
 
   final int productId;
@@ -37,6 +38,8 @@ class VariantMatrixPanel extends StatefulWidget {
   final ValueChanged<int?> onUnitChanged;
   final ValueChanged<List<({String? colorKey, int? sizeId, String sku})>>
       onSelectionChanged;
+  final Future<bool> Function(List<({String? colorKey, int? sizeId, String sku})>)?
+      onPreflightSelection;
 
   @override
   State<VariantMatrixPanel> createState() => _VariantMatrixPanelState();
@@ -49,6 +52,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
     final selectedColors = widget.colors.map((color) => color.key).toSet();
     final selectedSizes = widget.sizes.map((size) => size.id).toSet();
     var selectedUnitId = widget.selectedUnitId;
+    ProductVariantsKeys? localError;
 
     await showAppFormDialog<bool>(
       context,
@@ -75,8 +79,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
             requireDirtyToSave: false,
             saveEnabled: canGenerate,
             onSave: () async {
-              widget.onUnitChanged(selectedUnitId);
-              widget.onSelectionChanged([
+              final selection = [
                 for (final suggestion in suggestions)
                   (
                     colorKey: suggestion.color?.key,
@@ -85,12 +88,32 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
                         ? suggestion.existing!.sku
                         : '',
                   ),
-              ]);
+              ];
+              final preflight = widget.onPreflightSelection;
+              if (preflight != null) {
+                final accepted = await preflight(selection);
+                if (!accepted) {
+                  setDialogState(() {
+                    localError = ProductVariantsKeys.skuPreflightFailed;
+                  });
+                  return;
+                }
+              } else {
+                widget.onSelectionChanged(selection);
+              }
+              widget.onUnitChanged(selectedUnitId);
               Navigator.of(dialogContext).pop(true);
             },
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (localError != null) ...[
+                  InlineBanner(
+                    messageKey: localError!,
+                    variant: InlineBannerVariant.error,
+                  ),
+                  SizedBox(height: context.ui.spacing.xs),
+                ],
                 AppText(
                   ProductVariantsKeys.selectedColors,
                   type: AppTextType.labelMedium,
