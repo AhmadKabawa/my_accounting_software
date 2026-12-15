@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_dialog.dart';
@@ -27,6 +27,7 @@ Future<void> showPricingRuleEditor(
     'priority': (rule?.priority ?? 0).toString(),
     'percentage': (rule?.lines.firstOrNull?.percentage ?? 30).toString(),
     'notes': rule?.notes ?? '',
+    'targetId': (rule?.targets.firstWhereOrNull((target) => target.targetType == 'product')?.targetId ?? productId).toString(),
   });
   var forced = rule?.isForced ?? false;
   var validFrom = rule?.validFrom;
@@ -36,10 +37,6 @@ Future<void> showPricingRuleEditor(
   final selectedLists = <int>{
     ...?rule?.lines.map((line) => line.priceListId),
     if (rule == null && priceLists.isNotEmpty) priceLists.first.id,
-  };
-  final selectedTargetIds = <int>{
-    ...?rule?.targets.where((target) => target.targetType == 'product').map((target) => target.targetId),
-    if (rule == null) productId,
   };
   final selectedTargetNames = <int, String>{
     for (final target in rule?.targets ?? const <PricingRuleTarget>[])
@@ -81,7 +78,8 @@ Future<void> showPricingRuleEditor(
             final targets = globalRule
                 ? const <PricingRuleTarget>[]
                 : [
-                    for (final id in selectedTargetIds)
+                    ...?rule?.targets.where((target) => target.targetType != 'product'),
+                    if (int.tryParse(fields['targetId'].text.trim()) case final id? when id > 0)
                       PricingRuleTarget(
                         targetType: 'product',
                         targetId: id,
@@ -120,20 +118,31 @@ Future<void> showPricingRuleEditor(
                 enabled: !forced,
                 keyboardType: TextInputType.number,
               ),
-              AppTextField(controller: fields['percentage'], labelKey: PricingRulesKeys.percent),
+              AppTextField(controller: fields['percentage'], labelKey: PricingRulesKeys.percentage),
               AppTextField(controller: fields['notes'], labelKey: PricingRulesKeys.notes, maxLines: 2),
               AppDatePickerField(
-                label: PricingRulesKeys.validity,
+                label: PricingRulesKeys.validFrom,
                 value: validFrom,
                 onChanged: (value) => setDialogState(() => validFrom = value),
                 clearable: true,
               ),
               AppDatePickerField(
-                label: PricingRulesKeys.validity,
+                label: PricingRulesKeys.validTo,
                 value: validTo,
                 firstDate: validFrom,
                 onChanged: (value) => setDialogState(() => validTo = value),
                 clearable: true,
+              ),
+              AppTextField(controller: fields['targetId'], labelKey: PricingRulesKeys.targets, keyboardType: TextInputType.number, enabled: !globalRule),
+              AppChipSelect<String>(
+                multiple: false,
+                options: const [
+                  AppChipOption(value: 'draft', label: 'Draft'),
+                  AppChipOption(value: 'active', label: 'Active'),
+                  AppChipOption(value: 'disabled', label: 'Disabled'),
+                ],
+                selected: {status},
+                onChanged: (values) { if (values.isNotEmpty) setDialogState(() => status = values.first); },
               ),
               AppSwitch(
                 value: globalRule,
