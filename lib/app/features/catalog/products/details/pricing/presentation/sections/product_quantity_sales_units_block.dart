@@ -46,6 +46,8 @@ class ProductQuantitySalesUnitsBlock extends StatelessWidget {
       child: BlocBuilder<ProductPricingCubit, ProductPricingState>(
         builder: (context, state) => ProductQuantitySalesUnitsTab(
           controller: controller,
+          tableController: scope.salesUnitsTableController,
+          pendingDraftRows: scope.latestPreviewSlice<VariantsPreviewSlice>()?.values ?? const [],
           state: state,
           canViewInventory: true,
           colorNamesByKey: SalesUnitsVariantLabels.colors(scope),
