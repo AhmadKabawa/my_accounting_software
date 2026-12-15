@@ -58,7 +58,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: controller.viewController,
         builder: (context, _) {
-          if (loading) {
+          if (loading && rows.isEmpty) {
             return SingleChildScrollView(
               controller: controller.scrollController,
               child: Column(
@@ -98,6 +98,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
               rows: rows,
               rowId: (row) => rowKeyFor(row).value,
               mode: safeMode,
+              refreshing: loading,
               gridItemBuilder: gridItemBuilder,
               selectedIds: controller.selectedRowKeys.cast<Object>(),
               showSelection: true,
