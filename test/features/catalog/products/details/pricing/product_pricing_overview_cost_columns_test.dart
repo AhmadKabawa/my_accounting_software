@@ -86,8 +86,8 @@ void main() {
     await pumpOverview(tester, canViewCosts: true);
 
     expect(find.text('متوسط التكلفة'), findsOneWidget);
-    expect(find.text('آخر شراء'), findsOneWidget);
-    expect(find.text('الهامش %'), findsOneWidget);
+    expect(find.text('آخر سعر شراء'), findsOneWidget);
+    expect(find.text('هامش الربح'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -101,8 +101,8 @@ void main() {
     await pumpOverview(tester, canViewCosts: false);
 
     expect(find.text('متوسط التكلفة'), findsNothing);
-    expect(find.text('آخر شراء'), findsNothing);
-    expect(find.text('الهامش %'), findsNothing);
+    expect(find.text('آخر سعر شراء'), findsNothing);
+    expect(find.text('هامش الربح'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
