@@ -35,6 +35,10 @@ Future<void> showPricingRuleEditor(
     'code': duplicate ? '' : rule?.code ?? '',
     'priority': (rule?.priority ?? 0).toString(),
     'notes': rule?.notes ?? '',
+    for (final type in const ['product', 'product_type', 'category', 'brand', 'tag'])
+      'targetIds_$type': '',
+    for (final type in const ['product', 'product_type', 'category', 'brand', 'tag'])
+      'targetNames_$type': '',
   };
   for (final type in initialTargetTypes) {
     final targets = rule?.targets.where((target) => target.targetType == type).toList() ??
