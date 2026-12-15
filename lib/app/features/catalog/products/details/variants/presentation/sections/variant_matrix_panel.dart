@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
 import '../cubit/variant_draft.dart';
 import '../../domain/variant_unit_record.dart';
-import 'variant_matrix_unit_picker.dart';
 import '../localization/variants_keys.dart';
+import 'variant_matrix_unit_picker.dart';
+
 class VariantMatrixPanel extends StatefulWidget {
   const VariantMatrixPanel({
     super.key,
@@ -22,6 +26,7 @@ class VariantMatrixPanel extends StatefulWidget {
     required this.onUnitChanged,
     required this.onSelectionChanged,
   });
+
   final int productId;
   final List<VariantColorOption> colors;
   final List<VariantSizeOption> sizes;
@@ -32,218 +37,247 @@ class VariantMatrixPanel extends StatefulWidget {
   final bool enabled;
   final ValueChanged<int?> onUnitChanged;
   final ValueChanged<List<({String? colorKey, int? sizeId, String sku})>>
-  onSelectionChanged;
+      onSelectionChanged;
+
   @override
   State<VariantMatrixPanel> createState() => _VariantMatrixPanelState();
 }
+
 class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
-  static const _layerId = 'variant_sku';
-  static const _noColorId = '__no_color__';
-  static const _noSizeId = '__no_size__';
+  static const _maxCombinations = 200;
 
-  late MatrixController _controller;
-  bool _initialized = false;
-  bool _handlingChange = false;
+  Future<void> _openGenerator() async {
+    final selectedColors = widget.colors.map((color) => color.key).toSet();
+    final selectedSizes = widget.sizes.map((size) => size.id).toSet();
+    var selectedUnitId = widget.selectedUnitId;
 
-  List<MatrixAxisItem> get _rowAxes => widget.colors.isEmpty
-      ? [MatrixAxisItem(id: _noColorId, label: ProductVariantsKeys.noColor.tr(context: context))]
-      : [for (final color in widget.colors) MatrixAxisItem(id: color.key, label: color.name)];
-
-  List<MatrixAxisItem> get _columnAxes => widget.sizes.isEmpty
-      ? [MatrixAxisItem(id: _noSizeId, label: ProductVariantsKeys.noSize.tr(context: context))]
-      : [for (final size in widget.sizes) MatrixAxisItem(id: size.id.toString(), label: size.name)];
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_initialized) return;
-    _controller = _buildController();
-    _controller.addListener(_onMatrixChanged);
-    _initialized = true;
+    await showAppFormDialog<bool>(
+      context,
+      (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final suggestions = _buildSuggestions(selectedColors, selectedSizes);
+          final overLimit = suggestions.length > _maxCombinations;
+          final canGenerate = suggestions.isNotEmpty && !overLimit;
+          return AppFormDialog(
+            titleKey: ProductVariantsKeys.generateVariantsTitle,
+            subtitleKey: ProductVariantsKeys.generateVariantsDescription,
+            saveLabelKey: ProductVariantsKeys.generateVariants,
+            cancelLabelKey: ProductVariantsKeys.cancelGeneration,
+            isEditing: false,
+            dirty: false,
+            requireDirtyToSave: false,
+            saveEnabled: canGenerate,
+            onSave: () async {
+              widget.onUnitChanged(selectedUnitId);
+              widget.onSelectionChanged([
+                for (final suggestion in suggestions)
+                  (
+                    colorKey: suggestion.color?.key,
+                    sizeId: suggestion.size?.id,
+                    sku: suggestion.existing?.isSkuManual == true
+                        ? suggestion.existing!.sku
+                        : '',
+                  ),
+              ]);
+              Navigator.of(dialogContext).pop(true);
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppText(
+                  ProductVariantsKeys.selectedColors,
+                  type: AppTextType.labelMedium,
+                ),
+                SizedBox(height: context.ui.spacing.xs),
+                if (widget.colors.isEmpty)
+                  const AppText(ProductVariantsKeys.noColors)
+                else
+                  AppChipSelect<String>(
+                    options: [
+                      for (final color in widget.colors)
+                        AppChipOption(value: color.key, label: color.name),
+                    ],
+                    selected: selectedColors,
+                    onChanged: (value) => setDialogState(() {
+                      selectedColors
+                        ..clear()
+                        ..addAll(value);
+                    }),
+                  ),
+                SizedBox(height: context.ui.spacing.md),
+                AppText(
+                  ProductVariantsKeys.selectedSizes,
+                  type: AppTextType.labelMedium,
+                ),
+                SizedBox(height: context.ui.spacing.xs),
+                if (widget.sizes.isEmpty)
+                  const AppText(ProductVariantsKeys.noSizes)
+                else
+                  AppChipSelect<int>(
+                    options: [
+                      for (final size in widget.sizes)
+                        AppChipOption(value: size.id, label: size.name),
+                    ],
+                    selected: selectedSizes,
+                    onChanged: (value) => setDialogState(() {
+                      selectedSizes
+                        ..clear()
+                        ..addAll(value);
+                    }),
+                  ),
+                SizedBox(height: context.ui.spacing.md),
+                VariantMatrixUnitPicker(
+                  units: widget.units,
+                  selectedUnitId: selectedUnitId,
+                  enabled: widget.enabled,
+                  onChanged: (value) =>
+                      setDialogState(() => selectedUnitId = value),
+                ),
+                SizedBox(height: context.ui.spacing.md),
+                AppText.raw(
+                  '\${ProductVariantsKeys.generationCount.tr(context: context)}: \${suggestions.length} / $_maxCombinations',
+                  type: AppTextType.labelMedium,
+                ),
+                if (overLimit) ...[
+                  SizedBox(height: context.ui.spacing.xs),
+                  const InlineBanner(
+                    messageKey: ProductVariantsKeys.generationLimitReached,
+                    variant: InlineBannerVariant.error,
+                  ),
+                ],
+                if (suggestions.isEmpty) ...[
+                  SizedBox(height: context.ui.spacing.xs),
+                  const AppText(ProductVariantsKeys.noSelectedCombinations),
+                ],
+                if (suggestions.isNotEmpty) ...[
+                  SizedBox(height: context.ui.spacing.sm),
+                  AppText(
+                    ProductVariantsKeys.skuPreview,
+                    type: AppTextType.labelMedium,
+                  ),
+                  SizedBox(height: context.ui.spacing.xs),
+                  for (final suggestion in suggestions.take(12))
+                    Padding(
+                      padding: EdgeInsets.only(bottom: context.ui.spacing.xs),
+                      child: AppText.raw(
+                        '\${suggestion.color?.name ?? ProductVariantsKeys.noColor.tr(context: context)} / \${suggestion.size?.name ?? ProductVariantsKeys.noSize.tr(context: context)} — \${suggestion.sku} — \${suggestion.status.tr(context: context)}',
+                        type: AppTextType.bodySmall,
+                      ),
+                    ),
+                  if (suggestions.length > 12)
+                    AppText.raw(
+                      '+\${suggestions.length - 12}',
+                      type: AppTextType.bodySmall,
+                      color: context.ui.theme.colors.onSurfaceVariant,
+                    ),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+      sheetOnTablet: true,
+    );
   }
 
-  @override
-  void didUpdateWidget(covariant VariantMatrixPanel oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!_initialized) return;
-    final axesChanged =
-        oldWidget.colors != widget.colors || oldWidget.sizes != widget.sizes;
-    if (axesChanged) {
-      _controller.removeListener(_onMatrixChanged);
-      _controller.dispose();
-      _controller = _buildController();
-      _controller.addListener(_onMatrixChanged);
-      return;
-    }
-    if (oldWidget.rows != widget.rows) _syncRows();
-  }
+  List<_VariantSuggestion> _buildSuggestions(
+    Set<String> selectedColors,
+    Set<int> selectedSizes,
+  ) {
+    if (widget.colors.isNotEmpty && selectedColors.isEmpty) return const [];
+    if (widget.sizes.isNotEmpty && selectedSizes.isEmpty) return const [];
 
-  void _syncRows() {
-    _handlingChange = true;
-    for (final rowAxis in _controller.rows) {
-      for (final columnAxis in _controller.columns) {
-        final color = _colorFor(rowAxis.id);
-        final sizeId = _sizeFor(columnAxis.id);
-        final key = MatrixCellKey(rowAxis.id, columnAxis.id);
-        final matches = widget.rows.where((row) => _matches(row, color, sizeId));
-        final row = matches.isEmpty ? null : matches.first;
-        final cellState = _controller.stateOf(key);
+    final colors = widget.colors.isEmpty
+        ? <VariantColorOption?>[null]
+        : widget.colors
+            .where((color) => selectedColors.contains(color.key))
+            .map<VariantColorOption?>((color) => color)
+            .toList();
+    final sizes = widget.sizes.isEmpty
+        ? <VariantSizeOption?>[null]
+        : widget.sizes
+            .where((size) => selectedSizes.contains(size.id))
+            .map<VariantSizeOption?>((size) => size)
+            .toList();
 
-        if (row == null) {
-          if (cellState == MatrixCellState.active) {
-            _controller.setDisabled([key], disabled: true);
+    final usedSkus = widget.rows.map((row) => row.sku).toList();
+    final suggestions = <_VariantSuggestion>[];
+    for (final color in colors) {
+      for (final size in sizes) {
+        VariantDraft? existing;
+        for (final row in widget.rows) {
+          final sameColor = color == null
+              ? row.productColorId == null && row.productColorTempId == null
+              : color.id != null
+                  ? row.productColorId == color.id
+                  : row.productColorTempId == color.tempId;
+          if (sameColor && row.sizeId == size?.id) {
+            existing = row;
+            break;
           }
+        }
+        if (existing != null) {
+          suggestions.add(_VariantSuggestion(
+            color: color,
+            size: size,
+            sku: existing.sku,
+            existing: existing,
+            status: existing.isActive
+                ? ProductVariantsKeys.alreadyExists
+                : ProductVariantsKeys.reactivateExisting,
+          ));
           continue;
         }
-
-        if (row.isProtected) {
-          _controller.setCell(_layerId, key, row.sku);
-          _controller.setLocked(key, locked: true);
-        } else {
-          if (cellState == MatrixCellState.disabled) {
-            _controller.setDisabled([key], disabled: false);
-          } else if (cellState == MatrixCellState.locked) {
-            _controller.setLocked(key, locked: false);
-          }
-          _controller.setCell(_layerId, key, row.sku);
-        }
+        final generated = ProductSkuGenerator.generateVariant(
+          productId: widget.productId,
+          modelCode: widget.modelCode,
+          colorCode: color?.skuCode,
+          colorIdentity: color?.id?.toString(),
+          colorOrdinal: color == null ? null : widget.colors.indexOf(color) + 1,
+          sizeCode: size?.code,
+          sizeId: size?.id,
+        );
+        final unique = ProductSkuGenerator.unique(generated, usedSkus);
+        usedSkus.add(unique);
+        suggestions.add(_VariantSuggestion(
+          color: color,
+          size: size,
+          sku: unique,
+          status: ProductVariantsKeys.newVariant,
+        ));
       }
     }
-    _handlingChange = false;
-  }
-
-  MatrixController _buildController() {
-    final rows = _rowAxes;
-    final columns = _columnAxes;
-    final values = <MatrixCellKey, MatrixCellValue>{};
-    final states = <MatrixCellKey, MatrixCellState>{};
-
-    for (final rowAxis in rows) {
-      for (final columnAxis in columns) {
-        final color = _colorFor(rowAxis.id);
-        final sizeId = _sizeFor(columnAxis.id);
-        final matching = widget.rows.where((row) => _matches(row, color, sizeId));
-        final existing = matching.isEmpty ? null : matching.first;
-        final key = MatrixCellKey(rowAxis.id, columnAxis.id);
-        if (existing == null) {
-          states[key] = MatrixCellState.disabled;
-        } else {
-          values[key] = MatrixCellValue(existing.sku, MatrixSource.manual);
-          states[key] = existing.isProtected
-              ? MatrixCellState.locked
-              : MatrixCellState.active;
-        }
-      }
-    }
-
-    return MatrixController(
-      rows: rows,
-      columns: columns,
-      layers: const [
-        MatrixLayer(
-          id: _layerId,
-          labelKey: ProductVariantsKeys.manualSku,
-          kind: MatrixValueKind.text,
-          readOnlyLocked: true,
-        ),
-      ],
-      initialValues: {_layerId: values},
-      initialStates: states,
-    );
-  }
-
-  VariantColorOption? _colorFor(String rowId) {
-    if (rowId == _noColorId) return null;
-    for (final color in widget.colors) {
-      if (color.key == rowId) return color;
-    }
-    return null;
-  }
-
-  int? _sizeFor(String columnId) =>
-      columnId == _noSizeId ? null : int.tryParse(columnId);
-
-  bool _matches(VariantDraft row, VariantColorOption? color, int? sizeId) {
-    final sameColor = color == null
-        ? row.productColorId == null && row.productColorTempId == null
-        : row.productColorId != null
-            ? row.productColorId == color.id
-            : row.productColorTempId == color.tempId;
-    return sameColor && row.sizeId == sizeId;
-  }
-
-  String _generatedSku(String rowId, int? sizeId) {
-    VariantSizeOption? size;
-    for (final option in widget.sizes) {
-      if (option.id == sizeId) {
-        size = option;
-        break;
-      }
-    }
-    final color = _colorFor(rowId);
-    return ProductSkuGenerator.generateVariant(
-      productId: widget.productId,
-      modelCode: widget.modelCode,
-      colorCode: color?.skuCode,
-      colorIdentity: color?.id?.toString() ?? color?.tempId,
-      sizeCode: size?.code,
-      sizeId: size?.id,
-    );
-  }
-
-  void _onMatrixChanged() {
-    if (_handlingChange || !widget.enabled) return;
-    _handlingChange = true;
-    final selections = <({String? colorKey, int? sizeId, String sku})>[];
-
-    for (final key in _controller.activeKeys) {
-      final color = _colorFor(key.rowId);
-      final sizeId = _sizeFor(key.columnId);
-      final matching = widget.rows.where((row) => _matches(row, color, sizeId));
-      if (matching.any((row) => row.isProtected)) continue;
-
-      var sku = _controller.valueOf(_layerId, key).text;
-      if (sku.isEmpty) {
-        sku = _generatedSku(key.rowId, sizeId);
-        _controller.setCell(_layerId, key, sku, source: MatrixSource.auto);
-      }
-      selections.add((colorKey: color?.key, sizeId: sizeId, sku: sku));
-    }
-
-    _handlingChange = false;
-    widget.onSelectionChanged(selections);
-  }
-
-  @override
-  void dispose() {
-    if (_initialized) {
-      _controller.removeListener(_onMatrixChanged);
-      _controller.dispose();
-    }
-    super.dispose();
+    return suggestions;
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_initialized) return const SizedBox.shrink();
     if (!widget.enabled) {
       return const AppText(ProductVariantsKeys.matrixReadOnly);
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        VariantMatrixUnitPicker(
-          units: widget.units,
-          selectedUnitId: widget.selectedUnitId,
-          enabled: widget.enabled,
-          onChanged: widget.onUnitChanged,
-        ),
-        SizedBox(height: context.ui.spacing.md),
-        AppMatrixEditor(
-          controller: _controller,
-          layout: AppMatrixLayout.auto,
-        ),
-      ],
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: AppButton(
+        ProductVariantsKeys.generateVariants,
+        onPressed: _openGenerator,
+        variant: AppButtonVariant.primary,
+      ),
     );
   }
+}
+
+class _VariantSuggestion {
+  const _VariantSuggestion({
+    required this.color,
+    required this.size,
+    required this.sku,
+    required this.status,
+    this.existing,
+  });
+
+  final VariantColorOption? color;
+  final VariantSizeOption? size;
+  final String sku;
+  final VariantDraft? existing;
+  final AppKey status;
 }
