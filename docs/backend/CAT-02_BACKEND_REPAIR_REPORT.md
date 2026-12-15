@@ -102,3 +102,12 @@ The initial option-integrity migration exposed a shared-trigger field-name bug d
 
 - Run #10775 / ID `49597240436` passed Analyze, all five full-test shards, and CI gate for SHA `7c34d52966bef89cb70c08d501031235ce92dd25`.
 - Subsequent commits for B-68/B-69 and client provenance were pushed after that run; a fresh CI run is required. No merge to `vscode` has been made.
+
+
+### Pricing rules one-call detail list (PRICE-1)
+
+- Added `price_list_name` alongside the existing `price_list_code` in `erp.pricing_rule_json`, so the Flutter editor/table receives a human-readable price-list label without a second lookup.
+- Added `public.list_pricing_rule_details`, which reuses the existing permission-checked `list_pricing_rules` filters and returns complete rule, lines, and targets JSON in one RPC. This avoids an N+1 detail request per rule.
+- Acceptance SQL passed on the test project: non-empty JSON array, rule details contain lines and targets arrays, and each price line has `price_list_name`.
+- Migrations: `pricing_rule_json_price_list_name` and `pricing_rule_details_list_rpc`.
+- The client adapter and product target picker are being implemented in the separate Draft PR based on `integration/pricing-ui-cat02-sales-units`; they are not yet merged into `vscode`.
