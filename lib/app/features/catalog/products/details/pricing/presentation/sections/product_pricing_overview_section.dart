@@ -195,13 +195,39 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
                 numeric: true,
                 cellBuilder: (context, row) => _priceCell(context, list, row.variantId),
               ),
-            if (widget.canViewCosts && _view == 'price')
+            if (widget.canViewCosts && _view == 'price') ...[
               DataTableColumn(
                 labelKey: ProductPricingKeys.averageCost,
                 numeric: true,
                 cellBuilder: (context, row) => _ltr(ProductPricingFormatters.formatLookupMoney(
                   context, row.averageCost, state.baseCurrency,
                 )),
+              ),
+              DataTableColumn(
+                labelKey: ProductPricingKeys.lastPurchaseCost,
+                numeric: true,
+                cellBuilder: (context, row) => _ltr(ProductPricingFormatters.formatLookupMoney(
+                  context, row.lastPurchaseCost, state.baseCurrency,
+                )),
+              ),
+              DataTableColumn(
+                labelKey: ProductPricingKeys.margin,
+                numeric: true,
+                cellBuilder: (context, row) => _ltr(
+                  ProductPricingFormatters.formatMargin(context, row.profitMargin),
+                ),
+              ),
+            ],
+            if (_view == 'price')
+              DataTableColumn(
+                labelKey: ProductPricingKeys.status,
+                cellBuilder: (context, row) => AppBadge(
+                  label: row.isActive
+                      ? ProductPricingKeys.active.tr(context: context)
+                      : ProductPricingKeys.inactive.tr(context: context),
+                  tone: row.isActive ? AppBadgeTone.success : AppBadgeTone.neutral,
+                  size: AppBadgeSize.small,
+                ),
               ),
           ],
           rows: rows,
