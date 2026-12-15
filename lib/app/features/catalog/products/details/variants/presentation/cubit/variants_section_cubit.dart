@@ -50,7 +50,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   List<VariantDraft> _baseline = const [];
   List<VariantDraft>? _submittedRows;
   int _nextTempId = 0;
-  Set<String> _preflightSkus = const {};
+  Map<String, String> _reservedSkusBySelection = {};
 
   bool canEditVariantName(String rowKey) {
     final row = _findRow(rowKey);
@@ -342,36 +342,74 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     return true;
   }
 
-  /// Checks the generated SKU batch against the globally unique SKU index
-  /// before adding variants. Lookup failure is fail-closed and can be retried.
+  /// Atomically reserves generated SKU candidates before applying a matrix.
+  /// A failed reservation leaves the draft untouched and can be retried.
   Future<bool> preflightAndSyncMatrixSelection(
     List<({String? colorKey, int? sizeId, String sku})> selections,
   ) async {
     if (_scope.readOnly || state.status != VariantsLoadStatus.ready ||
         state.requiresVariantOptionValues) return false;
+
     final candidates = <String>[];
+    final reservationKeys = <String>[];
+    final seenKeys = <String>{};
     for (final selection in selections) {
       if (selection.sku.trim().isNotEmpty) continue;
-      final colors = state.colors.where((item) => item.key == selection.colorKey);
-      final color = colors.isEmpty ? null : colors.first;
-      final generated = _generateSku(color, _sizeFor(selection.sizeId));
-      candidates.add(generated);
+      final key = _selectionKey(selection.colorKey, selection.sizeId);
+      if (!seenKeys.add(key)) continue;
+
+      final colorMatches = state.colors.where((item) => item.key == selection.colorKey);
+      final color = colorMatches.isEmpty ? null : colorMatches.first;
+      if (selection.colorKey == null ? state.colors.isNotEmpty : color == null) {
+        continue;
+      }
+      if (selection.sizeId == null
+          ? state.sizes.isNotEmpty
+          : !state.sizes.any((item) => item.id == selection.sizeId)) {
+        continue;
+      }
+      if (_hasCombination(color, selection.sizeId)) continue;
+
+      candidates.add(_generateSku(color, _sizeFor(selection.sizeId)));
+      reservationKeys.add(key);
     }
+
     if (candidates.isEmpty) {
+      _reservedSkusBySelection.clear();
       syncMatrixSelection(selections);
       return true;
     }
-    final result = await _repository.findExistingSkus(candidates);
+
+    final result = await _repository.reserveVariantSkus(candidates);
     if (isClosed) return false;
     return result.fold(
       (_) => false,
-      (existing) {
-        _preflightSkus = existing.map((sku) => sku.toUpperCase()).toSet();
+      (reserved) {
+        if (reserved.length != reservationKeys.length) return false;
+        _reservedSkusBySelection = Map<String, String>.fromIterables(
+          reservationKeys,
+          reserved,
+        );
         syncMatrixSelection(selections);
-        _preflightSkus = const {};
+        _reservedSkusBySelection.clear();
         return true;
       },
     );
+  }
+
+  String _selectionKey(String? colorKey, int? sizeId) =>
+      '${colorKey ?? 'null'}:${sizeId ?? 'null'}';
+
+  bool _hasCombination(VariantColorOption? color, int? sizeId) {
+    final colorId = color?.id;
+    final colorTempId = colorId == null ? color?.tempId : null;
+    return state.rows.any((row) {
+      final sameColor = colorId != null
+          ? row.productColorId == colorId ||
+              (color?.tempId != null && row.productColorTempId == color?.tempId)
+          : row.productColorId == null && row.productColorTempId == colorTempId;
+      return sameColor && row.sizeId == sizeId;
+    });
   }
 
   /// Reconciles selected axis combinations with the local draft rows.
@@ -423,18 +461,22 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           : state.rows.where(matches).isEmpty ? null : state.rows.where(matches).first;
       final generated = _generateSku(color, _sizeFor(selection.sizeId));
       final enteredSku = selection.sku.trim();
-      final sku = enteredSku.isEmpty
-          ? ProductSkuGenerator.unique(
-              generated,
-              [
-                ...next
+      final reservedSku = _reservedSkusBySelection.remove(
+        _selectionKey(selection.colorKey, selection.sizeId),
+      );
+      final sku = enteredSku.isNotEmpty
+          ? enteredSku
+          : previous?.sku ??
+              reservedSku ??
+              ProductSkuGenerator.unique(
+                generated,
+                next
                     .where((row) => row.key != previous?.key)
                     .map((row) => row.sku),
-                ..._preflightSkus,
-              ],
-            )
-          : enteredSku;
-      final isManual = enteredSku.isNotEmpty && enteredSku != generated;
+              );
+      final isManual = enteredSku.isNotEmpty
+          ? enteredSku != generated
+          : previous?.isSkuManual ?? false;
       if (previous != null) {
         final updated = previous.copyWith(
           sku: sku,
