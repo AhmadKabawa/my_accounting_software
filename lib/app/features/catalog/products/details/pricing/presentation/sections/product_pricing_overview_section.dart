@@ -215,7 +215,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
         ? ProductPricingFormatters.formatBaseCurrencyApproximation(
             context, row.effectivePrice,
             state.baseCurrency ?? currency, null, true,
-            isAlreadyBaseCurrency: currency?.isBase == true || list.currencyId == state.baseCurrency?.id,
+            isAlreadyBaseCurrency: true,
           )
         : ProductPricingFormatters.formatPrice(
             context, row.effectivePrice, list, currency?.decimalPlaces,
