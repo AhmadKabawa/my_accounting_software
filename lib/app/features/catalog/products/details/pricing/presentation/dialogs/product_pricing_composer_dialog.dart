@@ -115,11 +115,11 @@ class _ComposerState extends State<_Composer> {
           final manual = (state.pricesByPriceList[_listId] ?? const [])
               .where((row) => ids.contains(row.variantId) && row.manualPrice != null)
               .length;
-          final groups = {
-            for (final row in state.variants)
-              if ((_scope == 'color' ? row.colorName : row.sizeName) case final name?)
-                name: name,
-          };
+          final groups = <String, String>{};
+          for (final row in state.variants) {
+            final name = _scope == 'color' ? row.colorName : row.sizeName;
+            if (name != null) groups[name] = name;
+          }
           final gap = SizedBox(height: context.ui.spacing.md);
           return AppFormDialog(
             titleKey: ProductPricingKeys.newPricing,
