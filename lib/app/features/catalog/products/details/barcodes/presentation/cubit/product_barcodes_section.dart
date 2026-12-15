@@ -125,7 +125,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     if (!_hasVariant(variantId) || normalized.isEmpty) return false;
     if (!BarcodeFormat.hasValidCheckDigit(
       normalized,
-      barcodeType: selectedType,
+      barcodeType: barcodeType ?? BarcodeFormat.detectType(normalized),
     )) {
       markInvalidFactoryDraft(true);
       return false;
