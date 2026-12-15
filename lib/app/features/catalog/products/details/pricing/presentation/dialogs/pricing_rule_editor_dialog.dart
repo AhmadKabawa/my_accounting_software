@@ -12,7 +12,6 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_editor_form.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
@@ -224,7 +223,8 @@ Future<void> showPricingRuleEditor(
     ),
   );
   fields.dispose();
-  if (targetPicker != null) await targetPicker.close();
+  final pickerToClose = targetPicker;
+  if (pickerToClose != null) await pickerToClose.close();
   await cubit.close();
 }
 
