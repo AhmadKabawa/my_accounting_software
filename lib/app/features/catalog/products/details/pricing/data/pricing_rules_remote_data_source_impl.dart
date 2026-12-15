@@ -45,11 +45,12 @@ class PricingRulesRemoteDataSourceImpl implements PricingRulesRemoteDataSource {
   );
 
   @override
-  Future<ApiResult<void>> delete(int id) => _apiClient.post<void>(
-    PricingRulesEndpoints.delete,
-    data: {'p_rule_id': id},
-    fromJson: (_) {},
-  );
+  Future<ApiResult<Map<String, dynamic>>> delete(int id) =>
+      _apiClient.post<Map<String, dynamic>>(
+        PricingRulesEndpoints.delete,
+        data: {'p_rule_id': id},
+        fromJson: (json) => json,
+      );
 
   static Map<String, dynamic> _draftPayload(PricingRuleDraft draft) => {
     if (draft.id != null) 'id': draft.id,
