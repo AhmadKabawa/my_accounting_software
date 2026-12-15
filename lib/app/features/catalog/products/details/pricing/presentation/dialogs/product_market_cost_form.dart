@@ -22,12 +22,14 @@ class _MarketCostFormState extends State<MarketCostForm> {
   final _amount = TextEditingController();
   final _reason = TextEditingController();
   int? _currencyId;
+  int? _initialCurrencyId;
   ProductPricingKeys? _error;
 
   @override
   void initState() {
     super.initState();
     _currencyId = widget.currencies.firstWhere((currency) => currency.isBase, orElse: () => widget.currencies.first).id;
+    _initialCurrencyId = _currencyId;
   }
 
   @override
@@ -67,7 +69,9 @@ class _MarketCostFormState extends State<MarketCostForm> {
     titleKey: ProductPricingKeys.addMarketCost,
     onSave: _save,
     saveEnabled: _amount.text.trim().isNotEmpty && _reason.text.trim().isNotEmpty,
-    dirty: _amount.text.trim().isNotEmpty || _reason.text.trim().isNotEmpty,
+    dirty: _amount.text.trim().isNotEmpty ||
+        _reason.text.trim().isNotEmpty ||
+        _currencyId != _initialCurrencyId,
     errorKey: _error,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

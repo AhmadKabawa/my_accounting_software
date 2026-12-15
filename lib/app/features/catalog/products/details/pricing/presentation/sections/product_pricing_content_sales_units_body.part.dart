@@ -33,23 +33,16 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
     final priceList = state.selectedPriceList;
     final rowActions = priceList == null
         ? null
-        : ProductPricingVariantsSection(
+        : ProductPricingVariantRowActions(
             state: state,
             canManage: canEditPrices,
-            canViewCosts: false,
-            canManageCosts: false,
+            canViewCosts: canViewCosts,
+            canManageCosts: canManageCosts,
             modelPrice: modelPrice,
           );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (state.failure != null) ...[
-          InlineBanner(
-            messageKey: state.failure!.messageKey,
-            variant: InlineBannerVariant.error,
-          ),
-          gap,
-        ],
         if (canManage || canViewCatalog || canManageCosts) ...[
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -96,7 +89,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           state: state,
           canManage: canManage,
           canViewCosts: canViewCosts,
-          showLocalFilters: controller == null,
+          showLocalFilters: false,
           selectedIds: selectedIds,
           onSelectionChanged: controller == null || !selectionMode
               ? null
@@ -109,10 +102,10 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                     ...ids.map((id) => 'id:$id'),
                   });
                 },
-          rowActionsBuilder: rowActions == null || !canEditPrices
+          rowActionsBuilder: rowActions == null || (!canEditPrices && !canManageCosts && !canViewCosts)
               ? null
               : (context, row) =>
-                    rowActions.rowActions(context, row, state.variants),
+                    rowActions.build(context, row, state.variants),
         ),
         gap,
         ProductPricingSuccessBanner(state: state),
@@ -173,43 +166,15 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                   variant: InlineBannerVariant.warning,
                 ),
               ProductPricingRuleOutcomeBanner(state: state),
-              ProductPricingRulesSection(
-                state: state,
-                productId: widget.scope.productId!,
-                canManage: canManage,
-              ),
             ],
           ),
         ),
-        if (canViewCosts)
-          AppCollapsible(
-            header: const AppText(
-              ProductPricingKeys.costsTab,
-              type: AppTextType.titleMedium,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (canManageCosts && state.baseCurrency == null)
-                  const InlineBanner(
-                    messageKey: ProductPricingKeys.noBaseCurrency,
-                    variant: InlineBannerVariant.warning,
-                  ),
-                ProductMarketCostSection(state: state, canManage: canManageCosts),
-                gap,
-                ProductPricingVariantsSection(
-                  state: state,
-                  canManage: false,
-                  canViewCosts: true,
-                  canManageCosts: canManageCosts,
-                  modelPrice: null,
-                  showCostsOnly: true,
-                  salesUnitsController: widget.scope.salesUnitsViewController,
-                  scope: widget.scope,
-                ),
-              ],
-            ),
-          ),
+        ProductPricingRulesManagementSection(
+          productId: widget.scope.productId!,
+          priceLists: state.priceLists,
+          applicableRuleIds: state.applicableRules.map((rule) => rule.ruleId).toSet(),
+          canManage: canManage,
+        ),
       ],
     );
   }

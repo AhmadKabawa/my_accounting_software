@@ -1,6 +1,98 @@
 part of 'product_pricing_overview_section.dart';
 
 extension _OverviewCells on _OverviewState {
+  List<DataTableColumn<ProductVariantPricing>> _columns(
+    BuildContext context,
+    List<ProductPricingPriceList> displayedLists,
+  ) => [
+    DataTableColumn(
+      labelKey: ProductPricingKeys.variants,
+      priority: DataTableColumnPriority.primary,
+      flex: 2,
+      cellBuilder: (context, row) => AppText.raw(
+        '${row.colorName ?? ProductPricingKeys.notAvailable.tr(context: context)} · ${row.sizeName ?? ProductPricingKeys.notAvailable.tr(context: context)}\n${row.sku}',
+      ),
+    ),
+    if (_view == 'data')
+      DataTableColumn(
+        labelKey: ProductPricingKeys.status,
+        cellBuilder: (context, row) => AppText(
+          row.isActive ? ProductPricingKeys.active : ProductPricingKeys.inactive,
+        ),
+      ),
+    if (_view == 'barcode')
+      DataTableColumn(
+        labelKey: ProductPricingKeys.viewBarcode,
+        cellBuilder: (context, row) {
+          final codes = widget.barcodes?[row.variantId];
+          if (widget.barcodes == null) return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
+          return codes == null
+              ? const AppText(ProductPricingKeys.noBarcode)
+              : _ltr(codes.join('\n'));
+        },
+      ),
+    if (_view == 'quantity')
+      DataTableColumn(
+        labelKey: ProductPricingKeys.viewQuantity,
+        numeric: true,
+        cellBuilder: (context, row) => _ltr(row.quantityOnHand ?? ProductPricingKeys.notAvailable.tr(context: context)),
+      ),
+    for (final list in _view == 'price' ? displayedLists : const <ProductPricingPriceList>[])
+      DataTableColumn(
+        labelKey: ProductPricingKeys.price,
+        labelText: '${list.name} (${list.currencyCode})',
+        numeric: true,
+        cellBuilder: (context, row) => _priceCell(context, list, row.variantId),
+      ),
+    if (widget.canViewCosts && _view == 'price') ...[
+      DataTableColumn(
+        labelKey: ProductPricingKeys.averageCost,
+        numeric: true,
+        cellBuilder: (context, row) => _ltr(ProductPricingFormatters.formatLookupMoney(
+          context, row.averageCost, state.baseCurrency,
+        )),
+      ),
+      DataTableColumn(
+        labelKey: ProductPricingKeys.lastPurchaseCost,
+        numeric: true,
+        cellBuilder: (context, row) => _ltr(ProductPricingFormatters.formatLookupMoney(
+          context, row.lastPurchaseCost, state.baseCurrency,
+        )),
+      ),
+      DataTableColumn(
+        labelKey: ProductPricingKeys.margin,
+        numeric: true,
+        cellBuilder: (context, row) {
+          final margin = ProductPricingFormatters.calculateMarginPercent(
+            sellingPrice: row.effectivePrice,
+            costInBaseCurrency: row.averageCost ?? row.lastPurchaseCost,
+            priceIsBaseCurrency: state.showBaseCurrencyPrices ||
+                (state.selectedPriceList != null && state.baseCurrency != null &&
+                    state.selectedPriceList!.currencyId == state.baseCurrency!.id),
+            exchangeRate: state.exchangeRate,
+            rateIsPriceToBase: state.exchangeRateIsPriceToBase,
+          );
+          return _ltr(
+            margin == null
+                ? ProductPricingKeys.marginUnavailable.tr(context: context)
+                : ProductPricingFormatters.formatMargin(context, margin),
+          );
+        },
+      ),
+    ],
+    if (_view == 'price')
+      DataTableColumn(
+        labelKey: ProductPricingKeys.status,
+        cellBuilder: (context, row) => AppBadge(
+          label: row.isActive
+              ? ProductPricingKeys.active
+              : ProductPricingKeys.inactive,
+          tone: row.isActive ? AppBadgeTone.success : AppBadgeTone.neutral,
+          size: AppBadgeSize.small,
+        ),
+      ),
+  ];
+
   Widget _ltr(String text) => Directionality(
     textDirection: TextDirection.ltr,
     child: AppText.raw(text),

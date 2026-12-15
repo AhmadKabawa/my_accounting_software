@@ -8,7 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_chip_selec
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
@@ -63,6 +63,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
   final _search = TextEditingController();
   String _filter = 'all';
   String _view = 'price';
+  bool _showAllLists = false;
 
   ProductPricingState get state => widget.state;
 
@@ -97,14 +98,36 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
   Widget build(BuildContext context) {
     final cubit = context.read<ProductPricingCubit>();
     final rows = state.variants.where(_matches).toList();
+    final selectedList = state.selectedPriceList ?? state.priceLists.firstOrNull;
+    final displayedLists = _showAllLists
+        ? state.priceLists
+        : selectedList == null
+            ? const <ProductPricingPriceList>[]
+            : [selectedList];
     final gap = SizedBox(height: context.ui.spacing.sm);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.showLocalFilters) ...[
-          const AppText(
-            ProductPricingKeys.overview,
-            type: AppTextType.titleMedium,
+        const AppText(
+          ProductPricingKeys.overview,
+          type: AppTextType.titleMedium,
+        ),
+        gap,
+        if (_view == 'price' && state.priceLists.length > 1) ...[
+          AppChipSelect<String>(
+            multiple: false,
+            options: [
+              AppChipOption(
+                value: 'selected',
+                label: ProductPricingKeys.selectedListView.tr(context: context),
+              ),
+              AppChipOption(
+                value: 'all',
+                label: ProductPricingKeys.allListsView.tr(context: context),
+              ),
+            ],
+            selected: {_showAllLists ? 'all' : 'selected'},
+            onChanged: (values) => setState(() => _showAllLists = values.contains('all')),
           ),
           gap,
         ],
@@ -154,56 +177,15 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
         ),
         gap,
         ],
+        if (state.failure != null) ...[
+          InlineBanner(
+            messageKey: state.failure!.messageKey,
+            variant: InlineBannerVariant.error,
+          ),
+          gap,
+        ],
         AppDataView<ProductVariantPricing>(
-          columns: [
-            DataTableColumn(
-              labelKey: ProductPricingKeys.variants,
-              priority: DataTableColumnPriority.primary,
-              flex: 2,
-              cellBuilder: (context, row) => AppText.raw(
-                '${row.colorName ?? ProductPricingKeys.notAvailable.tr(context: context)} · ${row.sizeName ?? ProductPricingKeys.notAvailable.tr(context: context)}\n${row.sku}',
-              ),
-            ),
-            if (_view == 'data')
-              DataTableColumn(
-                labelKey: ProductPricingKeys.status,
-                cellBuilder: (context, row) => AppText(
-                  row.isActive ? ProductPricingKeys.active : ProductPricingKeys.inactive,
-                ),
-              ),
-            if (_view == 'barcode')
-              DataTableColumn(
-                labelKey: ProductPricingKeys.viewBarcode,
-                cellBuilder: (context, row) {
-                  final codes = widget.barcodes?[row.variantId];
-                  if (widget.barcodes == null) return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
-                  return codes == null
-                      ? const AppText(ProductPricingKeys.noBarcode)
-                      : _ltr(codes.join('\n'));
-                },
-              ),
-            if (_view == 'quantity')
-              DataTableColumn(
-                labelKey: ProductPricingKeys.viewQuantity,
-                numeric: true,
-                cellBuilder: (context, row) => _ltr(row.quantityOnHand ?? ProductPricingKeys.notAvailable.tr(context: context)),
-              ),
-            for (final list in _view == 'price' ? state.priceLists : const <ProductPricingPriceList>[])
-              DataTableColumn(
-                labelKey: ProductPricingKeys.price,
-                labelText: '${list.name} (${list.currencyCode})',
-                numeric: true,
-                cellBuilder: (context, row) => _priceCell(context, list, row.variantId),
-              ),
-            if (widget.canViewCosts && _view == 'price')
-              DataTableColumn(
-                labelKey: ProductPricingKeys.averageCost,
-                numeric: true,
-                cellBuilder: (context, row) => _ltr(ProductPricingFormatters.formatLookupMoney(
-                  context, row.averageCost, state.baseCurrency,
-                )),
-              ),
-          ],
+          columns: _columns(context, displayedLists),
           rows: rows,
           rowId: (row) => row.variantId,
           loading: state.loading,

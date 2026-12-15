@@ -112,6 +112,33 @@ class ProductPricingFormatters {
     }
   }
 
+  /// Calculates margin after converting the selling price into base currency.
+  /// A missing/invalid cost, non-positive selling price or unavailable FX rate
+  /// yields null instead of a misleading zero or division by zero.
+  static String? calculateMarginPercent({
+    required String? sellingPrice,
+    required String? costInBaseCurrency,
+    required bool priceIsBaseCurrency,
+    String? exchangeRate,
+    bool rateIsPriceToBase = true,
+  }) {
+    final price = sellingPrice == null ? null : tryDecimal(sellingPrice);
+    final cost = costInBaseCurrency == null ? null : tryDecimal(costInBaseCurrency);
+    if (price == null || cost == null || price <= Decimal.zero) return null;
+    Decimal basePrice = price;
+    if (!priceIsBaseCurrency) {
+      final rate = exchangeRate == null ? null : tryDecimal(exchangeRate);
+      if (rate == null || rate <= Decimal.zero) return null;
+      basePrice = rateIsPriceToBase
+          ? price * rate
+          : (price / rate).toDecimal(scaleOnInfinitePrecision: 18);
+    }
+    if (basePrice <= Decimal.zero) return null;
+    final ratio = ((basePrice - cost) / basePrice)
+        .toDecimal(scaleOnInfinitePrecision: 18);
+    return (ratio * percentageBase).toString();
+  }
+
   /// Formats percentage values consistently for RTL layouts and keeps the
   /// numeric run isolated in LTR with one decimal place.
   static String formatMargin(BuildContext context, String? value) {

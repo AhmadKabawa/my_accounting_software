@@ -7,10 +7,13 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_price_filters.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 
 class ProductPricingVariantsBulkActions extends StatelessWidget {
   const ProductPricingVariantsBulkActions({
@@ -35,7 +38,29 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
   final ProductDetailsScope? scope;
 
   @override
-  Widget build(BuildContext context) => BulkActionBar(
+  Widget build(BuildContext context) {
+    final missingSelectedIds = allRows
+        .where((row) => selectedIds.contains(row.variantId) && SalesUnitsPriceFilters.hasNoPrice(row))
+        .map((row) => row.variantId)
+        .toList(growable: false);
+    final baseCurrency = state.baseCurrency;
+    final eligibleCurrencyIds = <int>{if (baseCurrency != null) baseCurrency.id};
+    if (baseCurrency != null) {
+      final now = DateTime.now().toUtc();
+      for (final rate in state.approvedExchangeRates) {
+        if (rate.rateDate.toUtc().isAfter(now)) continue;
+        if (rate.fromCurrencyId == baseCurrency.id) {
+          eligibleCurrencyIds.add(rate.toCurrencyId);
+        }
+        if (rate.toCurrencyId == baseCurrency.id) {
+          eligibleCurrencyIds.add(rate.fromCurrencyId);
+        }
+      }
+    }
+    final marketCostCurrencies = state.currenciesById.values
+        .where((currency) => eligibleCurrencyIds.contains(currency.id))
+        .toList(growable: false);
+    return BulkActionBar(
     selectedCount: selectedIds.length,
     hiddenSelectedCount: (controller?.state.selectedRowKeys ??
             selectedIds.map((id) => 'id:$id').toSet())
@@ -85,6 +110,23 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
           ),
         ),
       if (scope?.readOnly != true) ...[
+        if (missingSelectedIds.isNotEmpty)
+          BulkAction(
+            labelKey: SalesUnitsKeys.completePrices,
+            icon: AppIcons.sale,
+            permission: const Permission('pricing.manage'),
+            onRun: () => ProductPricingDialogs.editPrice(
+              context,
+              missingSelectedIds,
+              allRows,
+              list,
+              state.currencyDecimalPlaces,
+              state.currencyRoundingMethod,
+              state.currencyRoundingIncrement,
+              state.exchangeRate,
+              state.exchangeRateIsPriceToBase,
+            ),
+          ),
         BulkAction(
           labelKey: ProductPricingKeys.setSelectedPrice,
           icon: AppIcons.edit,
@@ -111,8 +153,20 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
             allRows,
           ),
         ),
+        if (state.marketCostAvailable && marketCostCurrencies.isNotEmpty)
+          BulkAction(
+            labelKey: SalesUnitsKeys.addMarketCost,
+            icon: AppIcons.cash,
+            permission: const Permission('costs.manage'),
+            onRun: () => ProductMarketCostDialog.add(
+              context,
+              selectedIds.toList(),
+              marketCostCurrencies,
+            ),
+          ),
       ],
     ],
-  );
+    );
+  }
 
 }

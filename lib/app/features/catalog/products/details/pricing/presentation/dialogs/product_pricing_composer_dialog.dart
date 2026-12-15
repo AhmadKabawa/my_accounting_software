@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -33,6 +34,9 @@ class _ComposerState extends State<_Composer> {
   int? _currencyId;
   String _scope = 'all';
   String? _group;
+  int? _initialListId;
+  int? _initialCurrencyId;
+  String _initialScope = 'all';
 
   @override
   void initState() {
@@ -41,6 +45,9 @@ class _ComposerState extends State<_Composer> {
     _listId = state.selectedPriceList?.id;
     _currencyId = state.baseCurrency?.id;
     if (state.selectedVariantIds.isNotEmpty) _scope = 'selected';
+    _initialListId = _listId;
+    _initialCurrencyId = _currencyId;
+    _initialScope = _scope;
   }
 
   @override
@@ -108,18 +115,22 @@ class _ComposerState extends State<_Composer> {
           final manual = (state.pricesByPriceList[_listId] ?? const [])
               .where((row) => ids.contains(row.variantId) && row.manualPrice != null)
               .length;
-          final groups = {
-            for (final row in state.variants)
-              if ((_scope == 'color' ? row.colorName : row.sizeName) case final name?)
-                name: name,
-          };
+          final groups = <String, String>{};
+          for (final row in state.variants) {
+            final name = _scope == 'color' ? row.colorName : row.sizeName;
+            if (name != null) groups[name] = name;
+          }
           final gap = SizedBox(height: context.ui.spacing.md);
           return AppFormDialog(
             titleKey: ProductPricingKeys.newPricing,
             onSave: _save,
             saveEnabled: _valid(state),
             busy: state.saving,
-            dirty: _amount.text.isNotEmpty || _currencyId != state.baseCurrency?.id,
+            dirty: _amount.text.trim().isNotEmpty ||
+                _listId != _initialListId ||
+                _currencyId != _initialCurrencyId ||
+                _scope != _initialScope ||
+                _group != null,
             errorKey: state.failure?.messageKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -143,20 +154,21 @@ class _ComposerState extends State<_Composer> {
                   const AppText(ProductPricingKeys.fixedNonBaseWarning),
                 ],
                 gap,
-                _choice<String>(
-                  ProductPricingKeys.variants,
-                  {
-                    'all': label(ProductPricingKeys.marketCostScopeAll),
+                AppText(ProductPricingKeys.pricingScope),
+                AppChipSelect<String>(
+                  multiple: false,
+                  selected: {_scope},
+                  options: [
+                    AppChipOption(value: 'all', label: label(ProductPricingKeys.marketCostScopeAll)),
                     if (state.selectedVariantIds.isNotEmpty)
-                      'selected': label(ProductPricingKeys.marketCostScopeSelected),
-                    'color': label(ProductPricingKeys.marketCostScopeColor),
-                    'size': label(ProductPricingKeys.marketCostScopeSize),
-                  },
-                  _scope,
-                  (value) {
-                    _scope = value;
+                      AppChipOption(value: 'selected', label: label(ProductPricingKeys.marketCostScopeSelected)),
+                    AppChipOption(value: 'color', label: label(ProductPricingKeys.marketCostScopeColor)),
+                    AppChipOption(value: 'size', label: label(ProductPricingKeys.marketCostScopeSize)),
+                  ],
+                  onChanged: (values) => setState(() {
+                    if (values.isNotEmpty) _scope = values.first;
                     _group = null;
-                  },
+                  }),
                 ),
                 if (_scope == 'color' || _scope == 'size') ...[
                   gap,

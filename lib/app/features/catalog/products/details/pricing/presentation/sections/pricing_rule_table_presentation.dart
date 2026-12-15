@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/pricing_rule_table_helpers.dart';
+
+List<DataTableColumn<PricingRule>> buildPricingRuleTableColumns({
+  required int productId,
+  required Set<int> applicableRuleIds,
+}) => [
+  DataTableColumn(
+    labelKey: PricingRulesKeys.ruleName,
+    priority: DataTableColumnPriority.primary,
+    flex: 2,
+    cellBuilder: (context, rule) => Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: context.ui.spacing.xs,
+      runSpacing: context.ui.spacing.xs,
+      children: [
+        if (rule.isSystem) const AppIcon(AppIcons.lock),
+        AppText.raw(rule.name, maxLines: 2),
+        if (pricingRuleAppliesToProduct(rule, productId, applicableRuleIds))
+          const AppBadge(
+            label: PricingRulesKeys.applies,
+            tone: AppBadgeTone.success,
+            size: AppBadgeSize.small,
+          ),
+      ],
+    ),
+  ),
+  DataTableColumn(
+    labelKey: PricingRulesKeys.lists,
+    flex: 2,
+    cellBuilder: (context, rule) => Wrap(
+      spacing: context.ui.spacing.xs,
+      runSpacing: context.ui.spacing.xs,
+      children: [
+        for (final line in rule.lines)
+          AppBadge(
+            label: PricingRulesKeys.listChip,
+            labelArgs: {
+              'name': line.priceListName,
+              'percentage': line.percentage.toString(),
+            },
+            size: AppBadgeSize.small,
+          ),
+      ],
+    ),
+  ),
+  DataTableColumn(
+    labelKey: PricingRulesKeys.targets,
+    cellBuilder: (context, rule) => AppText.raw(
+      pricingRuleTargetSummary(context, rule),
+      maxLines: 2,
+    ),
+  ),
+  DataTableColumn(
+    labelKey: PricingRulesKeys.priority,
+    cellBuilder: (context, rule) => rule.isForced
+        ? const AppBadge(
+            label: PricingRulesKeys.priorityMandatory,
+            tone: AppBadgeTone.warning,
+          )
+        : AppText.raw(rule.priority.toString()),
+  ),
+  DataTableColumn(
+    labelKey: PricingRulesKeys.status,
+    cellBuilder: (context, rule) => AppBadge(
+      label: pricingRuleStatusKey(rule.status),
+      tone: rule.status == 'active' ? AppBadgeTone.success : AppBadgeTone.neutral,
+    ),
+  ),
+  DataTableColumn(
+    labelKey: PricingRulesKeys.validity,
+    cellBuilder: (context, rule) => AppText.raw(pricingRuleValidityText(context, rule)),
+  ),
+];
+
+Widget buildPricingRuleCardContent(
+  BuildContext context,
+  PricingRule rule, {
+  required int productId,
+  required Set<int> applicableRuleIds,
+}) {
+  final gap = context.ui.spacing.sm;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          if (rule.isSystem) const AppIcon(AppIcons.lock),
+          AppText.raw(rule.name, maxLines: 2),
+          if (pricingRuleAppliesToProduct(rule, productId, applicableRuleIds))
+            const AppBadge(label: PricingRulesKeys.applies, tone: AppBadgeTone.success),
+        ],
+      ),
+      SizedBox(height: gap),
+      Wrap(
+        spacing: context.ui.spacing.xs,
+        runSpacing: context.ui.spacing.xs,
+        children: [
+          for (final line in rule.lines)
+            AppBadge(
+              label: PricingRulesKeys.listChip,
+              labelArgs: {
+                'name': line.priceListName,
+                'percentage': line.percentage.toString(),
+              },
+              size: AppBadgeSize.small,
+            ),
+          if (rule.isForced)
+            const AppBadge(
+              label: PricingRulesKeys.priorityMandatory,
+              tone: AppBadgeTone.warning,
+            )
+          else
+            AppBadge(label: PricingRulesKeys.priorityNumber, labelArgs: {'value': rule.priority.toString()}),
+          AppBadge(
+            label: pricingRuleStatusKey(rule.status),
+            tone: rule.status == 'active' ? AppBadgeTone.success : AppBadgeTone.neutral,
+          ),
+        ],
+      ),
+      SizedBox(height: gap),
+      AppText.raw(pricingRuleTargetSummary(context, rule), maxLines: 2),
+      SizedBox(height: gap),
+      AppText.raw(pricingRuleValidityText(context, rule), maxLines: 2),
+    ],
+  );
+}
+
+AppKey pricingRuleStatusKey(String status) => switch (status) {
+  'active' => PricingRulesKeys.active,
+  'disabled' => PricingRulesKeys.disabled,
+  _ => PricingRulesKeys.draft,
+};
+
+String pricingRuleValidityText(BuildContext context, PricingRule rule) =>
+    rule.validFrom == null && rule.validTo == null
+    ? PricingRulesKeys.noDates.tr(context: context)
+    : '${rule.validFrom?.toIso8601String().split('T').first ?? PricingRulesKeys.notAvailable.tr(context: context)} – ${rule.validTo?.toIso8601String().split('T').first ?? PricingRulesKeys.notAvailable.tr(context: context)}';
