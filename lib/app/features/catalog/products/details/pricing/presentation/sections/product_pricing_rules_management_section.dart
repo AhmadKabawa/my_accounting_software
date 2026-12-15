@@ -87,6 +87,11 @@ class _PricingRulesManagementBody extends StatelessWidget {
                         priceLists: priceLists,
                         productId: productId,
                       ),
+                    )
+                  else
+                    Tooltip(
+                      message: PricingRulesKeys.readOnly.tr(context: context),
+                      child: const AppButton(PricingRulesKeys.add, onPressed: null),
                     ),
                 ],
               ),
@@ -175,58 +180,64 @@ class _PricingRulesManagementBody extends StatelessWidget {
                   icon: AppIcons.products,
                   titleKey: PricingRulesKeys.empty,
                 ),
-                rowActionsBuilder: canManage
-                    ? (context, rule) => rule.isSystem
-                        ? const SizedBox.shrink()
-                        : AppRowActions(
-                            primary: [
-                              AppRowAction(
-                                icon: AppIcons.edit,
-                                labelKey: PricingRulesKeys.edit,
-                                onPressed: state.saving ? null : () => showPricingRuleEditor(
-                                  context,
-                                  priceLists: priceLists,
-                                  productId: productId,
-                                  rule: rule,
-                                ),
-                              ),
-                            ],
-                            overflow: [
-                              AppRowAction(
-                                icon: AppIcons.copy,
-                                labelKey: PricingRulesKeys.duplicate,
-                                onPressed: state.saving ? null : () => showPricingRuleEditor(
-                                  context,
-                                  priceLists: priceLists,
-                                  productId: productId,
-                                  rule: rule,
-                                  duplicate: true,
-                                ),
-                              ),
-                              AppRowAction(
-                                icon: rule.status == 'active' ? AppIcons.block : AppIcons.restore,
-                                labelKey: rule.status == 'active' ? PricingRulesKeys.disabled : PricingRulesKeys.active,
-                                onPressed: state.saving ? null : () => cubit.setStatus(
-                                  rule,
-                                  rule.status == 'active' ? 'disabled' : 'active',
-                                ),
-                              ),
-                              AppRowAction(
-                                icon: AppIcons.delete,
-                                labelKey: PricingRulesKeys.delete,
-                                onPressed: state.saving ? null : () async {
-                                  final confirmed = await showConfirmDialog(
-                                    context,
-                                    titleKey: PricingRulesKeys.deleteTitle,
-                                    messageKey: PricingRulesKeys.deleteConfirm,
-                                    confirmLabelKey: PricingRulesKeys.delete,
-                                  );
-                                  if (confirmed && context.mounted) await cubit.delete(rule);
-                                },
-                              ),
-                            ],
-                          )
-                    : null
+                rowActionsBuilder: (context, rule) => rule.isSystem
+                    ? const SizedBox.shrink()
+                    : AppRowActions(
+                        primary: [
+                          AppRowAction(
+                            icon: AppIcons.edit,
+                            labelKey: PricingRulesKeys.edit,
+                            onPressed: canManage && !state.saving
+                                ? () => showPricingRuleEditor(
+                                      context,
+                                      priceLists: priceLists,
+                                      productId: productId,
+                                      rule: rule,
+                                    )
+                                : null,
+                          ),
+                        ],
+                        overflow: [
+                          AppRowAction(
+                            icon: AppIcons.copy,
+                            labelKey: PricingRulesKeys.duplicate,
+                            onPressed: canManage && !state.saving
+                                ? () => showPricingRuleEditor(
+                                      context,
+                                      priceLists: priceLists,
+                                      productId: productId,
+                                      rule: rule,
+                                      duplicate: true,
+                                    )
+                                : null,
+                          ),
+                          AppRowAction(
+                            icon: rule.status == 'active' ? AppIcons.block : AppIcons.restore,
+                            labelKey: rule.status == 'active' ? PricingRulesKeys.disabled : PricingRulesKeys.active,
+                            onPressed: canManage && !state.saving
+                                ? () => cubit.setStatus(
+                                      rule,
+                                      rule.status == 'active' ? 'disabled' : 'active',
+                                    )
+                                : null,
+                          ),
+                          AppRowAction(
+                            icon: AppIcons.delete,
+                            labelKey: PricingRulesKeys.delete,
+                            onPressed: canManage && !state.saving
+                                ? () async {
+                                    final confirmed = await showConfirmDialog(
+                                      context,
+                                      titleKey: PricingRulesKeys.deleteTitle,
+                                      messageKey: PricingRulesKeys.deleteConfirm,
+                                      confirmLabelKey: PricingRulesKeys.delete,
+                                    );
+                                    if (confirmed && context.mounted) await cubit.delete(rule);
+                                  }
+                                : null,
+                          ),
+                        ],
+                      )
               ),
             ],
           ),
