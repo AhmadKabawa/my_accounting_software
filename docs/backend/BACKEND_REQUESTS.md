@@ -713,3 +713,10 @@
 - `public.list_pricing_rule_details(status, price_list_id, search, limit, offset)` returns the complete rule, lines, and targets payload in one request. It reuses the existing `list_pricing_rules` permission/filter contract and requires `pricing.manage` or `costs.view`.
 - Acceptance passed for the JSON array shape and complete line/target payload. Migrations: `pricing_rule_json_price_list_name`, `pricing_rule_details_list_rpc`.
 - The real Flutter repository adapter is being implemented separately on `fix/pricing-rules-real-api`; not yet merged to `vscode`.
+
+## Security hardening follow-up (B-68 / PRICE-1)
+
+- Public `reserve_variant_skus` and `list_pricing_rule_details` are now `SECURITY INVOKER` PostgREST wrappers.
+- Privileged counter mutation and permission-checked rule serialization are isolated in private `erp` SECURITY DEFINER helpers with fixed empty search paths and explicit authenticated-user/permission checks.
+- Verified anon EXECUTE denied, authenticated EXECUTE granted, both public wrappers `prosecdef=false`, and SQL acceptance passed. Existing project-wide advisor findings are not represented as fixed by this change.
+- Migration: `private_security_definer_pricing_and_sku_helpers`.
