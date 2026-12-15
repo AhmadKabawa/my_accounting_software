@@ -63,7 +63,12 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
       );
     }
     return _pricingBody(
-      context, visibleState, canManage, canViewCosts, canManageCosts,
+      context,
+      visibleState,
+      canManage,
+      canViewCatalog,
+      canViewCosts,
+      canManageCosts,
     );
   }
 
@@ -71,6 +76,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
     BuildContext context,
     ProductPricingState state,
     bool canManage,
+    bool canViewCatalog,
     bool canViewCosts,
     bool canManageCosts,
   ) {
