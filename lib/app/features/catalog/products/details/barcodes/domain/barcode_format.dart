@@ -25,15 +25,16 @@ abstract final class BarcodeFormat {
   static String normalize(String value) =>
       value.replaceAll(RegExp(r'[\r\n\t]'), '').trim();
 
-  /// Detects valid fixed-length GTINs first. UPC-E remains an explicit override
-  /// because its eight digits are ambiguous with EAN-8.
+  /// Suggests a GTIN symbology by fixed length. Check-digit validity is
+  /// evaluated separately so an invalid GTIN is not silently treated as CODE128.
+  /// UPC-E remains an explicit override because its eight digits are ambiguous.
   static String detectType(String value) {
     final text = normalize(value);
     if (_digits.hasMatch(text)) {
-      if (text.length == 14 && _hasGtinCheckDigit(text)) return itf14;
-      if (text.length == 13 && _hasGtinCheckDigit(text)) return ean13;
-      if (text.length == 12 && _hasGtinCheckDigit(text)) return upc;
-      if (text.length == 8 && _hasGtinCheckDigit(text)) return ean8;
+      if (text.length == 14) return itf14;
+      if (text.length == 13) return ean13;
+      if (text.length == 12) return upc;
+      if (text.length == 8) return ean8;
     }
     if (text.isNotEmpty &&
         text.length <= 100 &&
@@ -48,13 +49,6 @@ abstract final class BarcodeFormat {
   static bool hasValidCheckDigit(String value, {String? barcodeType}) {
     final text = normalize(value);
     if (text.isEmpty) return false;
-    if (barcodeType != upce &&
-        _digits.hasMatch(text) &&
-        const {8, 12, 13, 14}.contains(text.length) &&
-        !_hasGtinCheckDigit(text)) {
-      return false;
-    }
-
     final type = barcodeType ?? detectType(text);
     if (type == code128) return _code128.hasMatch(text);
     if (type == code39) {
