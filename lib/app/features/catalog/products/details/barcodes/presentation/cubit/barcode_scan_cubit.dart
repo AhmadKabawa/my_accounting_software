@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/barcode_owner.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_scan_keys.dart';
 
 enum BarcodeScanMode { search, add }
 
@@ -224,7 +225,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
     while (!isClosed && _pendingScans.isNotEmpty) {
       final value = _pendingScans.removeFirst();
       if (state.mode == BarcodeScanMode.add) {
-        _assign(value);
+        await _assign(value);
         continue;
       }
 
@@ -265,7 +266,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
     return '';
   }
 
-  void _assign(String value) {
+  Future<void> _assign(String value) async {
     if (!_canManage) {
       emit(state.copyWith(outcome: const BarcodeScanReadOnly()));
       return;
@@ -286,17 +287,24 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
       return;
     }
     final hadInvalidFactoryDraft = _section.hasInvalidFactoryDraft;
-    final added = _section.addFactoryBarcode(
+    final added = await _section.addFactoryBarcodeWithPreflight(
       variantId: variantId,
       barcode: normalized,
       barcodeType: type,
-      isPrimary: true,
     );
-    if (hadInvalidFactoryDraft) {
+    if (isClosed) return;
+    if (hadInvalidFactoryDraft && added) {
       _section.markInvalidFactoryDraft(true);
     }
     if (!added) {
-      emit(state.copyWith(outcome: const BarcodeDuplicate()));
+      final owner = _section.lastDuplicateOwner;
+      emit(state.copyWith(
+        outcome: _section.lastLookupFailed
+            ? const BarcodeScanFailed(BarcodeScanKeys.scanFailed)
+            : owner != null
+                ? BarcodeFoundElsewhere(owner)
+                : const BarcodeDuplicate(),
+      ));
       return;
     }
     final next = _nextWithoutPrimary();
