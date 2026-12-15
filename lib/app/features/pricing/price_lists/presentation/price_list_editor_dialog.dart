@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/domain/price_list.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_form_cubit.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 class PriceListEditorDialog extends StatefulWidget {
