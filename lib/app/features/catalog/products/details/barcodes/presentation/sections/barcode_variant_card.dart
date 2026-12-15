@@ -101,6 +101,8 @@ class BarcodeVariantCard extends StatelessWidget {
 
   Future<void> _openFactoryDialog(BuildContext context) async {
     var localError = errorKey;
+    var selectedType = barcodeType;
+    var manualType = isManualType;
     await showAppFormDialog<void>(
       context,
       (dialogContext) => StatefulBuilder(
@@ -117,7 +119,7 @@ class BarcodeVariantCard extends StatelessWidget {
               setDialogState(() => localError = ProductBarcodesKeys.invalidBarcode);
               return;
             }
-            if (!BarcodeFormat.hasValidCheckDigit(value, barcodeType: barcodeType)) {
+            if (!BarcodeFormat.hasValidCheckDigit(value, barcodeType: selectedType)) {
               setDialogState(() => localError = ProductBarcodesKeys.invalidCheckDigit);
               return;
             }
@@ -149,7 +151,7 @@ class BarcodeVariantCard extends StatelessWidget {
                     localError = normalized.isNotEmpty &&
                             !BarcodeFormat.hasValidCheckDigit(
                               normalized,
-                              barcodeType: barcodeType,
+                              barcodeType: selectedType,
                             )
                         ? ProductBarcodesKeys.invalidCheckDigit
                         : null;
@@ -163,7 +165,7 @@ class BarcodeVariantCard extends StatelessWidget {
                 anchorBuilder: (context, toggle, open) => Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    AppText.raw(barcodeType, type: AppTextType.labelMedium),
+                    AppText.raw(selectedType, type: AppTextType.labelMedium),
                     AppIconButton(
                       AppIcons.expand,
                       tooltipKey: ProductBarcodesKeys.manualTypeOverride,
@@ -187,7 +189,7 @@ class BarcodeVariantCard extends StatelessWidget {
                           localError = normalized.isNotEmpty &&
                                   !BarcodeFormat.hasValidCheckDigit(
                                     normalized,
-                                    barcodeType: type,
+                                    barcodeType: selectedType,
                                   )
                               ? ProductBarcodesKeys.invalidCheckDigit
                               : null;
@@ -198,7 +200,7 @@ class BarcodeVariantCard extends StatelessWidget {
               ),
               SizedBox(height: context.ui.spacing.xs),
               AppText(
-                isManualType
+                manualType
                     ? ProductBarcodesKeys.manualTypeOverride
                     : ProductBarcodesKeys.detectedTypeLabel,
                 type: AppTextType.bodySmall,
