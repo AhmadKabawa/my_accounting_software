@@ -14,6 +14,7 @@ enum ProductPricingKeys implements AppKey {
   listPriceValue(ar: '{list}: {amount} {currency} · {source}', en: '{list}: {amount} {currency} · {source}'),
   noListPrice(ar: '{list}: بلا سعر', en: '{list}: No price'),
   currency(ar: 'العملة', en: 'Currency'),
+  baseCurrency(ar: 'العملة الأساسية', en: 'Base currency'),
   fixedNonBaseWarning(ar: 'سعر ثابت بعملة غير أساسية: يتغير هامش ربحه مع سعر الصرف', en: 'Fixed price in a non-base currency: its profit margin changes with the exchange rate.'),
   originalPriceValue(ar: 'المبلغ الأصلي: {amount} {currency}', en: 'Original amount: {amount} {currency}'),
   pricingDetailUnavailable(ar: 'تعذر تحميل تفاصيل العملة الأصلية لبعض الأسعار؛ الأسعار الفعلية ما زالت متاحة.', en: 'Original-currency details could not be loaded for some prices; effective prices remain available.'),
