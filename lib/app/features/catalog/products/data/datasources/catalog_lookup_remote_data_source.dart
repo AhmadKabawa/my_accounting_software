@@ -66,7 +66,7 @@ class CatalogLookupRemoteDataSourceImpl
       throw ArgumentError.value(
         kind,
         'kind',
-        'Only brands and categories are server-paged',
+        'Products, brands and categories are server-paged',
       );
     }
     final search = query.search.trim();
