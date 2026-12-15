@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_bulk_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -44,6 +45,12 @@ class ProductPricingContent extends StatefulWidget {
 }
 
 class _ProductPricingContentState extends State<ProductPricingContent> {
+  @override
+  void dispose() {
+    widget.scope.salesUnitsPrimaryActions.remove(SalesUnitsTab.price);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final access = sl<AccessCubit>();
