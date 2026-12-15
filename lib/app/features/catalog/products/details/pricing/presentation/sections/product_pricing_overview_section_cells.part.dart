@@ -10,7 +10,7 @@ extension _OverviewCells on _OverviewState {
       priority: DataTableColumnPriority.primary,
       flex: 2,
       cellBuilder: (context, row) => AppText.raw(
-        '${row.colorName ?? ProductPricingKeys.notAvailable.tr(context: context)} · ${row.sizeName ?? ProductPricingKeys.notAvailable.tr(context: context)}\\n${row.sku}',
+        '${row.colorName ?? ProductPricingKeys.notAvailable.tr(context: context)} · ${row.sizeName ?? ProductPricingKeys.notAvailable.tr(context: context)}\n${row.sku}',
       ),
     ),
     if (_view == 'data')
@@ -28,7 +28,7 @@ extension _OverviewCells on _OverviewState {
           if (widget.barcodes == null) return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
           return codes == null
               ? const AppText(ProductPricingKeys.noBarcode)
-              : _ltr(codes.join('\\n'));
+              : _ltr(codes.join('\n'));
         },
       ),
     if (_view == 'quantity')
