@@ -97,10 +97,12 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
   ) {
     final viewState = controller.state;
     final query = viewState.query;
-    if (_search.text != query.search) _search.value = TextEditingValue(
-      text: query.search,
-      selection: TextSelection.collapsed(offset: query.search.length),
-    );
+    if (_search.text != query.search) {
+      _search.value = TextEditingValue(
+        text: query.search,
+        selection: TextSelection.collapsed(offset: query.search.length),
+      );
+    }
     final canViewCosts = sl<AccessCubit>().can(const Permission('costs.view'));
     final canManagePricing = sl<AccessCubit>().can(
       const Permission('pricing.manage'),
