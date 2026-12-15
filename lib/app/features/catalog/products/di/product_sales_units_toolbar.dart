@@ -49,7 +49,10 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final productId = widget.scope.productId;
-    if (productId == null || !widget.scope.canManage || _variants != null) {
+    if (productId == null ||
+        !widget.scope.canManage ||
+        widget.scope.readOnly ||
+        _variants != null) {
       return;
     }
     _variants = widget.scope.ensure(ProductSectionKey.variants, () {
