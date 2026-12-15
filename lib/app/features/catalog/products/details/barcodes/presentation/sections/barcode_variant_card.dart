@@ -187,8 +187,10 @@ class BarcodeVariantCard extends StatelessWidget {
                   for (final type in barcodeTypes)
                     AppDropdownItem.raw(
                       label: type,
-                      selected: type == barcodeType,
+                      selected: type == selectedType,
                       onPressed: () {
+                        selectedType = type;
+                        manualType = true;
                         onBarcodeTypeChanged(type);
                         setDialogState(() {
                           final normalized = BarcodeFormat.normalize(controller.text);
