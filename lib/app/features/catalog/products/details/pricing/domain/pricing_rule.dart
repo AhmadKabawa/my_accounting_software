@@ -77,7 +77,7 @@ class PricingRule extends Equatable {
     this.validFrom,
     this.validTo,
     this.notes,
-    this.lines = const [],
+    List<PricingRuleLine> lines = const [],
     List<PricingRuleTarget> targets = const [],
   }) : lines = List.unmodifiable(lines),
        targets = List.unmodifiable(targets);
