@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_fields.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_editor_form.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
@@ -12,6 +14,10 @@ void main() {
     tester.view.physicalSize = const Size(900, 1100);
     addTearDown(tester.view.reset);
 
+    final categoryPicker = LookupPickerCubit.fromItems(
+      kind: LookupFieldSpecs.category.kind,
+      items: const [],
+    );
     final fields = CrudEditorFields(initialValues: {
       'name': '',
       'code': '',
@@ -57,10 +63,10 @@ void main() {
               onValidToChanged: (_) {},
               globalRule: false,
               onGlobalChanged: (_) {},
-              targetTypes: const {'product'},
+              targetTypes: const {'product', 'category'},
               onTargetTypesChanged: (_) {},
-              targetPickers: const {},
-              targetSpecs: const {},
+              targetPickers: {'category': categoryPicker},
+              targetSpecs: {'category': LookupFieldSpecs.category},
               methodByList: {1: 'markup', 2: 'margin'},
               costBasisByList: {1: 'last_purchase', 2: 'average'},
               setDialogState: (callback) => callback(),
@@ -72,6 +78,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الاسم'), findsOneWidget);
+    expect(find.text('فئة'), findsOneWidget);
+    expect(find.text('منتج'), findsOneWidget);
     expect(find.text('مفرق'), findsOneWidget);
     expect(find.text('جملة'), findsOneWidget);
     expect(find.text('النسبة %'), findsNWidgets(2));
@@ -79,5 +87,6 @@ void main() {
     expect(find.text('تأكيد تطبيق القاعدة على كل المنتجات'), findsOneWidget);
     expect(tester.takeException(), isNull);
     fields.dispose();
+    await categoryPicker.close();
   });
 }
