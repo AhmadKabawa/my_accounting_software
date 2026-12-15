@@ -7,6 +7,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_identity_column.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_tab_spec.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variant_draft.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
@@ -14,6 +16,29 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sales_units/product_color_rename_cell.dart';
 
 abstract final class VariantsBarcodeQuantityColumnSets {
+
+  static SalesUnitsTabSpec<SalesUnitsTableRow<VariantDraft>> variantsSpec({
+    required VariantsSectionCubit cubit,
+    required VariantsSectionState state,
+    required bool matrixAvailable,
+    required bool canManage,
+  }) =>
+      SalesUnitsTabSpec(
+        tab: SalesUnitsTab.variants,
+        titleKey: SalesUnitsKeys.tabVariants,
+        columns: variants(cubit: cubit, state: state),
+        viewModeControl: matrixAvailable
+            ? const SalesUnitsControlState.enabled()
+            : const SalesUnitsControlState.disabled(SalesUnitsKeys.matrixUnavailable),
+        generateControl: matrixAvailable && canManage
+            ? const SalesUnitsControlState.enabled()
+            : const SalesUnitsControlState.disabled(SalesUnitsKeys.matrixUnavailable),
+        primaryActionControl: canManage
+            ? const SalesUnitsControlState.enabled()
+            : const SalesUnitsControlState.disabled(SalesUnitsKeys.controlUnavailable),
+        primaryActionLabelKey: SalesUnitsKeys.addNewVariant,
+      );
+
   static SalesUnitsColumnSet<SalesUnitsTableRow<VariantDraft>> variants({
     required VariantsSectionCubit cubit,
     required VariantsSectionState state,
@@ -67,6 +92,22 @@ abstract final class VariantsBarcodeQuantityColumnSets {
         ],
       );
 
+
+  static SalesUnitsTabSpec<SalesUnitsTableRow<ProductBarcodeVariant>> barcodeSpec({
+    required bool canManage,
+  }) =>
+      SalesUnitsTabSpec(
+        tab: SalesUnitsTab.barcode,
+        titleKey: SalesUnitsKeys.tabBarcode,
+        columns: barcode(),
+        viewModeControl: const SalesUnitsControlState.disabled(SalesUnitsKeys.controlUnavailable),
+        generateControl: const SalesUnitsControlState.disabled(SalesUnitsKeys.controlUnavailable),
+        primaryActionControl: canManage
+            ? const SalesUnitsControlState.enabled()
+            : const SalesUnitsControlState.disabled(SalesUnitsKeys.controlUnavailable),
+        primaryActionLabelKey: SalesUnitsKeys.generateInternalBarcode,
+      );
+
   static SalesUnitsColumnSet<SalesUnitsTableRow<ProductBarcodeVariant>> barcode() =>
       SalesUnitsColumnSet(
         identityColumn: salesUnitsIdentityColumn<ProductBarcodeVariant>(),
@@ -96,6 +137,18 @@ abstract final class VariantsBarcodeQuantityColumnSets {
             ),
           ),
         ],
+      );
+
+
+  static SalesUnitsTabSpec<SalesUnitsTableRow<ProductVariantPricing>> quantitySpec() =>
+      SalesUnitsTabSpec(
+        tab: SalesUnitsTab.quantity,
+        titleKey: SalesUnitsKeys.tabQuantity,
+        columns: quantity(),
+        viewModeControl: const SalesUnitsControlState.enabled(),
+        generateControl: const SalesUnitsControlState.disabled(SalesUnitsKeys.readOnlyTabNotice),
+        primaryActionControl: const SalesUnitsControlState.disabled(SalesUnitsKeys.readOnlyTabNotice),
+        primaryActionLabelKey: SalesUnitsKeys.primaryActionQuantity,
       );
 
   static SalesUnitsColumnSet<SalesUnitsTableRow<ProductVariantPricing>> quantity() =>

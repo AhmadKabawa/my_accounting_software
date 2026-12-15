@@ -28,7 +28,7 @@ class SalesUnitsColumn<T> {
       return editCellBuilder!(context, row);
     }
     final cell = displayCellBuilder(context, row);
-    if (editing && !control.enabled && control.disabledReasonKey != null) {
+    if (!control.enabled && control.disabledReasonKey != null) {
       return Tooltip(
         message: control.disabledReasonKey!.tr(context: context),
         child: cell,

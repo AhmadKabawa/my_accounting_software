@@ -43,6 +43,8 @@ enum SalesUnitsKeys implements AppKey {
   viewTable(ar: 'جدول', en: 'Table'),
   viewCards(ar: 'بطاقات', en: 'Cards'),
   generateVariants(ar: 'فتح مصفوفة التوليد', en: 'Open generation matrix'),
+  controlUnavailable(ar: 'هذا الإجراء غير متاح في هذا التبويب.', en: 'This action is unavailable in this tab.'),
+  matrixUnavailable(ar: 'لا توجد مصفوفة متاحة حالياً.', en: 'No matrix is currently available.'),
   addVariantFailed(ar: 'تعذر إضافة المتغير. تحقق من اختيار اللون والمقاس وأن التركيبة غير مكررة.', en: 'Could not add the variant. Check the selected color and size and ensure the combination is not duplicated.'),
   primaryActionPrice(ar: 'إكمال الأسعار المحددة', en: 'Complete selected prices'),
   primaryActionBarcode(ar: 'توليد باركود داخلي', en: 'Generate internal barcodes'),

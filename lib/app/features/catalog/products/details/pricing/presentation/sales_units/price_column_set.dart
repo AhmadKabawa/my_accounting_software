@@ -6,7 +6,30 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_identity_column.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_tab_spec.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
+
+
+SalesUnitsTabSpec<SalesUnitsTableRow<ProductVariantPricing>>
+    buildPriceSalesUnitsTabSpec({required bool canManage}) =>
+        SalesUnitsTabSpec(
+          tab: SalesUnitsTab.price,
+          titleKey: SalesUnitsKeys.tabPrice,
+          columns: buildPriceSalesUnitsColumnSet(),
+          viewModeControl: const SalesUnitsControlState.disabled(
+            SalesUnitsKeys.controlUnavailable,
+          ),
+          generateControl: const SalesUnitsControlState.disabled(
+            SalesUnitsKeys.controlUnavailable,
+          ),
+          primaryActionControl: canManage
+              ? const SalesUnitsControlState.enabled()
+              : const SalesUnitsControlState.disabled(
+                  SalesUnitsKeys.controlUnavailable,
+                ),
+          primaryActionLabelKey: SalesUnitsKeys.completePrices,
+        );
 
 /// Temporary read-only price columns for the P1 handoff. Pricing behavior
 /// remains owned by ProductPricingCubit and its existing dialogs/actions.
