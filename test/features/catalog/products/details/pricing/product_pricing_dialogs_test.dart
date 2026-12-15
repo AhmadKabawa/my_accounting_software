@@ -58,7 +58,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppFormDialog), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.byType(TextFormField), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2));
     expect(find.textContaining('1 variants will be updated'), findsOneWidget);
   });
 
