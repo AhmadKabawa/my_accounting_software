@@ -43,7 +43,7 @@ class PricingRulesCubit extends BaseCubit<PricingRulesState, PricingRulesEffect>
     _productId = productId ?? _productId;
     final generation = ++_generation;
     emit(state.copyWith(loading: true, clearFailure: true));
-    final result = await _repository.list(productId: _productId);
+    final result = await _repository.list();
     if (isClosed || generation != _generation) return;
     result.fold(
       (failure) => emit(state.copyWith(loading: false, failure: failure)),
