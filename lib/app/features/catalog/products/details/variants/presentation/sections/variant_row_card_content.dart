@@ -19,6 +19,7 @@ import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
 import 'variant_sku_status_label.dart';
 import 'variant_row_card_attributes.dart';
+import 'product_color_rename_field.dart';
 
 class VariantRowCardContent extends StatelessWidget {
   const VariantRowCardContent({
@@ -31,6 +32,9 @@ class VariantRowCardContent extends StatelessWidget {
     required this.skuController,
     required this.unitsPicker,
     required this.unitName,
+    required this.colorNameController,
+    required this.colorRenameError,
+    required this.onRenameColor,
     required this.savedSkuUnlocked,
     required this.onConfirmSavedSkuEdit,
   });
@@ -43,6 +47,9 @@ class VariantRowCardContent extends StatelessWidget {
   final TextEditingController skuController;
   final LookupPickerCubit unitsPicker;
   final String? unitName;
+  final TextEditingController colorNameController;
+  final AppKey? colorRenameError;
+  final VoidCallback onRenameColor;
   final bool savedSkuUnlocked;
   final VoidCallback onConfirmSavedSkuEdit;
 
@@ -117,6 +124,16 @@ class VariantRowCardContent extends StatelessWidget {
             cubit: cubit,
             identityLocked: identityLocked,
           ),
+          if (row.productColorId != null || row.productColorTempId != null) ...[
+            SizedBox(height: context.ui.spacing.sm),
+            ProductColorRenameField(
+              controller: colorNameController,
+              enabled: !readOnly,
+              savedColor: row.productColorId != null,
+              errorKey: colorRenameError,
+              onSubmitted: onRenameColor,
+            ),
+          ],
           _sectionTitle(context, ProductVariantsKeys.unitSection),
           AppText(
             ProductVariantsKeys.rowUnitDescription,

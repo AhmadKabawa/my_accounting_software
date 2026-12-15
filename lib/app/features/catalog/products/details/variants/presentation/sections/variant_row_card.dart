@@ -9,6 +9,7 @@ import '../cubit/variants_section_cubit.dart';
 import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
 import 'variant_row_card_content.dart';
+import 'product_color_rename_field.dart';
 
 class VariantRowCard extends StatefulWidget {
   const VariantRowCard({
@@ -31,6 +32,8 @@ class VariantRowCard extends StatefulWidget {
 class _VariantRowCardState extends State<VariantRowCard> {
   late final TextEditingController _name;
   late final TextEditingController _sku;
+  late final TextEditingController _colorName;
+  AppKey? _colorRenameError;
   late final LookupPickerCubit _unitsPicker;
   bool _savedSkuUnlocked = false;
 
@@ -44,6 +47,7 @@ class _VariantRowCardState extends State<VariantRowCard> {
     super.initState();
     _name = TextEditingController(text: widget.row.variantName);
     _sku = TextEditingController(text: widget.row.sku);
+    _colorName = TextEditingController(text: _currentColorName() ?? '');
     _unitsPicker = LookupPickerCubit.fromItems(
       kind: CatalogLookupKind.units,
       items: _unitItems(),
@@ -51,6 +55,57 @@ class _VariantRowCardState extends State<VariantRowCard> {
         if (widget.row.unitId != null) widget.row.unitId!,
       },
     );
+  }
+
+  String? _currentColorName() {
+    for (final color in widget.state.colors) {
+      if ((widget.row.productColorId != null &&
+              color.id == widget.row.productColorId) ||
+          (widget.row.productColorTempId != null &&
+              color.tempId == widget.row.productColorTempId)) {
+        return color.name;
+      }
+    }
+    return null;
+  }
+
+  String? _currentColorKey() {
+    for (final color in widget.state.colors) {
+      if ((widget.row.productColorId != null &&
+              color.id == widget.row.productColorId) ||
+          (widget.row.productColorTempId != null &&
+              color.tempId == widget.row.productColorTempId)) {
+        return color.key;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _renameColor() async {
+    final colorKey = _currentColorKey();
+    if (colorKey == null || widget.readOnly) return;
+    final color = widget.state.colors.firstWhere((item) => item.key == colorKey);
+    if (color.id != null) {
+      final count = widget.state.rows.where((row) =>
+        (row.productColorId != null && row.productColorId == color.id) ||
+        (row.productColorTempId != null && row.productColorTempId == color.tempId),
+      ).length;
+      final confirmed = await showConfirmDialog(
+        context,
+        titleKey: ProductVariantsKeys.renameColorConfirmTitle,
+        messageKey: ProductVariantsKeys.renameColorConfirmMessage,
+        messageArgs: {'count': count.toString()},
+        severity: ConfirmDialogSeverity.warning,
+        confirmLabelKey: ProductVariantsKeys.confirmSavedSkuAction,
+      );
+      if (!mounted || !confirmed) return;
+    }
+    final error = widget.cubit.renameColor(colorKey, _colorName.text);
+    if (!mounted) return;
+    setState(() {
+      _colorRenameError = error;
+      if (error == null) _colorName.text = _currentColorName() ?? _colorName.text.trim();
+    });
   }
 
   @override
@@ -62,6 +117,11 @@ class _VariantRowCardState extends State<VariantRowCard> {
     }
     if (oldWidget.row.sku != widget.row.sku && _sku.text != widget.row.sku) {
       _sku.text = widget.row.sku;
+    }
+    final colorName = _currentColorName();
+    if (colorName != null && _colorName.text != colorName) {
+      _colorName.text = colorName;
+      _colorRenameError = null;
     }
     if (oldWidget.state.units != widget.state.units) {
       _unitsPicker.replaceLocalItems(_unitItems());
@@ -106,6 +166,9 @@ class _VariantRowCardState extends State<VariantRowCard> {
     skuController: _sku,
     unitsPicker: _unitsPicker,
     unitName: _unitName(),
+    colorNameController: _colorName,
+    colorRenameError: _colorRenameError,
+    onRenameColor: _renameColor,
     savedSkuUnlocked: _savedSkuUnlocked,
     onConfirmSavedSkuEdit: _confirmSavedSkuEdit,
   );
@@ -114,6 +177,7 @@ class _VariantRowCardState extends State<VariantRowCard> {
   void dispose() {
     _name.dispose();
     _sku.dispose();
+    _colorName.dispose();
     unawaited(_unitsPicker.close());
     super.dispose();
   }
