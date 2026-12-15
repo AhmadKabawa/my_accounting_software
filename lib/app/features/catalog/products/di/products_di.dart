@@ -31,12 +31,12 @@ import 'package:accounting_software/app/features/catalog/products/presentation/c
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
  // [track-a:begin]
- import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_backend_config.dart';
  import 'package:accounting_software/app/features/catalog/products/details/pricing/data/in_memory_pricing_rules_repository.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_backend_config.dart';
  import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
- import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
  import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
- // [track-a:end]
+ import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
+// [track-a:end]
 import 'package:accounting_software/app/features/catalog/products/details/shell/di/shell_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/di/preview_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/di/wizard_di.dart';
