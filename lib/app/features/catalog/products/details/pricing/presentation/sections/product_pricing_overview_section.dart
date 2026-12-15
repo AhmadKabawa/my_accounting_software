@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
@@ -209,15 +210,34 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
       return AppText.raw(ProductPricingFormatters.source(context, row.priceSource));
     }
     final currency = state.currenciesById[list.currencyId];
-    final amount = ProductPricingFormatters.formatPrice(
-      context, row.effectivePrice, list, currency?.decimalPlaces,
-      currency?.roundingMethod, currency?.roundingIncrement,
-    );
+    final isFixedNonBase = row.fixedNonBase;
+    final amount = isFixedNonBase
+        ? ProductPricingFormatters.formatBaseCurrencyApproximation(
+            context, row.effectivePrice,
+            state.baseCurrency ?? currency, null, true,
+            isAlreadyBaseCurrency: currency?.isBase == true || list.currencyId == state.baseCurrency?.id,
+          )
+        : ProductPricingFormatters.formatPrice(
+            context, row.effectivePrice, list, currency?.decimalPlaces,
+            currency?.roundingMethod, currency?.roundingIncrement,
+          );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         _ltr(amount),
+        if (isFixedNonBase) ...[
+          const AppBadge(label: ProductPricingKeys.fixedNonBaseWarning, tone: AppBadgeTone.warning, size: AppBadgeSize.small),
+          AppText.raw(ProductPricingKeys.originalPriceValue.tr(
+            context: context,
+            namedArgs: {
+              'amount': row.originalAmount ?? ProductPricingKeys.notAvailable.tr(context: context),
+              'currency': row.originalCurrencyId == null
+                  ? ProductPricingKeys.notAvailable.tr(context: context)
+                  : state.currenciesById[row.originalCurrencyId]?.code ?? row.originalCurrencyId.toString(),
+            },
+          )),
+        ],
         AppText.raw(
           ProductPricingFormatters.source(context, row.priceSource),
           type: AppTextType.labelSmall,
