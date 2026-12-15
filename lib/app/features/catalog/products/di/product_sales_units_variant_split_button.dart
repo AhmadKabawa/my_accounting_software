@@ -95,6 +95,7 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
         AppMenuEntry(
           label: SalesUnitsKeys.generateInternalBarcode,
           icon: AppIcons.check,
+          onSelected: () {},
           onSelectedAsync: () => _generateInternalForSelected(context),
           enabled: scope.salesUnitsViewController?.state.selectedRowKeys
                   .any((key) => key.startsWith('id:')) ??
