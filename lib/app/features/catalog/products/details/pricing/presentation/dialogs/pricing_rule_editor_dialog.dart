@@ -60,7 +60,11 @@ Future<void> showPricingRuleEditor(
   var globalRule = rule?.targets.isEmpty ?? false;
   var targetTypes = List<String>.of(initialTargetTypes);
   final targetPickers = <String, LookupPickerCubit>{};
-  PricingRuleTargetPickerFactory.sync(targetTypes, targetPickers);
+  PricingRuleTargetPickerFactory.sync(
+    targetTypes,
+    targetPickers,
+    selectedIdsByType: _selectedTargetIdsByType(fields, targetTypes),
+  );
   final selectedLists = <int>{
     ...?rule?.lines.map((line) => line.priceListId),
     if (rule == null && priceLists.isNotEmpty) priceLists.first.id,
@@ -114,7 +118,11 @@ Future<void> showPricingRuleEditor(
               targetTypes
                 ..clear()
                 ..addAll(initialTargetTypes);
-              PricingRuleTargetPickerFactory.sync(targetTypes, targetPickers);
+              PricingRuleTargetPickerFactory.sync(
+                targetTypes,
+                targetPickers,
+                selectedIdsByType: _selectedTargetIdsByType(fields, targetTypes),
+              );
               selectedLists
                 ..clear()
                 ..addAll(initialSelectedLists);
@@ -187,7 +195,11 @@ Future<void> showPricingRuleEditor(
                 targetTypes
                   ..clear()
                   ..addAll(values);
-                PricingRuleTargetPickerFactory.sync(targetTypes, targetPickers);
+                PricingRuleTargetPickerFactory.sync(
+                  targetTypes,
+                  targetPickers,
+                  selectedIdsByType: _selectedTargetIdsByType(fields, targetTypes),
+                );
               });
             },
             targetPickers: targetPickers,
@@ -212,3 +224,16 @@ Future<void> showPricingRuleEditor(
   await cubit.close();
 }
 
+
+Map<String, Set<int>> _selectedTargetIdsByType(
+  CrudEditorFields fields,
+  List<String> targetTypes,
+) => {
+  for (final type in targetTypes)
+    type: fields['targetIds_$type'].text
+        .split(',')
+        .map((value) => int.tryParse(value.trim()))
+        .whereType<int>()
+        .where((id) => id > 0)
+        .toSet(),
+};
