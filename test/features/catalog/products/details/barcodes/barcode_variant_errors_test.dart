@@ -67,6 +67,8 @@ void main() {
       ),
     );
 
+    await tester.tap(find.text('Add factory barcode').first);
+    await tester.pumpAndSettle();
     expect(
       find.text('The barcode check digit (last digit) is not valid.'),
       findsOneWidget,
