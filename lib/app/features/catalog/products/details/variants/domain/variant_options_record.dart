@@ -32,14 +32,16 @@ class VariantOptionsRecord extends Equatable {
   VariantOptionsRecord({
     this.modelCode = '',
     this.productTypeId,
+    this.requiresVariantOptionValues = false,
     required List<VariantColorRecord> colors,
     required List<VariantSizeRecord> sizes,
   }) : colors = List.unmodifiable(colors),
        sizes = List.unmodifiable(sizes);
   final String modelCode;
   final int? productTypeId;
+  final bool requiresVariantOptionValues;
   final List<VariantColorRecord> colors;
   final List<VariantSizeRecord> sizes;
   @override
-  List<Object?> get props => [modelCode, productTypeId, colors, sizes];
+  List<Object?> get props => [modelCode, productTypeId, requiresVariantOptionValues, colors, sizes];
 }
