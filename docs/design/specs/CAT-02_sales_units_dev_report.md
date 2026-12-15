@@ -1,0 +1,187 @@
+# CAT-02 — Sales Units development report
+
+## Source and authority
+
+- Target branch: `integration/pricing-ui-cat02-sales-units`.
+- Foundation branch: `cat02/p1-foundation`.
+- The supplied `CAT-02_استكمال_الفحص_الناقص.md` was read in full (299 lines). It is explicitly an engineering inspection supplement, not an implementation specification or decision log.
+- The referenced original report `docs/design/specs/CAT-02_sales_units_dev_report.md` was not present on the target branch at inspection time. Therefore this document records the supplied inspection supplement and the explicit decisions in the current owner prompt. It does not invent the unavailable wording of D1, D3–D8 or P1–P12.
+- `CAT-02_product_details.md` is not used as a decision authority. Existing code and tests may be read only to inventory current behavior.
+
+## Owner decisions carried into this foundation
+
+- D2 (amended): saved product-color names may be renamed. This affects display and print only; saved SKU, barcode, prices, IDs, protection state, size and unit remain unchanged. The former saved-color replacement section is cancelled. Replacing a color with another color remains draft-only through `updateColor`.
+- D9 (new): exactly one `SalesUnitsTable` is the table host for all four data tabs. Rows include saved variants and drafts. Only column definitions, cell values, tab filters and tab operations vary. Selection and identity are fixed structural columns. Header and row geometry remain stable while loading.
+- Cross-tab state to retain: selection, search, color/size/status filters, vertical scroll position and side-panel state.
+- Unsaved drafts remain in all tabs. Draft price and quantity cells are disabled with the save-first reason.
+- Other D1/D3–D8 decisions are not restated because the referenced decision report was not present in the supplied attachment or target-branch path. The current task's explicit requirements are implemented without guessing those missing details.
+
+## Inspection notes (Appendix A)
+
+### 1. Shared toolbar and filters
+
+Files read:
+- `lib/app/features/catalog/products/di/product_sales_units_toolbar.dart`
+- `product_sales_units_toolbar_filters.dart`
+- `product_sales_units_toolbar_support.dart`
+- `details/shared/sales_units/sales_units_view_controller.dart`
+- `details/shared/sales_units/sales_units_query.dart`
+
+Observed:
+1. Toolbar reads active tab, filters, sorts and view mode from `SalesUnitsViewController`.
+2. Existing view modes vary: variants table plus conditional grid; quantity table/cards plus conditional grid; price and barcode have no toolbar view-mode choices.
+3. Existing view-mode switcher is rendered only when more than one mode exists.
+4. Variant primary action is conditionally rendered for variants and catalog-manage permission.
+5. Selection availability varies by tab and permission: variants/barcode catalog management; price pricing/catalog permissions; quantity/summary do not allow selection.
+6. Existing tab filters: variants color/size/status/record state/broken references; price source/issues and permission-gated cost issues; barcode presence/source; quantity in/out of stock.
+7. Query/controller already has `barcodeType` and `setBarcodeTypeFilter`, but the inspected toolbar filter list does not expose barcode type.
+8. Selected row keys are strings; some consumers currently extract only persisted `id:` values.
+
+Potential conflicts recorded in the supplied appendix:
+- Stable disabled toolbar slots differ from the current conditional widget creation.
+- Barcode type filter exists in query state but is not exposed in the inspected filter list.
+- A unified primary action must preserve distinct permissions and domain operations.
+
+### 2. Barcode tab
+
+Files read:
+- `barcodes/presentation/sections/barcodes_block.dart`
+- `barcodes_block_content.dart`
+- `barcodes/presentation/cubit/product_barcodes_section.dart`
+
+Observed:
+1. Barcode section is created through `scope.ensure(ProductSectionKey.barcodes, ...)`.
+2. It loads when opened unless unsaved changes exist.
+3. It observes unsaved variant changes through `VariantsPreviewSlice`.
+4. Sources are `factory` (manual factory barcode) and `internal` (generated internal barcode).
+5. Factory duplicate preflight calls `findOwner()`; local entries and `validate()` also detect duplicate values.
+6. At most one active internal barcode is allowed per variant; bulk internal generation targets rows without a primary barcode; primary/secondary status is distinct.
+7. Add/edit/remove are draft operations saved through `scope.onSave`.
+8. UI has a barcode action bar, bulk action bar, variants list and a separate generate-internal-for-missing-primary action.
+9. Existing barcode selection maps only persisted `id:` keys to selected IDs.
+
+Limits: the appendix did not read every BarcodeDraftActions/BarcodeBulkActionBar/BarcodeVariantsListContent implementation, repository `findOwner()`, or RPC implementation in that pass. No new backend claim is made.
+
+### 3. Price header
+
+Files read:
+- `pricing/presentation/sections/product_pricing_header.dart`
+- `product_pricing_content_sales_units_body.part.dart`
+
+Observed:
+1. Header uses a SearchableDropdown for exactly one price list.
+2. It is not clearable and has no “all lists” option.
+3. Changing selection calls both `cubit.selectPriceList(list)` and `controller.setPriceListFilter(list.id)`.
+4. Bulk price table appears only in selection mode with a selected price list.
+5. Bulk edits require one selected price list.
+6. Price-card printing is a separate header action and has an explicit unsupported state.
+
+Potential conflict: current header, query controller and overview table each have price-list state assumptions. No “all lists” bulk-edit behavior is inferred.
+
+### 4. Price overview table
+
+Files read:
+- `product_pricing_overview_section.dart`
+- `product_pricing_overview_section_cells.part.dart`
+
+Observed:
+1. Reads `ProductPricingState.pricesByPriceList`.
+2. Has local search/filter/view/show-all-lists state.
+3. Supports one price list or all lists through local state.
+4. Unified mode can show price/data/barcode/quantity columns in this table.
+5. Price columns include price lists and permission-gated cost/average-cost/margin; data view shows status; barcode and quantity use passed data/`quantityOnHand`.
+6. Row identity is `variantId`.
+7. When local filters are disabled, selection is external via `selectedIds` and `onSelectionChanged`.
+8. The current table can still display barcode/quantity despite separate tabs existing.
+
+Potential conflicts: multiple price-list state owners; unified table modes overlap with independent tabs; `Set<int>` cannot represent draft rows; current barcode/quantity data model remains `ProductVariantPricing`.
+
+### 5. Pricing Cubit
+
+File read: `pricing/presentation/cubit/product_pricing_cubit.dart`.
+
+Observed:
+1. Holds price lists, variants/prices, per-list prices, currencies, pricing rules/results/alerts, market costs/history and approved exchange rates.
+2. `load()` loads active lists, selects current/default list, then currency and variants.
+3. Uses a generation counter to prevent stale concurrent loads replacing newer results.
+4. State includes `selectedVariantIds`.
+5. Handles immediate price saves, automatic-price restore, market-cost operations and pricing updates.
+6. Price and quantity currently create separate `ProductPricingCubit` instances at their block boundaries.
+
+No assumption is made that the Cubit should be split or shared without lifecycle review.
+
+### 6. Pricing rules section
+
+File read: `pricing/presentation/sections/product_pricing_rules_management_section.dart`.
+
+Observed:
+1. Creates its own `PricingRulesCubit` in a `BlocProvider`.
+2. Loads by product ID.
+3. `applicableOnly` toggles all rules vs applicable rules.
+4. Add opens `showPricingRuleEditor`.
+5. Row actions support edit, copy, status change and delete.
+6. System rules (`isSystem`) do not expose edit.
+7. Applicable IDs come from pricing section.
+8. Rules UI/state are independent from `ProductPricingCubit`.
+
+Preserve system/user distinction and `canManage`; do not merge Cubit ownership by assumption.
+
+### 7. Price matrix
+
+File read: `pricing/presentation/sections/product_pricing_matrix_section.dart`.
+
+Observed:
+1. Matrix derives color/size labels from pricing rows.
+2. Empty names are replaced with `notAvailable`.
+3. Cell keys use color/size text rather than IDs.
+4. Duplicate matches select `matches.first` for initial cell value.
+5. Save resolves all matching rows by color/size text and collects their IDs.
+6. Disabled cells cannot be enabled.
+7. Matrix is currently hidden without management permission, rows or base currency.
+
+Potential conflict: text-key collisions/empty names can merge rows; changing labels affects matrix identity; hiding behavior conflicts with stable disabled slots.
+
+### 8. Quantity tab
+
+Files read:
+- `pricing/presentation/sections/product_quantity_sales_units_block.dart`
+- `pricing/presentation/widgets/product_quantity_sales_units_tab.dart`
+
+Observed:
+1. Uses `ProductPricingCubit`, but the quantity block creates its own instance.
+2. Requires `inventory.view`.
+3. Unsaved product, missing view controller or missing permission results in a message rather than the table.
+4. Quantity is explicitly read-only; there is no inventory mutation/save UI.
+5. Reads `ProductVariantPricing.quantityOnHand`.
+6. Shows quantity matrix and then table/cards.
+7. Search/sort/filters use shared controller query through `SalesUnitsQuantityFilters`.
+8. Shows notice for newly added unsaved variants, but they are not editable stock rows.
+
+Do not introduce inventory mutation as part of this UI foundation.
+
+### 9. Tabs and side panel
+
+Files read:
+- `shell/presentation/widgets/product_details_page_body.dart`
+- `shell/presentation/widgets/product_sales_units_body_layout.dart`
+- `products/di/product_details_blocks_di.dart`
+
+Observed:
+1. Five tabs: summary, variants, price, barcode, quantity.
+2. Shared toolbar is absent from summary.
+3. Variants/price/barcode content is resolved from ProductBlockRegistry; quantity uses its explicit block builder.
+4. Barcode is registered in the salesUnits stage.
+5. Desktop uses `ProductSalesUnitsBodyLayout` with a side panel.
+6. Panel reads `scope.desktopSidePanel`, falling back to preview column.
+7. Current page clears `desktopSidePanel` on tab navigation.
+8. Mobile returns tabs without desktop panel.
+
+Potential conflict: one panel host must preserve tab content and mobile sheet behavior while avoiding the duplicated body layout path.
+
+### 10. Explicit limits from Appendix A
+
+The appendix did not inspect all barcode bulk/edit/error implementations, barcode repository/RPC, all AppDataView/ViewModeSwitcher internals, all ProductPricingCubit consumers, or all tests. It did not run tests or modify code. No conclusion beyond those inspected surfaces is represented as an appendix finding.
+
+## Foundation contracts introduced
+
+See `docs/design/specs/CAT-02_progress/p1.md` for exact paths, extension points, tests and remaining integration work. The initial shared contract layer contains typed row identity, selection scope, control state, tab spec, column set, table controller, table host and side-panel host.

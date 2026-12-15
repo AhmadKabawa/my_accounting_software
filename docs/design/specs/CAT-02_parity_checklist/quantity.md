@@ -1,0 +1,27 @@
+# Quantity tab — no-regression parity checklist
+
+| Existing behavior (source inspection) | Planned shared location | Implemented | Tested |
+|---|---|:---:|:---:|
+| Requires inventory.view | Quantity tab ControlState/permission status | ☐ | ☐ |
+| Read-only quantity; no inventory mutation/save controls | Quantity tab spec disables editing and primary action | ☐ | ☐ |
+| Search by color, size, SKU, barcode | Shared toolbar search | ☐ | ☐ |
+| Color, size and active/inactive filters | Shared filter strip | ☐ | ☐ |
+| In-stock/out-of-stock filter | Quantity filter spec | ☐ | ☐ |
+| Sort color, size, SKU, status and lowest quantity first | Shared sort state; quantity sort spec | ☐ | ☐ |
+| Table/cards/grid modes according to existing supported layout | Stable view-mode slot | ☐ | ☐ |
+| Quantity reads ProductVariantPricing.quantityOnHand | Quantity column set | ☐ | ☐ |
+| Color × size quantity matrix | Quantity content extension slot | ☐ | ☐ |
+| SKU and color/size/unit identity | Fixed identity column | ☐ | ☐ |
+| Notice for newly added unsaved variants | Quantity status slot | ☐ | ☐ |
+| Unsaved product/missing controller states | Quantity status slot | ☐ | ☐ |
+| Permission denied state | Quantity status slot | ☐ | ☐ |
+| Missing/unavailable quantity value remains distinct from zero | Quantity cell display state | ☐ | ☐ |
+| Load failure and retry | Shared table shell + quantity status slot | ☐ | ☐ |
+| Draft rows remain visible; quantity cells disabled until product save | Shared rows + save-first ControlState | ☐ | ☐ |
+| Loading skeleton preserves header/row geometry | Shared SalesUnitsTable loading state | ☐ | ☐ |
+
+## Test inventory
+
+- `quantity_matrix_view_test.dart`, `sales_units_quantity_filters_test.dart`, `sales_units_tab_filters_test.dart`.
+- Quantity permission/loading/failure/empty tests under pricing and sales-units.
+- New tests: disabled draft quantity cell, fixed identity/selection columns, stable toolbar slots.

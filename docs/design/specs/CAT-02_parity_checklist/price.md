@@ -1,0 +1,36 @@
+# Price tab — no-regression parity checklist
+
+| Existing behavior (source inspection) | Planned shared location | Implemented | Tested |
+|---|---|:---:|:---:|
+| Select exactly one price list in header; no clear/all option | Price header slot + shared query priceListId | ☐ | ☐ |
+| Header reflects selected list/currency/base-currency status | Price header slot | ☐ | ☐ |
+| Price-card print action and unsupported notice | Price secondary tools slot | ☐ | ☐ |
+| Search by color, size, SKU, barcode | Shared toolbar search | ☐ | ☐ |
+| Color, size, status, source, issue, list and permission-gated cost filters | Shared filter strip; price spec | ☐ | ☐ |
+| Manual/rule source filters | Price filter spec | ☐ | ☐ |
+| Missing price, below cost, missing cost, no-rate issues | Price filter spec | ☐ | ☐ |
+| Sort color, size, SKU, status, price, margin, cost | Shared sort state; price sort spec | ☐ | ☐ |
+| Table/cards view | Stable view-mode slot | ☐ | ☐ |
+| Overview rows read pricesByPriceList | Price SalesUnitsColumnSet | ☐ | ☐ |
+| Price, cost, average cost, margin and source columns subject to permission | Price-specific columns + ControlState | ☐ | ☐ |
+| Row actions for price and cost values | Price row action/editor slot | ☐ | ☐ |
+| Bulk selection and complete-missing-prices action | Shared selection + price primary action | ☐ | ☐ |
+| Bulk set selected price / clear automatic price | Price bulk-edit slot | ☐ | ☐ |
+| Bulk market-cost entry with eligible currencies | Price bulk-edit slot | ☐ | ☐ |
+| Split-button: print price cards, pricing rules, market-cost history and cost correction | Price secondary tools slot | ☐ | ☐ |
+| Price matrix with currency-aware input and validation | Price matrix extension slot | ☐ | ☐ |
+| Pricing rules add/edit/copy/status/delete; system rules not editable | Existing independent PricingRulesCubit slot | ☐ | ☐ |
+| Applicable-only rules filter | Rules slot | ☐ | ☐ |
+| Rule outcome, alerts and unavailable-data banners | Price status slot | ☐ | ☐ |
+| Price summary and collapsible list tools | Price summary/secondary slot | ☐ | ☐ |
+| Immediate-save notice | Price status/notice slot | ☐ | ☐ |
+| Base-currency price view read-only | Price cell ControlState | ☐ | ☐ |
+| Draft rows visible; price cell disabled until product save | Shared rows + save-first ControlState | ☐ | ☐ |
+| Loading, no list, no permission, failure and retry | Shared table shell + price status slot | ☐ | ☐ |
+
+## Test inventory
+
+- `product_pricing_matrix_section_test.dart`: preserve permission/read-only/empty behavior and the required `SizedBox.shrink` cases.
+- `product_pricing_cubit_test.dart`, overview, row actions, bulk actions, currency, rules and print tests: preserve pricing semantics.
+- `sales_units_price_filters_test.dart`, `sales_units_tab_filters_test.dart`, `product_sales_units_variant_split_button_test.dart`: update only changed toolbar contracts.
+- New tests: draft price disabled state, stable toolbar slots, shared table identity and cross-tab state persistence.
