@@ -115,7 +115,7 @@ class PricingRule extends Equatable {
   );
 
   @override
-  List<Object?> get props => [id, name, code, status, priority, isForced, isSystem, isGlobalConfirmed, validFrom, validTo, notes, lines, targets];
+  List<Object?> get props => [id, name, code, status, priority, isForced, isSystem, validFrom, validTo, notes, lines, targets];
 }
 
 class PricingRuleDraft extends Equatable {
@@ -145,7 +145,7 @@ class PricingRuleDraft extends Equatable {
   final List<PricingRuleTarget> targets;
 
   @override
-  List<Object?> get props => [id, name, code, status, priority, isForced, isSystem, validFrom, validTo, notes, lines, targets];
+  List<Object?> get props => [id, name, code, status, priority, isForced, isSystem, isGlobalConfirmed, validFrom, validTo, notes, lines, targets];
 
   PricingRule toEntity(int id) => PricingRule(
     id: id, name: name.trim(), code: code.trim(), status: status,
