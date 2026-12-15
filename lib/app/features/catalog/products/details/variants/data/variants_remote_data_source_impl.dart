@@ -17,7 +17,7 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
       _api.get<List<ProductVariantRecord>>(
         VariantsEndpoints.productVariants,
         queryParameters: {
-          'select': 'id,product_color_id,size_id,unit_id,variant_name,sku,is_active,is_default',
+          'select': 'id,product_color_id,size_id,unit_id,variant_name,variant_name_source,sku,is_active,is_default',
           'product_id': 'eq.$productId',
           'order': 'id.asc',
         },
@@ -220,6 +220,9 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
       sizeId: _asInt(row['size_id']),
       unitId: _asInt(row['unit_id']),
       variantName: row['variant_name'] as String?,
+      variantNameSource: row['variant_name_source'] is String
+          ? row['variant_name_source'] as String
+          : 'legacy',
       sku: sku,
       isActive: row['is_active'] is bool ? row['is_active'] as bool : true,
       isDefault: row['is_default'] == true,
