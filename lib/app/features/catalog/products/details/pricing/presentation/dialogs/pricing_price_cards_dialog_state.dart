@@ -93,10 +93,10 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
             : widget.state.currenciesById[priced.originalCurrencyId]?.code ?? priced.originalCurrencyId.toString(),
         fixedNonBaseLabel: widget.fixedNonBaseLabel,
         originalPriceLabel: widget.originalPriceLabel,
-        secondFixedNonBase: _withSecondPrice && second.fixedNonBase,
-        secondOriginalAmount: _withSecondPrice ? second.originalAmount : null,
-        secondOriginalCurrencyCode: _withSecondPrice && second.originalCurrencyId != null
-            ? widget.state.currenciesById[second!.originalCurrencyId]?.code ?? second!.originalCurrencyId.toString()
+        secondFixedNonBase: _withSecondPrice && second!.fixedNonBase,
+        secondOriginalAmount: _withSecondPrice ? second!.originalAmount : null,
+        secondOriginalCurrencyCode: _withSecondPrice && second!.originalCurrencyId != null
+            ? widget.state.currenciesById[second.originalCurrencyId]?.code ?? second.originalCurrencyId.toString()
             : null,
       ));
     }
