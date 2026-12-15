@@ -142,6 +142,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('cost viewers can navigate to pricing without mutation actions', (
+    tester,
+  ) async {
+    accessRepository.result = Right(
+      _snapshot(const {Permission('costs.view')}),
+    );
+    await accessCubit.load();
+
+    final scope = createScope(canManage: false, readOnly: true);
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductSalesUnitsVariantSplitButton(
+            scope: scope,
+            variants: null,
+          ),
+        ),
+      ),
+    );
+
+    final splitButton = tester.widget<AppSplitButton>(
+      find.byType(AppSplitButton),
+    );
+    expect(splitButton.onPressed, isNull);
+    expect(
+      splitButton.entries.map((entry) => entry.label).toList(),
+      [SalesUnitsKeys.tabPrice],
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('read-only scope retains permitted pricing navigation only', (
     tester,
   ) async {
