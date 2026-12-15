@@ -15,16 +15,17 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
       final reasons = result.skippedByReason.entries
           .map((entry) => '${entry.value} ${entry.key.tr(context: context)}')
           .join('، ');
-      final message = SalesUnitsKeys.bulkOperationSummary.tr(
-        context: context,
-        namedArgs: {
+      MessageViewWidgets.showMessage(
+        context,
+        messageKey: SalesUnitsKeys.bulkOperationSummary,
+        messageArgs: {
           'executed': result.executedCount.toString(),
           'skipped': result.skippedCount.toString(),
-          'reasons': reasons.isEmpty ? '—' : reasons,
+          'reasons': reasons.isEmpty
+              ? SalesUnitsKeys.noSkipReasons.tr(context: context)
+              : reasons,
         },
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: AppText.raw(message)),
+        type: result.skippedCount > 0 ? MessageType.warning : MessageType.success,
       );
     }
     return Column(

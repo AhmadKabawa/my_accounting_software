@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
@@ -68,6 +68,7 @@ class BarcodeBulkActionBar extends StatelessWidget {
           var executed = 0;
           var skipped = selectedKeys.length - selectedIds.length;
           var skippedForPrimary = 0;
+          var skippedForFailure = 0;
           for (final id in selectedIds) {
             if (section.hasActivePrimary(id)) {
               skipped++;
@@ -76,6 +77,7 @@ class BarcodeBulkActionBar extends StatelessWidget {
               executed++;
             } else {
               skipped++;
+              skippedForFailure++;
             }
           }
           final reasons = [
@@ -83,17 +85,20 @@ class BarcodeBulkActionBar extends StatelessWidget {
               '${selectedKeys.length - selectedIds.length} ${SalesUnitsKeys.bulkSkipDraftRequiresSave.tr(context: context)}',
             if (skippedForPrimary > 0)
               '$skippedForPrimary ${SalesUnitsKeys.bulkSkipHasPrimary.tr(context: context)}',
+            if (skippedForFailure > 0)
+              '$skippedForFailure ${SalesUnitsKeys.bulkSkipOperationFailed.tr(context: context)}',
           ].join('، ');
-          final message = SalesUnitsKeys.bulkOperationSummary.tr(
-            context: context,
-            namedArgs: {
+          MessageViewWidgets.showMessage(
+            context,
+            messageKey: SalesUnitsKeys.bulkOperationSummary,
+            messageArgs: {
               'executed': executed.toString(),
               'skipped': skipped.toString(),
-              'reasons': reasons.isEmpty ? '—' : reasons,
+              'reasons': reasons.isEmpty
+                  ? SalesUnitsKeys.noSkipReasons.tr(context: context)
+                  : reasons,
             },
-          );
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: AppText.raw(message)),
+            type: skipped > 0 ? MessageType.warning : MessageType.success,
           );
         },
       ),

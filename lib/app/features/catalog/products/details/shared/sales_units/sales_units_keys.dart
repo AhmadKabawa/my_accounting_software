@@ -15,6 +15,9 @@ enum SalesUnitsKeys implements AppKey {
   barcodeColumn(ar: 'الباركود', en: 'Barcode'),
   priceSourceColumn(ar: 'مصدر السعر', en: 'Price source'),
   costColumn(ar: 'التكلفة', en: 'Cost'),
+  valueUnavailable(ar: 'غير متاح', en: 'Unavailable'),
+  noSkipReasons(ar: 'لا توجد أسباب تخطٍ إضافية', en: 'No additional skip reasons'),
+  bulkSkipOperationFailed(ar: 'تعذر تنفيذ الإجراء على الصف', en: 'The operation could not be completed for this row'),
 
   draftSaveNotice(
     ar: 'تعديلات المتغيرات والباركود تنتظر زر الحفظ العام أسفل الشاشة.',

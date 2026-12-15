@@ -1,5 +1,5 @@
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
@@ -30,8 +30,10 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
       _openTab(SalesUnitsTab.variants);
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: AppText(SalesUnitsKeys.addVariantFailed)),
+    MessageViewWidgets.showMessage(
+      context,
+      messageKey: SalesUnitsKeys.addVariantFailed,
+      type: MessageType.error,
     );
   }
 

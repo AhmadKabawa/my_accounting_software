@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_column_set.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_column_widths.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_state.dart';
@@ -48,7 +49,7 @@ SalesUnitsColumnSet<SalesUnitsTableRow<Object>> buildPriceSalesUnitsColumnSet({
                 )
               : const SalesUnitsControlState.enabled(),
           displayCellBuilder: (context, row) => AppText.raw(
-            row.price ?? '—',
+            row.price ?? SalesUnitsKeys.valueUnavailable.tr(context: context),
             type: AppTextType.bodySmall,
           ),
         ),
@@ -58,7 +59,7 @@ SalesUnitsColumnSet<SalesUnitsTableRow<Object>> buildPriceSalesUnitsColumnSet({
           width: SalesUnitsColumnWidths.compact,
           controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
           displayCellBuilder: (context, row) => AppText.raw(
-            row.priceSource ?? '—',
+            row.priceSource ?? SalesUnitsKeys.valueUnavailable.tr(context: context),
             type: AppTextType.bodySmall,
           ),
         ),
@@ -73,7 +74,7 @@ SalesUnitsColumnSet<SalesUnitsTableRow<Object>> buildPriceSalesUnitsColumnSet({
                   )
                 : const SalesUnitsControlState.enabled(),
             displayCellBuilder: (context, row) => AppText.raw(
-              row.cost ?? '—',
+              row.cost ?? SalesUnitsKeys.valueUnavailable.tr(context: context),
               type: AppTextType.bodySmall,
             ),
           ),
