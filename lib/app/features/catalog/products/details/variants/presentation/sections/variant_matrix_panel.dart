@@ -64,10 +64,10 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
           final suggestions = VariantMatrixSuggestions.build(
             productId: widget.productId,
             modelCode: widget.modelCode,
-            colors: widget.colors,
+            colorOptions: widget.colors,
             sizes: widget.sizes,
             rows: widget.rows,
-            selectedColors: selectedColors,
+            selectedColorKeys: selectedColors,
             selectedSizes: selectedSizes,
           );
           final overLimit = suggestions.length > _maxCombinations;
