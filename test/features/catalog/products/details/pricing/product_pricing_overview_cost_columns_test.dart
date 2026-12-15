@@ -79,6 +79,7 @@ void main() {
     );
     await tester.pumpWidget(buildTestApp(
       direction: TextDirection.rtl,
+      locale: const Locale('ar'),
       home: BlocProvider.value(
         value: cubit,
         child: Scaffold(
