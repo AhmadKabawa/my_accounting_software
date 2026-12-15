@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate_list_query.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/currency_picker_field.dart';
@@ -42,32 +41,34 @@ class ExchangeRatesFilterBar {
         value: query.toCurrencyId,
         onChanged: onToChanged,
       ),
-      AppText(ExchangeRatesKeys.source),
-      AppChipSelect<ExchangeRateSourceFilter>(
-        multiple: false,
+      CoreEntityPickerField<ExchangeRateSourceFilter>(
+        label: ExchangeRatesKeys.source.tr(context: context),
+        hint: ExchangeRatesKeys.allSources.tr(context: context),
         options: [
           for (final value in ExchangeRateSourceFilter.values)
-            AppChipOption(
-              value: value,
-              label: _sourceLabel(value).tr(context: context),
-            ),
+            if (value != ExchangeRateSourceFilter.all)
+              AppEntityOption(
+                value: value,
+                label: _sourceLabel(value).tr(context: context),
+              ),
         ],
-        selected: {query.source},
+        selected: query.source == ExchangeRateSourceFilter.all ? const [] : [query.source],
         onChanged: (values) => onSourceChanged(
           values.isEmpty ? ExchangeRateSourceFilter.all : values.first,
         ),
       ),
-      AppText(ExchangeRatesKeys.approved),
-      AppChipSelect<ExchangeRateApprovalFilter>(
-        multiple: false,
+      CoreEntityPickerField<ExchangeRateApprovalFilter>(
+        label: ExchangeRatesKeys.approved.tr(context: context),
+        hint: ExchangeRatesKeys.allApproval.tr(context: context),
         options: [
           for (final value in ExchangeRateApprovalFilter.values)
-            AppChipOption(
-              value: value,
-              label: _approvalLabel(value).tr(context: context),
-            ),
+            if (value != ExchangeRateApprovalFilter.all)
+              AppEntityOption(
+                value: value,
+                label: _approvalLabel(value).tr(context: context),
+              ),
         ],
-        selected: {query.approval},
+        selected: query.approval == ExchangeRateApprovalFilter.all ? const [] : [query.approval],
         onChanged: (values) => onApprovalChanged(
           values.isEmpty ? ExchangeRateApprovalFilter.all : values.first,
         ),
