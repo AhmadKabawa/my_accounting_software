@@ -24,6 +24,85 @@ abstract interface class PricingRemoteDataSource {
   Future<ApiResult<PricingListRow>> savePriceList({int? id, required Map<String, dynamic> body});
   Future<ApiResult<Unit>> setPriceListActive(int id, bool active);
   Future<ApiResult<Unit>> setDefaultPriceList(int id);
+  Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery query);
+  Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active);
+  Future<ApiResult<Unit>> deletePriceRule(int id);
+  Future<ApiResult<List<Map<String, dynamic>>>> getLookup(String table, {String search = ''});
+  Future<ApiResult<PaginatedResult<PricingRuleSummary>>> listPricingRules({String? status, int? priceListId, String? search, int limit = 100, int offset = 0});
+  Future<ApiResult<PricingRule>> getPricingRule(int id);
+  Future<ApiResult<PricingRule>> savePricingRule(PricingRule rule);
+  Future<ApiResult<PricingRule>> setPricingRuleStatus(int id, String status);
+  Future<ApiResult<bool>> deletePricingRule(int id);
+  Future<ApiResult<Unit>> addRuleTarget(int ruleId, String targetType, int targetId);
+  Future<ApiResult<Unit>> removeRuleTarget(int ruleId, String targetType, int targetId);
+  Future<ApiResult<List<PricingRulePriceList>>> getActivePricingRuleLists();
+}
+
+class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
+  const PricingRemoteDataSourceImpl(this._api);
+  final IApiClient _api;
+
+  @override
+  Future<ApiResult<PaginatedResult<PricingListRow>>> getPriceLists(PriceListQuery q) {
+    final search = PostgrestValue.escapeLike(q.search.trim());
+    return _api.getPaginated<PricingListRow>(
+      PricingEndpoints.priceLists,
+      fromJson: PricingListRow.new,
+      page: q.page, limit: q.pageSize, parser: PaginatedParserPresets.supabase,
+      queryParameters: {
+        'select': 'id,name,code,currency_id,price_type,is_default,is_active,updated_at,currencies(id,code,name)',
+        'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},id.asc',
+        if (!q.showMerged) 'merged_into_id': 'is.null',
+        if (search.isNotEmpty) 'or': '(name.ilike."*$search*",code.ilike."*$search*")',
+        if (q.type != PriceListTypeFilter.all) 'price_type': 'eq.${q.type.name}',
+        if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
+        if (q.status == PriceListStatusFilter.active) 'is_active': 'eq.true',
+        if (q.status == PriceListStatusFilter.inactive) 'is_active': 'eq.false',
+      },
+    );
+  }
+
+  @override
+  Future<ApiResult<PricingListRow>> savePriceList({int? id, required Map<String, dynamic> body}) =>
+      id == null
+          ? _api.post(PricingEndpoints.priceLists, data: body,
+              options: Options(headers: {'Prefer': 'return=representation'}),
+              fromJsonList: (rows) => PostgrestValue.single(rows, (m) => PricingListRow(m), what: 'price list'))
+          : _api.patch(PricingEndpoints.priceLists, queryParameters: {'id': 'eq.$id'},
+              data: body, options: Options(headers: {'Prefer': 'return=representation'}),
+              fromJsonList: (rows) => PostgrestValue.single(rows, (m) => PricingListRow(m), what: 'price list'));
+
+  @override
+  Future<ApiResult<Unit>> setPriceListActive(int id, bool active) => _api.patch(
+    PricingEndpoints.priceLists, queryParameters: {'id': 'eq.$id'},
+    data: {'is_active': active}, options: Options(headers: {'Prefer': 'return=minimal'}),
+    fromJson: (_) => unit,
+  );
+
+  @override
+  Future<ApiResult<Unit>> setDefaultPriceList(int id) => _api.post(
+    PricingEndpoints.setDefaultPriceList, data: {'p_price_list_id': id},
+    options: Options(headers: {'Prefer': 'return=minimal'}), fromJson: (_) => unit,
+  );
+
+  @override
+  Future<ApiResult<bool>> hasPriceListReferences(int id) async {
+    final prices = await _api.get<List<Map<String, dynamic>>>(PricingEndpoints.variantPrices,
+      queryParameters: {'select': 'id', 'price_list_id': 'eq.$id', 'limit': '1'},
+      fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
+    if (prices is ApiFailure<List<Map<String, dynamic>>>) {
+      return ApiFailure<bool>(prices.exception);
+    }
+    final rules = await _api.post<List<Map<String, dynamic>>>(PricingEndpoints.listPricingRules,
+      data: {'p_price_list_id': id, 'p_limit': 1, 'p_offset': 0},
+      fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
+    if (rules is ApiFailure<List<Map<String, dynamic>>>) {
+      return ApiFailure<bool>(rules.exception);
+    }
+    final hasPrices = (prices as ApiSuccess<List<Map<String, dynamic>>>).data.isNotEmpty;
+    final hasRules = (rules as ApiSuccess<List<Map<String, dynamic>>>).data.isNotEmpty;
+    return ApiSuccess(hasPrices || hasRules);
+  }
 
   @override
   Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery q) async {
@@ -90,7 +169,7 @@ abstract interface class PricingRemoteDataSource {
       ? '(name.ilike."*$escaped*",model_code.ilike."*$escaped*")'
       : '(name.ilike."*$escaped*",$codeField.ilike."*$escaped*")';
     return _api.get(endpoint, queryParameters: {
-      'select': table == 'price_lists' ? 'id,name,code,currency_id,price_type,is_default,is_active,merged_into_id,currencies(code,symbol)' : table == 'currencies' ? 'id,name,code,is_active,is_base' : select, if (table != 'products') 'is_active': 'eq.true', if (table == 'price_lists') if (!q.showMerged) if (!q.showMerged) 'merged_into_id': 'is.null', 'order': 'name.asc',
+      'select': table == 'price_lists' ? 'id,name,code,currency_id,price_type,is_default,is_active,merged_into_id,currencies(code,symbol)' : table == 'currencies' ? 'id,name,code,is_active,is_base' : select, if (table != 'products') 'is_active': 'eq.true', if (table == 'price_lists') 'merged_into_id': 'is.null', 'order': 'name.asc',
       'limit': '100',
       if (escaped.isNotEmpty) 'or': searchFilter,
     }, fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
