@@ -102,6 +102,29 @@ Future<void> showPricingRuleEditor(
           ),
           isSaving: (state) => state.saving,
           outcome: (effect) => effect,
+          onReset: () {
+            setDialogState(() {
+              forced = initialForced;
+              validFrom = initialValidFrom;
+              validTo = initialValidTo;
+              status = initialStatus;
+              globalRule = initialGlobalRule;
+              targetType = initialTargetType;
+              selectedLists
+                ..clear()
+                ..addAll(initialSelectedLists);
+              methodByList
+                ..clear()
+                ..addAll(initialMethodByList);
+              costBasisByList
+                ..clear()
+                ..addAll(initialCostBasisByList);
+              final oldPicker = targetPicker;
+              targetPicker = _createTargetPicker(initialTargetType);
+              if (targetPicker != null) unawaited(targetPicker!.load());
+              if (oldPicker != null) unawaited(oldPicker.close());
+            });
+          },
           extraDirty: forced != initialForced ||
               validFrom != initialValidFrom ||
               validTo != initialValidTo ||
