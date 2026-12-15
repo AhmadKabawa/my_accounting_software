@@ -27,7 +27,7 @@ void main() {
     expect(BarcodeFormat.hasValidCheckDigit('10012345000017'), isTrue);
     expect(BarcodeFormat.hasValidCheckDigit('10012345000018'), isFalse);
     expect(BarcodeFormat.hasValidCheckDigit('04210007'), isTrue);
-    expect(BarcodeFormat.hasValidCheckDigit('04210008'), isTrue);
+    expect(BarcodeFormat.hasValidCheckDigit('04210008'), isFalse);
     expect(BarcodeFormat.hasValidCheckDigit('ABC-123', barcodeType: BarcodeFormat.code39), isTrue);
     expect(BarcodeFormat.hasValidCheckDigit('abc-123', barcodeType: BarcodeFormat.code39), isFalse);
     expect(BarcodeFormat.hasValidCheckDigit('bad value!', barcodeType: BarcodeFormat.code128), isFalse);
@@ -45,6 +45,6 @@ void main() {
     );
     expect(BarcodeFormat.hasValidCheckDigit('ABC-123'), isTrue);
     expect(BarcodeFormat.hasValidCheckDigit('ab-123'), isTrue);
-    expect(BarcodeFormat.hasValidCheckDigit(''), isTrue);
+    expect(BarcodeFormat.hasValidCheckDigit(''), isFalse);
   });
 }

@@ -46,9 +46,15 @@ abstract final class BarcodeFormat {
   /// are checked only when the caller's selected/detected type requires it.
   static bool hasValidCheckDigit(String value, {String? barcodeType}) {
     final text = value.trim();
+    if (text.isEmpty) return false;
+    if (_digits.hasMatch(text) &&
+        const {8, 12, 13, 14}.contains(text.length) &&
+        !_hasGtinCheckDigit(text)) {
+      return false;
+    }
     final type = barcodeType ?? detectType(text);
     if (type == code128) return _code128.hasMatch(text);
-    if (type == code39) return text.isNotEmpty && text.length <= 100 && _code39.hasMatch(text);
+    if (type == code39) return text.length <= 100 && _code39.hasMatch(text);
     if (!_digits.hasMatch(text)) return false;
 
     switch (type) {

@@ -355,7 +355,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final trimmed = value.trim();
     final generated = _generateSku(_colorForRow(row), _sizeFor(row.sizeId));
     _replace(rowKey, row.copyWith(
-      sku: trimmed.isEmpty ? generated : trimmed,
+      sku: trimmed.isEmpty ? _uniqueSku(generated, excludingKey: row.key) : trimmed,
       isSkuManual: trimmed.isNotEmpty && trimmed != generated,
     ));
   }
@@ -393,6 +393,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     var changed = false;
     for (final row in [...state.rows]) {
       if (variantIds.contains(row.id) && row.isActive != active) {
+        if (row.isProtected && !active) continue;
         toggleActive(row.key);
         changed = true;
       }
