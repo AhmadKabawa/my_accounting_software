@@ -37,7 +37,7 @@ void main() {
   test('direct open loads persisted identity, colors and sizes before previews', () async {
     final fixture = await _Fixture.create(
       publishPreviews: false,
-      repository: const _VariantsRepository(
+      repository: _VariantsRepository(
         [],
         options: VariantOptionsRecord(
           modelCode: 'DB-01',
