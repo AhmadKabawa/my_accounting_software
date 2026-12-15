@@ -33,9 +33,6 @@ class PriceListListCubit extends PagedListCubit<PriceList, PriceListQuery, Price
   Future<void> setType(PriceListTypeFilter value) => applyQueryAndLoad(state.query.copyWith(type: value, page: 1));
   Future<void> setStatus(PriceListStatusFilter value) => applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
   Future<void> setShowMerged(bool value) => applyQueryAndLoad(state.query.copyWith(showMerged: value, page: 1));
-  Future<void> setCurrency(int? id, String? code) => applyQueryAndLoad(
-    state.query.copyWith(currencyId: id, currencyCode: code, clearCurrency: id == null, page: 1),
-  );
   Future<void> setSort(String field, bool ascending) =>
       applyQueryAndLoad(state.query.copyWith(sort: field, ascending: ascending, page: 1));
 
