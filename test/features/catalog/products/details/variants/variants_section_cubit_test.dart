@@ -6,6 +6,10 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_options_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_policy.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
+import 'package:accounting_software/app/core/storage/storage_key.dart';
+import 'package:accounting_software/app/core/storage/storage_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
@@ -477,6 +481,64 @@ void main() {
     await fixture.close();
   });
 
+  test('remembers the last selected unit through StorageService', () async {
+    final storage = _MemoryStorage({
+      StorageKeys.cat02VariantNewUnit.toStringKey(): 4,
+    });
+    final fixture = await _Fixture.create(
+      publishPreviews: false,
+      storage: storage,
+    );
+    expect(fixture.cubit.state.selectedUnitId, 4);
+    fixture.cubit.selectUnitForNew(3);
+    await pumpEventQueue();
+    expect(
+      await storage.read<int>(StorageKeys.cat02VariantNewUnit),
+      3,
+    );
+    await fixture.close();
+  });
+
+  test('unit remains optional while V16 policy is unresolved', () async {
+    final fixture = await _Fixture.create(
+      publishPreviews: false,
+      repository: _VariantsRepository(
+        [],
+        options: VariantOptionsRecord(
+          modelCode: 'TS01',
+          productTypeId: 5,
+          colors: const [],
+          sizes: const [],
+        ),
+      ),
+    );
+    expect(fixture.cubit.addSelectedVariant(), isTrue);
+    expect(fixture.cubit.validate(), isEmpty);
+    await fixture.close();
+  });
+
+  test('a required unit policy validates active rows', () async {
+    final fixture = await _Fixture.create(
+      publishPreviews: false,
+      repository: _VariantsRepository(
+        [],
+        options: VariantOptionsRecord(
+          modelCode: 'TS01',
+          productTypeId: 5,
+          colors: const [],
+          sizes: const [],
+        ),
+      ),
+      unitPolicy: const _RequiredUnitPolicy(),
+    );
+    expect(fixture.cubit.addSelectedVariant(), isTrue);
+    expect(
+      fixture.cubit.validate().map((issue) => issue.messageKey),
+      contains(ProductVariantsKeys.unitRequired),
+    );
+    await fixture.close();
+  });
+
   test('a failing units lookup does not block the variants editor', () async {
     final fixture = await _Fixture.create(
       repository: _VariantsRepository([], unitsFailure: ServerFailure()),
@@ -512,6 +574,8 @@ class _Fixture {
     List<ProductVariantRecord> records = const [],
     VariantsRepository? repository,
     bool publishPreviews = true,
+    StorageService? storage,
+    VariantUnitPolicy? unitPolicy,
   }) async {
     final hub = ProductPreviewHub();
     final snapshots = ProductPreviewSnapshotStore(hub);
@@ -539,6 +603,8 @@ class _Fixture {
       repository: repository ?? _VariantsRepository(records),
       scope: scope,
       previewSnapshots: snapshots,
+      storage: storage,
+      unitPolicy: unitPolicy,
     );
     await cubit.load();
     return _Fixture(hub, snapshots, cubit);
@@ -596,3 +662,30 @@ ProductDefinitionSaveResult _saveResult({
   appliedSections: const ['variants'],
   storageCleanupPaths: const [],
 );
+
+class _MemoryStorage implements StorageService {
+  _MemoryStorage([Map<String, Object?> initial = const {}])
+      : values = Map.of(initial);
+  final Map<String, Object?> values;
+
+  @override
+  Future<void> clearAll() async => values.clear();
+  @override
+  Future<bool> containsKey(StorageKey key) async =>
+      values.containsKey(key.toStringKey());
+  @override
+  Future<void> delete(StorageKey key) async =>
+      values.remove(key.toStringKey());
+  @override
+  Future<T?> read<T>(StorageKey key) async =>
+      values[key.toStringKey()] as T?;
+  @override
+  Future<void> write<T>(StorageKey key, T value) async =>
+      values[key.toStringKey()] = value;
+}
+
+class _RequiredUnitPolicy implements VariantUnitPolicy {
+  const _RequiredUnitPolicy();
+  @override
+  bool isRequired({int? productTypeId}) => productTypeId == 5;
+}
