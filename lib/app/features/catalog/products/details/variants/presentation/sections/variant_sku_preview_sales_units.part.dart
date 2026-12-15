@@ -99,6 +99,7 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
               enabled: canManage,
               onUnitChanged: widget.cubit.selectUnitForNew,
               onSelectionChanged: widget.cubit.syncMatrixSelection,
+              onPreflightSelection: widget.cubit.preflightAndSyncMatrixSelection,
             ),
             for (final row in rows) ...[
               SizedBox(height: context.ui.spacing.md),
