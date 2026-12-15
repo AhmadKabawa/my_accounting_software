@@ -63,6 +63,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
   final _search = TextEditingController();
   String _filter = 'all';
   String _view = 'price';
+  bool _showAllLists = false;
 
   ProductPricingState get state => widget.state;
 
@@ -97,6 +98,12 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
   Widget build(BuildContext context) {
     final cubit = context.read<ProductPricingCubit>();
     final rows = state.variants.where(_matches).toList();
+    final selectedList = state.selectedPriceList ?? state.priceLists.firstOrNull;
+    final displayedLists = _showAllLists
+        ? state.priceLists
+        : selectedList == null
+            ? const <ProductPricingPriceList>[]
+            : [selectedList];
     final gap = SizedBox(height: context.ui.spacing.sm);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,6 +113,24 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
           type: AppTextType.titleMedium,
         ),
         gap,
+        if (_view == 'price' && state.priceLists.length > 1) ...[
+          AppChipSelect<String>(
+            multiple: false,
+            options: [
+              AppChipOption(
+                value: 'selected',
+                label: ProductPricingKeys.selectedListView.tr(context: context),
+              ),
+              AppChipOption(
+                value: 'all',
+                label: ProductPricingKeys.allListsView.tr(context: context),
+              ),
+            ],
+            selected: {_showAllLists ? 'all' : 'selected'},
+            onChanged: (values) => setState(() => _showAllLists = values.contains('all')),
+          ),
+          gap,
+        ],
         if (widget.unified) ...[
           AppChipSelect<String>(
             multiple: false,
@@ -186,7 +211,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
                 numeric: true,
                 cellBuilder: (context, row) => _ltr(row.quantityOnHand ?? ProductPricingKeys.notAvailable.tr(context: context)),
               ),
-            for (final list in _view == 'price' ? state.priceLists : const <ProductPricingPriceList>[])
+            for (final list in _view == 'price' ? displayedLists : const <ProductPricingPriceList>[])
               DataTableColumn(
                 labelKey: ProductPricingKeys.price,
                 labelText: '${list.name} (${list.currencyCode})',
