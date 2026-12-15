@@ -18,6 +18,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
     required this.controller,
     this.loading = false,
     this.viewMode,
+    this.gridItemBuilder,
     this.onRowTap,
     this.rowActionsBuilder,
   });
@@ -28,6 +29,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
   final SalesUnitsTableController controller;
   final bool loading;
   final AppViewMode? viewMode;
+  final Widget Function(BuildContext context, T row)? gridItemBuilder;
   final ValueChanged<T>? onRowTap;
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
 
@@ -67,20 +69,26 @@ class SalesUnitsTable<T> extends StatelessWidget {
                     selectedIds: controller.selectedRowKeys.cast<Object>(),
                   ),
                   for (var index = 0; index < 5; index++)
-                    const AppSkeleton.tableRow(),
+                    AppSkeleton.tableRow(columns: _columns.length + 1),
                 ],
               ),
             );
           }
+          final requestedMode = viewMode ??
+              controller.viewController.state.viewMode ??
+              AppViewMode.table;
+          final safeMode = requestedMode == AppViewMode.grid &&
+                  gridItemBuilder == null
+              ? AppViewMode.table
+              : requestedMode;
           return SingleChildScrollView(
             controller: controller.scrollController,
             child: AppDataView<T>(
               columns: _columns,
               rows: rows,
               rowId: (row) => rowKeyFor(row).value,
-              mode: viewMode ??
-                  controller.viewController.state.viewMode ??
-                  AppViewMode.table,
+              mode: safeMode,
+              gridItemBuilder: gridItemBuilder,
               selectedIds: controller.selectedRowKeys.cast<Object>(),
               onSelectionChanged: controller.updateSelection,
               onRowTap: onRowTap,
