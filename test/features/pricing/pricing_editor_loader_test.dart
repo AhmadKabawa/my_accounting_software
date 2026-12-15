@@ -10,7 +10,6 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_editor_loader.dart';
-import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_editor_loader.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_dialog.dart';
