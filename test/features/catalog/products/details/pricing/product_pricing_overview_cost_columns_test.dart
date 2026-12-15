@@ -145,4 +145,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('main pricing table has no overflow at 360, 900 and 1200 widths', (tester) async {
+    useTranslations(const Locale('ar'));
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final width in [360.0, 900.0, 1200.0]) {
+      tester.view.physicalSize = Size(width, 900);
+      await pumpOverview(tester, canViewCosts: true);
+      expect(tester.takeException(), isNull, reason: 'width $width');
+    }
+  });
+
 }
