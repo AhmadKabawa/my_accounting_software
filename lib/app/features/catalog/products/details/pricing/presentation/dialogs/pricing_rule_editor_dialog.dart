@@ -71,7 +71,6 @@ Future<void> showPricingRuleEditor(
   final initialValidTo = validTo;
   final initialStatus = status;
   final initialGlobalRule = globalRule;
-  final initialTargetTypes = Set<String>.of(targetTypes);
   final methodByList = <int, String>{
     for (final list in priceLists)
       list.id: rule?.lines.where((line) => line.priceListId == list.id).firstOrNull?.calculationMethod ?? 'markup',
