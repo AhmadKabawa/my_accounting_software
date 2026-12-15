@@ -198,9 +198,8 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                   ),
                 ],
               ),
-              onRowActivated: (row) => unawaited(
-                _openRowEditorTracked(context, row.key, canManage),
-              ),
+              onRowActivated: (row) =>
+                  _openRowEditorTracked(context, row.key, canManage),
               emptyState: const AppEmptyState(
                 icon: AppIcons.products,
                 titleKey: ProductVariantsKeys.noVariants,
