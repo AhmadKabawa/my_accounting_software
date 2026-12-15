@@ -44,7 +44,7 @@ class ProductPricingVariantCells {
                           state.baseCurrency ?? state.currenciesById[list.currencyId],
                           state.exchangeRate,
                           state.exchangeRateIsPriceToBase,
-                          isAlreadyBaseCurrency: state.currenciesById[list.currencyId]?.isBase == true || list.currencyId == state.baseCurrency?.id,
+                          isAlreadyBaseCurrency: true,
                         )
                       : ProductPricingFormatters.formatPrice(
                           context, row.effectivePrice, list,
