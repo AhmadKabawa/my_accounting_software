@@ -172,7 +172,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       final rawKey = color['key'];
       final key = rawKey is String ? rawKey : id != null ? 'id:$id' : tempId == null ? null : 'temp:$tempId';
       if (key == null) continue;
-      final componentCodes = <({String code, int percentage, int order})>[];
+      final componentCodes = <({String code, num percentage, int order})>[];
       final parts = color['parts'];
       if (parts is List) {
         for (final part in parts) {
@@ -185,7 +185,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
             if (code is! String || code.trim().isEmpty) continue;
             componentCodes.add((
               code: code,
-              percentage: _asInt(component['percentage']) ?? 0,
+              percentage: _asNum(component['percentage']),
               order: _asInt(component['sort_order']) ?? 0,
             ));
           }
@@ -708,6 +708,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     }
     return null;
   }
+
+  num _asNum(Object? value) =>
+      value is num ? value : num.tryParse(value?.toString() ?? '') ?? 0;
 
   int? _asInt(Object? value) {
     if (value is int) return value;

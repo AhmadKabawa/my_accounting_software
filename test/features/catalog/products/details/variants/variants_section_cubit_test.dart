@@ -148,7 +148,7 @@ void main() {
     fixture.cubit.selectColorForNew('id:82');
     fixture.cubit.selectSizeForNew(null);
     expect(fixture.cubit.addSelectedVariant(), isTrue);
-    expect(fixture.cubit.state.rows.last.sku, 'P7-C82-NS');
+    expect(fixture.cubit.state.rows.last.sku, 'P7-RED*BLU-NS');
     await fixture.close();
   });
 

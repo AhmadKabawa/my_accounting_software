@@ -83,7 +83,7 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
       final name = row['name'];
       if (id == null || name is! String) continue;
       final rawComponents = row['product_color_components'];
-      final components = <({String code, int percentage, int order})>[];
+      final components = <({String code, num percentage, int order})>[];
       if (rawComponents is List) {
         for (final item in rawComponents) {
           final component = _asMap(item);
@@ -92,7 +92,7 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
           if (code is! String || code.trim().isEmpty) continue;
           components.add((
             code: code,
-            percentage: _asInt(component['percentage']) ?? 0,
+            percentage: _asNum(component['percentage']),
             order: _asInt(component['sort_order']) ?? 0,
           ));
         }
@@ -180,6 +180,9 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
       isDefault: row['is_default'] == true,
     );
   }
+
+  num _asNum(Object? value) =>
+      value is num ? value : num.tryParse(value?.toString() ?? '') ?? 0;
 
   int? _asInt(Object? value) {
     if (value is int) return value;
