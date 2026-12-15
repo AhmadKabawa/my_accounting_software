@@ -202,7 +202,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
         ),
       if (canViewCosts)
         AppRowAction(
-          icon: AppIcons.history,
+          icon: AppIcons.optionSets,
           labelKey: ProductPricingKeys.marketCostHistory,
           onPressed: () => context.read<ProductPricingCubit>().loadVariantMarketCostHistory(row.variantId),
         ),
