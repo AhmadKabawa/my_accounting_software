@@ -71,7 +71,8 @@ void main() {
 
     await tester.tap(find.text('إضافة قاعدة'));
     await tester.pumpAndSettle();
-    expect(find.text('الاسم'), findsOneWidget);
+    // The page's table and the editor can both expose this translated label.
+    expect(find.text('الاسم'), findsWidgets);
     expect(find.text('القوائم المشمولة'), findsNWidgets(2));
   });
 
