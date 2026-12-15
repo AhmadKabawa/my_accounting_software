@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
@@ -38,6 +37,7 @@ Future<void> showPricingRuleEditor(
     'code': duplicate ? '' : rule?.code ?? '',
     'priority': (rule?.priority ?? 0).toString(),
     'percentage': (rule?.lines.firstOrNull?.percentage ?? 30).toString(),
+    'rounding': (rule?.lines.firstOrNull?.roundingIncrement ?? 0).toString(),
     'notes': rule?.notes ?? '',
     'targetIds': targetIds.join(','),
     'targetNames': targetNames.join(','),
@@ -102,6 +102,7 @@ Future<void> showPricingRuleEditor(
                   calculationMethod: method,
                   percentage: num.tryParse(fields['percentage'].text.trim()) ?? -1,
                   costBasis: costBasis,
+                  roundingIncrement: num.tryParse(fields['rounding'].text.trim()),
                 ),
             ];
             final ids = fields['targetIds'].text
@@ -190,6 +191,7 @@ Future<void> showPricingRuleEditor(
                 onChanged: (values) { if (values.isNotEmpty) setDialogState(() => method = values.first); },
               ),
               AppTextField(controller: fields['percentage'], labelKey: PricingRulesKeys.percentage),
+              AppTextField(controller: fields['rounding'], labelKey: PricingRulesKeys.rounding, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
               AppChipSelect<String>(
                 multiple: false,
                 options: [
