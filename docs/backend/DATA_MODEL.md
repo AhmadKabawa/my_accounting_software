@@ -1829,6 +1829,7 @@ This section records the confirmed function behavior supplied after direct Supab
 ### 22.2 All-branch variant usage status
 
 - `public.get_product_variant_usage_status(bigint)` returns exactly `variant_id` and `is_protected`.
+- Migration `guard_variant_deactivation` adds an internal company-wide boolean helper and a BEFORE UPDATE trigger on `product_variants.is_active`. A direct authenticated update cannot disable a variant with stock or any document/movement reference; deactivation is allowed when no protected usage remains.
 - The SECURITY DEFINER RPC is read-only and intentionally company-wide, with no branch/warehouse filter. It checks non-zero inventory balances, purchase/sales invoice and return items, stock adjustments, stock movements, stock transfers, discount targets, and cost adjustments.
 - It requires an authenticated caller with `catalog.manage`, uses an empty search path, and is executable by `authenticated` only. The response contains no document or financial details.
 - An expression index on `cost_adjustments(lower(target_type),target_id)` supports variant target checks.
@@ -1842,7 +1843,7 @@ This section records the confirmed function behavior supplied after direct Supab
 ### 22.4 Validation evidence and limits
 
 - `15_cat02_variant_option_integrity_usage_status_tests.sql`: passed after the helper permission guard; missing/invalid options, required-value deletion, usage protection, and denied direct probing verified; all fixtures rolled back.
-- `16_b57_atomic_full_save_acceptance_tests.sql`: passed with `SET LOCAL ROLE authenticated` and JWT claim settings. It verifies B-57 rolls back a variant when a later barcode section is invalid, then saves a valid variant with a required option value.
+- `16_b57_atomic_full_save_acceptance_tests.sql`: passed with `SET LOCAL ROLE authenticated` and JWT claim settings. It verifies B-57 rollback, required option persistence, direct deactivation rejection while stock exists, and successful deactivation after the stock balance is zero.
 - `17_pricing_rules_backend_acceptance_tests.sql`: passed; multi-line/multi-target save, product assignments, per-list applicability, and permission denial verified; all test rule data rolled back.
 - `18_cat02_batch_barcode_owner_preflight_tests.sql`: passed against existing test barcode data; read-only.
 - `19_b49_product_draft_atomic_acceptance_tests.sql`: passed with authenticated role; verifies atomic draft creation, server-generated model code, and catalog permission denial; all fixtures rolled back.
