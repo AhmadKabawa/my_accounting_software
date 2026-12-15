@@ -179,6 +179,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         ProductPricingRulesManagementSection(
           productId: widget.scope.productId!,
           priceLists: state.priceLists,
+          applicableRuleIds: state.applicableRules.map((rule) => rule.ruleId).toSet(),
           canManage: canManage || canViewCatalog,
         ),
         gap,
