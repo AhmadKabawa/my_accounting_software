@@ -78,3 +78,27 @@ The initial option-integrity migration exposed a shared-trigger field-name bug d
 - Persisting `variant_name_source` (manual/generated) is still open because the current UI contract does not yet send it.
 - P14 variant-cell selection, P15 physical label printer verification, visual review, and PRICE-3 market-cost behavior are outside this backend patch.
 - CI is not declared green until GitHub Actions finishes on the Draft PR head SHA.
+
+
+### Generated variant SKU suffix reservation (B-68)
+
+- Added `public.reserve_variant_skus(p_base_skus text[])`, returning one `base_sku/reserved_sku` pair per input entry (including repeated bases).
+- Uses a private `erp.variant_sku_counters` row per base SKU and atomic `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`; concurrent requests for the same base serialize and receive different suffixes. Existing SKUs are checked before returning a candidate; the global unique constraint remains the final guard against a manual SKU written after reservation.
+- Requires a non-null `auth.uid()` and `catalog.manage`; fixed empty search path; EXECUTE is granted to `authenticated` only. API roles cannot read or write the counter table. Unused reservations create harmless gaps.
+- SQL acceptance passed for normalization, repeated bases in a batch, monotonic suffixes, length validation, and permission denial. Two independent authenticated SQL sessions were executed concurrently against the same base and returned distinct values (`...` and `...-2`). The temporary counter row was deleted and verified absent.
+- Migrations applied to the test project: `cat02_variant_sku_suffix_reservation`, `fix_variant_sku_reservation_name_resolution`, and `variant_sku_reservation_duplicate_bases`.
+- **Client integration remains open:** PR #208 still needs to call this RPC for generated variant candidates before B-57 save. The existing PostgREST SKU preflight is not a reservation and is not a replacement for this RPC.
+
+### Variant name provenance (B-69)
+
+- Added `product_variants.variant_name_source` with allowed values `generated`, `manual`, and `legacy`.
+- Existing 43 rows were labeled `legacy`, not guessed as manual or generated. New rows default to generated.
+- A trigger classifies a new/updated variant name against the canonical color/size/model-code generated name; a different name is persisted as manual. Clearing a name is treated as generated.
+- SQL acceptance passed for manual insert, generated-name update, and manual-name edit; all fixture data rolled back.
+- Migration applied to test project: `cat02_variant_name_source`.
+- PR #208 was updated to read `variant_name_source` and preserve a persisted manual name after reload. CI for that updated head must be checked before claiming the client slice complete.
+
+## Latest CI checkpoint
+
+- Run #10775 / ID `49597240436` passed Analyze, all five full-test shards, and CI gate for SHA `7c34d52966bef89cb70c08d501031235ce92dd25`.
+- Subsequent commits for B-68/B-69 and client provenance were pushed after that run; a fresh CI run is required. No merge to `vscode` has been made.
