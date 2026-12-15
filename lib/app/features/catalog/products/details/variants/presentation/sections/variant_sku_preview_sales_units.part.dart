@@ -66,7 +66,7 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
               .where((size) => rows.any((row) => row.sizeId == size.id))
               .toList(growable: false)
           : state.sizes;
-      final matrixAvailable = colors.isNotEmpty && sizes.isNotEmpty;
+      const matrixAvailable = true;
       final viewMode = sharedViewMode ?? _viewMode;
       final effectiveViewMode =
           viewMode == AppViewMode.grid && !matrixAvailable
@@ -99,7 +99,7 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
                   : const [AppViewMode.table],
               selected: effectiveViewMode,
               labelBuilder: (mode) => mode == AppViewMode.grid
-                  ? ProductVariantsKeys.matrixView
+                  ? ProductVariantsKeys.generateVariants
                   : ProductVariantsKeys.listView,
               iconBuilder: (mode) => mode == AppViewMode.grid
                   ? AppIcons.gridView

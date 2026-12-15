@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_options_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
@@ -88,8 +89,10 @@ void main() {
               ),
               findsOneWidget,
             );
-            expect(find.byTooltip('Enable cell'), findsOneWidget);
-            await tester.tap(find.byTooltip('Enable cell'));
+            await tester.tap(find.text('Generate variants'));
+            await tester.pumpAndSettle();
+            expect(find.text('Unit for new variants'), findsOneWidget);
+            await tester.tap(find.text('Generate variants').last);
             await tester.pumpAndSettle();
             expect(cubit.state.rows, hasLength(1));
             expect(cubit.state.rows.single.unitId, 3);
@@ -141,6 +144,10 @@ void main() {
 class _VariantsRepository implements VariantsRepository {
   @override
   Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async => const Right([]);
+
+  @override
+  Future<Either<Failure, VariantOptionsRecord>> loadOptions(int productId) async =>
+      Right(VariantOptionsRecord(modelCode: 'TS01', colors: const [], sizes: const []));
 
   @override
   Future<Either<Failure, List<VariantUnitRecord>>> loadUnits() async => const Right([
