@@ -159,9 +159,19 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
                   for (final suggestion in suggestions.take(12))
                     Padding(
                       padding: EdgeInsets.only(bottom: context.ui.spacing.xs),
-                      child: AppText.raw(
-                        '${suggestion.color?.name ?? ProductVariantsKeys.noColor.tr(context: context)} / ${suggestion.size?.name ?? ProductVariantsKeys.noSize.tr(context: context)} — ${suggestion.sku} — ${suggestion.status.tr(context: context)}',
-                        type: AppTextType.bodySmall,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText.raw(
+                            '${suggestion.color?.name ?? ProductVariantsKeys.noColor.tr(context: context)} / ${suggestion.size?.name ?? ProductVariantsKeys.noSize.tr(context: context)} — ${suggestion.sku}',
+                            type: AppTextType.bodySmall,
+                          ),
+                          AppText.raw(
+                            suggestion.status.tr(context: context),
+                            type: AppTextType.bodySmall,
+                            color: context.ui.theme.colors.onSurfaceVariant,
+                          ),
+                        ],
                       ),
                     ),
                   if (suggestions.length > 12)
