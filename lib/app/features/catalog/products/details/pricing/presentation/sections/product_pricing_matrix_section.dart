@@ -190,7 +190,7 @@ class _ProductPricingMatrixSectionState
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.canManage || widget.state.variants.isEmpty) {
+    if (!widget.canManage || widget.state.variants.isEmpty || widget.state.baseCurrency == null) {
       return const SizedBox.shrink();
     }
     return Column(
