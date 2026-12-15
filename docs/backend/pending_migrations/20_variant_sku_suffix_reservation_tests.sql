@@ -29,24 +29,28 @@ do $acceptance$
 declare
   v_base text := current_setting('test.variant_sku_base');
   v_first text;
+  v_second text;
   v_third text;
+  v_allocated text[];
   v_count integer;
 begin
-  select reserved_sku into v_first
-    from public.reserve_variant_skus(array[v_base, ' ' || lower(v_base) || ' ']);
-  if v_first <> v_base then
-    raise exception 'First reservation should return the unsuffixed base';
+  select array_agg(reserved_sku order by ordinality)
+    into v_allocated
+    from public.reserve_variant_skus(array[v_base, ' ' || lower(v_base) || ' '])
+         with ordinality as reservations(base_sku, reserved_sku, ordinality);
+  if v_allocated <> array[v_base, v_base || '-2'] then
+    raise exception 'Repeated normalized bases must reserve distinct ordered SKUs: %', v_allocated;
   end if;
 
   select count(*) into v_count
     from public.reserve_variant_skus(array[v_base, v_base]);
-  if v_count <> 1 then
-    raise exception 'Duplicate bases must produce one reservation';
+  if v_count <> 2 then
+    raise exception 'Duplicate bases in one batch must produce two reservations';
   end if;
 
   select reserved_sku into v_third
     from public.reserve_variant_skus(array[v_base]);
-  if v_third <> v_base || '-3' then
+  if v_third <> v_base || '-5' then
     raise exception 'Unexpected monotonic suffix allocation: %', v_third;
   end if;
 
