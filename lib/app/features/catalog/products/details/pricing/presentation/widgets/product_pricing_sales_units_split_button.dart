@@ -141,7 +141,6 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
           label: SalesUnitsKeys.addMarketCost,
           icon: AppIcons.cash,
           onSelected: () {},
-          onSelected: () {},
           onSelectedAsync: () => _addMarketCost(context),
           enabled: state.currenciesById.isNotEmpty,
         ),
