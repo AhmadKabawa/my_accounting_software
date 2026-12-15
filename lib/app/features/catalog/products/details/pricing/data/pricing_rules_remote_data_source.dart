@@ -1,0 +1,10 @@
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import '../domain/pricing_rule.dart';
+
+abstract interface class PricingRulesRemoteDataSource {
+  Future<ApiResult<List<PricingRule>>> list();
+  Future<ApiResult<PricingRule>> get(int id);
+  Future<ApiResult<PricingRule>> save(PricingRuleDraft draft);
+  Future<ApiResult<PricingRule>> setStatus(int id, String status);
+  Future<ApiResult<void>> delete(int id);
+}
