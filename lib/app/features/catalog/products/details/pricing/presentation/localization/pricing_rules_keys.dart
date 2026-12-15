@@ -45,6 +45,7 @@ enum PricingRulesKeys implements AppKey {
   notAvailable(ar: '\u2014', en: '\u2014'),
   percent(ar: '{value}%', en: '{value}%'),
   percentage(ar: 'النسبة %', en: 'Percentage %'),
+  listChip(ar: '{name} · {percentage}%', en: '{name} · {percentage}%'),
   allLists(ar: 'كل القوائم', en: 'All price lists'),
   removeList(ar: 'إزالة القائمة', en: 'Remove list'),
   calculationMethod(ar: 'طريقة الحساب', en: 'Calculation method'),
