@@ -200,6 +200,12 @@ class ProductPricingVariantsSection extends StatelessWidget {
             context, [row.variantId], row.variantId, state.baseCurrency!,
           ),
         ),
+      if (canViewCosts)
+        AppRowAction(
+          icon: AppIcons.history,
+          labelKey: ProductPricingKeys.marketCostHistory,
+          onPressed: () => context.read<ProductPricingCubit>().loadVariantMarketCostHistory(row.variantId),
+        ),
     ],
   );
 }
