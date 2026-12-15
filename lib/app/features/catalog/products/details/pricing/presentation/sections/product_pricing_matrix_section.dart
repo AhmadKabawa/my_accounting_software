@@ -36,7 +36,7 @@ class _ProductPricingMatrixSectionState
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _currencyId ??= widget.state.baseCurrency?.id;
+    _currencyId ??= widget.state.baseCurrency?.id ?? widget.state.currenciesById.values.where((item) => item.isBase).firstOrNull?.id;
     _controller ??= _createController();
   }
 
