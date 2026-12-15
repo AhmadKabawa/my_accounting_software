@@ -1,6 +1,4 @@
-import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
