@@ -311,11 +311,13 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     if (state.sizes.isNotEmpty && size == null) return false;
     final colorId = color?.id;
     final colorTempId = colorId == null ? color?.tempId : null;
-    final existing = state.rows.where((row) =>
-      row.productColorId == colorId &&
-      row.productColorTempId == colorTempId &&
-      row.sizeId == size?.id,
-    );
+    final existing = state.rows.where((row) {
+      final sameColor = colorId != null
+          ? row.productColorId == colorId ||
+              (color?.tempId != null && row.productColorTempId == color?.tempId)
+          : row.productColorId == null && row.productColorTempId == colorTempId;
+      return sameColor && row.sizeId == size?.id;
+    });
     if (existing.isNotEmpty) {
       final match = existing.first;
       if (!match.isActive && match.isPersisted) {
@@ -361,10 +363,13 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       }
       final colorId = color?.id;
       final colorTempId = colorId == null ? color?.tempId : null;
-      bool sameCombination(VariantDraft row) =>
-          row.productColorId == colorId &&
-          row.productColorTempId == colorTempId &&
-          row.sizeId == selection.sizeId;
+      bool sameCombination(VariantDraft row) {
+        final sameColor = colorId != null
+            ? row.productColorId == colorId ||
+                (color?.tempId != null && row.productColorTempId == color?.tempId)
+            : row.productColorId == null && row.productColorTempId == colorTempId;
+        return sameColor && row.sizeId == selection.sizeId;
+      }
       final protectedIndex = next.indexWhere(
         (row) => row.isProtected && sameCombination(row),
       );
