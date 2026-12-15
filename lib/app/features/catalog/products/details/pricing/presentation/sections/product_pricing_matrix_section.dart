@@ -114,7 +114,7 @@ class _ProductPricingMatrixSectionState
           id: 'price',
           labelKey: ProductPricingKeys.price,
           kind: MatrixValueKind.money,
-          fractionDigits: widget.state.currencyDecimalPlaces ?? 2,
+          fractionDigits: widget.state.currenciesById[_currencyId]?.decimalPlaces ?? widget.state.baseCurrency?.decimalPlaces ?? 2,
           validator: (value) {
             try {
               return Money.parse(value, currencyId).isPositive
