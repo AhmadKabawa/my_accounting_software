@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_dialog.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
@@ -38,5 +39,31 @@ void main() {
         ),
       );
     }
+  });
+
+  testWidgets('rule editor is dirty only after a real change', (tester) async {
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.rtl,
+      dark: false,
+      home: Scaffold(
+        body: PricingRuleV2EditorDialog(
+          repository: _Repository(),
+          priceLists: const [],
+          lookups: const {},
+          lockedProductId: 77,
+        ),
+      ),
+    );
+    bool dirty() =>
+        tester.widget<AppFormDialog>(find.byType(AppFormDialog)).dirty;
+    expect(dirty(), isFalse);
+    await tester.enterText(find.byType(TextFormField).first, 'Rule');
+    await tester.pump();
+    expect(dirty(), isTrue);
+    await tester.enterText(find.byType(TextFormField).first, '');
+    await tester.pump();
+    expect(dirty(), isFalse);
   });
 }

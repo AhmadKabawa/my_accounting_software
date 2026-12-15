@@ -6,7 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -40,16 +40,17 @@ get priceRulesListConfig => CrudListConfig(
   ),
   filterControls: (slot) => [
     PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit),
-    AppChipSelect<PriceRuleStatusFilter>(
+    CoreEntityPickerField<PriceRuleStatusFilter>(
+      label: PricingKeys.status.tr(context: slot.context),
+      hint: PricingKeys.all.tr(context: slot.context),
       options: [
-        AppChipOption(value: PriceRuleStatusFilter.draft, label: PricingKeys.ruleDraft.tr(context: slot.context)),
-        AppChipOption(value: PriceRuleStatusFilter.active, label: PricingKeys.active.tr(context: slot.context)),
-        AppChipOption(value: PriceRuleStatusFilter.disabled, label: PricingKeys.inactive.tr(context: slot.context)),
+        AppEntityOption(value: PriceRuleStatusFilter.draft, label: PricingKeys.ruleDraft.tr(context: slot.context)),
+        AppEntityOption(value: PriceRuleStatusFilter.active, label: PricingKeys.active.tr(context: slot.context)),
+        AppEntityOption(value: PriceRuleStatusFilter.disabled, label: PricingKeys.inactive.tr(context: slot.context)),
       ],
       selected: slot.state.query.status == PriceRuleStatusFilter.all
-          ? const {}
-          : {slot.state.query.status},
-      multiple: false,
+          ? const []
+          : [slot.state.query.status],
       onChanged: (values) => slot.cubit.setStatus(values.firstOrNull ?? PriceRuleStatusFilter.all),
     ),
   ],
@@ -66,9 +67,8 @@ get priceRulesListConfig => CrudListConfig(
         value: switch (slot.state.query.status) { PriceRuleStatusFilter.draft => PricingKeys.ruleDraft.tr(context: slot.context), PriceRuleStatusFilter.active => PricingKeys.active.tr(context: slot.context), PriceRuleStatusFilter.disabled => PricingKeys.inactive.tr(context: slot.context), PriceRuleStatusFilter.all => PricingKeys.all.tr(context: slot.context) },
         onRemove: () => slot.cubit.setStatus(PriceRuleStatusFilter.all)),
   ],
-  breadcrumb: (context) => AppBreadcrumb(items: [
-    const AppBreadcrumbItem(label: PricingKeys.titleRules),
-  ]),
+  // A single crumb would only repeat the page title.
+  breadcrumb: (context) => const AppBreadcrumb(items: []),
   flows: CrudFlowsConfig<PriceRule, PriceRuleListCubit>(
     showEditor: (context, {item, duplicate = false}) async =>
       await showPriceRuleEditor(context, item: item, duplicate: duplicate) != null,

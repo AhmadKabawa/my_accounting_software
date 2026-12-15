@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
@@ -11,6 +12,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/pricing_form_layout.dart';
 
 class PricingRuleV2LineDraft {
   PricingRuleV2LineDraft({required this.included, required this.method, required String percentage, required this.basis, required String rounding, required this.active})
@@ -35,12 +37,13 @@ class PricingRuleV2LinesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: context.ui.spacing.sm,
     children: [
-      const AppText(PricingKeys.rulePriceLists),
-      const AppText(PricingKeys.ruleDisplayCurrencyHint),
+      const AppText(PricingKeys.rulePriceLists, type: AppTextType.titleMedium),
+      const AppText(PricingKeys.ruleDisplayCurrencyHint, type: AppTextType.bodySmall),
       if (!isSystem && !readOnly) Align(
         alignment: AlignmentDirectional.centerStart,
-        child: AppButton(PricingKeys.ruleSelectAllLists, onPressed: () {
+        child: AppButton(PricingKeys.ruleSelectAllLists, variant: AppButtonVariant.outlined, onPressed: () {
           for (final line in lines.values) { line.included = true; }
           onChanged();
         }),
@@ -51,10 +54,13 @@ class PricingRuleV2LinesSection extends StatelessWidget {
 
   Widget _priceLine(BuildContext context, PricingRulePriceList list) {
     final draft = lines[list.id]!;
-    return Card(
-      child: Padding(
-        padding: context.ui.padding.all(AppSpacing.md),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return AppCard(
+      padding: AppSpacing.sm,
+      selected: draft.included,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: context.ui.spacing.md,
+        children: [
           CheckboxListTile(
             value: draft.included,
             onChanged: readOnly ? null : (value) { draft.included = value ?? false; onChanged(); },
@@ -74,8 +80,12 @@ class PricingRuleV2LinesSection extends StatelessWidget {
               multiple: false, enabled: !readOnly,
               onChanged: (values) { draft.method = values.firstOrNull ?? 'markup'; onChanged(); },
             ),
-            AppTextField(controller: draft.percentage, labelKey: PricingKeys.percentage,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true), enabled: !readOnly),
+            PricingFieldRow(
+              first: AppTextField(controller: draft.percentage, labelKey: PricingKeys.percentage,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true), enabled: !readOnly),
+              second: AppTextField(controller: draft.rounding, labelKey: PricingKeys.ruleRounding,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true), enabled: !readOnly),
+            ),
             AppChipSelect<String>(
               options: [
                 AppChipOption(value: 'last_purchase', label: PricingKeys.lastPurchase.tr(context: context)),
@@ -85,12 +95,10 @@ class PricingRuleV2LinesSection extends StatelessWidget {
               multiple: false, enabled: !readOnly,
               onChanged: (values) { draft.basis = values.firstOrNull ?? 'last_purchase'; onChanged(); },
             ),
-            AppTextField(controller: draft.rounding, labelKey: PricingKeys.ruleRounding,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true), enabled: !readOnly),
             AppSwitch(value: draft.active, labelKey: PricingKeys.isActive,
               onChanged: readOnly ? null : (value) { draft.active = value; onChanged(); }),
           ],
-        ]),
+        ],
       ),
     );
   }
@@ -136,11 +144,11 @@ class _PricingRuleV2TargetsSectionState extends State<PricingRuleV2TargetsSectio
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: context.ui.spacing.md,
     children: [
-      const AppText(PricingKeys.ruleTargets),
-      const AppText(PricingKeys.ruleTargetsOr),
+      const AppText(PricingKeys.ruleTargets, type: AppTextType.titleMedium),
+      const AppText(PricingKeys.ruleTargetsOr, type: AppTextType.bodySmall),
       for (final type in PricingRuleV2TargetsSection.types) ...[
-        AppText(_label(type)),
         AppEntityPickerAdapter<int>(
           label: _label(type).tr(context: context),
           options: _targetOptions(type),
@@ -156,19 +164,19 @@ class _PricingRuleV2TargetsSectionState extends State<PricingRuleV2TargetsSectio
             widget.onChanged(type, {...(widget.selected[type] ?? <int>{}), values.first});
           },
         ),
-        _selectedChips(type),
+        _selectedChips(context, type),
       ],
     ],
   );
 
 
-  Widget _selectedChips(String type) {
+  Widget _selectedChips(BuildContext context, String type) {
     final options = _targetOptions(type);
     final selected = widget.selected[type] ?? const <int>{};
     if (selected.isEmpty) return const SizedBox.shrink();
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: context.ui.spacing.sm,
+      runSpacing: context.ui.spacing.sm,
       children: selected.map((id) {
         final option = options.where((item) => item.value == id).firstOrNull;
         final isActive = option?.isActive ?? true;

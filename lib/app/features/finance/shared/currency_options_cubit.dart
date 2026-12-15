@@ -15,7 +15,7 @@ class CurrencyOptionsCubit extends Cubit<CurrencyOptionsState> {
  final GetCurrenciesUseCase _getCurrencies;
  Future<void> load() async {
   emit(state.copyWith(loading:true,clearError:true));
-  final result=await _getCurrencies(const CurrencyListQuery(status:CurrencyStatusFilter.active,pageSize:1000));
+  final result=await _getCurrencies(const CurrencyListQuery(status:CurrencyStatusFilter.all,pageSize:1000));
   if(isClosed)return;
   result.fold((f)=>emit(state.copyWith(loading:false,error:f.messageKey.key)),(page)=>emit(state.copyWith(options:page.items.map(CurrencyOption.fromCurrency).toList(),loading:false,clearError:true)));
  }
