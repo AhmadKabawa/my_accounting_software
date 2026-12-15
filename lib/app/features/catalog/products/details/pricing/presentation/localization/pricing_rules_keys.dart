@@ -33,6 +33,7 @@ enum PricingRulesKeys implements AppKey {
   confirm(ar: 'تأكيد', en: 'Confirm'),
   delete(ar: 'حذف', en: 'Delete'),
   applicableOnly(ar: 'القواعد المنطبقة على هذا المنتج', en: 'Rules applicable to this product'),
+  applies(ar: 'منطبقة', en: 'Applicable'),
   allRules(ar: 'كل القواعد', en: 'All rules'),
   priorityMandatory(ar: 'إلزامي', en: 'Mandatory'),
   general(ar: 'كل المنتجات', en: 'All products'),
