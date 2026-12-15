@@ -47,7 +47,10 @@ class PricingRulesCubit extends BaseCubit<PricingRulesState, PricingRulesEffect>
     if (isClosed || generation != _generation) return;
     result.fold(
       (failure) => emit(state.copyWith(loading: false, failure: failure)),
-      (rules) => emit(state.copyWith(loading: false, rules: rules)),
+      (rules) {
+        final sorted = [...rules]..sort(comparePricingRules);
+        emit(state.copyWith(loading: false, rules: sorted));
+      },
     );
   }
 
