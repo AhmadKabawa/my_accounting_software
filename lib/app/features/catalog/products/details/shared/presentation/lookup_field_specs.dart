@@ -6,6 +6,11 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 abstract final class LookupFieldSpecs {
+  static const product = LookupFieldSpec(
+    kind: CatalogLookupKind.products,
+    labelKey: ProductBasicKeys.nameLabel,
+  );
+
   static const color = LookupFieldSpec(
     kind: CatalogLookupKind.colors,
     labelKey: ProductBasicKeys.colorLabel,

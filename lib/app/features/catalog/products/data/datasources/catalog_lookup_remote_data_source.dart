@@ -35,7 +35,7 @@ class CatalogLookupRemoteDataSourceImpl
     queryParameters: {
       'select': _selectFor(kind),
       'order': _orderFor(kind),
-      if (activeOnly) 'is_active': 'eq.true',
+      ..._activeFilter(kind, activeOnly),
     },
     fromJsonList: (rows) =>
         rows.map((row) => _parseRow(row, kind)).toList(growable: false),
@@ -50,7 +50,7 @@ class CatalogLookupRemoteDataSourceImpl
     queryParameters: {
       'select': _selectFor(kind),
       'id': 'eq.$id',
-      'is_active': 'eq.true',
+      ..._activeFilter(kind, true),
       'limit': '1',
     },
     fromJsonList: (rows) =>
@@ -66,7 +66,7 @@ class CatalogLookupRemoteDataSourceImpl
       throw ArgumentError.value(
         kind,
         'kind',
-        'Only brands and categories are server-paged',
+        'Products, brands and categories are server-paged',
       );
     }
     final search = query.search.trim();
@@ -75,7 +75,7 @@ class CatalogLookupRemoteDataSourceImpl
     final filters = <String, dynamic>{
       'select': _selectFor(kind),
       'order': _orderFor(kind, query.sort),
-      if (query.activeOnly) 'is_active': 'eq.true',
+      ..._activeFilter(kind, query.activeOnly),
       if (searchFilter != null) 'or': searchFilter,
       if (query.hasCode == true)
         'and': '($codeColumn.not.is.null,$codeColumn.neq."")',
@@ -96,7 +96,15 @@ class CatalogLookupRemoteDataSourceImpl
     );
   }
 
+  Map<String, dynamic> _activeFilter(CatalogLookupKind kind, bool activeOnly) {
+    if (!activeOnly) return const {};
+    return kind == CatalogLookupKind.products
+        ? const {'status': 'neq.archived'}
+        : const {'is_active': 'eq.true'};
+  }
+
   String _selectFor(CatalogLookupKind kind) => switch (kind) {
+    CatalogLookupKind.products => 'id,name,model_code,status',
     CatalogLookupKind.brands => 'id,name,slug',
     CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order',
     CatalogLookupKind.sizeGroups => 'id,name,code,is_active',
@@ -140,6 +148,7 @@ class CatalogLookupRemoteDataSourceImpl
   }
 
   String _codeColumn(CatalogLookupKind kind) => switch (kind) {
+    CatalogLookupKind.products => 'model_code',
     CatalogLookupKind.brands || CatalogLookupKind.categories || CatalogLookupKind.tags => 'slug',
     CatalogLookupKind.units => 'symbol',
     _ => 'code',
@@ -148,6 +157,7 @@ class CatalogLookupRemoteDataSourceImpl
   String _searchFilter(CatalogLookupKind kind, String value) {
     final escaped = PostgrestValue.escapeLike(value);
     final columns = switch (kind) {
+      CatalogLookupKind.products => ['name', 'model_code'],
       CatalogLookupKind.brands ||
       CatalogLookupKind.categories => ['name', 'slug'],
       _ => ['name', 'code'],
@@ -167,6 +177,7 @@ class CatalogLookupRemoteDataSourceImpl
       throw const FormatException('Invalid catalog lookup fields');
     }
     final rawCode = switch (kind) {
+      CatalogLookupKind.products => row['model_code'],
       CatalogLookupKind.brands || CatalogLookupKind.categories || CatalogLookupKind.tags => row['slug'],
       CatalogLookupKind.colors => row['code'],
       CatalogLookupKind.units => row['symbol'],
@@ -182,7 +193,9 @@ class CatalogLookupRemoteDataSourceImpl
         _ => null,
       },
       sortOrder: parseInt(row['sort_order']),
-      isActive: row['is_active'] is bool ? row['is_active'] as bool : true,
+      isActive: kind == CatalogLookupKind.products
+          ? row['status'] != 'archived'
+          : row['is_active'] is bool ? row['is_active'] as bool : true,
     );
   }
 }

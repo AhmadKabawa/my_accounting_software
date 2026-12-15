@@ -28,6 +28,7 @@ class QuickAddCoordinator {
 
   static QuickCreateKind? quickCreateKindFor(CatalogLookupKind kind) =>
       switch (kind) {
+        CatalogLookupKind.products => null,
         CatalogLookupKind.productTypes => QuickCreateKind.productType,
         CatalogLookupKind.brands => QuickCreateKind.brand,
         CatalogLookupKind.categories => QuickCreateKind.category,

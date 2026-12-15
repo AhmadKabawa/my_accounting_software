@@ -24,6 +24,7 @@ void main() {
       }
       expect(api.lastRequest.path, '/rest/v1/${kind.table}');
       final expectedSelect = switch (kind) {
+        CatalogLookupKind.products => 'id,name,model_code,status',
         CatalogLookupKind.brands => 'id,name,slug',
         CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order',
         CatalogLookupKind.sizeGroups => 'id,name,code,is_active',
@@ -45,7 +46,12 @@ void main() {
         CatalogLookupKind.productTypes => 'id,name,code,sort_order',
       };
       expect(api.lastRequest.query['select'], expectedSelect);
-      expect(api.lastRequest.query['is_active'], 'eq.true');
+      if (kind == CatalogLookupKind.products) {
+        expect(api.lastRequest.query['status'], 'neq.archived');
+        expect(api.lastRequest.query.containsKey('is_active'), isFalse);
+      } else {
+        expect(api.lastRequest.query['is_active'], 'eq.true');
+      }
       final expectedOrder = switch (kind) {
         CatalogLookupKind.categories ||
         CatalogLookupKind.colors ||
@@ -61,6 +67,26 @@ void main() {
       expect(api.lastRequest.query['order'], expectedOrder);
     });
   }
+
+
+  test('products use server paging and search model code while excluding archived rows', () async {
+    final api = FakeCatalogApiClient()
+      ..totalCount = 1
+      ..rows = [
+        {'id': 41, 'name': 'Trail shoe', 'model_code': 'SH-41', 'status': 'published'},
+      ];
+    final result = await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
+      CatalogLookupKind.products,
+      const LookupQuery(search: 'SH-41'),
+    );
+
+    expect(result, isA<ApiSuccess<dynamic>>());
+    expect(api.lastRequest.method, 'GET_PAGE');
+    expect(api.lastRequest.path, '/rest/v1/products');
+    expect(api.lastRequest.query['select'], 'id,name,model_code,status');
+    expect(api.lastRequest.query['status'], 'neq.archived');
+    expect(api.lastRequest.query['or'], contains('model_code.ilike'));
+  });
 
   test('lookup by ID requests only the persisted row', () async {
     final api = FakeCatalogApiClient()
@@ -94,6 +120,8 @@ void main() {
             'id': 12,
             'name': 'Example',
             'code': 'EX',
+            'model_code': 'MODEL-12',
+            'status': 'published',
             'slug': 'example-slug',
             'symbol': 'ea',
             'parent_id': 7,
@@ -108,6 +136,7 @@ void main() {
       expect(result, isA<ApiSuccess<List<CatalogLookup>>>());
       final item = (result as ApiSuccess<List<CatalogLookup>>).data.single;
       final expectedCode = switch (kind) {
+        CatalogLookupKind.products => 'MODEL-12',
         CatalogLookupKind.brands ||
         CatalogLookupKind.categories ||
         CatalogLookupKind.tags => 'example-slug',

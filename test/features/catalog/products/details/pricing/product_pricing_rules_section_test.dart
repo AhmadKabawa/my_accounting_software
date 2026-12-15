@@ -5,6 +5,8 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/in_memory_pricing_rules_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
@@ -22,6 +24,13 @@ void main() {
     );
     sl.registerFactory<PricingRuleEditorCubit>(
       () => PricingRuleEditorCubit(repository),
+    );
+    sl.registerFactoryParam<LookupPickerCubit, CatalogLookupPickerParams, void>(
+      (params, _) => LookupPickerCubit.fromItems(
+        kind: params.kind,
+        items: const [],
+        selectedIds: params.selectedIds,
+      ),
     );
   });
 

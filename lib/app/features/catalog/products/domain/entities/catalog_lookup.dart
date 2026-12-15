@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 enum CatalogLookupKind {
+  products('products'),
   productTypes('product_types'),
   brands('brands'),
   countries('countries'),
@@ -23,6 +24,12 @@ enum CatalogLookupKind {
   final String table;
 
   LookupKindCapabilities get capabilities => switch (this) {
+    CatalogLookupKind.products => const LookupKindCapabilities(
+      serverPaged: true,
+      supportsCodeFilter: true,
+      supportsSortByName: true,
+      supportsSortByCode: true,
+    ),
     CatalogLookupKind.productTypes => const LookupKindCapabilities(
       serverPaged: false,
       supportsCodeFilter: true,

@@ -28,17 +28,20 @@ const _featureFolders = <CatalogLookupKind, String>{
 };
 
 void main() {
-  test('all 17 lookup kinds map to a catalog feature and supported quick-create', () {
+  test('lookup kinds map to a CRUD feature or an explicit entity-picker exception', () {
     final kinds = CatalogLookupKind.values;
-    expect(kinds, hasLength(17));
-    expect(_featureFolders.keys.toSet(), kinds.toSet());
-    expect(kinds.map((kind) => kind.table).toSet(), hasLength(17));
+    expect(kinds, hasLength(18));
+    expect(
+      _featureFolders.keys.toSet(),
+      kinds.where((kind) => kind != CatalogLookupKind.products).toSet(),
+    );
+    expect(kinds.map((kind) => kind.table).toSet(), hasLength(18));
 
     for (final kind in kinds) {
       final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
       if (quickKind == null) {
         expect(
-          {CatalogLookupKind.sizeGroups, CatalogLookupKind.sizes},
+          {CatalogLookupKind.products, CatalogLookupKind.sizeGroups, CatalogLookupKind.sizes},
           contains(kind),
         );
         continue;
@@ -86,6 +89,7 @@ void main() {
       expect(source, contains('CatalogLookupKind.' + kind.name));
     }
 
+    expect(source, contains("CatalogLookupKind.products => 'id,name,model_code,status'"));
     expect(source, contains("CatalogLookupKind.brands => 'id,name,slug'"));
     expect(source, contains("CatalogLookupKind.sizeGroups => 'id,name,code,is_active'"));
     expect(
@@ -108,6 +112,7 @@ void main() {
         "CatalogLookupKind.brands || CatalogLookupKind.categories || CatalogLookupKind.tags => 'slug'",
       ),
     );
+    expect(source, contains("CatalogLookupKind.products => 'model_code'"));
     expect(source, contains("CatalogLookupKind.units => 'symbol'"));
     expect(source, contains("_ => 'code'"));
     expect(source, contains('sort_order.asc.nullslast,name.asc,id.asc'));
