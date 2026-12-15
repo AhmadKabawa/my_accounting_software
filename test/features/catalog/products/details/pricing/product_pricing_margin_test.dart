@@ -3,16 +3,16 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 
 void main() {
   test('margin uses base currency selling price and cost', () {
-    expect(ProductPricingFormatters.calculateMarginPercent(
+    expect(num.parse(ProductPricingFormatters.calculateMarginPercent(
       sellingPrice: '100', costInBaseCurrency: '60', priceIsBaseCurrency: true,
-    ), '40.00000000');
+    )!), closeTo(40, 0.000001));
   });
 
   test('margin converts selling price into base currency before calculating', () {
-    expect(ProductPricingFormatters.calculateMarginPercent(
+    expect(num.parse(ProductPricingFormatters.calculateMarginPercent(
       sellingPrice: '50', costInBaseCurrency: '60',
       priceIsBaseCurrency: false, exchangeRate: '2', rateIsPriceToBase: true,
-    ), '40.00000000');
+    )!), closeTo(40, 0.000001));
   });
 
   test('missing cost, missing rate and zero price are unavailable', () {
