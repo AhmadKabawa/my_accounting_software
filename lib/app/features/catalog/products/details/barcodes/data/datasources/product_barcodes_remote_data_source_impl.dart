@@ -117,41 +117,63 @@ class ProductBarcodesRemoteDataSourceImpl
   Future<ApiResult<BarcodeOwner?>> findOwner(String barcode) async {
     final normalized = barcode.trim();
     if (normalized.isEmpty) return const ApiSuccess(null);
-
-    final result = await _api.post<List<BarcodeOwner>>(
-      ProductBarcodeEndpoints.ownerPreflight,
-      data: {'p_barcodes': [normalized]},
-      fromJsonList: (rows) => rows.map((row) {
-        if (row is! Map<Object?, Object?>) {
-          throw const FormatException('Invalid barcode owner row');
-        }
-        final barcodeId = _asInt(row['barcode_id']);
-        final variantId = _asInt(row['variant_id']);
-        final productId = _asInt(row['product_id']);
-        final ownerBarcode = row['barcode'];
-        final sku = row['sku'];
-        if (barcodeId == null ||
-            variantId == null ||
-            productId == null ||
-            ownerBarcode is! String ||
-            sku is! String) {
-          throw const FormatException('Barcode owner row is incomplete');
-        }
-        return BarcodeOwner(
-          barcodeId: barcodeId,
-          variantId: variantId,
-          productId: productId,
-          sku: sku,
-          isActive: row['is_active'] == true,
-        );
-      }).toList(growable: false),
-      requiresAuth: true,
-    );
+    final result = await findOwners([normalized]);
     return result.when(
-      success: (owners) => ApiSuccess(
-        owners.isEmpty ? null : owners.first,
-      ),
+      success: (owners) => ApiSuccess(owners[normalized]),
       failure: (exception) => ApiFailure(exception),
+    );
+  }
+
+  @override
+  Future<ApiResult<Map<String, BarcodeOwner>>> findOwners(
+    List<String> barcodes,
+  ) async {
+    final values = <String>[];
+    final seen = <String>{};
+    for (final raw in barcodes) {
+      final value = raw.trim();
+      if (value.isNotEmpty && seen.add(value)) values.add(value);
+    }
+    if (values.isEmpty) return const ApiSuccess({});
+
+    return _api.post<Map<String, BarcodeOwner>>(
+      ProductBarcodeEndpoints.ownerPreflight,
+      data: {'p_barcodes': values},
+      fromJsonList: (rows) {
+        final owners = <String, BarcodeOwner>{};
+        for (final row in rows) {
+          final Map<String, dynamic> data;
+          if (row is Map<String, dynamic>) {
+            data = row;
+          } else if (row is Map) {
+            data = row.map((key, value) => MapEntry(key.toString(), value));
+          } else {
+            throw const FormatException('Invalid barcode owner row');
+          }
+
+          final barcodeId = _asInt(data['barcode_id']);
+          final variantId = _asInt(data['variant_id']);
+          final productId = _asInt(data['product_id']);
+          final ownerBarcode = data['barcode'];
+          final sku = data['sku'];
+          if (barcodeId == null ||
+              variantId == null ||
+              productId == null ||
+              ownerBarcode is! String ||
+              sku is! String) {
+            throw const FormatException('Barcode owner row is incomplete');
+          }
+          owners[ownerBarcode] = BarcodeOwner(
+            barcodeId: barcodeId,
+            variantId: variantId,
+            productId: productId,
+            sku: sku,
+            isActive: data['is_active'] == true,
+          );
+        }
+        return owners;
+      },
+      requiresAuth: true,
     );
   }
 
