@@ -40,8 +40,8 @@ class _Repository implements ProductBarcodesRepository {
         ? await pending.removeAt(0).future
         : await (completer?.future ?? Future.value(ownerResult));
     return result.fold(
-      Left.new,
-      (owner) => Right({
+      (failure) => Left<Failure, Map<String, BarcodeOwner>>(failure),
+      (owner) => Right<Failure, Map<String, BarcodeOwner>>({
         if (owner != null)
           for (final barcode in barcodes) barcode: owner,
       }),
