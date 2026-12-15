@@ -247,7 +247,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
                   );
                   return _ltr(
                     margin == null
-                        ? '—'
+                        ? ProductPricingKeys.marginUnavailable.tr(context: context)
                         : ProductPricingFormatters.formatMargin(context, margin),
                   );
                 },
