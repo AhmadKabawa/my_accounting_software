@@ -1823,7 +1823,7 @@ This section records the confirmed function behavior supplied after direct Supab
 - Migration `cat02_variant_option_integrity_usage_status` installs `erp.assert_variant_option_integrity(bigint)`, a BEFORE guard for option-value assignment, and deferred validation triggers across `product_variants`, `variant_option_values`, `product_type_option_sets`, `products.product_type_id`, `option_sets.is_active`, and `options.is_active`.
 - Required option sets must be populated for every variant. Existing option values must remain mapped to the current product type and refer to active sets/options.
 - Migration `fix_variant_option_integrity_trigger_dispatch` corrects the shared deferred trigger dispatcher to read `product_variants.id` versus `variant_option_values.variant_id`. Both migrations are retained separately so migration history remains reproducible.
-- Migration `restrict_variant_option_integrity_probe` adds an explicit `catalog.manage` or `masterdata.manage` check to direct helper invocation; triggers continue to call the same helper under the writer's permission context.
+- Migration `restrict_variant_option_integrity_probe` adds an explicit `catalog.manage` or `masterdata.manage` check to direct helper invocation; migration `allow_trusted_variant_integrity_calls` explicitly preserves trusted `service_role` backend jobs. Triggers continue to call the same helper under the writer's permission context.
 - Deferred validation allows B-57 to create a variant and its option values inside one transaction, while rejecting an incomplete final state.
 
 ### 22.2 All-branch variant usage status
@@ -1843,7 +1843,7 @@ This section records the confirmed function behavior supplied after direct Supab
 ### 22.4 Validation evidence and limits
 
 - `15_cat02_variant_option_integrity_usage_status_tests.sql`: passed after the helper permission guard; missing/invalid options, required-value deletion, usage protection, and denied direct probing verified; all fixtures rolled back.
-- `16_b57_atomic_full_save_acceptance_tests.sql`: passed with `SET LOCAL ROLE authenticated` and JWT claim settings. It verifies B-57 rollback, required option persistence, direct deactivation rejection while stock exists, and successful deactivation after the stock balance is zero.
+- `16_b57_atomic_full_save_acceptance_tests.sql`: passed with `SET LOCAL ROLE authenticated` and JWT claim settings. It verifies B-57 rollback, required option persistence, direct deactivation rejection while stock exists, successful deactivation after the stock balance is zero, and trusted service-role validation without an end-user JWT.
 - `17_pricing_rules_backend_acceptance_tests.sql`: passed; multi-line/multi-target save, product assignments, per-list applicability, and permission denial verified; all test rule data rolled back.
 - `18_cat02_batch_barcode_owner_preflight_tests.sql`: passed against existing test barcode data; read-only.
 - `19_b49_product_draft_atomic_acceptance_tests.sql`: passed with authenticated role; verifies atomic draft creation, server-generated model code, and catalog permission denial; all fixtures rolled back.
