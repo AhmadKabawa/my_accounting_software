@@ -33,6 +33,8 @@ enum ProductBarcodesKeys implements AppKey {
     en: 'Barcode drafts can be linked to new variants now; printing is available after saving the product.',
   ),
   addFactoryBarcode(ar: 'إضافة باركود مصنع', en: 'Add factory barcode'),
+  addFactoryBarcodeTitle(ar: 'إضافة باركود مصنع', en: 'Add factory barcode'),
+  addFactoryBarcodeDescription(ar: 'أدخل القيمة واختر نوع الباركود. سيتم التحقق من الطول والمحارف وخانة التحقق قبل الإضافة.', en: 'Enter the value and choose its symbology. Length, characters and check digit are validated before adding.'),
   generateInternalBarcode(ar: 'توليد باركود داخلي', en: 'Generate internal barcode'),
   matrixCellLabel(ar: 'الباركود الأساسي', en: 'Primary barcode'),
   noColorAxis(ar: 'بدون لون', en: 'No color'),
