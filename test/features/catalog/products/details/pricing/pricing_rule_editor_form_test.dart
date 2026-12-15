@@ -26,6 +26,8 @@ void main() {
       'notes': '',
       'targetIds_product': '7',
       'targetNames_product': 'حذاء',
+      'targetIds_category': '',
+      'targetNames_category': '',
       'percentage_1': '30',
       'rounding_1': '1',
       'percentage_2': '15',
