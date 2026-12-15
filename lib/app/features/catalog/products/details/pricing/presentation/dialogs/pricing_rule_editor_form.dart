@@ -29,8 +29,8 @@ Widget buildPricingRuleEditorForm({
   required ValueChanged<DateTime?> onValidToChanged,
   required bool globalRule,
   required ValueChanged<bool> onGlobalChanged,
-  required Set<String> targetTypes,
-  required ValueChanged<Set<String>> onTargetTypesChanged,
+  required List<String> targetTypes,
+  required ValueChanged<List<String>> onTargetTypesChanged,
   required Map<String, LookupPickerCubit> targetPickers,
   required Map<String, LookupFieldSpec> targetSpecs,
   required Map<int, String> methodByList,
@@ -142,29 +142,46 @@ Widget buildPricingRuleEditorForm({
       onChanged: onValidToChanged,
       clearable: true,
     ),
-    AppChipSelect<String>(
-      multiple: true,
-      options: [
-        AppChipOption(value: 'product', label: PricingRulesKeys.productTarget.tr(context: context)),
-        AppChipOption(value: 'product_type', label: PricingRulesKeys.productTypeTarget.tr(context: context)),
-        AppChipOption(value: 'category', label: PricingRulesKeys.categoryTarget.tr(context: context)),
-        AppChipOption(value: 'brand', label: PricingRulesKeys.brandTarget.tr(context: context)),
-        AppChipOption(value: 'tag', label: PricingRulesKeys.tagTarget.tr(context: context)),
-      ],
-      selected: targetTypes,
-      enabled: !globalRule,
-      onChanged: onTargetTypesChanged,
-    ),
     for (final type in targetTypes) ...[
-      AppText(
-        switch (type) {
-          'product' => PricingRulesKeys.productTarget,
-          'product_type' => PricingRulesKeys.productTypeTarget,
-          'category' => PricingRulesKeys.categoryTarget,
-          'brand' => PricingRulesKeys.brandTarget,
-          _ => PricingRulesKeys.tagTarget,
-        },
-        type: AppTextType.titleSmall,
+      Row(
+        children: [
+          Expanded(
+            child: SearchableDropdown<String>(
+              options: [
+                for (final option in const ['product', 'product_type', 'category', 'brand', 'tag'])
+                  if (option == type || !targetTypes.contains(option)) option,
+              ],
+              labelKey: PricingRulesKeys.targetType,
+              optionLabel: (value) => switch (value) {
+                'product' => PricingRulesKeys.productTarget.tr(context: context),
+                'product_type' => PricingRulesKeys.productTypeTarget.tr(context: context),
+                'category' => PricingRulesKeys.categoryTarget.tr(context: context),
+                'brand' => PricingRulesKeys.brandTarget.tr(context: context),
+                _ => PricingRulesKeys.tagTarget.tr(context: context),
+              },
+              value: type,
+              clearable: false,
+              showAllOption: false,
+              mode: SearchableDropdownMode.panel,
+              enabled: !globalRule,
+              onChanged: (value) {
+                if (value == null || value == type) return;
+                final next = [...targetTypes];
+                next[targetTypes.indexOf(type)] = value;
+                onTargetTypesChanged(next);
+              },
+            ),
+          ),
+          AppButton(
+            PricingRulesKeys.removeTarget,
+            variant: AppButtonVariant.text,
+            onPressed: globalRule
+                ? null
+                : () => onTargetTypesChanged(
+                    targetTypes.where((item) => item != type).toList(),
+                  ),
+          ),
+        ],
       ),
       if (type == 'product')
         AppTextField(
@@ -206,6 +223,17 @@ Widget buildPricingRuleEditorForm({
           enabled: !globalRule,
         ),
     ],
+    AppButton(
+      PricingRulesKeys.addTarget,
+      variant: AppButtonVariant.text,
+      onPressed: globalRule || targetTypes.length == 5
+          ? null
+          : () {
+              final next = const ['product', 'product_type', 'category', 'brand', 'tag']
+                  .firstWhere((value) => !targetTypes.contains(value));
+              onTargetTypesChanged([...targetTypes, next]);
+            },
+    ),
     AppSwitch(
       value: globalRule,
       labelKey: PricingRulesKeys.globalConfirm,
