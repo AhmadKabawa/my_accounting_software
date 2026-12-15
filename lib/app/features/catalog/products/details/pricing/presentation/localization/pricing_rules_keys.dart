@@ -44,6 +44,7 @@ enum PricingRulesKeys implements AppKey {
   allLists(ar: 'كل القوائم', en: 'All price lists'),
   calculationMethod(ar: 'طريقة الحساب', en: 'Calculation method'),
   costBasis(ar: 'أساس التكلفة', en: 'Cost basis'),
+  rounding(ar: 'مقدار التقريب', en: 'Rounding increment'),
   targetType(ar: 'نوع الهدف', en: 'Target type'),
   targetName(ar: 'اسم الهدف', en: 'Target name'),
   productTarget(ar: 'منتج', en: 'Product'),
