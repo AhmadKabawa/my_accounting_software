@@ -804,4 +804,29 @@ class _RequiredUnitPolicy implements VariantUnitPolicy {
   const _RequiredUnitPolicy();
   @override
   bool isRequired({int? productTypeId}) => productTypeId == 5;
+  test('bulk activation considers draft and saved rows and reports protected skips', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 501,
+        sku: 'PROTECTED-501',
+        sizeId: 10,
+        isActive: true,
+        isProtected: true,
+      ),
+    ]);
+    final cubit = fixture.cubit;
+    cubit.selectSizeForNew(20);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final draft = cubit.state.rows.singleWhere((row) => !row.isPersisted);
+    final saved = cubit.state.rows.singleWhere((row) => row.isPersisted);
+
+    final result = cubit.setActiveRows({draft.key, saved.key}, false);
+
+    expect(result.executedCount, 1);
+    expect(result.skippedCount, 1);
+    expect(cubit.state.rows.singleWhere((row) => row.key == draft.key).isActive, isFalse);
+    expect(cubit.state.rows.singleWhere((row) => row.key == saved.key).isActive, isTrue);
+  });
+
+
 }

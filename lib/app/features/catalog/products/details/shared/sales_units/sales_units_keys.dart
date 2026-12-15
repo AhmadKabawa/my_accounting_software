@@ -54,6 +54,8 @@ enum SalesUnitsKeys implements AppKey {
   bulkSkipMissingRow(ar: 'لم يعد الصف موجوداً', en: 'Row no longer exists'),
   bulkSkipInvalidKey(ar: 'مفتاح صف غير صالح', en: 'Invalid row key'),
   bulkSkipDraftRequiresSave(ar: 'احفظ المنتج أولاً', en: 'Save the product first'),
+  bulkSkipHasPrimary(ar: 'لدى المتغير باركود أساسي بالفعل', en: 'Variant already has a primary barcode'),
+  bulkDraftSkippedMessage(ar: 'تم استثناء {count} مسودة من إجراءات التسعير. احفظ المنتج أولاً.', en: '{count} draft rows were skipped by price actions. Save the product first.'),
   confirmBulkBarcodeTitle(ar: 'معاينة توليد الباركود', en: 'Review barcode generation'),
   confirmBulkBarcodeMessage(ar: 'سيُطلب توليد باركود داخلي لـ {count} متغيرات لا تملك باركوداً أساسياً.', en: 'An internal barcode will be requested for {count} variants without a primary barcode.'),
   confirmBulkBarcodeImpact(ar: 'لن يُستبدل أي باركود أساسي موجود، وستنتظر التغييرات زر الحفظ العام.', en: 'Existing primary barcodes will not be replaced. Changes wait for the main Save action.'),

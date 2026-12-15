@@ -3,6 +3,8 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
@@ -30,7 +32,7 @@ class BarcodeBulkActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BulkActionBar(
-    selectedCount: selectedIds.length,
+    selectedCount: selectedKeys.length,
     hiddenSelectedCount: selectedKeys.difference(
       visibleVariants.map((variant) => 'id:${variant.id}').toSet(),
     ).length,
@@ -63,11 +65,36 @@ class BarcodeBulkActionBar extends StatelessWidget {
           impactKeys: [SalesUnitsKeys.confirmBulkBarcodeImpact],
         ),
         onRun: () async {
+          var executed = 0;
+          var skipped = selectedKeys.length - selectedIds.length;
+          var skippedForPrimary = 0;
           for (final id in selectedIds) {
-            if (!section.hasActivePrimary(id)) {
-              section.useInternalAsPrimary(id);
+            if (section.hasActivePrimary(id)) {
+              skipped++;
+              skippedForPrimary++;
+            } else if (section.useInternalAsPrimary(id)) {
+              executed++;
+            } else {
+              skipped++;
             }
           }
+          final reasons = [
+            if (selectedKeys.length > selectedIds.length)
+              '${selectedKeys.length - selectedIds.length} ${SalesUnitsKeys.bulkSkipDraftRequiresSave.tr(context: context)}',
+            if (skippedForPrimary > 0)
+              '$skippedForPrimary ${SalesUnitsKeys.bulkSkipHasPrimary.tr(context: context)}',
+          ].join('، ');
+          final message = SalesUnitsKeys.bulkOperationSummary.tr(
+            context: context,
+            namedArgs: {
+              'executed': executed.toString(),
+              'skipped': skipped.toString(),
+              'reasons': reasons.isEmpty ? '—' : reasons,
+            },
+          );
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: AppText.raw(message)),
+          );
         },
       ),
     ],

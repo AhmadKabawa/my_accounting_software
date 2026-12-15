@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
@@ -40,6 +41,12 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final selectedRowKeys = controller?.state.selectedRowKeys ??
+        selectedIds.map((id) => SavedSalesUnitsRowKey(id).value).toSet();
+    final selectedDraftCount = selectedRowKeys
+        .map(SalesUnitsRowKey.tryParse)
+        .whereType<DraftSalesUnitsRowKey>()
+        .length;
     final missingSelectedIds = allRows
         .where((row) => selectedIds.contains(row.variantId) && SalesUnitsPriceFilters.hasNoPrice(row))
         .map((row) => row.variantId)
@@ -61,8 +68,11 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
     final marketCostCurrencies = state.currenciesById.values
         .where((currency) => eligibleCurrencyIds.contains(currency.id))
         .toList(growable: false);
-    return BulkActionBar(
-    selectedCount: selectedIds.length,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BulkActionBar(
+    selectedCount: selectedRowKeys.length,
     hiddenSelectedCount: (controller?.state.selectedRowKeys ??
             selectedIds.map((id) => 'id:$id').toSet())
         .difference(rows.map((row) => 'id:${row.variantId}').toSet())
@@ -167,6 +177,14 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
           ),
       ],
     ],
+        ),
+        if (selectedDraftCount > 0)
+          InlineBanner(
+            messageKey: SalesUnitsKeys.bulkDraftSkippedMessage,
+            messageArgs: {'count': selectedDraftCount.toString()},
+            variant: InlineBannerVariant.info,
+          ),
+      ],
     );
   }
 
