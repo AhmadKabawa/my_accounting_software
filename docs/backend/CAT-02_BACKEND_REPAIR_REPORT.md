@@ -119,3 +119,10 @@ The initial option-integrity migration exposed a shared-trigger field-name bug d
 - Re-ran SKU, name provenance, pricing list-detail, and wrapper-security SQL acceptance scripts successfully. Concurrent reservation still returns distinct base and `-2` values; temporary counter row cleanup verified.
 - Security advisor showed no new findings for the public SKU reservation or pricing detail-list wrappers. Existing project-wide SECURITY DEFINER view/function and Auth configuration findings remain outside this CAT-02 scope.
 - Migration: `private_security_definer_pricing_and_sku_helpers`.
+
+
+### Client integration status (2026-12-15)
+
+- Draft PR #208 now consumes `reserve_variant_skus` for matrix-generated combinations, `get_product_variant_usage_status` for fail-closed saved-variant deactivation, and `find_barcode_owners` for barcode preflight (queued search scans use the batch RPC). Direct single-row/axis SKU edits still use local preview generation and remain a follow-up.
+- Draft PR #212 connects the pricing rules UI to the real pricing RPCs and adds the Core product target picker. It depends on migrations 24–26 in this PR.
+- Both client PRs remain unmerged. Their current CI runs must complete green before integration. No change has been applied to production.
