@@ -22,6 +22,7 @@ class VariantMatrixPanel extends StatefulWidget {
     required this.units,
     required this.selectedUnitId,
     required this.enabled,
+    this.requiresVariantOptionValues = false,
     required this.onUnitChanged,
     required this.onSelectionChanged,
     this.onPreflightSelection,
@@ -35,6 +36,7 @@ class VariantMatrixPanel extends StatefulWidget {
   final List<VariantUnitRecord> units;
   final int? selectedUnitId;
   final bool enabled;
+  final bool requiresVariantOptionValues;
   final ValueChanged<int?> onUnitChanged;
   final ValueChanged<List<({String? colorKey, int? sizeId, String sku})>>
       onSelectionChanged;
@@ -222,6 +224,12 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.requiresVariantOptionValues) {
+      return const InlineBanner(
+        messageKey: ProductVariantsKeys.requiredOptionValuesUnsupported,
+        variant: InlineBannerVariant.error,
+      );
+    }
     if (!widget.enabled) {
       return const AppText(ProductVariantsKeys.matrixReadOnly);
     }
