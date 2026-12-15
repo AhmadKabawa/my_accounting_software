@@ -103,7 +103,7 @@ class BarcodeVariantCard extends StatelessWidget {
     var localError = errorKey;
     var selectedType = barcodeType;
     var manualType = isManualType;
-    String? ownerSku;
+    String? ownerSku = section.lastDuplicateOwner?.sku;
     await showAppFormDialog<void>(
       context,
       (dialogContext) => StatefulBuilder(
@@ -152,6 +152,7 @@ class BarcodeVariantCard extends StatelessWidget {
                 onChanged: (value) {
                   onBarcodeChanged(value);
                   setDialogState(() {
+                    ownerSku = null;
                     final normalized = BarcodeFormat.normalize(value);
                     localError = normalized.isNotEmpty &&
                             !BarcodeFormat.hasValidCheckDigit(
