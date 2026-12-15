@@ -26,6 +26,11 @@ class _Repository implements ProductBarcodesRepository {
   @override
   Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) async =>
       const Right(null);
+
+  @override
+  Future<Either<Failure, Map<String, BarcodeOwner>>> findOwners(
+    List<String> barcodes,
+  ) async => const Right({});
 }
 
 void main() {

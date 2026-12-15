@@ -116,77 +116,65 @@ class ProductBarcodesRemoteDataSourceImpl
   Future<ApiResult<BarcodeOwner?>> findOwner(String barcode) async {
     final normalized = barcode.trim();
     if (normalized.isEmpty) return const ApiSuccess(null);
-
-    final barcodeResult = await _rows(
-      ProductBarcodeEndpoints.barcodes,
-      {
-        'select': 'id,variant_id,is_active,source',
-        'barcode': 'eq.$normalized',
-        'limit': '1',
-      },
-    );
-    final barcodeFailure =
-        _failure<BarcodeOwner?, List<Map<String, dynamic>>>(barcodeResult);
-    if (barcodeFailure != null) return barcodeFailure;
-
-    final barcodeRows =
-        (barcodeResult as ApiSuccess<List<Map<String, dynamic>>>).data;
-    if (barcodeRows.isEmpty) return const ApiSuccess(null);
-
-    final barcodeRow = barcodeRows.first;
-    final barcodeId = _asInt(barcodeRow['id']);
-    final variantId = _asInt(barcodeRow['variant_id']);
-    if (barcodeId == null || variantId == null) {
-      return const ApiSuccess(null);
-    }
-
-    final viewResult = await _rows(
-      ProductBarcodeEndpoints.variants,
-      {
-        'select': 'variant_id,product_id,sku',
-        'variant_id': 'eq.$variantId',
-        'limit': '1',
-      },
-    );
-    Map<String, dynamic>? variantRow;
-    if (viewResult case ApiSuccess<List<Map<String, dynamic>>>(
-      :final data,
-    )) {
-      if (data.isNotEmpty && _asInt(data.first['product_id']) != null) {
-        variantRow = data.first;
-      }
-    }
-
-    // Some deployments expose variant_id and sku but omit product_id in view.
-    if (variantRow == null) {
-      final baseResult = await _rows(
-        ProductBarcodeEndpoints.productVariants,
-        {
-          'select': 'id,product_id,sku',
-          'id': 'eq.$variantId',
-          'limit': '1',
-        },
-      );
-      final baseFailure =
-          _failure<BarcodeOwner?, List<Map<String, dynamic>>>(baseResult);
-      if (baseFailure != null) return baseFailure;
-      final rows =
-          (baseResult as ApiSuccess<List<Map<String, dynamic>>>).data;
-      if (rows.isEmpty) return const ApiSuccess(null);
-      variantRow = rows.first;
-    }
-
-    final productId = _asInt(variantRow['product_id']);
-    if (productId == null) return const ApiSuccess(null);
-    return ApiSuccess(
-      BarcodeOwner(
-        barcodeId: barcodeId,
-        variantId: variantId,
-        productId: productId,
-        sku: '${variantRow['sku'] ?? ''}',
-        isActive: barcodeRow['is_active'] == true,
-      ),
+    final result = await findOwners([normalized]);
+    return result.when(
+      success: (owners) => ApiSuccess(owners[normalized]),
+      failure: (exception) => ApiFailure(exception),
     );
   }
+
+  @override
+  Future<ApiResult<Map<String, BarcodeOwner>>> findOwners(
+    List<String> barcodes,
+  ) async {
+    final values = <String>[];
+    final seen = <String>{};
+    for (final raw in barcodes) {
+      final value = raw.trim();
+      if (value.isNotEmpty && seen.add(value)) values.add(value);
+    }
+    if (values.isEmpty) return const ApiSuccess({});
+
+    return _api.post<Map<String, BarcodeOwner>>(
+      ProductBarcodeEndpoints.ownerPreflight,
+      data: {'p_barcodes': values},
+      fromJsonList: (rows) {
+        final owners = <String, BarcodeOwner>{};
+        for (final row in rows) {
+          final Map<String, dynamic> data;
+          if (row is Map<String, dynamic>) {
+            data = row;
+          } else if (row is Map) {
+            data = row.map((key, value) => MapEntry(key.toString(), value));
+          } else {
+            throw const FormatException('Invalid barcode owner row');
+          }
+
+          final barcodeId = _asInt(data['barcode_id']);
+          final variantId = _asInt(data['variant_id']);
+          final productId = _asInt(data['product_id']);
+          final ownerBarcode = data['barcode'];
+          final sku = data['sku'];
+          if (barcodeId == null ||
+              variantId == null ||
+              productId == null ||
+              ownerBarcode is! String ||
+              sku is! String) {
+            throw const FormatException('Barcode owner row is incomplete');
+          }
+          owners[ownerBarcode] = BarcodeOwner(
+            barcodeId: barcodeId,
+            variantId: variantId,
+            productId: productId,
+            sku: sku,
+            isActive: data['is_active'] == true,
+          );
+        }
+        return owners;
+      },
+      requiresAuth: true,
+    );
+  }
+
 
 }

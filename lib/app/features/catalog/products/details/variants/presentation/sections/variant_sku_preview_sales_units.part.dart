@@ -50,28 +50,8 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
       }
 
       final rows = SalesUnitsVariantFilters.applyRows(state.rows, state, query);
-      final filtered = SalesUnitsVariantFilters.hasActiveFilters(query);
-      final colors = filtered
-          ? state.colors
-              .where((color) => rows.any(
-                    (row) =>
-                        (color.id != null && row.productColorId == color.id) ||
-                        (color.tempId != null &&
-                            row.productColorTempId == color.tempId),
-                  ))
-              .toList(growable: false)
-          : state.colors;
-      final sizes = filtered
-          ? state.sizes
-              .where((size) => rows.any((row) => row.sizeId == size.id))
-              .toList(growable: false)
-          : state.sizes;
-      final matrixAvailable = colors.isNotEmpty && sizes.isNotEmpty;
       final viewMode = sharedViewMode ?? _viewMode;
-      final effectiveViewMode =
-          viewMode == AppViewMode.grid && !matrixAvailable
-              ? AppViewMode.table
-              : viewMode;
+      final effectiveViewMode = viewMode;
       final canManage = widget.canManage;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -94,12 +74,10 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ViewModeSwitcher(
-              modes: matrixAvailable
-                  ? const [AppViewMode.grid, AppViewMode.table]
-                  : const [AppViewMode.table],
+              modes: const [AppViewMode.grid, AppViewMode.table],
               selected: effectiveViewMode,
               labelBuilder: (mode) => mode == AppViewMode.grid
-                  ? ProductVariantsKeys.matrixView
+                  ? ProductVariantsKeys.generateVariants
                   : ProductVariantsKeys.listView,
               iconBuilder: (mode) => mode == AppViewMode.grid
                   ? AppIcons.gridView
@@ -109,19 +87,32 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
               },
             ),
           ),
-          if (effectiveViewMode == AppViewMode.grid)
+          if (effectiveViewMode == AppViewMode.grid) ...[
             VariantMatrixPanel(
               productId: widget.cubit.productId,
-              colors: colors,
-              sizes: sizes,
-              rows: rows,
+              colors: state.colors,
+              sizes: state.sizes,
+              rows: state.rows,
               modelCode: state.modelCode,
               units: state.units,
               selectedUnitId: state.selectedUnitId,
               enabled: canManage,
+              requiresVariantOptionValues: state.requiresVariantOptionValues,
               onUnitChanged: widget.cubit.selectUnitForNew,
               onSelectionChanged: widget.cubit.syncMatrixSelection,
+              onPreflightSelection: widget.cubit.preflightAndSyncMatrixSelection,
             ),
+            for (final row in rows) ...[
+              SizedBox(height: context.ui.spacing.md),
+              VariantRowCard(
+                key: ValueKey('variant-${row.key}'),
+                row: row,
+                state: state,
+                cubit: widget.cubit,
+                readOnly: !canManage,
+              ),
+            ],
+          ],
           if (effectiveViewMode == AppViewMode.table)
             _buildVariantTable(context, state, rows, canManage),
         ],

@@ -7,4 +7,6 @@ abstract interface class ProductBarcodesRepository {
   Future<Either<Failure, ProductBarcodesData>> load(int productId);
 
   Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode);
+
+  Future<Either<Failure, Map<String, BarcodeOwner>>> findOwners(List<String> barcodes);
 }

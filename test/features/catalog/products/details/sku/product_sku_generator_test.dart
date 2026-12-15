@@ -48,6 +48,7 @@ void main() {
         modelCode: '',
         colorCode: null,
         colorIdentity: '81',
+        colorOrdinal: null,
         sizeCode: null,
         sizeId: 12,
       ),
@@ -59,10 +60,11 @@ void main() {
         modelCode: 'M-01',
         colorCode: null,
         colorIdentity: null,
+        colorOrdinal: null,
         sizeCode: null,
         sizeId: null,
       ),
-      'M01-C0-S0',
+      'M01-NC-NS',
     );
     expect(
       ProductSkuGenerator.generateVariant(
@@ -70,6 +72,7 @@ void main() {
         modelCode: 'M-01',
         colorCode: ' navy ',
         colorIdentity: '81',
+        colorOrdinal: null,
         sizeCode: 'XL',
         sizeId: 12,
       ),
@@ -97,6 +100,50 @@ void main() {
     expect(
       ProductSkuGenerator.generate(modelCode: '', colorCode: '', sizeCode: ''),
       'X-X-X',
+    );
+  });
+  test('keeps component separators in composite color codes', () {
+    expect(
+      ProductSkuGenerator.generateVariant(
+        productId: 7,
+        modelCode: 'TS-01',
+        colorCode: 'RED*BLUE',
+        colorIdentity: '88',
+        colorOrdinal: 1,
+        sizeCode: 'L',
+        sizeId: 3,
+      ),
+      'TS01-RED*BLUE-L',
+    );
+  });
+
+  test('uses identifiers when tokens contain no Latin letters or digits', () {
+    expect(
+      ProductSkuGenerator.generateVariant(
+        productId: 42,
+        modelCode: 'موديل',
+        colorCode: 'أزرق',
+        colorIdentity: '81',
+        colorOrdinal: 3,
+        sizeCode: 'كبير',
+        sizeId: 12,
+      ),
+      'P42-C81-S12',
+    );
+  });
+
+  test('uses color ordinal for an unsaved color without leaking its temp id', () {
+    expect(
+      ProductSkuGenerator.generateVariant(
+        productId: 42,
+        modelCode: 'M-01',
+        colorCode: null,
+        colorIdentity: null,
+        colorOrdinal: 2,
+        sizeCode: 'XL',
+        sizeId: 12,
+      ),
+      'M01-C2-XL',
     );
   });
 }

@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/barcode_owner.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_scan_keys.dart';
 
 enum BarcodeScanMode { search, add }
 
@@ -149,7 +150,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
   final bool _canManage;
   final Set<int> _skippedVariantIds = {};
   static const int maxQueuedScans = 20;
-  final Queue<ScanEvent> _pendingScans = Queue<ScanEvent>();
+  final Queue<String> _pendingScans = Queue<String>();
   Future<void>? _drainFuture;
 
   String? get currentVariantSku {
@@ -196,9 +197,10 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
   void clearOutcome() => emit(state.copyWith(clearOutcome: true));
 
   Future<void> submit(ScanEvent event) async {
-    if (isClosed || event.value.trim().isEmpty) return;
+    final value = BarcodeFormat.normalize(event.value);
+    if (isClosed || value.isEmpty) return;
     if (_pendingScans.length >= maxQueuedScans) return;
-    _pendingScans.addLast(event);
+    _pendingScans.addLast(value);
     await _ensureScansDraining();
   }
 
@@ -221,39 +223,72 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
 
   Future<void> _drainScans() async {
     while (!isClosed && _pendingScans.isNotEmpty) {
-      final event = _pendingScans.removeFirst();
-      final value = event.value.trim();
+      final value = _pendingScans.removeFirst();
       if (state.mode == BarcodeScanMode.add) {
-        _assign(value);
+        await _assign(value);
         continue;
       }
 
-      final local = _section.entries
-          .where((entry) => entry.barcode == value);
-      if (local.isNotEmpty) {
-        final variantId = local.first.variantId;
-        emit(state.copyWith(outcome: BarcodeFoundHere(
-          variantId,
-          value,
-          _skuForVariant(variantId),
-        )));
+      final batch = <String>[value];
+      while (!isClosed &&
+          state.mode == BarcodeScanMode.search &&
+          _pendingScans.isNotEmpty) {
+        batch.add(_pendingScans.removeFirst());
+      }
+
+      final localResults = <String, BarcodeFoundHere>{};
+      final remoteValues = <String>[];
+      for (final barcode in batch) {
+        final local = _section.entries.where((entry) => entry.barcode == barcode);
+        if (local.isEmpty) {
+          remoteValues.add(barcode);
+        } else {
+          final variantId = local.first.variantId;
+          localResults[barcode] = BarcodeFoundHere(
+            variantId,
+            barcode,
+            _skuForVariant(variantId),
+          );
+        }
+      }
+
+      if (remoteValues.isEmpty) {
+        for (final barcode in batch) {
+          emit(state.copyWith(outcome: localResults[barcode]));
+        }
         continue;
       }
 
       emit(state.copyWith(busy: true, clearOutcome: true));
-      final result = await _repository.findOwner(value);
+      final result = await _repository.findOwners(remoteValues);
       if (isClosed) return;
+      if (state.mode != BarcodeScanMode.search) {
+        emit(state.copyWith(busy: false, clearOutcome: true));
+        continue;
+      }
       result.fold(
-        (failure) => emit(state.copyWith(
-          busy: false,
-          outcome: BarcodeScanFailed(failure.messageKey),
-        )),
-        (owner) => emit(state.copyWith(
-          busy: false,
-          outcome: owner == null
-              ? const BarcodeNotFound()
-              : BarcodeFoundElsewhere(owner),
-        )),
+        (failure) {
+          for (final barcode in batch) {
+            emit(state.copyWith(
+              busy: false,
+              outcome: localResults[barcode] ??
+                  BarcodeScanFailed(failure.messageKey),
+            ));
+          }
+        },
+        (owners) {
+          for (final barcode in batch) {
+            final local = localResults[barcode];
+            final owner = owners[barcode];
+            emit(state.copyWith(
+              busy: false,
+              outcome: local ??
+                  (owner == null
+                      ? const BarcodeNotFound()
+                      : BarcodeFoundElsewhere(owner)),
+            ));
+          }
+        },
       );
     }
   }
@@ -265,7 +300,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
     return '';
   }
 
-  void _assign(String value) {
+  Future<void> _assign(String value) async {
     if (!_canManage) {
       emit(state.copyWith(outcome: const BarcodeScanReadOnly()));
       return;
@@ -275,36 +310,47 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
       emit(state.copyWith(outcome: const BarcodeScanSessionDone()));
       return;
     }
-    final type = BarcodeFormat.detectType(value);
-    if (!BarcodeFormat.hasValidCheckDigit(value, barcodeType: type)) {
+    final normalized = BarcodeFormat.normalize(value);
+    final type = BarcodeFormat.detectType(normalized);
+    if (!BarcodeFormat.hasValidCheckDigit(normalized, barcodeType: type)) {
       emit(state.copyWith(outcome: const BarcodeInvalidCheckDigit()));
       return;
     }
-    if (_section.entries.any((entry) => entry.barcode == value)) {
+    if (_section.entries.any((entry) => entry.barcode == normalized)) {
       emit(state.copyWith(outcome: const BarcodeDuplicate()));
       return;
     }
     final hadInvalidFactoryDraft = _section.hasInvalidFactoryDraft;
-    final added = _section.addFactoryBarcode(
+    emit(state.copyWith(busy: true, clearOutcome: true));
+    final added = await _section.addFactoryBarcodeWithPreflight(
       variantId: variantId,
-      barcode: value,
+      barcode: normalized,
       barcodeType: type,
-      isPrimary: true,
     );
+    if (isClosed) return;
     if (hadInvalidFactoryDraft) {
       _section.markInvalidFactoryDraft(true);
     }
     if (!added) {
-      emit(state.copyWith(outcome: const BarcodeDuplicate()));
+      final owner = _section.lastDuplicateOwner;
+      emit(state.copyWith(
+        busy: false,
+        outcome: _section.lastLookupFailed
+            ? const BarcodeScanFailed(BarcodeScanKeys.scanFailed)
+            : owner != null && owner.productId != _section.productId
+                ? BarcodeFoundElsewhere(owner)
+                : const BarcodeDuplicate(),
+      ));
       return;
     }
     final next = _nextWithoutPrimary();
     emit(state.copyWith(
+      busy: false,
       currentVariantId: next,
       clearCurrentVariant: next == null,
       outcome: next == null
           ? const BarcodeScanSessionDone()
-          : BarcodeAssigned(variantId, value),
+          : BarcodeAssigned(variantId, normalized),
     ));
   }
 

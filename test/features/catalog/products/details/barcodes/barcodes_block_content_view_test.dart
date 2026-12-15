@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/datasources/product_barcodes_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/repositories/product_barcodes_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcodes_block_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
@@ -12,7 +11,7 @@ import '../../../../../helpers/screen_matrix.dart';
 import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
-  testWidgets('barcode view defaults to matrix and switches to variant cards', (
+  testWidgets('barcode view defaults to variant cards without matrix mode', (
     tester,
   ) async {
     useTranslations(const Locale('en'));
@@ -77,7 +76,7 @@ void main() {
             isManualType: (_) => false,
             onBarcodeTypeChanged: (_) => (_) {},
             onBarcodeChanged: (_) => (_) {},
-            onAddFactory: (_) => () {},
+            onAddFactory: (_) async => true,
             onGenerateInternal: (_) => () {},
             onGenerateInternalForEmpty: () async {},
             advancedVariantId: null,
@@ -87,13 +86,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(BarcodeMatrixPanel), findsOneWidget);
-    expect(find.byType(BarcodeVariantCard), findsNothing);
-
-    await tester.tap(find.text('List'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(BarcodeMatrixPanel), findsNothing);
+    expect(find.byType(BarcodeVariantCard), findsNWidgets(2));
     expect(find.byType(BarcodeVariantCard), findsNWidgets(2));
     expect(find.text('1234567890128'), findsOneWidget);
     expect(tester.takeException(), isNull);

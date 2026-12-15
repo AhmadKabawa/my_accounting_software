@@ -1,6 +1,7 @@
 class ProductBarcodeVariant {
   const ProductBarcodeVariant({
     required this.id,
+    this.tempId,
     required this.sku,
     this.productColorId,
     this.colorName,
@@ -10,6 +11,8 @@ class ProductBarcodeVariant {
   });
 
   final int id;
+  final String? tempId;
+  String get variantRef => tempId == null ? 'id:$id' : 'temp:$tempId';
   final String sku;
   final bool isActive;
   final int? productColorId;
@@ -23,6 +26,7 @@ class ProductBarcodeEntry {
     this.id,
     this.tempId,
     required this.variantId,
+    this.variantTempId,
     required this.barcode,
     required this.barcodeType,
     required this.source,
@@ -34,12 +38,15 @@ class ProductBarcodeEntry {
   final int? id;
   final String? tempId;
   final int variantId;
+  final String? variantTempId;
+  String get variantRef => variantTempId == null ? 'id:$variantId' : 'temp:$variantTempId';
   final String barcode;
   final String barcodeType;
   final String source;
   final bool isPrimary;
   final bool isActive;
   final bool generateInternal;
+  String get key => id != null ? 'id:$id' : 'temp:$tempId';
 
   ProductBarcodeEntry copyWith({
     int? id,
@@ -53,6 +60,7 @@ class ProductBarcodeEntry {
     id: id ?? this.id,
     tempId: tempId,
     variantId: variantId,
+    variantTempId: variantTempId,
     barcode: barcode ?? this.barcode,
     barcodeType: barcodeType ?? this.barcodeType,
     source: source ?? this.source,
@@ -64,7 +72,10 @@ class ProductBarcodeEntry {
   Map<String, Object?> toPayload() => {
     if (id != null) 'id': id,
     if (tempId != null) 'temp_id': tempId,
-    'variant_id': variantId,
+    if (variantTempId != null)
+      'variant_temp_id': variantTempId
+    else
+      'variant_id': variantId,
     if (generateInternal)
       'generate_internal': true
     else

@@ -4,43 +4,60 @@ abstract final class ProductSkuGenerator {
     required String colorCode,
     required String sizeCode,
   }) {
-    final parts = [
-      _token(modelCode),
-      _token(colorCode),
-      _token(sizeCode),
-    ];
-    return parts.join('-');
+    return [
+      _token(modelCode).isEmpty ? 'X' : _token(modelCode),
+      _token(colorCode, allowStar: true).isEmpty
+          ? 'X'
+          : _token(colorCode, allowStar: true),
+      _token(sizeCode).isEmpty ? 'X' : _token(sizeCode),
+    ].join('-');
   }
 
   /// Variant SKU with stable identifiers when a catalog code is absent.
-  ///
-  /// Composite colors deliberately use their product-color identity until a
-  /// canonical component-code aggregation rule is approved.
   static String generateVariant({
     required int productId,
     required String modelCode,
     required String? colorCode,
     required String? colorIdentity,
+    required int? colorOrdinal,
     required String? sizeCode,
     required int? sizeId,
   }) {
-    return generate(
-      modelCode: modelCode.trim().isEmpty ? 'P$productId' : modelCode,
-      colorCode: colorCode == null || colorCode.trim().isEmpty
-          ? colorIdentity == null ? 'C0' : 'C$colorIdentity'
-          : colorCode,
-      sizeCode: sizeCode == null || sizeCode.trim().isEmpty
-          ? sizeId == null ? 'S0' : 'S$sizeId'
-          : sizeCode,
-    );
+    final model = _token(modelCode);
+    final color = _token(colorCode ?? '', allowStar: true);
+    final size = _token(sizeCode ?? '');
+    return [
+      model.isEmpty ? 'P$productId' : model,
+      color.isNotEmpty
+          ? color
+          : colorIdentity != null
+              ? 'C$colorIdentity'
+              : colorOrdinal != null
+                  ? 'C$colorOrdinal'
+                  : 'NC',
+      size.isNotEmpty ? size : sizeId == null ? 'NS' : 'S$sizeId',
+    ].join('-');
   }
 
-  static String _token(String value) {
-    final token = value
+  static bool isValidVariantSku(String value) =>
+      value.length <= 100 && RegExp(r'^[A-Z0-9*-]+$').hasMatch(value);
+
+  /// Adds a deterministic numeric suffix when a generated SKU is already used.
+  static String unique(String candidate, Iterable<String> existing) {
+    final used = existing.map((value) => value.trim().toUpperCase()).toSet();
+    if (!used.contains(candidate.toUpperCase())) return candidate;
+    var suffix = 2;
+    while (used.contains('$candidate-$suffix'.toUpperCase())) {
+      suffix++;
+    }
+    return '$candidate-$suffix';
+  }
+
+  static String _token(String value, {bool allowStar = false}) {
+    return value
         .trim()
         .toUpperCase()
-        .replaceAll(RegExp(r'[^A-Z0-9]'), '');
-    return token.isEmpty ? 'X' : token;
+        .replaceAll(RegExp(allowStar ? r'[^A-Z0-9*]' : r'[^A-Z0-9]'), '');
   }
 }
 

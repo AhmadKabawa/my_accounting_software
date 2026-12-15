@@ -1,4 +1,4 @@
-/// Pure barcode helpers: symbology detection and GS1 check digits.
+/// Pure barcode helpers: symbology detection, normalization and GS1 checks.
 abstract final class BarcodeFormat {
   static const ean13 = 'EAN13';
   static const ean8 = 'EAN8';
@@ -19,21 +19,27 @@ abstract final class BarcodeFormat {
 
   static final _digits = RegExp(r'^\d+$');
   static final _code39 = RegExp(r'^[0-9A-Z\-.$/+% ]+$');
+  static final _code128 = RegExp(r'^[\x21-\x7E]{1,100}$');
 
-  /// Detects fixed-length GTIN formats first, then Code 39's unambiguous
-  /// uppercase alphabet. Ambiguous/general input falls back to Code 128.
+  /// Removes HID reader terminators and trims surrounding whitespace.
+  static String normalize(String value) =>
+      value.replaceAll(RegExp(r'[\r\n\t]'), '').trim();
+
+  /// Suggests a GTIN symbology by fixed length. Check-digit validity is
+  /// evaluated separately so an invalid GTIN is not silently treated as CODE128.
+  /// UPC-E remains an explicit override because its eight digits are ambiguous.
   static String detectType(String value) {
-    final text = value.trim();
+    final text = normalize(value);
     if (_digits.hasMatch(text)) {
       if (text.length == 14) return itf14;
       if (text.length == 13) return ean13;
       if (text.length == 12) return upc;
       if (text.length == 8) {
-        if (_isValidUpce(text)) return upce;
-        return ean8;
+        return text.startsWith('0') || text.startsWith('1') ? upce : ean8;
       }
     }
     if (text.isNotEmpty &&
+        text.length <= 100 &&
         _code39.hasMatch(text) &&
         RegExp(r'[A-Z]').hasMatch(text)) {
       return code39;
@@ -41,12 +47,15 @@ abstract final class BarcodeFormat {
     return code128;
   }
 
-  /// CODE128 and CODE39 carry no mandatory GS1 check digit. GTIN symbologies
-  /// are checked only when the caller's selected/detected type requires it.
+  /// Validates the selected symbology and rejects malformed fixed-length GTINs.
   static bool hasValidCheckDigit(String value, {String? barcodeType}) {
-    final text = value.trim();
+    final text = normalize(value);
+    if (text.isEmpty) return false;
     final type = barcodeType ?? detectType(text);
-    if (type == code128 || type == code39) return true;
+    if (type == code128) return _code128.hasMatch(text);
+    if (type == code39) {
+      return text.length <= 100 && _code39.hasMatch(text);
+    }
     if (!_digits.hasMatch(text)) return false;
 
     switch (type) {
@@ -61,7 +70,7 @@ abstract final class BarcodeFormat {
       case upce:
         return _isValidUpce(text);
       default:
-        return true;
+        return false;
     }
   }
 

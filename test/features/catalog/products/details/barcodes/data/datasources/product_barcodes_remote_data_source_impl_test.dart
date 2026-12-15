@@ -5,22 +5,20 @@ import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/barcode_endpoints.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/datasources/product_barcodes_remote_data_source_impl.dart';
-
-class _Request {
-  const _Request(this.endpoint, this.query);
-  final AppEndpoint endpoint;
-  final Map<String, dynamic>? query;
-}
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/barcode_owner.dart';
 
 class _ApiClient implements IApiClient {
-  _ApiClient(this.responses);
+  _ApiClient(this.rows);
 
-  final List<ApiResult<List<Map<String, dynamic>>>> responses;
-  final requests = <_Request>[];
+  final List<Map<String, dynamic>> rows;
+  AppEndpoint? endpoint;
+  Object? data;
+  bool? requiresAuth;
 
   @override
-  Future<ApiResult<T>> get<T>(
+  Future<ApiResult<T>> post<T>(
     AppEndpoint path, {
+    dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
     JsonFactory<T>? fromJson,
@@ -28,8 +26,13 @@ class _ApiClient implements IApiClient {
     CancelToken? cancelToken,
     bool requiresAuth = true,
   }) async {
-    requests.add(_Request(path, queryParameters));
-    return responses.removeAt(0) as ApiResult<T>;
+    endpoint = path;
+    this.data = data;
+    this.requiresAuth = requiresAuth;
+    if (fromJsonList == null) {
+      throw StateError('Batch owner RPC must parse its result rows');
+    }
+    return ApiSuccess<T>(fromJsonList(rows));
   }
 
   @override
@@ -37,14 +40,16 @@ class _ApiClient implements IApiClient {
 }
 
 void main() {
-  test('findOwner resolves barcode and variant through the view', () async {
+  test('findOwner uses the authenticated batch owner RPC', () async {
     final api = _ApiClient([
-      const ApiSuccess([
-        {'id': 12, 'variant_id': 8, 'is_active': true, 'source': 'factory'},
-      ]),
-      const ApiSuccess([
-        {'variant_id': 8, 'product_id': 3, 'sku': 'SKU-8'},
-      ]),
+      {
+        'barcode': '012345678905',
+        'barcode_id': 12,
+        'variant_id': 8,
+        'product_id': 3,
+        'sku': 'SKU-8',
+        'is_active': true,
+      },
     ]);
     final source = ProductBarcodesRemoteDataSourceImpl(api);
 
@@ -57,41 +62,60 @@ void main() {
     expect(owner?.productId, 3);
     expect(owner?.sku, 'SKU-8');
     expect(owner?.isActive, isTrue);
-    expect(api.requests, hasLength(2));
-    expect(api.requests.first.endpoint, ProductBarcodeEndpoints.barcodes);
-    expect(api.requests.first.query?['barcode'], 'eq.012345678905');
-    expect(api.requests.first.query?['limit'], '1');
-    expect(api.requests.last.endpoint, ProductBarcodeEndpoints.variants);
+    expect(api.endpoint, ProductBarcodeEndpoints.ownerPreflight);
+    expect(api.data, {
+      'p_barcodes': ['012345678905'],
+    });
+    expect(api.requiresAuth, isTrue);
   });
 
-  test('findOwner falls back to product_variants when view omits product_id', () async {
+
+  test('findOwners deduplicates and resolves a barcode batch in one RPC', () async {
     final api = _ApiClient([
-      const ApiSuccess([
-        {'id': 12, 'variant_id': 8, 'is_active': false, 'source': 'factory'},
-      ]),
-      const ApiSuccess([
-        {'variant_id': 8, 'sku': 'SKU-8'},
-      ]),
-      const ApiSuccess([
-        {'id': 8, 'product_id': 3, 'sku': 'SKU-8'},
-      ]),
+      {
+        'barcode': 'A-100',
+        'barcode_id': 21,
+        'variant_id': 8,
+        'product_id': 3,
+        'sku': 'SKU-8',
+        'is_active': true,
+      },
+      {
+        'barcode': 'B-200',
+        'barcode_id': 22,
+        'variant_id': 9,
+        'product_id': 4,
+        'sku': 'SKU-9',
+        'is_active': false,
+      },
     ]);
     final source = ProductBarcodesRemoteDataSourceImpl(api);
 
-    final result = await source.findOwner('012345678905');
+    final result = await source.findOwners(['A-100', 'B-200', 'A-100']);
 
-    expect((result as ApiSuccess).data?.productId, 3);
-    expect(api.requests, hasLength(3));
-    expect(api.requests.last.endpoint, ProductBarcodeEndpoints.productVariants);
+    expect(result, isA<ApiSuccess<Map<String, BarcodeOwner>>>());
+    final owners = (result as ApiSuccess<Map<String, BarcodeOwner>>).data;
+    expect(owners.keys.toSet(), {'A-100', 'B-200'});
+    expect(owners['A-100']?.sku, 'SKU-8');
+    expect(owners['B-200']?.isActive, isFalse);
+    expect(api.data, {
+      'p_barcodes': ['A-100', 'B-200'],
+    });
   });
 
-  test('findOwner returns null when barcode does not exist', () async {
-    final api = _ApiClient([const ApiSuccess([])]);
+  test('findOwner returns null for an empty or unknown barcode', () async {
+    final api = _ApiClient(const []);
     final source = ProductBarcodesRemoteDataSourceImpl(api);
 
-    final result = await source.findOwner('MISSING');
+    final empty = await source.findOwner('  ');
+    expect((empty as ApiSuccess).data, isNull);
+    expect(api.endpoint, isNull);
 
-    expect((result as ApiSuccess).data, isNull);
-    expect(api.requests, hasLength(1));
+    final missing = await source.findOwner('MISSING');
+    expect((missing as ApiSuccess).data, isNull);
+    expect(api.endpoint, ProductBarcodeEndpoints.ownerPreflight);
+    expect(api.data, {
+      'p_barcodes': ['MISSING'],
+    });
   });
 }

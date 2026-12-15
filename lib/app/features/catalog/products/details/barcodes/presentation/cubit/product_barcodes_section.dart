@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/barcode_owner.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/barcode_format.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
@@ -13,11 +16,22 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     required this.productId,
     required ProductBarcodesRepository repository,
     ProductPreviewHub? previewHub,
-  }) : _repository = repository, _previewHub = previewHub;
+    ProductDetailsScope? scope,
+  }) : _repository = repository,
+       _previewHub = previewHub,
+       _scope = scope {
+    _previewSubscription = _scope?.previewHub?.stream.listen(_onPreviewSlice);
+    _applyVariantPreview(_scope?.latestPreviewSlice<VariantsPreviewSlice>());
+  }
 
   final int productId;
   final ProductBarcodesRepository _repository;
   final ProductPreviewHub? _previewHub;
+  final ProductDetailsScope? _scope;
+  StreamSubscription<ProductPreviewSlice>? _previewSubscription;
+  List<ProductBarcodeVariant> _persistedVariants = const [];
+  final Map<String, int> _draftVariantIds = {};
+  int _nextDraftVariantId = -1;
 
   @override
   void notifyListeners() {
@@ -26,22 +40,33 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
       BarcodesPreviewSlice([
         for (final entry in entries)
           {
-            'variant_id': entry.variantId,
-            'barcode': entry.barcode,
+            'key': entry.id != null ? 'id:${entry.id}' : 'temp:${entry.tempId}',
+            'id': entry.id,
+            'temp_id': entry.tempId,
+            'variant_ref': entry.variantRef,
+            'barcode': entry.generateInternal ? null : entry.barcode,
             'barcode_type': entry.barcodeType,
             'source': entry.source,
             'is_primary': entry.isPrimary,
             'is_active': entry.isActive,
+            'pending_generation': entry.generateInternal,
           },
       ]),
     );
-    final issues = validate();
-    final complete = !loading && !failed && issues.isEmpty;
+    final activeVariants = variants.where((variant) => variant.isActive);
+    final hasActiveVariants = activeVariants.isNotEmpty;
+    final allHaveActiveBarcode = hasActiveVariants && activeVariants.every(
+      (variant) => entries.any(
+        (entry) => entry.variantId == variant.id &&
+            entry.isActive &&
+            (!entry.generateInternal && entry.barcode.trim().isNotEmpty),
+      ),
+    );
     _previewHub?.publish(
       StepStatusSlice(
         6,
-        complete,
-        complete ? 0 : issues.isEmpty ? 1 : issues.length,
+        !loading && !failed && allHaveActiveBarcode,
+        0,
         source: 'p8',
       ),
     );
@@ -49,6 +74,8 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
 
   bool loading = true;
   bool failed = false;
+  BarcodeOwner? lastDuplicateOwner;
+  bool lastLookupFailed = false;
   List<ProductBarcodeVariant> variants = const [];
   List<ProductBarcodeEntry> entries = const [];
   List<ProductBarcodeEntry> _baseline = const [];
@@ -58,7 +85,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
 
   @override
   List<ProductDetailsBarcode> get activeBarcodes => [
-    for (final entry in entries.where((item) => item.isActive))
+    for (final entry in entries.where((item) => item.isActive && !item.generateInternal && item.barcode.trim().isNotEmpty))
       ProductDetailsBarcode(
         variantId: entry.variantId,
         barcode: entry.barcode,
@@ -94,9 +121,11 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
         _baseline = const [];
       },
       (data) {
+        _persistedVariants = data.variants;
         variants = data.variants;
         entries = data.entries;
         _baseline = List.unmodifiable(entries);
+        _applyVariantPreview(_scope?.latestPreviewSlice<VariantsPreviewSlice>());
       },
     );
     loading = false;
@@ -115,13 +144,41 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     notifyListeners();
   }
 
+  Future<bool> addFactoryBarcodeWithPreflight({
+    required int variantId,
+    required String barcode,
+    required String barcodeType,
+  }) async {
+    final normalized = BarcodeFormat.normalize(barcode);
+    lastDuplicateOwner = null;
+    lastLookupFailed = false;
+    final lookup = await _repository.findOwner(normalized);
+    return lookup.fold(
+      (_) {
+        lastLookupFailed = true;
+        return false;
+      },
+      (owner) {
+        if (owner != null) {
+          lastDuplicateOwner = owner;
+          return false;
+        }
+        return addFactoryBarcode(
+          variantId: variantId,
+          barcode: normalized,
+          barcodeType: barcodeType,
+        );
+      },
+    );
+  }
+
   bool addFactoryBarcode({
     required int variantId,
     required String barcode,
     String? barcodeType,
     bool isPrimary = false,
   }) {
-    final normalized = barcode.trim();
+    final normalized = BarcodeFormat.normalize(barcode);
     if (!_hasVariant(variantId) || normalized.isEmpty) return false;
     if (!BarcodeFormat.hasValidCheckDigit(
       normalized,
@@ -142,6 +199,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
       ProductBarcodeEntry(
         tempId: _tempId(),
         variantId: variantId,
+        variantTempId: _variantTempIdFor(variantId),
         barcode: normalized,
         barcodeType: barcodeType ?? BarcodeFormat.detectType(normalized),
         source: 'factory',
@@ -189,6 +247,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
       ProductBarcodeEntry(
         tempId: _tempId(),
         variantId: variantId,
+        variantTempId: _variantTempIdFor(variantId),
         barcode: '',
         barcodeType: 'EAN13',
         source: 'internal',
@@ -242,8 +301,14 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     required String barcode,
     String? barcodeType,
   }) {
-    final normalized = barcode.trim();
+    final normalized = BarcodeFormat.normalize(barcode);
     if (!_hasVariant(variantId) || normalized.isEmpty) return false;
+    final selectedType = barcodeType ?? BarcodeFormat.detectType(normalized);
+    if (!BarcodeFormat.hasValidCheckDigit(normalized, barcodeType: selectedType)) {
+      markInvalidMatrixDraft(true);
+      return false;
+    }
+    markInvalidMatrixDraft(false);
     final current = primaryOf(variantId);
     if (current != null &&
         !current.generateInternal &&
@@ -260,6 +325,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
       ProductBarcodeEntry(
         tempId: _tempId(),
         variantId: variantId,
+        variantTempId: _variantTempIdFor(variantId),
         barcode: normalized,
         barcodeType: barcodeType ?? BarcodeFormat.detectType(normalized),
         source: 'factory',
@@ -357,6 +423,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     final issues = <SectionIssue>[];
     final seen = <String>{};
     final activeInternal = <int>{};
+    final primaryVariants = <int>{};
     for (final entry in entries) {
       if (!_hasVariant(entry.variantId)) continue;
       if (!entry.generateInternal && entry.barcode.trim().isNotEmpty &&
@@ -367,12 +434,33 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
           fieldKey: entry.tempId ?? entry.id?.toString(),
         ));
       }
+      if (entry.isPrimary && !primaryVariants.add(entry.variantId)) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.barcodes,
+          messageKey: ProductBarcodesKeys.duplicatePrimaryBarcode,
+          fieldKey: entry.tempId ?? entry.id?.toString(),
+        ));
+      }
       if (entry.source == 'internal' && entry.isActive &&
           !activeInternal.add(entry.variantId)) {
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.barcodes,
           messageKey: ProductBarcodesKeys.duplicateInternalBarcode,
           fieldKey: entry.tempId ?? entry.id?.toString(),
+        ));
+      }
+    }
+    final baselinePrimaryVariants = _baseline
+        .where((entry) => entry.isPrimary && entry.isActive)
+        .map((entry) => entry.variantId)
+        .toSet();
+    for (final variantId in baselinePrimaryVariants) {
+      if (!_hasVariant(variantId)) continue;
+      if (!entries.any((entry) => entry.variantId == variantId && entry.isActive && entry.isPrimary)) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.barcodes,
+          messageKey: ProductBarcodesKeys.primaryRequired,
+          fieldKey: variantId.toString(),
         ));
       }
     }
@@ -414,6 +502,22 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     entries = [
       for (final entry in entries) _applySaveResult(entry, result),
     ];
+    variants = List.unmodifiable([
+      for (final variant in variants)
+        if (variant.tempId != null && result.variantIdMap.containsKey(variant.tempId!))
+          ProductBarcodeVariant(
+            id: result.variantIdMap[variant.tempId!]!,
+            sku: variant.sku,
+            productColorId: variant.productColorId,
+            colorName: variant.colorName,
+            sizeId: variant.sizeId,
+            sizeName: variant.sizeName,
+            isActive: variant.isActive,
+          )
+        else
+          variant,
+    ]);
+    _persistedVariants = variants;
     _baseline = List.unmodifiable(savedBaseline);
     hasInvalidDraft = false;
     hasInvalidFactoryDraft = false;
@@ -427,10 +531,72 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     hasInvalidFactoryDraft = false;
     _submittedEntries = null;
     entries = List.unmodifiable(_baseline);
+    variants = List.unmodifiable(_persistedVariants);
+    _applyVariantPreview(_scope?.latestPreviewSlice<VariantsPreviewSlice>());
     notifyListeners();
   }
 
   bool _hasVariant(int id) => variants.any((item) => item.id == id && item.isActive);
+
+  String? _variantTempIdFor(int id) {
+    for (final variant in variants) {
+      if (variant.id == id) return variant.tempId;
+    }
+    return null;
+  }
+
+  void _onPreviewSlice(ProductPreviewSlice slice) {
+    if (slice is VariantsPreviewSlice) _applyVariantPreview(slice);
+  }
+
+  void _applyVariantPreview(VariantsPreviewSlice? slice) {
+    if (slice == null) return;
+    final previousDraftIds = variants
+        .where((variant) => variant.tempId != null)
+        .map((variant) => variant.tempId!)
+        .toSet();
+    final next = <ProductBarcodeVariant>[];
+    for (final row in slice.values) {
+      final id = _asInt(row['id']);
+      final tempId = row['temp_id'] is String ? row['temp_id'] as String : null;
+      if (id == null && tempId == null) continue;
+      final variantId = id ?? _draftVariantIds.putIfAbsent(tempId!, () => _nextDraftVariantId--);
+      next.add(ProductBarcodeVariant(
+        id: variantId,
+        tempId: tempId,
+        sku: row['sku']?.toString() ?? '',
+        productColorId: _asInt(row['product_color_id']),
+        colorName: row['product_color_name']?.toString(),
+        sizeId: _asInt(row['size_id']),
+        sizeName: row['size_name']?.toString(),
+        isActive: row['is_active'] != false,
+      ));
+    }
+    final currentDraftIds = next
+        .where((variant) => variant.tempId != null)
+        .map((variant) => variant.tempId!)
+        .toSet();
+    final removedDraftIds = previousDraftIds.difference(currentDraftIds);
+    if (removedDraftIds.isNotEmpty) {
+      final submittedTempIds = (_submittedEntries ?? const <ProductBarcodeEntry>[])
+          .map((entry) => entry.variantTempId)
+          .whereType<String>()
+          .toSet();
+      entries = List.unmodifiable(entries.where(
+        (entry) => entry.variantTempId == null ||
+            !removedDraftIds.contains(entry.variantTempId) ||
+            submittedTempIds.contains(entry.variantTempId),
+      ));
+    }
+    variants = List.unmodifiable(next);
+    notifyListeners();
+  }
+
+  int? _asInt(Object? value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '');
+  }
 
   List<ProductBarcodeVariant> get activeVariants =>
       variants.where((item) => item.isActive).toList(growable: false);
@@ -449,7 +615,12 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     return ProductBarcodeEntry(
       id: savedId ?? entry.id,
       tempId: savedId == null ? tempId : null,
-      variantId: entry.variantId,
+      variantId: entry.variantTempId != null
+          ? result.variantIdMap[entry.variantTempId!] ?? entry.variantId
+          : entry.variantId,
+      variantTempId: entry.variantTempId != null && result.variantIdMap.containsKey(entry.variantTempId!)
+          ? null
+          : entry.variantTempId,
       barcode: generated ? generatedBarcode : entry.barcode,
       barcodeType: entry.barcodeType,
       source: entry.source,
@@ -478,12 +649,19 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
     return left.id == right.id &&
         left.tempId == right.tempId &&
         left.variantId == right.variantId &&
+        left.variantTempId == right.variantTempId &&
         left.barcode == right.barcode &&
         left.barcodeType == right.barcodeType &&
         left.source == right.source &&
         left.isPrimary == right.isPrimary &&
         left.isActive == right.isActive &&
         left.generateInternal == right.generateInternal;
+  }
+
+  @override
+  void dispose() {
+    unawaited(_previewSubscription?.cancel() ?? Future<void>.value());
+    super.dispose();
   }
 
 }

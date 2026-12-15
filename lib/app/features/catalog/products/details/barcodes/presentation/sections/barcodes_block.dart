@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -32,7 +31,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   BarcodeScanCubit? _scanCubit;
   BarcodeDraftActions? _draftActions;
   bool _hasUnsavedVariantChanges = false;
-  int _pendingNewVariantCount = 0;
   int? _bulkRequestedCount;
   int? _advancedVariantId;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
@@ -49,6 +47,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             productId: productId,
             repository: sl<ProductBarcodesRepository>(),
             previewHub: scope.previewHub,
+            scope: scope,
           ),
         )
         as ProductBarcodesSection;
@@ -59,7 +58,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     _draftActions = BarcodeDraftActions(_section!);
     _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
-    _pendingNewVariantCount = _pendingVariantsCount(scope);
     // Keep drafts made from the sales-units board.
     if (!_section!.isDirty) unawaited(_section!.load());
     _eventsSubscription = scope.events?.stream.listen((event) {
@@ -79,23 +77,13 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   }
   bool _variantsAreDirty(ProductDetailsScope scope) =>
       scope.registry.dirtyKeys.contains(ProductSectionKey.variants);
-  int _pendingVariantsCount(ProductDetailsScope scope) =>
-      scope.latestPreviewSlice<VariantsPreviewSlice>()?.values
-          .where((row) => row['id'] == null)
-          .length ??
-      0;
 
   void _refreshUnsavedVariantChanges() {
     final scope = widget.scope;
     if (scope == null || !mounted) return;
     final dirty = _variantsAreDirty(scope);
-    final pending = _pendingVariantsCount(scope);
-    if (dirty != _hasUnsavedVariantChanges ||
-        pending != _pendingNewVariantCount) {
-      setState(() {
-        _hasUnsavedVariantChanges = dirty;
-        _pendingNewVariantCount = pending;
-      });
+    if (dirty != _hasUnsavedVariantChanges) {
+      setState(() => _hasUnsavedVariantChanges = dirty);
     }
   }
   BarcodeDraftActions get _actions => _draftActions!;
@@ -164,16 +152,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         Widget buildContent() => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_pendingNewVariantCount > 0) ...[
-              InlineBanner(
-                messageKey: SalesUnitsKeys.pendingNewVariantsBanner,
-                messageArgs: {
-                  'count': _pendingNewVariantCount.toString(),
-                },
-                variant: InlineBannerVariant.info,
-              ),
-              SizedBox(height: context.ui.spacing.sm),
-            ],
             BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
               builder: (context, saveState) => BarcodesBlockContent(
             section: section,
@@ -213,7 +191,11 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             onBarcodeChanged: (id) => (value) => setState(
               () => _actions.onFactoryBarcodeChanged(id, value),
             ),
-            onAddFactory: (id) => () => setState(() => _actions.addFactoryBarcode(id)),
+            onAddFactory: (id) async {
+              final added = await _actions.addFactoryBarcode(id);
+              if (mounted) setState(() {});
+              return added;
+            },
             onGenerateInternal: (id) => () => setState(() => _actions.generateInternalBarcode(id)),
             onGenerateInternalForEmpty: _generateInternalForEmptyVariants,
             advancedVariantId: _advancedVariantId,

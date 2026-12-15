@@ -10,6 +10,8 @@ class StorageKeys {
   static const StorageKey settings = StorageKey('app_settings');
   static const StorageKey onboardingKey = StorageKey('onboarding_completed');
   static const StorageKey sidebarCollapsed = StorageKey('sidebar_collapsed');
+  static const StorageKey cat02VariantNewUnit =
+      StorageKey('cat02.variant.new_unit_id');
 
   /// Per-screen and per-device view mode (table/cards/grid).
   /// Omitting [deviceClass] keeps access to the legacy screen-only key.

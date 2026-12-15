@@ -23,4 +23,9 @@ class ProductBarcodesRepositoryImpl
   Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) =>
       execute(() async => (await _remote.findOwner(barcode)).toEither());
 
+  @override
+  Future<Either<Failure, Map<String, BarcodeOwner>>> findOwners(List<String> barcodes) =>
+      execute(() async => (await _remote.findOwners(barcodes)).toEither());
+
+
 }

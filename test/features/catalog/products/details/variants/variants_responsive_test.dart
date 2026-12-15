@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_options_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
@@ -81,6 +82,8 @@ void main() {
             );
 
             expect(find.byType(VariantMatrixPanel), findsOneWidget);
+            await tester.tap(find.text('Generate variants'));
+            await tester.pumpAndSettle();
             expect(find.text('Unit for new variants'), findsOneWidget);
             expect(
               find.text(
@@ -88,15 +91,12 @@ void main() {
               ),
               findsOneWidget,
             );
-            expect(find.byTooltip('Enable cell'), findsOneWidget);
-            await tester.tap(find.byTooltip('Enable cell'));
+            await tester.tap(find.text('Generate variants').last);
             await tester.pumpAndSettle();
             expect(cubit.state.rows, hasLength(1));
             expect(cubit.state.rows.single.unitId, 3);
             expect(find.text('TS01-C7-S'), findsWidgets);
             expect(find.text('Unit assigned to this variant'), findsOneWidget);
-            await tester.tap(find.text('Done'));
-            await tester.pumpAndSettle();
 
             await tester.tap(find.byType(ViewModeSwitcher));
             await tester.pumpAndSettle();
@@ -107,15 +107,17 @@ void main() {
             await tester.tap(find.text('TS01-C7-S').last);
             await tester.pumpAndSettle();
             expect(find.text('Unit assigned to this variant'), findsOneWidget);
-            if (width >= 900) {
-              expect(find.byType(AppDetailsPanel), findsOneWidget);
-            }
             expect(
               find.text(
                 'This unit belongs to this variant only. Adding a unit in Unit Management only makes it available as an option; it does not assign it automatically. Changing the new-variant unit does not affect existing variants.',
               ),
               findsOneWidget,
             );
+            await tester.tap(find.text('Done'));
+            await tester.pumpAndSettle();
+            if (width >= 900) {
+              expect(find.byType(AppDetailsPanel), findsOneWidget);
+            }
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());
@@ -141,6 +143,13 @@ void main() {
 class _VariantsRepository implements VariantsRepository {
   @override
   Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async => const Right([]);
+
+  @override
+  Future<Either<Failure, VariantOptionsRecord>> loadOptions(int productId) async =>
+      Right(VariantOptionsRecord(modelCode: 'TS01', colors: const [], sizes: const []));
+
+  @override
+  Future<Either<Failure, List<String>>> reserveVariantSkus(List<String> baseSkus) async => Right(baseSkus);
 
   @override
   Future<Either<Failure, List<VariantUnitRecord>>> loadUnits() async => const Right([

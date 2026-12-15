@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -48,6 +49,7 @@ class VariantsBlock extends StatelessWidget {
         repository: sl<VariantsRepository>(),
         scope: scope,
         previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
+        storage: sl.isRegistered<StorageService>() ? sl<StorageService>() : null,
       );
       unawaited(cubit.load());
       return cubit;
@@ -80,43 +82,13 @@ class _VariantsContent extends StatefulWidget {
 
 class _VariantsContentState extends State<_VariantsContent> {
   AppViewMode _viewMode = AppViewMode.grid;
-  String? _autoOpenedRowKey;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _openDraftEditorIfNeeded(widget.cubit.state);
-    });
-  }
 
   void _openRowEditorTracked(
     BuildContext context,
     String rowKey,
     bool canManage,
   ) {
-    _autoOpenedRowKey = rowKey;
     unawaited(_openRowEditor(context, rowKey, canManage));
-  }
-
-  void _openDraftEditorIfNeeded(VariantsSectionState state) {
-    if (!widget.canManage ||
-        !widget.scope.registry.dirtyKeys.contains(ProductSectionKey.variants)) {
-      return;
-    }
-    VariantDraft? target;
-    for (final row in state.rows) {
-      if (!row.isPersisted && row.key != _autoOpenedRowKey) {
-        target = row;
-        break;
-      }
-    }
-    target ??= state.rows.isEmpty || state.rows.first.key == _autoOpenedRowKey
-        ? null
-        : state.rows.first;
-    if (target == null) return;
-    _autoOpenedRowKey = target.key;
-    unawaited(_openRowEditor(context, target.key, widget.canManage));
   }
 
   void _setViewMode(AppViewMode mode) {
@@ -125,10 +97,6 @@ class _VariantsContentState extends State<_VariantsContent> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocListener<VariantsSectionCubit, VariantsSectionState>(
-    bloc: widget.cubit,
-    listener: (context, state) => _openDraftEditorIfNeeded(state),
-    child: _buildWithSalesUnitsQuery(context),
-  );
+  Widget build(BuildContext context) => _buildWithSalesUnitsQuery(context);
 
 }

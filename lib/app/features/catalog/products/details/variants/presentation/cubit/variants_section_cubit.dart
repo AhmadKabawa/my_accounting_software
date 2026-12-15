@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
+import 'package:accounting_software/app/core/storage/storage_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import '../../domain/product_variant_record.dart';
 import '../../domain/variant_unit_record.dart';
+import '../../domain/variant_unit_policy.dart';
 import '../../domain/variants_repository.dart';
 import '../localization/variants_keys.dart';
 import 'variant_draft.dart';
@@ -18,10 +21,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     required VariantsRepository repository,
     required ProductDetailsScope scope,
     required ProductPreviewSnapshotStore previewSnapshots,
+    StorageService? storage,
+    VariantUnitPolicy? unitPolicy,
   }) : _productId = productId,
        _repository = repository,
        _scope = scope,
        _snapshots = previewSnapshots,
+       _storage = storage,
+       _unitPolicy = unitPolicy ?? const OptionalVariantUnitPolicy(),
        super(const VariantsSectionState()) {
     _syncIdentity(_snapshots.latest<IdentityPreviewSlice>());
     _syncColors(_snapshots.latest<ColorsPreviewSlice>());
@@ -35,11 +42,15 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   final VariantsRepository _repository;
   final ProductDetailsScope _scope;
   final ProductPreviewSnapshotStore _snapshots;
+  final StorageService? _storage;
+  final VariantUnitPolicy _unitPolicy;
+  int? _productTypeId;
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
   List<VariantDraft> _baseline = const [];
   List<VariantDraft>? _submittedRows;
   int _nextTempId = 0;
+  Map<String, String> _reservedSkusBySelection = {};
 
   bool canEditVariantName(String rowKey) {
     final row = _findRow(rowKey);
@@ -77,9 +88,16 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   Future<void> load() async {
     emit(state.copyWith(status: VariantsLoadStatus.loading, clearFailure: true));
     final result = await _repository.load(_productId);
+    final optionsResult = await _repository.loadOptions(_productId);
     // Units are an optional lookup: a failure leaves the list empty instead of
     // blocking the variants editor.
     final unitsResult = await _repository.loadUnits();
+    int? storedUnitId;
+    try {
+      storedUnitId = await _storage?.read<int>(StorageKeys.cat02VariantNewUnit);
+    } catch (_) {
+      // A local preference failure must not block editing the product.
+    }
     if (isClosed) return;
     final units = unitsResult.fold(
       (_) => const <VariantUnitRecord>[],
@@ -87,18 +105,52 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     );
     result.fold(
       (failure) => emit(state.copyWith(status: VariantsLoadStatus.error, failure: failure)),
-      (records) {
-        final rows = records.map(_fromRecord).toList(growable: false);
-        _baseline = List.unmodifiable(rows);
-        emit(state.copyWith(
-          status: VariantsLoadStatus.ready,
-          rows: List.unmodifiable(rows),
-          units: units,
-          clearSelectedUnit: state.selectedUnitId != null && !units.any((unit) => unit.id == state.selectedUnitId),
-          clearFailure: true,
-        ));
-        _publish();
-      },
+      (records) => optionsResult.fold(
+        (failure) => emit(state.copyWith(status: VariantsLoadStatus.error, failure: failure)),
+        (options) {
+          final rows = records.map(_fromRecord).toList(growable: false);
+          _baseline = List.unmodifiable(rows);
+          _productTypeId = options.productTypeId;
+          final preferredUnitId = storedUnitId ?? state.selectedUnitId;
+          final selectedUnitId = units.any((unit) => unit.id == preferredUnitId)
+              ? preferredUnitId
+              : null;
+          emit(state.copyWith(
+            status: VariantsLoadStatus.ready,
+            rows: List.unmodifiable(rows),
+            units: units,
+            modelCode: options.modelCode,
+            requiresVariantOptionValues: options.requiresVariantOptionValues,
+            colors: [
+              for (final color in options.colors)
+                VariantColorOption(
+                  key: 'id:${color.id}',
+                  id: color.id,
+                  name: color.name,
+                  skuCode: color.skuCode,
+                ),
+            ],
+            sizes: [
+              for (final size in options.sizes)
+                VariantSizeOption(
+                  id: size.id,
+                  name: size.name,
+                  code: size.code,
+                  sortOrder: size.sortOrder,
+                ),
+            ],
+            selectedUnitId: selectedUnitId,
+            clearSelectedUnit: selectedUnitId == null,
+            clearFailure: true,
+          ));
+          // The database is the direct-open baseline. The latest draft slices
+          // then override it, including an intentionally empty selection.
+          _syncIdentity(_snapshots.latest<IdentityPreviewSlice>());
+          _syncColors(_snapshots.latest<ColorsPreviewSlice>());
+          _syncSizes(_snapshots.latest<SizesPreviewSlice>());
+          _publish();
+        },
+      ),
     );
   }
 
@@ -108,11 +160,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     sizeId: record.sizeId,
     unitId: record.unitId,
     variantName: record.variantName ?? '',
+    isVariantNameManual: record.variantName?.trim().isNotEmpty == true &&
+        record.variantNameSource != 'generated',
     sku: record.sku,
     // B-57 has no persisted override flag. Preserve loaded SKU values.
     isSkuManual: true,
-    // No all-warehouse, catalog-readable usage contract exists yet: fail closed.
-    isProtected: true,
+    isProtected: record.isProtected,
     isActive: record.isActive,
     isDefault: record.isDefault,
   );
@@ -130,6 +183,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void _syncIdentity(IdentityPreviewSlice? slice) {
     final value = slice?.values['model_code'];
     if (value is String) setModelCode(value);
+    final productTypeId = _asInt(slice?.values['product_type_id']);
+    if (productTypeId != null) _productTypeId = productTypeId;
   }
 
   void _syncColors(ColorsPreviewSlice? slice) {
@@ -143,15 +198,32 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       final rawKey = color['key'];
       final key = rawKey is String ? rawKey : id != null ? 'id:$id' : tempId == null ? null : 'temp:$tempId';
       if (key == null) continue;
-      String? skuCode;
+      final componentCodes = <({String code, num percentage, int order})>[];
       final parts = color['parts'];
-      if (parts is List && parts.length == 1 && parts.single is Map) {
-        final components = (parts.single as Map)['components'];
-        if (components is List && components.length == 1 && components.single is Map) {
-          final code = (components.single as Map)['code'];
-          if (code is String && code.trim().isNotEmpty) skuCode = code;
+      if (parts is List) {
+        for (final part in parts) {
+          if (part is! Map) continue;
+          final components = part['components'];
+          if (components is! List) continue;
+          for (final component in components) {
+            if (component is! Map) continue;
+            final code = component['code'];
+            if (code is! String || code.trim().isEmpty) continue;
+            componentCodes.add((
+              code: code,
+              percentage: _asNum(component['percentage']),
+              order: _asInt(component['sort_order']) ?? 0,
+            ));
+          }
         }
       }
+      componentCodes.sort((left, right) {
+        final percentage = right.percentage.compareTo(left.percentage);
+        return percentage != 0 ? percentage : left.order.compareTo(right.order);
+      });
+      final skuCode = componentCodes.isEmpty
+          ? null
+          : componentCodes.take(3).map((component) => component.code).join('*');
       options.add(VariantColorOption(
         key: key,
         name: name,
@@ -216,23 +288,45 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void selectUnitForNew(int? id) {
     if (_scope.readOnly) return;
     emit(state.copyWith(selectedUnitId: id, clearSelectedUnit: id == null));
+    unawaited(_persistSelectedUnit(id));
+  }
+
+  Future<void> _persistSelectedUnit(int? id) async {
+    try {
+      if (id == null) {
+        await _storage?.delete(StorageKeys.cat02VariantNewUnit);
+      } else {
+        await _storage?.write<int>(StorageKeys.cat02VariantNewUnit, id);
+      }
+    } catch (_) {
+      // Local preference storage is best-effort only.
+    }
   }
 
   bool addSelectedVariant() {
-    if (_scope.readOnly || state.status != VariantsLoadStatus.ready) return false;
+    if (_scope.readOnly || state.status != VariantsLoadStatus.ready ||
+        state.requiresVariantOptionValues) return false;
     final colorMatches = state.colors.where((option) => option.key == state.selectedColorKey);
     final sizeMatches = state.sizes.where((option) => option.id == state.selectedSizeId);
     final color = colorMatches.isEmpty ? null : colorMatches.first;
     final size = sizeMatches.isEmpty ? null : sizeMatches.first;
     final colorId = color?.id;
     final colorTempId = colorId == null ? color?.tempId : null;
-    final duplicate = state.rows.any((row) =>
-      row.isActive &&
-      row.productColorId == colorId &&
-      row.productColorTempId == colorTempId &&
-      row.sizeId == size?.id,
-    );
-    if (duplicate) return false;
+    final existing = state.rows.where((row) {
+      final sameColor = colorId != null
+          ? row.productColorId == colorId ||
+              (color?.tempId != null && row.productColorTempId == color?.tempId)
+          : row.productColorId == null && row.productColorTempId == colorTempId;
+      return sameColor && row.sizeId == size?.id;
+    });
+    if (existing.isNotEmpty) {
+      final match = existing.first;
+      if (!match.isActive && match.isPersisted) {
+        toggleActive(match.key);
+        return true;
+      }
+      return false;
+    }
     final tempId = _productId.toString() + '-' + (++_nextTempId).toString();
     final row = VariantDraft(
       tempId: tempId,
@@ -240,19 +334,90 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       productColorTempId: color?.id == null ? color?.tempId : null,
       sizeId: size?.id,
       unitId: state.selectedUnitId,
-      sku: _generateSku(color, size),
+      variantName: _generateVariantName(color, size),
+      sku: _uniqueSku(_generateSku(color, size)),
     );
     _mutate([...state.rows, row]);
     return true;
   }
 
-  /// Reconciles the enabled matrix cells with the local draft rows.
-  /// Persisted variants remain untouched; only unpersisted combinations are
-  /// created, updated, or removed by this operation.
+  /// Atomically reserves generated SKU candidates before applying a matrix.
+  /// A failed reservation leaves the draft untouched and can be retried.
+  Future<bool> preflightAndSyncMatrixSelection(
+    List<({String? colorKey, int? sizeId, String sku})> selections,
+  ) async {
+    if (_scope.readOnly || state.status != VariantsLoadStatus.ready ||
+        state.requiresVariantOptionValues) return false;
+
+    final candidates = <String>[];
+    final reservationKeys = <String>[];
+    final seenKeys = <String>{};
+    for (final selection in selections) {
+      if (selection.sku.trim().isNotEmpty) continue;
+      final key = _selectionKey(selection.colorKey, selection.sizeId);
+      if (!seenKeys.add(key)) continue;
+
+      final colorMatches = state.colors.where((item) => item.key == selection.colorKey);
+      final color = colorMatches.isEmpty ? null : colorMatches.first;
+      if (selection.colorKey == null ? state.colors.isNotEmpty : color == null) {
+        continue;
+      }
+      if (selection.sizeId == null
+          ? state.sizes.isNotEmpty
+          : !state.sizes.any((item) => item.id == selection.sizeId)) {
+        continue;
+      }
+      if (_hasCombination(color, selection.sizeId)) continue;
+
+      candidates.add(_generateSku(color, _sizeFor(selection.sizeId)));
+      reservationKeys.add(key);
+    }
+
+    if (candidates.isEmpty) {
+      _reservedSkusBySelection.clear();
+      syncMatrixSelection(selections);
+      return true;
+    }
+
+    final result = await _repository.reserveVariantSkus(candidates);
+    if (isClosed) return false;
+    return result.fold(
+      (_) => false,
+      (reserved) {
+        if (reserved.length != reservationKeys.length) return false;
+        _reservedSkusBySelection = Map<String, String>.fromIterables(
+          reservationKeys,
+          reserved,
+        );
+        syncMatrixSelection(selections);
+        _reservedSkusBySelection.clear();
+        return true;
+      },
+    );
+  }
+
+  String _selectionKey(String? colorKey, int? sizeId) =>
+      '${colorKey ?? 'null'}:${sizeId ?? 'null'}';
+
+  bool _hasCombination(VariantColorOption? color, int? sizeId) {
+    final colorId = color?.id;
+    final colorTempId = colorId == null ? color?.tempId : null;
+    return state.rows.any((row) {
+      final sameColor = colorId != null
+          ? row.productColorId == colorId ||
+              (color?.tempId != null && row.productColorTempId == color?.tempId)
+          : row.productColorId == null && row.productColorTempId == colorTempId;
+      return sameColor && row.sizeId == sizeId;
+    });
+  }
+
+  /// Reconciles selected axis combinations with the local draft rows.
+  /// Persisted variants remain protected except for reactivation.
   void syncMatrixSelection(
     List<({String? colorKey, int? sizeId, String sku})> selections,
   ) {
-    if (_scope.readOnly || state.status != VariantsLoadStatus.ready) return;
+    if (_scope.readOnly || state.status != VariantsLoadStatus.ready ||
+        state.requiresVariantOptionValues) return;
     final next = <VariantDraft>[
       for (final row in state.rows)
         if (row.isProtected) row,
@@ -270,11 +435,20 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       }
       final colorId = color?.id;
       final colorTempId = colorId == null ? color?.tempId : null;
-      bool sameCombination(VariantDraft row) =>
-          row.productColorId == colorId &&
-          row.productColorTempId == colorTempId &&
-          row.sizeId == selection.sizeId;
-      if (state.rows.any((row) => row.isProtected && sameCombination(row))) {
+      bool sameCombination(VariantDraft row) {
+        final sameColor = colorId != null
+            ? row.productColorId == colorId ||
+                (color?.tempId != null && row.productColorTempId == color?.tempId)
+            : row.productColorId == null && row.productColorTempId == colorTempId;
+        return sameColor && row.sizeId == selection.sizeId;
+      }
+      final protectedIndex = next.indexWhere(
+        (row) => row.isProtected && sameCombination(row),
+      );
+      if (protectedIndex >= 0) {
+        if (!next[protectedIndex].isActive) {
+          next[protectedIndex] = next[protectedIndex].copyWith(isActive: true);
+        }
         continue;
       }
       bool matches(VariantDraft row) =>
@@ -286,11 +460,29 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           : state.rows.where(matches).isEmpty ? null : state.rows.where(matches).first;
       final generated = _generateSku(color, _sizeFor(selection.sizeId));
       final enteredSku = selection.sku.trim();
-      final sku = enteredSku.isEmpty ? generated : enteredSku;
+      final reservedSku = _reservedSkusBySelection.remove(
+        _selectionKey(selection.colorKey, selection.sizeId),
+      );
+      final sku = enteredSku.isNotEmpty
+          ? enteredSku
+          : previous?.sku ??
+              reservedSku ??
+              ProductSkuGenerator.unique(
+                generated,
+                next
+                    .where((row) => row.key != previous?.key)
+                    .map((row) => row.sku),
+              );
+      final isManual = enteredSku.isNotEmpty
+          ? enteredSku != generated
+          : previous?.isSkuManual ?? false;
       if (previous != null) {
         final updated = previous.copyWith(
           sku: sku,
-          isSkuManual: sku != generated,
+          isSkuManual: isManual,
+          variantName: previous.isVariantNameManual
+              ? previous.variantName
+              : _generateVariantName(color, _sizeFor(selection.sizeId)),
         );
         if (existingIndex >= 0) {
           next[existingIndex] = updated;
@@ -305,8 +497,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           productColorTempId: colorTempId,
           sizeId: selection.sizeId,
           unitId: state.selectedUnitId,
+          variantName: _generateVariantName(color, _sizeFor(selection.sizeId)),
           sku: sku,
-          isSkuManual: sku != generated,
+          isSkuManual: isManual,
         ));
       }
     }
@@ -343,8 +536,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void updateVariantName(String rowKey, String value) {
     final row = _findRow(rowKey);
     if (row == null || _scope.readOnly) return;
-    if (row.isProtected && (_findBaseline(rowKey)?.variantName.trim().isNotEmpty ?? false)) return;
-    _replace(rowKey, row.copyWith(variantName: value));
+    final baseline = _findBaseline(rowKey);
+    if (row.isProtected && baseline?.variantName.trim().isNotEmpty == true) return;
+    final trimmed = value.trim();
+    final generated = _generateVariantName(_colorForRow(row), _sizeFor(row.sizeId));
+    _replace(rowKey, row.copyWith(
+      variantName: trimmed.isEmpty ? generated : trimmed,
+      isVariantNameManual: trimmed.isNotEmpty && trimmed != generated,
+    ));
   }
 
   void updateSku(String rowKey, String value) {
@@ -353,7 +552,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final trimmed = value.trim();
     final generated = _generateSku(_colorForRow(row), _sizeFor(row.sizeId));
     _replace(rowKey, row.copyWith(
-      sku: trimmed.isEmpty ? generated : trimmed,
+      sku: trimmed.isEmpty ? _uniqueSku(generated, excludingKey: row.key) : trimmed,
       isSkuManual: trimmed.isNotEmpty && trimmed != generated,
     ));
   }
@@ -391,6 +590,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     var changed = false;
     for (final row in [...state.rows]) {
       if (variantIds.contains(row.id) && row.isActive != active) {
+        if (row.isProtected && !active) continue;
         toggleActive(row.key);
         changed = true;
       }
@@ -401,6 +601,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void toggleActive(String rowKey) {
     final row = _findRow(rowKey);
     if (row == null || _scope.readOnly) return;
+    // Usage status is loaded from the all-branch backend contract. Unknown
+    // status remains protected; the database trigger is the final guard.
+    if (row.isProtected && row.isActive) return;
     if (!row.isPersisted) {
       _mutate(state.rows.where((item) => item.key != rowKey).toList());
     } else {
@@ -417,12 +620,30 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   }
 
   VariantDraft _withGeneratedSku(VariantDraft row) {
-    if (row.isSkuManual || row.isProtected) return row;
+    if (row.isProtected) return row;
+    final color = _colorForRow(row);
+    final size = _sizeFor(row.sizeId);
     final hasColorReference =
         row.productColorId != null || row.productColorTempId != null;
-    if (hasColorReference && _colorForRow(row) == null) return row;
-    if (row.sizeId != null && _sizeFor(row.sizeId) == null) return row;
-    return row.copyWith(sku: _generateSku(_colorForRow(row), _sizeFor(row.sizeId)));
+    if (hasColorReference && color == null) return row;
+    if (row.sizeId != null && size == null) return row;
+    return row.copyWith(
+      sku: row.isSkuManual
+          ? row.sku
+          : _uniqueSku(_generateSku(color, size), excludingKey: row.key),
+      variantName: row.isVariantNameManual
+          ? row.variantName
+          : _generateVariantName(color, size),
+    );
+  }
+
+  String _generateVariantName(VariantColorOption? color, VariantSizeOption? size) {
+    final parts = [
+      if (color?.name.trim().isNotEmpty == true) color!.name.trim(),
+      if (size?.name.trim().isNotEmpty == true) size!.name.trim(),
+    ];
+    if (parts.isNotEmpty) return parts.join(' / ');
+    return state.modelCode.trim().isEmpty ? 'Variant' : state.modelCode.trim();
   }
 
   String _generateSku(VariantColorOption? color, VariantSizeOption? size) =>
@@ -432,9 +653,18 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         colorCode: color?.skuCode,
         // A composite uses its stable product-color identity. Component-code
         // aggregation remains intentionally undefined by the approved decision.
-        colorIdentity: color?.id?.toString() ?? color?.tempId,
+        colorIdentity: color?.id?.toString(),
+        colorOrdinal: color == null ? null : state.colors.indexOf(color) + 1,
         sizeCode: size?.code,
         sizeId: size?.id,
+      );
+
+  String _uniqueSku(String candidate, {String? excludingKey}) =>
+      ProductSkuGenerator.unique(
+        candidate,
+        state.rows
+            .where((row) => row.isActive && row.key != excludingKey)
+            .map((row) => row.sku),
       );
 
   VariantColorOption? _colorForRow(VariantDraft row) {
@@ -479,6 +709,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   @override
   List<SectionIssue> validate() {
     final seen = <String>{};
+    final seenCombinations = <String>{};
     final issues = <SectionIssue>[];
     for (final row in state.rows.where((item) => item.isActive)) {
       final hasColor = row.productColorId != null || row.productColorTempId != null;
@@ -495,6 +726,34 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.variants,
           messageKey: ProductVariantsKeys.staleSizeReference,
+          fieldKey: row.key,
+        ));
+      }
+      final resolvedColor = _colorForRow(row);
+      final colorIdentity = resolvedColor?.id?.toString() ??
+          resolvedColor?.tempId ??
+          row.productColorId?.toString() ??
+          row.productColorTempId ??
+          'null';
+      final combination = '$colorIdentity:${row.sizeId ?? 'null'}';
+      if (!seenCombinations.add(combination)) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.variants,
+          messageKey: ProductVariantsKeys.duplicateCombination,
+          fieldKey: row.key,
+        ));
+      }
+      if (_unitPolicy.isRequired(productTypeId: _productTypeId) && row.unitId == null) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.variants,
+          messageKey: ProductVariantsKeys.unitRequired,
+          fieldKey: row.key,
+        ));
+      }
+      if (!ProductSkuGenerator.isValidVariantSku(row.sku.trim())) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.variants,
+          messageKey: ProductVariantsKeys.invalidSku,
           fieldKey: row.key,
         ));
       }
@@ -554,6 +813,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     ])));
     _submittedRows = null;
     _publish();
+    _scope.events?.publish(const VariantsChanged());
   }
 
   VariantDraft _applyIdMaps(VariantDraft row, ProductDefinitionSaveResult result) {
@@ -586,15 +846,18 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     _scope.previewHub?.publish(VariantsPreviewSlice([
       for (final row in state.rows)
         {
-          if (row.id != null) 'id': row.id,
-          if (row.tempId != null) 'temp_id': row.tempId,
+          'key': row.key,
+          'id': row.id,
+          'temp_id': row.tempId,
+          'sku': row.sku,
+          'variant_name': row.variantName,
           'product_color_id': row.productColorId,
           'product_color_temp_id': row.productColorTempId,
+          'product_color_name': _colorForRow(row)?.name,
           'size_id': row.sizeId,
+          'size_name': _sizeFor(row.sizeId)?.name,
           'unit_id': row.unitId,
-          'variant_name': row.variantName,
-          'sku': row.sku,
-          'is_sku_manual': row.isSkuManual,
+          'unit_name': _unitFor(row.unitId)?.name,
           'is_active': row.isActive,
           'is_default': row.isDefault,
         },
@@ -606,6 +869,17 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       source: 'p7',
     ));
   }
+
+  VariantUnitRecord? _unitFor(int? id) {
+    if (id == null) return null;
+    for (final unit in state.units) {
+      if (unit.id == id) return unit;
+    }
+    return null;
+  }
+
+  num _asNum(Object? value) =>
+      value is num ? value : num.tryParse(value?.toString() ?? '') ?? 0;
 
   int? _asInt(Object? value) {
     if (value is int) return value;

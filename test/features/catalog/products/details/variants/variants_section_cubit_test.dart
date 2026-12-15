@@ -5,6 +5,11 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_options_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_policy.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
+import 'package:accounting_software/app/core/storage/storage_key.dart';
+import 'package:accounting_software/app/core/storage/storage_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
@@ -26,6 +31,42 @@ void main() {
     cubit.discardChangesSince(snapshot);
     expect(cubit.state.rows.single.sku, snapshot.single.sku);
     expect(cubit.hasChangesSince(snapshot), isFalse);
+    await fixture.close();
+  });
+
+  test('generates variant names from selected axes and preserves manual overrides', () async {
+    final fixture = await _Fixture.create();
+    fixture.cubit.selectColorForNew('temp:color-a');
+    fixture.cubit.selectSizeForNew(10);
+    expect(fixture.cubit.addSelectedVariant(), isTrue);
+    final row = fixture.cubit.state.rows.single;
+    expect(row.variantName, 'Navy / Small');
+    expect(row.isVariantNameManual, isFalse);
+
+    fixture.cubit.updateVariantName(row.key, 'Custom display name');
+    fixture.cubit.selectColorForNew('temp:color-b');
+    fixture.cubit.selectSizeForNew(20);
+    fixture.cubit.updateColor(row.key, 'temp:color-b');
+    expect(fixture.cubit.state.rows.single.variantName, 'Custom display name');
+    expect(fixture.cubit.state.rows.single.isVariantNameManual, isTrue);
+    await fixture.close();
+  });
+
+  test('direct open loads persisted identity, colors and sizes before previews', () async {
+    final fixture = await _Fixture.create(
+      publishPreviews: false,
+      repository: _VariantsRepository(
+        [],
+        options: VariantOptionsRecord(
+          modelCode: 'DB-01',
+          colors: [VariantColorRecord(id: 8, name: 'Navy', skuCode: 'NVY')],
+          sizes: [VariantSizeRecord(id: 12, name: 'Large', code: 'L', sortOrder: 3)],
+        ),
+      ),
+    );
+    expect(fixture.cubit.state.modelCode, 'DB-01');
+    expect(fixture.cubit.state.colors.single.id, 8);
+    expect(fixture.cubit.state.sizes.single.id, 12);
     await fixture.close();
   });
 
@@ -52,10 +93,27 @@ void main() {
     cubit.selectColorForNew('temp:color-b');
     cubit.selectSizeForNew(20);
     expect(cubit.addSelectedVariant(), isTrue);
-    expect(cubit.state.rows.map((row) => row.sku), ['TS01-CCOLORA-S', 'TS01-CCOLORB-M']);
+    expect(cubit.state.rows.map((row) => row.sku), ['TS01-C1-S', 'TS01-C2-M']);
     expect(cubit.state.rows.map((row) => row.productColorTempId), ['color-a', 'color-b']);
     expect(cubit.state.rows.map((row) => row.sizeId), [10, 20]);
     expect(cubit.validate(), isEmpty);
+    await fixture.close();
+  });
+
+  test('inactive saved combinations are reactivated instead of duplicated', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(id: 88, sku: 'INACTIVE-88', productColorId: 7, sizeId: 10, isActive: false),
+    ]);
+    fixture.hub.publish(ColorsPreviewSlice([
+      {'key': 'id:7', 'id': 7, 'temp_id': 'color-a', 'name': 'Navy'},
+    ]));
+    await pumpEventQueue();
+    fixture.cubit.selectColorForNew('id:7');
+    fixture.cubit.selectSizeForNew(10);
+    expect(fixture.cubit.addSelectedVariant(), isTrue);
+    expect(fixture.cubit.state.rows, hasLength(1));
+    expect(fixture.cubit.state.rows.single.id, 88);
+    expect(fixture.cubit.state.rows.single.isActive, isTrue);
     await fixture.close();
   });
 
@@ -117,7 +175,7 @@ void main() {
     fixture.cubit.selectColorForNew('id:82');
     fixture.cubit.selectSizeForNew(null);
     expect(fixture.cubit.addSelectedVariant(), isTrue);
-    expect(fixture.cubit.state.rows.last.sku, 'P7-C82-S0');
+    expect(fixture.cubit.state.rows.last.sku, 'P7-RED*BLU-NS');
     await fixture.close();
   });
 
@@ -128,7 +186,7 @@ void main() {
     cubit.addSelectedVariant();
     final row = cubit.state.rows.single;
     cubit.updateSize(row.key, 20);
-    expect(cubit.state.rows.single.sku, 'TS01-C0-M');
+    expect(cubit.state.rows.single.sku, 'TS01-NC-M');
     expect(cubit.state.rows.single.isSkuManual, isFalse);
     await fixture.close();
   });
@@ -145,7 +203,7 @@ void main() {
     expect(cubit.state.rows.single.sku, 'CUSTOM-001');
     expect(cubit.state.rows.single.isSkuManual, isTrue);
     cubit.updateSku(key, '');
-    expect(cubit.state.rows.single.sku, 'TS01-CCOLORB-M');
+    expect(cubit.state.rows.single.sku, 'TS01-C2-M');
     expect(cubit.state.rows.single.isSkuManual, isFalse);
     await fixture.close();
   });
@@ -162,7 +220,7 @@ void main() {
     expect(cubit.state.rows.single.productColorId, isNull);
     expect(cubit.state.rows.single.productColorTempId, isNull);
     expect(cubit.state.rows.single.sizeId, isNull);
-    expect(cubit.state.rows.single.sku, 'TS01-C0-S0');
+    expect(cubit.state.rows.single.sku, 'TS01-NC-NS');
     cubit.toggleActive(row.key);
     expect(cubit.state.rows, isEmpty);
     await fixture.close();
@@ -193,8 +251,8 @@ void main() {
     expect(updated.sku, 'CONFIRMED-91');
     expect(updated.variantName, 'Saved variant name');
     expect(updated.unitId, 4);
-    expect(updated.isDefault, isFalse);
-    expect(updated.isActive, isFalse);
+    expect(updated.isDefault, isTrue);
+    expect(updated.isActive, isTrue);
     expect(updated.isProtected, isTrue);
     expect(cubit.isDirty, isTrue);
 
@@ -202,6 +260,24 @@ void main() {
     cubit.onSaved(_saveResult(), submittedPayload: payload);
     expect(cubit.canEditVariantName(row.key), isFalse);
     expect(cubit.canFillVariantUnit(row.key), isFalse);
+    await fixture.close();
+  });
+
+
+  test('saved variants with verified zero usage can be deactivated', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 97,
+        sku: 'SAFE-97',
+        isProtected: false,
+      ),
+    ]);
+    final row = fixture.cubit.state.rows.single;
+
+    fixture.cubit.toggleActive(row.key);
+
+    expect(fixture.cubit.state.rows.single.isActive, isFalse);
+    expect(fixture.cubit.state.rows.single.isProtected, isFalse);
     await fixture.close();
   });
 
@@ -223,7 +299,7 @@ void main() {
 
     expect(cubit.state.rows.single.variantName, 'Existing name');
     expect(cubit.state.rows.single.unitId, 3);
-    expect(cubit.state.rows.single.isActive, isFalse);
+    expect(cubit.state.rows.single.isActive, isTrue);
     await fixture.close();
   });
 
@@ -290,7 +366,13 @@ void main() {
     fixture.cubit.selectSizeForNew(10);
     fixture.cubit.addSelectedVariant();
     await pumpEventQueue();
-    expect(published.whereType<VariantsPreviewSlice>().last.values, hasLength(1));
+    final variantSlice = published.whereType<VariantsPreviewSlice>().last;
+    expect(variantSlice.values, hasLength(1));
+    expect(variantSlice.values.single.keys.toSet(), {
+      'key', 'id', 'temp_id', 'sku', 'variant_name', 'product_color_id',
+      'product_color_temp_id', 'product_color_name', 'size_id', 'size_name',
+      'unit_id', 'unit_name', 'is_active', 'is_default',
+    });
     final step = published.whereType<StepStatusSlice>().lastWhere((item) => item.source == 'p7');
     expect(step.step, 5);
     expect(step.isComplete, isTrue);
@@ -346,15 +428,15 @@ void main() {
     final cubit = fixture.cubit;
 
     cubit.syncMatrixSelection([
-      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-CCOLORA-S'),
-      (colorKey: 'temp:color-a', sizeId: 20, sku: 'TS01-CCOLORA-M'),
+      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-C1-S'),
+      (colorKey: 'temp:color-a', sizeId: 20, sku: 'TS01-C1-M'),
       (colorKey: 'temp:color-b', sizeId: 10, sku: 'CUSTOM-B-S'),
     ]);
 
     expect(cubit.state.rows, hasLength(3));
     expect(cubit.state.rows.map((row) => row.sku), [
-      'TS01-CCOLORA-S',
-      'TS01-CCOLORA-M',
+      'TS01-C1-S',
+      'TS01-C1-M',
       'CUSTOM-B-S',
     ]);
     expect(cubit.state.rows.map((row) => row.productColorTempId), [
@@ -375,14 +457,14 @@ void main() {
     await pumpEventQueue();
 
     fixture.cubit.syncMatrixSelection([
-      (colorKey: null, sizeId: null, sku: 'TS01-C0-S0'),
+      (colorKey: null, sizeId: null, sku: 'TS01-NC-NS'),
     ]);
 
     final row = fixture.cubit.state.rows.single;
     expect(row.productColorId, isNull);
     expect(row.productColorTempId, isNull);
     expect(row.sizeId, isNull);
-    expect(row.sku, 'TS01-C0-S0');
+    expect(row.sku, 'TS01-NC-NS');
     await fixture.close();
   });
 
@@ -398,7 +480,7 @@ void main() {
 
     fixture.cubit.syncMatrixSelection([
       (colorKey: 'id:7', sizeId: 10, sku: 'TRY-REPLACE'),
-      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-CCOLORB-M'),
+      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-C2-M'),
     ]);
 
     expect(fixture.cubit.state.rows, hasLength(2));
@@ -413,8 +495,8 @@ void main() {
       ProductVariantRecord(id: 95, sku: 'SAVED-95', productColorId: 7, sizeId: 10),
     ]);
     fixture.cubit.syncMatrixSelection([
-      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-CCOLORA-S'),
-      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-CCOLORB-M'),
+      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-C1-S'),
+      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-C2-M'),
     ]);
 
     fixture.hub.publish(ColorsPreviewSlice([
@@ -427,8 +509,8 @@ void main() {
 
     expect(fixture.cubit.state.rows.map((row) => row.sku), [
       'SAVED-95',
-      'TS01-CCOLORA-S',
-      'TS01-CCOLORB-M',
+      'TS01-C1-S',
+      'TS01-C2-M',
     ]);
     expect(
       fixture.cubit.validate().map((issue) => issue.messageKey),
@@ -440,21 +522,129 @@ void main() {
     await fixture.close();
   });
 
+  test('remembers the last selected unit through StorageService', () async {
+    final storage = _MemoryStorage({
+      StorageKeys.cat02VariantNewUnit.toStringKey(): 4,
+    });
+    final fixture = await _Fixture.create(
+      publishPreviews: false,
+      storage: storage,
+    );
+    expect(fixture.cubit.state.selectedUnitId, 4);
+    fixture.cubit.selectUnitForNew(3);
+    await pumpEventQueue();
+    expect(
+      await storage.read<int>(StorageKeys.cat02VariantNewUnit),
+      3,
+    );
+    await fixture.close();
+  });
+
+  test('unit remains optional while V16 policy is unresolved', () async {
+    final fixture = await _Fixture.create(
+      publishPreviews: false,
+      repository: _VariantsRepository(
+        [],
+        options: VariantOptionsRecord(
+          modelCode: 'TS01',
+          productTypeId: 5,
+          colors: const [],
+          sizes: const [],
+        ),
+      ),
+    );
+    expect(fixture.cubit.addSelectedVariant(), isTrue);
+    expect(fixture.cubit.validate(), isEmpty);
+    await fixture.close();
+  });
+
+  test('a required unit policy validates active rows', () async {
+    final fixture = await _Fixture.create(
+      publishPreviews: false,
+      repository: _VariantsRepository(
+        [],
+        options: VariantOptionsRecord(
+          modelCode: 'TS01',
+          productTypeId: 5,
+          colors: const [],
+          sizes: const [],
+        ),
+      ),
+      unitPolicy: const _RequiredUnitPolicy(),
+    );
+    expect(fixture.cubit.addSelectedVariant(), isTrue);
+    expect(
+      fixture.cubit.validate().map((issue) => issue.messageKey),
+      contains(ProductVariantsKeys.unitRequired),
+    );
+    await fixture.close();
+  });
+
   test('a failing units lookup does not block the variants editor', () async {
     final fixture = await _Fixture.create(
-      repository: const _VariantsRepository([], unitsFailure: ServerFailure()),
+      repository: _VariantsRepository([], unitsFailure: ServerFailure()),
     );
     expect(fixture.cubit.state.status, VariantsLoadStatus.ready);
     expect(fixture.cubit.state.units, isEmpty);
     await fixture.close();
   });
 
+  test('required variant option sets block incomplete variant generation', () async {
+    final fixture = await _Fixture.create(
+      repository: _VariantsRepository(
+        [],
+        options: VariantOptionsRecord(
+          modelCode: 'TS01',
+          productTypeId: 5,
+          requiresVariantOptionValues: true,
+          colors: const [],
+          sizes: const [],
+        ),
+      ),
+    );
+    expect(fixture.cubit.state.requiresVariantOptionValues, isTrue);
+    expect(fixture.cubit.addSelectedVariant(), isFalse);
+    expect(
+      await fixture.cubit.preflightAndSyncMatrixSelection([
+        (colorKey: 'temp:color-a', sizeId: 10, sku: ''),
+      ]),
+      isFalse,
+    );
+    expect(fixture.cubit.state.rows, isEmpty);
+    await fixture.close();
+  });
+
+  test('atomic SKU reservation adds a suffix for an existing SKU', () async {
+    final fixture = await _Fixture.create(
+      repository: _VariantsRepository([], existingSkus: const ['TS01-C1-S']),
+    );
+    final accepted = await fixture.cubit.preflightAndSyncMatrixSelection([
+      (colorKey: 'temp:color-a', sizeId: 10, sku: ''),
+    ]);
+    expect(accepted, isTrue);
+    expect(fixture.cubit.state.rows.single.sku, 'TS01-C1-S-2');
+    await fixture.close();
+  });
+
+  test('atomic SKU reservation fails closed when the RPC fails', () async {
+    final fixture = await _Fixture.create(
+      repository: _VariantsRepository([], skuFailure: ServerFailure()),
+    );
+    final accepted = await fixture.cubit.preflightAndSyncMatrixSelection([
+      (colorKey: 'temp:color-a', sizeId: 10, sku: ''),
+    ]);
+    expect(accepted, isFalse);
+    expect(fixture.cubit.state.rows, isEmpty);
+    await fixture.close();
+  });
+
   test('duplicate active SKUs are rejected before B-57', () async {
     final fixture = await _Fixture.create();
     final cubit = fixture.cubit;
+    cubit.selectColorForNew('temp:color-a');
     cubit.selectSizeForNew(10);
     cubit.addSelectedVariant();
-    cubit.selectColorForNew('temp:color-a');
+    cubit.selectColorForNew('temp:color-b');
     cubit.selectSizeForNew(10);
     cubit.addSelectedVariant();
     final duplicateSku = cubit.state.rows.first.sku;
@@ -474,18 +664,23 @@ class _Fixture {
   static Future<_Fixture> create({
     List<ProductVariantRecord> records = const [],
     VariantsRepository? repository,
+    bool publishPreviews = true,
+    StorageService? storage,
+    VariantUnitPolicy? unitPolicy,
   }) async {
     final hub = ProductPreviewHub();
     final snapshots = ProductPreviewSnapshotStore(hub);
-    hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
-    hub.publish(ColorsPreviewSlice([
-      {'key': 'temp:color-a', 'temp_id': 'color-a', 'name': 'Navy'},
-      {'key': 'temp:color-b', 'temp_id': 'color-b', 'name': 'Olive'},
-    ]));
-    hub.publish(SizesPreviewSlice([
-      {'size_id': 10, 'name': 'Small', 'code': 'S'},
-      {'size_id': 20, 'name': 'Medium', 'code': 'M'},
-    ]));
+    if (publishPreviews) {
+      hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
+      hub.publish(ColorsPreviewSlice([
+        {'key': 'temp:color-a', 'temp_id': 'color-a', 'name': 'Navy'},
+        {'key': 'temp:color-b', 'temp_id': 'color-b', 'name': 'Olive'},
+      ]));
+      hub.publish(SizesPreviewSlice([
+        {'size_id': 10, 'name': 'Small', 'code': 'S'},
+        {'size_id': 20, 'name': 'Medium', 'code': 'M'},
+      ]));
+    }
     await pumpEventQueue();
     final scope = ProductDetailsScope(
       productId: 7,
@@ -499,6 +694,8 @@ class _Fixture {
       repository: repository ?? _VariantsRepository(records),
       scope: scope,
       previewSnapshots: snapshots,
+      storage: storage,
+      unitPolicy: unitPolicy,
     );
     await cubit.load();
     return _Fixture(hub, snapshots, cubit);
@@ -517,11 +714,47 @@ const _units = [
 ];
 
 class _VariantsRepository implements VariantsRepository {
-  const _VariantsRepository(this.records, {this.unitsFailure});
+  _VariantsRepository(
+    this.records, {
+    this.unitsFailure,
+    this.skuFailure,
+    this.existingSkus = const [],
+    VariantOptionsRecord? options,
+  }) : options = options ?? VariantOptionsRecord(
+         modelCode: 'TS01',
+         colors: const [],
+         sizes: const [],
+       );
   final List<ProductVariantRecord> records;
   final Failure? unitsFailure;
+  final Failure? skuFailure;
+  final List<String> existingSkus;
+  final _reservedSkus = <String>{};
+  final VariantOptionsRecord options;
   @override
   Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async => Right(records);
+  @override
+  Future<Either<Failure, VariantOptionsRecord>> loadOptions(int productId) async => Right(options);
+  @override
+  Future<Either<Failure, List<String>>> reserveVariantSkus(List<String> baseSkus) async {
+    final failure = skuFailure;
+    if (failure != null) return Left(failure);
+    final used = {...existingSkus, ..._reservedSkus};
+    final reserved = <String>[];
+    for (final base in baseSkus) {
+      var candidate = base;
+      var suffix = 2;
+      while (used.contains(candidate)) {
+        candidate = '$base-$suffix';
+        suffix++;
+      }
+      used.add(candidate);
+      _reservedSkus.add(candidate);
+      reserved.add(candidate);
+    }
+    return Right(reserved);
+  }
+
   @override
   Future<Either<Failure, List<VariantUnitRecord>>> loadUnits() async {
     final failure = unitsFailure;
@@ -545,3 +778,30 @@ ProductDefinitionSaveResult _saveResult({
   appliedSections: const ['variants'],
   storageCleanupPaths: const [],
 );
+
+class _MemoryStorage implements StorageService {
+  _MemoryStorage([Map<String, Object?> initial = const {}])
+      : values = Map.of(initial);
+  final Map<String, Object?> values;
+
+  @override
+  Future<void> clearAll() async => values.clear();
+  @override
+  Future<bool> containsKey(StorageKey key) async =>
+      values.containsKey(key.toStringKey());
+  @override
+  Future<void> delete(StorageKey key) async =>
+      values.remove(key.toStringKey());
+  @override
+  Future<T?> read<T>(StorageKey key) async =>
+      values[key.toStringKey()] as T?;
+  @override
+  Future<void> write<T>(StorageKey key, T value) async =>
+      values[key.toStringKey()] = value;
+}
+
+class _RequiredUnitPolicy implements VariantUnitPolicy {
+  const _RequiredUnitPolicy();
+  @override
+  bool isRequired({int? productTypeId}) => productTypeId == 5;
+}

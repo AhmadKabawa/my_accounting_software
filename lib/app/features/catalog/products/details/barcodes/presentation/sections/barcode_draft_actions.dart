@@ -19,7 +19,7 @@ class BarcodeDraftActions {
   String barcodeTypeFor(int variantId) {
     final manual = manualBarcodeTypes[variantId];
     if (manual != null) return manual;
-    final value = controllerFor(variantId).text.trim();
+    final value = BarcodeFormat.normalize(controllerFor(variantId).text);
     return value.isEmpty
         ? BarcodeFormat.ean13
         : BarcodeFormat.detectType(value);
@@ -37,7 +37,7 @@ class BarcodeDraftActions {
   }
 
   void onFactoryBarcodeChanged(int variantId, String value) {
-    final normalized = value.trim();
+    final normalized = BarcodeFormat.normalize(value);
     final type = barcodeTypeFor(variantId);
     final error = normalized.isNotEmpty &&
             !BarcodeFormat.hasValidCheckDigit(normalized, barcodeType: type)
@@ -46,8 +46,8 @@ class BarcodeDraftActions {
     setVariantError(variantId, error);
   }
 
-  bool addFactoryBarcode(int variantId) {
-    final value = controllerFor(variantId).text.trim();
+  Future<bool> addFactoryBarcode(int variantId) async {
+    final value = BarcodeFormat.normalize(controllerFor(variantId).text);
     if (value.isEmpty) {
       setVariantError(variantId, ProductBarcodesKeys.invalidBarcode);
       return false;
@@ -57,14 +57,18 @@ class BarcodeDraftActions {
       setVariantError(variantId, ProductBarcodesKeys.invalidCheckDigit);
       return false;
     }
-    final added = section.addFactoryBarcode(
+    final added = await section.addFactoryBarcodeWithPreflight(
       variantId: variantId,
       barcode: value,
       barcodeType: type,
     );
     setVariantError(
       variantId,
-      added ? null : ProductBarcodesKeys.duplicateBarcode,
+      added
+          ? null
+          : section.lastLookupFailed
+              ? ProductBarcodesKeys.barcodeLookupFailed
+              : ProductBarcodesKeys.duplicateBarcode,
     );
     if (added) controllerFor(variantId).clear();
     return added;

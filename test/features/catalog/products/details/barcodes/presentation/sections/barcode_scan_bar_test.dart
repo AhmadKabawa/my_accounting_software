@@ -26,6 +26,22 @@ class _Repository implements ProductBarcodesRepository {
   @override
   Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) async =>
       completer?.future ?? Right(owner);
+
+  @override
+  Future<Either<Failure, Map<String, BarcodeOwner>>> findOwners(
+    List<String> barcodes,
+  ) async {
+    final Either<Failure, BarcodeOwner?> result = completer == null
+        ? Right(owner)
+        : await completer!.future;
+    return result.fold(
+      (failure) => Left(failure),
+      (value) => Right({
+        if (value != null)
+          for (final barcode in barcodes) barcode: value,
+      }),
+    );
+  }
 }
 
 ScanEvent _event(String value) => ScanEvent(

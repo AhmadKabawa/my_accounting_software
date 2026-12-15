@@ -29,6 +29,24 @@ class _Repository implements ProductBarcodesRepository {
     if (pending.isNotEmpty) return pending.removeAt(0).future;
     return completer?.future ?? ownerResult;
   }
+
+  @override
+  Future<Either<Failure, Map<String, BarcodeOwner>>> findOwners(
+    List<String> barcodes,
+  ) async {
+    lookups++;
+    searchedBarcodes.addAll(barcodes);
+    final result = pending.isNotEmpty
+        ? await pending.removeAt(0).future
+        : await (completer?.future ?? Future.value(ownerResult));
+    return result.fold(
+      (failure) => Left<Failure, Map<String, BarcodeOwner>>(failure),
+      (owner) => Right<Failure, Map<String, BarcodeOwner>>({
+        if (owner != null)
+          for (final barcode in barcodes) barcode: owner,
+      }),
+    );
+  }
 }
 
 ScanEvent _event(String value) => ScanEvent(
@@ -212,6 +230,58 @@ void main() {
     section.dispose();
   });
 
+  test('add scan fails closed when global barcode owner lookup fails', () async {
+    final repository = _Repository()..ownerResult = Left(const NetworkFailure());
+    final section = _section(
+      repository,
+      variants: const [ProductBarcodeVariant(id: 1, sku: 'A')],
+    );
+    final cubit = BarcodeScanCubit(
+      section: section,
+      repository: repository,
+      canManage: true,
+    );
+    cubit.setMode(BarcodeScanMode.add);
+
+    await cubit.submit(_event('4006381333931'));
+
+    expect(cubit.state.outcome, isA<BarcodeScanFailed>());
+    expect(section.entries, isEmpty);
+    expect(repository.lookups, 1);
+    await cubit.close();
+    section.dispose();
+  });
+
+  test('add scan reports a barcode already owned by another product', () async {
+    final repository = _Repository()
+      ..ownerResult = Right(
+        const BarcodeOwner(
+          barcodeId: 10,
+          variantId: 20,
+          productId: 30,
+          sku: 'EXISTING-SKU',
+          isActive: true,
+        ),
+      );
+    final section = _section(
+      repository,
+      variants: const [ProductBarcodeVariant(id: 1, sku: 'A')],
+    );
+    final cubit = BarcodeScanCubit(
+      section: section,
+      repository: repository,
+      canManage: true,
+    );
+    cubit.setMode(BarcodeScanMode.add);
+
+    await cubit.submit(_event('4006381333931'));
+
+    expect(cubit.state.outcome, isA<BarcodeFoundElsewhere>());
+    expect(section.entries, isEmpty);
+    await cubit.close();
+    section.dispose();
+  });
+
   test('successful assignment advances and completes the session', () async {
     final repository = _Repository();
     final section = _section(
@@ -332,7 +402,7 @@ void main() {
     repository.completer!.complete(const Right(null));
     await Future.wait([first, ...queued]);
 
-    expect(repository.lookups, BarcodeScanCubit.maxQueuedScans + 1);
+    expect(repository.lookups, 2);
     expect(repository.searchedBarcodes.last, 'QUEUED-19');
     await cubit.close();
     section.dispose();
