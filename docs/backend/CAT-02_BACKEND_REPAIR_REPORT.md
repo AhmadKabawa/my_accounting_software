@@ -55,13 +55,14 @@
 1. `cat02_variant_option_integrity_usage_status`
 2. `fix_variant_option_integrity_trigger_dispatch`
 3. `restrict_variant_option_integrity_probe`
-4. `cat02_batch_barcode_owner_preflight`
+4. `guard_variant_deactivation`
+5. `cat02_batch_barcode_owner_preflight`
 
 The initial option-integrity migration exposed a shared-trigger field-name bug during the first test; it was corrected in a separate follow-up migration before the acceptance suite passed. The separate migration preserves an auditable history.
 
 ## Security review notes
 
-- New usage-status RPC: SECURITY DEFINER warning is expected and documented because the check must see all branches; it has explicit authentication/permission checks, fixed search path, minimal boolean-only output, and no anon/service_role EXECUTE.
+- New usage-status RPC: SECURITY DEFINER warning is expected and documented because the check must see all branches; it has explicit authentication/permission checks, fixed search path, minimal boolean-only output, and no anon/service_role EXECUTE. The internal boolean helper and trigger function are also SECURITY DEFINER but have no API-role EXECUTE grants; they exist only to enforce the same check on direct updates.
 - Batch barcode RPC is SECURITY INVOKER.
 - Existing four SECURITY DEFINER cost views remain unchanged per the documented D10 decision.
 - The broader Supabase advisor still reports existing SECURITY DEFINER RPCs and the disabled leaked-password protection setting. These are not safe to bulk-convert or silently change as part of CAT-02; each requires its own authorization/behavior review.
