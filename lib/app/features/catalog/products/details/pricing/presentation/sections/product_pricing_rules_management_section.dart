@@ -1,0 +1,201 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_editor_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+
+class ProductPricingRulesManagementSection extends StatelessWidget {
+  const ProductPricingRulesManagementSection({
+    super.key,
+    required this.productId,
+    required this.priceLists,
+    required this.canManage,
+  });
+
+  final int productId;
+  final List<ProductPricingPriceList> priceLists;
+  final bool canManage;
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => sl<PricingRulesCubit>()..load(productId: productId),
+    child: _PricingRulesManagementBody(
+      productId: productId,
+      priceLists: priceLists,
+      canManage: canManage,
+    ),
+  );
+}
+
+class _PricingRulesManagementBody extends StatelessWidget {
+  const _PricingRulesManagementBody({
+    required this.productId,
+    required this.priceLists,
+    required this.canManage,
+  });
+
+  final int productId;
+  final List<ProductPricingPriceList> priceLists;
+  final bool canManage;
+
+  @override
+  Widget build(BuildContext context) => BlocBuilder<PricingRulesCubit, PricingRulesState>(
+    builder: (context, state) {
+      final cubit = context.read<PricingRulesCubit>();
+      final rules = state.rules;
+      final rows = state.applicableOnly
+          ? rules.where((rule) => rule.targets.isEmpty ||
+              rule.targets.any((target) => target.targetType == 'product' && target.targetId == productId)).toList()
+          : rules;
+      final gap = context.ui.spacing.md;
+      return AppCard(
+        child: Padding(
+          padding: context.ui.padding.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: AppText(PricingRulesKeys.title, type: AppTextType.titleMedium)),
+                  if (canManage)
+                    AppButton(
+                      PricingRulesKeys.add,
+                      onPressed: state.saving ? null : () => showPricingRuleEditor(
+                        context,
+                        priceLists: priceLists,
+                        productId: productId,
+                      ),
+                    ),
+                ],
+              ),
+              SizedBox(height: gap),
+              Wrap(
+                spacing: context.ui.spacing.sm,
+                children: [
+                  AppButton(
+                    PricingRulesKeys.allRules,
+                    variant: state.applicableOnly ? AppButtonVariant.outlined : AppButtonVariant.secondary,
+                    onPressed: () => cubit.setApplicableOnly(false),
+                  ),
+                  AppButton(
+                    PricingRulesKeys.applicableOnly,
+                    variant: state.applicableOnly ? AppButtonVariant.secondary : AppButtonVariant.outlined,
+                    onPressed: () => cubit.setApplicableOnly(true),
+                  ),
+                ],
+              ),
+              SizedBox(height: gap),
+              if (state.failure != null)
+                AppButton(PricingRulesKeys.loadFailed, variant: AppButtonVariant.outlined, onPressed: cubit.refresh),
+              AppDataView<PricingRule>(
+                columns: [
+                  DataTableColumn(
+                    labelKey: PricingRulesKeys.name,
+                    priority: DataTableColumnPriority.primary,
+                    flex: 2,
+                    cellBuilder: (context, rule) => Row(
+                      children: [
+                        if (rule.isSystem) const Icon(Icons.lock_outline, size: 16),
+                        Flexible(child: AppText.raw(rule.name, maxLines: 2)),
+                      ],
+                    ),
+                  ),
+                  DataTableColumn(
+                    labelKey: PricingRulesKeys.lists,
+                    flex: 2,
+                    cellBuilder: (context, rule) => AppText.raw(
+                      rule.lines.map((line) => '${line.priceListName} · ${line.percentage}%').join('، '),
+                      maxLines: 3,
+                    ),
+                  ),
+                  DataTableColumn(
+                    labelKey: PricingRulesKeys.targets,
+                    cellBuilder: (context, rule) => AppText.raw(
+                      rule.targets.isEmpty
+                          ? PricingRulesKeys.general.tr(context: context)
+                          : rule.targets.map((target) => target.targetName).join('، '),
+                      maxLines: 2,
+                    ),
+                  ),
+                  DataTableColumn(
+                    labelKey: PricingRulesKeys.priority,
+                    cellBuilder: (context, rule) => rule.isForced
+                        ? const AppBadge(label: PricingRulesKeys.priorityMandatory, tone: AppBadgeTone.warning)
+                        : AppText.raw(rule.priority.toString()),
+                  ),
+                  DataTableColumn(
+                    labelKey: PricingRulesKeys.status,
+                    cellBuilder: (context, rule) => AppBadge(
+                      label: switch (rule.status) {
+                        'active' => PricingRulesKeys.active.tr(context: context),
+                        'disabled' => PricingRulesKeys.disabled.tr(context: context),
+                        _ => PricingRulesKeys.draft.tr(context: context),
+                      },
+                      tone: rule.status == 'active' ? AppBadgeTone.success : AppBadgeTone.neutral,
+                    ),
+                  ),
+                  DataTableColumn(
+                    labelKey: PricingRulesKeys.validity,
+                    cellBuilder: (context, rule) => AppText.raw(
+                      rule.validFrom == null && rule.validTo == null
+                          ? PricingRulesKeys.noDates.tr(context: context)
+                          : '${rule.validFrom?.toIso8601String().substring(0, 10) ?? '—'} – ${rule.validTo?.toIso8601String().substring(0, 10) ?? '—'}',
+                    ),
+                  ),
+                ],
+                rows: rows,
+                rowId: (rule) => rule.id,
+                loading: state.loading,
+                emptyState: const AppEmptyState(
+                  icon: AppIcons.priceTag,
+                  titleKey: PricingRulesKeys.empty,
+                ),
+                rowActionsBuilder: canManage
+                    ? (context, rule) => rule.isSystem
+                        ? const SizedBox.shrink()
+                        : Wrap(
+                            spacing: context.ui.spacing.xs,
+                            children: [
+                              AppButton(
+                                PricingRulesKeys.edit,
+                                variant: AppButtonVariant.ghost,
+                                onPressed: state.saving ? null : () => showPricingRuleEditor(
+                                  context,
+                                  priceLists: priceLists,
+                                  productId: productId,
+                                  rule: rule,
+                                ),
+                              ),
+                              AppButton(
+                                rule.status == 'active' ? PricingRulesKeys.disabled : PricingRulesKeys.active,
+                                variant: AppButtonVariant.ghost,
+                                onPressed: state.saving ? null : () => cubit.setStatus(
+                                  rule,
+                                  rule.status == 'active' ? 'disabled' : 'active',
+                                ),
+                              ),
+                            ],
+                          )
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
