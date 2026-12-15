@@ -537,16 +537,20 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   }
 
   VariantDraft _withGeneratedSku(VariantDraft row) {
-    if (row.isSkuManual || row.isProtected) return row;
+    if (row.isProtected) return row;
+    final color = _colorForRow(row);
+    final size = _sizeFor(row.sizeId);
     final hasColorReference =
         row.productColorId != null || row.productColorTempId != null;
-    if (hasColorReference && _colorForRow(row) == null) return row;
-    if (row.sizeId != null && _sizeFor(row.sizeId) == null) return row;
+    if (hasColorReference && color == null) return row;
+    if (row.sizeId != null && size == null) return row;
     return row.copyWith(
-      sku: _uniqueSku(
-        _generateSku(_colorForRow(row), _sizeFor(row.sizeId)),
-        excludingKey: row.key,
-      ),
+      sku: row.isSkuManual
+          ? row.sku
+          : _uniqueSku(_generateSku(color, size), excludingKey: row.key),
+      variantName: row.isVariantNameManual
+          ? row.variantName
+          : _generateVariantName(color, size),
     );
   }
 
