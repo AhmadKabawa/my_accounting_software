@@ -328,7 +328,13 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           row.productColorId == colorId &&
           row.productColorTempId == colorTempId &&
           row.sizeId == selection.sizeId;
-      if (state.rows.any((row) => row.isProtected && sameCombination(row))) {
+      final protectedIndex = next.indexWhere(
+        (row) => row.isProtected && sameCombination(row),
+      );
+      if (protectedIndex >= 0) {
+        if (!next[protectedIndex].isActive) {
+          next[protectedIndex] = next[protectedIndex].copyWith(isActive: true);
+        }
         continue;
       }
       bool matches(VariantDraft row) =>
@@ -341,12 +347,18 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       final generated = _generateSku(color, _sizeFor(selection.sizeId));
       final enteredSku = selection.sku.trim();
       final sku = enteredSku.isEmpty
-          ? _uniqueSku(generated, excludingKey: previous?.key)
+          ? ProductSkuGenerator.unique(
+              generated,
+              next
+                  .where((row) => row.key != previous?.key)
+                  .map((row) => row.sku),
+            )
           : enteredSku;
+      final isManual = enteredSku.isNotEmpty && enteredSku != generated;
       if (previous != null) {
         final updated = previous.copyWith(
           sku: sku,
-          isSkuManual: sku != generated,
+          isSkuManual: isManual,
         );
         if (existingIndex >= 0) {
           next[existingIndex] = updated;
@@ -362,7 +374,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           sizeId: selection.sizeId,
           unitId: state.selectedUnitId,
           sku: sku,
-          isSkuManual: sku != generated,
+          isSkuManual: isManual,
         ));
       }
     }
