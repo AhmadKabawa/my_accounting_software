@@ -229,32 +229,66 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
         continue;
       }
 
-      final local = _section.entries
-          .where((entry) => entry.barcode == value);
-      if (local.isNotEmpty) {
-        final variantId = local.first.variantId;
-        emit(state.copyWith(outcome: BarcodeFoundHere(
-          variantId,
-          value,
-          _skuForVariant(variantId),
-        )));
+      final batch = <String>[value];
+      while (!isClosed &&
+          state.mode == BarcodeScanMode.search &&
+          _pendingScans.isNotEmpty) {
+        batch.add(_pendingScans.removeFirst());
+      }
+
+      final localResults = <String, BarcodeFoundHere>{};
+      final remoteValues = <String>[];
+      for (final barcode in batch) {
+        final local = _section.entries.where((entry) => entry.barcode == barcode);
+        if (local.isEmpty) {
+          remoteValues.add(barcode);
+        } else {
+          final variantId = local.first.variantId;
+          localResults[barcode] = BarcodeFoundHere(
+            variantId,
+            barcode,
+            _skuForVariant(variantId),
+          );
+        }
+      }
+
+      if (remoteValues.isEmpty) {
+        for (final barcode in batch) {
+          emit(state.copyWith(outcome: localResults[barcode]));
+        }
         continue;
       }
 
       emit(state.copyWith(busy: true, clearOutcome: true));
-      final result = await _repository.findOwner(value);
+      final result = await _repository.findOwners(remoteValues);
       if (isClosed) return;
+      if (state.mode != BarcodeScanMode.search) {
+        emit(state.copyWith(busy: false, clearOutcome: true));
+        continue;
+      }
       result.fold(
-        (failure) => emit(state.copyWith(
-          busy: false,
-          outcome: BarcodeScanFailed(failure.messageKey),
-        )),
-        (owner) => emit(state.copyWith(
-          busy: false,
-          outcome: owner == null
-              ? const BarcodeNotFound()
-              : BarcodeFoundElsewhere(owner),
-        )),
+        (failure) {
+          for (final barcode in batch) {
+            emit(state.copyWith(
+              busy: false,
+              outcome: localResults[barcode] ??
+                  BarcodeScanFailed(failure.messageKey),
+            ));
+          }
+        },
+        (owners) {
+          for (final barcode in batch) {
+            final local = localResults[barcode];
+            final owner = owners[barcode];
+            emit(state.copyWith(
+              busy: false,
+              outcome: local ??
+                  (owner == null
+                      ? const BarcodeNotFound()
+                      : BarcodeFoundElsewhere(owner)),
+            ));
+          }
+        },
       );
     }
   }
