@@ -19,7 +19,6 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_type_options.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
 class BarcodesBlock extends StatefulWidget {
   const BarcodesBlock({super.key, this.scope});
@@ -32,7 +31,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   BarcodeScanCubit? _scanCubit;
   BarcodeDraftActions? _draftActions;
   bool _hasUnsavedVariantChanges = false;
-  int _pendingNewVariantCount = 0;
   int? _bulkRequestedCount;
   int? _advancedVariantId;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
@@ -60,7 +58,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     _draftActions = BarcodeDraftActions(_section!);
     _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
-    _pendingNewVariantCount = _pendingVariantsCount(scope);
     // Keep drafts made from the sales-units board.
     if (!_section!.isDirty) unawaited(_section!.load());
     _eventsSubscription = scope.events?.stream.listen((event) {
@@ -80,23 +77,13 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   }
   bool _variantsAreDirty(ProductDetailsScope scope) =>
       scope.registry.dirtyKeys.contains(ProductSectionKey.variants);
-  int _pendingVariantsCount(ProductDetailsScope scope) =>
-      scope.latestPreviewSlice<VariantsPreviewSlice>()?.values
-          .where((row) => row['id'] == null)
-          .length ??
-      0;
 
   void _refreshUnsavedVariantChanges() {
     final scope = widget.scope;
     if (scope == null || !mounted) return;
     final dirty = _variantsAreDirty(scope);
-    final pending = _pendingVariantsCount(scope);
-    if (dirty != _hasUnsavedVariantChanges ||
-        pending != _pendingNewVariantCount) {
-      setState(() {
-        _hasUnsavedVariantChanges = dirty;
-        _pendingNewVariantCount = pending;
-      });
+    if (dirty != _hasUnsavedVariantChanges) {
+      setState(() => _hasUnsavedVariantChanges = dirty);
     }
   }
   BarcodeDraftActions get _actions => _draftActions!;
@@ -165,16 +152,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         Widget buildContent() => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_pendingNewVariantCount > 0) ...[
-              InlineBanner(
-                messageKey: SalesUnitsKeys.pendingNewVariantsBanner,
-                messageArgs: {
-                  'count': _pendingNewVariantCount.toString(),
-                },
-                variant: InlineBannerVariant.info,
-              ),
-              SizedBox(height: context.ui.spacing.sm),
-            ],
             BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
               builder: (context, saveState) => BarcodesBlockContent(
             section: section,

@@ -29,8 +29,8 @@ enum ProductBarcodesKeys implements AppKey {
     en: 'No empty variants need an internal barcode.',
   ),
   unsavedVariantsInBarcodes(
-    ar: 'توجد تغييرات غير محفوظة في المتغيرات. احفظ المنتج لتحديث قائمة الباركود.',
-    en: 'Variants have unsaved changes. Save the product to refresh the barcode list.',
+    ar: 'يمكن ربط باركود بالمتغيرات الجديدة الآن؛ تصبح الطباعة متاحة بعد حفظ المنتج.',
+    en: 'Barcode drafts can be linked to new variants now; printing is available after saving the product.',
   ),
   addFactoryBarcode(ar: 'إضافة باركود مصنع', en: 'Add factory barcode'),
   generateInternalBarcode(ar: 'توليد باركود داخلي', en: 'Generate internal barcode'),
