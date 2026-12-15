@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/in_memory_pricing_rules_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import '../../../../../helpers/localized_app.dart';
+
+void main() {
+  setUp(() async {
+    await sl.reset();
+    sl.registerFactory<PricingRulesCubit>(
+      () => PricingRulesCubit(InMemoryPricingRulesRepository()),
+    );
+  });
+
+  tearDown(() async {
+    await sl.reset();
+  });
+
+  testWidgets('renders pricing rules and keeps the system rule locked', (tester) async {
+    useTranslations(const Locale('ar'));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 1000);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.rtl,
+      home: const Scaffold(
+        body: SingleChildScrollView(
+          child: ProductPricingRulesManagementSection(
+            productId: 245,
+            priceLists: [
+              ProductPricingPriceList(
+                id: 1, name: 'مفرق', currencyId: 1, currencyCode: 'USD',
+                currencyName: 'US Dollar', priceType: 'retail',
+                isDefault: true, isActive: true,
+              ),
+            ],
+            canManage: true,
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('قواعد التسعير'), findsOneWidget);
+    expect(find.text('قاعدة النظام العامة'), findsOneWidget);
+    expect(find.text('أحذية كرة القدم'), findsOneWidget);
+    expect(find.text('تعديل القاعدة'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rules section has no layout overflow at 360, 900 and 1200 widths', (tester) async {
+    useTranslations(const Locale('ar'));
+    for (final width in [360.0, 900.0, 1200.0]) {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 1200);
+      await tester.pumpWidget(buildTestApp(
+        direction: TextDirection.rtl,
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: ProductPricingRulesManagementSection(
+              productId: 245,
+              priceLists: [],
+              canManage: false,
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'width $width');
+    }
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
+}
