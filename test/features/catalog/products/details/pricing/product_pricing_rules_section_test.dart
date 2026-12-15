@@ -5,6 +5,8 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/in_memory_pricing_rules_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import '../../../../../helpers/localized_app.dart';
@@ -12,8 +14,13 @@ import '../../../../../helpers/localized_app.dart';
 void main() {
   setUp(() async {
     await sl.reset();
+    final repository = InMemoryPricingRulesRepository();
+    sl.registerSingleton<PricingRulesRepository>(repository);
     sl.registerFactory<PricingRulesCubit>(
-      () => PricingRulesCubit(InMemoryPricingRulesRepository()),
+      () => PricingRulesCubit(repository),
+    );
+    sl.registerFactory<PricingRuleEditorCubit>(
+      () => PricingRuleEditorCubit(repository),
     );
   });
 
@@ -54,6 +61,11 @@ void main() {
     expect(find.text('أحذية كرة القدم'), findsOneWidget);
     expect(find.byType(AppRowActions), findsNWidgets(2));
     expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('إضافة قاعدة'));
+    await tester.pumpAndSettle();
+    expect(find.text('الاسم'), findsOneWidget);
+    expect(find.text('قائمة الأسعار'), findsOneWidget);
   });
 
   testWidgets('rules section has no overflow across width, direction and theme matrix', (tester) async {
