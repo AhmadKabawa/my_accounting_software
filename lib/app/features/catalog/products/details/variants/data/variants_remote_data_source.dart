@@ -7,5 +7,5 @@ abstract interface class VariantsRemoteDataSource {
   Future<ApiResult<List<ProductVariantRecord>>> load(int productId);
   Future<ApiResult<List<VariantUnitRecord>>> loadUnits();
   Future<ApiResult<VariantOptionsRecord>> loadOptions(int productId);
-  Future<ApiResult<List<String>>> findExistingSkus(List<String> skus);
+  Future<ApiResult<List<String>>> reserveVariantSkus(List<String> baseSkus);
 }
