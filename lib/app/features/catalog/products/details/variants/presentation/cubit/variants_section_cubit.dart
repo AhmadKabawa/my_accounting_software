@@ -455,7 +455,6 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void updateVariantName(String rowKey, String value) {
     final row = _findRow(rowKey);
     if (row == null || _scope.readOnly) return;
-    if (row.isProtected && (_findBaseline(rowKey)?.variantName.trim().isNotEmpty ?? false)) return;
     final trimmed = value.trim();
     final generated = _generateVariantName(_colorForRow(row), _sizeFor(row.sizeId));
     _replace(rowKey, row.copyWith(
