@@ -6,5 +6,5 @@ abstract interface class PricingRulesRemoteDataSource {
   Future<ApiResult<PricingRule>> get(int id);
   Future<ApiResult<PricingRule>> save(PricingRuleDraft draft);
   Future<ApiResult<PricingRule>> setStatus(int id, String status);
-  Future<ApiResult<void>> delete(int id);
+  Future<ApiResult<Map<String, dynamic>>> delete(int id);
 }
