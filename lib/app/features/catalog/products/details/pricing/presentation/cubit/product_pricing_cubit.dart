@@ -527,13 +527,18 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     final repository = _marketCostPricing;
     if (repository == null) return;
     final generation = ++_marketCostHistoryGeneration;
-    emit(state.copyWith(clearMarketCostHistory: true));
+    emit(state.copyWith(clearMarketCostHistory: true, clearFailure: true));
     final result = await repository.getVariantMarketCostHistory(variantId);
     if (isClosed || generation != _marketCostHistoryGeneration) return;
     result.fold(
       (failure) => emit(state.copyWith(failure: failure, clearMarketCostHistory: true)),
       (rows) => emit(state.copyWith(marketCostHistory: rows, marketCostHistoryVariantId: variantId)),
     );
+  }
+
+  void clearMarketCostHistory() {
+    if (isClosed) return;
+    emit(state.copyWith(clearMarketCostHistory: true, clearFailure: true));
   }
 
   Future<void> setVariantsMarketCost(List<int> ids, String amount, int currencyId, String reason) async {
