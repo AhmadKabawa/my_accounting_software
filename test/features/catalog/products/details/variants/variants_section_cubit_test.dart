@@ -596,7 +596,7 @@ void main() {
     await fixture.close();
   });
 
-  test('global SKU preflight adds a suffix for an existing SKU', () async {
+  test('atomic SKU reservation adds a suffix for an existing SKU', () async {
     final fixture = await _Fixture.create(
       repository: _VariantsRepository([], existingSkus: const ['TS01-C1-S']),
     );
@@ -608,7 +608,7 @@ void main() {
     await fixture.close();
   });
 
-  test('global SKU preflight fails closed when the lookup fails', () async {
+  test('atomic SKU reservation fails closed when the RPC fails', () async {
     final fixture = await _Fixture.create(
       repository: _VariantsRepository([], skuFailure: ServerFailure()),
     );
@@ -711,16 +711,30 @@ class _VariantsRepository implements VariantsRepository {
   final Failure? unitsFailure;
   final Failure? skuFailure;
   final List<String> existingSkus;
+  final _reservedSkus = <String>{};
   final VariantOptionsRecord options;
   @override
   Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async => Right(records);
   @override
   Future<Either<Failure, VariantOptionsRecord>> loadOptions(int productId) async => Right(options);
   @override
-  Future<Either<Failure, List<String>>> findExistingSkus(List<String> skus) async {
+  Future<Either<Failure, List<String>>> reserveVariantSkus(List<String> baseSkus) async {
     final failure = skuFailure;
     if (failure != null) return Left(failure);
-    return Right(existingSkus.where(skus.contains).toList());
+    final used = {...existingSkus, ..._reservedSkus};
+    final reserved = <String>[];
+    for (final base in baseSkus) {
+      var candidate = base;
+      var suffix = 2;
+      while (used.contains(candidate)) {
+        candidate = '$base-$suffix';
+        suffix++;
+      }
+      used.add(candidate);
+      _reservedSkus.add(candidate);
+      reserved.add(candidate);
+    }
+    return Right(reserved);
   }
 
   @override
