@@ -213,9 +213,21 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
               DataTableColumn(
                 labelKey: ProductPricingKeys.margin,
                 numeric: true,
-                cellBuilder: (context, row) => _ltr(
-                  ProductPricingFormatters.formatMargin(context, row.profitMargin),
-                ),
+                cellBuilder: (context, row) {
+                  final margin = ProductPricingFormatters.calculateMarginPercent(
+                    sellingPrice: row.effectivePrice,
+                    costInBaseCurrency: row.averageCost ?? row.lastPurchaseCost,
+                    priceIsBaseCurrency: state.selectedPriceList?.currencyId == state.baseCurrency?.id ||
+                        state.showBaseCurrencyPrices,
+                    exchangeRate: state.exchangeRate,
+                    rateIsPriceToBase: state.exchangeRateIsPriceToBase,
+                  );
+                  return _ltr(
+                    margin == null
+                        ? '—'
+                        : ProductPricingFormatters.formatMargin(context, margin),
+                  );
+                },
               ),
             ],
             if (_view == 'price')
