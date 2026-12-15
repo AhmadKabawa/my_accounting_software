@@ -24,7 +24,6 @@ class ProductPricingMatrixSection extends StatefulWidget {
   State<ProductPricingMatrixSection> createState() =>
       _ProductPricingMatrixSectionState();
 }
-
 class _ProductPricingMatrixSectionState
     extends State<ProductPricingMatrixSection> {
   MatrixController? _controller;
@@ -38,7 +37,6 @@ class _ProductPricingMatrixSectionState
     _currencyId ??= widget.state.baseCurrency?.id ?? widget.state.currenciesById.values.where((item) => item.isBase).firstOrNull?.id;
     _controller ??= _createController();
   }
-
   @override
   void didUpdateWidget(covariant ProductPricingMatrixSection oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -49,13 +47,11 @@ class _ProductPricingMatrixSectionState
       _controller = _createController();
     }
   }
-
   @override
   void dispose() {
     _controller?.dispose();
     super.dispose();
   }
-
   MatrixController _createController() {
     final variants = widget.state.variants;
     final unavailable = ProductPricingKeys.notAvailable.tr(context: context);
@@ -129,7 +125,6 @@ class _ProductPricingMatrixSectionState
       initialStates: initialStates,
     );
   }
-
   ({
     Map<String, List<int>> groups,
     List<int> clearIds,
@@ -174,7 +169,6 @@ class _ProductPricingMatrixSectionState
       scheduled: scheduled,
     );
   }
-
   Future<void> _save() async {
     final changes = _changes();
     if (changes.affected == 0 || _matrix.invalidCount('price') > 0) return;
@@ -186,7 +180,6 @@ class _ProductPricingMatrixSectionState
           currencyId: currencyId,
         );
   }
-
   @override
   Widget build(BuildContext context) {
     if (!widget.canManage || widget.state.variants.isEmpty || widget.state.baseCurrency == null) {
