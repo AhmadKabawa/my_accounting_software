@@ -22,6 +22,7 @@ enum PricingRulesKeys implements AppKey {
   system(ar: 'قاعدة نظام مقفلة', en: 'Locked system rule'),
   readOnly(ar: 'قاعدة النظام للقراءة فقط', en: 'System rules are read-only'),
   empty(ar: 'لا توجد قواعد تسعير', en: 'No pricing rules'),
+  emptyDescription(ar: 'أضف قاعدة لتحديد طريقة احتساب الأسعار للمنتج.', en: 'Add a rule to define how this product price is calculated.'),
   loadFailed(ar: 'تعذر تحميل قواعد التسعير', en: 'Could not load pricing rules'),
   nameRequired(ar: 'اسم القاعدة مطلوب', en: 'Rule name is required'),
   lineRequired(ar: 'أضف قائمة أسعار واحدة على الأقل', en: 'Add at least one price-list line'),
