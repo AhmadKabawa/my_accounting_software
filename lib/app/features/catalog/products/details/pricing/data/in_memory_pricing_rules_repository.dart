@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule_validator.dart';
 
 class InMemoryPricingRulesRepository implements PricingRulesRepository {
   InMemoryPricingRulesRepository()
@@ -64,7 +65,7 @@ class InMemoryPricingRulesRepository implements PricingRulesRepository {
   @override
   Future<Either<Failure, PricingRule>> save(PricingRuleDraft draft) async {
     final validation = validatePricingRuleDraft(draft);
-    if (validation != null) return Left(ValidationFailure(messageKey: validation));
+    if (validation != null) return Left(const ValidationFailure());
     if (draft.isSystem) return Left(const ValidationFailure());
     final id = draft.id ?? _nextId++;
     final saved = draft.toEntity(id);
@@ -118,11 +119,3 @@ int _specificity(PricingRule rule) {
   }).fold<int>(0, (a, b) => a > b ? a : b);
 }
 
-String? validatePricingRuleDraft(PricingRuleDraft draft) {
-  if (draft.name.trim().isEmpty) return 'name_required';
-  if (draft.lines.isEmpty) return 'line_required';
-  if (draft.targets.isEmpty && !draft.isGlobalConfirmed) return 'target_required';
-  if (draft.lines.any((line) => line.percentage < 0 || line.percentage > 1000)) return 'percentage_invalid';
-  if (draft.validFrom != null && draft.validTo != null && !draft.validTo!.isAfter(draft.validFrom!)) return 'date_invalid';
-  return null;
-}
