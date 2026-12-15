@@ -1,6 +1,5 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
-import '../../domain/variant_unit_record.dart';
 import '../cubit/variant_draft.dart';
 import '../localization/variants_keys.dart';
 
