@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/in_memory_pricing_rules_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule_code_generator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule_validator.dart';
 
 PricingRuleDraft _draft({
@@ -22,6 +23,11 @@ PricingRuleDraft _draft({
 );
 
 void main() {
+  test('generates stable editable codes from Arabic and Latin names', () {
+    expect(pricingRuleCodeFromName('قاعدة أحذية'), 'QAADH-HADHYA');
+    expect(pricingRuleCodeFromName('Football Shoes 2'), 'FOOTBALL-SHOES-2');
+  });
+
   test('sorts forced first, then target specificity, then ascending priority', () async {
     final repo = InMemoryPricingRulesRepository();
     final result = await repo.list();
