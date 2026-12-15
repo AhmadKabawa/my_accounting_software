@@ -114,7 +114,6 @@ class _PricingRulesManagementBody extends StatelessWidget {
               ),
               SizedBox(height: gap),
               Wrap(
-
                 spacing: context.ui.spacing.sm,
                 children: [
                   AppButton(
@@ -151,7 +150,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                   titleKey: PricingRulesKeys.empty,
                   descriptionKey: PricingRulesKeys.emptyDescription,
                 ),
-                rowActionsBuilder: (context, rule) => rule.isSystem
+                rowActionsBuilder: (context, rule) => rule.isSystem || !canManage
                     ? const SizedBox.shrink()
                     : AppRowActions(
                         primary: [
@@ -217,4 +216,3 @@ class _PricingRulesManagementBody extends StatelessWidget {
     },
   );
 }
-
