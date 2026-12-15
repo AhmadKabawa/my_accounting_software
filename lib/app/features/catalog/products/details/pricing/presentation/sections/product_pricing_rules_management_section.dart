@@ -66,8 +66,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
       final cubit = context.read<PricingRulesCubit>();
       final rules = state.rules;
       final rows = state.applicableOnly
-          ? rules.where((rule) => rule.targets.isEmpty ||
-              pricingRuleAppliesToProduct(rule, productId, applicableRuleIds)).toList()
+          ? rules.where((rule) => pricingRuleAppliesToProduct(rule, productId, applicableRuleIds)).toList()
           : rules;
       final gap = context.ui.spacing.md;
       return AppCard(
