@@ -58,7 +58,7 @@ class BarcodeVariantCard extends StatelessWidget {
           SizedBox(height: context.ui.spacing.xs),
           BarcodeCountLabel(
             count: entries.where((entry) => entry.isActive).length,
-          ),,
+          ),
           if (!variant.isActive)
             const AppBadge(
               label: ProductBarcodesKeys.inactiveVariant,
