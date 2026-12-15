@@ -77,17 +77,15 @@ class _PricingRulesManagementBody extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppText(
-                          PricingRulesKeys.title,
-                          type: AppTextType.titleMedium,
-                        ),
-                      ),
-                      if (!canManage) const AppBadge(label: PricingRulesKeys.readOnly),
-                    ],
+                  AppText(
+                    PricingRulesKeys.title,
+                    type: AppTextType.titleMedium,
                   ),
+                  if (!canManage)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: const AppBadge(label: PricingRulesKeys.readOnly),
+                    ),
                   SizedBox(height: context.ui.spacing.sm),
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
