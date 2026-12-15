@@ -59,6 +59,11 @@ void main() {
     expect(find.text('قواعد التسعير'), findsOneWidget);
     expect(find.text('قاعدة النظام العامة'), findsOneWidget);
     expect(find.text('أحذية كرة القدم'), findsOneWidget);
+    final mandatoryY = tester.getTopLeft(find.text('قاعدة الحد الأدنى الإلزامية')).dy;
+    final productY = tester.getTopLeft(find.text('أحذية كرة القدم')).dy;
+    final systemY = tester.getTopLeft(find.text('قاعدة النظام العامة')).dy;
+    expect(mandatoryY, lessThan(productY));
+    expect(productY, lessThan(systemY));
     expect(find.byType(AppRowActions), findsNWidgets(2));
     expect(tester.takeException(), isNull);
 
