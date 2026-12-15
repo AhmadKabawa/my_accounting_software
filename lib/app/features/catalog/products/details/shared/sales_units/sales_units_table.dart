@@ -20,6 +20,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
     this.gridItemBuilder,
     this.onRowTap,
     this.rowActionsBuilder,
+    this.selectionEnabled = true,
   });
 
   final SalesUnitsColumnSet<T> columnSet;
@@ -31,6 +32,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
   final Widget Function(BuildContext context, T row)? gridItemBuilder;
   final ValueChanged<T>? onRowTap;
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
+  final bool selectionEnabled;
 
   List<DataTableColumn<T>> get _columns => [
         for (final column in columnSet.allColumns)
@@ -64,7 +66,9 @@ class SalesUnitsTable<T> extends StatelessWidget {
                     columns: _columns,
                     rows: const [],
                     rowId: (row) => rowKeyFor(row).value,
-                    onSelectionChanged: controller.updateSelection,
+                    showSelection: true,
+                    selectionEnabled: selectionEnabled,
+                    onSelectionChanged: selectionEnabled ? controller.updateSelection : null,
                     selectedIds: controller.selectedRowKeys.cast<Object>(),
                   ),
                   for (var index = 0; index < 5; index++)
@@ -89,7 +93,9 @@ class SalesUnitsTable<T> extends StatelessWidget {
               mode: safeMode,
               gridItemBuilder: gridItemBuilder,
               selectedIds: controller.selectedRowKeys.cast<Object>(),
-              onSelectionChanged: controller.updateSelection,
+              showSelection: true,
+              selectionEnabled: selectionEnabled,
+              onSelectionChanged: selectionEnabled ? controller.updateSelection : null,
               onRowTap: onRowTap,
               rowActionsBuilder: rowActionsBuilder,
             ),
