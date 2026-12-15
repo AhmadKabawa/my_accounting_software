@@ -1,0 +1,56 @@
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+
+enum PricingRulesKeys implements AppKey {
+  title(ar: 'قواعد التسعير', en: 'Pricing rules'),
+  name(ar: 'الاسم', en: 'Name'),
+  code(ar: 'الكود', en: 'Code'),
+  priority(ar: 'الأولوية', en: 'Priority'),
+  notes(ar: 'ملاحظات', en: 'Notes'),
+  lists(ar: 'القوائم المشمولة', en: 'Included price lists'),
+  targets(ar: 'الهدف', en: 'Target'),
+  status(ar: 'الحالة', en: 'Status'),
+  validity(ar: 'الصلاحية', en: 'Validity'),
+  forced(ar: 'إلزامية', en: 'Forced'),
+  add(ar: 'إضافة قاعدة', en: 'Add rule'),
+  edit(ar: 'تعديل القاعدة', en: 'Edit rule'),
+  duplicate(ar: 'تكرار القاعدة', en: 'Duplicate rule'),
+  save(ar: 'حفظ', en: 'Save'),
+  cancel(ar: 'إلغاء', en: 'Cancel'),
+  draft(ar: 'مسودة', en: 'Draft'),
+  active(ar: 'فعّال', en: 'Active'),
+  disabled(ar: 'معطّل', en: 'Disabled'),
+  system(ar: 'قاعدة نظام مقفلة', en: 'Locked system rule'),
+  readOnly(ar: 'قاعدة النظام للقراءة فقط', en: 'System rules are read-only'),
+  empty(ar: 'لا توجد قواعد تسعير', en: 'No pricing rules'),
+  loadFailed(ar: 'تعذر تحميل قواعد التسعير', en: 'Could not load pricing rules'),
+  nameRequired(ar: 'اسم القاعدة مطلوب', en: 'Rule name is required'),
+  lineRequired(ar: 'أضف قائمة أسعار واحدة على الأقل', en: 'Add at least one price-list line'),
+  targetRequired(ar: 'أضف هدفاً واحداً على الأقل أو أكد أنها قاعدة عامة', en: 'Add a target or confirm this is a global rule'),
+  percentageInvalid(ar: 'النسبة يجب أن تكون بين 0 و1000', en: 'Percentage must be between 0 and 1000'),
+  dateInvalid(ar: 'تاريخ النهاية يجب أن يأتي بعد تاريخ البداية', en: 'End date must be after start date'),
+  deleteTitle(ar: 'حذف قاعدة التسعير؟', en: 'Delete pricing rule?'),
+  deleteConfirm(ar: 'لا يمكن التراجع عن حذف القاعدة.', en: 'This rule cannot be restored after deletion.'),
+  confirm(ar: 'تأكيد', en: 'Confirm'),
+  delete(ar: 'حذف', en: 'Delete'),
+  applicableOnly(ar: 'القواعد المنطبقة على هذا المنتج', en: 'Rules applicable to this product'),
+  allRules(ar: 'كل القواعد', en: 'All rules'),
+  priorityMandatory(ar: 'إلزامي', en: 'Mandatory'),
+  general(ar: 'كل المنتجات', en: 'All products'),
+  unknownList(ar: 'قائمة {id}', en: 'List {id}'),
+  unknownTarget(ar: 'هدف {type}: {id}', en: '{type} target: {id}'),
+  noDates(ar: 'دائماً', en: 'Always'),
+  percent(ar: '{value}%', en: '{value}%'),
+  line(ar: 'سطر قائمة الأسعار', en: 'Price-list line'),
+  methodMarkup(ar: 'زيادة على التكلفة', en: 'Markup'),
+  methodMargin(ar: 'هامش ربح', en: 'Margin'),
+  costLast(ar: 'آخر شراء', en: 'Last purchase'),
+  costAverage(ar: 'متوسط التكلفة', en: 'Average cost'),
+  noTargets(ar: 'بلا أهداف (عامة)', en: 'No targets (global)'),
+  globalConfirm(ar: 'تأكيد تطبيق القاعدة على كل المنتجات', en: 'Confirm applying this rule to all products'),
+  copySuffix(ar: ' (نسخة)', en: ' (Copy)');
+
+  const PricingRulesKeys({required this.ar, required this.en});
+  @override final String ar;
+  @override final String en;
+  @override String get key => 'catalog.pricingRules.$name';
+}
