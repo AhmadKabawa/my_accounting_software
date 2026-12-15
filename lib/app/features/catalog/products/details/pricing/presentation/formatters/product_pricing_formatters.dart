@@ -134,7 +134,9 @@ class ProductPricingFormatters {
           : (price / rate).toDecimal(scaleOnInfinitePrecision: 18);
     }
     if (basePrice <= Decimal.zero) return null;
-    return (((basePrice - cost) / basePrice) * percentageBase)
+    final ratio = ((basePrice - cost) / basePrice)
+        .toDecimal(scaleOnInfinitePrecision: 18);
+    return (ratio * percentageBase)
         .toDecimal(scaleOnInfinitePrecision: 8)
         .toString();
   }
