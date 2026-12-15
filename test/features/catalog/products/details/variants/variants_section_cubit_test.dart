@@ -84,8 +84,13 @@ void main() {
 
   test('inactive saved combinations are reactivated instead of duplicated', () async {
     final fixture = await _Fixture.create(records: const [
-      ProductVariantRecord(id: 88, sku: 'INACTIVE-88', sizeId: 10, isActive: false),
+      ProductVariantRecord(id: 88, sku: 'INACTIVE-88', productColorId: 7, sizeId: 10, isActive: false),
     ]);
+    fixture.hub.publish(ColorsPreviewSlice([
+      {'key': 'id:7', 'id': 7, 'temp_id': 'color-a', 'name': 'Navy'},
+    ]));
+    await pumpEventQueue();
+    fixture.cubit.selectColorForNew('id:7');
     fixture.cubit.selectSizeForNew(10);
     expect(fixture.cubit.addSelectedVariant(), isTrue);
     expect(fixture.cubit.state.rows, hasLength(1));
@@ -551,9 +556,10 @@ void main() {
   test('duplicate active SKUs are rejected before B-57', () async {
     final fixture = await _Fixture.create();
     final cubit = fixture.cubit;
+    cubit.selectColorForNew('temp:color-a');
     cubit.selectSizeForNew(10);
     cubit.addSelectedVariant();
-    cubit.selectColorForNew('temp:color-a');
+    cubit.selectColorForNew('temp:color-b');
     cubit.selectSizeForNew(10);
     cubit.addSelectedVariant();
     final duplicateSku = cubit.state.rows.first.sku;
