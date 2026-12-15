@@ -8,7 +8,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 const _featureFolders = <CatalogLookupKind, String>{
-  CatalogLookupKind.products: 'products',
   CatalogLookupKind.productTypes: 'product_types',
   CatalogLookupKind.brands: 'brands',
   CatalogLookupKind.countries: 'countries',
@@ -29,10 +28,13 @@ const _featureFolders = <CatalogLookupKind, String>{
 };
 
 void main() {
-  test('all 17 lookup kinds map to a catalog feature and supported quick-create', () {
+  test('lookup kinds map to a CRUD feature or an explicit entity-picker exception', () {
     final kinds = CatalogLookupKind.values;
     expect(kinds, hasLength(18));
-    expect(_featureFolders.keys.toSet(), kinds.toSet());
+    expect(
+      _featureFolders.keys.toSet(),
+      kinds.where((kind) => kind != CatalogLookupKind.products).toSet(),
+    );
     expect(kinds.map((kind) => kind.table).toSet(), hasLength(17));
 
     for (final kind in kinds) {
