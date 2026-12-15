@@ -46,7 +46,7 @@ begin
 
   select reserved_sku into v_third
     from public.reserve_variant_skus(array[v_base]);
-  if v_third <> v_base || v_third not like v_base || '-%' then
+  if v_third <> v_base || '-3' then
     raise exception 'Unexpected monotonic suffix allocation: %', v_third;
   end if;
 
