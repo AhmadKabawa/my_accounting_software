@@ -7,7 +7,7 @@ void main() {
     final merged = initial.copyWith(showMerged: true, page: 1);
     expect(merged.showMerged, isTrue);
     expect(merged.hasActiveFilters, isTrue);
-    expect(merged.cleared().showMerged, isTrue);
+    expect(merged.cleared().showMerged, isFalse);
   });
 
   test('server filters reset the page and clear preserves sort', () {
