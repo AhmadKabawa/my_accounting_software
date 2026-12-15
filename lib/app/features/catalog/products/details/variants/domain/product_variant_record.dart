@@ -7,6 +7,7 @@ class ProductVariantRecord extends Equatable {
     this.productColorId,
     this.sizeId,
     this.variantName,
+    this.variantNameSource = 'legacy',
     this.unitId,
     this.isActive = true,
     this.isDefault = false,
@@ -16,9 +17,10 @@ class ProductVariantRecord extends Equatable {
   final int? sizeId;
   final int? unitId;
   final String? variantName;
+  final String variantNameSource;
   final String sku;
   final bool isActive;
   final bool isDefault;
   @override
-  List<Object?> get props => [id, productColorId, sizeId, unitId, variantName, sku, isActive, isDefault];
+  List<Object?> get props => [id, productColorId, sizeId, unitId, variantName, variantNameSource, sku, isActive, isDefault];
 }
