@@ -18,6 +18,7 @@ enum SalesUnitsKeys implements AppKey {
   priceSourceColumn(ar: 'مصدر السعر', en: 'Price source'),
   costColumn(ar: 'التكلفة', en: 'Cost'),
   valueUnavailable(ar: 'غير متاح', en: 'Unavailable'),
+  notSelected(ar: 'غير محدد', en: 'Not selected'),
   noSkipReasons(ar: 'لا توجد أسباب تخطٍ إضافية', en: 'No additional skip reasons'),
   bulkSkipOperationFailed(ar: 'تعذر تنفيذ الإجراء على الصف', en: 'The operation could not be completed for this row'),
 
