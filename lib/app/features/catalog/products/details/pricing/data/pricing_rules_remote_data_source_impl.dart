@@ -22,7 +22,7 @@ class PricingRulesRemoteDataSourceImpl implements PricingRulesRemoteDataSource {
       'p_offset': 0,
     },
     fromJsonList: (json) {
-      final rows = json as List<dynamic>;
+      final rows = json;
       return rows
           .map((row) => _parseDetail(_asMap(row, 'rule detail')))
           .toList(growable: false);
