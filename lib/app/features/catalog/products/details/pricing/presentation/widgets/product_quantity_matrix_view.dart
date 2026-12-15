@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_controller.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_models.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
