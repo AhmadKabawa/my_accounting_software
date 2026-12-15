@@ -41,10 +41,10 @@ class ProductPricingVariantCells {
                       ? ProductPricingFormatters.formatBaseCurrencyApproximation(
                           context,
                           row.effectivePrice,
-                          state.baseCurrency,
+                          state.baseCurrency ?? state.currenciesById[list.currencyId],
                           state.exchangeRate,
                           state.exchangeRateIsPriceToBase,
-                          isAlreadyBaseCurrency: list.currencyId == state.baseCurrency?.id,
+                          isAlreadyBaseCurrency: state.currenciesById[list.currencyId]?.isBase == true || list.currencyId == state.baseCurrency?.id,
                         )
                       : ProductPricingFormatters.formatPrice(
                           context, row.effectivePrice, list,
