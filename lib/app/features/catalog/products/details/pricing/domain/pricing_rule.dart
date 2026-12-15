@@ -149,7 +149,7 @@ class PricingRuleDraft extends Equatable {
 
   PricingRule toEntity(int id) => PricingRule(
     id: id, name: name.trim(), code: code.trim(), status: status,
-    priority: isForced ? -2147483648 : priority,
+    priority: priority,
     isForced: isForced, isSystem: isSystem, validFrom: validFrom,
     validTo: validTo, notes: notes, lines: List.unmodifiable(lines),
     targets: List.unmodifiable(targets),
