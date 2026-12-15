@@ -33,7 +33,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
     final priceList = state.selectedPriceList;
     final rowActions = priceList == null
         ? null
-        : ProductPricingVariantsSection(
+        : ProductPricingVariantRowActions(
             state: state,
             canManage: canEditPrices,
             canViewCosts: canViewCosts,
@@ -112,7 +112,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           rowActionsBuilder: rowActions == null || (!canEditPrices && !canManageCosts && !canViewCosts)
               ? null
               : (context, row) =>
-                    rowActions.rowActions(context, row, state.variants),
+                    rowActions.build(context, row, state.variants),
         ),
         gap,
         ProductPricingSuccessBanner(state: state),
