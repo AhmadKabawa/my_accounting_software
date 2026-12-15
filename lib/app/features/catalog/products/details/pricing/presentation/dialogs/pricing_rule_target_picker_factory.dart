@@ -25,7 +25,7 @@ abstract final class PricingRuleTargetPickerFactory {
       pickers[type] = picker;
       unawaited(picker.load());
       for (final id in selectedIds) {
-        unawaited(picker.loadById(id));
+        unawaited(_loadSelectedId(picker, id));
       }
     }
   }
@@ -39,6 +39,10 @@ abstract final class PricingRuleTargetPickerFactory {
     return sl<LookupPickerCubit>(
       param1: CatalogLookupPickerParams(spec.kind, selectedIds: selectedIds),
     );
+  }
+
+  static Future<void> _loadSelectedId(LookupPickerCubit picker, int id) async {
+    await picker.loadById(id);
   }
 
   static LookupFieldSpec? lookupSpec(String targetType) => switch (targetType) {
