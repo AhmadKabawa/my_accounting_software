@@ -59,7 +59,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
       (variant) => entries.any(
         (entry) => entry.variantId == variant.id &&
             entry.isActive &&
-            (entry.generateInternal || entry.barcode.trim().isNotEmpty),
+            (!entry.generateInternal && entry.barcode.trim().isNotEmpty),
       ),
     );
     _previewHub?.publish(
