@@ -1,7 +1,6 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
-import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import '../domain/product_variant_record.dart';
 import '../domain/variant_unit_record.dart';
 import '../domain/variant_options_record.dart';
