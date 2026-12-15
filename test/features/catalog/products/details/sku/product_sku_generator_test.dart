@@ -102,4 +102,33 @@ void main() {
       '--',
     );
   });
+  test('uses identifiers when tokens contain no Latin letters or digits', () {
+    expect(
+      ProductSkuGenerator.generateVariant(
+        productId: 42,
+        modelCode: 'موديل',
+        colorCode: 'أزرق',
+        colorIdentity: '81',
+        colorOrdinal: 3,
+        sizeCode: 'كبير',
+        sizeId: 12,
+      ),
+      'P42-C81-S12',
+    );
+  });
+
+  test('uses color ordinal for an unsaved color without leaking its temp id', () {
+    expect(
+      ProductSkuGenerator.generateVariant(
+        productId: 42,
+        modelCode: 'M-01',
+        colorCode: null,
+        colorIdentity: null,
+        colorOrdinal: 2,
+        sizeCode: 'XL',
+        sizeId: 12,
+      ),
+      'M01-C2-XL',
+    );
+  });
 }
