@@ -16,6 +16,17 @@ declare
   v_user_id uuid;
   v_is_protected boolean;
 begin
+  select id into v_user_id from auth.users order by created_at limit 1;
+  if v_user_id is null then
+    raise exception 'Test requires an authenticated test user';
+  end if;
+  perform set_config('request.jwt.claim.sub', v_user_id::text, true);
+  perform set_config(
+    'request.jwt.claims',
+    jsonb_build_object('sub', v_user_id::text, 'role', 'authenticated')::text,
+    true
+  );
+
   insert into public.product_types(name, code)
   values ('B57 integrity test ' || v_token, 'B57T' || left(v_token, 20))
   returning id into v_type_id;
@@ -129,6 +140,13 @@ begin
   begin
     perform 1 from public.get_product_variant_usage_status(v_product_id);
     raise exception 'Expected catalog.manage permission to be enforced';
+  exception
+    when sqlstate 'ERP16' then null;
+  end;
+
+  begin
+    perform erp.assert_variant_option_integrity(v_variant_id);
+    raise exception 'Expected direct option-integrity probing to be permission-gated';
   exception
     when sqlstate 'ERP16' then null;
   end;
