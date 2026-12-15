@@ -263,6 +263,24 @@ void main() {
     await fixture.close();
   });
 
+
+  test('saved variants with verified zero usage can be deactivated', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 97,
+        sku: 'SAFE-97',
+        isProtected: false,
+      ),
+    ]);
+    final row = fixture.cubit.state.rows.single;
+
+    fixture.cubit.toggleActive(row.key);
+
+    expect(fixture.cubit.state.rows.single.isActive, isFalse);
+    expect(fixture.cubit.state.rows.single.isProtected, isFalse);
+    await fixture.close();
+  });
+
   test('saved non-empty name and unit stay locked while status remains editable', () async {
     final fixture = await _Fixture.create(records: const [
       ProductVariantRecord(
