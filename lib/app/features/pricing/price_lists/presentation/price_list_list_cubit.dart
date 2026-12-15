@@ -53,12 +53,12 @@ class PriceListListCubit extends PagedListCubit<PriceList, PriceListQuery, Price
   Future<Either<Failure, Unit>> setDefault(PriceList item) {
     if (item.mergedIntoId != null) return Future.value(const Left(UnexpectedFailure()));
     return runMutation(
-    () => _repository.setDefaultPriceList(item.id),
-    kind: PagedMutationKind.updated,
-    successMessage: PricingKeys.defaultList,
-    flashFailure: true,
-    rowId: item.id,
-  );
+      () => _repository.setDefaultPriceList(item.id),
+      kind: PagedMutationKind.updated,
+      successMessage: PricingKeys.defaultList,
+      flashFailure: true,
+      rowId: item.id,
+    );
   }
 
   Future<void> onSaved({required bool isNew}) => reloadAfterMutation(
