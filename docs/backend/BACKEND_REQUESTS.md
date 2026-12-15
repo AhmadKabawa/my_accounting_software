@@ -706,3 +706,10 @@
 - SQL acceptance passed for manual insert, generated-name update, and subsequent manual edit. All fixture writes rolled back.
 - Migration on test project `mgtkjmkaydqrugvhplci`: `cat02_variant_name_source`.
 - PR #208 was updated to select and parse `variant_name_source`, preserving a persisted manual name across reload. Its fresh CI and end-to-end B-57 integration remain required.
+
+## PRICE-1 — Complete pricing rule list RPC (implemented on test project; SQL verified)
+
+- `erp.pricing_rule_json(bigint)` now returns `price_list_name` in each line as well as `price_list_code`.
+- `public.list_pricing_rule_details(status, price_list_id, search, limit, offset)` returns the complete rule, lines, and targets payload in one request. It reuses the existing `list_pricing_rules` permission/filter contract and requires `pricing.manage` or `costs.view`.
+- Acceptance passed for the JSON array shape and complete line/target payload. Migrations: `pricing_rule_json_price_list_name`, `pricing_rule_details_list_rpc`.
+- The real Flutter repository adapter is being implemented separately on `fix/pricing-rules-real-api`; not yet merged to `vscode`.
