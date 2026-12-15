@@ -18,7 +18,7 @@
 ### B-57 / atomic full product save
 
 - Kept the existing `public.save_product_definition_full` SECURITY INVOKER contract.
-- Added deferred variant-option integrity checks so a variant and its option values can be written in one transaction, while incomplete final state is rejected. Direct helper probing is gated to `catalog.manage` or `masterdata.manage`.
+- Added deferred variant-option integrity checks so a variant and its option values can be written in one transaction, while incomplete final state is rejected. Direct helper probing is gated to `catalog.manage` or `masterdata.manage`, while trusted `service_role` jobs remain supported.
 - Added a B-57 integration acceptance test: a valid variant inserted before an invalid barcode is rolled back with the entire full-save RPC; a complete variant with its required option value succeeds.
 - Test passed using `SET LOCAL ROLE authenticated` and JWT claim settings; fixtures rolled back.
 
@@ -56,7 +56,8 @@
 2. `fix_variant_option_integrity_trigger_dispatch`
 3. `restrict_variant_option_integrity_probe`
 4. `guard_variant_deactivation`
-5. `cat02_batch_barcode_owner_preflight`
+5. `allow_trusted_variant_integrity_calls`
+6. `cat02_batch_barcode_owner_preflight`
 
 The initial option-integrity migration exposed a shared-trigger field-name bug during the first test; it was corrected in a separate follow-up migration before the acceptance suite passed. The separate migration preserves an auditable history.
 
