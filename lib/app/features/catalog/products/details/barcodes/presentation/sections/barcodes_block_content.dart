@@ -160,6 +160,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
         BarcodeVariantsListContent(
           searchController: _searchController,
           showSearch: controller == null,
+          tableController: widget.scope?.salesUnitsTableController,
           variants: listVariants,
           section: section,
           readOnly: widget.readOnly,
