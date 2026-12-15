@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 void main() {
   group('SalesUnitsRowKey', () {
@@ -27,6 +30,35 @@ void main() {
       expect(SalesUnitsRowKey.tryParse('draft:'), isNull);
       expect(SalesUnitsRowKey.tryParse('unknown:1'), isNull);
     });
+  });
+
+  test('keeps search, filters and saved/draft selection across tab changes', () {
+    final view = SalesUnitsViewController();
+    addTearDown(view.dispose);
+    view.setSearch('navy');
+    view.setColorFilter('temp:blue');
+    view.setSizeFilter(42);
+    view.setStatusFilter(SalesUnitsStatusFilter.active);
+    view.setSelectedRowKeys({'id:7', 'draft:local-2'});
+
+    view.setTab(SalesUnitsTab.price, canViewCosts: true);
+    view.setTab(SalesUnitsTab.barcode, canViewCosts: true);
+
+    expect(view.state.query.search, 'navy');
+    expect(view.state.query.colorKey, 'temp:blue');
+    expect(view.state.query.sizeId, 42);
+    expect(view.state.query.status, SalesUnitsStatusFilter.active);
+    expect(view.state.selectedRowKeys, {'id:7', 'draft:local-2'});
+  });
+
+  test('table controller adapts saved and draft selection to shared view state', () {
+    final view = SalesUnitsViewController();
+    final table = SalesUnitsTableController(viewController: view);
+    table.updateSelection({'id:7', 'draft:local-2'});
+    expect(view.state.selectedRowKeys, {'id:7', 'draft:local-2'});
+    expect(table.isSelected('draft:local-2'), isTrue);
+    table.dispose();
+    view.dispose();
   });
 
   group('SalesUnitsSelectionScope', () {

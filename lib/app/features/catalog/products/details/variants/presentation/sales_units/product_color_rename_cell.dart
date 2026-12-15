@@ -14,11 +14,13 @@ class ProductColorRenameCell extends StatefulWidget {
     required this.row,
     required this.state,
     required this.cubit,
+    required this.enabled,
   });
 
   final SalesUnitsTableRow<VariantDraft> row;
   final VariantsSectionState state;
   final VariantsSectionCubit cubit;
+  final bool enabled;
 
   @override
   State<ProductColorRenameCell> createState() => _ProductColorRenameCellState();
@@ -112,7 +114,7 @@ class _ProductColorRenameCellState extends State<ProductColorRenameCell> {
     if (_colorKey == null) return const SizedBox.shrink();
     return ProductColorRenameField(
       controller: _controller,
-      enabled: !widget.cubit.isClosed,
+      enabled: widget.enabled && !widget.cubit.isClosed,
       savedColor: _savedColor,
       errorKey: _errorKey,
       onSubmitted: _submit,

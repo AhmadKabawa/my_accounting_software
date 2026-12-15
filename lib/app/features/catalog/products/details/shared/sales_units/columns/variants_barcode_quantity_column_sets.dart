@@ -26,7 +26,7 @@ abstract final class VariantsBarcodeQuantityColumnSets {
       SalesUnitsTabSpec(
         tab: SalesUnitsTab.variants,
         titleKey: SalesUnitsKeys.tabVariants,
-        columns: variants(cubit: cubit, state: state),
+        columns: variants(cubit: cubit, state: state, canManage: canManage),
         viewModeControl: matrixAvailable
             ? const SalesUnitsControlState.enabled()
             : const SalesUnitsControlState.disabled(SalesUnitsKeys.matrixUnavailable),
@@ -42,6 +42,7 @@ abstract final class VariantsBarcodeQuantityColumnSets {
   static SalesUnitsColumnSet<SalesUnitsTableRow<VariantDraft>> variants({
     required VariantsSectionCubit cubit,
     required VariantsSectionState state,
+    required bool canManage,
   }) =>
       SalesUnitsColumnSet(
         identityColumn: salesUnitsIdentityColumn<VariantDraft>(),
@@ -50,13 +51,16 @@ abstract final class VariantsBarcodeQuantityColumnSets {
             id: 'colorName',
             titleKey: ProductVariantsKeys.productColorName,
             width: 2,
-            controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
+            controlStateForRow: (_) => canManage
+                ? const SalesUnitsControlState.enabled()
+                : const SalesUnitsControlState.disabled(SalesUnitsKeys.controlUnavailable),
             displayCellBuilder: (context, row) =>
                 AppText.raw(row.colorName ?? '', type: AppTextType.bodySmall),
             editCellBuilder: (context, row) => ProductColorRenameCell(
               row: row,
               state: state,
               cubit: cubit,
+              enabled: canManage,
             ),
           ),
           SalesUnitsColumn(

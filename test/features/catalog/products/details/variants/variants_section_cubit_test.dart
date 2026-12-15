@@ -719,6 +719,7 @@ void main() {
       ),
     ]);
     final cubit = fixture.cubit;
+    cubit.selectColorForNew('temp:color-a');
     cubit.selectSizeForNew(20);
     expect(cubit.addSelectedVariant(), isTrue);
     final draft = cubit.state.rows.singleWhere((row) => !row.isPersisted);
