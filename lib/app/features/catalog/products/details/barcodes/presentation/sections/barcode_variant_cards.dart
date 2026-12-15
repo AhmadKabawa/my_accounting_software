@@ -168,7 +168,7 @@ Widget _card(
   barcodeTypes: barcodeTypes,
   onBarcodeTypeChanged: onBarcodeTypeChanged(variant.id),
   onBarcodeChanged: onBarcodeChanged(variant.id),
-  onAddFactory: onAddFactory(variant.id),
+  onAddFactory: () => onAddFactory(variant.id),
   onGenerateInternal: onGenerateInternal(variant.id),
   errorKey: errorsByVariant[variant.id],
 );
