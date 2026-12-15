@@ -36,7 +36,7 @@ class _ComposerState extends State<_Composer> {
   String? _group;
   int? _initialListId;
   int? _initialCurrencyId;
-  late String _initialScope;
+  String _initialScope = 'all';
 
   @override
   void initState() {
