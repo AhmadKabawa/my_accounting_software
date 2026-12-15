@@ -228,6 +228,7 @@ void main() {
       ),
       submittedPayload: section.buildPayload(),
     );
+    await pumpEventQueue();
     expect(section.entries.last.variantId, 501);
     expect(section.entries.last.variantTempId, isNull);
     expect(section.entries.last.variantRef, 'id:501');
