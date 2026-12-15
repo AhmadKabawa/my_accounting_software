@@ -43,6 +43,23 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
         .where((row) => selectedIds.contains(row.variantId) && SalesUnitsPriceFilters.hasNoPrice(row))
         .map((row) => row.variantId)
         .toList(growable: false);
+    final baseCurrency = state.baseCurrency;
+    final eligibleCurrencyIds = <int>{if (baseCurrency != null) baseCurrency.id};
+    if (baseCurrency != null) {
+      final now = DateTime.now().toUtc();
+      for (final rate in state.approvedExchangeRates) {
+        if (rate.rateDate.toUtc().isAfter(now)) continue;
+        if (rate.fromCurrencyId == baseCurrency.id) {
+          eligibleCurrencyIds.add(rate.toCurrencyId);
+        }
+        if (rate.toCurrencyId == baseCurrency.id) {
+          eligibleCurrencyIds.add(rate.fromCurrencyId);
+        }
+      }
+    }
+    final marketCostCurrencies = state.currenciesById.values
+        .where((currency) => eligibleCurrencyIds.contains(currency.id))
+        .toList(growable: false);
     return BulkActionBar(
     selectedCount: selectedIds.length,
     hiddenSelectedCount: (controller?.state.selectedRowKeys ??
@@ -136,16 +153,17 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
             allRows,
           ),
         ),
-        BulkAction(
-          labelKey: SalesUnitsKeys.addMarketCost,
-          icon: AppIcons.cash,
-          permission: const Permission('costs.manage'),
-          onRun: () => ProductMarketCostDialog.add(
-            context,
-            selectedIds.toList(),
-            state.currenciesById.values.toList(growable: false),
+        if (state.marketCostAvailable && marketCostCurrencies.isNotEmpty)
+          BulkAction(
+            labelKey: SalesUnitsKeys.addMarketCost,
+            icon: AppIcons.cash,
+            permission: const Permission('costs.manage'),
+            onRun: () => ProductMarketCostDialog.add(
+              context,
+              selectedIds.toList(),
+              marketCostCurrencies,
+            ),
           ),
-        ),
       ],
     ],
     );
