@@ -12,7 +12,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_count_label.dart';
 
 class BarcodeVariantCard extends StatelessWidget {
   const BarcodeVariantCard({
@@ -56,16 +56,9 @@ class BarcodeVariantCard extends StatelessWidget {
         children: [
           AppText.raw(variant.sku, type: AppTextType.titleSmall),
           SizedBox(height: context.ui.spacing.xs),
-          AppText.raw(
-            SalesUnitsKeys.barcodeCountValue.tr(
-              context: context,
-              namedArgs: {
-                'count': entries.where((entry) => entry.isActive).length.toString(),
-              },
-            ),
-            type: AppTextType.bodySmall,
-            color: context.ui.theme.colors.onSurfaceVariant,
-          ),
+          BarcodeCountLabel(
+            count: entries.where((entry) => entry.isActive).length,
+          ),,
           if (!variant.isActive)
             const AppBadge(
               label: ProductBarcodesKeys.inactiveVariant,
