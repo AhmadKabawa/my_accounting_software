@@ -37,7 +37,7 @@ class BarcodeVariantCards extends StatelessWidget {
   final bool Function(int variantId) isManualType;
   final ValueChanged<String> Function(int variantId) onBarcodeTypeChanged;
   final ValueChanged<String> Function(int variantId) onBarcodeChanged;
-  final VoidCallback Function(int variantId) onAddFactory;
+  final Future<bool> Function(int variantId) onAddFactory;
   final VoidCallback Function(int variantId) onGenerateInternal;
   final Map<int, AppKey> errorsByVariant;
   final bool selectionMode;
@@ -104,7 +104,7 @@ class BarcodeAdvancedPanel extends StatelessWidget {
   final bool Function(int variantId) isManualType;
   final ValueChanged<String> Function(int variantId) onBarcodeTypeChanged;
   final ValueChanged<String> Function(int variantId) onBarcodeChanged;
-  final VoidCallback Function(int variantId) onAddFactory;
+  final Future<bool> Function(int variantId) onAddFactory;
   final VoidCallback Function(int variantId) onGenerateInternal;
   final Map<int, AppKey> errorsByVariant;
   final ValueChanged<int> onAdvancedVariantChanged;
@@ -155,7 +155,7 @@ Widget _card(
   bool Function(int variantId) isManualType,
   ValueChanged<String> Function(int variantId) onBarcodeTypeChanged,
   ValueChanged<String> Function(int variantId) onBarcodeChanged,
-  VoidCallback Function(int variantId) onAddFactory,
+  Future<bool> Function(int variantId) onAddFactory,
   VoidCallback Function(int variantId) onGenerateInternal,
   Map<int, AppKey> errorsByVariant,
 ) => BarcodeVariantCard(
