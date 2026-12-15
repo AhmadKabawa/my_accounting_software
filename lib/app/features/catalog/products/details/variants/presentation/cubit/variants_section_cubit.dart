@@ -535,10 +535,11 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final colorIndex = state.colors.indexWhere((item) => item.key == colorKey);
     if (colorIndex < 0) return ProductVariantsKeys.staleColorReference;
     final owner = _scope.section(ProductSectionKey.colors);
-    if (owner is! ProductDetailsColorManager) {
+    final colorManager = owner is ProductDetailsColorManager ? owner : null;
+    if (colorManager == null) {
       return ProductVariantsKeys.staleColorReference;
     }
-    final validation = owner.renameColor(
+    final validation = colorManager.renameColor(
       colorKey,
       newName,
       newSwatch: newSwatch,

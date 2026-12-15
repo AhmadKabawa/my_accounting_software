@@ -10,7 +10,6 @@ import '../cubit/variants_section_cubit.dart';
 import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
 import 'variant_row_card_content.dart';
-import 'product_color_rename_field.dart';
 
 class VariantRowCard extends StatefulWidget {
   const VariantRowCard({
