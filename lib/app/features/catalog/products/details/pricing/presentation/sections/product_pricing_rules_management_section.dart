@@ -107,10 +107,13 @@ class _PricingRulesManagementBody extends StatelessWidget {
                     labelKey: PricingRulesKeys.name,
                     priority: DataTableColumnPriority.primary,
                     flex: 2,
-                    cellBuilder: (context, rule) => Row(
+                    cellBuilder: (context, rule) => Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: context.ui.spacing.xs,
+                      runSpacing: context.ui.spacing.xs,
                       children: [
                         if (rule.isSystem) const Icon(Icons.lock_outline, size: 16),
-                        Flexible(child: AppText.raw(rule.name, maxLines: 2)),
+                        AppText.raw(rule.name, maxLines: 2),
                         if (_appliesToProduct(rule, productId))
                           AppBadge(label: PricingRulesKeys.applies, tone: AppBadgeTone.success, size: AppBadgeSize.small),
                       ],
@@ -193,7 +196,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                               ),
                               AppButton(
                                 rule.status == 'active' ? PricingRulesKeys.disabled : PricingRulesKeys.active,
-                                variant: AppButtonVariant.ghost,
+                                variant: AppButtonVariant.text,
                                 onPressed: state.saving ? null : () => cubit.setStatus(
                                   rule,
                                   rule.status == 'active' ? 'disabled' : 'active',
