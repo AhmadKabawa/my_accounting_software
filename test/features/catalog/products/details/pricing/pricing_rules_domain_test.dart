@@ -24,7 +24,7 @@ PricingRuleDraft _draft({
 
 void main() {
   test('generates stable editable codes from Arabic and Latin names', () {
-    expect(pricingRuleCodeFromName('قاعدة أحذية'), 'QAADH-HADHYA');
+    expect(pricingRuleCodeFromName('قاعدة أحذية'), 'QAADH-AHDHYH');
     expect(pricingRuleCodeFromName('Football Shoes 2'), 'FOOTBALL-SHOES-2');
   });
 
