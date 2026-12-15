@@ -25,11 +25,13 @@ class ProductPricingRulesManagementSection extends StatelessWidget {
     super.key,
     required this.productId,
     required this.priceLists,
+    required this.applicableRuleIds,
     required this.canManage,
   });
 
   final int productId;
   final List<ProductPricingPriceList> priceLists;
+  final Set<int> applicableRuleIds;
   final bool canManage;
 
   @override
@@ -39,6 +41,7 @@ class ProductPricingRulesManagementSection extends StatelessWidget {
       productId: productId,
       priceLists: priceLists,
       canManage: canManage,
+      applicableRuleIds: applicableRuleIds,
     ),
   );
 }
@@ -47,11 +50,13 @@ class _PricingRulesManagementBody extends StatelessWidget {
   const _PricingRulesManagementBody({
     required this.productId,
     required this.priceLists,
+    required this.applicableRuleIds,
     required this.canManage,
   });
 
   final int productId;
   final List<ProductPricingPriceList> priceLists;
+  final Set<int> applicableRuleIds;
   final bool canManage;
 
   @override
@@ -61,7 +66,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
       final rules = state.rules;
       final rows = state.applicableOnly
           ? rules.where((rule) => rule.targets.isEmpty ||
-              pricingRuleAppliesToProduct(rule, productId)).toList()
+              pricingRuleAppliesToProduct(rule, productId, applicableRuleIds)).toList()
           : rules;
       final gap = context.ui.spacing.md;
       return AppCard(
