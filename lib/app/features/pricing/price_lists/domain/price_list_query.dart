@@ -35,7 +35,7 @@ class PriceListQuery extends Equatable implements PagedQuery<PriceListQuery> {
   @override
   PriceListQuery withPage(int value) => copyWith(page: value);
   @override
-  PriceListQuery cleared() => PriceListQuery(pageSize: pageSize, sort: sort, ascending: ascending, showMerged: showMerged);
+  PriceListQuery cleared() => PriceListQuery(pageSize: pageSize, sort: sort, ascending: ascending);
 
   PriceListQuery copyWith({
     String? search, PriceListTypeFilter? type,
