@@ -1812,3 +1812,60 @@ This section records the confirmed function behavior supplied after direct Supab
 - `public.get_product_rule_pricing(bigint,bigint)` يتطلب `catalog.manage` أو `pricing.manage` أو `costs.view` ويعرض السعر الناتج وحالات `NO_RULE` و`NO_COST` و`NO_RATE`.
 - `public.get_product_applicable_rules(bigint,bigint)` يتطلب `pricing.manage` أو `costs.view` ويعرض القواعد المنطبقة وترتيبها. صلاحية EXECUTE للدالتين مخصصة لـ`authenticated` و`service_role`، ومحجوبة عن `anon` و`public`.
 - Migration 10 `20261211231811`، وMigration 11 `20261212213351` مع إصلاح الإرجاع `20261212213411` مطبّقتان على مشروع الاختبار.
+
+
+## 22) CAT-02 backend integrity update — 2026-12-15 (test project)
+
+**Project:** Supabase test project `mgtkjmkaydqrugvhplci`. This is an incremental update to the 2026-12-02 schema snapshot; it does not claim a fresh export of every table. No production project was modified.
+
+### 22.1 Required variant option integrity
+
+- Migration `cat02_variant_option_integrity_usage_status` installs `erp.assert_variant_option_integrity(bigint)`, a BEFORE guard for option-value assignment, and deferred validation triggers across `product_variants`, `variant_option_values`, `product_type_option_sets`, `products.product_type_id`, `option_sets.is_active`, and `options.is_active`.
+- Required option sets must be populated for every variant. Existing option values must remain mapped to the current product type and refer to active sets/options.
+- Migration `fix_variant_option_integrity_trigger_dispatch` corrects the shared deferred trigger dispatcher to read `product_variants.id` versus `variant_option_values.variant_id`. Both migrations are retained separately so migration history remains reproducible.
+- Migration `restrict_variant_option_integrity_probe` adds an explicit `catalog.manage` or `masterdata.manage` check to direct helper invocation; migration `allow_trusted_variant_integrity_calls` explicitly preserves trusted `service_role` backend jobs. Triggers continue to call the same helper under the writer's permission context.
+- Deferred validation allows B-57 to create a variant and its option values inside one transaction, while rejecting an incomplete final state.
+
+### 22.2 All-branch variant usage status
+
+- `public.get_product_variant_usage_status(bigint)` returns exactly `variant_id` and `is_protected`.
+- Migration `guard_variant_deactivation` adds an internal company-wide boolean helper and a BEFORE UPDATE trigger on `product_variants.is_active`. A direct authenticated update cannot disable a variant with stock or any document/movement reference; deactivation is allowed when no protected usage remains.
+- The SECURITY DEFINER RPC is read-only and intentionally company-wide, with no branch/warehouse filter. It checks non-zero inventory balances, purchase/sales invoice and return items, stock adjustments, stock movements, stock transfers, discount targets, and cost adjustments.
+- It requires an authenticated caller with `catalog.manage`, uses an empty search path, and is executable by `authenticated` only. The response contains no document or financial details.
+- An expression index on `cost_adjustments(lower(target_type),target_id)` supports variant target checks.
+
+### 22.3 Batch barcode owner lookup
+
+- Migration `cat02_batch_barcode_owner_preflight` adds `public.find_barcode_owners(text[])`.
+- The SECURITY INVOKER RPC requires `catalog.manage`, accepts at most 500 submitted values, trims/deduplicates them, and returns only matching barcode ownership fields.
+- It does not reserve values; the global unique barcode constraint remains the final race-safe check.
+
+### 22.4 Validation evidence and limits
+
+- `15_cat02_variant_option_integrity_usage_status_tests.sql`: passed after the helper permission guard; missing/invalid options, required-value deletion, usage protection, and denied direct probing verified; all fixtures rolled back.
+- `16_b57_atomic_full_save_acceptance_tests.sql`: passed with `SET LOCAL ROLE authenticated` and JWT claim settings. It verifies B-57 rollback, required option persistence, direct deactivation rejection while stock exists, successful deactivation after the stock balance is zero, and trusted service-role validation without an end-user JWT.
+- `17_pricing_rules_backend_acceptance_tests.sql`: passed; multi-line/multi-target save, product assignments, per-list applicability, and permission denial verified; all test rule data rolled back.
+- `18_cat02_batch_barcode_owner_preflight_tests.sql`: passed against existing test barcode data; read-only.
+- `19_b49_product_draft_atomic_acceptance_tests.sql`: passed with authenticated role; verifies atomic draft creation, server-generated model code, and catalog permission denial; all fixtures rolled back.
+- These are direct SQL acceptance tests, not actual PostgREST HTTP/JWT tests. The full manager/auditor/cashier role matrix and a separate user constrained to another branch remain unverified.
+- No Flutter SDK was run locally. GitHub Actions is the required Flutter verification path.
+
+
+
+## CAT-02 additions — variant SKU reservation and name provenance (2026-12-15)
+
+- `product_variants.variant_name_source`: `generated`, `manual`, or `legacy`. Existing rows use `legacy` because their origin is unknowable; new rows default to `generated`. A trigger reclassifies names on insert/update against the canonical color/size/model-code generated name.
+- `erp.variant_sku_counters(base_sku, last_suffix, updated_at)`: private, RLS-enabled counter table. No direct privileges are granted to API roles.
+- `public.reserve_variant_skus(text[])`: authenticated `catalog.manage` RPC that atomically reserves globally unique generated SKU candidates, including repeated bases and concurrent requests. Returns base and reserved SKU in request order. Reservations can be abandoned, so gaps are expected; `product_variants.sku` UNIQUE remains authoritative.
+- Applied and SQL/concurrency verified on test project `mgtkjmkaydqrugvhplci`; not applied to production. The Flutter caller in PR #208 still needs to use the reservation RPC before B-57.
+
+## Pricing rule detail API additions (2026-12-15)
+
+- `erp.pricing_rule_json(bigint)` includes the human-readable `price_list_name` in addition to its stable code.
+- `public.list_pricing_rule_details(text,bigint,text,integer,integer)` provides one-call list payloads with complete lines and targets, delegating list filtering/permissions to the existing `list_pricing_rules` function.
+- Applied and SQL acceptance verified on test project `mgtkjmkaydqrugvhplci`; production untouched.
+
+## Security boundary for new CAT-02 RPCs
+
+- Public `reserve_variant_skus` and `list_pricing_rule_details` are SECURITY INVOKER entry points. They delegate privileged operations to private `erp` helpers that enforce `auth.uid()` and permission checks.
+- Anonymous EXECUTE is revoked; authenticated EXECUTE is granted. The private SKU counter table remains inaccessible directly to API roles.
