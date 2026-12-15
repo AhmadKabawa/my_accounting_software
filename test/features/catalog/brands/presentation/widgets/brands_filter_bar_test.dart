@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand_list_query.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/widgets/brands_filter_bar.dart';
 import '../../../../../helpers/localized_app.dart';
@@ -11,7 +12,7 @@ void main() {
   testWidgets('search and panel status callbacks stay connected to the query', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     var search = '';
@@ -37,25 +38,23 @@ void main() {
     await tester.pump();
     expect(search, 'north');
 
-    await tester.tap(find.text('Filters'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(InkWell).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Inactive').last);
-    await tester.pumpAndSettle();
-    expect(status, BrandStatusFilter.inactive);
+    Future<void> chooseStatus(String label, BrandStatusFilter expected) async {
+      await tester.tap(find.text('Filters'));
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byType(CoreEntityPickerField<BrandStatusFilter>),
+        matching: find.byType(InkWell),
+      );
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+      expect(status, expected);
+    }
 
-    await tester.tap(find.byType(InkWell).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Active').last);
-    await tester.pumpAndSettle();
-    expect(status, BrandStatusFilter.active);
-
-    await tester.tap(find.byType(InkWell).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('All statuses').last);
-    await tester.pumpAndSettle();
-    expect(status, BrandStatusFilter.all);
+    await chooseStatus('Inactive', BrandStatusFilter.inactive);
+    await chooseStatus('Active', BrandStatusFilter.active);
+    await chooseStatus('All statuses', BrandStatusFilter.all);
     expect(tester.takeException(), isNull);
   });
 
