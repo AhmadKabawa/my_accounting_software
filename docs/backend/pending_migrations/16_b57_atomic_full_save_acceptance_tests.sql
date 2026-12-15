@@ -62,6 +62,9 @@ declare
   v_token text := current_setting('test.b57_token');
   v_result jsonb;
   v_count integer;
+  v_variant_id bigint;
+  v_warehouse_id bigint;
+  v_is_protected boolean;
 begin
   -- The valid variant is inserted before the invalid barcode is processed.
   -- The function error must roll the entire transaction back to its savepoint.
@@ -134,6 +137,53 @@ begin
 
   if v_count <> 1 then
     raise exception 'B-57 did not persist the required variant option value';
+  end if;
+
+  v_variant_id := (v_result->'variant_id_map'->>'valid-variant')::bigint;
+
+  -- A direct authenticated UPDATE must not bypass the all-branch usage check.
+  select id into v_warehouse_id from public.warehouses order by id limit 1;
+  if v_warehouse_id is null then
+    raise exception 'Test requires at least one warehouse';
+  end if;
+
+  insert into public.inventory_balances(
+    variant_id, warehouse_id, quantity_on_hand, quantity_reserved
+  ) values (v_variant_id, v_warehouse_id, 1, 0);
+
+  select s.is_protected
+    into v_is_protected
+    from public.get_product_variant_usage_status(v_product_id) s
+   where s.variant_id = v_variant_id;
+
+  if v_is_protected is distinct from true then
+    raise exception 'Usage RPC did not report the variant protected by stock';
+  end if;
+
+  begin
+    update public.product_variants
+       set is_active = false
+     where id = v_variant_id;
+    raise exception 'Expected stock-backed variant deactivation to be rejected';
+  exception
+    when sqlstate 'ERP22' then null;
+  end;
+
+  update public.inventory_balances
+     set quantity_on_hand = 0, quantity_reserved = 0
+   where variant_id = v_variant_id and warehouse_id = v_warehouse_id;
+
+  update public.product_variants
+     set is_active = false
+   where id = v_variant_id;
+
+  select s.is_protected
+    into v_is_protected
+    from public.get_product_variant_usage_status(v_product_id) s
+   where s.variant_id = v_variant_id;
+
+  if v_is_protected is distinct from false then
+    raise exception 'Variant without stock or document usage should be deactivatable';
   end if;
 end;
 $acceptance$;
