@@ -25,9 +25,9 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
     final controller = widget.scope.salesUnitsViewController;
     final selectionMode = controller?.state.selectionMode ?? false;
     final selectedIds = controller?.state.selectedRowKeys
-        .where((key) => key.startsWith('id:'))
-        .map((key) => int.tryParse(key.substring(3)))
-        .whereType<int>()
+        .map(SalesUnitsRowKey.tryParse)
+        .whereType<SavedSalesUnitsRowKey>()
+        .map((key) => key.id)
         .toSet();
     final canEditPrices = canManage && !state.showBaseCurrencyPrices;
     final priceList = state.selectedPriceList;
@@ -97,9 +97,9 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                   cubit.setSelectedVariantIds(ids);
                   controller.setSelectedRowKeys({
                     ...controller.state.selectedRowKeys.where(
-                      (key) => !key.startsWith('id:'),
+                      (key) => SalesUnitsRowKey.tryParse(key) is DraftSalesUnitsRowKey,
                     ),
-                    ...ids.map((id) => 'id:$id'),
+                    ...ids.map((id) => SavedSalesUnitsRowKey(id).value),
                   });
                 },
           rowActionsBuilder: rowActions == null || (!canEditPrices && !canManageCosts && !canViewCosts)
