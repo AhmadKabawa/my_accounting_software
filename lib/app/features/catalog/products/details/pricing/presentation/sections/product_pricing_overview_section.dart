@@ -101,13 +101,11 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.showLocalFilters) ...[
-          const AppText(
-            ProductPricingKeys.overview,
-            type: AppTextType.titleMedium,
-          ),
-          gap,
-        ],
+        const AppText(
+          ProductPricingKeys.overview,
+          type: AppTextType.titleMedium,
+        ),
+        gap,
         if (widget.unified) ...[
           AppChipSelect<String>(
             multiple: false,
