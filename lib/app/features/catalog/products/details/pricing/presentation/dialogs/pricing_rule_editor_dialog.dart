@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_fields.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule_code_generator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
@@ -223,7 +224,18 @@ Future<void> showPricingRuleEditor(
             validTo: validTo,
             onValidToChanged: (value) => setDialogState(() => validTo = value),
             globalRule: globalRule,
-            onGlobalChanged: (value) => setDialogState(() => globalRule = value),
+            onGlobalChanged: (value) async {
+              if (value) {
+                final confirmed = await showConfirmDialog(
+                  context,
+                  titleKey: PricingRulesKeys.globalConfirmTitle,
+                  messageKey: PricingRulesKeys.globalConfirmMessage,
+                  confirmLabelKey: PricingRulesKeys.confirm,
+                );
+                if (!confirmed || !context.mounted) return;
+              }
+              setDialogState(() => globalRule = value);
+            },
             targetTypes: targetTypes,
             onTargetTypesChanged: (values) {
               setDialogState(() {
