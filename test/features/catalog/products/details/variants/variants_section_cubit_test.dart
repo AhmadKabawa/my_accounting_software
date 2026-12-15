@@ -571,6 +571,30 @@ void main() {
     await fixture.close();
   });
 
+  test('global SKU preflight adds a suffix for an existing SKU', () async {
+    final fixture = await _Fixture.create(
+      repository: _VariantsRepository([], existingSkus: const ['TS01-C1-S']),
+    );
+    final accepted = await fixture.cubit.preflightAndSyncMatrixSelection([
+      (colorKey: 'temp:color-a', sizeId: 10, sku: ''),
+    ]);
+    expect(accepted, isTrue);
+    expect(fixture.cubit.state.rows.single.sku, 'TS01-C1-S-2');
+    await fixture.close();
+  });
+
+  test('global SKU preflight fails closed when the lookup fails', () async {
+    final fixture = await _Fixture.create(
+      repository: _VariantsRepository([], skuFailure: ServerFailure()),
+    );
+    final accepted = await fixture.cubit.preflightAndSyncMatrixSelection([
+      (colorKey: 'temp:color-a', sizeId: 10, sku: ''),
+    ]);
+    expect(accepted, isFalse);
+    expect(fixture.cubit.state.rows, isEmpty);
+    await fixture.close();
+  });
+
   test('duplicate active SKUs are rejected before B-57', () async {
     final fixture = await _Fixture.create();
     final cubit = fixture.cubit;
@@ -650,6 +674,8 @@ class _VariantsRepository implements VariantsRepository {
   _VariantsRepository(
     this.records, {
     this.unitsFailure,
+    this.skuFailure,
+    this.existingSkus = const [],
     VariantOptionsRecord? options,
   }) : options = options ?? VariantOptionsRecord(
          modelCode: 'TS01',
@@ -658,11 +684,20 @@ class _VariantsRepository implements VariantsRepository {
        );
   final List<ProductVariantRecord> records;
   final Failure? unitsFailure;
+  final Failure? skuFailure;
+  final List<String> existingSkus;
   final VariantOptionsRecord options;
   @override
   Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async => Right(records);
   @override
   Future<Either<Failure, VariantOptionsRecord>> loadOptions(int productId) async => Right(options);
+  @override
+  Future<Either<Failure, List<String>>> findExistingSkus(List<String> skus) async {
+    final failure = skuFailure;
+    if (failure != null) return Left(failure);
+    return Right(existingSkus.where(skus.contains).toList());
+  }
+
   @override
   Future<Either<Failure, List<VariantUnitRecord>>> loadUnits() async {
     final failure = unitsFailure;
