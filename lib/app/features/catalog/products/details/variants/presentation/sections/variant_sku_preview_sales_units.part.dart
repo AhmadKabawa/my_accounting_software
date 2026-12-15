@@ -50,28 +50,8 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
       }
 
       final rows = SalesUnitsVariantFilters.applyRows(state.rows, state, query);
-      final filtered = SalesUnitsVariantFilters.hasActiveFilters(query);
-      final colors = filtered
-          ? state.colors
-              .where((color) => rows.any(
-                    (row) =>
-                        (color.id != null && row.productColorId == color.id) ||
-                        (color.tempId != null &&
-                            row.productColorTempId == color.tempId),
-                  ))
-              .toList(growable: false)
-          : state.colors;
-      final sizes = filtered
-          ? state.sizes
-              .where((size) => rows.any((row) => row.sizeId == size.id))
-              .toList(growable: false)
-          : state.sizes;
-      const matrixAvailable = true;
       final viewMode = sharedViewMode ?? _viewMode;
-      final effectiveViewMode =
-          viewMode == AppViewMode.grid && !matrixAvailable
-              ? AppViewMode.table
-              : viewMode;
+      final effectiveViewMode = viewMode;
       final canManage = widget.canManage;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -94,9 +74,7 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ViewModeSwitcher(
-              modes: matrixAvailable
-                  ? const [AppViewMode.grid, AppViewMode.table]
-                  : const [AppViewMode.table],
+              modes: const [AppViewMode.grid, AppViewMode.table],
               selected: effectiveViewMode,
               labelBuilder: (mode) => mode == AppViewMode.grid
                   ? ProductVariantsKeys.generateVariants

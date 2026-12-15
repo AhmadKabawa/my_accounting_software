@@ -9,7 +9,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import '../../domain/product_variant_record.dart';
 import '../../domain/variant_unit_record.dart';
-import '../../domain/variant_options_record.dart';
 import '../../domain/variant_unit_policy.dart';
 import '../../domain/variants_repository.dart';
 import '../localization/variants_keys.dart';

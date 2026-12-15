@@ -57,7 +57,7 @@ void main() {
             isManualType: (_) => false,
             onBarcodeTypeChanged: (_) => (_) {},
             onBarcodeChanged: (_) => (_) {},
-            onAddFactory: (_) => () {},
+            onAddFactory: (_) async => true,
             onGenerateInternal: (_) => () {},
             onGenerateInternalForEmpty: () async {},
             advancedVariantId: null,

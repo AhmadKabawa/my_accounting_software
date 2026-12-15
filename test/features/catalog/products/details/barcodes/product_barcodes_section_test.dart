@@ -492,6 +492,51 @@ void main() {
     expect(section.entries.map((entry) => entry.barcode), ['222']);
     expect(section.primaryOf(5)!.barcodeType, 'CODE128');
   });
+  test('global barcode owner lookup blocks duplicates and shows the owning SKU', () async {
+    final repository = _OwnerRepository(
+      const Right(BarcodeOwner(
+        barcodeId: 99,
+        variantId: 12,
+        productId: 44,
+        sku: 'OTHER-SKU',
+        isActive: true,
+      )),
+    );
+    final section = ProductBarcodesSection(productId: 91, repository: repository)
+      ..variants = const [ProductBarcodeVariant(id: 5, sku: 'MODEL-RED')];
+
+    expect(
+      await section.addFactoryBarcodeWithPreflight(
+        variantId: 5,
+        barcode: 'DUPLICATE-128',
+        barcodeType: 'CODE128',
+      ),
+      isFalse,
+    );
+    expect(section.lastDuplicateOwner?.sku, 'OTHER-SKU');
+    expect(section.entries, isEmpty);
+    section.dispose();
+  });
+
+  test('barcode owner lookup failure fails closed without adding a barcode', () async {
+    final repository = _OwnerRepository(Left(ServerFailure()));
+    final section = ProductBarcodesSection(productId: 91, repository: repository)
+      ..variants = const [ProductBarcodeVariant(id: 5, sku: 'MODEL-RED')];
+
+    expect(
+      await section.addFactoryBarcodeWithPreflight(
+        variantId: 5,
+        barcode: 'DUPLICATE-128',
+        barcodeType: 'CODE128',
+      ),
+      isFalse,
+    );
+    expect(section.lastLookupFailed, isTrue);
+    expect(section.entries, isEmpty);
+    section.dispose();
+  });
+
+
 }
 
 class _OwnerRepository implements ProductBarcodesRepository {

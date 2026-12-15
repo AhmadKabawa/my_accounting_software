@@ -117,7 +117,7 @@ enum ProductVariantsKeys implements AppKey {
     ar: 'السماح بتعديل SKU',
     en: 'Allow SKU change',
   ),
-  skuPreview(ar: 'معاينة SKU', en: 'SKU preview'),
+
   noVariants(ar: 'لم تتم إضافة متغيرات بعد.', en: 'No variants have been added yet.'),
   noColors(ar: 'لا توجد ألوان منتج محددة.', en: 'No product colors are selected.'),
   noSizes(ar: 'لا توجد مقاسات محددة.', en: 'No sizes are selected.'),
