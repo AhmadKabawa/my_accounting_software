@@ -182,6 +182,12 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           canManage: canManage,
         ),
         gap,
+        ProductPricingRulesManagementSection(
+          productId: widget.scope.productId!,
+          priceLists: state.priceLists,
+          canManage: canManage,
+        ),
+        gap,
         if (canViewCosts)
           AppCollapsible(
             header: const AppText(
