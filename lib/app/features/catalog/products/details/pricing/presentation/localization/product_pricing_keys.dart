@@ -56,7 +56,7 @@ enum ProductPricingKeys implements AppKey {
 
   source(ar: 'المصدر', en: 'Source'),
   margin(ar: 'هامش الربح', en: 'Profit margin'),
-  marginUnavailable(ar: '—', en: '—'),
+  marginUnavailable(ar: '\u2014', en: '\u2014'),
   select(ar: 'تحديد', en: 'Select'),
   deselect(ar: 'إلغاء التحديد', en: 'Deselect'),
   selectedCount(ar: 'المحدد: {count}', en: 'Selected: {count}'),
