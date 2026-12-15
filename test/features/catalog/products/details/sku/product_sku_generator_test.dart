@@ -87,7 +87,7 @@ void main() {
         colorCode: ' navy ',
         sizeCode: '',
       ),
-      '-NAVY-',
+      'X-NAVY-X',
     );
     expect(
       ProductSkuGenerator.generate(
@@ -95,11 +95,11 @@ void main() {
         colorCode: '',
         sizeCode: 'XL',
       ),
-      'M01--XL',
+      'M01-X-XL',
     );
     expect(
       ProductSkuGenerator.generate(modelCode: '', colorCode: '', sizeCode: ''),
-      '--',
+      'X-X-X',
     );
   });
   test('keeps component separators in composite color codes', () {
