@@ -15,7 +15,6 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_lists_data_section.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_editor_launcher.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
-import 'package:accounting_software/app/features/pricing/shared/presentation/pricing_filter_pickers.dart';
 
 CrudListConfig<PriceList, PriceListQuery, PriceListListCubit, PriceListMutatedEffect>
 get priceListsListConfig => CrudListConfig(
@@ -42,7 +41,6 @@ get priceListsListConfig => CrudListConfig(
   ),
   filterControls: (slot) => [
     AppSwitch(value: slot.state.query.showMerged, labelKey: PricingKeys.showMerged, onChanged: slot.cubit.setShowMerged),
-    PriceListCurrencyFilter(query: slot.state.query, cubit: slot.cubit),
     SearchableDropdown<PriceListTypeFilter>(
       options: const [PriceListTypeFilter.retail, PriceListTypeFilter.wholesale, PriceListTypeFilter.special],
       labelKey: PricingKeys.type, value: slot.state.query.type == PriceListTypeFilter.all ? null : slot.state.query.type,
@@ -58,7 +56,6 @@ get priceListsListConfig => CrudListConfig(
   activeFilters: (slot) => [
     if (slot.state.query.search.trim().isNotEmpty) FilterBarFilter(id: FilterBar.searchFilterId, label: PricingKeys.searchLists, value: slot.state.query.search, onRemove: () => slot.cubit.searchChanged('')),
     if (slot.state.query.type != PriceListTypeFilter.all) FilterBarFilter(id: 'type', label: PricingKeys.type, value: _typeLabel(slot.state.query.type).tr(context: slot.context), onRemove: () => slot.cubit.setType(PriceListTypeFilter.all)),
-    if (slot.state.query.currencyId != null) FilterBarFilter(id: 'currency', label: PricingKeys.displayCurrency, value: slot.state.query.currencyCode ?? '', onRemove: () => slot.cubit.setCurrency(null, null)),
     if (slot.state.query.showMerged) FilterBarFilter(id: 'merged', label: PricingKeys.showMerged, value: PricingKeys.merged.tr(context: slot.context), onRemove: () => slot.cubit.setShowMerged(false)),
     if (slot.state.query.status != PriceListStatusFilter.all) FilterBarFilter(id: 'status', label: PricingKeys.status, value: (slot.state.query.status == PriceListStatusFilter.active ? PricingKeys.active : PricingKeys.inactive).tr(context: slot.context), onRemove: () => slot.cubit.setStatus(PriceListStatusFilter.all)),
   ],
