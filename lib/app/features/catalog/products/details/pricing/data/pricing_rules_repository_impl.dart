@@ -2,9 +2,9 @@ import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/base/repository_executor.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import '../domain/pricing_rule.dart';
-import '../domain/pricing_rules_repository.dart';
-import 'pricing_rules_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_remote_data_source.dart';
 
 class PricingRulesRepositoryImpl with RepositoryExecutor implements PricingRulesRepository {
   const PricingRulesRepositoryImpl(this._remote);
