@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_cost_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_history_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
@@ -90,13 +91,13 @@ class ProductPricingVariantRowActions {
                     state.baseCurrency!,
                   ),
         ),
-      if (canViewCosts)
+      if (canViewCosts && state.marketCostAvailable)
         AppRowAction(
           icon: AppIcons.optionSets,
           labelKey: ProductPricingKeys.marketCostHistory,
-          onPressed: () => context
-              .read<ProductPricingCubit>()
-              .loadVariantMarketCostHistory(row.variantId),
+          onPressed: state.saving
+              ? null
+              : () => ProductMarketCostHistoryDialog.show(context, row.variantId),
         ),
     ],
   );
