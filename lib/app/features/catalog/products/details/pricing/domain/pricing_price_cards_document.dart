@@ -33,10 +33,21 @@ final class PricingPriceCard {
     this.barcodeType,
     this.secondPrice,
     this.secondCurrencyCode,
+    this.fixedNonBase = false,
+    this.originalAmount,
+    this.originalCurrencyCode,
+    this.fixedNonBaseLabel,
+    this.originalPriceLabel,
+    this.secondFixedNonBase = false,
+    this.secondOriginalAmount,
+    this.secondOriginalCurrencyCode,
   });
   final String productName, sku, price, currencyCode;
   final String? colorName, sizeName, barcode, barcodeType;
   final String? secondPrice, secondCurrencyCode;
+  final bool fixedNonBase, secondFixedNonBase;
+  final String? originalAmount, originalCurrencyCode, fixedNonBaseLabel, originalPriceLabel;
+  final String? secondOriginalAmount, secondOriginalCurrencyCode;
   bool get hasBarcode => (barcode?.trim().isNotEmpty ?? false) &&
       (barcodeType?.trim().isNotEmpty ?? false);
 }
@@ -124,7 +135,7 @@ body{font-family:Tahoma,Arial,sans-serif}
 .sku,.barcode-value,.price-value{direction:ltr;unicode-bidi:isolate;font-family:Arial,sans-serif}.sku{flex:0 1 auto;min-height:0;font-size:${skuFontPt}pt;line-height:${_compactLineHeight}}
 .barcode{height:${barcodeHeightMm}mm;max-height:${barcodeHeightMm}mm;flex:1 1 ${barcodeHeightMm}mm;min-height:0;display:flex;justify-content:center;align-items:center;direction:ltr}.barcode-value{flex:0 1 auto;min-height:0;font-size:${barcodeValueFontPt}pt;line-height:${_oneCss}}
 .barcode svg{max-width:${_percent100}%;max-height:${_percent100}%}
-.price-row{display:flex;justify-content:center;gap:${compact ? 1 : _priceGapMm}mm;font-weight:700;font-size:${priceFontPt}pt;line-height:${_standardPriceLineHeight};flex:0 0 auto;flex-shrink:0;white-space:nowrap}
+.fixed-note{font-size:${compact ? 4.5 : 6}pt;line-height:${_compactLineHeight};font-weight:400;white-space:normal;overflow-wrap:anywhere}.price-row{display:flex;justify-content:center;gap:${compact ? 1 : _priceGapMm}mm;font-weight:700;font-size:${priceFontPt}pt;line-height:${_standardPriceLineHeight};flex:0 0 auto;flex-shrink:0;white-space:nowrap}
 .second-price{font-size:${secondPriceFontPt}pt}
 </style></head><body>
 $bodyMarkup
@@ -141,8 +152,10 @@ $bodyMarkup
         '${variant.isEmpty ? '' : '<div class="variant" dir="rtl">${_escape(variant)}</div>'}'
         '<div class="sku" dir="ltr">${_escape(card.sku)}</div>'
         '${barcodeSvg == null ? '' : '<div class="barcode">$barcodeSvg</div><div class="barcode-value" dir="ltr">${_escape(card.barcode!)}</div>'}'
-        '<div class="price-row"><span class="price-value" dir="ltr">${_escape(card.price)} ${_escape(card.currencyCode)}</span></div>'
-        '${card.secondPrice == null || card.secondCurrencyCode == null ? '' : '<div class="price-row second-price"><span class="price-value" dir="ltr">${_escape(card.secondPrice!)} ${_escape(card.secondCurrencyCode!)}</span></div>'}'
+        '<div class="price-row"><span class="price-value" dir="ltr">${card.fixedNonBase ? '≈' : ''}${_escape(card.price)} ${_escape(card.currencyCode)}</span></div>'
+        '${card.fixedNonBase && card.originalAmount != null && card.originalCurrencyCode != null ? '<div class="fixed-note">${_escape(card.fixedNonBaseLabel ?? '')} · ${_escape(card.originalPriceLabel ?? '')}: <span class="price-value">${_escape(card.originalAmount!)} ${_escape(card.originalCurrencyCode!)}</span></div>' : ''}'
+        '${card.secondPrice == null || card.secondCurrencyCode == null ? '' : '<div class="price-row second-price"><span class="price-value" dir="ltr">${card.secondFixedNonBase ? '≈' : ''}${_escape(card.secondPrice!)} ${_escape(card.secondCurrencyCode!)}</span></div>'}'
+        '${card.secondFixedNonBase && card.secondOriginalAmount != null && card.secondOriginalCurrencyCode != null ? '<div class="fixed-note">${_escape(card.fixedNonBaseLabel ?? '')} · ${_escape(card.originalPriceLabel ?? '')}: <span class="price-value">${_escape(card.secondOriginalAmount!)} ${_escape(card.secondOriginalCurrencyCode!)}</span></div>' : ''}'
         '</article>';
   }
 
