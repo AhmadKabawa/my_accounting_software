@@ -10,10 +10,9 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
 class ProductPricingHeader extends StatelessWidget {
-  const ProductPricingHeader({super.key, required this.state, required this.onPriceListChanged, required this.onToggleBaseCurrency, this.onPrintPriceCards, this.priceCardsUnsupported = false});
+  const ProductPricingHeader({super.key, required this.state, required this.onPriceListChanged, this.onPrintPriceCards, this.priceCardsUnsupported = false});
   final ProductPricingState state;
   final ValueChanged<ProductPricingPriceList> onPriceListChanged;
-  final VoidCallback onToggleBaseCurrency;
   final VoidCallback? onPrintPriceCards;
   final bool priceCardsUnsupported;
 
@@ -50,47 +49,17 @@ class ProductPricingHeader extends StatelessWidget {
         Wrap(
           spacing: AppSpacing.sm.of(context),
           children: [
-            const AppBadge(label: ProductPricingKeys.currency),
+            const AppBadge(label: ProductPricingKeys.baseCurrency),
             Directionality(
               textDirection: TextDirection.ltr,
-              child: AppText.raw(state.selectedPriceList!.currencyCode),
+              child: AppText.raw(state.baseCurrency?.code ?? state.selectedPriceList!.currencyCode),
             ),
             if (state.selectedPriceList!.isDefault)
               const AppBadge(label: ProductPricingKeys.defaultList),
-            if (state.baseCurrency != null &&
-                state.selectedPriceList!.currencyId != state.baseCurrency!.id)
-              AppButton(
-                state.showBaseCurrencyPrices
-                    ? ProductPricingKeys.showListCurrency
-                    : ProductPricingKeys.showBaseCurrency,
-                size: AppButtonSize.small,
-                variant: AppButtonVariant.outlined,
-                onPressed: state.exchangeRate == null ? null : onToggleBaseCurrency,
-              ),
+
           ],
         ),
-        if (state.baseCurrency != null &&
-            state.selectedPriceList!.currencyId != state.baseCurrency!.id) ...[
-          SizedBox(height: context.ui.spacing.xs),
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: AppText.raw(
-              ProductPricingKeys.exchangeRate.tr(
-                context: context,
-                namedArgs: {
-                  'from': state.exchangeRateIsPriceToBase
-                      ? state.selectedPriceList!.currencyCode
-                      : state.baseCurrency!.code,
-                  'rate': state.exchangeRate ??
-                      ProductPricingKeys.missingRate.tr(context: context),
-                  'to': state.exchangeRateIsPriceToBase
-                      ? state.baseCurrency!.code
-                      : state.selectedPriceList!.currencyCode,
-                },
-              ),
-            ),
-          ),
-        ],
+,
       ],
     ],
   );
