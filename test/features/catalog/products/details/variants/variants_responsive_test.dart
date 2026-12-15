@@ -149,7 +149,7 @@ class _VariantsRepository implements VariantsRepository {
       Right(VariantOptionsRecord(modelCode: 'TS01', colors: const [], sizes: const []));
 
   @override
-  Future<Either<Failure, List<String>>> findExistingSkus(List<String> skus) async => const Right([]);
+  Future<Either<Failure, List<String>>> reserveVariantSkus(List<String> baseSkus) async => Right(baseSkus);
 
   @override
   Future<Either<Failure, List<VariantUnitRecord>>> loadUnits() async => const Right([
