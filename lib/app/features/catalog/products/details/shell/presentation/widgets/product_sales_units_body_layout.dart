@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 
 class ProductSalesUnitsBodyLayout extends StatelessWidget {
   const ProductSalesUnitsBodyLayout({
@@ -16,26 +17,20 @@ class ProductSalesUnitsBodyLayout extends StatelessWidget {
   final ProductPreviewColumnBuilder previewColumnBuilder;
 
   @override
-  Widget build(BuildContext context) {
-    if (!context.ui.screen.isDesktop) return tabs;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: tabs),
-        SizedBox(width: context.ui.spacing.lg),
-        SizedBox(
-          width: context.ui.size.width(
-            AppComponentSize.detailsPanelWidth,
-            mode: ResponsiveMode.adaptiveOnly,
+  Widget build(BuildContext context) => ValueListenableBuilder<WidgetBuilder?>(
+        valueListenable: scope.desktopSidePanel,
+        builder: (context, panelBuilder, _) => SalesUnitsSidePanelHost(
+          content: tabs,
+          mode: panelBuilder == null
+              ? SalesUnitsSidePanelMode.preview
+              : SalesUnitsSidePanelMode.rowEdit,
+          previewSlot: Builder(
+            builder: (context) => previewColumnBuilder(isDesktop: true),
           ),
-          child: ValueListenableBuilder<WidgetBuilder?>(
-            valueListenable: scope.desktopSidePanel,
-            builder: (context, panelBuilder, _) => panelBuilder == null
-                ? previewColumnBuilder(isDesktop: true)
-                : panelBuilder(context),
-          ),
+          rowEditSlot: panelBuilder == null
+              ? null
+              : Builder(builder: panelBuilder),
         ),
-      ],
-    );
-  }
+      );
+
 }

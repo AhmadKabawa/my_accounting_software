@@ -161,7 +161,6 @@ class ProductDetailsPageBody extends StatelessWidget {
                   selected: location,
                   // The row editor belongs to the tab that opened it.
                   onNavigate: (next) {
-                    scope.desktopSidePanel.value = null;
                     onNavigate(next);
                   },
                   toolbar: buildProductSalesUnitsToolbarBlock(scope),
