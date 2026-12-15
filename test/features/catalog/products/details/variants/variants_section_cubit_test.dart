@@ -571,6 +571,31 @@ void main() {
     await fixture.close();
   });
 
+  test('required variant option sets block incomplete variant generation', () async {
+    final fixture = await _Fixture.create(
+      repository: _VariantsRepository(
+        [],
+        options: VariantOptionsRecord(
+          modelCode: 'TS01',
+          productTypeId: 5,
+          requiresVariantOptionValues: true,
+          colors: const [],
+          sizes: const [],
+        ),
+      ),
+    );
+    expect(fixture.cubit.state.requiresVariantOptionValues, isTrue);
+    expect(fixture.cubit.addSelectedVariant(), isFalse);
+    expect(
+      await fixture.cubit.preflightAndSyncMatrixSelection([
+        (colorKey: 'temp:color-a', sizeId: 10, sku: ''),
+      ]),
+      isFalse,
+    );
+    expect(fixture.cubit.state.rows, isEmpty);
+    await fixture.close();
+  });
+
   test('global SKU preflight adds a suffix for an existing SKU', () async {
     final fixture = await _Fixture.create(
       repository: _VariantsRepository([], existingSkus: const ['TS01-C1-S']),
