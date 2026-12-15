@@ -134,7 +134,6 @@ class ProductPricingSalesUnitsSplitButton extends StatelessWidget {
           label: SalesUnitsKeys.generateInternalBarcode,
           icon: AppIcons.check,
           onSelected: () {},
-          onSelected: () {},
           onSelectedAsync: () => _generateInternal(context),
         ),
       if (canManageCosts)
