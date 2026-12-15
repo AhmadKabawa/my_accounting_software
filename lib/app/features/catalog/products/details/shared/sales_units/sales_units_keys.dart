@@ -8,6 +8,8 @@ enum SalesUnitsKeys implements AppKey {
   tabQuantity(ar: 'الكمية', en: 'Quantity'),
   identityColumn(ar: 'المتغير', en: 'Variant'),
   colorColumn(ar: 'اللون', en: 'Color'),
+  sizeColumn(ar: 'المقاس', en: 'Size'),
+  unitColumn(ar: 'الوحدة', en: 'Unit'),
   variantNameColumn(ar: 'اسم المتغير', en: 'Variant name'),
   skuColumn(ar: 'SKU', en: 'SKU'),
   defaultColumn(ar: 'الافتراضي', en: 'Default'),
