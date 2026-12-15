@@ -116,7 +116,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
               AppDataView<PricingRule>(
                 columns: [
                   DataTableColumn(
-                    labelKey: PricingRulesKeys.name,
+                    labelKey: PricingRulesKeys.ruleName,
                     priority: DataTableColumnPriority.primary,
                     flex: 2,
                     cellBuilder: (context, rule) => Wrap(
