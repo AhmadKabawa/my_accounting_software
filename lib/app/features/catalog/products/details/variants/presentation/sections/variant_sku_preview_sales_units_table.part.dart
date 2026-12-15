@@ -11,11 +11,22 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     final selectionEnabled =
         canManage && (controller?.state.selectionMode ?? false);
     final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};
-    final selectedIds = selectedKeys
-        .map(SalesUnitsRowKey.tryParse)
-        .whereType<SavedSalesUnitsRowKey>()
-        .map((key) => key.id)
-        .toSet();
+    void showBulkResult(SalesUnitsBulkOperationResult result) {
+      final reasons = result.skippedByReason.entries
+          .map((entry) => '${entry.value} ${entry.key.tr(context: context)}')
+          .join('، ');
+      final message = SalesUnitsKeys.bulkOperationSummary.tr(
+        context: context,
+        namedArgs: {
+          'executed': result.executedCount.toString(),
+          'skipped': result.skippedCount.toString(),
+          'reasons': reasons.isEmpty ? '—' : reasons,
+        },
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: AppText.raw(message)),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -32,7 +43,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                 icon: AppIcons.restore,
                 permission: const Permission('catalog.manage'),
                 onRun: () async {
-                  widget.cubit.setActiveVariants(selectedIds, true);
+                  showBulkResult(widget.cubit.setActiveRows(selectedKeys, true));
                 },
               ),
               BulkAction(
@@ -48,7 +59,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                   impactKeys: [SalesUnitsKeys.confirmBulkDeactivateImpact],
                 ),
                 onRun: () async {
-                  widget.cubit.setActiveVariants(selectedIds, false);
+                  showBulkResult(widget.cubit.setActiveRows(selectedKeys, false));
                 },
               ),
             ],

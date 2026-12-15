@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_bulk_operation_result.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:accounting_software/app/core/storage/storage_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -643,6 +646,63 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     } else {
       _replace(rowKey, row.copyWith(isDefault: false));
     }
+  }
+
+  SalesUnitsBulkOperationResult setActiveRows(
+    Set<String> rowKeys,
+    bool active,
+  ) {
+    final skipped = <AppKey, int>{};
+    final next = [...state.rows];
+    var executed = 0;
+    for (final rawKey in rowKeys) {
+      final parsed = SalesUnitsRowKey.tryParse(rawKey);
+      if (parsed == null) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipInvalidKey,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      final rowKey = parsed.value;
+      final index = next.indexWhere((row) => row.key == rowKey);
+      if (index < 0) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipMissingRow,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      final row = next[index];
+      if (row.isActive == active) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipAlreadyInState,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      if (row.isProtected && !active) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipProtected,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      next[index] = row.copyWith(
+        isActive: active,
+        isDefault: active ? row.isDefault : false,
+      );
+      executed++;
+    }
+    if (executed > 0) _mutate(next);
+    return SalesUnitsBulkOperationResult(
+      executedCount: executed,
+      skippedByReason: Map.unmodifiable(skipped),
+    );
   }
 
   @override
