@@ -1850,3 +1850,11 @@ This section records the confirmed function behavior supplied after direct Supab
 - These are direct SQL acceptance tests, not actual PostgREST HTTP/JWT tests. The full manager/auditor/cashier role matrix and a separate user constrained to another branch remain unverified.
 - No Flutter SDK was run locally. GitHub Actions is the required Flutter verification path.
 
+
+
+## CAT-02 additions — variant SKU reservation and name provenance (2026-12-15)
+
+- `product_variants.variant_name_source`: `generated`, `manual`, or `legacy`. Existing rows use `legacy` because their origin is unknowable; new rows default to `generated`. A trigger reclassifies names on insert/update against the canonical color/size/model-code generated name.
+- `erp.variant_sku_counters(base_sku, last_suffix, updated_at)`: private, RLS-enabled counter table. No direct privileges are granted to API roles.
+- `public.reserve_variant_skus(text[])`: authenticated `catalog.manage` RPC that atomically reserves globally unique generated SKU candidates, including repeated bases and concurrent requests. Returns base and reserved SKU in request order. Reservations can be abandoned, so gaps are expected; `product_variants.sku` UNIQUE remains authoritative.
+- Applied and SQL/concurrency verified on test project `mgtkjmkaydqrugvhplci`; not applied to production. The Flutter caller in PR #208 still needs to use the reservation RPC before B-57.
