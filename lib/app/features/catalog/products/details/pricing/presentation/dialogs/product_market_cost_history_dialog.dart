@@ -29,7 +29,7 @@ abstract final class ProductMarketCostHistoryDialog {
           final gap = SizedBox(height: context.ui.spacing.sm);
           return AppFormDialog(
             titleKey: ProductPricingKeys.marketCostHistory,
-            saveLabelKey: CommonKeys.ok,
+            saveLabelKey: ProductPricingKeys.closeHistory,
             cancelLabelKey: CommonKeys.cancel,
             onSave: () async => Navigator.of(dialogContext).pop(),
             saveEnabled: true,
