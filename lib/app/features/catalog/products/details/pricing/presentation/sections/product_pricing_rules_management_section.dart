@@ -78,6 +78,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: AppText(PricingRulesKeys.title, type: AppTextType.titleMedium)),
+                  if (!canManage) const AppBadge(label: PricingRulesKeys.readOnly),
                   if (canManage)
                     AppButton(
                       PricingRulesKeys.add,
