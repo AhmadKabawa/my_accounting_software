@@ -17,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_editor_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/pricing_rule_table_helpers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 
 class ProductPricingRulesManagementSection extends StatelessWidget {
@@ -60,7 +61,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
       final rules = state.rules;
       final rows = state.applicableOnly
           ? rules.where((rule) => rule.targets.isEmpty ||
-              _appliesToProduct(rule, productId)).toList()
+              pricingRuleAppliesToProduct(rule, productId)).toList()
           : rules;
       final gap = context.ui.spacing.md;
       return AppCard(
@@ -131,7 +132,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                   DataTableColumn(
                     labelKey: PricingRulesKeys.targets,
                     cellBuilder: (context, rule) => AppText.raw(
-                      _targetSummary(context, rule),
+                      pricingRuleTargetSummary(context, rule),
                       maxLines: 2,
                     ),
                   ),
@@ -229,25 +230,3 @@ class _PricingRulesManagementBody extends StatelessWidget {
   );
 }
 
-bool _appliesToProduct(PricingRule rule, int productId) =>
-    rule.targets.isEmpty ||
-    rule.targets.any((target) => target.targetType != 'product' || target.targetId == productId);
-
-String _targetSummary(BuildContext context, PricingRule rule) {
-  if (rule.targets.isEmpty) return PricingRulesKeys.general.tr(context: context);
-  final counts = <String, int>{};
-  for (final target in rule.targets) {
-    counts.update(target.targetType, (value) => value + 1, ifAbsent: () => 1);
-  }
-  return counts.entries.map((entry) {
-    final label = switch (entry.key) {
-      'product' => PricingRulesKeys.productTarget.tr(context: context),
-      'product_type' => PricingRulesKeys.productTypeTarget.tr(context: context),
-      'category' => PricingRulesKeys.categoryTarget.tr(context: context),
-      'brand' => PricingRulesKeys.brandTarget.tr(context: context),
-      'tag' => PricingRulesKeys.tagTarget.tr(context: context),
-      _ => entry.key,
-    };
-    return '${entry.value} $label';
-  }).join('، ');
-}
