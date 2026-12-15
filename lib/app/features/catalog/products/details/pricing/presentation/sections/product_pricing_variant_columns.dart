@@ -1,10 +1,12 @@
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variant_cells.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_list_price_cell.dart';
 
 class ProductPricingVariantColumns {
   static List<DataTableColumn<ProductVariantPricing>> build(
@@ -21,10 +23,33 @@ class ProductPricingVariantColumns {
       cellBuilder: (context, row) => cells.identity(context, row),
     ),
     if (!showCostsOnly) ...[
-    DataTableColumn(
-      labelKey: ProductPricingKeys.price,
-      cellBuilder: (context, row) => cells.effectivePrice(context, row, list),
-    ),
+    for (final priceList in state.priceLists)
+      DataTableColumn(
+        labelKey: ProductPricingKeys.price,
+        labelText: priceList.name,
+        numeric: true,
+        cellBuilder: (context, row) {
+          final rows = state.pricesByPriceList[priceList.id] ?? const [];
+          ProductVariantPricing? priceRow;
+          for (final candidate in rows) {
+            if (candidate.variantId == row.variantId) {
+              priceRow = candidate;
+              break;
+            }
+          }
+          if (priceRow == null && priceList.id == list.id) {
+            priceRow = row;
+          }
+          if (priceRow == null) {
+            return const AppText(ProductPricingKeys.notAvailable);
+          }
+          return ProductPricingListPriceCell(
+            state: state,
+            row: priceRow,
+            list: priceList,
+          );
+        },
+      ),
     DataTableColumn(
       labelKey: ProductPricingKeys.rulePrice,
       cellBuilder: (context, row) => cells.rulePrice(
