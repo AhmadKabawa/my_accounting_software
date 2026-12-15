@@ -55,7 +55,6 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
         if (!q.showMerged) 'merged_into_id': 'is.null',
         if (search.isNotEmpty) 'or': '(name.ilike."*$search*",code.ilike."*$search*")',
         if (q.type != PriceListTypeFilter.all) 'price_type': 'eq.${q.type.name}',
-        if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
         if (q.status == PriceListStatusFilter.active) 'is_active': 'eq.true',
         if (q.status == PriceListStatusFilter.inactive) 'is_active': 'eq.false',
       },
