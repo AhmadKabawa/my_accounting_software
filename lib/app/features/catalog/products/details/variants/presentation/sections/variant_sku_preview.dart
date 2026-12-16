@@ -88,6 +88,9 @@ class _VariantsContent extends StatefulWidget {
 
 class _VariantsContentState extends State<_VariantsContent> {
   bool _dismissMissingCombinationsForSession = false;
+  void _dismissMissingCombinations() {
+    setState(() => _dismissMissingCombinationsForSession = true);
+  }
   void _openRowEditorTracked(
     BuildContext context,
     String rowKey,
