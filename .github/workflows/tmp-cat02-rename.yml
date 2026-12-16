@@ -1,0 +1,23 @@
+name: Temporary CAT-02 rename targeted test
+
+on:
+  push:
+    branches:
+      - integration/cat02-finish
+    paths:
+      - test/features/catalog/products/details/variants/variants_color_rename_widget_test.dart
+      - .github/workflows/tmp-cat02-rename.yml
+
+jobs:
+  targeted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test test/features/catalog/products/details/variants/variants_color_rename_widget_test.dart --timeout 45s -r expanded
