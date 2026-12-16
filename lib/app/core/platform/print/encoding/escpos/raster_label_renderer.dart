@@ -111,9 +111,10 @@ class RasterLabelRenderer {
     if (element.direction == LabelTextDirection.rtl) {
       return TextDirection.rtl;
     }
-    return RegExp(r'[\\u0590-\\u08FF]').hasMatch(element.text)
-        ? TextDirection.rtl
-        : TextDirection.ltr;
+    final hasRtlCharacters = element.text.runes.any(
+      (rune) => rune >= 0x0590 && rune <= 0x08FF,
+    );
+    return hasRtlCharacters ? TextDirection.rtl : TextDirection.ltr;
   }
 
   TextStyle _style(LabelText element) {
