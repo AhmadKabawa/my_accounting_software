@@ -37,7 +37,9 @@ final class EscPosLabelEncoder implements LabelEncoder {
         rgba: raster.rgba, width: raster.width, height: raster.height,
       ));
       output.add([0x0A, 0x0A]);
-      if (profile.cutAfterEachLabel) output.add([0x1D, 0x56, 0x00]);
+      // GS V 66 0: feed to the cutting position, then cut. Matches the command
+      // verified on the SENOR GTP-290B3 (a bare GS V 0 would cut mid-label).
+      if (profile.cutAfterEachLabel) output.add([0x1D, 0x56, 0x42, 0x00]);
     }
     return BytesPrintPayload(output.takeBytes());
   }

@@ -48,6 +48,6 @@ abstract final class PrinterProfiles {
   static PrinterProfile escPos576(MediaSpec media) => PrinterProfile(
     id: 'escpos-576', language: PrinterLanguage.escPos,
     transport: PrinterTransportKind.serial, media: media,
-    printableWidthDots: 576,
+    printableWidthDots: 576, cutAfterEachLabel: true,
   );
 }
