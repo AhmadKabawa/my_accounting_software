@@ -23,11 +23,14 @@ Future<void> showPricingRuleEditor(
   required int productId,
   PricingRule? rule,
   bool duplicate = false,
+  bool applyToProduct = false,
 }) async {
   if (rule?.isSystem == true) return;
   final cubit = sl<PricingRuleEditorCubit>();
   final rulesCubit = context.read<PricingRulesCubit>();
-  final initialTargetTypes = PricingRuleEditorFactory.targetTypesFor(rule);
+  final initialTargetTypes = applyToProduct
+      ? <String>['product']
+      : PricingRuleEditorFactory.targetTypesFor(rule);
   final initialValues = PricingRuleEditorFactory.initialValues(
     context: context,
     rule: rule,
@@ -35,6 +38,7 @@ Future<void> showPricingRuleEditor(
     productId: productId,
     priceLists: priceLists,
     targetTypes: initialTargetTypes,
+    applyToProduct: applyToProduct,
   );
   final fields = CrudEditorFields(initialValues: initialValues);
   final initialCodeWasManual = !duplicate && (rule?.code.trim().isNotEmpty ?? false);
@@ -57,7 +61,7 @@ Future<void> showPricingRuleEditor(
   var validFrom = rule?.validFrom;
   var validTo = rule?.validTo;
   var status = duplicate ? 'draft' : rule?.status ?? 'draft';
-  var globalRule = rule?.targets.isEmpty ?? false;
+  var globalRule = applyToProduct ? false : rule?.targets.isEmpty ?? false;
   var targetTypes = List<String>.of(initialTargetTypes);
   final targetPickers = <String, LookupPickerCubit>{};
   PricingRuleTargetPickerFactory.sync(
