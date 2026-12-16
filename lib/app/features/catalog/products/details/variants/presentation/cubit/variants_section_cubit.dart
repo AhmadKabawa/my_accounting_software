@@ -654,6 +654,15 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     bool active,
   ) {
     final skipped = <AppKey, int>{};
+    if (!state.units.any((unit) => unit.id == unitId)) {
+      if (rowKeys.isNotEmpty) {
+        skipped[SalesUnitsKeys.bulkSkipOperationFailed] = rowKeys.length;
+      }
+      return SalesUnitsBulkOperationResult(
+        executedCount: 0,
+        skippedByReason: Map.unmodifiable(skipped),
+      );
+    }
     final next = [...state.rows];
     var executed = 0;
     for (final rawKey in rowKeys) {
