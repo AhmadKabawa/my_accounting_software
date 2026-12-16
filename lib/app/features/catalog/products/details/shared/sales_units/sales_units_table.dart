@@ -89,13 +89,6 @@ class SalesUnitsTable<T> extends StatelessWidget {
               ),
             );
           }
-          final requestedMode = viewMode ??
-              controller.viewController.state.viewMode ??
-              AppViewMode.table;
-          final safeMode = requestedMode == AppViewMode.grid &&
-                  gridItemBuilder == null
-              ? AppViewMode.table
-              : requestedMode;
           return SingleChildScrollView(
             key: PageStorageKey<String>('cat02.salesUnits.${tab.name}.sharedTable'),
             controller: controller.scrollControllerFor(tab),
@@ -103,7 +96,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
               columns: _columns,
               rows: rows,
               rowId: (row) => rowKeyFor(row).value,
-              mode: safeMode,
+              mode: AppViewMode.table,
               refreshing: loading,
               gridItemBuilder: gridItemBuilder,
               selectedIds: controller.selectedRowKeys.cast<Object>(),
