@@ -48,6 +48,8 @@ import 'variant_sku_status_label.dart';
 part 'variant_sku_preview_editor.part.dart';
 part 'variant_sku_preview_sales_units.part.dart';
 part 'variant_sku_preview_sales_units_table.part.dart';
+part 'variant_sku_preview_sales_units_bulk_actions_primary.part.dart';
+part 'variant_sku_preview_sales_units_bulk_actions_secondary.part.dart';
 class VariantsBlock extends StatelessWidget {
   const VariantsBlock({super.key, required this.scope});
   final ProductDetailsScope scope;
