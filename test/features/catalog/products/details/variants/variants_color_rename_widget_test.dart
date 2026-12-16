@@ -11,6 +11,8 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
@@ -75,19 +77,34 @@ void main() {
       expect(renameField, findsOneWidget);
       await tester.enterText(renameField, 'Midnight');
       await _pumpUi(tester);
-      await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar).last);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppFormDialog),
+          matching: find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
+        ),
+      );
       await _pumpUi(tester);
 
       const warning =
           'سيؤثر تغيير اسم اللون على العرض والطباعة لـ 2 متغير في هذا المنتج. لا يتغير SKU ولا الباركود ولا الأسعار.';
       expect(find.text(warning), findsOneWidget);
-      await tester.tap(find.text(CommonKeys.cancel.ar).last);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ConfirmDialogContent),
+          matching: find.text(CommonKeys.cancel.ar),
+        ),
+      );
       await _pumpUi(tester);
 
       expect(fixture.cubit.state.colors.single.name, 'Red');
       expect(fixture.colorManager.lastName, isNull);
 
-      await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+      await tester.tap(
+      find.descendant(
+        of: find.byType(AppFormDialog),
+        matching: find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
+      ),
+    );
       await _pumpUi(tester);
       expect(find.text(warning), findsOneWidget);
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
