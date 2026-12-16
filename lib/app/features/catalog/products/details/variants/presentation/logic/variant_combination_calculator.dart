@@ -12,7 +12,8 @@ class VariantCombinationCandidate {
   final VariantSizeOption? size;
   final VariantDraft? existing;
 
-  bool get isReactivation => existing != null && !existing!.isActive;
+  bool get isReactivation => existing?.isPersisted == true && !existing!.isActive;
+  bool get isPreservedDraft => existing != null && !existing!.isPersisted;
   bool get isMissing => existing == null;
 }
 
@@ -33,7 +34,7 @@ class VariantCombinationSummary {
   final int reactivationCount;
   final int limit;
 
-  int get totalToGenerate => candidates.length;
+  int get totalToGenerate => missingCount + reactivationCount;
   bool get exceedsLimit => totalToGenerate > limit;
 }
 
@@ -85,7 +86,7 @@ abstract final class VariantCombinationCalculator {
                 : 'key:${color.key}';
         final key = _pairKey(colorKey, size.id);
         final existing = existingByPair[key];
-        if (existing != null && existing.isActive) continue;
+        if (existing != null && existing.isActive && existing.isPersisted) continue;
 
         candidates.add(VariantCombinationCandidate(
           color: color,
@@ -94,7 +95,7 @@ abstract final class VariantCombinationCalculator {
         ));
         if (existing == null) {
           missingCount++;
-        } else {
+        } else if (existing.isPersisted) {
           reactivationCount++;
         }
       }
