@@ -252,3 +252,38 @@ All four data-tab bodies now use the same `SalesUnitsTable` host when the shared
 - Updated `sales_units_tab_widgets_test.dart` to verify a quantity draft row remains visible, has the save-first disabled tooltip, and retains a disabled fixed selection track.
 - Remaining UI/regression tests for owner adapters, matrix/pricing matrix, toolbar/split actions, side panel/mobile sheet, row helper text and saved-color dialog/backend rejection are still pending.
 - Earlier foundation commit `b4924223b464d707a9e1445b87770f6a297670e0` passed Analyze, all five full-test shards and CI gate. The integrated tab-adapter head is undergoing its own full PR workflow.
+
+
+## متابعة الفحص والتنفيذ — P23
+
+### إصلاحات CI اللاحقة
+
+- على commit `21c170c208098db375e32ed87e98347d499edcb9`، نجح Analyze وshards 1–4 وفشل shard 0 في `product_pricing_overview_cost_columns_test.dart` عند التحقق من عنوان هامش الربح.
+- سبب الفشل لم يكن صلاحية التكلفة أو حساب الهامش؛ كان responsive column priority. كانت أعمدة العملة وتواريخ الصلاحية والتكلفة والهامش ثانوية، فتم إخفاؤها في الجدول المشترك عند عرض 1200px.
+- commit `7bebf62ac2e0402221b9258a9c8d19ce71f6b232` رفع أولوية أعمدة العملة، بداية/نهاية الصلاحية، السعر المستقبلي، متوسط التكلفة، آخر سعر شراء والهامش إلى `primary`، مع إبقاء شرط `canViewCosts` على أعمدة التكلفة.
+- commit `3c079cf875b6d25863175ea516123e65dfd24d8b` أضاف assertion صريحاً لاختلاف حالة الأحرف بعد trim في اختبار أسماء الألوان.
+- تشغيل `49722589505` أُلغي بعد تحريك head؛ لم ينتج عنه CI أخضر. يلزم تشغيل جديد على head `3c079cf...` أو أحدث.
+- لا تعتمد نتيجة أي اختبار أو parity حتى اكتمال Analyze والخمسة shards وCI gate على آخر head.
+
+### حالة P1–P12 في تكامل P23
+
+| البند | حالة الكود | حالة الاختبار/الاعتماد |
+|---|---|---|
+| P1 — foundation وSalesUnits contracts | مدمج في الأساس: RowKey، table/controller، identity، toolbar slots، side-panel host | اختبارات foundation موجودة؛ اختبارات adapter/واجهة متعددة ما زالت غير مكتملة |
+| P2 — variants/barcode/quantity | مدمج في P23؛ يشمل التبويبات والعمليات المذكورة في p2 | جزئي؛ عدة عناصر parity للباركود والمتغيرات ما زالت غير مختبرة |
+| P3 — pricing | مدمج في P23؛ يشمل scope/list columns، rules، Cubit provider، validity fields | جزئي؛ آخر CI فشل في shard 0 ولم يُعتمد |
+| P4 — stable action slot/failure feedback | التنفيذ المشترك موجود | اختبارات فشل الإضافة/تثبيت عدد الأزرار ما زالت بحاجة إلى اعتماد |
+| P5 — one variants-section factory | `ensureVariantsSection` نقطة الإنشاء المشتركة موجودة | توجد اختبارات Cubit؛ لا ادعاء باكتمال كل lifecycle/UI states |
+| P6 — typed row identity/bulk results | saved/draft RowKey ونتائج executed/skipped موجودة | اختبارات typed keys وbulk موجودة؛ تغطية كل العمليات غير مكتملة |
+| P7 — price-list state ownership | price-list scope موجود في shared view controller | اختبار end-to-end لعدم ازدواج الملكية ما زال مطلوباً |
+| P8 — matrix disabled per D1 | المصفوفة لا تُعرض كمسار تحرير فعّال، وسبب التعطيل في tab specs | اختبار شامل لظهور كل عناصر التحكم المعطلة في كل التبويبات ما زال مطلوباً |
+| P9 — shared ProductPricingCubit lifecycle | `ProductPricingCubitProvider.obtain(scope)` مشترك بين السعر والكمية | اختبار provider lifecycle موجود؛ CI النهائي لم ينجح بعد |
+| P10 — pricing rules independent owner under price tab | PricingRulesCubit مستقل وجدول القواعد في سياق السعر | توجد اختبارات للقواعد؛ لا اعتماد نهائي من CI |
+| P11 — side panel/layout cleanup | shared side-panel host، desktop layout، mobile sheet موجودة | اختبارات end-to-end لكل من preview/rowEdit/bulkEdit والجوال والتبويبات الأربعة ناقصة |
+| P12 — combinations/200 guard | calculator وnew-combinations flow موجودان، مع إعادة تفعيل غير النشط | اختبارات empty/partial/inactive/>200 موجودة؛ اختبار end-to-end لتفعيل الصف غير النشط ما زال مطلوباً |
+
+### بنود بانتظار المالك
+
+- D3: تحديد نطاق uniqueness للباركود المصنعي وقواعد التطبيع والتاريخ قبل أي قيد قاعدة بيانات؛ خارج هذا الفرع.
+- D8: تأكيد توصية فصل الحفظ الفوري للسعر؛ لا تغيير backend ضمن هذا PR.
+- لا backend أو migration أو Supabase تغيير في P23.
