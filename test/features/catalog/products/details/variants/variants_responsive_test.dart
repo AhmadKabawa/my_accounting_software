@@ -47,7 +47,7 @@ void main() {
             final scope = ProductDetailsScope(
               productId: 7,
               readOnly: false,
-              canManage: true,
+              canManage: false,
               registry: ProductDraftRegistry(),
               previewHub: hub,
               salesUnitsViewController: salesUnitsViewController,
