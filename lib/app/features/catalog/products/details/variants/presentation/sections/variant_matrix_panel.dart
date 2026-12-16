@@ -55,7 +55,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
   static const _maxCombinations = 200;
 
   Future<void> _openGenerator() async {
-    final selectedColors = widget.colors.map((color) => color.key).toSet();
+    final selectedColorKeys = widget.colors.map((color) => color.key).toSet();
     final selectedSizes = widget.sizes.map((size) => size.id).toSet();
     var selectedUnitId = widget.selectedUnitId;
     ProductVariantsKeys? localError;
@@ -66,7 +66,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
         builder: (context, setDialogState) {
           final combinationSummary = VariantCombinationCalculator.calculate(
             colors: widget.colors
-                .where((color) => selectedColors.contains(color.key))
+                .where((color) => selectedColorKeys.contains(color.key))
                 .toList(growable: false),
             sizes: widget.sizes
                 .where((size) => selectedSizes.contains(size.id))
@@ -84,7 +84,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
             colorOptions: widget.colors,
             sizes: widget.sizes,
             rows: widget.rows,
-            selectedColorKeys: selectedColors,
+            selectedColorKeys: selectedColorKeys,
             selectedSizes: selectedSizes,
           ).where((suggestion) =>
               eligiblePairs.contains(
@@ -138,7 +138,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
                   SizedBox(height: context.ui.spacing.xs),
                 ],
                 AppText(
-                  ProductVariantsKeys.selectedColors,
+                  ProductVariantsKeys.selectedColorKeys,
                   type: AppTextType.labelMedium,
                 ),
                 SizedBox(height: context.ui.spacing.xs),
@@ -150,9 +150,9 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
                       for (final color in widget.colors)
                         AppChipOption(value: color.key, label: color.name),
                     ],
-                    selected: selectedColors,
+                    selected: selectedColorKeys,
                     onChanged: (value) => setDialogState(() {
-                      selectedColors
+                      selectedColorKeys
                         ..clear()
                         ..addAll(value);
                     }),
