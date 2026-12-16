@@ -66,10 +66,13 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
           ),
           SizedBox(height: context.ui.spacing.md),
           // D1: keep the matrix action visible but unavailable.
-          AppButton(
-            ProductVariantsKeys.generateVariants,
-            onPressed: null,
-            variant: AppButtonVariant.secondary,
+          Tooltip(
+            message: SalesUnitsKeys.matrixUnavailable.tr(context: context),
+            child: AppButton(
+              ProductVariantsKeys.generateVariants,
+              onPressed: null,
+              variant: AppButtonVariant.secondary,
+            ),
           ),
           _buildVariantTable(context, state, rows, canManage),
         ],
