@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_bulk_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
