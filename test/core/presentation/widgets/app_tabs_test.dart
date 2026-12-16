@@ -2,10 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 
 import '../../../helpers/localized_app.dart';
 
 void main() {
+  testWidgets('AppTabs displays an optional save-state label beside a tab', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: AppTabs(
+            tabs: [
+              AppTab(
+                label: ProductTypesKeys.attributes,
+                statusLabel: SalesUnitsKeys.tabStatusImmediateSaved,
+                child: const Text('Content'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved immediately'), findsOneWidget);
+    expect(find.text('Content'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('AppTabs scrolls, lazily mounts tabs and retains visited state', (
     tester,
   ) async {
