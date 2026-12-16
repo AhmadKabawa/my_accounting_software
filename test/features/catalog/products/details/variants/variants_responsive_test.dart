@@ -10,7 +10,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_options_record.dart';
