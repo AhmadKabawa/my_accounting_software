@@ -98,10 +98,10 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         colorNamesByKey: colorNamesByKey,
         sizeNamesById: sizeNamesById,
       );
-      if (state.loading && state.variants.isEmpty) {
+      if (state.loading && state.variants.isEmpty && pendingDraftRows.isEmpty) {
         return const AppSkeleton.tableRow(columns: 2);
       }
-      if (state.failure != null && state.variants.isEmpty) {
+      if (state.failure != null && state.variants.isEmpty && pendingDraftRows.isEmpty) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -198,37 +198,58 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
             ),
             SizedBox(height: context.ui.spacing.md),
           ],
-          AppDataView<ProductVariantPricing>(
-            mode: controller.state.viewMode ?? AppViewMode.table,
-            cardBuilder: buildQuantityCard,
-            gridItemBuilder: buildQuantityCard,
-            columns: [
-              DataTableColumn<ProductVariantPricing>(
-                labelKey: SalesUnitsKeys.tabVariants,
-                priority: DataTableColumnPriority.primary,
-                flex: 2,
-                cellBuilder: (context, row) => AppText.raw(
-                  '${row.colorName ?? ''} · ${row.sizeName ?? ''}\n${row.sku}',
-                ),
+          if (tableController != null)
+            SalesUnitsTable<SalesUnitsTableRow<Object>>(
+              columnSet: VariantsBarcodeQuantityColumnSets.quantity(),
+              rows: tableRows,
+              rowKeyFor: (row) => row.key,
+              controller: tableController!,
+              loading: state.loading,
+              selectionEnabled: false,
+              viewMode: controller.state.viewMode ?? AppViewMode.table,
+              gridItemBuilder: (context, row) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppText.raw(row.identityLabel, type: AppTextType.titleSmall),
+                  SizedBox(height: context.ui.spacing.xs),
+                  AppText.raw(
+                    row.quantity ?? ProductPricingKeys.notAvailable.tr(context: context),
+                  ),
+                ],
               ),
-              DataTableColumn<ProductVariantPricing>(
-                labelKey: SalesUnitsKeys.availableQtyColumn,
-                numeric: true,
-                cellBuilder: (context, row) => AppText.raw(
-                  row.quantityOnHand ??
-                      ProductPricingKeys.notAvailable.tr(context: context),
+            )
+          else
+            AppDataView<ProductVariantPricing>(
+              mode: controller.state.viewMode ?? AppViewMode.table,
+              cardBuilder: buildQuantityCard,
+              gridItemBuilder: buildQuantityCard,
+              columns: [
+                DataTableColumn<ProductVariantPricing>(
+                  labelKey: SalesUnitsKeys.tabVariants,
+                  priority: DataTableColumnPriority.primary,
+                  flex: 2,
+                  cellBuilder: (context, row) => AppText.raw(
+                    '${row.colorName ?? ''} · ${row.sizeName ?? ''}\\n${row.sku}',
+                  ),
                 ),
+                DataTableColumn<ProductVariantPricing>(
+                  labelKey: SalesUnitsKeys.availableQtyColumn,
+                  numeric: true,
+                  cellBuilder: (context, row) => AppText.raw(
+                    row.quantityOnHand ??
+                        ProductPricingKeys.notAvailable.tr(context: context),
+                  ),
+                ),
+              ],
+              rows: rows,
+              rowId: (row) => row.variantId,
+              loading: state.loading,
+              emptyState: const AppEmptyState(
+                icon: AppIcons.info,
+                titleKey: SalesUnitsKeys.tabQuantity,
+                descriptionKey: SalesUnitsKeys.readOnlyTabNotice,
               ),
-            ],
-            rows: rows,
-            rowId: (row) => row.variantId,
-            loading: state.loading,
-            emptyState: const AppEmptyState(
-              icon: AppIcons.info,
-              titleKey: SalesUnitsKeys.tabQuantity,
-              descriptionKey: SalesUnitsKeys.readOnlyTabNotice,
-            ),
-          ),
+            )
         ],
       );
     },
