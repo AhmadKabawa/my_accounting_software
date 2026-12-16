@@ -37,7 +37,8 @@ void main() {
     'saved color rename warns with N, cancel preserves data, confirm applies it',
     (tester) async {
       setScreenSize(tester, const Size(1366, 900));
-      final fixture = await _Fixture.create(tester: tester,
+      final fixture = await _Fixture.create(
+        tester: tester,
         records: const [
           ProductVariantRecord(
             id: 5,
@@ -97,7 +98,8 @@ void main() {
     tester,
   ) async {
     setScreenSize(tester, const Size(1366, 900));
-    final fixture = await _Fixture.create(tester: tester,
+    final fixture = await _Fixture.create(
+      tester: tester,
       colors: const [
         {
           'key': 'temp:color-a',
@@ -157,7 +159,8 @@ void main() {
     );
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      await fixture.close();
+      await tester.pump();
+      await tester.runAsync(fixture.close);
     });
 
     await tester.pumpWidget(fixture.app());
