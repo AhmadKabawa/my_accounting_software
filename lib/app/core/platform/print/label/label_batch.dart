@@ -8,10 +8,10 @@ final class LabelBatch {
   final List<LabelSpec> labels;
   final int copies;
 
-  /// Labels expanded in dispatch order after successful validation.
+  /// Repeats the complete batch in order for each requested copy.
   List<LabelSpec> get expanded => List.unmodifiable([
-    for (final label in labels)
-      for (var copy = 0; copy < copies; copy++) label,
+    for (var copy = 0; copy < copies; copy++)
+      for (final label in labels) label,
   ]);
 
   /// Number of physical labels requested.

@@ -27,6 +27,10 @@ void main() {
     labels.clear();
     expect(batch.total, 2);
     expect(batch.expanded, hasLength(2));
+
+    final second = LabelSpec(elements: const [LabelText(text: 'Second')]);
+    final repeated = LabelBatch(labels: [label, second], copies: 2);
+    expect(repeated.expanded, [label, second, label, second]);
     expect(batch.validate(), LabelBatchIssue.none);
     expect(
       LabelBatch(labels: [label], copies: 0).validate(),

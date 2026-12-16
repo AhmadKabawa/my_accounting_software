@@ -14,7 +14,9 @@ final class HtmlLabelEncoder implements LabelEncoder {
   PrinterLanguage get language => PrinterLanguage.html;
 
   @override
-  bool supports(PrinterProfile profile) => profile.language == language;
+  bool supports(PrinterProfile profile) =>
+      profile.language == language &&
+      profile.transport == PrinterTransportKind.browser;
 
   @override
   Future<PrintPayload> encode(LabelBatch batch, PrinterProfile profile) async {

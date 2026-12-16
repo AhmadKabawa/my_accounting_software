@@ -61,7 +61,9 @@ void main() {
   test('returns the explicit gap-media unsupported reason', () async {
     final useCase = PrintLabelsUseCase(
       encoders: [_Encoder(PrinterLanguage.escPos, supported: false)],
-      transports: [_Transport(PrinterTransportKind.serial)],
+      transports: [
+        _Transport(PrinterTransportKind.browser, available: false),
+      ],
     );
     final outcome = await useCase(
       batch: _batch(),

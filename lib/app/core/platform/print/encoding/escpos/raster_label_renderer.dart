@@ -21,7 +21,7 @@ final class RasterLabel {
 }
 
 /// Renders vertically flowing label elements using Flutter's text engine.
-final class RasterLabelRenderer {
+class RasterLabelRenderer {
   Future<RasterLabel> render(LabelSpec label, PrinterProfile profile) async {
     final width = profile.printableWidthDots ?? 480;
     const padding = 12.0;
