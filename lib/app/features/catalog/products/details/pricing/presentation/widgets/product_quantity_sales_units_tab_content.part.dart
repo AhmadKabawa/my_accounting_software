@@ -150,15 +150,6 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
             ),
           ],
           SizedBox(height: context.ui.spacing.sm),
-          if (visibleRows.isNotEmpty) ...[
-            ProductQuantityMatrixSection(
-              rows: rows,
-              unavailableLabel: ProductPricingKeys.notAvailable.tr(
-                context: context,
-              ),
-            ),
-            SizedBox(height: context.ui.spacing.md),
-          ],
           if (tableController != null)
             SalesUnitsTable<SalesUnitsTableRow<Object>>(
               tab: SalesUnitsTab.quantity,
@@ -168,21 +159,12 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
               controller: tableController!,
               loading: state.loading,
               selectionEnabled: false,
-              viewMode: controller.state.viewMode ?? AppViewMode.table,
-              gridItemBuilder: (context, row) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText.raw(row.identityLabel, type: AppTextType.titleSmall),
-                  SizedBox(height: context.ui.spacing.xs),
-                  AppText.raw(
-                    row.quantity ?? ProductPricingKeys.notAvailable.tr(context: context),
-                  ),
-                ],
-              ),
+              viewMode: AppViewMode.table,
+
             )
           else
             AppDataView<ProductVariantPricing>(
-              mode: controller.state.viewMode ?? AppViewMode.table,
+              mode: AppViewMode.table,
               cardBuilder: buildQuantityCard,
               gridItemBuilder: buildQuantityCard,
               columns: [
