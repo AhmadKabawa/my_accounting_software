@@ -297,3 +297,14 @@ All four data-tab bodies now use the same `SalesUnitsTable` host when the shared
 - `barcodes_block_content_view_test.dart` now includes a temporary barcode variant and verifies that the draft SKU appears in the actual barcode SalesUnitsTable.
 - CI run `49725001120` (#11364) on head `4e5ee240a2e29835b67bbd6febe7f3a00d02a1eb` passed Analyze, shards 0–4 and CI gate. The previous run `49723969388` failed only because the new variants test used a broad text finder that matched three distinct labels; the assertion was narrowed to the exact identity cell and the subsequent full run passed.
 - Remaining unverified UI behavior: saved-color confirmation/warning dialog and homogeneous bulk rename; end-to-end desktop preview/rowEdit/bulkEdit and mobile-sheet behavior across all four tabs; remaining legacy barcode/variant/quantity operations listed in the parity checklists. Do not claim these as tested until dedicated tests and CI pass.
+
+
+## CAT-02 P23 merge and post-merge verification
+
+- PR #220 merged by squash into `integration/pricing-ui-cat02-sales-units` at `7f20542b81dc102f042726d9a521de5960b48b3c`.
+- Final PR-head CI: run `49726071788` (#11367), Analyze, all five shards and CI gate passed.
+- Post-merge integration-branch CI: run `49727017628` (#11368), Analyze, all five shards and CI gate passed. No post-merge test failure remains.
+- Added draft-row coverage to both variants and barcode shared-table widgets. The pricing widget test covers permission-gated cost columns and save-first draft cells; the quantity widget test covers read-only and draft disabled cells.
+- PR #218 remains open/Draft and has no overlapping changed paths with #220. PR #219 remains open/Draft on `feat/print-core-foundation`; one shared localization file has non-overlapping enum additions in the two patches (`priceCardsRoll` for print vs price currency/validity/bulk keys for CAT-02). No textual hunk conflict is visible; reassess when the print PR is retargeted/merged. Neither print PR was changed.
+- Outstanding owner decisions: D3 database uniqueness scope/normalization and D8 confirmation of separate immediate-save recommendation. No backend, migrations or Supabase data were changed.
+- Outstanding test-only gaps: saved-color warning/count UI and homogeneous bulk rename; end-to-end desktop/mobile side-panel mode coverage across all four tabs; remaining legacy parity rows still unchecked in the four parity checklists.
