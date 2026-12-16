@@ -14,6 +14,8 @@ import '../logic/variant_matrix_suggestions.dart';
 import '../logic/variant_combination_calculator.dart';
 
 
+part 'variant_matrix_panel_state.part.dart';
+
 class VariantMatrixPanel extends StatefulWidget {
   const VariantMatrixPanel({
     super.key,
@@ -51,5 +53,3 @@ class VariantMatrixPanel extends StatefulWidget {
   @override
   State<VariantMatrixPanel> createState() => _VariantMatrixPanelState();
 }
-
-part 'variant_matrix_panel_state.part.dart';
