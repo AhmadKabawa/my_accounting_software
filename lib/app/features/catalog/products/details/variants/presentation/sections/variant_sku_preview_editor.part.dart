@@ -36,11 +36,13 @@ extension _VariantsContentEditor on _VariantsContentState {
           _closeDesktopEditor(panelContext, snapshot),
         ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: MainAxisSize.max,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SingleChildScrollView(
-              child: _rowEditorContent(rowKey, canManage),
+            Flexible(
+              child: SingleChildScrollView(
+                child: _rowEditorContent(rowKey, canManage),
+              ),
             ),
             SizedBox(height: panelContext.ui.spacing.md),
             AppButton(
