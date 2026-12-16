@@ -43,6 +43,28 @@ void main() {
     expect(noSizes.totalToGenerate, 0);
   });
 
+
+  test('active draft pairs are retained for matrix reconciliation but not counted as new', () {
+    final result = VariantCombinationCalculator.calculate(
+      colors: const [VariantColorOption(key: 'id:1', id: 1, name: 'Navy')],
+      sizes: const [VariantSizeOption(id: 10, name: 'Small')],
+      rows: const [
+        VariantDraft(
+          tempId: 'draft-1',
+          productColorId: 1,
+          sizeId: 10,
+          sku: 'DRAFT-1',
+        ),
+      ],
+    );
+
+    expect(result.candidates, hasLength(1));
+    expect(result.candidates.single.isPreservedDraft, isTrue);
+    expect(result.totalToGenerate, 0);
+    expect(result.missingCount, 0);
+    expect(result.reactivationCount, 0);
+  });
+
   test('partial product excludes active pairs and returns only missing pairs', () {
     final result = VariantCombinationCalculator.calculate(
       colors: colors,
