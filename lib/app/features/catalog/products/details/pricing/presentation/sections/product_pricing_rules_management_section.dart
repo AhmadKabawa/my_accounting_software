@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -111,20 +112,21 @@ class _PricingRulesManagementBody extends StatelessWidget {
                 ],
               ),
               SizedBox(height: gap),
-              Wrap(
-                spacing: context.ui.spacing.sm,
-                children: [
-                  AppButton(
-                    PricingRulesKeys.allRules,
-                    variant: state.applicableOnly ? AppButtonVariant.outlined : AppButtonVariant.secondary,
-                    onPressed: () => cubit.setApplicableOnly(false),
+              AppChipSelect<String>(
+                multiple: false,
+                options: [
+                  AppChipOption(
+                    value: 'applicable',
+                    label: PricingRulesKeys.applicableOnly.tr(context: context),
                   ),
-                  AppButton(
-                    PricingRulesKeys.applicableOnly,
-                    variant: state.applicableOnly ? AppButtonVariant.secondary : AppButtonVariant.outlined,
-                    onPressed: () => cubit.setApplicableOnly(true),
+                  AppChipOption(
+                    value: 'all',
+                    label: PricingRulesKeys.allRules.tr(context: context),
                   ),
                 ],
+                selected: {state.applicableOnly ? 'applicable' : 'all'},
+                onChanged: (values) =>
+                    cubit.setApplicableOnly(values.contains('applicable')),
               ),
               SizedBox(height: gap),
               if (state.failure != null)
