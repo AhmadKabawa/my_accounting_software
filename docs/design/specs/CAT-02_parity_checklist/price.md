@@ -83,9 +83,12 @@ Existing price-row actions, price-card printing, currency behavior, immediate-sa
 | Searchable existing-rule picker has Apply, Complete missing, and New rule flows | ☑ | ☐ |
 | System rules remain non-editable; applying them creates a product-scoped copy | ☑ | ☐ |
 | Matrix controls remain visible, disabled and explain D1 in a tooltip | ☑ | ☐ |
-| Shared ProductPricingCubit lifecycle for price and quantity | ☐ | ☐ |
+| Scope-owned ProductPricingCubitProvider created in pricing and used by price tab | ☑ | ☐ |
+| Quantity tab adopts the same ProductPricingCubitProvider | ☐ | ☐ |
+| Shared ProductPricingCubit lifecycle for price and quantity end-to-end | ☐ | ☐ |
 | Price-tab badge distinguishes immediate save from unsaved draft | ☐ | ☐ |
 | End-date validity field (not present in shared ProductVariantPricing contract) | ☐ | ☐ |
-| Focused P3 regression tests and full CI | ☐ | ☐ |
+| Focused P3 regression tests authored/updated | ☑ | ☐ |
+| Focused P3 regression tests and full CI pass | ☐ | ☐ |
 
 The implementation column records code changes only. No new P3 regression tests were modified or run in this session, so the Tested column intentionally remains unchecked. The price tab badge, shared price/quantity Cubit lifecycle and end-date validity require extension points outside the files owned by this pricing task. See `docs/design/specs/CAT-02_progress/p3.md` for the required quantity-owner handoff and CI state.
