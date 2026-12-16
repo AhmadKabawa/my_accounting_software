@@ -101,26 +101,10 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       const Permission('pricing.manage'),
     );
     final canManageCatalog = widget.scope.canManage && !widget.scope.readOnly;
-    final colors = variants?.colors ?? const [];
-    final sizes = variants?.sizes ?? const [];
     final sortOptions = ProductSalesUnitsToolbarSupport.sortOptions(viewState.activeTab, canViewCosts);
-    final matrixAvailable = colors.isNotEmpty && sizes.isNotEmpty;
-    final modes = switch (viewState.activeTab) {
-      SalesUnitsTab.variants => [
-        if (matrixAvailable) AppViewMode.grid,
-        AppViewMode.table,
-      ],
-      SalesUnitsTab.quantity => [
-        AppViewMode.table,
-        AppViewMode.cards,
-        if (matrixAvailable) AppViewMode.grid,
-      ],
-      _ => const <AppViewMode>[],
-    };
-    final selectedMode = viewState.viewMode ??
-        (viewState.activeTab == SalesUnitsTab.variants && matrixAvailable
-            ? AppViewMode.grid
-            : AppViewMode.table);
+    // D1/D9: one fixed table mode; matrix/cards/grid remain unavailable.
+    const modes = <AppViewMode>[AppViewMode.table];
+    const selectedMode = AppViewMode.table;
     final canSelect = switch (viewState.activeTab) {
       SalesUnitsTab.variants || SalesUnitsTab.barcode => canManageCatalog,
       SalesUnitsTab.price =>
@@ -189,9 +173,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       AppIconButton(
         AppIcons.gridView,
         tooltipKey: SalesUnitsKeys.generateVariants,
-        onPressed: isVariants && matrixAvailable && safeSelectedMode != AppViewMode.grid
-            ? () => controller.setViewMode(AppViewMode.grid)
-            : null,
+        onPressed: null,
       ),
       if (isVariants && canManageCatalog)
         ProductSalesUnitsVariantSplitButton(
