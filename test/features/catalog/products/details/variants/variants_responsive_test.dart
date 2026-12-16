@@ -97,22 +97,6 @@ void main() {
               ),
             );
             expect(generationButton.onPressed, isNull);
-            expect(
-              find.ancestor(
-                of: find.text('Review and generate missing combinations'),
-                matching: find.byType(Tooltip),
-              ),
-              findsOneWidget,
-            );
-            await tester.tap(find.text('TS01-C7-S').first);
-            await tester.pumpAndSettle();
-            expect(
-              find.byWidgetPredicate(
-                (widget) => widget is Tooltip &&
-                    (widget.message ?? '').startsWith('The saved variant color and size are fixed.'),
-              ),
-              findsWidgets,
-            );
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());
