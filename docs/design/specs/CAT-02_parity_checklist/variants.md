@@ -51,3 +51,15 @@
 | Shared variants table edit-cell callback for color rename | ☑ | ☐ |
 | Actual variants body migrated to SalesUnitsTable with fixed identity column | ☑ | ☐ |
 | Stable toolbar control slots and add-failure feedback | ☑ | ☐ |
+
+## P1 / D2 implementation checkpoint
+
+| Verified checkpoint | Implemented | Tested |
+|---|:---:|:---:|
+| Actual variants body uses the shared `SalesUnitsTable` adapter and fixed identity column | ☑ | ☐ |
+| Saved and draft variants are represented by typed row keys; draft selection survives tab changes | ☑ | ☑ (foundation/controller tests) |
+| Add-selected-variant action remains in the variants action slot and reports failure | ☑ | ☐ |
+| Saved product-color rename is permitted with confirmation/warning; SKU, barcode, prices and IDs are not regenerated | ☑ | ☑ (Cubit behavior; confirmation UI test pending) |
+| Replacing a color with another color remains draft-only through `updateColor` | ☑ | ☑ (draft Cubit test) |
+
+The old saved-color replacement action from section 8 is cancelled by amended D2 and must not be reintroduced. Remaining legacy parity rows above are not marked tested until their owner-specific regression tests run.
