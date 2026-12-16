@@ -103,7 +103,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     final canManageCatalog = widget.scope.canManage && !widget.scope.readOnly;
     final sortOptions = ProductSalesUnitsToolbarSupport.sortOptions(viewState.activeTab, canViewCosts);
     // D1/D9: one fixed table mode; matrix/cards/grid remain unavailable.
-    const modes = <AppViewMode>[AppViewMode.table];
+    final modes = <AppViewMode>[AppViewMode.table];
     const selectedMode = AppViewMode.table;
     final canSelect = switch (viewState.activeTab) {
       SalesUnitsTab.variants || SalesUnitsTab.barcode => canManageCatalog,
