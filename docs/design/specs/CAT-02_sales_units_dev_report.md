@@ -287,3 +287,13 @@ All four data-tab bodies now use the same `SalesUnitsTable` host when the shared
 - D3: تحديد نطاق uniqueness للباركود المصنعي وقواعد التطبيع والتاريخ قبل أي قيد قاعدة بيانات؛ خارج هذا الفرع.
 - D8: تأكيد توصية فصل الحفظ الفوري للسعر؛ لا تغيير backend ضمن هذا PR.
 - لا backend أو migration أو Supabase تغيير في P23.
+
+
+## P23 regression evidence update
+
+- `product_pricing_overview_cost_columns_test.dart` now exercises the shared table with an explicit view/table controller. It checks cost columns for permitted users, absence for users without cost permission, selected-list currency/validity/future-price columns, and draft visibility/save-first disabled state. Responsive priority fix is in commit `7bebf62ac2e0402221b9258a9c8d19ce71f6b232`.
+- `product_colors_cubit_test.dart` now explicitly checks a duplicate after both trim and case-fold (`' rEd '`) in addition to the empty-name and ordinary duplicate cases.
+- `variants_responsive_test.dart` now creates a draft combination from a new preview color/size and verifies the draft identity row in the actual variants SalesUnitsTable.
+- `barcodes_block_content_view_test.dart` now includes a temporary barcode variant and verifies that the draft SKU appears in the actual barcode SalesUnitsTable.
+- CI run `49725001120` (#11364) on head `4e5ee240a2e29835b67bbd6febe7f3a00d02a1eb` passed Analyze, shards 0–4 and CI gate. The previous run `49723969388` failed only because the new variants test used a broad text finder that matched three distinct labels; the assertion was narrowed to the exact identity cell and the subsequent full run passed.
+- Remaining unverified UI behavior: saved-color confirmation/warning dialog and homogeneous bulk rename; end-to-end desktop preview/rowEdit/bulkEdit and mobile-sheet behavior across all four tabs; remaining legacy barcode/variant/quantity operations listed in the parity checklists. Do not claim these as tested until dedicated tests and CI pass.
