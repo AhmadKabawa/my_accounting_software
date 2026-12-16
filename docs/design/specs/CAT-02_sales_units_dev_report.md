@@ -4,8 +4,8 @@
 
 - Target branch: `integration/pricing-ui-cat02-sales-units`.
 - Foundation branch: `cat02/p1-foundation`.
-- The supplied `CAT-02_استكمال_الفحص_الناقص.md` was read in full (299 lines). It is explicitly an engineering inspection supplement, not an implementation specification or decision log.
-- The referenced original report `docs/design/specs/CAT-02_sales_units_dev_report.md` was not present on the target branch at inspection time. Therefore this document records the supplied inspection supplement and the explicit decisions in the current owner prompt. It does not invent the unavailable wording of D1, D3–D8 or P1–P12.
+- The owner supplied the complete CAT-02 development report (D1–D8, P1–P12, sections 6, 7 and 11) and the 299-line engineering inspection supplement. Both were read in full.
+- The development report is the decision authority. The inspection supplement is Appendix A only: it records code observations and possible conflicts, not new decisions.
 - `CAT-02_product_details.md` is not used as a decision authority. Existing code and tests may be read only to inventory current behavior.
 
 ## Owner decisions carried into this foundation
@@ -41,12 +41,6 @@ The complete owner-supplied development report (D1–D8, P1–P12, sections 6, 7
 
 Stage 1 acceptance in the source report is P1, P3, P5, P6, P11 and `SalesUnitsRowKey`. This PR also implements the owner-requested shared-table integration, Core disabled-selection track, price/barcode primary-action adapters and D9 draft visibility. Later-stage pricing-list, rules, matrix, and combinations work is not silently claimed as complete.
 
-
-- D2 (amended): saved product-color names may be renamed. This affects display and print only; saved SKU, barcode, prices, IDs, protection state, size and unit remain unchanged. The former saved-color replacement section is cancelled. Replacing a color with another color remains draft-only through `updateColor`.
-- D9 (new): exactly one `SalesUnitsTable` is the table host for all four data tabs. Rows include saved variants and drafts. Only column definitions, cell values, tab filters and tab operations vary. Selection and identity are fixed structural columns. Header and row geometry remain stable while loading.
-- Cross-tab state to retain: selection, search, color/size/status filters, vertical scroll position and side-panel state.
-- Unsaved drafts remain in all tabs. Draft price and quantity cells are disabled with the save-first reason.
-- Other D1/D3–D8 decisions are not restated because the referenced decision report was not present in the supplied attachment or target-branch path. The current task's explicit requirements are implemented without guessing those missing details.
 
 ## Inspection notes (Appendix A)
 
