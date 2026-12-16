@@ -59,7 +59,7 @@ void main() {
     expect(find.byType(AppFormDialog), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.textContaining('1 variants will be updated'), findsOneWidget);
+    expect(find.textContaining('1 variants will be updated in Retail'), findsOneWidget);
   });
 
   testWidgets('cost editor owns both form fields in the shared form shell', (tester) async {

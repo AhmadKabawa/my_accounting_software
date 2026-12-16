@@ -16,11 +16,11 @@
 | At most one active internal barcode per variant | Existing barcode domain validation | ☐ | ☐ |
 | Promote internal barcode to primary; retain factory/internal source | Barcode row operation | ☐ | ☐ |
 | Clear/retire primary while retaining history rules | Barcode row operation | ☐ | ☐ |
-| Distinguish primary vs secondary barcodes | Barcode identity/details cell | ☐ | ☐ |
+| Distinguish primary vs secondary barcodes | Barcode identity/details cell | ☑ | ☐ |
 | Barcode matrix cell edits and long-value display | Barcode matrix extension slot | ☐ | ☐ |
 | Print labels; choose fields/layout/copies | Barcode secondary tools + existing print dialog | ☐ | ☐ |
 | Unsupported print and print-failure feedback | Barcode status slot | ☐ | ☐ |
-| Bulk generate internal barcodes for eligible selected variants | Shared bulk-edit slot; typed saved/draft keys | ☐ | ☐ |
+| Bulk generate internal barcodes for eligible selected variants | Shared bulk action bar; typed saved/draft keys | ☑ | ☐ |
 | Preserve existing primary barcode during bulk generation | Barcode bulk operation | ☐ | ☐ |
 | Draft rows included in selection; persisted-only actions explain skips | Shared selection and operation result | ☐ | ☐ |
 | Draft variant preview rows remain visible | Shared rows + barcode column spec | ☐ | ☐ |
@@ -50,10 +50,21 @@
 
 | Verified checkpoint | Implemented | Tested |
 |---|:---:|:---:|
-| Barcode variants body uses the shared `SalesUnitsTable` adapter with compact identity/details rows | ☑ | ☐ |
-| Shared identity column, saved/draft row keys and shared selection controller are used | ☑ | ☑ (foundation/controller tests; adapter widget test pending) |
+| Barcode variants body uses the shared `SalesUnitsTable` adapter with compact identity/details rows | ☑ | ☑ (widget test with saved and draft barcode variants) |
+| Shared identity column and saved/draft row keys are used | ☑ | ☑ (barcode widget test with saved and draft rows) |
 | Existing barcode row editor is hosted in the shared side panel | ☑ | ☐ |
 | Barcode primary action is wired to the existing generate-internal-for-missing-primary operation | ☑ | ☐ |
 | Persisted-only bulk operations parse saved keys; drafts are counted/skipped with a reason | ☑ | ☑ (bulk result and typed-key unit coverage) |
 
 Factory/internal source distinction, duplicate preflight, local duplicate validation, promotion/retirement, scan focus/queue, print labels and failure states remain parity requirements. No uniqueness/RPC change is included in P1.
+
+
+## P2 implementation checkpoint
+
+| P2 behavior | Implemented | Tested |
+|---|:---:|:---:|
+| Factory and internal barcode values are displayed as separately labeled values in the variants table | ☑ | ☑ (barcode table widget test) |
+| Bulk internal-barcode generation preserves existing primary barcodes and reports ineligible selections | ☑ | ☑ (ProductBarcodesSection generation tests) |
+| Bulk barcode deactivation retains history and reports selected variants without active entries as skipped | ☑ | ☐ |
+| Factory barcode duplicates are preflighted and the local/server owner SKU is shown when resolvable | ☑ | ☑ (duplicate owner and lookup-failure tests) |
+| Database-level factory uniqueness is deferred; rollout procedure is documented in report §10 only | ☑ | ☐ |

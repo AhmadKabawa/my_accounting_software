@@ -11,6 +11,7 @@ class AppTab {
     required this.child,
     this.count,
     this.dirty = false,
+    this.statusLabel,
   });
 
   final AppKey label;
@@ -20,6 +21,7 @@ class AppTab {
   /// Shows a small marker (and a screen-reader label) on a tab whose content
   /// has unsaved changes. The state is owned by the screen, not by the tabs.
   final bool dirty;
+  final AppKey? statusLabel;
 }
 
 /// Scrollable, keyboard-accessible tabs. Children stay mounted when inactive.
@@ -151,6 +153,14 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
                     if (tab.dirty) ...[
                       SizedBox(width: context.ui.spacing.xs),
                       const _AppTabDirtyDot(),
+                    ],
+                    if (tab.statusLabel case final statusLabel?) ...[
+                      SizedBox(width: context.ui.spacing.xs),
+                      AppText(
+                        statusLabel,
+                        type: AppTextType.labelSmall,
+                        color: context.ui.theme.colors.onSurfaceVariant,
+                      ),
                     ],
                     if (tab.count case final count?) ...[
                       SizedBox(width: context.ui.spacing.xs),

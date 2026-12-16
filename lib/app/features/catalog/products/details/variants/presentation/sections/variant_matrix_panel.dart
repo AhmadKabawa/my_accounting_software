@@ -11,6 +11,10 @@ import '../../domain/variant_unit_record.dart';
 import '../localization/variants_keys.dart';
 import 'variant_matrix_unit_picker.dart';
 import '../logic/variant_matrix_suggestions.dart';
+import '../logic/variant_combination_calculator.dart';
+
+
+part 'variant_matrix_panel_state.part.dart';
 
 class VariantMatrixPanel extends StatefulWidget {
   const VariantMatrixPanel({
@@ -24,6 +28,7 @@ class VariantMatrixPanel extends StatefulWidget {
     required this.selectedUnitId,
     required this.enabled,
     this.requiresVariantOptionValues = false,
+    this.actionLabelKey = ProductVariantsKeys.generateVariants,
     required this.onUnitChanged,
     required this.onSelectionChanged,
     this.onPreflightSelection,
@@ -38,6 +43,7 @@ class VariantMatrixPanel extends StatefulWidget {
   final int? selectedUnitId;
   final bool enabled;
   final bool requiresVariantOptionValues;
+  final AppKey actionLabelKey;
   final ValueChanged<int?> onUnitChanged;
   final ValueChanged<List<({String? colorKey, int? sizeId, String sku})>>
       onSelectionChanged;
@@ -47,201 +53,3 @@ class VariantMatrixPanel extends StatefulWidget {
   @override
   State<VariantMatrixPanel> createState() => _VariantMatrixPanelState();
 }
-
-class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
-  static const _maxCombinations = 200;
-
-  Future<void> _openGenerator() async {
-    final selectedColors = widget.colors.map((color) => color.key).toSet();
-    final selectedSizes = widget.sizes.map((size) => size.id).toSet();
-    var selectedUnitId = widget.selectedUnitId;
-    ProductVariantsKeys? localError;
-
-    await showAppFormDialog<bool>(
-      context,
-      (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          final suggestions = VariantMatrixSuggestions.build(
-            productId: widget.productId,
-            modelCode: widget.modelCode,
-            colorOptions: widget.colors,
-            sizes: widget.sizes,
-            rows: widget.rows,
-            selectedColorKeys: selectedColors,
-            selectedSizes: selectedSizes,
-          );
-          final overLimit = suggestions.length > _maxCombinations;
-          final canGenerate = suggestions.isNotEmpty && !overLimit;
-          return AppFormDialog(
-            titleKey: ProductVariantsKeys.generateVariantsTitle,
-            subtitleKey: ProductVariantsKeys.generateVariantsDescription,
-            saveLabelKey: ProductVariantsKeys.generateVariants,
-            cancelLabelKey: ProductVariantsKeys.cancelGeneration,
-            isEditing: false,
-            dirty: false,
-            requireDirtyToSave: false,
-            saveEnabled: canGenerate,
-            onSave: () async {
-              final selection = [
-                for (final suggestion in suggestions)
-                  (
-                    colorKey: suggestion.color?.key,
-                    sizeId: suggestion.size?.id,
-                    sku: suggestion.existing?.isSkuManual == true
-                        ? suggestion.existing!.sku
-                        : '',
-                  ),
-              ];
-              final preflight = widget.onPreflightSelection;
-              if (preflight != null) {
-                final accepted = await preflight(selection);
-                if (!accepted) {
-                  setDialogState(() {
-                    localError = ProductVariantsKeys.skuPreflightFailed;
-                  });
-                  return;
-                }
-              } else {
-                widget.onSelectionChanged(selection);
-              }
-              widget.onUnitChanged(selectedUnitId);
-              Navigator.of(dialogContext).pop(true);
-            },
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (localError != null) ...[
-                  InlineBanner(
-                    messageKey: localError!,
-                    variant: InlineBannerVariant.error,
-                  ),
-                  SizedBox(height: context.ui.spacing.xs),
-                ],
-                AppText(
-                  ProductVariantsKeys.selectedColors,
-                  type: AppTextType.labelMedium,
-                ),
-                SizedBox(height: context.ui.spacing.xs),
-                if (widget.colors.isEmpty)
-                  const AppText(ProductVariantsKeys.noColors)
-                else
-                  AppChipSelect<String>(
-                    options: [
-                      for (final color in widget.colors)
-                        AppChipOption(value: color.key, label: color.name),
-                    ],
-                    selected: selectedColors,
-                    onChanged: (value) => setDialogState(() {
-                      selectedColors
-                        ..clear()
-                        ..addAll(value);
-                    }),
-                  ),
-                SizedBox(height: context.ui.spacing.md),
-                AppText(
-                  ProductVariantsKeys.selectedSizes,
-                  type: AppTextType.labelMedium,
-                ),
-                SizedBox(height: context.ui.spacing.xs),
-                if (widget.sizes.isEmpty)
-                  const AppText(ProductVariantsKeys.noSizes)
-                else
-                  AppChipSelect<int>(
-                    options: [
-                      for (final size in widget.sizes)
-                        AppChipOption(value: size.id, label: size.name),
-                    ],
-                    selected: selectedSizes,
-                    onChanged: (value) => setDialogState(() {
-                      selectedSizes
-                        ..clear()
-                        ..addAll(value);
-                    }),
-                  ),
-                SizedBox(height: context.ui.spacing.md),
-                VariantMatrixUnitPicker(
-                  units: widget.units,
-                  selectedUnitId: selectedUnitId,
-                  enabled: widget.enabled,
-                  onChanged: (value) =>
-                      setDialogState(() => selectedUnitId = value),
-                ),
-                SizedBox(height: context.ui.spacing.md),
-                AppText.raw(
-                  '${ProductVariantsKeys.generationCount.tr(context: context)}: ${suggestions.length} / $_maxCombinations',
-                  type: AppTextType.labelMedium,
-                ),
-                if (overLimit) ...[
-                  SizedBox(height: context.ui.spacing.xs),
-                  const InlineBanner(
-                    messageKey: ProductVariantsKeys.generationLimitReached,
-                    variant: InlineBannerVariant.error,
-                  ),
-                ],
-                if (suggestions.isEmpty) ...[
-                  SizedBox(height: context.ui.spacing.xs),
-                  const AppText(ProductVariantsKeys.noSelectedCombinations),
-                ],
-                if (suggestions.isNotEmpty) ...[
-                  SizedBox(height: context.ui.spacing.sm),
-                  AppText(
-                    ProductVariantsKeys.skuPreview,
-                    type: AppTextType.labelMedium,
-                  ),
-                  SizedBox(height: context.ui.spacing.xs),
-                  for (final suggestion in suggestions.take(12))
-                    Padding(
-                      padding: EdgeInsets.only(bottom: context.ui.spacing.xs),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppText.raw(
-                            '${suggestion.color?.name ?? ProductVariantsKeys.noColor.tr(context: context)} / ${suggestion.size?.name ?? ProductVariantsKeys.noSize.tr(context: context)} — ${suggestion.sku}',
-                            type: AppTextType.bodySmall,
-                          ),
-                          AppText.raw(
-                            suggestion.status.tr(context: context),
-                            type: AppTextType.bodySmall,
-                            color: context.ui.theme.colors.onSurfaceVariant,
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (suggestions.length > 12)
-                    AppText.raw(
-                      '+${suggestions.length - 12}',
-                      type: AppTextType.bodySmall,
-                      color: context.ui.theme.colors.onSurfaceVariant,
-                    ),
-                ],
-              ],
-            ),
-          );
-        },
-      ),
-      sheetOnTablet: true,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.requiresVariantOptionValues) {
-      return const InlineBanner(
-        messageKey: ProductVariantsKeys.requiredOptionValuesUnsupported,
-        variant: InlineBannerVariant.error,
-      );
-    }
-    if (!widget.enabled) {
-      return const AppText(ProductVariantsKeys.matrixReadOnly);
-    }
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: AppButton(
-        ProductVariantsKeys.generateVariants,
-        onPressed: _openGenerator,
-        variant: AppButtonVariant.primary,
-      ),
-    );
-  }
-}
-

@@ -52,15 +52,19 @@ extension _OverviewTableParts on _OverviewState {
       String? titleText,
       required Widget Function(BuildContext, SalesUnitsTableRow<Object>) builder,
       double width = SalesUnitsColumnWidths.standard,
+      DataTableColumnPriority priority = DataTableColumnPriority.secondary,
       SalesUnitsControlState Function(SalesUnitsTableRow<Object>)? stateForRow,
+      Widget Function(BuildContext, SalesUnitsTableRow<Object>)? editBuilder,
     }) => SalesUnitsColumn(
       id: id,
       titleKey: titleKey,
       titleText: titleText,
       width: width,
+      priority: priority,
       controlStateForRow: stateForRow ??
           (_) => const SalesUnitsControlState.enabled(),
       displayCellBuilder: builder,
+      editCellBuilder: editBuilder,
     );
 
     return SalesUnitsColumnSet<SalesUnitsTableRow<Object>>(
@@ -106,16 +110,108 @@ extension _OverviewTableParts on _OverviewState {
                     ? _priceCell(context, list, data.variantId)
                     : _ltr(ProductPricingKeys.notAvailable.tr(context: context));
               },
-              stateForRow: (row) => row.isDraft
-                  ? const SalesUnitsControlState.disabled(
-                      SalesUnitsKeys.bulkSkipDraftRequiresSave,
-                    )
-                  : const SalesUnitsControlState.enabled(),
+              stateForRow: (row) {
+                if (row.isDraft) {
+                  return const SalesUnitsControlState.disabled(
+                    SalesUnitsKeys.bulkSkipDraftRequiresSave,
+                  );
+                }
+                if (!widget.canManage) {
+                  return const SalesUnitsControlState.disabled(ProductPricingKeys.noPermission);
+                }
+                if (state.showBaseCurrencyPrices) {
+                  return const SalesUnitsControlState.disabled(ProductPricingKeys.baseCurrencyReadOnly);
+                }
+                return const SalesUnitsControlState.enabled();
+              },
+              editBuilder: (context, row) {
+                final data = row.data;
+                if (data is! ProductVariantPricing) {
+                  return const AppText(ProductPricingKeys.unsavedProduct);
+                }
+                final listRows = state.pricesByPriceList[list.id] ?? const <ProductVariantPricing>[];
+                final currency = state.currenciesById[list.currencyId];
+                return AppButton(
+                  ProductPricingKeys.enterPrice,
+                  variant: AppButtonVariant.text,
+                  onPressed: state.saving
+                      ? null
+                      : () => ProductPricingDialogs.editPrice(
+                            context,
+                            [data.variantId],
+                            listRows,
+                            list,
+                            currency?.decimalPlaces,
+                            currency?.roundingMethod,
+                            currency?.roundingIncrement,
+                            state.exchangeRate,
+                            state.exchangeRateIsPriceToBase,
+                          ),
+                );
+              },
             ),
-        if (widget.canViewCosts && _view == 'price') ...[
+        if (_view == 'price' && widget.salesUnitsQuery?.priceListId != null) ...[
+          textColumn(
+            id: 'effectiveCurrency',
+            titleKey: ProductPricingKeys.effectiveCurrency,
+            priority: DataTableColumnPriority.primary,
+            builder: (context, row) {
+              final data = row.data;
+              if (data is! ProductVariantPricing) {
+                return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
+              }
+              final currencyId = data.effectiveCurrencyId ?? displayedLists.firstOrNull?.currencyId;
+              return currencyId == null
+                  ? _ltr(ProductPricingKeys.notAvailable.tr(context: context))
+                  : _ltr(state.currenciesById[currencyId]?.code ?? currencyId.toString());
+            },
+          ),
+          textColumn(
+            id: 'validFrom',
+            titleKey: ProductPricingKeys.validFrom,
+            priority: DataTableColumnPriority.primary,
+            builder: (context, row) {
+              final data = row.data;
+              final value = data is ProductVariantPricing ? data.manualValidFrom : null;
+              return _ltr(value == null || value.isEmpty
+                  ? ProductPricingKeys.notAvailable.tr(context: context)
+                  : value.split('T').first);
+            },
+          ),
+          textColumn(
+            id: 'validTo',
+            titleKey: ProductPricingKeys.validTo,
+            priority: DataTableColumnPriority.primary,
+            width: SalesUnitsColumnWidths.compact,
+            builder: (context, row) {
+              final data = row.data;
+              final value = data is ProductVariantPricing ? data.manualValidTo : null;
+              return _ltr(value == null || value.isEmpty
+                  ? ProductPricingKeys.notAvailable.tr(context: context)
+                  : value.split('T').first);
+            },
+          ),
+          textColumn(
+            id: 'hasFuturePrice',
+            titleKey: ProductPricingKeys.hasFuturePrice,
+            priority: DataTableColumnPriority.primary,
+            builder: (context, row) {
+              final data = row.data;
+              final hasFuture = data is ProductVariantPricing && data.hasFuturePrice;
+              return AppBadge(
+                label: hasFuture ? ProductPricingKeys.scheduled : ProductPricingKeys.noFuturePrice,
+                tone: hasFuture ? AppBadgeTone.warning : AppBadgeTone.neutral,
+                size: AppBadgeSize.small,
+              );
+            },
+          ),
+        ],
+        if (widget.canViewCosts && _view == 'price' &&
+            widget.salesUnitsQuery?.priceListId != null) ...[
           textColumn(
             id: 'averageCost',
             titleKey: ProductPricingKeys.averageCost,
+            priority: DataTableColumnPriority.primary,
             builder: (context, row) => _ltr(
               row.averageCost ?? ProductPricingKeys.notAvailable.tr(context: context),
             ),
@@ -126,6 +222,7 @@ extension _OverviewTableParts on _OverviewState {
           textColumn(
             id: 'lastPurchaseCost',
             titleKey: ProductPricingKeys.lastPurchaseCost,
+            priority: DataTableColumnPriority.primary,
             builder: (context, row) => _ltr(
               row.lastPurchaseCost ?? ProductPricingKeys.notAvailable.tr(context: context),
             ),
@@ -136,6 +233,7 @@ extension _OverviewTableParts on _OverviewState {
           textColumn(
             id: 'margin',
             titleKey: ProductPricingKeys.margin,
+            priority: DataTableColumnPriority.primary,
             builder: (context, row) {
               final data = row.data;
               if (data is! ProductVariantPricing) {

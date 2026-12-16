@@ -19,6 +19,7 @@ abstract final class PricingRuleEditorFactory {
     required int productId,
     required List<ProductPricingPriceList> priceLists,
     required List<String> targetTypes,
+    bool applyToProduct = false,
   }) {
     final values = <String, String>{
       'name': duplicate
@@ -33,10 +34,12 @@ abstract final class PricingRuleEditorFactory {
         'targetNames_$type': '',
     };
     for (final type in targetTypes) {
-      final targets = rule?.targets.where((target) => target.targetType == type).toList() ??
-          (type == 'product'
-              ? [PricingRuleTarget(targetType: type, targetId: productId, targetName: '')]
-              : <PricingRuleTarget>[]);
+      final targets = applyToProduct && type == 'product'
+          ? [PricingRuleTarget(targetType: type, targetId: productId, targetName: '')]
+          : rule?.targets.where((target) => target.targetType == type).toList() ??
+              (type == 'product'
+                  ? [PricingRuleTarget(targetType: type, targetId: productId, targetName: '')]
+                  : <PricingRuleTarget>[]);
       values['targetIds_$type'] = targets.map((target) => target.targetId).join(',');
       values['targetNames_$type'] = targets.map((target) => target.targetName).join(',');
     }

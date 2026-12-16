@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_matrix_section.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -24,6 +25,7 @@ void main() {
     final buttons = tester.widgetList<AppButton>(find.byType(AppButton));
     expect(buttons, hasLength(2));
     expect(buttons.every((button) => button.onPressed == null), isTrue);
+    expect(find.byTooltip(ProductPricingKeys.matrixDisabled.en), findsNWidgets(2));
     expect(find.byType(AppMatrixEditor), findsNothing);
     expect(tester.takeException(), isNull);
   });

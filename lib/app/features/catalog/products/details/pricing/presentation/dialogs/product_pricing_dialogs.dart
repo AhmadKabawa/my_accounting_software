@@ -89,19 +89,31 @@ class ProductPricingDialogs {
   static Future<void> clearAutomatic(
     BuildContext context,
     List<int> ids,
-    List<ProductVariantPricing> variants,
-  ) async {
-    final scheduled = variants.any((item) => ids.contains(item.variantId) && item.hasFuturePrice);
+    List<ProductVariantPricing> variants, {
+    ProductPricingPriceList? list,
+  }) async {
+    final affectedIds = variants
+        .where((item) => ids.contains(item.variantId) && item.manualPrice != null)
+        .map((item) => item.variantId)
+        .toList(growable: false);
+    if (affectedIds.isEmpty) return;
+    final scheduled = variants.any((item) => affectedIds.contains(item.variantId) && item.hasFuturePrice);
     final confirmed = await showConfirmDialog(
       context,
       titleKey: ProductPricingKeys.clearAutomatic,
-      messageKey: scheduled
-          ? ProductPricingKeys.scheduledWarning
-          : ProductPricingKeys.clearAutomatic,
+      messageKey: ProductPricingKeys.clearAutomaticImpact,
+      messageArgs: {
+        'count': affectedIds.length.toString(),
+        'list': list?.name ?? context.read<ProductPricingCubit>().state.selectedPriceList?.name ?? '',
+      },
+      impactKeys: scheduled ? const [ProductPricingKeys.scheduledWarning] : const [],
       severity: ConfirmDialogSeverity.warning,
     );
     if (confirmed && context.mounted) {
-      await context.read<ProductPricingCubit>().clearAutomatic(ids);
+      await context.read<ProductPricingCubit>().clearAutomatic(
+        affectedIds,
+        priceListId: list?.id,
+      );
     }
   }
 }
@@ -180,6 +192,7 @@ class _ProductPriceFormState extends State<_ProductPriceForm> {
             context: context,
             namedArgs: {
               'count': widget.variants.length.toString(),
+              'list': widget.list.name,
               'manual': widget.variants.where((row) => row.manualPrice != null).length.toString(),
               'scheduled': widget.scheduledCount.toString(),
             },

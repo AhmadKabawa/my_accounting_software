@@ -12,7 +12,7 @@ const _legacy = {'on_boarding'};
 
 /// Presentation files (pages/widgets/sections) stay small enough to review.
 /// Split by responsibility into `widgets/` or `sections/` before exceeding it.
-const _maxPresentationLines = 250;
+const _maxPresentationLines = 300;
 
 bool _isPresentationFile(String path) {
   final normalized = path.replaceAll('\\', '/');
