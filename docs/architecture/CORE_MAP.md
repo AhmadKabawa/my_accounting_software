@@ -48,9 +48,13 @@
 ### Scan service
 - `ScanService` (`platform/scan/scan_service.dart`) is the platform-independent scan port. It is justified by the shared capability named in PLATFORM_STRATEGY P2 and the first actual consumer in CAT-02 under P7; sales/purchase invoices are the planned second consumer. v1 currently supports keyboard-wedge input; `KeyboardOnlyScanService` reports camera unavailable. Features depend on the port and `AppScanInput`, never adapter classes. Camera permission and capture UI belong to a future platform adapter.
 
-### Print service
-- `PrintService` (`platform/print/print.dart`) is the platform-neutral print contract: `PrintableDocument`, `PrintJob`, `PrintCapabilities`, `PrintResult`, and format negotiation. `renderers/label_sheet_html.dart` is a generic escaped HTML label-sheet renderer; it knows no catalogue concepts. `adapters/web_print_service.dart` dispatches HTML to the browser print dialog; `unsupported_print_service.dart` is the fallback. `print_di.dart` registers the service from `initCoreDI()`. No PDF, Android, Windows, thermal-printer, or physical-printer adapter is implemented.
-- `test/core/platform/print/` covers format negotiation, print jobs, HTML escaping/page layout, and the shared service contract; `test/architecture/print_boundaries_test.dart` prevents Features from importing concrete adapters. These tests are written; runtime status depends on the latest CI run. The browser iframe/print dialog has not been manually verified.
+### Print pipeline
+- `platform/print/label/` defines immutable `LabelElement`, `LabelSpec`, `LabelBatch` and the single `BarcodeSymbology` adapter. `LabelLimits` is the only copy/total limit source.
+- `device/` defines `MediaSpec`, media presets and `PrinterProfile`; `application/PrintLabelsUseCase` validates, selects an encoder, encodes, then dispatches through a transport. `PrinterProfileResolver` selects configured serial ESC/POS or browser HTML without a printer-selection UI.
+- `encoding/html/HtmlLabelEncoder` produces escaped HTML for roll media and A4 sheets. `encoding/escpos/` renders vertical labels through Flutter text/SVG rasterization and packs ESC/POS GS v 0 bitmaps. ESC/POS intentionally rejects gap and black-mark media; a future TSPL encoder can add gap alignment behind the same `LabelEncoder` interface.
+- `transport/` contains the browser iframe transport (shared with legacy `WebPrintService`) and configured serial transport. Serial uses `PRINT_SERIAL_PORT` and `PRINT_SERIAL_BAUD` build-time values; Web selects a false-availability stub.
+- Legacy `PrintService`, `PrintJob`, `PrintableDocument` and `WebPrintService` remain registered and operational during the barcode/pricing feature migration. The old label-sheet renderer now uses the shared HTML escape function.
+- `test/core/platform/print/` covers label contracts, HTML escaping/layout, raster packing, ESC/POS framing, use-case outcomes and renderer output. CI status is recorded in `docs/reports/PRINT_CORE_REPORT.md`. A physical SENOR GTP-290B3 and Arabic print shaping on paper have not been verified.
 
 ### Dependency Injection
 - `sl` هو `GetIt.instance` (`di/service_locator.dart`).
