@@ -706,6 +706,59 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     );
   }
 
+  SalesUnitsBulkOperationResult setUnitRows(
+    Set<String> rowKeys,
+    int unitId,
+  ) {
+    final skipped = <AppKey, int>{};
+    final next = [...state.rows];
+    var executed = 0;
+    for (final rawKey in rowKeys) {
+      final parsed = SalesUnitsRowKey.tryParse(rawKey);
+      if (parsed == null) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipInvalidKey,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      final index = next.indexWhere((row) => row.key == parsed.value);
+      if (index < 0) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipMissingRow,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      final row = next[index];
+      if (row.unitId == unitId) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipAlreadyInState,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      if (row.isProtected && _findBaseline(row.key)?.unitId != null) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipProtected,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      next[index] = row.copyWith(unitId: unitId, clearUnitId: false);
+      executed++;
+    }
+    if (executed > 0) _mutate(next);
+    return SalesUnitsBulkOperationResult(
+      executedCount: executed,
+      skippedByReason: Map.unmodifiable(skipped),
+    );
+  }
+
   SalesUnitsBulkOperationResult regenerateAutomaticIdentifiers(
     Set<String> rowKeys,
   ) {
