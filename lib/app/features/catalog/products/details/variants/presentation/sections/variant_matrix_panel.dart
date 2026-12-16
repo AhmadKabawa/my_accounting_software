@@ -11,6 +11,7 @@ import '../../domain/variant_unit_record.dart';
 import '../localization/variants_keys.dart';
 import 'variant_matrix_unit_picker.dart';
 import '../logic/variant_matrix_suggestions.dart';
+import '../logic/variant_combination_calculator.dart';
 
 class VariantMatrixPanel extends StatefulWidget {
   const VariantMatrixPanel({
@@ -61,6 +62,20 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
       context,
       (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
+          final combinationSummary = VariantCombinationCalculator.calculate(
+            colors: widget.colors
+                .where((color) => selectedColors.contains(color.key))
+                .toList(growable: false),
+            sizes: widget.sizes
+                .where((size) => selectedSizes.contains(size.id))
+                .toList(growable: false),
+            rows: widget.rows,
+            limit: _maxCombinations,
+          );
+          final eligiblePairs = {
+            for (final candidate in combinationSummary.candidates)
+              '${candidate.color?.key ?? 'null'}:${candidate.size?.id ?? 'null'}',
+          };
           final suggestions = VariantMatrixSuggestions.build(
             productId: widget.productId,
             modelCode: widget.modelCode,
@@ -69,8 +84,11 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
             rows: widget.rows,
             selectedColorKeys: selectedColors,
             selectedSizes: selectedSizes,
-          );
-          final overLimit = suggestions.length > _maxCombinations;
+          ).where((suggestion) =>
+              eligiblePairs.contains(
+                '${suggestion.color?.key ?? 'null'}:${suggestion.size?.id ?? 'null'}',
+              )).toList(growable: false);
+          final overLimit = combinationSummary.exceedsLimit;
           final canGenerate = suggestions.isNotEmpty && !overLimit;
           return AppFormDialog(
             titleKey: ProductVariantsKeys.generateVariantsTitle,
