@@ -33,6 +33,7 @@ void main() {
       quantityOnHand: '0',
       hasFuturePrice: true,
       manualValidFrom: '2026-01-01',
+      manualValidTo: '2026-12-31',
       effectiveCurrencyId: 1,
       effectivePrice: '100',
       priceSource: 'MANUAL',
@@ -122,6 +123,8 @@ void main() {
     expect(find.text('هامش الربح'), findsOneWidget);
     expect(find.text('عملة السعر'), findsOneWidget);
     expect(find.text('ساري من'), findsOneWidget);
+    expect(find.text('ساري حتى'), findsOneWidget);
+    expect(find.text('2026-12-31'), findsOneWidget);
     expect(find.text('سعر مستقبلي'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
