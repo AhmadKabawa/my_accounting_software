@@ -2,7 +2,7 @@ import 'package:barcode/barcode.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
 enum PriceCardSize { mm50x30, mm70x50 }
-enum PriceCardLayout { thermalPage, a4Grid }
+enum PriceCardLayout { thermalPage, a4Grid, roll }
 
 const _barcodeSvgWidth = 360.0;
 const _barcodeSvgHeight = 110.0;
@@ -91,7 +91,7 @@ final class PricingPriceCardsDocument implements PrintableDocument {
   double get _height => batch.size == PriceCardSize.mm50x30 ? 30.0 : 50.0;
 
   @override
-  PaperSpec get paper => batch.layout == PriceCardLayout.thermalPage
+  PaperSpec get paper => batch.layout != PriceCardLayout.a4Grid
       ? PaperSpec.custom(widthMm: _width, heightMm: _height)
       : const PaperSpec.a4();
 

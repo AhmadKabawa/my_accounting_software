@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_cards_document.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_card_label_spec.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_price_cards_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
@@ -16,14 +17,16 @@ final class PricingPriceCardsPrintAction {
   const PricingPriceCardsPrintAction._();
 
   static bool get isSupported =>
-      sl.isRegistered<PrintService>() && sl<PrintService>().capabilities.isSupported;
+      (sl.isRegistered<BrowserPrintTransport>() &&
+          sl<BrowserPrintTransport>().isAvailable) ||
+      (sl.isRegistered<SerialPrintTransport>() &&
+          sl<SerialPrintTransport>().isAvailable);
 
   static Future<void> show(
     BuildContext context, {
     required ProductDetailsScope scope,
     required ProductPricingState state,
   }) async {
-
     if (!isSupported) {
       MessageViewWidgets.showMessage(
         context,
@@ -64,30 +67,55 @@ final class PricingPriceCardsPrintAction {
       ),
     );
     if (request == null || !context.mounted) return;
-    final copies = request.batch.layout == PriceCardLayout.a4Grid
-        ? 1
-        : request.batch.copies;
-    final result = await sl<PrintService>().print(
-      PrintJob(
-        document: PricingPriceCardsDocument(batch: request.batch),
-        copies: copies,
+
+    final batch = request.batch;
+    final media = switch (batch.layout) {
+      PriceCardLayout.a4Grid => MediaPresets.a4Sheet,
+      PriceCardLayout.thermalPage => MediaSpec(
+          kind: MediaKind.gap,
+          widthMm: batch.size == PriceCardSize.mm50x30 ? 50 : 70,
+          heightMm: batch.size == PriceCardSize.mm50x30 ? 30 : 50,
+        ),
+      PriceCardLayout.roll => MediaSpec(
+          kind: MediaKind.continuous,
+          widthMm: batch.size == PriceCardSize.mm50x30 ? 50 : 70,
+          heightMm: batch.size == PriceCardSize.mm50x30 ? 30 : 50,
+        ),
+    };
+    final profile = batch.layout == PriceCardLayout.roll
+        ? sl<PrinterProfileResolver>().resolve(media)
+        : PrinterProfiles.browser(media);
+    final labels = batch.cards
+        .map(PricingPriceCardLabelSpec.from)
+        .toList(growable: false);
+    final result = await sl<PrintLabelsUseCase>()(
+      batch: LabelBatch(
+        labels: labels,
+        copies: batch.layout == PriceCardLayout.a4Grid ? batch.copies : batch.copies,
       ),
+      profile: profile,
     );
     if (!context.mounted) return;
     switch (result) {
-      case PrintDispatched():
+      case PrintLabelsDispatched():
         MessageViewWidgets.showMessage(
           context,
           messageKey: ProductPricingKeys.priceCardsDispatched,
           type: MessageType.success,
         );
-      case PrintUnsupported():
+      case PrintLabelsUnsupported():
         MessageViewWidgets.showMessage(
           context,
           messageKey: ProductPricingKeys.priceCardsUnsupported,
           type: MessageType.warning,
         );
-      case PrintFailed():
+      case PrintLabelsFailed():
+        MessageViewWidgets.showMessage(
+          context,
+          messageKey: ProductPricingKeys.priceCardsFailed,
+          type: MessageType.error,
+        );
+      case PrintLabelsInvalid():
         MessageViewWidgets.showMessage(
           context,
           messageKey: ProductPricingKeys.priceCardsFailed,
