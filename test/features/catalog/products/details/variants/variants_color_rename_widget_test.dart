@@ -21,6 +21,7 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_color_rename_field.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -66,7 +67,13 @@ void main() {
 
       await tester.tap(find.text(ProductVariantsKeys.bulkRenameColor.ar));
       await _pumpUi(tester);
-      await tester.enterText(find.byType(TextFormField).last, 'Midnight');
+      final renameField = find.descendant(
+        of: find.byType(ProductColorRenameField),
+        matching: find.byType(TextFormField),
+      );
+      expect(renameField, findsOneWidget);
+      await tester.enterText(renameField, 'Midnight');
+      await _pumpUi(tester);
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
       await _pumpUi(tester);
 
@@ -121,7 +128,13 @@ void main() {
     await _pumpUi(tester);
     await tester.tap(find.text(ProductVariantsKeys.bulkRenameColor.ar));
     await _pumpUi(tester);
-    await tester.enterText(find.byType(TextFormField).last, 'Midnight');
+    final renameField = find.descendant(
+      of: find.byType(ProductColorRenameField),
+      matching: find.byType(TextFormField),
+    );
+    expect(renameField, findsOneWidget);
+    await tester.enterText(renameField, 'Midnight');
+    await _pumpUi(tester);
     await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
     await _pumpUi(tester);
 
