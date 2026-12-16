@@ -139,17 +139,6 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
             SizedBox(height: context.ui.spacing.sm),
           ],
           const AppText(SalesUnitsKeys.readOnlyTabNotice),
-          SizedBox(height: context.ui.spacing.xs),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Tooltip(
-              message: SalesUnitsKeys.readOnlyTabNotice.tr(context: context),
-              child: AppButton(
-                SalesUnitsKeys.primaryActionQuantity,
-                onPressed: null,
-              ),
-            ),
-          ),
           if (pendingNewVariantCount > 0) ...[
             SizedBox(height: context.ui.spacing.xs),
             InlineBanner(
