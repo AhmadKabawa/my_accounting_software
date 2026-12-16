@@ -104,12 +104,15 @@ abstract final class VariantsBarcodeQuantityColumnSets {
             titleKey: SalesUnitsKeys.defaultColumn,
             width: SalesUnitsColumnWidths.narrow,
             controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
-            displayCellBuilder: (context, row) => AppText(
-              row.isDefault
-                  ? SalesUnitsKeys.defaultColumn
-                  : SalesUnitsKeys.notSelected,
-              type: AppTextType.bodySmall,
-            ),
+            displayCellBuilder: (context, row) => row.isDefault
+                ? const AppText(
+                    SalesUnitsKeys.defaultColumn,
+                    type: AppTextType.bodySmall,
+                  )
+                : const AppText.raw(
+                    '—',
+                    type: AppTextType.bodySmall,
+                  ),
           ),
         ],
       );
