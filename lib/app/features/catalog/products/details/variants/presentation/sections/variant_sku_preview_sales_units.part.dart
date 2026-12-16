@@ -4,14 +4,13 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
   Widget _buildWithSalesUnitsQuery(BuildContext context) {
     final controller = widget.scope.salesUnitsViewController;
     if (controller == null) {
-      return _buildForQuery(context, const SalesUnitsQuery(), null);
+      return _buildForQuery(context, const SalesUnitsQuery());
     }
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) => _buildForQuery(
         context,
         controller.state.query,
-        controller.state.viewMode,
       ),
     );
   }
@@ -19,7 +18,6 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
   Widget _buildForQuery(
     BuildContext context,
     SalesUnitsQuery query,
-    AppViewMode? sharedViewMode,
   ) => BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
     bloc: widget.cubit,
     builder: (context, state) {
