@@ -20,6 +20,9 @@ class SalesUnitsTableRow<T> {
     this.price,
     this.priceSource,
     this.cost,
+    this.averageCost,
+    this.lastPurchaseCost,
+    this.margin,
     this.isDefault = false,
   });
 
@@ -38,6 +41,9 @@ class SalesUnitsTableRow<T> {
   final String? price;
   final String? priceSource;
   final String? cost;
+  final String? averageCost;
+  final String? lastPurchaseCost;
+  final String? margin;
   final bool isDefault;
 
   bool get isDraft => key is DraftSalesUnitsRowKey;
