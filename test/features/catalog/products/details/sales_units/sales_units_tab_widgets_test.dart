@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -157,21 +157,13 @@ void main() {
     );
 
     expect(find.text(SalesUnitsKeys.readOnlyTabNotice.en), findsOneWidget);
-    expect(find.text(SalesUnitsKeys.primaryActionQuantity.en), findsOneWidget);
+    final quantitySpec = VariantsBarcodeQuantityColumnSets.quantitySpec();
+    expect(quantitySpec.primaryActionControl.enabled, isFalse);
     expect(
-      find.ancestor(
-        of: find.text(SalesUnitsKeys.primaryActionQuantity.en),
-        matching: find.byType(Tooltip),
-      ),
-      findsOneWidget,
+      quantitySpec.primaryActionControl.disabledReasonKey,
+      SalesUnitsKeys.readOnlyTabNotice,
     );
-    final quantityAction = tester.widget<AppButton>(
-      find.ancestor(
-        of: find.text(SalesUnitsKeys.primaryActionQuantity.en),
-        matching: find.byType(AppButton),
-      ),
-    );
-    expect(quantityAction.onPressed, isNull);
+    expect(find.byType(AppMatrixEditor), findsNothing);
     expect(find.text('5'), findsOneWidget);
     expect(find.byType(AppMatrixEditor), findsNothing);
     expect(tester.takeException(), isNull);
