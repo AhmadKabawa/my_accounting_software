@@ -60,7 +60,6 @@ extension _OverviewContentPart on _OverviewState {
             isDefault: draft['is_default'] == true,
           ),
     ];
-    final selectedList = state.selectedPriceList ?? state.priceLists.firstOrNull;
     final selectedListId = query?.priceListId;
     final displayedLists = selectedListId == null
         ? state.priceLists
