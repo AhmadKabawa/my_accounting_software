@@ -199,11 +199,13 @@ The foundation implementation now includes:
 - Product-scoped color rename through `ProductColorsCubit` and `VariantsSectionCubit`, with saved confirmation and draft/manual-name behavior.
 - Draft-inclusive variants bulk activation/deactivation and barcode bulk result summaries.
 
-The existing four tab bodies have not all been migrated to the shared table yet. In particular, owner row adapters, fixed disabled selection track for quantity, price/barcode primary-action wiring, and actual shared-table color edit-cell rendering remain follow-up integration work. The parity checklist records these as unchecked rather than claiming completion.
+All four data-tab bodies now use the same `SalesUnitsTable` host when the shared scope controller is present: variants (`VariantDraft`), price (`ProductVariantPricing` plus preview drafts), barcode (`ProductBarcodeVariant`, compact two-line row summary and shared side-panel editor), and quantity (saved quantity rows plus preview drafts). Core `AppDataView`/`AppDataTable` now separate selection-track visibility from enabled state, so quantity retains the fixed selection track disabled. Price and barcode primary actions are registered with the shared toolbar slot. The variants table activates its row key while the row editor is open so the injected color rename cell participates in the shared column set. The shared table uses one controller and `PageStorageKey` for cross-tab scroll retention; search/filter/sort remain sourced from `SalesUnitsViewController` and each owner’s existing filter adapter. The parity checklist still marks regression tests separately.
 
 ## P1 tests and CI update
 
 - Added `sales_units_foundation_test.dart` for RowKey, selection scope, cross-tab filter/selection retention and table-controller selection adaptation.
 - Updated `product_colors_cubit_test.dart` for saved/draft rename and validation.
 - Updated `variants_section_cubit_test.dart` for saved/draft/manual/generated rename behavior and draft-inclusive bulk activation with protected-row skips.
-- Implementation commit `b4924223b464d707a9e1445b87770f6a297670e0`: Analyze passed, all five full-test shards passed, CI gate passed. The report-only follow-up commit has its own pending PR workflow.
+- Updated `app_data_view_test.dart` to verify a fixed selection track remains visible while disabled.
+- Remaining UI/regression tests for owner adapters, matrix/pricing matrix, toolbar/split actions, side panel/mobile sheet, row helper text and saved-color dialog/backend rejection are still pending.
+- Earlier foundation commit `b4924223b464d707a9e1445b87770f6a297670e0` passed Analyze, all five full-test shards and CI gate. The integrated tab-adapter head is undergoing its own full PR workflow.
