@@ -151,11 +151,11 @@ class BarcodeVariantsListContent extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppText.raw(
-                    '${ProductBarcodesKeys.factorySource.tr(context: context)}: ${factoryValues.isEmpty ? '—' : factoryValues}',
+                    '${ProductBarcodesKeys.factorySource.tr(context: context)}: ${factoryValues.isEmpty ? ProductBarcodesKeys.emptyBarcodeValue.tr(context: context) : factoryValues}',
                     type: AppTextType.bodySmall,
                   ),
                   AppText.raw(
-                    '${ProductBarcodesKeys.internalSource.tr(context: context)}: ${internalValues.isEmpty ? '—' : internalValues}',
+                    '${ProductBarcodesKeys.internalSource.tr(context: context)}: ${internalValues.isEmpty ? ProductBarcodesKeys.emptyBarcodeValue.tr(context: context) : internalValues}',
                     type: AppTextType.bodySmall,
                   ),
                   AppText.raw(
