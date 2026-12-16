@@ -69,11 +69,11 @@ void main() {
     return value;
   }
 
-  Future<void> registerService({Set<PrintFormat> formats = const {PrintFormat.html}}) async {
+  Future<void> registerService({bool supported = true}) async {
     await sl.reset();
     final core = PrintLabelsUseCase(
       encoders: const [HtmlLabelEncoder()],
-      transports: [_AvailableBrowserTransport(formats.isNotEmpty)],
+      transports: [_AvailableBrowserTransport(supported)],
     );
     sl.registerSingleton<PrintLabelsUseCase>(core);
     final resolver = PrinterProfileResolver(
@@ -122,7 +122,7 @@ void main() {
   testWidgets('disables and explains when print capability is absent', (
     tester,
   ) async {
-    await registerService(formats: const {});
+    await registerService(supported: false);
     final value = await section(
       variants: const [ProductBarcodeVariant(id: 1, sku: 'SKU-1')],
     );
