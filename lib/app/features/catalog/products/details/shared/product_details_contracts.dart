@@ -617,7 +617,11 @@ class ProductDetailsScope {
     this.previewHub,
     this.events,
     this.salesUnitsViewController,
-  });
+  }) {
+    _previewSubscription = previewHub?.stream.listen((_) {
+      previewRevision.value++;
+    });
+  }
 
   factory ProductDetailsScope.fromAccess({
     required int? productId,
@@ -679,6 +683,8 @@ class ProductDetailsScope {
   /// Active tab owners publish their primary operation for the shared toolbar.
   final Map<SalesUnitsTab, VoidCallback> salesUnitsPrimaryActions = {};
   final ValueNotifier<int> salesUnitsPrimaryActionsRevision = ValueNotifier(0);
+  final ValueNotifier<int> previewRevision = ValueNotifier(0);
+  StreamSubscription<ProductPreviewSlice>? _previewSubscription;
 
   void setSalesUnitsPrimaryAction(SalesUnitsTab tab, VoidCallback? action) {
     final existed = salesUnitsPrimaryActions.containsKey(tab);
@@ -703,6 +709,8 @@ class ProductDetailsScope {
   void dispose() {
     salesUnitsPrimaryActions.clear();
     salesUnitsPrimaryActionsRevision.dispose();
+    previewRevision.dispose();
+    unawaited(_previewSubscription?.cancel() ?? Future<void>.value());
     _salesUnitsTableController?.dispose();
     desktopSidePanel.dispose();
     desktopSidePanelMode.dispose();
