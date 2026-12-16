@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
@@ -584,6 +585,104 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
         await _loadVariants(selectedList.id);
       },
     );
+  }
+
+  Future<void> changePricesByPercentage(
+    List<int> ids,
+    int priceListId,
+    String percentage,
+  ) async {
+    final selectedList = state.selectedPriceList;
+    final targetList = state.priceLists.where((item) => item.id == priceListId).firstOrNull;
+    final rows = state.pricesByPriceList[priceListId] ?? const <ProductVariantPricing>[];
+    if (selectedList == null || targetList == null || ids.isEmpty || state.saving) return;
+    final factor = Decimal.one + (Decimal.parse(percentage) / Decimal.fromInt(100));
+    final updates = <Future<dynamic>>[];
+    for (final row in rows.where((item) => ids.contains(item.variantId))) {
+      final current = row.effectivePrice;
+      if (current == null || current.trim().isEmpty) continue;
+      final next = Decimal.parse(current) * factor;
+      updates.add(_productPricing.setVariantsPrice(
+        [row.variantId],
+        targetList.id,
+        next.toString(),
+        row.effectiveCurrencyId ?? targetList.currencyId,
+      ));
+    }
+    if (updates.isEmpty) return;
+    emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
+    final results = await Future.wait(updates);
+    if (isClosed) return;
+    Failure? firstFailure;
+    var updatedCount = 0;
+    for (final result in results) {
+      result.fold(
+        (failure) => firstFailure ??= failure,
+        (mutation) => updatedCount += mutation.updatedCount,
+      );
+    }
+    await _loadVariants(selectedList.id);
+    if (isClosed) return;
+    final failure = firstFailure ?? state.failure;
+    emit(state.copyWith(
+      saving: false,
+      failure: failure,
+      clearFailure: failure == null,
+      successMessage: failure == null ? ProductPricingSuccess.pricesSaved : null,
+      successMessageArgs: failure == null
+          ? {'count': updatedCount.toString(), 'list': targetList.name}
+          : null,
+      clearSuccess: failure != null,
+    ));
+  }
+
+  Future<void> copyPricesFromList(
+    List<int> ids, {
+    required int sourcePriceListId,
+    required int targetPriceListId,
+  }) async {
+    final selectedList = state.selectedPriceList;
+    final sourceList = state.priceLists.where((item) => item.id == sourcePriceListId).firstOrNull;
+    final targetList = state.priceLists.where((item) => item.id == targetPriceListId).firstOrNull;
+    final sourceRows = state.pricesByPriceList[sourcePriceListId] ?? const <ProductVariantPricing>[];
+    if (selectedList == null || sourceList == null || targetList == null ||
+        sourceList.id == targetList.id || ids.isEmpty || state.saving) return;
+    final updates = <Future<dynamic>>[];
+    for (final row in sourceRows.where((item) => ids.contains(item.variantId))) {
+      final amount = row.effectivePrice;
+      if (amount == null || amount.trim().isEmpty) continue;
+      updates.add(_productPricing.setVariantsPrice(
+        [row.variantId],
+        targetList.id,
+        amount,
+        row.effectiveCurrencyId ?? sourceList.currencyId,
+      ));
+    }
+    if (updates.isEmpty) return;
+    emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
+    final results = await Future.wait(updates);
+    if (isClosed) return;
+    Failure? firstFailure;
+    var updatedCount = 0;
+    for (final result in results) {
+      result.fold(
+        (failure) => firstFailure ??= failure,
+        (mutation) => updatedCount += mutation.updatedCount,
+      );
+    }
+    await _loadVariants(selectedList.id);
+    if (isClosed) return;
+    final failure = firstFailure ?? state.failure;
+    emit(state.copyWith(
+      saving: false,
+      failure: failure,
+      clearFailure: failure == null,
+      successMessage: failure == null ? ProductPricingSuccess.pricesSaved : null,
+      successMessageArgs: failure == null
+          ? {'count': updatedCount.toString(), 'list': targetList.name}
+          : null,
+      clearSuccess: failure != null,
+    ));
   }
 
   Future<void> saveMatrixPrices(
