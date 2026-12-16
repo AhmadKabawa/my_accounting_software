@@ -11,7 +11,6 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/use_cases/print_barcode_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_print_button.dart';
-import '../../../../../support/fakes/fake_print_service.dart';
 import '../../../../../helpers/localized_app.dart';
 
 class _Repository implements ProductBarcodesRepository {
@@ -34,10 +33,12 @@ class _Repository implements ProductBarcodesRepository {
 }
 
 class _AvailableBrowserTransport implements PrintTransport {
+  _AvailableBrowserTransport(this.available);
+  final bool available;
   @override
   PrinterTransportKind get kind => PrinterTransportKind.browser;
   @override
-  bool get isAvailable => true;
+  bool get isAvailable => available;
   @override
   Future<PrintResult> send(PrintPayload payload) async => const PrintDispatched();
 }
@@ -70,11 +71,9 @@ void main() {
 
   Future<void> registerService({Set<PrintFormat> formats = const {PrintFormat.html}}) async {
     await sl.reset();
-    final service = FakePrintService(formats: formats);
-    sl.registerSingleton<PrintService>(service);
     final core = PrintLabelsUseCase(
       encoders: const [HtmlLabelEncoder()],
-      transports: [_AvailableBrowserTransport()],
+      transports: [_AvailableBrowserTransport(formats.isNotEmpty)],
     );
     final resolver = PrinterProfileResolver(
       serialTransport: _UnavailableSerialTransport(),

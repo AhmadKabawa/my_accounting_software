@@ -6,7 +6,7 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_cards_document.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_card_batch.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_card_label_spec.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_price_cards_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';

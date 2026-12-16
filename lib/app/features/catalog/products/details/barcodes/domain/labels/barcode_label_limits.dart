@@ -5,8 +5,4 @@ enum BarcodeLabelMedia { label, a4, roll }
 abstract final class BarcodeLabelLimits {
   static const int maxCopiesPerLabel = 50;
   static const int maxTotalLabels = 500;
-  static const double defaultWidthMm = 50;
-  static const double defaultHeightMm = 30;
-  static const double svgWidth = 360;
-  static const double svgHeight = 110;
 }

@@ -1,6 +1,6 @@
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
-import 'pricing_price_cards_document.dart';
+import 'pricing_price_card_batch.dart';
 
 /// Maps a price-card value object to the shared print pipeline contract.
 final class PricingPriceCardLabelSpec {

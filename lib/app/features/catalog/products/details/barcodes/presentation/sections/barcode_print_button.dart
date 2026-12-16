@@ -41,9 +41,9 @@ class BarcodePrintButton extends StatelessWidget {
 
   bool get _dirty => hasUnsavedVariants || section.isDirty;
 
-  AppKey? _disabledReason(PrintService? service) {
+  AppKey? _disabledReason(bool supported) {
     if (_dirty) return BarcodePrintKeys.saveFirst;
-    if (service == null || !service.capabilities.isSupported) {
+    if (!supported) {
       return BarcodePrintKeys.unsupported;
     }
     if (_eligibleVariants.isEmpty) {
@@ -140,10 +140,9 @@ class BarcodePrintButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final service = sl.isRegistered<PrintService>()
-        ? sl<PrintService>()
-        : null;
-    final reason = _disabledReason(service);
+    final supported = sl.isRegistered<PrintLabelsUseCase>() &&
+        sl<PrintLabelsUseCase>().transports.any((transport) => transport.isAvailable);
+    final reason = _disabledReason(supported);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
