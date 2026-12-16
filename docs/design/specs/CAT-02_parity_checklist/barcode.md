@@ -42,6 +42,6 @@
 | Typed saved/draft RowKey parsing for bulk selection | ☑ | ☐ |
 | Draft-ineligible rows counted as skipped with save-first reason | ☑ | ☐ |
 | Bulk result reports executed/skipped counts and reasons through MessageViewWidgets | ☑ | ☐ |
-| Temporary generic barcode column set and tab spec | ☑ (not wired to body) | ☐ |
-| Actual barcode body migrated to SalesUnitsTable | ☐ | ☐ |
-| Barcode primary action wired into shared toolbar slot | ☐ | ☐ |
+| Temporary generic barcode column set and tab spec | ☑ | ☐ |
+| Actual barcode body migrated to SalesUnitsTable with compact rows and shared row-edit side panel | ☑ | ☐ |
+| Barcode primary action wired into shared toolbar slot | ☑ | ☐ |
