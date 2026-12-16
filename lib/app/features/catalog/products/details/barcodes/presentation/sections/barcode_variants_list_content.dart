@@ -131,25 +131,37 @@ class BarcodeVariantsListContent extends StatelessWidget {
             controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
             displayCellBuilder: (context, row) {
               final variant = row.data as ProductBarcodeVariant;
-              final primary = section.primaryOf(variant.id);
-              final count = section.entries
+              final entries = section.entries
                   .where((entry) => entry.variantId == variant.id && entry.isActive)
-                  .length;
+                  .toList(growable: false);
+              final factoryValues = entries
+                  .where((entry) => entry.source == 'factory')
+                  .map((entry) => entry.barcode)
+                  .where((value) => value.isNotEmpty)
+                  .join(', ');
+              final internalValues = entries
+                  .where((entry) => entry.source == 'internal')
+                  .map((entry) => entry.generateInternal
+                      ? ProductBarcodesKeys.pendingGeneration.tr(context: context)
+                      : entry.barcode)
+                  .where((value) => value.isNotEmpty)
+                  .join(', ');
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: AppText.raw(
-                      primary?.barcode ?? ProductBarcodesKeys.noBarcodes.tr(context: context),
-                      type: AppTextType.bodyMedium,
-                    ),
+                  AppText.raw(
+                    '${ProductBarcodesKeys.factorySource.tr(context: context)}: ${factoryValues.isEmpty ? ProductBarcodesKeys.emptyBarcodeValue.tr(context: context) : factoryValues}',
+                    type: AppTextType.bodySmall,
+                  ),
+                  AppText.raw(
+                    '${ProductBarcodesKeys.internalSource.tr(context: context)}: ${internalValues.isEmpty ? ProductBarcodesKeys.emptyBarcodeValue.tr(context: context) : internalValues}',
+                    type: AppTextType.bodySmall,
                   ),
                   AppText.raw(
                     ProductBarcodesKeys.barcodeCountValue.tr(
                       context: context,
-                      namedArgs: {'count': count.toString()},
+                      namedArgs: {'count': entries.length.toString()},
                     ),
                     type: AppTextType.bodySmall,
                   ),

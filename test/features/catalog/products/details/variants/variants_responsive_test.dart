@@ -47,7 +47,7 @@ void main() {
             final scope = ProductDetailsScope(
               productId: 7,
               readOnly: false,
-              canManage: true,
+              canManage: false,
               registry: ProductDraftRegistry(),
               previewHub: hub,
               salesUnitsViewController: salesUnitsViewController,
@@ -92,7 +92,7 @@ void main() {
             expect(find.byType(AppButton), findsWidgets);
             final generationButton = tester.widget<AppButton>(
               find.ancestor(
-                of: find.text('Generate variants'),
+                of: find.text('Review and generate missing combinations'),
                 matching: find.byType(AppButton),
               ),
             );

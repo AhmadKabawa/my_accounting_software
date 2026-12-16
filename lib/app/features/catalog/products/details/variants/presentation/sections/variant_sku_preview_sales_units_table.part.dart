@@ -1,5 +1,6 @@
 part of 'variant_sku_preview.dart';
 
+
 extension _VariantsContentSalesUnitsTable on _VariantsContentState {
   Widget _buildVariantTable(
     BuildContext context,
@@ -28,6 +29,22 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
         type: result.skippedCount > 0 ? MessageType.warning : MessageType.success,
       );
     }
+    final selectedVisibleRows = rows
+        .where((row) => selectedKeys.contains(row.key))
+        .toList(growable: false);
+    final selectedColorKeys = selectedVisibleRows
+        .map((row) {
+          for (final color in state.colors) {
+            if ((row.productColorId != null && color.id == row.productColorId) ||
+                (row.productColorTempId != null &&
+                    color.tempId == row.productColorTempId)) {
+              return color.key;
+            }
+          }
+          return null;
+        })
+        .toSet();
+    selectedColorKeys.remove(null);
     final tableController = widget.scope.salesUnitsTableController;
     final tableRows = [
       for (final row in rows)
@@ -69,29 +86,19 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
             ).length,
             onClear: () => controller?.clearSelection(),
             actions: [
-              BulkAction(
-                labelKey: SalesUnitsKeys.bulkActivate,
-                icon: AppIcons.restore,
-                permission: const Permission('catalog.manage'),
-                onRun: () async {
-                  showBulkResult(widget.cubit.setActiveRows(selectedKeys, true));
-                },
+              ..._buildVariantBulkActionsPrimary(
+                context: context,
+                state: state,
+                selectedKeys: selectedKeys,
+                selectedColorKeys: selectedColorKeys,
+                showBulkResult: showBulkResult,
               ),
-              BulkAction(
-                labelKey: SalesUnitsKeys.bulkDeactivate,
-                icon: AppIcons.block,
-                permission: const Permission('catalog.manage'),
-                confirm: (dialogContext, count) => showConfirmDialog(
-                  dialogContext,
-                  titleKey: SalesUnitsKeys.confirmBulkDeactivateTitle,
-                  messageKey: SalesUnitsKeys.confirmBulkDeactivateMessage,
-                  messageArgs: {'count': count.toString()},
-                  severity: ConfirmDialogSeverity.warning,
-                  impactKeys: [SalesUnitsKeys.confirmBulkDeactivateImpact],
-                ),
-                onRun: () async {
-                  showBulkResult(widget.cubit.setActiveRows(selectedKeys, false));
-                },
+              ..._buildVariantBulkActionsSecondary(
+                context: context,
+                state: state,
+                selectedKeys: selectedKeys,
+                selectedColorKeys: selectedColorKeys,
+                showBulkResult: showBulkResult,
               ),
             ],
           ),
