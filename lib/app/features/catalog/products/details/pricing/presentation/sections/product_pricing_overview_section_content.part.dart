@@ -124,7 +124,7 @@ extension _OverviewContentPart on _OverviewState {
         AppTextField(
           controller: _search,
           labelKey: ProductPricingKeys.searchVariants,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => _updateState(() {}),
         ),
         gap,
         AppChipSelect<String>(
