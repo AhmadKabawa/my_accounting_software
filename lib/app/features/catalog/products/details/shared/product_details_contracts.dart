@@ -708,9 +708,9 @@ class ProductDetailsScope {
 
   void dispose() {
     salesUnitsPrimaryActions.clear();
+    unawaited(_previewSubscription?.cancel() ?? Future<void>.value());
     salesUnitsPrimaryActionsRevision.dispose();
     previewRevision.dispose();
-    unawaited(_previewSubscription?.cancel() ?? Future<void>.value());
     _salesUnitsTableController?.dispose();
     desktopSidePanel.dispose();
     desktopSidePanelMode.dispose();
