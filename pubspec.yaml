@@ -55,6 +55,7 @@ dependencies:
   connectivity_plus:
   flutter_svg: ^2.2.3
   barcode: ^2.2.9
+  flutter_libserialport: ^0.6.0 # Serial I/O adapter (Android/Linux/macOS/Windows; no Web)
   web: ^1.1.0
   flutter_secure_storage: ^10.0.0
   dio: ^5.9.1
