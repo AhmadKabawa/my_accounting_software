@@ -10,6 +10,38 @@
 
 ## Owner decisions carried into this foundation
 
+The complete owner-supplied development report (D1–D8, P1–P12, sections 6, 7 and 11) is the authoritative decision source. The earlier note that these decisions were unavailable is superseded.
+
+| Decision | Accepted direction |
+|---|---|
+| D1 | Disable the matrix in every tab; keep matrix-related controls and the view-mode control visible but disabled with a reason. |
+| D2 (amended) | Rename a saved product color/display color with confirmation and display/print warning. Do not change SKU, barcode, prices, IDs, size, unit or protection. Cancel saved-color replacement. Replacement remains draft-only through `updateColor`. |
+| D3 | Factory barcodes remain non-repeatable under the current constraint; do not change uniqueness/RPC in this phase. |
+| D4 | Show the missing color × size combinations in the “new combinations” strip; no silent generation; retain the 200-combination limit. |
+| D5 | Keep Summary as its own tab. |
+| D6 | Keep variant generation action visible and disabled with a tooltip when unavailable; preserve SKU/name generation, unit, barcode dialog and cost columns in the main price table. |
+| D7 | Pricing rules remain a high-priority editable table below the price table in the same price tab; do not wait for pr07a. |
+| D8 | Immediate separate price save is a recommendation marked pending confirmation; do not couple it to product-draft save in this phase. |
+| D9 (new) | One shared `SalesUnitsTable` host for variants, price, barcode and quantity, with fixed identity column and selection track. Draft rows remain visible in every tab; persisted-only cells/actions explain “save product first”. |
+
+### P1–P12 traceability
+
+- P1: add a real color editor to the variant row editor; saved color rename follows amended D2, draft color replacement remains draft-only.
+- P2: keep saved variant protection; expose the reason and permitted alternative rather than silently locking fields.
+- P3: replace conditional removal of controls with stable visible disabled controls (D1).
+- P4: preserve the single toolbar action slot and give explicit failure feedback for add/generation actions.
+- P5: create `VariantsSectionCubit` once through the shared `ensureVariantsSection` factory.
+- P6: use typed `SalesUnitsRowKey` for saved and draft rows; report executed/skipped bulk results and reasons.
+- P7: remove duplicate price-list state ownership in later pricing work; do not invent an “all lists” bulk operation without a target list.
+- P8: keep the name-keyed matrix disabled under D1; price-list columns are the price-table surface.
+- P9: review one `ProductPricingCubit` owner at section scope before consolidating price/quantity lifecycle.
+- P10: preserve the independent pricing-rules owner while placing its management table under the price tab as specified in section 7.2.
+- P11: clean up unstable labels/default presentation, constrained scrolling and duplicated side-panel layout.
+- P12: calculate missing color × size combinations and expose them for explicit review/generation, retaining the existing 200-item guard.
+
+Stage 1 acceptance in the source report is P1, P3, P5, P6, P11 and `SalesUnitsRowKey`. This PR also implements the owner-requested shared-table integration, Core disabled-selection track, price/barcode primary-action adapters and D9 draft visibility. Later-stage pricing-list, rules, matrix, and combinations work is not silently claimed as complete.
+
+
 - D2 (amended): saved product-color names may be renamed. This affects display and print only; saved SKU, barcode, prices, IDs, protection state, size and unit remain unchanged. The former saved-color replacement section is cancelled. Replacing a color with another color remains draft-only through `updateColor`.
 - D9 (new): exactly one `SalesUnitsTable` is the table host for all four data tabs. Rows include saved variants and drafts. Only column definitions, cell values, tab filters and tab operations vary. Selection and identity are fixed structural columns. Header and row geometry remain stable while loading.
 - Cross-tab state to retain: selection, search, color/size/status filters, vertical scroll position and side-panel state.
