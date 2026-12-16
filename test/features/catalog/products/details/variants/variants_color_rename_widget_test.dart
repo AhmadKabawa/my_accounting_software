@@ -100,14 +100,19 @@ void main() {
       expect(fixture.colorManager.lastName, isNull);
 
       await tester.tap(
-      find.descendant(
-        of: find.byType(AppFormDialog),
-        matching: find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
-      ),
-    );
+        find.descendant(
+          of: find.byType(AppFormDialog),
+          matching: find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
+        ),
+      );
       await _pumpUi(tester);
       expect(find.text(warning), findsOneWidget);
-      await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ConfirmDialogContent),
+          matching: find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
+        ),
+      );
       await _pumpUi(tester);
 
       expect(fixture.cubit.state.colors.single.name, 'Midnight');
@@ -168,7 +173,12 @@ void main() {
     expect(renameField, findsOneWidget);
     await tester.enterText(renameField, 'Midnight');
     await _pumpUi(tester);
-    await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppFormDialog),
+        matching: find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
+      ),
+    );
     await _pumpUi(tester);
 
     expect(find.text(ProductVariantsKeys.renameColorConfirmTitle.ar), findsNothing);
