@@ -1,7 +1,9 @@
+import 'package:equatable/equatable.dart';
+
 import 'label_spec.dart';
 
 /// Immutable collection of label definitions and requested copies.
-final class LabelBatch {
+final class LabelBatch extends Equatable {
   LabelBatch({required List<LabelSpec> labels, this.copies = 1})
     : labels = List.unmodifiable(labels);
 
@@ -26,6 +28,9 @@ final class LabelBatch {
     if (total > LabelLimits.maxTotal) return LabelBatchIssue.overTotal;
     return LabelBatchIssue.none;
   }
+
+  @override
+  List<Object?> get props => [labels, copies];
 }
 
 /// Central limits for label copies and total dispatch size.

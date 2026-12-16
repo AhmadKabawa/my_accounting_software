@@ -1,3 +1,5 @@
+import 'package:equatable/equatable.dart';
+
 import 'media_spec.dart';
 
 /// Output language understood by a printer encoder.
@@ -7,7 +9,7 @@ enum PrinterLanguage { html, escPos, tspl }
 enum PrinterTransportKind { browser, serial, tcp }
 
 /// Immutable printer capabilities and selected media.
-final class PrinterProfile {
+final class PrinterProfile extends Equatable {
   const PrinterProfile({
     required this.id,
     required this.language,
@@ -23,6 +25,11 @@ final class PrinterProfile {
   final MediaSpec media;
   final int? printableWidthDots;
   final bool cutAfterEachLabel;
+
+  @override
+  List<Object?> get props => [
+    id, language, transport, media, printableWidthDots, cutAfterEachLabel,
+  ];
 }
 
 /// Default profiles for browser and common ESC/POS print heads.

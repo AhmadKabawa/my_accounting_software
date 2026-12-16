@@ -1,3 +1,5 @@
+import 'package:equatable/equatable.dart';
+
 import 'barcode_symbology.dart';
 
 /// Semantic text roles used by device-specific label layouts.
@@ -7,7 +9,7 @@ enum LabelTextRole { title, subtitle, code, price, note, body }
 enum LabelTextDirection { auto, ltr, rtl }
 
 /// A single vertically-flowing label element.
-sealed class LabelElement {
+sealed class LabelElement extends Equatable {
   const LabelElement();
 }
 
@@ -24,6 +26,9 @@ final class LabelText extends LabelElement {
   final LabelTextRole role;
   final LabelTextDirection direction;
   final bool bold;
+
+  @override
+  List<Object?> get props => [text, role, direction, bold];
 }
 
 /// A linear barcode and its optional human-readable value.
@@ -37,4 +42,7 @@ final class LabelBarcode extends LabelElement {
   final String value;
   final BarcodeSymbology symbology;
   final bool showValue;
+
+  @override
+  List<Object?> get props => [value, symbology, showValue];
 }

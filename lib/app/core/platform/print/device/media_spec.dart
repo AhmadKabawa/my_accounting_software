@@ -1,8 +1,10 @@
+import 'package:equatable/equatable.dart';
+
 /// Physical media geometry and feed behavior.
 enum MediaKind { continuous, gap, blackMark, sheet }
 
 /// Immutable paper or roll media definition, measured in millimetres.
-final class MediaSpec {
+final class MediaSpec extends Equatable {
   const MediaSpec({
     required this.kind,
     required this.widthMm,
@@ -16,6 +18,9 @@ final class MediaSpec {
   final double heightMm;
   final double? gapMm;
   final int columns;
+
+  @override
+  List<Object?> get props => [kind, widthMm, heightMm, gapMm, columns];
 }
 
 /// Common label and sheet media presets.
