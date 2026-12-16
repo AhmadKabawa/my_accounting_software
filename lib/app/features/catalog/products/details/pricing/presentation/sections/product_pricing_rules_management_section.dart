@@ -339,5 +339,6 @@ Future<void> _showPricingRulePicker(
     rule: selectedRule,
     duplicate: true,
     applyToProduct: true,
+    completeMissing: result.action == _PricingRulePickerAction.completeMissing,
   );
 }
