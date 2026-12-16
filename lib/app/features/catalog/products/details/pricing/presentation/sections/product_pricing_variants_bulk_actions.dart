@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_bulk_dialogs.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
@@ -45,7 +48,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
 
   Future<ProductPricingPriceList?> _targetList(BuildContext context) =>
       chooseTargetList
-          ? _choosePriceList(
+          ? choosePricingPriceList(
               context,
               state.priceLists,
               title: ProductPricingKeys.selectPriceListPrompt,
@@ -176,7 +179,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
           onRun: () async {
             final target = await _targetList(context);
             if (target == null || !context.mounted) return;
-            final percentage = await _askPercentage(context);
+            final percentage = await askPricingPercentage(context);
             if (percentage == null || !context.mounted) return;
             final targetRows = state.pricesByPriceList[target.id] ?? allRows;
             final eligibleCount = targetRows
@@ -276,84 +279,4 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
     );
   }
 
-}
-
-
-Future<ProductPricingPriceList?> _choosePriceList(
-  BuildContext context,
-  List<ProductPricingPriceList> lists, {
-  required AppKey title,
-  int? excludedId,
-}) async {
-  final options = lists.where((item) => item.id != excludedId).toList(growable: false);
-  if (options.isEmpty) return null;
-  var selectedId = options.first.id;
-  return showDialog<ProductPricingPriceList>(
-    context: context,
-    builder: (dialogContext) => StatefulBuilder(
-      builder: (dialogContext, setState) => AlertDialog(
-        title: Text(title.tr(context: dialogContext)),
-        content: DropdownButtonFormField<int>(
-          value: selectedId,
-          isExpanded: true,
-          items: [
-            for (final option in options)
-              DropdownMenuItem(
-                value: option.id,
-                child: Text('${option.name} · ${option.currencyCode}'),
-              ),
-          ],
-          onChanged: (value) {
-            if (value != null) setState(() => selectedId = value);
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(ProductPricingKeys.cancel.tr(context: dialogContext)),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(
-              options.firstWhere((item) => item.id == selectedId),
-            ),
-            child: Text(ProductPricingKeys.confirm.tr(context: dialogContext)),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-Future<String?> _askPercentage(BuildContext context) async {
-  final controller = TextEditingController();
-  final result = await showDialog<String>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(ProductPricingKeys.percentageChange.tr(context: dialogContext)),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-        decoration: InputDecoration(
-          labelText: ProductPricingKeys.percentagePrompt.tr(context: dialogContext),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(ProductPricingKeys.cancel.tr(context: dialogContext)),
-        ),
-        FilledButton(
-          onPressed: () {
-            final value = num.tryParse(controller.text.trim());
-            if (value == null || value <= -100 || value > 1000) return;
-            Navigator.of(dialogContext).pop(controller.text.trim());
-          },
-          child: Text(ProductPricingKeys.confirm.tr(context: dialogContext)),
-        ),
-      ],
-    ),
-  );
-  controller.dispose();
-  return result;
 }
