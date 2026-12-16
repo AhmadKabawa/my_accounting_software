@@ -29,10 +29,10 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
         type: result.skippedCount > 0 ? MessageType.warning : MessageType.success,
       );
     }
-    final selectedVisibleRows = rows
+    final selectedRows = state.rows
         .where((row) => selectedKeys.contains(row.key))
         .toList(growable: false);
-    final selectedColorKeys = selectedVisibleRows
+    final selectedColorKeys = selectedRows
         .map((row) {
           for (final color in state.colors) {
             if ((row.productColorId != null && color.id == row.productColorId) ||
@@ -44,7 +44,6 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
           return null;
         })
         .toSet();
-    selectedColorKeys.remove(null);
     final tableController = widget.scope.salesUnitsTableController;
     final tableRows = [
       for (final row in rows)

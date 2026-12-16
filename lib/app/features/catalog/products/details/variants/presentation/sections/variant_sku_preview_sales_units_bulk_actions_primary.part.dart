@@ -10,76 +10,30 @@ extension _VariantsContentSalesUnitsBulkActions on _VariantsContentState {
   }) {
     return [
 
-              if (selectedColorKeys.length == 1)
+              if (selectedColorKeys.isNotEmpty)
                 BulkAction(
                   labelKey: ProductVariantsKeys.bulkRenameColor,
+                  enabled: selectedColorKeys.length == 1 && selectedColorKeys.single != null,
+                  disabledReasonKey: selectedColorKeys.length == 1 && selectedColorKeys.single != null
+                      ? null
+                      : ProductVariantsKeys.bulkRenameColorMixed,
                   icon: AppIcons.colors,
                   permission: const Permission('catalog.manage'),
                   onRun: () async {
-                    final colorKey = selectedColorKeys.single!;
+                    final colorKey = selectedColorKeys.single;
+                    if (colorKey == null) return;
                     final colorMatches =
                         state.colors.where((item) => item.key == colorKey);
                     if (colorMatches.isEmpty) return;
                     final color = colorMatches.first;
-                    final controller = TextEditingController(text: color.name);
-                    AppKey? errorKey;
-                    try {
-                      await showAppFormDialog<void>(
-                        context,
-                        (dialogContext) => StatefulBuilder(
-                          builder: (context, setDialogState) => AppFormDialog(
-                            titleKey: ProductVariantsKeys.productColorName,
-                            saveLabelKey: ProductVariantsKeys.renameColorConfirmAction,
-                            isEditing: true,
-                            dirty: controller.text.trim() != color.name,
-                            saveEnabled: controller.text.trim().isNotEmpty &&
-                                controller.text.trim() != color.name,
-                            onSave: () async {
-                              if (color.id != null) {
-                                final confirmed = await showConfirmDialog(
-                                  dialogContext,
-                                  titleKey: ProductVariantsKeys.renameColorConfirmTitle,
-                                  messageKey: ProductVariantsKeys.renameColorConfirmMessage,
-                                  messageArgs: {
-                                    'count': widget.cubit.state.rows
-                                        .where((row) =>
-                                            (color.id != null &&
-                                                row.productColorId == color.id) ||
-                                            (color.tempId != null &&
-                                                row.productColorTempId == color.tempId))
-                                        .length
-                                        .toString(),
-                                  },
-                                  severity: ConfirmDialogSeverity.warning,
-                                  confirmLabelKey:
-                                      ProductVariantsKeys.renameColorConfirmAction,
-                                );
-                                if (!confirmed) return;
-                              }
-                              errorKey = widget.cubit.renameColor(
-                                colorKey,
-                                controller.text,
-                              );
-                              if (errorKey == null) {
-                                Navigator.of(dialogContext).pop();
-                              } else {
-                                setDialogState(() {});
-                              }
-                            },
-                            child: ProductColorRenameField(
-                              controller: controller,
-                              enabled: true,
-                              savedColor: color.id != null,
-                              errorKey: errorKey,
-                              onSubmitted: () => setDialogState(() {}),
-                            ),
-                          ),
-                        ),
-                        sheetOnTablet: true,
-                      );
-                    } finally {
-                      controller.dispose();
-                    }
+                    await showAppFormDialog<void>(
+                      context,
+                      (_) => _ProductColorRenameDialog(
+                        cubit: widget.cubit,
+                        color: color,
+                      ),
+                      sheetOnTablet: true,
+                    );
                   },
                 ),
               BulkAction(
@@ -233,4 +187,84 @@ extension _VariantsContentSalesUnitsBulkActions on _VariantsContentState {
               )
     ];
   }
+}
+
+
+class _ProductColorRenameDialog extends StatefulWidget {
+  const _ProductColorRenameDialog({
+    required this.cubit,
+    required this.color,
+  });
+
+  final VariantsSectionCubit cubit;
+  final VariantColorOption color;
+
+  @override
+  State<_ProductColorRenameDialog> createState() =>
+      _ProductColorRenameDialogState();
+}
+
+class _ProductColorRenameDialogState extends State<_ProductColorRenameDialog> {
+  late final TextEditingController _controller;
+  AppKey? _errorKey;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.color.name);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AppFormDialog(
+        titleKey: ProductVariantsKeys.productColorName,
+        saveLabelKey: ProductVariantsKeys.renameColorConfirmAction,
+        isEditing: true,
+        dirty: _controller.text.trim() != widget.color.name,
+        saveEnabled: _controller.text.trim().isNotEmpty &&
+            _controller.text.trim() != widget.color.name,
+        onSave: () async {
+          final color = widget.color;
+          if (color.id != null) {
+            final confirmed = await showConfirmDialog(
+              context,
+              titleKey: ProductVariantsKeys.renameColorConfirmTitle,
+              messageKey: ProductVariantsKeys.renameColorConfirmMessage,
+              messageArgs: {
+                'count': widget.cubit.state.rows
+                    .where((row) =>
+                        (color.id != null && row.productColorId == color.id) ||
+                        (color.tempId != null &&
+                            row.productColorTempId == color.tempId))
+                    .length
+                    .toString(),
+              },
+              severity: ConfirmDialogSeverity.warning,
+              confirmLabelKey: ProductVariantsKeys.renameColorConfirmAction,
+            );
+            if (!confirmed || !mounted) return;
+          }
+          _errorKey = widget.cubit.renameColor(
+            color.key,
+            _controller.text,
+          );
+          if (_errorKey == null) {
+            Navigator.of(context).pop();
+          } else {
+            setState(() {});
+          }
+        },
+        child: ProductColorRenameField(
+          controller: _controller,
+          enabled: true,
+          savedColor: widget.color.id != null,
+          errorKey: _errorKey,
+          onSubmitted: () => setState(() {}),
+        ),
+      );
 }
