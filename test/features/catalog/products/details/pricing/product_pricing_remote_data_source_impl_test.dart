@@ -49,6 +49,27 @@ class _PricingApiClient extends Fake implements IApiClient {
 }
 
 void main() {
+  test('manual valid-to maps when present and stays optional for old payloads', () {
+    const base = {
+      'variant_id': 10,
+      'sku': 'SKU-10',
+      'is_active': true,
+      'quantity_on_hand': '3',
+      'has_future_price': false,
+      'price_source': 'MANUAL',
+    };
+    final withValidTo = ProductVariantPricingModel({
+      ...base,
+      'manual_valid_from': '2026-01-01',
+      'manual_valid_to': '2026-12-31',
+    }).toEntity();
+    expect(withValidTo.manualValidFrom, '2026-01-01');
+    expect(withValidTo.manualValidTo, '2026-12-31');
+
+    final legacyPayload = ProductVariantPricingModel(base).toEntity();
+    expect(legacyPayload.manualValidTo, isNull);
+  });
+
   test('manual price RPC always sends the selected display-list currency explicitly', () async {
     final api = _PricingApiClient();
 

@@ -53,6 +53,13 @@ List<DataTableColumn<PricingRule>> buildPricingRuleTableColumns({
     ),
   ),
   DataTableColumn(
+    labelKey: PricingRulesKeys.percentage,
+    cellBuilder: (context, rule) => AppText.raw(
+      rule.lines.map((line) => '${line.percentage}%').join('، '),
+      maxLines: 2,
+    ),
+  ),
+  DataTableColumn(
     labelKey: PricingRulesKeys.targets,
     cellBuilder: (context, rule) => AppText.raw(
       pricingRuleTargetSummary(context, rule),
