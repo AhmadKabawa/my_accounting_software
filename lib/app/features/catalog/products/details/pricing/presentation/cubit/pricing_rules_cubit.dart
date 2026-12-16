@@ -13,7 +13,7 @@ class PricingRulesState extends Equatable {
     this.saving = false,
     this.rules = const [],
     this.failure,
-    this.applicableOnly = false,
+    this.applicableOnly = true,
   });
   final bool loading, saving, applicableOnly;
   final List<PricingRule> rules;
