@@ -49,9 +49,8 @@ void main() {
     final scope = createScope();
     addTearDown(scope.dispose);
 
-    scope
-      ..desktopSidePanel.value = (_) => const Text('row editor')
-      ..desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
+    scope.desktopSidePanel.value = (_) => const Text('row editor');
+    scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
 
     await tester.pumpWidget(
       buildTestApp(
@@ -80,9 +79,8 @@ void main() {
     setScreenSize(tester, const Size(390, 844));
     final scope = createScope();
     addTearDown(scope.dispose);
-    scope
-      ..desktopSidePanel.value = (_) => const Text('mobile row editor')
-      ..desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
+    scope.desktopSidePanel.value = (_) => const Text('mobile row editor');
+    scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
 
     await tester.pumpWidget(
       buildTestApp(
@@ -110,9 +108,8 @@ void main() {
       final controller = SalesUnitsViewController();
       final scope = createScope(controller: controller);
       addTearDown(scope.dispose);
-      scope
-        ..desktopSidePanel.value = (_) => const Text('shared bulk panel')
-        ..desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+      scope.desktopSidePanel.value = (_) => const Text('shared bulk panel');
+      scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
 
       controller
         ..setSearch('navy')

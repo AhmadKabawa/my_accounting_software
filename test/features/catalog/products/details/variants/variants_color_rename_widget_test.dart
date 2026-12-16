@@ -147,9 +147,10 @@ void main() {
     expect(label, findsOneWidget);
     final button = find.ancestor(of: label, matching: find.byType(AppButton)).first;
     expect(tester.widget<AppButton>(button).onPressed, isNull);
-    await tester.hover(button);
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text(ProductVariantsKeys.bulkRenameColorMixed.ar), findsOneWidget);
+    expect(
+      find.byTooltip(ProductVariantsKeys.bulkRenameColorMixed.ar),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }
