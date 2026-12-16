@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_svg/flutter_svg.dart' as vg;
 
 import '../../device/printer_profile.dart';
 import '../../label/label_element.dart';
@@ -44,7 +44,7 @@ class RasterLabelRenderer {
           element.value, width: width - padding * 2, height: 112,
         );
         if (svg != null) {
-          final pictureInfo = await vg.loadPicture(SvgStringLoader(svg), null);
+          final pictureInfo = await vg.loadPicture(vg.SvgStringLoader(svg), null);
           layouts.add(_RenderBarcode(
             pictureInfo.picture, pictureInfo.size,
             element.showValue ? element.value : null,
@@ -108,7 +108,12 @@ class RasterLabelRenderer {
         element.direction == LabelTextDirection.ltr) {
       return TextDirection.ltr;
     }
-    return TextDirection.rtl;
+    if (element.direction == LabelTextDirection.rtl) {
+      return TextDirection.rtl;
+    }
+    return RegExp(r'[\\u0590-\\u08FF]').hasMatch(element.text)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
   }
 
   TextStyle _style(LabelText element) {
