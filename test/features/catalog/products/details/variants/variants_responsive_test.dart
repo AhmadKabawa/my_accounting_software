@@ -97,6 +97,13 @@ void main() {
               ),
             );
             expect(generationButton.onPressed, isNull);
+            expect(
+              find.ancestor(
+                of: find.text('Generate variants'),
+                matching: find.byType(Tooltip),
+              ),
+              findsOneWidget,
+            );
             await tester.tap(find.text('TS01-C7-S').first);
             await tester.pumpAndSettle();
             expect(
@@ -105,13 +112,6 @@ void main() {
                     (widget.message ?? '').startsWith('The saved variant color and size are fixed.'),
               ),
               findsWidgets,
-            );
-            expect(
-              find.ancestor(
-                of: find.text('Generate variants'),
-                matching: find.byType(Tooltip),
-              ),
-              findsOneWidget,
             );
             expect(tester.takeException(), isNull);
 
