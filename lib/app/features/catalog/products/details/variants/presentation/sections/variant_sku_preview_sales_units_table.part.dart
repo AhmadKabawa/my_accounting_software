@@ -156,7 +156,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                 labelKey: ProductVariantsKeys.defaultVariant,
                 cellBuilder: (context, row) => row.isDefault
                     ? const AppText(SalesUnitsKeys.defaultColumn)
-                    : const AppText.raw('—'),
+                    : const AppText(SalesUnitsKeys.emptyCell),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.activeVariant,
