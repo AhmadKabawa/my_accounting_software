@@ -1,0 +1,163 @@
+# P6 — Final consolidation status (16 Dec 2026)
+
+## Executive status
+
+This is an evidence log, not a completion claim. The requested three phases are **not complete**. No source merge, PR merge, rebase, squash, force-push, backend change, or migration was performed in this run.
+
+- Integration baseline inspected: `integration/pricing-ui-cat02-sales-units` at `67625877a14c041525710703dba5b9f786d054ec`.
+- Trial baseline inspected: `trial/web-serial` at `657f5bde610d318ccdac39a986fb9f0971479123`.
+- vscode compared against integration: `vscode` is diverged; compare reports 1 commit ahead and 643 behind integration.
+- Working branch scaffold created: `sync/web-serial-into-integration`, from the integration baseline. It currently contains no merge result; it is only a safe workspace branch.
+- No local Git shell, `git fetch`, `git merge --no-ff`, interactive conflict editor, `flutter pub get`, or local Flutter test command is available through the connected GitHub operations in this session. The GitHub connector can inspect refs/files and create commits/branches, but it does not expose a full tree checkout or tree SHA needed to construct a verified two-parent merge tree. A content-copy workaround would not satisfy the required manual three-way merge and could silently overwrite CAT-02 changes, so it was deliberately not used.
+
+## Actions actually completed
+
+1. Inspected `.github/workflows/flutter-ci.yml` on integration and trial.
+2. Compared integration ↔ trial and integration ↔ vscode.
+3. Inspected the parity checklists for variants, barcode, price and quantity.
+4. Inspected the requested legacy PRs and their head branches where available.
+5. Created `sync/web-serial-into-integration` from the integration baseline as the intended safe work branch.
+6. Confirmed PR #227 was already closed and not merged; added a comment explaining the correct direction is trial → integration. No action was taken on its branch or merge controls.
+7. Inspected the existing PR #228 and confirmed it is the opposite direction: `sync/integration-into-web-serial` → `trial/web-serial`. It is open and mergeable, but it is not the requested phase-1 PR and must not be used as a substitute.
+
+## Phase 1 — trial/web-serial → integration
+
+### Ref comparison
+
+`compare_commits(integration, trial)` reports:
+
+- Status: diverged.
+- Trial ahead: 39 commits.
+- Trial behind: 10 commits.
+- Total trial-only commits reported: 39.
+- Therefore the required 39-commit trial history is not currently an ancestor of integration.
+
+The diff includes trial Web Serial/print work and shared CAT-02/print paths. Important trial-side paths observed:
+
+| Path | Required decision |
+|---|---|
+| `.github/workflows/flutter-ci.yml` | Preserve both workflow definitions. Trial adds a push trigger for `trial/web-serial`; integration already has integration/** and vscode push triggers. Keep Analyze, five shards and CI gate unchanged. |
+| `lib/app/core/platform/print/transport/web_serial/web_serial_print_transport.dart` | Trial implementation. |
+| `lib/app/core/platform/print/transport/web_serial/web_serial_print_transport_stub.dart` | Trial implementation. |
+| `lib/app/core/platform/print/transport/web_serial/web_serial_print_transport_web.dart` | Trial implementation. |
+| `lib/app/core/platform/print/application/profile_resolver.dart` | Shared print overlap: preserve trial Web Serial profile handling and integration's CAT-02/print behavior by merging both edits; do not wholesale replace. |
+| `lib/app/core/platform/print/device/printer_profile.dart` | Shared print overlap: merge both changes. |
+| `lib/app/core/platform/print/encoding/escpos/escpos_label_encoder.dart` | Shared print overlap: merge both changes and retain regression tests. |
+| `lib/app/core/platform/print/print.dart` | Keep Web Serial export plus integration print API. |
+| `lib/app/core/platform/print/print_di.dart` | Keep Web Serial registration plus integration registrations. |
+| `pubspec.yaml` | Union dependencies; retain `flutter_libserialport: ^0.6.0` and every integration dependency. |
+| `pubspec.lock` | Generate from the union manifest with `flutter pub get`; do not hand-edit. Trial lock currently resolves `flutter_libserialport 0.6.0`. |
+| `linux/flutter/generated_plugin_registrant.cc`, `linux/flutter/generated_plugins.cmake` | Keep generated serial plugin registration consistent with the final lockfile. |
+| `macos/Flutter/GeneratedPluginRegistrant.swift` | Keep generated serial plugin registration consistent with the final lockfile. |
+| `windows/flutter/generated_plugin_registrant.cc`, `windows/flutter/generated_plugins.cmake` | Keep generated serial plugin registration consistent with the final lockfile. |
+| `docs/reports/PRINT_WEB_SERIAL_TRIAL.md` | Retain trial report. |
+| `docs/reports/PRINT_TRIAL_MERGE_REPORT.md` | Merge with the integration print report; retain both histories. |
+| `docs/design/specs/CAT-02_parity_checklist/barcode.md`, `price.md`, `quantity.md`, `variants.md` | Integration's current CAT-02 checklist state wins; retain any genuinely new trial evidence without reverting integration's D2/D9 decisions or test status. |
+| `lib/app/features/catalog/products/details/**` and corresponding tests | Integration owns current CAT-02 sales-units/pricing/variants/barcode implementation. Where trial intentionally changed the same behavior, perform a three-way merge rather than taking either side wholesale. |
+
+The full compare file list also includes the shared bulk-action bar, tabs, barcode table, pricing cubit/dialogs, sales-units table/controller, variants cubit/matrix presentation and their tests. These are conflict-review candidates, not a completed per-file resolution.
+
+### Dependency and generated-file checks
+
+- Trial `pubspec.yaml` includes `flutter_libserialport: ^0.6.0` and `web: ^1.1.0`.
+- Trial `pubspec.lock` contains `flutter_libserialport 0.6.0`.
+- Integration's workflow has PR triggers for all branches and push triggers for integration/** and vscode, but not trial.
+- Trial's workflow adds the `trial/web-serial` push trigger.
+- No dependency resolution or generated-file regeneration was run. CI must verify `flutter pub get` on the merged PR head.
+
+### PR direction
+
+- [PR #227](https://github.com/AhmadKabawa/my_accounting_software/pull/227): closed, not merged. Comment added to explain direction correction. Do not reopen, merge, resolve conflicts or update branch.
+- [PR #228](https://github.com/AhmadKabawa/my_accounting_software/pull/228): open, mergeable, but head is `sync/integration-into-web-serial` and base is `trial/web-serial`; it is the opposite direction. Do not merge it for phase 1.
+- Correct phase-1 PR (trial → integration): **not created**. It must not be created until the two-parent merge tree has been correctly resolved and checked.
+
+## Phase 2 — vscode → integration
+
+The compare reports `vscode` is diverged from integration with one commit ahead and 643 behind. The compare's unique vscode-side file changes are all backend/migration documentation or pending SQL migration artifacts, including:
+
+- `docs/backend/BACKEND_REQUESTS.md`
+- `docs/backend/CAT-02_BACKEND_REPAIR_REPORT.md`
+- `docs/backend/DATA_MODEL.md`
+- `docs/backend/pending_migrations/15_*` through `26_*` (including SQL acceptance tests and helper functions).
+
+The task explicitly prohibits backend work and migrations. These files must not be imported into the integration branch. No vscode merge branch or PR was created. This is a scope blocker: the only unique vscode-side commit visible in this comparison is backend/migration material, which is expressly out of scope. The owner must decide whether to keep that work separate or provide a UI-only vscode head for reconciliation.
+
+## CI baseline and workflow contract
+
+Workflow inspected: `.github/workflows/flutter-ci.yml`.
+
+Required gates are:
+- Analyze (`flutter analyze --no-fatal-infos`)
+- Full tests shards 0, 1, 2, 3 and 4
+- CI gate requiring Analyze and all five shards
+
+On integration baseline `67625877a14c041525710703dba5b9f786d054ec`, GitHub Actions run [49917616339](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/49917616339) completed successfully:
+- Analyze: success
+- Shard 0: success
+- Shard 1: success
+- Shard 2: success
+- Shard 3: success
+- Shard 4: success
+- CI gate: success
+
+This is baseline evidence only; it does not validate any new merge head. No failed run was observed for this baseline, so no failure logs were applicable.
+
+## Phase 3 — vscode readiness
+
+No trial→integration merge has been performed, so the integration branch does not yet contain the 39 trial-only commits. No integration→vscode PR was opened because it would be a misleading readiness claim and would not include the requested Web Serial state. Therefore:
+- No Draft PR titled `CAT-02 sales units unification + print + web-serial → vscode` exists from this run.
+- No mergeable_state for that intended PR was established.
+- The integration branch is **not ready** for owner merge into vscode.
+
+## Parity checklist audit
+
+Inspected:
+- `docs/design/specs/CAT-02_parity_checklist/variants.md`
+- `docs/design/specs/CAT-02_parity_checklist/barcode.md`
+- `docs/design/specs/CAT-02_parity_checklist/price.md`
+- `docs/design/specs/CAT-02_parity_checklist/quantity.md`
+
+The checklists contain explicit Tested evidence for several completed items and leave many legacy parity items unchecked. No checkbox was changed in this run. Do not mark any unchecked row Tested without a matching focused test and a green CI run on the final merge head. Price-card header dispatch remains explicitly not fully tested; physical printer output remains untested.
+
+## Legacy branch / PR audit (no automatic merges)
+
+| PR | Branch comparison against integration | Classification |
+|---|---|---|
+| #202 Sales Units workspace | Head is 0 commits ahead / 187 behind integration | Merged or superseded by later integration history; no unique commit remains to import. |
+| #205 pricing currency policy | Head is 0 ahead / 543 behind integration | Merged or superseded by later history; no unique commit remains to import. |
+| #173 layout/descriptive/barcode follow-up | Head is 0 ahead / 1552 behind integration | Merged or superseded by later history; no unique commit remains to import. |
+| #204 Sales Units continuation | Head is 162 ahead / 397 behind integration; 45 changed files | Divergent and not safe to merge automatically. Candidate behavior gaps are listed below for owner review. |
+| #194 variant card information/unit clarity | Head is 5 ahead / 820 behind integration; 4 changed files | Function appears superseded: current integration has per-variant unit section/help in `variant_row_card_content.dart`, a separate new-variant unit picker in `variant_matrix_unit_picker.dart`, and responsive widget coverage in `variants_responsive_test.dart`. No import recommended. |
+| #171 legacy pricing tab | Head is 15 ahead / 1635 behind integration | Old implementation is superseded by integrated P3 pricing ownership; do not merge. |
+| #146 product images batch workspace | Head is 43 ahead / 2477 behind integration | Product-image workspace, outside this consolidation scope; do not merge here. |
+| #144 live product preview | Head is 123 ahead / 2477 behind integration | Preview feature is separate from the requested sales-units/price/barcode/print/Web Serial consolidation; do not merge here. |
+| #138 experimental barcode matrix | Head is 22 ahead / 2524 behind integration | Do not merge: proposed matrix behavior conflicts with D1 and fixed-table D9 decisions. |
+
+### Candidate missing functionality from #204 (owner review only)
+
+The following paths exist on `work/cat02-sales-units-continuation` but not at the same paths on current integration. They may represent useful behavior that was not carried into the newer implementation; this is a candidate list, not an instruction to merge the old branch:
+
+- `lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_sales_actions.dart`: split-button actions for complete missing prices, pricing rules, market-cost entry, cost correction and base-currency display toggle. Verify whether each action is available through the current `ProductPricingHeader` / secondary tools before deciding.
+- `lib/app/features/catalog/products/di/product_sales_units_variant_quick_add_dialog.dart`: focused color/size quick-add dialog for a new variant. Verify current variant creation UX before deciding.
+- `lib/app/features/catalog/products/di/product_sales_units_toolbar_special_filters.dart`: saved/draft and broken-reference filters; price source/issue filters; barcode presence/source/type filters; in-stock/out-of-stock quantity filters. Verify current query/controller coverage before deciding.
+- `lib/app/features/catalog/products/di/product_sales_units_toolbar_actions.part.dart`: tab-specific split-button navigation and actions. Verify current toolbar parity before deciding.
+- `lib/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_matrix.dart`: **do not import**; this is a matrix presentation and conflicts with D1/D9.
+
+No candidate was copied into the integration branch. Owner review is required before any selective implementation.
+
+## Fixed decisions to preserve
+
+- D2 amended: saved product-color display-name rename remains permitted; preserve SKU, barcode, prices, IDs/temp IDs and `isProtected`.
+- D9: one fixed `SalesUnitsTable`; no alternate quantity matrix.
+- D3: no factory-barcode repeat option.
+- D3 and D8 remain pending owner decisions; no backend or migration work was done.
+
+## Exact remaining work
+
+1. In a real Git checkout, fetch refs and run `git merge --no-ff origin/trial/web-serial` on `sync/web-serial-into-integration`.
+2. Resolve each shared print and CAT-02 file with a true three-way merge using the decisions above; keep trial Web Serial code and generated registrants.
+3. Generate `pubspec.lock` and plugin registrants using Flutter tooling; run CI on the PR head and inspect failed logs if any.
+4. Merge the phase-1 PR with merge-commit method only after Analyze, shards 0–4 and CI gate pass on its latest head.
+5. Revisit phase 2 only after the owner supplies a vscode change set that does not import the prohibited pending backend migrations, or explicitly resolves that scope conflict.
+6. Open the integration→vscode Draft PR only after phases 1 and 2, and verify clean mergeability plus all required checks.
+7. Complete the full remote branch inventory and compare any remaining CAT-02/pricing/barcode/quantity/print/Web Serial branches before final readiness declaration.
