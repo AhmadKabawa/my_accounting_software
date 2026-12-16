@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
@@ -19,8 +20,14 @@ class ProductPricingMatrixSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      AppButton(ProductPricingKeys.priceMatrix, onPressed: null),
-      AppButton(ProductPricingKeys.saveMatrixPrices, onPressed: null),
+      Tooltip(
+        message: ProductPricingKeys.matrixDisabled.tr(context: context),
+        child: AppButton(ProductPricingKeys.priceMatrix, onPressed: null),
+      ),
+      Tooltip(
+        message: ProductPricingKeys.matrixDisabled.tr(context: context),
+        child: AppButton(ProductPricingKeys.saveMatrixPrices, onPressed: null),
+      ),
     ],
   );
 }
