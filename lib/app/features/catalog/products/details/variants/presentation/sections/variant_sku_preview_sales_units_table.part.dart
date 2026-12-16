@@ -3,6 +3,7 @@ part of 'variant_sku_preview.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/local_lookup_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
 
 extension _VariantsContentSalesUnitsTable on _VariantsContentState {
   Widget _buildVariantTable(
@@ -113,7 +114,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
               ),
               BulkAction(
                 labelKey: SalesUnitsKeys.bulkSetColor,
-                icon: AppIcons.palette,
+                icon: AppIcons.colors,
                 permission: const Permission('catalog.manage'),
                 onRun: () async {
                   final colors = widget.cubit.state.colors
@@ -169,7 +170,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
               ),
               BulkAction(
                 labelKey: SalesUnitsKeys.bulkSetSize,
-                icon: AppIcons.ruler,
+                icon: AppIcons.units,
                 permission: const Permission('catalog.manage'),
                 onRun: () async {
                   final sizes = widget.cubit.state.sizes;
