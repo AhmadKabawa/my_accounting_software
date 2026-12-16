@@ -1,9 +1,5 @@
 part of 'variant_sku_preview.dart';
 
-import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/local_lookup_picker_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
 
 extension _VariantsContentSalesUnitsTable on _VariantsContentState {
   Widget _buildVariantTable(
