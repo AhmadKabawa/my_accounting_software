@@ -50,12 +50,17 @@ abstract final class VariantCombinationCalculator {
       throw ArgumentError.value(limit, 'limit', 'Must not be negative.');
     }
 
-    final selectedColors = colors.isEmpty
-        ? <VariantColorOption?>[null]
-        : colors.map<VariantColorOption?>((color) => color).toList();
-    final selectedSizes = sizes.isEmpty
-        ? <VariantSizeOption?>[null]
-        : sizes.map<VariantSizeOption?>((size) => size).toList();
+    if (colors.isEmpty || sizes.isEmpty) {
+      return VariantCombinationSummary(
+        candidates: const [],
+        missingCount: 0,
+        reactivationCount: 0,
+        limit: limit,
+      );
+    }
+
+    final selectedColors = colors;
+    final selectedSizes = sizes;
 
     final existingByPair = <String, VariantDraft>{};
     for (final row in rows) {
@@ -73,7 +78,12 @@ abstract final class VariantCombinationCalculator {
 
     for (final color in selectedColors) {
       for (final size in selectedSizes) {
-        final key = _pairKey(color?.key ?? 'none', size?.id);
+        final colorKey = color.id != null
+            ? 'id:${color.id}'
+            : color.tempId != null
+                ? 'draft:${color.tempId}'
+                : 'key:${color.key}';
+        final key = _pairKey(colorKey, size.id);
         final existing = existingByPair[key];
         if (existing != null && existing.isActive) continue;
 
