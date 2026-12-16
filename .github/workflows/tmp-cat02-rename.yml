@@ -6,6 +6,7 @@ on:
       - integration/cat02-finish
     paths:
       - test/features/catalog/products/details/variants/variants_color_rename_widget_test.dart
+      - lib/app/features/catalog/products/details/variants/presentation/sections/variant_sku_preview_sales_units_bulk_actions_primary.part.dart
       - .github/workflows/tmp-cat02-rename.yml
 
 jobs:
