@@ -23,7 +23,7 @@
 | Saved row SKU/size/protection restrictions; product-color rename is the explicit D2 exception | Per-cell ControlState + product color owner | ☑ | ☐ |
 | Product-wide color rename (saved + draft rows) | Variants color cell editor and homogeneous bulk-selection action | ☑ | ☐ |
 | Color rename confirmation, count, display/print impact statement | Rename confirmation dialog for saved colors in row and homogeneous bulk rename flows | ☑ | ☐ |
-| Inline color-name validation: required, duplicate after trim/case-fold, length | Color rename field + ProductColorsCubit validator | ☑ | ☐ |
+| Inline color-name validation: required and duplicate after trim/case-fold | Color rename field + ProductColorsCubit validator | ☑ | ☑ (empty, trim and case-fold duplicate assertions) |
 | Manual variant names remain unchanged when color is renamed | VariantsSectionCubit rename operation | ☑ | ☑ |
 | Automatic variant names regenerated after color rename | VariantsSectionCubit rename operation | ☑ | ☑ |
 | Stale color/size reference and required option validation | Existing variants validation surface | ☐ | ☐ |
@@ -49,14 +49,14 @@
 | Product-scoped saved/draft color rename and manual-name preservation | ☑ | ☑ |
 | Saved-color confirmation and permanent warning in row editor | ☑ | ☐ |
 | Shared variants table edit-cell callback for color rename | ☑ | ☐ |
-| Actual variants body migrated to SalesUnitsTable with fixed identity column | ☑ | ☐ |
+| Actual variants body migrated to SalesUnitsTable with fixed identity column | ☑ | ☑ (responsive widget test) |
 | Stable toolbar control slots and add-failure feedback | ☑ | ☐ |
 
 ## P1 / D2 implementation checkpoint
 
 | Verified checkpoint | Implemented | Tested |
 |---|:---:|:---:|
-| Actual variants body uses the shared `SalesUnitsTable` adapter and fixed identity column | ☑ | ☐ |
+| Actual variants body uses the shared `SalesUnitsTable` adapter and fixed identity column | ☑ | ☑ (responsive widget test with saved and draft rows) |
 | Saved and draft variants are represented by typed row keys; draft selection survives tab changes | ☑ | ☑ (foundation/controller tests) |
 | Add-selected-variant action remains in the variants action slot and reports failure | ☑ | ☐ |
 | Saved product-color rename is permitted with confirmation/warning; SKU, barcode, prices and IDs are not regenerated | ☑ | ☑ (Cubit behavior; confirmation UI test pending) |
