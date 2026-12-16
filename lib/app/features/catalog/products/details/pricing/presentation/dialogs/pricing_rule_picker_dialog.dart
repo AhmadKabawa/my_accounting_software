@@ -39,7 +39,7 @@ Future<void> showPricingRulePicker(
         return AlertDialog(
           title: Text(PricingRulesKeys.add.tr(context: dialogContext)),
           content: SizedBox(
-            width: double.infinity,
+            width: 520,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
