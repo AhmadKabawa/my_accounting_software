@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.text('Generate variants'));
     await tester.pumpAndSettle();
     expect(find.text('Combinations: 0 / 200'), findsOneWidget);
-    expect(find.text('No selected combinations'), findsOneWidget);
+    expect(find.text('Select at least one color or size'), findsOneWidget);
     await tester.tap(find.text('Generate variants').last);
     await tester.pumpAndSettle();
 
@@ -129,7 +129,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(changes.single, hasLength(3));
-    expect(changes.single.any((item) => item.sku == 'INACTIVE-92'), isTrue);
-    expect(changes.single.any((item) => item.sku == 'SAVED-91'), isFalse);
+    expect(
+      changes.single.any((item) => item.colorKey == 'id:8' && item.sizeId == 20),
+      isTrue,
+    );
+    expect(
+      changes.single.any((item) => item.colorKey == 'id:7' && item.sizeId == 10),
+      isFalse,
+    );
   });
 }
