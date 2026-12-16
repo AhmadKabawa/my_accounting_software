@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart' as vg;
 
 import '../../device/printer_profile.dart';
 import '../../label/label_element.dart';
+import '../../label/label_spec.dart';
 
 /// A rendered monochrome-ready RGBA label raster.
 final class RasterLabel {
@@ -14,7 +15,6 @@ final class RasterLabel {
     required this.height,
     required this.rgba,
   });
-
   final int width;
   final int height;
   final Uint8List rgba;
@@ -22,38 +22,31 @@ final class RasterLabel {
 
 /// Renders vertically flowing label elements using Flutter's text engine.
 final class RasterLabelRenderer {
-  Future<RasterLabel> render(
-    LabelSpec label,
-    PrinterProfile profile,
-  ) async {
+  Future<RasterLabel> render(LabelSpec label, PrinterProfile profile) async {
     final width = profile.printableWidthDots ?? 480;
-    const horizontalPadding = 12.0;
-    const verticalPadding = 10.0;
+    const padding = 12.0;
     final layouts = <_RenderElement>[];
-    var contentHeight = verticalPadding * 2;
+    var contentHeight = 20.0;
 
     for (final element in label.elements) {
       if (element is LabelText) {
-        final style = _style(element);
         final painter = TextPainter(
-          text: TextSpan(text: element.text, style: style),
+          text: TextSpan(text: element.text, style: _style(element)),
           textDirection: _direction(element.direction),
           textAlign: TextAlign.center,
           maxLines: 3,
-        )..layout(maxWidth: width - horizontalPadding * 2);
+        )..layout(maxWidth: width - padding * 2);
         layouts.add(_RenderText(painter));
         contentHeight += painter.height + 5;
       } else if (element is LabelBarcode &&
           element.symbology.isValid(element.value)) {
         final svg = element.symbology.toSvg(
-          element.value,
-          width: width - horizontalPadding * 2,
-          height: 112,
+          element.value, width: width - padding * 2, height: 112,
         );
         if (svg != null) {
           final picture = await vg.loadPicture(vg.SvgStringLoader(svg), null);
-          layouts.add(_RenderBarcode(picture));
-          contentHeight += 112 + (element.showValue ? 24 : 0) + 6;
+          layouts.add(_RenderBarcode(picture, element.showValue ? element.value : null));
+          contentHeight += 112 + (element.showValue ? 25 : 0) + 6;
         }
       }
     }
@@ -62,21 +55,33 @@ final class RasterLabelRenderer {
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
     canvas.drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
-    var y = verticalPadding;
+    var y = padding;
     for (final item in layouts) {
       if (item is _RenderText) {
-        item.painter.paint(canvas, ui.Offset(horizontalPadding, y));
+        item.painter.paint(canvas, ui.Offset(padding, y));
         y += item.painter.height + 5;
       } else if (item is _RenderBarcode) {
         final source = item.picture.size;
-        final scale = (width - horizontalPadding * 2) / source.width;
+        final scale = (width - padding * 2) / source.width;
         canvas.save();
-        canvas.translate(horizontalPadding, y);
+        canvas.translate(padding, y);
         canvas.scale(scale, scale);
         canvas.drawPicture(item.picture.picture);
         canvas.restore();
-        y += source.height * scale + 6;
+        y += source.height * scale + 5;
         item.picture.picture.dispose();
+        if (item.value != null) {
+          final value = TextPainter(
+            text: TextSpan(text: item.value, style: const TextStyle(
+              color: ui.Color(0xFF000000), fontSize: 18,
+              fontFamily: 'IBMPlexMono',
+            )),
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.center,
+          )..layout(maxWidth: width - padding * 2);
+          value.paint(canvas, ui.Offset(padding, y));
+          y += value.height + 5;
+        }
       }
     }
     final picture = recorder.endRecording();
@@ -87,22 +92,19 @@ final class RasterLabelRenderer {
       picture.dispose();
       throw StateError('Unable to read rendered label pixels.');
     }
-    final rgba = data.buffer.asUint8List();
     final result = RasterLabel(
-      width: width,
-      height: height,
-      rgba: Uint8List.fromList(rgba),
+      width: width, height: height,
+      rgba: Uint8List.fromList(data.buffer.asUint8List()),
     );
     image.dispose();
     picture.dispose();
     return result;
   }
 
-  TextDirection _direction(LabelTextDirection direction) => switch (direction) {
-    LabelTextDirection.ltr => TextDirection.ltr,
-    LabelTextDirection.rtl => TextDirection.rtl,
-    LabelTextDirection.auto => TextDirection.rtl,
-  };
+  TextDirection _direction(LabelTextDirection direction) =>
+      direction == LabelTextDirection.ltr
+          ? TextDirection.ltr
+          : TextDirection.rtl;
 
   TextStyle _style(LabelText element) {
     final size = switch (element.role) {
@@ -118,11 +120,9 @@ final class RasterLabelRenderer {
       fontSize: size,
       fontWeight: element.bold || element.role == LabelTextRole.title ||
               element.role == LabelTextRole.price
-          ? FontWeight.bold
-          : FontWeight.normal,
+          ? FontWeight.bold : FontWeight.normal,
       fontFamily: element.direction == LabelTextDirection.ltr
-          ? 'IBMPlexMono'
-          : 'IBMPlexSansArabic',
+          ? 'IBMPlexMono' : 'IBMPlexSansArabic',
     );
   }
 }
@@ -135,6 +135,7 @@ final class _RenderText extends _RenderElement {
 }
 
 final class _RenderBarcode extends _RenderElement {
-  _RenderBarcode(this.picture);
+  _RenderBarcode(this.picture, this.value);
   final vg.PictureInfo picture;
+  final String? value;
 }

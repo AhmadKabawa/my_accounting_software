@@ -33,9 +33,7 @@ final class EscPosLabelEncoder implements LabelEncoder {
     for (final label in batch.expanded) {
       final raster = await renderer.render(label, profile);
       output.add(EscPosRasterPacker.pack(
-        rgba: raster.rgba,
-        width: raster.width,
-        height: raster.height,
+        rgba: raster.rgba, width: raster.width, height: raster.height,
       ));
       output.add([0x0A, 0x0A]);
       if (profile.cutAfterEachLabel) output.add([0x1D, 0x56, 0x00]);

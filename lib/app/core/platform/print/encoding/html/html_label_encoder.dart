@@ -25,7 +25,7 @@ final class HtmlLabelEncoder implements LabelEncoder {
       return '<section class="label">$elements</section>';
     }).join();
     final pageSize = sheet
-        ? '210mm 297mm'
+        ? '${media.widthMm}mm ${media.heightMm}mm'
         : '${media.widthMm}mm ${media.heightMm}mm';
     final css = _styles(media, sheet);
     return HtmlPrintPayload('''<!doctype html>
@@ -49,11 +49,13 @@ ${sheet ? '<main class="sheet">$labels</main>' : labels}
 
   String _renderElement(LabelElement element) {
     if (element is LabelText) {
-      final direction = switch (element.direction) {
-        LabelTextDirection.auto => 'auto',
-        LabelTextDirection.ltr => 'ltr',
-        LabelTextDirection.rtl => 'rtl',
-      };
+      final direction = element.role == LabelTextRole.code
+          ? 'ltr'
+          : switch (element.direction) {
+              LabelTextDirection.auto => 'auto',
+              LabelTextDirection.ltr => 'ltr',
+              LabelTextDirection.rtl => 'rtl',
+            };
       final role = element.role.name;
       final weight = element.bold ? 'bold' : 'normal';
       return '<div class="text $role" dir="$direction" style="font-weight:$weight">'
@@ -97,11 +99,11 @@ ${sheet ? '<main class="sheet">$labels</main>' : labels}
     int title, int subtitle, int body, int code, int price, int note,
   ) => '''
 .text { width: 100%; overflow-wrap: anywhere; line-height: 1.15; }
-.title { font-size: $title pt; font-weight: 700; }
-.subtitle { font-size: $subtitle pt; }
-.body { font-size: $body pt; }
-.code { font-family: IBMPlexMono, monospace; font-size: $code pt; direction: ltr; }
-.price { font-size: $price pt; font-weight: 700; }
-.note { font-size: $note pt; }
+.title { font-size: ${title}pt; font-weight: 700; }
+.subtitle { font-size: ${subtitle}pt; }
+.body { font-size: ${body}pt; }
+.code { font-family: IBMPlexMono, monospace; font-size: ${code}pt; direction: ltr; }
+.price { font-size: ${price}pt; font-weight: 700; }
+.note { font-size: ${note}pt; }
 ''';
 }
