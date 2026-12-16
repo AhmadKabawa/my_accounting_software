@@ -2,12 +2,12 @@
 
 ## Executive status
 
-This is an evidence log, not a completion claim. The requested three phases are **not complete**. No source merge, PR merge, rebase, squash, force-push, backend change, or migration was performed in this run.
+This is an evidence log. The initial inspection and blocked attempt below are historical; later addenda supersede their status. Current state: phase 1 has a real two-parent merge commit on its sync branch and a green PR #229, but that PR has not yet been merged into integration. Phase 2 is blocked by the explicit prohibition on backend and migration work; phase 3 has not yet started. No backend, migration, Supabase, rebase, squash, or force-push operation has been performed.
 
 - Integration baseline inspected: `integration/pricing-ui-cat02-sales-units` at `67625877a14c041525710703dba5b9f786d054ec`.
 - Trial baseline inspected: `trial/web-serial` at `657f5bde610d318ccdac39a986fb9f0971479123`.
 - vscode compared against integration: `vscode` is diverged; compare reports 1 commit ahead and 643 behind integration.
-- Working branch scaffold created: `sync/web-serial-into-integration`, from the integration baseline. It currently contains no merge result; it is only a safe workspace branch.
+- Initially created `sync/web-serial-into-integration` as a scaffold from the integration baseline. The later execution addendum records its actual merge result.
 - No local Git shell, `git fetch`, `git merge --no-ff`, interactive conflict editor, `flutter pub get`, or local Flutter test command is available through the connected GitHub operations in this session. The GitHub connector can inspect refs/files and create commits/branches, but it does not expose a full tree checkout or tree SHA needed to construct a verified two-parent merge tree. A content-copy workaround would not satisfy the required manual three-way merge and could silently overwrite CAT-02 changes, so it was deliberately not used.
 
 ## Actions actually completed
@@ -227,9 +227,9 @@ No old branch listed above was merged or modified during this run.
 
 The hard stop is therefore the absence of an executable, verifiable merge workspace for the conflict-heavy Dart merge and no reliable way to invoke a temporary Actions workspace from the available connector. No merge PR was opened, no source branch was altered, no shared branch was advanced, and no CI claim is made. The sync/web-serial-into-integration branch remains a documentation scaffold only.
 
-### Correction to the previous Phase 2 scope interpretation
+### Historical Phase 2 scope correction (superseded)
 
-The prior audit's statement that vscode's unique commit was a reason not to import its backend documentation was too restrictive. The task explicitly authorizes importing the already-existing docs/backend/** and docs/backend/pending_migrations/15 through 26 content exactly as it exists on vscode, without editing, executing, creating, or applying migrations and without touching Supabase. That content is to be preserved verbatim in a real vscode → integration merge. This correction does not authorize importing unrelated backend code or changing any migration.
+An earlier interpretation authorized importing vscode backend documentation and pending migrations verbatim. The current task instruction explicitly says not to do backend or migrations and leaves D3/D8 to the owner, so that authorization is superseded. Do not import the vscode-only backend/migration files into integration.
 
 ### Current completion state
 
@@ -257,6 +257,49 @@ The prior hard-stop above applied to the earlier GitHub-only environment. In the
 
 - Non-conflicting Web Serial transports, print resolver/profile/encoder changes, print exports and DI registration were merged from trial alongside integration's CAT-02 state. The workflow retains all prior triggers and adds the trial push branch; its PR trigger remains unfiltered, and Analyze, all five test shards and CI gate are unchanged.
 - `flutter pub get` completed successfully on Flutter 3.38.1. The generated serial plugin registrations are present for Linux, macOS and Windows. `git diff --cached --check` passes and no unmerged index entries remain.
-- At this point the phase-one merge commit is on the sync branch and PR #229 is open, but the PR is not merged and its required GitHub CI gate is not yet green. Do not treat local resolution or dependency resolution as a green CI result.
-- Created PR #229 from `sync/web-serial-into-integration` to `integration/pricing-ui-cat02-sales-units` at head `0e7afd6cd060a0f5db2bfcb02b028d655915a932`; its first Actions run is `49933934320`. Analyze succeeded; all five shards were still running at the last observation, so this was not yet a green gate.
-- Review found that the imported ESC/POS encoder comment claimed the cutter sequence was verified on a named physical printer, while the trial and print reports explicitly say no physical output was tested. Corrected the comment to describe the ESC/POS feed-and-cut command without claiming hardware validation; the emitted bytes are unchanged. This head update requires a fresh full CI run.
+- At the time of this phase-1 update, the merge commit was on the sync branch and PR #229 was open. Its first run was superseded after the documentation correction below.
+- Created PR #229 from `sync/web-serial-into-integration` to `integration/pricing-ui-cat02-sales-units`; its first head was `0e7afd6cd060a0f5db2bfcb02b028d655915a932` (run `49933934320`, later cancelled after the head changed).
+- Review found that the imported ESC/POS encoder comment claimed the cutter sequence was verified on a named physical printer, while the trial and print reports explicitly say no physical output was tested. Corrected the comment to describe the ESC/POS feed-and-cut command without claiming hardware validation; the emitted bytes are unchanged.
+
+## Execution update — phase 1 checks and phase 2 scope gate
+
+### Phase 1 latest head
+
+- Latest PR #229 head before this log update: `e6b6cecf8beb7bfbd206c0f93e3b44c4937d44da`.
+- Actions run [#49934600742](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/49934600742) completed successfully on that head: Analyze, shards 0–4, and CI gate all passed. Targeted test was skipped as designed because no target was requested. No failure logs applied; the earlier run #49933934320 was cancelled when the branch head changed.
+- PR #229 reported `mergeable_state=clean` while its checks were running. It still needs its required checks re-run on the P6 log update and then must be merged with the merge-commit method only.
+- Two-sided tree comparison after the merge commit showed no deleted paths from either source. Trial history is preserved as a parent: all 39 trial-only commits are ancestors of the merge commit. `pubspec.lock` matches the regenerated Flutter dependency resolution; all platform serial plugin registrants are present.
+
+### Phase 2 — vscode merge blocked by current scope
+
+The correct three-dot comparison from the integration baseline to `origin/vscode` shows one vscode-only commit, `ba277183de8bcad965c4336c77c73d6d76b676cb` (`CAT-02 backend integrity: atomic product save, variant options and usage checks (#211)`). Its unique tree delta is 25 files, all backend documentation or pending SQL migrations. Since the current task expressly prohibits backend/migration work, no `sync/vscode-into-integration` merge, phase-2 PR, or import was performed. This is a scope blocker, not a conflict-resolution choice; preserving the unique changes in integration would directly violate the instruction.
+
+| vscode-only path | Decision |
+|---|---|
+| `docs/backend/BACKEND_REQUESTS.md` | Not imported; backend scope prohibited. |
+| `docs/backend/CAT-02_BACKEND_REPAIR_REPORT.md` | Not imported; backend scope prohibited. |
+| `docs/backend/DATA_MODEL.md` | Not imported; backend scope prohibited. |
+| `docs/backend/pending_migrations/15_cat02_variant_option_integrity_usage_status.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/15_cat02_variant_option_integrity_usage_status_tests.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/16_b57_atomic_full_save_acceptance_tests.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/16_fix_variant_option_integrity_trigger_dispatch.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/17_pricing_rules_backend_acceptance_tests.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/18_cat02_batch_barcode_owner_preflight.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/18_cat02_batch_barcode_owner_preflight_tests.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/19_b49_product_draft_atomic_acceptance_tests.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/20_restrict_variant_option_integrity_probe.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/20_variant_sku_suffix_reservation.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/20_variant_sku_suffix_reservation_tests.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/21_fix_variant_sku_reservation_name_resolution.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/21_guard_variant_deactivation.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/22_allow_trusted_variant_integrity_calls.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/22_variant_name_source.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/22_variant_name_source_tests.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/23_variant_sku_reservation_duplicate_bases.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/24_pricing_rule_json_price_list_name.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/25_pricing_rule_details_list_rpc.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/25_pricing_rule_details_list_rpc_tests.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/26_private_security_definer_pricing_and_sku_helpers.sql` | Not imported; migrations prohibited. |
+| `docs/backend/pending_migrations/26_private_security_definer_pricing_and_sku_helpers_tests.sql` | Not imported; migrations prohibited. |
+
+This leaves vscode's existing content untouched on the `vscode` branch, but means integration will not contain vscode's one unique commit. Do not describe the three requested phases as complete unless the scope instruction changes.
