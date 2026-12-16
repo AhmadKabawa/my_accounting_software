@@ -18,8 +18,8 @@
 | Clear/retire primary while retaining history rules | Barcode row operation | ☐ | ☐ |
 | Distinguish primary vs secondary barcodes | Barcode identity/details cell | ☑ | ☐ |
 | Barcode matrix cell edits and long-value display | Barcode matrix extension slot | ☐ | ☐ |
-| Print labels; choose fields/layout/copies | Barcode secondary tools + existing print dialog | ☐ | ☐ |
-| Unsupported print and print-failure feedback | Barcode status slot | ☐ | ☐ |
+| Print labels; choose fields/layout/copies | Barcode secondary tools + existing print dialog | ☑ | ☑ (barcode button, dialog, label mapping and dispatch tests) |
+| Unsupported print and print-failure feedback | Barcode status slot | ☑ | ☑ (button unsupported state and print dispatch failure tests) |
 | Bulk generate internal barcodes for eligible selected variants | Shared bulk action bar; typed saved/draft keys | ☑ | ☐ |
 | Preserve existing primary barcode during bulk generation | Barcode bulk operation | ☐ | ☐ |
 | Draft rows included in selection; persisted-only actions explain skips | Shared selection and operation result | ☐ | ☐ |
@@ -68,3 +68,11 @@ Factory/internal source distinction, duplicate preflight, local duplicate valida
 | Bulk barcode deactivation retains history and reports selected variants without active entries as skipped | ☑ | ☐ |
 | Factory barcode duplicates are preflighted and the local/server owner SKU is shown when resolvable | ☑ | ☑ (duplicate owner and lookup-failure tests) |
 | Database-level factory uniqueness is deferred; rollout procedure is documented in report §10 only | ☑ | ☐ |
+
+
+## P5 print integration verification
+
+- `SalesUnitsTable` has no print action; it owns row presentation/selection only.
+- Barcode printing remains in `BarcodeSectionActions` outside the table and dispatches through `BarcodePrintButton` to the shared `PrintLabelsUseCase`.
+- Coverage: `barcode_print_button_test.dart`, `barcode_print_dialog_test.dart`, `barcode_label_spec_test.dart` and `print_barcode_labels_test.dart` cover the button, dialog, output mapping and dispatch/failure path.
+- The fixed selection column does not participate in this print path; no additional table-print test was required. Physical printer output remains untested.
