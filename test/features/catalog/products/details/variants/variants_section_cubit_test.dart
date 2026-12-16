@@ -798,6 +798,44 @@ void main() {
     expect(cubit.state.rows.singleWhere((row) => row.key == saved.key).isActive, isTrue);
   });
 
+  test('bulk color and size updates change drafts and skip protected saved rows', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 777,
+        sku: 'LOCKED-777',
+        productColorId: 7,
+        sizeId: 10,
+        isProtected: true,
+      ),
+    ]);
+    final cubit = fixture.cubit;
+    cubit.selectColorForNew('temp:color-a');
+    cubit.selectSizeForNew(10);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final draft = cubit.state.rows.singleWhere((row) => !row.isPersisted);
+    final saved = cubit.state.rows.singleWhere((row) => row.isPersisted);
+
+    final colorResult = cubit.setColorRows(
+      {draft.key, saved.key},
+      'temp:color-b',
+    );
+    final sizeResult = cubit.setSizeRows(
+      {draft.key, saved.key},
+      20,
+    );
+
+    final updatedDraft = cubit.state.rows.singleWhere((row) => row.key == draft.key);
+    final unchangedSaved = cubit.state.rows.singleWhere((row) => row.key == saved.key);
+    expect(colorResult.executedCount, 1);
+    expect(colorResult.skippedCount, 1);
+    expect(sizeResult.executedCount, 1);
+    expect(sizeResult.skippedCount, 1);
+    expect(updatedDraft.productColorTempId, 'color-b');
+    expect(updatedDraft.sizeId, 20);
+    expect(unchangedSaved.productColorId, 7);
+    expect(unchangedSaved.sizeId, 10);
+  });
+
 }
 
 class _FakeColorManager implements ProductSection, ProductDetailsColorManager {
