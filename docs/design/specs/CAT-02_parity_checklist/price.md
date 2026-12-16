@@ -65,11 +65,27 @@ Existing price-row actions, price-card printing, currency behavior, immediate-sa
 
 | P3 item | Implemented | Tested |
 |---|:---:|:---:|
-| Price-list scope is read from the shared SalesUnitsViewController query | ☑ | ☐ |
-| All/selected list scope controls are presented once in the price header | ☑ | ☐ |
-| Price overview columns derive displayed lists from the shared query | ☑ | ☐ |
-| Product-applicable pricing rules are the default rules filter | ☑ | ☐ |
-| Rules filter uses AppChipSelect instead of two independent buttons | ☑ | ☐ |
+| One source for all/selected price-list scope in SalesUnitsViewController | ☑ | ☐ |
+| All/selected bubbles appear once in the price header; no duplicate local scope state | ☑ | ☐ |
+| All view has one price column per list | ☑ | ☐ |
+| Selected-list view has price, effective currency, available validity start, and hasFuturePrice columns | ☑ | ☐ |
+| Cost/average/last-purchase/margin columns are permission-gated | ☑ | ☐ |
+| Draft price/cost cells are disabled with save-first tooltip | ☑ | ☐ |
+| Per-list price cell rowEdit opens immediate price editor | ☑ | ☐ |
+| All-view bulk actions require explicit target-list choice | ☑ | ☐ |
+| Bulk set price, percentage change, copy from list, and restore rule pricing | ☑ | ☐ |
+| Bulk price dialogs show impact before mutation | ☑ | ☐ |
+| Success messages include target list and updated count | ☑ | ☐ |
+| Save product now action appears while new draft variants exist | ☑ | ☐ |
+| Draft status is visible in price content; price writes remain immediate/separate | ☑ | ☐ |
+| Rules table exposes lists, percentage, priority, status and validity | ☑ | ☐ |
+| Product-applicable rules are the default filter; shared AppChipSelect is used | ☑ | ☐ |
+| Searchable existing-rule picker has Apply, Complete missing, and New rule flows | ☑ | ☐ |
+| System rules remain non-editable; applying them creates a product-scoped copy | ☑ | ☐ |
 | Matrix controls remain visible, disabled and explain D1 in a tooltip | ☑ | ☐ |
+| Shared ProductPricingCubit lifecycle for price and quantity | ☐ | ☐ |
+| Price-tab badge distinguishes immediate save from unsaved draft | ☐ | ☐ |
+| End-date validity field (not present in shared ProductVariantPricing contract) | ☐ | ☐ |
+| Focused P3 regression tests and full CI | ☐ | ☐ |
 
-The P3 branch has not yet implemented or tested the remaining row/bulk pricing actions, selected-list currency/validity/future-price columns, draft-save action and tab indicator, full rule selection/editor workflow, shared price/quantity Cubit lifecycle, or the requested P3 regression tests. Do not mark the corresponding parity rows complete until implementation and focused tests are both present.
+The implementation column records code changes only. No new P3 regression tests were modified or run in this session, so the Tested column intentionally remains unchecked. The price tab badge, shared price/quantity Cubit lifecycle and end-date validity require extension points outside the files owned by this pricing task. See `docs/design/specs/CAT-02_progress/p3.md` for the required quantity-owner handoff and CI state.
