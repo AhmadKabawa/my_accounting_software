@@ -28,7 +28,8 @@ class BarcodePrintDialog extends StatefulWidget {
 
 class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
   late final TextEditingController _copiesController;
-  late Set<int> _selectedIds;\n  BarcodeLabelMedia _media = BarcodeLabelMedia.label;
+  late Set<int> _selectedIds;
+  BarcodeLabelMedia _media = BarcodeLabelMedia.label;\n  BarcodeLabelMedia _media = BarcodeLabelMedia.label;
 
   int? get _copies => int.tryParse(_copiesController.text);
 
