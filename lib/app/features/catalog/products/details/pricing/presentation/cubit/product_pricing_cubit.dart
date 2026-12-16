@@ -596,7 +596,14 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     final targetList = state.priceLists.where((item) => item.id == priceListId).firstOrNull;
     final rows = state.pricesByPriceList[priceListId] ?? const <ProductVariantPricing>[];
     if (selectedList == null || targetList == null || ids.isEmpty || state.saving) return;
-    final factor = Decimal.one + (Decimal.parse(percentage) / Decimal.fromInt(100));
+    late final Decimal factor;
+    try {
+      final change = Decimal.parse(percentage);
+      if (change <= Decimal.parse('-100') || change > Decimal.parse('1000')) return;
+      factor = Decimal.parse('1') + (change / Decimal.parse('100'));
+    } catch (_) {
+      return;
+    }
     final updates = <Future<dynamic>>[];
     for (final row in rows.where((item) => ids.contains(item.variantId))) {
       final current = row.effectivePrice;
