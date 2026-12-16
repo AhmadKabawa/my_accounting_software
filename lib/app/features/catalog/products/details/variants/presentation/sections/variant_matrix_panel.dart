@@ -25,6 +25,7 @@ class VariantMatrixPanel extends StatefulWidget {
     required this.selectedUnitId,
     required this.enabled,
     this.requiresVariantOptionValues = false,
+    this.actionLabelKey = ProductVariantsKeys.generateVariants,
     required this.onUnitChanged,
     required this.onSelectionChanged,
     this.onPreflightSelection,
@@ -39,6 +40,7 @@ class VariantMatrixPanel extends StatefulWidget {
   final int? selectedUnitId;
   final bool enabled;
   final bool requiresVariantOptionValues;
+  final AppKey actionLabelKey;
   final ValueChanged<int?> onUnitChanged;
   final ValueChanged<List<({String? colorKey, int? sizeId, String sku})>>
       onSelectionChanged;
@@ -255,7 +257,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: AppButton(
-        ProductVariantsKeys.generateVariants,
+        widget.actionLabelKey,
         onPressed: _openGenerator,
         variant: AppButtonVariant.primary,
       ),
