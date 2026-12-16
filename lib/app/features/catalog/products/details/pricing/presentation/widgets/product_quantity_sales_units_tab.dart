@@ -74,6 +74,11 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         row['size_id']?.toString() != query.sizeId.toString()) {
       return false;
     }
+    if (query.brokenReferenceOnly &&
+        (row['product_color_name']?.toString().isNotEmpty ?? false) &&
+        (row['size_name']?.toString().isNotEmpty ?? false)) {
+      return false;
+    }
     final active = row['is_active'] != false;
     if (query.status == SalesUnitsStatusFilter.active && !active) return false;
     if (query.status == SalesUnitsStatusFilter.inactive && active) return false;
@@ -114,8 +119,13 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           ],
         );
       }
+      final visibleRows = query.variantRecord == SalesUnitsVariantRecordFilter.draft
+          ? <ProductVariantPricing>[]
+          : rows.where((row) =>
+              !query.brokenReferenceOnly ||
+              row.colorName == null || row.sizeName == null).toList();
       final tableRows = <SalesUnitsTableRow<Object>>[
-        for (final row in rows)
+        for (final row in visibleRows)
           SalesUnitsTableRow<Object>(
             key: SavedSalesUnitsRowKey(row.variantId),
             data: row,
@@ -189,7 +199,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
             ),
           ],
           SizedBox(height: context.ui.spacing.sm),
-          if (rows.isNotEmpty) ...[
+          if (visibleRows.isNotEmpty) ...[
             ProductQuantityMatrixSection(
               rows: rows,
               unavailableLabel: ProductPricingKeys.notAvailable.tr(
@@ -241,7 +251,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
                   ),
                 ),
               ],
-              rows: rows,
+              rows: visibleRows,
               rowId: (row) => row.variantId,
               loading: state.loading,
               emptyState: const AppEmptyState(
