@@ -186,7 +186,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
                 ),
                 SizedBox(height: context.ui.spacing.md),
                 AppText.raw(
-                  '${ProductVariantsKeys.generationCount.tr(context: context)}: ${suggestions.length} / $_maxCombinations',
+                  '${ProductVariantsKeys.generationCount.tr(context: context)}: ${combinationSummary.totalToGenerate} / $_maxCombinations',
                   type: AppTextType.labelMedium,
                 ),
                 if (overLimit) ...[
