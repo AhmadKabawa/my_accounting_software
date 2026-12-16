@@ -88,9 +88,12 @@ void main() {
             );
             expect(find.text('TS01-C7-S'), findsWidgets);
             expect(find.byType(AppButton), findsWidgets);
-            final generationButton = tester.widgetList<AppButton>(
-              find.byType(AppButton),
-            ).first;
+            final generationButton = tester.widget<AppButton>(
+              find.ancestor(
+                of: find.text('Generate variants'),
+                matching: find.byType(AppButton),
+              ),
+            );
             expect(generationButton.onPressed, isNull);
             expect(tester.takeException(), isNull);
 
