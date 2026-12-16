@@ -33,6 +33,8 @@ enum SalesUnitsKeys implements AppKey {
     ar: 'تعديلات الأسعار والتكلفة والقواعد تُحفظ فوراً على الخادم.',
     en: 'Price, cost, and rule changes are saved immediately on the server.',
   ),
+  tabStatusImmediateSaved(ar: 'محفوظ فورياً', en: 'Saved immediately'),
+  tabStatusUnsavedDraft(ar: 'مسودة غير محفوظة', en: 'Unsaved draft'),
   readOnlyTabNotice(
     ar: 'عرض الكميات المتوفرة — قراءة فقط.',
     en: 'Available stock quantities — read only.',
