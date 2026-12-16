@@ -192,12 +192,11 @@ extension _VariantsContentSalesUnitsBulkActions on _VariantsContentState {
                         subtitleKey: SalesUnitsKeys.bulkSetSizeDescription,
                         saveLabelKey: SalesUnitsKeys.bulkSetSize,
                         isEditing: false,
-                        dirty: selectedSizeId != null,
+                        dirty: true,
                         requireDirtyToSave: false,
-                        saveEnabled: selectedSizeId != null,
+                        saveEnabled: true,
                         onSave: () async {
                           final sizeId = selectedSizeId;
-                          if (sizeId == null) return;
                           showBulkResult(
                             widget.cubit.setSizeRows(selectedKeys, sizeId),
                           );
