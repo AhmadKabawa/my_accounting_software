@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_view/
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'sales_units_column_set.dart';
 import 'sales_units_row_key.dart';
+import 'sales_units_query.dart';
 import 'sales_units_table_controller.dart';
 
 /// One table renderer for all Sales Units tabs. Selection is supplied by
@@ -22,6 +23,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
     this.rowActionsBuilder,
     this.selectionEnabled = true,
     this.onSelectionChanged,
+    this.tab = SalesUnitsTab.variants,
   });
 
   final SalesUnitsColumnSet<T> columnSet;
@@ -35,6 +37,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
   final bool selectionEnabled;
   final ValueChanged<Set<Object>>? onSelectionChanged;
+  final SalesUnitsTab tab;
 
   List<DataTableColumn<T>> get _columns => [
         for (final column in columnSet.allColumns)
@@ -61,8 +64,8 @@ class SalesUnitsTable<T> extends StatelessWidget {
         builder: (context, _) {
           if (loading && rows.isEmpty) {
             return SingleChildScrollView(
-              key: const PageStorageKey<String>('cat02.salesUnits.sharedTable'),
-              controller: controller.scrollController,
+              key: PageStorageKey<String>('cat02.salesUnits.${tab.name}.sharedTable'),
+              controller: controller.scrollControllerFor(tab),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -94,8 +97,8 @@ class SalesUnitsTable<T> extends StatelessWidget {
               ? AppViewMode.table
               : requestedMode;
           return SingleChildScrollView(
-            key: const PageStorageKey<String>('cat02.salesUnits.sharedTable'),
-            controller: controller.scrollController,
+            key: PageStorageKey<String>('cat02.salesUnits.${tab.name}.sharedTable'),
+            controller: controller.scrollControllerFor(tab),
             child: AppDataView<T>(
               columns: _columns,
               rows: rows,
