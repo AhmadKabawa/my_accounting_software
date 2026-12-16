@@ -153,12 +153,24 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           type: AppTextType.bodySmall,
           color: context.ui.theme.colors.onSurfaceVariant,
         ),
-        if (pendingNewVariants > 0)
+        if (pendingNewVariants > 0) ...[
           InlineBanner(
             messageKey: SalesUnitsKeys.pendingNewVariantsBanner,
             messageArgs: {'count': pendingNewVariants.toString()},
             variant: InlineBannerVariant.info,
           ),
+          AppText(
+            ProductPricingKeys.draftUnsavedIndicator,
+            type: AppTextType.labelSmall,
+            color: context.ui.theme.colors.warning,
+          ),
+          AppButton(
+            ProductPricingKeys.saveProductNow,
+            onPressed: widget.scope.onSave == null
+                ? null
+                : () => unawaited(widget.scope.onSave!()),
+          ),
+        ],
         if (!canManage)
           const InlineBanner(
             messageKey: ProductPricingKeys.noPermission,
