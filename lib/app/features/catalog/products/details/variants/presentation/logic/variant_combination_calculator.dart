@@ -61,7 +61,10 @@ abstract final class VariantCombinationCalculator {
     for (final row in rows) {
       final colorKey = _rowColorKey(row);
       final pairKey = _pairKey(colorKey, row.sizeId);
-      existingByPair.putIfAbsent(pairKey, () => row);
+      final current = existingByPair[pairKey];
+      if (current == null || (!current.isActive && row.isActive)) {
+        existingByPair[pairKey] = row;
+      }
     }
 
     final candidates = <VariantCombinationCandidate>[];
