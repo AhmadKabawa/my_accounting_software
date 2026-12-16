@@ -207,5 +207,6 @@ All four data-tab bodies now use the same `SalesUnitsTable` host when the shared
 - Updated `product_colors_cubit_test.dart` for saved/draft rename and validation.
 - Updated `variants_section_cubit_test.dart` for saved/draft/manual/generated rename behavior and draft-inclusive bulk activation with protected-row skips.
 - Updated `app_data_view_test.dart` to verify a fixed selection track remains visible while disabled.
+- Updated `sales_units_tab_widgets_test.dart` to verify a quantity draft row remains visible, has the save-first disabled tooltip, and retains a disabled fixed selection track.
 - Remaining UI/regression tests for owner adapters, matrix/pricing matrix, toolbar/split actions, side panel/mobile sheet, row helper text and saved-color dialog/backend rejection are still pending.
 - Earlier foundation commit `b4924223b464d707a9e1445b87770f6a297670e0` passed Analyze, all five full-test shards and CI gate. The integrated tab-adapter head is undergoing its own full PR workflow.
