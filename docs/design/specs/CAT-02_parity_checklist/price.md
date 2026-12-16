@@ -42,7 +42,7 @@
 |---|:---:|:---:|
 | Typed RowKey parsing for selected saved IDs | ☑ | ☐ |
 | Preserve draft selection and show save-first draft count in bulk actions | ☑ | ☐ |
-| Temporary generic price column set and tab spec | ☑ (not wired to body) | ☐ |
+| Temporary generic price column set and tab spec | ☑ | ☐ |
 | Cost column is included only when canViewCosts is true | ☑ (column contract) | ☐ |
-| Actual price body migrated to SalesUnitsTable with draft rows | ☐ | ☐ |
-| Price primary action wired into the shared toolbar slot | ☐ | ☐ |
+| Actual price body migrated to SalesUnitsTable with draft rows and save-first disabled cells | ☑ | ☐ |
+| Price primary action wired into the shared toolbar slot | ☑ | ☐ |
