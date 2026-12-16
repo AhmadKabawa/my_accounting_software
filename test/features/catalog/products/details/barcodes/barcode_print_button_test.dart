@@ -75,11 +75,12 @@ void main() {
       encoders: const [HtmlLabelEncoder()],
       transports: [_AvailableBrowserTransport(formats.isNotEmpty)],
     );
+    sl.registerSingleton<PrintLabelsUseCase>(core);
     final resolver = PrinterProfileResolver(
       serialTransport: _UnavailableSerialTransport(),
     );
     sl.registerSingleton<PrintBarcodeLabels>(
-      PrintBarcodeLabels(core, resolver),
+      PrintBarcodeLabels(sl<PrintLabelsUseCase>(), resolver),
     );
   }
 
