@@ -70,6 +70,44 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
             onClear: () => controller?.clearSelection(),
             actions: [
               BulkAction(
+                labelKey: SalesUnitsKeys.bulkSetUnit,
+                icon: AppIcons.star,
+                permission: const Permission('catalog.manage'),
+                onRun: () async {
+                  var selectedUnitId = widget.cubit.state.selectedUnitId;
+                  await showAppFormDialog<void>(
+                    context,
+                    (dialogContext) => StatefulBuilder(
+                      builder: (context, setDialogState) => AppFormDialog(
+                        titleKey: SalesUnitsKeys.bulkSetUnitTitle,
+                        subtitleKey: SalesUnitsKeys.bulkSetUnitDescription,
+                        saveLabelKey: SalesUnitsKeys.bulkSetUnit,
+                        isEditing: false,
+                        dirty: selectedUnitId != null,
+                        requireDirtyToSave: false,
+                        saveEnabled: selectedUnitId != null,
+                        onSave: () async {
+                          if (selectedUnitId == null) return;
+                          showBulkResult(
+                            widget.cubit.setUnitRows(selectedKeys, selectedUnitId!),
+                          );
+                          Navigator.of(dialogContext).pop();
+                        },
+                        child: VariantMatrixUnitPicker(
+                          units: widget.cubit.state.units,
+                          selectedUnitId: selectedUnitId,
+                          enabled: true,
+                          onChanged: (value) => setDialogState(
+                            () => selectedUnitId = value,
+                          ),
+                        ),
+                      ),
+                    ),
+                    sheetOnTablet: true,
+                  );
+                },
+              ),
+              BulkAction(
                 labelKey: SalesUnitsKeys.bulkRegenerateIdentifiers,
                 icon: AppIcons.star,
                 permission: const Permission('catalog.manage'),
