@@ -159,9 +159,8 @@ class ProductDetailsPageBody extends StatelessWidget {
               return ProductSalesUnitsBodyLayout(
                 tabs: buildSalesUnitsTabs(
                   selected: location,
-                  // The row editor belongs to the tab that opened it.
+                  // Keep the active side-panel state while switching tabs.
                   onNavigate: (next) {
-                    scope.desktopSidePanel.value = null;
                     onNavigate(next);
                   },
                   toolbar: buildProductSalesUnitsToolbarBlock(scope),

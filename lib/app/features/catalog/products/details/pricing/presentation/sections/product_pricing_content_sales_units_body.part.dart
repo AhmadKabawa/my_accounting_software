@@ -25,12 +25,41 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
     final controller = widget.scope.salesUnitsViewController;
     final selectionMode = controller?.state.selectionMode ?? false;
     final selectedIds = controller?.state.selectedRowKeys
-        .where((key) => key.startsWith('id:'))
-        .map((key) => int.tryParse(key.substring(3)))
-        .whereType<int>()
+         .map(SalesUnitsRowKey.tryParse)
+        .whereType<SavedSalesUnitsRowKey>()
+        .map((key) => key.id)
         .toSet();
     final canEditPrices = canManage && !state.showBaseCurrencyPrices;
     final priceList = state.selectedPriceList;
+    if (canEditPrices &&
+        priceList != null &&
+        !widget.scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.price)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        widget.scope.setSalesUnitsPrimaryAction(SalesUnitsTab.price, () {
+          final current = cubit.state;
+          final currentList = current.selectedPriceList;
+          final selected = controller?.state.selectedRowKeys
+                  .map(SalesUnitsRowKey.tryParse)
+                  .whereType<SavedSalesUnitsRowKey>()
+                  .map((key) => key.id)
+                  .toList() ??
+              const <int>[];
+          if (selected.isEmpty || currentList == null) return;
+          ProductPricingDialogs.editPrice(
+            context,
+            selected,
+            current.variants,
+            currentList,
+            current.currencyDecimalPlaces,
+            current.currencyRoundingMethod,
+            current.currencyRoundingIncrement,
+            current.exchangeRate,
+            current.exchangeRateIsPriceToBase,
+          );
+        });
+      });
+    }
     final rowActions = priceList == null
         ? null
         : ProductPricingVariantRowActions(
@@ -97,15 +126,20 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                   cubit.setSelectedVariantIds(ids);
                   controller.setSelectedRowKeys({
                     ...controller.state.selectedRowKeys.where(
-                      (key) => !key.startsWith('id:'),
+                      (key) => SalesUnitsRowKey.tryParse(key) is DraftSalesUnitsRowKey,
                     ),
-                    ...ids.map((id) => 'id:$id'),
+                    ...ids.map((id) => SavedSalesUnitsRowKey(id).value),
                   });
                 },
           rowActionsBuilder: rowActions == null || (!canEditPrices && !canManageCosts && !canViewCosts)
               ? null
               : (context, row) =>
                     rowActions.build(context, row, state.variants),
+          tableController: widget.scope.salesUnitsTableController,
+          salesUnitsQuery: controller?.state.query,
+          pendingDraftRows: widget.scope.latestPreviewSlice<VariantsPreviewSlice>()?.values ?? const [],
+          colorNamesByKey: SalesUnitsVariantLabels.colors(widget.scope),
+          sizeNamesById: SalesUnitsVariantLabels.sizes(widget.scope),
         ),
         gap,
         ProductPricingSuccessBanner(state: state),

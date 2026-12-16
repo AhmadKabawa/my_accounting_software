@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 
 class VariantDraft extends Equatable {
   const VariantDraft({
@@ -29,7 +30,7 @@ class VariantDraft extends Equatable {
   final bool isActive;
   final bool isDefault;
   final bool isProtected;
-  String get key => id == null ? 'temp:$tempId' : 'id:$id';
+  String get key => SalesUnitsRowKey.fromIdentity(id: id, draftId: tempId).value;
   bool get isPersisted => id != null;
 
   VariantDraft copyWith({

@@ -51,6 +51,8 @@ void main() {
     ValueChanged<int>? onPageChanged,
     ValueChanged<int>? onPageSizeChanged,
     ValueChanged<Set<Object>>? onSelectionChanged,
+    bool? showSelection,
+    bool selectionEnabled = true,
     Set<Object> selectedIds = const {},
     ValueChanged<String>? onRowActivated,
     ValueChanged<String>? onRowTap,
@@ -87,6 +89,8 @@ void main() {
                     onPageSizeChanged: onPageSizeChanged,
                     selectedIds: selectedIds,
                     onSelectionChanged: onSelectionChanged,
+                    showSelection: showSelection,
+                    selectionEnabled: selectionEnabled,
                     onRowActivated: onRowActivated,
                     onRowTap: onRowTap,
                     hasMore: hasMore,
@@ -462,6 +466,21 @@ void main() {
       expect(find.text('Load more'), findsOneWidget);
       await tester.tap(find.text('Load more'));
       expect(loaded, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('fixed selection track remains visible but disabled', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        mode: AppViewMode.table,
+        showSelection: true,
+        selectionEnabled: false,
+      );
+      final checkboxes = tester.widgetList<Checkbox>(find.byType(Checkbox));
+      expect(checkboxes, isNotEmpty);
+      expect(checkboxes.first.onChanged, isNull);
       expect(tester.takeException(), isNull);
     });
 

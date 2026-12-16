@@ -4,7 +4,6 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -19,6 +18,7 @@ import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
 import 'variant_sku_status_label.dart';
 import 'variant_row_card_attributes.dart';
+import 'product_color_rename_field.dart';
 
 class VariantRowCardContent extends StatelessWidget {
   const VariantRowCardContent({
@@ -31,6 +31,9 @@ class VariantRowCardContent extends StatelessWidget {
     required this.skuController,
     required this.unitsPicker,
     required this.unitName,
+    required this.colorNameController,
+    required this.colorRenameError,
+    required this.onRenameColor,
     required this.savedSkuUnlocked,
     required this.onConfirmSavedSkuEdit,
   });
@@ -43,6 +46,9 @@ class VariantRowCardContent extends StatelessWidget {
   final TextEditingController skuController;
   final LookupPickerCubit unitsPicker;
   final String? unitName;
+  final TextEditingController colorNameController;
+  final AppKey? colorRenameError;
+  final VoidCallback onRenameColor;
   final bool savedSkuUnlocked;
   final VoidCallback onConfirmSavedSkuEdit;
 
@@ -117,6 +123,18 @@ class VariantRowCardContent extends StatelessWidget {
             cubit: cubit,
             identityLocked: identityLocked,
           ),
+          if (row.productColorId != null || row.productColorTempId != null) ...[
+            SizedBox(height: context.ui.spacing.sm),
+            ProductColorRenameField(
+              controller: colorNameController,
+              enabled: !readOnly && cubit.state.colors.any((color) =>
+                  (row.productColorId != null && color.id == row.productColorId) ||
+                  (row.productColorTempId != null && color.tempId == row.productColorTempId)),
+              savedColor: row.productColorId != null,
+              errorKey: colorRenameError,
+              onSubmitted: onRenameColor,
+            ),
+          ],
           _sectionTitle(context, ProductVariantsKeys.unitSection),
           AppText(
             ProductVariantsKeys.rowUnitDescription,

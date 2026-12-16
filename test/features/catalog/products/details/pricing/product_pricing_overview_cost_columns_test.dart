@@ -6,6 +6,12 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -155,6 +161,88 @@ void main() {
       await pumpOverview(tester, canViewCosts: true);
       expect(tester.takeException(), isNull, reason: 'width $width');
     }
+  });
+
+
+  testWidgets('shared price adapter keeps drafts visible and disables draft price cells', (tester) async {
+    useTranslations(const Locale('en'));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 900);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const list = ProductPricingPriceList(
+      id: 1,
+      name: 'Retail',
+      currencyId: 1,
+      currencyCode: 'USD',
+      currencyName: 'US Dollar',
+      priceType: 'retail',
+      isDefault: true,
+      isActive: true,
+    );
+    const saved = ProductVariantPricing(
+      variantId: 7,
+      sku: 'SKU-SAVED-7',
+      colorName: 'Blue',
+      sizeName: 'M',
+      isActive: true,
+      quantityOnHand: '2',
+      hasFuturePrice: false,
+      effectivePrice: '10',
+      priceSource: 'MANUAL',
+    );
+    final repository = _NoopPricingRepository();
+    final cubit = ProductPricingCubit(
+      productId: 7,
+      productPricing: repository,
+      marketCostPricing: repository,
+    );
+    final viewController = SalesUnitsViewController();
+    final tableController = SalesUnitsTableController(viewController: viewController);
+    addTearDown(cubit.close);
+    addTearDown(tableController.dispose);
+    addTearDown(viewController.dispose);
+
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: BlocProvider.value(
+        value: cubit,
+        child: Scaffold(
+          body: SingleChildScrollView(
+            child: ProductPricingOverviewSection(
+              state: const ProductPricingState(
+                loading: false,
+                priceLists: [list],
+                selectedPriceList: list,
+                variants: [saved],
+              ),
+              canManage: false,
+              canViewCosts: false,
+              showLocalFilters: false,
+              tableController: tableController,
+              salesUnitsQuery: const SalesUnitsQuery(),
+              pendingDraftRows: const [
+                {
+                  'temp_id': 'draft-price-7',
+                  'product_color_name': 'Blue',
+                  'size_name': 'L',
+                  'sku': 'SKU-DRAFT-7',
+                  'is_active': true,
+                },
+              ],
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SalesUnitsTable<SalesUnitsTableRow<Object>>), findsOneWidget);
+    expect(find.textContaining('SKU-SAVED-7'), findsOneWidget);
+    expect(find.textContaining('SKU-DRAFT-7'), findsOneWidget);
+    expect(find.byTooltip(SalesUnitsKeys.bulkSkipDraftRequiresSave.en), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
 }

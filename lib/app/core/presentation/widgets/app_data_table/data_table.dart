@@ -64,6 +64,8 @@ class AppDataTable<T> extends StatelessWidget {
     this.onSort,
     this.selectedIds = const {},
     this.onSelectionChanged,
+    this.showSelection,
+    this.selectionEnabled = true,
     this.rowActionsBuilder,
     this.onRowActivated,
     this.onRowTap,
@@ -104,6 +106,9 @@ class AppDataTable<T> extends StatelessWidget {
   final ValueChanged<DataTableSort>? onSort;
   final Set<Object> selectedIds;
   final ValueChanged<Set<Object>>? onSelectionChanged;
+  /// Keeps the selection track in the layout even when the current tab is read-only.
+  final bool? showSelection;
+  final bool selectionEnabled;
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
   final ValueChanged<T>? onRowActivated;
 
@@ -124,7 +129,7 @@ class AppDataTable<T> extends StatelessWidget {
           context,
           columns,
           width: constraints.maxWidth,
-          hasSelection: onSelectionChanged != null,
+          hasSelection: showSelection ?? onSelectionChanged != null,
           hasActions: rowActionsBuilder != null,
         );
         return AppDensityScope(
@@ -150,18 +155,22 @@ class AppDataTable<T> extends StatelessWidget {
 
     Widget cells(T? row, {required bool header}) => Row(
       children: [
-        if (onSelectionChanged != null)
+        if (showSelection ?? onSelectionChanged != null)
           SizedBox(
             width: hit,
             child: header
                 ? Checkbox(
                     tristate: true,
                     value: _pageSelectionValue,
-                    onChanged: (_) => _toggleAll(_pageSelectionValue != true),
+                    onChanged: selectionEnabled && onSelectionChanged != null
+                        ? (_) => _toggleAll(_pageSelectionValue != true)
+                        : null,
                   )
                 : Checkbox(
                     value: selectedIds.contains(rowId(row as T)),
-                    onChanged: (value) => _toggle(row, value ?? false),
+                    onChanged: selectionEnabled && onSelectionChanged != null
+                        ? (value) => _toggle(row, value ?? false)
+                        : null,
                   ),
           ),
         for (final column in visible)
@@ -283,7 +292,7 @@ class AppDataTable<T> extends StatelessWidget {
         if (event.logicalKey == LogicalKeyboardKey.enter) {
           if (onRowTap != null) {
             onRowTap!(row);
-          } else if (onSelectionChanged != null) {
+          } else if (selectionEnabled && onSelectionChanged != null) {
             _toggle(row, !selected);
           } else {
             onRowActivated?.call(row);
@@ -291,7 +300,7 @@ class AppDataTable<T> extends StatelessWidget {
           return KeyEventResult.handled;
         }
         if (event.logicalKey == LogicalKeyboardKey.space) {
-          if (onSelectionChanged != null) _toggle(row, !selected);
+          if (selectionEnabled && onSelectionChanged != null) _toggle(row, !selected);
           return KeyEventResult.handled;
         }
         return KeyEventResult.ignored;
@@ -307,7 +316,7 @@ class AppDataTable<T> extends StatelessWidget {
             hoverColor: style.rowHover,
             onTap: onRowTap != null
                 ? () => onRowTap!(row)
-                : onSelectionChanged != null
+                : selectionEnabled && onSelectionChanged != null
                 ? () => _toggle(row, !selected)
                 : onRowActivated == null
                 ? null
@@ -360,7 +369,7 @@ class AppDataTable<T> extends StatelessWidget {
 
   void _toggle(T row, bool selected) {
     final callback = onSelectionChanged;
-    if (callback == null) return;
+    if (!selectionEnabled || callback == null) return;
     final next = Set<Object>.from(selectedIds);
     selected ? next.add(rowId(row)) : next.remove(rowId(row));
     callback(next);
@@ -368,7 +377,7 @@ class AppDataTable<T> extends StatelessWidget {
 
   void _toggleAll(bool selected) {
     final callback = onSelectionChanged;
-    if (callback == null) return;
+    if (!selectionEnabled || callback == null) return;
     final next = Set<Object>.from(selectedIds);
     for (final row in rows) {
       selected ? next.add(rowId(row)) : next.remove(rowId(row));

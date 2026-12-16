@@ -17,8 +17,23 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_composer_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_column_set.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_column_widths.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_identity_column.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_price_filters.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 part 'product_pricing_overview_section_cells.part.dart';
+part 'product_pricing_overview_section_table.part.dart';
+part 'product_pricing_overview_section_content.part.dart';
+
+// Keep this host focused; table/content builders live in bounded part files for P-06.
 
 /// One place to read every price list side by side.
 class ProductPricingOverviewSection extends StatefulWidget {
@@ -33,6 +48,11 @@ class ProductPricingOverviewSection extends StatefulWidget {
     this.selectedIds,
     this.onSelectionChanged,
     this.rowActionsBuilder,
+    this.tableController,
+    this.salesUnitsQuery,
+    this.pendingDraftRows = const [],
+    this.colorNamesByKey = const {},
+    this.sizeNamesById = const {},
   });
 
   final ProductPricingState state;
@@ -54,6 +74,11 @@ class ProductPricingOverviewSection extends StatefulWidget {
   final ValueChanged<Set<int>>? onSelectionChanged;
   final Widget Function(BuildContext context, ProductVariantPricing row)?
   rowActionsBuilder;
+  final SalesUnitsTableController? tableController;
+  final SalesUnitsQuery? salesUnitsQuery;
+  final List<Map<String, Object?>> pendingDraftRows;
+  final Map<String, String> colorNamesByKey;
+  final Map<int, String> sizeNamesById;
 
   @override
   State<ProductPricingOverviewSection> createState() => _OverviewState();
@@ -66,6 +91,8 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
   bool _showAllLists = false;
 
   ProductPricingState get state => widget.state;
+
+  void _updateState(VoidCallback update) => setState(update);
 
   @override
   void dispose() {
@@ -95,119 +122,6 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final cubit = context.read<ProductPricingCubit>();
-    final rows = state.variants.where(_matches).toList();
-    final selectedList = state.selectedPriceList ?? state.priceLists.firstOrNull;
-    final displayedLists = _showAllLists
-        ? state.priceLists
-        : selectedList == null
-            ? const <ProductPricingPriceList>[]
-            : [selectedList];
-    final gap = SizedBox(height: context.ui.spacing.sm);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const AppText(
-          ProductPricingKeys.overview,
-          type: AppTextType.titleMedium,
-        ),
-        gap,
-        if (_view == 'price' && state.priceLists.length > 1) ...[
-          AppChipSelect<String>(
-            multiple: false,
-            options: [
-              AppChipOption(
-                value: 'selected',
-                label: ProductPricingKeys.selectedListView.tr(context: context),
-              ),
-              AppChipOption(
-                value: 'all',
-                label: ProductPricingKeys.allListsView.tr(context: context),
-              ),
-            ],
-            selected: {_showAllLists ? 'all' : 'selected'},
-            onChanged: (values) => setState(() => _showAllLists = values.contains('all')),
-          ),
-          gap,
-        ],
-        if (widget.unified) ...[
-          AppChipSelect<String>(
-            multiple: false,
-            options: [
-              for (final (value, key) in const [
-                ('price', ProductPricingKeys.price),
-                ('data', ProductPricingKeys.viewData),
-                ('barcode', ProductPricingKeys.viewBarcode),
-                ('quantity', ProductPricingKeys.viewQuantity),
-              ])
-                AppChipOption(value: value, label: key.tr(context: context)),
-            ],
-            selected: {_view},
-            onChanged: (values) => setState(() => _view = values.firstOrNull ?? _view),
-          ),
-          gap,
-        ],
-        if (widget.showLocalFilters && widget.canManage && _view == 'price') ...[
-          AppButton(
-            ProductPricingKeys.newPricing,
-            onPressed: state.saving || state.variants.isEmpty
-                ? null
-                : () => showProductPricingComposer(context),
-          ),
-          gap,
-        ],
-        if (widget.showLocalFilters) ...[
-        AppTextField(
-          controller: _search,
-          labelKey: ProductPricingKeys.searchVariants,
-          onChanged: (_) => setState(() {}),
-        ),
-        gap,
-        AppChipSelect<String>(
-          multiple: false,
-          options: [
-            AppChipOption(value: 'all', label: ProductPricingKeys.filterAll.tr(context: context)),
-            AppChipOption(value: 'missing', label: ProductPricingKeys.missingPriceTitle.tr(context: context)),
-            if (widget.canViewCosts)
-              AppChipOption(value: 'below', label: ProductPricingKeys.belowCostTitle.tr(context: context)),
-          ],
-          selected: {_filter},
-          onChanged: (values) => setState(() => _filter = values.firstOrNull ?? 'all'),
-        ),
-        gap,
-        ],
-        if (state.failure != null) ...[
-          InlineBanner(
-            messageKey: state.failure!.messageKey,
-            variant: InlineBannerVariant.error,
-          ),
-          gap,
-        ],
-        AppDataView<ProductVariantPricing>(
-          columns: _columns(context, displayedLists),
-          rows: rows,
-          rowId: (row) => row.variantId,
-          loading: state.loading,
-          selectedIds: (widget.selectedIds ?? state.selectedVariantIds)
-              .map<Object>((id) => id)
-              .toSet(),
-          onSelectionChanged: !widget.showLocalFilters
-              ? (widget.onSelectionChanged == null
-                    ? null
-                    : (ids) => widget.onSelectionChanged!(ids.cast<int>()))
-              : widget.canManage || widget.unified
-              ? (ids) => cubit.setSelectedVariantIds(ids.cast<int>())
-              : null,
-          rowActionsBuilder: widget.rowActionsBuilder,
-          emptyState: const AppEmptyState(
-            icon: AppIcons.products,
-            titleKey: ProductPricingKeys.noVariants,
-            descriptionKey: ProductPricingKeys.noVariantsDescription,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => _buildContent(context);
 
 }

@@ -57,6 +57,8 @@ class AppDataView<T> extends StatelessWidget {
     this.onSort,
     this.selectedIds = const {},
     this.onSelectionChanged,
+    this.showSelection,
+    this.selectionEnabled = true,
     this.rowActionsBuilder,
     this.onRowActivated,
     this.onRowTap,
@@ -88,6 +90,9 @@ class AppDataView<T> extends StatelessWidget {
   final ValueChanged<DataTableSort>? onSort;
   final Set<Object> selectedIds;
   final ValueChanged<Set<Object>>? onSelectionChanged;
+  /// Whether to reserve the selection track, independently of editability.
+  final bool? showSelection;
+  final bool selectionEnabled;
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
   final ValueChanged<T>? onRowActivated;
   final ValueChanged<T>? onRowTap;
@@ -154,6 +159,8 @@ class AppDataView<T> extends StatelessWidget {
             onSort: onSort,
             selectedIds: selectedIds,
             onSelectionChanged: onSelectionChanged,
+            showSelection: showSelection,
+            selectionEnabled: selectionEnabled,
             rowActionsBuilder: rowActionsBuilder,
             onRowActivated: onRowActivated,
             onRowTap: onRowTap,
@@ -207,7 +214,7 @@ class AppDataView<T> extends StatelessWidget {
         context,
         columns,
         width: width,
-        hasSelection: onSelectionChanged != null,
+        hasSelection: showSelection ?? onSelectionChanged != null,
         hasActions: rowActionsBuilder != null,
       );
       if (fit.length < 2) return AppViewMode.cards;

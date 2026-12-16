@@ -14,6 +14,9 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 
 class ProductDetailsBarcode {
   const ProductDetailsBarcode({
@@ -45,6 +48,11 @@ abstract interface class ProductDetailsBarcodeManager implements ProductSection 
   List<ProductDetailsBarcode> get activeBarcodes;
   bool hasActivePrimary(int variantId);
   bool useInternalAsPrimary(int variantId);
+}
+
+abstract interface class ProductDetailsColorManager {
+  /// Renames a product-owned color. Reference colors are never mutated here.
+  AppKey? renameColor(String colorKey, String newName, {String? newSwatch});
 }
 
 abstract interface class ProductDetailsVariantActions implements ProductSection {
@@ -609,7 +617,11 @@ class ProductDetailsScope {
     this.previewHub,
     this.events,
     this.salesUnitsViewController,
-  });
+  }) {
+    _previewSubscription = previewHub?.stream.listen((_) {
+      previewRevision.value++;
+    });
+  }
 
   factory ProductDetailsScope.fromAccess({
     required int? productId,
@@ -664,9 +676,44 @@ class ProductDetailsScope {
   final Map<ProductSectionKey, ProductSection> _sections = {};
   final ValueNotifier<WidgetBuilder?> desktopSidePanel =
       ValueNotifier<WidgetBuilder?>(null);
+  final ValueNotifier<SalesUnitsSidePanelMode?> desktopSidePanelMode =
+      ValueNotifier<SalesUnitsSidePanelMode?>(null);
+  SalesUnitsTableController? _salesUnitsTableController;
+
+  /// Active tab owners publish their primary operation for the shared toolbar.
+  final Map<SalesUnitsTab, VoidCallback> salesUnitsPrimaryActions = {};
+  final ValueNotifier<int> salesUnitsPrimaryActionsRevision = ValueNotifier(0);
+  final ValueNotifier<int> previewRevision = ValueNotifier(0);
+  StreamSubscription<ProductPreviewSlice>? _previewSubscription;
+
+  void setSalesUnitsPrimaryAction(SalesUnitsTab tab, VoidCallback? action) {
+    final existed = salesUnitsPrimaryActions.containsKey(tab);
+    if (action == null) {
+      salesUnitsPrimaryActions.remove(tab);
+      if (existed) salesUnitsPrimaryActionsRevision.value++;
+      return;
+    }
+    salesUnitsPrimaryActions[tab] = action;
+    if (!existed) salesUnitsPrimaryActionsRevision.value++;
+  }
+
+  /// One scroll/selection controller shared by every sales-units tab.
+  SalesUnitsTableController? get salesUnitsTableController {
+    final viewController = salesUnitsViewController;
+    if (viewController == null) return null;
+    return _salesUnitsTableController ??= SalesUnitsTableController(
+      viewController: viewController,
+    );
+  }
 
   void dispose() {
+    salesUnitsPrimaryActions.clear();
+    unawaited(_previewSubscription?.cancel() ?? Future<void>.value());
+    salesUnitsPrimaryActionsRevision.dispose();
+    previewRevision.dispose();
+    _salesUnitsTableController?.dispose();
     desktopSidePanel.dispose();
+    desktopSidePanelMode.dispose();
     salesUnitsViewController?.dispose();
   }
 
@@ -693,6 +740,8 @@ class ProductDetailsScope {
   }
 
   Iterable<ProductSection> get loadedSections => _sections.values;
+
+  ProductSection? section(ProductSectionKey key) => _sections[key];
 }
 
 enum ProductDetailsTab { basic, classification, colors, sizes, variants, details, pricing, review }

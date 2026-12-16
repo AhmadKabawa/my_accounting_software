@@ -11,17 +11,59 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     final selectionEnabled =
         canManage && (controller?.state.selectionMode ?? false);
     final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};
-    final selectedIds = selectedKeys
-        .where((key) => key.startsWith('id:'))
-        .map((key) => int.tryParse(key.substring(3)))
-        .whereType<int>()
-        .toSet();
+    void showBulkResult(SalesUnitsBulkOperationResult result) {
+      final reasons = result.skippedByReason.entries
+          .map((entry) => '${entry.value} ${entry.key.tr(context: context)}')
+          .join('، ');
+      MessageViewWidgets.showMessage(
+        context,
+        messageKey: SalesUnitsKeys.bulkOperationSummary,
+        messageArgs: {
+          'executed': result.executedCount.toString(),
+          'skipped': result.skippedCount.toString(),
+          'reasons': reasons.isEmpty
+              ? SalesUnitsKeys.noSkipReasons.tr(context: context)
+              : reasons,
+        },
+        type: result.skippedCount > 0 ? MessageType.warning : MessageType.success,
+      );
+    }
+    final tableController = widget.scope.salesUnitsTableController;
+    final tableRows = [
+      for (final row in rows)
+        SalesUnitsTableRow<Object>(
+          key: SalesUnitsRowKey.tryParse(row.key) ??
+              DraftSalesUnitsRowKey(row.key),
+          data: row,
+          isActive: row.isActive,
+          identityLabel: [
+            row.colorName(state) ?? '',
+            row.sizeName(state) ?? '',
+            row.unitLabel(state) ?? '',
+          ].where((value) => value.isNotEmpty).join(' · '),
+          colorName: row.colorName(state),
+          sizeName: row.sizeName(state),
+          unitName: row.unitLabel(state),
+          sku: row.sku,
+          variantName: row.variantName,
+          isDefault: row.isDefault,
+        ),
+    ];
+    final columnSet = VariantsBarcodeQuantityColumnSets.variants(
+      canManage: canManage,
+      colorNameEditor: (context, row) => ProductColorRenameCell(
+        row: row,
+        state: state,
+        cubit: widget.cubit,
+        enabled: canManage,
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (selectionEnabled) ...[
           BulkActionBar(
-            selectedCount: selectedIds.length,
+            selectedCount: selectedKeys.length,
             hiddenSelectedCount: selectedKeys.difference(
               rows.map((row) => row.key).toSet(),
             ).length,
@@ -32,7 +74,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                 icon: AppIcons.restore,
                 permission: const Permission('catalog.manage'),
                 onRun: () async {
-                  widget.cubit.setActiveVariants(selectedIds, true);
+                  showBulkResult(widget.cubit.setActiveRows(selectedKeys, true));
                 },
               ),
               BulkAction(
@@ -48,165 +90,90 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                   impactKeys: [SalesUnitsKeys.confirmBulkDeactivateImpact],
                 ),
                 onRun: () async {
-                  widget.cubit.setActiveVariants(selectedIds, false);
+                  showBulkResult(widget.cubit.setActiveRows(selectedKeys, false));
                 },
               ),
             ],
           ),
           SizedBox(height: context.ui.spacing.md),
         ],
-        AppDataView<VariantDraft>(
-              mode: AppViewMode.table,
-              rows: rows,
-              rowId: (row) => row.key,
-              selectedIds: selectedKeys,
-              onSelectionChanged: selectionEnabled
-                  ? (ids) => controller?.setSelectedRowKeys(ids.cast<String>())
-                  : null,
-              columns: [
-                DataTableColumn<VariantDraft>(
-                  labelKey: ProductVariantsKeys.variantName,
-                  priority: DataTableColumnPriority.primary,
-                  cellBuilder: (context, row) => row.variantName.trim().isEmpty
-                      ? AppText(
-                          ProductVariantsKeys.notSelected,
-                          type: AppTextType.bodyMedium,
-                        )
-                      : AppText.raw(
-                          row.variantName,
-                          type: AppTextType.bodyMedium,
-                        ),
-                ),
-                DataTableColumn<VariantDraft>(
-                  labelKey: ProductVariantsKeys.manualSku,
-                  priority: DataTableColumnPriority.secondary,
-                  cellBuilder: (context, row) => Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: AppText.raw(
-                      row.sku,
-                      type: AppTextType.bodyMedium,
-                    ),
-                  ),
-                ),
-                DataTableColumn<VariantDraft>(
-                  labelKey: ProductVariantsKeys.chooseColor,
-                  priority: DataTableColumnPriority.secondary,
-                  cellBuilder: (context, row) =>
-                      row.colorName(state) == null
-                          ? AppText(
-                              ProductVariantsKeys.notSelected,
-                              type: AppTextType.bodySmall,
-                            )
-                          : AppText.raw(
-                              row.colorName(state)!,
-                              type: AppTextType.bodySmall,
-                            ),
-                ),
-                DataTableColumn<VariantDraft>(
-                  labelKey: ProductVariantsKeys.chooseSize,
-                  priority: DataTableColumnPriority.secondary,
-                  cellBuilder: (context, row) =>
-                      row.sizeName(state) == null
-                          ? AppText(
-                              ProductVariantsKeys.notSelected,
-                              type: AppTextType.bodySmall,
-                            )
-                          : AppText.raw(
-                              row.sizeName(state)!,
-                              type: AppTextType.bodySmall,
-                            ),
-                ),
-                DataTableColumn<VariantDraft>(
-                  labelKey: ProductVariantsKeys.chooseUnit,
-                  priority: DataTableColumnPriority.secondary,
-                  cellBuilder: (context, row) =>
-                      row.unitLabel(state) == null
-                          ? AppText(
-                              ProductVariantsKeys.notSelected,
-                              type: AppTextType.bodySmall,
-                            )
-                          : AppText.raw(
-                              row.unitLabel(state)!,
-                              type: AppTextType.bodySmall,
-                            ),
-                ),
-                DataTableColumn<VariantDraft>(
-                  labelKey: ProductVariantsKeys.skuStatus,
-                  priority: DataTableColumnPriority.secondary,
-                  cellBuilder: (context, row) => AppText(
-                    variantSkuStatusLabel(row),
-                    type: AppTextType.bodySmall,
-                  ),
-                ),
-                DataTableColumn<VariantDraft>(
-                  labelKey: ProductVariantsKeys.defaultVariant,
-                  priority: DataTableColumnPriority.secondary,
-                  cellBuilder: (context, row) => AppText(
-                    row.isDefault
-                        ? ProductVariantsKeys.defaultVariant
-                        : ProductVariantsKeys.notSelected,
-                    type: AppTextType.bodySmall,
-                  ),
-                ),
-                DataTableColumn<VariantDraft>(
-                  labelKey: ProductVariantsKeys.activeVariant,
-                  priority: DataTableColumnPriority.secondary,
-                  cellBuilder: (context, row) => AppText(
-                    row.isActive
-                        ? ProductVariantsKeys.activeVariant
-                        : ProductVariantsKeys.inactiveVariant,
-                    type: AppTextType.bodySmall,
-                  ),
-                ),
-              ],
-              cardBuilder: (context, row) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (row.variantName.isEmpty)
-                    AppText(
-                      ProductVariantsKeys.notSelected,
-                      type: AppTextType.titleSmall,
-                    )
-                  else
-                    AppText.raw(
-                      row.variantName,
-                      type: AppTextType.titleSmall,
-                    ),
-                  SizedBox(height: context.ui.spacing.xs),
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: AppText.raw(row.sku, type: AppTextType.bodyMedium),
-                  ),
-                  SizedBox(height: context.ui.spacing.xs),
-                  AppText.raw(
-                    '${row.colorName(state) ?? ''} · ${row.sizeName(state) ?? ''} · ${row.unitLabel(state) ?? ''}',
-                    type: AppTextType.bodySmall,
-                  ),
-                  SizedBox(height: context.ui.spacing.xs),
-                  AppText(
-                    row.isActive
-                        ? ProductVariantsKeys.activeVariant
-                        : ProductVariantsKeys.inactiveVariant,
-                    type: AppTextType.bodySmall,
-                  ),
-                  SizedBox(height: context.ui.spacing.xs),
-                  AppText(
-                    row.isDefault
-                        ? ProductVariantsKeys.defaultVariant
-                        : ProductVariantsKeys.notSelected,
-                    type: AppTextType.bodySmall,
-                  ),
-                ],
-              ),
-              onRowActivated: (row) =>
-                  _openRowEditorTracked(context, row.key, canManage),
-              emptyState: const AppEmptyState(
-                icon: AppIcons.products,
-                titleKey: ProductVariantsKeys.noVariants,
-                descriptionKey: ProductVariantsKeys.variantsDescription,
-                compact: true,
-              ),
+        if (tableController != null)
+          SalesUnitsTable<SalesUnitsTableRow<Object>>(
+              tab: SalesUnitsTab.variants,
+            columnSet: columnSet,
+            rows: tableRows,
+            rowKeyFor: (row) => row.key,
+            controller: tableController,
+            viewMode: AppViewMode.table,
+            selectionEnabled: selectionEnabled,
+            onRowTap: (row) => _openRowEditorTracked(
+              context,
+              row.key.value,
+              canManage,
             ),
+          )
+        else
+          AppDataView<VariantDraft>(
+            mode: AppViewMode.table,
+            rows: rows,
+            rowId: (row) => row.key,
+            selectedIds: selectedKeys,
+            onSelectionChanged: selectionEnabled
+                ? (ids) => controller?.setSelectedRowKeys(ids.cast<String>())
+                : null,
+            columns: [
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.variantName,
+                priority: DataTableColumnPriority.primary,
+                cellBuilder: (context, row) => row.variantName.trim().isEmpty
+                    ? AppText(ProductVariantsKeys.notSelected)
+                    : AppText.raw(row.variantName),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.manualSku,
+                cellBuilder: (context, row) => Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: AppText.raw(row.sku),
+                ),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: SalesUnitsKeys.colorColumn,
+                cellBuilder: (context, row) => AppText.raw(row.colorName(state) ?? ''),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: SalesUnitsKeys.sizeColumn,
+                cellBuilder: (context, row) => AppText.raw(row.sizeName(state) ?? ''),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: SalesUnitsKeys.unitColumn,
+                cellBuilder: (context, row) => AppText.raw(row.unitLabel(state) ?? ''),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.skuStatus,
+                cellBuilder: (context, row) => AppText(variantSkuStatusLabel(row)),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.defaultVariant,
+                cellBuilder: (context, row) => row.isDefault
+                    ? const AppText(SalesUnitsKeys.defaultColumn)
+                    : const AppText(SalesUnitsKeys.emptyCell),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.activeVariant,
+                cellBuilder: (context, row) => AppText(
+                  row.isActive ? ProductVariantsKeys.activeVariant : ProductVariantsKeys.inactiveVariant,
+                ),
+              ),
+            ],
+            onRowActivated: (row) =>
+                _openRowEditorTracked(context, row.key, canManage),
+            emptyState: const AppEmptyState(
+              icon: AppIcons.products,
+              titleKey: ProductVariantsKeys.noVariants,
+              descriptionKey: ProductVariantsKeys.variantsDescription,
+              compact: true,
+            ),
+          ),
       ],
     );
   }

@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
+import 'sales_units_row_key.dart';
 
 /// Immutable, presentation-neutral reads shared by Sales Units calculations.
 /// Adapters at the composition boundary map feature cubit states into these
@@ -25,7 +26,7 @@ class SalesUnitsVariantRead {
   final bool isActive;
 
   bool get isPersisted => id != null;
-  String get key => id == null ? 'temp:$tempId' : 'id:$id';
+  String get key => SalesUnitsRowKey.fromIdentity(id: id, draftId: tempId).value;
 }
 
 class SalesUnitsColorRead {

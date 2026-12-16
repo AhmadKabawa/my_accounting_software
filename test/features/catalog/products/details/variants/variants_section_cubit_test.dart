@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -17,6 +18,60 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
 void main() {
+  test('renaming a draft color refreshes generated names but preserves manual names', () async {
+    final fixture = await _Fixture.create();
+    fixture.scope.ensure(
+      ProductSectionKey.colors,
+      () => _FakeColorManager(),
+    );
+    final cubit = fixture.cubit;
+    cubit.selectColorForNew('temp:color-a');
+    cubit.selectSizeForNew(10);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final automatic = cubit.state.rows.single;
+    cubit.selectColorForNew('temp:color-a');
+    cubit.selectSizeForNew(20);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final manual = cubit.state.rows.last;
+    cubit.updateVariantName(manual.key, 'Custom display');
+
+    final result = cubit.renameColor('temp:color-a', 'Midnight');
+
+    expect(result, isNull);
+    expect(cubit.state.rows.first.variantName, 'Midnight / Small');
+    expect(cubit.state.rows.last.variantName, 'Custom display');
+    expect(cubit.state.rows.first.sku, automatic.sku);
+    expect(cubit.state.rows.last.isVariantNameManual, isTrue);
+    await fixture.close();
+  });
+
+  test('renaming a saved color preserves saved SKU and protected row identity', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 700,
+        sku: 'FIXED-700',
+        productColorId: 7,
+        sizeId: 10,
+        isProtected: true,
+      ),
+    ]);
+    fixture.scope.ensure(ProductSectionKey.colors, () => _FakeColorManager());
+    fixture.hub.publish(ColorsPreviewSlice([
+      {'key': 'id:7', 'id': 7, 'name': 'Navy'},
+    ]));
+    await pumpEventQueue();
+
+    final result = fixture.cubit.renameColor('id:7', 'Midnight');
+    final row = fixture.cubit.state.rows.single;
+
+    expect(result, isNull);
+    expect(row.id, 700);
+    expect(row.isProtected, isTrue);
+    expect(row.sku, 'FIXED-700');
+    expect(row.variantName, 'Midnight / Small');
+    await fixture.close();
+  });
+
   test('editor snapshot restores only unapplied changes made while editing', () async {
     final fixture = await _Fixture.create();
     final cubit = fixture.cubit;
@@ -653,13 +708,63 @@ void main() {
     expect(cubit.validate().single.messageKey, ProductVariantsKeys.duplicateSku);
     await fixture.close();
   });
+  test('bulk activation considers draft and saved rows and reports protected skips', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 501,
+        sku: 'PROTECTED-501',
+        sizeId: 10,
+        isActive: true,
+        isProtected: true,
+      ),
+    ]);
+    final cubit = fixture.cubit;
+    cubit.selectColorForNew('temp:color-a');
+    cubit.selectSizeForNew(20);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final draft = cubit.state.rows.singleWhere((row) => !row.isPersisted);
+    final saved = cubit.state.rows.singleWhere((row) => row.isPersisted);
+
+    final result = cubit.setActiveRows({draft.key, saved.key}, false);
+
+    expect(result.executedCount, 1);
+    expect(result.skippedCount, 1);
+    expect(cubit.state.rows.singleWhere((row) => row.key == draft.key).isActive, isFalse);
+    expect(cubit.state.rows.singleWhere((row) => row.key == saved.key).isActive, isTrue);
+  });
+
+}
+
+class _FakeColorManager implements ProductSection, ProductDetailsColorManager {
+  String? lastName;
+
+  @override
+  ProductSectionKey get sectionKey => ProductSectionKey.colors;
+  @override
+  bool get isDirty => false;
+  @override
+  int get dirtyChanges => 0;
+  @override
+  List<SectionIssue> validate() => const [];
+  @override
+  Map<String, Object?> buildPayload() => const {};
+  @override
+  void onSaved(ProductDefinitionSaveResult result, {required Map<String, Object?> submittedPayload}) {}
+  @override
+  void discard() {}
+  @override
+  AppKey? renameColor(String colorKey, String newName, {String? newSwatch}) {
+    lastName = newName;
+    return null;
+  }
 }
 
 class _Fixture {
-  _Fixture(this.hub, this.snapshots, this.cubit);
+  _Fixture(this.hub, this.snapshots, this.cubit, this.scope);
   final ProductPreviewHub hub;
   final ProductPreviewSnapshotStore snapshots;
   final VariantsSectionCubit cubit;
+  final ProductDetailsScope scope;
 
   static Future<_Fixture> create({
     List<ProductVariantRecord> records = const [],
@@ -698,7 +803,7 @@ class _Fixture {
       unitPolicy: unitPolicy,
     );
     await cubit.load();
-    return _Fixture(hub, snapshots, cubit);
+    return _Fixture(hub, snapshots, cubit, scope);
   }
 
   Future<void> close() async {
@@ -804,4 +909,5 @@ class _RequiredUnitPolicy implements VariantUnitPolicy {
   const _RequiredUnitPolicy();
   @override
   bool isRequired({int? productTypeId}) => productTypeId == 5;
+
 }

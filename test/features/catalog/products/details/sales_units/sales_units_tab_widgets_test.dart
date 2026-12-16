@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
@@ -84,6 +85,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('quantity shared table keeps draft rows and a disabled selection track', (
+    tester,
+  ) async {
+    final controller = SalesUnitsViewController();
+    final tableController = SalesUnitsTableController(viewController: controller);
+    addTearDown(tableController.dispose);
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductQuantitySalesUnitsTab(
+            controller: controller,
+            tableController: tableController,
+            pendingDraftRows: const [
+              {
+                'temp_id': 'draft-quantity-1',
+                'product_color_name': 'Blue',
+                'size_name': 'Large',
+                'sku': 'SKU-DRAFT-QTY',
+                'is_active': true,
+              },
+            ],
+            state: const ProductPricingState(),
+            canViewInventory: true,
+            onRetry: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('SKU-DRAFT-QTY'), findsOneWidget);
+    expect(find.byTooltip(SalesUnitsKeys.bulkSkipDraftRequiresSave.en), findsOneWidget);
+    final checkboxes = tester.widgetList<Checkbox>(find.byType(Checkbox));
+    expect(checkboxes, isNotEmpty);
+    expect(checkboxes.every((checkbox) => checkbox.onChanged == null), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('quantity tab is read-only and displays available stock', (
     tester,
   ) async {
@@ -115,11 +156,8 @@ void main() {
     );
 
     expect(find.text(SalesUnitsKeys.readOnlyTabNotice.en), findsOneWidget);
-    expect(find.text('5'), findsNWidgets(2));
-    expect(
-      tester.widget<AppMatrixEditor>(find.byType(AppMatrixEditor)).readOnly,
-      isTrue,
-    );
+    expect(find.text('5'), findsOneWidget);
+    expect(find.byType(AppMatrixEditor), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

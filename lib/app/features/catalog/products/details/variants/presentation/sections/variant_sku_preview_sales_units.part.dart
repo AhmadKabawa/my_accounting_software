@@ -4,14 +4,13 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
   Widget _buildWithSalesUnitsQuery(BuildContext context) {
     final controller = widget.scope.salesUnitsViewController;
     if (controller == null) {
-      return _buildForQuery(context, const SalesUnitsQuery(), null);
+      return _buildForQuery(context, const SalesUnitsQuery());
     }
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) => _buildForQuery(
         context,
         controller.state.query,
-        controller.state.viewMode,
       ),
     );
   }
@@ -19,7 +18,6 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
   Widget _buildForQuery(
     BuildContext context,
     SalesUnitsQuery query,
-    AppViewMode? sharedViewMode,
   ) => BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
     bloc: widget.cubit,
     builder: (context, state) {
@@ -50,8 +48,6 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
       }
 
       final rows = SalesUnitsVariantFilters.applyRows(state.rows, state, query);
-      final viewMode = sharedViewMode ?? _viewMode;
-      final effectiveViewMode = viewMode;
       final canManage = widget.canManage;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,52 +65,13 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
             color: context.ui.theme.colors.onSurfaceVariant,
           ),
           SizedBox(height: context.ui.spacing.md),
-          // Without the shared toolbar (standalone block) keep a local switcher.
-          if (widget.scope.salesUnitsViewController == null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ViewModeSwitcher(
-              modes: const [AppViewMode.grid, AppViewMode.table],
-              selected: effectiveViewMode,
-              labelBuilder: (mode) => mode == AppViewMode.grid
-                  ? ProductVariantsKeys.generateVariants
-                  : ProductVariantsKeys.listView,
-              iconBuilder: (mode) => mode == AppViewMode.grid
-                  ? AppIcons.gridView
-                  : AppIcons.tableView,
-              onChanged: (mode) {
-                _setViewMode(mode);
-              },
-            ),
+          // D1: keep the matrix action visible but unavailable.
+          AppButton(
+            ProductVariantsKeys.generateVariants,
+            onPressed: null,
+            variant: AppButtonVariant.secondary,
           ),
-          if (effectiveViewMode == AppViewMode.grid) ...[
-            VariantMatrixPanel(
-              productId: widget.cubit.productId,
-              colors: state.colors,
-              sizes: state.sizes,
-              rows: state.rows,
-              modelCode: state.modelCode,
-              units: state.units,
-              selectedUnitId: state.selectedUnitId,
-              enabled: canManage,
-              requiresVariantOptionValues: state.requiresVariantOptionValues,
-              onUnitChanged: widget.cubit.selectUnitForNew,
-              onSelectionChanged: widget.cubit.syncMatrixSelection,
-              onPreflightSelection: widget.cubit.preflightAndSyncMatrixSelection,
-            ),
-            for (final row in rows) ...[
-              SizedBox(height: context.ui.spacing.md),
-              VariantRowCard(
-                key: ValueKey('variant-${row.key}'),
-                row: row,
-                state: state,
-                cubit: widget.cubit,
-                readOnly: !canManage,
-              ),
-            ],
-          ],
-          if (effectiveViewMode == AppViewMode.table)
-            _buildVariantTable(context, state, rows, canManage),
+          _buildVariantTable(context, state, rows, canManage),
         ],
       );
     },

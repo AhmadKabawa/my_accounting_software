@@ -67,6 +67,10 @@ enum ProductColorsKeys implements AppKey {
     ar: 'اسم لون المنتج مكرر.',
     en: 'Product color names must be unique.',
   ),
+  renameUnavailable(
+    ar: 'تعذر العثور على لون المنتج لتغيير اسمه.',
+    en: 'The product color could not be found for renaming.',
+  ),
   partRequired(ar: 'أضف جزءاً واحداً على الأقل.', en: 'Add at least one part.'),
   partNameRequired(
     ar: 'اسم كل جزء مطلوب عند تعدد الأجزاء.',

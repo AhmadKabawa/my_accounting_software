@@ -493,4 +493,43 @@ void main() {
     expect(rows.map((row) => row['percentage']), [60, 40, 100]);
   });
 
+  test('renames saved product color without changing its identity or composition', () async {
+    cubit = createCubit(_FakeProductColorRepository(colors: [_savedColor()]));
+    await cubit.load();
+
+    final result = cubit.renameColor('id:4', '  Midnight Navy  ');
+
+    expect(result, isNull);
+    expect(cubit.state.colors.single.id, 4);
+    expect(cubit.state.colors.single.name, 'Midnight Navy');
+    expect(cubit.state.colors.single.parts, _savedColor().parts);
+    expect(cubit.isDirty, isTrue);
+    final payload = cubit.buildPayload()['colors']! as List<Map<String, Object?>>;
+    expect(payload.single['id'], 4);
+    expect(payload.single['name'], 'Midnight Navy');
+  });
+
+  test('renames a draft product color and rejects empty or duplicate names', () async {
+    cubit = createCubit(_FakeProductColorRepository());
+    await cubit.load();
+    cubit.add(const ProductColor(
+      tempId: 'draft-blue',
+      name: 'Blue',
+      sortOrder: 0,
+      parts: [],
+    ));
+    cubit.add(const ProductColor(
+      tempId: 'draft-red',
+      name: 'Red',
+      sortOrder: 1,
+      parts: [],
+    ));
+
+    expect(cubit.renameColor('temp:draft-blue', '   '), isNotNull);
+    expect(cubit.renameColor('temp:draft-blue', ' red '), isNotNull);
+    expect(cubit.renameColor('temp:draft-blue', 'Azure'), isNull);
+    expect(cubit.state.colors.first.name, 'Azure');
+    expect(cubit.state.colors.first.tempId, 'draft-blue');
+  });
+
 }

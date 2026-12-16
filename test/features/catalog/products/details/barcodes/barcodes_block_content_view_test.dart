@@ -6,6 +6,10 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcodes_block_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import '../../../../../helpers/localized_app.dart';
 import '../../../../../helpers/screen_matrix.dart';
 import '../../../support/fake_catalog_api_client.dart';
@@ -50,6 +54,21 @@ void main() {
         isActive: true,
       ),
     ];
+    final registry = ProductDraftRegistry();
+    final viewController = SalesUnitsViewController();
+    final scope = ProductDetailsScope(
+      productId: 91,
+      readOnly: false,
+      canManage: true,
+      registry: registry,
+      salesUnitsViewController: viewController,
+    );
+    addTearDown(() {
+      scope.dispose();
+      registry.dispose();
+      section.dispose();
+    });
+    var generateMissingCount = 0;
     final controllers = <int, TextEditingController>{};
     TextEditingController controllerFor(int id) =>
         controllers.putIfAbsent(id, TextEditingController.new);
@@ -63,6 +82,8 @@ void main() {
         body: SingleChildScrollView(
           child: BarcodesBlockContent(
             section: section,
+            scope: scope,
+            salesUnitsController: viewController,
             salesUnitsQuery: const SalesUnitsQuery(),
             readOnly: false,
             hasUnsavedVariants: false,
@@ -78,7 +99,7 @@ void main() {
             onBarcodeChanged: (_) => (_) {},
             onAddFactory: (_) async => true,
             onGenerateInternal: (_) => () {},
-            onGenerateInternalForEmpty: () async {},
+            onGenerateInternalForEmpty: () async { generateMissingCount++; },
             advancedVariantId: null,
             onAdvancedVariantChanged: (_) {},
           ),
@@ -86,9 +107,14 @@ void main() {
       ),
     );
 
-    expect(find.byType(BarcodeVariantCard), findsNWidgets(2));
-    expect(find.byType(BarcodeVariantCard), findsNWidgets(2));
+    expect(find.byType(SalesUnitsTable<SalesUnitsTableRow<Object>>), findsOneWidget);
+    expect(find.byType(BarcodeVariantCard), findsNothing);
     expect(find.text('1234567890128'), findsOneWidget);
+    await tester.pump();
+    expect(scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.barcode), isTrue);
+    scope.salesUnitsPrimaryActions[SalesUnitsTab.barcode]!();
+    await tester.pump();
+    expect(generateMissingCount, 1);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());

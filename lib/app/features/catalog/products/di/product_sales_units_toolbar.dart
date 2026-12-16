@@ -1,28 +1,25 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/ensure_variants_section.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_support.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/view_mode_switcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
 
@@ -51,23 +48,13 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final productId = widget.scope.productId;
-    if (productId == null ||
-        !widget.scope.canManage ||
+    if (!widget.scope.canManage ||
         widget.scope.readOnly ||
-        _variants != null) {
+        _variants != null ||
+        widget.scope.productId == null) {
       return;
     }
-    _variants = widget.scope.ensure(ProductSectionKey.variants, () {
-      final cubit = VariantsSectionCubit(
-        productId: productId,
-        repository: sl<VariantsRepository>(),
-        scope: widget.scope,
-        previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
-      );
-      unawaited(cubit.load());
-      return cubit;
-    }) as VariantsSectionCubit;
+    _variants = ensureVariantsSection(context, widget.scope);
   }
 
   @override
@@ -83,7 +70,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     final variants = _variants;
     if (variants == null) {
       return AnimatedBuilder(
-        animation: controller,
+        animation: Listenable.merge([controller, widget.scope.salesUnitsPrimaryActionsRevision]),
         builder: (context, _) => _toolbar(context, controller, null),
       );
     }
@@ -114,26 +101,10 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       const Permission('pricing.manage'),
     );
     final canManageCatalog = widget.scope.canManage && !widget.scope.readOnly;
-    final colors = variants?.colors ?? const [];
-    final sizes = variants?.sizes ?? const [];
     final sortOptions = ProductSalesUnitsToolbarSupport.sortOptions(viewState.activeTab, canViewCosts);
-    final matrixAvailable = colors.isNotEmpty && sizes.isNotEmpty;
-    final modes = switch (viewState.activeTab) {
-      SalesUnitsTab.variants => [
-        if (matrixAvailable) AppViewMode.grid,
-        AppViewMode.table,
-      ],
-      SalesUnitsTab.quantity => [
-        AppViewMode.table,
-        AppViewMode.cards,
-        if (matrixAvailable) AppViewMode.grid,
-      ],
-      _ => const <AppViewMode>[],
-    };
-    final selectedMode = viewState.viewMode ??
-        (viewState.activeTab == SalesUnitsTab.variants && matrixAvailable
-            ? AppViewMode.grid
-            : AppViewMode.table);
+    // D1/D9: one fixed table mode; matrix/cards/grid remain unavailable.
+    final modes = <AppViewMode>[AppViewMode.table];
+    const selectedMode = AppViewMode.table;
     final canSelect = switch (viewState.activeTab) {
       SalesUnitsTab.variants || SalesUnitsTab.barcode => canManageCatalog,
       SalesUnitsTab.price =>
@@ -142,22 +113,78 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.quantity || SalesUnitsTab.summary => false,
     };
     final isVariants = viewState.activeTab == SalesUnitsTab.variants;
+    final primaryActionCallback =
+        widget.scope.salesUnitsPrimaryActions[viewState.activeTab];
+    final canRunPrimaryAction = switch (viewState.activeTab) {
+      SalesUnitsTab.price =>
+        (canManagePricing || canManageCatalog) &&
+        viewState.selectionMode &&
+        viewState.selectedRowKeys.any(
+          (key) => SalesUnitsRowKey.tryParse(key) is SavedSalesUnitsRowKey,
+        ),
+      SalesUnitsTab.barcode => canManageCatalog && primaryActionCallback != null,
+      _ => false,
+    };
+    final safeSelectedMode = modes.contains(selectedMode)
+        ? selectedMode
+        : modes.isEmpty
+            ? AppViewMode.table
+            : modes.first;
+    final primaryAction = switch (viewState.activeTab) {
+      SalesUnitsTab.price => (
+          SalesUnitsKeys.primaryActionPrice,
+          AppIcons.sale,
+        ),
+      SalesUnitsTab.barcode => (
+          SalesUnitsKeys.primaryActionBarcode,
+          AppIcons.scan,
+        ),
+      SalesUnitsTab.quantity => (
+          SalesUnitsKeys.primaryActionQuantity,
+          AppIcons.tableView,
+        ),
+      SalesUnitsTab.summary => (
+          SalesUnitsKeys.primaryActionSummary,
+          AppIcons.info,
+        ),
+      SalesUnitsTab.variants => (
+          SalesUnitsKeys.addNewVariant,
+          AppIcons.add,
+        ),
+    };
     final actions = <Widget>[
       if (modes.length > 1)
         ViewModeSwitcher(
           modes: modes,
-          selected: modes.contains(selectedMode) ? selectedMode : modes.first,
+          selected: safeSelectedMode,
           labelBuilder: isVariants
               ? (mode) => mode == AppViewMode.grid
                     ? ProductVariantsKeys.matrixView
                     : ProductVariantsKeys.listView
               : null,
           onChanged: controller.setViewMode,
+        )
+      else
+        AppIconButton(
+          ViewModeSwitcher.iconOf(safeSelectedMode),
+          tooltipKey: SalesUnitsKeys.viewTable,
+          onPressed: null,
         ),
+      AppIconButton(
+        AppIcons.gridView,
+        tooltipKey: SalesUnitsKeys.generateVariants,
+        onPressed: null,
+      ),
       if (isVariants && canManageCatalog)
         ProductSalesUnitsVariantSplitButton(
           scope: widget.scope,
           variants: _variants,
+        )
+      else
+        AppIconButton(
+          primaryAction.$2,
+          tooltipKey: primaryAction.$1,
+          onPressed: canRunPrimaryAction ? primaryActionCallback : null,
         ),
     ];
     return FilterBar(

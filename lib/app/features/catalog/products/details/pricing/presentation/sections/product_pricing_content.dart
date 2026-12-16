@@ -1,5 +1,7 @@
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_bulk_actions.dart';
 import 'dart:async';
+
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_bulk_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,6 +31,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 
 part 'product_pricing_content_sales_units.part.dart';
 part 'product_pricing_content_sales_units_body.part.dart';
@@ -44,6 +47,12 @@ class ProductPricingContent extends StatefulWidget {
 
 class _ProductPricingContentState extends State<ProductPricingContent> {
   @override
+  void dispose() {
+    widget.scope.setSalesUnitsPrimaryAction(SalesUnitsTab.price, null);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final access = sl<AccessCubit>();
     final canManage =
@@ -54,7 +63,9 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
         access.can(const Permission('costs.manage')) && !widget.scope.readOnly;
     final controller = widget.scope.salesUnitsViewController;
     if (controller == null) {
-      return BlocBuilder<ProductPricingCubit, ProductPricingState>(
+      return AnimatedBuilder(
+        animation: widget.scope.previewRevision,
+        builder: (context, _) => BlocBuilder<ProductPricingCubit, ProductPricingState>(
         builder: (context, state) => _content(
           context,
           state,
@@ -64,10 +75,11 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
           canManageCosts,
           null,
         ),
+      ),
       );
     }
     return AnimatedBuilder(
-      animation: controller,
+      animation: Listenable.merge([controller, widget.scope.previewRevision]),
       builder: (context, _) =>
           BlocBuilder<ProductPricingCubit, ProductPricingState>(
             builder: (context, state) => _content(
