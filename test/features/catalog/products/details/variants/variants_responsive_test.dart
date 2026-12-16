@@ -119,7 +119,18 @@ void main() {
 
 class _VariantsRepository implements VariantsRepository {
   @override
-  Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async => const Right([]);
+  Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async =>
+      const Right([
+        ProductVariantRecord(
+          id: 5,
+          sku: 'TS01-C7-S',
+          productColorId: 7,
+          sizeId: 10,
+          unitId: 3,
+          variantName: 'Navy - Small',
+          variantNameSource: 'generated',
+        ),
+      ]);
 
   @override
   Future<Either<Failure, VariantOptionsRecord>> loadOptions(int productId) async =>
