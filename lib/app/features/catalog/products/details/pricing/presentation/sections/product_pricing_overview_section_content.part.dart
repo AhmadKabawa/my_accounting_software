@@ -90,7 +90,7 @@ extension _OverviewContentPart on _OverviewState {
               ),
             ],
             selected: {_showAllLists ? 'all' : 'selected'},
-            onChanged: (values) => setState(() => _showAllLists = values.contains('all')),
+            onChanged: (values) => _updateState(() => _showAllLists = values.contains('all')),
           ),
           gap,
         ],
