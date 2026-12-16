@@ -27,6 +27,7 @@ extension _VariantsContentEditor on _VariantsContentState {
     bool canManage,
   ) async {
     final snapshot = List<VariantDraft>.unmodifiable(widget.cubit.state.rows);
+    widget.scope.salesUnitsViewController?.openVariantDetails(rowKey);
     if (context.ui.screen.isDesktop) {
       widget.scope.desktopSidePanel.value = (panelContext) => AppDetailsPanel(
         titleKey: ProductVariantsKeys.editVariant,
@@ -44,7 +45,10 @@ extension _VariantsContentEditor on _VariantsContentState {
             SizedBox(height: panelContext.ui.spacing.md),
             AppButton(
               ProductVariantsKeys.doneEditing,
-              onPressed: () => widget.scope.desktopSidePanel.value = null,
+              onPressed: () {
+                widget.scope.salesUnitsViewController?.closeVariantDetails();
+                widget.scope.desktopSidePanel.value = null;
+              },
             ),
           ],
         ),
@@ -66,12 +70,20 @@ extension _VariantsContentEditor on _VariantsContentState {
         ),
         sheetOnTablet: true,
       );
-      if (!context.mounted || result == true) return;
-      if (!widget.cubit.hasChangesSince(snapshot)) return;
+      if (!context.mounted) return;
+      if (result == true) {
+        widget.scope.salesUnitsViewController?.closeVariantDetails();
+        return;
+      }
+      if (!widget.cubit.hasChangesSince(snapshot)) {
+        widget.scope.salesUnitsViewController?.closeVariantDetails();
+        return;
+      }
       final discard = await _confirmDiscard(context);
       if (!context.mounted) return;
       if (discard) {
         widget.cubit.discardChangesSince(snapshot);
+        widget.scope.salesUnitsViewController?.closeVariantDetails();
         return;
       }
     }
@@ -86,6 +98,7 @@ extension _VariantsContentEditor on _VariantsContentState {
       if (!context.mounted || !discard) return;
       widget.cubit.discardChangesSince(snapshot);
     }
+    widget.scope.salesUnitsViewController?.closeVariantDetails();
     widget.scope.desktopSidePanel.value = null;
   }
 
