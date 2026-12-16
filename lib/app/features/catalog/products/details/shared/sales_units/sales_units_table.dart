@@ -40,6 +40,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
         for (final column in columnSet.allColumns)
           DataTableColumn<T>(
             labelKey: column.titleKey,
+            labelText: column.titleText,
             sortKey: column.sortKey,
             priority: column.id == 'identity'
                 ? DataTableColumnPriority.primary
