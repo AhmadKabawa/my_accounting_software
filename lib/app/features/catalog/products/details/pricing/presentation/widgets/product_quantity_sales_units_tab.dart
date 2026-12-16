@@ -24,6 +24,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart';
 
+part 'product_quantity_sales_units_tab_content.part.dart';
+
 /// Read-only inventory quantity tab. It deliberately has no mutation surface.
 class ProductQuantitySalesUnitsTab extends StatelessWidget {
   const ProductQuantitySalesUnitsTab({
