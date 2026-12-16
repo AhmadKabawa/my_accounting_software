@@ -4,6 +4,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_chip_selec
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_header.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
@@ -63,5 +65,19 @@ void main() {
     expect(showAll, isTrue);
     expect(selectedListId, isNull);
     expect(tester.takeException(), isNull);
+  });
+
+  test('price scope and selected row state survive switching to another tab and back', () {
+    final controller = SalesUnitsViewController(initialTab: SalesUnitsTab.price);
+    addTearDown(controller.dispose);
+    controller
+      ..setPriceListFilter(2)
+      ..setSelectedRowKeys({'id:10', 'id:11'});
+    controller.setTab(SalesUnitsTab.barcode, canViewCosts: true);
+    expect(controller.state.activeTab, SalesUnitsTab.barcode);
+    controller.setTab(SalesUnitsTab.price, canViewCosts: true);
+    expect(controller.state.activeTab, SalesUnitsTab.price);
+    expect(controller.state.query.priceListId, 2);
+    expect(controller.state.selectedRowKeys, {'id:10', 'id:11'});
   });
 }
