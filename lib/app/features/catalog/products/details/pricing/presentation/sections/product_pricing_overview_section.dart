@@ -120,6 +120,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
     SalesUnitsQuery? query,
   ) {
     if (query == null) return true;
+    if (query.variantRecord == SalesUnitsVariantRecordFilter.saved) return false;
     final color = row['product_color_name']?.toString() ?? '';
     final size = row['size_name']?.toString() ?? '';
     final sku = row['sku']?.toString() ?? '';
@@ -143,6 +144,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
     if (query.sizeId != null && sizeId?.toString() != query.sizeId.toString()) {
       return false;
     }
+    if (query.brokenReferenceOnly && color.isNotEmpty && size.isNotEmpty) return false;
     final active = row['is_active'] != false;
     if (query.status == SalesUnitsStatusFilter.active && !active) return false;
     if (query.status == SalesUnitsStatusFilter.inactive && active) return false;
@@ -262,8 +264,13 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
                 colorNamesByKey: widget.colorNamesByKey,
                 sizeNamesById: widget.sizeNamesById,
               );
+    final visibleRows = query?.variantRecord == SalesUnitsVariantRecordFilter.draft
+        ? <ProductVariantPricing>[]
+        : rows.where((row) =>
+            query?.brokenReferenceOnly != true ||
+            row.colorName == null || row.sizeName == null).toList();
     final tableRows = <SalesUnitsTableRow<Object>>[
-      for (final row in rows)
+      for (final row in visibleRows)
         SalesUnitsTableRow<Object>(
           key: SavedSalesUnitsRowKey(row.variantId),
           data: row,
@@ -414,7 +421,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
         else
           AppDataView<ProductVariantPricing>(
             columns: _columns(context, displayedLists),
-            rows: rows,
+            rows: visibleRows,
             rowId: (row) => row.variantId,
             loading: state.loading,
             selectedIds: (widget.selectedIds ?? state.selectedVariantIds)
