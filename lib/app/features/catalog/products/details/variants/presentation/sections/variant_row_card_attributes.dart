@@ -54,7 +54,7 @@ class VariantRowCardAttributes extends StatelessWidget {
         Tooltip(
           message: identityLocked
               ? ProductVariantsKeys.protectedVariant.tr(context: context)
-              : ProductVariantsKeys.editColorInMatrix.tr(context: context),
+              : '',
           child: AppText.raw(
           colorName ??
               (row.productColorId != null
