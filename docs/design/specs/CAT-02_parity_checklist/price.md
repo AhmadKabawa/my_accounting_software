@@ -84,10 +84,10 @@ Existing price-row actions, price-card printing, currency behavior, immediate-sa
 | System rules remain non-editable; applying them creates a product-scoped copy | ☑ | ☐ |
 | Matrix controls remain visible, disabled and explain D1 in a tooltip | ☑ | ☐ |
 | Scope-owned ProductPricingCubitProvider created in pricing and used by price tab | ☑ | ☐ |
-| Quantity tab adopts the same ProductPricingCubitProvider | ☐ | ☐ |
-| Shared ProductPricingCubit lifecycle for price and quantity end-to-end | ☐ | ☐ |
-| Price-tab badge distinguishes immediate save from unsaved draft | ☐ | ☐ |
-| End-date validity field (not present in shared ProductVariantPricing contract) | ☐ | ☐ |
+| Quantity tab adopts the same ProductPricingCubitProvider | ☑ | ☐ |
+| Shared ProductPricingCubit lifecycle for price and quantity end-to-end | ☑ | ☐ |
+| Price-tab badge distinguishes immediate save from unsaved draft | ☑ | ☐ |
+| End-date validity field via optional manualValidTo in shared ProductVariantPricing contract/model | ☑ | ☐ |
 | Focused P3 regression tests authored/updated | ☑ | ☐ |
 | Focused P3 regression tests and full CI pass | ☐ | ☐ |
 
