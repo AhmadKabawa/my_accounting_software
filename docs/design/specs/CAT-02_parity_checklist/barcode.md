@@ -45,3 +45,15 @@
 | Temporary generic barcode column set and tab spec | ☑ | ☐ |
 | Actual barcode body migrated to SalesUnitsTable with compact rows and shared row-edit side panel | ☑ | ☐ |
 | Barcode primary action wired into shared toolbar slot | ☑ | ☐ |
+
+## P1 / D9 implementation checkpoint
+
+| Verified checkpoint | Implemented | Tested |
+|---|:---:|:---:|
+| Barcode variants body uses the shared `SalesUnitsTable` adapter with compact identity/details rows | ☑ | ☐ |
+| Shared identity column, saved/draft row keys and shared selection controller are used | ☑ | ☑ (foundation/controller tests; adapter widget test pending) |
+| Existing barcode row editor is hosted in the shared side panel | ☑ | ☐ |
+| Barcode primary action is wired to the existing generate-internal-for-missing-primary operation | ☑ | ☐ |
+| Persisted-only bulk operations parse saved keys; drafts are counted/skipped with a reason | ☑ | ☑ (bulk result and typed-key unit coverage) |
+
+Factory/internal source distinction, duplicate preflight, local duplicate validation, promotion/retirement, scan focus/queue, print labels and failure states remain parity requirements. No uniqueness/RPC change is included in P1.
