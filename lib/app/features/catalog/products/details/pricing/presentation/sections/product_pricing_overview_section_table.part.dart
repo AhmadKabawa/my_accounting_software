@@ -177,6 +177,7 @@ extension _OverviewTableParts on _OverviewState {
           textColumn(
             id: 'validTo',
             titleKey: ProductPricingKeys.validTo,
+            width: SalesUnitsColumnWidths.compact,
             builder: (context, row) {
               final data = row.data;
               final value = data is ProductVariantPricing ? data.manualValidTo : null;
