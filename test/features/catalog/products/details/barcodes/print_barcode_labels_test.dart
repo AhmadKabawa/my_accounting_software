@@ -46,7 +46,7 @@ void main() {
       media: BarcodeLabelMedia.label,
     );
 
-    expect(outcome.status, PrintLabelsStatus.dispatched);
+    expect(outcome.status, BarcodePrintStatus.dispatched);
     expect(outcome.skipped, isEmpty);
     expect(transport.sends, 1);
   });
@@ -62,7 +62,7 @@ void main() {
       media: BarcodeLabelMedia.label,
     );
 
-    expect(outcome.status, PrintLabelsStatus.nothingPrintable);
+    expect(outcome.status, BarcodePrintStatus.nothingPrintable);
     expect(outcome.skipped, hasLength(2));
     expect(transport.sends, 0);
   });
@@ -75,7 +75,7 @@ void main() {
       media: BarcodeLabelMedia.label,
     );
 
-    expect(outcome.status, PrintLabelsStatus.failed);
+    expect(outcome.status, BarcodePrintStatus.failed);
     expect(outcome.result, isA<PrintFailed>());
   });
 
@@ -93,8 +93,8 @@ void main() {
       media: BarcodeLabelMedia.label,
     );
 
-    expect(tooManyCopies.status, PrintLabelsStatus.outOfLimits);
-    expect(tooManyLabels.status, PrintLabelsStatus.outOfLimits);
+    expect(tooManyCopies.status, BarcodePrintStatus.outOfLimits);
+    expect(tooManyLabels.status, BarcodePrintStatus.outOfLimits);
     expect(transport.sends, 0);
   });
 
@@ -106,6 +106,6 @@ void main() {
       media: BarcodeLabelMedia.roll,
     );
 
-    expect(outcome.status, PrintLabelsStatus.dispatched);
+    expect(outcome.status, BarcodePrintStatus.dispatched);
   });
 }
