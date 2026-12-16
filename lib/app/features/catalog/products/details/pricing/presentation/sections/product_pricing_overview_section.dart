@@ -438,6 +438,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
         ],
         if (widget.tableController != null)
           SalesUnitsTable<SalesUnitsTableRow<Object>>(
+              tab: SalesUnitsTab.price,
             columnSet: sharedColumnSet,
             rows: tableRows,
             rowKeyFor: (row) => row.key,
