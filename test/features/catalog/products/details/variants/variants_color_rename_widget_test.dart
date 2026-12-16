@@ -24,6 +24,13 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import '../../../../../helpers/localized_app.dart';
 
+Future<void> _pumpUi(WidgetTester tester) async {
+  // The Sales Units table keeps an animated affordance alive; pump the route
+  // transition without waiting for every ticker in the whole table to stop.
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
 void main() {
   setUpAll(() => useTranslations(const Locale('ar')));
 
@@ -51,28 +58,28 @@ void main() {
       final originalSkus = fixture.cubit.state.rows.map((row) => row.sku).toList();
 
       await tester.pumpWidget(fixture.app());
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
 
       await tester.tap(find.text(ProductVariantsKeys.bulkRenameColor.ar));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
       await tester.enterText(find.byType(TextFormField).last, 'Midnight');
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
 
       const warning =
           'سيؤثر تغيير اسم اللون على العرض والطباعة لـ 2 متغير في هذا المنتج. لا يتغير SKU ولا الباركود ولا الأسعار.';
       expect(find.text(warning), findsOneWidget);
       await tester.tap(find.text(CommonKeys.cancel.ar));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
 
       expect(fixture.cubit.state.colors.single.name, 'Red');
       expect(fixture.colorManager.lastName, isNull);
 
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
       expect(find.text(warning), findsOneWidget);
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
 
       expect(fixture.cubit.state.colors.single.name, 'Midnight');
       expect(fixture.cubit.state.rows.map((row) => row.sku), originalSkus);
@@ -101,12 +108,12 @@ void main() {
     addTearDown(fixture.close);
 
     await tester.pumpWidget(fixture.app());
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     await tester.tap(find.text(ProductVariantsKeys.bulkRenameColor.ar));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     await tester.enterText(find.byType(TextFormField).last, 'Midnight');
     await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
 
     expect(find.text(ProductVariantsKeys.renameColorConfirmTitle.ar), findsNothing);
     expect(fixture.cubit.state.colors.single.name, 'Midnight');
@@ -143,7 +150,7 @@ void main() {
     addTearDown(fixture.close);
 
     await tester.pumpWidget(fixture.app());
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
 
     final label = find.text(ProductVariantsKeys.bulkRenameColor.ar);
     expect(label, findsOneWidget);
