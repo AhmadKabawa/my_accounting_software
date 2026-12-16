@@ -34,16 +34,14 @@ Future<ProductPricingPriceList?> choosePricingPriceList(
           },
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(ProductPricingKeys.cancel.tr(context: dialogContext)),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(
+          AppButton(ProductPricingKeys.cancel, variant: AppButtonVariant.outlined,
+            onPressed: () => Navigator.of(dialogContext).pop()),
+
+          AppButton(ProductPricingKeys.confirm, onPressed: () =>
+            Navigator.of(dialogContext).pop(
               options.firstWhere((item) => item.id == selectedId),
-            ),
-            child: Text(ProductPricingKeys.confirm.tr(context: dialogContext)),
-          ),
+            )),
+
         ],
       ),
     ),
