@@ -37,7 +37,7 @@ Future<void> showPricingRulePicker(
         ).toList(growable: false);
         final selected = rules.where((rule) => rule.id == selectedId).firstOrNull;
         return AlertDialog(
-          title: AppText(PricingRulesKeys.add),
+          title: Text(PricingRulesKeys.add.tr(context: dialogContext)),
           content: SizedBox(
             width: double.infinity,
             child: Column(
