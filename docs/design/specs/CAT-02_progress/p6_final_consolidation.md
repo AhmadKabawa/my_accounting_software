@@ -238,3 +238,23 @@ The prior audit's statement that vscode's unique commit was a reason not to impo
 - Phase 3 integration → vscode: not started; backup branch not created; no PR opened; vscode not modified.
 - Baseline CI run #49917616339 remains historical evidence only and does not validate any new merge head.
 - No parity checklist status was changed. No files outside this P6 log and the PR #228 conversation were modified by this attempt.
+
+## Execution resumed — Phase 1 local merge
+
+The prior hard-stop above applied to the earlier GitHub-only environment. In the resumed workspace, a local checkout, network access, and Flutter 3.38.1 are available. The following actions supersede that execution blocker; they do not change the prohibition on backend or migration work.
+
+- Fetched all remotes with `git fetch --all --prune`.
+- Confirmed `sync/web-serial-into-integration` is based on the integration branch. `origin/trial/web-serial` is 39 commits ahead and 10 behind integration; the 39 trial-only commits are not yet ancestors of integration.
+- The staged `pubspec.lock` update contained only the three serial-related packages and exactly matched the trial lockfile. Preserved it in a named stash before starting the merge rather than discarding it. Flutter 3.38.1 `flutter pub get` then resolved the merged manifest successfully and generated plugin registrants; no package version was manually inserted.
+- Started `git merge --no-ff --no-commit origin/trial/web-serial` on the sync branch. Four file conflicts were resolved as follows:
+
+| Conflict file | Resolution |
+|---|---|
+| `docs/design/specs/CAT-02_progress/p4_merge_and_finish.md` | Kept the trial revision, which supersedes stale pre-merge statements with the verified PR #222 merge and successful trial-branch CI record. |
+| `docs/reports/PRINT_TRIAL_MERGE_REPORT.md` | Kept integration's P5 consolidation addendum so the historical report points readers to the current P5 merge/CI record. |
+| `lib/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart` | Kept the integration version; `priceCardsRoll` is already present once, and the trial-side conflict was a duplicate declaration, not a distinct CAT-02 key. |
+| `test/features/catalog/products/details/variants/variants_color_rename_widget_test.dart` | Kept integration's CAT-02 version, including the hidden-selected-row regression and its view-controller fixture setup; trial had no distinct test behavior to add. |
+
+- Non-conflicting Web Serial transports, print resolver/profile/encoder changes, print exports and DI registration were merged from trial alongside integration's CAT-02 state. The workflow retains all prior triggers and adds the trial push branch; its PR trigger remains unfiltered, and Analyze, all five test shards and CI gate are unchanged.
+- `flutter pub get` completed successfully on Flutter 3.38.1. The generated serial plugin registrations are present for Linux, macOS and Windows. `git diff --cached --check` passes and no unmerged index entries remain.
+- At this point the merge commit, phase-1 PR, GitHub CI, and phase-1 integration into the remote branch are still pending. Do not treat local resolution or dependency resolution as a green CI result.

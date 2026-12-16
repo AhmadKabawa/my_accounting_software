@@ -10,6 +10,7 @@ on:
       - 'codex/**'
       - 'fix/**'
       - 'uiux/**'
+      - 'trial/web-serial'
   pull_request:
   schedule:
     - cron: '0 2 * * *'

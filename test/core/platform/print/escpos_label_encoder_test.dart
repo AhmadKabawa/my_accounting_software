@@ -54,9 +54,9 @@ void main() {
     expect(bytes.sublist(0, 2), [0x1B, 0x40]);
     expect(bytes.last, 0x00);
     var cuts = 0;
-    for (var i = 0; i <= bytes.length - 3; i++) {
+    for (var i = 0; i <= bytes.length - 4; i++) {
       if (bytes[i] == 0x1D && bytes[i + 1] == 0x56 &&
-          bytes[i + 2] == 0x00) {
+          bytes[i + 2] == 0x42 && bytes[i + 3] == 0x00) {
         cuts++;
       }
     }
