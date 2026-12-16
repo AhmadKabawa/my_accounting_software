@@ -706,6 +706,105 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     );
   }
 
+  SalesUnitsBulkOperationResult setColorRows(
+    Set<String> rowKeys,
+    String? colorKey,
+  ) {
+    final skipped = <AppKey, int>{};
+    final colorMatches = state.colors.where((item) => item.key == colorKey);
+    final color = colorMatches.isEmpty ? null : colorMatches.first;
+    if (colorKey != null && color == null) {
+      if (rowKeys.isNotEmpty) skipped[SalesUnitsKeys.bulkSkipOperationFailed] = rowKeys.length;
+      return SalesUnitsBulkOperationResult(
+        executedCount: 0,
+        skippedByReason: Map.unmodifiable(skipped),
+      );
+    }
+    final next = [...state.rows];
+    var executed = 0;
+    for (final rawKey in rowKeys) {
+      final parsed = SalesUnitsRowKey.tryParse(rawKey);
+      if (parsed == null) {
+        skipped.update(SalesUnitsKeys.bulkSkipInvalidKey, (count) => count + 1, ifAbsent: () => 1);
+        continue;
+      }
+      final index = next.indexWhere((row) => row.key == parsed.value);
+      if (index < 0) {
+        skipped.update(SalesUnitsKeys.bulkSkipMissingRow, (count) => count + 1, ifAbsent: () => 1);
+        continue;
+      }
+      final row = next[index];
+      if (row.isProtected) {
+        skipped.update(SalesUnitsKeys.bulkSkipProtected, (count) => count + 1, ifAbsent: () => 1);
+        continue;
+      }
+      if (row.productColorId == color?.id &&
+          row.productColorTempId == (color?.id == null ? color?.tempId : null)) {
+        skipped.update(SalesUnitsKeys.bulkSkipAlreadyInState, (count) => count + 1, ifAbsent: () => 1);
+        continue;
+      }
+      next[index] = _withGeneratedSku(row.copyWith(
+        productColorId: color?.id,
+        clearProductColorId: color == null,
+        productColorTempId: color?.id == null ? color?.tempId : null,
+        clearProductColorTempId: color == null || color.id != null,
+      ));
+      executed++;
+    }
+    if (executed > 0) _mutate(next);
+    return SalesUnitsBulkOperationResult(
+      executedCount: executed,
+      skippedByReason: Map.unmodifiable(skipped),
+    );
+  }
+
+  SalesUnitsBulkOperationResult setSizeRows(
+    Set<String> rowKeys,
+    int? sizeId,
+  ) {
+    final skipped = <AppKey, int>{};
+    if (sizeId != null && !state.sizes.any((item) => item.id == sizeId)) {
+      if (rowKeys.isNotEmpty) skipped[SalesUnitsKeys.bulkSkipOperationFailed] = rowKeys.length;
+      return SalesUnitsBulkOperationResult(
+        executedCount: 0,
+        skippedByReason: Map.unmodifiable(skipped),
+      );
+    }
+    final next = [...state.rows];
+    var executed = 0;
+    for (final rawKey in rowKeys) {
+      final parsed = SalesUnitsRowKey.tryParse(rawKey);
+      if (parsed == null) {
+        skipped.update(SalesUnitsKeys.bulkSkipInvalidKey, (count) => count + 1, ifAbsent: () => 1);
+        continue;
+      }
+      final index = next.indexWhere((row) => row.key == parsed.value);
+      if (index < 0) {
+        skipped.update(SalesUnitsKeys.bulkSkipMissingRow, (count) => count + 1, ifAbsent: () => 1);
+        continue;
+      }
+      final row = next[index];
+      if (row.isProtected) {
+        skipped.update(SalesUnitsKeys.bulkSkipProtected, (count) => count + 1, ifAbsent: () => 1);
+        continue;
+      }
+      if (row.sizeId == sizeId) {
+        skipped.update(SalesUnitsKeys.bulkSkipAlreadyInState, (count) => count + 1, ifAbsent: () => 1);
+        continue;
+      }
+      next[index] = _withGeneratedSku(row.copyWith(
+        sizeId: sizeId,
+        clearSizeId: sizeId == null,
+      ));
+      executed++;
+    }
+    if (executed > 0) _mutate(next);
+    return SalesUnitsBulkOperationResult(
+      executedCount: executed,
+      skippedByReason: Map.unmodifiable(skipped),
+    );
+  }
+
   SalesUnitsBulkOperationResult setUnitRows(
     Set<String> rowKeys,
     int unitId,
