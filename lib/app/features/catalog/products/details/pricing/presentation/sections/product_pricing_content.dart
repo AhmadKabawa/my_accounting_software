@@ -62,7 +62,9 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
         access.can(const Permission('costs.manage')) && !widget.scope.readOnly;
     final controller = widget.scope.salesUnitsViewController;
     if (controller == null) {
-      return BlocBuilder<ProductPricingCubit, ProductPricingState>(
+      return AnimatedBuilder(
+        animation: widget.scope.previewRevision,
+        builder: (context, _) => BlocBuilder<ProductPricingCubit, ProductPricingState>(
         builder: (context, state) => _content(
           context,
           state,
@@ -72,10 +74,11 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
           canManageCosts,
           null,
         ),
+      ),
       );
     }
     return AnimatedBuilder(
-      animation: controller,
+      animation: Listenable.merge([controller, widget.scope.previewRevision]),
       builder: (context, _) =>
           BlocBuilder<ProductPricingCubit, ProductPricingState>(
             builder: (context, state) => _content(
