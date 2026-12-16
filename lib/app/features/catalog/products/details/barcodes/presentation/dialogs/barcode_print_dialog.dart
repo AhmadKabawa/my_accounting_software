@@ -11,10 +11,15 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_print_keys.dart';
 
 final class BarcodePrintRequest {
-  const BarcodePrintRequest({required this.variantIds, required this.copies, required this.media});
+  const BarcodePrintRequest({
+    required this.variantIds,
+    required this.copies,
+    required this.media,
+  });
 
   final Set<int> variantIds;
   final int copies;
+  final BarcodeLabelMedia media;
 }
 
 class BarcodePrintDialog extends StatefulWidget {
@@ -29,10 +34,9 @@ class BarcodePrintDialog extends StatefulWidget {
 class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
   late final TextEditingController _copiesController;
   late Set<int> _selectedIds;
-  BarcodeLabelMedia _media = BarcodeLabelMedia.label;\n  BarcodeLabelMedia _media = BarcodeLabelMedia.label;
+  BarcodeLabelMedia _media = BarcodeLabelMedia.label;
 
   int? get _copies => int.tryParse(_copiesController.text);
-
   int get _total => _selectedIds.length * (_copies ?? 0);
 
   AppKey? get _validationMessage {
@@ -75,6 +79,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
       BarcodePrintRequest(
         variantIds: Set.unmodifiable(_selectedIds),
         copies: _copies!,
+        media: _media,
       ),
     );
   }
@@ -111,6 +116,25 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
             searchable: true,
           ),
           SizedBox(height: context.ui.spacing.md),
+          const AppText.raw('Output media'),
+          AppChipSelect<BarcodeLabelMedia>(
+            options: const [
+              AppChipOption(
+                value: BarcodeLabelMedia.label,
+                label: 'Label 50 × 30 mm',
+              ),
+              AppChipOption(value: BarcodeLabelMedia.a4, label: 'A4 sheet'),
+              AppChipOption(
+                value: BarcodeLabelMedia.roll,
+                label: 'Continuous roll 50 mm',
+              ),
+            ],
+            selected: {_media},
+            multiple: false,
+            onChanged: (value) {
+              if (value.isNotEmpty) setState(() => _media = value.first);
+            },
+          ),
           AppTextField(
             controller: _copiesController,
             labelKey: BarcodePrintKeys.copies,
