@@ -199,3 +199,42 @@ The connector's branch search was run for `cat02`, `sales`, `unit`, `barcode`, `
 - #219 merged print migration and produced the inspected integration baseline `67625877a14c041525710703dba5b9f786d054ec`.
 
 No old branch listed above was merged or modified during this run.
+
+
+## Addendum — execution attempt and hard stop (16 Dec 2026)
+
+### Updated environment and ref verification
+
+- The container has the Git executable (git 2.47.3), but no repository checkout, no gh, no Flutter/Dart SDK, and outbound DNS/network access to github.com is unavailable. `git ls-remote https://github.com/AhmadKabawa/my_accounting_software.git ...` failed with: `Could not resolve host: github.com`. Therefore method 1 cannot fetch or perform a local merge in this environment.
+- GitHub repository access is available through the connector with push/admin permissions. The current refs were re-read:
+  - integration: `67625877a14c041525710703dba5b9f786d054ec` (still the pinned baseline).
+  - trial: `657f5bde610d318ccdac39a986fb9f0971479123`.
+  - vscode: `ba277183de8bcad965c4336c77c73d6d76b676cb` (not the older SHA in the previous audit; re-check the full comparison before any merge).
+  - sync/web-serial-into-integration: `d69b662452442a76029a0fb8956c4dd46de9e5fd`.
+- The repository allows merge commits and the connected GitHub account has push permission.
+- The current flutter-ci.yml on integration still runs Analyze, all five test shards and CI gate. The trial copy adds a push trigger for trial/web-serial; the intended merged workflow must additionally retain push for trial/web-serial and PR triggers to integration, vscode and trial without dropping any job.
+
+### PR #228 disposition
+
+- Added a comment explaining that #228 is the reverse direction and must not substitute for trial → integration.
+- Closed PR #228 without merging. URL: https://github.com/AhmadKabawa/my_accounting_software/pull/228. State: closed; merged: false.
+
+### Method selection and stop decision
+
+1. **Method 1 (local Git): unavailable.** Git exists, but no checkout and network resolution is blocked; no fetch/merge/push can be performed locally. Flutter/Dart are absent.
+2. **Method 2 (Actions workspace): not safely executable with the exposed controls in this session.** The connector can create/update repository files and read Actions runs/logs, but exposes no Actions workflow-dispatch or workflow-run creation operation. A temporary workflow committed via an API token may or may not trigger a push run depending on token semantics; relying on that uncertain side effect would not satisfy the requested controlled workflow execution. No temporary workflow was added.
+3. **Method 3 (Git Data API): primitives exist, but no merge tree was constructed.** The API exposes read access to commit/tree objects and create-tree/create-commit operations. However, the task requires a real three-way merged tree with reviewed resolutions for shared print/CAT-02 files, generated lockfile/registrants from Flutter, and preservation of both histories. Creating a tree by taking one side wholesale or copying path blobs would be a content-copy merge, not a trustworthy three-way merge. No such commit was created.
+
+The hard stop is therefore the absence of an executable, verifiable merge workspace for the conflict-heavy Dart merge and no reliable way to invoke a temporary Actions workspace from the available connector. No merge PR was opened, no source branch was altered, no shared branch was advanced, and no CI claim is made. The sync/web-serial-into-integration branch remains a documentation scaffold only.
+
+### Correction to the previous Phase 2 scope interpretation
+
+The prior audit's statement that vscode's unique commit was a reason not to import its backend documentation was too restrictive. The task explicitly authorizes importing the already-existing docs/backend/** and docs/backend/pending_migrations/15 through 26 content exactly as it exists on vscode, without editing, executing, creating, or applying migrations and without touching Supabase. That content is to be preserved verbatim in a real vscode → integration merge. This correction does not authorize importing unrelated backend code or changing any migration.
+
+### Current completion state
+
+- Phase 1 trial → integration: not merged; 39 trial-only commits are not yet ancestors of integration.
+- Phase 2 vscode → integration: not merged; vscode unique documentation/migration artifacts have not been imported.
+- Phase 3 integration → vscode: not started; backup branch not created; no PR opened; vscode not modified.
+- Baseline CI run #49917616339 remains historical evidence only and does not validate any new merge head.
+- No parity checklist status was changed. No files outside this P6 log and the PR #228 conversation were modified by this attempt.
