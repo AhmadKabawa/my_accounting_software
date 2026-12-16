@@ -710,6 +710,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     Set<String> rowKeys,
     String? colorKey,
   ) {
+    if (_scope.readOnly) {
+      return SalesUnitsBulkOperationResult(
+        executedCount: 0,
+        skippedByReason: rowKeys.isEmpty
+            ? const {}
+            : {SalesUnitsKeys.bulkSkipOperationFailed: rowKeys.length},
+      );
+    }
     final skipped = <AppKey, int>{};
     final colorMatches = state.colors.where((item) => item.key == colorKey);
     final color = colorMatches.isEmpty ? null : colorMatches.first;
@@ -762,6 +770,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     Set<String> rowKeys,
     int? sizeId,
   ) {
+    if (_scope.readOnly) {
+      return SalesUnitsBulkOperationResult(
+        executedCount: 0,
+        skippedByReason: rowKeys.isEmpty
+            ? const {}
+            : {SalesUnitsKeys.bulkSkipOperationFailed: rowKeys.length},
+      );
+    }
     final skipped = <AppKey, int>{};
     if (sizeId != null && !state.sizes.any((item) => item.id == sizeId)) {
       if (rowKeys.isNotEmpty) skipped[SalesUnitsKeys.bulkSkipOperationFailed] = rowKeys.length;
