@@ -92,6 +92,8 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
 
   ProductPricingState get state => widget.state;
 
+  void _updateState(VoidCallback update) => setState(update);
+
   @override
   void dispose() {
     _search.dispose();
