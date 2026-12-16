@@ -31,7 +31,7 @@
 
 | Foundation item | Implemented | Tested |
 |---|:---:|:---:|
-| Temporary generic quantity column set and read-only tab spec | ☑ (not wired to body) | ☐ |
-| Draft quantity cell has disabled ControlState with save-first reason | ☑ (column contract) | ☐ |
-| Actual quantity body migrated to SalesUnitsTable with draft rows | ☐ | ☐ |
-| Fixed but disabled selection track for read-only quantity | ☐ | ☐ |
+| Temporary generic quantity column set and read-only tab spec | ☑ | ☐ |
+| Draft quantity cell has disabled ControlState with save-first reason | ☑ | ☐ |
+| Actual quantity body migrated to SalesUnitsTable with draft rows | ☑ | ☐ |
+| Fixed but disabled selection track for read-only quantity | ☑ | ☑ (Core AppDataView widget test) |
