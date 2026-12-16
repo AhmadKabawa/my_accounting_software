@@ -97,6 +97,8 @@ void main() {
               ),
             );
             expect(generationButton.onPressed, isNull);
+            await tester.tap(find.text('TS01-C7-S').first);
+            await tester.pumpAndSettle();
             expect(
               find.byWidgetPredicate(
                 (widget) => widget is Tooltip &&
