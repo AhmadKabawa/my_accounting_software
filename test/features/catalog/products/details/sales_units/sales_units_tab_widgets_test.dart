@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab.dart';
@@ -156,11 +155,8 @@ void main() {
     );
 
     expect(find.text(SalesUnitsKeys.readOnlyTabNotice.en), findsOneWidget);
-    expect(find.text('5'), findsNWidgets(2));
-    expect(
-      tester.widget<AppMatrixEditor>(find.byType(AppMatrixEditor)).readOnly,
-      isTrue,
-    );
+    expect(find.text('5'), findsOneWidget);
+    expect(find.byType(AppMatrixEditor), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
