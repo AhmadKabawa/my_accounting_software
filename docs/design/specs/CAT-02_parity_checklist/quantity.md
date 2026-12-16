@@ -24,7 +24,7 @@
 
 - `quantity_matrix_view_test.dart`, `sales_units_quantity_filters_test.dart`, `sales_units_tab_filters_test.dart`.
 - Quantity permission/loading/failure/empty tests under pricing and sales-units.
-- New tests: disabled draft quantity cell, fixed identity/selection columns, stable toolbar slots.
+- New tests: disabled draft quantity cell, fixed identity/selection columns, stable toolbar slots, and independent scroll controllers for concurrently mounted tabs.
 
 
 ## P1 foundation checkpoint
