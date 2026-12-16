@@ -92,20 +92,28 @@ class ProductPricingDialogs {
     List<ProductVariantPricing> variants, {
     ProductPricingPriceList? list,
   }) async {
-    final scheduled = variants.any((item) => ids.contains(item.variantId) && item.hasFuturePrice);
+    final affectedIds = variants
+        .where((item) => ids.contains(item.variantId) && item.manualPrice != null)
+        .map((item) => item.variantId)
+        .toList(growable: false);
+    if (affectedIds.isEmpty) return;
+    final scheduled = variants.any((item) => affectedIds.contains(item.variantId) && item.hasFuturePrice);
     final confirmed = await showConfirmDialog(
       context,
       titleKey: ProductPricingKeys.clearAutomatic,
       messageKey: ProductPricingKeys.clearAutomaticImpact,
       messageArgs: {
-        'count': ids.length.toString(),
+        'count': affectedIds.length.toString(),
         'list': list?.name ?? context.read<ProductPricingCubit>().state.selectedPriceList?.name ?? '',
       },
       impactKeys: scheduled ? const [ProductPricingKeys.scheduledWarning] : const [],
       severity: ConfirmDialogSeverity.warning,
     );
     if (confirmed && context.mounted) {
-      await context.read<ProductPricingCubit>().clearAutomatic(ids, priceListId: list?.id);
+      await context.read<ProductPricingCubit>().clearAutomatic(
+        affectedIds,
+        priceListId: list?.id,
+      );
     }
   }
 }
