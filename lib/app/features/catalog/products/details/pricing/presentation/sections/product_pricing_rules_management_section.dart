@@ -7,6 +7,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
@@ -249,23 +251,21 @@ Future<void> _showPricingRulePicker(
         ).toList(growable: false);
         final selected = rules.where((rule) => rule.id == selectedId).firstOrNull;
         return AlertDialog(
-          title: Text(PricingRulesKeys.add.tr(context: dialogContext)),
+          title: AppText(PricingRulesKeys.add),
           content: SizedBox(
-            width: 460,
+            width: double.infinity,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(
+                AppTextField(
                   controller: search,
-                  decoration: InputDecoration(
-                    labelText: PricingRulesKeys.searchRules.tr(context: dialogContext),
-                    prefixIcon: const Icon(Icons.search),
-                  ),
+                  labelKey: PricingRulesKeys.searchRules,
+                  prefixIcon: AppIcons.search,
                   onChanged: (_) => setDialogState(() {}),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: dialogContext.ui.spacing.md),
                 SizedBox(
-                  height: 280,
+                  height: dialogContext.ui.spacing.xxl * 4,
                   child: visible.isEmpty
                       ? Center(child: Text(PricingRulesKeys.empty.tr(context: dialogContext)))
                       : ListView(
@@ -285,34 +285,25 @@ Future<void> _showPricingRulePicker(
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(
-                const _PricingRulePickerResult(_PricingRulePickerAction.newRule),
-              ),
-              child: Text(PricingRulesKeys.add.tr(context: dialogContext)),
-            ),
-            TextButton(
-              onPressed: selected == null
-                  ? null
-                  : () => Navigator.of(dialogContext).pop(
-                      _PricingRulePickerResult(
-                        _PricingRulePickerAction.completeMissing,
-                        rule: selected,
-                      ),
-                    ),
-              child: Text(PricingRulesKeys.completeMissing.tr(context: dialogContext)),
-            ),
-            TextButton(
-              onPressed: selected == null
-                  ? null
-                  : () => Navigator.of(dialogContext).pop(
-                      _PricingRulePickerResult(
-                        _PricingRulePickerAction.apply,
-                        rule: selected,
-                      ),
-                    ),
-              child: Text(PricingRulesKeys.apply.tr(context: dialogContext)),
-            ),
+            AppButton(PricingRulesKeys.add, onPressed: () => Navigator.of(dialogContext).pop(
+              const _PricingRulePickerResult(_PricingRulePickerAction.newRule),
+            )),
+            AppButton(PricingRulesKeys.completeMissing, onPressed: selected == null
+              ? null
+              : () => Navigator.of(dialogContext).pop(
+                  _PricingRulePickerResult(
+                    _PricingRulePickerAction.completeMissing,
+                    rule: selected,
+                  ),
+                )),
+            AppButton(PricingRulesKeys.apply, onPressed: selected == null
+              ? null
+              : () => Navigator.of(dialogContext).pop(
+                  _PricingRulePickerResult(
+                    _PricingRulePickerAction.apply,
+                    rule: selected,
+                  ),
+                )),
           ],
         );
       },
