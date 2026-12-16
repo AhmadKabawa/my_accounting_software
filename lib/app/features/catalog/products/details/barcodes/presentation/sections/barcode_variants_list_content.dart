@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
@@ -8,6 +9,8 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
@@ -40,6 +43,7 @@ class BarcodeVariantsListContent extends StatelessWidget {
     required this.onSearchChanged,
     this.showSearch = true,
     this.tableController,
+    this.scope,
   });
 
   final TextEditingController searchController;
@@ -61,6 +65,39 @@ class BarcodeVariantsListContent extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final bool showSearch;
   final SalesUnitsTableController? tableController;
+  final ProductDetailsScope? scope;
+
+  BarcodeVariantCard _editor(ProductBarcodeVariant variant) => BarcodeVariantCard(
+    section: section,
+    variant: variant,
+    readOnly: readOnly || !variant.isActive,
+    controller: controllerFor(variant.id),
+    barcodeType: barcodeTypeFor(variant.id),
+    isManualType: isManualType(variant.id),
+    barcodeTypes: barcodeTypes,
+    onBarcodeTypeChanged: onBarcodeTypeChanged(variant.id),
+    onBarcodeChanged: onBarcodeChanged(variant.id),
+    onAddFactory: () => onAddFactory(variant.id),
+    onGenerateInternal: onGenerateInternal(variant.id),
+    errorKey: errorsByVariant[variant.id],
+  );
+
+  void _openEditor(BuildContext context, SalesUnitsTableRow<Object> row) {
+    final owner = scope;
+    if (owner == null) return;
+    final variant = row.data as ProductBarcodeVariant;
+    owner.salesUnitsViewController?.openVariantDetails(row.key.value);
+    owner.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
+    owner.desktopSidePanel.value = (panelContext) => AppDetailsPanel(
+      titleKey: ProductBarcodesKeys.manageUnitBarcodes,
+      closeLabelKey: SalesUnitsKeys.closeDetails,
+      onClose: () {
+        owner.salesUnitsViewController?.closeVariantDetails();
+        owner.desktopSidePanel.value = null;
+      },
+      child: SingleChildScrollView(child: _editor(variant)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,19 +131,29 @@ class BarcodeVariantsListContent extends StatelessWidget {
             controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
             displayCellBuilder: (context, row) {
               final variant = row.data as ProductBarcodeVariant;
-              return BarcodeVariantCard(
-                section: section,
-                variant: variant,
-                readOnly: readOnly || !variant.isActive,
-                controller: controllerFor(variant.id),
-                barcodeType: barcodeTypeFor(variant.id),
-                isManualType: isManualType(variant.id),
-                barcodeTypes: barcodeTypes,
-                onBarcodeTypeChanged: onBarcodeTypeChanged(variant.id),
-                onBarcodeChanged: onBarcodeChanged(variant.id),
-                onAddFactory: () => onAddFactory(variant.id),
-                onGenerateInternal: onGenerateInternal(variant.id),
-                errorKey: errorsByVariant[variant.id],
+              final primary = section.primaryOf(variant.id);
+              final count = section.entries
+                  .where((entry) => entry.variantId == variant.id && entry.isActive)
+                  .length;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: AppText.raw(
+                      primary?.barcode ?? ProductBarcodesKeys.noBarcodes.tr(context: context),
+                      type: AppTextType.bodyMedium,
+                    ),
+                  ),
+                  AppText.raw(
+                    ProductBarcodesKeys.barcodeCountValue.tr(
+                      context: context,
+                      namedArgs: {'count': count.toString()},
+                    ),
+                    type: AppTextType.labelSmall,
+                  ),
+                ],
               );
             },
           ),
@@ -133,6 +180,7 @@ class BarcodeVariantsListContent extends StatelessWidget {
               controller: sharedController,
               selectionEnabled: selectionMode && !readOnly,
               viewMode: AppViewMode.table,
+              onRowTap: (row) => _openEditor(context, row),
             ),
         ],
       );
@@ -171,5 +219,4 @@ class BarcodeVariantsListContent extends StatelessWidget {
       ],
     );
   }
-}
 }
