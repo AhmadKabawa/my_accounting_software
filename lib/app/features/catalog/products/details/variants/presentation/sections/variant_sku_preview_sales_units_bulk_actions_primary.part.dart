@@ -1,0 +1,270 @@
+part of 'variant_sku_preview.dart';
+
+extension _VariantsContentSalesUnitsBulkActions on _VariantsContentState {
+  List<BulkAction> _buildVariantBulkActionsPrimary({
+    required BuildContext context,
+    required VariantsSectionState state,
+    required Set<String> selectedKeys,
+    required Set<String?> selectedColorKeys,
+    required void Function(SalesUnitsBulkOperationResult) showBulkResult,
+  }) {
+    return [
+
+              if (selectedColorKeys.isNotEmpty)
+                BulkAction(
+                  labelKey: ProductVariantsKeys.bulkRenameColor,
+                  enabled: selectedColorKeys.length == 1 && selectedColorKeys.single != null,
+                  disabledReasonKey: selectedColorKeys.length == 1 && selectedColorKeys.single != null
+                      ? null
+                      : ProductVariantsKeys.bulkRenameColorMixed,
+                  icon: AppIcons.colors,
+                  permission: const Permission('catalog.manage'),
+                  onRun: () async {
+                    final colorKey = selectedColorKeys.single;
+                    if (colorKey == null) return;
+                    final colorMatches =
+                        state.colors.where((item) => item.key == colorKey);
+                    if (colorMatches.isEmpty) return;
+                    final color = colorMatches.first;
+                    await showAppFormDialog<void>(
+                      context,
+                      (_) => _ProductColorRenameDialog(
+                        cubit: widget.cubit,
+                        color: color,
+                      ),
+                      sheetOnTablet: true,
+                    );
+                  },
+                ),
+              BulkAction(
+                labelKey: SalesUnitsKeys.bulkSetUnit,
+                icon: AppIcons.star,
+                permission: const Permission('catalog.manage'),
+                onRun: () async {
+                  var selectedUnitId = widget.cubit.state.selectedUnitId;
+                  await showAppFormDialog<void>(
+                    context,
+                    (dialogContext) => StatefulBuilder(
+                      builder: (context, setDialogState) => AppFormDialog(
+                        titleKey: SalesUnitsKeys.bulkSetUnitTitle,
+                        subtitleKey: SalesUnitsKeys.bulkSetUnitDescription,
+                        saveLabelKey: SalesUnitsKeys.bulkSetUnit,
+                        isEditing: false,
+                        dirty: selectedUnitId != null,
+                        requireDirtyToSave: false,
+                        saveEnabled: selectedUnitId != null,
+                        onSave: () async {
+                          if (selectedUnitId == null) return;
+                          showBulkResult(
+                            widget.cubit.setUnitRows(selectedKeys, selectedUnitId!),
+                          );
+                          Navigator.of(dialogContext).pop();
+                        },
+                        child: VariantMatrixUnitPicker(
+                          units: widget.cubit.state.units,
+                          selectedUnitId: selectedUnitId,
+                          enabled: true,
+                          onChanged: (value) => setDialogState(
+                            () => selectedUnitId = value,
+                          ),
+                        ),
+                      ),
+                    ),
+                    sheetOnTablet: true,
+                  );
+                },
+              ),
+              BulkAction(
+                labelKey: SalesUnitsKeys.bulkSetColor,
+                icon: AppIcons.colors,
+                permission: const Permission('catalog.manage'),
+                onRun: () async {
+                  final colors = widget.cubit.state.colors
+                      .where((color) => color.id != null)
+                      .toList(growable: false);
+                  if (colors.isEmpty) return;
+                  var selectedColorId = colors.first.id;
+                  await showAppFormDialog<void>(
+                    context,
+                    (dialogContext) => StatefulBuilder(
+                      builder: (context, setDialogState) => AppFormDialog(
+                        titleKey: SalesUnitsKeys.bulkSetColorTitle,
+                        subtitleKey: SalesUnitsKeys.bulkSetColorDescription,
+                        saveLabelKey: SalesUnitsKeys.bulkSetColor,
+                        isEditing: false,
+                        dirty: selectedColorId != null,
+                        requireDirtyToSave: false,
+                        saveEnabled: selectedColorId != null,
+                        onSave: () async {
+                          final colorId = selectedColorId;
+                          if (colorId == null) return;
+                          showBulkResult(
+                            widget.cubit.setColorRows(
+                              selectedKeys,
+                              'id:$colorId',
+                            ),
+                          );
+                          Navigator.of(dialogContext).pop();
+                        },
+                        child: LocalLookupPickerField(
+                          spec: LookupFieldSpecs.color,
+                          items: [
+                            for (final color in colors)
+                              CatalogLookup(
+                                id: color.id!,
+                                name: color.name,
+                              ),
+                          ],
+                          value: selectedColorId == null
+                              ? const []
+                              : [selectedColorId!],
+                          readOnly: false,
+                          onChanged: (values) => setDialogState(
+                            () => selectedColorId =
+                                values.isEmpty ? null : values.first,
+                          ),
+                        ),
+                      ),
+                    ),
+                    sheetOnTablet: true,
+                  );
+                },
+              ),
+              BulkAction(
+                labelKey: SalesUnitsKeys.bulkSetSize,
+                icon: AppIcons.units,
+                permission: const Permission('catalog.manage'),
+                onRun: () async {
+                  final sizes = widget.cubit.state.sizes;
+                  if (sizes.isEmpty) return;
+                  var selectedSizeId = sizes.first.id;
+                  await showAppFormDialog<void>(
+                    context,
+                    (dialogContext) => StatefulBuilder(
+                      builder: (context, setDialogState) => AppFormDialog(
+                        titleKey: SalesUnitsKeys.bulkSetSizeTitle,
+                        subtitleKey: SalesUnitsKeys.bulkSetSizeDescription,
+                        saveLabelKey: SalesUnitsKeys.bulkSetSize,
+                        isEditing: false,
+                        dirty: true,
+                        requireDirtyToSave: false,
+                        saveEnabled: true,
+                        onSave: () async {
+                          final sizeId = selectedSizeId;
+                          showBulkResult(
+                            widget.cubit.setSizeRows(selectedKeys, sizeId),
+                          );
+                          Navigator.of(dialogContext).pop();
+                        },
+                        child: LocalLookupPickerField(
+                          spec: LookupFieldSpecs.size.copyWith(
+                            selectionMode: LookupFieldSelectionMode.single,
+                            clearable: false,
+                          ),
+                          items: [
+                            for (final size in sizes)
+                              CatalogLookup(
+                                id: size.id,
+                                name: size.name,
+                                code: size.code,
+                              ),
+                          ],
+                          value: [selectedSizeId],
+                          readOnly: false,
+                          onChanged: (values) => setDialogState(
+                            () {
+                              if (values.isNotEmpty) {
+                                selectedSizeId = values.first;
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                    sheetOnTablet: true,
+                  );
+                },
+              )
+    ];
+  }
+}
+
+
+class _ProductColorRenameDialog extends StatefulWidget {
+  const _ProductColorRenameDialog({
+    required this.cubit,
+    required this.color,
+  });
+
+  final VariantsSectionCubit cubit;
+  final VariantColorOption color;
+
+  @override
+  State<_ProductColorRenameDialog> createState() =>
+      _ProductColorRenameDialogState();
+}
+
+class _ProductColorRenameDialogState extends State<_ProductColorRenameDialog> {
+  late final TextEditingController _controller;
+  AppKey? _errorKey;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.color.name);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AppFormDialog(
+        titleKey: ProductVariantsKeys.productColorName,
+        saveLabelKey: ProductVariantsKeys.renameColorConfirmAction,
+        isEditing: true,
+        dirty: _controller.text.trim() != widget.color.name,
+        saveEnabled: _controller.text.trim().isNotEmpty &&
+            _controller.text.trim() != widget.color.name,
+        onSave: () async {
+          final color = widget.color;
+          if (color.id != null) {
+            final confirmed = await showConfirmDialog(
+              context,
+              titleKey: ProductVariantsKeys.renameColorConfirmTitle,
+              messageKey: ProductVariantsKeys.renameColorConfirmMessage,
+              messageArgs: {
+                'count': widget.cubit.state.rows
+                    .where((row) =>
+                        (color.id != null && row.productColorId == color.id) ||
+                        (color.tempId != null &&
+                            row.productColorTempId == color.tempId))
+                    .length
+                    .toString(),
+              },
+              severity: ConfirmDialogSeverity.warning,
+              confirmLabelKey: ProductVariantsKeys.renameColorConfirmAction,
+            );
+            if (!confirmed || !mounted) return;
+          }
+          _errorKey = widget.cubit.renameColor(
+            color.key,
+            _controller.text,
+          );
+          if (_errorKey == null) {
+            Navigator.of(context).pop();
+          } else {
+            setState(() {});
+          }
+        },
+        child: ProductColorRenameField(
+          controller: _controller,
+          enabled: true,
+          savedColor: widget.color.id != null,
+          errorKey: _errorKey,
+          onSubmitted: () => setState(() {}),
+        ),
+      );
+}

@@ -52,7 +52,7 @@ void main() {
         body: SingleChildScrollView(
           child: ProductPricingRulesManagementSection(
             productId: 245,
-            applicableRuleIds: {},
+            applicableRuleIds: {2, 3},
             priceLists: [
               ProductPricingPriceList(
                 id: 1, name: 'مفرق', currencyId: 1, currencyCode: 'USD',
@@ -68,6 +68,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AppText), findsWidgets);
+    expect(find.text('القواعد المنطبقة على هذا المنتج'), findsOneWidget);
     expect(find.text('قاعدة النظام العامة'), findsOneWidget);
     expect(find.text('أحذية كرة القدم'), findsOneWidget);
     final mandatoryY = tester.getTopLeft(find.text('قاعدة الحد الأدنى الإلزامية')).dy;
@@ -83,6 +84,9 @@ void main() {
     // The page's table and the editor can both expose this translated label.
     expect(find.text('الاسم'), findsWidgets);
     expect(find.text('القوائم المشمولة'), findsWidgets);
+    expect(find.text('ابحث عن قاعدة موجودة'), findsOneWidget);
+    expect(find.text('تطبيق على المنتج'), findsOneWidget);
+    expect(find.text('إكمال البيانات الناقصة'), findsOneWidget);
   });
 
   testWidgets('rules section has no overflow across width, direction and theme matrix', (tester) async {

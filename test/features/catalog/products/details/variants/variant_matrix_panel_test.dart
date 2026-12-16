@@ -49,7 +49,7 @@ void main() {
     expect(changes.single.map((item) => item.sku), everyElement(''));
   });
 
-  testWidgets('empty axes preview one no-color no-size combination', (tester) async {
+  testWidgets('empty axes do not generate a no-color no-size combination', (tester) async {
     final changes = <List<({String? colorKey, int? sizeId, String sku})>>[];
     await tester.pumpWidget(buildTestApp(
       direction: TextDirection.ltr,
@@ -71,14 +71,12 @@ void main() {
 
     await tester.tap(find.text('Generate variants'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('No color / No size'), findsOneWidget);
-    expect(find.text('Combinations: 1 / 200'), findsOneWidget);
+    expect(find.text('Combinations: 0 / 200'), findsOneWidget);
+    expect(find.text('Select at least one color or size.'), findsOneWidget);
     await tester.tap(find.text('Generate variants').last);
     await tester.pumpAndSettle();
 
-    expect(changes.single, hasLength(1));
-    expect(changes.single.single.colorKey, isNull);
-    expect(changes.single.single.sizeId, isNull);
+    expect(changes, isEmpty);
   });
 
   testWidgets('existing inactive combinations are previewed for reactivation', (tester) async {
@@ -125,11 +123,19 @@ void main() {
 
     await tester.tap(find.text('Generate variants'));
     await tester.pumpAndSettle();
-    expect(find.text('Already exists'), findsOneWidget);
+    expect(find.text('Already exists'), findsNothing);
     expect(find.text('Will be reactivated'), findsOneWidget);
     await tester.tap(find.text('Generate variants').last);
     await tester.pumpAndSettle();
 
-    expect(changes.single, hasLength(4));
+    expect(changes.single, hasLength(3));
+    expect(
+      changes.single.any((item) => item.colorKey == 'id:8' && item.sizeId == 20),
+      isTrue,
+    );
+    expect(
+      changes.single.any((item) => item.colorKey == 'id:7' && item.sizeId == 10),
+      isFalse,
+    );
   });
 }

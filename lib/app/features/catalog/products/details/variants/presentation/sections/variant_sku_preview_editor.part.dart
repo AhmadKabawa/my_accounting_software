@@ -29,6 +29,7 @@ extension _VariantsContentEditor on _VariantsContentState {
     final snapshot = List<VariantDraft>.unmodifiable(widget.cubit.state.rows);
     widget.scope.salesUnitsViewController?.openVariantDetails(rowKey);
     if (context.ui.screen.isDesktop) {
+      widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
       widget.scope.desktopSidePanel.value = (panelContext) => AppDetailsPanel(
         titleKey: ProductVariantsKeys.editVariant,
         closeLabelKey: ProductVariantsKeys.closeEditor,

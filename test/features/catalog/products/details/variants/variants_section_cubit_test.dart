@@ -18,6 +18,71 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
 void main() {
+  test('bulk selling-unit assignment updates editable rows and skips protected identities', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 702,
+        sku: 'PROTECTED-702',
+        productColorId: 7,
+        sizeId: 10,
+        unitId: 3,
+        isProtected: true,
+      ),
+    ]);
+    final cubit = fixture.cubit;
+    cubit.selectSizeForNew(20);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final draft = cubit.state.rows.last;
+
+    final result = cubit.setUnitRows({
+      cubit.state.rows.first.key,
+      draft.key,
+    }, 4);
+
+    expect(result.executedCount, 1);
+    expect(result.skippedCount, 1);
+    expect(cubit.state.rows.first.unitId, 3);
+    expect(cubit.state.rows.last.unitId, 4);
+    await fixture.close();
+  });
+
+  test('bulk identifier regeneration updates automatic fields and skips protected or fully manual rows', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 701,
+        sku: 'PROTECTED-701',
+        productColorId: 7,
+        sizeId: 10,
+        isProtected: true,
+      ),
+    ]);
+    final cubit = fixture.cubit;
+    cubit.selectColorForNew('temp:color-a');
+    cubit.selectSizeForNew(10);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final automatic = cubit.state.rows.last;
+    cubit.selectColorForNew('temp:color-b');
+    cubit.selectSizeForNew(20);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final manual = cubit.state.rows.last;
+    cubit.updateSku(manual.key, 'MANUAL-SKU');
+    cubit.updateVariantName(manual.key, 'Manual name');
+
+    final result = cubit.regenerateAutomaticIdentifiers({
+      cubit.state.rows.first.key,
+      automatic.key,
+      manual.key,
+    });
+
+    expect(result.executedCount, 1);
+    expect(result.skippedCount, 2);
+    expect(cubit.state.rows.first.sku, 'PROTECTED-701');
+    expect(cubit.state.rows.first.sizeId, 10);
+    expect(cubit.state.rows.last.sku, 'MANUAL-SKU');
+    expect(cubit.state.rows.last.variantName, 'Manual name');
+    await fixture.close();
+  });
+
   test('renaming a draft color refreshes generated names but preserves manual names', () async {
     final fixture = await _Fixture.create();
     fixture.scope.ensure(
@@ -731,6 +796,45 @@ void main() {
     expect(result.skippedCount, 1);
     expect(cubit.state.rows.singleWhere((row) => row.key == draft.key).isActive, isFalse);
     expect(cubit.state.rows.singleWhere((row) => row.key == saved.key).isActive, isTrue);
+  });
+
+  test('bulk color and size updates change drafts and skip protected saved rows', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 777,
+        sku: 'LOCKED-777',
+        productColorId: 7,
+        sizeId: 10,
+        isProtected: true,
+      ),
+    ]);
+    final cubit = fixture.cubit;
+    cubit.selectColorForNew('temp:color-a');
+    cubit.selectSizeForNew(10);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final draft = cubit.state.rows.singleWhere((row) => !row.isPersisted);
+    final saved = cubit.state.rows.singleWhere((row) => row.isPersisted);
+
+    final colorResult = cubit.setColorRows(
+      {draft.key, saved.key},
+      'temp:color-b',
+    );
+    final sizeResult = cubit.setSizeRows(
+      {draft.key, saved.key},
+      20,
+    );
+
+    final updatedDraft = cubit.state.rows.singleWhere((row) => row.key == draft.key);
+    final unchangedSaved = cubit.state.rows.singleWhere((row) => row.key == saved.key);
+    expect(colorResult.executedCount, 1);
+    expect(colorResult.skippedCount, 1);
+    expect(sizeResult.executedCount, 1);
+    expect(sizeResult.skippedCount, 1);
+    expect(updatedDraft.productColorTempId, 'color-b');
+    expect(updatedDraft.sizeId, 20);
+    expect(unchangedSaved.productColorId, 7);
+    expect(unchangedSaved.sizeId, 10);
+    await fixture.close();
   });
 
 }
