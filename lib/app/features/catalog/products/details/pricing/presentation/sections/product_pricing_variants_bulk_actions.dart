@@ -59,10 +59,6 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
         .map(SalesUnitsRowKey.tryParse)
         .whereType<DraftSalesUnitsRowKey>()
         .length;
-    final missingSelectedIds = allRows
-        .where((row) => selectedIds.contains(row.variantId) && SalesUnitsPriceFilters.hasNoPrice(row))
-        .map((row) => row.variantId)
-        .toList(growable: false);
     final baseCurrency = state.baseCurrency;
     final eligibleCurrencyIds = <int>{if (baseCurrency != null) baseCurrency.id};
     if (baseCurrency != null) {
@@ -313,7 +309,7 @@ Future<String?> _askPercentage(BuildContext context) async {
         FilledButton(
           onPressed: () {
             final value = num.tryParse(controller.text.trim());
-            if (value == null || value < -100 || value > 1000) return;
+            if (value == null || value <= -100 || value > 1000) return;
             Navigator.of(dialogContext).pop(controller.text.trim());
           },
           child: Text(ProductPricingKeys.confirm.tr(context: dialogContext)),
