@@ -20,6 +20,7 @@ class _Transport implements PrintTransport {
 }
 
 class _SerialUnavailable implements PrintTransport {
+  const _SerialUnavailable();
   @override
   PrinterTransportKind get kind => PrinterTransportKind.serial;
   @override
