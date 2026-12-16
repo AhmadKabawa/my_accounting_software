@@ -88,7 +88,6 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
   final _search = TextEditingController();
   String _filter = 'all';
   String _view = 'price';
-  bool _showAllLists = false;
 
   ProductPricingState get state => widget.state;
 
