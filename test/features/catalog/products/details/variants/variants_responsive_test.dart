@@ -100,7 +100,7 @@ void main() {
             expect(
               find.byWidgetPredicate(
                 (widget) => widget is Tooltip &&
-                    widget.message.startsWith('The saved variant color and size are fixed.'),
+                    (widget.message ?? '').startsWith('The saved variant color and size are fixed.'),
               ),
               findsWidgets,
             );
