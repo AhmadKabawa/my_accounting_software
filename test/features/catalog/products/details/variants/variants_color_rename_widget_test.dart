@@ -60,7 +60,8 @@ void main() {
         await tester.pump();
         await tester.runAsync(fixture.close);
       });
-      final originalSkus = fixture.cubit.state.rows.map((row) => row.sku).toList();
+      expect(fixture.cubit.state.rows, hasLength(2));
+      final originalRows = List.of(fixture.cubit.state.rows);
 
       await tester.pumpWidget(fixture.app());
       await _pumpUi(tester);
@@ -93,7 +94,22 @@ void main() {
       await _pumpUi(tester);
 
       expect(fixture.cubit.state.colors.single.name, 'Midnight');
-      expect(fixture.cubit.state.rows.map((row) => row.sku), originalSkus);
+      expect(
+        fixture.cubit.state.rows.map((row) => row.sku),
+        originalRows.map((row) => row.sku),
+      );
+      expect(
+        fixture.cubit.state.rows.map((row) => row.productColorId),
+        originalRows.map((row) => row.productColorId),
+      );
+      expect(
+        fixture.cubit.state.rows.map((row) => row.sizeId),
+        originalRows.map((row) => row.sizeId),
+      );
+      expect(
+        fixture.cubit.state.rows.map((row) => row.unitId),
+        originalRows.map((row) => row.unitId),
+      );
       expect(fixture.colorManager.lastName, 'Midnight');
       expect(find.text(ProductVariantsKeys.renameColorConfirmTitle.ar), findsNothing);
       expect(tester.takeException(), isNull);
