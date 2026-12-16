@@ -163,12 +163,14 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
     SalesUnitsColumn<SalesUnitsTableRow<Object>> textColumn({
       required String id,
       required AppKey titleKey,
+      String? titleText,
       required Widget Function(BuildContext, SalesUnitsTableRow<Object>) builder,
       double width = SalesUnitsColumnWidths.standard,
       SalesUnitsControlState Function(SalesUnitsTableRow<Object>)? stateForRow,
     }) => SalesUnitsColumn(
       id: id,
       titleKey: titleKey,
+      titleText: titleText,
       width: width,
       controlStateForRow: stateForRow ??
           (_) => const SalesUnitsControlState.enabled(),
@@ -211,6 +213,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
             textColumn(
               id: 'price-${list.id}',
               titleKey: ProductPricingKeys.price,
+              titleText: '${list.name} (${list.currencyCode})',
               builder: (context, row) {
                 final data = row.data;
                 return data is ProductVariantPricing
@@ -228,8 +231,45 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
             id: 'averageCost',
             titleKey: ProductPricingKeys.averageCost,
             builder: (context, row) => _ltr(
-              row.cost ?? ProductPricingKeys.notAvailable.tr(context: context),
+              row.averageCost ?? ProductPricingKeys.notAvailable.tr(context: context),
             ),
+            stateForRow: (row) => row.isDraft
+                ? const SalesUnitsControlState.disabled(SalesUnitsKeys.bulkSkipDraftRequiresSave)
+                : const SalesUnitsControlState.enabled(),
+          ),
+          textColumn(
+            id: 'lastPurchaseCost',
+            titleKey: ProductPricingKeys.lastPurchaseCost,
+            builder: (context, row) => _ltr(
+              row.lastPurchaseCost ?? ProductPricingKeys.notAvailable.tr(context: context),
+            ),
+            stateForRow: (row) => row.isDraft
+                ? const SalesUnitsControlState.disabled(SalesUnitsKeys.bulkSkipDraftRequiresSave)
+                : const SalesUnitsControlState.enabled(),
+          ),
+          textColumn(
+            id: 'margin',
+            titleKey: ProductPricingKeys.margin,
+            builder: (context, row) {
+              final data = row.data;
+              if (data is! ProductVariantPricing) {
+                return _ltr(ProductPricingKeys.marginUnavailable.tr(context: context));
+              }
+              final margin = ProductPricingFormatters.calculateMarginPercent(
+                sellingPrice: data.effectivePrice,
+                costInBaseCurrency: data.averageCost ?? data.lastPurchaseCost,
+                priceIsBaseCurrency: state.showBaseCurrencyPrices ||
+                    (state.selectedPriceList != null && state.baseCurrency != null &&
+                        state.selectedPriceList!.currencyId == state.baseCurrency!.id),
+                exchangeRate: state.exchangeRate,
+                rateIsPriceToBase: state.exchangeRateIsPriceToBase,
+              );
+              return _ltr(
+                margin == null
+                    ? ProductPricingKeys.marginUnavailable.tr(context: context)
+                    : ProductPricingFormatters.formatMargin(context, margin),
+              );
+            },
             stateForRow: (row) => row.isDraft
                 ? const SalesUnitsControlState.disabled(SalesUnitsKeys.bulkSkipDraftRequiresSave)
                 : const SalesUnitsControlState.enabled(),
@@ -287,6 +327,9 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
           priceSource: row.priceSource,
           quantity: row.quantityOnHand,
           cost: row.averageCost ?? row.lastPurchaseCost,
+          averageCost: row.averageCost,
+          lastPurchaseCost: row.lastPurchaseCost,
+          margin: row.profitMargin,
         ),
       for (final draft in widget.pendingDraftRows)
         if (_draftMatchesSharedQuery(draft, query))
