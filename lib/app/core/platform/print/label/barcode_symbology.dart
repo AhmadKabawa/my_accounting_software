@@ -36,10 +36,12 @@ enum BarcodeSymbology {
   /// Validates a value using the selected barcode implementation.
   bool isValid(String value) => _barcode.isValid(value);
 
-  /// Returns an SVG representation, or null when the value is invalid.
+  /// Returns an SVG bars-only representation, or null for invalid values.
   String? toSvg(String value, {double width = 360, double height = 110}) {
     if (!isValid(value)) return null;
-    return _barcode.toSvg(value, width: width, height: height);
+    return _barcode.toSvg(
+      value, width: width, height: height, drawText: false,
+    );
   }
 
   barcode_lib.Barcode get _barcode => switch (this) {

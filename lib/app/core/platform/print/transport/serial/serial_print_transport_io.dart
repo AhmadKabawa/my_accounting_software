@@ -44,7 +44,9 @@ Future<PrintResult> send(PrintPayload payload) async {
     } finally {
       config.dispose();
     }
-    final written = port.write(Uint8List.fromList(payload.bytes));
+    final written = port.write(
+      Uint8List.fromList(payload.bytes), timeout: 10000,
+    );
     if (written != payload.bytes.length) {
       throw PrintTransportException(
         PrintFailureKind.disconnected,
@@ -70,9 +72,7 @@ PrintFailureKind _classify(String message) {
       normalized.contains('in use')) {
     return PrintFailureKind.portBusy;
   }
-  if (normalized.contains('paper') || normalized.contains('out of paper')) {
-    return PrintFailureKind.paperOut;
-  }
+  if (normalized.contains('paper')) return PrintFailureKind.paperOut;
   if (normalized.contains('not found') || normalized.contains('disconnected') ||
       normalized.contains('no such')) {
     return PrintFailureKind.disconnected;
