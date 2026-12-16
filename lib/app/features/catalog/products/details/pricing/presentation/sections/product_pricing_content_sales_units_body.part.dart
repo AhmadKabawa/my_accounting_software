@@ -60,7 +60,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         });
       });
     }
-    final rowActions = priceList == null
+    final rowActions = priceList == null || controller?.state.query.priceListId == null
         ? null
         : ProductPricingVariantRowActions(
             state: state,
@@ -105,8 +105,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
         gap,
-        if (selectionMode && priceList != null &&
-            controller?.state.query.priceListId != null) ...[
+        if (selectionMode && priceList != null) ...[
           ProductPricingVariantsBulkActions(
             state: state,
             cubit: cubit,
@@ -116,6 +115,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             selectedIds: selectedIds ?? const {},
             controller: controller,
             scope: widget.scope,
+            chooseTargetList: controller?.state.query.priceListId == null,
           ),
           gap,
         ],
