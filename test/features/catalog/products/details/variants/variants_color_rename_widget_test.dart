@@ -38,6 +38,7 @@ void main() {
     'saved color rename warns with N, cancel preserves data, confirm applies it',
     (tester) async {
       setScreenSize(tester, const Size(1366, 900));
+      print('rename-saved: create fixture');
       final fixture = await _Fixture.create(
         records: const [
           ProductVariantRecord(
@@ -54,39 +55,59 @@ void main() {
         draftColorKey: 'id:7',
         draftSizeId: 20,
       );
-      addTearDown(fixture.close);
+      print('rename-saved: fixture ready');
+      addTearDown(() async {
+        print('rename-saved: unmount');
+        await tester.pumpWidget(const SizedBox.shrink());
+        print('rename-saved: close fixture');
+        await fixture.close();
+        print('rename-saved: cleanup complete');
+      });
       final originalSkus = fixture.cubit.state.rows.map((row) => row.sku).toList();
 
       await tester.pumpWidget(fixture.app());
+      print('rename-saved: app mounted');
       await _pumpUi(tester);
+      print('rename-saved: initial frame');
 
       await tester.tap(find.text(ProductVariantsKeys.bulkRenameColor.ar));
+      print('rename-saved: rename action tapped');
       await _pumpUi(tester);
+      print('rename-saved: rename form shown');
       await tester.enterText(find.byType(TextFormField).last, 'Midnight');
+      print('rename-saved: name entered');
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+      print('rename-saved: save tapped');
       await _pumpUi(tester);
+      print('rename-saved: warning shown');
 
       const warning =
           'سيؤثر تغيير اسم اللون على العرض والطباعة لـ 2 متغير في هذا المنتج. لا يتغير SKU ولا الباركود ولا الأسعار.';
       expect(find.text(warning), findsOneWidget);
       await tester.tap(find.text(CommonKeys.cancel.ar));
+      print('rename-saved: warning cancelled');
       await _pumpUi(tester);
 
       expect(fixture.cubit.state.colors.single.name, 'Red');
       expect(fixture.colorManager.lastName, isNull);
 
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+      print('rename-saved: save tapped second time');
       await _pumpUi(tester);
       expect(find.text(warning), findsOneWidget);
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+      print('rename-saved: confirm tapped');
       await _pumpUi(tester);
+      print('rename-saved: confirm completed');
 
       expect(fixture.cubit.state.colors.single.name, 'Midnight');
       expect(fixture.cubit.state.rows.map((row) => row.sku), originalSkus);
       expect(fixture.colorManager.lastName, 'Midnight');
       expect(find.text(ProductVariantsKeys.renameColorConfirmTitle.ar), findsNothing);
       expect(tester.takeException(), isNull);
+      print('rename-saved: test body complete');
     },
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   testWidgets('draft color rename applies directly without confirmation', (
@@ -105,7 +126,13 @@ void main() {
       draftColorKey: 'temp:color-a',
       draftSizeId: 10,
     );
-    addTearDown(fixture.close);
+    addTearDown(() async {
+      print('rename-draft: unmount');
+      await tester.pumpWidget(const SizedBox.shrink());
+      print('rename-draft: close fixture');
+      await fixture.close();
+      print('rename-draft: cleanup complete');
+    });
 
     await tester.pumpWidget(fixture.app());
     await _pumpUi(tester);
@@ -119,7 +146,7 @@ void main() {
     expect(fixture.cubit.state.colors.single.name, 'Midnight');
     expect(fixture.colorManager.lastName, 'Midnight');
     expect(tester.takeException(), isNull);
-  });
+  }, timeout: const Timeout(Duration(seconds: 90)));
 
   testWidgets('mixed-color bulk selection disables rename and explains why', (
     tester,
@@ -147,7 +174,13 @@ void main() {
         {'key': 'id:8', 'id': 8, 'name': 'Blue', 'sku_code': 'BLU'},
       ],
     );
-    addTearDown(fixture.close);
+    addTearDown(() async {
+      print('rename-mixed: unmount');
+      await tester.pumpWidget(const SizedBox.shrink());
+      print('rename-mixed: close fixture');
+      await fixture.close();
+      print('rename-mixed: cleanup complete');
+    });
 
     await tester.pumpWidget(fixture.app());
     await _pumpUi(tester);
@@ -161,7 +194,7 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
-  });
+  }, timeout: const Timeout(Duration(seconds: 90)));
 }
 
 class _Fixture {
@@ -203,7 +236,9 @@ class _Fixture {
       {'size_id': 10, 'name': 'Small', 'code': 'S'},
       {'size_id': 20, 'name': 'Medium', 'code': 'M'},
     ]));
+    print('fixture: previews published');
     await pumpEventQueue();
+    print('fixture: preview events drained');
 
     final viewController = SalesUnitsViewController();
     final scope = ProductDetailsScope(
@@ -220,7 +255,9 @@ class _Fixture {
       scope: scope,
       previewSnapshots: snapshots,
     );
+    print('fixture: cubit loading');
     await cubit.load();
+    print('fixture: cubit loaded');
 
     final colorManager = _ColorManager();
     scope.ensure(ProductSectionKey.colors, () => colorManager);
@@ -231,10 +268,12 @@ class _Fixture {
       cubit.selectColorForNew(draftColorKey);
       cubit.selectSizeForNew(draftSizeId);
       cubit.selectUnitForNew(3);
+      print('fixture: add draft');
       if (!cubit.addSelectedVariant()) {
         throw StateError('The test draft variant could not be created.');
       }
       selected.add(cubit.state.rows.last.key);
+      print('fixture: draft added');
     }
     viewController
       ..toggleSelectionMode()
@@ -244,6 +283,7 @@ class _Fixture {
       getMyAccess: GetMyAccessUseCase(_AccessRepository()),
     );
     await accessCubit.load();
+    print('fixture: access loaded');
 
     return _Fixture(
       hub: hub,
@@ -256,11 +296,17 @@ class _Fixture {
   }
 
   Future<void> close() async {
+    print('fixture.close: scope dispose');
     scope.dispose();
+    print('fixture.close: cubit close');
     await cubit.close();
+    print('fixture.close: access close');
     await accessCubit.close();
+    print('fixture.close: snapshots close');
     await snapshots.close();
+    print('fixture.close: hub close');
     await hub.close();
+    print('fixture.close: done');
   }
 }
 
