@@ -210,6 +210,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           ],
           if (tableController != null)
             SalesUnitsTable<SalesUnitsTableRow<Object>>(
+              tab: SalesUnitsTab.quantity,
               columnSet: VariantsBarcodeQuantityColumnSets.quantity(),
               rows: tableRows,
               rowKeyFor: (row) => row.key,
