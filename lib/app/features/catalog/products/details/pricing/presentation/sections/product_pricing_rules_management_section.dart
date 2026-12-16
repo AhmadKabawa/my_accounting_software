@@ -264,11 +264,11 @@ Future<void> _showPricingRulePicker(
                   onChanged: (_) => setDialogState(() {}),
                 ),
                 const SizedBox(height: 12),
-                Flexible(
+                SizedBox(
+                  height: 280,
                   child: visible.isEmpty
                       ? Center(child: Text(PricingRulesKeys.empty.tr(context: dialogContext)))
                       : ListView(
-                          shrinkWrap: true,
                           children: [
                             for (final rule in visible)
                               RadioListTile<int>(
