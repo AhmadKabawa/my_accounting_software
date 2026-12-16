@@ -162,7 +162,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           AppText(
             ProductPricingKeys.draftUnsavedIndicator,
             type: AppTextType.labelSmall,
-            color: context.ui.theme.colors.warning,
+            color: context.ui.theme.colors.onSurfaceVariant,
           ),
           AppButton(
             ProductPricingKeys.saveProductNow,
