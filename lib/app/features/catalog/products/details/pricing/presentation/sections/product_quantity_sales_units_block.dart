@@ -43,7 +43,9 @@ class ProductQuantitySalesUnitsBlock extends StatelessWidget {
     }
     return BlocProvider(
       create: (_) => sl<ProductPricingCubit>(param1: productId)..load(),
-      child: BlocBuilder<ProductPricingCubit, ProductPricingState>(
+      child: AnimatedBuilder(
+        animation: scope.previewRevision,
+        builder: (context, _) => BlocBuilder<ProductPricingCubit, ProductPricingState>(
         builder: (context, state) => ProductQuantitySalesUnitsTab(
           controller: controller,
           tableController: scope.salesUnitsTableController,
@@ -60,6 +62,7 @@ class ProductQuantitySalesUnitsBlock extends StatelessWidget {
               0,
           onRetry: () => context.read<ProductPricingCubit>().load(),
         ),
+      ),
       ),
     );
   }
