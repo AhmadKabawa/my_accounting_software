@@ -18,6 +18,7 @@ enum ProductPricingKeys implements AppKey {
   currency(ar: 'العملة', en: 'Currency'),
   effectiveCurrency(ar: 'عملة السعر', en: 'Price currency'),
   validFrom(ar: 'ساري من', en: 'Valid from'),
+  validTo(ar: 'ساري حتى', en: 'Valid until'),
   hasFuturePrice(ar: 'سعر مستقبلي', en: 'Future price'),
   noFuturePrice(ar: 'لا يوجد', en: 'None'),
   baseCurrency(ar: 'العملة الأساسية', en: 'Base currency'),
