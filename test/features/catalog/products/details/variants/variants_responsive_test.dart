@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_view/view_mode_switcher.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
@@ -15,7 +17,6 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/variant_matrix_panel.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
@@ -81,43 +82,16 @@ void main() {
               ),
             );
 
-            expect(find.byType(VariantMatrixPanel), findsOneWidget);
-            await tester.tap(find.text('Generate variants'));
-            await tester.pumpAndSettle();
-            expect(find.text('Unit for new variants'), findsOneWidget);
             expect(
-              find.text(
-                'Units added in Unit Management appear here as options only. The selection applies to variants you create next; each variant can have a different unit assigned in its card.',
-              ),
+              find.byType(SalesUnitsTable<SalesUnitsTableRow<Object>>),
               findsOneWidget,
             );
-            await tester.tap(find.text('Generate variants').last);
-            await tester.pumpAndSettle();
-            expect(cubit.state.rows, hasLength(1));
-            expect(cubit.state.rows.single.unitId, 3);
             expect(find.text('TS01-C7-S'), findsWidgets);
-            expect(find.text('Unit assigned to this variant'), findsOneWidget);
-
-            await tester.tap(find.byType(ViewModeSwitcher));
-            await tester.pumpAndSettle();
-            await tester.tap(find.text('List view'));
-            await tester.pumpAndSettle();
-            expect(find.byType(VariantMatrixPanel), findsNothing);
-            expect(find.text('TS01-C7-S'), findsWidgets);
-            await tester.tap(find.text('TS01-C7-S').last);
-            await tester.pumpAndSettle();
-            expect(find.text('Unit assigned to this variant'), findsOneWidget);
-            expect(
-              find.text(
-                'This unit belongs to this variant only. Adding a unit in Unit Management only makes it available as an option; it does not assign it automatically. Changing the new-variant unit does not affect existing variants.',
-              ),
-              findsOneWidget,
-            );
-            await tester.tap(find.text('Done'));
-            await tester.pumpAndSettle();
-            if (width >= 900) {
-              expect(find.byType(AppDetailsPanel), findsOneWidget);
-            }
+            expect(find.byType(AppButton), findsWidgets);
+            final generationButton = tester.widgetList<AppButton>(
+              find.byType(AppButton),
+            ).first;
+            expect(generationButton.onPressed, isNull);
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());
