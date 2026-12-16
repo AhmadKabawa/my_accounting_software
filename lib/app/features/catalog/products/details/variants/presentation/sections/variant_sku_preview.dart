@@ -32,7 +32,6 @@ import '../cubit/variant_draft.dart';
 import '../cubit/variants_section_cubit.dart';
 import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
-import 'variant_matrix_panel.dart';
 import 'variant_row_card.dart';
 import 'variant_row_labels.dart';
 import 'variant_sku_status_label.dart';
@@ -77,19 +76,12 @@ class _VariantsContent extends StatefulWidget {
 }
 
 class _VariantsContentState extends State<_VariantsContent> {
-  AppViewMode _viewMode = AppViewMode.grid;
-
   void _openRowEditorTracked(
     BuildContext context,
     String rowKey,
     bool canManage,
   ) {
     unawaited(_openRowEditor(context, rowKey, canManage));
-  }
-
-  void _setViewMode(AppViewMode mode) {
-    setState(() => _viewMode = mode);
-    widget.scope.salesUnitsViewController?.setViewMode(mode);
   }
 
   @override
