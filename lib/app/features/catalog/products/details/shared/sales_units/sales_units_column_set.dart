@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'sales_units_control_state.dart';
 
 class SalesUnitsColumn<T> {
@@ -12,6 +13,7 @@ class SalesUnitsColumn<T> {
     required this.controlStateForRow,
     this.editCellBuilder,
     this.sortKey,
+    this.priority = DataTableColumnPriority.secondary,
   });
 
   final String id;
@@ -21,6 +23,7 @@ class SalesUnitsColumn<T> {
   final Widget Function(BuildContext context, T row)? editCellBuilder;
   final double width;
   final String? sortKey;
+  final DataTableColumnPriority priority;
   final SalesUnitsControlState Function(T row) controlStateForRow;
 
   Widget buildCell(BuildContext context, T row, {required bool editing}) {
