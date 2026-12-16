@@ -30,6 +30,7 @@ class ProductColorRenameField extends StatelessWidget {
             controller: controller,
             labelKey: ProductVariantsKeys.productColorName,
             enabled: enabled,
+            onChanged: (_) => onSubmitted(),
             textInputAction: TextInputAction.done,
             onSubmitted: onSubmitted,
           ),
