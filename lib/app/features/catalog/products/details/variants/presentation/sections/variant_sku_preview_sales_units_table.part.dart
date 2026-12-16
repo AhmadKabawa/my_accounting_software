@@ -99,6 +99,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
         ],
         if (tableController != null)
           SalesUnitsTable<SalesUnitsTableRow<Object>>(
+              tab: SalesUnitsTab.variants,
             columnSet: columnSet,
             rows: tableRows,
             rowKeyFor: (row) => row.key,
