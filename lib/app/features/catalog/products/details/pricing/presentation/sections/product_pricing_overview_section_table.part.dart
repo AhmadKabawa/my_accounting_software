@@ -121,8 +121,10 @@ extension _OverviewTableParts on _OverviewState {
               if (data is! ProductVariantPricing) {
                 return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
               }
-              final currencyId = data.effectiveCurrencyId ?? displayedLists.first.currencyId;
-              return _ltr(state.currenciesById[currencyId]?.code ?? currencyId.toString());
+              final currencyId = data.effectiveCurrencyId ?? displayedLists.firstOrNull?.currencyId;
+              return currencyId == null
+                  ? _ltr(ProductPricingKeys.notAvailable.tr(context: context))
+                  : _ltr(state.currenciesById[currencyId]?.code ?? currencyId.toString());
             },
           ),
           textColumn(
