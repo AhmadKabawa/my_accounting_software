@@ -48,6 +48,7 @@ void main() {
         draftSizeId: 20,
       );
       addTearDown(fixture.close);
+      final originalSkus = fixture.cubit.state.rows.map((row) => row.sku).toList();
 
       await tester.pumpWidget(fixture.app());
       await tester.pumpAndSettle();
@@ -74,6 +75,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(fixture.cubit.state.colors.single.name, 'Midnight');
+      expect(fixture.cubit.state.rows.map((row) => row.sku), originalSkus);
       expect(fixture.colorManager.lastName, 'Midnight');
       expect(find.text(ProductVariantsKeys.renameColorConfirmTitle.ar), findsNothing);
       expect(tester.takeException(), isNull);
