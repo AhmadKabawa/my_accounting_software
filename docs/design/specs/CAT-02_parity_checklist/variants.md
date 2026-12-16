@@ -20,7 +20,7 @@
 | Remove local draft; no saved-row delete action | Variants row operation | ☐ | ☐ |
 | Selection across saved and draft rows; hidden selection count | Shared table selection + typed RowKey | ☐ | ☐ |
 | Bulk activate/deactivate with protected rows skipped and reasons | Bulk-edit slot + executed/skipped summary | ☐ | ☐ |
-| Saved row SKU/name/size/color/protection restrictions | Per-cell ControlState | ☐ | ☐ |
+| Saved row SKU/size/protection restrictions; product-color rename is the explicit D2 exception | Per-cell ControlState + product color owner | ☑ | ☐ |
 | Product-wide color rename (saved + draft rows) | Product color owner action exposed in variants editor | ☐ | ☐ |
 | Color rename confirmation, count, display/print impact statement | Rename confirmation dialog | ☐ | ☐ |
 | Inline color-name validation: required, duplicate after trim/case-fold, length | Color rename field + validator | ☐ | ☐ |
