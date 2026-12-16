@@ -98,6 +98,13 @@ void main() {
             );
             expect(generationButton.onPressed, isNull);
             expect(
+              find.byWidgetPredicate(
+                (widget) => widget is Tooltip &&
+                    widget.message.startsWith('The saved variant color and size are fixed.'),
+              ),
+              findsWidgets,
+            );
+            expect(
               find.ancestor(
                 of: find.text('Generate variants'),
                 matching: find.byType(Tooltip),
