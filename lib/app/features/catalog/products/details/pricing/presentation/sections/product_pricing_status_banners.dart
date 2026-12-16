@@ -12,12 +12,18 @@ class ProductPricingSuccessBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (state.successMessage) {
-    ProductPricingSuccess.pricesSaved => const InlineBanner(
-      messageKey: ProductPricingKeys.saveSuccess,
+    ProductPricingSuccess.pricesSaved => InlineBanner(
+      messageKey: state.successMessageArgs == null
+          ? ProductPricingKeys.saveSuccess
+          : ProductPricingKeys.saveSuccessWithList,
+      messageArgs: state.successMessageArgs,
       variant: InlineBannerVariant.success,
     ),
-    ProductPricingSuccess.automaticRestored => const InlineBanner(
-      messageKey: ProductPricingKeys.clearSuccess,
+    ProductPricingSuccess.automaticRestored => InlineBanner(
+      messageKey: state.successMessageArgs == null
+          ? ProductPricingKeys.clearSuccess
+          : ProductPricingKeys.clearSuccessWithList,
+      messageArgs: state.successMessageArgs,
       variant: InlineBannerVariant.success,
     ),
     ProductPricingSuccess.marketCostSaved => const InlineBanner(
