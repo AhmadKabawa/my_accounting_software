@@ -220,6 +220,7 @@ enum ProductPricingKeys implements AppKey {
   priceCardsCopies(ar: 'عدد النسخ لكل متغير', en: 'Copies per variant'),
   priceCardsSecondPrice(ar: 'إظهار سعر من قائمة ثانية', en: 'Include a second price list'),
   priceCardsLayout(ar: 'تخطيط الطباعة', en: 'Print layout'),
+  priceCardsRoll(ar: 'رول مستمر', en: 'Continuous roll'),
   priceCardsThermal(ar: 'كرت لكل صفحة حرارية', en: 'One card per thermal page'),
   priceCardsA4(ar: 'شبكة ورقة A4', en: 'A4 grid'),
   priceCardsPreview(ar: 'إجمالي الكروت', en: 'Total cards'),

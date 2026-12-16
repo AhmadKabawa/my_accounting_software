@@ -11,7 +11,6 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/use_cases/print_barcode_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_print_button.dart';
-import '../../../../../support/fakes/fake_print_service.dart';
 import '../../../../../helpers/localized_app.dart';
 
 class _Repository implements ProductBarcodesRepository {
@@ -33,6 +32,18 @@ class _Repository implements ProductBarcodesRepository {
   ) async => const Right({});
 }
 
+class _AvailableBrowserTransport implements PrintTransport {
+  _AvailableBrowserTransport(this.available);
+  final bool available;
+  @override
+  PrinterTransportKind get kind => PrinterTransportKind.browser;
+  @override
+  bool get isAvailable => available;
+  @override
+  Future<PrintResult> send(PrintPayload payload) async => const PrintDispatched();
+}
+
+
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
@@ -50,11 +61,19 @@ void main() {
     return value;
   }
 
-  Future<void> registerService({Set<PrintFormat> formats = const {PrintFormat.html}}) async {
+  Future<void> registerService({bool supported = true}) async {
     await sl.reset();
-    final service = FakePrintService(formats: formats);
-    sl.registerSingleton<PrintService>(service);
-    sl.registerSingleton<PrintBarcodeLabels>(PrintBarcodeLabels(service));
+    final core = PrintLabelsUseCase(
+      encoders: const [HtmlLabelEncoder()],
+      transports: [_AvailableBrowserTransport(supported)],
+    );
+    sl.registerSingleton<PrintLabelsUseCase>(core);
+    final resolver = PrinterProfileResolver(
+      serialTransport: const SerialPrintTransport(),
+    );
+    sl.registerSingleton<PrintBarcodeLabels>(
+      PrintBarcodeLabels(sl<PrintLabelsUseCase>(), resolver),
+    );
   }
 
   tearDown(() async => sl.reset());
@@ -95,7 +114,7 @@ void main() {
   testWidgets('disables and explains when print capability is absent', (
     tester,
   ) async {
-    await registerService(formats: const {});
+    await registerService(supported: false);
     final value = await section(
       variants: const [ProductBarcodeVariant(id: 1, sku: 'SKU-1')],
     );
