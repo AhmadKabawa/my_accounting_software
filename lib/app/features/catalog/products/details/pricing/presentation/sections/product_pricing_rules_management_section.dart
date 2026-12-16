@@ -95,8 +95,9 @@ class _PricingRulesManagementBody extends StatelessWidget {
                             PricingRulesKeys.add,
                             onPressed: state.saving
                                 ? null
-                                : () => showPricingRuleEditor(
+                                : () => _showPricingRulePicker(
                                       context,
+                                      rules: rules,
                                       priceLists: priceLists,
                                       productId: productId,
                                     ),
@@ -216,5 +217,127 @@ class _PricingRulesManagementBody extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+
+enum _PricingRulePickerAction { apply, completeMissing, newRule }
+
+class _PricingRulePickerResult {
+  const _PricingRulePickerResult(this.action, {this.rule});
+  final _PricingRulePickerAction action;
+  final PricingRule? rule;
+}
+
+Future<void> _showPricingRulePicker(
+  BuildContext context, {
+  required List<PricingRule> rules,
+  required List<ProductPricingPriceList> priceLists,
+  required int productId,
+}) async {
+  final search = TextEditingController();
+  var selectedId = rules.isEmpty ? null : rules.first.id;
+  final result = await showDialog<_PricingRulePickerResult>(
+    context: context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (dialogContext, setDialogState) {
+        final query = search.text.trim().toLowerCase();
+        final visible = rules.where((rule) =>
+          query.isEmpty ||
+          rule.name.toLowerCase().contains(query) ||
+          rule.code.toLowerCase().contains(query),
+        ).toList(growable: false);
+        final selected = rules.where((rule) => rule.id == selectedId).firstOrNull;
+        return AlertDialog(
+          title: Text(PricingRulesKeys.add.tr(context: dialogContext)),
+          content: SizedBox(
+            width: 460,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: search,
+                  decoration: InputDecoration(
+                    labelText: PricingRulesKeys.searchRules.tr(context: dialogContext),
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                  onChanged: (_) => setDialogState(() {}),
+                ),
+                const SizedBox(height: 12),
+                Flexible(
+                  child: visible.isEmpty
+                      ? Center(child: Text(PricingRulesKeys.empty.tr(context: dialogContext)))
+                      : ListView(
+                          shrinkWrap: true,
+                          children: [
+                            for (final rule in visible)
+                              RadioListTile<int>(
+                                value: rule.id,
+                                groupValue: selectedId,
+                                title: Text(rule.name),
+                                subtitle: Text(rule.code),
+                                onChanged: (value) => setDialogState(() => selectedId = value),
+                              ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(
+                const _PricingRulePickerResult(_PricingRulePickerAction.newRule),
+              ),
+              child: Text(PricingRulesKeys.add.tr(context: dialogContext)),
+            ),
+            TextButton(
+              onPressed: selected == null
+                  ? null
+                  : () => Navigator.of(dialogContext).pop(
+                      _PricingRulePickerResult(
+                        _PricingRulePickerAction.completeMissing,
+                        rule: selected,
+                      ),
+                    ),
+              child: Text(PricingRulesKeys.completeMissing.tr(context: dialogContext)),
+            ),
+            TextButton(
+              onPressed: selected == null
+                  ? null
+                  : () => Navigator.of(dialogContext).pop(
+                      _PricingRulePickerResult(
+                        _PricingRulePickerAction.apply,
+                        rule: selected,
+                      ),
+                    ),
+              child: Text(PricingRulesKeys.apply.tr(context: dialogContext)),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+  search.dispose();
+  if (result == null || !context.mounted) return;
+  if (result.action == _PricingRulePickerAction.newRule) {
+    await showPricingRuleEditor(
+      context,
+      priceLists: priceLists,
+      productId: productId,
+    );
+    return;
+  }
+  final selectedRule = result.rule;
+  if (selectedRule == null) return;
+  // Applying an existing rule creates a product-scoped copy. This preserves
+  // shared/system rules and lets the editor complete missing list/target data.
+  await showPricingRuleEditor(
+    context,
+    priceLists: priceLists,
+    productId: productId,
+    rule: selectedRule,
+    duplicate: true,
+    applyToProduct: true,
   );
 }
