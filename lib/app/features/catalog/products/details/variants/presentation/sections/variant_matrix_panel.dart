@@ -13,6 +13,7 @@ import 'variant_matrix_unit_picker.dart';
 import '../logic/variant_matrix_suggestions.dart';
 import '../logic/variant_combination_calculator.dart';
 
+
 class VariantMatrixPanel extends StatefulWidget {
   const VariantMatrixPanel({
     super.key,
