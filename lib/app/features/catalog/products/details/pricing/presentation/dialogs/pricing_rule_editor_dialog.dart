@@ -25,7 +25,7 @@ Future<void> showPricingRuleEditor(
   bool duplicate = false,
   bool applyToProduct = false,
 }) async {
-  if (rule?.isSystem == true) return;
+  if (rule?.isSystem == true && !duplicate) return;
   final cubit = sl<PricingRuleEditorCubit>();
   final rulesCubit = context.read<PricingRulesCubit>();
   final initialTargetTypes = applyToProduct
