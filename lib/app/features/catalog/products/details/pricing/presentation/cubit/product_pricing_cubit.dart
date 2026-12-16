@@ -600,7 +600,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     try {
       final change = Decimal.parse(percentage);
       if (change <= Decimal.parse('-100') || change > Decimal.parse('1000')) return;
-      factor = Decimal.parse('1') + (change / Decimal.parse('100'));
+      factor = Decimal.parse('1') + (change * Decimal.parse('0.01'));
     } catch (_) {
       return;
     }
@@ -625,7 +625,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     for (final result in results) {
       result.fold(
         (failure) => firstFailure ??= failure,
-        (mutation) => updatedCount += mutation.updatedCount,
+        (mutation) => updatedCount += mutation.updatedCount.toInt(),
       );
     }
     await _loadVariants(selectedList.id);
