@@ -69,6 +69,7 @@ class BarcodePrintButton extends StatelessWidget {
       labels: labels,
       copies: request.copies,
       productName: productName,
+      media: request.media,
     );
     if (!context.mounted) return;
 
