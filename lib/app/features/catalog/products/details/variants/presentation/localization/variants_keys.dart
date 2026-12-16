@@ -72,6 +72,7 @@ enum ProductVariantsKeys implements AppKey {
   generateVariantsTitle(ar: 'توليد المتغيرات', en: 'Generate variants'),
   generateVariantsDescription(ar: 'اختر الألوان والمقاسات المطلوبة لمعاينة التركيبات قبل إضافتها.', en: 'Select the colors and sizes to preview combinations before adding them.'),
   reviewAndGenerateMissing(ar: 'مراجعة التركيبات الناقصة وتوليدها', en: 'Review and generate missing combinations'),
+  dismissMissingCombinations(ar: 'لاحقاً', en: 'Later'),
   missingCombinationCount(ar: 'التركيبات الناقصة أو الموقوفة: {count}', en: 'Missing or inactive combinations: {count}'),
   generateVariants(ar: 'توليد المتغيرات', en: 'Generate variants'),
   cancelGeneration(ar: 'إلغاء', en: 'Cancel'),
