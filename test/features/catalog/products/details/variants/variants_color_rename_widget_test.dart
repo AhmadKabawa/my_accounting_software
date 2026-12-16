@@ -75,13 +75,13 @@ void main() {
       expect(renameField, findsOneWidget);
       await tester.enterText(renameField, 'Midnight');
       await _pumpUi(tester);
-      await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+      await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar).last);
       await _pumpUi(tester);
 
       const warning =
           'سيؤثر تغيير اسم اللون على العرض والطباعة لـ 2 متغير في هذا المنتج. لا يتغير SKU ولا الباركود ولا الأسعار.';
       expect(find.text(warning), findsOneWidget);
-      await tester.tap(find.text(CommonKeys.cancel.ar));
+      await tester.tap(find.text(CommonKeys.cancel.ar).last);
       await _pumpUi(tester);
 
       expect(fixture.cubit.state.colors.single.name, 'Red');
