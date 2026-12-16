@@ -34,4 +34,4 @@
 | Temporary generic quantity column set and read-only tab spec | ☑ | ☐ |
 | Draft quantity cell has disabled ControlState with save-first reason | ☑ | ☐ |
 | Actual quantity body migrated to SalesUnitsTable with draft rows | ☑ | ☐ |
-| Fixed but disabled selection track for read-only quantity | ☑ | ☑ (Core AppDataView widget test) |
+| Fixed but disabled selection track for read-only quantity | ☑ | ☑ (Core AppDataView + quantity tab widget tests) |
