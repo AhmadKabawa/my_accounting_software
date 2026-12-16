@@ -73,6 +73,8 @@ enum ProductPricingKeys implements AppKey {
   confirm(ar: 'تأكيد', en: 'Confirm'),
   cancel(ar: 'إلغاء', en: 'Cancel'),
   saveSuccess(ar: 'تم تحديث الأسعار بنجاح.', en: 'Prices updated successfully.'),
+  saveSuccessWithList(ar: 'تم تحديث {count} سعراً في قائمة {list}.', en: 'Updated {count} prices in {list}.'),
+  clearSuccessWithList(ar: 'تم إرجاع {count} سعراً إلى القاعدة في قائمة {list}.', en: 'Restored {count} prices to rule pricing in {list}.'),
   clearSuccess(ar: 'تم الرجوع إلى التسعير التلقائي.', en: 'Automatic pricing restored.'),
   belowCost(ar: 'السعر أقل من التكلفة؛ هل تريد المتابعة؟', en: 'The price is below cost. Continue?'),
   scheduledWarning(ar: 'سيؤدي هذا الإجراء إلى حذف الأسعار المجدولة للمتغيرات المتأثرة.', en: 'This action will delete scheduled prices for the affected variants.'),
