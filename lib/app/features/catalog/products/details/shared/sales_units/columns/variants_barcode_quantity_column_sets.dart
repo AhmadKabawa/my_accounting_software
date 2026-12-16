@@ -28,9 +28,11 @@ abstract final class VariantsBarcodeQuantityColumnSets {
         viewModeControl: const SalesUnitsControlState.disabled(
           SalesUnitsKeys.matrixUnavailable,
         ),
-        generateControl: const SalesUnitsControlState.disabled(
-          SalesUnitsKeys.matrixUnavailable,
-        ),
+        generateControl: matrixAvailable
+            ? const SalesUnitsControlState.enabled()
+            : const SalesUnitsControlState.disabled(
+                SalesUnitsKeys.matrixUnavailable,
+              ),
         primaryActionControl: canManage
             ? const SalesUnitsControlState.enabled()
             : const SalesUnitsControlState.disabled(SalesUnitsKeys.controlUnavailable),

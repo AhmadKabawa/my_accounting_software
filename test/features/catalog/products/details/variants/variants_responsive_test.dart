@@ -36,9 +36,11 @@ void main() {
             hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
             hub.publish(ColorsPreviewSlice([
               {'key': 'id:7', 'id': 7, 'name': 'Navy'},
+              {'key': 'id:8', 'id': 8, 'name': 'Blue'},
             ]));
             hub.publish(SizesPreviewSlice([
               {'size_id': 10, 'name': 'Small', 'code': 'S'},
+              {'size_id': 20, 'name': 'Medium', 'code': 'M'},
             ]));
             // Flush the hub's broadcast events without waiting for the stream
             // to become idle (the snapshot subscription is intentionally open).
@@ -47,7 +49,7 @@ void main() {
             final scope = ProductDetailsScope(
               productId: 7,
               readOnly: false,
-              canManage: true,
+              canManage: false,
               registry: ProductDraftRegistry(),
               previewHub: hub,
               salesUnitsViewController: salesUnitsViewController,
@@ -60,6 +62,9 @@ void main() {
             );
             await cubit.load();
             cubit.selectUnitForNew(3);
+            cubit.selectColorForNew('id:8');
+            cubit.selectSizeForNew(20);
+            expect(cubit.addSelectedVariant(), isTrue);
             scope.ensure(ProductSectionKey.variants, () => cubit);
 
             setScreenSize(tester, Size(width, 900));
@@ -89,10 +94,11 @@ void main() {
               findsOneWidget,
             );
             expect(find.text('TS01-C7-S'), findsWidgets);
+            expect(find.text('Blue · Medium · Piece'), findsOneWidget);
             expect(find.byType(AppButton), findsWidgets);
             final generationButton = tester.widget<AppButton>(
               find.ancestor(
-                of: find.text('Generate variants'),
+                of: find.text('Review and generate missing combinations'),
                 matching: find.byType(AppButton),
               ),
             );

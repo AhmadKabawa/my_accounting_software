@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_bulk_dialogs.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
@@ -28,6 +30,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
     required this.selectedIds,
     this.controller,
     this.scope,
+    this.chooseTargetList = false,
   });
 
   final ProductPricingState state;
@@ -38,6 +41,16 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
   final Set<int> selectedIds;
   final SalesUnitsViewController? controller;
   final ProductDetailsScope? scope;
+  final bool chooseTargetList;
+
+  Future<ProductPricingPriceList?> _targetList(BuildContext context) =>
+      chooseTargetList
+          ? choosePricingPriceList(
+              context,
+              state.priceLists,
+              title: ProductPricingKeys.selectPriceListPrompt,
+            )
+          : Future.value(list);
 
   @override
   Widget build(BuildContext context) {
@@ -47,10 +60,6 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
         .map(SalesUnitsRowKey.tryParse)
         .whereType<DraftSalesUnitsRowKey>()
         .length;
-    final missingSelectedIds = allRows
-        .where((row) => selectedIds.contains(row.variantId) && SalesUnitsPriceFilters.hasNoPrice(row))
-        .map((row) => row.variantId)
-        .toList(growable: false);
     final baseCurrency = state.baseCurrency;
     final eligibleCurrencyIds = <int>{if (baseCurrency != null) baseCurrency.id};
     if (baseCurrency != null) {
@@ -121,48 +130,127 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
           ),
         ),
       if (scope?.readOnly != true) ...[
-        if (missingSelectedIds.isNotEmpty)
-          BulkAction(
-            labelKey: SalesUnitsKeys.completePrices,
-            icon: AppIcons.sale,
-            permission: const Permission('pricing.manage'),
-            onRun: () => ProductPricingDialogs.editPrice(
-              context,
-              missingSelectedIds,
-              allRows,
-              list,
-              state.currencyDecimalPlaces,
-              state.currencyRoundingMethod,
-              state.currencyRoundingIncrement,
-              state.exchangeRate,
-              state.exchangeRateIsPriceToBase,
-            ),
-          ),
+        BulkAction(
+          labelKey: SalesUnitsKeys.completePrices,
+          icon: AppIcons.sale,
+          permission: const Permission('pricing.manage'),
+          onRun: () async {
+            final target = await _targetList(context);
+            if (target == null || !context.mounted) return;
+            final targetRows = state.pricesByPriceList[target.id] ?? allRows;
+            final missing = targetRows
+                .where((row) => selectedIds.contains(row.variantId) && SalesUnitsPriceFilters.hasNoPrice(row))
+                .map((row) => row.variantId)
+                .toList(growable: false);
+            if (missing.isEmpty) return;
+            await ProductPricingDialogs.editPrice(
+              context, missing, targetRows, target,
+              state.currenciesById[target.currencyId]?.decimalPlaces,
+              state.currenciesById[target.currencyId]?.roundingMethod,
+              state.currenciesById[target.currencyId]?.roundingIncrement,
+              state.exchangeRate, state.exchangeRateIsPriceToBase,
+            );
+          },
+        ),
         BulkAction(
           labelKey: ProductPricingKeys.setSelectedPrice,
           icon: AppIcons.edit,
           permission: const Permission('pricing.manage'),
-          onRun: () => ProductPricingDialogs.editPrice(
-            context,
-            selectedIds.toList(),
-            allRows,
-            list,
-            state.currencyDecimalPlaces,
-            state.currencyRoundingMethod,
-            state.currencyRoundingIncrement,
-            state.exchangeRate,
-            state.exchangeRateIsPriceToBase,
-          ),
+          onRun: () async {
+            final target = await _targetList(context);
+            if (target == null || !context.mounted) return;
+            final targetRows = state.pricesByPriceList[target.id] ?? allRows;
+            await ProductPricingDialogs.editPrice(
+              context, selectedIds.toList(), targetRows, target,
+              state.currenciesById[target.currencyId]?.decimalPlaces,
+              state.currenciesById[target.currencyId]?.roundingMethod,
+              state.currenciesById[target.currencyId]?.roundingIncrement,
+              state.exchangeRate, state.exchangeRateIsPriceToBase,
+            );
+          },
+        ),
+        BulkAction(
+          labelKey: ProductPricingKeys.percentageChange,
+          icon: AppIcons.edit,
+          permission: const Permission('pricing.manage'),
+          onRun: () async {
+            final target = await _targetList(context);
+            if (target == null || !context.mounted) return;
+            final percentage = await askPricingPercentage(context);
+            if (percentage == null || !context.mounted) return;
+            final targetRows = state.pricesByPriceList[target.id] ?? allRows;
+            final eligibleCount = targetRows
+                .where((row) => selectedIds.contains(row.variantId) &&
+                    row.effectivePrice != null && row.effectivePrice!.trim().isNotEmpty)
+                .length;
+            if (eligibleCount == 0) return;
+            final confirmed = await showConfirmDialog(
+              context,
+              titleKey: ProductPricingKeys.percentageChange,
+              messageKey: ProductPricingKeys.bulkPercentageImpact,
+              messageArgs: {
+                'count': eligibleCount.toString(),
+                'percentage': percentage,
+                'list': target.name,
+              },
+              severity: ConfirmDialogSeverity.warning,
+            );
+            if (!confirmed || !context.mounted) return;
+            await cubit.changePricesByPercentage(
+              selectedIds.toList(), target.id, percentage,
+            );
+          },
+        ),
+        BulkAction(
+          labelKey: ProductPricingKeys.copyFromList,
+          icon: AppIcons.copy,
+          permission: const Permission('pricing.manage'),
+          onRun: () async {
+            final target = await _targetList(context);
+            if (target == null || !context.mounted) return;
+            final source = await choosePricingPriceList(
+              context, state.priceLists,
+              title: ProductPricingKeys.sourcePriceList,
+              excludedId: target.id,
+            );
+            if (source == null || !context.mounted) return;
+            final sourceRows = state.pricesByPriceList[source.id] ?? const <ProductVariantPricing>[];
+            final copyCount = sourceRows
+                .where((row) => selectedIds.contains(row.variantId) &&
+                    row.effectivePrice != null && row.effectivePrice!.trim().isNotEmpty)
+                .length;
+            if (copyCount == 0) return;
+            final confirmed = await showConfirmDialog(
+              context,
+              titleKey: ProductPricingKeys.copyFromList,
+              messageKey: ProductPricingKeys.bulkCopyImpact,
+              messageArgs: {
+                'count': copyCount.toString(),
+                'source': source.name,
+                'target': target.name,
+              },
+              severity: ConfirmDialogSeverity.warning,
+            );
+            if (!confirmed || !context.mounted) return;
+            await cubit.copyPricesFromList(
+              selectedIds.toList(),
+              sourcePriceListId: source.id,
+              targetPriceListId: target.id,
+            );
+          },
         ),
         BulkAction(
           labelKey: ProductPricingKeys.clearAutomatic,
           icon: AppIcons.restartAlt,
           permission: const Permission('pricing.manage'),
-          onRun: () => ProductPricingDialogs.clearAutomatic(
-            context,
-            selectedIds.toList(),
-            allRows,
-          ),
+          onRun: () async {
+            final target = await _targetList(context);
+            if (target == null || !context.mounted) return;
+            final targetRows = state.pricesByPriceList[target.id] ?? allRows;
+            await ProductPricingDialogs.clearAutomatic(
+              context, selectedIds.toList(), targetRows, list: target,
+            );
+          },
         ),
         if (state.marketCostAvailable && marketCostCurrencies.isNotEmpty)
           BulkAction(

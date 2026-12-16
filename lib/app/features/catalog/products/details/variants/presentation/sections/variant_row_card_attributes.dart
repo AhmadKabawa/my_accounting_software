@@ -51,7 +51,11 @@ class VariantRowCardAttributes extends StatelessWidget {
         SizedBox(height: context.ui.spacing.xs),
         AppText(ProductVariantsKeys.chooseColor, type: AppTextType.labelSmall),
         SizedBox(height: context.ui.spacing.xs),
-        AppText.raw(
+        Tooltip(
+          message: identityLocked
+              ? ProductVariantsKeys.protectedVariant.tr(context: context)
+              : '',
+          child: AppText.raw(
           colorName ??
               (row.productColorId != null
                   ? ProductVariantsKeys.unresolvedColorId.tr(
@@ -65,6 +69,7 @@ class VariantRowCardAttributes extends StatelessWidget {
                         )
                       : ProductVariantsKeys.notSelected.tr(context: context)),
           type: AppTextType.bodySmall,
+          ),
         ),
         if (!identityLocked) ...[
           SizedBox(height: context.ui.spacing.xs),
@@ -74,7 +79,11 @@ class VariantRowCardAttributes extends StatelessWidget {
           ),
         ],
         SizedBox(height: context.ui.spacing.sm),
-        LocalLookupPickerField(
+        Tooltip(
+          message: identityLocked
+              ? ProductVariantsKeys.protectedVariant.tr(context: context)
+              : ProductVariantsKeys.editColorInMatrix.tr(context: context),
+          child: LocalLookupPickerField(
           spec: LookupFieldSpecs.size.copyWith(
             selectionMode: LookupFieldSelectionMode.single,
             clearMaxSelected: true,
@@ -89,6 +98,7 @@ class VariantRowCardAttributes extends StatelessWidget {
           onChanged: (values) => cubit.updateSize(
             row.key,
             values.isEmpty ? null : values.first,
+          ),
           ),
         ),
         if (row.sizeId != null &&

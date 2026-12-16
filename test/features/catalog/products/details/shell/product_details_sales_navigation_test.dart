@@ -37,23 +37,24 @@ void main() {
 
       expect(find.byType(Tab), findsNWidgets(5));
       expect(find.text('variants tab content'), findsOneWidget);
-      await tester.tap(find.byType(Tab).at(0));
-      await tester.pumpAndSettle();
+      Future<void> tapTab(int index) async {
+        final tab = find.byType(Tab).at(index);
+        await tester.ensureVisible(tab);
+        await tester.pumpAndSettle();
+        await tester.tap(tab);
+        await tester.pumpAndSettle();
+      }
+      await tapTab(0);
       expect(find.text('summary tab content'), findsOneWidget);
-      await tester.tap(find.byType(Tab).at(4));
-      await tester.pumpAndSettle();
+      await tapTab(4);
       expect(find.text('quantity tab content'), findsOneWidget);
-      await tester.tap(find.byType(Tab).at(1));
-      await tester.pumpAndSettle();
+      await tapTab(1);
       expect(find.text('variants tab content'), findsOneWidget);
-      await tester.tap(find.byType(Tab).at(2));
-      await tester.pumpAndSettle();
+      await tapTab(2);
       expect(find.text('price tab content'), findsOneWidget);
-      await tester.tap(find.byType(Tab).at(3));
-      await tester.pumpAndSettle();
+      await tapTab(3);
       expect(find.text('barcode tab content'), findsOneWidget);
-      await tester.tap(find.byType(Tab).at(3));
-      await tester.pumpAndSettle();
+      await tapTab(3);
 
       expect(
         selected,
