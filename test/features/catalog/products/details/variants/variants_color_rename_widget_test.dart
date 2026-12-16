@@ -37,6 +37,7 @@ void main() {
     'saved color rename warns with N, cancel preserves data, confirm applies it',
     (tester) async {
       setScreenSize(tester, const Size(1366, 900));
+      print('STEP saved: before fixture.create');
       final fixture = await _Fixture.create(
         records: const [
           ProductVariantRecord(
@@ -53,35 +54,54 @@ void main() {
         draftColorKey: 'id:7',
         draftSizeId: 20,
       );
+      print('STEP saved: after fixture.create');
       addTearDown(() async {
+        print('STEP saved teardown: before pumpWidget');
         await tester.pumpWidget(const SizedBox.shrink());
+        print('STEP saved teardown: after pumpWidget, before close');
         await fixture.close();
+        print('STEP saved teardown: after close');
       });
       final originalSkus = fixture.cubit.state.rows.map((row) => row.sku).toList();
 
+      print('STEP saved: before pumpWidget');
       await tester.pumpWidget(fixture.app());
+      print('STEP saved: after pumpWidget, before _pumpUi');
       await _pumpUi(tester);
+      print('STEP saved: after _pumpUi initial');
 
+      print('STEP saved: before tap bulk rename');
       await tester.tap(find.text(ProductVariantsKeys.bulkRenameColor.ar));
+      print('STEP saved: after tap bulk rename');
       await _pumpUi(tester);
+      print('STEP saved: after pump rename dialog');
       await tester.enterText(find.byType(TextFormField).last, 'Midnight');
+      print('STEP saved: after enterText');
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+      print('STEP saved: after tap rename confirm');
       await _pumpUi(tester);
+      print('STEP saved: after pump warning');
 
       const warning =
           'سيؤثر تغيير اسم اللون على العرض والطباعة لـ 2 متغير في هذا المنتج. لا يتغير SKU ولا الباركود ولا الأسعار.';
       expect(find.text(warning), findsOneWidget);
       await tester.tap(find.text(CommonKeys.cancel.ar));
+      print('STEP saved: after tap cancel');
       await _pumpUi(tester);
+      print('STEP saved: after pump cancel');
 
       expect(fixture.cubit.state.colors.single.name, 'Red');
       expect(fixture.colorManager.lastName, isNull);
 
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+      print('STEP saved: after second tap rename confirm');
       await _pumpUi(tester);
+      print('STEP saved: after second warning pump');
       expect(find.text(warning), findsOneWidget);
       await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+      print('STEP saved: after confirm warning action');
       await _pumpUi(tester);
+      print('STEP saved: after final pump');
 
       expect(fixture.cubit.state.colors.single.name, 'Midnight');
       expect(fixture.cubit.state.rows.map((row) => row.sku), originalSkus);
@@ -89,12 +109,14 @@ void main() {
       expect(find.text(ProductVariantsKeys.renameColorConfirmTitle.ar), findsNothing);
       expect(tester.takeException(), isNull);
     },
+    timeout: const Timeout(Duration(seconds: 60)),
   );
 
   testWidgets('draft color rename applies directly without confirmation', (
     tester,
   ) async {
     setScreenSize(tester, const Size(1366, 900));
+    print('STEP draft: before fixture.create');
     final fixture = await _Fixture.create(
       colors: const [
         {
@@ -107,29 +129,42 @@ void main() {
       draftColorKey: 'temp:color-a',
       draftSizeId: 10,
     );
+    print('STEP draft: after fixture.create');
     addTearDown(() async {
+      print('STEP draft teardown: before pumpWidget');
       await tester.pumpWidget(const SizedBox.shrink());
+      print('STEP draft teardown: after pumpWidget, before close');
       await fixture.close();
+      print('STEP draft teardown: after close');
     });
 
+    print('STEP draft: before pumpWidget');
     await tester.pumpWidget(fixture.app());
+    print('STEP draft: after pumpWidget');
     await _pumpUi(tester);
+    print('STEP draft: after initial _pumpUi');
     await tester.tap(find.text(ProductVariantsKeys.bulkRenameColor.ar));
+    print('STEP draft: after tap bulk rename');
     await _pumpUi(tester);
+    print('STEP draft: after rename dialog pump');
     await tester.enterText(find.byType(TextFormField).last, 'Midnight');
+    print('STEP draft: after enterText');
     await tester.tap(find.text(ProductVariantsKeys.renameColorConfirmAction.ar));
+    print('STEP draft: after tap confirm');
     await _pumpUi(tester);
+    print('STEP draft: after final pump');
 
     expect(find.text(ProductVariantsKeys.renameColorConfirmTitle.ar), findsNothing);
     expect(fixture.cubit.state.colors.single.name, 'Midnight');
     expect(fixture.colorManager.lastName, 'Midnight');
     expect(tester.takeException(), isNull);
-  });
+  }, timeout: const Timeout(Duration(seconds: 60)));
 
   testWidgets('mixed-color bulk selection disables rename and explains why', (
     tester,
   ) async {
     setScreenSize(tester, const Size(1366, 900));
+    print('STEP mixed: before fixture.create');
     final fixture = await _Fixture.create(
       records: const [
         ProductVariantRecord(
@@ -152,13 +187,20 @@ void main() {
         {'key': 'id:8', 'id': 8, 'name': 'Blue', 'sku_code': 'BLU'},
       ],
     );
+    print('STEP mixed: after fixture.create');
     addTearDown(() async {
+      print('STEP mixed teardown: before pumpWidget');
       await tester.pumpWidget(const SizedBox.shrink());
+      print('STEP mixed teardown: after pumpWidget, before close');
       await fixture.close();
+      print('STEP mixed teardown: after close');
     });
 
+    print('STEP mixed: before pumpWidget');
     await tester.pumpWidget(fixture.app());
+    print('STEP mixed: after pumpWidget');
     await _pumpUi(tester);
+    print('STEP mixed: after _pumpUi');
 
     final label = find.text(ProductVariantsKeys.bulkRenameColor.ar);
     expect(label, findsOneWidget);
@@ -169,7 +211,7 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
-  }, timeout: const Timeout(Duration(seconds: 90)));
+  }, timeout: const Timeout(Duration(seconds: 60)));
 }
 
 class _Fixture {
@@ -203,6 +245,7 @@ class _Fixture {
     String? draftColorKey,
     int? draftSizeId,
   }) async {
+    print('STEP fixture: before hub');
     final hub = ProductPreviewHub();
     final snapshots = ProductPreviewSnapshotStore(hub);
     hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
@@ -211,8 +254,11 @@ class _Fixture {
       {'size_id': 10, 'name': 'Small', 'code': 'S'},
       {'size_id': 20, 'name': 'Medium', 'code': 'M'},
     ]));
+    print('STEP fixture: after hub.publish');
     // PreviewHub broadcasts asynchronously; one event-loop turn delivers the slices.
+    print('STEP fixture: before Future.delayed');
     await Future<void>.delayed(Duration.zero);
+    print('STEP fixture: after Future.delayed');
 
     final viewController = SalesUnitsViewController();
     final scope = ProductDetailsScope(
@@ -229,7 +275,9 @@ class _Fixture {
       scope: scope,
       previewSnapshots: snapshots,
     );
+    print('STEP fixture: before cubit.load');
     await cubit.load();
+    print('STEP fixture: after cubit.load');
 
     final colorManager = _ColorManager();
     scope.ensure(ProductSectionKey.colors, () => colorManager);
@@ -245,14 +293,18 @@ class _Fixture {
       }
       selected.add(cubit.state.rows.last.key);
     }
+    print('STEP fixture: before selection setup');
     viewController
       ..toggleSelectionMode()
       ..setSelectedRowKeys(selected);
+    print('STEP fixture: after selection setup');
 
     final accessCubit = AccessCubit(
       getMyAccess: GetMyAccessUseCase(_AccessRepository()),
     );
+    print('STEP fixture: before accessCubit.load');
     await accessCubit.load();
+    print('STEP fixture: after accessCubit.load');
 
     return _Fixture(
       hub: hub,
@@ -265,11 +317,17 @@ class _Fixture {
   }
 
   Future<void> close() async {
+    print('STEP close: before scope.dispose');
     scope.dispose();
+    print('STEP close: after scope.dispose, before cubit.close');
     await cubit.close();
+    print('STEP close: after cubit.close, before accessCubit.close');
     await accessCubit.close();
+    print('STEP close: after accessCubit.close, before snapshots.close');
     await snapshots.close();
+    print('STEP close: after snapshots.close, before hub.close');
     await hub.close();
+    print('STEP close: after hub.close');
   }
 }
 
