@@ -97,6 +97,13 @@ void main() {
               ),
             );
             expect(generationButton.onPressed, isNull);
+            expect(
+              find.ancestor(
+                of: find.text('Generate variants'),
+                matching: find.byType(Tooltip),
+              ),
+              findsOneWidget,
+            );
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());
