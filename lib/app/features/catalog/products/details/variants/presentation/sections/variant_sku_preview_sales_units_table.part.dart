@@ -137,15 +137,15 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                 ),
               ),
               DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.chooseColor,
+                labelKey: SalesUnitsKeys.colorColumn,
                 cellBuilder: (context, row) => AppText.raw(row.colorName(state) ?? ''),
               ),
               DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.chooseSize,
+                labelKey: SalesUnitsKeys.sizeColumn,
                 cellBuilder: (context, row) => AppText.raw(row.sizeName(state) ?? ''),
               ),
               DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.chooseUnit,
+                labelKey: SalesUnitsKeys.unitColumn,
                 cellBuilder: (context, row) => AppText.raw(row.unitLabel(state) ?? ''),
               ),
               DataTableColumn<VariantDraft>(
@@ -154,9 +154,9 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.defaultVariant,
-                cellBuilder: (context, row) => AppText(
-                  row.isDefault ? ProductVariantsKeys.defaultVariant : ProductVariantsKeys.notSelected,
-                ),
+                cellBuilder: (context, row) => row.isDefault
+                    ? const AppText(SalesUnitsKeys.defaultColumn)
+                    : const AppText.raw('—'),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.activeVariant,
