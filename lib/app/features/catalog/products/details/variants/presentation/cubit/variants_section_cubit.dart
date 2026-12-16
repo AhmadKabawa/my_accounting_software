@@ -706,6 +706,58 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     );
   }
 
+  SalesUnitsBulkOperationResult regenerateAutomaticIdentifiers(
+    Set<String> rowKeys,
+  ) {
+    final skipped = <AppKey, int>{};
+    final next = [...state.rows];
+    var executed = 0;
+    for (final rawKey in rowKeys) {
+      final parsed = SalesUnitsRowKey.tryParse(rawKey);
+      if (parsed == null) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipInvalidKey,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      final index = next.indexWhere((row) => row.key == parsed.value);
+      if (index < 0) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipMissingRow,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      final row = next[index];
+      if (row.isProtected) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipProtected,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      if (row.isSkuManual && row.isVariantNameManual) {
+        skipped.update(
+          SalesUnitsKeys.bulkSkipAlreadyInState,
+          (count) => count + 1,
+          ifAbsent: () => 1,
+        );
+        continue;
+      }
+      next[index] = _withGeneratedSku(row);
+      executed++;
+    }
+    if (executed > 0) _mutate(next);
+    return SalesUnitsBulkOperationResult(
+      executedCount: executed,
+      skippedByReason: Map.unmodifiable(skipped),
+    );
+  }
+
   @override
   bool setActiveVariants(Set<int> variantIds, bool active) {
     var changed = false;
