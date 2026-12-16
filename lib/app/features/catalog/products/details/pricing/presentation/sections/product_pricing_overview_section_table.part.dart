@@ -175,6 +175,17 @@ extension _OverviewTableParts on _OverviewState {
             },
           ),
           textColumn(
+            id: 'validTo',
+            titleKey: ProductPricingKeys.validTo,
+            builder: (context, row) {
+              final data = row.data;
+              final value = data is ProductVariantPricing ? data.manualValidTo : null;
+              return _ltr(value == null || value.isEmpty
+                  ? ProductPricingKeys.notAvailable.tr(context: context)
+                  : value.split('T').first);
+            },
+          ),
+          textColumn(
             id: 'hasFuturePrice',
             titleKey: ProductPricingKeys.hasFuturePrice,
             builder: (context, row) {
