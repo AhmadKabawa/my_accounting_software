@@ -52,6 +52,7 @@ extension _OverviewTableParts on _OverviewState {
       String? titleText,
       required Widget Function(BuildContext, SalesUnitsTableRow<Object>) builder,
       double width = SalesUnitsColumnWidths.standard,
+      DataTableColumnPriority priority = DataTableColumnPriority.secondary,
       SalesUnitsControlState Function(SalesUnitsTableRow<Object>)? stateForRow,
       Widget Function(BuildContext, SalesUnitsTableRow<Object>)? editBuilder,
     }) => SalesUnitsColumn(
@@ -59,6 +60,7 @@ extension _OverviewTableParts on _OverviewState {
       titleKey: titleKey,
       titleText: titleText,
       width: width,
+      priority: priority,
       controlStateForRow: stateForRow ??
           (_) => const SalesUnitsControlState.enabled(),
       displayCellBuilder: builder,
@@ -177,6 +179,7 @@ extension _OverviewTableParts on _OverviewState {
           textColumn(
             id: 'validTo',
             titleKey: ProductPricingKeys.validTo,
+            priority: DataTableColumnPriority.primary,
             width: SalesUnitsColumnWidths.compact,
             builder: (context, row) {
               final data = row.data;
