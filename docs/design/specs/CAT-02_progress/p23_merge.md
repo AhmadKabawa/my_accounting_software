@@ -1,82 +1,66 @@
 # CAT-02 P2+P3 integration progress
 
-## الحالة الحالية
+## الحالة الحالية المثبتة
 
-- فرع الدمج: `cat02/p23-integrated`، أُنشئ من `integration/pricing-ui-cat02-sales-units` عند أساس P1 `7ae1e8279ba0e55d2d918df0354fb5f520d71bd9`.
-- تم دمج P3 أولاً من PR #216 بعد تحويله إلى Ready for review والتحقق من نجاح CI #11326 / run `49706020034` على head `270546dc4cb7c2c22a7393c7ce645d94d4daf0b5`. merge commit: `4fb3becfc98f2fe179065b57c8709ed1ae6448de`.
-- لم يُدمج P2. أوقفته قبل الدمج لأن CI #11320 / run `49703828837` فشل على head `819f8b3b30796091dbfc2a71188a6d5240e836c8`، ولأن وظائف مطلوبة في تقرير P2 لا تزال غير مكتملة. إبقاء P2 خارج الفرع التكاملي يمنع إدخال حالة معروفة غير قابلة للتحليل/الاختبار.
-- لا توجد بيئة Flutter محلية في هذه الجلسة. كل ادعاءات CI أدناه من سجلات GitHub Actions، ولا أدّعي تشغيل Flutter محلياً.
+- فرع التكامل النهائي: `cat02/p23-integrated`، وPR #220 نحو `integration/pricing-ui-cat02-sales-units`.
+- PR #216 (P3) وPR #217 (P2) حالتهما `merged` في GitHub. لا تعتمد الفقرات القديمة أدناه التي كانت تقول إن P2 لم يُدمج؛ هذا الملف هو سجل الحالة الأحدث.
+- PR #220 مفتوح وغير Draft، وآخر head عند تحديث هذا السجل: `974a7bbb51129744ba994348e29cf9a4d4f77337`.
+- لم يتم دمج PR #220 بعد. لا يوجد ادعاء بأن CI أخضر.
+- لا توجد بيئة Flutter محلية في هذه الجلسة؛ جميع نتائج الاختبار من GitHub Actions فقط.
+- PR #218 و#219 خاصان بالطباعة، ولم يتم تعديلهما أو دمجهما.
 
-## جدول الخطوات
+## جدول خطوات التنفيذ
 
-| الخطوة | الحالة | الدليل / المتبقي |
-|---|---|---|
-| 1. إنشاء `cat02/p23-integrated` من أحدث integration | ☑ | الفرع أُنشئ من فرع التكامل عند P1 SHA أعلاه. |
-| 2. دمج P3 أولاً والتحقق من CI | ☑ | PR #216 دُمج؛ CI #11326 ناجح. |
-| 3. دمج P2 بعده وحل التعارضات | ☐ | لم يُدمج؛ لا يمكن اعتباره آمناً قبل إصلاح Analyze وP-06 واستكمال الفجوات. |
-| 4. إصلاح CI الموروث من P2 حتى يخضر | ☐ | فشل موثق أدناه؛ لم تُنفذ إصلاحات المصدر. |
-| 5. توحيد Cubit السعر والكمية (P9) | ☐ | مطلوب تعديل `product_quantity_sales_units_block.dart` إلى `BlocProvider.value(value: ProductPricingCubitProvider.obtain(scope), child: ...)` واختبارات lifecycle/quantity. |
-| 6. إكمال تبويب الكمية | ☐ | زر الإضافة المعطّل بتلميح، وخلية المسودة save-first لم يثبت دمجهما؛ P2 يعيد ملف الكمية إلى نسخة P1. |
-| 7. التحقق من الجدول الموحد والتبويبات الأربعة | ☑ جزئياً | تقرير P1 يذكر ربط الأجسام الأربعة بـ SalesUnitsTable عند توفر shared scope؛ P2/P3 adapters لم يُدمجا معاً ولم يُجر اختبار تكاملي بعد الدمج. |
-| 8. إكمال أفعال المتغيرات والباركود وتوجيه اللوحة | ☐ | أفعال أعمدة name/SKU/default/status، واختبارات add/remove/assign/generate/duplicate/bulk، وpreview/bulkEdit/state retention ما زالت handoff حسب P2. |
-| 9. تاريخ الانتهاء ومؤشر الحالة في شريط التبويبات | ☐ | `manualValidTo` غير موجود في العقد؛ مؤشر المسودة داخل المحتوى فقط، وليس في عنوان التبويب. |
-| 10. مراجعة قوائم التكافؤ الأربع بنداً بنداً | ☐ | لم تُعلّم البنود غير المثبتة؛ تبقى كثير من الخانات ☐. |
-| 11. PR واحد P2+P3، CI أخضر، دمج وإغلاق #216/#217 | ☐ | لا يوجد PR موحد؛ لا يجوز إنشاء PR اكتمال/إغلاق #217 قبل حل الفشل والفجوات. #216 مدمج بالفعل. |
-| 12. فحص تعارض PR #218/#219 | ☑ | المقارنة على فرع الدمج الحالي: لا تداخل ملفات مع #218؛ تداخل واحد مع #219 موضح أدناه. لم يتم تعديل أي منهما. |
+| # | الخطوة | الحالة | الدليل / المتبقي |
+|---|---|---|---|
+| 1 | إنشاء فرع P23 من فرع integration بعد P1 | ☑ | `cat02/p23-integrated` |
+| 2 | دمج P3 أولاً | ☑ | PR #216 مدموج |
+| 3 | دمج P2 بعده | ☑ | PR #217 مدموج؛ PR #220 يجمع P2+P3 |
+| 4 | إصلاح CI الموروث من P2 | ☑ جزئياً | إصلاحات P2 المدمجة + الإصلاح الحالي لعمود تاريخ الانتهاء؛ يلزم نجاح CI على آخر head |
+| 5 | مشاركة ProductPricingCubit بين السعر والكمية (P9) | ☑ | `ProductQuantitySalesUnitsBlock` يستخدم `BlocProvider.value(value: ProductPricingCubitProvider.obtain(scope))`; يوجد اختبار lifecycle للمزوّد |
+| 6 | إكمال تبويب الكمية | ☑ جزئياً | read-only، صلاحية inventory.view، المسودات وخلاياها المعطلة save-first، وprimary action معطل في spec؛ يلزم اختبار/تحقق واجهة شامل |
+| 7 | توحيد الجدول والتبويبات | ☑ جزئياً | الأجسام تستخدم `SalesUnitsTable`؛ يوجد اختبار تنقل/جدول. لا تزال مراجعة حفظ كل حالات التبويب/اللوحة مطلوبة |
+| 8 | أفعال المتغيرات والباركود واللوحة | ☑ جزئياً | توجد عمليات bulk وتوليد وrename وbarcode preflight؛ لا تزال بنود parity المتبقية أدناه مفتوحة |
+| 9 | تاريخ الانتهاء ومؤشر الحالة | ☑ | `manualValidTo` موجود في العقد والموديل والعمود؛ statusLabel موجود في شريط التبويبات. إصلاح CI الأخير أبقى عمود validTo مرئياً |
+| 10 | مراجعة قوائم التكافؤ الأربع | ☐ جزئياً | تمت قراءة القوائم الأربع؛ لم تُعلّم كل البنود Tested، وما زالت بنود legacy غير مثبتة |
+| 11 | PR موحد، CI أخضر، الدمج | ☐ | PR #220 مفتوح؛ Analyze والشاردات الخمسة وCI gate على آخر head لم تُحسم بعد |
+| 12 | فحص #218/#219 | ☑ جزئياً | لا تداخل مسارات معروف مع #218؛ يوجد تداخل ملف واحد مع #219 في `pricing/presentation/localization/product_pricing_keys.dart`. هذا تداخل مسار وليس إثباتاً لتعارض نصي؛ لم ندمج أو نعدل أي PR طباعة |
 
-## تشخيص CI لـ P2 (run 49703828837)
+## إصلاح CI الأخير
 
-- Analyze فشل بسبب خطأ Dart حقيقي: `ProductVariantsKeys.selectedColorKeys` غير موجود في `variant_matrix_panel.dart:141`.
-- Analyze أظهر أيضاً تحذيرات تحليل/أنواع في `variant_sku_preview_sales_units_table.part.dart` عند الأسطر 271 و273 و276 (فحوص null غير لازمة وdead code)، ويجب إصلاحها بعد قراءة سياقها.
-- الاختبارات الخمسة فشلت. السبب المشترك المانع للترجمة عبر الشاردات هو المرجع غير الموجود `selectedColorKeys` في `variant_matrix_panel.dart:141`، ما منع تحميل اختبارات shell/navigation/matrix وغيرها.
-- P-06 فشل في shard 1/5: حد الملف أقل من 250 سطراً، بينما الملفات هي:
-  - `variant_sku_preview_sales_units_table.part.dart`: 437 سطراً.
-  - `variant_matrix_panel.dart`: 267 سطراً.
-  - `barcode_variant_card.dart`: 256 سطراً.
-- يجب تقسيم هذه الملفات إلى وحدات/ويدجتات أصغر دون تغيير السلوك، ثم إعادة تشغيل Analyze والشاردات الخمسة وCI gate على head جديد.
-- لا يمكن الادعاء أن P2 أخضر أو جاهز للدمج قبل إصلاح ذلك وإعادة الاختبار.
+- CI run `49715831252` على head `2609c9c8`: Analyze نجح، أربعة shards نجحت، وshard 0/5 فشل.
+- الفشل المحدد: `product_pricing_overview_cost_columns_test.dart` لم يجد عنوان `ساري حتى`. العمود كان موجوداً في column set لكنه سقط من العرض responsive عند 1200px لأن جميع الأعمدة غير الهوية كانت تعامل كأعمدة ثانوية.
+- أصلحت ذلك بإضافة أولوية عرض قابلة للضبط في `SalesUnitsColumn`، وتمريرها إلى `DataTableColumn`، وإعطاء عمود `validTo` أولوية العرض الأساسية. لم يتغير مصدر البيانات أو عقد backend.
+- commits الإصلاح: `930398ff`, `4fe7ce4c`, `974a7bbb`.
+- CI run `49717113655` على head `974a7bbb` بدأ؛ Analyze وshards 0–4 كانت قيد التنفيذ عند تحديث هذا السجل. يجب مراجعة النتائج النهائية قبل الدمج.
 
-## قرارات اتخذتها
+## ما تأكد من P9 والكمية والتاريخ والشارات
 
-1. **ترتيب الدمج:** دمج P3 أولاً فقط، لأنه كان يملك run ناجحاً على head المطلوب. لم أدمج P2 فوقه مع أن المطلوب دمج الاثنين، لأن head P2 كان يفشل Analyze وجميع shards، ولأن وظائفه الموثقة لا تزال ناقصة.
-2. **حدود الملكية:** لا أغيّر ملفات P1 المشتركة أو ملفات `pricing/` عند إصلاح P2. يحتفظ P3 بملفات `pricing/`، وتبقى ملفات P1 المشتركة مرجعاً ثابتاً؛ لا أدمج P2 إلا بعد التحقق من عدم استبدال هذه العقود.
-3. **D2 المعدّل:** تغيير اسم اللون المحفوظ مسموح مع تحذير العرض/الطباعة، دون تغيير SKU أو الباركود أو الأسعار أو المعرفات أو `isProtected`. لا يوجد استبدال لون محفوظ؛ الاستبدال للمسودة فقط.
-4. **D9:** الجدول ثابت واحد `SalesUnitsTable`؛ صفوفه هي المتغيرات دائماً، ويتغير فقط عنوان العمود والبيانات وفلاتر/عمليات التبويب. لا أقبل إزالة/إعادة إنشاء الجدول بين التبويبات. يجب الاحتفاظ بالاختيار والبحث والفلاتر والتمرير وحالة اللوحة. المسودات تظهر في كل تبويب، مع تعطيل خلايا السعر والكمية برسالة «احفظ المنتج أولاً».
-5. **P9:** مزوّد P3 المملوك للنطاق هو مصدر Cubit السعر/الكمية؛ لا أقبل إنشاء Cubit منفصل للكمية.
-6. **تاريخ الانتهاء:** لا أخترع قيمة من `manualValidFrom` أو `hasFuturePrice`. يظل عمود الانتهاء غير مكتمل حتى يضاف `manualValidTo` اختيارياً إلى العقد ومصدر البيانات دون كسر المستهلكين؛ أي تغيير backend/RPC يُحال للمالك ولا ينفذ هنا.
-7. **الباركود:** لا تغيير في uniqueness أو RPC أو migrations؛ duplicate preflight رسالة واجهة فقط. لا أعتبرها ضماناً ضد السباق.
-8. **قوائم التكافؤ:** لا أعلّم أي بند Tested إلا عند وجود اختبار مناسب ونتيجة CI ناجحة على head النهائي.
+- `ProductPricingCubitProvider.obtain(scope)` يعيد نفس Cubit للنطاق ويغلقه مع انتهاء أحداث النطاق؛ اختبار `product_pricing_cubit_provider_test.dart` يغطي ذلك.
+- كتلة الكمية تستخدم المزوّد المشترك مع `BlocProvider.value`، وتعرض read-only notice، وتحتفظ بصفوف المسودات وتُعطل خلية الكمية مع سبب save-first.
+- `ProductVariantPricing.manualValidTo` موجود اختيارياً في العقد المشترك، ويقرأه `ProductVariantPricingModel` من `manual_valid_to`; عمود السعر يعرض التاريخ عند وجوده. لا يتطلب ذلك تعديل backend في هذا الفرع.
+- شارات التبويب تمرر `statusLabel` لحالة السعر المحفوظ فورياً، ولحالة المسودات غير المحفوظة في تبويبات المتغيرات/الباركود/الكمية.
 
-## الاختبارات المعدّلة/المضافة حسب سجلات المنفذين
+## الفجوات المتبقية في قوائم التكافؤ
 
-### P3 (مدمج؛ نجاح CI)
+- **Variants:** بعض إجراءات legacy لا تزال غير مثبتة باختبارات UI؛ منها default variant، بعض عمليات صفوف الاسم/SKU/status، stale-reference validation، helper copy، وحالات loading/error/permission/dirty. اختبار rename Cubit موجود، لكن تأكيد واجهة الحوار يحتاج اختباراً.
+- **Barcode:** ما زالت اختبارات/تأكيدات scan focus/queued scans، manual add/edit، promotion/retirement، matrix/print، وبعض حالات duplicate/permission/unsupported/failure غير مكتملة. uniqueness على مستوى قاعدة البيانات/RPC مؤجلة عمداً لمرحلة backend مستقلة.
+- **Quantity:** لا تعديل مخزون عمداً؛ تبقى اختبارات حالات empty/error/retry/loading وبعض حالات toolbar/filters/scroll retention بحاجة إلى تدقيق شامل. المصفوفة معطلة حسب D1.
+- **Price:** وظائف P3 الأساسية مضافة واختباراتها موجودة، لكن Tested لا يُعلّم إلا بعد نجاح CI على آخر head. سلوك طباعة بطاقات السعر يبقى مرتبطاً بمسار الطباعة المستقل.
 
-- `product_pricing_cubit_test.dart`: اختبارات تغيير النسبة، النسخ بين قائمتين، والإرجاع إلى القواعد لقائمة غير مختارة.
-- `product_pricing_header_test.dart`: نطاق كل/المختارة واستمرارية النطاق/مفاتيح الصفوف عبر التبويبات.
-- `product_pricing_matrix_section_test.dart`: تلميح D1 للمصفوفة المعطلة.
-- `product_pricing_overview_cost_columns_test.dart`: أعمدة النطاق المحدد مقابل كل القوائم، والعملة/السريان/السعر المستقبلي وصلاحيات التكلفة.
-- `product_pricing_rules_section_test.dart`: الفلتر الافتراضي والبحث وتدفقات التطبيق/إكمال الناقص.
-- `product_pricing_dialogs_test.dart`: ملخص أثر السعر يذكر القائمة وعدد المتغيرات.
-- `product_pricing_cubit_provider_test.dart`: Cubit واحد لكل scope وإغلاقه عند انتهاء scope.
-- CI #11326: Analyze، shards 0–4، وCI gate ناجحة.
+## تعارضات الطباعة
 
-### P2 (غير مدمج؛ لا يُعد مختبراً أخضر)
+- #218 `feat/print-core-foundation`: لم نرصد تداخلاً في مسارات الملفات مع P23 في المقارنة السابقة؛ لم نعدله.
+- #219 `feat/print-migration`: مسار مشترك واحد معروف مع P23 هو `lib/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart`. يجب مراجعة الدمج اليدوي لهذا الملف عند بدء دمج الطباعة؛ لا يوجد دليل على تعارض نصي حتى الآن.
+- PR #219 يعتمد على #218، وكلاهما يبقى Draft حسب وضعهما الحالي؛ لا تدمجهما ضمن CAT-02.
 
-- `variant_combination_calculator_test.dart`: المحاور الفارغة، التركيبات الجزئية، الصفوف غير النشطة، هوية لون المسودة، استبعاد التركيبات النشطة، وحد 200.
-- `variant_matrix_panel_test.dart`: تصفية التركيبات النشطة/غير النشطة وما يُرسل للتوليد.
-- `variants_section_cubit_test.dart`: تحديثات اللون/المقاس الجماعية وحماية الصفوف المحفوظة.
-- اختبارات P2 الجديدة/المعدلة تحتاج تشغيل ناجح بعد إصلاح compile error وتقسيم الملفات؛ لم أعتمد أي منها Tested بناءً على run الفاشل.
+## الاختبارات المعدّلة/المضافة ذات الصلة
 
-## تعارضات طباعة #218/#219 (مقارنة مع فرع الدمج الحالي)
+- P3: `product_pricing_cubit_test.dart`, `product_pricing_header_test.dart`, `product_pricing_matrix_section_test.dart`, `product_pricing_overview_cost_columns_test.dart`, `product_pricing_rules_section_test.dart`, `product_pricing_dialogs_test.dart`, `product_pricing_cubit_provider_test.dart`.
+- P2: `variant_combination_calculator_test.dart`, `variant_matrix_panel_test.dart`, `variants_section_cubit_test.dart`، واختبارات الباركود والكمية/التنقل ذات الصلة.
+- Regression fixes في هذا الفرع: `app_tabs_test.dart` لتحميل الترجمات، `product_details_sales_navigation_test.dart` للتمرير إلى التبويب قبل النقر، واختبار أعمدة السعر الذي كشف اختفاء validTo responsive.
+- لا تعلّم أي مجموعة Tested قبل نجاح Analyze والخمسة shards وCI gate على head النهائي.
 
-- PR #218 `feat/print-core-foundation`: لا يوجد أي مسار ملف متداخل مع تغييرات P3 المدمجة في `cat02/p23-integrated`. يضيف/يعدل مسارات print-core فقط. لم أعدّله.
-- PR #219 `feat/print-migration`: مسار متداخل واحد مع تغييرات P3: `lib/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart`. هذا تداخل ملف حقيقي يستلزم مراجعة دمج يدوية؛ لا يعني بالضرورة تعارض Git نصياً. بقية مسارات الترحيل تتضمن ملفات طباعة barcode/pricing وprint-core. لم أعدّل PR #219.
-- لا يوجد اختبار merge conflict فعلي بين #219 وفرع P23 حتى الآن؛ نتيجة المقارنة تثبت تداخل المسار فقط، لا نتيجة حلّ الدمج. يجب إعادة المقارنة بعد دمج P2 وقبل دمج الطباعة.
+## حدود النطاق
 
-## المالك / قرارات خارج نطاق التنفيذ
-
-- مالك عقد `ProductVariantPricing`: إضافة `manualValidTo` اختيارياً وتوصيله بمصدر البيانات إذا كان ذلك ممكناً دون تعديل backend. أي backend/RPC مطلوب: «بانتظار المالك».
-- مالك غلاف التبويبات المشترك: شارة حالة «فوري محفوظ / مسودة غير محفوظة» على شريط التبويبات؛ المؤشر الحالي داخل محتوى السعر لا يحقق هذا الموضع.
-- مالك الكمية: اعتماد `ProductPricingCubitProvider.obtain(scope)` داخل quantity block، وزر الإضافة المعطّل، وخلايا مسودة الكمية save-first، واختبارات lifecycle.
-- مالك P2: تقسيم ملفات P-06، إصلاح `selectedColorKeys` وأخطاء التحليل، ثم استكمال أفعال الأعمدة/الباركود/توجيه اللوحة والاختبارات.
-- ترحيل uniqueness للباركود مؤجل إلى مرحلة backend منفصلة بعد تدقيق التكرارات؛ لم ينفذ.
+لا backend، لا migrations، لا تغييرات Supabase، ولا تعديلات على #218/#219. لا تُعتبر CAT-02 مكتملة أو PR #220 قابلاً للدمج قبل CI أخضر ومراجعة الفجوات أعلاه.
