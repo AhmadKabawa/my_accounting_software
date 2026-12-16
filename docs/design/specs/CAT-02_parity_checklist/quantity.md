@@ -47,3 +47,8 @@
 | No inventory mutation/save action was introduced | ☑ | ☐ |
 
 Matrix remains disabled under D1. The pre-existing quantity matrix component is not an active rendering path in the unified table.
+
+
+## P2 ownership checkpoint
+
+The P2 quantity follow-up is not implemented in this branch. The current quantity adapter is located under the pricing-owned folder, which is explicitly excluded from P2 ownership. The P2 branch restores that file to the integration-base version rather than changing a pricing-owned implementation. The remaining quantity-specific requirements (disabled add tooltip and draft save-first cell) must be delivered by the pricing/quantity owner through an approved quantity-owned extension point. No P2 quantity parity row is marked implemented or tested here.
