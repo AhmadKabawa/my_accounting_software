@@ -61,6 +61,24 @@ void main() {
     view.dispose();
   });
 
+  test('keeps independent scroll controllers for concurrently mounted tabs', () {
+    final view = SalesUnitsViewController();
+    final table = SalesUnitsTableController(viewController: view);
+    addTearDown(table.dispose);
+    addTearDown(view.dispose);
+
+    final variants = table.scrollControllerFor(SalesUnitsTab.variants);
+    final price = table.scrollControllerFor(SalesUnitsTab.price);
+    final barcode = table.scrollControllerFor(SalesUnitsTab.barcode);
+    final quantity = table.scrollControllerFor(SalesUnitsTab.quantity);
+
+    expect(identical(variants, price), isFalse);
+    expect(identical(price, barcode), isFalse);
+    expect(identical(barcode, quantity), isFalse);
+    expect(table.verticalOffsetFor(SalesUnitsTab.variants), 0);
+    expect(table.verticalOffsetFor(SalesUnitsTab.price), 0);
+  });
+
   group('SalesUnitsSelectionScope', () {
     const saved = SavedSalesUnitsRowKey(1);
     const draft = DraftSalesUnitsRowKey('d1');
