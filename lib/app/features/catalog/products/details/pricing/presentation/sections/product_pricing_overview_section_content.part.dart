@@ -135,6 +135,7 @@ extension _OverviewContentPart on _OverviewState {
             rowKeyFor: (row) => row.key,
             controller: widget.tableController!,
             loading: state.loading,
+            onRowTap: (row) => widget.tableController!.viewController.openVariantDetails(row.key.value),
             selectionEnabled: widget.onSelectionChanged != null,
             onSelectionChanged: widget.onSelectionChanged == null
                 ? null
