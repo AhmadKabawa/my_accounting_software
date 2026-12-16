@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
@@ -42,12 +43,14 @@ void main() {
             // Flush the hub's broadcast events without waiting for the stream
             // to become idle (the snapshot subscription is intentionally open).
             await tester.pump();
+            final salesUnitsViewController = SalesUnitsViewController();
             final scope = ProductDetailsScope(
               productId: 7,
               readOnly: false,
               canManage: true,
               registry: ProductDraftRegistry(),
               previewHub: hub,
+              salesUnitsViewController: salesUnitsViewController,
             );
             final cubit = VariantsSectionCubit(
               productId: 7,
