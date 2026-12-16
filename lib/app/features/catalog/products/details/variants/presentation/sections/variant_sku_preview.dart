@@ -35,6 +35,8 @@ import '../localization/variants_keys.dart';
 import 'variant_row_card.dart';
 import 'variant_row_labels.dart';
 import 'variant_matrix_unit_picker.dart';
+import 'variant_matrix_panel.dart';
+import '../logic/variant_combination_calculator.dart';
 import 'variant_sku_status_label.dart';
 
 part 'variant_sku_preview_editor.part.dart';
