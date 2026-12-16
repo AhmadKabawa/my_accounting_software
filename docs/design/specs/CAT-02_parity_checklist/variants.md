@@ -20,9 +20,9 @@
 | Remove local draft; no saved-row delete action | Variants row operation | ☐ | ☐ |
 | Selection across saved and draft rows; hidden selection count | Shared table selection + typed RowKey | ☐ | ☐ |
 | Bulk activate/deactivate with protected rows skipped and reasons | Bulk-edit slot + executed/skipped summary | ☐ | ☐ |
-| Saved row SKU/size/protection restrictions; product-color rename is the explicit D2 exception | Per-cell ControlState + product color owner | ☑ | ☐ |
-| Product-wide color rename (saved + draft rows) | Variants color cell editor and homogeneous bulk-selection action | ☑ | ☐ |
-| Color rename confirmation, count, display/print impact statement | Rename confirmation dialog for saved colors in row and homogeneous bulk rename flows | ☑ | ☐ |
+| Saved row SKU/size/protection restrictions; product-color rename is the explicit D2 exception | Per-cell ControlState + product color owner | ☑ | ☑ (saved rename widget test verifies SKU, barcode and prices remain unchanged) |
+| Product-wide color rename (saved + draft rows) | Variants color cell editor and homogeneous bulk-selection action | ☑ | ☑ (saved, draft and mixed saved/draft selection widget tests) |
+| Color rename confirmation, count, display/print impact statement | Rename confirmation dialog for saved colors in row and homogeneous bulk rename flows | ☑ | ☑ (widget test asserts count and display/print warning) |
 | Inline color-name validation: required and duplicate after trim/case-fold | Color rename field + ProductColorsCubit validator | ☑ | ☑ (empty, trim and case-fold duplicate assertions) |
 | Manual variant names remain unchanged when color is renamed | VariantsSectionCubit rename operation | ☑ | ☑ |
 | Automatic variant names regenerated after color rename | VariantsSectionCubit rename operation | ☑ | ☑ |
@@ -36,7 +36,7 @@
 - `variant_matrix_panel_test.dart`: preserve matrix behavior and locked persisted combinations.
 - `variant_row_card_attributes_test.dart` where present: preserve “edit from matrix” helper.
 - `sales_units_tab_widgets_test.dart` / `sales_units_state_test.dart`: stable toolbar, tab switching and selection/filter retention.
-- New rename tests: saved color, draft color, duplicate name, empty/overlong name, manually named variant and generated variant name.
+- New rename tests: saved color confirmation/cancel, draft color rename, mixed-color disable reason, and hidden selected draft row combined with a saved row; existing Cubit tests cover duplicate/empty/overlong names and manual/generated variant names.
 
 
 ## P1 foundation checkpoint
@@ -59,7 +59,7 @@
 | Actual variants body uses the shared `SalesUnitsTable` adapter and fixed identity column | ☑ | ☑ (responsive widget test with saved and draft rows) |
 | Saved and draft variants are represented by typed row keys; draft selection survives tab changes | ☑ | ☑ (foundation/controller tests) |
 | Add-selected-variant action remains in the variants action slot and reports failure | ☑ | ☐ |
-| Saved product-color rename is permitted with confirmation/warning; SKU, barcode, prices and IDs are not regenerated | ☑ | ☑ (Cubit behavior; confirmation UI test pending) |
+| Saved product-color rename is permitted with confirmation/warning; SKU, barcode, prices and IDs are not regenerated | ☑ | ☑ (saved rename widget test; row-editor-specific route remains separately pending) |
 | Replacing a color with another color remains draft-only through `updateColor` | ☑ | ☑ (draft Cubit test) |
 
 The old saved-color replacement action from section 8 is cancelled by amended D2 and must not be reintroduced. Remaining legacy parity rows above are not marked tested until their owner-specific regression tests run.
