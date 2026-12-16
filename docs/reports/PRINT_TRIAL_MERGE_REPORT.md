@@ -76,3 +76,8 @@ flutter build web --dart-define-from-file=config/dart_defines.json
 - دفع تحديث الفرع التجريبي شغّل GitHub Actions: Flutter CI، run `49706663891` على commit `69f613eb3b84627ec7ea4ea501a8e2c71cd50b4b`.
 - عند كتابة هذا التقرير كانت الحالة المرصودة `pending` ولم تظهر وظائف jobs بعد؛ لا تُسجل هنا نتيجة نجاح غير متحققة. راجع تشغيل CI المرتبط بالـ commit النهائي قبل اعتماد التجربة.
 - لا توجد بيئة Flutter محلية، ولم يُدّع تشغيل `flutter analyze` أو `flutter test` محلياً.
+
+
+## P5 consolidation addendum
+
+This report records the earlier print-pipeline trial as it stood when the report was written. Its historical statements about PR #218 and PR #219 being unmerged are not the current integration status; the authoritative final merge sequence and CI results are recorded in `docs/design/specs/CAT-02_progress/p5_consolidation.md`.
