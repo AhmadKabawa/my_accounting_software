@@ -42,16 +42,30 @@ class BarcodeSalesUnitsSplitButton extends StatelessWidget {
       context: context,
       namedArgs: {'count': _missingCount.toString()},
     );
-    return AppSplitButton.raw(
-      label,
-      icon: AppIcons.scan,
-      onPressed: canManageCatalog && _missingCount > 0
-          ? () {
-              onComplete();
-            }
-          : null,
-      entries: entries,
-      menuTooltipKey: SalesUnitsKeys.addMenuTooltip,
+    return LayoutBuilder(
+      builder: (context, constraints) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: constraints.maxWidth,
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: AppSplitButton.raw(
+              label,
+              icon: AppIcons.scan,
+              onPressed: canManageCatalog && _missingCount > 0
+                  ? () {
+                      onComplete();
+                    }
+                  : null,
+              entries: entries,
+              menuTooltipKey: SalesUnitsKeys.addMenuTooltip,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
