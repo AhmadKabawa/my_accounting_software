@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
@@ -41,8 +42,8 @@ class ProductQuantitySalesUnitsBlock extends StatelessWidget {
         variant: InlineBannerVariant.warning,
       );
     }
-    return BlocProvider(
-      create: (_) => sl<ProductPricingCubit>(param1: productId)..load(),
+    return BlocProvider.value(
+      value: ProductPricingCubitProvider.obtain(scope),
       child: AnimatedBuilder(
         animation: scope.previewRevision,
         builder: (context, _) => BlocBuilder<ProductPricingCubit, ProductPricingState>(
