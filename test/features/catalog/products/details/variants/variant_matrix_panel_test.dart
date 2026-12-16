@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.text('Generate variants'));
     await tester.pumpAndSettle();
     expect(find.text('Combinations: 0 / 200'), findsOneWidget);
-    expect(find.text('Select at least one color or size'), findsOneWidget);
+    expect(find.text('Select at least one color or size.'), findsOneWidget);
     await tester.tap(find.text('Generate variants').last);
     await tester.pumpAndSettle();
 
