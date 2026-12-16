@@ -11,15 +11,19 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_print_keys.dart';
 
 final class BarcodePrintRequest {
-  const BarcodePrintRequest({required this.variantIds, required this.copies});
+  const BarcodePrintRequest({
+    required this.variantIds,
+    required this.copies,
+    required this.media,
+  });
 
   final Set<int> variantIds;
   final int copies;
+  final BarcodeLabelMedia media;
 }
 
 class BarcodePrintDialog extends StatefulWidget {
   const BarcodePrintDialog({super.key, required this.variants});
-
   final List<ProductBarcodeVariant> variants;
 
   @override
@@ -29,9 +33,9 @@ class BarcodePrintDialog extends StatefulWidget {
 class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
   late final TextEditingController _copiesController;
   late Set<int> _selectedIds;
+  BarcodeLabelMedia _media = BarcodeLabelMedia.label;
 
   int? get _copies => int.tryParse(_copiesController.text);
-
   int get _total => _selectedIds.length * (_copies ?? 0);
 
   AppKey? get _validationMessage {
@@ -74,6 +78,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
       BarcodePrintRequest(
         variantIds: Set.unmodifiable(_selectedIds),
         copies: _copies!,
+        media: _media,
       ),
     );
   }
@@ -110,6 +115,19 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
             searchable: true,
           ),
           SizedBox(height: context.ui.spacing.md),
+          AppText.raw(BarcodePrintKeys.outputMedia.tr(context: context)),
+          AppChipSelect<BarcodeLabelMedia>(
+            options: [
+              AppChipOption(value: BarcodeLabelMedia.label, label: BarcodePrintKeys.mediaLabel.tr(context: context)),
+              AppChipOption(value: BarcodeLabelMedia.a4, label: BarcodePrintKeys.mediaA4.tr(context: context)),
+              AppChipOption(value: BarcodeLabelMedia.roll, label: BarcodePrintKeys.mediaRoll.tr(context: context)),
+            ],
+            selected: {_media},
+            multiple: false,
+            onChanged: (value) {
+              if (value.isNotEmpty) setState(() => _media = value.first);
+            },
+          ),
           AppTextField(
             controller: _copiesController,
             labelKey: BarcodePrintKeys.copies,
@@ -133,10 +151,8 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                       BarcodePrintKeys.overLimit.tr(
                         context: context,
                         namedArgs: {
-                          'maxCopies': BarcodeLabelLimits.maxCopiesPerLabel
-                              .toString(),
-                          'maxTotal': BarcodeLabelLimits.maxTotalLabels
-                              .toString(),
+                          'maxCopies': BarcodeLabelLimits.maxCopiesPerLabel.toString(),
+                          'maxTotal': BarcodeLabelLimits.maxTotalLabels.toString(),
                         },
                       ),
                     )

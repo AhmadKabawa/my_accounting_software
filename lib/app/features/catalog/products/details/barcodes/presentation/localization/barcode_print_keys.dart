@@ -3,6 +3,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum BarcodePrintKeys implements AppKey {
   title(ar: 'طباعة ملصقات الباركود', en: 'Print barcode labels'),
   selectVariants(ar: 'اختر المتغيرات', en: 'Select variants'),
+  outputMedia(ar: 'وسيط الطباعة', en: 'Output media'),
+  mediaLabel(ar: 'لصاقة 50 × 30 مم', en: 'Label 50 × 30 mm'),
+  mediaA4(ar: 'ورقة A4', en: 'A4 sheet'),
+  mediaRoll(ar: 'رول مستمر 50 مم', en: 'Continuous roll 50 mm'),
   copies(ar: 'عدد النسخ لكل ملصق', en: 'Copies per label'),
   copiesRequired(ar: 'أدخل عدد النسخ.', en: 'Enter the number of copies.'),
   totalLabels(ar: 'إجمالي الملصقات: {count}', en: 'Total labels: {count}'),

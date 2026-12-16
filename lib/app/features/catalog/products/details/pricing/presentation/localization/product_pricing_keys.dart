@@ -202,6 +202,7 @@ enum ProductPricingKeys implements AppKey {
   priceCardsLayout(ar: 'تخطيط الطباعة', en: 'Print layout'),
   priceCardsThermal(ar: 'كرت لكل صفحة حرارية', en: 'One card per thermal page'),
   priceCardsA4(ar: 'شبكة ورقة A4', en: 'A4 grid'),
+  priceCardsRoll(ar: 'رول مستمر', en: 'Continuous roll'),
   priceCardsPreview(ar: 'إجمالي الكروت', en: 'Total cards'),
   priceCardsExcluded(ar: 'متغيرات مستبعدة', en: 'Excluded variants'),
   priceCardsMissingBarcode(ar: 'بعض المتغيرات بلا باركود أساسي؛ ستطبع دون باركود.', en: 'Some variants have no primary barcode; they will print without one.'),

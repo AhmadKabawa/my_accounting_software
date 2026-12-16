@@ -5,7 +5,10 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 void registerBarcodePrintDi() {
   if (!sl.isRegistered<PrintBarcodeLabels>()) {
     sl.registerLazySingleton<PrintBarcodeLabels>(
-      () => PrintBarcodeLabels(sl<PrintService>()),
+      () => PrintBarcodeLabels(
+        sl<PrintLabelsUseCase>(),
+        sl<PrinterProfileResolver>(),
+      ),
     );
   }
 }
