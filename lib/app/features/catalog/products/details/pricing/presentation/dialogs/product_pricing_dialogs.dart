@@ -89,8 +89,9 @@ class ProductPricingDialogs {
   static Future<void> clearAutomatic(
     BuildContext context,
     List<int> ids,
-    List<ProductVariantPricing> variants,
-  ) async {
+    List<ProductVariantPricing> variants, {
+    ProductPricingPriceList? list,
+  }) async {
     final scheduled = variants.any((item) => ids.contains(item.variantId) && item.hasFuturePrice);
     final confirmed = await showConfirmDialog(
       context,
@@ -101,7 +102,7 @@ class ProductPricingDialogs {
       severity: ConfirmDialogSeverity.warning,
     );
     if (confirmed && context.mounted) {
-      await context.read<ProductPricingCubit>().clearAutomatic(ids);
+      await context.read<ProductPricingCubit>().clearAutomatic(ids, priceListId: list?.id);
     }
   }
 }
