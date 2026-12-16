@@ -99,7 +99,7 @@ void main() {
             expect(generationButton.onPressed, isNull);
             expect(
               find.ancestor(
-                of: find.text('Generate variants'),
+                of: find.text('Review and generate missing combinations'),
                 matching: find.byType(Tooltip),
               ),
               findsOneWidget,
