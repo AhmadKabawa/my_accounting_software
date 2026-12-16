@@ -29,6 +29,22 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
         type: result.skippedCount > 0 ? MessageType.warning : MessageType.success,
       );
     }
+    final selectedVisibleRows = rows
+        .where((row) => selectedKeys.contains(row.key))
+        .toList(growable: false);
+    final selectedColorKeys = selectedVisibleRows
+        .map((row) {
+          for (final color in state.colors) {
+            if ((row.productColorId != null && color.id == row.productColorId) ||
+                (row.productColorTempId != null &&
+                    color.tempId == row.productColorTempId)) {
+              return color.key;
+            }
+          }
+          return null;
+        })
+        .toSet();
+    selectedColorKeys.remove(null);
     final tableController = widget.scope.salesUnitsTableController;
     final tableRows = [
       for (final row in rows)
@@ -70,6 +86,78 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
             ).length,
             onClear: () => controller?.clearSelection(),
             actions: [
+              if (selectedColorKeys.length == 1)
+                BulkAction(
+                  labelKey: ProductVariantsKeys.renameColorConfirmAction,
+                  icon: AppIcons.colors,
+                  permission: const Permission('catalog.manage'),
+                  onRun: () async {
+                    final colorKey = selectedColorKeys.single!;
+                    final colorMatches =
+                        state.colors.where((item) => item.key == colorKey);
+                    if (colorMatches.isEmpty) return;
+                    final color = colorMatches.first;
+                    final controller = TextEditingController(text: color.name);
+                    AppKey? errorKey;
+                    try {
+                      await showAppFormDialog<void>(
+                        context,
+                        (dialogContext) => StatefulBuilder(
+                          builder: (context, setDialogState) => AppFormDialog(
+                            titleKey: ProductVariantsKeys.productColorName,
+                            saveLabelKey: ProductVariantsKeys.renameColorConfirmAction,
+                            isEditing: true,
+                            dirty: controller.text.trim() != color.name,
+                            saveEnabled: controller.text.trim().isNotEmpty &&
+                                controller.text.trim() != color.name,
+                            onSave: () async {
+                              if (color.id != null) {
+                                final confirmed = await showConfirmDialog(
+                                  dialogContext,
+                                  titleKey: ProductVariantsKeys.renameColorConfirmTitle,
+                                  messageKey: ProductVariantsKeys.renameColorConfirmMessage,
+                                  messageArgs: {
+                                    'count': widget.cubit.state.rows
+                                        .where((row) =>
+                                            (color.id != null &&
+                                                row.productColorId == color.id) ||
+                                            (color.tempId != null &&
+                                                row.productColorTempId == color.tempId))
+                                        .length
+                                        .toString(),
+                                  },
+                                  severity: ConfirmDialogSeverity.warning,
+                                  confirmLabelKey:
+                                      ProductVariantsKeys.renameColorConfirmAction,
+                                );
+                                if (!confirmed) return;
+                              }
+                              errorKey = widget.cubit.renameColor(
+                                colorKey,
+                                controller.text,
+                              );
+                              if (errorKey == null) {
+                                Navigator.of(dialogContext).pop();
+                              } else {
+                                setDialogState(() {});
+                              }
+                            },
+                            child: ProductColorRenameField(
+                              controller: controller,
+                              enabled: true,
+                              savedColor: color.id != null,
+                              errorKey: errorKey,
+                              onSubmitted: () => setDialogState(() {}),
+                            ),
+                          ),
+                        ),
+                        sheetOnTablet: true,
+                      );
+                    } finally {
+                      controller.dispose();
+                    }
+                  },
+                ),
               BulkAction(
                 labelKey: SalesUnitsKeys.bulkSetUnit,
                 icon: AppIcons.star,
