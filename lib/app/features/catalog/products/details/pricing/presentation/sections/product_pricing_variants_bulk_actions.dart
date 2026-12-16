@@ -208,7 +208,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
           onRun: () async {
             final target = await _targetList(context);
             if (target == null || !context.mounted) return;
-            final source = await _choosePriceList(
+            final source = await choosePricingPriceList(
               context, state.priceLists,
               title: ProductPricingKeys.sourcePriceList,
               excludedId: target.id,
