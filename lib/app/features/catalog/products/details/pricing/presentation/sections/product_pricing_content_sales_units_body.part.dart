@@ -35,9 +35,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         priceList != null &&
         !widget.scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.price)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !widget.scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.price)) {
-          if (!mounted) return;
-        }
+        if (!mounted) return;
         widget.scope.setSalesUnitsPrimaryAction(SalesUnitsTab.price, () {
           final current = cubit.state;
           final currentList = current.selectedPriceList;
