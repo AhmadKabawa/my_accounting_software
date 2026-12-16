@@ -24,13 +24,16 @@ void main() {
   Future<void> pumpOverview(
     WidgetTester tester, {
     required bool canViewCosts,
+    SalesUnitsQuery query = const SalesUnitsQuery(priceListId: 1),
   }) async {
     const row = ProductVariantPricing(
       variantId: 1,
       sku: 'SKU-001',
       isActive: true,
       quantityOnHand: '0',
-      hasFuturePrice: false,
+      hasFuturePrice: true,
+      manualValidFrom: '2026-01-01',
+      effectiveCurrencyId: 1,
       effectivePrice: '100',
       priceSource: 'MANUAL',
       averageCost: '60',
@@ -95,6 +98,7 @@ void main() {
               canManage: false,
               canViewCosts: canViewCosts,
               showLocalFilters: false,
+              salesUnitsQuery: query,
             ),
           ),
         ),
@@ -116,6 +120,9 @@ void main() {
     expect(find.text('متوسط التكلفة'), findsOneWidget);
     expect(find.text('آخر سعر شراء'), findsOneWidget);
     expect(find.text('هامش الربح'), findsOneWidget);
+    expect(find.text('عملة السعر'), findsOneWidget);
+    expect(find.text('ساري من'), findsOneWidget);
+    expect(find.text('سعر مستقبلي'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -139,15 +146,17 @@ void main() {
     tester.view.physicalSize = const Size(1200, 900);
     addTearDown(tester.view.reset);
 
-    await pumpOverview(tester, canViewCosts: true);
+    await pumpOverview(
+      tester,
+      canViewCosts: true,
+      query: const SalesUnitsQuery(),
+    );
     final title = find.text('أسعار المتغيرات في كل القوائم');
     final before = tester.getTopLeft(title).dy;
-    expect(find.text('جملة (USD)'), findsNothing);
 
-    await tester.tap(find.text('كل القوائم'));
-    await tester.pumpAndSettle();
-
+    expect(find.text('مفرق (USD)'), findsOneWidget);
     expect(find.text('جملة (USD)'), findsOneWidget);
+    expect(find.text('متوسط التكلفة'), findsNothing);
     expect(tester.getTopLeft(title).dy, before);
     expect(tester.takeException(), isNull);
   });

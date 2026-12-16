@@ -59,3 +59,36 @@
 | Search/filter/selection state is sourced from the shared controller; independent scroll state is retained | ☑ | ☑ (controller tests; end-to-end tab widget test pending) |
 
 Existing price-row actions, price-card printing, currency behavior, immediate-save semantics and legacy validation remain separate parity items; do not mark them tested from the table adapter alone. Matrix remains disabled under D1.
+
+
+## P3 implementation checkpoint
+
+| P3 item | Implemented | Tested |
+|---|:---:|:---:|
+| One source for all/selected price-list scope in SalesUnitsViewController | ☑ | ☐ |
+| All/selected bubbles appear once in the price header; no duplicate local scope state | ☑ | ☐ |
+| All view has one price column per list | ☑ | ☐ |
+| Selected-list view has price, effective currency, available validity start, and hasFuturePrice columns | ☑ | ☐ |
+| Cost/average/last-purchase/margin columns are permission-gated | ☑ | ☐ |
+| Draft price/cost cells are disabled with save-first tooltip | ☑ | ☐ |
+| Per-list price cell rowEdit opens immediate price editor | ☑ | ☐ |
+| All-view bulk actions require explicit target-list choice | ☑ | ☐ |
+| Bulk set price, percentage change, copy from list, and restore rule pricing | ☑ | ☐ |
+| Bulk price dialogs show impact before mutation | ☑ | ☐ |
+| Success messages include target list and updated count | ☑ | ☐ |
+| Save product now action appears while new draft variants exist | ☑ | ☐ |
+| Draft status is visible in price content; price writes remain immediate/separate | ☑ | ☐ |
+| Rules table exposes lists, percentage, priority, status and validity | ☑ | ☐ |
+| Product-applicable rules are the default filter; shared AppChipSelect is used | ☑ | ☐ |
+| Searchable existing-rule picker has Apply, Complete missing, and New rule flows | ☑ | ☐ |
+| System rules remain non-editable; applying them creates a product-scoped copy | ☑ | ☐ |
+| Matrix controls remain visible, disabled and explain D1 in a tooltip | ☑ | ☐ |
+| Scope-owned ProductPricingCubitProvider created in pricing and used by price tab | ☑ | ☐ |
+| Quantity tab adopts the same ProductPricingCubitProvider | ☐ | ☐ |
+| Shared ProductPricingCubit lifecycle for price and quantity end-to-end | ☐ | ☐ |
+| Price-tab badge distinguishes immediate save from unsaved draft | ☐ | ☐ |
+| End-date validity field (not present in shared ProductVariantPricing contract) | ☐ | ☐ |
+| Focused P3 regression tests authored/updated | ☑ | ☐ |
+| Focused P3 regression tests and full CI pass | ☐ | ☐ |
+
+The implementation column records code changes; the Tested column remains unchecked until CI passes on the latest head. CI #11303 exposed one widget-test failure: the rule-picker AlertDialog requested intrinsic width from its ListView. Commit `307479b3` constrained the dialog width; CI #11321 then exposed a no-raw-numbers architecture failure because that width was a literal. Commit `c5407723` replaced it with the responsive `AppComponentSize.formDialogWidth` token. A fresh CI run on the latest head is required; full CI is not yet green. The price tab badge, shared price/quantity Cubit lifecycle and end-date validity require extension points outside the files owned by this pricing task. See `docs/design/specs/CAT-02_progress/p3.md` for the required quantity-owner handoff and current CI state.

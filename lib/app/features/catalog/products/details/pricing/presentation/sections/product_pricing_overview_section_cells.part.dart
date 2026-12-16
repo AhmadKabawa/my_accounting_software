@@ -44,7 +44,38 @@ extension _OverviewCells on _OverviewState {
         numeric: true,
         cellBuilder: (context, row) => _priceCell(context, list, row.variantId),
       ),
-    if (widget.canViewCosts && _view == 'price') ...[
+    if (_view == 'price' && widget.salesUnitsQuery?.priceListId != null) ...[
+      DataTableColumn(
+        labelKey: ProductPricingKeys.effectiveCurrency,
+        cellBuilder: (context, row) {
+          final currencyId = row.effectiveCurrencyId ??
+              displayedLists.firstOrNull?.currencyId;
+          return _ltr(currencyId == null
+              ? ProductPricingKeys.notAvailable.tr(context: context)
+              : state.currenciesById[currencyId]?.code ?? currencyId.toString());
+        },
+      ),
+      DataTableColumn(
+        labelKey: ProductPricingKeys.validFrom,
+        cellBuilder: (context, row) => _ltr(
+          row.manualValidFrom == null || row.manualValidFrom!.isEmpty
+              ? ProductPricingKeys.notAvailable.tr(context: context)
+              : row.manualValidFrom!.split('T').first,
+        ),
+      ),
+      DataTableColumn(
+        labelKey: ProductPricingKeys.hasFuturePrice,
+        cellBuilder: (context, row) => AppBadge(
+          label: row.hasFuturePrice
+              ? ProductPricingKeys.scheduled
+              : ProductPricingKeys.noFuturePrice,
+          tone: row.hasFuturePrice ? AppBadgeTone.warning : AppBadgeTone.neutral,
+          size: AppBadgeSize.small,
+        ),
+      ),
+    ],
+    if (widget.canViewCosts && _view == 'price' &&
+        widget.salesUnitsQuery?.priceListId != null) ...[
       DataTableColumn(
         labelKey: ProductPricingKeys.averageCost,
         numeric: true,

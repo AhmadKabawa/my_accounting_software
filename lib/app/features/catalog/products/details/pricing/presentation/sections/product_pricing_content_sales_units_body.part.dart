@@ -60,7 +60,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         });
       });
     }
-    final rowActions = priceList == null
+    final rowActions = priceList == null || controller?.state.query.priceListId == null
         ? null
         : ProductPricingVariantRowActions(
             state: state,
@@ -94,6 +94,10 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         ],
         ProductPricingHeader(
           state: state,
+          showAllLists: controller?.state.query.priceListId == null,
+          onShowAllListsChanged: (showAll) => controller?.setPriceListFilter(
+            showAll ? null : state.selectedPriceList?.id,
+          ),
           onPriceListChanged: (list) {
             unawaited(cubit.selectPriceList(list));
             controller?.setPriceListFilter(list.id);
@@ -111,6 +115,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             selectedIds: selectedIds ?? const {},
             controller: controller,
             scope: widget.scope,
+            chooseTargetList: controller?.state.query.priceListId == null,
           ),
           gap,
         ],
@@ -148,12 +153,24 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           type: AppTextType.bodySmall,
           color: context.ui.theme.colors.onSurfaceVariant,
         ),
-        if (pendingNewVariants > 0)
+        if (pendingNewVariants > 0) ...[
           InlineBanner(
             messageKey: SalesUnitsKeys.pendingNewVariantsBanner,
             messageArgs: {'count': pendingNewVariants.toString()},
             variant: InlineBannerVariant.info,
           ),
+          AppText(
+            ProductPricingKeys.draftUnsavedIndicator,
+            type: AppTextType.labelSmall,
+            color: context.ui.theme.colors.onSurfaceVariant,
+          ),
+          AppButton(
+            ProductPricingKeys.saveProductNow,
+            onPressed: widget.scope.onSave == null
+                ? null
+                : () => unawaited(widget.scope.onSave!()),
+          ),
+        ],
         if (!canManage)
           const InlineBanner(
             messageKey: ProductPricingKeys.noPermission,
