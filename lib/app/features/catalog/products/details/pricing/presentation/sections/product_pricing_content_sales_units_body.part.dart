@@ -105,7 +105,8 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
         gap,
-        if (selectionMode && priceList != null) ...[
+        if (selectionMode && priceList != null &&
+            controller?.state.query.priceListId != null) ...[
           ProductPricingVariantsBulkActions(
             state: state,
             cubit: cubit,
