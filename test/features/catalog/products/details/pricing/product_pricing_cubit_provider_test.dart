@@ -36,7 +36,7 @@ void main() {
     await sl.reset();
   });
 
-  test('returns one Cubit per ProductDetailsScope and closes it with scope events', () async {
+  test('shares one Cubit between pricing and quantity tabs and closes it with scope events', () async {
     final events = ProductDetailsEvents();
     final registry = ProductDraftRegistry();
     final scope = ProductDetailsScope(
