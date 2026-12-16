@@ -20,6 +20,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_identity_column.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 class BarcodeVariantsListContent extends StatelessWidget {
   const BarcodeVariantsListContent({
@@ -173,6 +174,7 @@ class BarcodeVariantsListContent extends StatelessWidget {
             const AppText(ProductBarcodesKeys.noSearchResults)
           else
             SalesUnitsTable<SalesUnitsTableRow<Object>>(
+              tab: SalesUnitsTab.barcode,
               columnSet: columnSet,
               rows: rows,
               rowKeyFor: (row) => row.key,
