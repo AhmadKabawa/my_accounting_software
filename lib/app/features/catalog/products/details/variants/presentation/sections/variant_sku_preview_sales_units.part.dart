@@ -112,10 +112,11 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
                         )
                       else
                         Tooltip(
-                          message: (state.requiresVariantOptionValues
-                                  ? ProductVariantsKeys.requiredOptionValuesUnsupported
-                                  : SalesUnitsKeys.matrixUnavailable)
-                              .tr(context: context),
+                          message: state.requiresVariantOptionValues
+                              ? ProductVariantsKeys.requiredOptionValuesUnsupported
+                                  .tr(context: context)
+                              : SalesUnitsKeys.matrixUnavailable
+                                  .tr(context: context),
                           child: AppButton(
                             ProductVariantsKeys.reviewAndGenerateMissing,
                             onPressed: null,
