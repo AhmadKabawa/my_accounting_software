@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/state_management/list_
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
@@ -177,6 +178,24 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
             if (target == null || !context.mounted) return;
             final percentage = await _askPercentage(context);
             if (percentage == null || !context.mounted) return;
+            final targetRows = state.pricesByPriceList[target.id] ?? allRows;
+            final eligibleCount = targetRows
+                .where((row) => selectedIds.contains(row.variantId) &&
+                    row.effectivePrice != null && row.effectivePrice!.trim().isNotEmpty)
+                .length;
+            if (eligibleCount == 0) return;
+            final confirmed = await showConfirmDialog(
+              context,
+              titleKey: ProductPricingKeys.percentageChange,
+              messageKey: ProductPricingKeys.bulkPercentageImpact,
+              messageArgs: {
+                'count': eligibleCount.toString(),
+                'percentage': percentage,
+                'list': target.name,
+              },
+              severity: ConfirmDialogSeverity.warning,
+            );
+            if (!confirmed || !context.mounted) return;
             await cubit.changePricesByPercentage(
               selectedIds.toList(), target.id, percentage,
             );
@@ -195,6 +214,24 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
               excludedId: target.id,
             );
             if (source == null || !context.mounted) return;
+            final sourceRows = state.pricesByPriceList[source.id] ?? const <ProductVariantPricing>[];
+            final copyCount = sourceRows
+                .where((row) => selectedIds.contains(row.variantId) &&
+                    row.effectivePrice != null && row.effectivePrice!.trim().isNotEmpty)
+                .length;
+            if (copyCount == 0) return;
+            final confirmed = await showConfirmDialog(
+              context,
+              titleKey: ProductPricingKeys.copyFromList,
+              messageKey: ProductPricingKeys.bulkCopyImpact,
+              messageArgs: {
+                'count': copyCount.toString(),
+                'source': source.name,
+                'target': target.name,
+              },
+              severity: ConfirmDialogSeverity.warning,
+            );
+            if (!confirmed || !context.mounted) return;
             await cubit.copyPricesFromList(
               selectedIds.toList(),
               sourcePriceListId: source.id,
