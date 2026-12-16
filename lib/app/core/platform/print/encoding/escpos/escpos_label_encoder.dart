@@ -24,6 +24,7 @@ final class EscPosLabelEncoder implements LabelEncoder {
   @override
   bool supports(PrinterProfile profile) =>
       profile.language == language &&
+      profile.transport == PrinterTransportKind.serial &&
       profile.media.kind != MediaKind.gap &&
       profile.media.kind != MediaKind.blackMark;
 

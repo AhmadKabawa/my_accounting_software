@@ -32,7 +32,7 @@ final class RasterLabelRenderer {
       if (element is LabelText) {
         final painter = TextPainter(
           text: TextSpan(text: element.text, style: _style(element)),
-          textDirection: _direction(element.direction),
+          textDirection: _direction(element),
           textAlign: TextAlign.center,
           maxLines: 3,
         )..layout(maxWidth: width - padding * 2);
@@ -103,10 +103,13 @@ final class RasterLabelRenderer {
     return result;
   }
 
-  TextDirection _direction(LabelTextDirection direction) =>
-      direction == LabelTextDirection.ltr
-          ? TextDirection.ltr
-          : TextDirection.rtl;
+  TextDirection _direction(LabelText element) {
+    if (element.role == LabelTextRole.code ||
+        element.direction == LabelTextDirection.ltr) {
+      return TextDirection.ltr;
+    }
+    return TextDirection.rtl;
+  }
 
   TextStyle _style(LabelText element) {
     final size = switch (element.role) {
@@ -123,7 +126,8 @@ final class RasterLabelRenderer {
       fontWeight: element.bold || element.role == LabelTextRole.title ||
               element.role == LabelTextRole.price
           ? FontWeight.bold : FontWeight.normal,
-      fontFamily: element.direction == LabelTextDirection.ltr
+      fontFamily: element.role == LabelTextRole.code ||
+              element.direction == LabelTextDirection.ltr
           ? 'IBMPlexMono' : 'IBMPlexSansArabic',
     );
   }

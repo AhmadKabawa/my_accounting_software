@@ -14,10 +14,12 @@ bool get isAvailable => _portName.trim().isNotEmpty;
 /// Writes one binary job using 8N1 with flow control disabled.
 Future<PrintResult> send(PrintPayload payload) async {
   if (payload is! BytesPrintPayload) {
-    return PrintFailed(ArgumentError('Serial transport requires byte payloads.'));
+    return PrintFailed(ArgumentError());
   }
   if (!isAvailable) {
-    return const PrintUnsupported('No serial port was configured.');
+    return PrintFailed(const PrintTransportException(
+      PrintFailureKind.disconnected,
+    ));
   }
 
   final port = SerialPort(_portName);
@@ -46,7 +48,7 @@ Future<PrintResult> send(PrintPayload payload) async {
     if (written != payload.bytes.length) {
       throw PrintTransportException(
         PrintFailureKind.disconnected,
-        StateError('Serial port accepted $written of ${payload.bytes.length} bytes.'),
+        StateError('Serial write was incomplete.'),
       );
     }
     port.drain();
@@ -67,6 +69,9 @@ PrintFailureKind _classify(String message) {
   if (normalized.contains('busy') || normalized.contains('access denied') ||
       normalized.contains('in use')) {
     return PrintFailureKind.portBusy;
+  }
+  if (normalized.contains('paper') || normalized.contains('out of paper')) {
+    return PrintFailureKind.paperOut;
   }
   if (normalized.contains('not found') || normalized.contains('disconnected') ||
       normalized.contains('no such')) {

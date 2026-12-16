@@ -17,9 +17,7 @@ final class BrowserPrintTransport implements PrintTransport {
   @override
   Future<PrintResult> send(PrintPayload payload) {
     if (payload is! HtmlPrintPayload) {
-      return Future.value(PrintFailed(
-        ArgumentError('Browser transport requires an HTML payload.'),
-      ));
+      return Future.value(PrintFailed(ArgumentError()));
     }
     return dispatchHtmlToBrowser(payload.html);
   }
