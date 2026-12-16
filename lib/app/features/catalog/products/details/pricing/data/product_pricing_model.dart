@@ -15,6 +15,7 @@ class ProductVariantPricingModel {
     manualPrice: _optional(json['manual_price']),
     manualPriceId: json['manual_price_id'] == null ? null : _int(json['manual_price_id']),
     manualValidFrom: _optional(json['manual_valid_from']),
+    manualValidTo: _optional(json['manual_valid_to']),
     hasFuturePrice: json['has_future_price'] as bool? ?? false,
     effectivePrice: _optional(json['effective_price']),
     effectiveCurrencyId: json['effective_currency_id'] == null ? null : _int(json['effective_currency_id']),

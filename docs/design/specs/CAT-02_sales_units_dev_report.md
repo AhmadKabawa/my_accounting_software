@@ -208,6 +208,22 @@ Potential conflict: one panel host must preserve tab content and mobile sheet be
 
 The appendix did not inspect all barcode bulk/edit/error implementations, barcode repository/RPC, all AppDataView/ViewModeSwitcher internals, all ProductPricingCubit consumers, or all tests. It did not run tests or modify code. No conclusion beyond those inspected surfaces is represented as an appendix finding.
 
+### 10.1 Future factory-barcode uniqueness constraint (D3)
+
+This is a documented backend follow-up only. P2 does not create or apply a migration, alter a table/index, or change an RPC.
+
+Before enforcing the D3 non-repeatable factory-barcode rule in the database:
+
+1. Confirm the intended uniqueness scope with the product decision owner (global across products, per product, or another explicit scope). Do not infer the scope from the current UI lookup.
+2. Confirm normalization rules used by the write path (including whitespace, punctuation and case) and ensure the database key uses the same canonical value as `BarcodeFormat.normalize`.
+3. Audit existing factory-source rows for duplicates under the approved scope and normalization; produce a remediation report before applying any constraint.
+4. Decide whether uniqueness applies to all historical rows or only active rows. Preserve barcode history and deactivation semantics; do not silently delete duplicates.
+5. Add a database-enforced unique constraint/index for the approved key and scope, with a matching write-path error contract that identifies the owning variant when the backend can resolve it.
+6. Add database tests for concurrent duplicate inserts, reactivation of a previously used value, normalization collisions, and permitted internal-barcode behavior.
+7. Deploy the migration only after the data audit and tests pass; then verify the client maps the named uniqueness violation to the duplicate-owner message.
+
+Until that follow-up is approved and deployed, the client performs local duplicate checks and backend lookup/preflight feedback, but this is not represented as a database-enforced uniqueness guarantee. The exact constraint name and migration number are intentionally unspecified.
+
 ## Foundation contracts introduced
 
 See `docs/design/specs/CAT-02_progress/p1.md` for exact paths, extension points, tests and remaining integration work. The initial shared contract layer contains typed row identity, selection scope, control state, tab spec, column set, table controller, table host and side-panel host.
@@ -236,3 +252,48 @@ All four data-tab bodies now use the same `SalesUnitsTable` host when the shared
 - Updated `sales_units_tab_widgets_test.dart` to verify a quantity draft row remains visible, has the save-first disabled tooltip, and retains a disabled fixed selection track.
 - Remaining UI/regression tests for owner adapters, matrix/pricing matrix, toolbar/split actions, side panel/mobile sheet, row helper text and saved-color dialog/backend rejection are still pending.
 - Earlier foundation commit `b4924223b464d707a9e1445b87770f6a297670e0` passed Analyze, all five full-test shards and CI gate. The integrated tab-adapter head is undergoing its own full PR workflow.
+
+
+## متابعة الفحص والتنفيذ — P23
+
+### إصلاحات CI اللاحقة
+
+- على commit `21c170c208098db375e32ed87e98347d499edcb9`، نجح Analyze وshards 1–4 وفشل shard 0 في `product_pricing_overview_cost_columns_test.dart` عند التحقق من عنوان هامش الربح.
+- سبب الفشل لم يكن صلاحية التكلفة أو حساب الهامش؛ كان responsive column priority. كانت أعمدة العملة وتواريخ الصلاحية والتكلفة والهامش ثانوية، فتم إخفاؤها في الجدول المشترك عند عرض 1200px.
+- commit `7bebf62ac2e0402221b9258a9c8d19ce71f6b232` رفع أولوية أعمدة العملة، بداية/نهاية الصلاحية، السعر المستقبلي، متوسط التكلفة، آخر سعر شراء والهامش إلى `primary`، مع إبقاء شرط `canViewCosts` على أعمدة التكلفة.
+- commit `3c079cf875b6d25863175ea516123e65dfd24d8b` أضاف assertion صريحاً لاختلاف حالة الأحرف بعد trim في اختبار أسماء الألوان.
+- تشغيل `49722589505` أُلغي بعد تحريك head؛ لم ينتج عنه CI أخضر. يلزم تشغيل جديد على head `3c079cf...` أو أحدث.
+- لا تعتمد نتيجة أي اختبار أو parity حتى اكتمال Analyze والخمسة shards وCI gate على آخر head.
+
+### حالة P1–P12 في تكامل P23
+
+| البند | حالة الكود | حالة الاختبار/الاعتماد |
+|---|---|---|
+| P1 — foundation وSalesUnits contracts | مدمج في الأساس: RowKey، table/controller، identity، toolbar slots، side-panel host | اختبارات foundation موجودة؛ اختبارات adapter/واجهة متعددة ما زالت غير مكتملة |
+| P2 — variants/barcode/quantity | مدمج في P23؛ يشمل التبويبات والعمليات المذكورة في p2 | جزئي؛ عدة عناصر parity للباركود والمتغيرات ما زالت غير مختبرة |
+| P3 — pricing | مدمج في P23؛ يشمل scope/list columns، rules، Cubit provider، validity fields | جزئي؛ آخر CI فشل في shard 0 ولم يُعتمد |
+| P4 — stable action slot/failure feedback | التنفيذ المشترك موجود | اختبارات فشل الإضافة/تثبيت عدد الأزرار ما زالت بحاجة إلى اعتماد |
+| P5 — one variants-section factory | `ensureVariantsSection` نقطة الإنشاء المشتركة موجودة | توجد اختبارات Cubit؛ لا ادعاء باكتمال كل lifecycle/UI states |
+| P6 — typed row identity/bulk results | saved/draft RowKey ونتائج executed/skipped موجودة | اختبارات typed keys وbulk موجودة؛ تغطية كل العمليات غير مكتملة |
+| P7 — price-list state ownership | price-list scope موجود في shared view controller | اختبار end-to-end لعدم ازدواج الملكية ما زال مطلوباً |
+| P8 — matrix disabled per D1 | المصفوفة لا تُعرض كمسار تحرير فعّال، وسبب التعطيل في tab specs | اختبار شامل لظهور كل عناصر التحكم المعطلة في كل التبويبات ما زال مطلوباً |
+| P9 — shared ProductPricingCubit lifecycle | `ProductPricingCubitProvider.obtain(scope)` مشترك بين السعر والكمية | اختبار provider lifecycle موجود؛ CI النهائي لم ينجح بعد |
+| P10 — pricing rules independent owner under price tab | PricingRulesCubit مستقل وجدول القواعد في سياق السعر | توجد اختبارات للقواعد؛ لا اعتماد نهائي من CI |
+| P11 — side panel/layout cleanup | shared side-panel host، desktop layout، mobile sheet موجودة | اختبارات end-to-end لكل من preview/rowEdit/bulkEdit والجوال والتبويبات الأربعة ناقصة |
+| P12 — combinations/200 guard | calculator وnew-combinations flow موجودان، مع إعادة تفعيل غير النشط | اختبارات empty/partial/inactive/>200 موجودة؛ اختبار end-to-end لتفعيل الصف غير النشط ما زال مطلوباً |
+
+### بنود بانتظار المالك
+
+- D3: تحديد نطاق uniqueness للباركود المصنعي وقواعد التطبيع والتاريخ قبل أي قيد قاعدة بيانات؛ خارج هذا الفرع.
+- D8: تأكيد توصية فصل الحفظ الفوري للسعر؛ لا تغيير backend ضمن هذا PR.
+- لا backend أو migration أو Supabase تغيير في P23.
+
+
+## P23 regression evidence update
+
+- `product_pricing_overview_cost_columns_test.dart` now exercises the shared table with an explicit view/table controller. It checks cost columns for permitted users, absence for users without cost permission, selected-list currency/validity/future-price columns, and draft visibility/save-first disabled state. Responsive priority fix is in commit `7bebf62ac2e0402221b9258a9c8d19ce71f6b232`.
+- `product_colors_cubit_test.dart` now explicitly checks a duplicate after both trim and case-fold (`' rEd '`) in addition to the empty-name and ordinary duplicate cases.
+- `variants_responsive_test.dart` now creates a draft combination from a new preview color/size and verifies the draft identity row in the actual variants SalesUnitsTable.
+- `barcodes_block_content_view_test.dart` now includes a temporary barcode variant and verifies that the draft SKU appears in the actual barcode SalesUnitsTable.
+- CI run `49725001120` (#11364) on head `4e5ee240a2e29835b67bbd6febe7f3a00d02a1eb` passed Analyze, shards 0–4 and CI gate. The previous run `49723969388` failed only because the new variants test used a broad text finder that matched three distinct labels; the assertion was narrowed to the exact identity cell and the subsequent full run passed.
+- Remaining unverified UI behavior: saved-color confirmation/warning dialog and homogeneous bulk rename; end-to-end desktop preview/rowEdit/bulkEdit and mobile-sheet behavior across all four tabs; remaining legacy barcode/variant/quantity operations listed in the parity checklists. Do not claim these as tested until dedicated tests and CI pass.

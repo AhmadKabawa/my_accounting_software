@@ -5,7 +5,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
@@ -15,6 +15,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_editor_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_picker_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/pricing_rule_table_presentation.dart';
@@ -94,8 +95,9 @@ class _PricingRulesManagementBody extends StatelessWidget {
                             PricingRulesKeys.add,
                             onPressed: state.saving
                                 ? null
-                                : () => showPricingRuleEditor(
+                                : () => showPricingRulePicker(
                                       context,
+                                      rules: rules,
                                       priceLists: priceLists,
                                       productId: productId,
                                     ),
@@ -111,20 +113,21 @@ class _PricingRulesManagementBody extends StatelessWidget {
                 ],
               ),
               SizedBox(height: gap),
-              Wrap(
-                spacing: context.ui.spacing.sm,
-                children: [
-                  AppButton(
-                    PricingRulesKeys.allRules,
-                    variant: state.applicableOnly ? AppButtonVariant.outlined : AppButtonVariant.secondary,
-                    onPressed: () => cubit.setApplicableOnly(false),
+              AppChipSelect<String>(
+                multiple: false,
+                options: [
+                  AppChipOption(
+                    value: 'applicable',
+                    label: PricingRulesKeys.applicableOnly.tr(context: context),
                   ),
-                  AppButton(
-                    PricingRulesKeys.applicableOnly,
-                    variant: state.applicableOnly ? AppButtonVariant.secondary : AppButtonVariant.outlined,
-                    onPressed: () => cubit.setApplicableOnly(true),
+                  AppChipOption(
+                    value: 'all',
+                    label: PricingRulesKeys.allRules.tr(context: context),
                   ),
                 ],
+                selected: {state.applicableOnly ? 'applicable' : 'all'},
+                onChanged: (values) =>
+                    cubit.setApplicableOnly(values.contains('applicable')),
               ),
               SizedBox(height: gap),
               if (state.failure != null)

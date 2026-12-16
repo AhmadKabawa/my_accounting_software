@@ -61,6 +61,7 @@ class ProductVariantPricing {
     this.manualPrice,
     this.manualPriceId,
     this.manualValidFrom,
+    this.manualValidTo,
     required this.hasFuturePrice,
     this.effectivePrice,
     this.effectiveCurrencyId,
@@ -81,7 +82,7 @@ class ProductVariantPricing {
   final bool isActive, hasFuturePrice;
   final String? quantityOnHand;
   final String priceSource;
-  final String? manualPrice, manualValidFrom, effectivePrice;
+  final String? manualPrice, manualValidFrom, manualValidTo, effectivePrice;
   final int? manualPriceId, effectiveCurrencyId, winningRuleId;
   final String? winningRuleName, lastPurchaseCost, averageCost, profitMargin;
   final String? originalAmount, entrySource;
@@ -93,7 +94,8 @@ class ProductVariantPricing {
     int? originalCurrencyId, String? entrySource, bool? fixedNonBase}) => ProductVariantPricing(
     variantId: variantId, sku: sku ?? this.sku, colorName: colorName, sizeName: sizeName,
     isActive: isActive, quantityOnHand: quantityOnHand,
-    manualValidFrom: manualValidFrom, hasFuturePrice: hasFuturePrice,
+    manualValidFrom: manualValidFrom, manualValidTo: manualValidTo,
+    hasFuturePrice: hasFuturePrice,
     effectivePrice: effectivePrice ?? this.effectivePrice,
     effectiveCurrencyId: effectiveCurrencyId ?? this.effectiveCurrencyId,
     priceSource: priceSource ?? this.priceSource,

@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -156,6 +157,13 @@ void main() {
     );
 
     expect(find.text(SalesUnitsKeys.readOnlyTabNotice.en), findsOneWidget);
+    final quantitySpec = VariantsBarcodeQuantityColumnSets.quantitySpec();
+    expect(quantitySpec.primaryActionControl.enabled, isFalse);
+    expect(
+      quantitySpec.primaryActionControl.disabledReasonKey,
+      SalesUnitsKeys.readOnlyTabNotice,
+    );
+    expect(find.byType(AppMatrixEditor), findsNothing);
     expect(find.text('5'), findsOneWidget);
     expect(find.byType(AppMatrixEditor), findsNothing);
     expect(tester.takeException(), isNull);

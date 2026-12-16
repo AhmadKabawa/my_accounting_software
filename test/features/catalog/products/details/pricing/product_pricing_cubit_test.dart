@@ -442,6 +442,78 @@ void main() {
       await cubit.close();
     });
 
+    test('percentage change targets the requested list and reports its impact', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [
+          _list(2, isDefault: true),
+          _list(3, currencyId: 7, currencyCode: 'EUR'),
+        ],
+      )..rowsByPriceList[3] = [
+          const ProductVariantPricing(
+            variantId: 10, sku: 'SKU10', isActive: true, quantityOnHand: '0',
+            hasFuturePrice: false, effectivePrice: '100', effectiveCurrencyId: 7,
+            priceSource: 'MANUAL',
+          ),
+          const ProductVariantPricing(
+            variantId: 11, sku: 'SKU11', isActive: true, quantityOnHand: '0',
+            hasFuturePrice: false, effectivePrice: '50', effectiveCurrencyId: 7,
+            priceSource: 'RULE',
+          ),
+        ];
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      await cubit.changePricesByPercentage([10, 11], 3, '10');
+      expect(remote.setCalls, hasLength(2));
+      expect(remote.setCalls.map((call) => call.listId), everyElement(3));
+      expect(remote.setCalls.map((call) => call.amount), ['110', '55']);
+      expect(remote.setCalls.map((call) => call.currencyId), everyElement(7));
+      expect(cubit.state.successMessageArgs, {'count': '4', 'list': 'List 3'});
+      await cubit.close();
+    });
+
+    test('copy from list preserves each source price and currency in target list', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [
+          _list(2, isDefault: true),
+          _list(3, currencyId: 7, currencyCode: 'EUR'),
+        ],
+      )..rowsByPriceList[3] = [
+          const ProductVariantPricing(
+            variantId: 10, sku: 'SKU10', isActive: true, quantityOnHand: '0',
+            hasFuturePrice: false, effectivePrice: '89.50', effectiveCurrencyId: 7,
+            priceSource: 'MANUAL',
+          ),
+        ];
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      await cubit.copyPricesFromList(
+        [10],
+        sourcePriceListId: 3,
+        targetPriceListId: 2,
+      );
+      expect(remote.setCalls.single.listId, 2);
+      expect(remote.setCalls.single.amount, '89.50');
+      expect(remote.setCalls.single.currencyId, 7);
+      expect(cubit.state.successMessageArgs, {'count': '2', 'list': 'List 2'});
+      await cubit.close();
+    });
+
+    test('restore-to-rule operation can target a non-selected list', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [_list(2, isDefault: true), _list(3)],
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      await cubit.clearAutomatic([10], priceListId: 3);
+      expect(remote.lastClearIds, [10]);
+      expect(remote.lastListId, 3);
+      expect(cubit.state.successMessageArgs, {'count': '2', 'list': 'List 3'});
+      await cubit.close();
+    });
+
     test('saves matrix prices in grouped calls rather than per variant', () async {
       final remote = _ProductPricingFake(
         [_variant(10), _variant(11), _variant(12), _variant(13)],

@@ -47,3 +47,8 @@
 | No inventory mutation/save action was introduced | ☑ | ☐ |
 
 Matrix remains disabled under D1. The pre-existing quantity matrix component is not an active rendering path in the unified table.
+
+
+## P2/P3 integrated ownership checkpoint
+
+The integrated P23 branch now wires the quantity block to the shared scope-owned `ProductPricingCubitProvider.obtain(scope)` using `BlocProvider.value`. The quantity tab remains read-only, retains draft rows, disables draft quantity cells with the save-first reason, and declares its primary action disabled in the tab spec. Focused widget coverage exists for read-only behavior, permission denial, draft visibility/disabled selection and quantity display. The Tested column remains subject to a successful full CI run on the final PR head.

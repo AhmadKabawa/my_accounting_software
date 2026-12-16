@@ -527,6 +527,7 @@ void main() {
 
     expect(cubit.renameColor('temp:draft-blue', '   '), isNotNull);
     expect(cubit.renameColor('temp:draft-blue', ' red '), isNotNull);
+    expect(cubit.renameColor('temp:draft-blue', ' rEd '), isNotNull);
     expect(cubit.renameColor('temp:draft-blue', 'Azure'), isNull);
     expect(cubit.state.colors.first.name, 'Azure');
     expect(cubit.state.colors.first.tempId, 'draft-blue');

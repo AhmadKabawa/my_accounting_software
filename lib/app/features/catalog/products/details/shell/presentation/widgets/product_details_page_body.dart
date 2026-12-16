@@ -65,6 +65,7 @@ class ProductDetailsPageBody extends StatelessWidget {
     required Widget quantityContent,
     bool variantsDirty = false,
     bool barcodesDirty = false,
+    bool hasUnsavedDrafts = false,
   }) {
     final tabs = SalesUnitsTab.values;
     final activeTab = ProductDetailsSalesTabsMapper.tabFromLocation(selected);
@@ -91,6 +92,14 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.barcode => barcodesDirty,
               _ => false,
             },
+            statusLabel: tab == SalesUnitsTab.price
+                ? SalesUnitsKeys.tabStatusImmediateSaved
+                : hasUnsavedDrafts &&
+                      (tab == SalesUnitsTab.variants ||
+                          tab == SalesUnitsTab.barcode ||
+                          tab == SalesUnitsTab.quantity)
+                    ? SalesUnitsKeys.tabStatusUnsavedDraft
+                    : null,
             label: switch (tab) {
               SalesUnitsTab.summary => SalesUnitsKeys.tabSummary,
               SalesUnitsTab.variants => SalesUnitsKeys.tabVariants,
@@ -182,6 +191,11 @@ class ProductDetailsPageBody extends StatelessWidget {
                   barcodesDirty: scope.registry.dirtyKeys.contains(
                     ProductSectionKey.barcodes,
                   ),
+                  hasUnsavedDrafts: scope
+                          .latestPreviewSlice<VariantsPreviewSlice>()
+                          ?.values
+                          .any((row) => row['id'] == null) ??
+                      false,
                 ),
                 scope: scope,
                 previewColumnBuilder: previewColumnBuilder,

@@ -60,12 +60,10 @@ extension _OverviewContentPart on _OverviewState {
             isDefault: draft['is_default'] == true,
           ),
     ];
-    final selectedList = state.selectedPriceList ?? state.priceLists.firstOrNull;
-    final displayedLists = _showAllLists
+    final selectedListId = query?.priceListId;
+    final displayedLists = selectedListId == null
         ? state.priceLists
-        : selectedList == null
-            ? const <ProductPricingPriceList>[]
-            : [selectedList];
+        : state.priceLists.where((list) => list.id == selectedListId).toList(growable: false);
     final sharedColumnSet = _sharedColumnSet(context, displayedLists);
     final gap = SizedBox(height: context.ui.spacing.sm);
     return Column(
@@ -76,24 +74,6 @@ extension _OverviewContentPart on _OverviewState {
           type: AppTextType.titleMedium,
         ),
         gap,
-        if (_view == 'price' && state.priceLists.length > 1) ...[
-          AppChipSelect<String>(
-            multiple: false,
-            options: [
-              AppChipOption(
-                value: 'selected',
-                label: ProductPricingKeys.selectedListView.tr(context: context),
-              ),
-              AppChipOption(
-                value: 'all',
-                label: ProductPricingKeys.allListsView.tr(context: context),
-              ),
-            ],
-            selected: {_showAllLists ? 'all' : 'selected'},
-            onChanged: (values) => _updateState(() => _showAllLists = values.contains('all')),
-          ),
-          gap,
-        ],
         if (widget.unified) ...[
           AppChipSelect<String>(
             multiple: false,
@@ -155,6 +135,7 @@ extension _OverviewContentPart on _OverviewState {
             rowKeyFor: (row) => row.key,
             controller: widget.tableController!,
             loading: state.loading,
+            onRowTap: (row) => widget.tableController!.viewController.openVariantDetails(row.key.value),
             selectionEnabled: widget.onSelectionChanged != null,
             onSelectionChanged: widget.onSelectionChanged == null
                 ? null
