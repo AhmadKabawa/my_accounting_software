@@ -119,7 +119,7 @@ final class PricingPriceCardsDocument implements PrintableDocument {
     final barcodeValueFontPt = compact ? 5 : 6.5;
     final priceFontPt = compact ? 9 : 12;
     final secondPriceFontPt = compact ? 7 : 9;
-    final pageCss = batch.layout == PriceCardLayout.thermalPage
+    final pageCss = batch.layout != PriceCardLayout.a4Grid
         ? '@page{size:${_width}mm ${_height}mm;margin:${_zeroCss};} .price-card{width:${_width}mm;height:${_height}mm;break-after:page;page-break-after:always;} .price-card:last-child{break-after:auto;page-break-after:auto;}'
         : '@page{size:A4 portrait;margin:${_a4MarginMm}mm;} .card-grid{display:grid;grid-template-columns:repeat(${_a4Columns},${_gridFraction}fr);grid-auto-rows:minmax(${_zeroCss},${_gridFraction}fr);gap:${_a4GapMm}mm;} .price-card{width:auto;height:auto;min-height:${_height}mm;break-inside:avoid;}';
     return HtmlPrintPayload('''<!doctype html>

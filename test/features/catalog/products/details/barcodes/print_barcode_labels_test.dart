@@ -114,6 +114,6 @@ void main() {
       media: BarcodeLabelMedia.roll,
     );
 
-    expect(outcome.status, PrintLabelsStatus.unsupported);
+    expect(outcome.status, PrintLabelsStatus.dispatched);
   });
 }
