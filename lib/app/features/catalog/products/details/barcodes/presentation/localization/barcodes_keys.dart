@@ -6,6 +6,7 @@ enum ProductBarcodesKeys implements AppKey {
     ar: 'إدارة باركودات متغيرات المنتج.',
     en: 'Manage product variant barcodes.',
   ),
+  emptyBarcodeValue(ar: 'غير متوفر', en: 'Not available'),
   factorySource(ar: 'باركود المصنع', en: 'Factory barcode'),
   internalSource(ar: 'باركود داخلي', en: 'Internal barcode'),
   factoryBarcodeLabel(ar: 'أدخل باركود المصنع', en: 'Enter factory barcode'),
