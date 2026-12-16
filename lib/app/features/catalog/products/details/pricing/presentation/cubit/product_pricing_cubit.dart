@@ -674,7 +674,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     for (final result in results) {
       result.fold(
         (failure) => firstFailure ??= failure,
-        (mutation) => updatedCount += mutation.updatedCount,
+        (mutation) => updatedCount += mutation.updatedCount.toInt(),
       );
     }
     await _loadVariants(selectedList.id);
