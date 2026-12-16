@@ -18,6 +18,34 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
 void main() {
+  test('bulk selling-unit assignment updates editable rows and skips protected identities', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 702,
+        sku: 'PROTECTED-702',
+        productColorId: 7,
+        sizeId: 10,
+        unitId: 3,
+        isProtected: true,
+      ),
+    ]);
+    final cubit = fixture.cubit;
+    cubit.selectSizeForNew(20);
+    expect(cubit.addSelectedVariant(), isTrue);
+    final draft = cubit.state.rows.last;
+
+    final result = cubit.setUnitRows({
+      cubit.state.rows.first.key,
+      draft.key,
+    }, 4);
+
+    expect(result.executedCount, 1);
+    expect(result.skippedCount, 1);
+    expect(cubit.state.rows.first.unitId, 3);
+    expect(cubit.state.rows.last.unitId, 4);
+    await fixture.close();
+  });
+
   test('bulk identifier regeneration updates automatic fields and skips protected or fully manual rows', () async {
     final fixture = await _Fixture.create(records: const [
       ProductVariantRecord(
