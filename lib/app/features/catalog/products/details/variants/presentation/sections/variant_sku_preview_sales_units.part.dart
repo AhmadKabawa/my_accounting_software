@@ -65,14 +65,58 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
             color: context.ui.theme.colors.onSurfaceVariant,
           ),
           SizedBox(height: context.ui.spacing.md),
-          // D1: keep the matrix action visible but unavailable.
-          Tooltip(
-            message: SalesUnitsKeys.matrixUnavailable.tr(context: context),
-            child: AppButton(
-              ProductVariantsKeys.generateVariants,
-              onPressed: null,
-              variant: AppButtonVariant.secondary,
-            ),
+          Builder(
+            builder: (context) {
+              final combinationSummary = VariantCombinationCalculator.calculate(
+                colors: state.colors,
+                sizes: state.sizes,
+                rows: state.rows,
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppText.raw(
+                    ProductVariantsKeys.missingCombinationCount.tr(
+                      context: context,
+                      namedArgs: {
+                        'count': combinationSummary.totalToGenerate.toString(),
+                      },
+                    ),
+                    type: AppTextType.bodySmall,
+                    color: context.ui.theme.colors.onSurfaceVariant,
+                  ),
+                  SizedBox(height: context.ui.spacing.xs),
+                  if (canManage && !state.requiresVariantOptionValues)
+                    VariantMatrixPanel(
+                      productId: widget.scope.productId!,
+                      colors: state.colors,
+                      sizes: state.sizes,
+                      rows: state.rows,
+                      modelCode: state.modelCode,
+                      units: state.units,
+                      selectedUnitId: state.selectedUnitId,
+                      enabled: true,
+                      requiresVariantOptionValues: state.requiresVariantOptionValues,
+                      actionLabelKey: ProductVariantsKeys.reviewAndGenerateMissing,
+                      onUnitChanged: widget.cubit.selectUnitForNew,
+                      onSelectionChanged: widget.cubit.syncMatrixSelection,
+                      onPreflightSelection: widget.cubit.preflightAndSyncMatrixSelection,
+                    )
+                  else
+                    Tooltip(
+                      message: (state.requiresVariantOptionValues
+                              ? ProductVariantsKeys.requiredOptionValuesUnsupported
+                              : SalesUnitsKeys.matrixUnavailable)
+                          .tr(context: context),
+                      child: AppButton(
+                        ProductVariantsKeys.reviewAndGenerateMissing,
+                        onPressed: null,
+                        variant: AppButtonVariant.secondary,
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
           _buildVariantTable(context, state, rows, canManage),
         ],
