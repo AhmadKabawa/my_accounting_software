@@ -33,6 +33,24 @@ class _Repository implements ProductBarcodesRepository {
   ) async => const Right({});
 }
 
+class _AvailableBrowserTransport implements PrintTransport {
+  @override
+  PrinterTransportKind get kind => PrinterTransportKind.browser;
+  @override
+  bool get isAvailable => true;
+  @override
+  Future<PrintResult> send(PrintPayload payload) async => const PrintDispatched();
+}
+
+class _UnavailableSerialTransport implements PrintTransport {
+  @override
+  PrinterTransportKind get kind => PrinterTransportKind.serial;
+  @override
+  bool get isAvailable => false;
+  @override
+  Future<PrintResult> send(PrintPayload payload) async => const PrintDispatched();
+}
+
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
@@ -54,7 +72,16 @@ void main() {
     await sl.reset();
     final service = FakePrintService(formats: formats);
     sl.registerSingleton<PrintService>(service);
-    sl.registerSingleton<PrintBarcodeLabels>(PrintBarcodeLabels(service));
+    final core = PrintLabelsUseCase(
+      encoders: const [HtmlLabelEncoder()],
+      transports: [_AvailableBrowserTransport()],
+    );
+    final resolver = PrinterProfileResolver(
+      serialTransport: _UnavailableSerialTransport(),
+    );
+    sl.registerSingleton<PrintBarcodeLabels>(
+      PrintBarcodeLabels(core, resolver),
+    );
   }
 
   tearDown(() async => sl.reset());
