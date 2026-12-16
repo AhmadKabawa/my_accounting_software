@@ -103,19 +103,19 @@ final class PricingPriceCardsPrintAction {
           messageKey: ProductPricingKeys.priceCardsDispatched,
           type: MessageType.success,
         );
-      case PrintLabelsUnsupported(_):
+      case PrintLabelsUnsupported(reason: _):
         MessageViewWidgets.showMessage(
           context,
           messageKey: ProductPricingKeys.priceCardsUnsupported,
           type: MessageType.warning,
         );
-      case PrintLabelsFailed(_, _):
+      case PrintLabelsFailed(error: _, kind: _):
         MessageViewWidgets.showMessage(
           context,
           messageKey: ProductPricingKeys.priceCardsFailed,
           type: MessageType.error,
         );
-      case PrintLabelsInvalid(_):
+      case PrintLabelsInvalid(issue: _):
         MessageViewWidgets.showMessage(
           context,
           messageKey: ProductPricingKeys.priceCardsFailed,

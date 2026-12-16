@@ -115,9 +115,9 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
             searchable: true,
           ),
           SizedBox(height: context.ui.spacing.md),
-          AppText.raw(BarcodePrintKeys.outputMedia),
+          AppText.raw(BarcodePrintKeys.outputMedia.tr(context: context)),
           AppChipSelect<BarcodeLabelMedia>(
-            options: const [
+            options: [
               AppChipOption(value: BarcodeLabelMedia.label, label: BarcodePrintKeys.mediaLabel.tr(context: context)),
               AppChipOption(value: BarcodeLabelMedia.a4, label: BarcodePrintKeys.mediaA4.tr(context: context)),
               AppChipOption(value: BarcodeLabelMedia.roll, label: BarcodePrintKeys.mediaRoll.tr(context: context)),

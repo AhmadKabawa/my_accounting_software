@@ -79,16 +79,16 @@ final class PrintBarcodeLabels {
     );
     final status = switch (outcome) {
       PrintLabelsDispatched() => BarcodePrintStatus.dispatched,
-      PrintLabelsUnsupported(_) => BarcodePrintStatus.unsupported,
-      PrintLabelsFailed(_, _) => BarcodePrintStatus.failed,
-      PrintLabelsInvalid(LabelBatchIssue.invalidCopies || LabelBatchIssue.overTotal) => BarcodePrintStatus.outOfLimits,
-      PrintLabelsInvalid(_) => BarcodePrintStatus.nothingPrintable,
+      PrintLabelsUnsupported(reason: _) => BarcodePrintStatus.unsupported,
+      PrintLabelsFailed(error: _, kind: _) => BarcodePrintStatus.failed,
+      PrintLabelsInvalid(issue: LabelBatchIssue.invalidCopies || LabelBatchIssue.overTotal) => BarcodePrintStatus.outOfLimits,
+      PrintLabelsInvalid(issue: _) => BarcodePrintStatus.nothingPrintable,
     };
     final result = switch (outcome) {
       PrintLabelsDispatched() => const PrintDispatched(),
-      PrintLabelsUnsupported(final reason) => PrintUnsupported(reason.name),
-      PrintLabelsFailed(final error, _) => PrintFailed(error),
-      PrintLabelsInvalid(final issue) => PrintUnsupported(issue.name),
+      PrintLabelsUnsupported(reason: final reason) => PrintUnsupported(reason.name),
+      PrintLabelsFailed(error: final error, kind: _) => PrintFailed(error),
+      PrintLabelsInvalid(issue: final issue) => PrintUnsupported(issue.name),
     };
     return BarcodePrintOutcome(
       status: status,
