@@ -42,6 +42,13 @@ void main() {
         sizeId: 22,
         sizeName: 'M',
       ),
+      ProductBarcodeVariant(
+        id: -1,
+        tempId: 'draft-red-m',
+        sku: 'MODEL-DRAFT-RED-M',
+        colorName: 'Red',
+        sizeName: 'M',
+      ),
     ];
     section.entries = const [
       ProductBarcodeEntry(
@@ -120,6 +127,7 @@ void main() {
     expect(find.byType(BarcodeVariantCard), findsNothing);
     expect(find.textContaining('Factory barcode: 1234567890128'), findsOneWidget);
     expect(find.textContaining('Internal barcode: INTERNAL-128'), findsOneWidget);
+    expect(find.textContaining('MODEL-DRAFT-RED-M'), findsOneWidget);
     await tester.pump();
     expect(scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.barcode), isTrue);
     scope.salesUnitsPrimaryActions[SalesUnitsTab.barcode]!();
