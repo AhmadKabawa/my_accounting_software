@@ -138,7 +138,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
                   SizedBox(height: context.ui.spacing.xs),
                 ],
                 AppText(
-                  ProductVariantsKeys.selectedColorKeys,
+                  ProductVariantsKeys.selectedColors,
                   type: AppTextType.labelMedium,
                 ),
                 SizedBox(height: context.ui.spacing.xs),
