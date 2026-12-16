@@ -77,6 +77,13 @@ void main() {
       productPricing: repository,
       marketCostPricing: repository,
     );
+    final viewController = SalesUnitsViewController();
+    final tableController = SalesUnitsTableController(
+      viewController: viewController,
+    );
+    addTearDown(cubit.close);
+    addTearDown(tableController.dispose);
+    addTearDown(viewController.dispose);
     final state = ProductPricingState(
       loading: false,
       priceLists: const [list, secondList],
@@ -99,6 +106,7 @@ void main() {
               canManage: false,
               canViewCosts: canViewCosts,
               showLocalFilters: false,
+              tableController: tableController,
               salesUnitsQuery: query,
             ),
           ),
@@ -106,7 +114,6 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    addTearDown(cubit.close);
   }
 
   testWidgets('main price table includes cost columns for cost viewers', (tester) async {
