@@ -68,14 +68,19 @@ class BarcodeBulkActionBar extends StatelessWidget {
         onRun: () async {
           var executed = 0;
           var skipped = selectedKeys.length - selectedIds.length;
+          final processedVariantIds = <int>{};
           for (final entry in List<ProductBarcodeEntry>.of(section.entries)) {
             if (!selectedIds.contains(entry.variantId) || !entry.isActive) continue;
+            processedVariantIds.add(entry.variantId);
             if (section.deactivate(entry.id, entry.tempId)) {
               executed++;
             } else {
               skipped++;
             }
           }
+          // A selected saved variant without an active barcode is not a
+          // successful no-op: report it as skipped so the summary is honest.
+          skipped += selectedIds.difference(processedVariantIds).length;
           final reasons = [
             if (selectedKeys.length > selectedIds.length)
               '${selectedKeys.length - selectedIds.length} ${SalesUnitsKeys.bulkSkipDraftRequiresSave.tr(context: context)}',
