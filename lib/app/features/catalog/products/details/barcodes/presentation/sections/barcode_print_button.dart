@@ -75,7 +75,7 @@ class BarcodePrintButton extends StatelessWidget {
 
     final skippedCount = outcome.skipped.length;
     switch (outcome.status) {
-      case PrintLabelsStatus.dispatched:
+      case BarcodePrintStatus.dispatched:
         MessageViewWidgets.showMessage(
           context,
           messageKey: skippedCount == 0
@@ -86,13 +86,13 @@ class BarcodePrintButton extends StatelessWidget {
               : {'count': skippedCount.toString()},
           type: skippedCount == 0 ? MessageType.success : MessageType.warning,
         );
-      case PrintLabelsStatus.unsupported:
+      case BarcodePrintStatus.unsupported:
         MessageViewWidgets.showMessage(
           context,
           messageKey: BarcodePrintKeys.unsupported,
           type: MessageType.warning,
         );
-      case PrintLabelsStatus.failed:
+      case BarcodePrintStatus.failed:
         MessageViewWidgets.showMessage(
           context,
           messageKey: skippedCount == 0
@@ -103,7 +103,7 @@ class BarcodePrintButton extends StatelessWidget {
               : {'count': skippedCount.toString()},
           type: MessageType.error,
         );
-      case PrintLabelsStatus.outOfLimits:
+      case BarcodePrintStatus.outOfLimits:
         MessageViewWidgets.showMessage(
           context,
           messageKey: BarcodePrintKeys.overLimit,
@@ -113,7 +113,7 @@ class BarcodePrintButton extends StatelessWidget {
           },
           type: MessageType.error,
         );
-      case PrintLabelsStatus.nothingPrintable:
+      case BarcodePrintStatus.nothingPrintable:
         MessageViewWidgets.showMessage(
           context,
           messageKey: skippedCount == 0

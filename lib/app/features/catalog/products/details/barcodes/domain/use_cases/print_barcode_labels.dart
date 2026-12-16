@@ -4,7 +4,7 @@ import '../labels/barcode_label.dart';
 import '../labels/barcode_label_limits.dart';
 import '../labels/barcode_label_spec.dart';
 
-enum PrintLabelsStatus {
+enum BarcodePrintStatus {
   dispatched,
   unsupported,
   failed,
@@ -12,14 +12,14 @@ enum PrintLabelsStatus {
   nothingPrintable,
 }
 
-final class PrintLabelsOutcome {
-  const PrintLabelsOutcome({
+final class BarcodePrintOutcome {
+  const BarcodePrintOutcome({
     required this.status,
     required this.result,
     required this.skipped,
   });
 
-  final PrintLabelsStatus status;
+  final BarcodePrintStatus status;
   final PrintResult result;
   final List<BarcodeLabel> skipped;
 }
@@ -31,7 +31,7 @@ final class PrintBarcodeLabels {
   final PrintLabelsUseCase _print;
   final PrinterProfileResolver _profiles;
 
-  Future<PrintLabelsOutcome> call({
+  Future<BarcodePrintOutcome> call({
     required List<BarcodeLabel> labels,
     required int copies,
     required BarcodeLabelMedia media,
@@ -40,8 +40,8 @@ final class PrintBarcodeLabels {
     if (copies < 1 ||
         copies > LabelLimits.maxCopies ||
         labels.length * copies > LabelLimits.maxTotal) {
-      return const PrintLabelsOutcome(
-        status: PrintLabelsStatus.outOfLimits,
+      return const BarcodePrintOutcome(
+        status: BarcodePrintStatus.outOfLimits,
         result: PrintUnsupported('Requested label count is outside limits.'),
         skipped: [],
       );
@@ -58,8 +58,8 @@ final class PrintBarcodeLabels {
       }
     }
     if (specs.isEmpty) {
-      return PrintLabelsOutcome(
-        status: PrintLabelsStatus.nothingPrintable,
+      return BarcodePrintOutcome(
+        status: BarcodePrintStatus.nothingPrintable,
         result: const PrintUnsupported('No selected barcode can be encoded.'),
         skipped: List.unmodifiable(skipped),
       );
@@ -78,11 +78,11 @@ final class PrintBarcodeLabels {
       profile: profile,
     );
     final status = switch (outcome) {
-      PrintLabelsDispatched() => PrintLabelsStatus.dispatched,
-      PrintLabelsUnsupported(_) => PrintLabelsStatus.unsupported,
-      PrintLabelsFailed(_, _) => PrintLabelsStatus.failed,
-      PrintLabelsInvalid(LabelBatchIssue.invalidCopies || LabelBatchIssue.overTotal) => PrintLabelsStatus.outOfLimits,
-      PrintLabelsInvalid(_) => PrintLabelsStatus.nothingPrintable,
+      PrintLabelsDispatched() => BarcodePrintStatus.dispatched,
+      PrintLabelsUnsupported(_) => BarcodePrintStatus.unsupported,
+      PrintLabelsFailed(_, _) => BarcodePrintStatus.failed,
+      PrintLabelsInvalid(LabelBatchIssue.invalidCopies || LabelBatchIssue.overTotal) => BarcodePrintStatus.outOfLimits,
+      PrintLabelsInvalid(_) => BarcodePrintStatus.nothingPrintable,
     };
     final result = switch (outcome) {
       PrintLabelsDispatched() => const PrintDispatched(),
@@ -90,7 +90,7 @@ final class PrintBarcodeLabels {
       PrintLabelsFailed(final error, _) => PrintFailed(error),
       PrintLabelsInvalid(final issue) => PrintUnsupported(issue.name),
     };
-    return PrintLabelsOutcome(
+    return BarcodePrintOutcome(
       status: status,
       result: result,
       skipped: List.unmodifiable(skipped),
