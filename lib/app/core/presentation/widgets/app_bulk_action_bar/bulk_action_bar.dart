@@ -18,12 +18,16 @@ class BulkAction {
     required this.onRun,
     this.destructive = false,
     this.confirm,
+    this.enabled = true,
+    this.disabledReasonKey,
   });
 
   final AppKey labelKey;
   final AppIconData icon;
   final Permission permission;
   final bool destructive;
+  final bool enabled;
+  final AppKey? disabledReasonKey;
   final Future<void> Function() onRun;
   final Future<bool> Function(BuildContext context, int selectedCount)? confirm;
 }
@@ -69,6 +73,36 @@ class _BulkActionBarState extends State<BulkActionBar> {
     } finally {
       if (mounted) setState(() => _running = false);
     }
+  }
+
+  Widget _buildAction(BuildContext context, BulkAction action, bool compact) {
+    final disabled = _running || widget.selectedCount == 0 || !action.enabled;
+    if (compact) {
+      return AppIconButton(
+        action.icon,
+        tooltipKey: !action.enabled
+            ? action.disabledReasonKey ?? action.labelKey
+            : action.labelKey,
+        size: AppButtonSize.small,
+        variant: action.destructive
+            ? AppButtonVariant.danger
+            : AppButtonVariant.outlined,
+        onPressed: disabled ? null : () => _run(action),
+      );
+    }
+    final button = AppButton(
+      action.labelKey,
+      icon: action.icon,
+      size: AppButtonSize.medium,
+      variant: action.destructive
+          ? AppButtonVariant.danger
+          : AppButtonVariant.outlined,
+      onPressed: disabled ? null : () => _run(action),
+    );
+    final reason = action.enabled ? null : action.disabledReasonKey;
+    return reason == null
+        ? button
+        : Tooltip(message: reason.tr(context: context), child: button);
   }
 
   @override
@@ -127,29 +161,7 @@ class _BulkActionBarState extends State<BulkActionBar> {
               for (final action in widget.actions)
                 PermissionGate(
                   permission: action.permission,
-                  child: compact
-                      ? AppIconButton(
-                          action.icon,
-                          tooltipKey: action.labelKey,
-                          size: AppButtonSize.small,
-                          variant: action.destructive
-                              ? AppButtonVariant.danger
-                              : AppButtonVariant.outlined,
-                          onPressed: _running || widget.selectedCount == 0
-                              ? null
-                              : () => _run(action),
-                        )
-                      : AppButton(
-                          action.labelKey,
-                          icon: action.icon,
-                          size: AppButtonSize.medium,
-                          variant: action.destructive
-                              ? AppButtonVariant.danger
-                              : AppButtonVariant.outlined,
-                          onPressed: _running || widget.selectedCount == 0
-                              ? null
-                              : () => _run(action),
-                        ),
+                  child: _buildAction(context, action, compact),
                 ),
               if (compact)
                 AppIconButton(

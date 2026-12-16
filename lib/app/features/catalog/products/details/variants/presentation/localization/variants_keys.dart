@@ -95,6 +95,7 @@ enum ProductVariantsKeys implements AppKey {
   renameColorConfirmTitle(ar: 'تأكيد تغيير اسم اللون', en: 'Confirm color rename'),
   renameColorConfirmMessage(ar: 'سيؤثر تغيير اسم اللون على العرض والطباعة لـ {count} متغير في هذا المنتج. لا يتغير SKU ولا الباركود ولا الأسعار.', en: 'Renaming this color affects display and print for {count} variants in this product. SKU, barcodes and prices will not change.'),
   bulkRenameColor(ar: 'تغيير اسم اللون للمحدد', en: 'Rename selected color'),
+  bulkRenameColorMixed(ar: 'حدّد متغيرات بلون واحد فقط لتغيير اسم اللون.', en: 'Select variants with one shared color to rename the color.'),
   renameColorConfirmAction(ar: 'تأكيد تغيير الاسم', en: 'Confirm rename'),
   savedColorRenameNote(ar: 'تغيير الاسم يؤثر على العرض والطباعة فقط، ولا يغيّر SKU أو الباركود أو الأسعار.', en: 'Renaming affects display and print only; SKU, barcodes and prices stay unchanged.'),
   generatedSku(ar: 'مولّد تلقائياً', en: 'Generated'),

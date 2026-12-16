@@ -10,13 +10,18 @@ extension _VariantsContentSalesUnitsBulkActions on _VariantsContentState {
   }) {
     return [
 
-              if (selectedColorKeys.length == 1)
+              if (selectedColorKeys.isNotEmpty)
                 BulkAction(
                   labelKey: ProductVariantsKeys.bulkRenameColor,
+                  enabled: selectedColorKeys.length == 1 && selectedColorKeys.single != null,
+                  disabledReasonKey: selectedColorKeys.length == 1 && selectedColorKeys.single != null
+                      ? null
+                      : ProductVariantsKeys.bulkRenameColorMixed,
                   icon: AppIcons.colors,
                   permission: const Permission('catalog.manage'),
                   onRun: () async {
-                    final colorKey = selectedColorKeys.single!;
+                    final colorKey = selectedColorKeys.single;
+                    if (colorKey == null) return;
                     final colorMatches =
                         state.colors.where((item) => item.key == colorKey);
                     if (colorMatches.isEmpty) return;
