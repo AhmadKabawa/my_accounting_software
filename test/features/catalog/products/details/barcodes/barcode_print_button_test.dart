@@ -43,14 +43,6 @@ class _AvailableBrowserTransport implements PrintTransport {
   Future<PrintResult> send(PrintPayload payload) async => const PrintDispatched();
 }
 
-class _UnavailableSerialTransport implements PrintTransport {
-  @override
-  PrinterTransportKind get kind => PrinterTransportKind.serial;
-  @override
-  bool get isAvailable => false;
-  @override
-  Future<PrintResult> send(PrintPayload payload) async => const PrintDispatched();
-}
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
@@ -77,7 +69,7 @@ void main() {
     );
     sl.registerSingleton<PrintLabelsUseCase>(core);
     final resolver = PrinterProfileResolver(
-      serialTransport: _UnavailableSerialTransport(),
+      serialTransport: const SerialPrintTransport(),
     );
     sl.registerSingleton<PrintBarcodeLabels>(
       PrintBarcodeLabels(sl<PrintLabelsUseCase>(), resolver),

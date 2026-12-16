@@ -91,7 +91,7 @@ final class PricingPriceCardsPrintAction {
     final result = await sl<PrintLabelsUseCase>()(
       batch: LabelBatch(
         labels: labels,
-        copies: batch.layout == PriceCardLayout.a4Grid ? batch.copies : batch.copies,
+        copies: batch.copies,
       ),
       profile: profile,
     );
@@ -103,19 +103,19 @@ final class PricingPriceCardsPrintAction {
           messageKey: ProductPricingKeys.priceCardsDispatched,
           type: MessageType.success,
         );
-      case PrintLabelsUnsupported():
+      case PrintLabelsUnsupported(_):
         MessageViewWidgets.showMessage(
           context,
           messageKey: ProductPricingKeys.priceCardsUnsupported,
           type: MessageType.warning,
         );
-      case PrintLabelsFailed():
+      case PrintLabelsFailed(_, _):
         MessageViewWidgets.showMessage(
           context,
           messageKey: ProductPricingKeys.priceCardsFailed,
           type: MessageType.error,
         );
-      case PrintLabelsInvalid():
+      case PrintLabelsInvalid(_):
         MessageViewWidgets.showMessage(
           context,
           messageKey: ProductPricingKeys.priceCardsFailed,

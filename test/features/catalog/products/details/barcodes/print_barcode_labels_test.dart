@@ -19,15 +19,6 @@ class _Transport implements PrintTransport {
   }
 }
 
-class _SerialUnavailable implements PrintTransport {
-  const _SerialUnavailable();
-  @override
-  PrinterTransportKind get kind => PrinterTransportKind.serial;
-  @override
-  bool get isAvailable => false;
-  @override
-  Future<PrintResult> send(PrintPayload payload) async => const PrintDispatched();
-}
 
 void main() {
   const validLabel = BarcodeLabel(
@@ -41,7 +32,7 @@ void main() {
       encoders: const [HtmlLabelEncoder()],
       transports: [transport],
     ),
-    const PrinterProfileResolver(serialTransport: _SerialUnavailable()),
+    const PrinterProfileResolver(serialTransport: SerialPrintTransport()),
   );
 
   test('converts labels to shared LabelSpec and dispatches once', () async {
