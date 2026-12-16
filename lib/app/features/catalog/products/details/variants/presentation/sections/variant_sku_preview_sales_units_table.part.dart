@@ -70,6 +70,24 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
             onClear: () => controller?.clearSelection(),
             actions: [
               BulkAction(
+                labelKey: SalesUnitsKeys.bulkRegenerateIdentifiers,
+                icon: AppIcons.star,
+                permission: const Permission('catalog.manage'),
+                confirm: (dialogContext, count) => showConfirmDialog(
+                  dialogContext,
+                  titleKey: SalesUnitsKeys.confirmBulkRegenerateIdentifiersTitle,
+                  messageKey: SalesUnitsKeys.confirmBulkRegenerateIdentifiersMessage,
+                  messageArgs: {'count': count.toString()},
+                  severity: ConfirmDialogSeverity.warning,
+                  impactKeys: [SalesUnitsKeys.confirmBulkRegenerateIdentifiersImpact],
+                ),
+                onRun: () async {
+                  showBulkResult(
+                    widget.cubit.regenerateAutomaticIdentifiers(selectedKeys),
+                  );
+                },
+              ),
+              BulkAction(
                 labelKey: SalesUnitsKeys.bulkActivate,
                 icon: AppIcons.restore,
                 permission: const Permission('catalog.manage'),
