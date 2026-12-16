@@ -46,3 +46,16 @@
 | Cost column is included only when canViewCosts is true | ☑ (column contract) | ☐ |
 | Actual price body migrated to SalesUnitsTable with draft rows and save-first disabled cells | ☑ | ☐ |
 | Price primary action wired into the shared toolbar slot | ☑ | ☐ |
+
+## P1 / D9 implementation checkpoint
+
+| Verified checkpoint | Implemented | Tested |
+|---|:---:|:---:|
+| Price body uses the shared `SalesUnitsTable` adapter with saved and preview-draft rows | ☑ | ☐ |
+| Fixed identity column and shared table controller are used | ☑ | ☑ (foundation/controller tests; adapter widget test pending) |
+| One column per displayed price list; cost/average/last-purchase/margin columns are permission-gated | ☑ | ☐ |
+| Draft price cells are disabled with the save-first reason | ☑ | ☐ |
+| Price primary action is wired to the existing price edit dialog and only accepts saved selected variants | ☑ | ☐ |
+| Search/filter/selection state is sourced from the shared controller; independent scroll state is retained | ☑ | ☑ (controller tests; end-to-end tab widget test pending) |
+
+Existing price-row actions, price-card printing, currency behavior, immediate-save semantics and legacy validation remain separate parity items; do not mark them tested from the table adapter alone. Matrix remains disabled under D1.
