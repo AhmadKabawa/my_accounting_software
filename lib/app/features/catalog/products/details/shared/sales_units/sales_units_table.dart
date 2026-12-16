@@ -47,7 +47,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
             sortKey: column.sortKey,
             priority: column.id == 'identity'
                 ? DataTableColumnPriority.primary
-                : DataTableColumnPriority.secondary,
+                : column.priority,
             flex: column.width.round().clamp(1, 12).toInt(),
             cellBuilder: (context, row) => column.buildCell(
               context,
