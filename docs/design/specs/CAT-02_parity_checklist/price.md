@@ -59,3 +59,17 @@
 | Search/filter/selection state is sourced from the shared controller; independent scroll state is retained | ☑ | ☑ (controller tests; end-to-end tab widget test pending) |
 
 Existing price-row actions, price-card printing, currency behavior, immediate-save semantics and legacy validation remain separate parity items; do not mark them tested from the table adapter alone. Matrix remains disabled under D1.
+
+
+## P3 implementation checkpoint
+
+| P3 item | Implemented | Tested |
+|---|:---:|:---:|
+| Price-list scope is read from the shared SalesUnitsViewController query | ☑ | ☐ |
+| All/selected list scope controls are presented once in the price header | ☑ | ☐ |
+| Price overview columns derive displayed lists from the shared query | ☑ | ☐ |
+| Product-applicable pricing rules are the default rules filter | ☑ | ☐ |
+| Rules filter uses AppChipSelect instead of two independent buttons | ☑ | ☐ |
+| Matrix controls remain visible, disabled and explain D1 in a tooltip | ☑ | ☐ |
+
+The P3 branch has not yet implemented or tested the remaining row/bulk pricing actions, selected-list currency/validity/future-price columns, draft-save action and tab indicator, full rule selection/editor workflow, shared price/quantity Cubit lifecycle, or the requested P3 regression tests. Do not mark the corresponding parity rows complete until implementation and focused tests are both present.
