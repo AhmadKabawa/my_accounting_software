@@ -45,6 +45,7 @@ class ProductPricingState extends Equatable {
     this.selectedVariantIds = const {},
     this.failure,
     this.successMessage,
+    this.successMessageArgs,
     this.currencyDecimalPlaces,
     this.currencyRoundingMethod,
     this.currencyRoundingIncrement,
@@ -83,6 +84,7 @@ class ProductPricingState extends Equatable {
   final Set<int> selectedVariantIds;
   final Failure? failure;
   final ProductPricingSuccess? successMessage;
+  final Map<String, String>? successMessageArgs;
   final int? currencyDecimalPlaces;
   final String? currencyRoundingMethod;
   final String? currencyRoundingIncrement;
@@ -117,7 +119,7 @@ class ProductPricingState extends Equatable {
     bool? pricingDetailUnavailable,
     Set<int>? selectedVariantIds,
     Failure? failure, bool clearFailure = false,
-    ProductPricingSuccess? successMessage, bool clearSuccess = false, int? currencyDecimalPlaces,
+    ProductPricingSuccess? successMessage, Map<String, String>? successMessageArgs, bool clearSuccess = false, int? currencyDecimalPlaces,
     ProductRuleOutcome? ruleOutcome, bool clearRuleOutcome = false,
     String? currencyRoundingMethod, String? currencyRoundingIncrement,
     ProductPricingCurrency? baseCurrency, bool clearBaseCurrency = false,
@@ -155,6 +157,7 @@ class ProductPricingState extends Equatable {
     selectedVariantIds: selectedVariantIds ?? this.selectedVariantIds,
     failure: clearFailure ? null : failure ?? this.failure,
     successMessage: clearSuccess ? null : successMessage ?? this.successMessage,
+    successMessageArgs: clearSuccess ? null : successMessageArgs ?? this.successMessageArgs,
     currencyDecimalPlaces: clearCurrencyMetadata ? null : currencyDecimalPlaces ?? this.currencyDecimalPlaces,
     currencyRoundingMethod: clearCurrencyMetadata ? null : currencyRoundingMethod ?? this.currencyRoundingMethod,
     currencyRoundingIncrement: clearCurrencyMetadata ? null : currencyRoundingIncrement ?? this.currencyRoundingIncrement,
@@ -170,7 +173,7 @@ class ProductPricingState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [loading, saving, productName, productNameLoading, productNameFailure, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, priceAlerts, ruleAssignments, ruleAssignmentsUnavailable, priceAlertsUnavailable, rulePricingUnavailable, applicableRulesUnavailable, pricingDetailUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId, approvedExchangeRates];
+  List<Object?> get props => [loading, saving, productName, productNameLoading, productNameFailure, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, priceAlerts, ruleAssignments, ruleAssignmentsUnavailable, priceAlertsUnavailable, rulePricingUnavailable, applicableRulesUnavailable, pricingDetailUnavailable, selectedVariantIds, failure, successMessage, successMessageArgs, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId, approvedExchangeRates];
 }
 
 class ProductPricingCubit extends Cubit<ProductPricingState> {
@@ -568,8 +571,16 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     if (isClosed) return;
     await result.fold<Future<void>>(
       (failure) async => emit(state.copyWith(saving: false, failure: failure)),
-      (_) async {
-        emit(state.copyWith(saving: false, successMessage: ProductPricingSuccess.pricesSaved, selectedVariantIds: const {}));
+      (mutation) async {
+        emit(state.copyWith(
+          saving: false,
+          successMessage: ProductPricingSuccess.pricesSaved,
+          successMessageArgs: {
+            'count': mutation.updatedCount.toString(),
+            'list': targetList.name,
+          },
+          selectedVariantIds: const {},
+        ));
         await _loadVariants(selectedList.id);
       },
     );
@@ -613,17 +624,26 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     ));
   }
 
-  Future<void> clearAutomatic(List<int> ids) async {
-    final list = state.selectedPriceList;
-    if (list == null || state.saving || ids.isEmpty) return;
+  Future<void> clearAutomatic(List<int> ids, {int? priceListId}) async {
+    final selectedList = state.selectedPriceList;
+    final targetList = state.priceLists.where((item) => item.id == (priceListId ?? selectedList?.id)).firstOrNull;
+    if (selectedList == null || targetList == null || state.saving || ids.isEmpty) return;
     emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
-    final result = await _productPricing.clearVariantsPrice(ids, list.id);
+    final result = await _productPricing.clearVariantsPrice(ids, targetList.id);
     if (isClosed) return;
     await result.fold<Future<void>>(
       (failure) async => emit(state.copyWith(saving: false, failure: failure)),
-      (_) async {
-        emit(state.copyWith(saving: false, successMessage: ProductPricingSuccess.automaticRestored, selectedVariantIds: const {}));
-        await _loadVariants(list.id);
+      (mutation) async {
+        emit(state.copyWith(
+          saving: false,
+          successMessage: ProductPricingSuccess.automaticRestored,
+          successMessageArgs: {
+            'count': mutation.updatedCount.toString(),
+            'list': targetList.name,
+          },
+          selectedVariantIds: const {},
+        ));
+        await _loadVariants(selectedList.id);
       },
     );
   }
