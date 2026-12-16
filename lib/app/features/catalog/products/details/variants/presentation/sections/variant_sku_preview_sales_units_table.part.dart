@@ -1,5 +1,9 @@
 part of 'variant_sku_preview.dart';
 
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/local_lookup_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+
 extension _VariantsContentSalesUnitsTable on _VariantsContentState {
   Widget _buildVariantTable(
     BuildContext context,
@@ -99,6 +103,118 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                           enabled: true,
                           onChanged: (value) => setDialogState(
                             () => selectedUnitId = value,
+                          ),
+                        ),
+                      ),
+                    ),
+                    sheetOnTablet: true,
+                  );
+                },
+              ),
+              BulkAction(
+                labelKey: SalesUnitsKeys.bulkSetColor,
+                icon: AppIcons.palette,
+                permission: const Permission('catalog.manage'),
+                onRun: () async {
+                  final colors = widget.cubit.state.colors
+                      .where((color) => color.id != null)
+                      .toList(growable: false);
+                  if (colors.isEmpty) return;
+                  var selectedColorId = colors.first.id;
+                  await showAppFormDialog<void>(
+                    context,
+                    (dialogContext) => StatefulBuilder(
+                      builder: (context, setDialogState) => AppFormDialog(
+                        titleKey: SalesUnitsKeys.bulkSetColorTitle,
+                        subtitleKey: SalesUnitsKeys.bulkSetColorDescription,
+                        saveLabelKey: SalesUnitsKeys.bulkSetColor,
+                        isEditing: false,
+                        dirty: selectedColorId != null,
+                        requireDirtyToSave: false,
+                        saveEnabled: selectedColorId != null,
+                        onSave: () async {
+                          final colorId = selectedColorId;
+                          if (colorId == null) return;
+                          showBulkResult(
+                            widget.cubit.setColorRows(
+                              selectedKeys,
+                              'id:$colorId',
+                            ),
+                          );
+                          Navigator.of(dialogContext).pop();
+                        },
+                        child: LocalLookupPickerField(
+                          spec: LookupFieldSpecs.color,
+                          items: [
+                            for (final color in colors)
+                              CatalogLookup(
+                                id: color.id!,
+                                name: color.name,
+                              ),
+                          ],
+                          value: selectedColorId == null
+                              ? const []
+                              : [selectedColorId!],
+                          readOnly: false,
+                          onChanged: (values) => setDialogState(
+                            () => selectedColorId =
+                                values.isEmpty ? null : values.first,
+                          ),
+                        ),
+                      ),
+                    ),
+                    sheetOnTablet: true,
+                  );
+                },
+              ),
+              BulkAction(
+                labelKey: SalesUnitsKeys.bulkSetSize,
+                icon: AppIcons.ruler,
+                permission: const Permission('catalog.manage'),
+                onRun: () async {
+                  final sizes = widget.cubit.state.sizes;
+                  if (sizes.isEmpty) return;
+                  var selectedSizeId = sizes.first.id;
+                  await showAppFormDialog<void>(
+                    context,
+                    (dialogContext) => StatefulBuilder(
+                      builder: (context, setDialogState) => AppFormDialog(
+                        titleKey: SalesUnitsKeys.bulkSetSizeTitle,
+                        subtitleKey: SalesUnitsKeys.bulkSetSizeDescription,
+                        saveLabelKey: SalesUnitsKeys.bulkSetSize,
+                        isEditing: false,
+                        dirty: selectedSizeId != null,
+                        requireDirtyToSave: false,
+                        saveEnabled: selectedSizeId != null,
+                        onSave: () async {
+                          final sizeId = selectedSizeId;
+                          if (sizeId == null) return;
+                          showBulkResult(
+                            widget.cubit.setSizeRows(selectedKeys, sizeId),
+                          );
+                          Navigator.of(dialogContext).pop();
+                        },
+                        child: LocalLookupPickerField(
+                          spec: LookupFieldSpecs.size.copyWith(
+                            selectionMode: LookupFieldSelectionMode.single,
+                            clearable: false,
+                          ),
+                          items: [
+                            for (final size in sizes)
+                              CatalogLookup(
+                                id: size.id,
+                                name: size.name,
+                                code: size.code,
+                              ),
+                          ],
+                          value: [selectedSizeId],
+                          readOnly: false,
+                          onChanged: (values) => setDialogState(
+                            () {
+                              if (values.isNotEmpty) {
+                                selectedSizeId = values.first;
+                              }
+                            },
                           ),
                         ),
                       ),
