@@ -86,13 +86,12 @@ class BarcodeVariantsListContent extends StatelessWidget {
     final owner = scope;
     if (owner == null) return;
     final variant = row.data as ProductBarcodeVariant;
-    owner.salesUnitsViewController?.openVariantDetails(row.key.value);
+    owner.salesUnitsViewController?.closeVariantDetails();
     owner.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
-    owner.desktopSidePanel.value = (panelContext) => AppDetailsPanel(
+    owner.desktopSidePanel.value = (_) => AppDetailsPanel(
       titleKey: ProductBarcodesKeys.manageUnitBarcodes,
       closeLabelKey: SalesUnitsKeys.closeDetails,
       onClose: () {
-        owner.salesUnitsViewController?.closeVariantDetails();
         owner.desktopSidePanel.value = null;
       },
       child: SingleChildScrollView(child: _editor(variant)),
@@ -151,7 +150,7 @@ class BarcodeVariantsListContent extends StatelessWidget {
                       context: context,
                       namedArgs: {'count': count.toString()},
                     ),
-                    type: AppTextType.labelSmall,
+                    type: AppTextType.bodySmall,
                   ),
                 ],
               );
