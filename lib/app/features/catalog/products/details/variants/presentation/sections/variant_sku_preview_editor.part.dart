@@ -1,5 +1,7 @@
 part of 'variant_sku_preview.dart';
 
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
+
 extension _VariantsContentEditor on _VariantsContentState {
   Widget _rowEditorContent(String rowKey, bool canManage) =>
       BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
@@ -29,6 +31,7 @@ extension _VariantsContentEditor on _VariantsContentState {
     final snapshot = List<VariantDraft>.unmodifiable(widget.cubit.state.rows);
     widget.scope.salesUnitsViewController?.openVariantDetails(rowKey);
     if (context.ui.screen.isDesktop) {
+      widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
       widget.scope.desktopSidePanel.value = (panelContext) => AppDetailsPanel(
         titleKey: ProductVariantsKeys.editVariant,
         closeLabelKey: ProductVariantsKeys.closeEditor,
