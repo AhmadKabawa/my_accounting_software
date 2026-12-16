@@ -1,0 +1,77 @@
+import 'dart:typed_data';
+
+import 'package:flutter_libserialport/flutter_libserialport.dart';
+
+import '../../print_payload.dart';
+import '../../print_result.dart';
+import '../print_transport_failure.dart';
+
+const _portName = String.fromEnvironment('PRINT_SERIAL_PORT');
+const _baudRate = int.fromEnvironment('PRINT_SERIAL_BAUD', defaultValue: 9600);
+
+bool get isAvailable => _portName.trim().isNotEmpty;
+
+/// Writes one binary job using 8N1 with flow control disabled.
+Future<PrintResult> send(PrintPayload payload) async {
+  if (payload is! BytesPrintPayload) {
+    return PrintFailed(ArgumentError('Serial transport requires byte payloads.'));
+  }
+  if (!isAvailable) {
+    return const PrintUnsupported('No serial port was configured.');
+  }
+
+  final port = SerialPort(_portName);
+  var opened = false;
+  try {
+    opened = port.openReadWrite();
+    if (!opened) {
+      return PrintFailed(PrintTransportException(
+        _classify(SerialPort.lastError?.toString() ?? ''),
+        SerialPort.lastError,
+      ));
+    }
+    final config = SerialPortConfig();
+    try {
+      config
+        ..baudRate = _baudRate
+        ..bits = 8
+        ..parity = 0
+        ..stopBits = 1
+        ..setFlowControl(SerialPortFlowControl.none);
+      port.config = config;
+    } finally {
+      config.dispose();
+    }
+    final written = port.write(Uint8List.fromList(payload.bytes));
+    if (written != payload.bytes.length) {
+      throw PrintTransportException(
+        PrintFailureKind.disconnected,
+        StateError('Serial port accepted $written of ${payload.bytes.length} bytes.'),
+      );
+    }
+    port.drain();
+    return const PrintDispatched();
+  } catch (error) {
+    final kind = error is PrintTransportException
+        ? error.kind
+        : _classify(error.toString());
+    return PrintFailed(PrintTransportException(kind, error));
+  } finally {
+    if (opened || port.isOpen) port.close();
+    port.dispose();
+  }
+}
+
+PrintFailureKind _classify(String message) {
+  final normalized = message.toLowerCase();
+  if (normalized.contains('busy') || normalized.contains('access denied') ||
+      normalized.contains('in use')) {
+    return PrintFailureKind.portBusy;
+  }
+  if (normalized.contains('not found') || normalized.contains('disconnected') ||
+      normalized.contains('no such')) {
+    return PrintFailureKind.disconnected;
+  }
+  if (normalized.contains('timeout')) return PrintFailureKind.timeout;
+  return PrintFailureKind.unknown;
+}

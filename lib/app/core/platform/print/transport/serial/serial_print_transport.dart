@@ -1,0 +1,20 @@
+import '../../device/printer_profile.dart';
+import '../../print_payload.dart';
+import '../../print_result.dart';
+import '../print_transport.dart';
+import 'serial_print_transport_stub.dart'
+    if (dart.library.io) 'serial_print_transport_io.dart' as platform;
+
+/// Serial printer transport selected only when a port is configured.
+final class SerialPrintTransport implements PrintTransport {
+  const SerialPrintTransport();
+
+  @override
+  PrinterTransportKind get kind => PrinterTransportKind.serial;
+
+  @override
+  bool get isAvailable => platform.isAvailable;
+
+  @override
+  Future<PrintResult> send(PrintPayload payload) => platform.send(payload);
+}

@@ -1,15 +1,10 @@
-import 'dart:async';
-import 'dart:js_interop';
-
-import 'package:web/web.dart' as web;
-
 import '../print.dart';
 import '../html_copies.dart';
+import 'browser_html_dispatcher.dart';
 
 PrintService createPrintService() => WebPrintService();
 
-/// Browser print-dialog adapter. It dispatches HTML to the browser's print UI;
-/// it does not claim that a physical printer is connected or available.
+/// Legacy browser adapter retained while feature migrations are in progress.
 final class WebPrintService implements PrintService {
   @override
   PrintCapabilities get capabilities =>
@@ -23,7 +18,6 @@ final class WebPrintService implements PrintService {
         'The document has no format supported by the browser adapter.',
       );
     }
-
     try {
       final payload = job.document.render(format);
       if (payload is! HtmlPrintPayload) {
@@ -31,55 +25,9 @@ final class WebPrintService implements PrintService {
           'The selected format did not produce HTML content.',
         );
       }
-      final html = repeatHtmlBody(payload.html, job.copies);
-      final blob = web.Blob(
-        [html.toJS].toJS,
-        web.BlobPropertyBag(type: 'text/html;charset=utf-8'),
-      );
-      final objectUrl = web.URL.createObjectURL(blob);
-      final frame = web.HTMLIFrameElement()
-        ..width = '0'
-        ..height = '0'
-        ..style.visibility = 'hidden'
-        ..style.position = 'fixed'
-        ..setAttribute('aria-hidden', 'true')
-        ..src = objectUrl;
-
-      final completer = Completer<PrintResult>();
-      var cleaned = false;
-      void cleanup() {
-        if (cleaned) return;
-        cleaned = true;
-        frame.remove();
-        web.URL.revokeObjectURL(objectUrl);
-      }
-
-      Timer(const Duration(minutes: 2), () {
-        cleanup();
-        if (!completer.isCompleted) {
-          completer.complete(
-            PrintFailed(TimeoutException('Browser print frame did not load.')),
-          );
-        }
-      });
-      frame.onLoad.listen((_) {
-        try {
-          frame.contentWindow?.print();
-          if (!completer.isCompleted) {
-            completer.complete(const PrintDispatched());
-          }
-        } catch (error) {
-          cleanup();
-          if (!completer.isCompleted) {
-            completer.complete(PrintFailed(error));
-          }
-        }
-      });
-      web.document.body?.append(frame);
-      return completer.future;
+      return dispatchHtmlToBrowser(repeatHtmlBody(payload.html, job.copies));
     } catch (error) {
       return PrintFailed(error);
     }
   }
-
 }
