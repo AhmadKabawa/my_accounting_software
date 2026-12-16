@@ -1,7 +1,5 @@
 part of 'variant_sku_preview.dart';
 
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
-
 extension _VariantsContentEditor on _VariantsContentState {
   Widget _rowEditorContent(String rowKey, bool canManage) =>
       BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
