@@ -53,6 +53,15 @@ void main() {
         isPrimary: true,
         isActive: true,
       ),
+      ProductBarcodeEntry(
+        id: 72,
+        variantId: 5,
+        barcode: 'INTERNAL-128',
+        barcodeType: 'CODE128',
+        source: 'internal',
+        isPrimary: false,
+        isActive: true,
+      ),
     ];
     final registry = ProductDraftRegistry();
     final viewController = SalesUnitsViewController();
@@ -109,7 +118,8 @@ void main() {
 
     expect(find.byType(SalesUnitsTable<SalesUnitsTableRow<Object>>), findsOneWidget);
     expect(find.byType(BarcodeVariantCard), findsNothing);
-    expect(find.text('1234567890128'), findsOneWidget);
+    expect(find.textContaining('Factory barcode: 1234567890128'), findsOneWidget);
+    expect(find.textContaining('Internal barcode: INTERNAL-128'), findsOneWidget);
     await tester.pump();
     expect(scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.barcode), isTrue);
     scope.salesUnitsPrimaryActions[SalesUnitsTab.barcode]!();
