@@ -11,7 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_print_keys.dart';
 
 final class BarcodePrintRequest {
-  const BarcodePrintRequest({required this.variantIds, required this.copies});
+  const BarcodePrintRequest({required this.variantIds, required this.copies, required this.media});
 
   final Set<int> variantIds;
   final int copies;
@@ -28,7 +28,7 @@ class BarcodePrintDialog extends StatefulWidget {
 
 class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
   late final TextEditingController _copiesController;
-  late Set<int> _selectedIds;
+  late Set<int> _selectedIds;\n  BarcodeLabelMedia _media = BarcodeLabelMedia.label;
 
   int? get _copies => int.tryParse(_copiesController.text);
 
