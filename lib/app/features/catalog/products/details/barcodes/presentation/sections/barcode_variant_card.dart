@@ -130,10 +130,17 @@ class BarcodeVariantCard extends StatelessWidget {
               setDialogState(() => localError = ProductBarcodesKeys.invalidCheckDigit);
               return;
             }
-            if (section.entries.any(
+            final localOwner = section.entries.where(
               (entry) => entry.isActive && entry.barcode == value,
-            )) {
-              setDialogState(() => localError = ProductBarcodesKeys.duplicateBarcode);
+            ).firstOrNull;
+            if (localOwner != null) {
+              final owner = section.variants.where(
+                (variant) => variant.id == localOwner.variantId,
+              ).firstOrNull;
+              setDialogState(() {
+                localError = ProductBarcodesKeys.duplicateBarcode;
+                ownerSku = owner?.sku;
+              });
               return;
             }
             final added = await onAddFactory();
