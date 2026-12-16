@@ -834,6 +834,7 @@ void main() {
     expect(updatedDraft.sizeId, 20);
     expect(unchangedSaved.productColorId, 7);
     expect(unchangedSaved.sizeId, 10);
+    await fixture.close();
   });
 
 }
