@@ -5,7 +5,9 @@
 - الفرع: `feat/print-core-foundation`
 - الأساس: `integration/pricing-ui-cat02-sales-units`
 - لا تعديل لأي ملف داخل `lib/app/features/**`.
-- العقود الجديدة تفصل المحتوى وملف تعريف الجهاز والمُرمِّز والناقل.
+- العقود الجديدة تفصل المحتوى وملف تعريف الجهاز والمُرمِّز والناقل، وتستخدم `Equatable` لقيم المحتوى والوسيط والملف التعريفي.
+- اتجاه `auto` في raster يختار RTL عند وجود محارف عربية/عبرية، وLTR للنصوص الأخرى؛ الأكواد تظل LTR صراحةً.
+- تنفيذات stub للمتصفح والمنفذ التسلسلي تعيد فشل نقل typed دون رسائل واجهة.
 - أبقينا عقود الطباعة القديمة فعالة خلال ترحيل وكيل B.
 - أُضيف اعتماد `flutter_libserialport ^0.6.0` لعزل الاتصال التسلسلي داخل `core/platform/print/transport/serial/`؛ المنصات المدعومة للحزمة Android/Linux/macOS/Windows؛ لا Web أو iOS، وتُعطّل الإتاحة تلقائياً على iOS.
 - لم تُنفّذ لصاقات gap أو TSPL. ESC/POS يرفض gap وblack-mark صراحةً؛ HTML يقبل gap كصفحة بحجم الملصق.
@@ -26,15 +28,18 @@
 - `print.dart`: تصدير العقود الجديدة.
 - `adapters/web_print_service.dart`: استخدام دالة iframe المشتركة.
 - `renderers/label_sheet_html.dart`: إعادة استخدام HTML escape المشترك.
-- `pubspec.yaml`: إضافة اعتماد serial.
+- `pubspec.yaml`: إضافة اعتماد serial مع توثيق المنصات. لم يُعدَّل `pubspec.lock` لأنه خارج قائمة الملفات المصرّح بتعديلها في نطاق هذه المهمة؛ أثبت CI نجاح `flutter pub get`.
 - `docs/adr/ADR-print-pipeline.md`, `PLATFORM_STRATEGY.md`, `CORE_MAP.md`.
 
 ## نتائج CI
 
-- تشغيل GitHub Actions رقم `49695553480` على commit `d2e608917c7d68f741b9c3ecafeea10a99297126`: اكتمل بنجاح.
+- تشغيل GitHub Actions رقم `49697540117` على commit الكود `a643b2dddb0dcb9a1cd4a61fbfcc730aeee077ab`: اكتمل بنجاح.
+- `flutter pub get`: ناجح.
 - `flutter analyze`: ناجح.
-- اختبارات المشروع الكاملة: نجحت الأجزاء الخمسة (shards 0–4)، بما فيها اختبارات الطباعة واختبار `platform_isolation_test`.
-- بوابة `CI gate`: ناجحة. خطوة `Targeted test` كانت `skipped` لأن مسار التشغيل اعتمد تقسيم مجموعة الاختبارات الكاملة؛ لا تُعد فشلاً.
+- اختبارات المشروع الكاملة: نجحت الأجزاء الخمسة (shards 0–4)؛ نجحت اختبارات الطباعة في الأجزاء الخمسة، ونجح `platform_isolation_test` في الجزأين 1 و3.
+- اختبار raster الفعلي داخل Flutter test اجتاز، مع صورة بعرض 480 نقطة وبيانات RGBA غير فارغة.
+- بوابة `CI gate`: ناجحة. خطوة `Targeted test` كانت `skipped` لأنها لا تعمل إلا عند طلب تشغيل مستهدف عبر workflow dispatch؛ مجموعة الاختبارات الكاملة هي التي نُفذت.
+- لم تتضمن هذه الـ workflow خطوة `flutter build web` مستقلة؛ لذلك لا ندّعي تحقق بناء الويب، رغم نجاح التحليل واختبار عزل المنصات.
 - لا توجد بيئة Flutter محلية؛ كل التحقق المنفذ موثق من GitHub Actions، ولم يُدّع تشغيل محلي.
 
 ## ما لم يُتحقق منه فعلياً
