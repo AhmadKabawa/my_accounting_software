@@ -125,9 +125,7 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
                         ),
                       AppButton(
                         ProductVariantsKeys.dismissMissingCombinations,
-                        onPressed: () => setState(
-                          () => _dismissMissingCombinationsForSession = true,
-                        ),
+                        onPressed: _dismissMissingCombinations,
                         variant: AppButtonVariant.text,
                       ),
                     ],
