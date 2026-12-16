@@ -112,7 +112,46 @@ extension _OverviewTableParts on _OverviewState {
                     )
                   : const SalesUnitsControlState.enabled(),
             ),
-        if (widget.canViewCosts && _view == 'price') ...[
+        if (_view == 'price' && widget.salesUnitsQuery?.priceListId != null) ...[
+          textColumn(
+            id: 'effectiveCurrency',
+            titleKey: ProductPricingKeys.effectiveCurrency,
+            builder: (context, row) {
+              final data = row.data;
+              if (data is! ProductVariantPricing) {
+                return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
+              }
+              final currencyId = data.effectiveCurrencyId ?? displayedLists.first.currencyId;
+              return _ltr(state.currenciesById[currencyId]?.code ?? currencyId.toString());
+            },
+          ),
+          textColumn(
+            id: 'validFrom',
+            titleKey: ProductPricingKeys.validFrom,
+            builder: (context, row) {
+              final data = row.data;
+              final value = data is ProductVariantPricing ? data.manualValidFrom : null;
+              return _ltr(value == null || value.isEmpty
+                  ? ProductPricingKeys.notAvailable.tr(context: context)
+                  : value.split('T').first);
+            },
+          ),
+          textColumn(
+            id: 'hasFuturePrice',
+            titleKey: ProductPricingKeys.hasFuturePrice,
+            builder: (context, row) {
+              final data = row.data;
+              final hasFuture = data is ProductVariantPricing && data.hasFuturePrice;
+              return AppBadge(
+                label: hasFuture ? ProductPricingKeys.scheduled : ProductPricingKeys.noFuturePrice,
+                tone: hasFuture ? AppBadgeTone.warning : AppBadgeTone.neutral,
+                size: AppBadgeSize.small,
+              );
+            },
+          ),
+        ],
+        if (widget.canViewCosts && _view == 'price' &&
+            widget.salesUnitsQuery?.priceListId != null) ...[
           textColumn(
             id: 'averageCost',
             titleKey: ProductPricingKeys.averageCost,
