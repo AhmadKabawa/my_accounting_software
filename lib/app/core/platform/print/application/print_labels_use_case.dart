@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../device/media_spec.dart';
 import '../device/printer_profile.dart';
 import '../encoding/label_encoder.dart';
