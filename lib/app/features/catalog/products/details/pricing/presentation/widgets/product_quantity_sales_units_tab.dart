@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-
-part 'product_quantity_sales_units_tab_content.part.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
