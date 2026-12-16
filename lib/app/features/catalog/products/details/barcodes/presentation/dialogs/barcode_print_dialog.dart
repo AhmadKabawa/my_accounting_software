@@ -24,7 +24,6 @@ final class BarcodePrintRequest {
 
 class BarcodePrintDialog extends StatefulWidget {
   const BarcodePrintDialog({super.key, required this.variants});
-
   final List<ProductBarcodeVariant> variants;
 
   @override
@@ -116,18 +115,12 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
             searchable: true,
           ),
           SizedBox(height: context.ui.spacing.md),
-          const AppText.raw('Output media'),
+          AppText.raw('Output media'),
           AppChipSelect<BarcodeLabelMedia>(
             options: const [
-              AppChipOption(
-                value: BarcodeLabelMedia.label,
-                label: 'Label 50 × 30 mm',
-              ),
+              AppChipOption(value: BarcodeLabelMedia.label, label: 'Label 50 × 30 mm'),
               AppChipOption(value: BarcodeLabelMedia.a4, label: 'A4 sheet'),
-              AppChipOption(
-                value: BarcodeLabelMedia.roll,
-                label: 'Continuous roll 50 mm',
-              ),
+              AppChipOption(value: BarcodeLabelMedia.roll, label: 'Continuous roll 50 mm'),
             ],
             selected: {_media},
             multiple: false,
@@ -158,10 +151,8 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
                       BarcodePrintKeys.overLimit.tr(
                         context: context,
                         namedArgs: {
-                          'maxCopies': BarcodeLabelLimits.maxCopiesPerLabel
-                              .toString(),
-                          'maxTotal': BarcodeLabelLimits.maxTotalLabels
-                              .toString(),
+                          'maxCopies': BarcodeLabelLimits.maxCopiesPerLabel.toString(),
+                          'maxTotal': BarcodeLabelLimits.maxTotalLabels.toString(),
                         },
                       ),
                     )
