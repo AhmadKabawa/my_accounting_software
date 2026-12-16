@@ -88,7 +88,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
             actions: [
               if (selectedColorKeys.length == 1)
                 BulkAction(
-                  labelKey: ProductVariantsKeys.renameColorConfirmAction,
+                  labelKey: ProductVariantsKeys.bulkRenameColor,
                   icon: AppIcons.colors,
                   permission: const Permission('catalog.manage'),
                   onRun: () async {
