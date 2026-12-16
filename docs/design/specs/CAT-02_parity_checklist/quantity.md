@@ -35,3 +35,15 @@
 | Draft quantity cell has disabled ControlState with save-first reason | ☑ | ☐ |
 | Actual quantity body migrated to SalesUnitsTable with draft rows | ☑ | ☐ |
 | Fixed but disabled selection track for read-only quantity | ☑ | ☑ (Core AppDataView + quantity tab widget tests) |
+
+## P1 / D9 implementation checkpoint
+
+| Verified checkpoint | Implemented | Tested |
+|---|:---:|:---:|
+| Quantity body uses the shared `SalesUnitsTable` adapter with saved and preview-draft rows | ☑ | ☑ (quantity widget test) |
+| Fixed identity and selection columns remain structurally present | ☑ | ☑ (Core AppDataView and quantity widget tests) |
+| Selection track is disabled because quantity is read-only | ☑ | ☑ |
+| Draft quantity cells are disabled with the save-first reason | ☑ | ☑ (quantity widget test) |
+| No inventory mutation/save action was introduced | ☑ | ☐ |
+
+Matrix remains disabled under D1. The pre-existing quantity matrix component is not an active rendering path in the unified table.
