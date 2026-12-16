@@ -33,6 +33,8 @@ part 'product_pricing_overview_section_cells.part.dart';
 part 'product_pricing_overview_section_table.part.dart';
 part 'product_pricing_overview_section_content.part.dart';
 
+// Keep this host focused; table/content builders live in bounded part files for P-06.
+
 /// One place to read every price list side by side.
 class ProductPricingOverviewSection extends StatefulWidget {
   const ProductPricingOverviewSection({
