@@ -154,6 +154,7 @@ extension _OverviewTableParts on _OverviewState {
           textColumn(
             id: 'effectiveCurrency',
             titleKey: ProductPricingKeys.effectiveCurrency,
+            priority: DataTableColumnPriority.primary,
             builder: (context, row) {
               final data = row.data;
               if (data is! ProductVariantPricing) {
@@ -168,6 +169,7 @@ extension _OverviewTableParts on _OverviewState {
           textColumn(
             id: 'validFrom',
             titleKey: ProductPricingKeys.validFrom,
+            priority: DataTableColumnPriority.primary,
             builder: (context, row) {
               final data = row.data;
               final value = data is ProductVariantPricing ? data.manualValidFrom : null;
@@ -192,6 +194,7 @@ extension _OverviewTableParts on _OverviewState {
           textColumn(
             id: 'hasFuturePrice',
             titleKey: ProductPricingKeys.hasFuturePrice,
+            priority: DataTableColumnPriority.primary,
             builder: (context, row) {
               final data = row.data;
               final hasFuture = data is ProductVariantPricing && data.hasFuturePrice;
@@ -208,6 +211,7 @@ extension _OverviewTableParts on _OverviewState {
           textColumn(
             id: 'averageCost',
             titleKey: ProductPricingKeys.averageCost,
+            priority: DataTableColumnPriority.primary,
             builder: (context, row) => _ltr(
               row.averageCost ?? ProductPricingKeys.notAvailable.tr(context: context),
             ),
@@ -218,6 +222,7 @@ extension _OverviewTableParts on _OverviewState {
           textColumn(
             id: 'lastPurchaseCost',
             titleKey: ProductPricingKeys.lastPurchaseCost,
+            priority: DataTableColumnPriority.primary,
             builder: (context, row) => _ltr(
               row.lastPurchaseCost ?? ProductPricingKeys.notAvailable.tr(context: context),
             ),
@@ -228,6 +233,7 @@ extension _OverviewTableParts on _OverviewState {
           textColumn(
             id: 'margin',
             titleKey: ProductPricingKeys.margin,
+            priority: DataTableColumnPriority.primary,
             builder: (context, row) {
               final data = row.data;
               if (data is! ProductVariantPricing) {
