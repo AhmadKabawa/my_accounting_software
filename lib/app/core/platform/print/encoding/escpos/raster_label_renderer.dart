@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
-import 'package:flutter_svg/flutter_svg.dart' as vg;
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../device/printer_profile.dart';
 import '../../label/label_element.dart';
@@ -44,7 +44,7 @@ class RasterLabelRenderer {
           element.value, width: width - padding * 2, height: 112,
         );
         if (svg != null) {
-          final pictureInfo = await vg.loadPicture(vg.SvgStringLoader(svg), null);
+          final pictureInfo = await vg.loadPicture(SvgStringLoader(svg), null);
           layouts.add(_RenderBarcode(
             pictureInfo.picture, pictureInfo.size,
             element.showValue ? element.value : null,
