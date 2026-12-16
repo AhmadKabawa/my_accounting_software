@@ -233,6 +233,61 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 60)));
+
+  testWidgets(
+    'hidden selected draft row keeps mixed-color rename disabled',
+    (tester) async {
+      setScreenSize(tester, const Size(1366, 900));
+      final fixture = await _Fixture.create(
+        tester: tester,
+        records: const [
+          ProductVariantRecord(
+            id: 5,
+            sku: 'RED-S',
+            productColorId: 7,
+            sizeId: 10,
+            unitId: 3,
+          ),
+        ],
+        colors: const [
+          {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
+          {
+            'key': 'temp:color-b',
+            'temp_id': 'color-b',
+            'name': 'Blue',
+            'sku_code': 'BLU',
+          },
+        ],
+        draftColorKey: 'temp:color-b',
+        draftSizeId: 20,
+      );
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        await tester.runAsync(fixture.close);
+      });
+
+      // Keep both rows selected, but filter the draft Blue row out of view.
+      fixture.viewController.setSearch('RED');
+      await tester.pumpWidget(fixture.app());
+      await _pumpUi(tester);
+
+      expect(find.text('Blue'), findsNothing);
+      final label = find.text(ProductVariantsKeys.bulkRenameColor.ar);
+      expect(label, findsOneWidget);
+      final button = find
+          .ancestor(of: label, matching: find.byType(AppButton))
+          .first;
+      expect(tester.widget<AppButton>(button).onPressed, isNull);
+      expect(
+        find.byTooltip(ProductVariantsKeys.bulkRenameColorMixed.ar),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+    timeout: const Timeout(Duration(seconds: 60)),
+  );
+
 }
 
 class _Fixture {
@@ -243,6 +298,7 @@ class _Fixture {
     required this.scope,
     required this.accessCubit,
     required this.colorManager,
+    required this.viewController,
   });
 
   final ProductPreviewHub hub;
@@ -251,6 +307,7 @@ class _Fixture {
   final ProductDetailsScope scope;
   final AccessCubit accessCubit;
   final _ColorManager colorManager;
+  final SalesUnitsViewController viewController;
 
   Widget app() => buildTestApp(
     locale: const Locale('ar'),
@@ -325,6 +382,7 @@ class _Fixture {
       scope: scope,
       accessCubit: accessCubit,
       colorManager: colorManager,
+      viewController: viewController,
     );
   }
 
