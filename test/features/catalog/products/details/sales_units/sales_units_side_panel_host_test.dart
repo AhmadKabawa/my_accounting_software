@@ -1,0 +1,202 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
+import '../../../../../helpers/localized_app.dart';
+
+void main() {
+  setUpAll(() => useTranslations(const Locale('en')));
+
+  ProductDetailsScope createScope({SalesUnitsViewController? controller}) =>
+      ProductDetailsScope(
+        productId: 42,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+        salesUnitsViewController: controller,
+      );
+
+  testWidgets('desktop defaults to the preview side panel', (tester) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final scope = createScope();
+    addTearDown(scope.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: ProductSalesUnitsBodyLayout(
+            tabs: const Text('variants content'),
+            scope: scope,
+            previewColumnBuilder: ({required isDesktop}) =>
+                Text(isDesktop ? 'default preview' : 'mobile preview'),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('variants content'), findsOneWidget);
+    expect(find.text('default preview'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rowEdit and bulkEdit use their respective side-panel slots', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final scope = createScope();
+    addTearDown(scope.dispose);
+
+    scope
+      ..desktopSidePanel.value = (_) => const Text('row editor')
+      ..desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: ProductSalesUnitsBodyLayout(
+            tabs: const Text('variants content'),
+            scope: scope,
+            previewColumnBuilder: ({required isDesktop}) =>
+                const Text('preview slot'),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('row editor'), findsOneWidget);
+    expect(find.text('preview slot'), findsNothing);
+
+    scope.desktopSidePanel.value = (_) => const Text('bulk editor');
+    scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+    await tester.pump();
+    expect(find.text('bulk editor'), findsOneWidget);
+    expect(find.text('row editor'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('mobile opens the side panel as a bottom sheet', (tester) async {
+    setScreenSize(tester, const Size(390, 844));
+    final scope = createScope();
+    addTearDown(scope.dispose);
+    scope
+      ..desktopSidePanel.value = (_) => const Text('mobile row editor')
+      ..desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: ProductSalesUnitsBodyLayout(
+            tabs: const Text('mobile variants content'),
+            scope: scope,
+            previewColumnBuilder: ({required isDesktop}) =>
+                const Text('preview slot'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('mobile row editor'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'search, filters, selection, scroll offsets and panel survive all four tabs',
+    (tester) async {
+      setScreenSize(tester, const Size(1366, 900));
+      final controller = SalesUnitsViewController();
+      final scope = createScope(controller: controller);
+      addTearDown(scope.dispose);
+      scope
+        ..desktopSidePanel.value = (_) => const Text('shared bulk panel')
+        ..desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+
+      controller
+        ..setSearch('navy')
+        ..setColorFilter('id:7')
+        ..setStatusFilter(SalesUnitsStatusFilter.active)
+        ..setPriceListFilter(2)
+        ..setBarcodePresenceFilter(SalesUnitsBarcodePresenceFilter.missingOnly)
+        ..setQuantityFilter(SalesUnitsQuantityFilter.outOfStock)
+        ..toggleSelectionMode()
+        ..setSelectedRowKeys({'id:5'})
+        ..toggleFilters();
+
+      final tableController = scope.salesUnitsTableController!;
+      const tabs = [
+        SalesUnitsTab.variants,
+        SalesUnitsTab.price,
+        SalesUnitsTab.barcode,
+        SalesUnitsTab.quantity,
+      ];
+      for (var index = 0; index < tabs.length; index++) {
+        tableController.restoreVerticalOffsetFor(
+          tabs[index],
+          (index + 1) * 24.0,
+        );
+      }
+
+      var current = 0;
+      await tester.pumpWidget(
+        buildTestApp(
+          home: StatefulBuilder(
+            builder: (context, setState) => Scaffold(
+              body: Column(
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      current = (current + 1) % tabs.length;
+                      controller.setTab(tabs[current], canViewCosts: true);
+                      setState(() {});
+                    },
+                    child: const Text('next tab'),
+                  ),
+                  Expanded(
+                    child: ProductSalesUnitsBodyLayout(
+                      tabs: Text('tab ${tabs[current].name}'),
+                      scope: scope,
+                      previewColumnBuilder: ({required isDesktop}) =>
+                          const Text('preview'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      for (var index = 0; index < tabs.length; index++) {
+        if (index > 0) {
+          await tester.tap(find.text('next tab'));
+          await tester.pump();
+        }
+        final state = controller.state;
+        expect(state.activeTab, tabs[index]);
+        expect(state.query.search, 'navy');
+        expect(state.query.colorKey, 'id:7');
+        expect(state.query.status, SalesUnitsStatusFilter.active);
+        expect(state.query.priceListId, 2);
+        expect(
+          state.query.barcodePresence,
+          SalesUnitsBarcodePresenceFilter.missingOnly,
+        );
+        expect(state.query.quantity, SalesUnitsQuantityFilter.outOfStock);
+        expect(state.selectionMode, isTrue);
+        expect(state.selectedRowKeys, {'id:5'});
+        expect(state.showFilters, isTrue);
+        expect(
+          tableController.verticalOffsetFor(tabs[index]),
+          (index + 1) * 24.0,
+        );
+        expect(find.text('shared bulk panel'), findsOneWidget);
+        expect(find.text('tab ${tabs[index].name}'), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
