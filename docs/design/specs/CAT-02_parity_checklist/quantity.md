@@ -49,6 +49,6 @@
 Matrix remains disabled under D1. The pre-existing quantity matrix component is not an active rendering path in the unified table.
 
 
-## P2 ownership checkpoint
+## P2/P3 integrated ownership checkpoint
 
-The P2 quantity follow-up is not implemented in this branch. The current quantity adapter is located under the pricing-owned folder, which is explicitly excluded from P2 ownership. The P2 branch restores that file to the integration-base version rather than changing a pricing-owned implementation. The remaining quantity-specific requirements (disabled add tooltip and draft save-first cell) must be delivered by the pricing/quantity owner through an approved quantity-owned extension point. No P2 quantity parity row is marked implemented or tested here.
+The integrated P23 branch now wires the quantity block to the shared scope-owned `ProductPricingCubitProvider.obtain(scope)` using `BlocProvider.value`. The quantity tab remains read-only, retains draft rows, disables draft quantity cells with the save-first reason, and declares its primary action disabled in the tab spec. Focused widget coverage exists for read-only behavior, permission denial, draft visibility/disabled selection and quantity display. The Tested column remains subject to a successful full CI run on the final PR head.
