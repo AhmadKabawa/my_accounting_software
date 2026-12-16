@@ -19,6 +19,22 @@ class _FakeRenderer extends RasterLabelRenderer {
 }
 
 void main() {
+  test('rejects gap and black-mark media until a sensing encoder exists', () {
+    final encoder = EscPosLabelEncoder(renderer: _FakeRenderer());
+    expect(encoder.supports(
+      PrinterProfiles.escPos480(MediaPresets.label50x30),
+    ), isFalse);
+    expect(encoder.supports(
+      PrinterProfile(
+        id: 'mark', language: PrinterLanguage.escPos,
+        transport: PrinterTransportKind.serial,
+        media: const MediaSpec(
+          kind: MediaKind.blackMark, widthMm: 50, heightMm: 30,
+        ),
+      ),
+    ), isFalse);
+  });
+
   test('emits initialize, one raster per label and one cut per label', () async {
     final encoder = EscPosLabelEncoder(renderer: _FakeRenderer());
     final profile = PrinterProfile(

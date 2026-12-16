@@ -10,6 +10,12 @@ void main() {
     expect(BarcodeSymbology.tryParse('unknown'), isNull);
   });
 
+  test('barcode validation and SVG generation share one implementation', () {
+    expect(BarcodeSymbology.ean13.isValid('5901234123457'), isTrue);
+    expect(BarcodeSymbology.ean13.toSvg('bad'), isNull);
+    expect(BarcodeSymbology.ean13.toSvg('5901234123457'), contains('<svg'));
+  });
+
   test('label collections are immutable and validate batch limits', () {
     final elements = <LabelElement>[const LabelText(text: 'Item')];
     final label = LabelSpec(elements: elements);

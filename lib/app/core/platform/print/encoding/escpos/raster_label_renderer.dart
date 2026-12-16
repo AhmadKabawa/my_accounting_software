@@ -44,8 +44,11 @@ final class RasterLabelRenderer {
           element.value, width: width - padding * 2, height: 112,
         );
         if (svg != null) {
-          final picture = await vg.loadPicture(vg.SvgStringLoader(svg), null);
-          layouts.add(_RenderBarcode(picture, element.showValue ? element.value : null));
+          final pictureInfo = await vg.loadPicture(vg.SvgStringLoader(svg), null);
+          layouts.add(_RenderBarcode(
+            pictureInfo.picture, pictureInfo.size,
+            element.showValue ? element.value : null,
+          ));
           contentHeight += 112 + (element.showValue ? 25 : 0) + 6;
         }
       }
@@ -61,15 +64,14 @@ final class RasterLabelRenderer {
         item.painter.paint(canvas, ui.Offset(padding, y));
         y += item.painter.height + 5;
       } else if (item is _RenderBarcode) {
-        final source = item.picture.size;
-        final scale = (width - padding * 2) / source.width;
+        final scale = (width - padding * 2) / item.size.width;
         canvas.save();
         canvas.translate(padding, y);
         canvas.scale(scale, scale);
-        canvas.drawPicture(item.picture.picture);
+        canvas.drawPicture(item.picture);
         canvas.restore();
-        y += source.height * scale + 5;
-        item.picture.picture.dispose();
+        y += item.size.height * scale + 5;
+        item.picture.dispose();
         if (item.value != null) {
           final value = TextPainter(
             text: TextSpan(text: item.value, style: const TextStyle(
@@ -135,7 +137,8 @@ final class _RenderText extends _RenderElement {
 }
 
 final class _RenderBarcode extends _RenderElement {
-  _RenderBarcode(this.picture, this.value);
-  final vg.PictureInfo picture;
+  _RenderBarcode(this.picture, this.size, this.value);
+  final ui.Picture picture;
+  final ui.Size size;
   final String? value;
 }
