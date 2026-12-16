@@ -3,10 +3,10 @@
 ## Scope and integration
 
 - Work branch: `feat/print-migration`.
-- Base: `integration/pricing-ui-cat02-sales-units` at `7ae1e8279ba0e55d2d918df0354fb5f520d71bd9`.
+- Original base: `integration/pricing-ui-cat02-sales-units` at `7ae1e8279ba0e55d2d918df0354fb5f520d71bd9`.
 - Integrated the shared print foundation from `a643b2dddb0dcb9a1cd4a61fbfcc730aeee077ab` directly into this branch.
 - The later documentation-only core commit `ec0366a451991f450536ecd7fed0d230a1a969f7` passed CI and was merged into this branch without changing the feature implementation.
-- No pull request has been opened.
+- The migration branch is intended to be reviewed as a stacked change on `feat/print-core-foundation`; it is one core documentation commit behind that branch and must be reconciled before merge.
 
 ## Migration delivered
 
@@ -17,17 +17,19 @@
    - Barcode labels: A4 sheet, 50 × 30 mm label, and continuous roll.
    - Pricing cards: A4 grid, die-cut label, and continuous roll, with 50 × 30 mm and 70 × 50 mm sizes.
 5. Replaced legacy document tests with contract-mapping and dispatch tests, and removed the feature-owned HTML document renderers.
-6. After the latest core commit passed CI and was integrated, removed the legacy `PrintService` / `PrintableDocument` API, old browser adapter factory, paper/format/job contracts, and the old label-sheet HTML renderer. The shared payload/result contracts remain because the new encoders and transports use them.
+6. Removed the legacy `PrintService` / `PrintableDocument` API, old browser adapter factory, paper/format/job contracts, and old label-sheet HTML renderer after migrating the two known feature consumers. Shared payload/result contracts remain because the new encoders and transports use them.
 
 ## Verification
 
 - Core foundation commit `a643b2dddb0dcb9a1cd4a61fbfcc730aeee077ab`: CI run `49697540117` succeeded, including Analyze, all five Full tests shards, and CI gate.
-- Core documentation finalization commit `ec0366a451991f450536ecd7fed0d230a1a969f7`: CI run `49698715456` succeeded; this commit is an ancestor of the work branch.
-- The migration branch uses CI only for validation; no local Flutter analyze/test command was run.
-- A full CI run is triggered by each push. The final acceptance gate is a successful full CI run on the final branch head after this report commit. A pull request must not be opened before that gate is green.
+- Core documentation finalization commit `ec0366a451991f450536ecd7fed0d230a1a969f7`: CI run `49698715456` succeeded.
+- Migration head `77241ac02a0eac8a72a3f03f1831bdeaa3a48fce`: GitHub Actions run `49701897892` completed successfully after this report was committed; Analyze, all five full-test shards (0–4), and CI gate passed. Targeted test was skipped by workflow configuration.
+- No local Flutter analyze/test command was run; validation is from GitHub Actions only.
+- No separate `flutter build web` job is claimed.
 
 ## Hardware and platform limitations
 
 - No physical SENOR GTP-290B3 output test is claimed.
 - Serial availability is runtime/platform-dependent. Roll output resolves to the configured serial profile when available and otherwise to browser printing.
 - Gap-media ESC/POS alignment, black-mark sensing, TSPL, and physical Arabic shaping remain outside the verified scope. A4 and gap-label layouts use the browser HTML encoder.
+- Physical paper feed, margins, cutting, printer drivers, and Arabic shaping still require acceptance testing on the target printer.
