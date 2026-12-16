@@ -48,6 +48,6 @@
 | Draft-inclusive bulk activate/deactivate with protected skip reasons | ☑ | ☑ |
 | Product-scoped saved/draft color rename and manual-name preservation | ☑ | ☑ |
 | Saved-color confirmation and permanent warning in row editor | ☑ | ☐ |
-| Shared variants table edit-cell callback for color rename | ☑ (extension only; table wiring pending) | ☐ |
-| Actual variants body migrated to SalesUnitsTable with fixed identity column | ☐ | ☐ |
+| Shared variants table edit-cell callback for color rename | ☑ | ☐ |
+| Actual variants body migrated to SalesUnitsTable with fixed identity column | ☑ | ☐ |
 | Stable toolbar control slots and add-failure feedback | ☑ | ☐ |
