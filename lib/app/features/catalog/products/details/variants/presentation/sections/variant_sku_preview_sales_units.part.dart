@@ -72,6 +72,9 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
                 sizes: state.sizes,
                 rows: state.rows,
               );
+              if (_dismissMissingCombinationsForSession) {
+                return const SizedBox.shrink();
+              }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -86,34 +89,48 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
                     color: context.ui.theme.colors.onSurfaceVariant,
                   ),
                   SizedBox(height: context.ui.spacing.xs),
-                  if (canManage && !state.requiresVariantOptionValues)
-                    VariantMatrixPanel(
-                      productId: widget.scope.productId!,
-                      colors: state.colors,
-                      sizes: state.sizes,
-                      rows: state.rows,
-                      modelCode: state.modelCode,
-                      units: state.units,
-                      selectedUnitId: state.selectedUnitId,
-                      enabled: true,
-                      requiresVariantOptionValues: state.requiresVariantOptionValues,
-                      actionLabelKey: ProductVariantsKeys.reviewAndGenerateMissing,
-                      onUnitChanged: widget.cubit.selectUnitForNew,
-                      onSelectionChanged: widget.cubit.syncMatrixSelection,
-                      onPreflightSelection: widget.cubit.preflightAndSyncMatrixSelection,
-                    )
-                  else
-                    Tooltip(
-                      message: (state.requiresVariantOptionValues
-                              ? ProductVariantsKeys.requiredOptionValuesUnsupported
-                              : SalesUnitsKeys.matrixUnavailable)
-                          .tr(context: context),
-                      child: AppButton(
-                        ProductVariantsKeys.reviewAndGenerateMissing,
-                        onPressed: null,
-                        variant: AppButtonVariant.secondary,
+                  Wrap(
+                    spacing: context.ui.spacing.sm,
+                    runSpacing: context.ui.spacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (canManage && !state.requiresVariantOptionValues)
+                        VariantMatrixPanel(
+                          productId: widget.scope.productId!,
+                          colors: state.colors,
+                          sizes: state.sizes,
+                          rows: state.rows,
+                          modelCode: state.modelCode,
+                          units: state.units,
+                          selectedUnitId: state.selectedUnitId,
+                          enabled: true,
+                          requiresVariantOptionValues: state.requiresVariantOptionValues,
+                          actionLabelKey: ProductVariantsKeys.reviewAndGenerateMissing,
+                          onUnitChanged: widget.cubit.selectUnitForNew,
+                          onSelectionChanged: widget.cubit.syncMatrixSelection,
+                          onPreflightSelection: widget.cubit.preflightAndSyncMatrixSelection,
+                        )
+                      else
+                        Tooltip(
+                          message: (state.requiresVariantOptionValues
+                                  ? ProductVariantsKeys.requiredOptionValuesUnsupported
+                                  : SalesUnitsKeys.matrixUnavailable)
+                              .tr(context: context),
+                          child: AppButton(
+                            ProductVariantsKeys.reviewAndGenerateMissing,
+                            onPressed: null,
+                            variant: AppButtonVariant.secondary,
+                          ),
+                        ),
+                      AppButton(
+                        ProductVariantsKeys.dismissMissingCombinations,
+                        onPressed: () => setState(
+                          () => _dismissMissingCombinationsForSession = true,
+                        ),
+                        variant: AppButtonVariant.text,
                       ),
-                    ),
+                    ],
+                  ),
                 ],
               );
             },
