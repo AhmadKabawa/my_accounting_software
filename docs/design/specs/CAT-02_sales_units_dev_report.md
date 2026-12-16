@@ -208,6 +208,22 @@ Potential conflict: one panel host must preserve tab content and mobile sheet be
 
 The appendix did not inspect all barcode bulk/edit/error implementations, barcode repository/RPC, all AppDataView/ViewModeSwitcher internals, all ProductPricingCubit consumers, or all tests. It did not run tests or modify code. No conclusion beyond those inspected surfaces is represented as an appendix finding.
 
+### 10.1 Future factory-barcode uniqueness constraint (D3)
+
+This is a documented backend follow-up only. P2 does not create or apply a migration, alter a table/index, or change an RPC.
+
+Before enforcing the D3 non-repeatable factory-barcode rule in the database:
+
+1. Confirm the intended uniqueness scope with the product decision owner (global across products, per product, or another explicit scope). Do not infer the scope from the current UI lookup.
+2. Confirm normalization rules used by the write path (including whitespace, punctuation and case) and ensure the database key uses the same canonical value as `BarcodeFormat.normalize`.
+3. Audit existing factory-source rows for duplicates under the approved scope and normalization; produce a remediation report before applying any constraint.
+4. Decide whether uniqueness applies to all historical rows or only active rows. Preserve barcode history and deactivation semantics; do not silently delete duplicates.
+5. Add a database-enforced unique constraint/index for the approved key and scope, with a matching write-path error contract that identifies the owning variant when the backend can resolve it.
+6. Add database tests for concurrent duplicate inserts, reactivation of a previously used value, normalization collisions, and permitted internal-barcode behavior.
+7. Deploy the migration only after the data audit and tests pass; then verify the client maps the named uniqueness violation to the duplicate-owner message.
+
+Until that follow-up is approved and deployed, the client performs local duplicate checks and backend lookup/preflight feedback, but this is not represented as a database-enforced uniqueness guarantee. The exact constraint name and migration number are intentionally unspecified.
+
 ## Foundation contracts introduced
 
 See `docs/design/specs/CAT-02_progress/p1.md` for exact paths, extension points, tests and remaining integration work. The initial shared contract layer contains typed row identity, selection scope, control state, tab spec, column set, table controller, table host and side-panel host.
