@@ -4,7 +4,7 @@
 |---|---|:---:|:---:|
 | Select exactly one price list in header; no clear/all option | Price header slot + shared query priceListId | ☐ | ☐ |
 | Header reflects selected list/currency/base-currency status | Price header slot | ☐ | ☐ |
-| Price-card print action and unsupported notice | Price secondary tools slot | ☐ | ☐ |
+| Price-card print action and unsupported notice | Price secondary tools slot | ☑ | ☐ (dialog/spec and shared use-case are covered; no dedicated header-action dispatch test) |
 | Search by color, size, SKU, barcode | Shared toolbar search | ☐ | ☐ |
 | Color, size, status, source, issue, list and permission-gated cost filters | Shared filter strip; price spec | ☐ | ☐ |
 | Manual/rule source filters | Price filter spec | ☐ | ☐ |
@@ -92,3 +92,11 @@ Existing price-row actions, price-card printing, currency behavior, immediate-sa
 | Focused P3 regression tests and full CI pass | ☑ | ☑ (CI run 49725001120, run #11364) |
 
 The implementation column records code changes; the Tested column remains unchecked until CI passes on the latest head. CI #11303 exposed one widget-test failure: the rule-picker AlertDialog requested intrinsic width from its ListView. Commit `307479b3` constrained the dialog width; CI #11321 then exposed a no-raw-numbers architecture failure because that width was a literal. Commit `c5407723` replaced it with the responsive `AppComponentSize.formDialogWidth` token. CI run #11367 on the final PR head and #11368 after merge on the integration branch both passed Analyze, all five shards and CI gate. The price tab badge, shared price/quantity Cubit lifecycle and end-date validity require extension points outside the files owned by this pricing task. P23 now integrates the shared pricing/quantity owner; remaining unchecked price operations stay separate parity requirements.
+
+
+## P5 print integration verification
+
+- `SalesUnitsTable` has no print action; it owns row presentation/selection only.
+- Price-card printing remains in `ProductPricingHeader` / `PricingPriceCardsPrintAction` outside the table and dispatches through the shared `PrintLabelsUseCase`.
+- Coverage: `pricing_price_cards_dialog_test.dart` covers the dialog; `pricing_price_card_label_spec_test.dart` covers label mapping; `print_migration_characterization_test.dart` and core use-case/encoder tests cover the shared output contract.
+- There is no dedicated test that taps the pricing header action and asserts dispatch. Therefore the action is marked implemented but not fully tested here; do not mark it Tested based on table-adapter tests. The fixed selection column does not alter this action path. Physical printer output remains untested.
