@@ -94,8 +94,7 @@ void main() {
               findsOneWidget,
             );
             expect(find.text('TS01-C7-S'), findsWidgets);
-            expect(find.textContaining('Blue'), findsOneWidget);
-            expect(find.textContaining('Medium'), findsOneWidget);
+            expect(find.text('Blue · Medium · Piece'), findsOneWidget);
             expect(find.byType(AppButton), findsWidgets);
             final generationButton = tester.widget<AppButton>(
               find.ancestor(
