@@ -161,3 +161,41 @@ No candidate was copied into the integration branch. Owner review is required be
 5. Revisit phase 2 only after the owner supplies a vscode change set that does not import the prohibited pending backend migrations, or explicitly resolves that scope conflict.
 6. Open the integration→vscode Draft PR only after phases 1 and 2, and verify clean mergeability plus all required checks.
 7. Complete the full remote branch inventory and compare any remaining CAT-02/pricing/barcode/quantity/print/Web Serial branches before final readiness declaration.
+
+
+## Addendum — targeted remote-branch inventory
+
+The connector's branch search was run for `cat02`, `sales`, `unit`, `barcode`, `variant`, `pricing`, `print` and `web-serial`. This is a targeted inventory, not a literal local `git for-each-ref refs/remotes/origin` dump; the GitHub search endpoint paginates and does not provide the requested local ref command.
+
+| Remote branch | Compare against integration | Classification / disposition |
+|---|---|---|
+| `cat02/p2-variants-barcode-quantity` | 114 ahead / 63 behind | Historical P2 branch with overlapping CAT-02 files; later P23 and completion PRs are merged. Do not merge this stale divergent branch. |
+| `feat/cat02-variants-barcodes-shell` | 164 ahead / 73 behind | Historical barcode/variants shell. Scan-related files (`barcode_scan_cubit.dart`, `barcode_scan_bar.dart`, `barcode_variant_entry_row.dart`) and unit policy/suggestion code are present in current integration. No verified missing scan/unit function; no automatic merge. |
+| `feat/cat02-variants-barcodes-ux` | 0 ahead / 2344 behind | Branch tip is behind integration; superseded. |
+| `merge/cat02-barcode-matrix-vscode` | 7 ahead / 2484 behind | Experimental matrix changes; reject under D1/D9. |
+| `merge/cat02-barcode-matrix-vscode-followup` | 0 ahead / 2478 behind | Superseded/behind; no unique commits to import. |
+| `feat/cat02-barcode-matrix-preview` | 22 ahead / 2524 behind | Experimental matrix branch; reject under D1/D9. |
+| `feat/core-print-barcode-labels` | 0 ahead / 1214 behind | Print label work is already in the integration history through #218/#219; branch is behind. |
+| `feat/core-scan-barcode-input` | 0 ahead / 1212 behind | Scan foundation is already in integration history; branch is behind. |
+| `integration/print-pipeline-barcode-trial` | 3 ahead / 17 behind | Only report files differ in compare (`PRINT_CORE_REPORT.md`, `PRINT_TRIAL_MERGE_REPORT.md)); no identified missing source behavior. |
+| `integration/cat02-web-serial` | 6 ahead / 10 behind | Earlier sync candidate with Web Serial plus overlapping CAT-02 files; superseded by current `trial/web-serial` as the authoritative source of its 39 commits. |
+| `feat/cat02-sales-units-reorg` | 0 ahead / 187 behind | Superseded/behind; PR #202 work is represented in later integration history. |
+| `work/cat02-sales-units-continuation` | 162 ahead / 397 behind | Divergent #204 continuation; retain the owner-review candidate list above; do not merge. |
+| `feat/cat02-su-a` | 0 ahead / 586 behind | Superseded/behind. |
+| `feat/cat02-su-b` | 0 ahead / 609 behind | Superseded/behind. |
+| `feat/cat02-su-b-v19` | 0 ahead / 586 behind | Superseded/behind. |
+| `cat02/p23-integrated` | 248 ahead / 63 behind at current branch tip | PR #220's merged head SHA `830d61081884dc6118402010ea843fa2548553f9` is the recorded merged P23 source; current branch tip has since diverged and must not be re-merged wholesale. |
+| `feat/product-variants-p7` | 0 ahead / 2486 behind | Superseded/behind. |
+| `fix/core-print-scan-followups` | 0 ahead / 956 behind | Superseded/behind. |
+| `integration/core-scan-print-vscode` | 0 ahead / 1110 behind | Superseded/behind. |
+| `sync/integration-into-web-serial` | 13 ahead of trial / 10 behind integration | Existing PR #228 preparation branch is the reverse direction; do not use as the requested trial→integration PR. |
+
+### Merged PR checkpoints confirmed
+
+- #220 merged P2+P3 into integration (merge commit `7f20542b81dc102f042726d9a521de5960b48b3c`).
+- #223 merged CAT-02 completion (merge commit `1d7d5fc22333912d7f5a93f392b1b005f57095ea`).
+- #225 merged the hidden-selection rename regression coverage (merge commit `af0bab120754ec3c0b04e7f6cf6c2c6a3428c94e`).
+- #218 merged print-core foundation (merge commit `b726b17921fe5f64e53f10f30b6f05ee94346423`).
+- #219 merged print migration and produced the inspected integration baseline `67625877a14c041525710703dba5b9f786d054ec`.
+
+No old branch listed above was merged or modified during this run.
