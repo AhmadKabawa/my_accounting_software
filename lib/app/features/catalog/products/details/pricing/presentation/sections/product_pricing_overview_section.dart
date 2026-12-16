@@ -448,7 +448,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
                 ? null
                 : (ids) => widget.onSelectionChanged!(
                     ids
-                        .map(SalesUnitsRowKey.tryParse)
+                        .map((id) => SalesUnitsRowKey.tryParse(id.toString()))
                         .whereType<SavedSalesUnitsRowKey>()
                         .map((key) => key.id)
                         .toSet(),
