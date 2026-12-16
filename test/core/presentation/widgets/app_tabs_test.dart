@@ -10,6 +10,7 @@ void main() {
   testWidgets('AppTabs displays an optional save-state label beside a tab', (
     tester,
   ) async {
+    useTranslations(const Locale('en'));
     await tester.pumpWidget(
       buildTestApp(
         locale: const Locale('en'),
