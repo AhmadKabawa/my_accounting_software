@@ -1,3 +1,4 @@
+import 'dart:io' as io;
 import 'dart:typed_data';
 
 import 'package:flutter_libserialport/flutter_libserialport.dart';
@@ -9,7 +10,10 @@ import '../print_transport_failure.dart';
 const _portName = String.fromEnvironment('PRINT_SERIAL_PORT');
 const _baudRate = int.fromEnvironment('PRINT_SERIAL_BAUD', defaultValue: 9600);
 
-bool get isAvailable => _portName.trim().isNotEmpty;
+bool get isAvailable =>
+    (io.Platform.isWindows || io.Platform.isLinux || io.Platform.isMacOS ||
+        io.Platform.isAndroid) &&
+    _portName.trim().isNotEmpty;
 
 /// Writes one binary job using 8N1 with flow control disabled.
 Future<PrintResult> send(PrintPayload payload) async {
@@ -61,8 +65,11 @@ Future<PrintResult> send(PrintPayload payload) async {
         : _classify(error.toString());
     return PrintFailed(PrintTransportException(kind, error));
   } finally {
-    if (opened || port.isOpen) port.close();
-    port.dispose();
+    try {
+      if (opened || port.isOpen) port.close();
+    } finally {
+      port.dispose();
+    }
   }
 }
 

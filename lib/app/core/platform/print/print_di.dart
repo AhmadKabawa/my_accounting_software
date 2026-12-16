@@ -1,12 +1,6 @@
 import 'package:get_it/get_it.dart';
 
 import 'adapters/print_service_factory.dart';
-import 'application/print_labels_use_case.dart';
-import 'application/profile_resolver.dart';
-import 'encoding/escpos/escpos_label_encoder.dart';
-import 'encoding/html/html_label_encoder.dart';
-import 'transport/browser_print_transport.dart';
-import 'transport/serial/serial_print_transport.dart';
 import 'print.dart';
 
 void registerPrintCore(GetIt locator) {

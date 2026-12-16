@@ -7,7 +7,7 @@
 - لا تعديل لأي ملف داخل `lib/app/features/**`.
 - العقود الجديدة تفصل المحتوى وملف تعريف الجهاز والمُرمِّز والناقل.
 - أبقينا عقود الطباعة القديمة فعالة خلال ترحيل وكيل B.
-- أُضيف اعتماد `flutter_libserialport ^0.6.0` لعزل الاتصال التسلسلي داخل `core/platform/print/transport/serial/`؛ المنصات المعلنة للحزمة Android/Linux/macOS/Windows، ولا Web.
+- أُضيف اعتماد `flutter_libserialport ^0.6.0` لعزل الاتصال التسلسلي داخل `core/platform/print/transport/serial/`؛ المنصات المدعومة للحزمة Android/Linux/macOS/Windows؛ لا Web أو iOS، وتُعطّل الإتاحة تلقائياً على iOS.
 - لم تُنفّذ لصاقات gap أو TSPL. ESC/POS يرفض gap وblack-mark صراحةً؛ HTML يقبل gap كصفحة بحجم الملصق.
 
 ## الملفات المنشأة
