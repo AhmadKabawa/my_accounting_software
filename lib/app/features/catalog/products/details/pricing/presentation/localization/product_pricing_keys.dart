@@ -76,6 +76,7 @@ enum ProductPricingKeys implements AppKey {
   priceEditImpact(ar: 'سيتم تحديث {count} متغيراً. سيتم استبدال السعر اليدوي في {manual} متغيرات، وحذف {scheduled} أسعار مجدولة.', en: '{count} variants will be updated. Manual prices will be replaced for {manual} variants, and {scheduled} scheduled prices will be deleted.'),
   priceMatrix(ar: 'مصفوفة اللون والمقاس', en: 'Color and size matrix'),
   saveMatrixPrices(ar: 'حفظ أسعار المصفوفة', en: 'Save matrix prices'),
+  matrixDisabled(ar: 'المصفوفة متوقفة وفق قرار CAT-02 D1؛ استخدم أعمدة قوائم الأسعار.', en: 'The matrix is disabled by CAT-02 D1; use the price-list columns instead.'),
   matrixImpact(ar: 'سيتم تحديث {count} متغيراً، واستبدال {manual} أسعار يدوية، وحذف {scheduled} أسعار مجدولة.', en: '{count} variants will be updated, {manual} manual prices replaced, and {scheduled} scheduled prices deleted.'),
   matrixEmpty(ar: 'لا توجد تركيبات لون ومقاس لعرضها في المصفوفة.', en: 'There are no color and size combinations to display in the matrix.'),
   reason(ar: 'سبب التعديل', en: 'Reason'),
