@@ -1,6 +1,6 @@
 part of 'variant_sku_preview.dart';
 
-extension _VariantsContentSalesUnitsBulkActions on _VariantsContentState {
+extension _VariantsContentSalesUnitsBulkActionsSecondary on _VariantsContentState {
   List<BulkAction> _buildVariantBulkActionsSecondary({
     required BuildContext context,
     required VariantsSectionState state,
