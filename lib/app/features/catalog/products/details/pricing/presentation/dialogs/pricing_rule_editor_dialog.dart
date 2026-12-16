@@ -24,6 +24,7 @@ Future<void> showPricingRuleEditor(
   PricingRule? rule,
   bool duplicate = false,
   bool applyToProduct = false,
+  bool completeMissing = false,
 }) async {
   if (rule?.isSystem == true && !duplicate) return;
   final cubit = sl<PricingRuleEditorCubit>();
@@ -71,6 +72,7 @@ Future<void> showPricingRuleEditor(
   );
   final selectedLists = <int>{
     ...?rule?.lines.map((line) => line.priceListId),
+    if (completeMissing) ...priceLists.map((list) => list.id),
     if (rule == null && priceLists.isNotEmpty) priceLists.first.id,
   };
   final initialForced = forced;
