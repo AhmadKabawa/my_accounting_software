@@ -12,19 +12,35 @@ void main() {
     VariantSizeOption(id: 20, name: 'Medium'),
   ];
 
-  test('empty axes produce the single no-color/no-size pair', () {
+  test('empty axes produce no Cartesian combinations', () {
     final result = VariantCombinationCalculator.calculate(
       colors: const [],
       sizes: const [],
       rows: const [],
     );
 
-    expect(result.missingCount, 1);
+    expect(result.missingCount, 0);
     expect(result.reactivationCount, 0);
-    expect(result.totalToGenerate, 1);
-    expect(result.candidates.single.color, isNull);
-    expect(result.candidates.single.size, isNull);
+    expect(result.totalToGenerate, 0);
+    expect(result.candidates, isEmpty);
     expect(result.exceedsLimit, isFalse);
+  });
+
+
+  test('one empty axis produces no combinations', () {
+    final noColors = VariantCombinationCalculator.calculate(
+      colors: const [],
+      sizes: sizes,
+      rows: const [],
+    );
+    final noSizes = VariantCombinationCalculator.calculate(
+      colors: colors,
+      sizes: const [],
+      rows: const [],
+    );
+
+    expect(noColors.totalToGenerate, 0);
+    expect(noSizes.totalToGenerate, 0);
   });
 
   test('partial product excludes active pairs and returns only missing pairs', () {
