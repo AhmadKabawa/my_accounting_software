@@ -25,12 +25,12 @@ abstract final class VariantsBarcodeQuantityColumnSets {
           canManage: canManage,
           colorNameEditor: colorNameEditor,
         ),
-        viewModeControl: matrixAvailable
-            ? const SalesUnitsControlState.enabled()
-            : const SalesUnitsControlState.disabled(SalesUnitsKeys.matrixUnavailable),
-        generateControl: matrixAvailable && canManage
-            ? const SalesUnitsControlState.enabled()
-            : const SalesUnitsControlState.disabled(SalesUnitsKeys.matrixUnavailable),
+        viewModeControl: const SalesUnitsControlState.disabled(
+          SalesUnitsKeys.matrixUnavailable,
+        ),
+        generateControl: const SalesUnitsControlState.disabled(
+          SalesUnitsKeys.matrixUnavailable,
+        ),
         primaryActionControl: canManage
             ? const SalesUnitsControlState.enabled()
             : const SalesUnitsControlState.disabled(SalesUnitsKeys.controlUnavailable),
@@ -180,7 +180,7 @@ abstract final class VariantsBarcodeQuantityColumnSets {
         tab: SalesUnitsTab.quantity,
         titleKey: SalesUnitsKeys.tabQuantity,
         columns: quantity(),
-        viewModeControl: const SalesUnitsControlState.enabled(),
+        viewModeControl: const SalesUnitsControlState.disabled(SalesUnitsKeys.controlUnavailable),
         generateControl: const SalesUnitsControlState.disabled(SalesUnitsKeys.readOnlyTabNotice),
         primaryActionControl: const SalesUnitsControlState.disabled(SalesUnitsKeys.readOnlyTabNotice),
         primaryActionLabelKey: SalesUnitsKeys.primaryActionQuantity,
