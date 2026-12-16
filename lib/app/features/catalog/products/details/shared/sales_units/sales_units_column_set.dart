@@ -6,6 +6,7 @@ class SalesUnitsColumn<T> {
   const SalesUnitsColumn({
     required this.id,
     required this.titleKey,
+    this.titleText,
     required this.displayCellBuilder,
     required this.width,
     required this.controlStateForRow,
@@ -15,6 +16,7 @@ class SalesUnitsColumn<T> {
 
   final String id;
   final AppKey titleKey;
+  final String? titleText;
   final Widget Function(BuildContext context, T row) displayCellBuilder;
   final Widget Function(BuildContext context, T row)? editCellBuilder;
   final double width;
