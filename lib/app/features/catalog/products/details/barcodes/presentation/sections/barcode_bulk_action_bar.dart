@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/me
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
@@ -52,6 +53,49 @@ class BarcodeBulkActionBar extends StatelessWidget {
       controller.setSelectedRowKeys(next);
     },
     actions: [
+      BulkAction(
+        labelKey: ProductBarcodesKeys.bulkDeactivateBarcodes,
+        icon: AppIcons.block,
+        permission: const Permission('catalog.manage'),
+        confirm: (dialogContext, count) => showConfirmDialog(
+          dialogContext,
+          titleKey: ProductBarcodesKeys.confirmBulkDeactivateBarcodesTitle,
+          messageKey: ProductBarcodesKeys.confirmBulkDeactivateBarcodesMessage,
+          messageArgs: {'count': count.toString()},
+          severity: ConfirmDialogSeverity.warning,
+          impactKeys: [ProductBarcodesKeys.confirmBulkDeactivateBarcodesImpact],
+        ),
+        onRun: () async {
+          var executed = 0;
+          var skipped = selectedKeys.length - selectedIds.length;
+          for (final entry in List<ProductBarcodeEntry>.of(section.entries)) {
+            if (!selectedIds.contains(entry.variantId) || !entry.isActive) continue;
+            if (section.deactivate(entry.id, entry.tempId)) {
+              executed++;
+            } else {
+              skipped++;
+            }
+          }
+          final reasons = [
+            if (selectedKeys.length > selectedIds.length)
+              '${selectedKeys.length - selectedIds.length} ${SalesUnitsKeys.bulkSkipDraftRequiresSave.tr(context: context)}',
+            if (skipped > selectedKeys.length - selectedIds.length)
+              '${skipped - (selectedKeys.length - selectedIds.length)} ${SalesUnitsKeys.bulkSkipOperationFailed.tr(context: context)}',
+          ].join('، ');
+          MessageViewWidgets.showMessage(
+            context,
+            messageKey: SalesUnitsKeys.bulkOperationSummary,
+            messageArgs: {
+              'executed': executed.toString(),
+              'skipped': skipped.toString(),
+              'reasons': reasons.isEmpty
+                  ? SalesUnitsKeys.noSkipReasons.tr(context: context)
+                  : reasons,
+            },
+            type: skipped > 0 ? MessageType.warning : MessageType.success,
+          );
+        },
+      ),
       BulkAction(
         labelKey: SalesUnitsKeys.bulkGenerateInternal,
         icon: AppIcons.scan,
