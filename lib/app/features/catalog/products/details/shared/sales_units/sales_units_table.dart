@@ -60,6 +60,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
         builder: (context, _) {
           if (loading && rows.isEmpty) {
             return SingleChildScrollView(
+              key: const PageStorageKey<String>('cat02.salesUnits.sharedTable'),
               controller: controller.scrollController,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,6 +93,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
               ? AppViewMode.table
               : requestedMode;
           return SingleChildScrollView(
+            key: const PageStorageKey<String>('cat02.salesUnits.sharedTable'),
             controller: controller.scrollController,
             child: AppDataView<T>(
               columns: _columns,
