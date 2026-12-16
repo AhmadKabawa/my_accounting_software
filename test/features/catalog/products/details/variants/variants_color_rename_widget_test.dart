@@ -135,7 +135,8 @@ void main() {
     tester,
   ) async {
     setScreenSize(tester, const Size(1366, 900));
-    final fixture = await _Fixture.create(tester: tester,
+    final fixture = await _Fixture.create(
+      tester: tester,
       records: const [
         ProductVariantRecord(
           id: 5,
