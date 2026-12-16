@@ -120,6 +120,9 @@ void main() {
     expect(find.text('متوسط التكلفة'), findsOneWidget);
     expect(find.text('آخر سعر شراء'), findsOneWidget);
     expect(find.text('هامش الربح'), findsOneWidget);
+    expect(find.text('عملة السعر'), findsOneWidget);
+    expect(find.text('ساري من'), findsOneWidget);
+    expect(find.text('سعر مستقبلي'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -153,6 +156,7 @@ void main() {
 
     expect(find.text('مفرق (USD)'), findsOneWidget);
     expect(find.text('جملة (USD)'), findsOneWidget);
+    expect(find.text('متوسط التكلفة'), findsNothing);
     expect(tester.getTopLeft(title).dy, before);
     expect(tester.takeException(), isNull);
   });
