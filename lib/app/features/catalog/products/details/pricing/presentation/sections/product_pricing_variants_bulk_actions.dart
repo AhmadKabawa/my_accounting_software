@@ -174,7 +174,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
         ),
         BulkAction(
           labelKey: ProductPricingKeys.percentageChange,
-          icon: AppIcons.percent,
+          icon: AppIcons.edit,
           permission: const Permission('pricing.manage'),
           onRun: () async {
             final target = await _targetList(context);
