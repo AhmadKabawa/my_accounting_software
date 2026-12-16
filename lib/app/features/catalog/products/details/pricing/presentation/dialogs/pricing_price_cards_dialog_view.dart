@@ -115,7 +115,7 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
           AppChipSelect<PriceCardLayout>(
             options: [
               AppChipOption(value: PriceCardLayout.thermalPage, label: widget.thermalLabel),
-              const AppChipOption(value: PriceCardLayout.roll, label: 'Roll'),
+              AppChipOption(value: PriceCardLayout.roll, label: ProductPricingKeys.priceCardsRoll.tr(context: context)),
               AppChipOption(value: PriceCardLayout.a4Grid, label: widget.a4Label),
             ],
             selected: {_layout},
@@ -169,7 +169,7 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
                           AppText.raw(widget.fixedNonBaseLabel),
                           AppText.raw('${widget.originalPriceLabel}: ${cards.first.secondOriginalAmount} ${cards.first.secondOriginalCurrencyCode}'),
                         ],
-                        AppText.raw('${_cardSize == PriceCardSize.mm50x30 ? '50 × 30 mm' : '70 × 50 mm'} · ${_layout == PriceCardLayout.a4Grid ? widget.a4Label : _layout == PriceCardLayout.roll ? 'Roll' : widget.thermalLabel}'),
+                        AppText.raw('${_cardSize == PriceCardSize.mm50x30 ? '50 × 30 mm' : '70 × 50 mm'} · ${_layout == PriceCardLayout.a4Grid ? widget.a4Label : _layout == PriceCardLayout.roll ? ProductPricingKeys.priceCardsRoll.tr(context: context) : widget.thermalLabel}'),
                         ],
                       ),
                     ),
