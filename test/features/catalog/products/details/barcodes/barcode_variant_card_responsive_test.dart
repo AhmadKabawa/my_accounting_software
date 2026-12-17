@@ -118,7 +118,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
+    await tester.enterText(find.byType(TextField), '4006381333931');
+    await tester.tap(find.text('Add factory barcode'));
+    await tester.pumpAndSettle();
+    expect(find.text('4006381333931'), findsOneWidget);
+    expect(find.text('Confirm'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm'), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
