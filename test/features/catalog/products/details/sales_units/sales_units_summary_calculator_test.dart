@@ -333,6 +333,28 @@ void main() {
       expect(quantities[1].outOfStockCount, 1);
     });
 
+    test('does not aggregate quantity when a persisted variant has no known unit', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(1)],
+        selectedListId: 1,
+        rows: {
+          1: [
+            _row(1, price: '5', quantity: '4'),
+            _row(2, price: '5', quantity: '8'),
+          ],
+        },
+        variants: const [
+          SalesUnitsVariantRead(id: 1, sku: 'A', unitId: 10),
+          SalesUnitsVariantRead(id: 2, sku: 'B'),
+        ],
+        units: const [SalesUnitsUnitRead(id: 10, name: 'Piece')],
+      );
+
+      expect(report.quantitiesAvailable, isFalse);
+      expect(report.quantitySummaries, isEmpty);
+    });
+
     test('does not publish partial quantity totals when a value is missing', () {
       final report = _calculate(
         ids: const {1, 2},
