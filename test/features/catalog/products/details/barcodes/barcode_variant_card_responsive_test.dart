@@ -73,4 +73,52 @@ void main() {
       }
     }
   }
+
+  testWidgets('shared sales-units row uses inline factory barcode step', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    final section = ProductBarcodesSection(
+      productId: 91,
+      repository: ProductBarcodesRepositoryImpl(
+        ProductBarcodesRemoteDataSourceImpl(FakeCatalogApiClient()),
+      ),
+    );
+    section.variants = const [
+      ProductBarcodeVariant(id: 5, sku: 'MODEL-RED-SMALL'),
+    ];
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    addTearDown(section.dispose);
+
+    await pumpScreenMatrix(
+      tester,
+      width: 390,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: Scaffold(
+        body: BarcodeVariantCard(
+          section: section,
+          variant: section.variants.single,
+          readOnly: false,
+          controller: controller,
+          barcodeType: 'EAN13',
+          isManualType: false,
+          barcodeTypes: const ['EAN13', 'CODE128'],
+          onBarcodeTypeChanged: (_) {},
+          onBarcodeChanged: (_) {},
+          onAddFactory: () async => true,
+          onGenerateInternal: () {},
+          useInlineFactoryForm: true,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Add factory barcode'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
