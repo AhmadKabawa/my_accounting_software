@@ -55,6 +55,11 @@
 - `transport/` contains the browser iframe transport (shared with legacy `WebPrintService`) and configured serial transport. Serial uses `PRINT_SERIAL_PORT` and `PRINT_SERIAL_BAUD` build-time values; Web selects a false-availability stub.
 - Legacy `PrintService`, `PrintJob`, `PrintableDocument` and `WebPrintService` remain registered and operational during the barcode/pricing feature migration. The old label-sheet renderer now uses the shared HTML escape function.
 - `test/core/platform/print/` covers label contracts, HTML escaping/layout, raster packing, ESC/POS framing, use-case outcomes and renderer output. CI status is recorded in `docs/reports/PRINT_CORE_REPORT.md`. A physical SENOR GTP-290B3 and Arabic print shaping on paper have not been verified.
+- `template/` provides immutable JSON-schema-versioned `PrintTemplate` models and strict `PrintTemplateCodec` validation; bounds live in `PrintTemplateLimits`. `fields/` exposes typed field definitions/values and a registry without feature-specific product fields; money values use `Money` and `AmountFormatter.
+- `compose/PrintComposer` builds an immutable per-print `ComposedDocument`, reports typed omissions/invalid values, applies temporary visibility overrides, and reuses `LabelLimits` for copy/total bounds.
+- `storage/` provides built-in 50×30 label, 70×50 price-tag and A4 templates, `LocalPrintTemplateCache` over `StorageService`, and `CompositePrintTemplateRepository` with remote → cache → built-in precedence. `PrintTemplateRemoteSource` is a contract only; backend implementation is deferred. Built-in IDs are protected from remote/cache replacement.
+- `PrinterRole` separates label, receipt and document settings. `PrinterSettingsStore` persists role settings locally. `PrinterProfileResolver.resolveForRole` uses saved settings only when the serial endpoint matches the configured transport; absent receipt settings retain the legacy build-time fallback. The current serial transport cannot yet dynamically select a saved port/baud.
+- Feature consumers import the public `print.dart` barrel; `test/architecture/print_boundaries_test.dart` blocks direct feature imports from `template/` and `storage/`. P1 coverage is listed in `docs/architecture/CORE_TEST_COVERAGE.md` and the implementation report.
 
 ### Dependency Injection
 - `sl` هو `GetIt.instance` (`di/service_locator.dart`).
