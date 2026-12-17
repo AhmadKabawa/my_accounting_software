@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -185,6 +186,7 @@ class _FactoryBarcodeBodyState extends State<_FactoryBarcodeBody> {
   final _barcode = TextEditingController();
   final Set<SalesUnitsRowKey> _handled = {};
   bool _busy = false;
+  bool _reviewing = false;
   bool? _lastResult;
 
   SalesUnitsSelectionRow? get _next =>
@@ -215,6 +217,31 @@ class _FactoryBarcodeBodyState extends State<_FactoryBarcodeBody> {
   @override
   Widget build(BuildContext context) {
     final target = _next;
+    if (_reviewing) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText(ProductBarcodesKeys.addFactoryBarcodeDescription),
+          AppText.raw(target?.key.value ?? ''),
+          AppText.raw(_barcode.text.trim()),
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            children: [
+              AppButton(
+                CommonKeys.confirm,
+                isLoading: _busy,
+                onPressed: _busy || target == null ? null : _apply,
+              ),
+              AppButton(
+                CommonKeys.cancel,
+                variant: AppButtonVariant.outlined,
+                onPressed: _busy ? null : () => setState(() => _reviewing = false),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -223,15 +250,16 @@ class _FactoryBarcodeBodyState extends State<_FactoryBarcodeBody> {
           controller: _barcode,
           labelKey: SalesUnitsKeys.barcodeColumn,
           onChanged: (_) => setState(() => _lastResult = null),
-          onSubmitted: _apply,
+          onSubmitted: () => setState(() => _reviewing = true),
         ),
         if (_lastResult == false)
           const AppText(SalesUnitsKeys.bulkSkipOperationFailed),
         const AppText(SalesUnitsKeys.draftSaveNotice),
         AppButton(
-          SalesUnitsKeys.panelRun,
-          isLoading: _busy,
-          onPressed: target == null || _barcode.text.trim().isEmpty ? null : _apply,
+          ProductBarcodesKeys.addFactoryBarcode,
+          onPressed: target == null || _barcode.text.trim().isEmpty
+              ? null
+              : () => setState(() => _reviewing = true),
         ),
       ],
     );
