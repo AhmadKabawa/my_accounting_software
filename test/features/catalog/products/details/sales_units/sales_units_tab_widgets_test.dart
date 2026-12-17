@@ -255,34 +255,59 @@ void main() {
 
   testWidgets('row tap toggles its selection while selection mode is active', (tester) async {
     setScreenSize(tester, const Size(1366, 900));
-    final controller = SalesUnitsViewController();
-    final tableController = SalesUnitsTableController(viewController: controller);
+    final viewController = SalesUnitsViewController();
+    final tableController = SalesUnitsTableController(
+      viewController: viewController,
+    );
     addTearDown(tableController.dispose);
-    addTearDown(controller.dispose);
-    controller.toggleSelectionMode();
-    const variant = ProductVariantPricing(
-      variantId: 9, sku: 'SKU-TAP', colorName: 'Green', sizeName: 'Small',
-      isActive: true, hasFuturePrice: false, priceSource: 'NONE', quantityOnHand: '1',
+    addTearDown(viewController.dispose);
+    viewController.toggleSelectionMode();
+    const row = SalesUnitsTableRow<Object>(
+      key: SavedSalesUnitsRowKey(9),
+      data: Object(),
+      identityLabel: 'SKU-TAP',
+      sku: 'SKU-TAP',
+    );
+    final columnSet = SalesUnitsColumnSet<SalesUnitsTableRow<Object>>(
+      identityColumn: salesUnitsIdentityColumn<SalesUnitsTableRow<Object>>(
+        titleKey: SalesUnitsKeys.identityColumn,
+        cellBuilder: (context, value) => AppText.raw('SKU-TAP'),
+      ),
+      columns: [
+        SalesUnitsColumn<SalesUnitsTableRow<Object>>(
+          id: 'quantity',
+          titleKey: SalesUnitsKeys.availableQtyColumn,
+          displayCellBuilder: (context, value, _) => AppText.raw('1'),
+        ),
+      ],
     );
     await tester.pumpWidget(buildTestApp(
       direction: TextDirection.ltr,
       home: Scaffold(
-        body: ProductQuantitySalesUnitsTab(
-          controller: controller,
-          tableController: tableController,
-          state: const ProductPricingState(loading: false, variants: [variant]),
-          canViewInventory: true,
-          onRetry: () {},
+        body: SalesUnitsTable<SalesUnitsTableRow<Object>>(
+          tab: SalesUnitsTab.quantity,
+          columnSet: columnSet,
+          rows: const [row],
+          rowKeyFor: (value) => value.key,
+          controller: tableController,
+          loading: false,
         ),
       ),
     ));
-    await tester.tap(find.text('SKU-TAP'));
-    await tester.pumpAndSettle();
-    expect(controller.state.selectedRowKeys, contains('id:9'));
-    await tester.tap(find.text('SKU-TAP'));
-    await tester.pumpAndSettle();
-    expect(controller.state.selectedRowKeys, isNot(contains('id:9')));
-    expect(controller.state.selectionMode, isTrue);
+    await tester.pump();
+    await tester.tap(find.text('SKU-TAP').first);
+    await tester.pump();
+    expect(
+      viewController.state.selectedRowKeys,
+      contains(row.key.value),
+    );
+    await tester.tap(find.text('SKU-TAP').first);
+    await tester.pump();
+    expect(
+      viewController.state.selectedRowKeys,
+      isNot(contains(row.key.value)),
+    );
+    expect(viewController.state.selectionMode, isTrue);
     expect(tester.takeException(), isNull);
   });
 

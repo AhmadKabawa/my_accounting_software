@@ -262,7 +262,7 @@ class AppDataTable<T> extends StatelessWidget {
               SizedBox.square(
                 dimension: AppIconSize.sm.of(style.context),
                 child: CircularProgressIndicator(
-                  strokeWidth: 1.5,
+                  strokeWidth: AppBorderWidth.thin.of(style.context),
                   color: style.headerForeground,
                 ),
               ),
