@@ -189,6 +189,35 @@ void main() {
   });
 
 
+
+  testWidgets('tablet panel uses a bounded sheet at 1024 pixels', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1024, 900));
+    final scope = createScope();
+    addTearDown(scope.dispose);
+    scope.desktopSidePanel.value = (_) => const Text('tablet editor');
+    scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: ProductSalesUnitsBodyLayout(
+            tabs: const Text('tablet content'),
+            scope: scope,
+            previewColumnBuilder: ({required isDesktop}) =>
+                const Text('preview slot'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('tablet editor'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('mobile selection bar is pinned for the quantity tab', (
     tester,
   ) async {
