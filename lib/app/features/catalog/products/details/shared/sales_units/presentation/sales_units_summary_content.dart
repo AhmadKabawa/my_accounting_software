@@ -124,7 +124,9 @@ class SalesUnitsSummaryContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppText.raw(
-              report.productName ?? SalesUnitsKeys.summaryUnavailable.tr(context: context),
+              report.productName?.trim().isNotEmpty == true
+                  ? report.productName!.trim()
+                  : SalesUnitsKeys.summaryUnavailable.tr(context: context),
               type: AppTextType.titleSmall,
             ),
             SizedBox(height: context.ui.spacing.xs),
