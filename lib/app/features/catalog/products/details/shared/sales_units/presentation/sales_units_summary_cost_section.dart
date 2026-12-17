@@ -26,6 +26,8 @@ class _SalesUnitsSummaryCostsSectionState
     extends State<SalesUnitsSummaryCostsSection> {
   bool _expanded = false;
 
+  SalesUnitsSummaryReport get report => widget.report;
+
   @override
   Widget build(BuildContext context) {
     final report = widget.report;
@@ -96,8 +98,8 @@ class _SalesUnitsSummaryCostsSectionState
           ), type: AppTextType.bodySmall));
         }
       }
-      if (!_expanded && groups.length > 3) {
-        children.add(_showMore(context, groups.length - 3));
+      if (groups.length > 3) {
+        children.add(_showMore(context, _expanded ? 0 : groups.length - 3));
       }
       if (missingCount > 0) {
         children.add(AppText.raw(
@@ -134,8 +136,8 @@ class _SalesUnitsSummaryCostsSectionState
               '${_formatPercent(group.value)}% · ${group.variantCount} · ${group.labels.join('، ')}',
               type: AppTextType.bodySmall,
             ),
-          if (!_expanded && report.marginGroups.length > 3)
-            _showMore(context, report.marginGroups.length - 3),
+          if (report.marginGroups.length > 3)
+            _showMore(context, _expanded ? 0 : report.marginGroups.length - 3),
         ],
         if (report.marginMissingCount > 0)
           AppText.raw(
@@ -148,14 +150,15 @@ class _SalesUnitsSummaryCostsSectionState
 
   Widget _showMore(BuildContext context, int count) => Row(
     children: [
-      Expanded(
-        child: AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
-          namedArgs: {'count': count.toString()},
-          context: context,
-        ), type: AppTextType.bodySmall),
-      ),
+      if (!_expanded)
+        Expanded(
+          child: AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
+            namedArgs: {'count': count.toString()},
+            context: context,
+          ), type: AppTextType.bodySmall),
+        ),
       AppButton(
-        SalesUnitsKeys.summaryOpen,
+        _expanded ? SalesUnitsKeys.summaryShowLess : SalesUnitsKeys.summaryShowMore,
         size: AppButtonSize.small,
         variant: AppButtonVariant.secondary,
         onPressed: () => setState(() => _expanded = !_expanded),
