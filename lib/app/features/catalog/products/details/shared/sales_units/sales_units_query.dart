@@ -14,6 +14,7 @@ enum SalesUnitsPriceIssueFilter {
   belowCost,
   missingCost,
   noRate,
+  priceAlerts,
 }
 
 enum SalesUnitsPriceSourceFilter { all, manual, rule }
