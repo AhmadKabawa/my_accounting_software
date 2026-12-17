@@ -27,8 +27,12 @@ void main() {
     final scope = createScope(controller: controller);
     addTearDown(scope.dispose);
     SalesUnitsAction? received;
+    var alertsOpened = false;
     scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
       received = action;
+    };
+    scope.salesUnitsAlertsOpeners[SalesUnitsTab.price] = () {
+      alertsOpened = true;
     };
     await tester.pumpWidget(
       buildTestApp(
@@ -43,9 +47,10 @@ void main() {
     );
     await tester.tap(find.text('Pricing'));
     expect(received, SalesUnitsAction.price);
-    // The price-list alerts affordance intentionally invokes the default panel.
-    scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(null);
-    expect(received, isNull);
+    // The alert affordance is a separate callback and does not change the task.
+    scope.salesUnitsAlertsOpeners[SalesUnitsTab.price]?.call();
+    expect(alertsOpened, isTrue);
+    expect(received, SalesUnitsAction.price);
     expect(tester.takeException(), isNull);
   });
 
