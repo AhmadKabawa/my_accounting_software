@@ -111,6 +111,9 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.summary => false,
     };
     final panelOpener = widget.scope.salesUnitsPanelOpeners[viewState.activeTab];
+    final selectedCount = viewState.selectedRowKeys.length;
+    final visibleKeys = widget.scope.salesUnitsTableController!
+        .visibleRowKeysFor(viewState.activeTab);
     final primaryLabel = switch (viewState.activeTab) {
       SalesUnitsTab.price => SalesUnitsShellKeys.primaryPricing.tr(context: context),
       SalesUnitsTab.barcode => SalesUnitsShellKeys.primaryGenerate.tr(
@@ -129,9 +132,6 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.barcode => canManageCatalog,
       SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
     };
-    final selectedCount = viewState.selectedRowKeys.length;
-    final visibleKeys = widget.scope.salesUnitsTableController!
-        .visibleRowKeysFor(viewState.activeTab);
     final hiddenSelectedCount = viewState.selectedRowKeys.difference(visibleKeys).length;
     final actions = <Widget>[
       ValueListenableBuilder<bool>(
