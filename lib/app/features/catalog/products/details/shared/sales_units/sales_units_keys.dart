@@ -209,7 +209,7 @@ enum SalesUnitsKeys implements AppKey {
   summaryNoLists(ar: 'لا توجد قوائم أسعار فعالة.', en: 'No active price lists.'),
   summaryActiveVariants(ar: '{count} متغير فعال', en: '{count} active variants'),
   summaryInactiveVariants(ar: '{count} موقوف', en: '{count} inactive'),
-  summaryColors(ar: '{count} ألوان', en: '{count} colors'),
+  summaryColorCount(ar: '{count} ألوان', en: '{count} colors'),
   summarySizes(ar: '{count} مقاسات', en: '{count} sizes'),
   summaryUnit(ar: 'وحدة البيع: {unit}', en: 'Selling unit: {unit}'),
   summaryAttentionTitle(ar: 'يحتاج انتباهك', en: 'Needs your attention'),
