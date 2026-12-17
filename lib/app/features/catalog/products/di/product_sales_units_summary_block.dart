@@ -208,7 +208,6 @@ class _ProductSalesUnitsSummaryBlockState
           canViewPricing: _canViewPricing,
           canViewCosts: _canViewCosts,
           pricingAvailable: snapshot.pricingAvailable,
-          onOpenPriceList: actions.openPriceList,
           onOpenPriceAlerts: actions.openPriceAlerts,
           onOpenMissingPrice: actions.openMissingPrice,
           onOpenNoRate: actions.openNoRateForList,
