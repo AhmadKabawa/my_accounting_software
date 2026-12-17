@@ -69,6 +69,8 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         ? null
         : ProductPricingVariantRowActions(
             state: state,
+            scope: widget.scope,
+            controller: controller,
             canManage: canEditPrices,
             canViewCosts: canViewCosts,
             canManageCosts: canManageCosts,

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
@@ -76,7 +76,7 @@ class ProductPricingVariantRowActions {
     if (canManageCosts) {
       overflow.add(
         AppRowAction(
-          icon: AppIcons.coins,
+          icon: AppIcons.payment,
           labelKey: ProductPricingKeys.editCost,
           onPressed: state.saving
               ? null
@@ -87,7 +87,7 @@ class ProductPricingVariantRowActions {
     if (canViewCosts) {
       overflow.add(
         AppRowAction(
-          icon: AppIcons.history,
+          icon: AppIcons.info,
           labelKey: ProductPricingKeys.marketCostHistory,
           onPressed: state.saving
               ? null
