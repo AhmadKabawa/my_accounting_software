@@ -500,11 +500,12 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               child: Wrap(spacing: context.ui.spacing.xs, children: actions),
             ),
         ] else
-          Row(
-            children: [
-              Expanded(child: counter),
-              ...actions,
-            ],
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: context.ui.spacing.xs,
+            runSpacing: context.ui.spacing.xs,
+            children: [counter, ...actions],
           ),
         if (_draft.isNotEmpty)
           // One horizontally scrolling line: a growing Wrap pushed the list
