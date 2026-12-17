@@ -14,11 +14,9 @@ class _PricingRulesManagementBodyState
             for (final assignment in widget.assignments)
               assignment.ruleId: assignment,
           };
-          final rows = state.applicableOnly
-              ? rules
-                  .where((rule) => assignmentById.containsKey(rule.id))
-                  .toList()
-              : rules;
+          final rows = rules
+              .where((rule) => assignmentById.containsKey(rule.id))
+              .toList();
           // Global rules are context-only and deliberately excluded here.
           final linkable = rules
               .where(
@@ -81,16 +79,20 @@ class _PricingRulesManagementBodyState
                   if (widget.canManage) ...[
                     SizedBox(height: gap),
                     AppText(PricingRulesKeys.searchRules),
-                    AppChipSelect<int>(
-                      searchable: true,
-                      multiple: false,
+                    CatalogEntityPickerCubitField<int>(
                       options: [
                         for (final rule in linkable)
-                          AppChipOption(value: rule.id, label: rule.name),
+                          AppEntityOption<int>(
+                            value: rule.id,
+                            label: rule.name,
+                            subtitle: rule.code,
+                          ),
                       ],
                       selected: _selectedRuleId == null
-                          ? const {}
-                          : {_selectedRuleId!},
+                          ? const []
+                          : [_selectedRuleId!],
+                      label: PricingRulesKeys.searchRules.tr(context: context),
+                      clearable: false,
                       onChanged: (values) => setState(
                         () => _selectedRuleId = values.firstOrNull,
                       ),
@@ -110,26 +112,21 @@ class _PricingRulesManagementBodyState
                     ),
                   ],
                   SizedBox(height: gap),
-                  AppChipSelect<String>(
-                    multiple: false,
-                    options: [
-                      AppChipOption(
-                        value: 'applicable',
-                        label: PricingRulesKeys.applicableOnly.tr(
-                          context: context,
-                        ),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const AppBadge(
+                        label: PricingRulesKeys.applicableOnly,
+                        tone: AppBadgeTone.info,
                       ),
-                      AppChipOption(
-                        value: 'all',
-                        label: PricingRulesKeys.allRules.tr(
-                          context: context,
-                        ),
+                      AppButton(
+                        PricingRulesKeys.openRulesScreen,
+                        variant: AppButtonVariant.outlined,
+                        onPressed: () =>
+                            context.pushNamed(PricingRoutes.priceRules.name),
                       ),
                     ],
-                    selected: {state.applicableOnly ? 'applicable' : 'all'},
-                    onChanged: (values) => cubit.setApplicableOnly(
-                      values.contains('applicable'),
-                    ),
                   ),
                   SizedBox(height: gap),
                   if (state.failure != null)
@@ -163,33 +160,44 @@ class _PricingRulesManagementBodyState
                             productId: widget.productId,
                             applicableRuleIds: widget.applicableRuleIds,
                           ),
-                          if (assignment != null) ...[
-                            AppText.raw(
-                              assignment.matchedVia.isEmpty
-                                  ? PricingRulesKeys.general.tr(
-                                      context: context,
-                                    )
-                                  : ProductPricingKeys.ruleMatchedVia.tr(
-                                      context: context,
-                                      namedArgs: {
-                                        'targets':
-                                            assignment.matchedVia.join('، '),
-                                      },
-                                    ),
-                            ),
-                            AppText.raw(
-                              ProductPricingKeys.ruleWinningLists.tr(
-                                context: context,
-                                namedArgs: {
-                                  'lists': winningLists.isEmpty
-                                      ? ProductPricingKeys.notAvailable.tr(
-                                          context: context,
-                                        )
-                                      : winningLists,
-                                },
-                              ),
-                            ),
-                          ],
+                          Wrap(
+                            spacing: context.ui.spacing.xs,
+                            runSpacing: context.ui.spacing.xs,
+                            children: [
+                              if (rule.isSystem)
+                                const AppBadge(
+                                  label: PricingRulesKeys.system,
+                                  tone: AppBadgeTone.warning,
+                                  size: AppBadgeSize.small,
+                                ),
+                              if (assignment != null &&
+                                  assignment.matchedVia.isEmpty)
+                                const AppBadge(
+                                  label: PricingRulesKeys.general,
+                                  tone: AppBadgeTone.info,
+                                  size: AppBadgeSize.small,
+                                ),
+                              if (assignment != null &&
+                                  assignment.matchedVia.isNotEmpty)
+                                AppBadge(
+                                  label: ProductPricingKeys.ruleMatchedVia,
+                                  labelArgs: {
+                                    'targets': assignment.matchedVia.join('، '),
+                                  },
+                                  tone: assignment.hasDirectTarget
+                                      ? AppBadgeTone.success
+                                      : AppBadgeTone.info,
+                                  size: AppBadgeSize.small,
+                                ),
+                              if (assignment != null && winningLists.isNotEmpty)
+                                AppBadge(
+                                  label: ProductPricingKeys.ruleWinningLists,
+                                  labelArgs: {'lists': winningLists},
+                                  tone: AppBadgeTone.warning,
+                                  size: AppBadgeSize.small,
+                                ),
+                            ],
+                          ),
                         ],
                       );
                     },
