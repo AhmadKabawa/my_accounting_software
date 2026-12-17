@@ -20,7 +20,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
-import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
 
@@ -111,7 +110,6 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
       SalesUnitsTab.summary => false,
     };
-    final isVariants = viewState.activeTab == SalesUnitsTab.variants;
     final panelOpener = widget.scope.salesUnitsPanelOpeners[viewState.activeTab];
     final primaryLabel = switch (viewState.activeTab) {
       SalesUnitsTab.price => SalesUnitsShellKeys.primaryPricing.tr(context: context),
@@ -122,6 +120,19 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.quantity => SalesUnitsShellKeys.primaryLabels.tr(context: context),
       SalesUnitsTab.summary => SalesUnitsShellKeys.primarySummary.tr(context: context),
       SalesUnitsTab.variants => SalesUnitsShellKeys.primaryAdd.tr(context: context),
+    };
+    final panelAction = switch (viewState.activeTab) {
+      SalesUnitsTab.price => SalesUnitsAction.price,
+      SalesUnitsTab.barcode => SalesUnitsAction.generateBarcode,
+      SalesUnitsTab.quantity => SalesUnitsAction.labels,
+      SalesUnitsTab.summary || SalesUnitsTab.variants => null,
+    };
+    final canOpenPanel = switch (viewState.activeTab) {
+      SalesUnitsTab.summary => false,
+      SalesUnitsTab.variants => canManageCatalog,
+      SalesUnitsTab.price => canManagePricing || canManageCatalog,
+      SalesUnitsTab.barcode => canManageCatalog,
+      SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
     };
     final selectedCount = viewState.selectedRowKeys.length;
     final visibleKeys = widget.scope.salesUnitsTableController!
@@ -148,7 +159,8 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
               : null,
           size: AppButtonSize.small,
         ),
-      )    ];
+      ),
+    ];
     return FilterBar(
       searchController: _search,
       searchHintKey: SalesUnitsKeys.searchHint,
