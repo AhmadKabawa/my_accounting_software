@@ -20,6 +20,24 @@ void main() {
     expect(plan.canRun, isTrue);
   });
 
+  test('every pricing mutation excludes unsaved draft rows', () {
+    for (final action in [
+      SalesUnitsAction.price,
+      SalesUnitsAction.completeMissing,
+      SalesUnitsAction.percentage,
+      SalesUnitsAction.copyFromList,
+      SalesUnitsAction.clearAutomatic,
+      SalesUnitsAction.priceCards,
+      SalesUnitsAction.marketCost,
+      SalesUnitsAction.marketCostHistory,
+    ]) {
+      final plan = action.plan([red, blue]);
+      expect(plan.targets, [red], reason: action.name);
+      expect(plan.excludedCount, 1, reason: action.name);
+      expect(plan.canRun, isTrue, reason: action.name);
+    }
+  });
+
   test('color change is blocked for mixed colors', () {
     final plan = SalesUnitsAction.color.plan([red, blue]);
     expect(plan.block, SalesUnitsActionBlock.mixedColors);

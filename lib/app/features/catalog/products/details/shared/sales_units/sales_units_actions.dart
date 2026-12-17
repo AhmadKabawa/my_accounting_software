@@ -7,7 +7,13 @@ enum SalesUnitsActionMode { bulk, sequential }
 /// Every action of the control panel. Rules live here, not in widgets.
 enum SalesUnitsAction {
   price(needsSaved: true),
+  completeMissing(needsSaved: true),
+  percentage(needsSaved: true),
+  copyFromList(needsSaved: true),
+  clearAutomatic(needsSaved: true),
+  priceCards(needsSaved: true),
   marketCost(needsSaved: true),
+  marketCostHistory(needsSaved: true),
   status(needsSaved: true),
   unit(),
   size(),

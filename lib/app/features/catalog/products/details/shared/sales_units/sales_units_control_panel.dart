@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 
 import 'sales_units_actions.dart';
 import 'sales_units_keys.dart';
+import 'sales_units_panel_keys.dart';
 import 'sales_units_row_key.dart';
 import 'sales_units_selection_scope.dart';
 import 'sales_units_view_controller.dart';
@@ -18,12 +19,16 @@ class SalesUnitsPanelItem {
     required this.label,
     this.color,
     this.size,
+    this.isVisible = true,
+    this.isMissing = false,
   });
 
   final SalesUnitsSelectionRow row;
   final String label;
   final String? color;
   final String? size;
+  final bool isVisible;
+  final bool isMissing;
 }
 
 /// One task of the panel: its rules come from [action], its inputs from [body].
@@ -61,6 +66,15 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
 
   Set<String> get _selected => widget.controller.state.selectedRowKeys;
 
+  SalesUnitsSelectionRow? _rowForKey(String key) {
+    final item = widget.items
+        .where((candidate) => candidate.row.key.value == key)
+        .firstOrNull;
+    if (item != null) return item.row;
+    final parsed = SalesUnitsRowKey.tryParse(key);
+    return parsed == null ? null : SalesUnitsSelectionRow(key: parsed);
+  }
+
   Widget _shortcut(String label, bool Function(SalesUnitsPanelItem) inGroup) =>
       AppButton.raw(
         label,
@@ -86,11 +100,9 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
     builder: (context, _) {
       final gap = context.ui.spacing.sm;
       final task = widget.tasks.firstWhere((task) => task.action == _action);
-      final rows = [
+      final rows = <SalesUnitsSelectionRow>[
         for (final key in _selected)
-          widget.items.where((item) => item.row.key.value == key).firstOrNull
-                  ?.row ??
-              SalesUnitsSelectionRow(key: SalesUnitsRowKey.tryParse(key)!),
+          if (_rowForKey(key) case final row?) row,
       ];
       final plan = _action.plan(rows);
       final colors = widget.items.map((item) => item.color).nonNulls.toSet();
@@ -124,18 +136,34 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
                 _shortcut(color, (item) => item.color == color),
               for (final size in sizes)
                 _shortcut(size, (item) => item.size == size),
+              _shortcut(
+                SalesUnitsPanelKeys.shortcutVisible.tr(context: context),
+                (item) => item.isVisible,
+              ),
+              _shortcut(
+                SalesUnitsPanelKeys.shortcutMissing.tr(context: context),
+                (item) => item.isMissing,
+              ),
             ],
           ),
           const AppText(SalesUnitsKeys.panelSelected),
           AppChipSelect<String>(
             options: [
               for (final item in widget.items)
-                if (_selected.contains(item.row.key.value))
+                if (_selected.take(6).contains(item.row.key.value))
                   AppChipOption(value: item.row.key.value, label: item.label),
             ],
-            selected: _selected,
-            onChanged: widget.controller.setSelectedRowKeys,
+            selected: _selected.take(6).toSet(),
+            onChanged: (next) {
+              final hidden = _selected.difference(_selected.take(6).toSet());
+              widget.controller.setSelectedRowKeys({...hidden, ...next});
+            },
           ),
+          if (_selected.length > 6)
+            AppText.raw(
+              '+${_selected.length - 6}',
+              color: context.ui.theme.colors.onSurfaceVariant,
+            ),
           AppText.raw(
             '${SalesUnitsKeys.panelImpact.tr(context: context)}: ${plan.targets.length}',
           ),
