@@ -1,8 +1,9 @@
 part of 'pricing_control_panel_action.dart';
 
 class _PriceBody extends StatefulWidget {
-  const _PriceBody({required this.count, required this.onApply});
+  const _PriceBody({required this.count, required this.onApply, this.initialAmount = ''});
   final int count;
+  final String initialAmount;
   final Future<void> Function(String amount)? onApply;
 
   @override
@@ -14,7 +15,7 @@ class _PriceBodyState extends State<_PriceBody> {
   bool _busy = false;
   bool get _valid => (double.tryParse(_amount.text.trim()) ?? 0) > 0;
 
-  Future<void> _apply() async {
+  void _apply() async {
     final apply = widget.onApply;
     if (apply == null || !_valid || _busy) return;
     setState(() => _busy = true);
