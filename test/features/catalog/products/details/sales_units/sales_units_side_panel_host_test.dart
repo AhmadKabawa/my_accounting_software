@@ -188,6 +188,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('mobile selection bar is pinned for the quantity tab', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    final controller = SalesUnitsViewController(
+      initialTab: SalesUnitsTab.quantity,
+    );
+    final scope = createScope(controller: controller);
+    addTearDown(scope.dispose);
+    SalesUnitsAction? received;
+    scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity] = (action) {
+      received = action;
+    };
+    controller.setSelectedRowKeys({'id:5'});
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: ProductSalesUnitsBodyLayout(
+            tabs: const Text('quantity content'),
+            scope: scope,
+            previewColumnBuilder: ({required isDesktop}) =>
+                const Text('preview'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(find.text('Actions'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.text('1 selected')).dy,
+      greaterThan(780),
+    );
+    await tester.tap(find.text('Actions'));
+    expect(received, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'search, filters, selection, scroll offsets and panel survive all four tabs',
     (tester) async {
