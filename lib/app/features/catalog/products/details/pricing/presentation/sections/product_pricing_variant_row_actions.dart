@@ -46,7 +46,9 @@ class ProductPricingVariantRowActions {
     final primary = <AppRowAction>[];
     final overflow = <AppRowAction>[];
     if (canManage && modelPrice != null &&
-        (row.effectivePrice == null || row.priceSource.toUpperCase() == 'NONE')) {
+        (row.effectivePrice == null ||
+            row.effectivePrice!.trim().isEmpty ||
+            row.priceSource.toUpperCase() == 'NONE')) {
       primary.add(
         AppRowAction(
           icon: AppIcons.copy,
