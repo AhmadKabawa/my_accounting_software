@@ -87,9 +87,7 @@ extension _VariantsContentEditor on _VariantsContentState {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SingleChildScrollView(
-                        child: _rowEditorContent(rowKey, canManage),
-                      ),
+                      _rowEditorContent(rowKey, canManage),
                       SizedBox(height: panelContext.ui.spacing.md),
                       AppButton(
                         ProductVariantsKeys.doneEditing,
@@ -100,7 +98,7 @@ extension _VariantsContentEditor on _VariantsContentState {
           );
           return context.ui.screen.isDesktop
               ? panel
-              : FractionallySizedBox(heightFactor: 0.75, child: panel);
+              : SingleChildScrollView(child: panel);
         },
       );
     };
