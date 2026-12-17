@@ -24,7 +24,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sales_units/product_color_rename_cell.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/filters/sales_units_variant_filters.dart';
 import '../cubit/ensure_variants_section.dart';
 import '../cubit/variant_draft.dart';
