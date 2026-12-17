@@ -24,17 +24,48 @@ void openBarcodeControlPanel({
 }) {
   final variants = section.variants;
   scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
-  scope.desktopSidePanel.value = (context) => AppDetailsPanel(
-    titleKey: SalesUnitsKeys.panelTitle,
-    closeLabelKey: SalesUnitsKeys.panelClose,
-    onClose: () {
-      scope.desktopSidePanel.value = null;
-      if (ModalRoute.of(context) is PopupRoute) Navigator.of(context).pop();
-    },
-    child: SalesUnitsControlPanel(
-      controller: controller,
-      initialAction: action,
-      items: [
+  var confirmClose = false;
+  scope.desktopSidePanel.value = (context) => StatefulBuilder(
+    builder: (context, setPanelState) {
+      void closePanel() {
+        scope.desktopSidePanel.value = null;
+        if (ModalRoute.of(context) is PopupRoute) Navigator.of(context).pop();
+      }
+
+      return AppDetailsPanel(
+        titleKey: confirmClose
+            ? SalesUnitsKeys.unsavedPanelCloseTitle
+            : SalesUnitsKeys.panelTitle,
+        closeLabelKey: SalesUnitsKeys.panelClose,
+        onClose: () {
+          if (section.isDirty && !confirmClose) {
+            setPanelState(() => confirmClose = true);
+          } else if (confirmClose) {
+            setPanelState(() => confirmClose = false);
+          } else {
+            closePanel();
+          }
+        },
+        child: confirmClose
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const AppText(SalesUnitsKeys.unsavedPanelCloseMessage),
+                  const AppText(SalesUnitsKeys.draftSaveNotice),
+                  AppButton(
+                    SalesUnitsKeys.keepEditing,
+                    onPressed: () => setPanelState(() => confirmClose = false),
+                  ),
+                  AppButton(
+                    SalesUnitsKeys.closePanelKeepDraft,
+                    onPressed: closePanel,
+                  ),
+                ],
+              )
+            : SalesUnitsControlPanel(
+              controller: controller,
+              initialAction: action,
+              items: [
         for (final variant in variants)
           SalesUnitsPanelItem(
             row: SalesUnitsSelectionRow(
@@ -82,8 +113,10 @@ void openBarcodeControlPanel({
             targets: plan.targets,
           ),
         ),
-      ],
-    ),
+              ],
+            ),
+      );
+    },
   );
 }
 
