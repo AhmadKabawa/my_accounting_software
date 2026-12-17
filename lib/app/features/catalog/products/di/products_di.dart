@@ -30,6 +30,7 @@ import 'package:accounting_software/app/features/catalog/products/presentation/c
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/product_pricing_sales_units_labels_task_factory.dart';
 // [track-a:begin]
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_remote_data_source_impl.dart';
@@ -89,6 +90,9 @@ void initProductsDI() {
   );
   sl.registerLazySingleton<ProductMarketCostRepository>(
     () => sl<ProductPricingRepositoryImpl>(),
+  );
+  sl.registerLazySingleton<ProductDetailsSalesUnitsLabelsTaskFactory>(
+    ProductPricingSalesUnitsLabelsTaskFactory.new,
   );
   sl.registerLazySingleton<ProductBlockRegistry>(ProductBlockRegistry.new);
   sl.registerFactoryParam<ProductPricingCubit, int, void>(
