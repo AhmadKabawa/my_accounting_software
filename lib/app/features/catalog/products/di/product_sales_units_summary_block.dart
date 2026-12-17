@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_content.dart';
@@ -51,7 +52,7 @@ class _ProductSalesUnitsSummaryBlockState
     final productId = widget.scope.productId;
     if (productId == null) return;
     if (_canViewPricing) {
-      _pricing = sl<ProductPricingCubit>(param1: productId)..load();
+      _pricing = ProductPricingCubitProvider.obtain(widget.scope);
     }
     if (_canViewCatalog) {
       final manager = widget.scope.barcodeManager;
@@ -60,7 +61,6 @@ class _ProductSalesUnitsSummaryBlockState
     }
     _events = widget.scope.events?.stream.listen((event) {
       if (event is! SaveCompleted) return;
-      _pricing?.load();
       _variants?.load();
       _barcodes?.load();
     });
@@ -92,7 +92,6 @@ class _ProductSalesUnitsSummaryBlockState
   @override
   void dispose() {
     _events?.cancel();
-    _pricing?.close();
     super.dispose();
   }
 
