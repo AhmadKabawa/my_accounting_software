@@ -52,15 +52,8 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         widget.scope.setSalesUnitsPrimaryAction(SalesUnitsTab.price, () {
           final current = cubit.state;
           final currentList = current.selectedPriceList;
-          final selected = controller?.state.selectedRowKeys
-                  .map(SalesUnitsRowKey.tryParse)
-                  .whereType<SavedSalesUnitsRowKey>()
-                  .map((key) => key.id)
-                  .toList() ??
-              const <int>[];
-          if (selected.isEmpty || currentList == null) return;
           final activeController = controller;
-          if (activeController == null) return;
+          if (currentList == null || activeController == null) return;
           openPricingControlPanel(
             scope: widget.scope,
             controller: activeController,
