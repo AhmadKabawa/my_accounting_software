@@ -246,7 +246,8 @@ enum SalesUnitsKeys implements AppKey {
   summaryAlertsUnavailable(ar: 'تنبيهات قائمة الأسعار المختارة غير متاحة', en: 'Alerts for the selected price list are unavailable'),
   summaryNoVariants(ar: 'لا توجد متغيرات فعالة.', en: 'There are no active variants.'),
   summaryUnitQuantities(ar: 'الكميات مفصولة حسب وحدة القياس ولا تُجمع معاً.', en: 'Quantities are separated by unit and are not combined.'),
-  filterPriceAlerts(ar: 'تنبيهات الأسعار', en: 'Price alerts');
+  filterPriceAlerts(ar: 'تنبيهات الأسعار', en: 'Price alerts'),
+  summaryAllPriceLists(ar: 'كل قوائم الأسعار', en: 'All price lists');
 
   const SalesUnitsKeys({required this.ar, required this.en});
 
