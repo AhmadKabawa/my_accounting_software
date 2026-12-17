@@ -207,7 +207,7 @@ extension _OverviewTableParts on _OverviewState {
           ),
         ],
         if (widget.canViewCosts && _view == 'price' &&
-            widget.salesUnitsQuery?.priceListId != null) ...[
+            widget.salesUnitsQuery?.priceListIds.isNotEmpty == true) ...[
           textColumn(
             id: 'averageCost',
             titleKey: ProductPricingKeys.averageCost,
