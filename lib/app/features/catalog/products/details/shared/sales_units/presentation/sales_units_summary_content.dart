@@ -118,11 +118,13 @@ class SalesUnitsSummaryContent extends StatelessWidget {
         context: context,
       ));
     }
-    if (report.unitLabels.isNotEmpty) {
-      parts.add(SalesUnitsKeys.summaryUnit.tr(
-        namedArgs: {'unit': report.unitLabels.join(', ')},
-        context: context,
-      ));
+    if (report.activeVariantCount != null && report.activeVariantCount! > 0) {
+      parts.add(report.unitLabels.isEmpty
+          ? SalesUnitsKeys.summaryUnitUnavailable.tr(context: context)
+          : SalesUnitsKeys.summaryUnit.tr(
+              namedArgs: {'unit': report.unitLabels.join(', ')},
+              context: context,
+            ));
     }
     return AppCard(
       child: Padding(
