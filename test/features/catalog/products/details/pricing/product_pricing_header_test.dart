@@ -19,7 +19,7 @@ void main() {
       id: 2, name: 'Wholesale', currencyId: 1, currencyCode: 'USD',
       currencyName: 'US Dollar', priceType: 'wholesale', isDefault: false, isActive: true,
     );
-    Set<int> selected = {};
+    Set<int> selected = {1};
     await tester.pumpWidget(buildTestApp(
       direction: TextDirection.ltr,
       home: StatefulBuilder(
