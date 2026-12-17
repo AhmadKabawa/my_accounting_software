@@ -17,8 +17,9 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
       );
     }
     final cubit = context.read<ProductPricingCubit>();
-    final requestedPriceListId = query?.priceListId;
-    if (requestedPriceListId != null) {
+    final requestedPriceListIds = query?.priceListIds ?? const <int>{};
+    if (requestedPriceListIds.length == 1) {
+      final requestedPriceListId = requestedPriceListIds.first;
       final requestedLists = state.priceLists
           .where((list) => list.id == requestedPriceListId)
           .toList(growable: false);

@@ -60,10 +60,10 @@ extension _OverviewContentPart on _OverviewState {
             isDefault: draft['is_default'] == true,
           ),
     ];
-    final selectedListId = query?.priceListId;
-    final displayedLists = selectedListId == null
+    final selectedListIds = query?.priceListIds ?? const <int>{};
+    final displayedLists = selectedListIds.isEmpty
         ? state.priceLists
-        : state.priceLists.where((list) => list.id == selectedListId).toList(growable: false);
+        : state.priceLists.where((list) => selectedListIds.contains(list.id)).toList(growable: false);
     final sharedColumnSet = _sharedColumnSet(context, displayedLists);
     final gap = SizedBox(height: context.ui.spacing.sm);
     return Column(

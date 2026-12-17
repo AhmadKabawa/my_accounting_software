@@ -31,6 +31,8 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         .toSet();
     final canEditPrices = canManage && !state.showBaseCurrencyPrices;
     final priceList = state.selectedPriceList;
+    final selectedPriceListIds = controller?.state.query.priceListIds ?? const <int>{};
+    final hasSinglePriceList = selectedPriceListIds.length == 1;
     if (canEditPrices &&
         priceList != null &&
         !widget.scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.price)) {
@@ -60,7 +62,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         });
       });
     }
-    final rowActions = priceList == null || controller?.state.query.priceListId == null
+    final rowActions = priceList == null || !hasSinglePriceList
         ? null
         : ProductPricingVariantRowActions(
             state: state,
@@ -105,7 +107,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
         gap,
-        if (selectionMode && priceList != null) ...[
+        if (selectionMode && priceList != null && hasSinglePriceList) ...[
           ProductPricingVariantsBulkActions(
             state: state,
             cubit: cubit,
