@@ -199,13 +199,6 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           readOnly: widget.readOnly,
           bulkRequestedCount: widget.bulkRequestedCount,
         ),
-        if (controller != null && widget.scope != null && !widget.readOnly)
-          SalesUnitsSelectionBar(
-            controller: controller,
-            onOpen: (action) =>
-                widget.scope!.salesUnitsPanelOpeners[SalesUnitsTab.barcode]
-                    ?.call(action),
-          ),
       ],
     );
   }
