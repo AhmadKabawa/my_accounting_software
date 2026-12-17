@@ -58,7 +58,7 @@ class ProductPricingVariantRowActions {
       );
     }
     if (canManage) {
-      overflow.addAll([
+      primary.addAll([
         AppRowAction(
           icon: AppIcons.edit,
           labelKey: ProductPricingKeys.enterPrice,
@@ -76,7 +76,7 @@ class ProductPricingVariantRowActions {
       ]);
     }
     if (canManageCosts) {
-      overflow.add(
+      primary.add(
         AppRowAction(
           icon: AppIcons.payment,
           labelKey: ProductPricingKeys.editCost,
@@ -87,7 +87,7 @@ class ProductPricingVariantRowActions {
       );
     }
     if (canViewCosts) {
-      overflow.add(
+      primary.add(
         AppRowAction(
           icon: AppIcons.info,
           labelKey: ProductPricingKeys.marketCostHistory,
