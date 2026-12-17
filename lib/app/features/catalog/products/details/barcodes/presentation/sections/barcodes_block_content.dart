@@ -13,6 +13,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_sales_units_split_button.dart';
 
@@ -94,6 +95,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
   @override
   void dispose() {
     widget.scope?.setSalesUnitsPrimaryAction(SalesUnitsTab.barcode, null);
+    widget.scope?.salesUnitsPanelOpeners.remove(SalesUnitsTab.barcode);
     _searchController.dispose();
     super.dispose();
   }
@@ -116,6 +118,48 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     } else if (widget.readOnly) {
       widget.scope?.setSalesUnitsPrimaryAction(SalesUnitsTab.barcode, null);
     }
+    final scope = widget.scope;
+    if (scope != null && !widget.readOnly) {
+      final needsHeaderRefresh =
+          scope.salesUnitsPanelOpeners[SalesUnitsTab.barcode] == null;
+      scope.salesUnitsPanelOpeners[SalesUnitsTab.barcode] = (_) {
+        scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+        scope.desktopSidePanel.value = (panelContext) => SingleChildScrollView(
+          padding: EdgeInsets.all(panelContext.ui.spacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BarcodeSalesUnitsSplitButton(
+                scope: scope,
+                section: section,
+                readOnly: widget.readOnly,
+                onComplete: widget.onGenerateInternalForEmpty,
+                onShowList: () {},
+              ),
+              SizedBox(height: panelContext.ui.spacing.md),
+              BarcodeSectionActions(
+                section: section,
+                productName: widget.productName,
+                scanBarBuilder: widget.scanBarBuilder,
+                onFoundBarcode: _showFoundBarcode,
+                hasUnsavedVariants: widget.hasUnsavedVariants,
+                isSaving: widget.isSaving,
+                onSave: widget.onSave,
+                readOnly: widget.readOnly,
+                bulkRequestedCount: widget.bulkRequestedCount,
+              ),
+            ],
+          ),
+        );
+      };
+      if (needsHeaderRefresh) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) scope.salesUnitsPrimaryActionsRevision.value++;
+        });
+      }
+    } else if (scope != null) {
+      scope.salesUnitsPanelOpeners.remove(SalesUnitsTab.barcode);
+    }
     final selectionMode = controller?.state.selectionMode ?? false;
     final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};
     final selectedIds = selectedKeys
@@ -134,19 +178,6 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.scope != null) ...[
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: BarcodeSalesUnitsSplitButton(
-              scope: widget.scope!,
-              section: section,
-              readOnly: widget.readOnly,
-              onComplete: widget.onGenerateInternalForEmpty,
-              onShowList: () {},
-            ),
-          ),
-          SizedBox(height: context.ui.spacing.md),
-        ],
         if (selectionMode && !widget.readOnly) ...[
           BarcodeBulkActionBar(
             section: section,
@@ -157,18 +188,6 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           ),
           SizedBox(height: context.ui.spacing.md),
         ],
-        BarcodeSectionActions(
-          section: section,
-          productName: widget.productName,
-          scanBarBuilder: widget.scanBarBuilder,
-          onFoundBarcode: _showFoundBarcode,
-          hasUnsavedVariants: widget.hasUnsavedVariants,
-          isSaving: widget.isSaving,
-          onSave: widget.onSave,
-          readOnly: widget.readOnly,
-          bulkRequestedCount: widget.bulkRequestedCount,
-        ),
-        SizedBox(height: context.ui.spacing.xs),
         AppText(
           SalesUnitsKeys.draftSaveNotice,
           type: AppTextType.bodySmall,
