@@ -100,7 +100,7 @@ extension _VariantsContentEditor on _VariantsContentState {
           );
           return context.ui.screen.isDesktop
               ? panel
-              : FractionallySizedBox(heightFactor: 0.85, child: panel);
+              : FractionallySizedBox(heightFactor: 0.75, child: panel);
         },
       );
     };
