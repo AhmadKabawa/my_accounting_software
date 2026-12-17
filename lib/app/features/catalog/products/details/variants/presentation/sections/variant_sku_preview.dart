@@ -104,7 +104,7 @@ class _VariantsContentState extends State<_VariantsContent> {
       };
       if (needsHeaderRefresh) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) widget.scope.salesUnitsPrimaryActionsRevision.value++;
+          if (mounted) widget.scope.salesUnitsPanelOpenersRevision.value++;
         });
       }
     }
