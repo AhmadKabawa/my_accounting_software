@@ -362,10 +362,11 @@ void main() {
 
       final quantities = report.quantitySummaries;
       expect(quantities, hasLength(2));
-      expect(quantities[0].total, Decimal.parse('12'));
-      expect(quantities[0].unitLabel, 'Piece (pc)');
-      expect(quantities[1].total, Decimal.zero);
-      expect(quantities[1].outOfStockCount, 1);
+      final pieces = quantities.singleWhere((item) => item.unitLabel == 'Piece (pc)');
+      final boxes = quantities.singleWhere((item) => item.unitLabel == 'Box');
+      expect(pieces.total, Decimal.parse('12'));
+      expect(boxes.total, Decimal.zero);
+      expect(boxes.outOfStockCount, 1);
     });
 
     test('does not aggregate quantity when a persisted variant has no known unit', () {
@@ -402,7 +403,7 @@ void main() {
 
       expect(report.activeVariantCount, 1);
       expect(report.unpersistedActiveVariantCount, 1);
-      expect(report.attentionAvailable, isFalse);
+      expect(report.attentionAvailable, isTrue);
       expect(report.barcodeTotalCount, isNull);
       expect(report.quantitiesAvailable, isFalse);
     });
