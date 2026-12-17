@@ -348,10 +348,126 @@ class SalesUnitsSummaryContent extends StatelessWidget {
     );
   }
 
-  Widget _costs(BuildContext context) => _section(
-    context,
-    SalesUnitsKeys.summaryCostTitle,
-    AppText(SalesUnitsKeys.summaryCostCurrencyUnavailable, type: AppTextType.bodySmall),
+  Widget _costs(BuildContext context) {
+    if (!report.costsAvailable) {
+      return _section(
+        context,
+        SalesUnitsKeys.summaryCostTitle,
+        AppText(SalesUnitsKeys.summaryCostCurrencyUnavailable, type: AppTextType.bodySmall),
+      );
+    }
+    final list = report.priceListRows.firstOrNull?.priceList;
+    if (list == null) {
+      return _section(context, SalesUnitsKeys.summaryCostTitle, AppText(SalesUnitsKeys.summaryUnavailable));
+    }
+    return _section(
+      context,
+      SalesUnitsKeys.summaryCostTitle,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _moneySummaryLine(
+            context,
+            SalesUnitsKeys.summaryAverageCost,
+            report.averageCostGroups,
+            report.averageCostMissingCount,
+            list,
+          ),
+          SizedBox(height: context.ui.spacing.xs),
+          _moneySummaryLine(
+            context,
+            SalesUnitsKeys.summaryLastPurchase,
+            report.lastPurchaseCostGroups,
+            report.lastPurchaseCostMissingCount,
+            list,
+          ),
+          SizedBox(height: context.ui.spacing.xs),
+          _marginSummaryLine(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _moneySummaryLine(
+    BuildContext context,
+    AppKey title,
+    List<SalesUnitsPriceGroup> groups,
+    int missingCount,
+    ProductPricingPriceList list,
+  ) {
+    final children = <Widget>[AppText(title, type: AppTextType.bodySmall)];
+    if (groups.isEmpty) {
+      children.add(AppText.raw(
+        '${SalesUnitsKeys.summaryMissing.tr(context: context)}: $missingCount',
+        type: AppTextType.bodySmall,
+      ));
+    } else if (groups.length == 1 && missingCount == 0) {
+      children.add(AppText.raw(
+        '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatMoney(groups.first.money, list)}',
+        type: AppTextType.bodyMedium,
+      ));
+    } else {
+      if (groups.length > 1) {
+        final sorted = [...groups]..sort((a, b) => a.money.compareTo(b.money));
+        children.add(AppText.raw(
+          '${_formatMoney(sorted.first.money, list)} – ${_formatMoney(sorted.last.money, list)}',
+          type: AppTextType.bodyMedium,
+        ));
+      }
+      for (final group in groups.take(3)) {
+        children.add(AppText.raw(
+          '${_formatMoney(group.money, list)} · ${group.variantCount} · ${group.labels.join('، ')}',
+          type: AppTextType.bodySmall,
+        ));
+      }
+      if (groups.length > 3) {
+        children.add(AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
+          namedArgs: {'count': (groups.length - 3).toString()},
+          context: context,
+        )));
+      }
+      if (missingCount > 0) {
+        children.add(AppText.raw(
+          '${SalesUnitsKeys.summaryMissing.tr(context: context)}: $missingCount',
+          type: AppTextType.bodySmall,
+        ));
+      }
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
+  }
+
+  Widget _marginSummaryLine(BuildContext context) {
+    final minimum = report.marginMinimum;
+    final maximum = report.marginMaximum;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppText(SalesUnitsKeys.summaryMargin, type: AppTextType.bodySmall),
+        if (minimum == null || maximum == null)
+          AppText(SalesUnitsKeys.summaryUnavailable, type: AppTextType.bodySmall)
+        else if (minimum == maximum)
+          AppText.raw('${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatPercent(minimum)}%', type: AppTextType.bodyMedium)
+        else
+          AppText.raw(
+            '${_formatPercent(minimum)}% – ${_formatPercent(maximum)}% · ${SalesUnitsKeys.summaryDifferentValues.tr(namedArgs: {'count': report.marginDistinctValueCount.toString()}, context: context)}',
+            type: AppTextType.bodyMedium,
+          ),
+        if (report.marginMissingCount > 0)
+          AppText.raw(
+            '${SalesUnitsKeys.summaryMissing.tr(context: context)}: ${report.marginMissingCount}',
+            type: AppTextType.bodySmall,
+          ),
+      ],
+    );
+  }
+
+  String _formatPercent(Decimal value) => AmountFormatter.formatDecimal(
+    value,
+    decimalPlaces: 2,
+    bidiIsolate: true,
   );
 
   Widget _quantities(BuildContext context) {
