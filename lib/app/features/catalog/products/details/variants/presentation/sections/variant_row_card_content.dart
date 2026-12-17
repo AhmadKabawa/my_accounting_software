@@ -34,8 +34,15 @@ class VariantRowCardContent extends StatelessWidget {
     required this.colorNameController,
     required this.colorRenameError,
     required this.onRenameColor,
+    required this.confirmColorRename,
+    required this.colorRenameCount,
+    required this.onConfirmColorRename,
+    required this.onCancelColorRename,
     required this.savedSkuUnlocked,
+    required this.confirmSavedSkuChange,
     required this.onConfirmSavedSkuEdit,
+    required this.onAllowSavedSkuEdit,
+    required this.onCancelSavedSkuEdit,
   });
 
   final VariantDraft row;
@@ -49,8 +56,15 @@ class VariantRowCardContent extends StatelessWidget {
   final TextEditingController colorNameController;
   final AppKey? colorRenameError;
   final VoidCallback onRenameColor;
+  final bool confirmColorRename;
+  final int colorRenameCount;
+  final VoidCallback onConfirmColorRename;
+  final VoidCallback onCancelColorRename;
   final bool savedSkuUnlocked;
+  final bool confirmSavedSkuChange;
   final VoidCallback onConfirmSavedSkuEdit;
+  final VoidCallback onAllowSavedSkuEdit;
+  final VoidCallback onCancelSavedSkuEdit;
 
   Widget _sectionTitle(BuildContext context, AppKey label) => Padding(
     padding: EdgeInsets.only(bottom: context.ui.spacing.xs),
@@ -134,6 +148,28 @@ class VariantRowCardContent extends StatelessWidget {
               errorKey: colorRenameError,
               onSubmitted: onRenameColor,
             ),
+            if (confirmColorRename) ...[
+              SizedBox(height: context.ui.spacing.xs),
+              InlineBanner(
+                messageKey: ProductVariantsKeys.renameColorConfirmMessage,
+                messageArgs: {'count': colorRenameCount.toString()},
+                variant: InlineBannerVariant.warning,
+              ),
+              Wrap(
+                spacing: context.ui.spacing.sm,
+                children: [
+                  AppButton(
+                    ProductVariantsKeys.renameColorConfirmAction,
+                    onPressed: onConfirmColorRename,
+                  ),
+                  AppButton(
+                    ProductVariantsKeys.cancelGeneration,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: onCancelColorRename,
+                  ),
+                ],
+              ),
+            ],
           ],
           _sectionTitle(context, ProductVariantsKeys.unitSection),
           AppText(
@@ -204,15 +240,36 @@ class VariantRowCardContent extends StatelessWidget {
           ),
           if (row.isProtected && !readOnly && !savedSkuUnlocked) ...[
             SizedBox(height: context.ui.spacing.xs),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppButton(
-                ProductVariantsKeys.confirmSavedSkuEdit,
-                variant: AppButtonVariant.text,
-                size: AppButtonSize.small,
-                onPressed: onConfirmSavedSkuEdit,
+            if (confirmSavedSkuChange) ...[
+              InlineBanner(
+                messageKey: ProductVariantsKeys.confirmSavedSkuMessage,
+                variant: InlineBannerVariant.warning,
               ),
-            ),
+              AppText(ProductVariantsKeys.confirmSavedSkuImpact),
+              Wrap(
+                spacing: context.ui.spacing.sm,
+                children: [
+                  AppButton(
+                    ProductVariantsKeys.confirmSavedSkuAction,
+                    onPressed: onAllowSavedSkuEdit,
+                  ),
+                  AppButton(
+                    ProductVariantsKeys.cancelGeneration,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: onCancelSavedSkuEdit,
+                  ),
+                ],
+              ),
+            ] else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppButton(
+                  ProductVariantsKeys.confirmSavedSkuEdit,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
+                  onPressed: onConfirmSavedSkuEdit,
+                ),
+              ),
           ],
           SizedBox(height: context.ui.spacing.md),
           Align(
