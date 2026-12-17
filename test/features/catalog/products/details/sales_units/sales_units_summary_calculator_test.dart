@@ -26,6 +26,26 @@ void main() {
       expect(summary.maximum, isNull);
     });
 
+    test('reports one identical amount and currency as one shared value', () {
+      final report = _calculate(
+        ids: const {1, 2, 3},
+        lists: [_list(1)],
+        rows: {
+          1: [
+            _row(1, price: '5.00'),
+            _row(2, price: '5'),
+            _row(3, price: '5.000'),
+          ],
+        },
+      );
+
+      final summary = report.priceListRows.single;
+      expect(summary.kind, PriceListUniformityKind.unified);
+      expect(summary.groups, hasLength(1));
+      expect(summary.groups.single.variantCount, 3);
+      expect(summary.groups.single.money.amount, Decimal.parse('5'));
+    });
+
     test('reports one shared value and groups small exceptions', () {
       final report = _calculate(
         ids: const {1, 2, 3, 4},
@@ -108,6 +128,21 @@ void main() {
       expect(summary.groups.single.variantCount, 1);
     });
 
+    test('counts no-rate variants once per price list and selects the current list count', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(1), _list(2)],
+        selectedListId: 2,
+        rows: {
+          1: [_row(1, price: null, source: 'NO_RATE'), _row(2, price: '5')],
+          2: [_row(1, price: '5'), _row(2, price: null, source: 'NO_RATE')],
+        },
+      );
+
+      expect(report.priceListRows.map((row) => row.noRateCount), [1, 1]);
+      expect(report.noRateCount, 1);
+    });
+
     test('deduplicates cost issues by variant across price lists', () {
       final report = _calculate(
         ids: const {1, 2},
@@ -178,6 +213,43 @@ void main() {
       expect(report.marginMinimum, Decimal.parse('20'));
       expect(report.marginMaximum, Decimal.parse('30'));
       expect(report.marginDistinctValueCount, 2);
+    });
+
+    test('uses the selected list for rules and price alerts only', () {
+      final report = SalesUnitsSummaryCalculator.compute(
+        source: SalesUnitsSummaryRead(
+          priceLists: [_list(1), _list(2)],
+          pricesByPriceList: {
+            1: [_row(1, price: '5')],
+            2: [_row(2, price: '6', winningRuleId: 9)],
+          },
+          activePersistedVariantIds: const {1, 2},
+          selectedPriceListId: 2,
+          applicableRules: const [
+            ProductApplicableRule(
+              ruleId: 9,
+              ruleName: 'Wholesale markup',
+              method: 'markup',
+              percentage: '20',
+              priority: 1,
+              rank: 1,
+              isWinning: true,
+              scopeType: 'product',
+            ),
+          ],
+          priceAlerts: const [
+            ProductPriceAlert(priceListId: 1, variantId: 1, alertType: 'margin', status: 'warning'),
+            ProductPriceAlert(priceListId: 2, variantId: 2, alertType: 'margin', status: 'warning'),
+          ],
+        ),
+        canViewCatalog: true,
+        canViewCosts: true,
+        canViewPricing: true,
+      );
+
+      expect(report.rules?.priceListName, 'List 2');
+      expect(report.rules?.appliedVariantCount, 1);
+      expect(report.priceAlertCount, 1);
     });
 
     test('does not expose cost issue counts without costs.view', () {
@@ -308,6 +380,7 @@ ProductVariantPricing _row(
   String? quantity = '1',
   String color = 'Red',
   String size = 'S',
+  int? winningRuleId,
 }) => ProductVariantPricing(
   variantId: id,
   sku: 'SKU-$id',
@@ -322,4 +395,5 @@ ProductVariantPricing _row(
   averageCost: averageCost,
   lastPurchaseCost: lastCost,
   profitMargin: margin,
+  winningRuleId: winningRuleId,
 );
