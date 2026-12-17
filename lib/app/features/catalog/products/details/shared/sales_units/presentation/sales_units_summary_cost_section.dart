@@ -5,19 +5,30 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_summary_calculator.dart';
 
-class SalesUnitsSummaryCostsSection extends StatelessWidget {
+class SalesUnitsSummaryCostsSection extends StatefulWidget {
   const SalesUnitsSummaryCostsSection({super.key, required this.report});
 
   final SalesUnitsSummaryReport report;
 
   @override
+  State<SalesUnitsSummaryCostsSection> createState() =>
+      _SalesUnitsSummaryCostsSectionState();
+}
+
+class _SalesUnitsSummaryCostsSectionState
+    extends State<SalesUnitsSummaryCostsSection> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final report = widget.report;
     if (!report.costsAvailable) {
       return _section(
         context,
@@ -73,7 +84,7 @@ class SalesUnitsSummaryCostsSection extends StatelessWidget {
           type: AppTextType.bodyMedium,
         ));
       }
-      for (final group in groups.take(3)) {
+      for (final group in groups.take(_expanded ? groups.length : 3)) {
         children.add(AppText.raw(
           '${_formatMoney(group.money, list)} · ${group.variantCount} · ${group.labels.join('، ')}',
           type: AppTextType.bodySmall,
@@ -85,11 +96,8 @@ class SalesUnitsSummaryCostsSection extends StatelessWidget {
           ), type: AppTextType.bodySmall));
         }
       }
-      if (groups.length > 3) {
-        children.add(AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
-          namedArgs: {'count': (groups.length - 3).toString()},
-          context: context,
-        )));
+      if (!_expanded && groups.length > 3) {
+        children.add(_showMore(context, groups.length - 3));
       }
       if (missingCount > 0) {
         children.add(AppText.raw(
@@ -119,16 +127,15 @@ class SalesUnitsSummaryCostsSection extends StatelessWidget {
           ),
         if (minimum != null && maximum != null &&
             (minimum != maximum || report.marginMissingCount > 0)) ...[
-          for (final group in report.marginGroups.take(3))
+          for (final group in report.marginGroups.take(
+            _expanded ? report.marginGroups.length : 3,
+          ))
             AppText.raw(
               '${_formatPercent(group.value)}% · ${group.variantCount} · ${group.labels.join('، ')}',
               type: AppTextType.bodySmall,
             ),
-          if (report.marginGroups.length > 3)
-            AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
-              namedArgs: {'count': (report.marginGroups.length - 3).toString()},
-              context: context,
-            ), type: AppTextType.bodySmall),
+          if (!_expanded && report.marginGroups.length > 3)
+            _showMore(context, report.marginGroups.length - 3),
         ],
         if (report.marginMissingCount > 0)
           AppText.raw(
@@ -138,6 +145,23 @@ class SalesUnitsSummaryCostsSection extends StatelessWidget {
       ],
     );
   }
+
+  Widget _showMore(BuildContext context, int count) => Row(
+    children: [
+      Expanded(
+        child: AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
+          namedArgs: {'count': count.toString()},
+          context: context,
+        ), type: AppTextType.bodySmall),
+      ),
+      AppButton(
+        SalesUnitsKeys.summaryOpen,
+        size: AppButtonSize.small,
+        variant: AppButtonVariant.secondary,
+        onPressed: () => setState(() => _expanded = !_expanded),
+      ),
+    ],
+  );
 
   String _formatPercent(Decimal value) => AmountFormatter.formatDecimal(
     value,
