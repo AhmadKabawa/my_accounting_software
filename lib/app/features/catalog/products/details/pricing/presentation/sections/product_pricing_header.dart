@@ -49,7 +49,9 @@ class ProductPricingHeader extends StatelessWidget {
             ),
           ),
         ),
-      AppEntityPicker<int>(
+      SizedBox(
+        width: double.infinity,
+        child: AppEntityPicker<int>(
         selectionMode: AppEntitySelectionMode.multi,
         label: selectedPriceListIds.isEmpty
             ? ProductPricingKeys.allListsView.tr(context: context)
@@ -77,6 +79,7 @@ class ProductPricingHeader extends StatelessWidget {
             selected.length == state.priceLists.length ? <int>{} : selected,
           );
         },
+        ),
       ),
       if (state.selectedPriceList != null) ...[
         SizedBox(height: context.ui.spacing.sm),

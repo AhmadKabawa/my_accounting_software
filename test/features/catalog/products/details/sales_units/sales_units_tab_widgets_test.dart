@@ -90,15 +90,15 @@ void main() {
         ),
       ),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump();
     final tableFinder = find.byKey(const ValueKey('sales-units-table-viewport'));
     final initial = tester.getRect(tableFinder);
     await tester.tap(find.text('Refresh'));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(tester.getRect(tableFinder).size, initial.size);
     expect(find.byType(CircularProgressIndicator), findsWidgets);
     await tester.tap(find.text('Change tab'));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(tester.getRect(tableFinder).size, initial.size);
     expect(find.byType(CircularProgressIndicator), findsWidgets);
     expect(tester.takeException(), isNull);
