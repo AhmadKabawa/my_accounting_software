@@ -16,6 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_loading/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_control_panel_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_header.dart';
@@ -49,6 +50,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
   @override
   void dispose() {
     widget.scope.setSalesUnitsPrimaryAction(SalesUnitsTab.price, null);
+    widget.scope.salesUnitsPanelOpeners.remove(SalesUnitsTab.price);
     super.dispose();
   }
 

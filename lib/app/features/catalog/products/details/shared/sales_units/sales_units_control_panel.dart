@@ -51,18 +51,23 @@ class SalesUnitsControlPanel extends StatefulWidget {
     required this.controller,
     required this.items,
     required this.tasks,
+    this.initialAction,
   });
 
   final SalesUnitsViewController controller;
   final List<SalesUnitsPanelItem> items;
   final List<SalesUnitsPanelTask> tasks;
+  final SalesUnitsAction? initialAction;
 
   @override
   State<SalesUnitsControlPanel> createState() => _SalesUnitsControlPanelState();
 }
 
 class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
-  late SalesUnitsAction _action = widget.tasks.first.action;
+  late SalesUnitsAction _action =
+      widget.tasks.any((task) => task.action == widget.initialAction)
+          ? widget.initialAction!
+          : widget.tasks.first.action;
 
   Set<String> get _selected => widget.controller.state.selectedRowKeys;
 

@@ -136,13 +136,20 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
             labelKey: SalesUnitsKeys.panelTitle,
             icon: AppIcons.edit,
             permission: const Permission('pricing.manage'),
-            onRun: () async => openPricingControlPanel(
-              scope: scope!,
-              controller: controller!,
-              cubit: cubit,
-              rows: allRows,
-              list: list,
-            ),
+            onRun: () async {
+              final opener = scope!.salesUnitsPanelOpeners[SalesUnitsTab.price];
+              if (opener != null) {
+                opener(null);
+                return;
+              }
+              openPricingControlPanel(
+                scope: scope!,
+                controller: controller!,
+                cubit: cubit,
+                rows: allRows,
+                list: list,
+              );
+            },
           ),
         BulkAction(
           labelKey: SalesUnitsKeys.completePrices,

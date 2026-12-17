@@ -19,6 +19,7 @@ void openPricingControlPanel({
   required ProductPricingCubit cubit,
   required List<ProductVariantPricing> rows,
   required ProductPricingPriceList list,
+  SalesUnitsAction? action,
 }) {
   scope.desktopSidePanel.value = (context) => AppDetailsPanel(
     titleKey: SalesUnitsKeys.panelTitle,
@@ -30,6 +31,7 @@ void openPricingControlPanel({
     },
     child: SalesUnitsControlPanel(
       controller: controller,
+      initialAction: action,
       items: [
         for (final row in rows)
           SalesUnitsPanelItem(

@@ -31,6 +31,19 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         .toSet();
     final canEditPrices = canManage && !state.showBaseCurrencyPrices;
     final priceList = state.selectedPriceList;
+    widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
+      final current = cubit.state;
+      final currentList = current.selectedPriceList;
+      if (currentList == null || controller == null) return;
+      openPricingControlPanel(
+        scope: widget.scope,
+        controller: controller,
+        cubit: cubit,
+        rows: current.variants,
+        list: currentList,
+        action: action,
+      );
+    };
     if (canEditPrices &&
         priceList != null &&
         !widget.scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.price)) {
