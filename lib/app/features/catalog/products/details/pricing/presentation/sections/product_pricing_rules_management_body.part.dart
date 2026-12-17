@@ -100,6 +100,7 @@ class _PricingRulesManagementBodyState
                   ),
                   if (widget.canManage) ...[
                     SizedBox(height: gap),
+                    AppText(PricingRulesKeys.searchRules),
                     AppChipSelect<int>(
                       searchable: true,
                       multiple: false,

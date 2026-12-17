@@ -53,6 +53,11 @@ void main() {
           child: ProductPricingRulesManagementSection(
             productId: 245,
             applicableRuleIds: {2, 3},
+            assignments: [
+              ProductRuleAssignment(ruleId: 1, hasDirectTarget: false, isSystem: true, priceListIds: [1, 2], winningPriceListIds: [1]),
+              ProductRuleAssignment(ruleId: 2, hasDirectTarget: false, matchedVia: ['category'], priceListIds: [1], winningPriceListIds: [1]),
+              ProductRuleAssignment(ruleId: 3, hasDirectTarget: true, matchedVia: ['product'], priceListIds: [1, 3], winningPriceListIds: [3]),
+            ],
             priceLists: [
               ProductPricingPriceList(
                 id: 1, name: 'مفرق', currencyId: 1, currencyCode: 'USD',
@@ -76,17 +81,14 @@ void main() {
     final systemY = tester.getTopLeft(find.text('قاعدة النظام العامة')).dy;
     expect(mandatoryY, lessThan(productY));
     expect(productY, lessThan(systemY));
-    expect(find.byType(AppRowActions), findsNWidgets(2));
+    expect(find.byType(AppRowActions), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('إضافة قاعدة'));
-    await tester.pumpAndSettle();
-    // The page's table and the editor can both expose this translated label.
-    expect(find.text('الاسم'), findsWidgets);
-    expect(find.text('القوائم المشمولة'), findsWidgets);
     expect(find.text('ابحث عن قاعدة موجودة'), findsOneWidget);
     expect(find.text('تطبيق على المنتج'), findsOneWidget);
-    expect(find.text('إكمال البيانات الناقصة'), findsOneWidget);
+    expect(find.text('تعديل'), findsNothing);
+    expect(find.text('حذف'), findsNothing);
+    expect(find.text('تعطيل'), findsNothing);
   });
 
   testWidgets('rules section has no overflow across width, direction and theme matrix', (tester) async {
@@ -106,6 +108,7 @@ void main() {
                   productId: 245,
                   priceLists: [],
                   applicableRuleIds: {},
+                  assignments: const [],
                   canManage: false,
                 ),
               ),

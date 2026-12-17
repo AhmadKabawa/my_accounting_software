@@ -47,9 +47,9 @@ void main() {
     expect(plan.canRun, isTrue);
   });
 
-  test('color change is blocked for mixed colors', () {
-    final plan = SalesUnitsAction.renameColor.plan([red, blue]);
-    expect(plan.block, SalesUnitsActionBlock.mixedColors);
+  test('bulk color assignment accepts mixed source colors', () {
+    final plan = SalesUnitsAction.color.plan([red, blue]);
+    expect(plan.canRun, isTrue);
   });
 
   test('a group shortcut adds then removes its rows', () {
