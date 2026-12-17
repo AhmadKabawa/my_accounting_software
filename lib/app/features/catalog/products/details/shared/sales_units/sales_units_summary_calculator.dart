@@ -116,6 +116,8 @@ class SalesUnitsSummaryReport {
     required this.sizeCount,
     required this.unitLabels,
     required this.priceListRows,
+    required this.allPriceListsSame,
+    required this.sharedPrice,
     required this.currenciesById,
     required this.costCurrencyId,
     required this.averageCostGroups,
@@ -148,6 +150,8 @@ class SalesUnitsSummaryReport {
   final int? sizeCount;
   final List<String> unitLabels;
   final List<PriceListSummaryRow> priceListRows;
+  final bool allPriceListsSame;
+  final Money? sharedPrice;
   final Map<int, ProductPricingCurrency> currenciesById;
   final int? costCurrencyId;
   final List<SalesUnitsPriceGroup> averageCostGroups;
@@ -192,6 +196,8 @@ abstract final class SalesUnitsSummaryCalculator {
               ? _summarizePriceList(list, source, activeIds)
               : PriceListSummaryRow(priceList: list, kind: PriceListUniformityKind.loadFailed),
     ];
+
+    final sharedPrice = _sharedPriceAcrossLists(priceListRows);
 
     final variantsWithPrimary = {
       for (final entry in source.barcodeEntries)
@@ -302,6 +308,8 @@ abstract final class SalesUnitsSummaryCalculator {
           ? _unitLabels(activeVariants, source)
           : const [],
       priceListRows: priceListRows,
+      allPriceListsSame: sharedPrice != null && priceListRows.length > 1,
+      sharedPrice: sharedPrice,
       currenciesById: source.currenciesById,
       costCurrencyId: costRowsAvailable ? source.costCurrencyId : null,
       averageCostGroups: averageCostGroups,
@@ -333,6 +341,24 @@ abstract final class SalesUnitsSummaryCalculator {
       priceAlertsAvailable: source.alertsAvailable,
       costsAvailable: costRowsAvailable,
     );
+  }
+
+  static Money? _sharedPriceAcrossLists(List<PriceListSummaryRow> rows) {
+    if (rows.length < 2) return null;
+    final first = rows.first;
+    if (first.kind != PriceListUniformityKind.unified ||
+        first.groups.length != 1 ||
+        first.missingCount > 0 ||
+        first.noRateCount > 0) return null;
+    final shared = first.groups.single.money;
+    for (final row in rows.skip(1)) {
+      if (row.kind != PriceListUniformityKind.unified ||
+          row.groups.length != 1 ||
+          row.missingCount > 0 ||
+          row.noRateCount > 0 ||
+          row.groups.single.money != shared) return null;
+    }
+    return shared;
   }
 
   static List<ProductPricingPriceList> _orderedPriceLists(
