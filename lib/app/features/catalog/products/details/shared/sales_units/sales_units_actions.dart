@@ -15,7 +15,7 @@ enum SalesUnitsAction {
   copyModelPrice(needsSaved: true),
   accountingCost(needsSaved: true),
   marketCost(needsSaved: true),
-  marketCostHistory(needsSaved: true),
+  marketCostHistory(needsSaved: true, requiresSingle: true),
   status(needsSaved: true),
   unit(),
   size(),
@@ -27,11 +27,13 @@ enum SalesUnitsAction {
 
   const SalesUnitsAction({
     this.needsSaved = false,
+    this.requiresSingle = false,
     this.needsSelection = true,
     this.mode = SalesUnitsActionMode.bulk,
   });
 
   final bool needsSaved;
+  final bool requiresSingle;
   final bool needsSelection;
   final SalesUnitsActionMode mode;
 
@@ -45,12 +47,14 @@ enum SalesUnitsAction {
       excludedCount: selected.length - targets.length,
       block: targets.isEmpty && needsSelection
           ? SalesUnitsActionBlock.noTargets
+          : requiresSingle && targets.length > 1
+          ? SalesUnitsActionBlock.multipleTargets
           : null,
     );
   }
 }
 
-enum SalesUnitsActionBlock { noTargets }
+enum SalesUnitsActionBlock { noTargets, multipleTargets }
 
 class SalesUnitsActionPlan {
   const SalesUnitsActionPlan({

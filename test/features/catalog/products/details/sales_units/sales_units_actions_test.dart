@@ -44,6 +44,12 @@ void main() {
     }
   });
 
+  test('history action requires one selected variant', () {
+    final plan = SalesUnitsAction.marketCostHistory.plan([red, red.copyWith(key: const SavedSalesUnitsRowKey(2))]);
+    expect(plan.block, SalesUnitsActionBlock.multipleTargets);
+    expect(plan.canRun, isFalse);
+  });
+
   test('selection-free actions block empty selection and factory barcode is sequential', () {
     expect(
       SalesUnitsAction.price.plan(const []).block,

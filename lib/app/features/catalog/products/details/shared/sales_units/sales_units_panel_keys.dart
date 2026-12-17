@@ -8,7 +8,8 @@ enum SalesUnitsPanelKeys implements AppKey {
   copyPriceImpact(ar: 'سيتم نسخ أسعار {count} متغيراً من {source} إلى {target}.', en: 'Prices for {count} variants will be copied from {source} to {target}.'),
   choosePriceList(ar: 'اختر قائمة الأسعار المستهدفة', en: 'Choose a target price list'),
   selectionActions(ar: 'إجراءات', en: 'Actions'),
-  selectedCount(ar: '{count} محدد', en: '{count} selected');
+  selectedCount(ar: '{count} محدد', en: '{count} selected'),
+  singleTargetRequired(ar: 'اختر متغيراً واحداً لهذا الإجراء.', en: 'Select exactly one variant for this action.');
 
   const SalesUnitsPanelKeys({required this.ar, required this.en});
 
