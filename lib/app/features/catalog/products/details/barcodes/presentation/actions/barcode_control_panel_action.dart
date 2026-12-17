@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/barcode_format.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/actions/barcode_print_panel_body.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
@@ -52,6 +53,18 @@ void openBarcodeControlPanel({
           action: SalesUnitsAction.generateBarcode,
           labelKey: SalesUnitsKeys.generateInternalBarcode,
           body: (plan) => _GenerateInternalBody(
+            section: section,
+            variantIds: [
+              for (final target in plan.targets)
+                if (target.key is SavedSalesUnitsRowKey)
+                  (target.key as SavedSalesUnitsRowKey).id,
+            ],
+          ),
+        ),
+        SalesUnitsPanelTask(
+          action: SalesUnitsAction.labels,
+          labelKey: SalesUnitsKeys.printLabels,
+          body: (plan) => BarcodePrintPanelBody(
             section: section,
             variantIds: [
               for (final target in plan.targets)

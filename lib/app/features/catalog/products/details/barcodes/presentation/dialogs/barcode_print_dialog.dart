@@ -23,8 +23,9 @@ final class BarcodePrintRequest {
 }
 
 class BarcodePrintDialog extends StatefulWidget {
-  const BarcodePrintDialog({super.key, required this.variants});
+  const BarcodePrintDialog({super.key, required this.variants, this.onSubmitRequest});
   final List<ProductBarcodeVariant> variants;
+  final Future<void> Function(BarcodePrintRequest request)? onSubmitRequest;
 
   @override
   State<BarcodePrintDialog> createState() => _BarcodePrintDialogState();
@@ -74,13 +75,17 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
 
   Future<void> _submit() async {
     if (!_valid) return;
-    Navigator.of(context).pop(
-      BarcodePrintRequest(
-        variantIds: Set.unmodifiable(_selectedIds),
-        copies: _copies!,
-        media: _media,
-      ),
+    final request = BarcodePrintRequest(
+      variantIds: Set.unmodifiable(_selectedIds),
+      copies: _copies!,
+      media: _media,
     );
+    final submit = widget.onSubmitRequest;
+    if (submit != null) {
+      await submit(request);
+      return;
+    }
+    Navigator.of(context).pop(request);
   }
 
   @override
