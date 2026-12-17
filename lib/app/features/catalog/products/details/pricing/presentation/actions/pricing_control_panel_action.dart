@@ -42,6 +42,9 @@ void openPricingControlPanel({
   SalesUnitsAction? action,
   bool chooseTargetList = false,
 }) {
+  final visibleRowKeys =
+      controller.tableController?.visibleRowKeysFor(SalesUnitsTab.price) ??
+      const <String>{};
   scope.desktopSidePanel.value = (context) => _PricingControlPanelHost(
     initialTargetListId: chooseTargetList ? null : list.id,
     builder: (context, selectedTargetListId) => AppDetailsPanel(
@@ -67,7 +70,9 @@ void openPricingControlPanel({
             label: [row.colorName, row.sizeName].nonNulls.join(' · '),
             color: row.colorName,
             size: row.sizeName,
-            isVisible: row.isActive,
+            isVisible: visibleRowKeys.contains(
+              SavedSalesUnitsRowKey(row.variantId).value,
+            ),
             isMissing: row.effectivePrice == null || row.effectivePrice!.trim().isEmpty,
           ),
       ],
