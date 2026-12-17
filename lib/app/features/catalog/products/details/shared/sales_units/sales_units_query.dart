@@ -33,7 +33,7 @@ class SalesUnitsQuery extends Equatable {
     this.status = SalesUnitsStatusFilter.all,
     this.variantRecord = SalesUnitsVariantRecordFilter.all,
     this.brokenReferenceOnly = false,
-    this.priceListId,
+    this.priceListIds = const {},
     this.priceSource = SalesUnitsPriceSourceFilter.all,
     this.priceIssue = SalesUnitsPriceIssueFilter.all,
     this.barcodePresence = SalesUnitsBarcodePresenceFilter.all,
@@ -51,7 +51,8 @@ class SalesUnitsQuery extends Equatable {
   final SalesUnitsVariantRecordFilter variantRecord;
   final bool brokenReferenceOnly;
 
-  final int? priceListId;
+  /// Empty means all price lists; otherwise only these lists are visible.
+  final Set<int> priceListIds;
   final SalesUnitsPriceSourceFilter priceSource;
   final SalesUnitsPriceIssueFilter priceIssue;
 
@@ -78,8 +79,7 @@ class SalesUnitsQuery extends Equatable {
     SalesUnitsStatusFilter? status,
     SalesUnitsVariantRecordFilter? variantRecord,
     bool? brokenReferenceOnly,
-    int? priceListId,
-    bool clearPriceList = false,
+    Set<int>? priceListIds,
     SalesUnitsPriceSourceFilter? priceSource,
     SalesUnitsPriceIssueFilter? priceIssue,
     SalesUnitsBarcodePresenceFilter? barcodePresence,
@@ -95,7 +95,7 @@ class SalesUnitsQuery extends Equatable {
     status: status ?? this.status,
     variantRecord: variantRecord ?? this.variantRecord,
     brokenReferenceOnly: brokenReferenceOnly ?? this.brokenReferenceOnly,
-    priceListId: clearPriceList ? null : priceListId ?? this.priceListId,
+    priceListIds: priceListIds ?? this.priceListIds,
     priceSource: priceSource ?? this.priceSource,
     priceIssue: priceIssue ?? this.priceIssue,
     barcodePresence: barcodePresence ?? this.barcodePresence,
@@ -115,7 +115,7 @@ class SalesUnitsQuery extends Equatable {
     status,
     variantRecord,
     brokenReferenceOnly,
-    priceListId,
+    priceListIds,
     priceSource,
     priceIssue,
     barcodePresence,

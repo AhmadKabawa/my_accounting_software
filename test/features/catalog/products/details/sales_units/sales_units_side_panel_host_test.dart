@@ -122,7 +122,7 @@ void main() {
         ..setSearch('navy')
         ..setColorFilter('id:7')
         ..setStatusFilter(SalesUnitsStatusFilter.active)
-        ..setPriceListFilter(2)
+        ..setPriceListFilter({2})
         ..setBarcodePresenceFilter(SalesUnitsBarcodePresenceFilter.missingOnly)
         ..setQuantityFilter(SalesUnitsQuantityFilter.outOfStock)
         ..toggleSelectionMode()
@@ -173,7 +173,7 @@ void main() {
         expect(state.query.search, 'navy');
         expect(state.query.colorKey, 'id:7');
         expect(state.query.status, SalesUnitsStatusFilter.active);
-        expect(state.query.priceListId, 2);
+        expect(state.query.priceListIds, {2});
         expect(
           state.query.barcodePresence,
           SalesUnitsBarcodePresenceFilter.missingOnly,
