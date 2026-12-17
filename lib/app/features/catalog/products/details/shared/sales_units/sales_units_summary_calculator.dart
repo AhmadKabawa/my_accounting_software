@@ -245,7 +245,8 @@ abstract final class SalesUnitsSummaryCalculator {
         !source.priceListLoadFailures.contains(marginPriceList.id);
     final marginRowsById = <int, ProductVariantPricing>{};
     if (marginAvailable && marginPriceList != null) {
-      for (final row in source.pricesByPriceList[marginPriceList.id] ?? const []) {
+      for (final row
+          in source.pricesByPriceList[marginPriceList.id] ?? const []) {
         if (row.isActive && activeIds.contains(row.variantId)) {
           marginRowsById.putIfAbsent(row.variantId, () => row);
         }
@@ -277,7 +278,9 @@ abstract final class SalesUnitsSummaryCalculator {
     final selectedRows = source.selectedPriceListId == null
         ? const <ProductVariantPricing>[]
         : (source.pricesByPriceList[source.selectedPriceListId] ?? const [])
-            .where((row) => row.isActive && activeIds.contains(row.variantId));
+            .where(
+              (row) => row.isActive && activeIds.contains(row.variantId),
+            );
     final selectedListFailed = source.selectedPriceListId != null &&
         source.priceListLoadFailures.contains(source.selectedPriceListId);
     final belowCostCount = canViewCosts &&
@@ -294,7 +297,9 @@ abstract final class SalesUnitsSummaryCalculator {
             source.pricingAvailable &&
             source.selectedPriceListId != null &&
             !selectedListFailed
-        ? _uniqueVariantCount(selectedRows.where(SalesUnitsPriceFilters.hasNoRate))
+        ? _uniqueVariantCount(
+            selectedRows.where(SalesUnitsPriceFilters.hasNoRate),
+          )
         : null;
 
     final inactiveCount = canViewCatalog && source.variantsAvailable
