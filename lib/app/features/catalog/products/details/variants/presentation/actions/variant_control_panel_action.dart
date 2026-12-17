@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_labels_task.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 
 void openVariantsControlPanel({
@@ -162,6 +163,7 @@ void openVariantsControlPanel({
                 : null,
           ),
         ),
+        buildVariantLabelsTask(scope),
         SalesUnitsPanelTask(
           action: SalesUnitsAction.addVariant,
           labelKey: SalesUnitsKeys.addNewVariant,
