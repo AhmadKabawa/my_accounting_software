@@ -553,7 +553,10 @@ abstract final class SalesUnitsSummaryCalculator {
       grouped.putIfAbsent(money, () => []).add(row);
     }
     final entries = grouped.entries.toList()
-      ..sort((a, b) => b.value.length.compareTo(a.value.length));
+      ..sort((a, b) {
+        final count = b.value.length.compareTo(a.value.length);
+        return count != 0 ? count : a.key.amount.compareTo(b.key.amount);
+      });
     return [
       for (final entry in entries)
         _priceGroup(entry.key, entry.value),
@@ -588,7 +591,10 @@ abstract final class SalesUnitsSummaryCalculator {
       grouped.putIfAbsent(value, () => []).add(row);
     }
     final entries = grouped.entries.toList()
-      ..sort((a, b) => b.value.length.compareTo(a.value.length));
+      ..sort((a, b) {
+        final count = b.value.length.compareTo(a.value.length);
+        return count != 0 ? count : a.key.compareTo(b.key);
+      });
     return [
       for (final entry in entries)
         SalesUnitsDecimalGroup(
