@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
@@ -33,7 +34,11 @@ class ProductPricingHeader extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (onPrintPriceCards != null) ...[
-        AppButton(ProductPricingKeys.priceCards, onPressed: onPrintPriceCards),
+        AppIconButton(
+          AppIcons.print,
+          tooltipKey: ProductPricingKeys.priceCards,
+          onPressed: onPrintPriceCards,
+        ),
         SizedBox(height: context.ui.spacing.sm),
       ],
       if (priceCardsUnsupported) ...[
