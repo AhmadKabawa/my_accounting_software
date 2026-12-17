@@ -92,6 +92,8 @@ class _VariantsContentState extends State<_VariantsContent> {
   Widget build(BuildContext context) {
     final controller = widget.scope.salesUnitsViewController;
     if (controller != null && widget.canManage) {
+      final needsHeaderRefresh =
+          widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] == null;
       widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] = (action) {
         openVariantsControlPanel(
           scope: widget.scope,
@@ -100,6 +102,11 @@ class _VariantsContentState extends State<_VariantsContent> {
           action: action,
         );
       };
+      if (needsHeaderRefresh) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) widget.scope.salesUnitsPrimaryActionsRevision.value++;
+        });
+      }
     }
     return _buildWithSalesUnitsQuery(context);
   }
