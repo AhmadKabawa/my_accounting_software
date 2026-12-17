@@ -54,7 +54,6 @@ class _PricingRulesManagementBodyState
                           child: const AppBadge(label: PricingRulesKeys.readOnly),
                         ),
                       SizedBox(height: context.ui.spacing.sm),
-                      ),
                     ],
                   ),
                   if (widget.canManage) ...[
