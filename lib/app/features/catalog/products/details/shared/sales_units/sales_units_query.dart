@@ -68,7 +68,8 @@ class SalesUnitsQuery extends Equatable {
       search.trim().isNotEmpty ||
       colorKey != null ||
       sizeId != null ||
-      status != SalesUnitsStatusFilter.all;
+      status != SalesUnitsStatusFilter.all ||
+      priceListIds.isNotEmpty;
 
   SalesUnitsQuery copyWith({
     String? search,

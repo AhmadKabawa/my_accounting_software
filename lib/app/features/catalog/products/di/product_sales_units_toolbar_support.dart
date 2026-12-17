@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
@@ -46,6 +47,14 @@ static List<FilterBarFilter> activeFilters(
             controller.setStatusFilter(SalesUnitsStatusFilter.all),
       ),
   ];
+  if (query.priceListIds.isNotEmpty) {
+    filters.add(FilterBarFilter(
+      id: 'priceListIds',
+      label: SalesUnitsShellKeys.selectedPriceLists,
+      value: query.priceListIds.length.toString(),
+      onRemove: () => controller.setPriceListFilter(const <int>{}),
+    ));
+  }
   switch (controller.state.activeTab) {
     case SalesUnitsTab.variants:
       if (query.variantRecord != SalesUnitsVariantRecordFilter.all) {

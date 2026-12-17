@@ -342,7 +342,7 @@ void salesUnitsActiveFilterTests() {
     );
     expect(
       filters.map((filter) => filter.id).toList(),
-      ['search', 'priceSource', 'priceIssue'],
+      ['search', 'priceListIds', 'priceSource', 'priceIssue'],
     );
     for (final filter in filters) {
       if (filter.id == 'priceSource') filter.onRemove();
