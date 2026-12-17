@@ -18,7 +18,6 @@ class SalesUnitsSummaryContent extends StatelessWidget {
     required this.canViewPricing,
     required this.canViewCosts,
     required this.pricingAvailable,
-    required this.onOpenPriceList,
     required this.onOpenPriceAlerts,
     required this.onOpenMissingPrice,
     required this.onOpenNoRate,
@@ -31,7 +30,6 @@ class SalesUnitsSummaryContent extends StatelessWidget {
   final bool canViewPricing;
   final bool canViewCosts;
   final bool pricingAvailable;
-  final ValueChanged<PriceListSummaryRow> onOpenPriceList;
   final ValueChanged<PriceListSummaryRow> onOpenPriceAlerts;
   final ValueChanged<PriceListSummaryRow> onOpenMissingPrice;
   final ValueChanged<PriceListSummaryRow> onOpenNoRate;
