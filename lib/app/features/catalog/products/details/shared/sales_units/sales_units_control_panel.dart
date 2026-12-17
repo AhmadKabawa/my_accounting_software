@@ -246,7 +246,7 @@ class _SalesUnitsSelectionBarState extends State<SalesUnitsSelectionBar> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _desktopOpenScheduled = false;
       if (!mounted || widget.controller.state.selectedRowKeys.isEmpty) return;
-      if (MediaQuery.sizeOf(context).width >= 1200) {
+      if (context.ui.screen.isDesktop) {
         _desktopOpenedForSelection = true;
         widget.onOpen(null);
       }
@@ -258,7 +258,7 @@ class _SalesUnitsSelectionBarState extends State<SalesUnitsSelectionBar> {
     final count = widget.controller.state.selectedRowKeys.length;
     if (count > 0 &&
         !_desktopOpenedForSelection &&
-        MediaQuery.sizeOf(context).width >= 1200) {
+        context.ui.screen.isDesktop) {
       _scheduleDesktopOpen();
     }
     if (count == 0 || context.ui.screen.isDesktop) {
@@ -268,7 +268,7 @@ class _SalesUnitsSelectionBarState extends State<SalesUnitsSelectionBar> {
       children: [
         Expanded(
           child: AppText.raw(
-            '${SalesUnitsPanelKeys.selectedCount.tr(context: context, namedArgs: {'count': count.toString()})} · ${SalesUnitsPanelKeys.selectionActions.tr(context: context)}',
+            SalesUnitsPanelKeys.selectedCount.tr(context: context, namedArgs: {'count': count.toString()}),
           ),
         ),
         AppButton(
