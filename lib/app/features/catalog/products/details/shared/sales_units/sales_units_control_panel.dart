@@ -184,8 +184,6 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
             ),
           if (plan.block == SalesUnitsActionBlock.noTargets)
             const AppText(SalesUnitsKeys.panelNoTargets),
-          if (plan.block == SalesUnitsActionBlock.mixedColors)
-            const AppText(SalesUnitsKeys.panelMixedColors),
           KeyedSubtree(key: ValueKey(_action), child: task.body(plan)),
         ],
       );
