@@ -214,9 +214,7 @@ class _ProductSalesUnitsSummaryBlockState
           onOpenMissingBarcode: actions.openMissingBarcode,
           onOpenMissingCost: actions.openMissingCost,
           onOpenInactive: actions.openInactive,
-        ),
-      ],
-    );
+        );
 
 }
 }
