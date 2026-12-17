@@ -9,7 +9,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     final result = await sl<PricingRuleTargetActions>().addRuleTarget(
       ruleId,
       'product',
-      widget.productId,
+      this.this.widget.productId,
     );
     if (!context.mounted) return;
     await result.fold<Future<void>>(
@@ -19,7 +19,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
         type: MessageType.error,
       ),
       (_) async {
-        setState(() => _selectedRuleId = null);
+        this.setState(() => this._selectedRuleId = null);
         await cubit.refresh();
         if (context.mounted) {
           MessageViewWidgets.showMessage(
@@ -80,7 +80,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     PricingRulesCubit cubit,
     List<PricingRule> rules,
   ) async {
-    if (widget.priceLists.isEmpty) return;
+    if (this.widget.priceLists.isEmpty) return;
     final list = widget.priceLists.where((item) => item.isDefault).firstOrNull ??
         widget.priceLists.first;
     final priority = rules.fold<int>(

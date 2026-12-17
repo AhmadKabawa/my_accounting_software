@@ -85,7 +85,7 @@ class _PricingRulesManagementBodyState
                                 onPressed: state.saving ||
                                         widget.priceLists.isEmpty
                                     ? null
-                                    : () => _addNewRule(context, cubit, rules),
+                                    : () => this._addNewRule(context, cubit, rules),
                               )
                             : Tooltip(
                                 message: PricingRulesKeys.readOnly.tr(
@@ -121,7 +121,7 @@ class _PricingRulesManagementBodyState
                         PricingRulesKeys.apply,
                         onPressed: state.saving || _selectedRuleId == null
                             ? null
-                            : () => _linkRule(
+                            : () => this._linkRule(
                                   context,
                                   cubit,
                                   _selectedRuleId!,
@@ -236,7 +236,7 @@ class _PricingRulesManagementBodyState
                                   labelKey: PricingRulesKeys.removeTarget,
                                   onPressed: state.saving
                                       ? null
-                                      : () => _removeDirectTarget(
+                                      : () => this._removeDirectTarget(
                                             context,
                                             cubit,
                                             rule,
