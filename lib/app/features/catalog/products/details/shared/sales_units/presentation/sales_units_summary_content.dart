@@ -93,6 +93,13 @@ class SalesUnitsSummaryContent extends StatelessWidget {
         context: context,
       ));
     }
+    if (report.unpersistedActiveVariantCount != null &&
+        report.unpersistedActiveVariantCount! > 0) {
+      parts.add(SalesUnitsKeys.summaryUnsavedVariants.tr(
+        namedArgs: {'count': report.unpersistedActiveVariantCount.toString()},
+        context: context,
+      ));
+    }
     if (report.colorCount != null) {
       parts.add(SalesUnitsKeys.summaryColors.tr(
         namedArgs: {'count': report.colorCount.toString()},
