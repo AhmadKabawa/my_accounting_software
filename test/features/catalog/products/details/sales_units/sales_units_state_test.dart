@@ -270,11 +270,6 @@ void main() {
         averageCost: cost,
       );
 
-      final pricingRows = [
-        row(1, 'Red', 'S', '10.00', margin: '-2'),
-        row(2, 'Red', 'M', '10.00'),
-        row(3, 'Red', 'L', '15.00', cost: null),
-      ];
       final pricesByList = {
         1: [
           row(1, 'Red', 'S', '10.00'),
