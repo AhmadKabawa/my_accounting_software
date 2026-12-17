@@ -92,7 +92,9 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         };
       };
     if (registerPriceOpener) {
-      widget.scope.salesUnitsPrimaryActionsRevision.value++;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.scope.salesUnitsPrimaryActionsRevision.value++;
+      });
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
