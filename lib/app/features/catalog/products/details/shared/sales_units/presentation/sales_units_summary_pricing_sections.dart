@@ -102,10 +102,12 @@ class SalesUnitsSummaryPricingSection extends StatelessWidget {
 class _SalesUnitsPriceListLine extends StatefulWidget {
   const _SalesUnitsPriceListLine({
     required this.row,
+    required this.activeVariantCount,
     required this.formatMoney,
   });
 
   final PriceListSummaryRow row;
+  final int? activeVariantCount;
   final String Function(Money, ProductPricingPriceList) formatMoney;
 
   @override
@@ -149,7 +151,9 @@ class _SalesUnitsPriceListLineState extends State<_SalesUnitsPriceListLine> {
       lines.add(AppText(
         row.missingCount > 0 || row.noRateCount > 0
             ? SalesUnitsKeys.summaryMissing
-            : SalesUnitsKeys.summaryUnavailable,
+            : widget.activeVariantCount == 0
+                ? SalesUnitsKeys.summaryNoVariants
+                : SalesUnitsKeys.summaryUnavailable,
         type: AppTextType.bodySmall,
       ));
     } else if (row.groups.length == 1) {
