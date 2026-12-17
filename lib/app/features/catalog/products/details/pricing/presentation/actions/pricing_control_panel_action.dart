@@ -43,7 +43,7 @@ void openPricingControlPanel({
   bool chooseTargetList = false,
 }) {
   final visibleRowKeys =
-      controller.tableController?.visibleRowKeysFor(SalesUnitsTab.price) ??
+      scope.salesUnitsTableController?.visibleRowKeysFor(SalesUnitsTab.price) ??
       const <String>{};
   scope.desktopSidePanel.value = (context) => _PricingControlPanelHost(
     initialTargetListId: chooseTargetList ? null : list.id,
