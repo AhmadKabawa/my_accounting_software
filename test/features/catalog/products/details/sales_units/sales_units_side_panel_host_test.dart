@@ -5,6 +5,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_tab_spec.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -42,7 +43,33 @@ void main() {
     );
     await tester.tap(find.text('Pricing'));
     expect(received, SalesUnitsAction.price);
+    // The price-list alerts affordance intentionally invokes the default panel.
+    scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(null);
+    expect(received, isNull);
     expect(tester.takeException(), isNull);
+  });
+
+  test('each tab maps its primary button to the correct panel task', () {
+    expect(
+      salesUnitsPrimaryPanelAction(SalesUnitsTab.variants),
+      isNull,
+    );
+    expect(
+      salesUnitsPrimaryPanelAction(SalesUnitsTab.price),
+      SalesUnitsAction.price,
+    );
+    expect(
+      salesUnitsPrimaryPanelAction(SalesUnitsTab.barcode),
+      SalesUnitsAction.generateBarcode,
+    );
+    expect(
+      salesUnitsPrimaryPanelAction(SalesUnitsTab.quantity),
+      SalesUnitsAction.labels,
+    );
+    expect(
+      salesUnitsPrimaryPanelAction(SalesUnitsTab.summary),
+      isNull,
+    );
   });
 
   testWidgets('price tab header indicates immediate saving', (tester) async {
