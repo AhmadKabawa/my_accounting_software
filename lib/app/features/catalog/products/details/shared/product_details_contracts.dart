@@ -694,6 +694,7 @@ class ProductDetailsScope {
   final Map<SalesUnitsTab, VoidCallback> salesUnitsPrimaryActions = {};
   final Map<SalesUnitsTab, void Function(SalesUnitsAction? action)>
       salesUnitsPanelOpeners = {};
+  final Map<SalesUnitsTab, VoidCallback> salesUnitsAlertsOpeners = {};
   final ValueNotifier<int> salesUnitsPrimaryActionsRevision = ValueNotifier(0);
   final ValueNotifier<int> previewRevision = ValueNotifier(0);
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
@@ -721,6 +722,7 @@ class ProductDetailsScope {
   void dispose() {
     salesUnitsPrimaryActions.clear();
     salesUnitsPanelOpeners.clear();
+    salesUnitsAlertsOpeners.clear();
     unawaited(_previewSubscription?.cancel() ?? Future<void>.value());
     salesUnitsPrimaryActionsRevision.dispose();
     previewRevision.dispose();
