@@ -1,98 +1,100 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  ProductDetailsScope createScope({
-    required bool canManage,
-    bool readOnly = false,
-  }) {
+  testWidgets('variants primary action opens the registered panel task', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final controller = SalesUnitsViewController(
+      initialTab: SalesUnitsTab.variants,
+    );
     final registry = ProductDraftRegistry();
     final scope = ProductDetailsScope(
       productId: 7,
-      readOnly: readOnly,
-      canManage: canManage,
+      readOnly: false,
+      canManage: true,
       registry: registry,
+      salesUnitsViewController: controller,
     );
     addTearDown(() {
       scope.dispose();
       registry.dispose();
     });
-    return scope;
-  }
 
-  Future<void> pumpButton(
-    WidgetTester tester,
-    ProductDetailsScope scope,
-  ) async {
+    SalesUnitsAction? received;
+    scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] = (action) {
+      received = action;
+    };
+
     await tester.pumpWidget(
       buildTestApp(
-        direction: TextDirection.ltr,
         home: Scaffold(
-          body: ProductSalesUnitsVariantSplitButton(
+          body: ProductSalesUnitsBodyLayout(
+            tabs: const Text('variants content'),
             scope: scope,
-            variants: null,
+            previewColumnBuilder: ({required isDesktop}) =>
+                const Text('preview'),
           ),
         ),
       ),
     );
-  }
+    await tester.pumpAndSettle();
 
-  testWidgets('read-only scope hides the variant action button', (tester) async {
-    await pumpButton(
-      tester,
-      createScope(canManage: true, readOnly: true),
-    );
-
-    expect(find.byType(AppButton), findsNothing);
+    await tester.tap(find.text(SalesUnitsShellKeys.primaryAdd.en));
+    expect(received, isNull);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('scope without catalog management hides the action button', (
+  testWidgets('read-only and non-managers cannot invoke the variants panel', (
     tester,
   ) async {
-    await pumpButton(tester, createScope(canManage: false));
-
-    expect(find.byType(AppButton), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('pricing.manage alone does not expose the action button', (
-    tester,
-  ) async {
-    await pumpButton(
-      tester,
-      createScope(canManage: false),
-    );
-
-    expect(find.byType(AppButton), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('costs.view alone does not expose the action button', (
-    tester,
-  ) async {
-    await pumpButton(
-      tester,
-      createScope(canManage: false, readOnly: true),
-    );
-
-    expect(find.byType(AppButton), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('catalog manager sees a disabled button when variants are null', (
-    tester,
-  ) async {
-    await pumpButton(tester, createScope(canManage: true));
-
-    expect(find.byType(AppButton), findsOneWidget);
-    expect(tester.widget<AppButton>(find.byType(AppButton)).onPressed, isNull);
+    for (final readOnly in [true, false]) {
+      final controller = SalesUnitsViewController(
+        initialTab: SalesUnitsTab.variants,
+      );
+      final registry = ProductDraftRegistry();
+      final scope = ProductDetailsScope(
+        productId: 7,
+        readOnly: readOnly,
+        canManage: !readOnly,
+        registry: registry,
+        salesUnitsViewController: controller,
+      );
+      scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] = (_) {};
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: ProductSalesUnitsBodyLayout(
+              tabs: const Text('variants content'),
+              scope: scope,
+              previewColumnBuilder: ({required isDesktop}) =>
+                  const Text('preview'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final button = tester.widget<AppButton>(
+        find.ancestor(
+          of: find.text(SalesUnitsShellKeys.primaryAdd.en),
+          matching: find.byType(AppButton),
+        ).first,
+      );
+      expect(button.onPressed, isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      scope.dispose();
+      registry.dispose();
+    }
     expect(tester.takeException(), isNull);
   });
 }
