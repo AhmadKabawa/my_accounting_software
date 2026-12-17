@@ -1,25 +1,5 @@
 part of 'product_pricing_rules_management_section.dart';
 
-class _PricingRulesManagementBody extends StatefulWidget {
-  const _PricingRulesManagementBody({
-    required this.productId,
-    required this.priceLists,
-    required this.applicableRuleIds,
-    required this.assignments,
-    required this.canManage,
-  });
-
-  final int productId;
-  final List<ProductPricingPriceList> priceLists;
-  final Set<int> applicableRuleIds;
-  final List<ProductRuleAssignment> assignments;
-  final bool canManage;
-
-  @override
-  State<_PricingRulesManagementBody> createState() =>
-      _PricingRulesManagementBodyState();
-}
-
 class _PricingRulesManagementBodyState
     extends State<_PricingRulesManagementBody> {
   int? _selectedRuleId;
