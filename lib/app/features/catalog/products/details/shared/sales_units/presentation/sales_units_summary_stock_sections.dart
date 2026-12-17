@@ -81,7 +81,9 @@ class SalesUnitsSummaryBarcodeSection extends StatelessWidget {
       SalesUnitsKeys.summaryBarcodeTitle,
       total == null || missing == null
           ? AppText(SalesUnitsKeys.summaryUnavailable)
-          : AppText.raw(SalesUnitsKeys.summaryPrimaryBarcodeCount.tr(
+          : total == 0
+              ? AppText(SalesUnitsKeys.summaryNoVariants)
+              : AppText.raw(SalesUnitsKeys.summaryPrimaryBarcodeCount.tr(
               namedArgs: {
                 'withBarcode': (total - missing).toString(),
                 'total': total.toString(),
