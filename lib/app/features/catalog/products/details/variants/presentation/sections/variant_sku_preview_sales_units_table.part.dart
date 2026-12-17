@@ -121,13 +121,6 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
               compact: true,
             ),
           ),
-        if (controller != null)
-          SalesUnitsSelectionBar(
-            controller: controller,
-            onOpen: (action) =>
-                widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.variants]
-                    ?.call(action),
-          ),
       ],
     );
   }
