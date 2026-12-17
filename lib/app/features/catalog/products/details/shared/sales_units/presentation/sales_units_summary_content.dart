@@ -102,7 +102,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
       ));
     }
     if (report.colorCount != null) {
-      parts.add(SalesUnitsKeys.summaryColors.tr(
+      parts.add(SalesUnitsKeys.summaryColorCount.tr(
         namedArgs: {'count': report.colorCount.toString()},
         context: context,
       ));
