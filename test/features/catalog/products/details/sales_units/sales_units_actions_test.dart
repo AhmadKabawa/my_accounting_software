@@ -32,10 +32,34 @@ void main() {
       SalesUnitsAction.accountingCost,
       SalesUnitsAction.marketCost,
       SalesUnitsAction.marketCostHistory,
+      SalesUnitsAction.status,
+      SalesUnitsAction.generateBarcode,
+      SalesUnitsAction.factoryBarcode,
+      SalesUnitsAction.labels,
     ]) {
       final plan = action.plan([red, blue]);
       expect(plan.targets, [red], reason: action.name);
       expect(plan.excludedCount, 1, reason: action.name);
+      expect(plan.canRun, isTrue, reason: action.name);
+    }
+  });
+
+  test('selection-free actions block empty selection and factory barcode is sequential', () {
+    expect(
+      SalesUnitsAction.price.plan(const []).block,
+      SalesUnitsActionBlock.noTargets,
+    );
+    expect(SalesUnitsAction.factoryBarcode.mode, SalesUnitsActionMode.sequential);
+  });
+
+  test('draft-editable actions can include draft rows', () {
+    for (final action in [
+      SalesUnitsAction.unit,
+      SalesUnitsAction.size,
+      SalesUnitsAction.color,
+    ]) {
+      final plan = action.plan([red, blue]);
+      expect(plan.targets, [red, blue], reason: action.name);
       expect(plan.canRun, isTrue, reason: action.name);
     }
   });
@@ -48,7 +72,11 @@ void main() {
   });
 
   test('bulk color assignment accepts mixed source colors', () {
-    final plan = SalesUnitsAction.color.plan([red, blue]);
+    const blueSaved = SalesUnitsSelectionRow(
+      key: SavedSalesUnitsRowKey(2),
+      colorKey: 'blue',
+    );
+    final plan = SalesUnitsAction.color.plan([red, blueSaved]);
     expect(plan.canRun, isTrue);
   });
 
