@@ -10,6 +10,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
@@ -161,11 +162,7 @@ void openPricingControlPanel({
           labelKey: ProductPricingKeys.copyModelPrice,
           body: (plan) => _PriceBody(
             count: plan.targets.length,
-            initialAmount: cubit.state.variants
-                .where((row) => _savedIds(plan).contains(row.variantId))
-                .map((row) => row.effectivePrice)
-                .whereType<String>()
-                .firstOrNull ?? '',
+            initialAmount: ProductPricingFormatters.inferModelPrice(cubit.state.variants) ?? '',
             onApply: plan.canRun
                 ? (amount) => cubit.setPrice(
                     _savedIds(plan),
