@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
@@ -103,6 +104,47 @@ void main() {
     await tester.tap(openButtons.last);
     expect(openedPriceList, isTrue);
     expect(tester.takeException(), isNull);
+
+    for (final size in const [
+      Size(360, 800),
+      Size(600, 900),
+      Size(900, 1000),
+      Size(1200, 1000),
+    ]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
+        for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+          await tester.pumpWidget(
+            buildTestApp(
+              direction: direction,
+              theme: theme,
+              locale: const Locale('en'),
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: SalesUnitsSummaryContent(
+                    report: report,
+                    canViewPricing: true,
+                    canViewCosts: true,
+                    pricingAvailable: true,
+                    onOpenPriceList: (_) {},
+                    onOpenMissingPrice: (_) {},
+                    onOpenNoRate: (_) {},
+                    onOpenBelowCost: (_) {},
+                    onOpenMissingBarcode: () {},
+                    onOpenMissingCost: () {},
+                    onOpenInactive: () {},
+                  ),
+                ),
+              ),
+            ),
+          );
+          expect(tester.takeException(), isNull, reason: 'size=$size direction=$direction');
+        }
+      }
+    }
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 }
 
