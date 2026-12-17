@@ -28,6 +28,7 @@ class ProductPricingVariantRowActions {
     ProductVariantPricing row,
     List<ProductVariantPricing> rows,
   ) => AppRowActions(
+    singleOrMenu: true,
     primary: [
       if (canManage &&
           modelPrice != null &&
