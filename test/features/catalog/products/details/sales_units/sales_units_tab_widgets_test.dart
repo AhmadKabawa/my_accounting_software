@@ -120,7 +120,9 @@ void main() {
 
     expect(find.text('SKU-DRAFT-QTY'), findsOneWidget);
     expect(find.byTooltip(SalesUnitsKeys.bulkSkipDraftRequiresSave.en), findsOneWidget);
-    expect(find.byType(Checkbox), findsNothing);
+    final disabledCheckboxes = tester.widgetList<Checkbox>(find.byType(Checkbox));
+    expect(disabledCheckboxes, isNotEmpty);
+    expect(disabledCheckboxes.every((checkbox) => checkbox.onChanged == null), isTrue);
 
     controller.toggleSelectionMode();
     await tester.pumpAndSettle();

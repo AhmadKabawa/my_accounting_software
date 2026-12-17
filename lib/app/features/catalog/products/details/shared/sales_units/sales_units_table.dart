@@ -102,6 +102,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
                           }
                         : null,
                     selectedIds: controller.selectedRowKeys.cast<Object>(),
+                    rowActionsBuilder: rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
                   ),
                   for (var index = 0; index < 5; index++)
                     AppSkeleton.tableRow(columns: _columns.length + 1),
@@ -120,7 +121,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
               refreshing: loading,
               gridItemBuilder: gridItemBuilder,
               selectedIds: controller.selectedRowKeys.cast<Object>(),
-              showSelection: selecting,
+              showSelection: true,
               selectionEnabled: selecting,
               onSelectionChanged: selecting
                   ? (ids) {
@@ -137,7 +138,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
               },
               onRowLongPress: selectionEnabled ? _enterSelectionWithRow : null,
               onRowDoubleTap: selectionEnabled ? _enterSelectionWithRow : null,
-              rowActionsBuilder: rowActionsBuilder,
+              rowActionsBuilder: rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
             ),
           );
         },
