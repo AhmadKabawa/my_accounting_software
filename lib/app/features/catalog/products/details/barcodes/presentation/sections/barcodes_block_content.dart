@@ -104,6 +104,8 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     final controller = widget.salesUnitsController;
     if (widget.scope != null && controller != null && !widget.readOnly) {
       final scope = widget.scope!;
+      final needsHeaderRefresh =
+          scope.salesUnitsPanelOpeners[SalesUnitsTab.barcode] == null;
       scope.salesUnitsPanelOpeners[SalesUnitsTab.barcode] = (action) {
         openBarcodeControlPanel(
           scope: scope,
@@ -112,6 +114,11 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           action: action,
         );
       };
+      if (needsHeaderRefresh) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) scope.salesUnitsPanelOpenersRevision.value++;
+        });
+      }
     } else if (widget.readOnly) {
       widget.scope?.salesUnitsPanelOpeners.remove(SalesUnitsTab.barcode);
     }
