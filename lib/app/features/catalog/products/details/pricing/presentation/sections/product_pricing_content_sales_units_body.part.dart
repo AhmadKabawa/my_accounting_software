@@ -42,6 +42,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         rows: current.variants,
         list: currentList,
         action: action,
+        chooseTargetList: controller.state.query.priceListId == null,
       );
     };
     if (canEditPrices &&
@@ -61,6 +62,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             rows: current.variants,
             list: currentList,
             action: SalesUnitsAction.price,
+            chooseTargetList: activeController.state.query.priceListId == null,
           );
         });
       });
