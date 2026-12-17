@@ -32,6 +32,8 @@ class PriceListSummaryRow {
     this.currencyCount = 0,
     this.manualCount = 0,
     this.ruleCount = 0,
+    this.minimum,
+    this.maximum,
   });
 
   final ProductPricingPriceList priceList;
@@ -44,6 +46,8 @@ class PriceListSummaryRow {
   final int currencyCount;
   final int manualCount;
   final int ruleCount;
+  final Money? minimum;
+  final Money? maximum;
 
   SalesUnitsPriceGroup? get dominantGroup =>
       groups.isEmpty ? null : groups.first;
@@ -347,9 +351,7 @@ abstract final class SalesUnitsSummaryCalculator {
         SalesUnitsPriceGroup(
           money: moneyByKey[entry.key]!,
           variantCount: entry.value.length,
-          labels: [
-            for (final row in entry.value.take(3)) _labelForVariant(row),
-          ],
+          labels: _labelsForGroup(entry.value),
           moreCount: entry.value.length > 3 ? entry.value.length - 3 : 0,
         ),
     ];
@@ -377,7 +379,39 @@ abstract final class SalesUnitsSummaryCalculator {
       belowCostCount: _uniqueVariantCount(
         rows.where(SalesUnitsPriceFilters.isBelowCost),
       ),
+      minimum: _extremeMoney(groups, minimum: true),
+      maximum: _extremeMoney(groups, minimum: false),
     );
+  }
+
+  static Money? _extremeMoney(
+    List<SalesUnitsPriceGroup> groups, {
+    required bool minimum,
+  }) {
+    if (groups.isEmpty) return null;
+    final currencyIds = groups.map((group) => group.money.currencyId).toSet();
+    if (currencyIds.length != 1) return null;
+    final sorted = [...groups]..sort(
+      (a, b) => a.money.compareTo(b.money),
+    );
+    return minimum ? sorted.first.money : sorted.last.money;
+  }
+
+  static List<String> _labelsForGroup(
+    List<ProductVariantPricing> rows,
+  ) {
+    if (rows.isEmpty) return const [];
+    final colors = rows.map((row) => row.colorName?.trim() ?? '').toSet();
+    if (rows.length > 1 && colors.length == 1 && colors.first.isNotEmpty) {
+      return [colors.first];
+    }
+    final sizes = rows.map((row) => row.sizeName?.trim() ?? '').toSet();
+    if (rows.length > 1 && sizes.length == 1 && sizes.first.isNotEmpty) {
+      return [sizes.first];
+    }
+    return [
+      for (final row in rows.take(3)) _labelForVariant(row),
+    ];
   }
 
   static bool _isDominantWithFewExceptions(
