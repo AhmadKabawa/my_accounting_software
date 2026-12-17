@@ -110,13 +110,26 @@ class SalesUnitsSummaryCostsSection extends StatelessWidget {
         AppText(SalesUnitsKeys.summaryMargin, type: AppTextType.bodySmall),
         if (minimum == null || maximum == null)
           AppText(SalesUnitsKeys.summaryUnavailable, type: AppTextType.bodySmall)
-        else if (minimum == maximum)
+        else if (minimum == maximum && report.marginMissingCount == 0)
           AppText.raw('${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatPercent(minimum)}%', type: AppTextType.bodyMedium)
         else
           AppText.raw(
             '${_formatPercent(minimum)}% – ${_formatPercent(maximum)}% · ${SalesUnitsKeys.summaryDifferentValues.tr(namedArgs: {'count': report.marginDistinctValueCount.toString()}, context: context)}',
             type: AppTextType.bodyMedium,
           ),
+        if (minimum != null && maximum != null &&
+            (minimum != maximum || report.marginMissingCount > 0)) ...[
+          for (final group in report.marginGroups.take(3))
+            AppText.raw(
+              '${_formatPercent(group.value)}% · ${group.variantCount} · ${group.labels.join('، ')}',
+              type: AppTextType.bodySmall,
+            ),
+          if (report.marginGroups.length > 3)
+            AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
+              namedArgs: {'count': (report.marginGroups.length - 3).toString()},
+              context: context,
+            ), type: AppTextType.bodySmall),
+        ],
         if (report.marginMissingCount > 0)
           AppText.raw(
             '${SalesUnitsKeys.summaryMissing.tr(context: context)}: ${report.marginMissingCount}',
