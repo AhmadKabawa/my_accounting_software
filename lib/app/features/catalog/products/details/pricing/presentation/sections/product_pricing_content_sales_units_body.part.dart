@@ -96,13 +96,15 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         ],
         ProductPricingHeader(
           state: state,
-          showAllLists: controller?.state.query.priceListId == null,
-          onShowAllListsChanged: (showAll) => controller?.setPriceListFilter(
-            showAll ? null : state.selectedPriceList?.id,
-          ),
-          onPriceListChanged: (list) {
-            unawaited(cubit.selectPriceList(list));
-            controller?.setPriceListFilter(list.id);
+          selectedPriceListIds: selectedPriceListIds,
+          onPriceListIdsChanged: (ids) {
+            controller?.setPriceListFilter(ids);
+            if (ids.length == 1) {
+              final selectedList = state.priceLists
+                  .where((list) => list.id == ids.first)
+                  .firstOrNull;
+              if (selectedList != null) unawaited(cubit.selectPriceList(selectedList));
+            }
           },
           priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
@@ -117,7 +119,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             selectedIds: selectedIds ?? const {},
             controller: controller,
             scope: widget.scope,
-            chooseTargetList: controller?.state.query.priceListId == null,
+            chooseTargetList: selectedPriceListIds.isEmpty,
           ),
           gap,
         ],
