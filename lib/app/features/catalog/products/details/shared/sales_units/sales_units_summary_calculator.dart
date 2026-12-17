@@ -173,7 +173,7 @@ class SalesUnitsSummaryReport {
   final SalesUnitsRuleSummary? rules;
   final int? priceAlertCount;
   final bool priceAlertsAvailable;
-  /// False until the source provides a currency identity for cost values.
+  /// False until cost rows and their base-currency identity are complete.
   final bool costsAvailable;
 }
 
@@ -289,7 +289,9 @@ abstract final class SalesUnitsSummaryCalculator {
         .firstOrNull;
     final selectedListFailed = source.selectedPriceListId != null &&
         source.priceListLoadFailures.contains(source.selectedPriceListId);
-    final selectedRulesAvailable = source.rulesAvailable && !selectedListFailed;
+    final selectedRulesAvailable = source.rulesAvailable &&
+        source.variantsAvailable &&
+        !selectedListFailed;
     final selectedAlertsAvailable = source.selectedPriceListId == null ||
         (source.alertsAvailable && !selectedListFailed);
     final winningRule = source.applicableRules
