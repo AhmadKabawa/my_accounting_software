@@ -60,7 +60,7 @@ class _PricingRulesManagementBodyState
           final gap = context.ui.spacing.md;
           return AppCard(
             child: Padding(
-              padding: context.ui.padding.all(AppSpacing.md),
+              padding: EdgeInsets.all(context.ui.spacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -69,7 +69,6 @@ class _PricingRulesManagementBodyState
                     children: [
                       AppText(
                         PricingRulesKeys.title,
-                        type: AppTextType.titleMedium,
                       ),
                       if (!widget.canManage)
                         Align(
@@ -155,7 +154,6 @@ class _PricingRulesManagementBodyState
                   if (state.failure != null)
                     AppButton(
                       PricingRulesKeys.loadFailed,
-                      variant: AppButtonVariant.outlined,
                       onPressed: cubit.refresh,
                     ),
                   AppDataView<PricingRule>(
