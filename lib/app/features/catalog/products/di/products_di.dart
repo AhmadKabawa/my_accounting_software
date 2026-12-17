@@ -26,6 +26,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/suggest_product_model_code_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/product_details_entity_picker_factory.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -93,6 +94,9 @@ void initProductsDI() {
   );
   sl.registerLazySingleton<ProductDetailsSalesUnitsLabelsTaskFactory>(
     ProductPricingSalesUnitsLabelsTaskFactory.new,
+  );
+  sl.registerLazySingleton<ProductDetailsEntityPickerFactory>(
+    ProductDetailsEntityPickerFactoryImpl.new,
   );
   sl.registerLazySingleton<ProductBlockRegistry>(ProductBlockRegistry.new);
   sl.registerFactoryParam<ProductPricingCubit, int, void>(
