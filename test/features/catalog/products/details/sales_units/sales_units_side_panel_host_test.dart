@@ -143,15 +143,21 @@ void main() {
         );
       }
 
+      late StateSetter updateTabs;
       await tester.pumpWidget(
         buildTestApp(
-          home: Scaffold(
-            body: ProductSalesUnitsBodyLayout(
-              tabs: const Text('tab variants'),
-              scope: scope,
-              previewColumnBuilder: ({required isDesktop}) =>
-                  const Text('preview'),
-            ),
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              updateTabs = setState;
+              return Scaffold(
+                body: ProductSalesUnitsBodyLayout(
+                  tabs: Text('tab ${controller.state.activeTab.name}'),
+                  scope: scope,
+                  previewColumnBuilder: ({required isDesktop}) =>
+                      const Text('preview'),
+                ),
+              );
+            },
           ),
         ),
       );
@@ -159,6 +165,7 @@ void main() {
       for (var index = 0; index < tabs.length; index++) {
         if (index > 0) {
           controller.setTab(tabs[index], canViewCosts: true);
+          updateTabs(() {});
           await tester.pump();
         }
         final state = controller.state;
@@ -180,6 +187,7 @@ void main() {
           (index + 1) * 24.0,
         );
         expect(find.text('shared bulk panel'), findsOneWidget);
+        expect(find.text('tab ${tabs[index].name}'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
 
