@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
@@ -153,6 +154,19 @@ void openPricingControlPanel({
                   )
                 : null,
           ),
+        ),
+        SalesUnitsPanelTask(
+          action: SalesUnitsAction.priceCards,
+          labelKey: ProductPricingKeys.priceCards,
+          body: (plan) => plan.canRun && plan.targets.isNotEmpty
+              ? PricingPriceCardsPrintAction.inline(
+                  context,
+                  scope: scope,
+                  state: cubit.state.copyWith(
+                    variants: rows.where((row) => _savedIds(plan).contains(row.variantId)).toList(),
+                  ),
+                )
+              : const AppText(SalesUnitsKeys.panelNoTargets),
         ),
         SalesUnitsPanelTask(
           action: SalesUnitsAction.marketCostHistory,
