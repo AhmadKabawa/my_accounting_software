@@ -22,7 +22,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
-import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_control_panel.dart';
 
 class ProductSalesUnitsToolbar extends StatefulWidget {
   const ProductSalesUnitsToolbar({super.key, required this.scope});
@@ -63,7 +63,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
         scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
         scope.desktopSidePanel.value = (panelContext) => Padding(
           padding: EdgeInsets.all(panelContext.ui.spacing.md),
-          child: ProductSalesUnitsVariantSplitButton(
+          child: SalesUnitsVariantControlPanel(
             scope: scope,
             variants: variants,
           ),

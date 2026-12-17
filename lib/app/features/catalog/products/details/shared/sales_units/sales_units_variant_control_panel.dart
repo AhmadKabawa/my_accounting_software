@@ -170,7 +170,7 @@ class _UnitTaskBodyState extends State<_UnitTaskBody> {
       VariantMatrixUnitPicker(
         units: widget.state.units,
         selectedUnitId: _unitId,
-        enabled: !widget.plan.block case _,
+        enabled: widget.plan.canRun && widget.state.units.isNotEmpty,
         onChanged: (value) => setState(() => _unitId = value),
       ),
       AppButton(
