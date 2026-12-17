@@ -87,8 +87,8 @@ class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceL
       for (final group in visible) {
         lines.add(_groupLine(context, group));
       }
-      if (exceptions.length > visible.length) {
-        lines.add(_showMore(context, exceptions.length - visible.length));
+      if (exceptions.length > 3) {
+        lines.add(_showMore(context, _expanded ? 0 : exceptions.length - visible.length));
       }
     } else {
       if (row.currencyCount > 1) {
@@ -104,8 +104,8 @@ class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceL
       for (final group in visible) {
         lines.add(_groupLine(context, group));
       }
-      if (row.groups.length > visible.length) {
-        lines.add(_showMore(context, row.groups.length - visible.length));
+      if (row.groups.length > 3) {
+        lines.add(_showMore(context, _expanded ? 0 : row.groups.length - visible.length));
       }
       if (row.distinctValueCount > 1) {
         lines.add(AppText.raw(SalesUnitsKeys.summaryDifferentValues.tr(
@@ -161,14 +161,15 @@ class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceL
 
   Widget _showMore(BuildContext context, int count) => Row(
     children: [
-      Expanded(
-        child: AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
-          namedArgs: {'count': count.toString()},
-          context: context,
-        ), type: AppTextType.bodySmall),
-      ),
+      if (!_expanded)
+        Expanded(
+          child: AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
+            namedArgs: {'count': count.toString()},
+            context: context,
+          ), type: AppTextType.bodySmall),
+        ),
       AppButton(
-        SalesUnitsKeys.summaryOpen,
+        _expanded ? SalesUnitsKeys.summaryShowLess : SalesUnitsKeys.summaryShowMore,
         size: AppButtonSize.small,
         variant: AppButtonVariant.secondary,
         onPressed: () => setState(() => _expanded = !_expanded),
