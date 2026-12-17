@@ -124,7 +124,7 @@ class _PricingRulesManagementBodyState
                         PricingRulesKeys.openRulesScreen,
                         variant: AppButtonVariant.outlined,
                         onPressed: () =>
-                            context.push('/pricing/price-rules'),
+                            context.push(PricingRoutes.priceRules.path),
                       ),
                     ],
                   ),
