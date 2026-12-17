@@ -52,12 +52,14 @@ class SalesUnitsControlPanel extends StatefulWidget {
     required this.items,
     required this.tasks,
     this.initialAction,
+    this.header,
   });
 
   final SalesUnitsViewController controller;
   final List<SalesUnitsPanelItem> items;
   final List<SalesUnitsPanelTask> tasks;
   final SalesUnitsAction? initialAction;
+  final Widget? header;
 
   @override
   State<SalesUnitsControlPanel> createState() => _SalesUnitsControlPanelState();
