@@ -90,6 +90,30 @@ void main() {
     expect(plan.canRun, isTrue);
   });
 
+  test('unsaved panel close asks for confirmation before keeping the draft', () {
+    expect(
+      salesUnitsPanelCloseIntent(
+        hasUnsavedChanges: true,
+        confirmationVisible: false,
+      ),
+      SalesUnitsPanelCloseIntent.confirm,
+    );
+    expect(
+      salesUnitsPanelCloseIntent(
+        hasUnsavedChanges: false,
+        confirmationVisible: false,
+      ),
+      SalesUnitsPanelCloseIntent.close,
+    );
+    expect(
+      salesUnitsPanelCloseIntent(
+        hasUnsavedChanges: true,
+        confirmationVisible: true,
+      ),
+      SalesUnitsPanelCloseIntent.cancelConfirmation,
+    );
+  });
+
   test('a group shortcut adds then removes its rows', () {
     bool isRed(SalesUnitsSelectionRow row) => row.colorKey == 'red';
     final added = toggleSalesUnitsGroup({'draft:a'}, [red, blue], isRed);
