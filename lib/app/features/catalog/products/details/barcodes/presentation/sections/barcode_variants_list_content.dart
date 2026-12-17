@@ -80,6 +80,7 @@ class BarcodeVariantsListContent extends StatelessWidget {
     onBarcodeChanged: onBarcodeChanged(variant.id),
     onAddFactory: () => onAddFactory(variant.id),
     onGenerateInternal: onGenerateInternal(variant.id),
+    useInlineFactoryForm: tableController != null,
     errorKey: errorsByVariant[variant.id],
   );
 
