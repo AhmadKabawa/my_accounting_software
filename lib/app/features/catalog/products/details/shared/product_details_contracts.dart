@@ -57,6 +57,30 @@ abstract interface class ProductDetailsSalesUnitsLabelsTaskFactory {
   SalesUnitsPanelTask build(ProductDetailsScope scope);
 }
 
+/// A bounded entity option exposed to independent product-detail owners.
+class ProductDetailsEntityPickerOption {
+  const ProductDetailsEntityPickerOption({
+    required this.id,
+    required this.label,
+    this.subtitle,
+  });
+
+  final int id;
+  final String label;
+  final String? subtitle;
+}
+
+/// Product-level composition point for the catalog-owned entity picker UI.
+abstract interface class ProductDetailsEntityPickerFactory {
+  Widget buildSingleSelection({
+    required BuildContext context,
+    required List<ProductDetailsEntityPickerOption> options,
+    required int? selectedId,
+    required String label,
+    required ValueChanged<int?> onChanged,
+  });
+}
+
 abstract interface class ProductDetailsColorManager {
   /// Renames a product-owned color. Reference colors are never mutated here.
   AppKey? renameColor(String colorKey, String newName, {String? newSwatch});
