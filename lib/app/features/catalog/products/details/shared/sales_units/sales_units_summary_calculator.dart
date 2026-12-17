@@ -56,6 +56,18 @@ class PriceListSummaryRow {
   int get hiddenGroupCount => groups.length > 4 ? groups.length - 4 : 0;
 }
 
+class SalesUnitsDecimalGroup {
+  const SalesUnitsDecimalGroup({
+    required this.value,
+    required this.variantCount,
+    required this.labels,
+  });
+
+  final Decimal value;
+  final int variantCount;
+  final List<String> labels;
+}
+
 class SalesUnitsQuantitySummary {
   const SalesUnitsQuantitySummary({
     required this.unitId,
@@ -105,6 +117,13 @@ class SalesUnitsSummaryReport {
     required this.unitLabels,
     required this.priceListRows,
     required this.currenciesById,
+    required this.costCurrencyId,
+    required this.averageCostGroups,
+    required this.lastPurchaseCostGroups,
+    required this.marginGroups,
+    required this.marginMinimum,
+    required this.marginMaximum,
+    required this.marginDistinctValueCount,
     required this.missingBarcodeCount,
     required this.missingCostCount,
     required this.belowCostCount,
@@ -127,6 +146,13 @@ class SalesUnitsSummaryReport {
   final List<String> unitLabels;
   final List<PriceListSummaryRow> priceListRows;
   final Map<int, ProductPricingCurrency> currenciesById;
+  final int? costCurrencyId;
+  final List<SalesUnitsPriceGroup> averageCostGroups;
+  final List<SalesUnitsPriceGroup> lastPurchaseCostGroups;
+  final List<SalesUnitsDecimalGroup> marginGroups;
+  final Decimal? marginMinimum;
+  final Decimal? marginMaximum;
+  final int marginDistinctValueCount;
   final int? missingBarcodeCount;
   final int? missingCostCount;
   final int? belowCostCount;
@@ -173,8 +199,27 @@ abstract final class SalesUnitsSummaryCalculator {
     final canonicalRows = _uniqueActiveRows(source, activeIds);
     // Cost currency is not present in the pricing RPC payload. Do not calculate
     // or render cost and margin values until their currency is authoritative.
+    final costRowsAvailable = canViewCosts &&
+        source.costCurrencyId != null &&
+        source.pricingAvailable &&
+        source.priceLists.isNotEmpty &&
+        source.priceListLoadFailures.isEmpty;
+    final averageCostGroups = costRowsAvailable
+        ? _moneyGroups(canonicalRows, (row) => row.averageCost!, source.costCurrencyId!)
+        : const <SalesUnitsPriceGroup>[];
+    final lastPurchaseCostGroups = costRowsAvailable
+        ? _moneyGroups(canonicalRows, (row) => row.lastPurchaseCost!, source.costCurrencyId!)
+        : const <SalesUnitsPriceGroup>[];
+    final marginGroups = costRowsAvailable
+        ? _marginGroups(canonicalRows)
+        : const <SalesUnitsDecimalGroup>[];
+    final marginValues = canonicalRows
+        .map((row) => Decimal.tryParse(row.profitMargin ?? ''))
+        .whereType<Decimal>()
+        .toList();
     final missingCostCount = canViewCosts &&
             source.pricingAvailable &&
+            source.priceLists.isNotEmpty &&
             source.priceListLoadFailures.isEmpty
         ? _uniqueVariantCount(
             canonicalRows.where(SalesUnitsPriceFilters.hasMissingCost),
@@ -182,6 +227,7 @@ abstract final class SalesUnitsSummaryCalculator {
         : null;
     final belowCostCount = canViewCosts &&
             source.pricingAvailable &&
+            source.priceLists.isNotEmpty &&
             source.priceListLoadFailures.isEmpty
         ? _uniqueVariantCount(
             canonicalRows.where(SalesUnitsPriceFilters.isBelowCost),
@@ -246,6 +292,17 @@ abstract final class SalesUnitsSummaryCalculator {
           : const [],
       priceListRows: priceListRows,
       currenciesById: source.currenciesById,
+      costCurrencyId: costRowsAvailable ? source.costCurrencyId : null,
+      averageCostGroups: averageCostGroups,
+      lastPurchaseCostGroups: lastPurchaseCostGroups,
+      marginGroups: marginGroups,
+      marginMinimum: costRowsAvailable && marginValues.isNotEmpty
+          ? marginValues.reduce((a, b) => a < b ? a : b)
+          : null,
+      marginMaximum: costRowsAvailable && marginValues.isNotEmpty
+          ? marginValues.reduce((a, b) => a > b ? a : b)
+          : null,
+      marginDistinctValueCount: marginGroups.length,
       missingBarcodeCount: missingBarcodeCount,
       missingCostCount: missingCostCount,
       belowCostCount: belowCostCount,
@@ -260,7 +317,7 @@ abstract final class SalesUnitsSummaryCalculator {
               .length
           : null,
       priceAlertsAvailable: source.alertsAvailable,
-      costsAvailable: false,
+      costsAvailable: costRowsAvailable,
     );
   }
 
@@ -385,6 +442,59 @@ abstract final class SalesUnitsSummaryCalculator {
       minimum: _extremeMoney(groups, minimum: true),
       maximum: _extremeMoney(groups, minimum: false),
     );
+  }
+
+  static List<SalesUnitsPriceGroup> _moneyGroups(
+    List<ProductVariantPricing> rows,
+    String? Function(ProductVariantPricing) amountOf,
+    int currencyId,
+  ) {
+    final grouped = <String, List<ProductVariantPricing>>{};
+    final moneyByKey = <String, Money>{};
+    for (final row in rows) {
+      final raw = amountOf(row);
+      final amount = raw == null ? null : Decimal.tryParse(raw);
+      if (amount == null) continue;
+      final key = amount.toString();
+      grouped.putIfAbsent(key, () => []).add(row);
+      moneyByKey[key] = Money(amount, currencyId);
+    }
+    final entries = grouped.entries.toList()
+      ..sort((a, b) => b.value.length.compareTo(a.value.length));
+    return [
+      for (final entry in entries)
+        SalesUnitsPriceGroup(
+          money: moneyByKey[entry.key]!,
+          variantCount: entry.value.length,
+          labels: _labelsForGroup(entry.value),
+          moreCount: entry.value.length > 3 ? entry.value.length - 3 : 0,
+        ),
+    ];
+  }
+
+  static List<SalesUnitsDecimalGroup> _marginGroups(
+    List<ProductVariantPricing> rows,
+  ) {
+    final grouped = <String, List<ProductVariantPricing>>{};
+    final values = <String, Decimal>{};
+    for (final row in rows) {
+      final raw = row.profitMargin;
+      final value = raw == null ? null : Decimal.tryParse(raw);
+      if (value == null) continue;
+      final key = value.toString();
+      grouped.putIfAbsent(key, () => []).add(row);
+      values[key] = value;
+    }
+    final entries = grouped.entries.toList()
+      ..sort((a, b) => b.value.length.compareTo(a.value.length));
+    return [
+      for (final entry in entries)
+        SalesUnitsDecimalGroup(
+          value: values[entry.key]!,
+          variantCount: entry.value.length,
+          labels: _labelsForGroup(entry.value),
+        ),
+    ];
   }
 
   static Money? _extremeMoney(
