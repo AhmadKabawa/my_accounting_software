@@ -56,7 +56,11 @@ abstract final class ProductSalesUnitsSummaryData {
                   sizeId: row.sizeId,
                   unitId: row.unitId,
                   colorName: colorNames[
-                    row.productColorId?.toString() ?? row.productColorTempId ?? ''
+                    row.productColorId != null
+                        ? 'id:${row.productColorId}'
+                        : row.productColorTempId != null
+                            ? 'temp:${row.productColorTempId}'
+                            : ''
                   ],
                   sizeName: sizeNames[row.sizeId],
                   variantName: row.variantName,
@@ -96,7 +100,6 @@ abstract final class ProductSalesUnitsSummaryData {
               variantId: row.variantId,
               barcode: row.barcode,
               barcodeType: row.barcodeType,
-              source: row.source,
               isPrimary: row.isPrimary,
               isActive: row.isActive,
             ),
