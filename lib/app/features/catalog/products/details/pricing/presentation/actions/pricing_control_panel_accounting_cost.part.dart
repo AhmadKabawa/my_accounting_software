@@ -109,7 +109,6 @@ class _AccountingCostBodyState extends State<_AccountingCostBody> {
               Expanded(
                 child: AppButton(
                   SalesUnitsPanelKeys.back,
-                  variant: AppButtonVariant.outlined,
                   onPressed: _busy ? null : () => setState(() => _preview = null),
                 ),
               ),
