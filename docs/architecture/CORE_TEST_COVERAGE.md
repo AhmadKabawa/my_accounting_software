@@ -265,4 +265,4 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - test/core/platform/print/printer_role_settings_test.dart: عزل إعدادات الأدوار، رفض البيانات التالفة، والتحقق من القيم.
 - test/core/platform/print/print_template_repository_test.dart: أولوية البعيد على الكاش، fallback عند فشل البعيد، تجاهل الكاش التالف، وحماية معرّفات القوالب المدمجة.
 - test/architecture/print_boundaries_test.dart: يمنع الميزات من استيراد تفاصيل template/ وstorage/ مباشرة؛ الاعتماد العام عبر print.dart.
-- حالة التشغيل لهذه الإضافات: لم تُشغّل محلياً لعدم توفر Flutter SDK. يلزم انتظار GitHub Actions على commit الفرع؛ وجود الاختبارات لا يعني نجاحها.
+- لم تتوفر بيئة Flutter محلية؛ التحقق المعتمد هو GitHub Actions عبر `.github/workflows/flutter-ci.yml` (Flutter 3.38.1). حالة التشغيل النهائية للفرع ورقم commit موثقان في `docs/reports/PRINT_FOUNDATION_REPORT.md`.
