@@ -98,6 +98,7 @@ class SalesUnitsSummaryReport {
   const SalesUnitsSummaryReport({
     required this.productName,
     required this.activeVariantCount,
+    required this.barcodeTotalCount,
     required this.inactiveVariantsCount,
     required this.colorCount,
     required this.sizeCount,
@@ -119,6 +120,7 @@ class SalesUnitsSummaryReport {
 
   final String? productName;
   final int? activeVariantCount;
+  final int? barcodeTotalCount;
   final int? inactiveVariantsCount;
   final int? colorCount;
   final int? sizeCount;
@@ -227,6 +229,7 @@ abstract final class SalesUnitsSummaryCalculator {
     return SalesUnitsSummaryReport(
       productName: source.productName,
       activeVariantCount: source.variantsAvailable ? activeVariants.length : null,
+      barcodeTotalCount: canViewCatalog && source.variantsAvailable && source.barcodesAvailable ? activeIds.length : null,
       inactiveVariantsCount: inactiveCount,
       colorCount: source.variantsAvailable
           ? activeVariants
@@ -441,9 +444,14 @@ abstract final class SalesUnitsSummaryCalculator {
         (list) => list.id != source.selectedPriceListId,
       ),
     ];
-    final list = candidates.where((item) =>
-      !source.priceListLoadFailures.contains(item.id) &&
-      source.pricesByPriceList.containsKey(item.id)).firstOrNull;
+    final list = candidates.where((item) {
+      if (source.priceListLoadFailures.contains(item.id) ||
+          !source.pricesByPriceList.containsKey(item.id)) return false;
+      if (activeIds.isEmpty) return true;
+      return (source.pricesByPriceList[item.id] ?? const []).any(
+        (row) => row.isActive && activeIds.contains(row.variantId),
+      );
+    }).firstOrNull;
     if (list == null) return const [];
 
     final rowsById = <int, ProductVariantPricing>{};
