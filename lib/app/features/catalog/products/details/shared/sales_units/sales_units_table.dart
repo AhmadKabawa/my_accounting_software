@@ -73,14 +73,6 @@ class SalesUnitsTable<T> extends StatelessWidget {
       ];
 
 
-  void _toggleRowSelection(T row) {
-    final key = rowKeyFor(row).value;
-    final next = Set<Object>.from(controller.selectedRowKeys);
-    if (!next.add(key)) next.remove(key);
-    controller.updateSelection(next);
-    onSelectionChanged?.call(next);
-  }
-
   void _enterSelectionWithRow(T row) {
     if (controller.viewController.state.selectionMode) {
       _toggleRowSelection(row);
@@ -203,13 +195,9 @@ class SalesUnitsTable<T> extends StatelessWidget {
                       onSelectionChanged?.call(ids);
                     }
                   : null,
-              onRowTap: (row) {
-                if (selecting) {
-                  _toggleRowSelection(row);
-                } else {
-                  onRowTap?.call(row);
-                }
-              },
+              // Let AppDataTable own row selection while selection mode is
+              // active. Outside selection mode, the same row tap opens details.
+              onRowTap: selecting ? null : onRowTap,
               onRowLongPress:
                   selectionEnabled ? _enterSelectionWithRow : null,
               onRowDoubleTap:
