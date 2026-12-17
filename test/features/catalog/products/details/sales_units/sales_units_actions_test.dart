@@ -28,6 +28,8 @@ void main() {
       SalesUnitsAction.copyFromList,
       SalesUnitsAction.clearAutomatic,
       SalesUnitsAction.priceCards,
+      SalesUnitsAction.copyModelPrice,
+      SalesUnitsAction.accountingCost,
       SalesUnitsAction.marketCost,
       SalesUnitsAction.marketCostHistory,
     ]) {

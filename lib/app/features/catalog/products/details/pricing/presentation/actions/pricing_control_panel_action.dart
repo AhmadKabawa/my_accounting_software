@@ -156,6 +156,46 @@ void openPricingControlPanel({
           ),
         ),
         SalesUnitsPanelTask(
+          action: SalesUnitsAction.copyModelPrice,
+          labelKey: ProductPricingKeys.copyModelPrice,
+          body: (plan) => _PriceBody(
+            count: plan.targets.length,
+            initialAmount: cubit.state.variants
+                .where((row) => _savedIds(plan).contains(row.variantId))
+                .map((row) => row.effectivePrice)
+                .whereType<String>()
+                .firstOrNull ?? '',
+            onApply: plan.canRun
+                ? (amount) => cubit.setPrice(
+                    _savedIds(plan),
+                    amount,
+                    currencyId: list.currencyId,
+                    priceListId: list.id,
+                  )
+                : null,
+          ),
+        ),
+        SalesUnitsPanelTask(
+          action: SalesUnitsAction.accountingCost,
+          labelKey: ProductPricingKeys.editCost,
+          body: (plan) => _AccountingCostBody(
+            count: plan.targets.length,
+            currencyId: cubit.state.baseCurrency?.id,
+            onApply: plan.canRun && cubit.state.baseCurrency != null
+                ? (amount, reason) async {
+                    for (final id in _savedIds(plan)) {
+                      await cubit.setVariantCost(
+                        id,
+                        amount,
+                        cubit.state.baseCurrency!.id,
+                        reason,
+                      );
+                    }
+                  }
+                : null,
+          ),
+        ),
+        SalesUnitsPanelTask(
           action: SalesUnitsAction.priceCards,
           labelKey: ProductPricingKeys.priceCards,
           body: (plan) => plan.canRun && plan.targets.isNotEmpty

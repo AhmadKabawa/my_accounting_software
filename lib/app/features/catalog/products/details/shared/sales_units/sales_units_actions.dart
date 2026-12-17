@@ -12,6 +12,8 @@ enum SalesUnitsAction {
   copyFromList(needsSaved: true),
   clearAutomatic(needsSaved: true),
   priceCards(needsSaved: true),
+  copyModelPrice(needsSaved: true),
+  accountingCost(needsSaved: true),
   marketCost(needsSaved: true),
   marketCostHistory(needsSaved: true),
   status(needsSaved: true),
