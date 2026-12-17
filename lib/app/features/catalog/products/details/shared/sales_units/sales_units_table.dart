@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'sales_units_column_set.dart';
 import 'sales_units_row_key.dart';
 import 'sales_units_query.dart';
 import 'sales_units_table_controller.dart';
+import 'sales_units_shell_keys.dart';
 
 /// One table renderer for all Sales Units tabs. Selection is supplied by
 /// AppDataView; the identity column is always the first, primary column.
@@ -17,6 +19,8 @@ class SalesUnitsTable<T> extends StatelessWidget {
     required this.rowKeyFor,
     required this.controller,
     this.loading = false,
+    this.emptyState,
+    this.errorState,
     this.viewMode,
     this.gridItemBuilder,
     this.onRowTap,
@@ -31,6 +35,8 @@ class SalesUnitsTable<T> extends StatelessWidget {
   final SalesUnitsRowKey Function(T row) rowKeyFor;
   final SalesUnitsTableController controller;
   final bool loading;
+  final Widget? emptyState;
+  final Widget? errorState;
   final AppViewMode? viewMode;
   final Widget Function(BuildContext context, T row)? gridItemBuilder;
   final ValueChanged<T>? onRowTap;
@@ -122,6 +128,40 @@ class SalesUnitsTable<T> extends StatelessWidget {
                   ),
                   for (var index = 0; index < 5; index++)
                     AppSkeleton.tableRow(columns: _columns.length + 2),
+                ],
+              ),
+            ),
+          );
+        }
+        if (rows.isEmpty) {
+          return SizedBox(
+            height: tableHeight,
+            child: SingleChildScrollView(
+              key: PageStorageKey<String>(
+                'cat02.salesUnits.${tab.name}.sharedTable',
+              ),
+              controller: controller.scrollControllerFor(tab),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppDataTable<T>(
+                    columns: _columns,
+                    rows: const [],
+                    rowId: (row) => rowKeyFor(row).value,
+                    showSelection: true,
+                    selectionEnabled: false,
+                    selectedIds: controller.selectedRowKeys.cast<Object>(),
+                    rowActionsBuilder:
+                        rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
+                  ),
+                  SizedBox(
+                    height: tableHeight * 0.45,
+                    child: Center(
+                      child: errorState ??
+                          emptyState ??
+                          const AppText(SalesUnitsShellKeys.emptyRows),
+                    ),
+                  ),
                 ],
               ),
             ),
