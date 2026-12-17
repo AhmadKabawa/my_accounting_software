@@ -139,6 +139,7 @@ class SalesUnitsSummaryReport {
     required this.rules,
     required this.priceAlertCount,
     required this.priceAlertsAvailable,
+    required this.attentionAvailable,
     required this.costsAvailable,
   });
 
@@ -173,6 +174,7 @@ class SalesUnitsSummaryReport {
   final SalesUnitsRuleSummary? rules;
   final int? priceAlertCount;
   final bool priceAlertsAvailable;
+  final bool attentionAvailable;
   /// False until cost rows and their base-currency identity are complete.
   final bool costsAvailable;
 }
@@ -312,6 +314,13 @@ abstract final class SalesUnitsSummaryCalculator {
           )
         : null;
 
+    final attentionAvailable = source.variantsAvailable &&
+        source.pricingAvailable &&
+        source.priceListLoadFailures.isEmpty &&
+        (!canViewCatalog || source.barcodesAvailable) &&
+        (!canViewCosts || (missingCostCount != null && belowCostCount != null)) &&
+        selectedAlertsAvailable;
+
     return SalesUnitsSummaryReport(
       productName: source.productName,
       activeVariantCount: source.variantDetailsAvailable && source.variantsAvailable ? activeVariants.length : null,
@@ -369,6 +378,7 @@ abstract final class SalesUnitsSummaryCalculator {
               .length
           : null,
       priceAlertsAvailable: selectedAlertsAvailable,
+      attentionAvailable: attentionAvailable,
       costsAvailable: costRowsAvailable,
     );
   }
