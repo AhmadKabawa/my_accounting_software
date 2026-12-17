@@ -97,6 +97,7 @@ class SalesUnitsSummaryReport {
     required this.sizeCount,
     required this.unitLabels,
     required this.priceListRows,
+    required this.currenciesById,
     required this.missingBarcodeCount,
     required this.missingCostCount,
     required this.belowCostCount,
@@ -117,6 +118,7 @@ class SalesUnitsSummaryReport {
   final int? sizeCount;
   final List<String> unitLabels;
   final List<PriceListSummaryRow> priceListRows;
+  final Map<int, ProductPricingCurrency> currenciesById;
   final int? missingBarcodeCount;
   final int? missingCostCount;
   final int? belowCostCount;
@@ -233,6 +235,7 @@ abstract final class SalesUnitsSummaryCalculator {
           ? _unitLabels(activeVariants, source)
           : const [],
       priceListRows: priceListRows,
+      currenciesById: source.currenciesById,
       missingBarcodeCount: missingBarcodeCount,
       missingCostCount: missingCostCount,
       belowCostCount: belowCostCount,
