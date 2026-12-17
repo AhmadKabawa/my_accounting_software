@@ -401,6 +401,8 @@ void main() {
       );
 
       expect(report.activeVariantCount, 1);
+      expect(report.unpersistedActiveVariantCount, 1);
+      expect(report.attentionAvailable, isFalse);
       expect(report.barcodeTotalCount, isNull);
       expect(report.quantitiesAvailable, isFalse);
     });
