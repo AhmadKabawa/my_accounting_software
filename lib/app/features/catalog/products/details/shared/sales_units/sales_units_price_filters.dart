@@ -11,7 +11,7 @@ abstract final class SalesUnitsPriceFilters {
   }
 
   static bool _isMissingAmount(String? value) =>
-      value == null || value.trim().isEmpty;
+      Decimal.tryParse(value?.trim() ?? '') == null;
 
   static bool hasNoRate(ProductVariantPricing row) =>
       row.priceSource.toUpperCase() == 'NO_RATE';
