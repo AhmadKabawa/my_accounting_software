@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import '../cubit/variant_draft.dart';
@@ -36,6 +35,8 @@ class _VariantRowCardState extends State<VariantRowCard> {
   AppKey? _colorRenameError;
   late final LookupPickerCubit _unitsPicker;
   bool _savedSkuUnlocked = false;
+  bool _confirmColorRename = false;
+  bool _confirmSavedSkuChange = false;
 
   List<CatalogLookup> _unitItems() => [
     for (final unit in widget.state.units)
@@ -81,32 +82,29 @@ class _VariantRowCardState extends State<VariantRowCard> {
     return null;
   }
 
-  Future<void> _renameColor() async {
+  void _renameColor({bool confirmed = false}) {
     final colorKey = _currentColorKey();
     if (colorKey == null || widget.readOnly) return;
     final color = widget.state.colors.firstWhere((item) => item.key == colorKey);
-    if (color.id != null) {
-      final count = widget.state.rows.where((row) =>
-        (row.productColorId != null && row.productColorId == color.id) ||
-        (row.productColorTempId != null && row.productColorTempId == color.tempId),
-      ).length;
-      final confirmed = await showConfirmDialog(
-        context,
-        titleKey: ProductVariantsKeys.renameColorConfirmTitle,
-        messageKey: ProductVariantsKeys.renameColorConfirmMessage,
-        messageArgs: {'count': count.toString()},
-        severity: ConfirmDialogSeverity.warning,
-        confirmLabelKey: ProductVariantsKeys.renameColorConfirmAction,
-      );
-      if (!mounted || !confirmed) return;
+    if (color.id != null && !confirmed) {
+      setState(() => _confirmColorRename = true);
+      return;
     }
     final error = widget.cubit.renameColor(colorKey, _colorName.text);
-    if (!mounted) return;
     setState(() {
+      _confirmColorRename = false;
       _colorRenameError = error;
       if (error == null) _colorName.text = _currentColorName() ?? _colorName.text.trim();
     });
   }
+
+  void _requestSavedSkuChange() =>
+      setState(() => _confirmSavedSkuChange = true);
+
+  void _allowSavedSkuChange() => setState(() {
+    _savedSkuUnlocked = true;
+    _confirmSavedSkuChange = false;
+  });
 
   @override
   void didUpdateWidget(covariant VariantRowCard oldWidget) {
@@ -142,19 +140,6 @@ class _VariantRowCardState extends State<VariantRowCard> {
     return null;
   }
 
-  Future<void> _confirmSavedSkuEdit() async {
-    final confirmed = await showConfirmDialog(
-      context,
-      titleKey: ProductVariantsKeys.confirmSavedSkuEdit,
-      messageKey: ProductVariantsKeys.confirmSavedSkuMessage,
-      severity: ConfirmDialogSeverity.warning,
-      impactKeys: const [ProductVariantsKeys.confirmSavedSkuImpact],
-      targetName: widget.row.sku,
-      confirmLabelKey: ProductVariantsKeys.confirmSavedSkuAction,
-    );
-    if (!mounted || !confirmed) return;
-    setState(() => _savedSkuUnlocked = true);
-  }
 
   @override
   Widget build(BuildContext context) => VariantRowCardContent(
@@ -169,8 +154,18 @@ class _VariantRowCardState extends State<VariantRowCard> {
     colorNameController: _colorName,
     colorRenameError: _colorRenameError,
     onRenameColor: _renameColor,
+    confirmColorRename: _confirmColorRename,
+    colorRenameCount: widget.state.rows.where((row) =>
+      (widget.row.productColorId != null && row.productColorId == widget.row.productColorId) ||
+      (widget.row.productColorTempId != null && row.productColorTempId == widget.row.productColorTempId),
+    ).length,
+    onConfirmColorRename: () => _renameColor(confirmed: true),
+    onCancelColorRename: () => setState(() => _confirmColorRename = false),
     savedSkuUnlocked: _savedSkuUnlocked,
-    onConfirmSavedSkuEdit: _confirmSavedSkuEdit,
+    confirmSavedSkuChange: _confirmSavedSkuChange,
+    onConfirmSavedSkuEdit: _requestSavedSkuChange,
+    onAllowSavedSkuEdit: _allowSavedSkuChange,
+    onCancelSavedSkuEdit: () => setState(() => _confirmSavedSkuChange = false),
   );
 
   @override
