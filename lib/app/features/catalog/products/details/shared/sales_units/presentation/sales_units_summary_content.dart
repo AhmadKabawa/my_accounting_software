@@ -199,7 +199,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
           : Column(
               children: [
                 ...items,
-                if (!report.attentionAvailable)
+                if (!report.attentionAvailable && report.priceAlertsAvailable)
                   AppText(SalesUnitsKeys.summaryAttentionUnavailable, type: AppTextType.bodySmall),
               ],
             ),
