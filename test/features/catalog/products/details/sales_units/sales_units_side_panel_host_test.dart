@@ -19,6 +19,27 @@ void main() {
         salesUnitsViewController: controller,
       );
 
+  testWidgets('price tab header indicates immediate saving', (tester) async {
+    setScreenSize(tester, const Size(800, 900));
+    final controller = SalesUnitsViewController(initialTab: SalesUnitsTab.price);
+    final scope = createScope(controller: controller);
+    addTearDown(scope.dispose);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: ProductSalesUnitsBodyLayout(
+            tabs: const Text('price content'),
+            scope: scope,
+            previewColumnBuilder: ({required isDesktop}) => const Text('preview'),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Sales units'), findsOneWidget);
+    expect(find.text('Saved immediately'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('desktop keeps the preview closed until asked', (tester) async {
     setScreenSize(tester, const Size(1366, 900));
     final scope = createScope();
@@ -39,7 +60,7 @@ void main() {
 
     expect(find.text('variants content'), findsOneWidget);
     expect(find.text('Sales units'), findsOneWidget);
-    expect(find.text('Saved immediately'), findsOneWidget);
+    expect(find.text('Draft'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Sales units')).dy,
       lessThan(tester.getTopLeft(find.text('variants content')).dy),
