@@ -18,6 +18,11 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
+SalesUnitsRowKey _barcodeRowKey(ProductBarcodeVariant variant) =>
+    variant.tempId == null
+        ? SavedSalesUnitsRowKey(variant.id)
+        : DraftSalesUnitsRowKey(variant.tempId!);
+
 void openBarcodeControlPanel({
   required ProductDetailsScope scope,
   required SalesUnitsViewController controller,
@@ -81,16 +86,14 @@ void openBarcodeControlPanel({
         for (final variant in variants)
           SalesUnitsPanelItem(
             row: SalesUnitsSelectionRow(
-              key: SavedSalesUnitsRowKey(variant.id),
+              key: _barcodeRowKey(variant),
               colorKey: variant.productColorId == null ? null : 'id:${variant.productColorId}',
               sizeId: variant.sizeId,
             ),
             label: [variant.colorName, variant.sizeName].nonNulls.join(' · '),
             color: variant.colorName,
             size: variant.sizeName,
-            isVisible: visibleRowKeys.contains(
-              SavedSalesUnitsRowKey(variant.id).value,
-            ),
+            isVisible: visibleRowKeys.contains(_barcodeRowKey(variant).value),
             isMissing: !section.hasActivePrimary(variant.id),
           ),
       ],
