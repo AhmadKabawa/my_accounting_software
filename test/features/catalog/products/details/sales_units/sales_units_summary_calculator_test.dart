@@ -157,6 +157,29 @@ void main() {
       expect(report.noRateCount, isNull);
     });
 
+    test('groups average and last purchase costs independently in base currency', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(1)],
+        rows: {
+          1: [
+            _row(1, price: '5', averageCost: '3', lastCost: '2', margin: '20'),
+            _row(2, price: '5', averageCost: '4', lastCost: '3', margin: '30'),
+          ],
+        },
+        costCurrencyId: 1,
+      );
+
+      expect(report.costsAvailable, isTrue);
+      expect(report.averageCostGroups.map((group) => group.money.amount).toSet(),
+          {Decimal.parse('3'), Decimal.parse('4')});
+      expect(report.lastPurchaseCostGroups.map((group) => group.money.amount).toSet(),
+          {Decimal.parse('2'), Decimal.parse('3')});
+      expect(report.marginMinimum, Decimal.parse('20'));
+      expect(report.marginMaximum, Decimal.parse('30'));
+      expect(report.marginDistinctValueCount, 2);
+    });
+
     test('does not expose cost issue counts without costs.view', () {
       final report = _calculate(
         ids: const {1},
@@ -243,6 +266,7 @@ SalesUnitsSummaryReport _calculate({
   List<SalesUnitsVariantRead> variants = const [],
   List<SalesUnitsUnitRead> units = const [],
   bool canViewCosts = true,
+  int? costCurrencyId,
 }) => SalesUnitsSummaryCalculator.compute(
   source: SalesUnitsSummaryRead(
     priceLists: lists,
@@ -252,6 +276,7 @@ SalesUnitsSummaryReport _calculate({
     activeVariants: variants,
     units: units,
     selectedPriceListId: selectedListId,
+    costCurrencyId: costCurrencyId,
     priceAlerts: const [],
   ),
   canViewCatalog: true,
