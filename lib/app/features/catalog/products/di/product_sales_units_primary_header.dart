@@ -10,7 +10,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
@@ -106,7 +105,6 @@ class _ProductSalesUnitsPrimaryHeaderState
 
     _quantityLabelsOpener = openLabels;
     scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity] = openLabels;
-    final registered = openLabels;
     WidgetsBinding.instance.addPostFrameCallback((_) {
     });
   }
