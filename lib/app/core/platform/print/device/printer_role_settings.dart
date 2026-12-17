@@ -60,7 +60,7 @@ final class PrinterRoleSettings {
         calibrationOffsetXMm: x.toDouble(), calibrationOffsetYMm: y.toDouble(),
       );
       if (settings.baudRate <= 0 || settings.dpi <= 0 ||
-          (settings.printableWidthDots != null && settings.printableWidthDots! <= 0)) return null;
+          (width is int && width <= 0)) return null;
       return settings;
     } on Object {
       return null;
@@ -78,8 +78,7 @@ final class PrinterSettingsStore {
       if (raw == null) return null;
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return null;
-      final roleValue = decoded[role.name];
-      return PrinterRoleSettings.fromJson(roleValue);
+      return PrinterRoleSettings.fromJson(decoded[role.name]);
     } on Object {
       return null;
     }
