@@ -140,7 +140,7 @@ class _FactoryBarcodeBodyState extends State<_FactoryBarcodeBody> {
   SalesUnitsSelectionRow? get _next =>
       nextSalesUnitsTarget(widget.targets, _handled);
 
-  Future<void> _apply() async {
+  void _apply() async {
     final target = _next;
     final barcode = BarcodeFormat.normalize(_barcode.text);
     if (target == null || barcode.isEmpty || _busy) return;
@@ -173,7 +173,7 @@ class _FactoryBarcodeBodyState extends State<_FactoryBarcodeBody> {
           controller: _barcode,
           labelKey: SalesUnitsKeys.barcodeColumn,
           onChanged: (_) => setState(() => _lastResult = null),
-          onSubmitted: (_) => _apply(),
+          onSubmitted: _apply,
         ),
         if (_lastResult == false)
           const AppText(SalesUnitsKeys.bulkSkipOperationFailed),

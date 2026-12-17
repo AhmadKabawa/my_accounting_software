@@ -9,7 +9,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     final result = await sl<PricingRuleTargetActions>().addRuleTarget(
       ruleId,
       'product',
-      productId,
+      widget.productId,
     );
     if (!context.mounted) return;
     await result.fold<Future<void>>(
@@ -40,7 +40,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     final actions = sl<PricingRuleTargetActions>();
     final canRemove = await actions.canRemoveProductTarget(
       rule.id,
-      productId,
+      widget.productId,
     );
     if (!context.mounted) return;
     final allowed = canRemove.fold((failure) {
@@ -62,7 +62,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     final result = await actions.removeRuleTarget(
       rule.id,
       'product',
-      productId,
+      widget.productId,
     );
     if (!context.mounted) return;
     await result.fold<Future<void>>(
@@ -80,9 +80,9 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     PricingRulesCubit cubit,
     List<PricingRule> rules,
   ) async {
-    if (priceLists.isEmpty) return;
-    final list = priceLists.where((item) => item.isDefault).firstOrNull ??
-        priceLists.first;
+    if (widget.priceLists.isEmpty) return;
+    final list = widget.priceLists.where((item) => item.isDefault).firstOrNull ??
+        widget.priceLists.first;
     final priority = rules.fold<int>(
           0,
           (current, rule) => rule.priority > current ? rule.priority : current,
@@ -90,7 +90,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
         1;
     await sl<ProductPriceRuleEditor>().show(
       context: context,
-      productId: productId,
+      productId: widget.productId,
       priceListId: list.id,
       suggestedPriority: priority,
     );
