@@ -59,7 +59,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(_EmptyPricingRepository.activePriceListCalls, 1);
 
-    events.publish(SaveCompleted(const ProductDefinitionSaveResult(
+    events.publish(SaveCompleted(ProductDefinitionSaveResult(
       productId: 7,
       updatedAt: DateTime.utc(2026, 12, 17),
       colorIdMap: {},
