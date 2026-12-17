@@ -78,7 +78,7 @@ class _PricingRulesManagementBodyState
                   ),
                   if (widget.canManage) ...[
                     SizedBox(height: gap),
-                    AppEntityPickerField<int>(
+                    AppEntityPicker<int>(
                       options: [
                         for (final rule in linkable)
                           AppEntityOption<int>(
