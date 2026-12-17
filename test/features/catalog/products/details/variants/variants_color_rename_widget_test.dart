@@ -155,6 +155,7 @@ void main() {
     await pumpRowCard(tester, fixture);
     await renameThroughRowEditor(tester, 'Midnight', confirm: false);
     expect(find.text(ProductVariantsKeys.renameColorConfirmAction.ar), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
     expect(fixture.colorManager.lastName, isNull);
     expect(fixture.cubit.state.colors.single.name, 'Red');
   });
