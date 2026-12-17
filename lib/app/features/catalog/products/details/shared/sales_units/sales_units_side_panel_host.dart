@@ -59,6 +59,8 @@ class SalesUnitsSidePanelHost extends StatelessWidget {
         context: context,
         isScrollControlled: isScrollControlled,
         useSafeArea: true,
+        isDismissible: false,
+        enableDrag: false,
         builder: builder,
       );
 }
