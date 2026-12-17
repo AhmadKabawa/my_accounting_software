@@ -269,6 +269,7 @@ void main() {
           priceAlerts: const [
             ProductPriceAlert(priceListId: 1, variantId: 1, alertType: 'margin', status: 'warning'),
             ProductPriceAlert(priceListId: 2, variantId: 2, alertType: 'margin', status: 'warning'),
+            ProductPriceAlert(priceListId: 2, variantId: 2, alertType: 'floor', status: 'warning'),
           ],
         ),
         canViewCatalog: true,
