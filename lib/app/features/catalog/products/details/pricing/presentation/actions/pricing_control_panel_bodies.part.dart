@@ -33,7 +33,7 @@ class _PriceBodyState extends State<_PriceBody> {
         labelKey: SalesUnitsKeys.panelAmount,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         onChanged: (_) => setState(() {}),
-        onSubmitted: (_) => _apply(),
+        onSubmitted: _apply,
       ),
       const AppText(SalesUnitsKeys.draftSaveNotice),
       AppButton(SalesUnitsKeys.panelRun, isLoading: _busy, onPressed: widget.onApply != null && _valid ? _apply : null),
