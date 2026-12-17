@@ -214,7 +214,8 @@ void main() {
         source: const SalesUnitsSummaryRead(
           priceLists: [list],
           pricesByPriceList: {3: [row]},
-          activePricingRows: [row],
+          activePersistedVariantIds: const {30},
+          selectedPriceListId: 3,
         ),
         canViewCatalog: true,
         canViewCosts: true,
@@ -294,7 +295,11 @@ void main() {
           activePersistedVariantIds: {1},
           inactiveVariantsCount: 1,
           barcodeEntries: const [],
-          activePricingRows: pricingRows,
+          activePersistedVariantIds: const {1, 2, 3},
+          barcodeEntries: const [
+            SalesUnitsBarcodeRead(variantId: 2, barcode: 'B2', barcodeType: 'EAN13', isPrimary: true, isActive: true),
+            SalesUnitsBarcodeRead(variantId: 3, barcode: 'B3', barcodeType: 'EAN13', isPrimary: true, isActive: true),
+          ],
         ),
         canViewCatalog: true,
         canViewCosts: true,
@@ -302,7 +307,7 @@ void main() {
       );
 
       expect(report.priceListRows[0].kind, PriceListUniformityKind.unifiedExcept);
-      expect(report.priceListRows[0].exceptionLabels, ['Red / L']);
+      expect(report.priceListRows[0].exceptionGroups.single.labels, ['Red / L']);
       expect(report.priceListRows[1].kind, PriceListUniformityKind.missing);
       expect(report.priceListRows[1].missingCount, 1);
       expect(report.missingBarcodeCount, 1);
