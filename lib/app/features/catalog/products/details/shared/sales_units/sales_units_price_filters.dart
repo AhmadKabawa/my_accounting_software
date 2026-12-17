@@ -26,6 +26,7 @@ abstract final class SalesUnitsPriceFilters {
     required bool canViewCosts,
     Map<String, String> colorNamesByKey = const {},
     Map<int, String> sizeNamesById = const {},
+    Set<int> priceAlertVariantIds = const {},
   }) {
     final search = query.search.trim().toLowerCase();
     final filtered = rows.where((row) {
@@ -53,7 +54,12 @@ abstract final class SalesUnitsPriceFilters {
       if (query.status == SalesUnitsStatusFilter.inactive && row.isActive) {
         return false;
       }
-      return matches(row, query: query, canViewCosts: canViewCosts);
+      return matches(
+        row,
+        query: query,
+        canViewCosts: canViewCosts,
+        priceAlertVariantIds: priceAlertVariantIds,
+      );
     }).toList();
     filtered.sort((a, b) {
       for (final sort in query.sorts) {
@@ -101,6 +107,7 @@ abstract final class SalesUnitsPriceFilters {
     ProductVariantPricing row, {
     required SalesUnitsQuery query,
     required bool canViewCosts,
+    Set<int> priceAlertVariantIds = const {},
   }) {
     final source = row.priceSource.toUpperCase();
     switch (query.priceSource) {
@@ -120,6 +127,8 @@ abstract final class SalesUnitsPriceFilters {
         return hasNoPrice(row);
       case SalesUnitsPriceIssueFilter.noRate:
         return hasNoRate(row);
+      case SalesUnitsPriceIssueFilter.priceAlerts:
+        return priceAlertVariantIds.contains(row.variantId);
       case SalesUnitsPriceIssueFilter.belowCost:
         return canViewCosts && isBelowCost(row);
       case SalesUnitsPriceIssueFilter.missingCost:
