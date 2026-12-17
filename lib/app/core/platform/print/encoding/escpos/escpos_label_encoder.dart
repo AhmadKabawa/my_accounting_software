@@ -37,7 +37,8 @@ final class EscPosLabelEncoder implements LabelEncoder {
         rgba: raster.rgba, width: raster.width, height: raster.height,
       ));
       output.add([0x0A, 0x0A]);
-      if (profile.cutAfterEachLabel) output.add([0x1D, 0x56, 0x00]);
+      // GS V 66 0 feeds to the cutting position before cutting.
+      if (profile.cutAfterEachLabel) output.add([0x1D, 0x56, 0x42, 0x00]);
     }
     return BytesPrintPayload(output.takeBytes());
   }

@@ -23,12 +23,18 @@ void registerPrintCore(GetIt locator) {
       () => const SerialPrintTransport(),
     );
   }
+  if (!locator.isRegistered<WebSerialPrintTransport>()) {
+    locator.registerLazySingleton<WebSerialPrintTransport>(
+      () => const WebSerialPrintTransport(),
+    );
+  }
   if (!locator.isRegistered<PrintLabelsUseCase>()) {
     locator.registerLazySingleton<PrintLabelsUseCase>(() => PrintLabelsUseCase(
       encoders: [locator<HtmlLabelEncoder>(), locator<EscPosLabelEncoder>()],
       transports: [
         locator<BrowserPrintTransport>(),
         locator<SerialPrintTransport>(),
+        locator<WebSerialPrintTransport>(),
       ],
     ));
   }
@@ -36,6 +42,7 @@ void registerPrintCore(GetIt locator) {
     locator.registerLazySingleton<PrinterProfileResolver>(
       () => PrinterProfileResolver(
         serialTransport: locator<SerialPrintTransport>(),
+        webSerialTransport: locator<WebSerialPrintTransport>(),
       ),
     );
   }
