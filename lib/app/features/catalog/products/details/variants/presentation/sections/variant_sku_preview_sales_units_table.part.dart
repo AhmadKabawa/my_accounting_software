@@ -34,12 +34,6 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     ];
     final columnSet = VariantsBarcodeQuantityColumnSets.variants(
       canManage: canManage,
-      colorNameEditor: (context, row) => ProductColorRenameCell(
-        row: row,
-        state: state,
-        cubit: widget.cubit,
-        enabled: canManage,
-      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
