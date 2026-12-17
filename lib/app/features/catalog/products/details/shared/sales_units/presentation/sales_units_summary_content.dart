@@ -397,10 +397,12 @@ class SalesUnitsSummaryContent extends StatelessWidget {
   ) {
     final children = <Widget>[AppText(title, type: AppTextType.bodySmall)];
     if (groups.isEmpty) {
-      children.add(AppText.raw(
-        '${SalesUnitsKeys.summaryMissing.tr(context: context)}: $missingCount',
-        type: AppTextType.bodySmall,
-      ));
+      children.add(missingCount > 0
+          ? AppText.raw(
+              '${SalesUnitsKeys.summaryMissing.tr(context: context)}: $missingCount',
+              type: AppTextType.bodySmall,
+            )
+          : AppText(SalesUnitsKeys.summaryUnavailable, type: AppTextType.bodySmall));
     } else if (groups.length == 1 && missingCount == 0) {
       children.add(AppText.raw(
         '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatMoney(groups.first.money, list)}',
