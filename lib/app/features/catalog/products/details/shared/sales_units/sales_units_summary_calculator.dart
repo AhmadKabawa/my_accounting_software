@@ -1,40 +1,134 @@
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_price_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
 
 enum PriceListUniformityKind { unified, unifiedExcept, varied, missing, noRate, loadFailed }
 
+class SalesUnitsPriceGroup {
+  const SalesUnitsPriceGroup({
+    required this.money,
+    required this.variantCount,
+    required this.labels,
+    required this.moreCount,
+  });
+
+  final Money money;
+  final int variantCount;
+  final List<String> labels;
+  final int moreCount;
+}
+
 class PriceListSummaryRow {
   const PriceListSummaryRow({
     required this.priceList,
     required this.kind,
+    this.groups = const [],
     this.missingCount = 0,
-    this.exceptionLabels = const [],
+    this.noRateCount = 0,
+    this.distinctValueCount = 0,
+    this.currencyCount = 0,
+    this.manualCount = 0,
+    this.ruleCount = 0,
   });
 
   final ProductPricingPriceList priceList;
   final PriceListUniformityKind kind;
+  final List<SalesUnitsPriceGroup> groups;
   final int missingCount;
-  final List<String> exceptionLabels;
+  final int noRateCount;
+  final int distinctValueCount;
+  final int currencyCount;
+  final int manualCount;
+  final int ruleCount;
+
+  SalesUnitsPriceGroup? get dominantGroup =>
+      groups.isEmpty ? null : groups.first;
+  List<SalesUnitsPriceGroup> get exceptionGroups =>
+      groups.length <= 1 ? const [] : groups.skip(1).take(3).toList();
+  int get hiddenGroupCount => groups.length > 4 ? groups.length - 4 : 0;
+}
+
+class SalesUnitsQuantitySummary {
+  const SalesUnitsQuantitySummary({
+    required this.unitId,
+    required this.unitLabel,
+    required this.total,
+    required this.minimum,
+    required this.minimumVariant,
+    required this.maximum,
+    required this.outOfStockCount,
+    required this.variantCount,
+    required this.complete,
+  });
+
+  final int? unitId;
+  final String unitLabel;
+  final Decimal total;
+  final Decimal? minimum;
+  final String? minimumVariant;
+  final Decimal? maximum;
+  final int outOfStockCount;
+  final int variantCount;
+  final bool complete;
+}
+
+class SalesUnitsRuleSummary {
+  const SalesUnitsRuleSummary({
+    required this.priceListName,
+    required this.available,
+    this.rule,
+    this.appliedVariantCount = 0,
+  });
+
+  final String priceListName;
+  final bool available;
+  final ProductApplicableRule? rule;
+  final int appliedVariantCount;
 }
 
 class SalesUnitsSummaryReport {
   const SalesUnitsSummaryReport({
+    required this.productName,
+    required this.activeVariantCount,
+    required this.inactiveVariantsCount,
+    required this.colorCount,
+    required this.sizeCount,
+    required this.unitLabels,
     required this.priceListRows,
     required this.missingBarcodeCount,
     required this.missingCostCount,
     required this.belowCostCount,
     required this.noRateCount,
-    required this.inactiveVariantsCount,
+    required this.inactiveCount,
+    required this.quantitySummaries,
+    required this.quantitiesAvailable,
+    required this.rules,
+    required this.priceAlertCount,
+    required this.priceAlertsAvailable,
+    required this.costsAvailable,
   });
 
+  final String? productName;
+  final int? activeVariantCount;
+  final int? inactiveVariantsCount;
+  final int? colorCount;
+  final int? sizeCount;
+  final List<String> unitLabels;
   final List<PriceListSummaryRow> priceListRows;
   final int? missingBarcodeCount;
   final int? missingCostCount;
   final int? belowCostCount;
   final int? noRateCount;
-  final int? inactiveVariantsCount;
+  final int? inactiveCount;
+  final List<SalesUnitsQuantitySummary> quantitySummaries;
+  final bool quantitiesAvailable;
+  final SalesUnitsRuleSummary? rules;
+  final int? priceAlertCount;
+  final bool priceAlertsAvailable;
+  /// False until the source provides a currency identity for cost values.
+  final bool costsAvailable;
 }
 
 abstract final class SalesUnitsSummaryCalculator {
@@ -44,50 +138,153 @@ abstract final class SalesUnitsSummaryCalculator {
     required bool canViewCosts,
     required bool canViewPricing,
   }) {
+    final activeVariants = source.variantsAvailable
+        ? source.activeVariants.where((row) => row.isActive).toList()
+        : const <SalesUnitsVariantRead>[];
+    final activeIds = source.activePersistedVariantIds;
+
     final priceListRows = <PriceListSummaryRow>[
       if (canViewPricing && source.pricingAvailable)
-        for (final list in source.priceLists) _summarizePriceList(list, source),
+        for (final list in _orderedPriceLists(source.priceLists))
+          _summarizePriceList(list, source, activeIds),
     ];
 
     final variantsWithPrimary = {
       for (final entry in source.barcodeEntries)
-        if (entry.isActive && entry.isPrimary) entry.variantId,
+        if (entry.isActive && entry.isPrimary && activeIds.contains(entry.variantId))
+          entry.variantId,
     };
     final missingBarcodeCount = canViewCatalog &&
             source.variantsAvailable &&
             source.barcodesAvailable
-        ? source.activePersistedVariantIds
-            .where((id) => !variantsWithPrimary.contains(id))
-            .length
+        ? activeIds.difference(variantsWithPrimary).length
         : null;
 
-    final pricingCountsAvailable =
-        source.pricingAvailable && source.priceListLoadFailures.isEmpty;
-    final missingCostCount = canViewCosts && pricingCountsAvailable
-        ? source.activePricingRows.where(SalesUnitsPriceFilters.hasMissingCost).length
+    final canonicalRows = _uniqueActiveRows(source, activeIds);
+    // Cost currency is not present in the pricing RPC payload. Do not calculate
+    // or render cost and margin values until their currency is authoritative.
+    final missingCostCount = canViewCosts &&
+            source.pricingAvailable &&
+            source.priceListLoadFailures.isEmpty
+        ? _uniqueVariantCount(
+            canonicalRows.where(SalesUnitsPriceFilters.hasMissingCost),
+          )
         : null;
-    final belowCostCount = canViewCosts && pricingCountsAvailable
-        ? source.activePricingRows.where(SalesUnitsPriceFilters.isBelowCost).length
+    final belowCostCount = canViewCosts &&
+            source.pricingAvailable &&
+            source.priceListLoadFailures.isEmpty
+        ? _uniqueVariantCount(
+            canonicalRows.where(SalesUnitsPriceFilters.isBelowCost),
+          )
         : null;
-    final noRateCount = canViewPricing && pricingCountsAvailable
-        ? source.activePricingRows.where(SalesUnitsPriceFilters.hasNoRate).length
+
+    final selectedRows = source.selectedPriceListId == null
+        ? const <ProductVariantPricing>[]
+        : (source.pricesByPriceList[source.selectedPriceListId] ?? const [])
+            .where((row) => row.isActive && activeIds.contains(row.variantId));
+    final noRateCount = canViewPricing && source.pricingAvailable &&
+            !source.priceListLoadFailures.contains(source.selectedPriceListId)
+        ? _uniqueVariantCount(selectedRows.where(SalesUnitsPriceFilters.hasNoRate))
+        : null;
+
+    final inactiveCount = canViewCatalog && source.variantsAvailable
+        ? source.inactiveVariantsCount
+        : null;
+    final quantitySummaries = canViewCatalog && source.quantitiesAvailable
+        ? _summarizeQuantities(source, activeVariants, activeIds)
+        : const <SalesUnitsQuantitySummary>[];
+
+    final selectedList = source.priceLists
+        .where((list) => list.id == source.selectedPriceListId)
+        .firstOrNull;
+    final winningRule = source.applicableRules
+        .where((rule) => rule.isWinning)
+        .firstOrNull;
+    final rules = canViewPricing && selectedList != null
+        ? SalesUnitsRuleSummary(
+            priceListName: selectedList.name,
+            available: source.rulesAvailable,
+            rule: source.rulesAvailable ? winningRule : null,
+            appliedVariantCount: winningRule == null
+                ? 0
+                : _uniqueVariantCount(
+                    selectedRows.where(
+                      (row) => row.winningRuleId == winningRule.ruleId,
+                    ),
+                  ),
+          )
         : null;
 
     return SalesUnitsSummaryReport(
+      productName: source.productName,
+      activeVariantCount: source.variantsAvailable ? activeVariants.length : null,
+      inactiveVariantsCount: inactiveCount,
+      colorCount: source.variantsAvailable
+          ? activeVariants
+              .map((row) => row.productColorId ?? (row.productColorTempId == null ? null : row.productColorTempId))
+              .whereType<Object>()
+              .toSet()
+              .length
+          : null,
+      sizeCount: source.variantsAvailable
+          ? activeVariants.map((row) => row.sizeId).whereType<int>().toSet().length
+          : null,
+      unitLabels: source.variantsAvailable
+          ? _unitLabels(activeVariants, source)
+          : const [],
       priceListRows: priceListRows,
       missingBarcodeCount: missingBarcodeCount,
       missingCostCount: missingCostCount,
       belowCostCount: belowCostCount,
       noRateCount: noRateCount,
-      inactiveVariantsCount: canViewCatalog && source.variantsAvailable
-          ? source.inactiveVariantsCount
+      inactiveCount: inactiveCount,
+      quantitySummaries: quantitySummaries,
+      quantitiesAvailable: canViewCatalog && source.quantitiesAvailable,
+      rules: rules,
+      priceAlertCount: canViewPricing && source.alertsAvailable
+          ? source.priceAlerts
+              .where((alert) => alert.priceListId == source.selectedPriceListId)
+              .length
           : null,
+      priceAlertsAvailable: source.alertsAvailable,
+      costsAvailable: false,
     );
   }
+
+  static List<ProductPricingPriceList> _orderedPriceLists(
+    List<ProductPricingPriceList> lists,
+  ) {
+    final result = [...lists];
+    result.sort((a, b) {
+      if (a.isDefault != b.isDefault) return a.isDefault ? -1 : 1;
+      return a.name.compareTo(b.name);
+    });
+    return result;
+  }
+
+  static List<ProductVariantPricing> _uniqueActiveRows(
+    SalesUnitsSummaryRead source,
+    Set<int> activeIds,
+  ) {
+    final byId = <int, ProductVariantPricing>{};
+    for (final list in _orderedPriceLists(source.priceLists)) {
+      if (source.priceListLoadFailures.contains(list.id)) continue;
+      for (final row in source.pricesByPriceList[list.id] ?? const []) {
+        if (row.isActive && activeIds.contains(row.variantId)) {
+          byId.putIfAbsent(row.variantId, () => row);
+        }
+      }
+    }
+    return byId.values.toList(growable: false);
+  }
+
+  static int _uniqueVariantCount(Iterable<ProductVariantPricing> rows) =>
+      rows.map((row) => row.variantId).toSet().length;
 
   static PriceListSummaryRow _summarizePriceList(
     ProductPricingPriceList list,
     SalesUnitsSummaryRead source,
+    Set<int> activeIds,
   ) {
     if (source.priceListLoadFailures.contains(list.id)) {
       return PriceListSummaryRow(
@@ -95,69 +292,209 @@ abstract final class SalesUnitsSummaryCalculator {
         kind: PriceListUniformityKind.loadFailed,
       );
     }
-    final allRows = source.pricesByPriceList[list.id] ?? const [];
-    final activeRows = allRows.where((r) => r.isActive).toList(growable: false);
-    final rows = activeRows.isNotEmpty ? activeRows : allRows;
+    final rows = (source.pricesByPriceList[list.id] ?? const [])
+        .where((row) => row.isActive && activeIds.contains(row.variantId))
+        .toList(growable: false);
     if (rows.isEmpty) {
       return PriceListSummaryRow(
         priceList: list,
         kind: PriceListUniformityKind.missing,
-        missingCount: 0,
       );
     }
 
-    final missingCount = rows.where(SalesUnitsPriceFilters.hasNoPrice).length;
-    if (missingCount > 0) {
-      return PriceListSummaryRow(
-        priceList: list,
-        kind: PriceListUniformityKind.missing,
-        missingCount: missingCount,
-      );
+    final missingCount = _uniqueVariantCount(
+      rows.where(SalesUnitsPriceFilters.hasNoPrice),
+    );
+    final noRateCount = _uniqueVariantCount(
+      rows.where(SalesUnitsPriceFilters.hasNoRate),
+    );
+    final valuedRows = rows.where((row) {
+      return !SalesUnitsPriceFilters.hasNoPrice(row) &&
+          !SalesUnitsPriceFilters.hasNoRate(row) &&
+          row.effectivePrice != null &&
+          row.effectivePrice!.trim().isNotEmpty;
+    }).toList(growable: false);
+
+    final groupsByKey = <String, List<ProductVariantPricing>>{};
+    final moneyByKey = <String, Money>{};
+    final sources = <String, int>{};
+    for (final row in valuedRows) {
+      final amount = Decimal.tryParse(row.effectivePrice!);
+      if (amount == null) continue;
+      final currencyId = row.effectiveCurrencyId ?? list.currencyId;
+      final money = Money(amount, currencyId);
+      final key = '${currencyId}:${amount.toString()}';
+      groupsByKey.putIfAbsent(key, () => []).add(row);
+      moneyByKey[key] = money;
+      final sourceKey = row.priceSource.toUpperCase();
+      sources[sourceKey] = (sources[sourceKey] ?? 0) + 1;
     }
 
-    final noRateCount = rows.where(SalesUnitsPriceFilters.hasNoRate).length;
-    if (noRateCount > 0) {
-      return PriceListSummaryRow(
-        priceList: list,
-        kind: PriceListUniformityKind.noRate,
-        missingCount: noRateCount,
-      );
-    }
-
-    final groups = <String, List<ProductVariantPricing>>{};
-    for (final row in rows) {
-      final normalized =
-          Decimal.tryParse(row.effectivePrice ?? '')?.toString() ??
-          (row.effectivePrice ?? '');
-      groups.putIfAbsent(normalized, () => []).add(row);
-    }
-    if (groups.length <= 1) {
-      return PriceListSummaryRow(
-        priceList: list,
-        kind: PriceListUniformityKind.unified,
-      );
-    }
-
-    final sortedGroups = groups.entries.toList()
-      ..sort((a, b) => b.value.length.compareTo(a.value.length));
-    final dominant = sortedGroups.first;
-    final exceptions = [
-      for (final entry in sortedGroups.skip(1)) ...entry.value,
+    final entries = groupsByKey.entries.toList()
+      ..sort((a, b) {
+        final count = b.value.length.compareTo(a.value.length);
+        if (count != 0) return count;
+        return a.key.compareTo(b.key);
+      });
+    final groups = [
+      for (final entry in entries)
+        SalesUnitsPriceGroup(
+          money: moneyByKey[entry.key]!,
+          variantCount: entry.value.length,
+          labels: [
+            for (final row in entry.value.take(3)) _labelForVariant(row),
+          ],
+          moreCount: entry.value.length > 3 ? entry.value.length - 3 : 0,
+        ),
     ];
-    if (dominant.value.length > exceptions.length && exceptions.length <= 3) {
-      return PriceListSummaryRow(
-        priceList: list,
-        kind: PriceListUniformityKind.unifiedExcept,
-        exceptionLabels: [
-          for (final item in exceptions) _labelForVariant(item),
-        ],
-      );
-    }
+    final distinctCurrencies = groups.map((group) => group.money.currencyId).toSet();
+    final kind = groups.length <= 1
+        ? (missingCount > 0
+            ? PriceListUniformityKind.missing
+            : noRateCount > 0
+                ? PriceListUniformityKind.noRate
+                : PriceListUniformityKind.unified)
+        : _isDominantWithFewExceptions(groups, missingCount, noRateCount)
+            ? PriceListUniformityKind.unifiedExcept
+            : PriceListUniformityKind.varied;
 
     return PriceListSummaryRow(
       priceList: list,
-      kind: PriceListUniformityKind.varied,
+      kind: kind,
+      groups: groups,
+      missingCount: missingCount,
+      noRateCount: noRateCount,
+      distinctValueCount: groups.length,
+      currencyCount: distinctCurrencies.length,
+      manualCount: sources['MANUAL'] ?? 0,
+      ruleCount: (sources['RULE'] ?? 0) + (sources['AUTOMATIC'] ?? 0),
     );
+  }
+
+  static bool _isDominantWithFewExceptions(
+    List<SalesUnitsPriceGroup> groups,
+    int missingCount,
+    int noRateCount,
+  ) {
+    if (groups.isEmpty || missingCount + noRateCount > 3) return false;
+    final dominant = groups.first.variantCount;
+    final exceptions = groups.skip(1).fold<int>(
+      missingCount + noRateCount,
+      (total, group) => total + group.variantCount,
+    );
+    return dominant > exceptions && exceptions <= 3;
+  }
+
+  static List<SalesUnitsQuantitySummary> _summarizeQuantities(
+    SalesUnitsSummaryRead source,
+    List<SalesUnitsVariantRead> variants,
+    Set<int> activeIds,
+  ) {
+    final preferred = source.priceLists.where((list) =>
+      list.id == source.selectedPriceListId).toList();
+    final candidates = [
+      ...preferred,
+      ..._orderedPriceLists(source.priceLists).where(
+        (list) => list.id != source.selectedPriceListId,
+      ),
+    ];
+    final list = candidates.where((item) =>
+      !source.priceListLoadFailures.contains(item.id) &&
+      source.pricesByPriceList.containsKey(item.id)).firstOrNull;
+    if (list == null) return const [];
+
+    final variantsById = {
+      for (final variant in variants)
+        if (variant.id != null) variant.id!: variant,
+    };
+    final rowsById = <int, ProductVariantPricing>{};
+    for (final row in source.pricesByPriceList[list.id] ?? const []) {
+      if (row.isActive && activeIds.contains(row.variantId)) {
+        rowsById.putIfAbsent(row.variantId, () => row);
+      }
+    }
+    final grouped = <int?, List<(ProductVariantPricing, SalesUnitsVariantRead)>>{};
+    for (final entry in rowsById.entries) {
+      final variant = variantsById[entry.key];
+      if (variant == null) continue;
+      grouped.putIfAbsent(variant.unitId, () => []).add((entry.value, variant));
+    }
+    final unitsById = {
+      for (final unit in source.activeVariants)
+        if (unit.unitId != null) unit.unitId!: unit,
+    };
+    return [
+      for (final entry in grouped.entries)
+        _quantityGroup(entry.key, entry.value, source),
+    ];
+  }
+
+  static SalesUnitsQuantitySummary _quantityGroup(
+    int? unitId,
+    List<(ProductVariantPricing, SalesUnitsVariantRead)> rows,
+    SalesUnitsSummaryRead source,
+  ) {
+    var total = Decimal.zero;
+    Decimal? minimum;
+    Decimal? maximum;
+    String? minimumVariant;
+    var outOfStock = 0;
+    var complete = true;
+    for (final (row, variant) in rows) {
+      final quantity = Decimal.tryParse(row.quantityOnHand ?? '');
+      if (quantity == null) {
+        complete = false;
+        continue;
+      }
+      total += quantity;
+      if (quantity <= Decimal.zero) outOfStock++;
+      if (minimum == null || quantity < minimum) {
+        minimum = quantity;
+        minimumVariant = _labelForVariant(
+          ProductVariantPricing(
+            variantId: row.variantId,
+            sku: variant.sku,
+            colorName: variant.colorName,
+            sizeName: variant.sizeName,
+            isActive: row.isActive,
+            quantityOnHand: row.quantityOnHand,
+            hasFuturePrice: row.hasFuturePrice,
+            priceSource: row.priceSource,
+          ),
+        );
+      }
+      if (maximum == null || quantity > maximum) maximum = quantity;
+    }
+    final unitLabel = unitId == null
+        ? ''
+        : _unitLabel(unitId, source);
+    return SalesUnitsQuantitySummary(
+      unitId: unitId,
+      unitLabel: unitLabel,
+      total: total,
+      minimum: minimum,
+      minimumVariant: minimumVariant,
+      maximum: maximum,
+      outOfStockCount: outOfStock,
+      variantCount: rows.length,
+      complete: complete,
+    );
+  }
+
+  static String _unitLabel(int unitId, SalesUnitsSummaryRead source) =>
+      source.activeVariants
+          .where((row) => row.unitId == unitId)
+          .map((row) => row.variantName)
+          .where((name) => name.trim().isNotEmpty)
+          .firstOrNull ??
+      unitId.toString();
+
+  static List<String> _unitLabels(
+    List<SalesUnitsVariantRead> variants,
+    SalesUnitsSummaryRead source,
+  ) {
+    final ids = variants.map((row) => row.unitId).whereType<int>().toSet();
+    return ids.map((id) => _unitLabel(id, source)).toList();
   }
 
   static String _labelForVariant(ProductVariantPricing row) {
