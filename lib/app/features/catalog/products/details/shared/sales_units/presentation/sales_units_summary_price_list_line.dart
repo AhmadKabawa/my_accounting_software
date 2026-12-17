@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -9,6 +10,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 class SalesUnitsSummaryPriceListLine extends StatefulWidget {
   const SalesUnitsSummaryPriceListLine({
+    super.key,
     required this.row,
     required this.activeVariantCount,
     required this.formatMoney,
@@ -20,10 +22,10 @@ class SalesUnitsSummaryPriceListLine extends StatefulWidget {
 
   @override
   State<SalesUnitsSummaryPriceListLine> createState() =>
-      SalesUnitsSummaryPriceListLineState();
+      _SalesUnitsSummaryPriceListLineState();
 }
 
-class SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceListLine> {
+class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceListLine> {
   bool _expanded = false;
 
   @override
