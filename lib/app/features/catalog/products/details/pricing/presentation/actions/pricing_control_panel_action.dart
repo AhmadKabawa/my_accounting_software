@@ -1,8 +1,11 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
@@ -210,19 +213,9 @@ void openPricingControlPanel({
           labelKey: ProductPricingKeys.editCost,
           body: (plan) => _AccountingCostBody(
             count: plan.targets.length,
-            currencyId: cubit.state.baseCurrency?.id,
-            onApply: plan.canRun && cubit.state.baseCurrency != null
-                ? (amount, reason) async {
-                    for (final id in _savedIds(plan)) {
-                      await cubit.setVariantCost(
-                        id,
-                        amount,
-                        cubit.state.baseCurrency!.id,
-                        reason,
-                      );
-                    }
-                  }
-                : null,
+            variantIds: _savedIds(plan),
+            currency: cubit.state.baseCurrency,
+            cubit: cubit,
           ),
         ),
         SalesUnitsPanelTask(
