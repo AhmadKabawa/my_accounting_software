@@ -11,7 +11,7 @@ import '../../../../../helpers/localized_app.dart';
 void main() {
   setUp(() => useTranslations(const Locale('en')));
 
-  for (final width in [390.0, 800.0, 1366.0]) {
+  for (final width in [390.0, 800.0, 1024.0, 1366.0]) {
     testWidgets('panel and selection entry render without overflow at $width px', (tester) async {
       setScreenSize(tester, Size(width, 900));
       final controller = SalesUnitsViewController();
@@ -61,7 +61,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('+2'), findsOneWidget);
-      if (width < 1200) {
+      if (width < 1024) {
         expect(find.text('8 selected'), findsOneWidget);
         await tester.tap(find.text('Actions').last);
         await tester.pump();
