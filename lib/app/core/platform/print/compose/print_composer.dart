@@ -141,15 +141,31 @@ abstract final class PrintComposer {
       issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: reason));
       return null;
     }
+    if (definition == null) {
+      issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: PrintCompositionIssueReason.missingRequiredField));
+      return null;
+    }
     if (element is PrintBarcodeElement) {
-      if (value is! PrintBarcodeValue || !element.symbology.isValid(value.value)) {
+      if (definition.type != PrintFieldType.barcode ||
+          value is! PrintBarcodeValue ||
+          !element.symbology.isValid(value.value)) {
         issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: PrintCompositionIssueReason.invalidBarcode));
         return null;
       }
-    }
-    if (element is PrintTextFieldElement && definition?.type == PrintFieldType.money && value is! PrintMoneyValue) {
-      issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: PrintCompositionIssueReason.missingPrice));
-      return null;
+    } else if (element is PrintTextFieldElement) {
+      final matchesType = switch (definition.type) {
+        PrintFieldType.text => value is PrintTextValue,
+        PrintFieldType.money => value is PrintMoneyValue,
+        PrintFieldType.barcode => value is PrintBarcodeValue,
+        PrintFieldType.list => value is PrintListValue,
+      };
+      if (!matchesType) {
+        final reason = definition.type == PrintFieldType.money
+            ? PrintCompositionIssueReason.missingPrice
+            : PrintCompositionIssueReason.missingRequiredField;
+        issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: reason));
+        return null;
+      }
     }
     return value;
   }
