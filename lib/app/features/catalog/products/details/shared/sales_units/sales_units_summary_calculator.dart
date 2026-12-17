@@ -94,12 +94,14 @@ class SalesUnitsQuantitySummary {
 
 class SalesUnitsRuleSummary {
   const SalesUnitsRuleSummary({
+    required this.priceListId,
     required this.priceListName,
     required this.available,
     this.rule,
     this.appliedVariantCount = 0,
   });
 
+  final int priceListId;
   final String priceListName;
   final bool available;
   final ProductApplicableRule? rule;
