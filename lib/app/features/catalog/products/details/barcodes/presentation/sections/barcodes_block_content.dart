@@ -15,6 +15,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_sales_units_split_button.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/actions/barcode_control_panel_action.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 
 class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
@@ -94,6 +96,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
   @override
   void dispose() {
     widget.scope?.setSalesUnitsPrimaryAction(SalesUnitsTab.barcode, null);
+    widget.scope?.salesUnitsPanelOpeners.remove(SalesUnitsTab.barcode);
     _searchController.dispose();
     super.dispose();
   }
@@ -102,6 +105,17 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
   Widget build(BuildContext context) {
     final section = widget.section;
     final controller = widget.salesUnitsController;
+    if (widget.scope != null && controller != null && !widget.readOnly) {
+      final scope = widget.scope!;
+      scope.salesUnitsPanelOpeners[SalesUnitsTab.barcode] = (action) {
+        openBarcodeControlPanel(
+          scope: scope,
+          controller: controller,
+          section: section,
+          action: action,
+        );
+      };
+    }
     if (widget.scope != null &&
         !widget.readOnly &&
         !widget.scope!.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.barcode)) {
