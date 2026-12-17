@@ -1,6 +1,5 @@
 part of 'variant_sku_preview.dart';
 
-
 extension _VariantsContentSalesUnitsTable on _VariantsContentState {
   Widget _buildVariantTable(
     BuildContext context,
@@ -12,38 +11,6 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     final selectionEnabled =
         canManage && (controller?.state.selectionMode ?? false);
     final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};
-    void showBulkResult(SalesUnitsBulkOperationResult result) {
-      final reasons = result.skippedByReason.entries
-          .map((entry) => '${entry.value} ${entry.key.tr(context: context)}')
-          .join('، ');
-      MessageViewWidgets.showMessage(
-        context,
-        messageKey: SalesUnitsKeys.bulkOperationSummary,
-        messageArgs: {
-          'executed': result.executedCount.toString(),
-          'skipped': result.skippedCount.toString(),
-          'reasons': reasons.isEmpty
-              ? SalesUnitsKeys.noSkipReasons.tr(context: context)
-              : reasons,
-        },
-        type: result.skippedCount > 0 ? MessageType.warning : MessageType.success,
-      );
-    }
-    final selectedRows = state.rows
-        .where((row) => selectedKeys.contains(row.key))
-        .toList(growable: false);
-    final selectedColorKeys = selectedRows
-        .map((row) {
-          for (final color in state.colors) {
-            if ((row.productColorId != null && color.id == row.productColorId) ||
-                (row.productColorTempId != null &&
-                    color.tempId == row.productColorTempId)) {
-              return color.key;
-            }
-          }
-          return null;
-        })
-        .toSet();
     final tableController = widget.scope.salesUnitsTableController;
     final tableRows = [
       for (final row in rows)
@@ -77,35 +44,9 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (selectionEnabled) ...[
-          BulkActionBar(
-            selectedCount: selectedKeys.length,
-            hiddenSelectedCount: selectedKeys.difference(
-              rows.map((row) => row.key).toSet(),
-            ).length,
-            onClear: () => controller?.clearSelection(),
-            actions: [
-              ..._buildVariantBulkActionsPrimary(
-                context: context,
-                state: state,
-                selectedKeys: selectedKeys,
-                selectedColorKeys: selectedColorKeys,
-                showBulkResult: showBulkResult,
-              ),
-              ..._buildVariantBulkActionsSecondary(
-                context: context,
-                state: state,
-                selectedKeys: selectedKeys,
-                selectedColorKeys: selectedColorKeys,
-                showBulkResult: showBulkResult,
-              ),
-            ],
-          ),
-          SizedBox(height: context.ui.spacing.md),
-        ],
         if (tableController != null)
           SalesUnitsTable<SalesUnitsTableRow<Object>>(
-              tab: SalesUnitsTab.variants,
+            tab: SalesUnitsTab.variants,
             columnSet: columnSet,
             rows: tableRows,
             rowKeyFor: (row) => row.key,
@@ -144,19 +85,23 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: SalesUnitsKeys.colorColumn,
-                cellBuilder: (context, row) => AppText.raw(row.colorName(state) ?? ''),
+                cellBuilder: (context, row) =>
+                    AppText.raw(row.colorName(state) ?? ''),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: SalesUnitsKeys.sizeColumn,
-                cellBuilder: (context, row) => AppText.raw(row.sizeName(state) ?? ''),
+                cellBuilder: (context, row) =>
+                    AppText.raw(row.sizeName(state) ?? ''),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: SalesUnitsKeys.unitColumn,
-                cellBuilder: (context, row) => AppText.raw(row.unitLabel(state) ?? ''),
+                cellBuilder: (context, row) =>
+                    AppText.raw(row.unitLabel(state) ?? ''),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.skuStatus,
-                cellBuilder: (context, row) => AppText(variantSkuStatusLabel(row)),
+                cellBuilder: (context, row) =>
+                    AppText(variantSkuStatusLabel(row)),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.defaultVariant,
@@ -167,7 +112,9 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.activeVariant,
                 cellBuilder: (context, row) => AppText(
-                  row.isActive ? ProductVariantsKeys.activeVariant : ProductVariantsKeys.inactiveVariant,
+                  row.isActive
+                      ? ProductVariantsKeys.activeVariant
+                      : ProductVariantsKeys.inactiveVariant,
                 ),
               ),
             ],
@@ -179,6 +126,13 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
               descriptionKey: ProductVariantsKeys.variantsDescription,
               compact: true,
             ),
+          ),
+        if (controller != null)
+          SalesUnitsSelectionBar(
+            controller: controller,
+            onOpen: (action) =>
+                widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.variants]
+                    ?.call(action),
           ),
       ],
     );
