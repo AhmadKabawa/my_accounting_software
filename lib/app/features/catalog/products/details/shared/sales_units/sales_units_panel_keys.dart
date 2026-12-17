@@ -12,7 +12,8 @@ enum SalesUnitsPanelKeys implements AppKey {
   choosePriceList(ar: 'اختر قائمة الأسعار المستهدفة', en: 'Choose a target price list'),
   selectionActions(ar: 'إجراءات', en: 'Actions'),
   selectedCount(ar: '{count} محدد', en: '{count} selected'),
-  singleTargetRequired(ar: 'اختر متغيراً واحداً لهذا الإجراء.', en: 'Select exactly one variant for this action.');
+  singleTargetRequired(ar: 'اختر متغيراً واحداً لهذا الإجراء.', en: 'Select exactly one variant for this action.'),
+  statusChangeImpact(ar: 'سيتم تغيير حالة {count} متغيراً إلى {status}.', en: 'The status of {count} variants will change to {status}.'),
 
   const SalesUnitsPanelKeys({required this.ar, required this.en});
 
