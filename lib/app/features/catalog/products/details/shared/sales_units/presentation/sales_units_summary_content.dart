@@ -7,7 +7,6 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
@@ -18,36 +17,34 @@ class SalesUnitsSummaryContent extends StatelessWidget {
     super.key,
     required this.report,
     required this.canViewPricing,
+    required this.canViewCosts,
     required this.pricingAvailable,
-    required this.hasUnavailableSources,
     required this.onOpenPriceList,
     required this.onOpenMissingBarcode,
     required this.onOpenMissingCost,
-    required this.onOpenBelowCost,
-    required this.onOpenNoRate,
     required this.onOpenInactive,
   });
 
   final SalesUnitsSummaryReport report;
   final bool canViewPricing;
+  final bool canViewCosts;
   final bool pricingAvailable;
-  final bool hasUnavailableSources;
   final ValueChanged<PriceListSummaryRow> onOpenPriceList;
   final VoidCallback onOpenMissingBarcode;
   final VoidCallback onOpenMissingCost;
-  final VoidCallback onOpenBelowCost;
-  final VoidCallback onOpenNoRate;
   final VoidCallback onOpenInactive;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final wide = constraints.maxWidth >= 760;
-      final columnWidth = wide ? (constraints.maxWidth - context.ui.spacing.md) / 2 : constraints.maxWidth;
+      final columnWidth = wide
+          ? (constraints.maxWidth - context.ui.spacing.md) / 2
+          : constraints.maxWidth;
       final sections = [
         _attention(context),
         _prices(context),
-        _costs(context),
+        if (canViewCosts) _costs(context),
         _quantities(context),
         _rules(context),
         _barcodes(context),
@@ -65,13 +62,6 @@ class SalesUnitsSummaryContent extends StatelessWidget {
                 SizedBox(width: columnWidth, child: section),
             ],
           ),
-          if (hasUnavailableSources) ...[
-            SizedBox(height: context.ui.spacing.sm),
-            const InlineBanner(
-              messageKey: SalesUnitsKeys.summaryLoadFailed,
-              variant: InlineBannerVariant.warning,
-            ),
-          ],
         ],
       );
     },
@@ -121,7 +111,9 @@ class SalesUnitsSummaryContent extends StatelessWidget {
             ),
             SizedBox(height: context.ui.spacing.xs),
             AppText.raw(
-              parts.isEmpty ? SalesUnitsKeys.summaryUnavailable.tr(context: context) : parts.join(' · '),
+              parts.isEmpty
+                  ? SalesUnitsKeys.summaryUnavailable.tr(context: context)
+                  : parts.join(' · '),
               type: AppTextType.bodySmall,
             ),
           ],
@@ -133,13 +125,15 @@ class SalesUnitsSummaryContent extends StatelessWidget {
   Widget _attention(BuildContext context) {
     final items = <Widget>[];
     void add(AppKey key, int? count, VoidCallback action) {
-      if (count == null || count <= 0) return;
-      items.add(_attentionLine(context, key, count, action));
+      if (count != null && count > 0) {
+        items.add(_attentionLine(context, key, count, action));
+      }
     }
+
     add(SalesUnitsKeys.summaryMissingBarcode, report.missingBarcodeCount, onOpenMissingBarcode);
-    add(SalesUnitsKeys.summaryMissingCost, report.missingCostCount, onOpenMissingCost);
-    add(SalesUnitsKeys.summaryBelowCost, report.belowCostCount, onOpenBelowCost);
+    add(SalesUnitsKeys.summaryMissingCost, canViewCosts ? report.missingCostCount : null, onOpenMissingCost);
     add(SalesUnitsKeys.summaryInactive, report.inactiveCount, onOpenInactive);
+
     for (final row in report.priceListRows) {
       if (row.missingCount > 0) {
         items.add(_attentionLine(
@@ -155,23 +149,37 @@ class SalesUnitsSummaryContent extends StatelessWidget {
           context,
           SalesUnitsKeys.summaryNoRateForList,
           row.noRateCount,
-          onOpenNoRate,
+          () => onOpenPriceList(row),
+          detail: row.priceList.name,
+        ));
+      }
+      if (canViewCosts && row.belowCostCount > 0) {
+        items.add(_attentionLine(
+          context,
+          SalesUnitsKeys.summaryBelowCost,
+          row.belowCostCount,
+          () => onOpenPriceList(row),
           detail: row.priceList.name,
         ));
       }
     }
-    if (report.priceAlertCount != null && report.priceAlertCount! > 0) {
-      final selected = report.priceListRows.where((row) => row.priceList.id == report.rules?.priceListName).firstOrNull;
-      if (selected != null) {
-        items.add(_attentionLine(
-          context,
-          SalesUnitsKeys.summaryPriceAlerts,
-          report.priceAlertCount!,
-          () => onOpenPriceList(selected),
-          detail: selected.priceList.name,
-        ));
-      }
+
+    final selectedListName = report.rules?.priceListName;
+    final selectedList = report.priceListRows
+        .where((row) => row.priceList.name == selectedListName)
+        .firstOrNull;
+    if (!report.priceAlertsAvailable) {
+      items.add(AppText(SalesUnitsKeys.summaryAlertsUnavailable, type: AppTextType.bodySmall));
+    } else if (report.priceAlertCount != null && report.priceAlertCount! > 0 && selectedList != null) {
+      items.add(_attentionLine(
+        context,
+        SalesUnitsKeys.summaryPriceAlerts,
+        report.priceAlertCount!,
+        () => onOpenPriceList(selectedList),
+        detail: selectedList.priceList.name,
+      ));
     }
+
     return _section(
       context,
       SalesUnitsKeys.summaryAttentionTitle,
@@ -235,17 +243,22 @@ class SalesUnitsSummaryContent extends StatelessWidget {
         children: [
           Expanded(
             child: AppText.raw(
-              row.priceList.isDefault ? '${row.priceList.name} · ${SalesUnitsKeys.defaultColumn.tr(context: context)}' : row.priceList.name,
+              row.priceList.isDefault
+                  ? '${row.priceList.name} · ${SalesUnitsKeys.defaultColumn.tr(context: context)}'
+                  : row.priceList.name,
               type: AppTextType.titleSmall,
             ),
           ),
-          if (row.manualCount > 0)
+          if (row.manualCount > 0 && row.ruleCount > 0)
+            AppText.raw('${SalesUnitsKeys.summaryManualSource.tr(context: context)} / ${SalesUnitsKeys.summaryRuleSource.tr(context: context)}', type: AppTextType.bodySmall)
+          else if (row.manualCount > 0)
             AppText(SalesUnitsKeys.summaryManualSource, type: AppTextType.bodySmall)
           else if (row.ruleCount > 0)
             AppText(SalesUnitsKeys.summaryRuleSource, type: AppTextType.bodySmall),
         ],
       ),
     ];
+
     if (row.kind == PriceListUniformityKind.loadFailed) {
       lines.add(AppText(SalesUnitsKeys.summaryLoadFailed, type: AppTextType.bodySmall));
     } else if (row.groups.isEmpty) {
@@ -255,11 +268,27 @@ class SalesUnitsSummaryContent extends StatelessWidget {
         '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatMoney(row.groups.first.money, row.priceList)}',
         type: AppTextType.bodyMedium,
       ));
-    } else {
-      for (final group in row.groups.take(3)) {
-        final labels = group.labels.join('، ');
+    } else if (row.kind == PriceListUniformityKind.unifiedExcept) {
+      lines.add(AppText.raw(
+        '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatMoney(row.groups.first.money, row.priceList)} · ${SalesUnitsKeys.summaryExcept.tr(context: context)}',
+        type: AppTextType.bodyMedium,
+      ));
+      for (final group in row.groups.skip(1).take(3)) {
         lines.add(AppText.raw(
-          '${_formatMoney(group.money, row.priceList)} · ${group.variantCount}${labels.isEmpty ? '' : ' · $labels'}',
+          '${group.labels.join('، ')} = ${_formatMoney(group.money, row.priceList)}',
+          type: AppTextType.bodySmall,
+        ));
+      }
+    } else {
+      if (row.minimum != null && row.maximum != null) {
+        lines.add(AppText.raw(
+          '${_formatMoney(row.minimum!, row.priceList)} – ${_formatMoney(row.maximum!, row.priceList)}',
+          type: AppTextType.bodyMedium,
+        ));
+      }
+      for (final group in row.groups.take(3)) {
+        lines.add(AppText.raw(
+          '${_formatMoney(group.money, row.priceList)} · ${group.variantCount} · ${group.labels.join('، ')}',
           type: AppTextType.bodySmall,
         ));
       }
@@ -269,18 +298,18 @@ class SalesUnitsSummaryContent extends StatelessWidget {
           context: context,
         )));
       }
-      if (row.missingCount > 0) {
-        lines.add(AppText.raw('${SalesUnitsKeys.summaryNoPrice.tr(context: context)}: ${row.missingCount}'));
-      }
-      if (row.noRateCount > 0) {
-        lines.add(AppText.raw('${SalesUnitsKeys.summaryNoRateForList.tr(context: context)}: ${row.noRateCount}'));
-      }
       if (row.distinctValueCount > 1) {
         lines.add(AppText.raw(SalesUnitsKeys.summaryDifferentValues.tr(
           namedArgs: {'count': row.distinctValueCount.toString()},
           context: context,
         )));
       }
+    }
+    if (row.missingCount > 0) {
+      lines.add(AppText.raw('${SalesUnitsKeys.summaryNoPrice.tr(context: context)}: ${row.missingCount}'));
+    }
+    if (row.noRateCount > 0) {
+      lines.add(AppText.raw('${SalesUnitsKeys.summaryNoRateForList.tr(context: context)}: ${row.noRateCount}'));
     }
     return Padding(
       padding: EdgeInsets.only(bottom: context.ui.spacing.sm),
@@ -290,16 +319,25 @@ class SalesUnitsSummaryContent extends StatelessWidget {
 
   String _formatMoney(Money money, ProductPricingPriceList list) {
     final currency = report.currenciesById[money.currencyId];
-    final rounding = currency?.roundingMethod == null
-        ? MoneyRoundingMethod.halfUp
-        : MoneyRoundingMethod.fromCode(currency!.roundingMethod!);
+    var rounding = MoneyRoundingMethod.halfUp;
+    final roundingCode = currency?.roundingMethod;
+    if (roundingCode != null) {
+      try {
+        rounding = MoneyRoundingMethod.fromCode(roundingCode);
+      } on FormatException {
+        rounding = MoneyRoundingMethod.halfUp;
+      }
+    }
     return AmountFormatter.format(
       money,
       currency: CurrencyDisplay(
         currencyId: money.currencyId,
         decimalPlaces: currency?.decimalPlaces ?? 2,
         roundingMethod: rounding,
-        label: currency?.code ?? (money.currencyId == list.currencyId ? list.currencyCode : money.currencyId.toString()),
+        label: currency?.code ??
+            (money.currencyId == list.currencyId
+                ? list.currencyCode
+                : money.currencyId.toString()),
       ),
     );
   }
@@ -345,7 +383,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
 
   String _formatQuantity(Decimal value) => AmountFormatter.formatDecimal(
     value,
-    decimalPlaces: value.scale > 3 ? 3 : value.scale,
+    decimalPlaces: 3,
     bidiIsolate: true,
   );
 
@@ -362,7 +400,8 @@ class SalesUnitsSummaryContent extends StatelessWidget {
         children: [
           AppText.raw(rules.priceListName, type: AppTextType.bodySmall),
           AppText.raw(rule?.ruleName ?? SalesUnitsKeys.summaryNoWinningRule.tr(context: context), type: AppTextType.bodyMedium),
-          if (rule != null) AppText.raw('${rule.method} · ${rule.percentage}% · ${SalesUnitsKeys.summaryAppliedTo.tr(namedArgs: {'count': rules.appliedVariantCount.toString()}, context: context)}', type: AppTextType.bodySmall),
+          if (rule != null)
+            AppText.raw('${rule.method} · ${rule.percentage}% · ${SalesUnitsKeys.summaryAppliedTo.tr(namedArgs: {'count': rules.appliedVariantCount.toString()}, context: context)}', type: AppTextType.bodySmall),
         ],
       ),
     );
