@@ -212,6 +212,7 @@ class SalesUnitsSelectionBar extends StatefulWidget {
 
 class _SalesUnitsSelectionBarState extends State<SalesUnitsSelectionBar> {
   late int _previousCount = widget.controller.state.selectedRowKeys.length;
+  bool _desktopOpenScheduled = false;
 
   @override
   void initState() {
@@ -234,17 +235,25 @@ class _SalesUnitsSelectionBarState extends State<SalesUnitsSelectionBar> {
     final shouldOpenDesktop = _previousCount == 0 && count > 0;
     _previousCount = count;
     if (mounted) setState(() {});
-    if (shouldOpenDesktop && mounted && context.ui.screen.isDesktop) {
-      // The selection notification is already delivered after the controller
-      // state has changed. Open synchronously so the desktop side-panel host
-      // cannot miss the first-selection transition between frames.
-      widget.onOpen(null);
-    }
+    if (shouldOpenDesktop) _scheduleDesktopOpen();
+  }
+
+  void _scheduleDesktopOpen() {
+    if (_desktopOpenScheduled || !mounted) return;
+    _desktopOpenScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _desktopOpenScheduled = false;
+      if (!mounted || widget.controller.state.selectedRowKeys.isEmpty) return;
+      if (MediaQuery.sizeOf(context).width >= 1200) widget.onOpen(null);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final count = widget.controller.state.selectedRowKeys.length;
+    if (count > 0 && MediaQuery.sizeOf(context).width >= 1200) {
+      _scheduleDesktopOpen();
+    }
     if (count == 0 || context.ui.screen.isDesktop) {
       return const SizedBox.shrink();
     }
