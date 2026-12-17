@@ -419,10 +419,6 @@ abstract final class SalesUnitsSummaryCalculator {
       if (variant == null) continue;
       grouped.putIfAbsent(variant.unitId, () => []).add((entry.value, variant));
     }
-    final unitsById = {
-      for (final unit in source.activeVariants)
-        if (unit.unitId != null) unit.unitId!: unit,
-    };
     return [
       for (final entry in grouped.entries)
         _quantityGroup(entry.key, entry.value, source),
@@ -482,11 +478,7 @@ abstract final class SalesUnitsSummaryCalculator {
   }
 
   static String _unitLabel(int unitId, SalesUnitsSummaryRead source) =>
-      source.activeVariants
-          .where((row) => row.unitId == unitId)
-          .map((row) => row.variantName)
-          .where((name) => name.trim().isNotEmpty)
-          .firstOrNull ??
+      source.units.where((unit) => unit.id == unitId).map((unit) => unit.label).firstOrNull ??
       unitId.toString();
 
   static List<String> _unitLabels(
