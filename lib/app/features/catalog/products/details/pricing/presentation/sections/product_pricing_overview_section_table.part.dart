@@ -124,31 +124,6 @@ extension _OverviewTableParts on _OverviewState {
                 }
                 return const SalesUnitsControlState.enabled();
               },
-              editBuilder: (context, row) {
-                final data = row.data;
-                if (data is! ProductVariantPricing) {
-                  return const AppText(ProductPricingKeys.unsavedProduct);
-                }
-                final listRows = state.pricesByPriceList[list.id] ?? const <ProductVariantPricing>[];
-                final currency = state.currenciesById[list.currencyId];
-                return AppButton(
-                  ProductPricingKeys.enterPrice,
-                  variant: AppButtonVariant.text,
-                  onPressed: state.saving
-                      ? null
-                      : () => ProductPricingDialogs.editPrice(
-                            context,
-                            [data.variantId],
-                            listRows,
-                            list,
-                            currency?.decimalPlaces,
-                            currency?.roundingMethod,
-                            currency?.roundingIncrement,
-                            state.exchangeRate,
-                            state.exchangeRateIsPriceToBase,
-                          ),
-                );
-              },
             ),
         if (_view == 'price' && widget.salesUnitsQuery?.priceListIds.isNotEmpty == true) ...[
           textColumn(
