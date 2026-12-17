@@ -6,6 +6,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcodes_block_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
@@ -129,11 +130,13 @@ void main() {
     expect(find.textContaining('Internal barcode: INTERNAL-128'), findsOneWidget);
     expect(find.textContaining('MODEL-DRAFT-RED-M'), findsOneWidget);
     await tester.pump();
-    expect(scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.barcode), isTrue);
     expect(scope.salesUnitsPanelOpeners.containsKey(SalesUnitsTab.barcode), isTrue);
-    scope.salesUnitsPrimaryActions[SalesUnitsTab.barcode]!();
+    scope.salesUnitsPanelOpeners[SalesUnitsTab.barcode]!(
+      SalesUnitsAction.generateBarcode,
+    );
     await tester.pump();
-    expect(generateMissingCount, 1);
+    expect(scope.desktopSidePanel.value, isNotNull);
+    expect(generateMissingCount, 0);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
