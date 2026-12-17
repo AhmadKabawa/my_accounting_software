@@ -45,54 +45,46 @@ class AppRowActions extends StatelessWidget {
     this.overflow = const [],
   });
 
-  static const maxVisible = 2;
-
   final List<AppRowAction> primary;
   final List<AppRowAction> overflow;
 
   @override
   Widget build(BuildContext context) {
-    final inline = primary.take(maxVisible).toList();
-    final menu = [...primary.skip(maxVisible), ...overflow];
-    return _row(inline, menu);
+    final actions = [...primary, ...overflow];
+    if (actions.isEmpty) return const SizedBox.shrink();
+    if (actions.length == 1) {
+      final action = actions.single;
+      return AppIconButton(
+        action.icon,
+        tooltipKey: action.labelKey,
+        variant: action.destructive
+            ? AppButtonVariant.danger
+            : AppButtonVariant.text,
+        size: AppButtonSize.small,
+        color: action.iconColor,
+        disabledReasonKey: action.disabledReasonKey,
+        disabledReasonArgs: action.disabledReasonArgs,
+        onPressed: action.onPressed,
+      );
+    }
+    return AppMenu(
+      tooltipKey: CatalogUiKeys.moreActions,
+      icon: AppIcons.more,
+      entries: [
+        for (final action in actions)
+          AppMenuEntry(
+            label: action.labelKey,
+            icon: action.icon,
+            enabled: action.onPressed != null,
+            description: action.onPressed == null
+                ? action.disabledReasonKey
+                : null,
+            descriptionArgs: action.onPressed == null
+                ? action.disabledReasonArgs
+                : null,
+            onSelected: action.onPressed ?? () {},
+          ),
+      ],
+    );
   }
-
-  Widget _row(List<AppRowAction> primary, List<AppRowAction> overflow) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (final action in primary)
-        AppIconButton(
-          action.icon,
-          tooltipKey: action.labelKey,
-          variant: action.destructive
-              ? AppButtonVariant.danger
-              : AppButtonVariant.text,
-          size: AppButtonSize.small,
-          color: action.iconColor,
-          disabledReasonKey: action.disabledReasonKey,
-          disabledReasonArgs: action.disabledReasonArgs,
-          onPressed: action.onPressed,
-        ),
-      if (overflow.isNotEmpty)
-        AppMenu(
-          tooltipKey: CatalogUiKeys.moreActions,
-          icon: AppIcons.more,
-          entries: [
-            for (final action in overflow)
-              AppMenuEntry(
-                label: action.labelKey,
-                icon: action.icon,
-                enabled: action.onPressed != null,
-                description: action.onPressed == null
-                    ? action.disabledReasonKey
-                    : null,
-                descriptionArgs: action.onPressed == null
-                    ? action.disabledReasonArgs
-                    : null,
-                onSelected: action.onPressed ?? () {},
-              ),
-          ],
-        ),
-    ],
-  );
 }

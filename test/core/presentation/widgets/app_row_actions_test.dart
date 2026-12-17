@@ -10,11 +10,8 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('primary actions are icon buttons that fire; overflow in menu', (
-    tester,
-  ) async {
+  testWidgets('one row action is a single icon button', (tester) async {
     var edited = 0;
-    var restored = 0;
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
@@ -26,57 +23,42 @@ void main() {
                 onPressed: () => edited++,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(AppIconButton), findsOneWidget);
+    expect(find.byTooltip('Retry'), findsOneWidget);
+    await tester.tap(find.byType(AppIconButton));
+    expect(edited, 1);
+  });
+
+  testWidgets('two or more row actions collapse into one overflow menu', (tester) async {
+    var restored = 0;
+    AppRowAction action(AppIconData icon, AppKey label, VoidCallback run) =>
+        AppRowAction(icon: icon, labelKey: label, onPressed: run);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppRowActions(
+            primary: [
+              action(AppIcons.edit, CatalogUiKeys.retry, () {}),
+            ],
             overflow: [
-              AppRowAction(
-                icon: AppIcons.restore,
-                labelKey: CatalogUiKeys.apply,
-                onPressed: () => restored++,
-              ),
+              action(AppIcons.restore, CatalogUiKeys.apply, () => restored++),
             ],
           ),
         ),
       ),
     );
-
-    expect(find.byType(AppIconButton), findsOneWidget);
-    expect(find.text('Retry'), findsNothing); // icon only, no text label
-    await tester.tap(find.byType(AppIconButton));
-    expect(edited, 1);
-
+    expect(find.byType(AppIconButton), findsNothing);
+    expect(find.byTooltip('More actions'), findsOneWidget);
     await tester.tap(find.byTooltip('More actions'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
     expect(restored, 1);
   });
-
-  testWidgets(
-    'at most two inline icons; extra primary actions go to the menu',
-    (tester) async {
-      AppRowAction action(AppIconData icon, int i) => AppRowAction(
-        icon: icon,
-        labelKey: CatalogUiKeys.retry,
-        onPressed: () {},
-      );
-      await tester.pumpWidget(
-        buildTestApp(
-          home: Scaffold(
-            body: AppRowActions(
-              primary: [
-                action(AppIcons.edit, 1),
-                action(AppIcons.block, 2),
-                action(AppIcons.restore, 3),
-              ],
-              overflow: [action(AppIcons.delete, 4)],
-            ),
-          ),
-        ),
-      );
-      // Two inline icon buttons plus the "more" menu button.
-      expect(find.byType(AppIconButton), findsNWidgets(2));
-      expect(find.byTooltip('More actions'), findsOneWidget);
-    },
-  );
 
   testWidgets(
     'disabled icon actions expose the reason to tooltip and semantics',
