@@ -21,11 +21,11 @@ extension _VariantsContentEditor on _VariantsContentState {
         },
       );
 
-  Future<void> _openRowEditor(
+  void _openRowEditor(
     BuildContext context,
     String rowKey,
     bool canManage,
-  ) async {
+  ) {
     final snapshot = List<VariantDraft>.unmodifiable(widget.cubit.state.rows);
     widget.scope.salesUnitsViewController?.openVariantDetails(rowKey);
     widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
