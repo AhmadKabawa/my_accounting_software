@@ -85,6 +85,9 @@ class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceL
         lines.add(_showMore(context, exceptions.length - visible.length));
       }
     } else {
+      if (row.currencyCount > 1) {
+        lines.add(AppText(SalesUnitsKeys.summaryDifferentCurrencies, type: AppTextType.bodySmall));
+      }
       if (row.minimum != null && row.maximum != null) {
         lines.add(AppText.raw(
           '${widget.formatMoney(row.minimum!, row.priceList)} – ${widget.formatMoney(row.maximum!, row.priceList)}',
