@@ -118,10 +118,8 @@ class _ProductSalesUnitsBodyLayoutState
         widget.scope.salesUnitsPreviewOpen.value &&
         widget.scope.desktopSidePanel.value == null;
     final viewController = widget.scope.salesUnitsViewController;
-    final showSelectionBar = !isDesktop &&
-        viewController != null &&
-        viewController.state.activeTab != SalesUnitsTab.summary &&
-        viewController.state.selectedRowKeys.isNotEmpty;
+    final showSelectionBar = viewController != null &&
+        viewController.state.activeTab != SalesUnitsTab.summary;
     if (editor == null && !showPreview && !showSelectionBar) {
       return const SizedBox.shrink();
     }
@@ -179,28 +177,37 @@ class _ProductSalesUnitsBodyLayoutState
                   ),
                 ),
         if (showSelectionBar)
-          PositionedDirectional(
-            start: 0,
-            end: 0,
-            bottom: 0,
-            child: SafeArea(
-              top: false,
-              child: Material(
-                color: Theme.of(context).colorScheme.surface,
-                elevation: 8,
-                child: Padding(
-                  padding: EdgeInsets.all(context.ui.spacing.md),
-                  child: SalesUnitsSelectionBar(
-                    controller: viewController,
-                    onOpen: (action) {
-                      final tab = viewController.state.activeTab;
-                      widget.scope.salesUnitsPanelOpeners[tab]?.call(action);
-                    },
+          if (isDesktop)
+            SalesUnitsSelectionBar(
+              controller: viewController,
+              onOpen: (action) {
+                final tab = viewController.state.activeTab;
+                widget.scope.salesUnitsPanelOpeners[tab]?.call(action);
+              },
+            )
+          else
+            PositionedDirectional(
+              start: 0,
+              end: 0,
+              bottom: 0,
+              child: SafeArea(
+                top: false,
+                child: Material(
+                  color: Theme.of(context).colorScheme.surface,
+                  elevation: 8,
+                  child: Padding(
+                    padding: EdgeInsets.all(context.ui.spacing.md),
+                    child: SalesUnitsSelectionBar(
+                      controller: viewController,
+                      onOpen: (action) {
+                        final tab = viewController.state.activeTab;
+                        widget.scope.salesUnitsPanelOpeners[tab]?.call(action);
+                      },
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
       ],
     );
   }
