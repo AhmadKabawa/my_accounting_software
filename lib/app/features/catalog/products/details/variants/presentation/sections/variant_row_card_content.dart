@@ -19,6 +19,7 @@ import '../localization/variants_keys.dart';
 import 'variant_sku_status_label.dart';
 import 'variant_row_card_attributes.dart';
 import 'product_color_rename_field.dart';
+import 'variant_row_card_confirmation_steps.dart';
 
 class VariantRowCardContent extends StatelessWidget {
   const VariantRowCardContent({
