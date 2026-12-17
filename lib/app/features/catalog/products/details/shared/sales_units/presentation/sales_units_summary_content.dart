@@ -95,7 +95,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
         context: context,
       ));
     }
-    if (report.inactiveVariantsCount != null && report.inactiveVariantsCount! > 0) {
+    if (report.inactiveVariantsCount != null) {
       parts.add(SalesUnitsKeys.summaryInactiveVariants.tr(
         namedArgs: {'count': report.inactiveVariantsCount.toString()},
         context: context,
