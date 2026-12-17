@@ -116,7 +116,8 @@ void main() {
       buildTestApp(
         direction: TextDirection.ltr,
         home: Scaffold(
-          body: SalesUnitsSummaryContent(
+          body: SingleChildScrollView(
+            child: SalesUnitsSummaryContent(
             report: withoutCostAccess,
             canViewPricing: true,
             canViewCosts: false,
@@ -128,6 +129,7 @@ void main() {
             onOpenMissingBarcode: () {},
             onOpenMissingCost: () {},
             onOpenInactive: () {},
+            ),
           ),
         ),
       ),
