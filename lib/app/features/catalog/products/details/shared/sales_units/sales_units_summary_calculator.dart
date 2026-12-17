@@ -448,7 +448,8 @@ abstract final class SalesUnitsSummaryCalculator {
       ..sort((a, b) {
         final count = b.value.length.compareTo(a.value.length);
         if (count != 0) return count;
-        return a.key.compareTo(b.key);
+        final currency = a.key.currencyId.compareTo(b.key.currencyId);
+        return currency != 0 ? currency : a.key.amount.compareTo(b.key.amount);
       });
     final groups = [
       for (final entry in entries)
