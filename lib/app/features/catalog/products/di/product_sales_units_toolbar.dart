@@ -72,7 +72,6 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
         animation: Listenable.merge([
           controller,
           widget.scope.salesUnitsTableController!,
-          widget.scope.salesUnitsPrimaryActionsRevision,
         ]),
         builder: (context, _) => _toolbar(context, controller, null),
       );
