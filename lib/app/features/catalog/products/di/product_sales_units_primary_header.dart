@@ -92,11 +92,26 @@ class _ProductSalesUnitsPrimaryHeaderState
               SalesUnitsShellKeys.primaryLabels.tr(context: panelContext),
               icon: AppIcons.image,
               onPressed: PricingPriceCardsPrintAction.isSupported
-                  ? () => PricingPriceCardsPrintAction.show(
-                      panelContext,
-                      scope: scope,
-                      state: cubit.state,
-                    )
+                  ? () {
+                      final selectedKeys =
+                          scope.salesUnitsViewController?.state.selectedRowKeys ??
+                          const <String>{};
+                      final selectedIds = selectedKeys
+                          .map(SalesUnitsRowKey.tryParse)
+                          .whereType<SavedSalesUnitsRowKey>()
+                          .map((key) => key.id)
+                          .toSet();
+                      final selectedRows = selectedKeys.isEmpty
+                          ? cubit.state.variants
+                          : cubit.state.variants
+                              .where((row) => selectedIds.contains(row.variantId))
+                              .toList(growable: false);
+                      PricingPriceCardsPrintAction.show(
+                        panelContext,
+                        scope: scope,
+                        state: cubit.state.copyWith(variants: selectedRows),
+                      );
+                    }
                   : null,
             ),
           ),
