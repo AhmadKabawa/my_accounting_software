@@ -103,16 +103,6 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ValueListenableBuilder<bool>(
-                valueListenable: scope.salesUnitsPreviewOpen,
-                builder: (context, open, _) => AppIconButton(
-                  open ? AppIcons.visibilityOff : AppIcons.visibility,
-                  tooltipKey:
-                      open ? SalesUnitsKeys.hidePreview : SalesUnitsKeys.showPreview,
-                  onPressed: () => scope.salesUnitsPreviewOpen.value = !open,
-                ),
-              ),
-              SizedBox(width: context.ui.spacing.xs),
               Tooltip(
                 message: !canOpenPanel || panelOpener == null
                     ? SalesUnitsKeys.controlUnavailable.tr(context: context)
@@ -123,6 +113,16 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
                       ? () => invokeSalesUnitsPanelOpener(tab, scope.salesUnitsPanelOpeners)
                       : null,
                   size: AppButtonSize.small,
+                ),
+              ),
+              SizedBox(width: context.ui.spacing.xs),
+              ValueListenableBuilder<bool>(
+                valueListenable: scope.salesUnitsPreviewOpen,
+                builder: (context, open, _) => AppIconButton(
+                  open ? AppIcons.visibilityOff : AppIcons.visibility,
+                  tooltipKey:
+                      open ? SalesUnitsKeys.hidePreview : SalesUnitsKeys.showPreview,
+                  onPressed: () => scope.salesUnitsPreviewOpen.value = !open,
                 ),
               ),
             ],
