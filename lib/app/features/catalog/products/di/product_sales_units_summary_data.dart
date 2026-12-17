@@ -117,6 +117,7 @@ abstract final class ProductSalesUnitsSummaryData {
             ),
       ],
       selectedPriceListId: pricing.selectedPriceList?.id,
+      costCurrencyId: canViewCosts ? pricing.baseCurrency?.id : null,
       variantsAvailable: variantsAvailable,
       barcodesAvailable: barcodesAvailable,
       pricingAvailable: pricingAvailable,
