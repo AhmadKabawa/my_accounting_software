@@ -180,7 +180,7 @@ abstract final class SalesUnitsSummaryCalculator {
     required bool canViewCosts,
     required bool canViewPricing,
   }) {
-    final activeVariants = source.variantsAvailable
+    final activeVariants = source.variantDetailsAvailable && source.variantsAvailable
         ? source.activeVariants.where((row) => row.isActive).toList()
         : const <SalesUnitsVariantRead>[];
     final activeIds = source.activePersistedVariantIds;
@@ -285,20 +285,20 @@ abstract final class SalesUnitsSummaryCalculator {
 
     return SalesUnitsSummaryReport(
       productName: source.productName,
-      activeVariantCount: source.variantsAvailable ? activeVariants.length : null,
+      activeVariantCount: source.variantDetailsAvailable && source.variantsAvailable ? activeVariants.length : null,
       barcodeTotalCount: canViewCatalog && source.variantsAvailable && source.barcodesAvailable ? activeIds.length : null,
       inactiveVariantsCount: inactiveCount,
-      colorCount: source.variantsAvailable
+      colorCount: source.variantDetailsAvailable && source.variantsAvailable
           ? activeVariants
               .map((row) => row.productColorId ?? (row.productColorTempId == null ? null : row.productColorTempId))
               .whereType<Object>()
               .toSet()
               .length
           : null,
-      sizeCount: source.variantsAvailable
+      sizeCount: source.variantDetailsAvailable && source.variantsAvailable
           ? activeVariants.map((row) => row.sizeId).whereType<int>().toSet().length
           : null,
-      unitLabels: source.variantsAvailable
+      unitLabels: source.variantDetailsAvailable && source.variantsAvailable
           ? _unitLabels(activeVariants, source)
           : const [],
       priceListRows: priceListRows,
