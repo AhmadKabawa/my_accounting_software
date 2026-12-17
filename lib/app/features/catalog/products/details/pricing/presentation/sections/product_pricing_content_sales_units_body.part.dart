@@ -69,8 +69,9 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             canManageCosts: canManageCosts,
             modelPrice: modelPrice,
           );
-    if (widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null) {
-      widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
+    final registerPriceOpener =
+        widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null;
+    widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
         widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
         widget.scope.desktopSidePanel.value = (panelContext) {
           if (action == null) return const PriceAlertsScreen();
@@ -89,8 +90,9 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                 : null,
           );
         };
-        widget.scope.salesUnitsPrimaryActionsRevision.value++;
       };
+    if (registerPriceOpener) {
+      widget.scope.salesUnitsPrimaryActionsRevision.value++;
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
