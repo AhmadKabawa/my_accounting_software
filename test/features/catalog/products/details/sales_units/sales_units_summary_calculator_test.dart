@@ -162,6 +162,7 @@ void main() {
       final report = _calculate(
         ids: const {1, 2},
         lists: [_list(1, isDefault: true), _list(2)],
+        selectedListId: 1,
         rows: {
           1: [
             _row(1, price: '5', averageCost: null, lastCost: null),
@@ -183,6 +184,7 @@ void main() {
       final report = _calculate(
         ids: const {1},
         lists: [_list(1, isDefault: true), _list(2)],
+        selectedListId: 2,
         rows: {
           1: [_row(1, price: '5', averageCost: null, lastCost: null, margin: null)],
           2: [_row(1, price: '6', averageCost: '3', lastCost: '2', margin: '-1')],
