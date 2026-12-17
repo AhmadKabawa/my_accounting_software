@@ -104,6 +104,16 @@ void main() {
             );
             expect(tester.takeException(), isNull);
 
+            await tester.tap(find.text('TS01-C7-S').first);
+            await tester.pumpAndSettle();
+            if (width < 1200) {
+              expect(find.byType(BottomSheet), findsOneWidget);
+            } else {
+              expect(find.text(ProductVariantsKeys.editVariant.en), findsOneWidget);
+            }
+            expect(find.byType(Dialog), findsNothing);
+            expect(tester.takeException(), isNull);
+
             await tester.pumpWidget(const SizedBox.shrink());
             // Let widget-owned Bloc subscriptions finish cancelling before
             // awaiting Cubit.close(), which waits for its state stream.
