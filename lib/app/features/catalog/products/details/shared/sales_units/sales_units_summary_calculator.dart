@@ -322,7 +322,8 @@ abstract final class SalesUnitsSummaryCalculator {
         source.priceListLoadFailures.isEmpty &&
         (!canViewCatalog || source.barcodesAvailable) &&
         (!canViewCosts || (missingCostCount != null && belowCostCount != null)) &&
-        selectedAlertsAvailable;
+        selectedAlertsAvailable &&
+        (!canViewCatalog || activeVariants.every((variant) => variant.id != null));
 
     return SalesUnitsSummaryReport(
       productName: source.productName,
