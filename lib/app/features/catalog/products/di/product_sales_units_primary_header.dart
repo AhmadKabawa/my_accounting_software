@@ -122,7 +122,8 @@ class _ProductSalesUnitsPrimaryHeaderState
             controller?.state.query.priceListIds ?? const <int>{},
         onPriceListIdsChanged: (ids) =>
             controller?.setPriceListFilter(ids),
-        onOpenAlerts: scope.salesUnitsAlertsOpeners[SalesUnitsTab.price],
+        onOpenAlerts: () =>
+            scope.salesUnitsAlertsOpeners[SalesUnitsTab.price]?.call(),
       ),
     );
   }
