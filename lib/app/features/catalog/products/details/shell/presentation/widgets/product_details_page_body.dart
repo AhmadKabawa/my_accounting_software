@@ -71,7 +71,7 @@ class ProductDetailsPageBody extends StatelessWidget {
     final activeTab = ProductDetailsSalesTabsMapper.tabFromLocation(selected);
     return AppTabs(
       selectedIndex: tabs.indexOf(activeTab),
-      sizeToActiveTab: true,
+      sizeToActiveTab: false,
       // The summary is not a list, so search and filters do not apply to it.
       header: Builder(
         builder: (context) => Padding(

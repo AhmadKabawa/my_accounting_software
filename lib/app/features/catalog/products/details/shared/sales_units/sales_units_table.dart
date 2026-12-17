@@ -80,18 +80,26 @@ class SalesUnitsTable<T> extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: controller.viewController,
-        builder: (context, _) {
-          final visibleKeys = rows.map((row) => rowKeyFor(row).value).toSet();
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            controller.setVisibleRowKeys(tab, visibleKeys);
-          });
-          final selecting = selectionEnabled &&
-              controller.viewController.state.selectionMode;
-          if (loading && rows.isEmpty) {
-            return SingleChildScrollView(
-              key: PageStorageKey<String>('cat02.salesUnits.${tab.name}.sharedTable'),
+  Widget build(BuildContext context) {
+    final tableHeight = (MediaQuery.sizeOf(context).height * 0.65)
+        .clamp(320.0, 680.0)
+        .toDouble();
+    return AnimatedBuilder(
+      animation: controller.viewController,
+      builder: (context, _) {
+        final visibleKeys = rows.map((row) => rowKeyFor(row).value).toSet();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          controller.setVisibleRowKeys(tab, visibleKeys);
+        });
+        final selecting = selectionEnabled &&
+            controller.viewController.state.selectionMode;
+        if (loading && rows.isEmpty) {
+          return SizedBox(
+            height: tableHeight,
+            child: SingleChildScrollView(
+              key: PageStorageKey<String>(
+                'cat02.salesUnits.${tab.name}.sharedTable',
+              ),
               controller: controller.scrollControllerFor(tab),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,16 +117,22 @@ class SalesUnitsTable<T> extends StatelessWidget {
                           }
                         : null,
                     selectedIds: controller.selectedRowKeys.cast<Object>(),
-                    rowActionsBuilder: rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
+                    rowActionsBuilder:
+                        rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
                   ),
                   for (var index = 0; index < 5; index++)
-                    AppSkeleton.tableRow(columns: _columns.length + 1),
+                    AppSkeleton.tableRow(columns: _columns.length + 2),
                 ],
               ),
-            );
-          }
-          return SingleChildScrollView(
-            key: PageStorageKey<String>('cat02.salesUnits.${tab.name}.sharedTable'),
+            ),
+          );
+        }
+        return SizedBox(
+          height: tableHeight,
+          child: SingleChildScrollView(
+            key: PageStorageKey<String>(
+              'cat02.salesUnits.${tab.name}.sharedTable',
+            ),
             controller: controller.scrollControllerFor(tab),
             child: AppDataView<T>(
               columns: _columns,
@@ -143,11 +157,17 @@ class SalesUnitsTable<T> extends StatelessWidget {
                   onRowTap?.call(row);
                 }
               },
-              onRowLongPress: selectionEnabled ? _enterSelectionWithRow : null,
-              onRowDoubleTap: selectionEnabled ? _enterSelectionWithRow : null,
-              rowActionsBuilder: rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
+              onRowLongPress:
+                  selectionEnabled ? _enterSelectionWithRow : null,
+              onRowDoubleTap:
+                  selectionEnabled ? _enterSelectionWithRow : null,
+              rowActionsBuilder:
+                  rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
             ),
-          );
-        },
-      );
+          ),
+        );
+      },
+    );
+  }
+
 }
