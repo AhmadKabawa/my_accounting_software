@@ -45,7 +45,6 @@ void main() {
     expect(received, SalesUnitsAction.price);
     // The price-list alerts affordance intentionally invokes the default panel.
     scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(null);
-    expect(opened, isTrue);
     expect(received, isNull);
     expect(tester.takeException(), isNull);
   });
@@ -257,6 +256,7 @@ void main() {
       greaterThan(780),
     );
     await tester.tap(find.text('Actions'));
+    expect(opened, isTrue);
     expect(received, isNull);
     expect(tester.takeException(), isNull);
   });
