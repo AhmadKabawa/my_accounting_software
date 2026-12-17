@@ -59,23 +59,19 @@ class _PricingRulesManagementBodyState
                   ),
                   if (widget.canManage) ...[
                     SizedBox(height: gap),
-                    CatalogEntityPickerField<int>(
+                    sl<ProductDetailsEntityPickerFactory>().buildSingleSelection(
+                      context: context,
                       options: [
                         for (final rule in linkable)
-                          AppEntityOption<int>(
-                            value: rule.id,
+                          ProductDetailsEntityPickerOption(
+                            id: rule.id,
                             label: rule.name,
                             subtitle: rule.code,
                           ),
                       ],
-                      selected: _selectedRuleId == null
-                          ? const []
-                          : [_selectedRuleId!],
+                      selectedId: _selectedRuleId,
                       label: PricingRulesKeys.searchRules.tr(context: context),
-                      clearable: false,
-                      onChanged: (values) => setState(
-                        () => _selectedRuleId = values.firstOrNull,
-                      ),
+                      onChanged: (value) => setState(() => _selectedRuleId = value),
                     ),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
