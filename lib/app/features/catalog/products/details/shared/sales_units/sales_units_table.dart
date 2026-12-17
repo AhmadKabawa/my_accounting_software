@@ -57,7 +57,11 @@ class SalesUnitsTable<T> extends StatelessWidget {
             flex: column.width.round().clamp(1, 12).toInt(),
             loading: loading,
             cellBuilder: (context, row) => loading
-                ? const AppSkeleton.line(width: 48, height: 8, delay: Duration.zero)
+                ? AppSkeleton.line(
+                    width: AppSpacing.xxl.of(context),
+                    height: AppSpacing.sm.of(context),
+                    delay: Duration.zero,
+                  )
                 : column.buildCell(
               context,
               row,
