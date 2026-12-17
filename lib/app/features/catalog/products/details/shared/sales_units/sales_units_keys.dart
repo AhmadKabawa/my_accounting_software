@@ -1,6 +1,17 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum SalesUnitsKeys implements AppKey {
+  panelTitle(ar: 'لوحة التحكم', en: 'Control panel'),
+  panelAll(ar: 'الكل', en: 'All'),
+  panelTask(ar: 'المهمة', en: 'Task'),
+  panelSelected(ar: 'المحدد', en: 'Selected'),
+  panelRun(ar: 'تنفيذ', en: 'Apply'),
+  panelAmount(ar: 'السعر', en: 'Price'),
+  panelNoTargets(ar: 'حدد عنصراً محفوظاً واحداً على الأقل', en: 'Select at least one saved item'),
+  panelMixedColors(ar: 'حدد عناصر من لون واحد', en: 'Select items of one color'),
+  panelImpact(ar: 'سيُطبَّق على', en: 'Applies to'),
+  panelExcluded(ar: 'مستثنى غير محفوظ', en: 'Unsaved, excluded'),
+  panelClose(ar: 'إغلاق', en: 'Close'),
   tabSummary(ar: 'ملخص', en: 'Summary'),
   tabVariants(ar: 'المتغيرات', en: 'Variants'),
   tabPrice(ar: 'السعر', en: 'Price'),

@@ -1,0 +1,477 @@
+diff --git a/lib/app/features/catalog/products/details/pricing/presentation/actions/pricing_control_panel_action.dart b/lib/app/features/catalog/products/details/pricing/presentation/actions/pricing_control_panel_action.dart
+new file mode 100644
+index 000000000..bc0d70c42
+--- /dev/null
++++ b/lib/app/features/catalog/products/details/pricing/presentation/actions/pricing_control_panel_action.dart
+@@ -0,0 +1,116 @@
++import 'package:flutter/material.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
++import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
++import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
++import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
++import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
++import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
++import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
++import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
++import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
++import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
++import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
++
++void openPricingControlPanel({
++  required ProductDetailsScope scope,
++  required SalesUnitsViewController controller,
++  required ProductPricingCubit cubit,
++  required List<ProductVariantPricing> rows,
++  required ProductPricingPriceList list,
++}) {
++  scope.desktopSidePanel.value = (context) => AppDetailsPanel(
++    titleKey: SalesUnitsKeys.panelTitle,
++    closeLabelKey: SalesUnitsKeys.panelClose,
++    onClose: () {
++      scope.desktopSidePanel.value = null;
++      // Below desktop the panel is a modal sheet.
++      if (ModalRoute.of(context) is PopupRoute) Navigator.of(context).pop();
++    },
++    child: SalesUnitsControlPanel(
++      controller: controller,
++      items: [
++        for (final row in rows)
++          SalesUnitsPanelItem(
++            row: SalesUnitsSelectionRow(
++              key: SavedSalesUnitsRowKey(row.variantId),
++              colorKey: row.colorName,
++            ),
++            label: [row.colorName, row.sizeName].nonNulls.join(' · '),
++            color: row.colorName,
++            size: row.sizeName,
++          ),
++      ],
++      tasks: [
++        SalesUnitsPanelTask(
++          action: SalesUnitsAction.price,
++          labelKey: SalesUnitsKeys.tabPrice,
++          body: (plan) => _PriceBody(
++            onApply: plan.canRun
++                ? (amount) => cubit.setPrice(
++                    [
++                      for (final target in plan.targets)
++                        (target.key as SavedSalesUnitsRowKey).id,
++                    ],
++                    amount,
++                    currencyId: list.currencyId,
++                    priceListId: list.id,
++                  )
++                : null,
++          ),
++        ),
++      ],
++    ),
++  );
++}
++
++class _PriceBody extends StatefulWidget {
++  const _PriceBody({required this.onApply});
++
++  final Future<void> Function(String amount)? onApply;
++
++  @override
++  State<_PriceBody> createState() => _PriceBodyState();
++}
++
++class _PriceBodyState extends State<_PriceBody> {
++  final _amount = TextEditingController();
++  bool _busy = false;
++
++  bool get _valid => (double.tryParse(_amount.text.trim()) ?? 0) > 0;
++
++  Future<void> _apply() async {
++    final apply = widget.onApply;
++    if (apply == null || !_valid || _busy) return;
++    setState(() => _busy = true);
++    await apply(_amount.text.trim());
++    if (mounted) setState(() => _busy = false);
++  }
++
++  @override
++  Widget build(BuildContext context) => Column(
++    mainAxisSize: MainAxisSize.min,
++    crossAxisAlignment: CrossAxisAlignment.stretch,
++    children: [
++      AppTextField(
++        controller: _amount,
++        labelKey: SalesUnitsKeys.panelAmount,
++        keyboardType: const TextInputType.numberWithOptions(decimal: true),
++        onChanged: (_) => setState(() {}),
++        onSubmitted: (_) => _apply(),
++      ),
++      AppButton(
++        SalesUnitsKeys.panelRun,
++        isLoading: _busy,
++        onPressed: widget.onApply != null && _valid ? _apply : null,
++      ),
++    ],
++  );
++
++  @override
++  void dispose() {
++    _amount.dispose();
++    super.dispose();
++  }
++}
+diff --git a/lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_bulk_actions.dart b/lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_bulk_actions.dart
+index 2bf0b346c..47e69e44a 100644
+--- a/lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_bulk_actions.dart
++++ b/lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_bulk_actions.dart
+@@ -1,4 +1,5 @@
+ import 'package:flutter/material.dart';
++import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_control_panel_action.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_bulk_dialogs.dart';
+ import 'package:accounting_software/app/core/access/permission.dart';
+ import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
+@@ -130,6 +131,19 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
+           ),
+         ),
+       if (scope?.readOnly != true) ...[
++        if (scope != null && controller != null)
++          BulkAction(
++            labelKey: SalesUnitsKeys.panelTitle,
++            icon: AppIcons.edit,
++            permission: const Permission('pricing.manage'),
++            onRun: () async => openPricingControlPanel(
++              scope: scope!,
++              controller: controller!,
++              cubit: cubit,
++              rows: allRows,
++              list: list,
++            ),
++          ),
+         BulkAction(
+           labelKey: SalesUnitsKeys.completePrices,
+           icon: AppIcons.sale,
+diff --git a/lib/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart
+new file mode 100644
+index 000000000..cab8233a4
+--- /dev/null
++++ b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart
+@@ -0,0 +1,90 @@
++import 'sales_units_row_key.dart';
++import 'sales_units_selection_scope.dart';
++
++/// How an action runs over the selection.
++enum SalesUnitsActionMode { bulk, sequential }
++
++/// Every action of the control panel. Rules live here, not in widgets.
++enum SalesUnitsAction {
++  price(needsSaved: true),
++  marketCost(needsSaved: true),
++  status(needsSaved: true),
++  unit(),
++  size(),
++  color(needsOneColor: true),
++  generateBarcode(needsSaved: true),
++  factoryBarcode(needsSaved: true, mode: SalesUnitsActionMode.sequential),
++  labels(needsSaved: true);
++
++  const SalesUnitsAction({
++    this.needsSaved = false,
++    this.needsOneColor = false,
++    this.mode = SalesUnitsActionMode.bulk,
++  });
++
++  final bool needsSaved;
++  final bool needsOneColor;
++  final SalesUnitsActionMode mode;
++
++  SalesUnitsActionPlan plan(List<SalesUnitsSelectionRow> selected) {
++    final targets = [
++      for (final row in selected)
++        if (!needsSaved || row.key is SavedSalesUnitsRowKey) row,
++    ];
++    final mixedColors =
++        needsOneColor && targets.map((row) => row.colorKey).toSet().length > 1;
++    return SalesUnitsActionPlan(
++      targets: targets,
++      excludedCount: selected.length - targets.length,
++      block: targets.isEmpty
++          ? SalesUnitsActionBlock.noTargets
++          : mixedColors
++          ? SalesUnitsActionBlock.mixedColors
++          : null,
++    );
++  }
++}
++
++enum SalesUnitsActionBlock { noTargets, mixedColors }
++
++class SalesUnitsActionPlan {
++  const SalesUnitsActionPlan({
++    required this.targets,
++    required this.excludedCount,
++    this.block,
++  });
++
++  final List<SalesUnitsSelectionRow> targets;
++  final int excludedCount;
++  final SalesUnitsActionBlock? block;
++
++  bool get canRun => block == null;
++}
++
++/// Shortcut chips: adds the whole group, or removes it if already selected.
++Set<String> toggleSalesUnitsGroup(
++  Set<String> selected,
++  Iterable<SalesUnitsSelectionRow> rows,
++  bool Function(SalesUnitsSelectionRow row) inGroup,
++) {
++  final group = {
++    for (final row in rows)
++      if (inGroup(row)) row.key.value,
++  };
++  return group.isNotEmpty && selected.containsAll(group)
++      ? selected.difference(group)
++      : selected.union(group);
++}
++
++/// Next row waiting for a sequential action (factory barcode scanning).
++/// Derived from the selection, so removing a chip or changing the action
++/// never leaves a stale queue behind.
++SalesUnitsSelectionRow? nextSalesUnitsTarget(
++  List<SalesUnitsSelectionRow> targets,
++  Set<SalesUnitsRowKey> handled,
++) {
++  for (final row in targets) {
++    if (!handled.contains(row.key)) return row;
++  }
++  return null;
++}
+diff --git a/lib/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart
+new file mode 100644
+index 000000000..c508625c4
+--- /dev/null
++++ b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart
+@@ -0,0 +1,156 @@
++import 'package:flutter/material.dart';
++import 'package:accounting_software/app/core/localization/translations/app_key.dart';
++import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
++
++import 'sales_units_actions.dart';
++import 'sales_units_keys.dart';
++import 'sales_units_row_key.dart';
++import 'sales_units_selection_scope.dart';
++import 'sales_units_view_controller.dart';
++
++class SalesUnitsPanelItem {
++  const SalesUnitsPanelItem({
++    required this.row,
++    required this.label,
++    this.color,
++    this.size,
++  });
++
++  final SalesUnitsSelectionRow row;
++  final String label;
++  final String? color;
++  final String? size;
++}
++
++/// One task of the panel: its rules come from [action], its inputs from [body].
++class SalesUnitsPanelTask {
++  const SalesUnitsPanelTask({
++    required this.action,
++    required this.labelKey,
++    required this.body,
++  });
++
++  final SalesUnitsAction action;
++  final AppKey labelKey;
++  final Widget Function(SalesUnitsActionPlan plan) body;
++}
++
++/// Selection lives in [controller], so changing the task never loses it.
++class SalesUnitsControlPanel extends StatefulWidget {
++  const SalesUnitsControlPanel({
++    super.key,
++    required this.controller,
++    required this.items,
++    required this.tasks,
++  });
++
++  final SalesUnitsViewController controller;
++  final List<SalesUnitsPanelItem> items;
++  final List<SalesUnitsPanelTask> tasks;
++
++  @override
++  State<SalesUnitsControlPanel> createState() => _SalesUnitsControlPanelState();
++}
++
++class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
++  late SalesUnitsAction _action = widget.tasks.first.action;
++
++  Set<String> get _selected => widget.controller.state.selectedRowKeys;
++
++  Widget _shortcut(String label, bool Function(SalesUnitsPanelItem) inGroup) =>
++      AppButton.raw(
++        label,
++        variant: AppButtonVariant.outlined,
++        size: AppButtonSize.small,
++        onPressed: () {
++          final keys = {
++            for (final item in widget.items.where(inGroup)) item.row.key,
++          };
++          widget.controller.setSelectedRowKeys(
++            toggleSalesUnitsGroup(
++              _selected,
++              widget.items.map((item) => item.row),
++              (row) => keys.contains(row.key),
++            ),
++          );
++        },
++      );
++
++  @override
++  Widget build(BuildContext context) => ListenableBuilder(
++    listenable: widget.controller,
++    builder: (context, _) {
++      final gap = context.ui.spacing.sm;
++      final task = widget.tasks.firstWhere((task) => task.action == _action);
++      final rows = [
++        for (final key in _selected)
++          widget.items.where((item) => item.row.key.value == key).firstOrNull
++                  ?.row ??
++              SalesUnitsSelectionRow(key: SalesUnitsRowKey.tryParse(key)!),
++      ];
++      final plan = _action.plan(rows);
++      final colors = widget.items.map((item) => item.color).nonNulls.toSet();
++      final sizes = widget.items.map((item) => item.size).nonNulls.toSet();
++      return Column(
++        mainAxisSize: MainAxisSize.min,
++        crossAxisAlignment: CrossAxisAlignment.stretch,
++        spacing: gap,
++        children: [
++          const AppText(SalesUnitsKeys.panelTask),
++          AppChipSelect<SalesUnitsAction>(
++            multiple: false,
++            options: [
++              for (final task in widget.tasks)
++                AppChipOption(
++                  value: task.action,
++                  label: task.labelKey.tr(context: context),
++                ),
++            ],
++            selected: {_action},
++            onChanged: (next) {
++              if (next.isNotEmpty) setState(() => _action = next.first);
++            },
++          ),
++          Wrap(
++            spacing: gap,
++            runSpacing: gap,
++            children: [
++              _shortcut(SalesUnitsKeys.panelAll.tr(context: context), (_) => true),
++              for (final color in colors)
++                _shortcut(color, (item) => item.color == color),
++              for (final size in sizes)
++                _shortcut(size, (item) => item.size == size),
++            ],
++          ),
++          const AppText(SalesUnitsKeys.panelSelected),
++          AppChipSelect<String>(
++            options: [
++              for (final item in widget.items)
++                if (_selected.contains(item.row.key.value))
++                  AppChipOption(value: item.row.key.value, label: item.label),
++            ],
++            selected: _selected,
++            onChanged: widget.controller.setSelectedRowKeys,
++          ),
++          AppText.raw(
++            '${SalesUnitsKeys.panelImpact.tr(context: context)}: ${plan.targets.length}',
++          ),
++          if (plan.excludedCount > 0)
++            AppText.raw(
++              '${SalesUnitsKeys.panelExcluded.tr(context: context)}: '
++              '${plan.excludedCount}',
++            ),
++          if (plan.block == SalesUnitsActionBlock.noTargets)
++            const AppText(SalesUnitsKeys.panelNoTargets),
++          if (plan.block == SalesUnitsActionBlock.mixedColors)
++            const AppText(SalesUnitsKeys.panelMixedColors),
++          KeyedSubtree(key: ValueKey(_action), child: task.body(plan)),
++        ],
++      );
++    },
++  );
++}
+diff --git a/lib/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart
+index cb593f2de..0df90b294 100644
+--- a/lib/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart
++++ b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart
+@@ -1,6 +1,17 @@
+ import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+ 
+ enum SalesUnitsKeys implements AppKey {
++  panelTitle(ar: 'لوحة التحكم', en: 'Control panel'),
++  panelAll(ar: 'الكل', en: 'All'),
++  panelTask(ar: 'المهمة', en: 'Task'),
++  panelSelected(ar: 'المحدد', en: 'Selected'),
++  panelRun(ar: 'تنفيذ', en: 'Apply'),
++  panelAmount(ar: 'السعر', en: 'Price'),
++  panelNoTargets(ar: 'حدد عنصراً محفوظاً واحداً على الأقل', en: 'Select at least one saved item'),
++  panelMixedColors(ar: 'حدد عناصر من لون واحد', en: 'Select items of one color'),
++  panelImpact(ar: 'سيُطبَّق على', en: 'Applies to'),
++  panelExcluded(ar: 'مستثنى غير محفوظ', en: 'Unsaved, excluded'),
++  panelClose(ar: 'إغلاق', en: 'Close'),
+   tabSummary(ar: 'ملخص', en: 'Summary'),
+   tabVariants(ar: 'المتغيرات', en: 'Variants'),
+   tabPrice(ar: 'السعر', en: 'Price'),
+diff --git a/test/features/catalog/products/details/sales_units/sales_units_actions_test.dart b/test/features/catalog/products/details/sales_units/sales_units_actions_test.dart
+new file mode 100644
+index 000000000..9512ba860
+--- /dev/null
++++ b/test/features/catalog/products/details/sales_units/sales_units_actions_test.dart
+@@ -0,0 +1,39 @@
++import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
++import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
++import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++void main() {
++  const red = SalesUnitsSelectionRow(
++    key: SavedSalesUnitsRowKey(1),
++    colorKey: 'red',
++  );
++  const blue = SalesUnitsSelectionRow(
++    key: DraftSalesUnitsRowKey('a'),
++    colorKey: 'blue',
++  );
++
++  test('drafts are excluded from actions that need a saved row', () {
++    final plan = SalesUnitsAction.price.plan([red, blue]);
++    expect(plan.targets, [red]);
++    expect(plan.excludedCount, 1);
++    expect(plan.canRun, isTrue);
++  });
++
++  test('color change is blocked for mixed colors', () {
++    final plan = SalesUnitsAction.color.plan([red, blue]);
++    expect(plan.block, SalesUnitsActionBlock.mixedColors);
++  });
++
++  test('a group shortcut adds then removes its rows', () {
++    bool isRed(SalesUnitsSelectionRow row) => row.colorKey == 'red';
++    final added = toggleSalesUnitsGroup({'draft:a'}, [red, blue], isRed);
++    expect(added, {'draft:a', 'id:1'});
++    expect(toggleSalesUnitsGroup(added, [red, blue], isRed), {'draft:a'});
++  });
++
++  test('sequential target skips handled rows', () {
++    expect(nextSalesUnitsTarget([red, blue], {red.key}), blue);
++    expect(nextSalesUnitsTarget([red], {red.key}), isNull);
++  });
++}

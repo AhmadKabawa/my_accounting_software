@@ -1,0 +1,39 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const red = SalesUnitsSelectionRow(
+    key: SavedSalesUnitsRowKey(1),
+    colorKey: 'red',
+  );
+  const blue = SalesUnitsSelectionRow(
+    key: DraftSalesUnitsRowKey('a'),
+    colorKey: 'blue',
+  );
+
+  test('drafts are excluded from actions that need a saved row', () {
+    final plan = SalesUnitsAction.price.plan([red, blue]);
+    expect(plan.targets, [red]);
+    expect(plan.excludedCount, 1);
+    expect(plan.canRun, isTrue);
+  });
+
+  test('color change is blocked for mixed colors', () {
+    final plan = SalesUnitsAction.color.plan([red, blue]);
+    expect(plan.block, SalesUnitsActionBlock.mixedColors);
+  });
+
+  test('a group shortcut adds then removes its rows', () {
+    bool isRed(SalesUnitsSelectionRow row) => row.colorKey == 'red';
+    final added = toggleSalesUnitsGroup({'draft:a'}, [red, blue], isRed);
+    expect(added, {'draft:a', 'id:1'});
+    expect(toggleSalesUnitsGroup(added, [red, blue], isRed), {'draft:a'});
+  });
+
+  test('sequential target skips handled rows', () {
+    expect(nextSalesUnitsTarget([red, blue], {red.key}), blue);
+    expect(nextSalesUnitsTarget([red], {red.key}), isNull);
+  });
+}
