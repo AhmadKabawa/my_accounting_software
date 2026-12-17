@@ -27,6 +27,8 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         .toSet();
     final canEditPrices = canManage && !state.showBaseCurrencyPrices;
     final priceList = state.selectedPriceList;
+    final registerPriceOpener =
+        widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null;
     widget.scope.salesUnitsAlertsOpeners[SalesUnitsTab.price] = () {
       final current = cubit.state;
       widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
@@ -48,6 +50,11 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         chooseTargetList: activeController.state.query.priceListIds.length != 1,
       );
     };
+    if (registerPriceOpener) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.scope.salesUnitsPanelOpenersRevision.value++;
+      });
+    }
     final rowActions = priceList == null || controller?.state.query.priceListIds.length != 1
         ? null
         : ProductPricingVariantRowActions(
