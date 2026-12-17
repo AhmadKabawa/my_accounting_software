@@ -10,7 +10,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_entry_row.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_factory_dialog.dart';
 
-class BarcodeVariantCard extends StatelessWidget {
+class BarcodeVariantCard extends StatefulWidget {
   const BarcodeVariantCard({
     super.key,
     required this.section,
@@ -24,6 +24,7 @@ class BarcodeVariantCard extends StatelessWidget {
     required this.onBarcodeChanged,
     required this.onAddFactory,
     required this.onGenerateInternal,
+    this.useInlineFactoryForm = false,
     this.errorKey,
   });
 
@@ -38,24 +39,32 @@ class BarcodeVariantCard extends StatelessWidget {
   final ValueChanged<String> onBarcodeChanged;
   final Future<bool> Function() onAddFactory;
   final VoidCallback onGenerateInternal;
+  final bool useInlineFactoryForm;
   final AppKey? errorKey;
 
   @override
+  State<BarcodeVariantCard> createState() => _BarcodeVariantCardState();
+}
+
+class _BarcodeVariantCardState extends State<BarcodeVariantCard> {
+  bool _showFactoryForm = false;
+
+  @override
   Widget build(BuildContext context) {
-    final entries = section.entries
-        .where((entry) => entry.variantId == variant.id)
+    final entries = widget.section.entries
+        .where((entry) => entry.variantId == widget.variant.id)
         .toList(growable: false);
     return Padding(
       padding: EdgeInsets.only(bottom: context.ui.spacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText.raw(variant.sku, type: AppTextType.titleSmall),
+          AppText.raw(widget.variant.sku, type: AppTextType.titleSmall),
           SizedBox(height: context.ui.spacing.xs),
           BarcodeCountLabel(
             count: entries.where((entry) => entry.isActive).length,
           ),
-          if (!variant.isActive)
+          if (!widget.variant.isActive)
             const AppBadge(
               label: ProductBarcodesKeys.inactiveVariant,
               tone: AppBadgeTone.warning,
@@ -64,54 +73,74 @@ class BarcodeVariantCard extends StatelessWidget {
           SizedBox(height: context.ui.spacing.xs),
           for (final entry in entries)
             BarcodeVariantEntryRow(
-              section: section,
+              section: widget.section,
               entry: entry,
-              readOnly: readOnly,
+              readOnly: widget.readOnly,
             ),
           if (entries.isEmpty) const AppText(ProductBarcodesKeys.noBarcodes),
-          if (!readOnly) ...[
+          if (!widget.readOnly) ...[
             SizedBox(height: context.ui.spacing.sm),
-            Wrap(
-              spacing: context.ui.spacing.sm,
-              runSpacing: context.ui.spacing.sm,
-              children: [
-                AppButton(
-                  ProductBarcodesKeys.addFactoryBarcode,
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () => _openFactoryDialog(context),
-                ),
-                AppButton(
-                  ProductBarcodesKeys.generateInternalBarcode,
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: entries.any(
-                    (entry) => entry.source == 'internal' && entry.isActive,
-                  )
-                      ? null
-                      : onGenerateInternal,
-                ),
-              ],
-            ),
+            if (_showFactoryForm)
+              BarcodeFactoryForm(
+                section: widget.section,
+                controller: widget.controller,
+                barcodeType: widget.barcodeType,
+                isManualType: widget.isManualType,
+                barcodeTypes: widget.barcodeTypes,
+                onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
+                onBarcodeChanged: widget.onBarcodeChanged,
+                onAddFactory: widget.onAddFactory,
+                errorKey: widget.errorKey,
+                onCancel: () => setState(() => _showFactoryForm = false),
+                onSaved: () => setState(() => _showFactoryForm = false),
+              )
+            else
+              Wrap(
+                spacing: context.ui.spacing.sm,
+                runSpacing: context.ui.spacing.sm,
+                children: [
+                  AppButton(
+                    ProductBarcodesKeys.addFactoryBarcode,
+                    size: AppButtonSize.small,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: () {
+                      if (widget.useInlineFactoryForm) {
+                        setState(() => _showFactoryForm = true);
+                      } else {
+                        _openFactoryDialog(context);
+                      }
+                    },
+                  ),
+                  AppButton(
+                    ProductBarcodesKeys.generateInternalBarcode,
+                    size: AppButtonSize.small,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: entries.any(
+                      (entry) =>
+                          entry.source == 'internal' && entry.isActive,
+                    )
+                        ? null
+                        : widget.onGenerateInternal,
+                  ),
+                ],
+              ),
           ],
         ],
       ),
     );
   }
 
-
   Future<void> _openFactoryDialog(BuildContext context) =>
       BarcodeFactoryDialog.show(
         context: context,
-        section: section,
-        controller: controller,
-        barcodeType: barcodeType,
-        isManualType: isManualType,
-        barcodeTypes: barcodeTypes,
-        onBarcodeTypeChanged: onBarcodeTypeChanged,
-        onBarcodeChanged: onBarcodeChanged,
-        onAddFactory: onAddFactory,
-        errorKey: errorKey,
+        section: widget.section,
+        controller: widget.controller,
+        barcodeType: widget.barcodeType,
+        isManualType: widget.isManualType,
+        barcodeTypes: widget.barcodeTypes,
+        onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
+        onBarcodeChanged: widget.onBarcodeChanged,
+        onAddFactory: widget.onAddFactory,
+        errorKey: widget.errorKey,
       );
-
 }
