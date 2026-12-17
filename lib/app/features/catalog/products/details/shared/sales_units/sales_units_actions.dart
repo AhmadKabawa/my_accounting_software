@@ -27,13 +27,11 @@ enum SalesUnitsAction {
 
   const SalesUnitsAction({
     this.needsSaved = false,
-    this.needsOneColor = false,
     this.needsSelection = true,
     this.mode = SalesUnitsActionMode.bulk,
   });
 
   final bool needsSaved;
-  final bool needsOneColor;
   final bool needsSelection;
   final SalesUnitsActionMode mode;
 
@@ -42,21 +40,17 @@ enum SalesUnitsAction {
       for (final row in selected)
         if (!needsSaved || row.key is SavedSalesUnitsRowKey) row,
     ];
-    final mixedColors =
-        needsOneColor && targets.map((row) => row.colorKey).toSet().length > 1;
     return SalesUnitsActionPlan(
       targets: targets,
       excludedCount: selected.length - targets.length,
       block: targets.isEmpty && needsSelection
           ? SalesUnitsActionBlock.noTargets
-          : mixedColors
-          ? SalesUnitsActionBlock.mixedColors
           : null,
     );
   }
 }
 
-enum SalesUnitsActionBlock { noTargets, mixedColors }
+enum SalesUnitsActionBlock { noTargets }
 
 class SalesUnitsActionPlan {
   const SalesUnitsActionPlan({
