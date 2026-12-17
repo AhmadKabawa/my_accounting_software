@@ -95,7 +95,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         ProductPricingHeader(
           state: state,
           selectedPriceListIds: controller?.state.query.priceListIds ?? const <int>{},
-          onPriceListIdsChanged: controller!.setPriceListFilter,
+          onPriceListIdsChanged: (ids) => controller?.setPriceListFilter(ids),
           priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
         gap,
@@ -109,7 +109,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             selectedIds: selectedIds ?? const {},
             controller: controller,
             scope: widget.scope,
-            chooseTargetList: controller?.state.query.priceListId == null,
+            chooseTargetList: controller?.state.query.priceListIds.length != 1,
           ),
           gap,
         ],
