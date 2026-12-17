@@ -16,8 +16,6 @@ final class CompositePrintTemplateRepository implements PrintTemplateRepository 
 
   @override
   Future<PrintTemplate?> getById(String id) async {
-    final builtIn = _builtIn(id);
-    if (builtIn != null) return builtIn;
     final source = remote;
     if (source != null) {
       try {
@@ -31,9 +29,9 @@ final class CompositePrintTemplateRepository implements PrintTemplateRepository 
       }
     }
     for (final template in await cache.readAll()) {
-      if (template.id == id) return template;
+      if (template.id == id && _builtIn(id) == null) return template;
     }
-    return null;
+    return _builtIn(id);
   }
 
   @override
