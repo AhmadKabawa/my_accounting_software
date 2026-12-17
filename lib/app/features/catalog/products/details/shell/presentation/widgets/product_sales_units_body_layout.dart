@@ -181,9 +181,9 @@ class _ProductSalesUnitsBodyLayoutState
         if (showSelectionBar)
           if (isDesktop)
             SalesUnitsSelectionBar(
-              controller: viewController,
+              controller: viewController!,
               onOpen: (action) {
-                final tab = viewController.state.activeTab;
+                final tab = viewController!.state.activeTab;
                 widget.scope.salesUnitsPanelOpeners[tab]?.call(action);
               },
             )
