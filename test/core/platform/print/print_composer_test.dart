@@ -96,7 +96,7 @@ void main() {
 
   test('nested row elements retain their default visibility', () {
     final document = PrintComposer.compose(
-      template(const [
+      template: template(const [
         PrintTwoColumnRowElement(
           left: PrintTextFieldElement(fieldId: 'title', visible: false),
           right: PrintStaticTextElement('constant'),
