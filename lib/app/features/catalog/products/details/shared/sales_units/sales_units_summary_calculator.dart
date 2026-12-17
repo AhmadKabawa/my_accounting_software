@@ -245,7 +245,7 @@ abstract final class SalesUnitsSummaryCalculator {
         marginPriceList != null &&
         !source.priceListLoadFailures.contains(marginPriceList.id);
     final marginRowsById = <int, ProductVariantPricing>{};
-    if (marginAvailable) {
+    if (marginAvailable && marginPriceList != null) {
       for (final row in source.pricesByPriceList[marginPriceList.id] ?? const []) {
         if (row.isActive && activeIds.contains(row.variantId)) {
           marginRowsById.putIfAbsent(row.variantId, () => row);
