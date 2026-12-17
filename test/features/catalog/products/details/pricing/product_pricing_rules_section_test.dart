@@ -9,6 +9,8 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/product_details_entity_picker_factory.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -19,6 +21,9 @@ void main() {
     sl.registerSingleton<PricingRulesRepository>(repository);
     sl.registerFactory<PricingRulesCubit>(
       () => PricingRulesCubit(repository),
+    );
+    sl.registerLazySingleton<ProductDetailsEntityPickerFactory>(
+      ProductDetailsEntityPickerFactoryImpl.new,
     );
   });
 
