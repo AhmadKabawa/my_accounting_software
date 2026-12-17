@@ -49,7 +49,10 @@ class SalesUnitsTable<T> extends StatelessWidget {
                 ? DataTableColumnPriority.primary
                 : column.priority,
             flex: column.width.round().clamp(1, 12).toInt(),
-            cellBuilder: (context, row) => column.buildCell(
+            loading: loading,
+            cellBuilder: (context, row) => loading
+                ? const AppSkeleton.line(width: 48, height: 8, delay: Duration.zero)
+                : column.buildCell(
               context,
               row,
               editing: controller.viewController.state.activeVariantKey ==
