@@ -31,8 +31,6 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         .toSet();
     final canEditPrices = canManage && !state.showBaseCurrencyPrices;
     final priceList = state.selectedPriceList;
-    final selectedPriceListIds = controller?.state.query.priceListIds ?? const <int>{};
-    final hasSinglePriceList = selectedPriceListIds.length == 1;
     if (canEditPrices &&
         priceList != null &&
         !widget.scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.price)) {
@@ -62,7 +60,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         });
       });
     }
-    final rowActions = priceList == null || !hasSinglePriceList
+    final rowActions = priceList == null || controller?.state.query.priceListIds.length != 1
         ? null
         : ProductPricingVariantRowActions(
             state: state,
@@ -96,20 +94,12 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         ],
         ProductPricingHeader(
           state: state,
-          selectedPriceListIds: selectedPriceListIds,
-          onPriceListIdsChanged: (ids) {
-            controller?.setPriceListFilter(ids);
-            if (ids.length == 1) {
-              final selectedList = state.priceLists
-                  .where((list) => list.id == ids.first)
-                  .firstOrNull;
-              if (selectedList != null) unawaited(cubit.selectPriceList(selectedList));
-            }
-          },
+          selectedPriceListIds: controller?.state.query.priceListIds ?? const <int>{},
+          onPriceListIdsChanged: controller!.setPriceListFilter,
           priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
         gap,
-        if (selectionMode && priceList != null && hasSinglePriceList) ...[
+        if (selectionMode && priceList != null) ...[
           ProductPricingVariantsBulkActions(
             state: state,
             cubit: cubit,
@@ -119,7 +109,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             selectedIds: selectedIds ?? const {},
             controller: controller,
             scope: widget.scope,
-            chooseTargetList: selectedPriceListIds.isEmpty,
+            chooseTargetList: controller?.state.query.priceListId == null,
           ),
           gap,
         ],
