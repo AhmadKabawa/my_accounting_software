@@ -229,7 +229,6 @@ abstract final class SalesUnitsSummaryCalculator {
         source.variantsAvailable &&
         source.pricingAvailable &&
         source.priceLists.isNotEmpty &&
-        source.priceListLoadFailures.isEmpty &&
         completePricingRows;
     final averageCostGroups = costRowsAvailable
         ? _moneyGroups(canonicalRows, (row) => row.averageCost, source.costCurrencyId!)
@@ -270,7 +269,6 @@ abstract final class SalesUnitsSummaryCalculator {
             source.variantsAvailable &&
             source.pricingAvailable &&
             source.priceLists.isNotEmpty &&
-            source.priceListLoadFailures.isEmpty &&
             completePricingRows
         ? _uniqueVariantCount(
             canonicalRows.where(SalesUnitsPriceFilters.hasMissingCost),
