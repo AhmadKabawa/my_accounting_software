@@ -49,14 +49,6 @@ void main() {
         SalesUnitsVariantRead(id: 1, sku: 'A', productColorId: 1, sizeId: 1, unitId: 10),
         SalesUnitsVariantRead(id: 2, sku: 'B', productColorId: 2, sizeId: 2, unitId: 10),
       ],
-      colors: const [
-        SalesUnitsColorRead(key: 'id:1', id: 1, name: 'Red'),
-        SalesUnitsColorRead(key: 'id:2', id: 2, name: 'Blue'),
-      ],
-      sizes: const [
-        SalesUnitsSizeRead(id: 1, name: 'S'),
-        SalesUnitsSizeRead(id: 2, name: 'M'),
-      ],
       units: const [SalesUnitsUnitRead(id: 10, name: 'Piece')],
       barcodeEntries: const [],
       selectedPriceListId: 1,
