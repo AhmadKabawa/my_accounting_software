@@ -211,6 +211,7 @@ abstract final class SalesUnitsSummaryCalculator {
         : null;
 
     final canonicalRows = _uniqueActiveRows(source, activeIds);
+    final completePricingRows = canonicalRows.length == activeIds.length;
     // The pricing RPC returns costs in the configured base currency; the
     // composition adapter supplies that currency identity from getCurrencies.
     final costRowsAvailable = canViewCosts &&
@@ -218,7 +219,8 @@ abstract final class SalesUnitsSummaryCalculator {
         source.variantsAvailable &&
         source.pricingAvailable &&
         source.priceLists.isNotEmpty &&
-        source.priceListLoadFailures.isEmpty;
+        source.priceListLoadFailures.isEmpty &&
+        completePricingRows;
     final averageCostGroups = costRowsAvailable
         ? _moneyGroups(canonicalRows, (row) => row.averageCost, source.costCurrencyId!)
         : const <SalesUnitsPriceGroup>[];
@@ -236,7 +238,8 @@ abstract final class SalesUnitsSummaryCalculator {
             source.variantsAvailable &&
             source.pricingAvailable &&
             source.priceLists.isNotEmpty &&
-            source.priceListLoadFailures.isEmpty
+            source.priceListLoadFailures.isEmpty &&
+            completePricingRows
         ? _uniqueVariantCount(
             canonicalRows.where(SalesUnitsPriceFilters.hasMissingCost),
           )
@@ -405,19 +408,19 @@ abstract final class SalesUnitsSummaryCalculator {
         kind: PriceListUniformityKind.loadFailed,
       );
     }
-    final rows = (source.pricesByPriceList[list.id] ?? const [])
-        .where((row) => row.isActive && activeIds.contains(row.variantId))
-        .toList(growable: false);
-    if (rows.isEmpty) {
-      return PriceListSummaryRow(
-        priceList: list,
-        kind: PriceListUniformityKind.missing,
-      );
+    final rowsById = <int, ProductVariantPricing>{};
+    for (final row in source.pricesByPriceList[list.id] ?? const []) {
+      if (row.isActive && activeIds.contains(row.variantId)) {
+        rowsById.putIfAbsent(row.variantId, () => row);
+      }
     }
-
-    final missingCount = _uniqueVariantCount(
-      rows.where(SalesUnitsPriceFilters.hasNoPrice),
-    );
+    final rows = rowsById.values.toList(growable: false);
+    final missingIds = activeIds.difference(rowsById.keys.toSet());
+    final explicitMissingIds = rows
+        .where(SalesUnitsPriceFilters.hasNoPrice)
+        .map((row) => row.variantId)
+        .toSet();
+    final missingCount = missingIds.union(explicitMissingIds).length;
     final noRateCount = _uniqueVariantCount(
       rows.where(SalesUnitsPriceFilters.hasNoRate),
     );
