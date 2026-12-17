@@ -24,6 +24,9 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_color_rename_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/variant_row_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -290,6 +293,134 @@ void main() {
 
 }
 
+  testWidgets(
+    'row editor renames a saved color and preserves the selected row',
+    (tester) async {
+      setScreenSize(tester, const Size(1366, 900));
+      final fixture = await _Fixture.create(
+        tester: tester,
+        records: const [
+          ProductVariantRecord(
+            id: 5,
+            sku: 'RED-S',
+            productColorId: 7,
+            sizeId: 10,
+            unitId: 3,
+          ),
+        ],
+        colors: const [
+          {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
+        ],
+      );
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        await tester.runAsync(fixture.close);
+      });
+      final rowKey = fixture.cubit.state.rows.single.key;
+      await tester.pumpWidget(
+        buildTestApp(
+          locale: const Locale('ar'),
+          home: Scaffold(
+            body: BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
+              bloc: fixture.cubit,
+              builder: (context, state) => VariantRowCard(
+                row: state.rows.single,
+                state: state,
+                cubit: fixture.cubit,
+                readOnly: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      await _pumpUi(tester);
+      final field = find.descendant(
+        of: find.byType(ProductColorRenameField),
+        matching: find.byType(AppTextField),
+      );
+      await tester.enterText(field, 'Midnight');
+      await tester.pumpAndSettle();
+      final confirm = find.text(ProductVariantsKeys.renameColorConfirmAction.ar);
+      if (confirm.evaluate().isNotEmpty) {
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+      }
+      expect(fixture.colorManager.lastName, 'Midnight');
+      expect(
+        fixture.viewController.state.selectedRowKeys,
+        contains(rowKey),
+      );
+      expect(tester.takeException(), isNull);
+    },
+    timeout: const Timeout(Duration(seconds: 60)),
+  );
+
+  testWidgets(
+    'row editor displays duplicate-name rejection without losing selection',
+    (tester) async {
+      setScreenSize(tester, const Size(1366, 900));
+      final fixture = await _Fixture.create(
+        tester: tester,
+        records: const [
+          ProductVariantRecord(
+            id: 5,
+            sku: 'RED-S',
+            productColorId: 7,
+            sizeId: 10,
+            unitId: 3,
+          ),
+        ],
+        colors: const [
+          {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
+        ],
+      );
+      fixture.colorManager.rejectDuplicate = true;
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        await tester.runAsync(fixture.close);
+      });
+      final rowKey = fixture.cubit.state.rows.single.key;
+      await tester.pumpWidget(
+        buildTestApp(
+          locale: const Locale('ar'),
+          home: Scaffold(
+            body: BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
+              bloc: fixture.cubit,
+              builder: (context, state) => VariantRowCard(
+                row: state.rows.single,
+                state: state,
+                cubit: fixture.cubit,
+                readOnly: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      await _pumpUi(tester);
+      final field = find.descendant(
+        of: find.byType(ProductColorRenameField),
+        matching: find.byType(AppTextField),
+      );
+      await tester.enterText(field, 'Blue');
+      await tester.pumpAndSettle();
+      final confirm = find.text(ProductVariantsKeys.renameColorConfirmAction.ar);
+      if (confirm.evaluate().isNotEmpty) {
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(ColorsKeys.nameDuplicate.ar), findsOneWidget);
+      expect(fixture.cubit.state.colors.single.name, 'Red');
+      expect(
+        fixture.viewController.state.selectedRowKeys,
+        contains(rowKey),
+      );
+      expect(tester.takeException(), isNull);
+    },
+    timeout: const Timeout(Duration(seconds: 60)),
+  );
+
 class _Fixture {
   _Fixture({
     required this.hub,
@@ -427,6 +558,7 @@ class _VariantsRepository implements VariantsRepository {
 
 class _ColorManager implements ProductSection, ProductDetailsColorManager {
   String? lastName;
+  bool rejectDuplicate = false;
 
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.colors;
@@ -448,7 +580,7 @@ class _ColorManager implements ProductSection, ProductDetailsColorManager {
   @override
   AppKey? renameColor(String colorKey, String newName, {String? newSwatch}) {
     lastName = newName;
-    return null;
+    return rejectDuplicate ? ColorsKeys.nameDuplicate : null;
   }
 }
 
