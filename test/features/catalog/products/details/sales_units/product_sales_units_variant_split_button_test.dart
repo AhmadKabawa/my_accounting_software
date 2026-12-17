@@ -59,15 +59,18 @@ void main() {
   testWidgets('read-only and non-managers cannot invoke the variants panel', (
     tester,
   ) async {
-    for (final readOnly in [true, false]) {
+    for (final config in [
+      (readOnly: true, canManage: true),
+      (readOnly: false, canManage: false),
+    ]) {
       final controller = SalesUnitsViewController(
         initialTab: SalesUnitsTab.variants,
       );
       final registry = ProductDraftRegistry();
       final scope = ProductDetailsScope(
         productId: 7,
-        readOnly: readOnly,
-        canManage: !readOnly,
+        readOnly: config.readOnly,
+        canManage: config.canManage,
         registry: registry,
         salesUnitsViewController: controller,
       );
