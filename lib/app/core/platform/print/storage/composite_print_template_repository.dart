@@ -20,7 +20,7 @@ final class CompositePrintTemplateRepository implements PrintTemplateRepository 
     if (source != null) {
       try {
         final found = await source.fetch(id);
-        if (found != null) {
+        if (found != null && _builtIn(found.id) == null) {
           await _cacheRemote(found);
           return found;
         }
