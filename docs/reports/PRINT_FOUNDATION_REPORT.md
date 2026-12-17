@@ -40,6 +40,6 @@
 
 ## معلومات البناء والتحقق
 
-- آخر commit للكود: `f810a757a818435aa3d3d7dca380a07ccb3b07c1` (يشمل إصلاح ترتيب remote → cache → built-in وحماية المدمج).
-- تشغيل GitHub Actions: [قائمة تشغيل workflow على الفرع](https://github.com/AhmadKabawa/my_accounting_software/actions/workflows/flutter-ci.yml?query=branch%3Afeat%2Fprint-foundation-p1). نجح التشغيل [#11958](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/49966261635) على commit `0798471b22158fcb396a0924c6ce0f513ebecb1b` (Analyze، الشظايا الخمس، وCI gate). أضيف بعده إصلاح أولوية المستودع وحماية القوالب المدمجة في commit `f810a757a818435aa3d3d7dca380a07ccb3b07c1`؛ يجب اعتماد نتيجة التشغيل الأحدث على الفرع للتحقق من هذا الإصلاح أيضاً.
+- آخر commit للكود: `1be2cb3ae79bd529e96fde4a436a6e5e24ef2f0c` (يشمل ترتيب remote → cache → built-in، حماية القوالب المدمجة، وتجاهل التحقق عن العناصر المخفية في الطبعة مع اختبار العناصر المتداخلة).
+- تشغيل GitHub Actions: [قائمة تشغيل workflow على الفرع](https://github.com/AhmadKabawa/my_accounting_software/actions/workflows/flutter-ci.yml?query=branch%3Afeat%2Fprint-foundation-p1). نجح التشغيل [#11958](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/49966261635) على commit `0798471b22158fcb396a0924c6ce0f513ebecb1b` (Analyze، الشظايا الخمس، وCI gate). توجد commits لاحقة ضمن الفرع تشمل إصلاح أولوية المستودع، وحماية المدمج، وسلوك العناصر المخفية؛ يجب اعتماد نتيجة التشغيل الأحدث على الفرع للتحقق من جميعها.
 - Workflow: `.github/workflows/flutter-ci.yml`، Flutter 3.38.1، Analyze وخمسة test shards ثم CI gate.
