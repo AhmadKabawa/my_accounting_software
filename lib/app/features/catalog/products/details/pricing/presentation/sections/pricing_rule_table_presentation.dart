@@ -12,12 +12,15 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 List<DataTableColumn<PricingRule>> buildPricingRuleTableColumns({
   required int productId,
   required Set<int> applicableRuleIds,
+  List<ProductRuleAssignment> assignments = const [],
 }) => [
   DataTableColumn(
     labelKey: PricingRulesKeys.ruleName,
     priority: DataTableColumnPriority.primary,
     flex: 2,
-    cellBuilder: (context, rule) => Wrap(
+    cellBuilder: (context, rule) {
+      final assignment = assignments.where((item) => item.ruleId == rule.id).firstOrNull;
+      return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: context.ui.spacing.xs,
       runSpacing: context.ui.spacing.xs,
@@ -30,8 +33,21 @@ List<DataTableColumn<PricingRule>> buildPricingRuleTableColumns({
             tone: AppBadgeTone.success,
             size: AppBadgeSize.small,
           ),
+        if (assignment != null && assignment.matchedVia.isEmpty)
+          const AppBadge(
+            label: PricingRulesKeys.generalRule,
+            tone: AppBadgeTone.info,
+            size: AppBadgeSize.small,
+          ),
+        if (assignment != null && assignment.matchedVia.isNotEmpty && !assignment.hasDirectTarget)
+          const AppBadge(
+            label: PricingRulesKeys.inherited,
+            tone: AppBadgeTone.info,
+            size: AppBadgeSize.small,
+          ),
       ],
-    ),
+    );
+    },
   ),
   DataTableColumn(
     labelKey: PricingRulesKeys.lists,
