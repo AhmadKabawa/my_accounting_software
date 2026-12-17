@@ -360,9 +360,9 @@ abstract final class SalesUnitsSummaryCalculator {
           ? marginValues.reduce((a, b) => a > b ? a : b)
           : null,
       marginDistinctValueCount: marginGroups.length,
-      averageCostMissingCount: _uniqueVariantCount(canonicalRows.where((row) => row.averageCost == null)),
-      lastPurchaseCostMissingCount: _uniqueVariantCount(canonicalRows.where((row) => row.lastPurchaseCost == null)),
-      marginMissingCount: _uniqueVariantCount(canonicalRows.where((row) => row.profitMargin == null)),
+      averageCostMissingCount: _uniqueVariantCount(canonicalRows.where((row) => Decimal.tryParse(row.averageCost?.trim() ?? '') == null)),
+      lastPurchaseCostMissingCount: _uniqueVariantCount(canonicalRows.where((row) => Decimal.tryParse(row.lastPurchaseCost?.trim() ?? '') == null)),
+      marginMissingCount: _uniqueVariantCount(canonicalRows.where((row) => Decimal.tryParse(row.profitMargin?.trim() ?? '') == null)),
       missingBarcodeCount: missingBarcodeCount,
       missingCostCount: missingCostCount,
       belowCostCount: belowCostCount,
