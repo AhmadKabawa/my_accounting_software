@@ -12,13 +12,6 @@ class ProductSalesUnitsSummaryActions {
   void openPriceList(PriceListSummaryRow row) {
     _open(SalesUnitsTab.price, (controller) {
       controller.setPriceListFilter(row.priceList.id);
-      if (row.missingCount > 0) {
-        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
-      } else if (row.noRateCount > 0) {
-        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.noRate);
-      } else if (row.belowCostCount > 0) {
-        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.belowCost);
-      }
     });
   }
 
