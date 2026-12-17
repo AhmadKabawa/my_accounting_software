@@ -44,10 +44,13 @@ void openBarcodeControlPanel({
           )) {
             case SalesUnitsPanelCloseIntent.confirm:
               setPanelState(() => confirmClose = true);
+              break;
             case SalesUnitsPanelCloseIntent.cancelConfirmation:
               setPanelState(() => confirmClose = false);
+              break;
             case SalesUnitsPanelCloseIntent.close:
               closePanel();
+              break;
           }
         },
         child: confirmClose
