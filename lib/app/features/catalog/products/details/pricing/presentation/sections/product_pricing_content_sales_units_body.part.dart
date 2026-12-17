@@ -100,15 +100,6 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProductPricingHeader(
-          state: state,
-          selectedPriceListIds: controller?.state.query.priceListIds ?? const <int>{},
-          onPriceListIdsChanged: (ids) => controller?.setPriceListFilter(ids),
-          onOpenAlerts: widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null
-              ? null
-              : () => widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(null),
-        ),
-        gap,
         if (selectionMode && priceList != null) ...[
           ProductPricingVariantsBulkActions(
             state: state,

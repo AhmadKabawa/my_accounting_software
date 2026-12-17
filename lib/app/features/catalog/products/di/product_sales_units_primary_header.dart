@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -10,6 +11,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_header.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
@@ -35,6 +39,24 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
     return AnimatedBuilder(
       animation: Listenable.merge(listenables),
       builder: (context, _) => _header(context, controller.state),
+    );
+  }
+
+  Widget _pricingHeader(BuildContext context) {
+    final controller = scope.salesUnitsViewController;
+    final cubit = ProductPricingCubitProvider.obtain(scope);
+    return BlocBuilder<ProductPricingCubit, ProductPricingState>(
+      bloc: cubit,
+      builder: (context, state) => ProductPricingHeader(
+        state: state,
+        selectedPriceListIds:
+            controller?.state.query.priceListIds ?? const <int>{},
+        onPriceListIdsChanged: (ids) =>
+            controller?.setPriceListFilter(ids),
+        onOpenAlerts: scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null
+            ? null
+            : () => scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(null),
+      ),
     );
   }
 
@@ -91,6 +113,8 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
               ),
             ],
           ),
+          if (tab == SalesUnitsTab.price && scope.productId != null)
+            _pricingHeader(context),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [

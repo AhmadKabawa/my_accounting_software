@@ -23,11 +23,11 @@ class ProductPricingHeader extends StatelessWidget {
   final VoidCallback? onOpenAlerts;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
     children: [
-      SizedBox(
-        width: double.infinity,
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 260),
         child: SharedCatalogMultiSelectPicker<int>(
                 label: selectedPriceListIds.isEmpty
             ? ProductPricingKeys.allListsView.tr(context: context)
@@ -57,7 +57,8 @@ class ProductPricingHeader extends StatelessWidget {
         },
         ),
       ),
-      if (state.priceAlerts.isNotEmpty || state.priceAlertsUnavailable)
+      if (state.priceAlerts.isNotEmpty || state.priceAlertsUnavailable) ...[
+        SizedBox(width: context.ui.spacing.sm),
         Tooltip(
           message: onOpenAlerts == null
               ? SalesUnitsKeys.controlUnavailable.tr(context: context)
@@ -79,6 +80,7 @@ class ProductPricingHeader extends StatelessWidget {
             ),
           ),
         ),
+      ],
     ],
   );
 }
