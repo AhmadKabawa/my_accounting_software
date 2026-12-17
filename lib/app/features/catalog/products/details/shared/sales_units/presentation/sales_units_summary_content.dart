@@ -190,8 +190,19 @@ class SalesUnitsSummaryContent extends StatelessWidget {
       context,
       SalesUnitsKeys.summaryAttentionTitle,
       items.isEmpty
-          ? AppText(SalesUnitsKeys.summaryNoIssues, type: AppTextType.bodySmall)
-          : Column(children: items),
+          ? AppText(
+              report.attentionAvailable
+                  ? SalesUnitsKeys.summaryNoIssues
+                  : SalesUnitsKeys.summaryAttentionUnavailable,
+              type: AppTextType.bodySmall,
+            )
+          : Column(
+              children: [
+                ...items,
+                if (!report.attentionAvailable)
+                  AppText(SalesUnitsKeys.summaryAttentionUnavailable, type: AppTextType.bodySmall),
+              ],
+            ),
     );
   }
 
