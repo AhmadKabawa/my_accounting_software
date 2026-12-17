@@ -20,6 +20,7 @@ import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/scope_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/shell_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/server_error_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/theme_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/validation_keys.dart';
@@ -110,6 +111,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...ScopeKeys.values,
   ...ShellKeys.values,
   ...TemplateKeys.values,
+  ...PrintTemplateKeys.values,
   ...FieldKeys.values,
   ...ImageKeys.values,
   ...ValidationKeys.values,

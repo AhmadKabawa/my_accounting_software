@@ -55,6 +55,11 @@
 - `transport/` contains the browser iframe transport (shared with legacy `WebPrintService`) and configured serial transport. Serial uses `PRINT_SERIAL_PORT` and `PRINT_SERIAL_BAUD` build-time values; Web selects a false-availability stub.
 - Legacy `PrintService`, `PrintJob`, `PrintableDocument` and `WebPrintService` remain registered and operational during the barcode/pricing feature migration. The old label-sheet renderer now uses the shared HTML escape function.
 - `test/core/platform/print/` covers label contracts, HTML escaping/layout, raster packing, ESC/POS framing, use-case outcomes and renderer output. CI status is recorded in `docs/reports/PRINT_CORE_REPORT.md`. A physical SENOR GTP-290B3 and Arabic print shaping on paper have not been verified.
+- `template/` provides immutable JSON-schema-versioned `PrintTemplate` models and strict `PrintTemplateCodec` validation; bounds live in `PrintTemplateLimits`. `fields/` exposes typed field definitions/values and a registry without feature-specific product fields; money values use `Money` and `AmountFormatter.
+- `compose/PrintComposer` builds an immutable per-print `ComposedDocument`, reports typed omissions/invalid values, applies temporary visibility overrides, and reuses `LabelLimits` for copy/total bounds.
+- `storage/` provides built-in 50×30 label, 70×50 price-tag and A4 templates, `LocalPrintTemplateCache` over `StorageService`, and `CompositePrintTemplateRepository` with remote → cache → built-in precedence. `PrintTemplateRemoteSource` is a contract only; backend implementation is deferred. Built-in IDs are protected from remote/cache replacement.
+- `PrinterRole` separates label, receipt and document settings. `PrinterSettingsStore` persists role settings locally. `PrinterProfileResolver.resolveForRole` uses saved settings only when the serial endpoint matches the configured transport; absent receipt settings retain the legacy build-time fallback. The current serial transport cannot yet dynamically select a saved port/baud.
+- Feature consumers import the public `print.dart` barrel; `test/architecture/print_boundaries_test.dart` blocks direct feature imports from `template/` and `storage/`. P1 coverage is listed in `docs/architecture/CORE_TEST_COVERAGE.md` and the implementation report.
 
 ### Dependency Injection
 - `sl` هو `GetIt.instance` (`di/service_locator.dart`).
@@ -424,3 +429,13 @@
 - The quantity matrix is read-only; all inventory values are display-only and do not introduce a stock mutation API.
 - The feature-level `AppSplitButton` menus navigate or invoke existing feature actions under the relevant permissions. Save timing remains unchanged: variants/barcodes wait for the global save; pricing and cost actions save immediately.
 
+
+
+#### Print foundation P1 — إضافات العقود
+
+- platform/print/template/: PrintTemplate وعناصره غير القابلة للتعديل وPrintTemplateCodec ذي schema version والتحقق من الحقول والحدود ورفض HTML-like content. الحدود المكانية/النصية في PrintTemplateLimits.
+- platform/print/fields/: تعريفات الحقول العامة وسجلها وقيم typed؛ لا تُسجّل حقول المنتج في Core. قيمة المال تحمل Money وCurrencyDisplay وتُعرض عبر AmountFormatter.
+- platform/print/compose/: تركيب خالص للقالب والسجلات وخيارات النسخة، مع أسباب استثناء typed. حدود النسخ والعدد تُقرأ من LabelLimits.
+- platform/print/storage/: عقد repository ومصدر بعيد مجرد وكاش محلي فوق StorageService وقوالب مدمجة. القوالب المدمجة محمية من الاستبدال.
+- device/: PrinterRole وإعدادات محلية لكل دور عبر PrinterSettingsStore. PrinterProfileResolver.resolveForRole يقرأ الإعدادات المحفوظة ويحافظ على resolve(MediaSpec) القديم. إعدادات serial المخزنة لا تُستخدم لتوجيه منفذ مختلف عن نقطة الاتصال الفعلية الحالية.
+- print_di.dart يسجل الكاش والمستودع وإعدادات الطابعة كـ lazy singletons فوق PrefsStorageService؛ تُحل الخدمة بعد اكتمال Core DI. لا يوجد تسجيل لمصدر بعيد في P1.

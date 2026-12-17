@@ -1,0 +1,99 @@
+import 'package:equatable/equatable.dart';
+
+import '../device/printer_role.dart';
+import '../label/barcode_symbology.dart';
+
+enum PrintTemplateKind { label, priceTag, sheet }
+enum PrintTextAlignment { start, center, end }
+
+final class PrintMargins extends Equatable {
+  const PrintMargins({this.topMm = 0, this.rightMm = 0, this.bottomMm = 0, this.leftMm = 0});
+  final double topMm;
+  final double rightMm;
+  final double bottomMm;
+  final double leftMm;
+  @override
+  List<Object?> get props => [topMm, rightMm, bottomMm, leftMm];
+}
+
+sealed class PrintTemplateElement extends Equatable {
+  const PrintTemplateElement();
+}
+
+final class PrintTextFieldElement extends PrintTemplateElement {
+  const PrintTextFieldElement({
+    required this.fieldId,
+    this.caption,
+    this.fontSizePt = 10,
+    this.bold = false,
+    this.alignment = PrintTextAlignment.start,
+    this.priority = 0,
+    this.visible = true,
+  });
+  final String fieldId;
+  final String? caption;
+  final int fontSizePt;
+  final bool bold;
+  final PrintTextAlignment alignment;
+  final int priority;
+  final bool visible;
+  @override
+  List<Object?> get props => [fieldId, caption, fontSizePt, bold, alignment, priority, visible];
+}
+
+final class PrintStaticTextElement extends PrintTemplateElement {
+  const PrintStaticTextElement(this.text, {this.fontSizePt = 10, this.bold = false, this.alignment = PrintTextAlignment.center});
+  final String text;
+  final int fontSizePt;
+  final bool bold;
+  final PrintTextAlignment alignment;
+  @override
+  List<Object?> get props => [text, fontSizePt, bold, alignment];
+}
+
+final class PrintBarcodeElement extends PrintTemplateElement {
+  const PrintBarcodeElement({required this.fieldId, required this.symbology, this.showValue = true, this.heightMm = 12});
+  final String fieldId;
+  final BarcodeSymbology symbology;
+  final bool showValue;
+  final double heightMm;
+  @override
+  List<Object?> get props => [fieldId, symbology, showValue, heightMm];
+}
+
+final class PrintTwoColumnRowElement extends PrintTemplateElement {
+  const PrintTwoColumnRowElement({required this.left, required this.right, this.leftRatio = 1, this.rightRatio = 1});
+  final PrintTemplateElement left;
+  final PrintTemplateElement right;
+  final int leftRatio;
+  final int rightRatio;
+  @override
+  List<Object?> get props => [left, right, leftRatio, rightRatio];
+}
+
+final class PrintTemplate extends Equatable {
+  PrintTemplate({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.printerRole,
+    required this.widthMm,
+    required this.heightMm,
+    required this.schemaVersion,
+    required List<PrintTemplateElement> elements,
+    this.margins = const PrintMargins(),
+  }) : elements = List.unmodifiable(elements);
+
+  final String id;
+  final String name;
+  final PrintTemplateKind kind;
+  final PrinterRole printerRole;
+  final double widthMm;
+  final double heightMm;
+  final PrintMargins margins;
+  final int schemaVersion;
+  final List<PrintTemplateElement> elements;
+
+  @override
+  List<Object?> get props => [id, name, kind, printerRole, widthMm, heightMm, margins, schemaVersion, elements];
+}

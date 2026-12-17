@@ -11,10 +11,10 @@ final class SerialPrintTransport implements PrintTransport {
 
   @override
   PrinterTransportKind get kind => PrinterTransportKind.serial;
-
   @override
   bool get isAvailable => platform.isAvailable;
-
+  String? get configuredPortName => platform.configuredPortName;
+  int? get configuredBaudRate => platform.configuredBaudRate;
   @override
   Future<PrintResult> send(PrintPayload payload) => platform.send(payload);
 }
