@@ -336,6 +336,8 @@ abstract final class SalesUnitsSummaryCalculator {
       priceAlertCount: canViewPricing && source.alertsAvailable
           ? source.priceAlerts
               .where((alert) => alert.priceListId == source.selectedPriceListId)
+              .map((alert) => alert.variantId)
+              .toSet()
               .length
           : null,
       priceAlertsAvailable: source.alertsAvailable,
