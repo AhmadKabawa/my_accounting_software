@@ -180,6 +180,27 @@ void main() {
       expect(report.priceListRows.map((row) => row.belowCostCount), [1, 1]);
     });
 
+    test('keeps the global below-cost count scoped to the selected list', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(1, isDefault: true), _list(2)],
+        selectedListId: 2,
+        rows: {
+          1: [
+            _row(1, price: '5', margin: '-1'),
+            _row(2, price: '5', margin: '10'),
+          ],
+          2: [
+            _row(1, price: '6', margin: '10'),
+            _row(2, price: '6', margin: '-2'),
+          ],
+        },
+      );
+
+      expect(report.belowCostCount, 1);
+      expect(report.priceListRows.map((row) => row.belowCostCount), [1, 1]);
+    });
+
     test('uses available per-variant cost fields across lists without counting twice', () {
       final report = _calculate(
         ids: const {1},
