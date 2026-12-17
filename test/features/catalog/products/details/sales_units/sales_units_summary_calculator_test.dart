@@ -233,6 +233,27 @@ void main() {
       expect(report.missingCostCount, isNull);
     });
 
+    test('keeps complete cost data when one list fails but another covers all variants', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(1, isDefault: true), _list(2)],
+        selectedListId: 2,
+        failures: const {1},
+        costCurrencyId: 1,
+        rows: {
+          2: [
+            _row(1, price: '5', averageCost: '3', lastCost: '2'),
+            _row(2, price: '6', averageCost: null, lastCost: '4'),
+          ],
+        },
+      );
+
+      expect(report.priceListRows.first.kind, PriceListUniformityKind.loadFailed);
+      expect(report.costsAvailable, isTrue);
+      expect(report.missingCostCount, 1);
+      expect(report.averageCostGroups.single.money.amount, Decimal.parse('3'));
+    });
+
     test('does not fall back to inactive rows when active rows are absent', () {
       final report = _calculate(
         ids: const {},
