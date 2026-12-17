@@ -45,7 +45,11 @@ void main() {
   });
 
   test('history action requires one selected variant', () {
-    final plan = SalesUnitsAction.marketCostHistory.plan([red, red.copyWith(key: const SavedSalesUnitsRowKey(2))]);
+    const secondSaved = SalesUnitsSelectionRow(
+      key: SavedSalesUnitsRowKey(2),
+      colorKey: 'red',
+    );
+    final plan = SalesUnitsAction.marketCostHistory.plan([red, secondSaved]);
     expect(plan.block, SalesUnitsActionBlock.multipleTargets);
     expect(plan.canRun, isFalse);
   });
