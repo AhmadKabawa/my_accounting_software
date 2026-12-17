@@ -96,6 +96,9 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           state: state,
           selectedPriceListIds: controller?.state.query.priceListIds ?? const <int>{},
           onPriceListIdsChanged: (ids) => controller?.setPriceListFilter(ids),
+          onOpenAlerts: widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null
+              ? null
+              : () => widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(null),
           priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
         gap,

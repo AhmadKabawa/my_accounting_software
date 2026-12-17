@@ -7,6 +7,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_entity_pic
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 
 class ProductPricingHeader extends StatelessWidget {
   const ProductPricingHeader({
@@ -14,6 +16,7 @@ class ProductPricingHeader extends StatelessWidget {
     required this.state,
     required this.selectedPriceListIds,
     required this.onPriceListIdsChanged,
+    this.onOpenAlerts,
     this.onPrintPriceCards,
     this.priceCardsUnsupported = false,
   });
@@ -21,6 +24,7 @@ class ProductPricingHeader extends StatelessWidget {
   final ProductPricingState state;
   final Set<int> selectedPriceListIds;
   final ValueChanged<Set<int>> onPriceListIdsChanged;
+  final VoidCallback? onOpenAlerts;
   final VoidCallback? onPrintPriceCards;
   final bool priceCardsUnsupported;
 
@@ -36,6 +40,28 @@ class ProductPricingHeader extends StatelessWidget {
         AppText(ProductPricingKeys.priceCardsUnsupported),
         SizedBox(height: context.ui.spacing.sm),
       ],
+      if (state.priceAlerts.isNotEmpty || state.priceAlertsUnavailable)
+        Tooltip(
+          message: onOpenAlerts == null
+              ? SalesUnitsKeys.controlUnavailable.tr(context: context)
+              : SalesUnitsShellKeys.alertsCount.tr(
+                  context: context,
+                  namedArgs: {'count': state.priceAlerts.length.toString()},
+                ),
+          child: InkWell(
+            onTap: onOpenAlerts,
+            borderRadius: BorderRadius.circular(8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppBadge(
+                label: SalesUnitsShellKeys.alertsCount,
+                labelArgs: {'count': state.priceAlerts.length.toString()},
+                tone: AppBadgeTone.warning,
+                size: AppBadgeSize.small,
+              ),
+            ),
+          ),
+        ),
       AppEntityPicker<int>(
         selectionMode: AppEntitySelectionMode.multi,
         label: selectedPriceListIds.isEmpty

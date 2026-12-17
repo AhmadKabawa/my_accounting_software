@@ -7,7 +7,8 @@ enum SalesUnitsShellKeys implements AppKey {
   primaryGenerate(ar: 'توليد ({count})', en: 'Generate ({count})'),
   primaryLabels(ar: 'ملصقات', en: 'Labels'),
   primarySummary(ar: 'ملخص', en: 'Summary'),
-  emptyRows(ar: 'لا توجد وحدات بيع لعرضها', en: 'No sales units to display');
+  emptyRows(ar: 'لا توجد وحدات بيع لعرضها', en: 'No sales units to display'),
+  alertsCount(ar: 'تنبيهات ({count})', en: 'Alerts ({count})');
 
   const SalesUnitsShellKeys({required this.ar, required this.en});
 
