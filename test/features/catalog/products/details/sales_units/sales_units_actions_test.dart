@@ -46,7 +46,7 @@ void main() {
   });
 
   test('color change is blocked for mixed colors', () {
-    final plan = SalesUnitsAction.color.plan([red, blue]);
+    final plan = SalesUnitsAction.renameColor.plan([red, blue]);
     expect(plan.block, SalesUnitsActionBlock.mixedColors);
   });
 
