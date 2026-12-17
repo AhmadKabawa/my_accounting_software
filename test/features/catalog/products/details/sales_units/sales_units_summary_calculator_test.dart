@@ -1,0 +1,300 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_summary_calculator.dart';
+
+void main() {
+  group('SalesUnitsSummaryCalculator', () {
+    test('treats amount and currency together when checking uniform prices', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(1)],
+        rows: {
+          1: [
+            _row(1, price: '5', currencyId: 1),
+            _row(2, price: '5', currencyId: 2),
+          ],
+        },
+      );
+
+      final summary = report.priceListRows.single;
+      expect(summary.kind, PriceListUniformityKind.varied);
+      expect(summary.distinctValueCount, 2);
+      expect(summary.currencyCount, 2);
+      expect(summary.minimum, isNull);
+      expect(summary.maximum, isNull);
+    });
+
+    test('reports one shared value and groups small exceptions', () {
+      final report = _calculate(
+        ids: const {1, 2, 3, 4},
+        lists: [_list(1)],
+        rows: {
+          1: [
+            _row(1, price: '5'),
+            _row(2, price: '5'),
+            _row(3, price: '5'),
+            _row(4, price: '7', color: 'Red', size: 'XL'),
+          ],
+        },
+      );
+
+      final summary = report.priceListRows.single;
+      expect(summary.kind, PriceListUniformityKind.unifiedExcept);
+      expect(summary.dominantGroup!.money.amount, Decimal.parse('5'));
+      expect(summary.dominantGroup!.variantCount, 3);
+      expect(summary.exceptionGroups.single.labels, ['Red / XL']);
+    });
+
+    test('groups same-price variants by their shared color', () {
+      final report = _calculate(
+        ids: const {1, 2, 3},
+        lists: [_list(1)],
+        rows: {
+          1: [
+            _row(1, price: '6', color: 'Red', size: 'S'),
+            _row(2, price: '6', color: 'Red', size: 'M'),
+            _row(3, price: '5', color: 'Blue', size: 'S'),
+          ],
+        },
+      );
+
+      final groups = report.priceListRows.single.groups;
+      expect(groups.first.variantCount, 2);
+      expect(groups.first.labels, ['Red']);
+      expect(report.priceListRows.single.kind, PriceListUniformityKind.unifiedExcept);
+    });
+
+    test('reports range and distinct value count for varied prices', () {
+      final report = _calculate(
+        ids: const {1, 2, 3, 4},
+        lists: [_list(1)],
+        rows: {
+          1: [
+            _row(1, price: '4'),
+            _row(2, price: '5'),
+            _row(3, price: '6'),
+            _row(4, price: '8'),
+          ],
+        },
+      );
+
+      final summary = report.priceListRows.single;
+      expect(summary.kind, PriceListUniformityKind.varied);
+      expect(summary.minimum!.amount, Decimal.parse('4'));
+      expect(summary.maximum!.amount, Decimal.parse('8'));
+      expect(summary.distinctValueCount, 4);
+    });
+
+    test('counts missing price and missing FX separately from valued rows', () {
+      final report = _calculate(
+        ids: const {1, 2, 3},
+        lists: [_list(1)],
+        selectedListId: 1,
+        rows: {
+          1: [
+            _row(1, price: null, source: 'NONE'),
+            _row(2, price: null, source: 'NO_RATE'),
+            _row(3, price: '5'),
+          ],
+        },
+      );
+
+      final summary = report.priceListRows.single;
+      expect(summary.missingCount, 1);
+      expect(summary.noRateCount, 1);
+      expect(report.noRateCount, 1);
+      expect(summary.groups.single.variantCount, 1);
+    });
+
+    test('deduplicates cost issues by variant across price lists', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(1, isDefault: true), _list(2)],
+        rows: {
+          1: [
+            _row(1, price: '5', averageCost: null, lastCost: null),
+            _row(2, price: '5', margin: '-2'),
+          ],
+          2: [
+            _row(1, price: '6', averageCost: null, lastCost: null),
+            _row(2, price: '6', margin: '-3'),
+          ],
+        },
+      );
+
+      expect(report.missingCostCount, 1);
+      expect(report.belowCostCount, 1);
+      expect(report.priceListRows.map((row) => row.belowCostCount), [1, 1]);
+    });
+
+    test('does not fall back to inactive rows when active rows are absent', () {
+      final report = _calculate(
+        ids: const {},
+        lists: [_list(1)],
+        rows: {
+          1: [_row(1, price: '99', active: false)],
+        },
+      );
+
+      final summary = report.priceListRows.single;
+      expect(summary.groups, isEmpty);
+      expect(summary.missingCount, 0);
+      expect(summary.kind, PriceListUniformityKind.missing);
+    });
+
+    test('marks a failed list unavailable instead of treating it as zero', () {
+      final report = _calculate(
+        ids: const {1},
+        lists: [_list(1)],
+        selectedListId: 1,
+        rows: const {},
+        failures: const {1},
+      );
+
+      expect(report.priceListRows.single.kind, PriceListUniformityKind.loadFailed);
+      expect(report.noRateCount, isNull);
+    });
+
+    test('does not expose cost issue counts without costs.view', () {
+      final report = _calculate(
+        ids: const {1},
+        lists: [_list(1)],
+        rows: {
+          1: [_row(1, price: '5', averageCost: null, lastCost: null, margin: '-1')],
+        },
+        canViewCosts: false,
+      );
+
+      expect(report.missingCostCount, isNull);
+      expect(report.belowCostCount, isNull);
+      expect(report.costsAvailable, isFalse);
+    });
+
+    test('deduplicates quantity across lists and separates different units', () {
+      final report = _calculate(
+        ids: const {1, 2, 3},
+        lists: [_list(1), _list(2)],
+        selectedListId: 1,
+        rows: {
+          1: [
+            _row(1, price: '5', quantity: '5'),
+            _row(2, price: '5', quantity: '7'),
+            _row(3, price: '5', quantity: '0'),
+          ],
+          2: [
+            _row(1, price: '6', quantity: '5'),
+            _row(2, price: '6', quantity: '7'),
+            _row(3, price: '6', quantity: '0'),
+          ],
+        },
+        variants: const [
+          SalesUnitsVariantRead(id: 1, sku: 'A', unitId: 10),
+          SalesUnitsVariantRead(id: 2, sku: 'B', unitId: 10),
+          SalesUnitsVariantRead(id: 3, sku: 'C', unitId: 20),
+        ],
+        units: const [
+          SalesUnitsUnitRead(id: 10, name: 'Piece', symbol: 'pc'),
+          SalesUnitsUnitRead(id: 20, name: 'Box'),
+        ],
+      );
+
+      final quantities = report.quantitySummaries;
+      expect(quantities, hasLength(2));
+      expect(quantities[0].total, Decimal.parse('12'));
+      expect(quantities[0].unitLabel, 'Piece (pc)');
+      expect(quantities[1].total, Decimal.zero);
+      expect(quantities[1].outOfStockCount, 1);
+    });
+
+    test('does not publish partial quantity totals when a value is missing', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(1)],
+        selectedListId: 1,
+        rows: {
+          1: [
+            _row(1, price: '5', quantity: '4'),
+            _row(2, price: '5', quantity: null),
+          ],
+        },
+        variants: const [
+          SalesUnitsVariantRead(id: 1, sku: 'A', unitId: 10),
+          SalesUnitsVariantRead(id: 2, sku: 'B', unitId: 10),
+        ],
+      );
+
+      final quantity = report.quantitySummaries.single;
+      expect(quantity.complete, isFalse);
+      expect(quantity.minimum, isNull);
+      expect(quantity.maximum, isNull);
+      expect(quantity.outOfStockCount, 0);
+    });
+  });
+}
+
+SalesUnitsSummaryReport _calculate({
+  required Set<int> ids,
+  required List<ProductPricingPriceList> lists,
+  required Map<int, List<ProductVariantPricing>> rows,
+  int? selectedListId,
+  Set<int> failures = const {},
+  List<SalesUnitsVariantRead> variants = const [],
+  List<SalesUnitsUnitRead> units = const [],
+  bool canViewCosts = true,
+}) => SalesUnitsSummaryCalculator.compute(
+  source: SalesUnitsSummaryRead(
+    priceLists: lists,
+    pricesByPriceList: rows,
+    priceListLoadFailures: failures,
+    activePersistedVariantIds: ids,
+    activeVariants: variants,
+    units: units,
+    selectedPriceListId: selectedListId,
+    priceAlerts: const [],
+  ),
+  canViewCatalog: true,
+  canViewCosts: canViewCosts,
+  canViewPricing: true,
+);
+
+ProductPricingPriceList _list(int id, {bool isDefault = false}) =>
+    ProductPricingPriceList(
+      id: id,
+      name: 'List $id',
+      currencyId: 1,
+      currencyCode: 'USD',
+      currencyName: 'US Dollar',
+      priceType: 'retail',
+      isDefault: isDefault,
+      isActive: true,
+    );
+
+ProductVariantPricing _row(
+  int id, {
+  required String? price,
+  int currencyId = 1,
+  bool active = true,
+  String source = 'MANUAL',
+  String? averageCost = '3',
+  String? lastCost = '3',
+  String? margin,
+  String? quantity = '1',
+  String color = 'Red',
+  String size = 'S',
+}) => ProductVariantPricing(
+  variantId: id,
+  sku: 'SKU-$id',
+  colorName: color,
+  sizeName: size,
+  isActive: active,
+  quantityOnHand: quantity,
+  hasFuturePrice: false,
+  effectivePrice: price,
+  effectiveCurrencyId: currencyId,
+  priceSource: source,
+  averageCost: averageCost,
+  lastPurchaseCost: lastCost,
+  profitMargin: margin,
+);
