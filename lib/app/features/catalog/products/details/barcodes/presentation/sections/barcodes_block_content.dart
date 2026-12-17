@@ -8,7 +8,6 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_section_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variants_list_content.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_bulk_action_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
@@ -17,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_sales_units_split_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/actions/barcode_control_panel_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
 
 class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
@@ -161,16 +161,6 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           ),
           SizedBox(height: context.ui.spacing.md),
         ],
-        if (selectionMode && !widget.readOnly) ...[
-          BarcodeBulkActionBar(
-            section: section,
-            controller: controller!,
-            selectedKeys: selectedKeys,
-            selectedIds: selectedIds,
-            visibleVariants: listVariants,
-          ),
-          SizedBox(height: context.ui.spacing.md),
-        ],
         BarcodeSectionActions(
           section: section,
           productName: widget.productName,
@@ -215,6 +205,13 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           },
           onSearchChanged: (_) => setState(() {}),
         ),
+        if (controller != null && widget.scope != null && !widget.readOnly)
+          SalesUnitsSelectionBar(
+            controller: controller,
+            onOpen: (action) =>
+                widget.scope!.salesUnitsPanelOpeners[SalesUnitsTab.barcode]
+                    ?.call(action),
+          ),
       ],
     );
   }
