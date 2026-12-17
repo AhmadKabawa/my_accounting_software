@@ -186,7 +186,7 @@ abstract final class SalesUnitsSummaryCalculator {
     required bool canViewCosts,
     required bool canViewPricing,
   }) {
-    final activeVariants = source.variantDetailsAvailable && source.variantsAvailable
+    final activeVariants = canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable
         ? source.activeVariants.where((row) => row.isActive).toList()
         : const <SalesUnitsVariantRead>[];
     final activeIds = source.activePersistedVariantIds;
@@ -323,7 +323,7 @@ abstract final class SalesUnitsSummaryCalculator {
 
     return SalesUnitsSummaryReport(
       productName: source.productName,
-      activeVariantCount: source.variantDetailsAvailable && source.variantsAvailable ? activeVariants.length : null,
+      activeVariantCount: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable ? activeVariants.length : null,
       barcodeTotalCount: canViewCatalog &&
               source.variantsAvailable &&
               source.barcodesAvailable &&
@@ -331,17 +331,17 @@ abstract final class SalesUnitsSummaryCalculator {
           ? activeIds.length
           : null,
       inactiveVariantsCount: inactiveCount,
-      colorCount: source.variantDetailsAvailable && source.variantsAvailable
+      colorCount: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable
           ? activeVariants
               .map((row) => row.productColorId ?? (row.productColorTempId == null ? null : row.productColorTempId))
               .whereType<Object>()
               .toSet()
               .length
           : null,
-      sizeCount: source.variantDetailsAvailable && source.variantsAvailable
+      sizeCount: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable
           ? activeVariants.map((row) => row.sizeId).whereType<int>().toSet().length
           : null,
-      unitLabels: source.variantDetailsAvailable && source.variantsAvailable
+      unitLabels: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable
           ? _unitLabels(activeVariants, source)
           : const [],
       priceListRows: priceListRows,
