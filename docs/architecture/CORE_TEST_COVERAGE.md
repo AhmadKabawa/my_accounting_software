@@ -261,7 +261,7 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 ## Print Foundation P1
 
 - test/core/platform/print/print_template_codec_test.dart: round-trip، JSON غير صالح، schema مجهول، خاصية مجهولة، تجاوز عدد العناصر، رفض HTML-like content، والتحقق من القوالب المدمجة عبر codec.
-- test/core/platform/print/print_composer_test.dart: الحقول المطلوبة/السعر/الباركود المفقود، باركود غير صالح، حدود النسخ والعدد، وخيارات الظهور المؤقتة.
+- test/core/platform/print/print_composer_test.dart: الحقول المطلوبة/السعر/الباركود المفقود، باركود غير صالح، حدود النسخ والعدد، وخيارات الظهور المؤقتة، وتجاهل الحقول المخفية، ووراثة visibility داخل الصفوف المتداخلة.
 - test/core/platform/print/printer_role_settings_test.dart: عزل إعدادات الأدوار، رفض البيانات التالفة، والتحقق من القيم.
 - test/core/platform/print/print_template_repository_test.dart: أولوية البعيد على الكاش، fallback عند فشل البعيد، تجاهل الكاش التالف، وحماية معرّفات القوالب المدمجة.
 - test/architecture/print_boundaries_test.dart: يمنع الميزات من استيراد تفاصيل template/ وstorage/ مباشرة؛ الاعتماد العام عبر print.dart.
