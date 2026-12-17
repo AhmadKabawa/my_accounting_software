@@ -138,6 +138,7 @@ class _PricingRulesManagementBodyState
                       productId: widget.productId,
                       applicableRuleIds: widget.applicableRuleIds,
                       assignments: widget.assignments,
+                      priceLists: widget.priceLists,
                     ),
                     cardBuilder: (context, rule) {
                       final assignment = assignmentById[rule.id];
