@@ -13,6 +13,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_panel_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
@@ -24,6 +25,9 @@ void openBarcodeControlPanel({
   SalesUnitsAction? action,
 }) {
   final variants = section.variants;
+  final visibleRowKeys =
+      scope.salesUnitsTableController?.visibleRowKeysFor(SalesUnitsTab.barcode) ??
+      const <String>{};
   scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
   var confirmClose = false;
   scope.desktopSidePanel.value = (context) => StatefulBuilder(
@@ -84,7 +88,9 @@ void openBarcodeControlPanel({
             label: [variant.colorName, variant.sizeName].nonNulls.join(' · '),
             color: variant.colorName,
             size: variant.sizeName,
-            isVisible: variant.isActive,
+            isVisible: visibleRowKeys.contains(
+              SavedSalesUnitsRowKey(variant.id).value,
+            ),
             isMissing: !section.hasActivePrimary(variant.id),
           ),
       ],
