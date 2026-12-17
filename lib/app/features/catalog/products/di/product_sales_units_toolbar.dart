@@ -144,7 +144,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
         ),
       ),
       Tooltip(
-        message: panelOpener == null
+        message: !canOpenPanel || panelOpener == null
             ? SalesUnitsKeys.controlUnavailable.tr(context: context)
             : primaryLabel,
         child: AppButton.raw(
