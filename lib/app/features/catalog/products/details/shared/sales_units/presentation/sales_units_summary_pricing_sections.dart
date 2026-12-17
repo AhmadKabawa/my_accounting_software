@@ -224,9 +224,19 @@ class _SalesUnitsPriceListLineState extends State<_SalesUnitsPriceListLine> {
   }
 
   Widget _groupLine(BuildContext context, SalesUnitsPriceGroup group) =>
-      AppText.raw(
-        '${widget.formatMoney(group.money, widget.row.priceList)} · ${group.variantCount} · ${group.labels.join('، ')}',
-        type: AppTextType.bodySmall,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppText.raw(
+            '${widget.formatMoney(group.money, widget.row.priceList)} · ${group.variantCount} · ${group.labels.join('، ')}',
+            type: AppTextType.bodySmall,
+          ),
+          if (group.moreCount > 0)
+            AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
+              namedArgs: {'count': group.moreCount.toString()},
+              context: context,
+            ), type: AppTextType.bodySmall),
+        ],
       );
 
   Widget _showMore(BuildContext context, int count) => Row(
