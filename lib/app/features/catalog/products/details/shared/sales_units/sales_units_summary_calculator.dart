@@ -446,21 +446,16 @@ abstract final class SalesUnitsSummaryCalculator {
       source.pricesByPriceList.containsKey(item.id)).firstOrNull;
     if (list == null) return const [];
 
-    final variantsById = {
-      for (final variant in variants)
-        if (variant.id != null) variant.id!: variant,
-    };
     final rowsById = <int, ProductVariantPricing>{};
     for (final row in source.pricesByPriceList[list.id] ?? const []) {
       if (row.isActive && activeIds.contains(row.variantId)) {
         rowsById.putIfAbsent(row.variantId, () => row);
       }
     }
-    final grouped = <int?, List<(ProductVariantPricing, SalesUnitsVariantRead)>>{};
-    for (final entry in rowsById.entries) {
-      final variant = variantsById[entry.key];
-      if (variant == null) continue;
-      grouped.putIfAbsent(variant.unitId, () => []).add((entry.value, variant));
+    final grouped = <int?, List<(ProductVariantPricing?, SalesUnitsVariantRead)>>{};
+    for (final variant in variants.where((item) => item.id != null && activeIds.contains(item.id))) {
+      final row = rowsById[variant.id];
+      grouped.putIfAbsent(variant.unitId, () => []).add((row, variant));
     }
     return [
       for (final entry in grouped.entries)
@@ -470,7 +465,7 @@ abstract final class SalesUnitsSummaryCalculator {
 
   static SalesUnitsQuantitySummary _quantityGroup(
     int? unitId,
-    List<(ProductVariantPricing, SalesUnitsVariantRead)> rows,
+    List<(ProductVariantPricing?, SalesUnitsVariantRead)> rows,
     SalesUnitsSummaryRead source,
   ) {
     var total = Decimal.zero;
@@ -480,6 +475,10 @@ abstract final class SalesUnitsSummaryCalculator {
     var outOfStock = 0;
     var complete = true;
     for (final (row, variant) in rows) {
+      if (row == null) {
+        complete = false;
+        continue;
+      }
       final quantity = Decimal.tryParse(row.quantityOnHand ?? '');
       if (quantity == null) {
         complete = false;
@@ -489,18 +488,7 @@ abstract final class SalesUnitsSummaryCalculator {
       if (quantity <= Decimal.zero) outOfStock++;
       if (minimum == null || quantity < minimum) {
         minimum = quantity;
-        minimumVariant = _labelForVariant(
-          ProductVariantPricing(
-            variantId: row.variantId,
-            sku: variant.sku,
-            colorName: variant.colorName,
-            sizeName: variant.sizeName,
-            isActive: row.isActive,
-            quantityOnHand: row.quantityOnHand,
-            hasFuturePrice: row.hasFuturePrice,
-            priceSource: row.priceSource,
-          ),
-        );
+        minimumVariant = _labelForVariant(row);
       }
       if (maximum == null || quantity > maximum) maximum = quantity;
     }
