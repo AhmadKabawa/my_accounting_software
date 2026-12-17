@@ -76,7 +76,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Alerts (0)'));
+    await tester.tap(find.text('Alerts (2)'));
     expect(opened, 1);
     expect(tester.takeException(), isNull);
   });
