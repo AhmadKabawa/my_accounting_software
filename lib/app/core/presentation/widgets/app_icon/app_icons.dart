@@ -115,7 +115,6 @@ abstract final class AppIcons {
   static const restore = AppIconData.material(Icons.toggle_on);
   static const upload = AppIconData.material(Icons.upload_outlined);
   static const image = AppIconData.material(Icons.image_outlined);
-  static const print = AppIconData.material(Icons.print_outlined);
 
   /// Placeholder until a brand SVG asset (`AppIconData.svg(...)`) is added.
   static const google = AppIconData.material(Icons.account_circle_outlined);
