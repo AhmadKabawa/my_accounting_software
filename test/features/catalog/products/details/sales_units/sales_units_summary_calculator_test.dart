@@ -301,6 +301,31 @@ void main() {
       expect(report.priceAlertCount, 1);
     });
 
+    test('calculates margin only from the selected price list', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(1, isDefault: true), _list(2)],
+        selectedListId: 2,
+        costCurrencyId: 1,
+        rows: {
+          1: [
+            _row(1, price: '5', margin: '-10'),
+            _row(2, price: '5', margin: '-20'),
+          ],
+          2: [
+            _row(1, price: '8', margin: '20'),
+            _row(2, price: '9', margin: '30'),
+          ],
+        },
+      );
+
+      expect(report.marginPriceListName, 'List 2');
+      expect(report.marginAvailable, isTrue);
+      expect(report.marginMinimum, Decimal.parse('20'));
+      expect(report.marginMaximum, Decimal.parse('30'));
+      expect(report.marginMissingCount, 0);
+    });
+
     test('hides cost and margin values when base currency metadata is unavailable', () {
       final report = _calculate(
         ids: const {1},
