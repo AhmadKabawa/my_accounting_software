@@ -287,9 +287,7 @@ void main() {
         source: SalesUnitsSummaryRead(
           priceLists: lists,
           pricesByPriceList: pricesByList,
-          activePersistedVariantIds: {1},
           inactiveVariantsCount: 1,
-          barcodeEntries: const [],
           activePersistedVariantIds: const {1, 2, 3},
           barcodeEntries: const [
             SalesUnitsBarcodeRead(variantId: 2, barcode: 'B2', barcodeType: 'EAN13', isPrimary: true, isActive: true),
