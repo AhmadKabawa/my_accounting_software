@@ -248,7 +248,8 @@ abstract final class SalesUnitsSummaryCalculator {
             source.variantsAvailable &&
             source.pricingAvailable &&
             source.priceLists.isNotEmpty &&
-            source.priceListLoadFailures.isEmpty
+            source.priceListLoadFailures.isEmpty &&
+            completePricingRows
         ? _uniqueVariantCount(
             canonicalRows.where(SalesUnitsPriceFilters.isBelowCost),
           )
