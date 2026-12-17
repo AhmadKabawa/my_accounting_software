@@ -38,6 +38,12 @@ void main() {
     );
 
     expect(find.text('variants content'), findsOneWidget);
+    expect(find.text('Sales units'), findsOneWidget);
+    expect(find.text('Saved immediately'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Sales units')).dy,
+      lessThan(tester.getTopLeft(find.text('variants content')).dy),
+    );
     expect(find.text('default preview'), findsNothing);
     final before = tester.getRect(find.text('variants content'));
 
@@ -139,7 +145,7 @@ void main() {
       for (var index = 0; index < tabs.length; index++) {
         tableController.restoreVerticalOffsetFor(
           tabs[index],
-          (index + 1) * 24.0,
+          24.0,
         );
       }
 
@@ -184,7 +190,7 @@ void main() {
         expect(state.showFilters, isTrue);
         expect(
           tableController.verticalOffsetFor(tabs[index]),
-          (index + 1) * 24.0,
+          24.0,
         );
         expect(find.text('shared bulk panel'), findsOneWidget);
         expect(find.text('tab ${tabs[index].name}'), findsOneWidget);
