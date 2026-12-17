@@ -44,7 +44,7 @@ abstract final class PrintTemplateCodec {
       final margins = _map(root['margins']);
       _keys(margins, {'topMm','rightMm','bottomMm','leftMm'});
       final template = PrintTemplate(
-        id: _string(root['id'], 128),
+        id: _string(root['id'], PrintTemplateLimits.maxIdLength),
         name: _string(root['name'], PrintTemplateLimits.maxNameLength),
         kind: PrintTemplateKind.values.byName(_string(root['kind'], 32)),
         printerRole: PrinterRole.values.byName(_string(root['printerRole'], 32)),
@@ -96,7 +96,7 @@ abstract final class PrintTemplateCodec {
         _keys(m, {'type','fieldId','caption','fontSizePt','bold','alignment','priority','visible'}, required: {'type','fieldId','fontSizePt','bold','alignment','priority','visible'});
         final caption = m['caption'];
         if (caption != null && caption is! String) throw const FormatException();
-        return PrintTextFieldElement(fieldId:_string(m['fieldId'],128), caption:caption as String?, fontSizePt:_int(m['fontSizePt']), bold:_bool(m['bold']), alignment:PrintTextAlignment.values.byName(_string(m['alignment'],16)), priority:_int(m['priority']), visible:_bool(m['visible']));
+        return PrintTextFieldElement(fieldId:_string(m['fieldId'],PrintTemplateLimits.maxFieldIdLength), caption:caption as String?, fontSizePt:_int(m['fontSizePt']), bold:_bool(m['bold']), alignment:PrintTextAlignment.values.byName(_string(m['alignment'],16)), priority:_int(m['priority']), visible:_bool(m['visible']));
       case 'static':
         _keys(m, {'type','text','fontSizePt','bold','alignment'});
         return PrintStaticTextElement(_string(m['text'],PrintTemplateLimits.maxTextLength),fontSizePt:_int(m['fontSizePt']),bold:_bool(m['bold']),alignment:PrintTextAlignment.values.byName(_string(m['alignment'],16)));
@@ -123,11 +123,11 @@ abstract final class PrintTemplateCodec {
   static void _validateElement(PrintTemplateElement e, {int depth = 0}) {
     if (depth > PrintTemplateLimits.maxElements) throw const FormatException();
     if (e is PrintTextFieldElement) {
-      if (e.fieldId.isEmpty || e.fontSizePt < 1 || e.fontSizePt > 200 || e.priority < 0 || (e.caption?.length ?? 0) > PrintTemplateLimits.maxTextLength) throw const FormatException();
+      if (e.fieldId.isEmpty || e.fontSizePt < PrintTemplateLimits.minFontSizePt || e.fontSizePt > PrintTemplateLimits.maxFontSizePt || e.priority < 0 || (e.caption?.length ?? 0) > PrintTemplateLimits.maxTextLength) throw const FormatException();
       final caption = e.caption;
       if (caption != null && _unsafe(caption)) throw const _UnsafeTemplate();
     } else if (e is PrintStaticTextElement) {
-      if (e.text.length > PrintTemplateLimits.maxTextLength || e.fontSizePt < 1 || e.fontSizePt > 200) throw const FormatException();
+      if (e.text.length > PrintTemplateLimits.maxTextLength || e.fontSizePt < PrintTemplateLimits.minFontSizePt || e.fontSizePt > PrintTemplateLimits.maxFontSizePt) throw const FormatException();
       if (_unsafe(e.text)) throw const _UnsafeTemplate();
     } else if (e is PrintBarcodeElement) {
       if (e.fieldId.isEmpty || !e.heightMm.isFinite || e.heightMm <= 0 || e.heightMm > PrintTemplateLimits.maxDimensionMm) throw const FormatException();

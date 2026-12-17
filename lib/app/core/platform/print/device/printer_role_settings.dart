@@ -8,12 +8,15 @@ import 'printer_role.dart';
 enum PrinterSendMethod { systemDialog, serial }
 
 final class PrinterRoleSettings {
+  static const int defaultBaudRate = 9600;
+  static const int defaultDpi = 203;
+  static const int defaultPrintableWidthDots = 480;
   const PrinterRoleSettings({
     required this.method,
     this.portName,
-    this.baudRate = 9600,
+    this.baudRate = defaultBaudRate,
     this.printableWidthDots,
-    this.dpi = 203,
+    this.dpi = defaultDpi,
     this.cutAfterPrint = false,
     this.calibrationOffsetXMm = 0,
     this.calibrationOffsetYMm = 0,

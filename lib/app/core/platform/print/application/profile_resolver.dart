@@ -36,7 +36,7 @@ final class PrinterProfileResolver {
           language: PrinterLanguage.escPos,
           transport: PrinterTransportKind.serial,
           media: media,
-          printableWidthDots: saved.printableWidthDots ?? 480,
+          printableWidthDots: saved.printableWidthDots ?? PrinterRoleSettings.defaultPrintableWidthDots,
           cutAfterEachLabel: saved.cutAfterPrint,
         );
       }
