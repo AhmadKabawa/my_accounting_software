@@ -143,8 +143,7 @@ void main() {
         }
       }
     }
-    tester.view.resetPhysicalSize();
-    tester.view.resetDevicePixelRatio();
+    tester.view.reset();
   });
 }
 
