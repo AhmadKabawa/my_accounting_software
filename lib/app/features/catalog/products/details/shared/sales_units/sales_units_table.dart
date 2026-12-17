@@ -74,12 +74,14 @@ class SalesUnitsTable<T> extends StatelessWidget {
 
 
   void _enterSelectionWithRow(T row) {
+    final rowKey = rowKeyFor(row).value;
+    final next = Set<Object>.from(controller.selectedRowKeys);
     if (controller.viewController.state.selectionMode) {
-      _toggleRowSelection(row);
-      return;
+      if (!next.add(rowKey)) next.remove(rowKey);
+    } else {
+      controller.viewController.toggleSelectionMode();
+      next.add(rowKey);
     }
-    controller.viewController.toggleSelectionMode();
-    final next = Set<Object>.from(controller.selectedRowKeys)..add(rowKeyFor(row).value);
     controller.updateSelection(next);
     onSelectionChanged?.call(next);
   }
