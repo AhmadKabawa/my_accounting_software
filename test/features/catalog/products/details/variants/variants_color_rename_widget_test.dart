@@ -126,7 +126,7 @@ void main() {
     final rowKey = fixture.cubit.state.rows.single.key;
     await pumpRowCard(tester, fixture);
     await renameThroughRowEditor(tester, 'Blue', confirm: true);
-    expect(find.text(ColorsKeys.nameDuplicate.ar), findsOneWidget);
+    expect(find.text(ProductColorsKeys.nameDuplicate.ar), findsOneWidget);
     expect(fixture.cubit.state.colors.single.name, 'Red');
     expect(fixture.viewController.state.selectedRowKeys, contains(rowKey));
     expect(tester.takeException(), isNull);
@@ -391,7 +391,7 @@ class _ColorManager implements ProductSection, ProductDetailsColorManager {
   @override
   AppKey? renameColor(String colorKey, String newName, {String? newSwatch}) {
     lastName = newName;
-    return rejectDuplicate ? ColorsKeys.nameDuplicate : null;
+    return rejectDuplicate ? ProductColorsKeys.nameDuplicate : null;
   }
 }
 
