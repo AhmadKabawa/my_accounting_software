@@ -38,7 +38,7 @@ void main() {
 
     expect(find.byType(SharedCatalogMultiSelectPicker<int>), findsOneWidget);
     await tester.tap(find.descendant(
-      of: find.byType(CatalogEntityPickerField<int>),
+      of: find.byType(SharedCatalogMultiSelectPicker<int>),
       matching: find.byType(InkWell),
     ).first);
     await tester.pumpAndSettle();
