@@ -268,6 +268,9 @@ abstract final class SalesUnitsSummaryCalculator {
     final inactiveCount = canViewCatalog && source.variantsAvailable
         ? source.inactiveVariantsCount
         : null;
+    final hasUnpersistedActiveVariant = activeVariants.any(
+      (variant) => variant.isActive && variant.id == null,
+    );
     final hasUnknownQuantityUnit = activeVariants.any(
       (variant) => variant.id != null &&
           activeIds.contains(variant.id) &&
@@ -275,7 +278,8 @@ abstract final class SalesUnitsSummaryCalculator {
     );
     final quantitiesAvailable = canViewCatalog &&
         source.quantitiesAvailable &&
-        !hasUnknownQuantityUnit;
+        !hasUnknownQuantityUnit &&
+        !hasUnpersistedActiveVariant;
     final quantitySummaries = quantitiesAvailable
         ? _summarizeQuantities(source, activeVariants, activeIds)
         : const <SalesUnitsQuantitySummary>[];
@@ -283,14 +287,19 @@ abstract final class SalesUnitsSummaryCalculator {
     final selectedList = source.priceLists
         .where((list) => list.id == source.selectedPriceListId)
         .firstOrNull;
+    final selectedListFailed = source.selectedPriceListId != null &&
+        source.priceListLoadFailures.contains(source.selectedPriceListId);
+    final selectedRulesAvailable = source.rulesAvailable && !selectedListFailed;
+    final selectedAlertsAvailable = source.selectedPriceListId == null ||
+        (source.alertsAvailable && !selectedListFailed);
     final winningRule = source.applicableRules
         .where((rule) => rule.isWinning)
         .firstOrNull;
     final rules = canViewPricing && selectedList != null
         ? SalesUnitsRuleSummary(
             priceListName: selectedList.name,
-            available: source.rulesAvailable,
-            rule: source.rulesAvailable ? winningRule : null,
+            available: selectedRulesAvailable,
+            rule: selectedRulesAvailable ? winningRule : null,
             appliedVariantCount: winningRule == null
                 ? 0
                 : _uniqueVariantCount(
@@ -304,7 +313,12 @@ abstract final class SalesUnitsSummaryCalculator {
     return SalesUnitsSummaryReport(
       productName: source.productName,
       activeVariantCount: source.variantDetailsAvailable && source.variantsAvailable ? activeVariants.length : null,
-      barcodeTotalCount: canViewCatalog && source.variantsAvailable && source.barcodesAvailable ? activeIds.length : null,
+      barcodeTotalCount: canViewCatalog &&
+              source.variantsAvailable &&
+              source.barcodesAvailable &&
+              (activeIds.isNotEmpty || activeVariants.isEmpty)
+          ? activeIds.length
+          : null,
       inactiveVariantsCount: inactiveCount,
       colorCount: source.variantDetailsAvailable && source.variantsAvailable
           ? activeVariants
@@ -345,14 +359,14 @@ abstract final class SalesUnitsSummaryCalculator {
       quantitySummaries: quantitySummaries,
       quantitiesAvailable: quantitiesAvailable,
       rules: rules,
-      priceAlertCount: canViewPricing && source.alertsAvailable
+      priceAlertCount: canViewPricing && selectedAlertsAvailable && source.selectedPriceListId != null
           ? source.priceAlerts
               .where((alert) => alert.priceListId == source.selectedPriceListId)
               .map((alert) => alert.variantId)
               .toSet()
               .length
           : null,
-      priceAlertsAvailable: source.alertsAvailable,
+      priceAlertsAvailable: selectedAlertsAvailable,
       costsAvailable: costRowsAvailable,
     );
   }
