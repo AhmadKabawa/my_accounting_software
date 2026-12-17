@@ -428,22 +428,19 @@ abstract final class SalesUnitsSummaryCalculator {
           row.effectivePrice!.trim().isNotEmpty;
     }).toList(growable: false);
 
-    final groupsByKey = <String, List<ProductVariantPricing>>{};
-    final moneyByKey = <String, Money>{};
+    final groupsByMoney = <Money, List<ProductVariantPricing>>{};
     final sources = <String, int>{};
     for (final row in valuedRows) {
       final amount = Decimal.tryParse(row.effectivePrice!);
       if (amount == null) continue;
       final currencyId = row.effectiveCurrencyId ?? list.currencyId;
       final money = Money(amount, currencyId);
-      final key = '${currencyId}:${amount.toString()}';
-      groupsByKey.putIfAbsent(key, () => []).add(row);
-      moneyByKey[key] = money;
+      groupsByMoney.putIfAbsent(money, () => []).add(row);
       final sourceKey = row.priceSource.toUpperCase();
       sources[sourceKey] = (sources[sourceKey] ?? 0) + 1;
     }
 
-    final entries = groupsByKey.entries.toList()
+    final entries = groupsByMoney.entries.toList()
       ..sort((a, b) {
         final count = b.value.length.compareTo(a.value.length);
         if (count != 0) return count;
@@ -452,7 +449,7 @@ abstract final class SalesUnitsSummaryCalculator {
     final groups = [
       for (final entry in entries)
         SalesUnitsPriceGroup(
-          money: moneyByKey[entry.key]!,
+          money: entry.key,
           variantCount: entry.value.length,
           labels: _labelsForGroup(entry.value),
           moreCount: entry.value.length > 3 ? entry.value.length - 3 : 0,
@@ -492,22 +489,20 @@ abstract final class SalesUnitsSummaryCalculator {
     String? Function(ProductVariantPricing) amountOf,
     int currencyId,
   ) {
-    final grouped = <String, List<ProductVariantPricing>>{};
-    final moneyByKey = <String, Money>{};
+    final grouped = <Money, List<ProductVariantPricing>>{};
     for (final row in rows) {
       final raw = amountOf(row);
       final amount = raw == null ? null : Decimal.tryParse(raw);
       if (amount == null) continue;
-      final key = amount.toString();
-      grouped.putIfAbsent(key, () => []).add(row);
-      moneyByKey[key] = Money(amount, currencyId);
+      final money = Money(amount, currencyId);
+      grouped.putIfAbsent(money, () => []).add(row);
     }
     final entries = grouped.entries.toList()
       ..sort((a, b) => b.value.length.compareTo(a.value.length));
     return [
       for (final entry in entries)
         SalesUnitsPriceGroup(
-          money: moneyByKey[entry.key]!,
+          money: entry.key,
           variantCount: entry.value.length,
           labels: _labelsForGroup(entry.value),
           moreCount: entry.value.length > 3 ? entry.value.length - 3 : 0,
@@ -518,22 +513,19 @@ abstract final class SalesUnitsSummaryCalculator {
   static List<SalesUnitsDecimalGroup> _marginGroups(
     List<ProductVariantPricing> rows,
   ) {
-    final grouped = <String, List<ProductVariantPricing>>{};
-    final values = <String, Decimal>{};
+    final grouped = <Decimal, List<ProductVariantPricing>>{};
     for (final row in rows) {
       final raw = row.profitMargin;
       final value = raw == null ? null : Decimal.tryParse(raw);
       if (value == null) continue;
-      final key = value.toString();
-      grouped.putIfAbsent(key, () => []).add(row);
-      values[key] = value;
+      grouped.putIfAbsent(value, () => []).add(row);
     }
     final entries = grouped.entries.toList()
       ..sort((a, b) => b.value.length.compareTo(a.value.length));
     return [
       for (final entry in entries)
         SalesUnitsDecimalGroup(
-          value: values[entry.key]!,
+          value: entry.key,
           variantCount: entry.value.length,
           labels: _labelsForGroup(entry.value),
         ),
