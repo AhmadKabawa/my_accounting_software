@@ -203,9 +203,9 @@ class SalesUnitsTable<T> extends StatelessWidget {
                       onSelectionChanged?.call(ids);
                     }
                   : null,
-              // Let AppDataTable own row selection while selection mode is
-              // active. Outside selection mode, the same row tap opens details.
-              onRowTap: selecting ? _toggleRowSelection : onRowTap,
+              // Leave row taps to AppDataTable's built-in selection handler
+              // while selecting; outside selection mode, taps open the side panel.
+              onRowTap: selecting ? null : onRowTap,
               onRowLongPress:
                   selectionEnabled ? _enterSelectionWithRow : null,
               onRowDoubleTap:
