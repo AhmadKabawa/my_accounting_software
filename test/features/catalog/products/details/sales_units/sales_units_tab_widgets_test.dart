@@ -265,14 +265,12 @@ void main() {
     const row = SalesUnitsTableRow<Object>(
       key: SavedSalesUnitsRowKey(9),
       data: Object(),
+      isActive: true,
       identityLabel: 'SKU-TAP',
       sku: 'SKU-TAP',
     );
     final columnSet = SalesUnitsColumnSet<SalesUnitsTableRow<Object>>(
-      identityColumn: salesUnitsIdentityColumn<SalesUnitsTableRow<Object>>(
-        titleKey: SalesUnitsKeys.identityColumn,
-        cellBuilder: (context, value) => AppText.raw('SKU-TAP'),
-      ),
+      identityColumn: salesUnitsIdentityColumn<Object>(),
       columns: [
         SalesUnitsColumn<SalesUnitsTableRow<Object>>(
           id: 'quantity',

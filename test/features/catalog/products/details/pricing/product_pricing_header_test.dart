@@ -38,7 +38,7 @@ void main() {
 
     expect(find.byType(CatalogEntityPickerField<int>), findsOneWidget);
     await tester.tap(find.descendant(
-      of: find.byType(AppEntityPicker<int>),
+      of: find.byType(CatalogEntityPickerField<int>),
       matching: find.byType(InkWell),
     ).first);
     await tester.pumpAndSettle();

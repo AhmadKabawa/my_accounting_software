@@ -37,7 +37,7 @@ class ProductPricingHeader extends StatelessWidget {
                 ),
           child: InkWell(
             onTap: onOpenAlerts,
-            borderRadius: AppRadius.md.of(context),
+            borderRadius: BorderRadius.circular(AppRadius.md.of(context)),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: AppBadge(
