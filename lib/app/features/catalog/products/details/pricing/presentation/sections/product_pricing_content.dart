@@ -48,7 +48,6 @@ class ProductPricingContent extends StatefulWidget {
 class _ProductPricingContentState extends State<ProductPricingContent> {
   @override
   void dispose() {
-    widget.scope.setSalesUnitsPrimaryAction(SalesUnitsTab.price, null);
     widget.scope.salesUnitsPanelOpeners.remove(SalesUnitsTab.price);
     widget.scope.salesUnitsAlertsOpeners.remove(SalesUnitsTab.price);
     super.dispose();
