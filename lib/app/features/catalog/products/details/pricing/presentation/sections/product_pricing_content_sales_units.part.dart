@@ -50,7 +50,8 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
               sizeNamesById: sizeNamesById,
               priceAlertVariantIds: {
                 for (final alert in state.priceAlerts)
-                  if (alert.priceListId == state.selectedPriceList?.id)
+                  if (requestedPriceListIds.isEmpty ||
+                      requestedPriceListIds.contains(alert.priceListId))
                     alert.variantId,
               },
             ),
