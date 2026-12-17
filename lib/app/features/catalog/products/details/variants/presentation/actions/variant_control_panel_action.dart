@@ -102,6 +102,11 @@ void openVariantsControlPanel({
       ],
       tasks: [
         SalesUnitsPanelTask(
+          action: SalesUnitsAction.addVariant,
+          labelKey: SalesUnitsKeys.addNewVariant,
+          body: (_) => _AddVariantBody(cubit: cubit),
+        ),
+        SalesUnitsPanelTask(
           action: SalesUnitsAction.color,
           labelKey: SalesUnitsKeys.bulkSetColor,
           body: (plan) => _VariantChoiceBody<String>(
@@ -168,11 +173,6 @@ void openVariantsControlPanel({
           ),
         ),
         buildVariantLabelsTask(scope),
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.addVariant,
-          labelKey: SalesUnitsKeys.addNewVariant,
-          body: (_) => _AddVariantBody(cubit: cubit),
-        ),
               ],
             ),
       );
