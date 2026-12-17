@@ -11,5 +11,5 @@ enum PrintTemplateKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'printTemplate.$name';
+  String get key => 'print.template.$name';
 }
