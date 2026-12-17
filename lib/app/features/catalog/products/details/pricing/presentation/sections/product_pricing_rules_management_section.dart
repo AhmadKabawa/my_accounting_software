@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/navigation/product_pri
 import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
