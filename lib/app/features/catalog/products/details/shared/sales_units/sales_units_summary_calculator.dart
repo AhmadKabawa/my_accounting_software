@@ -428,21 +428,21 @@ abstract final class SalesUnitsSummaryCalculator {
       for (final row in source.pricesByPriceList[list.id] ?? const []) {
         if (row.isActive && activeIds.contains(row.variantId)) {
           final existing = byId[row.variantId];
-        if (existing == null) {
-          byId[row.variantId] = row;
-        } else {
-          byId[row.variantId] = existing.copyWith(
-            averageCost: _validAmount(existing.averageCost)
-                ? existing.averageCost
-                : row.averageCost,
-            lastPurchaseCost: _validAmount(existing.lastPurchaseCost)
-                ? existing.lastPurchaseCost
-                : row.lastPurchaseCost,
-            profitMargin: _validAmount(existing.profitMargin)
-                ? existing.profitMargin
-                : row.profitMargin,
-          );
-        }
+          if (existing == null) {
+            byId[row.variantId] = row;
+          } else {
+            byId[row.variantId] = existing.copyWith(
+              averageCost: _validAmount(existing.averageCost)
+                  ? existing.averageCost
+                  : row.averageCost,
+              lastPurchaseCost: _validAmount(existing.lastPurchaseCost)
+                  ? existing.lastPurchaseCost
+                  : row.lastPurchaseCost,
+              profitMargin: _validAmount(existing.profitMargin)
+                  ? existing.profitMargin
+                  : row.profitMargin,
+            );
+          }
         }
       }
     }
@@ -695,8 +695,10 @@ abstract final class SalesUnitsSummaryCalculator {
       final row = rowsById[variant.id];
       grouped.putIfAbsent(variant.unitId, () => []).add((row, variant));
     }
+    final entries = grouped.entries.toList()
+      ..sort((a, b) => _unitLabel(a.key ?? -1, source).compareTo(_unitLabel(b.key ?? -1, source)));
     return [
-      for (final entry in grouped.entries)
+      for (final entry in entries)
         _quantityGroup(entry.key, entry.value, source),
     ];
   }
@@ -755,7 +757,11 @@ abstract final class SalesUnitsSummaryCalculator {
     List<SalesUnitsVariantRead> variants,
     SalesUnitsSummaryRead source,
   ) {
-    final ids = variants.map((row) => row.unitId).whereType<int>().toSet();
+    final ids = variants
+        .map((row) => row.unitId)
+        .whereType<int>()
+        .where((id) => source.units.any((unit) => unit.id == id))
+        .toSet();
     final labels = ids.map((id) => _unitLabel(id, source)).toList()..sort();
     return labels;
   }
