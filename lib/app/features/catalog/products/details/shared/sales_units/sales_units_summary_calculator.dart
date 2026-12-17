@@ -390,7 +390,7 @@ abstract final class SalesUnitsSummaryCalculator {
       averageCostGroups: averageCostGroups,
       lastPurchaseCostGroups: lastPurchaseCostGroups,
       marginGroups: marginGroups,
-      marginPriceListName: marginAvailable ? marginPriceList?.name : null,
+      marginPriceListName: marginAvailable ? marginPriceList.name : null,
       marginAvailable: marginAvailable,
       marginMinimum: marginAvailable && marginValues.isNotEmpty
           ? marginValues.reduce((a, b) => a < b ? a : b)
