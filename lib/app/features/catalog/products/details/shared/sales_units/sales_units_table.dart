@@ -93,7 +93,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
                     columns: _columns,
                     rows: const [],
                     rowId: (row) => rowKeyFor(row).value,
-                    showSelection: selecting,
+                    showSelection: true,
                     selectionEnabled: selecting,
                     onSelectionChanged: selecting
                         ? (ids) {

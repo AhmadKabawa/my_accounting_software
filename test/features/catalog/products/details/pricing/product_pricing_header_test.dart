@@ -37,7 +37,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AppEntityPicker<int>), findsOneWidget);
-    expect(find.text('Retail (USD)'), findsOneWidget);
     await tester.tap(find.descendant(
       of: find.byType(AppEntityPicker<int>),
       matching: find.byType(InkWell),

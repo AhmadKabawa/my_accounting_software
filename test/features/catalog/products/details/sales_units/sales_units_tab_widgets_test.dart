@@ -130,6 +130,67 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('phone long press enters shared selection and selects the row', (tester) async {
+    setScreenSize(tester, const Size(390, 844));
+    final controller = SalesUnitsViewController();
+    final tableController = SalesUnitsTableController(viewController: controller);
+    addTearDown(tableController.dispose);
+    addTearDown(controller.dispose);
+    const variant = ProductVariantPricing(
+      variantId: 7, sku: 'SKU-LONG', colorName: 'Blue', sizeName: 'Large',
+      isActive: true, hasFuturePrice: false, priceSource: 'NONE', quantityOnHand: '5',
+    );
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Scaffold(
+        body: ProductQuantitySalesUnitsTab(
+          controller: controller,
+          tableController: tableController,
+          state: const ProductPricingState(variants: [variant]),
+          canViewInventory: true,
+          onRetry: () {},
+        ),
+      ),
+    ));
+    await tester.longPress(find.text('SKU-LONG'));
+    await tester.pumpAndSettle();
+    expect(controller.state.selectionMode, isTrue);
+    expect(controller.state.selectedRowKeys, contains('id:7'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('desktop double tap enters shared selection and selects the row', (tester) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final controller = SalesUnitsViewController();
+    final tableController = SalesUnitsTableController(viewController: controller);
+    addTearDown(tableController.dispose);
+    addTearDown(controller.dispose);
+    const variant = ProductVariantPricing(
+      variantId: 8, sku: 'SKU-DOUBLE', colorName: 'Black', sizeName: 'Medium',
+      isActive: true, hasFuturePrice: false, priceSource: 'NONE', quantityOnHand: '2',
+    );
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Scaffold(
+        body: ProductQuantitySalesUnitsTab(
+          controller: controller,
+          tableController: tableController,
+          state: const ProductPricingState(variants: [variant]),
+          canViewInventory: true,
+          onRetry: () {},
+        ),
+      ),
+    ));
+    await tester.tap(find.text('SKU-DOUBLE'));
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.text('SKU-DOUBLE'));
+    await tester.pumpAndSettle();
+    expect(controller.state.selectionMode, isTrue);
+    expect(controller.state.selectedRowKeys, contains('id:8'));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('quantity tab is read-only and displays available stock', (
     tester,
   ) async {
