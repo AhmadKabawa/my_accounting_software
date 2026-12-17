@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/pricing_rule_table_helpers.dart';
 
@@ -19,7 +20,8 @@ List<DataTableColumn<PricingRule>> buildPricingRuleTableColumns({
     priority: DataTableColumnPriority.primary,
     flex: 2,
     cellBuilder: (context, rule) {
-      final assignment = assignments.where((item) => item.ruleId == rule.id).firstOrNull;
+      final matchingAssignments = assignments.where((item) => item.ruleId == rule.id);
+      final assignment = matchingAssignments.isEmpty ? null : matchingAssignments.first;
       return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: context.ui.spacing.xs,
