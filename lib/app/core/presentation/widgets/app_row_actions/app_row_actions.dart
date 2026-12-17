@@ -34,10 +34,8 @@ class AppRowAction {
 
 /// Row/card actions as icon buttons (never text buttons).
 ///
-/// At most [maxVisible] actions are shown inline as icon buttons with
-/// tooltips: the first [maxVisible] of [primary]. Any further [primary]
-/// actions join [overflow] in the "more" menu (icon + label), so a row never
-/// shows more than two icons plus the menu.
+/// No actions reserve an empty track in the table. One action is shown as a
+/// single icon button; two or more actions collapse into the overflow menu.
 class AppRowActions extends StatelessWidget {
   const AppRowActions({
     super.key,
