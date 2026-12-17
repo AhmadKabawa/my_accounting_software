@@ -78,7 +78,7 @@ class _PricingRulesManagementBodyState
                   ),
                   if (widget.canManage) ...[
                     SizedBox(height: gap),
-                    AppEntityPicker<int>(
+                    CatalogEntityPickerField<int>(
                       options: [
                         for (final rule in linkable)
                           AppEntityOption<int>(
@@ -91,7 +91,6 @@ class _PricingRulesManagementBodyState
                           ? const []
                           : [_selectedRuleId!],
                       label: PricingRulesKeys.searchRules.tr(context: context),
-                      selectionMode: AppEntitySelectionMode.single,
                       clearable: false,
                       onChanged: (values) => setState(
                         () => _selectedRuleId = values.firstOrNull,
@@ -138,6 +137,7 @@ class _PricingRulesManagementBodyState
                     columns: buildPricingRuleTableColumns(
                       productId: widget.productId,
                       applicableRuleIds: widget.applicableRuleIds,
+                      assignments: widget.assignments,
                     ),
                     cardBuilder: (context, rule) {
                       final assignment = assignmentById[rule.id];
