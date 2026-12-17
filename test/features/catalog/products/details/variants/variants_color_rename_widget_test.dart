@@ -27,6 +27,12 @@ import 'package:accounting_software/app/features/catalog/products/details/colors
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import '../../../../../helpers/localized_app.dart';
 
+Future<void> _pumpUi(WidgetTester tester) async {
+  // Advance transitions without waiting for persistent text-cursor tickers.
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
 void main() {
   setUpAll(() => useTranslations(const Locale('ar')));
 
@@ -49,7 +55,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
   }
 
   Future<void> renameThroughRowEditor(
@@ -62,12 +68,12 @@ void main() {
       matching: find.byType(AppTextField),
     );
     await tester.enterText(field, name);
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     final confirmButton =
         find.text(ProductVariantsKeys.renameColorConfirmAction.ar);
     if (confirmButton.evaluate().isNotEmpty && confirm) {
       await tester.tap(confirmButton);
-      await tester.pumpAndSettle();
+      await _pumpUi(tester);
     }
   }
 
@@ -220,7 +226,7 @@ void main() {
       await tester.runAsync(fixture.close);
     });
     await tester.pumpWidget(fixture.app());
-    await tester.pumpAndSettle();
+    await _pumpUi(tester);
     expect(find.text(ProductVariantsKeys.bulkRenameColor.ar), findsNothing);
     expect(tester.takeException(), isNull);
   });
