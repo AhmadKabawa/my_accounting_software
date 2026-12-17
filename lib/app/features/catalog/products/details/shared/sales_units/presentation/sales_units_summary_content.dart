@@ -20,6 +20,9 @@ class SalesUnitsSummaryContent extends StatelessWidget {
     required this.canViewCosts,
     required this.pricingAvailable,
     required this.onOpenPriceList,
+    required this.onOpenMissingPrice,
+    required this.onOpenNoRate,
+    required this.onOpenBelowCost,
     required this.onOpenMissingBarcode,
     required this.onOpenMissingCost,
     required this.onOpenInactive,
@@ -30,6 +33,9 @@ class SalesUnitsSummaryContent extends StatelessWidget {
   final bool canViewCosts;
   final bool pricingAvailable;
   final ValueChanged<PriceListSummaryRow> onOpenPriceList;
+  final ValueChanged<PriceListSummaryRow> onOpenMissingPrice;
+  final ValueChanged<PriceListSummaryRow> onOpenNoRate;
+  final ValueChanged<PriceListSummaryRow> onOpenBelowCost;
   final VoidCallback onOpenMissingBarcode;
   final VoidCallback onOpenMissingCost;
   final VoidCallback onOpenInactive;
@@ -140,7 +146,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
           context,
           SalesUnitsKeys.summaryNoPrice,
           row.missingCount,
-          () => onOpenPriceList(row),
+          () => onOpenMissingPrice(row),
           detail: row.priceList.name,
         ));
       }
@@ -149,7 +155,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
           context,
           SalesUnitsKeys.summaryNoRateForList,
           row.noRateCount,
-          () => onOpenPriceList(row),
+          () => onOpenNoRate(row),
           detail: row.priceList.name,
         ));
       }
@@ -158,7 +164,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
           context,
           SalesUnitsKeys.summaryBelowCost,
           row.belowCostCount,
-          () => onOpenPriceList(row),
+          () => onOpenBelowCost(row),
           detail: row.priceList.name,
         ));
       }
