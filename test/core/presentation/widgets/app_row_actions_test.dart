@@ -11,6 +11,17 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
+  testWidgets('no row actions render an empty slot', (tester) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(body: AppRowActions()),
+      ),
+    );
+    expect(find.byType(AppIconButton), findsNothing);
+    expect(find.byTooltip('More actions'), findsNothing);
+    expect(find.byType(SizedBox), findsWidgets);
+  });
+
   testWidgets('one row action is a single icon button', (tester) async {
     var edited = 0;
     await tester.pumpWidget(
