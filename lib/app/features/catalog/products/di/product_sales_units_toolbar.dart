@@ -22,7 +22,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_control_panel.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_variant_panel.dart';
 
 class ProductSalesUnitsToolbar extends StatefulWidget {
   const ProductSalesUnitsToolbar({super.key, required this.scope});
