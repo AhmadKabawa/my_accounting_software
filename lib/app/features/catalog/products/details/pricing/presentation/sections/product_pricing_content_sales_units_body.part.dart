@@ -17,8 +17,6 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             .length ??
         0;
     final gap = SizedBox(height: context.ui.spacing.md);
-    final rulesUnavailable =
-        state.rulePricingUnavailable || state.applicableRulesUnavailable;
     final cubit = context.read<ProductPricingCubit>();
     final controller = widget.scope.salesUnitsViewController;
     final selectionMode = controller?.state.selectionMode ?? false;
