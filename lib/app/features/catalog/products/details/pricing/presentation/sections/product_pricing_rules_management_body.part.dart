@@ -172,7 +172,7 @@ class _PricingRulesManagementBodyState
                               if (assignment != null &&
                                   assignment.matchedVia.isEmpty)
                                 const AppBadge(
-                                  label: PricingRulesKeys.general,
+                                  label: PricingRulesKeys.generalRule,
                                   tone: AppBadgeTone.info,
                                   size: AppBadgeSize.small,
                                 ),
@@ -182,12 +182,6 @@ class _PricingRulesManagementBodyState
                                 const AppBadge(
                                   label: PricingRulesKeys.inherited,
                                   tone: AppBadgeTone.info,
-                                  size: AppBadgeSize.small,
-                                ),
-                              if (assignment?.hasDirectTarget == true)
-                                const AppBadge(
-                                  label: PricingRulesKeys.applies,
-                                  tone: AppBadgeTone.success,
                                   size: AppBadgeSize.small,
                                 ),
                               if (assignment != null &&
