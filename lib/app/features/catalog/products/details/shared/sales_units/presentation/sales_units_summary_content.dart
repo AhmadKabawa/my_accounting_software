@@ -19,6 +19,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
     required this.canViewCosts,
     required this.pricingAvailable,
     required this.onOpenPriceList,
+    required this.onOpenPriceAlerts,
     required this.onOpenMissingPrice,
     required this.onOpenNoRate,
     required this.onOpenBelowCost,
@@ -31,6 +32,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
   final bool canViewCosts;
   final bool pricingAvailable;
   final ValueChanged<PriceListSummaryRow> onOpenPriceList;
+  final ValueChanged<PriceListSummaryRow> onOpenPriceAlerts;
   final ValueChanged<PriceListSummaryRow> onOpenMissingPrice;
   final ValueChanged<PriceListSummaryRow> onOpenNoRate;
   final ValueChanged<PriceListSummaryRow> onOpenBelowCost;
@@ -181,7 +183,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
         context,
         SalesUnitsKeys.summaryPriceAlerts,
         report.priceAlertCount!,
-        () => onOpenPriceList(selectedList),
+        () => onOpenPriceAlerts(selectedList),
         detail: selectedList.priceList.name,
       ));
     }
