@@ -232,7 +232,7 @@ class _PricingRulesManagementBodyState
                             return AppRowActions(
                               primary: [
                                 AppRowAction(
-                                  icon: AppIcons.link,
+                                  icon: AppIcons.undo,
                                   labelKey: PricingRulesKeys.removeTarget,
                                   onPressed: state.saving
                                       ? null
