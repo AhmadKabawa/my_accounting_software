@@ -167,6 +167,9 @@ class SalesUnitsTable<T> extends StatelessWidget {
             ),
           );
         }
+        final displayColumns = MediaQuery.sizeOf(context).width < 600
+            ? _columns.take(3).toList(growable: false)
+            : _columns;
         return SizedBox(
           height: tableHeight,
           child: SingleChildScrollView(
@@ -175,7 +178,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
             ),
             controller: controller.scrollControllerFor(tab),
             child: AppDataView<T>(
-              columns: _columns,
+              columns: displayColumns,
               rows: rows,
               rowId: (row) => rowKeyFor(row).value,
               mode: AppViewMode.table,
