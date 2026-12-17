@@ -175,7 +175,6 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           onOpenAlerts: widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null
               ? null
               : () => widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(null),
-          priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
         gap,
         if (selectionMode && priceList != null) ...[
