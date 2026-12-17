@@ -130,6 +130,7 @@ void main() {
     expect(find.textContaining('MODEL-DRAFT-RED-M'), findsOneWidget);
     await tester.pump();
     expect(scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.barcode), isTrue);
+    expect(scope.salesUnitsPanelOpeners.containsKey(SalesUnitsTab.barcode), isTrue);
     scope.salesUnitsPrimaryActions[SalesUnitsTab.barcode]!();
     await tester.pump();
     expect(generateMissingCount, 1);
