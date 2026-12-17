@@ -49,7 +49,7 @@ void main() {
         ),
       ),
     );
-    await _pumpUi(tester);
+    await tester.pumpAndSettle();
   }
 
   Future<void> renameThroughRowEditor(
@@ -220,7 +220,7 @@ void main() {
       await tester.runAsync(fixture.close);
     });
     await tester.pumpWidget(fixture.app());
-    await _pumpUi(tester);
+    await tester.pumpAndSettle();
     expect(find.text(ProductVariantsKeys.bulkRenameColor.ar), findsNothing);
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 60)));
