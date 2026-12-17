@@ -40,6 +40,6 @@
 
 ## معلومات البناء والتحقق
 
-- آخر commit للكود: `1be2cb3ae79bd529e96fde4a436a6e5e24ef2f0c` (يشمل ترتيب remote → cache → built-in، حماية القوالب المدمجة، وتجاهل التحقق عن العناصر المخفية في الطبعة مع اختبار العناصر المتداخلة).
-- تشغيل GitHub Actions: [قائمة تشغيل workflow على الفرع](https://github.com/AhmadKabawa/my_accounting_software/actions/workflows/flutter-ci.yml?query=branch%3Afeat%2Fprint-foundation-p1). نجح التشغيل [#11958](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/49966261635) على commit `0798471b22158fcb396a0924c6ce0f513ebecb1b` (Analyze، الشظايا الخمس، وCI gate). توجد commits لاحقة ضمن الفرع تشمل إصلاح أولوية المستودع، وحماية المدمج، وسلوك العناصر المخفية؛ يجب اعتماد نتيجة التشغيل الأحدث على الفرع للتحقق من جميعها.
+- آخر commit للكود: `ce1df9377044c61028f1f1f86e8819d430837d5f` (يشمل ترتيب remote → cache → built-in، حماية القوالب المدمجة، وتجاهل التحقق عن العناصر المخفية في الطبعة مع اختبار العناصر المتداخلة وإصلاح وسيط الاختبار المسمّى).
+- تشغيل GitHub Actions: [قائمة تشغيل workflow على الفرع](https://github.com/AhmadKabawa/my_accounting_software/actions/workflows/flutter-ci.yml?query=branch%3Afeat%2Fprint-foundation-p1). نجح التشغيل [#12045](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/49968479331) على commit `ce1df9377044c61028f1f1f86e8819d430837d5f`: Analyze، الشظايا 0–4، وCI gate جميعها `success`. أظهر تشغيل سابق (#11979) فشل حماية معرّف قالب مدمج، وأظهر تشغيل لاحق (#12020) خطأ وسيط اختبار مسمّى؛ أُصلح السببان ثم اجتاز commit أعلاه كامل CI.
 - Workflow: `.github/workflows/flutter-ci.yml`، Flutter 3.38.1، Analyze وخمسة test shards ثم CI gate.
