@@ -83,7 +83,7 @@ class _VariantsContentState extends State<_VariantsContent> {
     String rowKey,
     bool canManage,
   ) {
-    unawaited(_openRowEditor(context, rowKey, canManage));
+    _openRowEditor(context, rowKey, canManage);
   }
 
   @override
