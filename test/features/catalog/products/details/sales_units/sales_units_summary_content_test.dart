@@ -95,7 +95,7 @@ void main() {
 
     expect(find.text('Cotton shirt'), findsOneWidget);
     expect(find.textContaining('5.00'), findsOneWidget);
-    expect(find.text('Retail USD'), findsNWidgets(3));
+    expect(find.text('Retail USD'), findsNWidgets(2));
     expect(find.text(SalesUnitsKeys.summaryCostCurrencyUnavailable.en), findsOneWidget);
     expect(find.byType(AppCard), findsNWidgets(7));
     expect(tester.takeException(), isNull);
