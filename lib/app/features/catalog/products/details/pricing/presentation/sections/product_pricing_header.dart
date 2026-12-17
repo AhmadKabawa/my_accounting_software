@@ -27,7 +27,12 @@ class ProductPricingHeader extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 260),
+        constraints: BoxConstraints(
+          maxWidth: context.ui.size.width(
+            AppComponentSize.filterControlWidth,
+            mode: ResponsiveMode.adaptiveOnly,
+          ),
+        ),
         child: SharedCatalogMultiSelectPicker<int>(
                 label: selectedPriceListIds.isEmpty
             ? ProductPricingKeys.allListsView.tr(context: context)
