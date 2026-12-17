@@ -371,6 +371,21 @@ void main() {
       expect(report.quantitySummaries, isEmpty);
     });
 
+    test('does not claim quantity or barcode coverage for unsaved active variants', () {
+      final report = _calculate(
+        ids: const {},
+        lists: [_list(1)],
+        rows: const {1: []},
+        variants: const [
+          SalesUnitsVariantRead(tempId: 'draft-1', sku: 'DRAFT'),
+        ],
+      );
+
+      expect(report.activeVariantCount, 1);
+      expect(report.barcodeTotalCount, isNull);
+      expect(report.quantitiesAvailable, isFalse);
+    });
+
     test('does not publish partial quantity totals when a value is missing', () {
       final report = _calculate(
         ids: const {1, 2},
