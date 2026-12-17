@@ -83,6 +83,34 @@ void main() {
     expect(source.elements, hasLength(1));
   });
 
+  test('hidden fields do not produce missing-value issues', () {
+    final document = PrintComposer.compose(
+      template: template(const [PrintTextFieldElement(fieldId: 'title')]),
+      records: [PrintRecord(const {})],
+      registry: registry,
+      options: const PrintCompositionOptions(visibilityOverrides: {0: false}),
+    );
+    expect(document.records.single.elements.single.visible, isFalse);
+    expect(document.issues, isEmpty);
+  });
+
+  test('nested row elements retain their default visibility', () {
+    final document = PrintComposer.compose(
+      template(const [
+        PrintTwoColumnRowElement(
+          left: PrintTextFieldElement(fieldId: 'title', visible: false),
+          right: PrintStaticTextElement('constant'),
+        ),
+      ]),
+      records: [PrintRecord(const {})],
+      registry: registry,
+    );
+    final row = document.records.single.elements.single;
+    expect(row.children.first.visible, isFalse);
+    expect(row.children.last.visible, isTrue);
+    expect(document.issues, isEmpty);
+  });
+
   test('total record limit is enforced', () {
     final document = PrintComposer.compose(
       template: template(const [PrintStaticTextElement('x')]),
