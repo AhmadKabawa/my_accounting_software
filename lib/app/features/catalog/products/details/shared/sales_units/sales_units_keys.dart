@@ -222,7 +222,7 @@ enum SalesUnitsKeys implements AppKey {
   summaryAverageCost(ar: 'متوسط التكلفة', en: 'Average cost'),
   summaryLastPurchase(ar: 'آخر تكلفة شراء', en: 'Last purchase cost'),
   summaryMargin(ar: 'الهامش', en: 'Margin'),
-  summaryCostCurrencyUnavailable(ar: 'عملة التكلفة غير محددة في مصدر البيانات؛ أُخفيت مبالغ التكلفة والهامش.', en: 'Cost currency is not identified by the data source; cost and margin amounts are hidden.'),
+  summaryCostCurrencyUnavailable(ar: 'بيانات التكلفة أو عملتها غير متاحة؛ أُخفيت المبالغ غير المؤكدة.', en: 'Cost data or its currency is unavailable; unverified amounts are hidden.'),
   summaryQuantityTitle(ar: 'الكمية', en: 'Quantity'),
   summaryQuantityTotal(ar: 'الإجمالي', en: 'Total'),
   summaryQuantityMinimum(ar: 'الأقل', en: 'Lowest'),
