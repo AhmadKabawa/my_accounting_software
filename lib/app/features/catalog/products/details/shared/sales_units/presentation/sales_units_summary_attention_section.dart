@@ -143,13 +143,13 @@ class SalesUnitsSummaryAttentionSection extends StatelessWidget {
     ),
   );
 
-  Widget _section(BuildContext context, Widget child) => AppCard(
+  Widget _section(BuildContext context, AppKey title, Widget child) => AppCard(
     child: Padding(
       padding: context.ui.padding.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(SalesUnitsKeys.summaryAttentionTitle, type: AppTextType.titleSmall),
+          AppText(title, type: AppTextType.titleSmall),
           SizedBox(height: context.ui.spacing.sm),
           child,
         ],
