@@ -22,14 +22,16 @@ import '../../../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
   const widths = [390.0, 800.0, 1366.0];
+  const locales = [Locale('en'), Locale('ar')];
   const directions = [TextDirection.ltr, TextDirection.rtl];
   final themes = [AppTheme.light(), AppTheme.dark()];
 
-  for (final width in widths) {
+  for (final locale in locales) {
+    for (final width in widths) {
     for (final direction in directions) {
       for (final theme in themes) {
         testWidgets(
-          'variants editor renders at $width, $direction, $theme',
+          'variants editor renders at $width, $direction, $theme, ${locale.languageCode}',
           (tester) async {
             final hub = ProductPreviewHub();
             final snapshots = ProductPreviewSnapshotStore(hub);
@@ -74,7 +76,7 @@ void main() {
                 child: buildTestApp(
                   theme: theme,
                   direction: direction,
-                  locale: const Locale('en'),
+                  locale: locale,
                   home: Scaffold(
                     body: SingleChildScrollView(
                       child: ProductSalesUnitsBodyLayout(
@@ -119,6 +121,7 @@ void main() {
         );
       }
     }
+  }
   }
 }
 

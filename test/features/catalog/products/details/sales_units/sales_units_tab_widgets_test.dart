@@ -7,12 +7,100 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_column_set.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_identity_column.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_row.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_column_widths.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
+
+  testWidgets('shared table rectangle stays fixed across tabs and loading', (tester) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final viewController = SalesUnitsViewController();
+    final tableController = SalesUnitsTableController(viewController: viewController);
+    addTearDown(tableController.dispose);
+    addTearDown(viewController.dispose);
+    var loading = false;
+    var emptyWhileLoading = false;
+    var tab = SalesUnitsTab.variants;
+    const row = SalesUnitsTableRow<Object>(
+      key: SavedSalesUnitsRowKey(41),
+      data: Object(),
+      isActive: true,
+      identityLabel: 'Blue · M',
+      colorName: 'Blue',
+      sizeName: 'M',
+      sku: 'SKU-41',
+      price: '12',
+    );
+    final columnSet = SalesUnitsColumnSet<SalesUnitsTableRow<Object>>(
+      identityColumn: salesUnitsIdentityColumn<Object>(),
+      columns: [
+        SalesUnitsColumn<SalesUnitsTableRow<Object>>(
+          id: 'value',
+          titleKey: SalesUnitsKeys.identityColumn,
+          width: SalesUnitsColumnWidths.standard,
+          controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
+          displayCellBuilder: (context, row) => Text(row.price ?? ''),
+        ),
+      ],
+    );
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: StatefulBuilder(
+        builder: (context, setState) => Scaffold(
+          body: Column(
+            children: [
+              TextButton(
+                onPressed: () => setState(() {
+                  loading = true;
+                  emptyWhileLoading = false;
+                }),
+                child: const Text('Refresh'),
+              ),
+              TextButton(
+                onPressed: () => setState(() {
+                  tab = SalesUnitsTab.price;
+                  loading = true;
+                  emptyWhileLoading = true;
+                }),
+                child: const Text('Change tab'),
+              ),
+              Expanded(
+                child: SalesUnitsTable<SalesUnitsTableRow<Object>>(
+                  tab: tab,
+                  columnSet: columnSet,
+                  rows: emptyWhileLoading ? const [] : const [row],
+                  rowKeyFor: (value) => value.key,
+                  controller: tableController,
+                  loading: loading,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final tableFinder = find.byType(SalesUnitsTable<SalesUnitsTableRow<Object>>);
+    final initial = tester.getRect(tableFinder);
+    await tester.tap(find.text('Refresh'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(tableFinder).size, initial.size);
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+    await tester.tap(find.text('Change tab'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(tableFinder).size, initial.size);
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('quantity tab denies access without inventory.view', (
     tester,
