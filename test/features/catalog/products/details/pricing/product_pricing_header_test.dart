@@ -52,6 +52,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('price alert count badge opens the sales-units panel', (tester) async {
+    useTranslations(const Locale('en'));
+    var opened = 0;
+    const retail = ProductPricingPriceList(
+      id: 1, name: 'Retail', currencyId: 1, currencyCode: 'USD',
+      currencyName: 'US Dollar', priceType: 'retail', isDefault: true, isActive: true,
+    );
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Scaffold(
+        body: ProductPricingHeader(
+          state: const ProductPricingState(
+            loading: false,
+            priceLists: [retail],
+            selectedPriceList: retail,
+            priceAlertsUnavailable: true,
+          ),
+          selectedPriceListIds: const {},
+          onPriceListIdsChanged: (_) {},
+          onOpenAlerts: () => opened++,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alerts (0)'));
+    expect(opened, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   test('price scope and selected row state survive switching to another tab and back', () {
     final controller = SalesUnitsViewController(initialTab: SalesUnitsTab.price);
     addTearDown(controller.dispose);
