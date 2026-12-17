@@ -93,7 +93,7 @@ class SalesUnitsVariantControlPanel extends StatelessWidget {
         ),
         SalesUnitsPanelTask(
           action: SalesUnitsAction.labels,
-          labelKey: ProductPricingKeys.priceCards,
+          labelKey: SalesUnitsShellKeys.primaryLabels,
           body: (plan) => _LabelsTaskBody(
             scope: scope,
             pricingCubit: pricingCubit,
