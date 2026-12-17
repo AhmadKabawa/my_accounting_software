@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_control_panel_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_bulk_dialogs.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
@@ -136,20 +135,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
             labelKey: SalesUnitsKeys.panelTitle,
             icon: AppIcons.edit,
             permission: const Permission('pricing.manage'),
-            onRun: () async {
-              final opener = scope!.salesUnitsPanelOpeners[SalesUnitsTab.price];
-              if (opener != null) {
-                opener(null);
-                return;
-              }
-              openPricingControlPanel(
-                scope: scope!,
-                controller: controller!,
-                cubit: cubit,
-                rows: allRows,
-                list: list,
-              );
-            },
+            onRun: () async => scope!.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(null),
           ),
         BulkAction(
           labelKey: SalesUnitsKeys.completePrices,
