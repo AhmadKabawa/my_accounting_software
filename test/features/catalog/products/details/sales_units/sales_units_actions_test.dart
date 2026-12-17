@@ -20,9 +20,98 @@ void main() {
     expect(plan.canRun, isTrue);
   });
 
-  test('color change is blocked for mixed colors', () {
-    final plan = SalesUnitsAction.color.plan([red, blue]);
-    expect(plan.block, SalesUnitsActionBlock.mixedColors);
+  test('every pricing mutation excludes unsaved draft rows', () {
+    for (final action in [
+      SalesUnitsAction.price,
+      SalesUnitsAction.completeMissing,
+      SalesUnitsAction.percentage,
+      SalesUnitsAction.copyFromList,
+      SalesUnitsAction.clearAutomatic,
+      SalesUnitsAction.priceCards,
+      SalesUnitsAction.copyModelPrice,
+      SalesUnitsAction.accountingCost,
+      SalesUnitsAction.marketCost,
+      SalesUnitsAction.marketCostHistory,
+      SalesUnitsAction.status,
+      SalesUnitsAction.generateBarcode,
+      SalesUnitsAction.factoryBarcode,
+      SalesUnitsAction.labels,
+    ]) {
+      final plan = action.plan([red, blue]);
+      expect(plan.targets, [red], reason: action.name);
+      expect(plan.excludedCount, 1, reason: action.name);
+      expect(plan.canRun, isTrue, reason: action.name);
+    }
+  });
+
+  test('history action requires one selected variant', () {
+    const secondSaved = SalesUnitsSelectionRow(
+      key: SavedSalesUnitsRowKey(2),
+      colorKey: 'red',
+    );
+    final plan = SalesUnitsAction.marketCostHistory.plan([red, secondSaved]);
+    expect(plan.block, SalesUnitsActionBlock.multipleTargets);
+    expect(plan.canRun, isFalse);
+  });
+
+  test('selection-free actions block empty selection and factory barcode is sequential', () {
+    expect(
+      SalesUnitsAction.price.plan(const []).block,
+      SalesUnitsActionBlock.noTargets,
+    );
+    expect(SalesUnitsAction.factoryBarcode.mode, SalesUnitsActionMode.sequential);
+  });
+
+  test('draft-editable actions can include draft rows', () {
+    for (final action in [
+      SalesUnitsAction.unit,
+      SalesUnitsAction.size,
+      SalesUnitsAction.color,
+    ]) {
+      final plan = action.plan([red, blue]);
+      expect(plan.targets, [red, blue], reason: action.name);
+      expect(plan.canRun, isTrue, reason: action.name);
+    }
+  });
+
+  test('adding a variant does not require an existing selection', () {
+    final plan = SalesUnitsAction.addVariant.plan(const []);
+    expect(plan.targets, isEmpty);
+    expect(plan.block, isNull);
+    expect(plan.canRun, isTrue);
+  });
+
+  test('bulk color assignment accepts mixed source colors', () {
+    const blueSaved = SalesUnitsSelectionRow(
+      key: SavedSalesUnitsRowKey(2),
+      colorKey: 'blue',
+    );
+    final plan = SalesUnitsAction.color.plan([red, blueSaved]);
+    expect(plan.canRun, isTrue);
+  });
+
+  test('unsaved panel close asks for confirmation before keeping the draft', () {
+    expect(
+      salesUnitsPanelCloseIntent(
+        hasUnsavedChanges: true,
+        confirmationVisible: false,
+      ),
+      SalesUnitsPanelCloseIntent.confirm,
+    );
+    expect(
+      salesUnitsPanelCloseIntent(
+        hasUnsavedChanges: false,
+        confirmationVisible: false,
+      ),
+      SalesUnitsPanelCloseIntent.close,
+    );
+    expect(
+      salesUnitsPanelCloseIntent(
+        hasUnsavedChanges: true,
+        confirmationVisible: true,
+      ),
+      SalesUnitsPanelCloseIntent.cancelConfirmation,
+    );
   });
 
   test('a group shortcut adds then removes its rows', () {

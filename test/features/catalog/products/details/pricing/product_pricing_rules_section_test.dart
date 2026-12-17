@@ -5,10 +5,7 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/in_memory_pricing_rules_repository.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
@@ -21,16 +18,6 @@ void main() {
     sl.registerSingleton<PricingRulesRepository>(repository);
     sl.registerFactory<PricingRulesCubit>(
       () => PricingRulesCubit(repository),
-    );
-    sl.registerFactory<PricingRuleEditorCubit>(
-      () => PricingRuleEditorCubit(repository),
-    );
-    sl.registerFactoryParam<LookupPickerCubit, CatalogLookupPickerParams, void>(
-      (params, _) => LookupPickerCubit.fromItems(
-        kind: params.kind,
-        items: const [],
-        selectedIds: params.selectedIds,
-      ),
     );
   });
 
@@ -53,6 +40,11 @@ void main() {
           child: ProductPricingRulesManagementSection(
             productId: 245,
             applicableRuleIds: {2, 3},
+            assignments: [
+              ProductRuleAssignment(ruleId: 1, hasDirectTarget: false, isSystem: true, priceListIds: [1, 2], winningPriceListIds: [1]),
+              ProductRuleAssignment(ruleId: 2, hasDirectTarget: false, matchedVia: ['category'], priceListIds: [1], winningPriceListIds: [1]),
+              ProductRuleAssignment(ruleId: 3, hasDirectTarget: true, matchedVia: ['product'], priceListIds: [1, 3], winningPriceListIds: [3]),
+            ],
             priceLists: [
               ProductPricingPriceList(
                 id: 1, name: 'مفرق', currencyId: 1, currencyCode: 'USD',
@@ -71,22 +63,19 @@ void main() {
     expect(find.text('القواعد المنطبقة على هذا المنتج'), findsOneWidget);
     expect(find.text('قاعدة النظام العامة'), findsOneWidget);
     expect(find.text('أحذية كرة القدم'), findsOneWidget);
-    final mandatoryY = tester.getTopLeft(find.text('قاعدة الحد الأدنى الإلزامية')).dy;
+    final mandatoryY = tester.getTopLeft(find.text('قاعدة الحد الأدنى الإلزامية').first).dy;
     final productY = tester.getTopLeft(find.text('أحذية كرة القدم')).dy;
     final systemY = tester.getTopLeft(find.text('قاعدة النظام العامة')).dy;
     expect(mandatoryY, lessThan(productY));
     expect(productY, lessThan(systemY));
-    expect(find.byType(AppRowActions), findsNWidgets(2));
+    expect(find.byType(AppRowActions), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('إضافة قاعدة'));
-    await tester.pumpAndSettle();
-    // The page's table and the editor can both expose this translated label.
-    expect(find.text('الاسم'), findsWidgets);
-    expect(find.text('القوائم المشمولة'), findsWidgets);
     expect(find.text('ابحث عن قاعدة موجودة'), findsOneWidget);
     expect(find.text('تطبيق على المنتج'), findsOneWidget);
-    expect(find.text('إكمال البيانات الناقصة'), findsOneWidget);
+    expect(find.text('تعديل'), findsNothing);
+    expect(find.text('حذف'), findsNothing);
+    expect(find.text('تعطيل'), findsNothing);
   });
 
   testWidgets('rules section has no overflow across width, direction and theme matrix', (tester) async {
@@ -106,6 +95,7 @@ void main() {
                   productId: 245,
                   priceLists: [],
                   applicableRuleIds: {},
+                  assignments: const [],
                   canManage: false,
                 ),
               ),

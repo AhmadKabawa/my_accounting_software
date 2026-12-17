@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/contracts/pricing/pricing_rule_target_actions.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/navigation/product_price_rule_editor.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -10,16 +12,18 @@ import 'package:accounting_software/app/core/presentation/widgets/app_row_action
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rule.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_editor_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_picker_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/pricing_rule_table_presentation.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/pricing_rule_table_helpers.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_panel_keys.dart';
+
+part 'product_pricing_rules_management_body.part.dart';
+part 'product_pricing_rules_management_actions.part.dart';
 
 class ProductPricingRulesManagementSection extends StatelessWidget {
   const ProductPricingRulesManagementSection({
@@ -27,12 +31,14 @@ class ProductPricingRulesManagementSection extends StatelessWidget {
     required this.productId,
     required this.priceLists,
     required this.applicableRuleIds,
+    required this.assignments,
     required this.canManage,
   });
 
   final int productId;
   final List<ProductPricingPriceList> priceLists;
   final Set<int> applicableRuleIds;
+  final List<ProductRuleAssignment> assignments;
   final bool canManage;
 
   @override
@@ -41,181 +47,31 @@ class ProductPricingRulesManagementSection extends StatelessWidget {
     child: _PricingRulesManagementBody(
       productId: productId,
       priceLists: priceLists,
-      canManage: canManage,
       applicableRuleIds: applicableRuleIds,
+      assignments: assignments,
+      canManage: canManage,
     ),
   );
 }
 
-class _PricingRulesManagementBody extends StatelessWidget {
+
+class _PricingRulesManagementBody extends StatefulWidget {
   const _PricingRulesManagementBody({
     required this.productId,
     required this.priceLists,
     required this.applicableRuleIds,
+    required this.assignments,
     required this.canManage,
   });
 
   final int productId;
   final List<ProductPricingPriceList> priceLists;
   final Set<int> applicableRuleIds;
+  final List<ProductRuleAssignment> assignments;
   final bool canManage;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<PricingRulesCubit, PricingRulesState>(
-    builder: (context, state) {
-      final cubit = context.read<PricingRulesCubit>();
-      final rules = state.rules;
-      final rows = state.applicableOnly
-          ? rules.where((rule) => pricingRuleAppliesToProduct(rule, productId, applicableRuleIds)).toList()
-          : rules;
-      final gap = context.ui.spacing.md;
-      return AppCard(
-        child: Padding(
-          padding: context.ui.padding.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppText(
-                    PricingRulesKeys.title,
-                    type: AppTextType.titleMedium,
-                  ),
-                  if (!canManage)
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: const AppBadge(label: PricingRulesKeys.readOnly),
-                    ),
-                  SizedBox(height: context.ui.spacing.sm),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: canManage
-                        ? AppButton(
-                            PricingRulesKeys.add,
-                            onPressed: state.saving
-                                ? null
-                                : () => showPricingRulePicker(
-                                      context,
-                                      rules: rules,
-                                      priceLists: priceLists,
-                                      productId: productId,
-                                    ),
-                          )
-                        : Tooltip(
-                            message: PricingRulesKeys.readOnly.tr(context: context),
-                            child: const AppButton(
-                              PricingRulesKeys.add,
-                              onPressed: null,
-                            ),
-                          ),
-                  ),
-                ],
-              ),
-              SizedBox(height: gap),
-              AppChipSelect<String>(
-                multiple: false,
-                options: [
-                  AppChipOption(
-                    value: 'applicable',
-                    label: PricingRulesKeys.applicableOnly.tr(context: context),
-                  ),
-                  AppChipOption(
-                    value: 'all',
-                    label: PricingRulesKeys.allRules.tr(context: context),
-                  ),
-                ],
-                selected: {state.applicableOnly ? 'applicable' : 'all'},
-                onChanged: (values) =>
-                    cubit.setApplicableOnly(values.contains('applicable')),
-              ),
-              SizedBox(height: gap),
-              if (state.failure != null)
-                AppButton(PricingRulesKeys.loadFailed, variant: AppButtonVariant.outlined, onPressed: cubit.refresh),
-              AppDataView<PricingRule>(
-                columns: buildPricingRuleTableColumns(
-                  productId: productId,
-                  applicableRuleIds: applicableRuleIds,
-                ),
-                cardBuilder: (context, rule) => buildPricingRuleCardContent(
-                  context,
-                  rule,
-                  productId: productId,
-                  applicableRuleIds: applicableRuleIds,
-                ),
-                rows: rows,
-                rowId: (rule) => rule.id,
-                loading: state.loading,
-                emptyState: const AppEmptyState(
-                  icon: AppIcons.products,
-                  titleKey: PricingRulesKeys.empty,
-                  descriptionKey: PricingRulesKeys.emptyDescription,
-                ),
-                rowActionsBuilder: canManage
-                    ? (context, rule) => rule.isSystem
-                        ? const SizedBox.shrink()
-                        : AppRowActions(
-                        primary: [
-                          AppRowAction(
-                            icon: AppIcons.edit,
-                            labelKey: PricingRulesKeys.edit,
-                            onPressed: canManage && !state.saving
-                                ? () => showPricingRuleEditor(
-                                      context,
-                                      priceLists: priceLists,
-                                      productId: productId,
-                                      rule: rule,
-                                    )
-                                : null,
-                          ),
-                        ],
-                        overflow: [
-                          AppRowAction(
-                            icon: AppIcons.copy,
-                            labelKey: PricingRulesKeys.duplicate,
-                            onPressed: canManage && !state.saving
-                                ? () => showPricingRuleEditor(
-                                      context,
-                                      priceLists: priceLists,
-                                      productId: productId,
-                                      rule: rule,
-                                      duplicate: true,
-                                    )
-                                : null,
-                          ),
-                          AppRowAction(
-                            icon: rule.status == 'active' ? AppIcons.block : AppIcons.restore,
-                            labelKey: rule.status == 'active' ? PricingRulesKeys.disabled : PricingRulesKeys.active,
-                            onPressed: canManage && !state.saving
-                                ? () => cubit.setStatus(
-                                      rule,
-                                      rule.status == 'active' ? 'disabled' : 'active',
-                                    )
-                                : null,
-                          ),
-                          AppRowAction(
-                            icon: AppIcons.delete,
-                            labelKey: PricingRulesKeys.delete,
-                            onPressed: canManage && !state.saving
-                                ? () async {
-                                    final confirmed = await showConfirmDialog(
-                                      context,
-                                      titleKey: PricingRulesKeys.deleteTitle,
-                                      messageKey: PricingRulesKeys.deleteConfirm,
-                                      confirmLabelKey: PricingRulesKeys.delete,
-                                    );
-                                    if (confirmed && context.mounted) await cubit.delete(rule);
-                                  }
-                                : null,
-                          ),
-                        ],
-                      )
-                    : null,
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
+  State<_PricingRulesManagementBody> createState() =>
+      _PricingRulesManagementBodyState();
 }
+

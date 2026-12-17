@@ -7,23 +7,34 @@ enum SalesUnitsActionMode { bulk, sequential }
 /// Every action of the control panel. Rules live here, not in widgets.
 enum SalesUnitsAction {
   price(needsSaved: true),
+  completeMissing(needsSaved: true),
+  percentage(needsSaved: true),
+  copyFromList(needsSaved: true),
+  clearAutomatic(needsSaved: true),
+  priceCards(needsSaved: true),
+  copyModelPrice(needsSaved: true),
+  accountingCost(needsSaved: true),
   marketCost(needsSaved: true),
+  marketCostHistory(needsSaved: true, requiresSingle: true),
   status(needsSaved: true),
   unit(),
   size(),
-  color(needsOneColor: true),
+  color(),
   generateBarcode(needsSaved: true),
   factoryBarcode(needsSaved: true, mode: SalesUnitsActionMode.sequential),
-  labels(needsSaved: true);
+  labels(needsSaved: true),
+  addVariant(needsSelection: false);
 
   const SalesUnitsAction({
     this.needsSaved = false,
-    this.needsOneColor = false,
+    this.requiresSingle = false,
+    this.needsSelection = true,
     this.mode = SalesUnitsActionMode.bulk,
   });
 
   final bool needsSaved;
-  final bool needsOneColor;
+  final bool requiresSingle;
+  final bool needsSelection;
   final SalesUnitsActionMode mode;
 
   SalesUnitsActionPlan plan(List<SalesUnitsSelectionRow> selected) {
@@ -31,21 +42,30 @@ enum SalesUnitsAction {
       for (final row in selected)
         if (!needsSaved || row.key is SavedSalesUnitsRowKey) row,
     ];
-    final mixedColors =
-        needsOneColor && targets.map((row) => row.colorKey).toSet().length > 1;
     return SalesUnitsActionPlan(
       targets: targets,
       excludedCount: selected.length - targets.length,
-      block: targets.isEmpty
+      block: targets.isEmpty && needsSelection
           ? SalesUnitsActionBlock.noTargets
-          : mixedColors
-          ? SalesUnitsActionBlock.mixedColors
+          : requiresSingle && targets.length > 1
+          ? SalesUnitsActionBlock.multipleTargets
           : null,
     );
   }
 }
 
-enum SalesUnitsActionBlock { noTargets, mixedColors }
+enum SalesUnitsActionBlock { noTargets, multipleTargets }
+
+enum SalesUnitsPanelCloseIntent { close, confirm, cancelConfirmation }
+
+SalesUnitsPanelCloseIntent salesUnitsPanelCloseIntent({
+  required bool hasUnsavedChanges,
+  required bool confirmationVisible,
+}) {
+  if (confirmationVisible) return SalesUnitsPanelCloseIntent.cancelConfirmation;
+  if (hasUnsavedChanges) return SalesUnitsPanelCloseIntent.confirm;
+  return SalesUnitsPanelCloseIntent.close;
+}
 
 class SalesUnitsActionPlan {
   const SalesUnitsActionPlan({

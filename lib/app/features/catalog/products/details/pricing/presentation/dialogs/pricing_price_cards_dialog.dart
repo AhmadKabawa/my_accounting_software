@@ -56,6 +56,7 @@ class PricingPriceCardsDialog extends StatefulWidget {
     required this.noEligibleVariantsLabel,
     required this.fixedNonBaseLabel,
     required this.originalPriceLabel,
+    this.onSubmitRequest,
   });
 
   final ProductPricingState state;
@@ -70,6 +71,7 @@ class PricingPriceCardsDialog extends StatefulWidget {
   final String excludedLabel, missingBarcodeLabel, priceMissingLabel, rateMissingLabel;
   final String invalidCopiesLabel, noEligibleVariantsLabel;
   final String fixedNonBaseLabel, originalPriceLabel;
+  final Future<void> Function(PriceCardsRequest request)? onSubmitRequest;
 
   @override
   State<PricingPriceCardsDialog> createState() => _PricingPriceCardsDialogState();
@@ -179,9 +181,15 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
       setState(() => _error = widget.noEligibleVariantsLabel);
       return;
     }
-    Navigator.of(context).pop(PriceCardsRequest(
+    final request = PriceCardsRequest(
       batch: PriceCardBatch(cards: cards, copies: copies, size: _cardSize, layout: _layout)..validate(),
-    ));
+    );
+    final submit = widget.onSubmitRequest;
+    if (submit != null) {
+      await submit(request);
+      return;
+    }
+    Navigator.of(context).pop(request);
   }
 
   @override

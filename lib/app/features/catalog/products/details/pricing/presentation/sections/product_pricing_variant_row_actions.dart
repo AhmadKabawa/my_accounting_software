@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_cost_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_history_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 class ProductPricingVariantRowActions {
   const ProductPricingVariantRowActions({
     required this.state,
+    required this.scope,
+    required this.controller,
     required this.canManage,
     required this.canViewCosts,
     required this.canManageCosts,
@@ -18,87 +22,82 @@ class ProductPricingVariantRowActions {
   });
 
   final ProductPricingState state;
+  final ProductDetailsScope scope;
+  final SalesUnitsViewController? controller;
   final bool canManage;
   final bool canViewCosts;
   final bool canManageCosts;
   final String? modelPrice;
 
+  void _open(SalesUnitsAction action, ProductVariantPricing row) {
+    final viewController = controller;
+    if (viewController == null) return;
+    viewController.setSelectedRowKeys({
+      SavedSalesUnitsRowKey(row.variantId).value,
+    });
+    scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(action);
+  }
+
   Widget build(
     BuildContext context,
     ProductVariantPricing row,
     List<ProductVariantPricing> rows,
-  ) => AppRowActions(
-    singleOrMenu: true,
-    primary: [
-      if (canManage &&
-          modelPrice != null &&
-          (row.effectivePrice == null || row.priceSource.toUpperCase() == 'NONE'))
+  ) {
+    final primary = <AppRowAction>[];
+    final overflow = <AppRowAction>[];
+    if (canManage && modelPrice != null &&
+        (row.effectivePrice == null || row.priceSource.toUpperCase() == 'NONE')) {
+      primary.add(
         AppRowAction(
           icon: AppIcons.copy,
           labelKey: ProductPricingKeys.copyModelPrice,
           onPressed: state.saving
               ? null
-              : () => ProductPricingDialogs.copyModelPrice(
-                    context,
-                    row,
-                    modelPrice!,
-                    state.exchangeRate,
-                    state.exchangeRateIsPriceToBase,
-                  ),
+              : () => _open(SalesUnitsAction.copyModelPrice, row),
         ),
-      if (canManage)
+      );
+    }
+    if (canManage) {
+      overflow.addAll([
         AppRowAction(
           icon: AppIcons.edit,
           labelKey: ProductPricingKeys.enterPrice,
           onPressed: state.saving
               ? null
-              : () => ProductPricingDialogs.editPrice(
-                    context,
-                    [row.variantId],
-                    rows,
-                    state.selectedPriceList!,
-                    state.currencyDecimalPlaces,
-                    state.currencyRoundingMethod,
-                    state.currencyRoundingIncrement,
-                    state.exchangeRate,
-                    state.exchangeRateIsPriceToBase,
-                  ),
+              : () => _open(SalesUnitsAction.price, row),
         ),
-    ],
-    overflow: [
-      if (canManage)
         AppRowAction(
-          icon: AppIcons.restartAlt,
+          icon: AppIcons.refresh,
           labelKey: ProductPricingKeys.clearAutomatic,
           onPressed: state.saving
               ? null
-              : () => ProductPricingDialogs.clearAutomatic(
-                    context,
-                    [row.variantId],
-                    rows,
-                  ),
+              : () => _open(SalesUnitsAction.clearAutomatic, row),
         ),
-      if (canManageCosts && state.baseCurrency != null)
+      ]);
+    }
+    if (canManageCosts) {
+      overflow.add(
         AppRowAction(
-          icon: AppIcons.edit,
+          icon: AppIcons.payment,
           labelKey: ProductPricingKeys.editCost,
           onPressed: state.saving
               ? null
-              : () => ProductPricingCostDialog.edit(
-                    context,
-                    [row.variantId],
-                    row.variantId,
-                    state.baseCurrency!,
-                  ),
+              : () => _open(SalesUnitsAction.accountingCost, row),
         ),
-      if (canViewCosts && state.marketCostAvailable)
+      );
+    }
+    if (canViewCosts) {
+      overflow.add(
         AppRowAction(
-          icon: AppIcons.optionSets,
+          icon: AppIcons.info,
           labelKey: ProductPricingKeys.marketCostHistory,
           onPressed: state.saving
               ? null
-              : () => ProductMarketCostHistoryDialog.show(context, row.variantId),
+              : () => _open(SalesUnitsAction.marketCostHistory, row),
         ),
-    ],
-  );
+      );
+    }
+    if (primary.isEmpty && overflow.isEmpty) return const SizedBox.shrink();
+    return AppRowActions(singleOrMenu: true, primary: primary, overflow: overflow);
+  }
 }

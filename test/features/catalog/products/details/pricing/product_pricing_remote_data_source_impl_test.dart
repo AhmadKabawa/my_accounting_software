@@ -39,7 +39,9 @@ class _PricingApiClient extends Fake implements IApiClient {
   }) async {
     requestedPath = path;
     requestedData = Map<String, dynamic>.from(data as Map);
-    final rows = path == ProductPricingEndpoints.getProductPricingDetail
+    final rows = path == ProductPricingEndpoints.getProductRuleAssignments
+        ? [{'rule_id': 44, 'has_direct_target': false, 'is_system': false, 'matched_via': [], 'price_list_ids': [], 'winning_price_list_ids': []}]
+        : path == ProductPricingEndpoints.getProductPricingDetail
         ? [{'variant_id': 10, 'original_amount': '125.00', 'original_currency_id': 2, 'entry_source': 'manual', 'fixed_non_base': true}]
         : path == ProductPricingEndpoints.getProductPriceAlerts
             ? [{'price_list_id': 4, 'variant_id': 10, 'alert_type': 'BELOW_COST', 'status': 'OK', 'effective_price': '8.00'}]
@@ -120,6 +122,21 @@ void main() {
     expect(row.variantId, 10);
     expect(row.alertType, 'BELOW_COST');
     expect(row.effectivePrice, '8.00');
+  });
+
+  test('global non-forced rule assignments preserve empty source and no direct target', () async {
+    final api = _PricingApiClient();
+    final result = await ProductPricingRemoteDataSourceImpl(api).getProductRuleAssignments(7);
+
+    expect(api.requestedPath, ProductPricingEndpoints.getProductRuleAssignments);
+    expect(api.requestedData, containsPair('p_product_id', 7));
+    expect(result, isA<ApiSuccess<List<ProductRuleAssignmentModel>>>());
+    final assignment = (result as ApiSuccess<List<ProductRuleAssignmentModel>>).data.single.toEntity();
+    expect(assignment.ruleId, 44);
+    expect(assignment.hasDirectTarget, isFalse);
+    expect(assignment.isSystem, isFalse);
+    expect(assignment.matchedVia, isEmpty);
+    expect(assignment.winningPriceListIds, isEmpty);
   });
 
   test('active product price lists exclude merged lists at the API boundary', () async {

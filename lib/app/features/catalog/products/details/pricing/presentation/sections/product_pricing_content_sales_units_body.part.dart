@@ -1,7 +1,6 @@
 part of 'product_pricing_content.dart';
 
 extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
-
   Widget _pricingBody(
     BuildContext context,
     ProductPricingState state,
@@ -32,6 +31,34 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         .toSet();
     final canEditPrices = canManage && !state.showBaseCurrencyPrices;
     final priceList = state.selectedPriceList;
+    final registerPriceOpener =
+        widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null;
+    widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
+      final current = cubit.state;
+      final activeController = widget.scope.salesUnitsViewController;
+      if (action == null) {
+        widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+        widget.scope.desktopSidePanel.value = (panelContext) =>
+            _buildProductPriceAlertsPanel(panelContext, current);
+        return;
+      }
+      final currentList = current.selectedPriceList;
+      if (currentList == null || activeController == null) return;
+      openPricingControlPanel(
+        scope: widget.scope,
+        controller: activeController,
+        cubit: cubit,
+        rows: current.variants,
+        list: currentList,
+        action: action,
+        chooseTargetList: activeController.state.query.priceListIds.length != 1,
+      );
+    };
+    if (registerPriceOpener) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.scope.salesUnitsPrimaryActionsRevision.value++;
+      });
+    }
     if (canEditPrices &&
         priceList != null &&
         !widget.scope.salesUnitsPrimaryActions.containsKey(SalesUnitsTab.price)) {
@@ -40,23 +67,16 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         widget.scope.setSalesUnitsPrimaryAction(SalesUnitsTab.price, () {
           final current = cubit.state;
           final currentList = current.selectedPriceList;
-          final selected = controller?.state.selectedRowKeys
-                  .map(SalesUnitsRowKey.tryParse)
-                  .whereType<SavedSalesUnitsRowKey>()
-                  .map((key) => key.id)
-                  .toList() ??
-              const <int>[];
-          if (selected.isEmpty || currentList == null) return;
-          ProductPricingDialogs.editPrice(
-            context,
-            selected,
-            current.variants,
-            currentList,
-            current.currencyDecimalPlaces,
-            current.currencyRoundingMethod,
-            current.currencyRoundingIncrement,
-            current.exchangeRate,
-            current.exchangeRateIsPriceToBase,
+          final activeController = controller;
+          if (currentList == null || activeController == null) return;
+          openPricingControlPanel(
+            scope: widget.scope,
+            controller: activeController,
+            cubit: cubit,
+            rows: current.variants,
+            list: currentList,
+            action: SalesUnitsAction.price,
+            chooseTargetList: activeController.state.query.priceListIds.length != 1,
           );
         });
       });
@@ -65,55 +85,16 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         ? null
         : ProductPricingVariantRowActions(
             state: state,
+            scope: widget.scope,
+            controller: controller,
             canManage: canEditPrices,
             canViewCosts: canViewCosts,
             canManageCosts: canManageCosts,
             modelPrice: modelPrice,
           );
-    final registerPriceOpener =
-        widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null;
-    widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
-        widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
-        widget.scope.desktopSidePanel.value = (panelContext) {
-          if (action == null) return _buildProductPriceAlertsPanel(panelContext, state);
-          return ProductPricingSalesUnitsSplitButton(
-            scope: widget.scope,
-            state: state,
-            canManage: canManage,
-            canViewCatalog: canViewCatalog,
-            canManageCosts: canManageCosts,
-            onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
-                ? () => PricingPriceCardsPrintAction.show(
-                    panelContext,
-                    scope: widget.scope,
-                    state: state,
-                  )
-                : null,
-          );
-        };
-      };
-    if (registerPriceOpener) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) widget.scope.salesUnitsPrimaryActionsRevision.value++;
-      });
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (selectionMode && priceList != null) ...[
-          ProductPricingVariantsBulkActions(
-            state: state,
-            cubit: cubit,
-            rows: state.variants,
-            allRows: cubit.state.variants,
-            list: priceList,
-            selectedIds: selectedIds ?? const {},
-            controller: controller,
-            scope: widget.scope,
-            chooseTargetList: controller?.state.query.priceListIds.length != 1,
-          ),
-          gap,
-        ],
         ProductPricingOverviewSection(
           state: state,
           canManage: canManage,
@@ -219,8 +200,15 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           productId: widget.scope.productId!,
           priceLists: state.priceLists,
           applicableRuleIds: state.applicableRules.map((rule) => rule.ruleId).toSet(),
+          assignments: state.ruleAssignments,
           canManage: canManage,
         ),
+        if (controller != null)
+          SalesUnitsSelectionBar(
+            controller: controller,
+            onOpen: (action) =>
+                widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(action),
+          ),
       ],
     );
   }
