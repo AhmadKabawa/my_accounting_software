@@ -41,6 +41,52 @@ void main() {
     expect(await PrinterSettingsStore(storage).read(PrinterRole.receipt), isNull);
   });
 
+
+  test('resolver applies each saved role and preserves receipt fallback', () async {
+    final storage = _MemoryStorage();
+    final store = PrinterSettingsStore(storage);
+    final resolver = PrinterProfileResolver(
+      serialTransport: const SerialPrintTransport(),
+      settingsStore: store,
+    );
+    for (final role in PrinterRole.values) {
+      await store.write(
+        role,
+        const PrinterRoleSettings(method: PrinterSendMethod.systemDialog),
+      );
+      final profile = await resolver.resolveForRole(
+        role: role,
+        media: MediaPresets.label50x30,
+      );
+      expect(profile.transport, PrinterTransportKind.browser);
+    }
+
+    final withoutSettings = PrinterProfileResolver(
+      serialTransport: const SerialPrintTransport(),
+    );
+    expect(
+      await withoutSettings.resolveForRole(
+        role: PrinterRole.receipt,
+        media: MediaPresets.rollCard50x30,
+      ),
+      withoutSettings.resolve(MediaPresets.rollCard50x30),
+    );
+    expect(
+      (await withoutSettings.resolveForRole(
+        role: PrinterRole.label,
+        media: MediaPresets.label50x30,
+      )).transport,
+      PrinterTransportKind.browser,
+    );
+    expect(
+      (await withoutSettings.resolveForRole(
+        role: PrinterRole.document,
+        media: MediaPresets.a4Sheet,
+      )).transport,
+      PrinterTransportKind.browser,
+    );
+  });
+
   test('invalid settings payload is rejected', () {
     expect(
       PrinterRoleSettings.fromJson({
