@@ -15,7 +15,7 @@ abstract final class SalesUnitsPriceFilters {
 
   static bool isBelowCost(ProductVariantPricing row) =>
       row.profitMargin != null &&
-      (num.tryParse(row.profitMargin!) ?? 0) < 0;
+      (Decimal.tryParse(row.profitMargin!) ?? Decimal.zero) < Decimal.zero;
 
   static bool hasMissingCost(ProductVariantPricing row) =>
       row.averageCost == null && row.lastPurchaseCost == null;
