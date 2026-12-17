@@ -181,9 +181,15 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
       setState(() => _error = widget.noEligibleVariantsLabel);
       return;
     }
-    Navigator.of(context).pop(PriceCardsRequest(
+    final request = PriceCardsRequest(
       batch: PriceCardBatch(cards: cards, copies: copies, size: _cardSize, layout: _layout)..validate(),
-    ));
+    );
+    final submit = widget.onSubmitRequest;
+    if (submit != null) {
+      await submit(request);
+      return;
+    }
+    Navigator.of(context).pop(request);
   }
 
   @override
