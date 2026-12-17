@@ -70,13 +70,13 @@ abstract final class ProductSalesUnitsSummaryData {
           ]
         : const <SalesUnitsVariantRead>[];
 
-    final activeIds = canViewCatalog
-        ? {
+    final Set<int> activeIds = canViewCatalog
+        ? <int>{
             if (variantsAvailable)
               for (final row in variants.rows)
                 if (row.id != null && row.isActive) row.id!,
           }
-        : {
+        : <int>{
             for (final list in pricing.priceLists)
               if (!pricing.priceListLoadFailures.contains(list.id))
                 for (final row in pricing.pricesByPriceList[list.id] ?? const [])
