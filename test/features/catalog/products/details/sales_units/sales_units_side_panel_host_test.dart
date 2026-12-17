@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
@@ -18,6 +19,31 @@ void main() {
         registry: ProductDraftRegistry(),
         salesUnitsViewController: controller,
       );
+
+  testWidgets('primary header sends the price action to the tab opener', (tester) async {
+    setScreenSize(tester, const Size(800, 900));
+    final controller = SalesUnitsViewController(initialTab: SalesUnitsTab.price);
+    final scope = createScope(controller: controller);
+    addTearDown(scope.dispose);
+    SalesUnitsAction? received;
+    scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
+      received = action;
+    };
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: ProductSalesUnitsBodyLayout(
+            tabs: const Text('price content'),
+            scope: scope,
+            previewColumnBuilder: ({required isDesktop}) => const Text('preview'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Pricing'));
+    expect(received, SalesUnitsAction.price);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('price tab header indicates immediate saving', (tester) async {
     setScreenSize(tester, const Size(800, 900));
