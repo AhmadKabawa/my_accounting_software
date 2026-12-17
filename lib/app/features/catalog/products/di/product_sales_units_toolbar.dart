@@ -124,7 +124,6 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.summary => SalesUnitsShellKeys.primarySummary.tr(context: context),
       SalesUnitsTab.variants => SalesUnitsShellKeys.primaryAdd.tr(context: context),
     };
-    final panelAction = salesUnitsPrimaryPanelAction(viewState.activeTab);
     final canOpenPanel = switch (viewState.activeTab) {
       SalesUnitsTab.summary => false,
       SalesUnitsTab.variants => canManageCatalog,
