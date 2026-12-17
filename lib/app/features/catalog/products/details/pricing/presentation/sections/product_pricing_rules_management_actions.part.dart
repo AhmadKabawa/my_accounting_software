@@ -9,7 +9,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     final result = await sl<PricingRuleTargetActions>().addRuleTarget(
       ruleId,
       'product',
-      this.widget.productId,
+      productId,
     );
     if (!context.mounted) return;
     await result.fold<Future<void>>(
@@ -19,7 +19,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
         type: MessageType.error,
       ),
       (_) async {
-        this.setState(() => this._selectedRuleId = null);
+        _selectedRuleId = null;
         await cubit.refresh();
         if (context.mounted) {
           MessageViewWidgets.showMessage(
@@ -40,7 +40,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     final actions = sl<PricingRuleTargetActions>();
     final canRemove = await actions.canRemoveProductTarget(
       rule.id,
-      this.widget.productId,
+      productId,
     );
     if (!context.mounted) return;
     final allowed = canRemove.fold((failure) {
@@ -62,7 +62,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     final result = await actions.removeRuleTarget(
       rule.id,
       'product',
-      this.widget.productId,
+      productId,
     );
     if (!context.mounted) return;
     await result.fold<Future<void>>(
@@ -80,9 +80,9 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     PricingRulesCubit cubit,
     List<PricingRule> rules,
   ) async {
-    if (this.widget.priceLists.isEmpty) return;
-    final list = this.widget.priceLists.where((item) => item.isDefault).firstOrNull ??
-        this.widget.priceLists.first;
+    if (priceLists.isEmpty) return;
+    final list = priceLists.where((item) => item.isDefault).firstOrNull ??
+        priceLists.first;
     final priority = rules.fold<int>(
           0,
           (current, rule) => rule.priority > current ? rule.priority : current,
@@ -90,7 +90,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
         1;
     await sl<ProductPriceRuleEditor>().show(
       context: context,
-      productId: this.widget.productId,
+      productId: productId,
       priceListId: list.id,
       suggestedPriority: priority,
     );
