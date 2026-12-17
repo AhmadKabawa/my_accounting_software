@@ -124,6 +124,9 @@ class SalesUnitsSummaryReport {
     required this.marginMinimum,
     required this.marginMaximum,
     required this.marginDistinctValueCount,
+    required this.averageCostMissingCount,
+    required this.lastPurchaseCostMissingCount,
+    required this.marginMissingCount,
     required this.missingBarcodeCount,
     required this.missingCostCount,
     required this.belowCostCount,
@@ -153,6 +156,9 @@ class SalesUnitsSummaryReport {
   final Decimal? marginMinimum;
   final Decimal? marginMaximum;
   final int marginDistinctValueCount;
+  final int averageCostMissingCount;
+  final int lastPurchaseCostMissingCount;
+  final int marginMissingCount;
   final int? missingBarcodeCount;
   final int? missingCostCount;
   final int? belowCostCount;
@@ -197,18 +203,18 @@ abstract final class SalesUnitsSummaryCalculator {
         : null;
 
     final canonicalRows = _uniqueActiveRows(source, activeIds);
-    // Cost currency is not present in the pricing RPC payload. Do not calculate
-    // or render cost and margin values until their currency is authoritative.
+    // The pricing RPC returns costs in the configured base currency; the
+    // composition adapter supplies that currency identity from getCurrencies.
     final costRowsAvailable = canViewCosts &&
         source.costCurrencyId != null &&
         source.pricingAvailable &&
         source.priceLists.isNotEmpty &&
         source.priceListLoadFailures.isEmpty;
     final averageCostGroups = costRowsAvailable
-        ? _moneyGroups(canonicalRows, (row) => row.averageCost!, source.costCurrencyId!)
+        ? _moneyGroups(canonicalRows, (row) => row.averageCost, source.costCurrencyId!)
         : const <SalesUnitsPriceGroup>[];
     final lastPurchaseCostGroups = costRowsAvailable
-        ? _moneyGroups(canonicalRows, (row) => row.lastPurchaseCost!, source.costCurrencyId!)
+        ? _moneyGroups(canonicalRows, (row) => row.lastPurchaseCost, source.costCurrencyId!)
         : const <SalesUnitsPriceGroup>[];
     final marginGroups = costRowsAvailable
         ? _marginGroups(canonicalRows)
@@ -303,6 +309,9 @@ abstract final class SalesUnitsSummaryCalculator {
           ? marginValues.reduce((a, b) => a > b ? a : b)
           : null,
       marginDistinctValueCount: marginGroups.length,
+      averageCostMissingCount: _uniqueVariantCount(canonicalRows.where((row) => row.averageCost == null)),
+      lastPurchaseCostMissingCount: _uniqueVariantCount(canonicalRows.where((row) => row.lastPurchaseCost == null)),
+      marginMissingCount: _uniqueVariantCount(canonicalRows.where((row) => row.profitMargin == null)),
       missingBarcodeCount: missingBarcodeCount,
       missingCostCount: missingCostCount,
       belowCostCount: belowCostCount,
