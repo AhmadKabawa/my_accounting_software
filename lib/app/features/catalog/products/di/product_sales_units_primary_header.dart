@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_tab_spec.dart';
+
+/// The section header is outside AppTabs; tab navigation therefore never
+/// pushes the primary action or preview control below the tab strip.
+class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
+  const ProductSalesUnitsPrimaryHeader({super.key, required this.scope});
+
+  final ProductDetailsScope scope;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = scope.salesUnitsViewController;
+    if (controller == null) return _header(context, null);
+    final tableController = scope.salesUnitsTableController;
+    final listenables = <Listenable>[
+      controller,
+      if (tableController != null) tableController,
+      scope.salesUnitsPrimaryActionsRevision,
+    ];
+    return AnimatedBuilder(
+      animation: Listenable.merge(listenables),
+      builder: (context, _) => _header(context, controller.state),
+    );
+  }
+
+  Widget _header(BuildContext context, SalesUnitsViewState? viewState) {
+    final tab = viewState?.activeTab ?? SalesUnitsTab.variants;
+    final selectedCount = viewState?.selectedRowKeys.length ?? 0;
+    final visibleKeys = scope.salesUnitsTableController?.visibleRowKeysFor(tab) ??
+        const <String>{};
+    final canManageCatalog = scope.canManage && !scope.readOnly;
+    final canManagePricing = sl.isRegistered<AccessCubit>() &&
+        sl<AccessCubit>().can(const Permission('pricing.manage'));
+    final panelOpener = scope.salesUnitsPanelOpeners[tab];
+    final primaryLabel = switch (tab) {
+      SalesUnitsTab.price => SalesUnitsShellKeys.primaryPricing.tr(context: context),
+      SalesUnitsTab.barcode => SalesUnitsShellKeys.primaryGenerate.tr(
+          context: context,
+          namedArgs: {
+            'count': (selectedCount > 0 ? selectedCount : visibleKeys.length)
+                .toString(),
+          },
+        ),
+      SalesUnitsTab.quantity => SalesUnitsShellKeys.primaryLabels.tr(context: context),
+      SalesUnitsTab.summary => SalesUnitsShellKeys.primarySummary.tr(context: context),
+      SalesUnitsTab.variants => SalesUnitsShellKeys.primaryAdd.tr(context: context),
+    };
+    final canOpenPanel = switch (tab) {
+      SalesUnitsTab.summary => false,
+      SalesUnitsTab.variants => canManageCatalog,
+      SalesUnitsTab.price => canManagePricing || canManageCatalog,
+      SalesUnitsTab.barcode => canManageCatalog,
+      SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
+    };
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: context.ui.spacing.sm),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: context.ui.spacing.md,
+        runSpacing: context.ui.spacing.sm,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppText(
+                SalesUnitsShellKeys.sectionTitle,
+                type: AppTextType.titleMedium,
+              ),
+              SizedBox(width: context.ui.spacing.sm),
+              AppBadge(
+                label: tab == SalesUnitsTab.price
+                    ? SalesUnitsShellKeys.statusImmediate
+                    : SalesUnitsShellKeys.statusDraft,
+                size: AppBadgeSize.small,
+              ),
+            ],
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Tooltip(
+                message: !canOpenPanel || panelOpener == null
+                    ? SalesUnitsKeys.controlUnavailable.tr(context: context)
+                    : primaryLabel,
+                child: AppButton.raw(
+                  primaryLabel,
+                  onPressed: canOpenPanel && panelOpener != null
+                      ? () => invokeSalesUnitsPanelOpener(tab, scope.salesUnitsPanelOpeners)
+                      : null,
+                  size: AppButtonSize.small,
+                ),
+              ),
+              SizedBox(width: context.ui.spacing.xs),
+              ValueListenableBuilder<bool>(
+                valueListenable: scope.salesUnitsPreviewOpen,
+                builder: (context, open, _) => AppIconButton(
+                  open ? AppIcons.visibilityOff : AppIcons.visibility,
+                  tooltipKey:
+                      open ? SalesUnitsKeys.hidePreview : SalesUnitsKeys.showPreview,
+                  onPressed: () => scope.salesUnitsPreviewOpen.value = !open,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
