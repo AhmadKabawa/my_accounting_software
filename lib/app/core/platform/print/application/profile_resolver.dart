@@ -32,7 +32,7 @@ final class PrinterProfileResolver {
           saved.baudRate == serialTransport.configuredBaudRate;
       if (sameSerialEndpoint && serialTransport.isAvailable) {
         return PrinterProfile(
-          id: 'saved-' + role.name,
+          id: 'saved-${role.name}',
           language: PrinterLanguage.escPos,
           transport: PrinterTransportKind.serial,
           media: media,

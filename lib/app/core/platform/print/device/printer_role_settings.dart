@@ -54,7 +54,9 @@ final class PrinterRoleSettings {
       final y = map['calibrationOffsetYMm'];
       if ((port != null && port is! String) || (width != null && width is! int) ||
           map['baudRate'] is! int || map['dpi'] is! int || map['cutAfterPrint'] is! bool ||
-          x is! num || y is! num || !x.isFinite || !y.isFinite) return null;
+          x is! num || y is! num || !x.isFinite || !y.isFinite) {
+        return null;
+      }
       final method = PrinterSendMethod.values.byName(map['method'] as String);
       final settings = PrinterRoleSettings(
         method: method, portName: port as String?, baudRate: map['baudRate'] as int,
@@ -63,7 +65,9 @@ final class PrinterRoleSettings {
         calibrationOffsetXMm: x.toDouble(), calibrationOffsetYMm: y.toDouble(),
       );
       if (settings.baudRate <= 0 || settings.dpi <= 0 ||
-          (width is int && width <= 0)) return null;
+          (width is int && width <= 0)) {
+        return null;
+      }
       return settings;
     } on Object {
       return null;

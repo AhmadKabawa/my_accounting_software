@@ -72,10 +72,14 @@ Future<PrintResult> send(PrintPayload payload) async {
 PrintFailureKind _classify(String message) {
   final normalized = message.toLowerCase();
   if (normalized.contains('busy') || normalized.contains('access denied') ||
-      normalized.contains('in use')) return PrintFailureKind.portBusy;
+      normalized.contains('in use')) {
+    return PrintFailureKind.portBusy;
+  }
   if (normalized.contains('paper')) return PrintFailureKind.paperOut;
   if (normalized.contains('not found') || normalized.contains('disconnected') ||
-      normalized.contains('no such')) return PrintFailureKind.disconnected;
+      normalized.contains('no such')) {
+    return PrintFailureKind.disconnected;
+  }
   if (normalized.contains('timeout')) return PrintFailureKind.timeout;
   return PrintFailureKind.unknown;
 }

@@ -142,7 +142,7 @@ abstract final class PrintTemplateCodec {
     return Map<String,Object?>.from(value);
   }
   static void _keys(Map<String,Object?> m, Set<String> allowed, {Set<String>? required}) {
-    if (m.keys.any((key) => key is! String || !allowed.contains(key))) throw const _UnknownField();
+    if (m.keys.any((key) => !allowed.contains(key))) throw const _UnknownField();
     final requiredKeys = required ?? allowed;
     if (requiredKeys.any((key) => !m.containsKey(key))) throw const FormatException();
   }

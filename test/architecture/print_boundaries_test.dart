@@ -18,7 +18,7 @@ Set<String> printInternalImportViolations(Map<String, String> sources) {
     if (_allowedImporters.any(entry.key.startsWith)) continue;
     for (final match in _internalPrintImport.allMatches(entry.value)) {
       final line = entry.value.substring(0, match.start).split('\n').length;
-      violations.add(entry.key + ':' + line.toString());
+      violations.add('${entry.key}:$line');
     }
   }
   return violations;
