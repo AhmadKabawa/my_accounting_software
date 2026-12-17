@@ -236,6 +236,7 @@ abstract final class SalesUnitsSummaryCalculator {
           )
         : null;
     final belowCostCount = canViewCosts &&
+            source.variantsAvailable &&
             source.pricingAvailable &&
             source.priceLists.isNotEmpty &&
             source.priceListLoadFailures.isEmpty
