@@ -9,12 +9,6 @@ class ProductSalesUnitsSummaryActions {
 
   final ProductDetailsScope scope;
 
-  void openPriceList(PriceListSummaryRow row) {
-    _open(SalesUnitsTab.price, (controller) {
-      controller.setPriceListFilter(row.priceList.id);
-    });
-  }
-
   void openPriceAlerts(PriceListSummaryRow row) => _open(
     SalesUnitsTab.price,
     (controller) {
@@ -58,13 +52,6 @@ class ProductSalesUnitsSummaryActions {
     SalesUnitsTab.price,
     (controller) => controller.setPriceIssueFilter(
       SalesUnitsPriceIssueFilter.missingCost,
-    ),
-  );
-
-  void openBelowCost() => _open(
-    SalesUnitsTab.price,
-    (controller) => controller.setPriceIssueFilter(
-      SalesUnitsPriceIssueFilter.belowCost,
     ),
   );
 
