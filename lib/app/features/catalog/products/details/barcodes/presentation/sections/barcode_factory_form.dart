@@ -50,6 +50,8 @@ class _BarcodeFactoryFormState extends State<BarcodeFactoryForm> {
   late String _selectedType = widget.barcodeType;
   late bool _manualType = widget.isManualType;
   String? _ownerSku;
+  bool _reviewing = false;
+  bool _busy = false;
 
   @override
   void didUpdateWidget(covariant BarcodeFactoryForm oldWidget) {
@@ -65,7 +67,7 @@ class _BarcodeFactoryFormState extends State<BarcodeFactoryForm> {
     }
   }
 
-  Future<void> _submit() async {
+  void _submit() {
     final value = BarcodeFormat.normalize(widget.controller.text);
     if (value.isEmpty) {
       setState(() => _localError = ProductBarcodesKeys.invalidBarcode);
@@ -88,12 +90,24 @@ class _BarcodeFactoryFormState extends State<BarcodeFactoryForm> {
       });
       return;
     }
+    setState(() {
+      _localError = null;
+      _ownerSku = null;
+      _reviewing = true;
+    });
+  }
+
+  Future<void> _confirm() async {
+    if (_busy) return;
+    setState(() => _busy = true);
     final added = await widget.onAddFactory();
     if (!mounted) return;
+    setState(() => _busy = false);
     if (added) {
       widget.onSaved();
     } else {
       setState(() {
+        _reviewing = false;
         _localError = widget.section.lastLookupFailed
             ? ProductBarcodesKeys.barcodeLookupFailed
             : ProductBarcodesKeys.duplicateBarcode;
@@ -103,7 +117,34 @@ class _BarcodeFactoryFormState extends State<BarcodeFactoryForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    if (_reviewing) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText(ProductBarcodesKeys.addFactoryBarcodeTitle),
+          AppText(ProductBarcodesKeys.addFactoryBarcodeDescription),
+          AppText.raw(widget.controller.text.trim()),
+          AppText.raw(_selectedType),
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            children: [
+              AppButton(
+                CommonKeys.confirm,
+                isLoading: _busy,
+                onPressed: _busy ? null : _confirm,
+              ),
+              AppButton(
+                CommonKeys.cancel,
+                variant: AppButtonVariant.outlined,
+                onPressed: _busy ? null : () => setState(() => _reviewing = false),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+    return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (_localError != null)
@@ -208,5 +249,6 @@ class _BarcodeFactoryFormState extends State<BarcodeFactoryForm> {
         ],
       ),
     ],
-  );
+    );
+  }
 }
