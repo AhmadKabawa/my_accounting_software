@@ -276,7 +276,8 @@ abstract final class SalesUnitsSummaryCalculator {
     final hasUnknownQuantityUnit = activeVariants.any(
       (variant) => variant.id != null &&
           activeIds.contains(variant.id) &&
-          variant.unitId == null,
+          (variant.unitId == null ||
+              !source.units.any((unit) => unit.id == variant.unitId)),
     );
     final quantitiesAvailable = canViewCatalog &&
         source.quantitiesAvailable &&
@@ -717,7 +718,8 @@ abstract final class SalesUnitsSummaryCalculator {
     SalesUnitsSummaryRead source,
   ) {
     final ids = variants.map((row) => row.unitId).whereType<int>().toSet();
-    return ids.map((id) => _unitLabel(id, source)).toList();
+    final labels = ids.map((id) => _unitLabel(id, source)).toList()..sort();
+    return labels;
   }
 
   static String _labelForVariant(ProductVariantPricing row) {
