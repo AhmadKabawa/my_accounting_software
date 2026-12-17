@@ -272,14 +272,14 @@ void main() {
 
       final pricesByList = {
         1: [
-          row(1, 'Red', 'S', '10.00'),
+          row(1, 'Red', 'S', '10.00', margin: '-2'),
           row(2, 'Red', 'M', '10.00'),
-          row(3, 'Red', 'L', '15.00'),
+          row(3, 'Red', 'L', '15.00', cost: null),
         ],
         2: [
-          row(1, 'Red', 'S', '8.00'),
+          row(1, 'Red', 'S', '8.00', margin: '-3'),
           row(2, 'Red', 'M', null, source: 'NONE'),
-          row(3, 'Red', 'L', '8.00'),
+          row(3, 'Red', 'L', '8.00', cost: null),
         ],
       };
 
