@@ -54,25 +54,6 @@ class _PricingRulesManagementBodyState
                           child: const AppBadge(label: PricingRulesKeys.readOnly),
                         ),
                       SizedBox(height: context.ui.spacing.sm),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: widget.canManage
-                            ? AppButton(
-                                PricingRulesKeys.add,
-                                onPressed: state.saving ||
-                                        widget.priceLists.isEmpty
-                                    ? null
-                                    : () => this._addNewRule(context, cubit, rules),
-                              )
-                            : Tooltip(
-                                message: PricingRulesKeys.readOnly.tr(
-                                  context: context,
-                                ),
-                                child: const AppButton(
-                                  PricingRulesKeys.add,
-                                  onPressed: null,
-                                ),
-                              ),
                       ),
                     ],
                   ),
