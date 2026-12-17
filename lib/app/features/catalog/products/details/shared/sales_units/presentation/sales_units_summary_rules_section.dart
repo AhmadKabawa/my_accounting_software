@@ -29,7 +29,7 @@ class SalesUnitsSummaryRulesSection extends StatelessWidget {
                   ),
                   if (rules.rule != null)
                     AppText.raw(
-                      '${rules.rule!.method} · ${rules.rule!.percentage}% · ${SalesUnitsKeys.summaryAppliedTo.tr(
+                      '${_methodLabel(context, rules.rule!.method)} · ${rules.rule!.percentage}% · ${SalesUnitsKeys.summaryAppliedTo.tr(
                         namedArgs: {'count': rules.appliedVariantCount.toString()},
                         context: context,
                       )}',
@@ -39,6 +39,13 @@ class SalesUnitsSummaryRulesSection extends StatelessWidget {
               );
     return _section(context, SalesUnitsKeys.summaryRulesTitle, child);
   }
+
+  String _methodLabel(BuildContext context, String method) =>
+      switch (method.toLowerCase()) {
+        'markup' => SalesUnitsKeys.summaryRuleMethodMarkup.tr(context: context),
+        'margin' => SalesUnitsKeys.summaryRuleMethodMargin.tr(context: context),
+        _ => method,
+      };
 }
 
 Widget _section(BuildContext context, AppKey title, Widget child) => AppCard(
