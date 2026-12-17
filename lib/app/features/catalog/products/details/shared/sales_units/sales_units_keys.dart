@@ -254,7 +254,7 @@ enum SalesUnitsKeys implements AppKey {
   summaryShowMore(ar: 'عرض المزيد', en: 'Show more'),
   summaryShowLess(ar: 'عرض أقل', en: 'Show less'),
   summaryAttentionUnavailable(ar: 'تعذر التحقق من جميع مصادر التنبيهات.', en: 'Some attention sources could not be verified.'),
-  summaryUnsavedVariants(ar: '{count} متغير فعال غير محفوظ؛ لا يدخل في إجماليات الأسعار والتكلفة والمخزون.', en: '{count} active draft variants are excluded from saved price, cost, and stock totals.'),
+  summaryUnsavedVariants(ar: '{count} متغير فعال غير محفوظ؛ لا يدخل في إجماليات الأسعار والتكلفة والمخزون وفحوص التنبيهات.', en: '{count} active draft variants are excluded from saved price, cost, stock totals, and attention checks.'),
   summaryUnitUnavailable(ar: 'وحدة البيع غير متاحة', en: 'Selling unit unavailable');
 
   const SalesUnitsKeys({required this.ar, required this.en});
