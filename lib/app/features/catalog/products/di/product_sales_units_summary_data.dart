@@ -125,10 +125,12 @@ abstract final class ProductSalesUnitsSummaryData {
       alertsAvailable: !pricing.priceAlertsUnavailable,
       quantitiesAvailable: canViewCatalog &&
           variantsAvailable &&
-          pricing.priceLists.any(
-            (list) => !pricing.priceListLoadFailures.contains(list.id) &&
-                pricing.pricesByPriceList.containsKey(list.id),
-          ),
+          (activeIds.isEmpty || pricing.priceLists.any((list) =>
+            !pricing.priceListLoadFailures.contains(list.id) &&
+            (pricing.pricesByPriceList[list.id] ?? const []).any(
+              (row) => row.isActive && activeIds.contains(row.variantId),
+            ),
+          )),
     );
 
     return ProductSalesUnitsSummarySnapshot(
