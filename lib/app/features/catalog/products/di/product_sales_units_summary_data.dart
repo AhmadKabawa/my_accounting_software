@@ -77,9 +77,10 @@ abstract final class ProductSalesUnitsSummaryData {
                 if (row.id != null && row.isActive) row.id!,
           }
         : {
-            for (final rows in pricing.pricesByPriceList.values)
-              for (final row in rows)
-                if (row.isActive) row.variantId,
+            for (final list in pricing.priceLists)
+              if (!pricing.priceListLoadFailures.contains(list.id))
+                for (final row in pricing.pricesByPriceList[list.id] ?? const [])
+                  if (row.isActive) row.variantId,
           };
 
     final source = SalesUnitsSummaryRead(
@@ -127,12 +128,13 @@ abstract final class ProductSalesUnitsSummaryData {
       alertsAvailable: !pricing.priceAlertsUnavailable,
       quantitiesAvailable: canViewCatalog &&
           variantsAvailable &&
-          (activeIds.isEmpty || pricing.priceLists.any((list) =>
+          pricing.priceLists.any((list) =>
             !pricing.priceListLoadFailures.contains(list.id) &&
-            (pricing.pricesByPriceList[list.id] ?? const []).any(
-              (row) => row.isActive && activeIds.contains(row.variantId),
-            ),
-          )),
+            (activeIds.isEmpty ||
+                (pricing.pricesByPriceList[list.id] ?? const []).any(
+                  (row) => row.isActive && activeIds.contains(row.variantId),
+                )),
+          ),
     );
 
     return ProductSalesUnitsSummarySnapshot(
