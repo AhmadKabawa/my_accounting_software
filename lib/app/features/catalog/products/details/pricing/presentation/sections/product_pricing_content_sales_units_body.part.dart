@@ -67,7 +67,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         });
       });
     }
-    final rowActions = priceList == null || controller?.state.query.priceListId == null
+    final rowActions = priceList == null
         ? null
         : ProductPricingVariantRowActions(
             state: state,
