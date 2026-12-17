@@ -276,24 +276,26 @@ abstract final class SalesUnitsSummaryCalculator {
             canonicalRows.where(SalesUnitsPriceFilters.hasMissingCost),
           )
         : null;
-    final belowCostCount = canViewCosts &&
-            source.variantsAvailable &&
-            source.pricingAvailable &&
-            source.priceLists.isNotEmpty &&
-            source.priceListLoadFailures.isEmpty &&
-            completePricingRows
-        ? _uniqueVariantCount(
-            canonicalRows.where(SalesUnitsPriceFilters.isBelowCost),
-          )
-        : null;
-
     final selectedRows = source.selectedPriceListId == null
         ? const <ProductVariantPricing>[]
         : (source.pricesByPriceList[source.selectedPriceListId] ?? const [])
             .where((row) => row.isActive && activeIds.contains(row.variantId));
-    final noRateCount = canViewPricing && source.variantsAvailable && source.pricingAvailable &&
+    final selectedListFailed = source.selectedPriceListId != null &&
+        source.priceListLoadFailures.contains(source.selectedPriceListId);
+    final belowCostCount = canViewCosts &&
+            source.variantsAvailable &&
+            source.pricingAvailable &&
             source.selectedPriceListId != null &&
-            !source.priceListLoadFailures.contains(source.selectedPriceListId)
+            !selectedListFailed
+        ? _uniqueVariantCount(
+            selectedRows.where(SalesUnitsPriceFilters.isBelowCost),
+          )
+        : null;
+    final noRateCount = canViewPricing &&
+            source.variantsAvailable &&
+            source.pricingAvailable &&
+            source.selectedPriceListId != null &&
+            !selectedListFailed
         ? _uniqueVariantCount(selectedRows.where(SalesUnitsPriceFilters.hasNoRate))
         : null;
 
@@ -320,8 +322,6 @@ abstract final class SalesUnitsSummaryCalculator {
     final selectedList = source.priceLists
         .where((list) => list.id == source.selectedPriceListId)
         .firstOrNull;
-    final selectedListFailed = source.selectedPriceListId != null &&
-        source.priceListLoadFailures.contains(source.selectedPriceListId);
     final selectedRulesAvailable = source.rulesAvailable &&
         source.variantsAvailable &&
         !selectedListFailed;
