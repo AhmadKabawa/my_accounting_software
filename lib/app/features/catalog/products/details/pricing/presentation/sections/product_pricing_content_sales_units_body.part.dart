@@ -69,29 +69,32 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             canManageCosts: canManageCosts,
             modelPrice: modelPrice,
           );
+    if (widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null) {
+      widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
+        widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+        widget.scope.desktopSidePanel.value = (panelContext) {
+          if (action == null) return const PriceAlertsScreen();
+          return ProductPricingSalesUnitsSplitButton(
+            scope: widget.scope,
+            state: state,
+            canManage: canManage,
+            canViewCatalog: canViewCatalog,
+            canManageCosts: canManageCosts,
+            onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
+                ? () => PricingPriceCardsPrintAction.show(
+                    panelContext,
+                    scope: widget.scope,
+                    state: state,
+                  )
+                : null,
+          );
+        };
+        widget.scope.salesUnitsPrimaryActionsRevision.value++;
+      };
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (canManage || canViewCatalog || canManageCosts) ...[
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ProductPricingSalesUnitsSplitButton(
-              scope: widget.scope,
-              state: state,
-              canManage: canManage,
-              canViewCatalog: canViewCatalog,
-              canManageCosts: canManageCosts,
-              onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
-                  ? () => PricingPriceCardsPrintAction.show(
-                      context,
-                      scope: widget.scope,
-                      state: state,
-                    )
-                  : null,
-            ),
-          ),
-          gap,
-        ],
         ProductPricingHeader(
           state: state,
           selectedPriceListIds: controller?.state.query.priceListIds ?? const <int>{},
