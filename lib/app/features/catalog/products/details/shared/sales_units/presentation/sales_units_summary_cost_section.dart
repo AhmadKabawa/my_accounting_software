@@ -124,17 +124,29 @@ class _SalesUnitsSummaryCostsSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppText(SalesUnitsKeys.summaryMargin, type: AppTextType.bodySmall),
-        if (minimum == null || maximum == null)
+        AppText.raw(
+          report.marginPriceListName == null
+              ? SalesUnitsKeys.summaryMargin.tr(context: context)
+              : '${SalesUnitsKeys.summaryMargin.tr(context: context)} · ${report.marginPriceListName}',
+          type: AppTextType.bodySmall,
+        ),
+        if (!report.marginAvailable)
+          AppText(SalesUnitsKeys.summaryUnavailable, type: AppTextType.bodySmall)
+        else if (minimum == null || maximum == null)
           AppText(SalesUnitsKeys.summaryUnavailable, type: AppTextType.bodySmall)
         else if (minimum == maximum && report.marginMissingCount == 0)
-          AppText.raw('${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatPercent(minimum)}%', type: AppTextType.bodyMedium)
+          AppText.raw(
+            '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatPercent(minimum)}%',
+            type: AppTextType.bodyMedium,
+          )
         else
           AppText.raw(
             '${_formatPercent(minimum)}% – ${_formatPercent(maximum)}% · ${SalesUnitsKeys.summaryDifferentValues.tr(namedArgs: {'count': report.marginDistinctValueCount.toString()}, context: context)}',
             type: AppTextType.bodyMedium,
           ),
-        if (minimum != null && maximum != null &&
+        if (report.marginAvailable &&
+            minimum != null &&
+            maximum != null &&
             (minimum != maximum || report.marginMissingCount > 0)) ...[
           for (final group in report.marginGroups.take(
             _expanded ? report.marginGroups.length : 3,
@@ -146,7 +158,7 @@ class _SalesUnitsSummaryCostsSectionState
           if (report.marginGroups.length > 3)
             _showMore(context, _expanded ? 0 : report.marginGroups.length - 3),
         ],
-        if (report.marginMissingCount > 0)
+        if (report.marginAvailable && report.marginMissingCount > 0)
           AppText.raw(
             '${SalesUnitsKeys.summaryMissing.tr(context: context)}: ${report.marginMissingCount}',
             type: AppTextType.bodySmall,
