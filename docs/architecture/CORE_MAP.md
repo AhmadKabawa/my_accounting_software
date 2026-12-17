@@ -433,4 +433,4 @@
 - platform/print/compose/: تركيب خالص للقالب والسجلات وخيارات النسخة، مع أسباب استثناء typed. حدود النسخ والعدد تُقرأ من LabelLimits.
 - platform/print/storage/: عقد repository ومصدر بعيد مجرد وكاش محلي فوق StorageService وقوالب مدمجة. القوالب المدمجة محمية من الاستبدال.
 - device/: PrinterRole وإعدادات محلية لكل دور عبر PrinterSettingsStore. PrinterProfileResolver.resolveForRole يقرأ الإعدادات المحفوظة ويحافظ على resolve(MediaSpec) القديم. إعدادات serial المخزنة لا تُستخدم لتوجيه منفذ مختلف عن نقطة الاتصال الفعلية الحالية.
-- print_di.dart يسجل الكاش والمستودع وإعدادات الطابعة عند توفر StorageService. لا يوجد تسجيل لمصدر بعيد في P1.
+- print_di.dart يسجل الكاش والمستودع وإعدادات الطابعة كـ lazy singletons فوق PrefsStorageService؛ تُحل الخدمة بعد اكتمال Core DI. لا يوجد تسجيل لمصدر بعيد في P1.
