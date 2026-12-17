@@ -66,6 +66,7 @@ class SalesUnitsControlPanel extends StatefulWidget {
 }
 
 class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
+  static const int _maxVisibleSelectedChips = 6;
   late SalesUnitsAction _action =
       widget.tasks.any((task) => task.action == widget.initialAction)
           ? widget.initialAction!
@@ -157,18 +158,18 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
           AppChipSelect<String>(
             options: [
               for (final item in widget.items)
-                if (_selected.take(6).contains(item.row.key.value))
+                if (_selected.take(_maxVisibleSelectedChips).contains(item.row.key.value))
                   AppChipOption(value: item.row.key.value, label: item.label),
             ],
-            selected: _selected.take(6).toSet(),
+            selected: _selected.take(_maxVisibleSelectedChips).toSet(),
             onChanged: (next) {
-              final hidden = _selected.difference(_selected.take(6).toSet());
+              final hidden = _selected.difference(_selected.take(_maxVisibleSelectedChips).toSet());
               widget.controller.setSelectedRowKeys({...hidden, ...next});
             },
           ),
-          if (_selected.length > 6)
+          if (_selected.length > _maxVisibleSelectedChips)
             AppText.raw(
-              '+${_selected.length - 6}',
+              '+${_selected.length - _maxVisibleSelectedChips}',
               color: context.ui.theme.colors.onSurfaceVariant,
             ),
           AppText.raw(
