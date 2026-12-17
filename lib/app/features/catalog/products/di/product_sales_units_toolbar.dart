@@ -93,9 +93,9 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
               ),
               SizedBox(width: context.ui.spacing.sm),
               AppBadge(
-                label: scope.productId == null
-                    ? SalesUnitsShellKeys.statusDraft
-                    : SalesUnitsShellKeys.statusImmediate,
+                label: tab == SalesUnitsTab.price
+                    ? SalesUnitsShellKeys.statusImmediate
+                    : SalesUnitsShellKeys.statusDraft,
                 size: AppBadgeSize.small,
               ),
             ],
