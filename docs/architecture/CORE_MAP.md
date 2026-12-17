@@ -424,3 +424,13 @@
 - The quantity matrix is read-only; all inventory values are display-only and do not introduce a stock mutation API.
 - The feature-level `AppSplitButton` menus navigate or invoke existing feature actions under the relevant permissions. Save timing remains unchanged: variants/barcodes wait for the global save; pricing and cost actions save immediately.
 
+
+
+#### Print foundation P1 — إضافات العقود
+
+- platform/print/template/: PrintTemplate وعناصره غير القابلة للتعديل وPrintTemplateCodec ذي schema version والتحقق من الحقول والحدود ورفض HTML-like content. الحدود المكانية/النصية في PrintTemplateLimits.
+- platform/print/fields/: تعريفات الحقول العامة وسجلها وقيم typed؛ لا تُسجّل حقول المنتج في Core. قيمة المال تحمل Money وCurrencyDisplay وتُعرض عبر AmountFormatter.
+- platform/print/compose/: تركيب خالص للقالب والسجلات وخيارات النسخة، مع أسباب استثناء typed. حدود النسخ والعدد تُقرأ من LabelLimits.
+- platform/print/storage/: عقد repository ومصدر بعيد مجرد وكاش محلي فوق StorageService وقوالب مدمجة. القوالب المدمجة محمية من الاستبدال.
+- device/: PrinterRole وإعدادات محلية لكل دور عبر PrinterSettingsStore. PrinterProfileResolver.resolveForRole يقرأ الإعدادات المحفوظة ويحافظ على resolve(MediaSpec) القديم. إعدادات serial المخزنة لا تُستخدم لتوجيه منفذ مختلف عن نقطة الاتصال الفعلية الحالية.
+- print_di.dart يسجل الكاش والمستودع وإعدادات الطابعة عند توفر StorageService. لا يوجد تسجيل لمصدر بعيد في P1.

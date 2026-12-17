@@ -1,0 +1,156 @@
+import '../fields/print_field.dart';
+import '../label/label_batch.dart';
+import '../template/print_template.dart';
+
+enum PrintCompositionIssueReason {
+  missingBarcode,
+  invalidBarcode,
+  missingPrice,
+  missingRequiredField,
+  invalidCopies,
+  tooManyRecords,
+}
+
+final class PrintCompositionIssue {
+  const PrintCompositionIssue({required this.recordIndex, required this.elementIndex, required this.reason});
+  final int recordIndex;
+  final int elementIndex;
+  final PrintCompositionIssueReason reason;
+}
+
+final class ComposedElement {
+  ComposedElement({
+    required this.templateElement,
+    this.value,
+    this.visible = true,
+    Iterable<ComposedElement> children = const [],
+  }) : children = List.unmodifiable(children);
+  final PrintTemplateElement templateElement;
+  final PrintValue? value;
+  final bool visible;
+  final List<ComposedElement> children;
+}
+
+final class ComposedRecord {
+  ComposedRecord(Iterable<ComposedElement> elements) : elements = List.unmodifiable(elements);
+  final List<ComposedElement> elements;
+}
+
+final class ComposedDocument {
+  ComposedDocument({required Iterable<ComposedRecord> records, required Iterable<PrintCompositionIssue> issues})
+      : records = List.unmodifiable(records), issues = List.unmodifiable(issues);
+  final List<ComposedRecord> records;
+  final List<PrintCompositionIssue> issues;
+}
+
+final class PrintCompositionOptions {
+  const PrintCompositionOptions({this.copies = 1, this.visibilityOverrides = const {}});
+  final int copies;
+  /// Element-index overrides apply to this composition only; templates remain immutable.
+  final Map<int, bool> visibilityOverrides;
+}
+
+abstract final class PrintComposer {
+  static ComposedDocument compose({
+    required PrintTemplate template,
+    required List<PrintRecord> records,
+    required PrintFieldRegistry registry,
+    PrintCompositionOptions options = const PrintCompositionOptions(),
+  }) {
+    final issues = <PrintCompositionIssue>[];
+    if (options.copies < 1 || options.copies > LabelLimits.maxCopies) {
+      return ComposedDocument(records: const [], issues: [
+        const PrintCompositionIssue(recordIndex: -1, elementIndex: -1, reason: PrintCompositionIssueReason.invalidCopies),
+      ]);
+    }
+    final total = records.length * options.copies;
+    if (records.isEmpty || total > LabelLimits.maxTotal) {
+      return ComposedDocument(records: const [], issues: [
+        const PrintCompositionIssue(recordIndex: -1, elementIndex: -1, reason: PrintCompositionIssueReason.tooManyRecords),
+      ]);
+    }
+    final composed = <ComposedRecord>[];
+    for (var copy = 0; copy < options.copies; copy++) {
+      for (var recordIndex = 0; recordIndex < records.length; recordIndex++) {
+        final elements = <ComposedElement>[];
+        for (var elementIndex = 0; elementIndex < template.elements.length; elementIndex++) {
+          final element = template.elements[elementIndex];
+          final visible = options.visibilityOverrides[elementIndex] ?? _defaultVisible(element);
+          elements.add(_composeElement(
+            element, records[recordIndex], registry, recordIndex, elementIndex, issues,
+            visible: visible,
+          ));
+        }
+        composed.add(ComposedRecord(elements));
+      }
+    }
+    return ComposedDocument(records: composed, issues: issues);
+  }
+
+  static bool _defaultVisible(PrintTemplateElement element) =>
+      element is PrintTextFieldElement ? element.visible : true;
+
+  static ComposedElement _composeElement(
+    PrintTemplateElement element,
+    PrintRecord record,
+    PrintFieldRegistry registry,
+    int recordIndex,
+    int elementIndex,
+    List<PrintCompositionIssue> issues, {
+    required bool visible,
+  }) {
+    if (element is PrintTwoColumnRowElement) {
+      return ComposedElement(
+        templateElement: element,
+        visible: visible,
+        children: [
+          _composeElement(element.left, record, registry, recordIndex, elementIndex, issues, visible: true),
+          _composeElement(element.right, record, registry, recordIndex, elementIndex, issues, visible: true),
+        ],
+      );
+    }
+    return ComposedElement(
+      templateElement: element,
+      value: _valueFor(element, record, registry, recordIndex, elementIndex, issues),
+      visible: visible,
+    );
+  }
+
+  static PrintValue? _valueFor(
+    PrintTemplateElement element,
+    PrintRecord record,
+    PrintFieldRegistry registry,
+    int recordIndex,
+    int elementIndex,
+    List<PrintCompositionIssue> issues,
+  ) {
+    final fieldId = switch (element) {
+      PrintTextFieldElement() => element.fieldId,
+      PrintBarcodeElement() => element.fieldId,
+      _ => null,
+    };
+    if (fieldId == null) return null;
+    final definition = registry[fieldId];
+    final value = record[fieldId];
+    if (value == null) {
+      final reason = element is PrintBarcodeElement
+          ? PrintCompositionIssueReason.missingBarcode
+          : definition?.type == PrintFieldType.money
+              ? PrintCompositionIssueReason.missingPrice
+              : PrintCompositionIssueReason.missingRequiredField;
+      issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: reason));
+      return null;
+    }
+    if (element is PrintBarcodeElement) {
+      if (value is! PrintBarcodeValue || !element.symbology.isValid(value.value)) {
+        issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: PrintCompositionIssueReason.invalidBarcode));
+        return null;
+      }
+    }
+    if (element is PrintTextFieldElement && definition?.type == PrintFieldType.money && value is! PrintMoneyValue) {
+      issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: PrintCompositionIssueReason.missingPrice));
+      return null;
+    }
+    return value;
+  }
+}

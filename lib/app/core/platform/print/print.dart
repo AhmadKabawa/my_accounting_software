@@ -18,3 +18,5 @@ export 'transport/print_transport_failure.dart';
 export 'transport/browser_print_transport.dart';
 export 'transport/serial/serial_print_transport.dart';
 export 'transport/web_serial/web_serial_print_transport.dart';
+
+export 'device/printer_role_settings.dart';

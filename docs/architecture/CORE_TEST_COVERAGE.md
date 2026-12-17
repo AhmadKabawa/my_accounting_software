@@ -256,3 +256,12 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `app_split_button_test.dart`: primary/secondary action separation, async and guarded callbacks, disabled menu entries, and RTL raw-label rendering.
 - **Remaining manual/integration validation:** inspect impact-dialog copy and confirmation flow against realistic bulk data; exercise end-to-end selection taps in each tab; test browser printing and consecutive factory-barcode scanning on a browser/device; visually probe all modified layouts at 360/600/900/1200 in RTL/LTR and light/dark. These require a running app or realistic integration fixture and are not represented as CI coverage.
 - **Run status:** CI #10114 passed on commit `8911865943d76635356efaef7c92b4fd9bf5278f`: Analyze, Full tests shards 0–4, and CI gate all succeeded. The new permission-focused SplitButton tests are included in this successful run.
+
+
+## Print Foundation P1
+
+- test/core/platform/print/print_template_codec_test.dart: round-trip، JSON غير صالح، schema مجهول، خاصية مجهولة، تجاوز عدد العناصر، رفض HTML-like content، والتحقق من القوالب المدمجة عبر codec.
+- test/core/platform/print/print_composer_test.dart: الحقول المطلوبة/السعر/الباركود المفقود، باركود غير صالح، حدود النسخ والعدد، وخيارات الظهور المؤقتة.
+- test/core/platform/print/printer_role_settings_test.dart: عزل إعدادات الأدوار، رفض البيانات التالفة، والتحقق من القيم.
+- test/architecture/print_boundaries_test.dart: يمنع الميزات من استيراد تفاصيل template/ وstorage/ مباشرة؛ الاعتماد العام عبر print.dart.
+- حالة التشغيل لهذه الإضافات: لم تُشغّل محلياً لعدم توفر Flutter SDK. يلزم انتظار GitHub Actions على commit الفرع؛ وجود الاختبارات لا يعني نجاحها.

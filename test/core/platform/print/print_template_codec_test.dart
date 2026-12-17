@@ -1,0 +1,69 @@
+import 'dart:convert';
+
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  PrintTemplate sample({List<PrintTemplateElement>? elements}) => PrintTemplate(
+    id: 'test.label',
+    name: 'Test label',
+    kind: PrintTemplateKind.label,
+    printerRole: PrinterRole.label,
+    widthMm: 50,
+    heightMm: 30,
+    schemaVersion: 1,
+    elements: elements ?? const [
+      PrintTextFieldElement(fieldId: 'title', caption: 'Title'),
+      PrintStaticTextElement('Sample'),
+      PrintBarcodeElement(fieldId: 'barcode', symbology: BarcodeSymbology.code128),
+    ],
+  );
+
+  test('template JSON round-trips', () {
+    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(sample()));
+    expect(decoded, isA<PrintTemplateDecoded>());
+    expect((decoded as PrintTemplateDecoded).template, sample());
+  });
+
+  test('malformed JSON is rejected with a typed result', () {
+    final decoded = PrintTemplateCodec.decode('{broken');
+    expect(decoded, isA<PrintTemplateDecodeFailure>());
+    expect((decoded as PrintTemplateDecodeFailure).error, PrintTemplateDecodeError.malformedJson);
+  });
+
+  test('unknown schema versions are rejected', () {
+    final json = jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
+    json['schemaVersion'] = 999;
+    final decoded = PrintTemplateCodec.decode(jsonEncode(json));
+    expect(decoded, isA<PrintTemplateDecodeFailure>());
+    expect((decoded as PrintTemplateDecodeFailure).error, PrintTemplateDecodeError.unknownSchemaVersion);
+  });
+
+  test('unknown properties are rejected', () {
+    final json = jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
+    json['unexpected'] = true;
+    final decoded = PrintTemplateCodec.decode(jsonEncode(json));
+    expect((decoded as PrintTemplateDecodeFailure).error, PrintTemplateDecodeError.unknownField);
+  });
+
+  test('element count above the central limit is rejected', () {
+    final value = sample(elements: List.generate(
+      PrintTemplateLimits.maxElements + 1,
+      (_) => const PrintStaticTextElement('x'),
+    ));
+    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(value));
+    expect((decoded as PrintTemplateDecodeFailure).error, PrintTemplateDecodeError.outOfBounds);
+  });
+
+  test('HTML-like markup is rejected in static content', () {
+    final value = sample(elements: const [PrintStaticTextElement('<script>alert(1)</script>')]);
+    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(value));
+    expect((decoded as PrintTemplateDecodeFailure).error, PrintTemplateDecodeError.unsafeContent);
+  });
+
+  test('built-in templates satisfy the codec schema', () {
+    for (final template in BuiltInPrintTemplates.all) {
+      expect(PrintTemplateCodec.decode(PrintTemplateCodec.encode(template)), isA<PrintTemplateDecoded>());
+    }
+  });
+}
