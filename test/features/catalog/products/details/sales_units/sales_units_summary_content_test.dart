@@ -117,4 +117,6 @@ ProductVariantPricing _row({
   effectivePrice: price,
   effectiveCurrencyId: 1,
   priceSource: 'MANUAL',
+  averageCost: '3',
+  lastPurchaseCost: '3.2',
 );
