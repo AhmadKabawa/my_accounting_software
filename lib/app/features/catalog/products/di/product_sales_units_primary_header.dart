@@ -14,6 +14,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_header.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
@@ -40,6 +42,47 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
       animation: Listenable.merge(listenables),
       builder: (context, _) => _header(context, controller.state),
     );
+  }
+
+  void _registerQuantityLabelsOpener(ProductPricingCubit cubit) {
+    if (scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity] != null) return;
+    void openLabels(SalesUnitsAction? action) {
+      if (action != SalesUnitsAction.labels) return;
+      scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+      scope.desktopSidePanel.value = (panelContext) => BlocProvider.value(
+        value: cubit,
+        child: Padding(
+          padding: EdgeInsets.all(panelContext.ui.spacing.md),
+          child: Tooltip(
+            message: PricingPriceCardsPrintAction.isSupported
+                ? SalesUnitsShellKeys.primaryLabels.tr(context: panelContext)
+                : ProductPricingKeys.priceCardsUnsupported.tr(context: panelContext),
+            child: AppButton.raw(
+              SalesUnitsShellKeys.primaryLabels.tr(context: panelContext),
+              icon: AppIcons.image,
+              onPressed: PricingPriceCardsPrintAction.isSupported
+                  ? () => PricingPriceCardsPrintAction.show(
+                      panelContext,
+                      scope: scope,
+                      state: cubit.state,
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      );
+    }
+
+    scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity] = openLabels;
+    final registered = openLabels;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (identical(
+        scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity],
+        registered,
+      )) {
+        scope.salesUnitsPrimaryActionsRevision.value++;
+      }
+    });
   }
 
   Widget _pricingHeader(BuildContext context) {
@@ -69,6 +112,13 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
     final canManageCatalog = scope.canManage && !scope.readOnly;
     final canManagePricing = sl.isRegistered<AccessCubit>() &&
         sl<AccessCubit>().can(const Permission('pricing.manage'));
+    if (tab == SalesUnitsTab.quantity &&
+        scope.productId != null &&
+        sl.isRegistered<ProductPricingCubit>()) {
+      _registerQuantityLabelsOpener(
+        ProductPricingCubitProvider.obtain(scope),
+      );
+    }
     final panelOpener = scope.salesUnitsPanelOpeners[tab];
     final primaryLabel = switch (tab) {
       SalesUnitsTab.price => SalesUnitsShellKeys.primaryPricing.tr(context: context),
@@ -88,7 +138,8 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
       SalesUnitsTab.variants => canManageCatalog,
       SalesUnitsTab.price => canManagePricing || canManageCatalog,
       SalesUnitsTab.barcode => canManageCatalog,
-      SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
+      SalesUnitsTab.quantity =>
+        (canManageCatalog || canManagePricing) && PricingPriceCardsPrintAction.isSupported,
     };
     return Padding(
       padding: EdgeInsets.symmetric(vertical: context.ui.spacing.sm),
