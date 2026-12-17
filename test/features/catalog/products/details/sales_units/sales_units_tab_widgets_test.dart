@@ -253,6 +253,39 @@ void main() {
   });
 
 
+  testWidgets('row tap toggles its selection while selection mode is active', (tester) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final controller = SalesUnitsViewController();
+    final tableController = SalesUnitsTableController(viewController: controller);
+    addTearDown(tableController.dispose);
+    addTearDown(controller.dispose);
+    controller.toggleSelectionMode();
+    const variant = ProductVariantPricing(
+      variantId: 9, sku: 'SKU-TAP', colorName: 'Green', sizeName: 'Small',
+      isActive: true, hasFuturePrice: false, priceSource: 'NONE', quantityOnHand: '1',
+    );
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Scaffold(
+        body: ProductQuantitySalesUnitsTab(
+          controller: controller,
+          tableController: tableController,
+          state: const ProductPricingState(variants: [variant]),
+          canViewInventory: true,
+          onRetry: () {},
+        ),
+      ),
+    ));
+    await tester.tap(find.text('SKU-TAP'));
+    await tester.pumpAndSettle();
+    expect(controller.state.selectedRowKeys, contains('id:9'));
+    await tester.tap(find.text('SKU-TAP'));
+    await tester.pumpAndSettle();
+    expect(controller.state.selectedRowKeys, isNot(contains('id:9')));
+    expect(controller.state.selectionMode, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('phone long press enters shared selection and selects the row', (tester) async {
     setScreenSize(tester, const Size(390, 844));
     final controller = SalesUnitsViewController();
