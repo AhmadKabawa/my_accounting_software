@@ -70,6 +70,19 @@ void main() {
     expect((source.elements.single as PrintTextFieldElement).visible, isTrue);
   });
 
+
+  test('copy count duplicates composed records without mutating templates', () {
+    final source = template(const [PrintStaticTextElement('x')]);
+    final document = PrintComposer.compose(
+      template: source,
+      records: [PrintRecord(const {})],
+      registry: registry,
+      options: const PrintCompositionOptions(copies: 3),
+    );
+    expect(document.records, hasLength(3));
+    expect(source.elements, hasLength(1));
+  });
+
   test('total record limit is enforced', () {
     final document = PrintComposer.compose(
       template: template(const [PrintStaticTextElement('x')]),

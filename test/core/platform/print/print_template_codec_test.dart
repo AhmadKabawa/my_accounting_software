@@ -61,6 +61,26 @@ void main() {
     expect((decoded as PrintTemplateDecodeFailure).error, PrintTemplateDecodeError.unsafeContent);
   });
 
+
+  test('dimensions above the central bound are rejected', () {
+    final json = jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
+    json['widthMm'] = PrintTemplateLimits.maxDimensionMm + 1;
+    expect(
+      PrintTemplateCodec.decode(jsonEncode(json)),
+      isA<PrintTemplateDecodeFailure>(),
+    );
+  });
+
+  test('static text above the central length bound is rejected', () {
+    final value = sample(elements: [
+      PrintStaticTextElement('x' * (PrintTemplateLimits.maxTextLength + 1)),
+    ]);
+    expect(
+      PrintTemplateCodec.decode(PrintTemplateCodec.encode(value)),
+      isA<PrintTemplateDecodeFailure>(),
+    );
+  });
+
   test('built-in templates satisfy the codec schema', () {
     for (final template in BuiltInPrintTemplates.all) {
       expect(PrintTemplateCodec.decode(PrintTemplateCodec.encode(template)), isA<PrintTemplateDecoded>());

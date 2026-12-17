@@ -125,3 +125,8 @@ const AppText(AuthKeys.signIn)   // const يعمل، ويُترجم عند تغ�
 ## مفاتيح الصور — 2026-11-24
 
 أضيف `ImageKeys` في `core/localization/keys/image_keys.dart` وسُجّل ضمن `allKeys` في `lib/app/localization/key_registry.dart`. يحتوي `unsupportedType` و`tooLarge` و`readFailed` و`dropHint` بالعربية والإنجليزية؛ تستخدمها أدوات Core المشتركة بدلاً من رسائل ثابتة أو مفاتيح خاصة بميزة واحدة.
+
+
+## مفاتيح قوالب الطباعة
+
+تُعرّف أسماء القوالب المدمجة في core/localization/keys/print_template_keys.dart كـ PrintTemplateKeys، وتُسجّل قيم enum في lib/app/localization/key_registry.dart خارج core. يخزن القالب المفتاح النصي لا نصاً مترجماً ثابتاً؛ تعرضه طبقة الواجهة بترجمة المفتاح. لا يستورد Core سجل المفاتيح أو أي Feature.

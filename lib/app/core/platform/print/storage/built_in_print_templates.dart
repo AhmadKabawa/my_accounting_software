@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+
 import '../device/printer_role.dart';
 import '../label/barcode_symbology.dart';
 import '../template/print_template.dart';
@@ -5,7 +7,7 @@ import '../template/print_template.dart';
 abstract final class BuiltInPrintTemplates {
   static final List<PrintTemplate> all = List.unmodifiable([
     PrintTemplate(
-      id: 'builtin.label.50x30', name: 'Label 50 × 30', kind: PrintTemplateKind.label,
+      id: 'builtin.label.50x30', name: PrintTemplateKeys.label50x30.key, kind: PrintTemplateKind.label,
       printerRole: PrinterRole.label, widthMm: 50, heightMm: 30, schemaVersion: 1,
       margins: const PrintMargins(topMm: 1, rightMm: 1, bottomMm: 1, leftMm: 1),
       elements: const [
@@ -15,7 +17,7 @@ abstract final class BuiltInPrintTemplates {
       ],
     ),
     PrintTemplate(
-      id: 'builtin.price.70x50', name: 'Price tag 70 × 50', kind: PrintTemplateKind.priceTag,
+      id: 'builtin.price.70x50', name: PrintTemplateKeys.priceTag70x50.key, kind: PrintTemplateKind.priceTag,
       printerRole: PrinterRole.label, widthMm: 70, heightMm: 50, schemaVersion: 1,
       margins: const PrintMargins(topMm: 2, rightMm: 2, bottomMm: 2, leftMm: 2),
       elements: const [
@@ -25,7 +27,7 @@ abstract final class BuiltInPrintTemplates {
       ],
     ),
     PrintTemplate(
-      id: 'builtin.sheet.a4', name: 'A4 sheet', kind: PrintTemplateKind.sheet,
+      id: 'builtin.sheet.a4', name: PrintTemplateKeys.sheetA4.key, kind: PrintTemplateKind.sheet,
       printerRole: PrinterRole.document, widthMm: 210, heightMm: 297, schemaVersion: 1,
       margins: const PrintMargins(topMm: 5, rightMm: 5, bottomMm: 5, leftMm: 5),
       elements: const [

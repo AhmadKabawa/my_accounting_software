@@ -20,6 +20,7 @@
 - عقد remote source، كاش StorageService، مستودع مركب، وثلاثة قوالب مدمجة.
 - PrinterRole وإعدادات محلية typed لكل دور، وتوسيع resolver مع إبقاء API القديم.
 - exports وتسجيل DI مشروط بتوفر StorageService.
+- PrintTemplateKeys لأسماء القوالب باللغتين، مسجلة في key_registry.dart خارج Core.
 - اختبارات codec والمركّب والإعدادات وحدود الاستيراد.
 
 ## ما لم يُنجز أو لم يُتحقق منه
