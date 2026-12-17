@@ -89,8 +89,8 @@ class SalesUnitsTable<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tableHeight = (MediaQuery.sizeOf(context).height * 0.65)
-        .clamp(320.0, 680.0)
+    final tableHeight = (MediaQuery.sizeOf(context).height * 0.45)
+        .clamp(280.0, 560.0)
         .toDouble();
     return AnimatedBuilder(
       animation: controller.viewController,
