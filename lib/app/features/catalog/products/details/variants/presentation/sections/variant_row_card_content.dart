@@ -148,28 +148,12 @@ class VariantRowCardContent extends StatelessWidget {
               errorKey: colorRenameError,
               onSubmitted: onRenameColor,
             ),
-            if (confirmColorRename) ...[
-              SizedBox(height: context.ui.spacing.xs),
-              InlineBanner(
-                messageKey: ProductVariantsKeys.renameColorConfirmMessage,
-                messageArgs: {'count': colorRenameCount.toString()},
-                variant: InlineBannerVariant.warning,
+            if (confirmColorRename)
+              VariantColorRenameConfirmation(
+                count: colorRenameCount,
+                onConfirm: onConfirmColorRename,
+                onCancel: onCancelColorRename,
               ),
-              Wrap(
-                spacing: context.ui.spacing.sm,
-                children: [
-                  AppButton(
-                    ProductVariantsKeys.renameColorConfirmAction,
-                    onPressed: onConfirmColorRename,
-                  ),
-                  AppButton(
-                    ProductVariantsKeys.cancelGeneration,
-                    variant: AppButtonVariant.outlined,
-                    onPressed: onCancelColorRename,
-                  ),
-                ],
-              ),
-            ],
           ],
           _sectionTitle(context, ProductVariantsKeys.unitSection),
           AppText(
@@ -240,27 +224,12 @@ class VariantRowCardContent extends StatelessWidget {
           ),
           if (row.isProtected && !readOnly && !savedSkuUnlocked) ...[
             SizedBox(height: context.ui.spacing.xs),
-            if (confirmSavedSkuChange) ...[
-              InlineBanner(
-                messageKey: ProductVariantsKeys.confirmSavedSkuMessage,
-                variant: InlineBannerVariant.warning,
-              ),
-              AppText(ProductVariantsKeys.confirmSavedSkuImpact),
-              Wrap(
-                spacing: context.ui.spacing.sm,
-                children: [
-                  AppButton(
-                    ProductVariantsKeys.confirmSavedSkuAction,
-                    onPressed: onAllowSavedSkuEdit,
-                  ),
-                  AppButton(
-                    ProductVariantsKeys.cancelGeneration,
-                    variant: AppButtonVariant.outlined,
-                    onPressed: onCancelSavedSkuEdit,
-                  ),
-                ],
-              ),
-            ] else
+            if (confirmSavedSkuChange)
+              VariantSavedSkuConfirmation(
+                onConfirm: onAllowSavedSkuEdit,
+                onCancel: onCancelSavedSkuEdit,
+              )
+            else
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: AppButton(
