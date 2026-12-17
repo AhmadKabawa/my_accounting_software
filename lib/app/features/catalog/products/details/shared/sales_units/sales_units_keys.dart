@@ -249,7 +249,8 @@ enum SalesUnitsKeys implements AppKey {
   filterPriceAlerts(ar: 'تنبيهات الأسعار', en: 'Price alerts'),
   summaryAllPriceLists(ar: 'كل قوائم الأسعار', en: 'All price lists'),
   summaryRuleMethodMarkup(ar: 'زيادة على التكلفة', en: 'Markup'),
-  summaryRuleMethodMargin(ar: 'هامش ربح', en: 'Margin');
+  summaryRuleMethodMargin(ar: 'هامش ربح', en: 'Margin'),
+  summaryDifferentCurrencies(ar: 'الأسعار بعملات مختلفة؛ لا يمكن مقارنة حد أدنى وأعلى مباشرة.', en: 'Prices use different currencies; a single minimum/maximum range is not comparable.');
 
   const SalesUnitsKeys({required this.ar, required this.en});
 
