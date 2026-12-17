@@ -158,6 +158,7 @@ class _ClearAutomaticBodyState extends State<_ClearAutomaticBody> {
         context: context,
         namedArgs: {'count': widget.count.toString(), 'list': widget.listName},
       )),
+      const AppText(SalesUnitsKeys.immediateSaveNotice),
       if (_reviewing) ...[
         AppButton(SalesUnitsPanelKeys.back, onPressed: () => setState(() => _reviewing = false)),
         AppButton(SalesUnitsKeys.panelRun, isLoading: _busy, onPressed: widget.onApply == null ? null : () async {
