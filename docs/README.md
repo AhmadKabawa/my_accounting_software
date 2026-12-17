@@ -2,6 +2,7 @@
 
 ## من أين أبدأ
 
+0. [خريطة المشروع وحالة التنفيذ وخطة الأولويات](PROJECT_MAP_AND_ROADMAP.md): نقطة البداية لمعرفة بنية المستودع، وما نُفّذ في Flutter، وما بقي، وترتيب العمل.
 1. [`../AGENTS.md`](../AGENTS.md) و[`../CLAUDE.md`](../CLAUDE.md): تعليمات العمل على المستودع.
 2. [`product/V1_SCOPE.md`](product/V1_SCOPE.md): ما يُبنى في الإصدار الأول وبأي ترتيب.
 3. [`OPEN_DECISIONS.md`](OPEN_DECISIONS.md): المحسوم والمؤجل والمفتوح.
