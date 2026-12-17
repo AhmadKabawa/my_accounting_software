@@ -270,7 +270,7 @@ void main() {
         body: ProductQuantitySalesUnitsTab(
           controller: controller,
           tableController: tableController,
-          state: const ProductPricingState(variants: [variant]),
+          state: const ProductPricingState(loading: false, variants: [variant]),
           canViewInventory: true,
           onRetry: () {},
         ),
