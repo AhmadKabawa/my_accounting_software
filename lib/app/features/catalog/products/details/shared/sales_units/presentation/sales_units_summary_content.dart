@@ -107,7 +107,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
           children: [
             AppText.raw(
               report.productName ?? SalesUnitsKeys.summaryUnavailable.tr(context: context),
-              type: AppTextType.titleMedium,
+              type: AppTextType.titleSmall,
             ),
             SizedBox(height: context.ui.spacing.xs),
             AppText.raw(
@@ -408,7 +408,7 @@ class SalesUnitsSummaryContent extends StatelessWidget {
   }
 
   Widget _barcodes(BuildContext context) {
-    final total = report.activeVariantCount;
+    final total = report.barcodeTotalCount;
     final missing = report.missingBarcodeCount;
     return _section(
       context,
