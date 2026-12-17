@@ -78,6 +78,12 @@ class SalesUnitsSummaryCostsSection extends StatelessWidget {
           '${_formatMoney(group.money, list)} · ${group.variantCount} · ${group.labels.join('، ')}',
           type: AppTextType.bodySmall,
         ));
+        if (group.moreCount > 0) {
+          children.add(AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
+            namedArgs: {'count': group.moreCount.toString()},
+            context: context,
+          ), type: AppTextType.bodySmall));
+        }
       }
       if (groups.length > 3) {
         children.add(AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
