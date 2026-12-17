@@ -14,7 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
@@ -108,39 +108,26 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.summary => false,
     };
     final isVariants = viewState.activeTab == SalesUnitsTab.variants;
-    final primaryActionCallback =
-        widget.scope.salesUnitsPrimaryActions[viewState.activeTab];
-    final canRunPrimaryAction = switch (viewState.activeTab) {
-      SalesUnitsTab.price =>
-        (canManagePricing || canManageCatalog) &&
-        viewState.selectionMode &&
-        viewState.selectedRowKeys.any(
-          (key) => SalesUnitsRowKey.tryParse(key) is SavedSalesUnitsRowKey,
-        ),
-      SalesUnitsTab.barcode => canManageCatalog && primaryActionCallback != null,
-      _ => false,
-    };
+    final panelOpener = widget.scope.salesUnitsPanelOpeners[viewState.activeTab];
     final primaryAction = switch (viewState.activeTab) {
-      SalesUnitsTab.price => (
-          SalesUnitsKeys.primaryActionPrice,
-          AppIcons.sale,
-        ),
-      SalesUnitsTab.barcode => (
-          SalesUnitsKeys.primaryActionBarcode,
-          AppIcons.scan,
-        ),
-      SalesUnitsTab.quantity => (
-          SalesUnitsKeys.primaryActionQuantity,
-          AppIcons.tableView,
-        ),
-      SalesUnitsTab.summary => (
-          SalesUnitsKeys.primaryActionSummary,
-          AppIcons.info,
-        ),
-      SalesUnitsTab.variants => (
-          SalesUnitsKeys.addNewVariant,
-          AppIcons.add,
-        ),
+      SalesUnitsTab.price => SalesUnitsKeys.completePrices,
+      SalesUnitsTab.barcode => SalesUnitsKeys.generateInternalBarcode,
+      SalesUnitsTab.quantity => SalesUnitsKeys.availableQtyColumn,
+      SalesUnitsTab.summary => SalesUnitsKeys.primaryActionSummary,
+      SalesUnitsTab.variants => SalesUnitsKeys.addNewVariant,
+    };
+    final panelAction = switch (viewState.activeTab) {
+      SalesUnitsTab.price => SalesUnitsAction.price,
+      SalesUnitsTab.barcode => SalesUnitsAction.generateBarcode,
+      SalesUnitsTab.quantity => SalesUnitsAction.labels,
+      SalesUnitsTab.summary || SalesUnitsTab.variants => null,
+    };
+    final canOpenPanel = switch (viewState.activeTab) {
+      SalesUnitsTab.summary => false,
+      SalesUnitsTab.variants => canManageCatalog,
+      SalesUnitsTab.price => canManagePricing || canManageCatalog,
+      SalesUnitsTab.barcode => canManageCatalog,
+      SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
     };
     final actions = <Widget>[
       ValueListenableBuilder<bool>(
@@ -152,17 +139,18 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
           onPressed: () => widget.scope.salesUnitsPreviewOpen.value = !open,
         ),
       ),
-      if (isVariants && canManageCatalog)
-        ProductSalesUnitsVariantSplitButton(
-          scope: widget.scope,
-          variants: _variants,
-        )
-      else
-        AppIconButton(
-          primaryAction.$2,
-          tooltipKey: primaryAction.$1,
-          onPressed: canRunPrimaryAction ? primaryActionCallback : null,
+      Tooltip(
+        message: panelOpener == null
+            ? SalesUnitsKeys.controlUnavailable.tr(context: context)
+            : primaryAction.tr(context: context),
+        child: AppButton(
+          primaryAction,
+          onPressed: canOpenPanel && panelOpener != null
+              ? () => panelOpener(panelAction)
+              : null,
+          size: AppButtonSize.small,
         ),
+      ),
     ];
     return FilterBar(
       searchController: _search,
