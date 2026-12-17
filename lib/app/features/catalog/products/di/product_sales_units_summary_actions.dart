@@ -22,6 +22,30 @@ class ProductSalesUnitsSummaryActions {
     });
   }
 
+  void openMissingPrice(PriceListSummaryRow row) => _open(
+    SalesUnitsTab.price,
+    (controller) {
+      controller.setPriceListFilter(row.priceList.id);
+      controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
+    },
+  );
+
+  void openNoRateForList(PriceListSummaryRow row) => _open(
+    SalesUnitsTab.price,
+    (controller) {
+      controller.setPriceListFilter(row.priceList.id);
+      controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.noRate);
+    },
+  );
+
+  void openBelowCostForList(PriceListSummaryRow row) => _open(
+    SalesUnitsTab.price,
+    (controller) {
+      controller.setPriceListFilter(row.priceList.id);
+      controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.belowCost);
+    },
+  );
+
   void openMissingBarcode() => _open(
     SalesUnitsTab.barcode,
     (controller) => controller.setBarcodePresenceFilter(
@@ -40,13 +64,6 @@ class ProductSalesUnitsSummaryActions {
     SalesUnitsTab.price,
     (controller) => controller.setPriceIssueFilter(
       SalesUnitsPriceIssueFilter.belowCost,
-    ),
-  );
-
-  void openNoRate() => _open(
-    SalesUnitsTab.price,
-    (controller) => controller.setPriceIssueFilter(
-      SalesUnitsPriceIssueFilter.noRate,
     ),
   );
 
