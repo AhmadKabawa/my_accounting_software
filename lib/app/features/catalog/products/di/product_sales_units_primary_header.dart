@@ -14,6 +14,9 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_tab_spec.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/ensure_variants_section.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
 
 /// The section header is outside AppTabs; tab navigation therefore never
 /// pushes the primary action or preview control below the tab strip.
@@ -24,6 +27,24 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] == null &&
+        scope.productId != null &&
+        scope.canManage &&
+        !scope.readOnly) {
+      final variants = ensureVariantsSection(context, scope);
+      if (variants != null) {
+        scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] = (_) {
+          scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+          scope.desktopSidePanel.value = (panelContext) => Padding(
+            padding: EdgeInsets.all(panelContext.ui.spacing.md),
+            child: ProductSalesUnitsVariantSplitButton(
+              scope: scope,
+              variants: variants,
+            ),
+          );
+        };
+      }
+    }
     final controller = scope.salesUnitsViewController;
     if (controller == null) return _header(context, null);
     final tableController = scope.salesUnitsTableController;
