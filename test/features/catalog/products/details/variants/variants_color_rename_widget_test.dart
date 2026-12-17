@@ -8,213 +8,88 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_options_record.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_color_rename_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/variant_row_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variant_draft.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_color_rename_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/variant_row_card.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/variants_block.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_section_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_hub.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_slices.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/product_variant_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variant_options_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variant_unit_record.dart';
 import '../../../../../helpers/localized_app.dart';
-
-Future<void> _pumpUi(WidgetTester tester) async {
-  // Advance route transitions without waiting for persistent text-cursor/table tickers.
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
-}
 
 void main() {
   setUpAll(() => useTranslations(const Locale('ar')));
 
-  testWidgets(
-    'saved color rename warns with N, cancel preserves data, confirm applies it',
-    (tester) async {
-      setScreenSize(tester, const Size(1366, 900));
-      final fixture = await _Fixture.create(
-        tester: tester,
-        records: const [
-          ProductVariantRecord(
-            id: 5,
-            sku: 'SAVED-RED-S',
-            productColorId: 7,
-            sizeId: 10,
-            unitId: 3,
+  Future<void> pumpRowCard(WidgetTester tester, _Fixture fixture, {
+    bool readOnly = false,
+  }) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        locale: const Locale('ar'),
+        home: Scaffold(
+          body: BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
+            bloc: fixture.cubit,
+            builder: (context, state) => VariantRowCard(
+              row: state.rows.first,
+              state: state,
+              cubit: fixture.cubit,
+              readOnly: readOnly,
+            ),
           ),
-        ],
-        colors: const [
-          {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
-        ],
-        draftColorKey: 'id:7',
-        draftSizeId: 20,
-      );
-      addTearDown(() async {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        await tester.runAsync(fixture.close);
-      });
-      expect(fixture.cubit.state.rows, hasLength(2));
-      final originalRows = List.of(fixture.cubit.state.rows);
-
-      await tester.pumpWidget(fixture.app());
-      await _pumpUi(tester);
-
-      await tester.tap(find.text(ProductVariantsKeys.bulkRenameColor.ar));
-      await _pumpUi(tester);
-      final renameField = find.descendant(
-        of: find.byType(ProductColorRenameField),
-        matching: find.byType(TextFormField),
-      );
-      expect(renameField, findsOneWidget);
-      await tester.enterText(renameField, 'Midnight');
-      await _pumpUi(tester);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AppFormDialog),
-          matching: find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
         ),
-      );
-      await _pumpUi(tester);
-
-      const warning =
-          'سيؤثر تغيير اسم اللون على العرض والطباعة لـ 2 متغير في هذا المنتج. لا يتغير SKU ولا الباركود ولا الأسعار.';
-      expect(find.text(warning), findsOneWidget);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(ConfirmDialogContent),
-          matching: find.text(CommonKeys.cancel.ar),
-        ),
-      );
-      await _pumpUi(tester);
-
-      expect(fixture.cubit.state.colors.single.name, 'Red');
-      expect(fixture.colorManager.lastName, isNull);
-
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AppFormDialog),
-          matching: find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
-        ),
-      );
-      await _pumpUi(tester);
-      expect(find.text(warning), findsOneWidget);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(ConfirmDialogContent),
-          matching: find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
-        ),
-      );
-      await _pumpUi(tester);
-
-      expect(fixture.cubit.state.colors.single.name, 'Midnight');
-      expect(
-        fixture.cubit.state.rows.map((row) => row.sku),
-        originalRows.map((row) => row.sku),
-      );
-      expect(
-        fixture.cubit.state.rows.map((row) => row.productColorId),
-        originalRows.map((row) => row.productColorId),
-      );
-      expect(
-        fixture.cubit.state.rows.map((row) => row.sizeId),
-        originalRows.map((row) => row.sizeId),
-      );
-      expect(
-        fixture.cubit.state.rows.map((row) => row.unitId),
-        originalRows.map((row) => row.unitId),
-      );
-      expect(fixture.colorManager.lastName, 'Midnight');
-      expect(find.text(ProductVariantsKeys.renameColorConfirmTitle.ar), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-    timeout: const Timeout(Duration(seconds: 60)),
-  );
-
-  testWidgets('draft color rename applies directly without confirmation', (
-    tester,
-  ) async {
-    setScreenSize(tester, const Size(1366, 900));
-    final fixture = await _Fixture.create(
-      tester: tester,
-      colors: const [
-        {
-          'key': 'temp:color-a',
-          'temp_id': 'color-a',
-          'name': 'Red',
-          'sku_code': 'RED',
-        },
-      ],
-      draftColorKey: 'temp:color-a',
-      draftSizeId: 10,
-    );
-    addTearDown(() async {
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-      await tester.runAsync(fixture.close);
-    });
-
-    await tester.pumpWidget(fixture.app());
-    await _pumpUi(tester);
-    await tester.tap(find.text(ProductVariantsKeys.bulkRenameColor.ar));
-    await _pumpUi(tester);
-    final renameField = find.descendant(
-      of: find.byType(ProductColorRenameField),
-      matching: find.byType(TextFormField),
-    );
-    expect(renameField, findsOneWidget);
-    await tester.enterText(renameField, 'Midnight');
-    await _pumpUi(tester);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppFormDialog),
-        matching: find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
       ),
     );
     await _pumpUi(tester);
+  }
 
-    expect(find.text(ProductVariantsKeys.renameColorConfirmTitle.ar), findsNothing);
-    expect(fixture.cubit.state.colors.single.name, 'Midnight');
-    expect(fixture.colorManager.lastName, 'Midnight');
-    expect(tester.takeException(), isNull);
-  }, timeout: const Timeout(Duration(seconds: 60)));
+  Future<void> renameThroughRowEditor(
+    WidgetTester tester,
+    String name, {
+    required bool confirm,
+  }) async {
+    final field = find.descendant(
+      of: find.byType(ProductColorRenameField),
+      matching: find.byType(AppTextField),
+    );
+    await tester.enterText(field, name);
+    await tester.pumpAndSettle();
+    final confirmButton =
+        find.text(ProductVariantsKeys.renameColorConfirmAction.ar);
+    if (confirmButton.evaluate().isNotEmpty && confirm) {
+      await tester.tap(confirmButton);
+      await tester.pumpAndSettle();
+    }
+  }
 
-  testWidgets('mixed-color bulk selection disables rename and explains why', (
+  testWidgets('row editor confirms and applies a saved color rename', (
     tester,
   ) async {
     setScreenSize(tester, const Size(1366, 900));
     final fixture = await _Fixture.create(
       tester: tester,
       records: const [
-        ProductVariantRecord(
-          id: 5,
-          sku: 'RED-S',
-          productColorId: 7,
-          sizeId: 10,
-          unitId: 3,
-        ),
-        ProductVariantRecord(
-          id: 6,
-          sku: 'BLUE-M',
-          productColorId: 8,
-          sizeId: 20,
-          unitId: 3,
-        ),
+        ProductVariantRecord(id: 5, sku: 'RED-S', productColorId: 7, sizeId: 10, unitId: 3),
       ],
       colors: const [
         {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
-        {'key': 'id:8', 'id': 8, 'name': 'Blue', 'sku_code': 'BLU'},
       ],
     );
     addTearDown(() async {
@@ -222,204 +97,142 @@ void main() {
       await tester.pump();
       await tester.runAsync(fixture.close);
     });
-
-    await tester.pumpWidget(fixture.app());
-    await _pumpUi(tester);
-
-    final label = find.text(ProductVariantsKeys.bulkRenameColor.ar);
-    expect(label, findsOneWidget);
-    final button = find.ancestor(of: label, matching: find.byType(AppButton)).first;
-    expect(tester.widget<AppButton>(button).onPressed, isNull);
-    expect(
-      find.byTooltip(ProductVariantsKeys.bulkRenameColorMixed.ar),
-      findsOneWidget,
-    );
+    final rowKey = fixture.cubit.state.rows.single.key;
+    await pumpRowCard(tester, fixture);
+    await renameThroughRowEditor(tester, 'Midnight', confirm: true);
+    expect(fixture.colorManager.lastName, 'Midnight');
+    expect(fixture.cubit.state.colors.single.name, 'Midnight');
+    expect(fixture.viewController.state.selectedRowKeys, contains(rowKey));
     expect(tester.takeException(), isNull);
   }, timeout: const Timeout(Duration(seconds: 60)));
 
-  testWidgets(
-    'hidden selected draft row keeps mixed-color rename disabled',
-    (tester) async {
-      setScreenSize(tester, const Size(1366, 900));
-      final fixture = await _Fixture.create(
-        tester: tester,
-        records: const [
-          ProductVariantRecord(
-            id: 5,
-            sku: 'RED-S',
-            productColorId: 7,
-            sizeId: 10,
-            unitId: 3,
-          ),
-        ],
-        colors: const [
-          {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
-          {
-            'key': 'temp:color-b',
-            'temp_id': 'color-b',
-            'name': 'Blue',
-            'sku_code': 'BLU',
-          },
-        ],
-        draftColorKey: 'temp:color-b',
-        draftSizeId: 20,
-      );
-      addTearDown(() async {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        await tester.runAsync(fixture.close);
-      });
+  testWidgets('row editor rejects a duplicate color name and keeps selection', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final fixture = await _Fixture.create(
+      tester: tester,
+      records: const [
+        ProductVariantRecord(id: 5, sku: 'RED-S', productColorId: 7, sizeId: 10, unitId: 3),
+      ],
+      colors: const [
+        {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
+      ],
+    );
+    fixture.colorManager.rejectDuplicate = true;
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.runAsync(fixture.close);
+    });
+    final rowKey = fixture.cubit.state.rows.single.key;
+    await pumpRowCard(tester, fixture);
+    await renameThroughRowEditor(tester, 'Blue', confirm: true);
+    expect(find.text(ColorsKeys.nameDuplicate.ar), findsOneWidget);
+    expect(fixture.cubit.state.colors.single.name, 'Red');
+    expect(fixture.viewController.state.selectedRowKeys, contains(rowKey));
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 60)));
 
-      // Keep both rows selected, but filter the draft Blue row out of view.
-      fixture.viewController.setSearch('RED');
-      await tester.pumpWidget(fixture.app());
-      await _pumpUi(tester);
+  testWidgets('row editor does not rename a saved color before confirmation', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final fixture = await _Fixture.create(
+      tester: tester,
+      records: const [
+        ProductVariantRecord(id: 5, sku: 'RED-S', productColorId: 7, sizeId: 10, unitId: 3),
+      ],
+      colors: const [
+        {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
+      ],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.runAsync(fixture.close);
+    });
+    await pumpRowCard(tester, fixture);
+    await renameThroughRowEditor(tester, 'Midnight', confirm: false);
+    expect(find.text(ProductVariantsKeys.renameColorConfirmAction.ar), findsOneWidget);
+    expect(fixture.colorManager.lastName, isNull);
+    expect(fixture.cubit.state.colors.single.name, 'Red');
+  }, timeout: const Timeout(Duration(seconds: 60)));
 
-      expect(find.text('Blue'), findsNothing);
-      final label = find.text(ProductVariantsKeys.bulkRenameColor.ar);
-      expect(label, findsOneWidget);
-      final button = find
-          .ancestor(of: label, matching: find.byType(AppButton))
-          .first;
-      expect(tester.widget<AppButton>(button).onPressed, isNull);
-      expect(
-        find.byTooltip(ProductVariantsKeys.bulkRenameColorMixed.ar),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    },
-    timeout: const Timeout(Duration(seconds: 60)),
-  );
+  testWidgets('draft color rename applies without a confirmation dialog', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final fixture = await _Fixture.create(
+      tester: tester,
+      colors: const [
+        {'key': 'temp:color-a', 'temp_id': 'color-a', 'name': 'Red', 'sku_code': 'RED'},
+      ],
+      draftColorKey: 'temp:color-a',
+      draftSizeId: 20,
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.runAsync(fixture.close);
+    });
+    await pumpRowCard(tester, fixture);
+    await renameThroughRowEditor(tester, 'Midnight', confirm: true);
+    expect(find.text(ProductVariantsKeys.renameColorConfirmAction.ar), findsNothing);
+    expect(fixture.colorManager.lastName, 'Midnight');
+    expect(fixture.cubit.state.colors.single.name, 'Midnight');
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 60)));
 
+  testWidgets('read-only row editor disables color rename', (tester) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final fixture = await _Fixture.create(
+      tester: tester,
+      records: const [
+        ProductVariantRecord(id: 5, sku: 'RED-S', productColorId: 7, sizeId: 10, unitId: 3),
+      ],
+      colors: const [
+        {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
+      ],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.runAsync(fixture.close);
+    });
+    await pumpRowCard(tester, fixture, readOnly: true);
+    final field = find.descendant(
+      of: find.byType(ProductColorRenameField),
+      matching: find.byType(AppTextField),
+    );
+    expect(tester.widget<AppTextField>(field).enabled, isFalse);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 60)));
+
+  testWidgets('bulk color rename is no longer offered outside the row editor', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final fixture = await _Fixture.create(
+      tester: tester,
+      records: const [
+        ProductVariantRecord(id: 5, sku: 'RED-S', productColorId: 7, sizeId: 10, unitId: 3),
+      ],
+      colors: const [
+        {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
+      ],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.runAsync(fixture.close);
+    });
+    await tester.pumpWidget(fixture.app());
+    await _pumpUi(tester);
+    expect(find.text(ProductVariantsKeys.bulkRenameColor.ar), findsNothing);
+    expect(tester.takeException(), isNull);
+  }, timeout: const Timeout(Duration(seconds: 60)));
 }
-
-  testWidgets(
-    'row editor renames a saved color and preserves the selected row',
-    (tester) async {
-      setScreenSize(tester, const Size(1366, 900));
-      final fixture = await _Fixture.create(
-        tester: tester,
-        records: const [
-          ProductVariantRecord(
-            id: 5,
-            sku: 'RED-S',
-            productColorId: 7,
-            sizeId: 10,
-            unitId: 3,
-          ),
-        ],
-        colors: const [
-          {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
-        ],
-      );
-      addTearDown(() async {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        await tester.runAsync(fixture.close);
-      });
-      final rowKey = fixture.cubit.state.rows.single.key;
-      await tester.pumpWidget(
-        buildTestApp(
-          locale: const Locale('ar'),
-          home: Scaffold(
-            body: BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
-              bloc: fixture.cubit,
-              builder: (context, state) => VariantRowCard(
-                row: state.rows.single,
-                state: state,
-                cubit: fixture.cubit,
-                readOnly: false,
-              ),
-            ),
-          ),
-        ),
-      );
-      await _pumpUi(tester);
-      final field = find.descendant(
-        of: find.byType(ProductColorRenameField),
-        matching: find.byType(AppTextField),
-      );
-      await tester.enterText(field, 'Midnight');
-      await tester.pumpAndSettle();
-      final confirm = find.text(ProductVariantsKeys.renameColorConfirmAction.ar);
-      if (confirm.evaluate().isNotEmpty) {
-        await tester.tap(confirm);
-        await tester.pumpAndSettle();
-      }
-      expect(fixture.colorManager.lastName, 'Midnight');
-      expect(
-        fixture.viewController.state.selectedRowKeys,
-        contains(rowKey),
-      );
-      expect(tester.takeException(), isNull);
-    },
-    timeout: const Timeout(Duration(seconds: 60)),
-  );
-
-  testWidgets(
-    'row editor displays duplicate-name rejection without losing selection',
-    (tester) async {
-      setScreenSize(tester, const Size(1366, 900));
-      final fixture = await _Fixture.create(
-        tester: tester,
-        records: const [
-          ProductVariantRecord(
-            id: 5,
-            sku: 'RED-S',
-            productColorId: 7,
-            sizeId: 10,
-            unitId: 3,
-          ),
-        ],
-        colors: const [
-          {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
-        ],
-      );
-      fixture.colorManager.rejectDuplicate = true;
-      addTearDown(() async {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        await tester.runAsync(fixture.close);
-      });
-      final rowKey = fixture.cubit.state.rows.single.key;
-      await tester.pumpWidget(
-        buildTestApp(
-          locale: const Locale('ar'),
-          home: Scaffold(
-            body: BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
-              bloc: fixture.cubit,
-              builder: (context, state) => VariantRowCard(
-                row: state.rows.single,
-                state: state,
-                cubit: fixture.cubit,
-                readOnly: false,
-              ),
-            ),
-          ),
-        ),
-      );
-      await _pumpUi(tester);
-      final field = find.descendant(
-        of: find.byType(ProductColorRenameField),
-        matching: find.byType(AppTextField),
-      );
-      await tester.enterText(field, 'Blue');
-      await tester.pumpAndSettle();
-      final confirm = find.text(ProductVariantsKeys.renameColorConfirmAction.ar);
-      if (confirm.evaluate().isNotEmpty) {
-        await tester.tap(confirm);
-        await tester.pumpAndSettle();
-      }
-      expect(find.text(ColorsKeys.nameDuplicate.ar), findsOneWidget);
-      expect(fixture.cubit.state.colors.single.name, 'Red');
-      expect(
-        fixture.viewController.state.selectedRowKeys,
-        contains(rowKey),
-      );
-      expect(tester.takeException(), isNull);
-    },
-    timeout: const Timeout(Duration(seconds: 60)),
-  );
 
 class _Fixture {
   _Fixture({
