@@ -67,6 +67,7 @@ class _ProductSalesUnitsPrimaryHeaderState
     final listenables = <Listenable>[
       controller,
       if (tableController != null) tableController,
+      scope.salesUnitsPanelOpenersRevision,
     ];
     return AnimatedBuilder(
       animation: Listenable.merge(listenables),
