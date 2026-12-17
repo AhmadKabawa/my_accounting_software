@@ -13,6 +13,7 @@ SalesUnitsColumn<SalesUnitsTableRow<T>> salesUnitsIdentityColumn<T>({
       id: 'identity',
       titleKey: titleKey,
       width: SalesUnitsColumnWidths.identity,
+      priority: DataTableColumnPriority.primary,
       controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
       displayCellBuilder: (context, row) =>
           SalesUnitsIdentityCell<T>(row: row),
