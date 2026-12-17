@@ -59,16 +59,15 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                   .toList() ??
               const <int>[];
           if (selected.isEmpty || currentList == null) return;
-          ProductPricingDialogs.editPrice(
-            context,
-            selected,
-            current.variants,
-            currentList,
-            current.currencyDecimalPlaces,
-            current.currencyRoundingMethod,
-            current.currencyRoundingIncrement,
-            current.exchangeRate,
-            current.exchangeRateIsPriceToBase,
+          final activeController = controller;
+          if (activeController == null) return;
+          openPricingControlPanel(
+            scope: widget.scope,
+            controller: activeController,
+            cubit: cubit,
+            rows: current.variants,
+            list: currentList,
+            action: SalesUnitsAction.price,
           );
         });
       });
