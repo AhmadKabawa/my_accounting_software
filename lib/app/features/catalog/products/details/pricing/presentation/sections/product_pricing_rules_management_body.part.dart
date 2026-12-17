@@ -124,7 +124,7 @@ class _PricingRulesManagementBodyState
                         PricingRulesKeys.openRulesScreen,
                         variant: AppButtonVariant.outlined,
                         onPressed: () =>
-                            context.pushNamed(PricingRoutes.priceRules.name),
+                            context.push('/pricing/price-rules'),
                       ),
                     ],
                   ),
@@ -150,7 +150,7 @@ class _PricingRulesManagementBodyState
                                 false,
                           )
                           .map((list) => list.name)
-                          .join('، ');
+                          .join(Localizations.localeOf(context).languageCode == 'ar' ? '، ' : ', ');
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
