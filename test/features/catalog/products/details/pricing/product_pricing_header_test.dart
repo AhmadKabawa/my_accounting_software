@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_header.dart';
@@ -36,7 +36,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.byType(CatalogEntityPickerField<int>), findsOneWidget);
+    expect(find.byType(SharedCatalogMultiSelectPicker<int>), findsOneWidget);
     await tester.tap(find.descendant(
       of: find.byType(CatalogEntityPickerField<int>),
       matching: find.byType(InkWell),

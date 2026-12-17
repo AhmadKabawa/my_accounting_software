@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
@@ -28,14 +28,13 @@ class ProductPricingHeader extends StatelessWidget {
     children: [
       SizedBox(
         width: double.infinity,
-        child: CatalogEntityPickerField<int>(
-        selectionMode: AppEntitySelectionMode.multi,
-        label: selectedPriceListIds.isEmpty
+        child: SharedCatalogMultiSelectPicker<int>(
+                label: selectedPriceListIds.isEmpty
             ? ProductPricingKeys.allListsView.tr(context: context)
             : ProductPricingKeys.priceList.tr(context: context),
         options: [
           for (final item in state.priceLists)
-            AppEntityOption<int>(
+            SharedCatalogPickerOption<int>(
               value: item.id,
               label: ProductPricingKeys.priceListOption.tr(
                 context: context,

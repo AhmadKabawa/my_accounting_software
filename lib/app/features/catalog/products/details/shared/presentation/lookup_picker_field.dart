@@ -168,3 +168,62 @@ class LookupPickerField extends StatelessWidget {
     );
   }
 }
+
+/// Small shared adapter for catalog-backed multi-select fields in product
+/// details. It keeps feature owners on the details/shared contract boundary.
+class SharedCatalogPickerOption<T> {
+  const SharedCatalogPickerOption({
+    required this.value,
+    required this.label,
+    this.subtitle,
+  });
+
+  final T value;
+  final String label;
+  final String? subtitle;
+}
+
+class SharedCatalogMultiSelectPicker<T> extends StatelessWidget {
+  const SharedCatalogMultiSelectPicker({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.label,
+    required this.onChanged,
+    this.showSelectAll = true,
+    this.clearable = false,
+    this.enabled = true,
+    this.readOnly = false,
+  });
+
+  final List<SharedCatalogPickerOption<T>> options;
+  final List<T> selected;
+  final String label;
+  final ValueChanged<List<T>> onChanged;
+  final bool showSelectAll;
+  final bool clearable;
+  final bool enabled;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    return CatalogEntityPickerField<T>(
+      options: [
+        for (final option in options)
+          AppEntityOption<T>(
+            value: option.value,
+            label: option.label,
+            subtitle: option.subtitle,
+          ),
+      ],
+      selected: selected,
+      selectionMode: AppEntitySelectionMode.multi,
+      showSelectAll: showSelectAll,
+      clearable: clearable,
+      label: label,
+      enabled: enabled,
+      readOnly: readOnly,
+      onChanged: onChanged,
+    );
+  }
+}

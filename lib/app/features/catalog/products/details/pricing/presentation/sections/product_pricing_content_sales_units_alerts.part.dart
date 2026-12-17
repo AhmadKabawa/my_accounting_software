@@ -25,7 +25,7 @@ Widget _buildProductPriceAlertsPanel(
             Expanded(
               child: ListView.separated(
                 itemCount: state.priceAlerts.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
+                separatorBuilder: (context, _) => Divider(height: context.ui.spacing.xs),
                 itemBuilder: (context, index) {
                   final alert = state.priceAlerts[index];
                   final matchingLists = state.priceLists
