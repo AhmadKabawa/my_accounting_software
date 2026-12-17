@@ -27,6 +27,7 @@ class PriceListSummaryRow {
     this.groups = const [],
     this.missingCount = 0,
     this.noRateCount = 0,
+    this.belowCostCount = 0,
     this.distinctValueCount = 0,
     this.currencyCount = 0,
     this.manualCount = 0,
@@ -38,6 +39,7 @@ class PriceListSummaryRow {
   final List<SalesUnitsPriceGroup> groups;
   final int missingCount;
   final int noRateCount;
+  final int belowCostCount;
   final int distinctValueCount;
   final int currencyCount;
   final int manualCount;
@@ -185,6 +187,7 @@ abstract final class SalesUnitsSummaryCalculator {
         : (source.pricesByPriceList[source.selectedPriceListId] ?? const [])
             .where((row) => row.isActive && activeIds.contains(row.variantId));
     final noRateCount = canViewPricing && source.pricingAvailable &&
+            source.selectedPriceListId != null &&
             !source.priceListLoadFailures.contains(source.selectedPriceListId)
         ? _uniqueVariantCount(selectedRows.where(SalesUnitsPriceFilters.hasNoRate))
         : null;
@@ -371,6 +374,9 @@ abstract final class SalesUnitsSummaryCalculator {
       currencyCount: distinctCurrencies.length,
       manualCount: sources['MANUAL'] ?? 0,
       ruleCount: (sources['RULE'] ?? 0) + (sources['AUTOMATIC'] ?? 0),
+      belowCostCount: _uniqueVariantCount(
+        rows.where(SalesUnitsPriceFilters.isBelowCost),
+      ),
     );
   }
 
