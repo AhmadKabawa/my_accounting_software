@@ -1,6 +1,71 @@
 part of 'product_pricing_content.dart';
 
 extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
+
+  Widget _buildProductPriceAlertsPanel(
+    BuildContext context,
+    ProductPricingState state,
+  ) {
+    return Padding(
+      padding: EdgeInsets.all(context.ui.spacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText(
+            ProductPricingKeys.alertsPanelTitle,
+            type: AppTextType.titleMedium,
+          ),
+          SizedBox(height: context.ui.spacing.sm),
+          if (state.priceAlerts.isEmpty)
+            AppText(ProductPricingKeys.alertsUnavailable)
+          else
+            Expanded(
+              child: ListView.separated(
+                itemCount: state.priceAlerts.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final alert = state.priceAlerts[index];
+                  final priceListName = state.priceLists
+                          .where((list) => list.id == alert.priceListId)
+                          .map((list) => list.name)
+                          .firstOrNull ??
+                      alert.priceListId.toString();
+                  final title = switch (alert.alertType) {
+                    'below_cost' => ProductPricingKeys.alertBelowCost.tr(
+                        context: context,
+                      ),
+                    'below_margin' => ProductPricingKeys.alertBelowMargin.tr(
+                        context: context,
+                      ),
+                    'rule_difference' =>
+                      ProductPricingKeys.alertRuleDifference.tr(
+                        context: context,
+                      ),
+                    _ => ProductPricingKeys.alertCheckSkipped.tr(
+                        context: context,
+                      ),
+                  };
+                  final detail = [
+                    priceListName,
+                    '#${alert.variantId}',
+                    alert.status,
+                  ].join(' · ');
+                  return ListTile(
+                    dense: true,
+                    title: Text(title),
+                    subtitle: Text(detail),
+                    trailing: alert.difference == null
+                        ? null
+                        : Text(alert.difference!),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _pricingBody(
     BuildContext context,
     ProductPricingState state,
@@ -74,7 +139,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
     widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
         widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
         widget.scope.desktopSidePanel.value = (panelContext) {
-          if (action == null) return const PriceAlertsScreen();
+          if (action == null) return _buildProductPriceAlertsPanel(panelContext, state);
           return ProductPricingSalesUnitsSplitButton(
             scope: widget.scope,
             state: state,
