@@ -179,6 +179,23 @@ void main() {
       expect(report.priceListRows.map((row) => row.belowCostCount), [1, 1]);
     });
 
+    test('uses available per-variant cost fields across lists without counting twice', () {
+      final report = _calculate(
+        ids: const {1},
+        lists: [_list(1, isDefault: true), _list(2)],
+        rows: {
+          1: [_row(1, price: '5', averageCost: null, lastCost: null, margin: null)],
+          2: [_row(1, price: '6', averageCost: '3', lastCost: '2', margin: '-1')],
+        },
+        costCurrencyId: 1,
+      );
+
+      expect(report.missingCostCount, 0);
+      expect(report.averageCostGroups.single.money.amount, Decimal.parse('3'));
+      expect(report.lastPurchaseCostGroups.single.money.amount, Decimal.parse('2'));
+      expect(report.belowCostCount, 1);
+    });
+
     test('counts active variants missing a row in a price list as missing price', () {
       final report = _calculate(
         ids: const {1, 2},
