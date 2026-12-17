@@ -104,6 +104,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('vertical scroll offset follows the active tab instead of resetting', () {
+    final viewController = SalesUnitsViewController(initialTab: SalesUnitsTab.variants);
+    final tableController = SalesUnitsTableController(viewController: viewController);
+    addTearDown(tableController.dispose);
+    addTearDown(viewController.dispose);
+
+    tableController.restoreVerticalOffsetFor(SalesUnitsTab.variants, 184);
+    tableController.restoreVerticalOffsetFor(SalesUnitsTab.price, 32);
+    viewController.setTab(SalesUnitsTab.price, canViewCosts: true);
+    expect(tableController.verticalOffsetFor(SalesUnitsTab.price), 184);
+    viewController.setTab(SalesUnitsTab.quantity, canViewCosts: true);
+    expect(tableController.verticalOffsetFor(SalesUnitsTab.quantity), 184);
+  });
+
   test('primary action invokes the matching tab opener with its action', () {
     final received = <SalesUnitsTab, SalesUnitsAction?>{};
     final openers = <SalesUnitsTab, void Function(SalesUnitsAction?)>{

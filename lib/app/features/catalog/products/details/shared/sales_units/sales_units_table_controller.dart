@@ -7,7 +7,8 @@ class SalesUnitsTableController extends ChangeNotifier {
   SalesUnitsTableController({
     required this.viewController,
     ScrollController? scrollController,
-  }) {
+  }) : _lastActiveTab = viewController.state.activeTab {
+    viewController.addListener(_syncScrollPositionAcrossTabs);
     if (scrollController != null) {
       final tab = viewController.state.activeTab;
       _scrollControllers[tab] = scrollController;
@@ -20,6 +21,7 @@ class SalesUnitsTableController extends ChangeNotifier {
   final Map<SalesUnitsTab, double> _verticalOffsets = {};
   final Map<SalesUnitsTab, Set<String>> _visibleRowKeys = {};
   bool _disposed = false;
+  SalesUnitsTab _lastActiveTab;
 
   Set<String> visibleRowKeysFor(SalesUnitsTab tab) =>
       _visibleRowKeys[tab] ?? const <String>{};
@@ -33,6 +35,21 @@ class SalesUnitsTableController extends ChangeNotifier {
   }
 
   Set<String> get selectedRowKeys => viewController.state.selectedRowKeys;
+
+  void _syncScrollPositionAcrossTabs() {
+    final nextTab = viewController.state.activeTab;
+    if (nextTab == _lastActiveTab) return;
+    final offset = verticalOffsetFor(_lastActiveTab);
+    _verticalOffsets[nextTab] = offset;
+    final nextController = _scrollControllers[nextTab];
+    if (nextController != null && nextController.hasClients) {
+      final position = nextController.position;
+      nextController.jumpTo(
+        offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+      );
+    }
+    _lastActiveTab = nextTab;
+  }
 
   bool isSelected(String rowKey) => selectedRowKeys.contains(rowKey);
 
@@ -87,6 +104,7 @@ class SalesUnitsTableController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    viewController.removeListener(_syncScrollPositionAcrossTabs);
     for (final controller in _scrollControllers.values) {
       controller.dispose();
     }
