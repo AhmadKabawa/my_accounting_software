@@ -203,7 +203,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
               onRowLongPress:
                   selectionEnabled ? _enterSelectionWithRow : null,
               onRowDoubleTap:
-                  selectionEnabled ? _enterSelectionWithRow : null,
+                  selectionEnabled && !selecting ? _enterSelectionWithRow : null,
               rowActionsBuilder:
                   rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
             ),
