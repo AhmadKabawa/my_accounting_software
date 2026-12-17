@@ -78,7 +78,7 @@ class _ProductSalesUnitsPrimaryHeaderState
   void _registerQuantityLabelsOpener(ProductPricingCubit cubit) {
     if (scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity] != null) return;
     void openLabels(SalesUnitsAction? action) {
-      if (action != SalesUnitsAction.labels) return;
+      if (action != null && action != SalesUnitsAction.labels) return;
       scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
       scope.desktopSidePanel.value = (panelContext) => BlocProvider.value(
         value: cubit,
