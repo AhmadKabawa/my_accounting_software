@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
@@ -49,6 +50,11 @@ abstract interface class ProductDetailsBarcodeManager implements ProductSection 
   List<ProductDetailsBarcode> get activeBarcodes;
   bool hasActivePrimary(int variantId);
   bool useInternalAsPrimary(int variantId);
+}
+
+/// Pricing-owned implementation of the labels task, exposed without a sibling import.
+abstract interface class ProductDetailsSalesUnitsLabelsTaskFactory {
+  SalesUnitsPanelTask build(ProductDetailsScope scope);
 }
 
 abstract interface class ProductDetailsColorManager {
