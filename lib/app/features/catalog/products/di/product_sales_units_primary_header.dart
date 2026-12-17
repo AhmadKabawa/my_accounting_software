@@ -6,7 +6,8 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -17,6 +18,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_print_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
@@ -202,20 +204,71 @@ class _ProductSalesUnitsPrimaryHeaderState
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Tooltip(
-                message: tab == SalesUnitsTab.quantity &&
-                        !PricingPriceCardsPrintAction.isSupported
-                    ? ProductPricingKeys.priceCardsUnsupported.tr(context: context)
-                    : !canOpenPanel || panelOpener == null
-                        ? SalesUnitsKeys.controlUnavailable.tr(context: context)
-                        : primaryLabel,
-                child: AppButton.raw(
-                  primaryLabel,
-                  onPressed: canOpenPanel && panelOpener != null
-                      ? () => invokeSalesUnitsPanelOpener(tab, scope.salesUnitsPanelOpeners)
-                      : null,
-                  size: AppButtonSize.small,
-                ),
+              AppSplitButton.raw(
+                primaryLabel,
+                size: AppButtonSize.small,
+                menuTooltipKey: SalesUnitsKeys.addMenuTooltip,
+                onPressed: canOpenPanel && panelOpener != null
+                    ? () => panelOpener.call(switch (tab) {
+                        SalesUnitsTab.variants => SalesUnitsAction.addVariant,
+                        SalesUnitsTab.price => SalesUnitsAction.price,
+                        SalesUnitsTab.barcode => SalesUnitsAction.generateBarcode,
+                        SalesUnitsTab.quantity => SalesUnitsAction.labels,
+                        SalesUnitsTab.summary => null,
+                      })
+                    : null,
+                entries: switch (tab) {
+                  SalesUnitsTab.variants => [
+                      AppMenuEntry(
+                        label: SalesUnitsKeys.bulkSetUnit,
+                        onSelected: () => panelOpener?.call(SalesUnitsAction.unit),
+                        enabled: canOpenPanel,
+                      ),
+                      AppMenuEntry(
+                        label: SalesUnitsKeys.filterStatus,
+                        onSelected: () => panelOpener?.call(SalesUnitsAction.status),
+                        enabled: canOpenPanel,
+                      ),
+                      AppMenuEntry(
+                        label: SalesUnitsShellKeys.primaryLabels,
+                        onSelected: () => panelOpener?.call(SalesUnitsAction.labels),
+                        enabled: canOpenPanel,
+                      ),
+                    ],
+                  SalesUnitsTab.price => [
+                      AppMenuEntry(
+                        label: SalesUnitsKeys.completePrices,
+                        onSelected: () => panelOpener?.call(SalesUnitsAction.completeMissing),
+                        enabled: canOpenPanel,
+                      ),
+                      AppMenuEntry(
+                        label: ProductPricingKeys.addMarketCost,
+                        onSelected: () => panelOpener?.call(SalesUnitsAction.marketCost),
+                        enabled: canOpenPanel,
+                      ),
+                      AppMenuEntry(
+                        label: ProductPricingKeys.priceCards,
+                        onSelected: () => panelOpener?.call(SalesUnitsAction.priceCards),
+                        enabled: canOpenPanel && PricingPriceCardsPrintAction.isSupported,
+                        description: PricingPriceCardsPrintAction.isSupported
+                            ? null
+                            : ProductPricingKeys.priceCardsUnsupported,
+                      ),
+                    ],
+                  SalesUnitsTab.barcode => [
+                      AppMenuEntry(
+                        label: SalesUnitsKeys.scanFactoryBarcode,
+                        onSelected: () => panelOpener?.call(SalesUnitsAction.factoryBarcode),
+                        enabled: canOpenPanel,
+                      ),
+                      AppMenuEntry(
+                        label: BarcodePrintKeys.printLabels,
+                        onSelected: () => panelOpener?.call(SalesUnitsAction.labels),
+                        enabled: canOpenPanel,
+                      ),
+                    ],
+                  SalesUnitsTab.quantity || SalesUnitsTab.summary => const [],
+                },
               ),
               SizedBox(width: context.ui.spacing.xs),
               ValueListenableBuilder<bool>(
