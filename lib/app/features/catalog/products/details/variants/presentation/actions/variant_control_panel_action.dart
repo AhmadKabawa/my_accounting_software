@@ -158,6 +158,7 @@ void openVariantsControlPanel({
           action: SalesUnitsAction.status,
           labelKey: SalesUnitsKeys.filterStatus,
           body: (plan) => _VariantStatusBody(
+            count: plan.targets.length,
             onActivate: plan.canRun
                 ? () => cubit.setActiveRows(
                     {for (final row in plan.targets) row.key.value},
@@ -213,20 +214,78 @@ class _VariantChoiceBodyState<T> extends State<_VariantChoiceBody<T>> {
   );
 }
 
-class _VariantStatusBody extends StatelessWidget {
-  const _VariantStatusBody({required this.onActivate, required this.onDeactivate});
+class _VariantStatusBody extends StatefulWidget {
+  const _VariantStatusBody({
+    required this.count,
+    required this.onActivate,
+    required this.onDeactivate,
+  });
+
+  final int count;
   final VoidCallback? onActivate;
   final VoidCallback? onDeactivate;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      AppButton(SalesUnitsKeys.bulkActivate, onPressed: onActivate),
-      AppButton(SalesUnitsKeys.bulkDeactivate, onPressed: onDeactivate),
-      const AppText(SalesUnitsKeys.draftSaveNotice),
-    ],
-  );
+  State<_VariantStatusBody> createState() => _VariantStatusBodyState();
+}
+
+class _VariantStatusBodyState extends State<_VariantStatusBody> {
+  bool? _nextActive;
+
+  @override
+  Widget build(BuildContext context) {
+    final action = _nextActive == true
+        ? widget.onActivate
+        : _nextActive == false
+            ? widget.onDeactivate
+            : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_nextActive == null) ...[
+          AppButton(
+            SalesUnitsKeys.bulkActivate,
+            onPressed: widget.onActivate == null
+                ? null
+                : () => setState(() => _nextActive = true),
+          ),
+          AppButton(
+            SalesUnitsKeys.bulkDeactivate,
+            onPressed: widget.onDeactivate == null
+                ? null
+                : () => setState(() => _nextActive = false),
+          ),
+        ] else ...[
+          AppText.raw(
+            SalesUnitsPanelKeys.statusChangeImpact.tr(
+              context: context,
+              namedArgs: {
+                'count': widget.count.toString(),
+                'status': (_nextActive!
+                    ? SalesUnitsKeys.bulkActivate
+                    : SalesUnitsKeys.bulkDeactivate).tr(context: context),
+              },
+            ),
+          ),
+          const AppText(SalesUnitsKeys.draftSaveNotice),
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            children: [
+              AppButton(
+                SalesUnitsPanelKeys.back,
+                variant: AppButtonVariant.outlined,
+                onPressed: () => setState(() => _nextActive = null),
+              ),
+              AppButton(
+                SalesUnitsKeys.panelRun,
+                onPressed: action,
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 class _AddVariantBody extends StatefulWidget {
