@@ -403,6 +403,7 @@ void main() {
           SalesUnitsVariantRead(id: 1, sku: 'A', unitId: 10),
           SalesUnitsVariantRead(id: 2, sku: 'B', unitId: 10),
         ],
+        units: const [SalesUnitsUnitRead(id: 10, name: 'Piece')],
       );
 
       final quantity = report.quantitySummaries.single;
