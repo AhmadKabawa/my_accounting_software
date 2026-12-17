@@ -109,19 +109,6 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
                           onUnitChanged: widget.cubit.selectUnitForNew,
                           onSelectionChanged: widget.cubit.syncMatrixSelection,
                           onPreflightSelection: widget.cubit.preflightAndSyncMatrixSelection,
-                        )
-                      else
-                        Tooltip(
-                          message: state.requiresVariantOptionValues
-                              ? ProductVariantsKeys.requiredOptionValuesUnsupported
-                                  .tr(context: context)
-                              : SalesUnitsKeys.matrixUnavailable
-                                  .tr(context: context),
-                          child: AppButton(
-                            ProductVariantsKeys.reviewAndGenerateMissing,
-                            onPressed: null,
-                            variant: AppButtonVariant.secondary,
-                          ),
                         ),
                       AppButton(
                         ProductVariantsKeys.dismissMissingCombinations,
