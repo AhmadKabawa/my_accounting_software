@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
@@ -82,37 +83,47 @@ class _ProductSalesUnitsPrimaryHeaderState
       scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
       scope.desktopSidePanel.value = (panelContext) => BlocProvider.value(
         value: cubit,
-        child: Padding(
-          padding: EdgeInsets.all(panelContext.ui.spacing.md),
-          child: Tooltip(
-            message: PricingPriceCardsPrintAction.isSupported
-                ? SalesUnitsShellKeys.primaryLabels.tr(context: panelContext)
-                : ProductPricingKeys.priceCardsUnsupported.tr(context: panelContext),
-            child: AppButton.raw(
-              SalesUnitsShellKeys.primaryLabels.tr(context: panelContext),
-              icon: AppIcons.image,
-              onPressed: PricingPriceCardsPrintAction.isSupported
-                  ? () {
-                      final selectedKeys =
-                          scope.salesUnitsViewController?.state.selectedRowKeys ??
-                          const <String>{};
-                      final selectedIds = selectedKeys
-                          .map(SalesUnitsRowKey.tryParse)
-                          .whereType<SavedSalesUnitsRowKey>()
-                          .map((key) => key.id)
-                          .toSet();
-                      final selectedRows = selectedKeys.isEmpty
-                          ? cubit.state.variants
-                          : cubit.state.variants
-                              .where((row) => selectedIds.contains(row.variantId))
-                              .toList(growable: false);
-                      PricingPriceCardsPrintAction.show(
-                        panelContext,
-                        scope: scope,
-                        state: cubit.state.copyWith(variants: selectedRows),
-                      );
-                    }
-                  : null,
+        child: AppDetailsPanel(
+          titleKey: SalesUnitsShellKeys.primaryLabels,
+          closeLabelKey: SalesUnitsKeys.closeDetails,
+          onClose: () {
+            scope.desktopSidePanel.value = null;
+            if (ModalRoute.of(panelContext) is PopupRoute) {
+              Navigator.of(panelContext).pop();
+            }
+          },
+          child: Padding(
+            padding: EdgeInsets.all(panelContext.ui.spacing.md),
+            child: Tooltip(
+              message: PricingPriceCardsPrintAction.isSupported
+                  ? SalesUnitsShellKeys.primaryLabels.tr(context: panelContext)
+                  : ProductPricingKeys.priceCardsUnsupported.tr(context: panelContext),
+              child: AppButton.raw(
+                SalesUnitsShellKeys.primaryLabels.tr(context: panelContext),
+                icon: AppIcons.image,
+                onPressed: PricingPriceCardsPrintAction.isSupported
+                    ? () {
+                        final selectedKeys =
+                            scope.salesUnitsViewController?.state.selectedRowKeys ??
+                            const <String>{};
+                        final selectedIds = selectedKeys
+                            .map(SalesUnitsRowKey.tryParse)
+                            .whereType<SavedSalesUnitsRowKey>()
+                            .map((key) => key.id)
+                            .toSet();
+                        final selectedRows = selectedKeys.isEmpty
+                            ? cubit.state.variants
+                            : cubit.state.variants
+                                .where((row) => selectedIds.contains(row.variantId))
+                                .toList(growable: false);
+                        PricingPriceCardsPrintAction.show(
+                          panelContext,
+                          scope: scope,
+                          state: cubit.state.copyWith(variants: selectedRows),
+                        );
+                      }
+                    : null,
+              ),
             ),
           ),
         ),
