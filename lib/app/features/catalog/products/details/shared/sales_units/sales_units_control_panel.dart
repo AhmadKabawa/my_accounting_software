@@ -253,7 +253,7 @@ class _SalesUnitsSelectionBarState extends State<SalesUnitsSelectionBar> {
       children: [
         Expanded(
           child: AppText.raw(
-            '$count · ${SalesUnitsPanelKeys.selectionActions.tr(context: context)}',
+            '${SalesUnitsPanelKeys.selectedCount.tr(context: context, namedArgs: {'count': count.toString()})} · ${SalesUnitsPanelKeys.selectionActions.tr(context: context)}',
           ),
         ),
         AppButton(

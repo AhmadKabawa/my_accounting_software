@@ -7,7 +7,8 @@ enum SalesUnitsPanelKeys implements AppKey {
   lastActiveRuleTarget(ar: 'لا يمكن إزالة آخر استهداف لقاعدة فعّالة. عطّل القاعدة من شاشة قواعد التسعير.', en: 'The last target of an active rule cannot be removed. Disable the rule from the Pricing Rules screen.'),
   copyPriceImpact(ar: 'سيتم نسخ أسعار {count} متغيراً من {source} إلى {target}.', en: 'Prices for {count} variants will be copied from {source} to {target}.'),
   choosePriceList(ar: 'اختر قائمة الأسعار المستهدفة', en: 'Choose a target price list'),
-  selectionActions(ar: 'إجراءات', en: 'Actions');
+  selectionActions(ar: 'إجراءات', en: 'Actions'),
+  selectedCount(ar: '{count} محدد', en: '{count} selected');
 
   const SalesUnitsPanelKeys({required this.ar, required this.en});
 
