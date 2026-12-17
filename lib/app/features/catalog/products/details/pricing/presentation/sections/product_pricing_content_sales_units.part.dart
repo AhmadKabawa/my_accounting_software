@@ -18,7 +18,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
     }
     final cubit = context.read<ProductPricingCubit>();
     final requestedPriceListIds = query?.priceListIds ?? const <int>{};
-    if (requestedPriceListIds.length == 1) {
+    if (requestedPriceListIds.isNotEmpty) {
       final requestedPriceListId = requestedPriceListIds.first;
       final requestedLists = state.priceLists
           .where((list) => list.id == requestedPriceListId)
