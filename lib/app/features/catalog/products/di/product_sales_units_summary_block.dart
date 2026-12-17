@@ -198,10 +198,7 @@ class _ProductSalesUnitsSummaryBlockState
       canViewPricing: _canViewPricing,
     );
     final actions = ProductSalesUnitsSummaryActions(widget.scope);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SalesUnitsSummaryContent(
+    return SalesUnitsSummaryContent(
           report: snapshot.report,
           canViewPricing: _canViewPricing,
           canViewCosts: _canViewCosts,
@@ -214,6 +211,5 @@ class _ProductSalesUnitsSummaryBlockState
           onOpenMissingCost: actions.openMissingCost,
           onOpenInactive: actions.openInactive,
         );
-
-}
+  }
 }
