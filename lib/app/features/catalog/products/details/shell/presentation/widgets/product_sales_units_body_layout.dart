@@ -3,7 +3,6 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
@@ -121,7 +120,8 @@ class _ProductSalesUnitsBodyLayoutState
     final surface = Material(
       color: Theme.of(context).colorScheme.surface,
       child: SafeArea(
-        child: AppCard(
+        child: Padding(
+          padding: EdgeInsets.all(context.ui.spacing.md),
           child: SingleChildScrollView(
             child: editor != null
                 ? Builder(builder: editor)
