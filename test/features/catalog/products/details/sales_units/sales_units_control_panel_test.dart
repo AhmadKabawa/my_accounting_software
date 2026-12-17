@@ -7,7 +7,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
-import 'package:accounting_software/app/localization/key_registry.dart';
 import 'package:accounting_software/test/helpers/localized_app.dart';
 
 void main() {
@@ -68,10 +67,13 @@ void main() {
         await tester.tap(find.text('Actions').last);
         await tester.pump();
         expect(opened, 1);
+        expect(controller.state.selectedRowKeys.length, 8);
       } else {
         expect(find.text('Actions'), findsNothing);
         expect(opened, 1);
+        expect(controller.state.selectedRowKeys.length, 8);
       }
+      await tester.pumpWidget(const SizedBox.shrink());
       controller.dispose();
     });
   }
