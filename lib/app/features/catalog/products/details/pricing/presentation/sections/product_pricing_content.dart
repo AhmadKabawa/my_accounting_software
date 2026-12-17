@@ -50,6 +50,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
   void dispose() {
     widget.scope.setSalesUnitsPrimaryAction(SalesUnitsTab.price, null);
     widget.scope.salesUnitsPanelOpeners.remove(SalesUnitsTab.price);
+    widget.scope.salesUnitsAlertsOpeners.remove(SalesUnitsTab.price);
     super.dispose();
   }
 
