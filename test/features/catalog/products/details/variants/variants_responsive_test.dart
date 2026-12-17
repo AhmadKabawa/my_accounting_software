@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_options_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
 import '../../../../../helpers/localized_app.dart';
 
