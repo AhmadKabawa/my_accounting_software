@@ -19,7 +19,6 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/pricing_rules_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/pricing_rule_table_presentation.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/pricing_rule_table_helpers.dart';
 
 class ProductPricingRulesManagementSection extends StatelessWidget {
   const ProductPricingRulesManagementSection({
@@ -82,7 +81,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                     PricingRulesKeys.title,
                     type: AppTextType.titleMedium,
                   ),
-                  if (!canManage)
+                  if (!widget.canManage)
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: const AppBadge(label: PricingRulesKeys.readOnly),
@@ -90,7 +89,7 @@ class _PricingRulesManagementBody extends StatelessWidget {
                   SizedBox(height: context.ui.spacing.sm),
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: canManage
+                    child: widget.canManage
                         ? AppButton(
                             PricingRulesKeys.add,
                             onPressed: state.saving
@@ -134,8 +133,8 @@ class _PricingRulesManagementBody extends StatelessWidget {
                 AppButton(PricingRulesKeys.loadFailed, variant: AppButtonVariant.outlined, onPressed: cubit.refresh),
               AppDataView<PricingRule>(
                 columns: buildPricingRuleTableColumns(
-                  productId: productId,
-                  applicableRuleIds: applicableRuleIds,
+                  productId: widget.productId,
+                  applicableRuleIds: widget.applicableRuleIds,
                 ),
                 cardBuilder: (context, rule) => buildPricingRuleCardContent(
                   context,

@@ -237,6 +237,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           productId: widget.scope.productId!,
           priceLists: state.priceLists,
           applicableRuleIds: state.applicableRules.map((rule) => rule.ruleId).toSet(),
+          assignments: state.ruleAssignments,
           canManage: canManage,
         ),
       ],

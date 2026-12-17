@@ -3,7 +3,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum SalesUnitsPanelKeys implements AppKey {
   back(ar: 'رجوع', en: 'Back'),
   shortcutVisible(ar: 'الظاهر', en: 'Visible'),
-  shortcutMissing(ar: 'الناقص', en: 'Missing');
+  shortcutMissing(ar: 'الناقص', en: 'Missing'),
+  lastActiveRuleTarget(ar: 'لا يمكن إزالة آخر استهداف لقاعدة فعّالة. عطّل القاعدة من شاشة قواعد التسعير.', en: 'The last target of an active rule cannot be removed. Disable the rule from the Pricing Rules screen.');
 
   const SalesUnitsPanelKeys({required this.ar, required this.en});
 
