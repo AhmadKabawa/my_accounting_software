@@ -133,6 +133,12 @@ enum SalesUnitsKeys implements AppKey {
   ),
   discardEdits(ar: 'تجاهل التعديلات', en: 'Discard edits'),
   keepEditing(ar: 'متابعة التعديل', en: 'Keep editing'),
+  unsavedPanelCloseTitle(ar: 'تغييرات غير محفوظة', en: 'Unsaved changes'),
+  unsavedPanelCloseMessage(
+    ar: 'توجد تغييرات متغيرات لم تُحفظ بعد. إغلاق اللوحة سيُبقيها كمسودة لتتمكن من حفظها من زر الحفظ العام.',
+    en: 'Variant changes are still unsaved. Closing this panel will keep them as a draft for the main Save action.',
+  ),
+  closePanelKeepDraft(ar: 'إغلاق اللوحة مع إبقاء المسودة', en: 'Close panel and keep draft'),
 
   filterPriceList(ar: 'القائمة', en: 'Price list'),
   filterPriceSource(ar: 'المصدر', en: 'Source'),
