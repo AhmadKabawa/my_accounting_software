@@ -119,6 +119,7 @@ class SalesUnitsSummaryRead {
     this.priceAlerts = const [],
     this.units = const [],
     this.selectedPriceListId,
+    this.costCurrencyId,
     this.variantsAvailable = true,
     this.barcodesAvailable = true,
     this.pricingAvailable = true,
@@ -142,6 +143,8 @@ class SalesUnitsSummaryRead {
   final List<ProductPriceAlert> priceAlerts;
   final List<SalesUnitsUnitRead> units;
   final int? selectedPriceListId;
+  /// Currency of average/last purchase costs returned by the pricing RPC.
+  final int? costCurrencyId;
   final bool variantsAvailable;
   final bool barcodesAvailable;
   final bool pricingAvailable;
