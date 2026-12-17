@@ -96,7 +96,7 @@ void main() {
     expect(fixture.cubit.state.colors.single.name, 'Midnight');
     expect(fixture.viewController.state.selectedRowKeys, contains(rowKey));
     expect(tester.takeException(), isNull);
-  }, timeout: const Timeout(Duration(seconds: 60)));
+  });
 
   testWidgets('row editor rejects a duplicate color name and keeps selection', (
     tester,
@@ -124,7 +124,7 @@ void main() {
     expect(fixture.cubit.state.colors.single.name, 'Red');
     expect(fixture.viewController.state.selectedRowKeys, contains(rowKey));
     expect(tester.takeException(), isNull);
-  }, timeout: const Timeout(Duration(seconds: 60)));
+  });
 
   testWidgets('row editor does not rename a saved color before confirmation', (
     tester,
@@ -149,7 +149,7 @@ void main() {
     expect(find.text(ProductVariantsKeys.renameColorConfirmAction.ar), findsOneWidget);
     expect(fixture.colorManager.lastName, isNull);
     expect(fixture.cubit.state.colors.single.name, 'Red');
-  }, timeout: const Timeout(Duration(seconds: 60)));
+  });
 
   testWidgets('draft color rename applies without a confirmation dialog', (
     tester,
@@ -174,7 +174,7 @@ void main() {
     expect(fixture.colorManager.lastName, 'Midnight');
     expect(fixture.cubit.state.colors.single.name, 'Midnight');
     expect(tester.takeException(), isNull);
-  }, timeout: const Timeout(Duration(seconds: 60)));
+  });
 
   testWidgets('read-only row editor disables color rename', (tester) async {
     setScreenSize(tester, const Size(1366, 900));
@@ -199,7 +199,7 @@ void main() {
     );
     expect(tester.widget<AppTextField>(field).enabled, isFalse);
     expect(tester.takeException(), isNull);
-  }, timeout: const Timeout(Duration(seconds: 60)));
+  });
 
   testWidgets('bulk color rename is no longer offered outside the row editor', (
     tester,
@@ -223,7 +223,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(ProductVariantsKeys.bulkRenameColor.ar), findsNothing);
     expect(tester.takeException(), isNull);
-  }, timeout: const Timeout(Duration(seconds: 60)));
+  });
 }
 
 class _Fixture {
