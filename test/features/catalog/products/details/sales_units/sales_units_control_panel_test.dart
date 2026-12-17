@@ -62,7 +62,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('+2'), findsOneWidget);
       if (width < 1200) {
-        expect(find.text('8 selected · Actions'), findsOneWidget);
+        expect(find.text('8 selected'), findsOneWidget);
         await tester.tap(find.text('Actions').last);
         await tester.pump();
         expect(opened, 1);
