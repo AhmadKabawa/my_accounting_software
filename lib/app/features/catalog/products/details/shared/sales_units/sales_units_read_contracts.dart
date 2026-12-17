@@ -121,6 +121,7 @@ class SalesUnitsSummaryRead {
     this.selectedPriceListId,
     this.costCurrencyId,
     this.variantsAvailable = true,
+    this.variantDetailsAvailable = true,
     this.barcodesAvailable = true,
     this.pricingAvailable = true,
     this.rulesAvailable = true,
@@ -146,6 +147,7 @@ class SalesUnitsSummaryRead {
   /// Currency of average/last purchase costs returned by the pricing RPC.
   final int? costCurrencyId;
   final bool variantsAvailable;
+  final bool variantDetailsAvailable;
   final bool barcodesAvailable;
   final bool pricingAvailable;
   final bool rulesAvailable;
