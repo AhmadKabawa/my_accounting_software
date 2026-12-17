@@ -44,6 +44,7 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
 
   Widget _pricingHeader(BuildContext context) {
     final controller = scope.salesUnitsViewController;
+    if (!sl.isRegistered<ProductPricingCubit>()) return const SizedBox.shrink();
     final cubit = ProductPricingCubitProvider.obtain(scope);
     return BlocBuilder<ProductPricingCubit, ProductPricingState>(
       bloc: cubit,

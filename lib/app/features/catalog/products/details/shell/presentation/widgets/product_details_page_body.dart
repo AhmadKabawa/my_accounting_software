@@ -87,19 +87,6 @@ class ProductDetailsPageBody extends StatelessWidget {
       tabs: [
         for (final tab in tabs)
           AppTab(
-            dirty: switch (tab) {
-              SalesUnitsTab.variants => variantsDirty,
-              SalesUnitsTab.barcode => barcodesDirty,
-              _ => false,
-            },
-            statusLabel: tab == SalesUnitsTab.price
-                ? SalesUnitsKeys.tabStatusImmediateSaved
-                : hasUnsavedDrafts &&
-                      (tab == SalesUnitsTab.variants ||
-                          tab == SalesUnitsTab.barcode ||
-                          tab == SalesUnitsTab.quantity)
-                    ? SalesUnitsKeys.tabStatusUnsavedDraft
-                    : null,
             label: switch (tab) {
               SalesUnitsTab.summary => SalesUnitsKeys.tabSummary,
               SalesUnitsTab.variants => SalesUnitsKeys.tabVariants,
