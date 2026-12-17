@@ -260,7 +260,7 @@ class AppDataTable<T> extends StatelessWidget {
             // way it sorts, the others show the neutral "sortable" mark.
             if (column.loading)
               SizedBox.square(
-                dimension: AppIconSize.sm.of(context),
+                dimension: AppIconSize.sm.of(style.context),
                 child: CircularProgressIndicator(
                   strokeWidth: 1.5,
                   color: style.headerForeground,
