@@ -680,6 +680,9 @@ class ProductDetailsScope {
       ValueNotifier<SalesUnitsSidePanelMode?>(null);
   SalesUnitsTableController? _salesUnitsTableController;
 
+  /// The product preview is closed until the user asks for it.
+  final ValueNotifier<bool> salesUnitsPreviewOpen = ValueNotifier(false);
+
   /// Active tab owners publish their primary operation for the shared toolbar.
   final Map<SalesUnitsTab, VoidCallback> salesUnitsPrimaryActions = {};
   final ValueNotifier<int> salesUnitsPrimaryActionsRevision = ValueNotifier(0);
@@ -714,6 +717,7 @@ class ProductDetailsScope {
     _salesUnitsTableController?.dispose();
     desktopSidePanel.dispose();
     desktopSidePanelMode.dispose();
+    salesUnitsPreviewOpen.dispose();
     salesUnitsViewController?.dispose();
   }
 

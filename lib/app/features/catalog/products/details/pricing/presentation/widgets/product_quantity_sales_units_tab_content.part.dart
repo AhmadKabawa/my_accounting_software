@@ -158,7 +158,6 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
               rowKeyFor: (row) => row.key,
               controller: tableController!,
               loading: state.loading,
-              selectionEnabled: false,
               viewMode: AppViewMode.table,
 
             )

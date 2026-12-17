@@ -3,6 +3,10 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 
 class ProductSalesUnitsBodyLayout extends StatefulWidget {
   const ProductSalesUnitsBodyLayout({
@@ -23,23 +27,27 @@ class ProductSalesUnitsBodyLayout extends StatefulWidget {
 
 class _ProductSalesUnitsBodyLayoutState
     extends State<ProductSalesUnitsBodyLayout> {
+  final OverlayPortalController _overlay = OverlayPortalController();
   bool _mobileSheetOpen = false;
   WidgetBuilder? _lastMobileBuilder;
 
   @override
   void initState() {
     super.initState();
+    _overlay.show();
     _listenToScope(widget.scope);
   }
 
   void _listenToScope(ProductDetailsScope scope) {
     scope.desktopSidePanel.addListener(_onPanelChanged);
     scope.desktopSidePanelMode.addListener(_onPanelChanged);
+    scope.salesUnitsPreviewOpen.addListener(_onPanelChanged);
   }
 
   void _stopListeningToScope(ProductDetailsScope scope) {
     scope.desktopSidePanel.removeListener(_onPanelChanged);
     scope.desktopSidePanelMode.removeListener(_onPanelChanged);
+    scope.salesUnitsPreviewOpen.removeListener(_onPanelChanged);
   }
 
   @override
@@ -85,23 +93,69 @@ class _ProductSalesUnitsBodyLayoutState
     });
   }
 
+  // Panels float above the page, so opening one never resizes the table.
+  // An OverlayPortal (not a route) keeps the page's preview providers.
   @override
-  Widget build(BuildContext context) {
-    final panelBuilder = widget.scope.desktopSidePanel.value;
-    final mode = panelBuilder == null
-        ? SalesUnitsSidePanelMode.preview
-        : widget.scope.desktopSidePanelMode.value ??
-            SalesUnitsSidePanelMode.rowEdit;
-    final panel = panelBuilder == null ? null : Builder(builder: panelBuilder);
-    return SalesUnitsSidePanelHost(
-      content: widget.tabs,
-      mode: mode,
-      previewSlot: Builder(
-        builder: (context) => widget.previewColumnBuilder(isDesktop: true),
+  Widget build(BuildContext context) => OverlayPortal(
+    controller: _overlay,
+    overlayChildBuilder: _buildPanel,
+    child: widget.tabs,
+  );
+
+  Widget _buildPanel(BuildContext overlayContext) {
+    final isDesktop = context.ui.screen.isDesktop;
+    // Below desktop, edit panels use the modal bottom sheet instead.
+    final editor = isDesktop ? widget.scope.desktopSidePanel.value : null;
+    final showPreview =
+        widget.scope.salesUnitsPreviewOpen.value &&
+        widget.scope.desktopSidePanel.value == null;
+    if (editor == null && !showPreview) return const SizedBox.shrink();
+
+    final surface = Material(
+      color: Theme.of(context).colorScheme.surface,
+      child: SafeArea(
+        child: AppCard(
+          child: SingleChildScrollView(
+            child: editor != null
+                ? Builder(builder: editor)
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: AppIconButton(
+                          AppIcons.close,
+                          tooltipKey: SalesUnitsKeys.hidePreview,
+                          onPressed: () =>
+                              widget.scope.salesUnitsPreviewOpen.value = false,
+                        ),
+                      ),
+                      widget.previewColumnBuilder(isDesktop: true),
+                    ],
+                  ),
+          ),
+        ),
       ),
-      rowEditSlot: mode == SalesUnitsSidePanelMode.rowEdit ? panel : null,
-      bulkEditSlot: mode == SalesUnitsSidePanelMode.bulkEdit ? panel : null,
     );
+
+    return isDesktop
+        ? PositionedDirectional(
+            top: 0,
+            bottom: 0,
+            end: 0,
+            width: context.ui.size.width(
+              AppComponentSize.detailsPanelWidth,
+              mode: ResponsiveMode.adaptiveOnly,
+            ),
+            child: surface,
+          )
+        : Positioned.fill(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: FractionallySizedBox(heightFactor: 0.75, child: surface),
+            ),
+          );
   }
 
   @override

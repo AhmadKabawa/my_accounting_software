@@ -66,16 +66,6 @@ abstract final class VariantsBarcodeQuantityColumnSets {
                 AppText.raw(row.variantName ?? '', type: AppTextType.bodySmall),
           ),
           SalesUnitsColumn(
-            id: 'sku',
-            titleKey: SalesUnitsKeys.skuColumn,
-            width: SalesUnitsColumnWidths.compact,
-            controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
-            displayCellBuilder: (context, row) => Directionality(
-              textDirection: TextDirection.ltr,
-              child: AppText.raw(row.sku ?? '', type: AppTextType.bodySmall),
-            ),
-          ),
-          SalesUnitsColumn(
             id: 'size',
             titleKey: SalesUnitsKeys.sizeColumn,
             width: SalesUnitsColumnWidths.compact,
@@ -139,18 +129,6 @@ abstract final class VariantsBarcodeQuantityColumnSets {
         identityColumn: salesUnitsIdentityColumn<Object>(),
         columns: [
           SalesUnitsColumn(
-            id: 'sku',
-            titleKey: SalesUnitsKeys.skuColumn,
-            width: SalesUnitsColumnWidths.compact,
-            controlStateForRow: (row) => row.isDraft
-                ? const SalesUnitsControlState.disabled(SalesUnitsKeys.bulkSkipDraftRequiresSave)
-                : const SalesUnitsControlState.enabled(),
-            displayCellBuilder: (context, row) => Directionality(
-              textDirection: TextDirection.ltr,
-              child: AppText.raw(row.sku ?? '', type: AppTextType.bodySmall),
-            ),
-          ),
-          SalesUnitsColumn(
             id: 'barcode',
             titleKey: SalesUnitsKeys.barcodeColumn,
             width: SalesUnitsColumnWidths.standard,
@@ -202,16 +180,6 @@ abstract final class VariantsBarcodeQuantityColumnSets {
             displayCellBuilder: (context, row) => AppText.raw(
               row.quantity ?? '—',
               type: AppTextType.bodySmall,
-            ),
-          ),
-          SalesUnitsColumn(
-            id: 'sku',
-            titleKey: SalesUnitsKeys.skuColumn,
-            width: SalesUnitsColumnWidths.compact,
-            controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
-            displayCellBuilder: (context, row) => Directionality(
-              textDirection: TextDirection.ltr,
-              child: AppText.raw(row.sku ?? '', type: AppTextType.bodySmall),
             ),
           ),
         ],

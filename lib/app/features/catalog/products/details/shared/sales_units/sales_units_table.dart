@@ -62,6 +62,8 @@ class SalesUnitsTable<T> extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: controller.viewController,
         builder: (context, _) {
+          final selecting = selectionEnabled &&
+              controller.viewController.state.selectionMode;
           if (loading && rows.isEmpty) {
             return SingleChildScrollView(
               key: PageStorageKey<String>('cat02.salesUnits.${tab.name}.sharedTable'),
@@ -73,9 +75,9 @@ class SalesUnitsTable<T> extends StatelessWidget {
                     columns: _columns,
                     rows: const [],
                     rowId: (row) => rowKeyFor(row).value,
-                    showSelection: true,
-                    selectionEnabled: selectionEnabled,
-                    onSelectionChanged: selectionEnabled
+                    showSelection: selecting,
+                    selectionEnabled: selecting,
+                    onSelectionChanged: selecting
                         ? (ids) {
                             controller.updateSelection(ids);
                             onSelectionChanged?.call(ids);
@@ -100,9 +102,9 @@ class SalesUnitsTable<T> extends StatelessWidget {
               refreshing: loading,
               gridItemBuilder: gridItemBuilder,
               selectedIds: controller.selectedRowKeys.cast<Object>(),
-              showSelection: true,
-              selectionEnabled: selectionEnabled,
-              onSelectionChanged: selectionEnabled
+              showSelection: selecting,
+              selectionEnabled: selecting,
+              onSelectionChanged: selecting
                   ? (ids) {
                       controller.updateSelection(ids);
                       onSelectionChanged?.call(ids);

@@ -20,6 +20,11 @@ class SalesUnitsIdentityCell<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final swatch = _swatchColor(row.swatchHex);
+    final name = [row.colorName, row.sizeName]
+        .whereType<String>()
+        .where((value) => value.isNotEmpty)
+        .join(' · ');
+    final sku = row.sku ?? '';
     return Row(
       children: [
         Container(
@@ -44,10 +49,26 @@ class SalesUnitsIdentityCell<T> extends StatelessWidget {
         ],
         SizedBox(width: context.ui.spacing.sm),
         Expanded(
-          child: AppText.raw(
-            row.identityLabel,
-            type: AppTextType.bodyMedium,
-            maxLines: 2,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText.raw(
+                name.isNotEmpty ? name : row.variantName ?? row.identityLabel,
+                type: AppTextType.bodyMedium,
+                maxLines: 1,
+              ),
+              if (sku.isNotEmpty)
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: AppText.raw(
+                    sku,
+                    type: AppTextType.labelSmall,
+                    color: scheme.onSurfaceVariant,
+                    maxLines: 1,
+                  ),
+                ),
+            ],
           ),
         ),
       ],

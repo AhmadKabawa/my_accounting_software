@@ -86,7 +86,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('quantity shared table keeps draft rows and a disabled selection track', (
+  testWidgets('quantity shared table shows checkboxes only in selection mode', (
     tester,
   ) async {
     final controller = SalesUnitsViewController();
@@ -120,9 +120,13 @@ void main() {
 
     expect(find.text('SKU-DRAFT-QTY'), findsOneWidget);
     expect(find.byTooltip(SalesUnitsKeys.bulkSkipDraftRequiresSave.en), findsOneWidget);
+    expect(find.byType(Checkbox), findsNothing);
+
+    controller.toggleSelectionMode();
+    await tester.pumpAndSettle();
     final checkboxes = tester.widgetList<Checkbox>(find.byType(Checkbox));
     expect(checkboxes, isNotEmpty);
-    expect(checkboxes.every((checkbox) => checkbox.onChanged == null), isTrue);
+    expect(checkboxes.every((checkbox) => checkbox.onChanged != null), isTrue);
     expect(tester.takeException(), isNull);
   });
 

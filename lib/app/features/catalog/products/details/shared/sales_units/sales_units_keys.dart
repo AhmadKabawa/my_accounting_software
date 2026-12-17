@@ -60,6 +60,8 @@ enum SalesUnitsKeys implements AppKey {
   sortStatus(ar: 'الحالة', en: 'Status'),
   viewMatrix(ar: 'مصفوفة', en: 'Matrix'),
   viewTable(ar: 'جدول', en: 'Table'),
+  showPreview(ar: 'إظهار المعاينة', en: 'Show preview'),
+  hidePreview(ar: 'إخفاء المعاينة', en: 'Hide preview'),
   viewCards(ar: 'بطاقات', en: 'Cards'),
   generateVariants(ar: 'فتح مصفوفة التوليد', en: 'Open generation matrix'),
   controlUnavailable(ar: 'هذا الإجراء غير متاح في هذا التبويب.', en: 'This action is unavailable in this tab.'),

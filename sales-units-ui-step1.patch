@@ -1,0 +1,465 @@
+diff --git a/lib/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab_content.part.dart b/lib/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab_content.part.dart
+index e615f9a..0d57eb3 100644
+--- a/lib/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab_content.part.dart
++++ b/lib/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab_content.part.dart
+@@ -158,7 +158,6 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
+               rowKeyFor: (row) => row.key,
+               controller: tableController!,
+               loading: state.loading,
+-              selectionEnabled: false,
+               viewMode: AppViewMode.table,
+ 
+             )
+diff --git a/lib/app/features/catalog/products/details/shared/product_details_contracts.dart b/lib/app/features/catalog/products/details/shared/product_details_contracts.dart
+index 16f5d6e..b00b2e2 100644
+--- a/lib/app/features/catalog/products/details/shared/product_details_contracts.dart
++++ b/lib/app/features/catalog/products/details/shared/product_details_contracts.dart
+@@ -680,6 +680,9 @@ class ProductDetailsScope {
+       ValueNotifier<SalesUnitsSidePanelMode?>(null);
+   SalesUnitsTableController? _salesUnitsTableController;
+ 
++  /// The product preview is closed until the user asks for it.
++  final ValueNotifier<bool> salesUnitsPreviewOpen = ValueNotifier(false);
++
+   /// Active tab owners publish their primary operation for the shared toolbar.
+   final Map<SalesUnitsTab, VoidCallback> salesUnitsPrimaryActions = {};
+   final ValueNotifier<int> salesUnitsPrimaryActionsRevision = ValueNotifier(0);
+@@ -714,6 +717,7 @@ class ProductDetailsScope {
+     _salesUnitsTableController?.dispose();
+     desktopSidePanel.dispose();
+     desktopSidePanelMode.dispose();
++    salesUnitsPreviewOpen.dispose();
+     salesUnitsViewController?.dispose();
+   }
+ 
+diff --git a/lib/app/features/catalog/products/details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart b/lib/app/features/catalog/products/details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart
+index 094b8b9..11f665d 100644
+--- a/lib/app/features/catalog/products/details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart
++++ b/lib/app/features/catalog/products/details/shared/sales_units/columns/variants_barcode_quantity_column_sets.dart
+@@ -65,16 +65,6 @@ abstract final class VariantsBarcodeQuantityColumnSets {
+             displayCellBuilder: (context, row) =>
+                 AppText.raw(row.variantName ?? '', type: AppTextType.bodySmall),
+           ),
+-          SalesUnitsColumn(
+-            id: 'sku',
+-            titleKey: SalesUnitsKeys.skuColumn,
+-            width: SalesUnitsColumnWidths.compact,
+-            controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
+-            displayCellBuilder: (context, row) => Directionality(
+-              textDirection: TextDirection.ltr,
+-              child: AppText.raw(row.sku ?? '', type: AppTextType.bodySmall),
+-            ),
+-          ),
+           SalesUnitsColumn(
+             id: 'size',
+             titleKey: SalesUnitsKeys.sizeColumn,
+@@ -138,18 +128,6 @@ abstract final class VariantsBarcodeQuantityColumnSets {
+       SalesUnitsColumnSet(
+         identityColumn: salesUnitsIdentityColumn<Object>(),
+         columns: [
+-          SalesUnitsColumn(
+-            id: 'sku',
+-            titleKey: SalesUnitsKeys.skuColumn,
+-            width: SalesUnitsColumnWidths.compact,
+-            controlStateForRow: (row) => row.isDraft
+-                ? const SalesUnitsControlState.disabled(SalesUnitsKeys.bulkSkipDraftRequiresSave)
+-                : const SalesUnitsControlState.enabled(),
+-            displayCellBuilder: (context, row) => Directionality(
+-              textDirection: TextDirection.ltr,
+-              child: AppText.raw(row.sku ?? '', type: AppTextType.bodySmall),
+-            ),
+-          ),
+           SalesUnitsColumn(
+             id: 'barcode',
+             titleKey: SalesUnitsKeys.barcodeColumn,
+@@ -204,16 +182,6 @@ abstract final class VariantsBarcodeQuantityColumnSets {
+               type: AppTextType.bodySmall,
+             ),
+           ),
+-          SalesUnitsColumn(
+-            id: 'sku',
+-            titleKey: SalesUnitsKeys.skuColumn,
+-            width: SalesUnitsColumnWidths.compact,
+-            controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
+-            displayCellBuilder: (context, row) => Directionality(
+-              textDirection: TextDirection.ltr,
+-              child: AppText.raw(row.sku ?? '', type: AppTextType.bodySmall),
+-            ),
+-          ),
+         ],
+       );
+ }
+diff --git a/lib/app/features/catalog/products/details/shared/sales_units/sales_units_identity_cell.dart b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_identity_cell.dart
+index 387cb9d..4b55408 100644
+--- a/lib/app/features/catalog/products/details/shared/sales_units/sales_units_identity_cell.dart
++++ b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_identity_cell.dart
+@@ -20,6 +20,11 @@ class SalesUnitsIdentityCell<T> extends StatelessWidget {
+   Widget build(BuildContext context) {
+     final scheme = Theme.of(context).colorScheme;
+     final swatch = _swatchColor(row.swatchHex);
++    final name = [row.colorName, row.sizeName]
++        .whereType<String>()
++        .where((value) => value.isNotEmpty)
++        .join(' · ');
++    final sku = row.sku ?? '';
+     return Row(
+       children: [
+         Container(
+@@ -44,10 +49,26 @@ class SalesUnitsIdentityCell<T> extends StatelessWidget {
+         ],
+         SizedBox(width: context.ui.spacing.sm),
+         Expanded(
+-          child: AppText.raw(
+-            row.identityLabel,
+-            type: AppTextType.bodyMedium,
+-            maxLines: 2,
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            crossAxisAlignment: CrossAxisAlignment.start,
++            children: [
++              AppText.raw(
++                name.isNotEmpty ? name : row.variantName ?? row.identityLabel,
++                type: AppTextType.bodyMedium,
++                maxLines: 1,
++              ),
++              if (sku.isNotEmpty)
++                Directionality(
++                  textDirection: TextDirection.ltr,
++                  child: AppText.raw(
++                    sku,
++                    type: AppTextType.labelSmall,
++                    color: scheme.onSurfaceVariant,
++                    maxLines: 1,
++                  ),
++                ),
++            ],
+           ),
+         ),
+       ],
+diff --git a/lib/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart
+index d0865e7..cb593f2 100644
+--- a/lib/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart
++++ b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart
+@@ -60,6 +60,8 @@ enum SalesUnitsKeys implements AppKey {
+   sortStatus(ar: 'الحالة', en: 'Status'),
+   viewMatrix(ar: 'مصفوفة', en: 'Matrix'),
+   viewTable(ar: 'جدول', en: 'Table'),
++  showPreview(ar: 'إظهار المعاينة', en: 'Show preview'),
++  hidePreview(ar: 'إخفاء المعاينة', en: 'Hide preview'),
+   viewCards(ar: 'بطاقات', en: 'Cards'),
+   generateVariants(ar: 'فتح مصفوفة التوليد', en: 'Open generation matrix'),
+   controlUnavailable(ar: 'هذا الإجراء غير متاح في هذا التبويب.', en: 'This action is unavailable in this tab.'),
+diff --git a/lib/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart
+index f94b7bb..499cd38 100644
+--- a/lib/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart
++++ b/lib/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart
+@@ -62,6 +62,8 @@ class SalesUnitsTable<T> extends StatelessWidget {
+   Widget build(BuildContext context) => AnimatedBuilder(
+         animation: controller.viewController,
+         builder: (context, _) {
++          final selecting = selectionEnabled &&
++              controller.viewController.state.selectionMode;
+           if (loading && rows.isEmpty) {
+             return SingleChildScrollView(
+               key: PageStorageKey<String>('cat02.salesUnits.${tab.name}.sharedTable'),
+@@ -73,9 +75,9 @@ class SalesUnitsTable<T> extends StatelessWidget {
+                     columns: _columns,
+                     rows: const [],
+                     rowId: (row) => rowKeyFor(row).value,
+-                    showSelection: true,
+-                    selectionEnabled: selectionEnabled,
+-                    onSelectionChanged: selectionEnabled
++                    showSelection: selecting,
++                    selectionEnabled: selecting,
++                    onSelectionChanged: selecting
+                         ? (ids) {
+                             controller.updateSelection(ids);
+                             onSelectionChanged?.call(ids);
+@@ -100,9 +102,9 @@ class SalesUnitsTable<T> extends StatelessWidget {
+               refreshing: loading,
+               gridItemBuilder: gridItemBuilder,
+               selectedIds: controller.selectedRowKeys.cast<Object>(),
+-              showSelection: true,
+-              selectionEnabled: selectionEnabled,
+-              onSelectionChanged: selectionEnabled
++              showSelection: selecting,
++              selectionEnabled: selecting,
++              onSelectionChanged: selecting
+                   ? (ids) {
+                       controller.updateSelection(ids);
+                       onSelectionChanged?.call(ids);
+diff --git a/lib/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart b/lib/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart
+index 58e5cc3..88ff215 100644
+--- a/lib/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart
++++ b/lib/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart
+@@ -3,6 +3,10 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
+ import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
++import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+ 
+ class ProductSalesUnitsBodyLayout extends StatefulWidget {
+   const ProductSalesUnitsBodyLayout({
+@@ -23,23 +27,27 @@ class ProductSalesUnitsBodyLayout extends StatefulWidget {
+ 
+ class _ProductSalesUnitsBodyLayoutState
+     extends State<ProductSalesUnitsBodyLayout> {
++  final OverlayPortalController _overlay = OverlayPortalController();
+   bool _mobileSheetOpen = false;
+   WidgetBuilder? _lastMobileBuilder;
+ 
+   @override
+   void initState() {
+     super.initState();
++    _overlay.show();
+     _listenToScope(widget.scope);
+   }
+ 
+   void _listenToScope(ProductDetailsScope scope) {
+     scope.desktopSidePanel.addListener(_onPanelChanged);
+     scope.desktopSidePanelMode.addListener(_onPanelChanged);
++    scope.salesUnitsPreviewOpen.addListener(_onPanelChanged);
+   }
+ 
+   void _stopListeningToScope(ProductDetailsScope scope) {
+     scope.desktopSidePanel.removeListener(_onPanelChanged);
+     scope.desktopSidePanelMode.removeListener(_onPanelChanged);
++    scope.salesUnitsPreviewOpen.removeListener(_onPanelChanged);
+   }
+ 
+   @override
+@@ -85,23 +93,69 @@ class _ProductSalesUnitsBodyLayoutState
+     });
+   }
+ 
++  // Panels float above the page, so opening one never resizes the table.
++  // An OverlayPortal (not a route) keeps the page's preview providers.
+   @override
+-  Widget build(BuildContext context) {
+-    final panelBuilder = widget.scope.desktopSidePanel.value;
+-    final mode = panelBuilder == null
+-        ? SalesUnitsSidePanelMode.preview
+-        : widget.scope.desktopSidePanelMode.value ??
+-            SalesUnitsSidePanelMode.rowEdit;
+-    final panel = panelBuilder == null ? null : Builder(builder: panelBuilder);
+-    return SalesUnitsSidePanelHost(
+-      content: widget.tabs,
+-      mode: mode,
+-      previewSlot: Builder(
+-        builder: (context) => widget.previewColumnBuilder(isDesktop: true),
++  Widget build(BuildContext context) => OverlayPortal(
++    controller: _overlay,
++    overlayChildBuilder: _buildPanel,
++    child: widget.tabs,
++  );
++
++  Widget _buildPanel(BuildContext overlayContext) {
++    final isDesktop = context.ui.screen.isDesktop;
++    // Below desktop, edit panels use the modal bottom sheet instead.
++    final editor = isDesktop ? widget.scope.desktopSidePanel.value : null;
++    final showPreview =
++        widget.scope.salesUnitsPreviewOpen.value &&
++        widget.scope.desktopSidePanel.value == null;
++    if (editor == null && !showPreview) return const SizedBox.shrink();
++
++    final surface = Material(
++      color: Theme.of(context).colorScheme.surface,
++      child: SafeArea(
++        child: AppCard(
++          child: SingleChildScrollView(
++            child: editor != null
++                ? Builder(builder: editor)
++                : Column(
++                    mainAxisSize: MainAxisSize.min,
++                    crossAxisAlignment: CrossAxisAlignment.stretch,
++                    children: [
++                      Align(
++                        alignment: AlignmentDirectional.centerEnd,
++                        child: AppIconButton(
++                          AppIcons.close,
++                          tooltipKey: SalesUnitsKeys.hidePreview,
++                          onPressed: () =>
++                              widget.scope.salesUnitsPreviewOpen.value = false,
++                        ),
++                      ),
++                      widget.previewColumnBuilder(isDesktop: true),
++                    ],
++                  ),
++          ),
++        ),
+       ),
+-      rowEditSlot: mode == SalesUnitsSidePanelMode.rowEdit ? panel : null,
+-      bulkEditSlot: mode == SalesUnitsSidePanelMode.bulkEdit ? panel : null,
+     );
++
++    return isDesktop
++        ? PositionedDirectional(
++            top: 0,
++            bottom: 0,
++            end: 0,
++            width: context.ui.size.width(
++              AppComponentSize.detailsPanelWidth,
++              mode: ResponsiveMode.adaptiveOnly,
++            ),
++            child: surface,
++          )
++        : Positioned.fill(
++            child: Align(
++              alignment: Alignment.bottomCenter,
++              child: FractionallySizedBox(heightFactor: 0.75, child: surface),
++            ),
++          );
+   }
+ 
+   @override
+diff --git a/lib/app/features/catalog/products/di/product_sales_units_toolbar.dart b/lib/app/features/catalog/products/di/product_sales_units_toolbar.dart
+index 6f37419..c35f816 100644
+--- a/lib/app/features/catalog/products/di/product_sales_units_toolbar.dart
++++ b/lib/app/features/catalog/products/di/product_sales_units_toolbar.dart
+@@ -10,8 +10,6 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
+ import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
+-import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
+-import 'package:accounting_software/app/core/presentation/widgets/app_data_view/view_mode_switcher.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+@@ -102,15 +100,13 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
+     );
+     final canManageCatalog = widget.scope.canManage && !widget.scope.readOnly;
+     final sortOptions = ProductSalesUnitsToolbarSupport.sortOptions(viewState.activeTab, canViewCosts);
+-    // D1/D9: one fixed table mode; matrix/cards/grid remain unavailable.
+-    final modes = <AppViewMode>[AppViewMode.table];
+-    const selectedMode = AppViewMode.table;
+     final canSelect = switch (viewState.activeTab) {
+       SalesUnitsTab.variants || SalesUnitsTab.barcode => canManageCatalog,
+       SalesUnitsTab.price =>
+         (canManagePricing && !widget.scope.readOnly) || widget.scope.canManage,
+-      // Quantity is read-only: there is no bulk action to select rows for.
+-      SalesUnitsTab.quantity || SalesUnitsTab.summary => false,
++      // The selection is shared by all list tabs, quantity included.
++      SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
++      SalesUnitsTab.summary => false,
+     };
+     final isVariants = viewState.activeTab == SalesUnitsTab.variants;
+     final primaryActionCallback =
+@@ -125,11 +121,6 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
+       SalesUnitsTab.barcode => canManageCatalog && primaryActionCallback != null,
+       _ => false,
+     };
+-    final safeSelectedMode = modes.contains(selectedMode)
+-        ? selectedMode
+-        : modes.isEmpty
+-            ? AppViewMode.table
+-            : modes.first;
+     final primaryAction = switch (viewState.activeTab) {
+       SalesUnitsTab.price => (
+           SalesUnitsKeys.primaryActionPrice,
+@@ -153,27 +144,14 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
+         ),
+     };
+     final actions = <Widget>[
+-      if (modes.length > 1)
+-        ViewModeSwitcher(
+-          modes: modes,
+-          selected: safeSelectedMode,
+-          labelBuilder: isVariants
+-              ? (mode) => mode == AppViewMode.grid
+-                    ? ProductVariantsKeys.matrixView
+-                    : ProductVariantsKeys.listView
+-              : null,
+-          onChanged: controller.setViewMode,
+-        )
+-      else
+-        AppIconButton(
+-          ViewModeSwitcher.iconOf(safeSelectedMode),
+-          tooltipKey: SalesUnitsKeys.viewTable,
+-          onPressed: null,
++      ValueListenableBuilder<bool>(
++        valueListenable: widget.scope.salesUnitsPreviewOpen,
++        builder: (context, open, _) => AppIconButton(
++          open ? AppIcons.visibilityOff : AppIcons.visibility,
++          tooltipKey:
++              open ? SalesUnitsKeys.hidePreview : SalesUnitsKeys.showPreview,
++          onPressed: () => widget.scope.salesUnitsPreviewOpen.value = !open,
+         ),
+-      AppIconButton(
+-        AppIcons.gridView,
+-        tooltipKey: SalesUnitsKeys.generateVariants,
+-        onPressed: null,
+       ),
+       if (isVariants && canManageCatalog)
+         ProductSalesUnitsVariantSplitButton(
+diff --git a/test/features/catalog/products/details/sales_units/sales_units_side_panel_host_test.dart b/test/features/catalog/products/details/sales_units/sales_units_side_panel_host_test.dart
+index 9fcaebb..1870e9d 100644
+--- a/test/features/catalog/products/details/sales_units/sales_units_side_panel_host_test.dart
++++ b/test/features/catalog/products/details/sales_units/sales_units_side_panel_host_test.dart
+@@ -19,7 +19,7 @@ void main() {
+         salesUnitsViewController: controller,
+       );
+ 
+-  testWidgets('desktop defaults to the preview side panel', (tester) async {
++  testWidgets('desktop keeps the preview closed until asked', (tester) async {
+     setScreenSize(tester, const Size(1366, 900));
+     final scope = createScope();
+     addTearDown(scope.dispose);
+@@ -38,7 +38,14 @@ void main() {
+     );
+ 
+     expect(find.text('variants content'), findsOneWidget);
++    expect(find.text('default preview'), findsNothing);
++    final before = tester.getRect(find.text('variants content'));
++
++    scope.salesUnitsPreviewOpen.value = true;
++    await tester.pumpAndSettle();
+     expect(find.text('default preview'), findsOneWidget);
++    // The panel floats: the content neither moves nor shrinks.
++    expect(tester.getRect(find.text('variants content')), before);
+     expect(tester.takeException(), isNull);
+   });
+ 
+diff --git a/test/features/catalog/products/details/sales_units/sales_units_tab_widgets_test.dart b/test/features/catalog/products/details/sales_units/sales_units_tab_widgets_test.dart
+index bc546c5..2c58b54 100644
+--- a/test/features/catalog/products/details/sales_units/sales_units_tab_widgets_test.dart
++++ b/test/features/catalog/products/details/sales_units/sales_units_tab_widgets_test.dart
+@@ -86,7 +86,7 @@ void main() {
+     expect(tester.takeException(), isNull);
+   });
+ 
+-  testWidgets('quantity shared table keeps draft rows and a disabled selection track', (
++  testWidgets('quantity shared table shows checkboxes only in selection mode', (
+     tester,
+   ) async {
+     final controller = SalesUnitsViewController();
+@@ -120,9 +120,13 @@ void main() {
+ 
+     expect(find.text('SKU-DRAFT-QTY'), findsOneWidget);
+     expect(find.byTooltip(SalesUnitsKeys.bulkSkipDraftRequiresSave.en), findsOneWidget);
++    expect(find.byType(Checkbox), findsNothing);
++
++    controller.toggleSelectionMode();
++    await tester.pumpAndSettle();
+     final checkboxes = tester.widgetList<Checkbox>(find.byType(Checkbox));
+     expect(checkboxes, isNotEmpty);
+-    expect(checkboxes.every((checkbox) => checkbox.onChanged == null), isTrue);
++    expect(checkboxes.every((checkbox) => checkbox.onChanged != null), isTrue);
+     expect(tester.takeException(), isNull);
+   });
+ 
+diff --git a/test/features/catalog/products/details/variants/variants_responsive_test.dart b/test/features/catalog/products/details/variants/variants_responsive_test.dart
+index 59a2df6..44fbf5a 100644
+--- a/test/features/catalog/products/details/variants/variants_responsive_test.dart
++++ b/test/features/catalog/products/details/variants/variants_responsive_test.dart
+@@ -94,7 +94,7 @@ void main() {
+               findsOneWidget,
+             );
+             expect(find.text('TS01-C7-S'), findsWidgets);
+-            expect(find.text('Blue · Medium · Piece'), findsOneWidget);
++            expect(find.text('Blue · Medium'), findsOneWidget);
+             expect(find.byType(AppButton), findsWidgets);
+             final generationButton = tester.widget<AppButton>(
+               find.ancestor(

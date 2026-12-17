@@ -10,8 +10,6 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_view/view_mode_switcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
@@ -102,15 +100,13 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     );
     final canManageCatalog = widget.scope.canManage && !widget.scope.readOnly;
     final sortOptions = ProductSalesUnitsToolbarSupport.sortOptions(viewState.activeTab, canViewCosts);
-    // D1/D9: one fixed table mode; matrix/cards/grid remain unavailable.
-    final modes = <AppViewMode>[AppViewMode.table];
-    const selectedMode = AppViewMode.table;
     final canSelect = switch (viewState.activeTab) {
       SalesUnitsTab.variants || SalesUnitsTab.barcode => canManageCatalog,
       SalesUnitsTab.price =>
         (canManagePricing && !widget.scope.readOnly) || widget.scope.canManage,
-      // Quantity is read-only: there is no bulk action to select rows for.
-      SalesUnitsTab.quantity || SalesUnitsTab.summary => false,
+      // The selection is shared by all list tabs, quantity included.
+      SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
+      SalesUnitsTab.summary => false,
     };
     final isVariants = viewState.activeTab == SalesUnitsTab.variants;
     final primaryActionCallback =
@@ -125,11 +121,6 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.barcode => canManageCatalog && primaryActionCallback != null,
       _ => false,
     };
-    final safeSelectedMode = modes.contains(selectedMode)
-        ? selectedMode
-        : modes.isEmpty
-            ? AppViewMode.table
-            : modes.first;
     final primaryAction = switch (viewState.activeTab) {
       SalesUnitsTab.price => (
           SalesUnitsKeys.primaryActionPrice,
@@ -153,27 +144,14 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
         ),
     };
     final actions = <Widget>[
-      if (modes.length > 1)
-        ViewModeSwitcher(
-          modes: modes,
-          selected: safeSelectedMode,
-          labelBuilder: isVariants
-              ? (mode) => mode == AppViewMode.grid
-                    ? ProductVariantsKeys.matrixView
-                    : ProductVariantsKeys.listView
-              : null,
-          onChanged: controller.setViewMode,
-        )
-      else
-        AppIconButton(
-          ViewModeSwitcher.iconOf(safeSelectedMode),
-          tooltipKey: SalesUnitsKeys.viewTable,
-          onPressed: null,
+      ValueListenableBuilder<bool>(
+        valueListenable: widget.scope.salesUnitsPreviewOpen,
+        builder: (context, open, _) => AppIconButton(
+          open ? AppIcons.visibilityOff : AppIcons.visibility,
+          tooltipKey:
+              open ? SalesUnitsKeys.hidePreview : SalesUnitsKeys.showPreview,
+          onPressed: () => widget.scope.salesUnitsPreviewOpen.value = !open,
         ),
-      AppIconButton(
-        AppIcons.gridView,
-        tooltipKey: SalesUnitsKeys.generateVariants,
-        onPressed: null,
       ),
       if (isVariants && canManageCatalog)
         ProductSalesUnitsVariantSplitButton(

@@ -19,7 +19,7 @@ void main() {
         salesUnitsViewController: controller,
       );
 
-  testWidgets('desktop defaults to the preview side panel', (tester) async {
+  testWidgets('desktop keeps the preview closed until asked', (tester) async {
     setScreenSize(tester, const Size(1366, 900));
     final scope = createScope();
     addTearDown(scope.dispose);
@@ -38,7 +38,14 @@ void main() {
     );
 
     expect(find.text('variants content'), findsOneWidget);
+    expect(find.text('default preview'), findsNothing);
+    final before = tester.getRect(find.text('variants content'));
+
+    scope.salesUnitsPreviewOpen.value = true;
+    await tester.pumpAndSettle();
     expect(find.text('default preview'), findsOneWidget);
+    // The panel floats: the content neither moves nor shrinks.
+    expect(tester.getRect(find.text('variants content')), before);
     expect(tester.takeException(), isNull);
   });
 
