@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_header.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
@@ -112,6 +113,8 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
     final canManageCatalog = scope.canManage && !scope.readOnly;
     final canManagePricing = sl.isRegistered<AccessCubit>() &&
         sl<AccessCubit>().can(const Permission('pricing.manage'));
+    final canViewInventory = sl.isRegistered<AccessCubit>() &&
+        sl<AccessCubit>().can(const Permission('inventory.view'));
     if (tab == SalesUnitsTab.quantity &&
         scope.productId != null &&
         sl.isRegistered<ProductPricingCubit>()) {
@@ -139,7 +142,8 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
       SalesUnitsTab.price => canManagePricing || canManageCatalog,
       SalesUnitsTab.barcode => canManageCatalog,
       SalesUnitsTab.quantity =>
-        (canManageCatalog || canManagePricing) && PricingPriceCardsPrintAction.isSupported,
+        (canManageCatalog || canManagePricing || canViewInventory) &&
+            PricingPriceCardsPrintAction.isSupported,
     };
     return Padding(
       padding: EdgeInsets.symmetric(vertical: context.ui.spacing.sm),
@@ -171,9 +175,12 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Tooltip(
-                message: !canOpenPanel || panelOpener == null
-                    ? SalesUnitsKeys.controlUnavailable.tr(context: context)
-                    : primaryLabel,
+                message: tab == SalesUnitsTab.quantity &&
+                        !PricingPriceCardsPrintAction.isSupported
+                    ? ProductPricingKeys.priceCardsUnsupported.tr(context: context)
+                    : !canOpenPanel || panelOpener == null
+                        ? SalesUnitsKeys.controlUnavailable.tr(context: context)
+                        : primaryLabel,
                 child: AppButton.raw(
                   primaryLabel,
                   onPressed: canOpenPanel && panelOpener != null
