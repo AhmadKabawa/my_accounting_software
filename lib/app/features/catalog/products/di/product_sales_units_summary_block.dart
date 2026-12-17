@@ -181,11 +181,10 @@ class _ProductSalesUnitsSummaryBlockState
         (_canViewPricing && pricing.loading && pricing.priceLists.isEmpty)) {
       return const AppSkeleton.tableRow(columns: 2);
     }
-    return _summary(context, variants, pricing, barcodes);
+    return _summary(variants, pricing, barcodes);
   }
 
   Widget _summary(
-    BuildContext context,
     VariantsSectionState variants,
     ProductPricingState pricing,
     ProductBarcodesSection? barcodes,
