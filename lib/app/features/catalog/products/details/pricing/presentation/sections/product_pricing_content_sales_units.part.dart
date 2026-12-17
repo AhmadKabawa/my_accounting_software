@@ -42,6 +42,11 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
               canViewCosts: canViewCosts,
               colorNamesByKey: colorNamesByKey,
               sizeNamesById: sizeNamesById,
+              priceAlertVariantIds: {
+                for (final alert in state.priceAlerts)
+                  if (alert.priceListId == state.selectedPriceList?.id)
+                    alert.variantId,
+              },
             ),
           );
     if (state.loading && state.priceLists.isEmpty) {
