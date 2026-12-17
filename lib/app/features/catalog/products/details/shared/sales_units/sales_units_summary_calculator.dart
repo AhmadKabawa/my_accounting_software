@@ -244,7 +244,7 @@ abstract final class SalesUnitsSummaryCalculator {
         marginPriceList != null &&
         !source.priceListLoadFailures.contains(marginPriceList.id);
     final marginRowsById = <int, ProductVariantPricing>{};
-    if (marginAvailable && marginPriceList != null) {
+    if (marginAvailable) {
       for (final row
           in source.pricesByPriceList[marginPriceList.id] ?? const []) {
         if (row.isActive && activeIds.contains(row.variantId)) {
@@ -390,16 +390,18 @@ abstract final class SalesUnitsSummaryCalculator {
       averageCostGroups: averageCostGroups,
       lastPurchaseCostGroups: lastPurchaseCostGroups,
       marginGroups: marginGroups,
-      marginMinimum: costRowsAvailable && marginValues.isNotEmpty
+      marginPriceListName: marginAvailable ? marginPriceList?.name : null,
+      marginAvailable: marginAvailable,
+      marginMinimum: marginAvailable && marginValues.isNotEmpty
           ? marginValues.reduce((a, b) => a < b ? a : b)
           : null,
-      marginMaximum: costRowsAvailable && marginValues.isNotEmpty
+      marginMaximum: marginAvailable && marginValues.isNotEmpty
           ? marginValues.reduce((a, b) => a > b ? a : b)
           : null,
       marginDistinctValueCount: marginGroups.length,
       averageCostMissingCount: _uniqueVariantCount(canonicalRows.where((row) => Decimal.tryParse(row.averageCost?.trim() ?? '') == null)),
       lastPurchaseCostMissingCount: _uniqueVariantCount(canonicalRows.where((row) => Decimal.tryParse(row.lastPurchaseCost?.trim() ?? '') == null)),
-      marginMissingCount: _uniqueVariantCount(canonicalRows.where((row) => Decimal.tryParse(row.profitMargin?.trim() ?? '') == null)),
+      marginMissingCount: marginMissingCount,
       missingBarcodeCount: missingBarcodeCount,
       missingCostCount: missingCostCount,
       belowCostCount: belowCostCount,
