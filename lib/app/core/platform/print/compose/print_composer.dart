@@ -139,9 +139,12 @@ abstract final class PrintComposer {
     required bool visible,
   }) {
     if (element is PrintTwoColumnRowElement) {
+      if (!visible) {
+        return ComposedElement(templateElement: element, visible: false);
+      }
       return ComposedElement(
         templateElement: element,
-        visible: visible,
+        visible: true,
         children: [
           _composeElement(
             element.left,
@@ -150,7 +153,7 @@ abstract final class PrintComposer {
             recordIndex,
             elementIndex,
             issues,
-            visible: true,
+            visible: _defaultVisible(element.left),
           ),
           _composeElement(
             element.right,
@@ -159,21 +162,23 @@ abstract final class PrintComposer {
             recordIndex,
             elementIndex,
             issues,
-            visible: true,
+            visible: _defaultVisible(element.right),
           ),
         ],
       );
     }
     return ComposedElement(
       templateElement: element,
-      value: _valueFor(
-        element,
-        record,
-        registry,
-        recordIndex,
-        elementIndex,
-        issues,
-      ),
+      value: visible
+          ? _valueFor(
+              element,
+              record,
+              registry,
+              recordIndex,
+              elementIndex,
+              issues,
+            )
+          : null,
       visible: visible,
     );
   }
