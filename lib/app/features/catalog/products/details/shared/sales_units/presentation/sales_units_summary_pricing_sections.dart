@@ -34,16 +34,40 @@ class SalesUnitsSummaryPricingSection extends StatelessWidget {
             ? AppText(SalesUnitsKeys.summaryPriceUnavailable)
             : report.priceListRows.isEmpty
                 ? AppText(SalesUnitsKeys.summaryNoLists)
-                : Column(
-                    children: [
-                      for (final row in report.priceListRows)
-                        _SalesUnitsPriceListLine(
-                          row: row,
-                          formatMoney: (money, list) => _formatMoney(report, money, list),
-                        ),
-                    ],
-                  ),
+                : report.allPriceListsSame && report.sharedPrice != null
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText.raw(
+                            '${SalesUnitsKeys.summaryAllPriceLists.tr(context: context)}: ${_formatMoney(report, report.sharedPrice!, report.priceListRows.first.priceList)}',
+                            type: AppTextType.bodyMedium,
+                          ),
+                          for (final row in report.priceListRows)
+                            AppText.raw(
+                              '${row.priceList.name} · ${_sourceLabel(context, row)}',
+                              type: AppTextType.bodySmall,
+                            ),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          for (final row in report.priceListRows)
+                            _SalesUnitsPriceListLine(
+                              row: row,
+                              formatMoney: (money, list) => _formatMoney(report, money, list),
+                            ),
+                        ],
+                      ),
   );
+
+  static String _sourceLabel(BuildContext context, PriceListSummaryRow row) {
+    if (row.manualCount > 0 && row.ruleCount > 0) {
+      return '${SalesUnitsKeys.summaryManualSource.tr(context: context)} / ${SalesUnitsKeys.summaryRuleSource.tr(context: context)}';
+    }
+    if (row.manualCount > 0) return SalesUnitsKeys.summaryManualSource.tr(context: context);
+    if (row.ruleCount > 0) return SalesUnitsKeys.summaryRuleSource.tr(context: context);
+    return SalesUnitsKeys.summaryUnavailable.tr(context: context);
+  }
 
   static String _formatMoney(
     SalesUnitsSummaryReport report,
