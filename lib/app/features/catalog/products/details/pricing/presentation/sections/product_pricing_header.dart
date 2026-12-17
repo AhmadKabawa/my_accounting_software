@@ -38,7 +38,9 @@ class ProductPricingHeader extends StatelessWidget {
       ],
       AppEntityPicker<int>(
         selectionMode: AppEntitySelectionMode.multi,
-        label: ProductPricingKeys.priceList.tr(context: context),
+        label: selectedPriceListIds.isEmpty
+            ? ProductPricingKeys.allListsView.tr(context: context)
+            : ProductPricingKeys.priceList.tr(context: context),
         options: [
           for (final item in state.priceLists)
             AppEntityOption<int>(
@@ -52,7 +54,9 @@ class ProductPricingHeader extends StatelessWidget {
                   : item.priceType,
             ),
         ],
-        selected: selectedPriceListIds.toList(growable: false),
+        selected: selectedPriceListIds.isEmpty
+            ? state.priceLists.map((item) => item.id).toList(growable: false)
+            : selectedPriceListIds.toList(growable: false),
         showSelectAll: true,
         onChanged: (values) {
           final selected = values.toSet();
