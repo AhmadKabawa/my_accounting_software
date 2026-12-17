@@ -75,9 +75,8 @@ class SalesUnitsSummaryAttentionSection extends StatelessWidget {
       }
     }
 
-    final selectedListName = report.rules?.priceListName;
     final selectedList = report.priceListRows
-        .where((row) => row.priceList.name == selectedListName)
+        .where((row) => row.priceList.id == report.rules?.priceListId)
         .firstOrNull;
     if (!report.priceAlertsAvailable) {
       items.add(AppText(SalesUnitsKeys.summaryAlertsUnavailable, type: AppTextType.bodySmall));
