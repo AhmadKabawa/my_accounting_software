@@ -37,14 +37,23 @@ final class ComposedRecord {
 }
 
 final class ComposedDocument {
-  ComposedDocument({required Iterable<ComposedRecord> records, required Iterable<PrintCompositionIssue> issues})
-      : records = List.unmodifiable(records), issues = List.unmodifiable(issues);
+  ComposedDocument({
+    required this.template,
+    required Iterable<ComposedRecord> records,
+    required Iterable<PrintCompositionIssue> issues,
+  }) : records = List.unmodifiable(records), issues = List.unmodifiable(issues);
+
+  final PrintTemplate template;
   final List<ComposedRecord> records;
   final List<PrintCompositionIssue> issues;
 }
 
 final class PrintCompositionOptions {
-  const PrintCompositionOptions({this.copies = 1, this.visibilityOverrides = const {}});
+  const PrintCompositionOptions({
+    this.copies = 1,
+    this.visibilityOverrides = const {},
+  });
+
   final int copies;
   /// Element-index overrides apply to this composition only; templates remain immutable.
   final Map<int, bool> visibilityOverrides;
@@ -59,32 +68,62 @@ abstract final class PrintComposer {
   }) {
     final issues = <PrintCompositionIssue>[];
     if (options.copies < 1 || options.copies > LabelLimits.maxCopies) {
-      return ComposedDocument(records: const [], issues: [
-        const PrintCompositionIssue(recordIndex: -1, elementIndex: -1, reason: PrintCompositionIssueReason.invalidCopies),
-      ]);
+      return ComposedDocument(
+        template: template,
+        records: const [],
+        issues: [
+          const PrintCompositionIssue(
+            recordIndex: -1,
+            elementIndex: -1,
+            reason: PrintCompositionIssueReason.invalidCopies,
+          ),
+        ],
+      );
     }
     final total = records.length * options.copies;
     if (records.isEmpty || total > LabelLimits.maxTotal) {
-      return ComposedDocument(records: const [], issues: [
-        const PrintCompositionIssue(recordIndex: -1, elementIndex: -1, reason: PrintCompositionIssueReason.tooManyRecords),
-      ]);
+      return ComposedDocument(
+        template: template,
+        records: const [],
+        issues: [
+          const PrintCompositionIssue(
+            recordIndex: -1,
+            elementIndex: -1,
+            reason: PrintCompositionIssueReason.tooManyRecords,
+          ),
+        ],
+      );
     }
     final composed = <ComposedRecord>[];
     for (var copy = 0; copy < options.copies; copy++) {
       for (var recordIndex = 0; recordIndex < records.length; recordIndex++) {
         final elements = <ComposedElement>[];
-        for (var elementIndex = 0; elementIndex < template.elements.length; elementIndex++) {
+        for (var elementIndex = 0;
+            elementIndex < template.elements.length;
+            elementIndex++) {
           final element = template.elements[elementIndex];
-          final visible = options.visibilityOverrides[elementIndex] ?? _defaultVisible(element);
-          elements.add(_composeElement(
-            element, records[recordIndex], registry, recordIndex, elementIndex, issues,
-            visible: visible,
-          ));
+          final visible =
+              options.visibilityOverrides[elementIndex] ?? _defaultVisible(element);
+          elements.add(
+            _composeElement(
+              element,
+              records[recordIndex],
+              registry,
+              recordIndex,
+              elementIndex,
+              issues,
+              visible: visible,
+            ),
+          );
         }
         composed.add(ComposedRecord(elements));
       }
     }
-    return ComposedDocument(records: composed, issues: issues);
+    return ComposedDocument(
+      template: template,
+      records: composed,
+      issues: issues,
+    );
   }
 
   static bool _defaultVisible(PrintTemplateElement element) =>
@@ -104,14 +143,37 @@ abstract final class PrintComposer {
         templateElement: element,
         visible: visible,
         children: [
-          _composeElement(element.left, record, registry, recordIndex, elementIndex, issues, visible: true),
-          _composeElement(element.right, record, registry, recordIndex, elementIndex, issues, visible: true),
+          _composeElement(
+            element.left,
+            record,
+            registry,
+            recordIndex,
+            elementIndex,
+            issues,
+            visible: true,
+          ),
+          _composeElement(
+            element.right,
+            record,
+            registry,
+            recordIndex,
+            elementIndex,
+            issues,
+            visible: true,
+          ),
         ],
       );
     }
     return ComposedElement(
       templateElement: element,
-      value: _valueFor(element, record, registry, recordIndex, elementIndex, issues),
+      value: _valueFor(
+        element,
+        record,
+        registry,
+        recordIndex,
+        elementIndex,
+        issues,
+      ),
       visible: visible,
     );
   }
@@ -138,18 +200,36 @@ abstract final class PrintComposer {
           : definition?.type == PrintFieldType.money
               ? PrintCompositionIssueReason.missingPrice
               : PrintCompositionIssueReason.missingRequiredField;
-      issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: reason));
+      issues.add(
+        PrintCompositionIssue(
+          recordIndex: recordIndex,
+          elementIndex: elementIndex,
+          reason: reason,
+        ),
+      );
       return null;
     }
     if (definition == null) {
-      issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: PrintCompositionIssueReason.missingRequiredField));
+      issues.add(
+        PrintCompositionIssue(
+          recordIndex: recordIndex,
+          elementIndex: elementIndex,
+          reason: PrintCompositionIssueReason.missingRequiredField,
+        ),
+      );
       return null;
     }
     if (element is PrintBarcodeElement) {
       if (definition.type != PrintFieldType.barcode ||
           value is! PrintBarcodeValue ||
           !element.symbology.isValid(value.value)) {
-        issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: PrintCompositionIssueReason.invalidBarcode));
+        issues.add(
+          PrintCompositionIssue(
+            recordIndex: recordIndex,
+            elementIndex: elementIndex,
+            reason: PrintCompositionIssueReason.invalidBarcode,
+          ),
+        );
         return null;
       }
     } else if (element is PrintTextFieldElement) {
@@ -163,7 +243,13 @@ abstract final class PrintComposer {
         final reason = definition.type == PrintFieldType.money
             ? PrintCompositionIssueReason.missingPrice
             : PrintCompositionIssueReason.missingRequiredField;
-        issues.add(PrintCompositionIssue(recordIndex: recordIndex, elementIndex: elementIndex, reason: reason));
+        issues.add(
+          PrintCompositionIssue(
+            recordIndex: recordIndex,
+            elementIndex: elementIndex,
+            reason: reason,
+          ),
+        );
         return null;
       }
     }
