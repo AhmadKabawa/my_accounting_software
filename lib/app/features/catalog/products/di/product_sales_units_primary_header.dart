@@ -22,6 +22,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_tab_spec.dart';
 
@@ -105,8 +106,6 @@ class _ProductSalesUnitsPrimaryHeaderState
 
     _quantityLabelsOpener = openLabels;
     scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity] = openLabels;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-    });
   }
 
   Widget _pricingHeader(BuildContext context) {
@@ -129,9 +128,15 @@ class _ProductSalesUnitsPrimaryHeaderState
 
   Widget _header(BuildContext context, SalesUnitsViewState? viewState) {
     final tab = viewState?.activeTab ?? SalesUnitsTab.variants;
-    final selectedCount = viewState?.selectedRowKeys.length ?? 0;
+    final selectedSavedCount = viewState?.selectedRowKeys
+            .where((key) => SalesUnitsRowKey.tryParse(key) is SavedSalesUnitsRowKey)
+            .length ??
+        0;
     final visibleKeys = scope.salesUnitsTableController?.visibleRowKeysFor(tab) ??
         const <String>{};
+    final visibleSavedCount = visibleKeys
+        .where((key) => SalesUnitsRowKey.tryParse(key) is SavedSalesUnitsRowKey)
+        .length;
     final canManageCatalog = scope.canManage && !scope.readOnly;
     final canManagePricing = sl.isRegistered<AccessCubit>() &&
         sl<AccessCubit>().can(const Permission('pricing.manage'));
@@ -150,8 +155,9 @@ class _ProductSalesUnitsPrimaryHeaderState
       SalesUnitsTab.barcode => SalesUnitsShellKeys.primaryGenerate.tr(
           context: context,
           namedArgs: {
-            'count': (selectedCount > 0 ? selectedCount : visibleKeys.length)
-                .toString(),
+            'count': (selectedSavedCount > 0
+                    ? selectedSavedCount
+                    : visibleSavedCount).toString(),
           },
         ),
       SalesUnitsTab.quantity => SalesUnitsShellKeys.primaryLabels.tr(context: context),
