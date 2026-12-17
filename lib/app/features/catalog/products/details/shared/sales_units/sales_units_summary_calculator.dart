@@ -638,14 +638,26 @@ abstract final class SalesUnitsSummaryCalculator {
         (list) => list.id != source.selectedPriceListId,
       ),
     ];
-    final list = candidates.where((item) {
-      if (source.priceListLoadFailures.contains(item.id) ||
-          !source.pricesByPriceList.containsKey(item.id)) return false;
-      if (activeIds.isEmpty) return true;
-      return (source.pricesByPriceList[item.id] ?? const []).any(
-        (row) => row.isActive && activeIds.contains(row.variantId),
-      );
-    }).firstOrNull;
+    ProductPricingPriceList? list;
+    var bestCoverage = -1;
+    for (final candidate in candidates) {
+      if (source.priceListLoadFailures.contains(candidate.id) ||
+          !source.pricesByPriceList.containsKey(candidate.id)) continue;
+      final coverage = activeIds.isEmpty
+          ? 0
+          : (source.pricesByPriceList[candidate.id] ?? const [])
+              .where((row) => row.isActive && activeIds.contains(row.variantId))
+              .where((row) => Decimal.tryParse(row.quantityOnHand?.trim() ?? '') != null)
+              .map((row) => row.variantId)
+              .toSet()
+              .length;
+      if (coverage > bestCoverage) {
+        bestCoverage = coverage;
+        list = candidate;
+      }
+      if (activeIds.isNotEmpty && coverage == activeIds.length) break;
+      if (activeIds.isEmpty) break;
+    }
     if (list == null) return const [];
 
     final rowsById = <int, ProductVariantPricing>{};
