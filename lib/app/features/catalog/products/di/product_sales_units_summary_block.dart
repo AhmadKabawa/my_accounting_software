@@ -203,13 +203,6 @@ class _ProductSalesUnitsSummaryBlockState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_canViewCatalog && variants.failure != null) ...[
-          InlineBanner(
-            messageKey: variants.failure!.messageKey,
-            variant: InlineBannerVariant.error,
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-        ],
         SalesUnitsSummaryContent(
           report: snapshot.report,
           canViewPricing: _canViewPricing,
