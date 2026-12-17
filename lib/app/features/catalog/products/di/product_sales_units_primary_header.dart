@@ -67,7 +67,6 @@ class _ProductSalesUnitsPrimaryHeaderState
     final listenables = <Listenable>[
       controller,
       if (tableController != null) tableController,
-      scope.salesUnitsPrimaryActionsRevision,
     ];
     return AnimatedBuilder(
       animation: Listenable.merge(listenables),
@@ -108,12 +107,6 @@ class _ProductSalesUnitsPrimaryHeaderState
     scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity] = openLabels;
     final registered = openLabels;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (identical(
-        scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity],
-        registered,
-      )) {
-        scope.salesUnitsPrimaryActionsRevision.value++;
-      }
     });
   }
 
