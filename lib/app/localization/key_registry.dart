@@ -91,6 +91,8 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 // [track-a:end]
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_report_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_panel_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs_keys.dart';
@@ -187,6 +189,8 @@ final List<AppKey> allKeys = <AppKey>[
   // [track-a:end]
   ...SalesUnitsKeys.values,
   ...SalesUnitsReportKeys.values,
+  ...SalesUnitsShellKeys.values,
+  ...SalesUnitsPanelKeys.values,
   ...PickersKeys.values,
   ...AppStepperKeys.values,
   ...AppTabsKeys.values,

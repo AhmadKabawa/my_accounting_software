@@ -95,14 +95,10 @@ void main() {
             );
             expect(find.text('TS01-C7-S'), findsWidgets);
             expect(find.text('Blue · Medium'), findsOneWidget);
-            expect(find.byType(AppButton), findsWidgets);
-            final generationButton = tester.widget<AppButton>(
-              find.ancestor(
-                of: find.text('Review and generate missing combinations'),
-                matching: find.byType(AppButton),
-              ),
+            expect(
+              find.text('Review and generate missing combinations'),
+              findsNothing,
             );
-            expect(generationButton.onPressed, isNull);
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());

@@ -143,31 +143,14 @@ void main() {
         );
       }
 
-      var current = 0;
       await tester.pumpWidget(
         buildTestApp(
-          home: StatefulBuilder(
-            builder: (context, setState) => Scaffold(
-              body: Column(
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      current = (current + 1) % tabs.length;
-                      controller.setTab(tabs[current], canViewCosts: true);
-                      setState(() {});
-                    },
-                    child: const Text('next tab'),
-                  ),
-                  Expanded(
-                    child: ProductSalesUnitsBodyLayout(
-                      tabs: Text('tab ${tabs[current].name}'),
-                      scope: scope,
-                      previewColumnBuilder: ({required isDesktop}) =>
-                          const Text('preview'),
-                    ),
-                  ),
-                ],
-              ),
+          home: Scaffold(
+            body: ProductSalesUnitsBodyLayout(
+              tabs: const Text('tab variants'),
+              scope: scope,
+              previewColumnBuilder: ({required isDesktop}) =>
+                  const Text('preview'),
             ),
           ),
         ),
@@ -175,7 +158,7 @@ void main() {
 
       for (var index = 0; index < tabs.length; index++) {
         if (index > 0) {
-          await tester.tap(find.text('next tab'));
+          controller.setTab(tabs[index], canViewCosts: true);
           await tester.pump();
         }
         final state = controller.state;
@@ -197,9 +180,9 @@ void main() {
           (index + 1) * 24.0,
         );
         expect(find.text('shared bulk panel'), findsOneWidget);
-        expect(find.text('tab ${tabs[index].name}'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       }
-      expect(tester.takeException(), isNull);
+
     },
   );
 }

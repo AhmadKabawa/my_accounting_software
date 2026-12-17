@@ -13,6 +13,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
@@ -685,6 +686,8 @@ class ProductDetailsScope {
 
   /// Active tab owners publish their primary operation for the shared toolbar.
   final Map<SalesUnitsTab, VoidCallback> salesUnitsPrimaryActions = {};
+  final Map<SalesUnitsTab, void Function(SalesUnitsAction? action)>
+      salesUnitsPanelOpeners = {};
   final ValueNotifier<int> salesUnitsPrimaryActionsRevision = ValueNotifier(0);
   final ValueNotifier<int> previewRevision = ValueNotifier(0);
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
@@ -711,6 +714,7 @@ class ProductDetailsScope {
 
   void dispose() {
     salesUnitsPrimaryActions.clear();
+    salesUnitsPanelOpeners.clear();
     unawaited(_previewSubscription?.cancel() ?? Future<void>.value());
     salesUnitsPrimaryActionsRevision.dispose();
     previewRevision.dispose();
