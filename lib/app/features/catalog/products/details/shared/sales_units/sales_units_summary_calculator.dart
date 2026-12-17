@@ -306,6 +306,7 @@ abstract final class SalesUnitsSummaryCalculator {
         .firstOrNull;
     final rules = canViewPricing && selectedList != null
         ? SalesUnitsRuleSummary(
+            priceListId: selectedList.id,
             priceListName: selectedList.name,
             available: selectedRulesAvailable,
             rule: selectedRulesAvailable ? winningRule : null,
@@ -330,6 +331,9 @@ abstract final class SalesUnitsSummaryCalculator {
     return SalesUnitsSummaryReport(
       productName: source.productName,
       activeVariantCount: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable ? activeVariants.length : null,
+      unpersistedActiveVariantCount: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable
+          ? activeVariants.where((variant) => variant.id == null).length
+          : null,
       barcodeTotalCount: canViewCatalog &&
               source.variantsAvailable &&
               source.barcodesAvailable &&
