@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
@@ -21,6 +24,18 @@ class ProductPricingHeader extends StatelessWidget {
   final Set<int> selectedPriceListIds;
   final ValueChanged<Set<int>> onPriceListIdsChanged;
   final VoidCallback? onOpenAlerts;
+
+  int get _warningCount =>
+      state.priceAlerts.length +
+      (state.priceAlertsUnavailable ? 1 : 0) +
+      (state.pricingDetailUnavailable ? 1 : 0) +
+      (state.rulePricingUnavailable || state.applicableRulesUnavailable ? 1 : 0) +
+      (state.exchangeRate == null ||
+              state.variants.any(
+                (row) => row.priceSource.toUpperCase() == 'NO_RATE',
+              )
+          ? 1
+          : 0);
 
   @override
   Widget build(BuildContext context) => Row(
@@ -62,28 +77,17 @@ class ProductPricingHeader extends StatelessWidget {
         },
         ),
       ),
-      if (state.priceAlerts.isNotEmpty || state.priceAlertsUnavailable) ...[
+      if (_warningCount > 0) ...[
         SizedBox(width: context.ui.spacing.sm),
-        Tooltip(
-          message: onOpenAlerts == null
-              ? SalesUnitsKeys.controlUnavailable.tr(context: context)
-              : SalesUnitsShellKeys.alertsCount.tr(
-                  context: context,
-                  namedArgs: {'count': state.priceAlerts.length.toString()},
-                ),
-          child: InkWell(
-            onTap: onOpenAlerts,
-            borderRadius: BorderRadius.circular(AppRadius.md.of(context)),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppBadge(
-                label: SalesUnitsShellKeys.alertsCount,
-                labelArgs: {'count': state.priceAlerts.length.toString()},
-                tone: AppBadgeTone.warning,
-                size: AppBadgeSize.small,
-              ),
-            ),
+        AppButton.raw(
+          SalesUnitsShellKeys.alertsCount.tr(
+            context: context,
+            namedArgs: {'count': _warningCount.toString()},
           ),
+          variant: AppButtonVariant.outlined,
+          size: AppButtonSize.small,
+          icon: AppIcons.warning,
+          onPressed: onOpenAlerts,
         ),
       ],
     ],
