@@ -12,6 +12,7 @@ class ProductSalesUnitsSummaryActions {
   void openPriceAlerts(PriceListSummaryRow row) => _open(
     SalesUnitsTab.price,
     (controller) {
+      controller.clearFilters();
       controller.setPriceListFilter(row.priceList.id);
       controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.priceAlerts);
     },
@@ -43,23 +44,28 @@ class ProductSalesUnitsSummaryActions {
 
   void openMissingBarcode() => _open(
     SalesUnitsTab.barcode,
-    (controller) => controller.setBarcodePresenceFilter(
+    (controller) {
+      controller.clearFilters();
+      controller.setBarcodePresenceFilter(
       SalesUnitsBarcodePresenceFilter.missingOnly,
-    ),
+      );
+    },
   );
 
   void openMissingCost() => _open(
     SalesUnitsTab.price,
-    (controller) => controller.setPriceIssueFilter(
-      SalesUnitsPriceIssueFilter.missingCost,
-    ),
+    (controller) {
+      controller.clearFilters();
+      controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingCost);
+    },
   );
 
   void openInactive() => _open(
     SalesUnitsTab.variants,
-    (controller) => controller.setStatusFilter(
-      SalesUnitsStatusFilter.inactive,
-    ),
+    (controller) {
+      controller.clearFilters();
+      controller.setStatusFilter(SalesUnitsStatusFilter.inactive);
+    },
   );
 
   void _open(
