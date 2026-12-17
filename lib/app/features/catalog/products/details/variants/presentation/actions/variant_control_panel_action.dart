@@ -9,6 +9,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_panel_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
@@ -22,6 +23,9 @@ void openVariantsControlPanel({
   SalesUnitsAction? action,
 }) {
   final state = cubit.state;
+  final visibleRowKeys =
+      scope.salesUnitsTableController?.visibleRowKeysFor(SalesUnitsTab.variants) ??
+      const <String>{};
   scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
   var confirmClose = false;
   scope.desktopSidePanel.value = (context) => StatefulBuilder(
@@ -92,7 +96,7 @@ void openVariantsControlPanel({
                 ? row.productColorTempId
                 : 'id:${row.productColorId}')).firstOrNull?.name,
             size: state.sizes.where((item) => item.id == row.sizeId).firstOrNull?.name,
-            isVisible: row.isActive,
+            isVisible: visibleRowKeys.contains(row.key),
             isMissing: row.productColorId == null && row.productColorTempId == null || row.sizeId == null,
           ),
       ],
