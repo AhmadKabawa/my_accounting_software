@@ -25,8 +25,8 @@
 
 ## ما لم يُنجز أو لم يُتحقق منه
 
-- لم تُشغّل Dart formatter أو Flutter analyze أو flutter test في بيئة محلية (Flutter SDK غير متاح).
-- حالة GitHub Actions لهذا التغيير: NOT_VERIFIED حتى الآن؛ لا يُدّعى نجاح CI.
+- لم تُشغّل Dart formatter أو Flutter analyze أو flutter test في بيئة محلية (Flutter SDK غير متاح)؛ جرى الاعتماد على workflow الذي يثبت إصدار Flutter ويشغّل التحليل والاختبارات.
+- لم تُختبر طابعة فعلية، ولا تشكيل العربية على الورق، ولا أي منصة فعلية.
 - لم يُختبر أي جهاز/طابعة فعلية، ولا تشكيل العربية على الورق، ولا أي منصة فعلية.
 - لم يُنفّذ رسم الصورة النهائية، ولا الناقل القابل لتكوين المنفذ/baud من الإعدادات المحفوظة، ولا واجهة تبويب الطباعة أو المحرر أو تكامل الخلفية.
 - القوالب المدمجة الحالية تمثل عقوداً أولية عامة للملصق 50×30 وبطاقة السعر 70×50 وA4؛ يلزم تدقيق بصري/محتوى مقابل الحوارات القديمة قبل اعتمادها إنتاجياً.
@@ -40,6 +40,6 @@
 
 ## معلومات البناء والتحقق
 
-- Commit: سيُحدّث بعد إنشاء commit هذه الدفعة.
-- GitHub Actions run: سيُحدّث بعد التشغيل؛ الحالة الحالية NOT_VERIFIED.
-- Workflow: .github/workflows/flutter-ci.yml، Flutter 3.38.1، Analyze وخمسة test shards ثم CI gate.
+- آخر commit للكود: `f810a757a818435aa3d3d7dca380a07ccb3b07c1` (يشمل إصلاح ترتيب remote → cache → built-in وحماية المدمج).
+- GitHub Actions run لهذا الـ commit: [#11980](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/49967402889)؛ كان في حالة انتظار عند تحديث هذا التقرير. سبق أن نجح [#11958](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/49966261635) على commit `0798471b22158fcb396a0924c6ce0f513ebecb1b` (Analyze، الشظايا الخمس، وCI gate).
+- Workflow: `.github/workflows/flutter-ci.yml`، Flutter 3.38.1، Analyze وخمسة test shards ثم CI gate. تُراجع حالة التشغيل الأحدث قبل اعتماد الدمج.
