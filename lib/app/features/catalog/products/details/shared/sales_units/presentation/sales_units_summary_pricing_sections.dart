@@ -1,4 +1,3 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -10,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_summary_calculator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_price_list_line.dart';
 class SalesUnitsSummaryPricingSection extends StatelessWidget {
   const SalesUnitsSummaryPricingSection({
     super.key,
@@ -50,8 +50,9 @@ class SalesUnitsSummaryPricingSection extends StatelessWidget {
                     : Column(
                         children: [
                           for (final row in report.priceListRows)
-                            _SalesUnitsPriceListLine(
+                            SalesUnitsSummaryPriceListLine(
                               row: row,
+                              activeVariantCount: report.activeVariantCount,
                               formatMoney: (money, list) => _formatMoney(report, money, list),
                             ),
                         ],
@@ -96,8 +97,6 @@ class SalesUnitsSummaryPricingSection extends StatelessWidget {
     );
   }
 }
-
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_price_list_line.dart';
 
 Widget _section(BuildContext context, AppKey title, Widget child) => AppCard(
   child: Padding(
