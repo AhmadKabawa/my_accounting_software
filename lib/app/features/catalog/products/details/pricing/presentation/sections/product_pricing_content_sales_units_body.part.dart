@@ -91,11 +91,8 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
               canViewCatalog: canViewCatalog,
               canManageCosts: canManageCosts,
               onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
-                  ? () => PricingPriceCardsPrintAction.show(
-                      context,
-                      scope: widget.scope,
-                      state: state,
-                    )
+                  ? () => widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price]
+                      ?.call(SalesUnitsAction.priceCards)
                   : null,
             ),
           ),
@@ -114,20 +111,6 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
         gap,
-        if (selectionMode && priceList != null) ...[
-          ProductPricingVariantsBulkActions(
-            state: state,
-            cubit: cubit,
-            rows: state.variants,
-            allRows: cubit.state.variants,
-            list: priceList,
-            selectedIds: selectedIds ?? const {},
-            controller: controller,
-            scope: widget.scope,
-            chooseTargetList: controller?.state.query.priceListId == null,
-          ),
-          gap,
-        ],
         ProductPricingOverviewSection(
           state: state,
           canManage: canManage,
@@ -236,6 +219,12 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           assignments: state.ruleAssignments,
           canManage: canManage,
         ),
+        if (controller != null)
+          SalesUnitsSelectionBar(
+            controller: controller,
+            onOpen: (action) =>
+                widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(action),
+          ),
       ],
     );
   }
