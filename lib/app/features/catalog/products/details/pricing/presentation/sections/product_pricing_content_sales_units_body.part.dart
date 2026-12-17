@@ -17,7 +17,11 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           ),
           SizedBox(height: context.ui.spacing.sm),
           if (state.priceAlerts.isEmpty)
-            AppText(ProductPricingKeys.alertsUnavailable)
+            AppText(
+              state.priceAlertsUnavailable
+                  ? ProductPricingKeys.alertsUnavailable
+                  : ProductPricingKeys.noPriceAlerts,
+            )
           else
             Expanded(
               child: ListView.separated(
@@ -25,11 +29,11 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, index) {
                   final alert = state.priceAlerts[index];
-                  final priceListName = state.priceLists
-                          .where((list) => list.id == alert.priceListId)
-                          .map((list) => list.name)
-                          .firstOrNull ??
-                      alert.priceListId.toString();
+                  final matchingLists = state.priceLists
+                      .where((list) => list.id == alert.priceListId);
+                  final priceListName = matchingLists.isEmpty
+                      ? alert.priceListId.toString()
+                      : matchingLists.first.name;
                   final title = switch (alert.alertType) {
                     'below_cost' => ProductPricingKeys.alertBelowCost.tr(
                         context: context,
@@ -54,9 +58,9 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                     dense: true,
                     title: Text(title),
                     subtitle: Text(detail),
-                    trailing: alert.difference == null
+                    trailing: alert.difference == null && alert.effectivePrice == null
                         ? null
-                        : Text(alert.difference!),
+                        : Text(alert.difference ?? alert.effectivePrice!),
                   );
                 },
               ),

@@ -145,6 +145,7 @@ enum ProductPricingKeys implements AppKey {
   alertCheckSkipped(ar: 'تعذر إكمال فحص التنبيه', en: 'Alert check could not be completed'),
   alertsUnavailable(ar: 'تعذر تحميل تنبيهات الأسعار؛ بقية بيانات التسعير متاحة.', en: 'Price alerts are unavailable; other pricing data remains available.'),
   alertsPanelTitle(ar: 'تنبيهات الأسعار', en: 'Price alerts'),
+  noPriceAlerts(ar: 'لا توجد تنبيهات أسعار حالياً.', en: 'There are no price alerts right now.'),
 
   directProductTarget(ar: 'استهداف مباشر للمنتج', en: 'Direct product target'),
   ruleMatchedVia(ar: 'ينطبق عبر: {targets}', en: 'Matched via: {targets}'),
