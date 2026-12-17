@@ -33,15 +33,15 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
     final priceList = state.selectedPriceList;
     final registerPriceOpener =
         widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null;
+    widget.scope.salesUnitsAlertsOpeners[SalesUnitsTab.price] = () {
+      final current = cubit.state;
+      widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+      widget.scope.desktopSidePanel.value = (panelContext) =>
+          _buildProductPriceAlertsPanel(panelContext, current);
+    };
     widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
       final current = cubit.state;
       final activeController = widget.scope.salesUnitsViewController;
-      if (action == null) {
-        widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
-        widget.scope.desktopSidePanel.value = (panelContext) =>
-            _buildProductPriceAlertsPanel(panelContext, current);
-        return;
-      }
       final currentList = current.selectedPriceList;
       if (currentList == null || activeController == null) return;
       openPricingControlPanel(
