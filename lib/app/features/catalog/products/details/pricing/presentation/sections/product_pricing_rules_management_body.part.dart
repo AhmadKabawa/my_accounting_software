@@ -17,7 +17,7 @@ class _PricingRulesManagementBodyState
           final rows = rules
               .where((rule) => assignmentById.containsKey(rule.id))
               .toList();
-          // Global rules are context-only and deliberately excluded here.
+          // Only rules assigned to this product are shown, including inherited and general rules.
           final linkable = rules
               .where(
                 (rule) =>
@@ -78,7 +78,6 @@ class _PricingRulesManagementBodyState
                   ),
                   if (widget.canManage) ...[
                     SizedBox(height: gap),
-                    AppText(PricingRulesKeys.searchRules),
                     CatalogEntityPickerCubitField<int>(
                       options: [
                         for (final rule in linkable)
@@ -182,7 +181,9 @@ class _PricingRulesManagementBodyState
                                 AppBadge(
                                   label: ProductPricingKeys.ruleMatchedVia,
                                   labelArgs: {
-                                    'targets': assignment.matchedVia.join('، '),
+                                    'targets': assignment.matchedVia.join(
+                                      Localizations.localeOf(context).languageCode == 'ar' ? '، ' : ', ',
+                                    ),
                                   },
                                   tone: assignment.hasDirectTarget
                                       ? AppBadgeTone.success
