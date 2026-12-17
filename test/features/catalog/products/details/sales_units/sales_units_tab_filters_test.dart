@@ -324,7 +324,7 @@ void salesUnitsActiveFilterTests() {
       ..setSearch('shirt')
       ..setPriceSourceFilter(SalesUnitsPriceSourceFilter.manual)
       ..setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice)
-      ..setPriceListFilter(17);
+      ..setPriceListFilter({17});
     late List<FilterBarFilter> filters;
     await tester.pumpWidget(
       buildTestApp(

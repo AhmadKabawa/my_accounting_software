@@ -11,7 +11,7 @@ class ProductSalesUnitsSummaryActions {
 
   void openPriceList(PriceListSummaryRow row) {
     _open(SalesUnitsTab.price, (controller) {
-      controller.setPriceListFilter(row.priceList.id);
+      controller.setPriceListFilter({row.priceList.id});
       if (row.kind == PriceListUniformityKind.missing) {
         controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
       } else if (row.kind == PriceListUniformityKind.noRate) {

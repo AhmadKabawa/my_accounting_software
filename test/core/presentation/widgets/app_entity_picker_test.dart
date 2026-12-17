@@ -13,7 +13,40 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('multi picker select all adds every loaded option', (tester) async {\n    setScreenSize(tester, const Size(390, 844));\n    List<int>? committed;\n    await tester.pumpWidget(\n      buildTestApp(\n        direction: TextDirection.ltr,\n        home: Scaffold(\n          body: AppEntityPicker<int>(\n            options: const [\n              AppEntityOption<int>(value: 1, label: 'Alpha'),\n              AppEntityOption<int>(value: 2, label: 'Beta'),\n            ],\n            selectionMode: AppEntitySelectionMode.multi,\n            showSelectAll: true,\n            onChanged: (values) => committed = values,\n          ),\n        ),\n      ),\n    );\n    await tester.tap(find.descendant(\n      of: find.byType(AppEntityPicker<int>),\n      matching: find.byType(InkWell),\n    ).first);\n    await tester.pumpAndSettle();\n    await tester.tap(find.text('Select all'));\n    await tester.pumpAndSettle();\n    expect(find.text('2 Selected'), findsOneWidget);\n    await tester.tap(find.text('Done'));\n    await tester.pumpAndSettle();\n    expect(committed, [1, 2]);\n    expect(tester.takeException(), isNull);\n  });\n\n  testWidgets('clear selection tooltip distinguishes selection from search', (
+  testWidgets('multi picker select all adds every loaded option', (tester) async {
+    setScreenSize(tester, const Size(390, 844));
+    List<int>? committed;
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [
+              AppEntityOption<int>(value: 1, label: 'Alpha'),
+              AppEntityOption<int>(value: 2, label: 'Beta'),
+            ],
+            selectionMode: AppEntitySelectionMode.multi,
+            showSelectAll: true,
+            onChanged: (values) => committed = values,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.descendant(
+      of: find.byType(AppEntityPicker<int>),
+      matching: find.byType(InkWell),
+    ).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select all'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 Selected'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(committed, [1, 2]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('clear selection tooltip distinguishes selection from search', (
     tester,
   ) async {
     await tester.pumpWidget(
