@@ -8,6 +8,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_tab_spec.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_column_set.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_identity_column.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_state.dart';
@@ -100,6 +102,22 @@ void main() {
     expect(tester.getRect(tableFinder).size, initial.size);
     expect(find.byType(CircularProgressIndicator), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  test('primary action invokes the matching tab opener with its action', () {
+    final received = <SalesUnitsTab, SalesUnitsAction?>{};
+    final openers = <SalesUnitsTab, void Function(SalesUnitsAction?)>{
+      for (final tab in SalesUnitsTab.values)
+        tab: (action) => received[tab] = action,
+    };
+    for (final tab in SalesUnitsTab.values) {
+      invokeSalesUnitsPanelOpener(tab, openers);
+    }
+    expect(received[SalesUnitsTab.variants], isNull);
+    expect(received[SalesUnitsTab.price], SalesUnitsAction.price);
+    expect(received[SalesUnitsTab.barcode], SalesUnitsAction.generateBarcode);
+    expect(received[SalesUnitsTab.quantity], SalesUnitsAction.labels);
+    expect(received[SalesUnitsTab.summary], isNull);
   });
 
   testWidgets('quantity tab denies access without inventory.view', (

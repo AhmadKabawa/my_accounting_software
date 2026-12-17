@@ -19,6 +19,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_tab_spec.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
@@ -121,12 +122,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.summary => SalesUnitsShellKeys.primarySummary.tr(context: context),
       SalesUnitsTab.variants => SalesUnitsShellKeys.primaryAdd.tr(context: context),
     };
-    final panelAction = switch (viewState.activeTab) {
-      SalesUnitsTab.price => SalesUnitsAction.price,
-      SalesUnitsTab.barcode => SalesUnitsAction.generateBarcode,
-      SalesUnitsTab.quantity => SalesUnitsAction.labels,
-      SalesUnitsTab.summary || SalesUnitsTab.variants => null,
-    };
+    final panelAction = salesUnitsPrimaryPanelAction(viewState.activeTab);
     final canOpenPanel = switch (viewState.activeTab) {
       SalesUnitsTab.summary => false,
       SalesUnitsTab.variants => canManageCatalog,
@@ -155,7 +151,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
         child: AppButton.raw(
           primaryLabel,
           onPressed: canOpenPanel && panelOpener != null
-              ? () => panelOpener(panelAction)
+              ? () => invokeSalesUnitsPanelOpener(viewState.activeTab, widget.scope.salesUnitsPanelOpeners)
               : null,
           size: AppButtonSize.small,
         ),
