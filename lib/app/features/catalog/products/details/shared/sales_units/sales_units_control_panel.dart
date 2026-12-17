@@ -213,6 +213,7 @@ class SalesUnitsSelectionBar extends StatefulWidget {
 class _SalesUnitsSelectionBarState extends State<SalesUnitsSelectionBar> {
   late int _previousCount = widget.controller.state.selectedRowKeys.length;
   bool _desktopOpenScheduled = false;
+  bool _desktopOpenedForSelection = false;
 
   @override
   void initState() {
@@ -233,6 +234,7 @@ class _SalesUnitsSelectionBarState extends State<SalesUnitsSelectionBar> {
   void _onSelectionChanged() {
     final count = widget.controller.state.selectedRowKeys.length;
     final shouldOpenDesktop = _previousCount == 0 && count > 0;
+    if (count == 0) _desktopOpenedForSelection = false;
     _previousCount = count;
     if (mounted) setState(() {});
     if (shouldOpenDesktop) _scheduleDesktopOpen();
@@ -244,14 +246,19 @@ class _SalesUnitsSelectionBarState extends State<SalesUnitsSelectionBar> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _desktopOpenScheduled = false;
       if (!mounted || widget.controller.state.selectedRowKeys.isEmpty) return;
-      if (MediaQuery.sizeOf(context).width >= 1200) widget.onOpen(null);
+      if (MediaQuery.sizeOf(context).width >= 1200) {
+        _desktopOpenedForSelection = true;
+        widget.onOpen(null);
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final count = widget.controller.state.selectedRowKeys.length;
-    if (count > 0 && MediaQuery.sizeOf(context).width >= 1200) {
+    if (count > 0 &&
+        !_desktopOpenedForSelection &&
+        MediaQuery.sizeOf(context).width >= 1200) {
       _scheduleDesktopOpen();
     }
     if (count == 0 || context.ui.screen.isDesktop) {
