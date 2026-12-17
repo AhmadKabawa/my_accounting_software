@@ -219,6 +219,8 @@ void main() {
 
       expect(report.priceListRows.single.kind, PriceListUniformityKind.loadFailed);
       expect(report.noRateCount, isNull);
+      expect(report.attentionAvailable, isFalse);
+      expect(report.priceAlertsAvailable, isFalse);
     });
 
     test('groups average and last purchase costs independently in base currency', () {
