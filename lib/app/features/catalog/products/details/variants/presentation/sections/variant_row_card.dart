@@ -7,7 +7,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import '../cubit/variant_draft.dart';
 import '../cubit/variants_section_cubit.dart';
 import '../cubit/variants_section_state.dart';
-import '../localization/variants_keys.dart';
 import 'variant_row_card_content.dart';
 
 class VariantRowCard extends StatefulWidget {
