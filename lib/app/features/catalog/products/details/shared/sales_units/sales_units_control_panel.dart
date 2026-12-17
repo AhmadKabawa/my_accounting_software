@@ -115,26 +115,30 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
       final plan = _action.plan(rows);
       final colors = widget.items.map((item) => item.color).nonNulls.toSet();
       final sizes = widget.items.map((item) => item.size).nonNulls.toSet();
+      final visibleKeys = _selected.take(_maxVisibleSelectedChips).toSet();
+      final hiddenKeys = _selected.difference(visibleKeys);
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: gap,
         children: [
-          const AppText(SalesUnitsKeys.panelTask),
-          AppChipSelect<SalesUnitsAction>(
-            multiple: false,
+          const AppText(SalesUnitsKeys.panelSelected),
+          AppChipSelect<String>(
             options: [
-              for (final task in widget.tasks)
-                AppChipOption(
-                  value: task.action,
-                  label: task.labelKey.tr(context: context),
-                ),
+              for (final item in widget.items)
+                if (visibleKeys.contains(item.row.key.value))
+                  AppChipOption(value: item.row.key.value, label: item.label),
             ],
-            selected: {_action},
+            selected: visibleKeys,
             onChanged: (next) {
-              if (next.isNotEmpty) setState(() => _action = next.first);
+              widget.controller.setSelectedRowKeys({...hiddenKeys, ...next});
             },
           ),
+          if (_selected.length > _maxVisibleSelectedChips)
+            AppText.raw(
+              '+${_selected.length - _maxVisibleSelectedChips}',
+              color: context.ui.theme.colors.onSurfaceVariant,
+            ),
           Wrap(
             spacing: gap,
             runSpacing: gap,
@@ -154,24 +158,22 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
               ),
             ],
           ),
-          const AppText(SalesUnitsKeys.panelSelected),
-          AppChipSelect<String>(
+          if (widget.header != null) widget.header!,
+          const AppText(SalesUnitsKeys.panelTask),
+          AppChipSelect<SalesUnitsAction>(
+            multiple: false,
             options: [
-              for (final item in widget.items)
-                if (_selected.take(_maxVisibleSelectedChips).contains(item.row.key.value))
-                  AppChipOption(value: item.row.key.value, label: item.label),
+              for (final task in widget.tasks)
+                AppChipOption(
+                  value: task.action,
+                  label: task.labelKey.tr(context: context),
+                ),
             ],
-            selected: _selected.take(_maxVisibleSelectedChips).toSet(),
+            selected: {_action},
             onChanged: (next) {
-              final hidden = _selected.difference(_selected.take(_maxVisibleSelectedChips).toSet());
-              widget.controller.setSelectedRowKeys({...hidden, ...next});
+              if (next.isNotEmpty) setState(() => _action = next.first);
             },
           ),
-          if (_selected.length > _maxVisibleSelectedChips)
-            AppText.raw(
-              '+${_selected.length - _maxVisibleSelectedChips}',
-              color: context.ui.theme.colors.onSurfaceVariant,
-            ),
           AppText.raw(
             '${SalesUnitsKeys.panelImpact.tr(context: context)}: ${plan.targets.length}',
           ),
