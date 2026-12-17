@@ -101,6 +101,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
             controller.viewController.state.selectionMode;
         if (loading && rows.isEmpty) {
           return SizedBox(
+            key: const ValueKey('sales-units-table-viewport'),
             height: tableHeight,
             child: SingleChildScrollView(
               key: PageStorageKey<String>(
@@ -135,6 +136,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
         }
         if (rows.isEmpty) {
           return SizedBox(
+            key: const ValueKey('sales-units-table-viewport'),
             height: tableHeight,
             child: SingleChildScrollView(
               key: PageStorageKey<String>(
@@ -171,6 +173,7 @@ class SalesUnitsTable<T> extends StatelessWidget {
             ? _columns.take(3).toList(growable: false)
             : _columns;
         return SizedBox(
+          key: const ValueKey('sales-units-table-viewport'),
           height: tableHeight,
           child: SingleChildScrollView(
             key: PageStorageKey<String>(

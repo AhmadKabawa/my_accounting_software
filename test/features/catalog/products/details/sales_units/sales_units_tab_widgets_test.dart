@@ -91,7 +91,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    final tableFinder = find.byType(SalesUnitsTable<SalesUnitsTableRow<Object>>);
+    final tableFinder = find.byKey(const ValueKey('sales-units-table-viewport'));
     final initial = tester.getRect(tableFinder);
     await tester.tap(find.text('Refresh'));
     await tester.pumpAndSettle();
