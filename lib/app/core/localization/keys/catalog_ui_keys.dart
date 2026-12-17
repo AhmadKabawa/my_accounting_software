@@ -12,6 +12,7 @@ enum CatalogUiKeys implements AppKey {
   select(ar: 'تحديد', en: 'Select'),
   finishSelection(ar: 'إنهاء التحديد', en: 'Finish selection'),
   selectPage(ar: 'تحديد الكل في الصفحة', en: 'Select all on this page'),
+  selectAllOptions(ar: 'تحديد الكل', en: 'Select all'),
   selectedCount(ar: 'تم تحديد {count} سجل', en: '{count} selected'),
   selectedCountWithHidden(
     ar: 'محدد {count} (منهم {hidden} مخفيين)',

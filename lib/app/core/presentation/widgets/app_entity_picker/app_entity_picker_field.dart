@@ -17,6 +17,7 @@ class AppEntityPicker<T> extends StatefulWidget {
     this.readOnly = false,
     this.clearable = true,
     this.maxSelected,
+    this.showSelectAll = false,
     this.filters,
     this.sorts,
     this.quickAdd,
@@ -61,6 +62,8 @@ class AppEntityPicker<T> extends StatefulWidget {
   /// يظهر زر X داخل الحقل لمسح القيمة فقط، ولا يحذف شيئاً من البيانات.
   final bool clearable;
   final int? maxSelected;
+  /// Adds a Core-managed action that selects every currently loaded option.
+  final bool showSelectAll;
   final List<AppEntityFilter<T>>? filters;
   final List<AppEntitySort<T>>? sorts;
   final AppEntityQuickAdd<T>? quickAdd;
