@@ -63,6 +63,9 @@ void main() {
     expect(find.byType(AppText), findsWidgets);
     expect(find.text('القواعد المنطبقة على هذا المنتج'), findsOneWidget);
     expect(find.text('قاعدة النظام العامة'), findsOneWidget);
+    expect(find.text('موروثة'), findsOneWidget);
+    expect(find.text('منطبقة'), findsOneWidget);
+    expect(find.text('كل المنتجات'), findsOneWidget);
     expect(find.text('أحذية كرة القدم'), findsOneWidget);
     final mandatoryY = tester.getTopLeft(find.text('قاعدة الحد الأدنى الإلزامية').first).dy;
     final productY = tester.getTopLeft(find.text('أحذية كرة القدم')).dy;
