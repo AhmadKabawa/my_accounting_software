@@ -21,6 +21,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
 part 'pricing_control_panel_bodies.part.dart';
+part 'pricing_control_panel_accounting_cost.part.dart';
 
 List<int> _savedIds(SalesUnitsActionPlan plan) => [
   for (final target in plan.targets)
