@@ -690,25 +690,11 @@ class ProductDetailsScope {
   /// The product preview is closed until the user asks for it.
   final ValueNotifier<bool> salesUnitsPreviewOpen = ValueNotifier(false);
 
-  /// Active tab owners publish their primary operation for the shared toolbar.
-  final Map<SalesUnitsTab, VoidCallback> salesUnitsPrimaryActions = {};
   final Map<SalesUnitsTab, void Function(SalesUnitsAction? action)>
       salesUnitsPanelOpeners = {};
   final Map<SalesUnitsTab, VoidCallback> salesUnitsAlertsOpeners = {};
-  final ValueNotifier<int> salesUnitsPrimaryActionsRevision = ValueNotifier(0);
   final ValueNotifier<int> previewRevision = ValueNotifier(0);
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
-
-  void setSalesUnitsPrimaryAction(SalesUnitsTab tab, VoidCallback? action) {
-    final existed = salesUnitsPrimaryActions.containsKey(tab);
-    if (action == null) {
-      salesUnitsPrimaryActions.remove(tab);
-      if (existed) salesUnitsPrimaryActionsRevision.value++;
-      return;
-    }
-    salesUnitsPrimaryActions[tab] = action;
-    if (!existed) salesUnitsPrimaryActionsRevision.value++;
-  }
 
   /// One scroll/selection controller shared by every sales-units tab.
   SalesUnitsTableController? get salesUnitsTableController {
@@ -720,11 +706,9 @@ class ProductDetailsScope {
   }
 
   void dispose() {
-    salesUnitsPrimaryActions.clear();
     salesUnitsPanelOpeners.clear();
     salesUnitsAlertsOpeners.clear();
     unawaited(_previewSubscription?.cancel() ?? Future<void>.value());
-    salesUnitsPrimaryActionsRevision.dispose();
     previewRevision.dispose();
     _salesUnitsTableController?.dispose();
     desktopSidePanel.dispose();
