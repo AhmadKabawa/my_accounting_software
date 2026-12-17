@@ -28,90 +28,82 @@ extension _VariantsContentEditor on _VariantsContentState {
   ) async {
     final snapshot = List<VariantDraft>.unmodifiable(widget.cubit.state.rows);
     widget.scope.salesUnitsViewController?.openVariantDetails(rowKey);
-    if (context.ui.screen.isDesktop) {
-      widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
-      widget.scope.desktopSidePanel.value = (panelContext) => AppDetailsPanel(
-        titleKey: ProductVariantsKeys.editVariant,
-        closeLabelKey: ProductVariantsKeys.closeEditor,
-        onClose: () => unawaited(
-          _closeDesktopEditor(panelContext, snapshot),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Flexible(
-              child: SingleChildScrollView(
-                child: _rowEditorContent(rowKey, canManage),
-              ),
-            ),
-            SizedBox(height: panelContext.ui.spacing.md),
-            AppButton(
-              ProductVariantsKeys.doneEditing,
-              onPressed: () {
-                widget.scope.salesUnitsViewController?.closeVariantDetails();
-                widget.scope.desktopSidePanel.value = null;
-              },
-            ),
-          ],
-        ),
-      );
-      return;
-    }
+    widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
+    var confirmClose = false;
 
-    while (context.mounted) {
-      final result = await showAppFormDialog<bool>(
-        context,
-        (dialogContext) => AppFormDialog(
-          titleKey: ProductVariantsKeys.editVariant,
-          saveLabelKey: ProductVariantsKeys.doneEditing,
-          cancelLabelKey: ProductVariantsKeys.closeEditor,
-          isEditing: false,
-          dirty: false,
-          onSave: () async => Navigator.of(dialogContext).pop(true),
-          child: _rowEditorContent(rowKey, canManage),
-        ),
-        sheetOnTablet: true,
+    widget.scope.desktopSidePanel.value = (panelContext) {
+      void finish({bool discard = false}) {
+        if (discard) widget.cubit.discardChangesSince(snapshot);
+        widget.scope.salesUnitsViewController?.closeVariantDetails();
+        widget.scope.desktopSidePanel.value = null;
+        if (ModalRoute.of(panelContext) is PopupRoute) {
+          Navigator.of(panelContext).pop();
+        }
+      }
+
+      return StatefulBuilder(
+        builder: (panelContext, setPanelState) {
+          void requestClose() {
+            if (confirmClose) {
+              setPanelState(() => confirmClose = false);
+            } else if (widget.cubit.hasChangesSince(snapshot)) {
+              setPanelState(() => confirmClose = true);
+            } else {
+              finish();
+            }
+          }
+
+          final panel = AppDetailsPanel(
+            titleKey: confirmClose
+                ? ProductVariantsKeys.unsavedEditsTitle
+                : ProductVariantsKeys.editVariant,
+            closeLabelKey: ProductVariantsKeys.closeEditor,
+            onClose: requestClose,
+            child: confirmClose
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const AppText(ProductVariantsKeys.unsavedEditsMessage),
+                      SizedBox(height: panelContext.ui.spacing.sm),
+                      Wrap(
+                        spacing: panelContext.ui.spacing.sm,
+                        children: [
+                          AppButton(
+                            ProductVariantsKeys.keepEditing,
+                            variant: AppButtonVariant.outlined,
+                            onPressed: () =>
+                                setPanelState(() => confirmClose = false),
+                          ),
+                          AppButton(
+                            ProductVariantsKeys.discardEdits,
+                            onPressed: () => finish(discard: true),
+                          ),
+                        ],
+                      ),
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SingleChildScrollView(
+                        child: _rowEditorContent(rowKey, canManage),
+                      ),
+                      SizedBox(height: panelContext.ui.spacing.md),
+                      AppButton(
+                        ProductVariantsKeys.doneEditing,
+                        onPressed: () => finish(),
+                      ),
+                    ],
+                  ),
+          );
+          return context.ui.screen.isDesktop
+              ? panel
+              : FractionallySizedBox(heightFactor: 0.85, child: panel);
+        },
       );
-      if (!context.mounted) return;
-      if (result == true) {
-        widget.scope.salesUnitsViewController?.closeVariantDetails();
-        return;
-      }
-      if (!widget.cubit.hasChangesSince(snapshot)) {
-        widget.scope.salesUnitsViewController?.closeVariantDetails();
-        return;
-      }
-      final discard = await _confirmDiscard(context);
-      if (!context.mounted) return;
-      if (discard) {
-        widget.cubit.discardChangesSince(snapshot);
-        widget.scope.salesUnitsViewController?.closeVariantDetails();
-        return;
-      }
-    }
+    };
   }
 
-  Future<void> _closeDesktopEditor(
-    BuildContext context,
-    List<VariantDraft> snapshot,
-  ) async {
-    if (widget.cubit.hasChangesSince(snapshot)) {
-      final discard = await _confirmDiscard(context);
-      if (!context.mounted || !discard) return;
-      widget.cubit.discardChangesSince(snapshot);
-    }
-    widget.scope.salesUnitsViewController?.closeVariantDetails();
-    widget.scope.desktopSidePanel.value = null;
-  }
-
-  Future<bool> _confirmDiscard(BuildContext context) =>
-      showConfirmDialog(
-        context,
-        titleKey: ProductVariantsKeys.unsavedEditsTitle,
-        messageKey: ProductVariantsKeys.unsavedEditsMessage,
-        severity: ConfirmDialogSeverity.warning,
-        confirmLabelKey: ProductVariantsKeys.discardEdits,
-        cancelLabelKey: ProductVariantsKeys.keepEditing,
-      );
 }
