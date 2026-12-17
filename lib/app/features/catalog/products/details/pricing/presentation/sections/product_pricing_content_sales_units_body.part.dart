@@ -16,8 +16,6 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             .where((row) => row['id'] == null)
             .length ??
         0;
-    final noRate = state.exchangeRate == null ||
-        state.variants.any((row) => row.priceSource.toUpperCase() == 'NO_RATE');
     final gap = SizedBox(height: context.ui.spacing.md);
     final rulesUnavailable =
         state.rulePricingUnavailable || state.applicableRulesUnavailable;
@@ -123,6 +121,14 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           sizeNamesById: SalesUnitsVariantLabels.sizes(widget.scope),
         ),
         gap,
+        ProductPricingRulesManagementSection(
+          productId: widget.scope.productId!,
+          priceLists: state.priceLists,
+          applicableRuleIds: state.applicableRules.map((rule) => rule.ruleId).toSet(),
+          assignments: state.ruleAssignments,
+          canManage: canManage,
+        ),
+        gap,
         ProductPricingSuccessBanner(state: state),
         AppText(
           SalesUnitsKeys.immediateSaveNotice,
@@ -152,21 +158,6 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             messageKey: ProductPricingKeys.noPermission,
             variant: InlineBannerVariant.info,
           ),
-        if (state.priceAlertsUnavailable)
-          const InlineBanner(
-            messageKey: ProductPricingKeys.alertsUnavailable,
-            variant: InlineBannerVariant.warning,
-          ),
-        if (state.pricingDetailUnavailable)
-          const InlineBanner(
-            messageKey: ProductPricingKeys.pricingDetailUnavailable,
-            variant: InlineBannerVariant.warning,
-          ),
-        if (noRate)
-          const InlineBanner(
-            messageKey: ProductPricingKeys.missingRateWarning,
-            variant: InlineBannerVariant.warning,
-          ),
         ProductPricingSummary(state: state, canViewCosts: canViewCosts),
         gap,
         AppCollapsible(
@@ -187,28 +178,10 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                 canManage: canManage && !state.showBaseCurrencyPrices,
               ),
               gap,
-              if (rulesUnavailable)
-                const InlineBanner(
-                  messageKey: ProductPricingKeys.ruleDataUnavailable,
-                  variant: InlineBannerVariant.warning,
-                ),
               ProductPricingRuleOutcomeBanner(state: state),
             ],
           ),
         ),
-        ProductPricingRulesManagementSection(
-          productId: widget.scope.productId!,
-          priceLists: state.priceLists,
-          applicableRuleIds: state.applicableRules.map((rule) => rule.ruleId).toSet(),
-          assignments: state.ruleAssignments,
-          canManage: canManage,
-        ),
-        if (controller != null)
-          SalesUnitsSelectionBar(
-            controller: controller,
-            onOpen: (action) =>
-                widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(action),
-          ),
       ],
     );
   }
