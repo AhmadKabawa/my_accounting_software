@@ -9,7 +9,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     final result = await sl<PricingRuleTargetActions>().addRuleTarget(
       ruleId,
       'product',
-      this.this.widget.productId,
+      this.widget.productId,
     );
     if (!context.mounted) return;
     await result.fold<Future<void>>(
@@ -80,7 +80,7 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     PricingRulesCubit cubit,
     List<PricingRule> rules,
   ) async {
-    if (this.this.widget.priceLists.isEmpty) return;
+    if (this.widget.priceLists.isEmpty) return;
     final list = this.widget.priceLists.where((item) => item.isDefault).firstOrNull ??
         this.widget.priceLists.first;
     final priority = rules.fold<int>(
