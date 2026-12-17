@@ -190,12 +190,14 @@ class _ProductSalesUnitsPrimaryHeaderState
                 type: AppTextType.titleMedium,
               ),
               SizedBox(width: context.ui.spacing.sm),
-              AppBadge(
-                label: tab == SalesUnitsTab.price
-                    ? SalesUnitsShellKeys.statusImmediate
-                    : SalesUnitsShellKeys.statusDraft,
-                size: AppBadgeSize.small,
-              ),
+              if (tab == SalesUnitsTab.price || tab == SalesUnitsTab.variants ||
+                  tab == SalesUnitsTab.barcode)
+                AppBadge(
+                  label: tab == SalesUnitsTab.price
+                      ? SalesUnitsShellKeys.statusImmediate
+                      : SalesUnitsShellKeys.statusDraft,
+                  size: AppBadgeSize.small,
+                ),
             ],
           ),
           if (tab == SalesUnitsTab.price && scope.productId != null)
@@ -203,7 +205,13 @@ class _ProductSalesUnitsPrimaryHeaderState
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppSplitButton.raw(
+              Tooltip(
+                message: tab == SalesUnitsTab.summary
+                    ? SalesUnitsKeys.controlUnavailable.tr(context: context)
+                    : tab == SalesUnitsTab.quantity && !PricingPriceCardsPrintAction.isSupported
+                        ? ProductPricingKeys.priceCardsUnsupported.tr(context: context)
+                        : primaryLabel,
+                child: AppSplitButton.raw(
                 primaryLabel,
                 size: AppButtonSize.small,
                 menuTooltipKey: SalesUnitsKeys.addMenuTooltip,
@@ -262,6 +270,7 @@ class _ProductSalesUnitsPrimaryHeaderState
                     ],
                   SalesUnitsTab.quantity || SalesUnitsTab.summary => const [],
                 },
+                ),
               ),
               SizedBox(width: context.ui.spacing.xs),
               ValueListenableBuilder<bool>(
