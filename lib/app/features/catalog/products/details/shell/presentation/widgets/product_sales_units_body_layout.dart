@@ -44,12 +44,14 @@ class _ProductSalesUnitsBodyLayoutState
     scope.desktopSidePanel.addListener(_onPanelChanged);
     scope.desktopSidePanelMode.addListener(_onPanelChanged);
     scope.salesUnitsPreviewOpen.addListener(_onPanelChanged);
+    scope.salesUnitsViewController?.addListener(_onPanelChanged);
   }
 
   void _stopListeningToScope(ProductDetailsScope scope) {
     scope.desktopSidePanel.removeListener(_onPanelChanged);
     scope.desktopSidePanelMode.removeListener(_onPanelChanged);
     scope.salesUnitsPreviewOpen.removeListener(_onPanelChanged);
+    scope.salesUnitsViewController?.removeListener(_onPanelChanged);
   }
 
   @override
