@@ -58,8 +58,8 @@ class SalesUnitsTable<T> extends StatelessWidget {
             loading: loading,
             cellBuilder: (context, row) => loading
                 ? AppSkeleton.line(
-                    width: AppSpacing.xxl.of(context),
-                    height: AppSpacing.sm.of(context),
+                    width: context.ui.spacing.xxl,
+                    height: context.ui.spacing.sm,
                     delay: Duration.zero,
                   )
                 : column.buildCell(

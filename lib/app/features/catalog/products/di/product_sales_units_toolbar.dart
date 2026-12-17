@@ -57,8 +57,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     }
     final variants = ensureVariantsSection(context, widget.scope);
     _variants = variants;
-    if (variants != null &&
-        widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] == null) {
+    if (widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] == null) {
       final scope = widget.scope;
       scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] = (_) {
         scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;

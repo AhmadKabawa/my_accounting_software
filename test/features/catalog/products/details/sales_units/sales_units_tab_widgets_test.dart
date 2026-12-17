@@ -275,7 +275,9 @@ void main() {
         SalesUnitsColumn<SalesUnitsTableRow<Object>>(
           id: 'quantity',
           titleKey: SalesUnitsKeys.availableQtyColumn,
-          displayCellBuilder: (context, value, _) => AppText.raw('1'),
+          width: SalesUnitsColumnWidths.standard,
+          controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
+          displayCellBuilder: (context, value) => const Text('1'),
         ),
       ],
     );
