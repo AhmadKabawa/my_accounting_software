@@ -415,6 +415,9 @@ abstract final class SalesUnitsSummaryCalculator {
     return result;
   }
 
+  static bool _validAmount(String? value) =>
+      Decimal.tryParse(value?.trim() ?? '') != null;
+
   static List<ProductVariantPricing> _uniqueActiveRows(
     SalesUnitsSummaryRead source,
     Set<int> activeIds,
@@ -424,7 +427,22 @@ abstract final class SalesUnitsSummaryCalculator {
       if (source.priceListLoadFailures.contains(list.id)) continue;
       for (final row in source.pricesByPriceList[list.id] ?? const []) {
         if (row.isActive && activeIds.contains(row.variantId)) {
-          byId.putIfAbsent(row.variantId, () => row);
+          final existing = byId[row.variantId];
+        if (existing == null) {
+          byId[row.variantId] = row;
+        } else {
+          byId[row.variantId] = existing.copyWith(
+            averageCost: _validAmount(existing.averageCost)
+                ? existing.averageCost
+                : row.averageCost,
+            lastPurchaseCost: _validAmount(existing.lastPurchaseCost)
+                ? existing.lastPurchaseCost
+                : row.lastPurchaseCost,
+            profitMargin: _validAmount(existing.profitMargin)
+                ? existing.profitMargin
+                : row.profitMargin,
+          );
+        }
         }
       }
     }
