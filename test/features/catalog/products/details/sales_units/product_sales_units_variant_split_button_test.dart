@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
@@ -88,10 +88,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final button = tester.widget<AppButton>(
+      final button = tester.widget<AppSplitButton>(
         find.ancestor(
           of: find.text(SalesUnitsShellKeys.primaryAdd.en),
-          matching: find.byType(AppButton),
+          matching: find.byType(AppSplitButton),
         ).first,
       );
       expect(button.onPressed, isNull);
