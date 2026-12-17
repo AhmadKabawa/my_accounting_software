@@ -59,11 +59,13 @@ class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceL
       lines.add(AppText(SalesUnitsKeys.summaryLoadFailed, type: AppTextType.bodySmall));
     } else if (row.groups.isEmpty) {
       lines.add(AppText(
-        row.missingCount > 0 || row.noRateCount > 0
+        row.missingCount > 0
             ? SalesUnitsKeys.summaryMissing
-            : widget.activeVariantCount == 0
-                ? SalesUnitsKeys.summaryNoVariants
-                : SalesUnitsKeys.summaryUnavailable,
+            : row.noRateCount > 0
+                ? SalesUnitsKeys.summaryNoRateForList
+                : widget.activeVariantCount == 0
+                    ? SalesUnitsKeys.summaryNoVariants
+                    : SalesUnitsKeys.summaryUnavailable,
         type: AppTextType.bodySmall,
       ));
     } else if (row.groups.length == 1) {
