@@ -75,7 +75,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     expect(find.text('ابحث عن قاعدة موجودة'), findsOneWidget);
-    expect(find.byType(AppEntityPickerField<int>), findsOneWidget);
+    expect(find.byType(AppEntityPicker<int>), findsOneWidget);
     expect(find.text('كل القواعد'), findsNothing);
     expect(find.text('تطبيق على المنتج'), findsOneWidget);
     expect(find.text('تعديل'), findsNothing);
