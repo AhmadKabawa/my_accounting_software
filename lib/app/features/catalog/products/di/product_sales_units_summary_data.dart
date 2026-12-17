@@ -92,7 +92,7 @@ abstract final class ProductSalesUnitsSummaryData {
       activePersistedVariantIds: activeIds,
       activeVariants: activeVariants,
       inactiveVariantsCount: canViewCatalog && variantsAvailable
-          ? variants.rows.where((row) => row.id != null && !row.isActive).length
+          ? variants.rows.where((row) => !row.isActive).length
           : 0,
       barcodeEntries: [
         if (canViewCatalog && barcodesAvailable)
