@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/in_memory_pricing_rules_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
@@ -75,7 +75,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     expect(find.text('ابحث عن قاعدة موجودة'), findsOneWidget);
-    expect(find.byType(CatalogEntityPickerCubitField<int>), findsOneWidget);
+    expect(find.byType(AppEntityPickerField<int>), findsOneWidget);
     expect(find.text('كل القواعد'), findsNothing);
     expect(find.text('تطبيق على المنتج'), findsOneWidget);
     expect(find.text('تعديل'), findsNothing);
