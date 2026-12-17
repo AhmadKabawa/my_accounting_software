@@ -126,6 +126,8 @@ class SalesUnitsSummaryReport {
     required this.averageCostGroups,
     required this.lastPurchaseCostGroups,
     required this.marginGroups,
+    required this.marginPriceListName,
+    required this.marginAvailable,
     required this.marginMinimum,
     required this.marginMaximum,
     required this.marginDistinctValueCount,
@@ -162,6 +164,8 @@ class SalesUnitsSummaryReport {
   final List<SalesUnitsPriceGroup> averageCostGroups;
   final List<SalesUnitsPriceGroup> lastPurchaseCostGroups;
   final List<SalesUnitsDecimalGroup> marginGroups;
+  final String? marginPriceListName;
+  final bool marginAvailable;
   final Decimal? marginMinimum;
   final Decimal? marginMaximum;
   final int marginDistinctValueCount;
@@ -233,13 +237,35 @@ abstract final class SalesUnitsSummaryCalculator {
     final lastPurchaseCostGroups = costRowsAvailable
         ? _moneyGroups(canonicalRows, (row) => row.lastPurchaseCost, source.costCurrencyId!)
         : const <SalesUnitsPriceGroup>[];
-    final marginGroups = costRowsAvailable
-        ? _marginGroups(canonicalRows)
+    final marginPriceList = source.priceLists
+            .where((list) => list.id == source.selectedPriceListId)
+            .firstOrNull ??
+        _orderedPriceLists(source.priceLists).firstOrNull;
+    final marginAvailable = costRowsAvailable &&
+        marginPriceList != null &&
+        !source.priceListLoadFailures.contains(marginPriceList.id);
+    final marginRowsById = <int, ProductVariantPricing>{};
+    if (marginAvailable) {
+      for (final row in source.pricesByPriceList[marginPriceList.id] ?? const []) {
+        if (row.isActive && activeIds.contains(row.variantId)) {
+          marginRowsById.putIfAbsent(row.variantId, () => row);
+        }
+      }
+    }
+    final marginRows = marginRowsById.values.toList(growable: false);
+    final marginGroups = marginAvailable
+        ? _marginGroups(marginRows)
         : const <SalesUnitsDecimalGroup>[];
-    final marginValues = canonicalRows
-        .map((row) => Decimal.tryParse(row.profitMargin ?? ''))
+    final marginValues = marginRows
+        .map((row) => Decimal.tryParse(row.profitMargin?.trim() ?? ''))
         .whereType<Decimal>()
         .toList();
+    final marginMissingCount = marginAvailable
+        ? activeIds.difference(marginRowsById.keys.toSet()).length +
+            _uniqueVariantCount(marginRows.where(
+              (row) => Decimal.tryParse(row.profitMargin?.trim() ?? '') == null,
+            ))
+        : 0;
     final missingCostCount = canViewCosts &&
             source.variantsAvailable &&
             source.pricingAvailable &&
