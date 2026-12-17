@@ -45,6 +45,7 @@ void main() {
     expect(received, SalesUnitsAction.price);
     // The price-list alerts affordance intentionally invokes the default panel.
     scope.salesUnitsPanelOpeners[SalesUnitsTab.price]?.call(null);
+    expect(opened, isTrue);
     expect(received, isNull);
     expect(tester.takeException(), isNull);
   });
@@ -228,7 +229,9 @@ void main() {
     final scope = createScope(controller: controller);
     addTearDown(scope.dispose);
     SalesUnitsAction? received;
+    var opened = false;
     scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity] = (action) {
+      opened = true;
       received = action;
     };
     controller.setSelectedRowKeys({'id:5'});
