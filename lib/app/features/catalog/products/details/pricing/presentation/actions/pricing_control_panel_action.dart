@@ -42,12 +42,12 @@ void openPricingControlPanel({
   SalesUnitsAction? action,
   bool chooseTargetList = false,
 }) {
-  final selectedTargetListId = ValueNotifier<int?>(chooseTargetList ? null : list.id);
-  scope.desktopSidePanel.value = (context) => AppDetailsPanel(
+  scope.desktopSidePanel.value = (context) => _PricingControlPanelHost(
+    initialTargetListId: chooseTargetList ? null : list.id,
+    builder: (context, selectedTargetListId) => AppDetailsPanel(
     titleKey: SalesUnitsKeys.panelTitle,
     closeLabelKey: SalesUnitsKeys.panelClose,
     onClose: () {
-      selectedTargetListId.dispose();
       scope.desktopSidePanel.value = null;
       if (ModalRoute.of(context) is PopupRoute) Navigator.of(context).pop();
     },
@@ -246,6 +246,38 @@ void openPricingControlPanel({
         ),
       ],
     ),
+    ),
   );
 }
+
+class _PricingControlPanelHost extends StatefulWidget {
+  const _PricingControlPanelHost({
+    required this.initialTargetListId,
+    required this.builder,
+  });
+
+  final int? initialTargetListId;
+  final Widget Function(BuildContext context, ValueNotifier<int?> selectedId)
+      builder;
+
+  @override
+  State<_PricingControlPanelHost> createState() =>
+      _PricingControlPanelHostState();
+}
+
+class _PricingControlPanelHostState extends State<_PricingControlPanelHost> {
+  late final ValueNotifier<int?> _selectedTargetListId =
+      ValueNotifier(widget.initialTargetListId);
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, _selectedTargetListId);
+
+  @override
+  void dispose() {
+    _selectedTargetListId.dispose();
+    super.dispose();
+  }
+}
+
 
