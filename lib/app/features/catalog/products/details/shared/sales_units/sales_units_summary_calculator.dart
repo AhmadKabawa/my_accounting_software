@@ -268,7 +268,15 @@ abstract final class SalesUnitsSummaryCalculator {
     final inactiveCount = canViewCatalog && source.variantsAvailable
         ? source.inactiveVariantsCount
         : null;
-    final quantitySummaries = canViewCatalog && source.quantitiesAvailable
+    final hasUnknownQuantityUnit = activeVariants.any(
+      (variant) => variant.id != null &&
+          activeIds.contains(variant.id) &&
+          variant.unitId == null,
+    );
+    final quantitiesAvailable = canViewCatalog &&
+        source.quantitiesAvailable &&
+        !hasUnknownQuantityUnit;
+    final quantitySummaries = quantitiesAvailable
         ? _summarizeQuantities(source, activeVariants, activeIds)
         : const <SalesUnitsQuantitySummary>[];
 
@@ -335,7 +343,7 @@ abstract final class SalesUnitsSummaryCalculator {
       noRateCount: noRateCount,
       inactiveCount: inactiveCount,
       quantitySummaries: quantitySummaries,
-      quantitiesAvailable: canViewCatalog && source.quantitiesAvailable,
+      quantitiesAvailable: quantitiesAvailable,
       rules: rules,
       priceAlertCount: canViewPricing && source.alertsAvailable
           ? source.priceAlerts
