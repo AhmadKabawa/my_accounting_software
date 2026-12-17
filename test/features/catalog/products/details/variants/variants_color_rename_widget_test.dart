@@ -43,13 +43,15 @@ void main() {
       buildTestApp(
         locale: const Locale('ar'),
         home: Scaffold(
-          body: BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
-            bloc: fixture.cubit,
-            builder: (context, state) => VariantRowCard(
-              row: state.rows.first,
-              state: state,
-              cubit: fixture.cubit,
-              readOnly: readOnly,
+          body: SingleChildScrollView(
+            child: BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
+              bloc: fixture.cubit,
+              builder: (context, state) => VariantRowCard(
+                row: state.rows.first,
+                state: state,
+                cubit: fixture.cubit,
+                readOnly: readOnly,
+              ),
             ),
           ),
         ),
