@@ -3,6 +3,8 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
@@ -115,7 +117,14 @@ class _ProductSalesUnitsBodyLayoutState
     final showPreview =
         widget.scope.salesUnitsPreviewOpen.value &&
         widget.scope.desktopSidePanel.value == null;
-    if (editor == null && !showPreview) return const SizedBox.shrink();
+    final viewController = widget.scope.salesUnitsViewController;
+    final showSelectionBar = !isDesktop &&
+        viewController != null &&
+        viewController.state.activeTab != SalesUnitsTab.summary &&
+        viewController.state.selectedRowKeys.isNotEmpty;
+    if (editor == null && !showPreview && !showSelectionBar) {
+      return const SizedBox.shrink();
+    }
 
     final surface = Material(
       color: Theme.of(context).colorScheme.surface,
@@ -146,23 +155,54 @@ class _ProductSalesUnitsBodyLayoutState
       ),
     );
 
-    return isDesktop
-        ? PositionedDirectional(
-            top: 0,
-            bottom: 0,
+    return Stack(
+      children: [
+        if (editor != null || showPreview)
+          isDesktop
+              ? PositionedDirectional(
+                  top: 0,
+                  bottom: 0,
+                  end: 0,
+                  width: context.ui.size.width(
+                    AppComponentSize.detailsPanelWidth,
+                    mode: ResponsiveMode.adaptiveOnly,
+                  ),
+                  child: surface,
+                )
+              : Positioned.fill(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: FractionallySizedBox(
+                      heightFactor: 0.75,
+                      child: surface,
+                    ),
+                  ),
+                ),
+        if (showSelectionBar)
+          PositionedDirectional(
+            start: 0,
             end: 0,
-            width: context.ui.size.width(
-              AppComponentSize.detailsPanelWidth,
-              mode: ResponsiveMode.adaptiveOnly,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Material(
+                color: Theme.of(context).colorScheme.surface,
+                elevation: 8,
+                child: Padding(
+                  padding: EdgeInsets.all(context.ui.spacing.md),
+                  child: SalesUnitsSelectionBar(
+                    controller: viewController,
+                    onOpen: (action) {
+                      final tab = viewController.state.activeTab;
+                      widget.scope.salesUnitsPanelOpeners[tab]?.call(action);
+                    },
+                  ),
+                ),
+              ),
             ),
-            child: surface,
-          )
-        : Positioned.fill(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: FractionallySizedBox(heightFactor: 0.75, child: surface),
-            ),
-          );
+          ),
+      ],
+    );
   }
 
   @override
