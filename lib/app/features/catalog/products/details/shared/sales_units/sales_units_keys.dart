@@ -233,7 +233,7 @@ enum SalesUnitsKeys implements AppKey {
   summaryNoWinningRule(ar: 'لا توجد قاعدة فائزة', en: 'No winning rule'),
   summaryAppliedTo(ar: 'تنطبق على {count} متغير', en: 'Applies to {count} variants'),
   summaryBarcodeTitle(ar: 'الباركود', en: 'Barcodes'),
-  summaryPrimaryBarcodeCount(ar: '{withBarcode} من {total} لها باركود أساسي', en: '{withBarcode} of {total} have a primary barcode'),
+  summaryPrimaryBarcodeCount(ar: '{withBarcode} من {total} متغير محفوظ لها باركود أساسي', en: '{withBarcode} of {total} saved variants have a primary barcode'),
   summaryAll(ar: 'الكل', en: 'All'),
   summaryExcept(ar: 'ما عدا', en: 'except'),
   summaryDifferentValues(ar: '{count} قيم مختلفة', en: '{count} distinct values'),
