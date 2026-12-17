@@ -21,6 +21,7 @@ class ProductSalesUnitsSummaryActions {
   void openMissingPrice(PriceListSummaryRow row) => _open(
     SalesUnitsTab.price,
     (controller) {
+      controller.clearFilters();
       controller.setPriceListFilter(row.priceList.id);
       controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
     },
@@ -29,6 +30,7 @@ class ProductSalesUnitsSummaryActions {
   void openNoRateForList(PriceListSummaryRow row) => _open(
     SalesUnitsTab.price,
     (controller) {
+      controller.clearFilters();
       controller.setPriceListFilter(row.priceList.id);
       controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.noRate);
     },
@@ -37,6 +39,7 @@ class ProductSalesUnitsSummaryActions {
   void openBelowCostForList(PriceListSummaryRow row) => _open(
     SalesUnitsTab.price,
     (controller) {
+      controller.clearFilters();
       controller.setPriceListFilter(row.priceList.id);
       controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.belowCost);
     },
