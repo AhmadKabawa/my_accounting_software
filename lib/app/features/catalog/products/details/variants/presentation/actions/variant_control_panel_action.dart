@@ -35,12 +35,16 @@ void openVariantsControlPanel({
             : SalesUnitsKeys.panelTitle,
         closeLabelKey: SalesUnitsKeys.panelClose,
         onClose: () {
-          if (cubit.isDirty && !confirmClose) {
-            setPanelState(() => confirmClose = true);
-          } else if (confirmClose) {
-            setPanelState(() => confirmClose = false);
-          } else {
-            closePanel();
+          switch (salesUnitsPanelCloseIntent(
+            hasUnsavedChanges: cubit.isDirty,
+            confirmationVisible: confirmClose,
+          )) {
+            case SalesUnitsPanelCloseIntent.confirm:
+              setPanelState(() => confirmClose = true);
+            case SalesUnitsPanelCloseIntent.cancelConfirmation:
+              setPanelState(() => confirmClose = false);
+            case SalesUnitsPanelCloseIntent.close:
+              closePanel();
           }
         },
         child: confirmClose
