@@ -95,6 +95,7 @@ void main() {
     expect(find.text('Cotton shirt'), findsOneWidget);
     expect(find.textContaining('5.00'), findsOneWidget);
     expect(find.text('Retail USD'), findsOneWidget);
+    expect(find.text(SalesUnitsKeys.summaryCostCurrencyUnavailable.en), findsOneWidget);
     expect(find.byType(AppCard), findsNWidgets(7));
     expect(tester.takeException(), isNull);
 
@@ -104,6 +105,36 @@ void main() {
     await tester.tap(openButtons.last);
     expect(openedPriceList, isTrue);
     expect(tester.takeException(), isNull);
+
+    final withoutCostAccess = SalesUnitsSummaryCalculator.compute(
+      source: source,
+      canViewCatalog: true,
+      canViewCosts: false,
+      canViewPricing: true,
+    );
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: SalesUnitsSummaryContent(
+            report: withoutCostAccess,
+            canViewPricing: true,
+            canViewCosts: false,
+            pricingAvailable: true,
+            onOpenPriceAlerts: (_) {},
+            onOpenMissingPrice: (_) {},
+            onOpenNoRate: (_) {},
+            onOpenBelowCost: (_) {},
+            onOpenMissingBarcode: () {},
+            onOpenMissingCost: () {},
+            onOpenInactive: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text(SalesUnitsKeys.summaryCostTitle.en), findsNothing);
+    expect(find.text(SalesUnitsKeys.summaryMissingCost.en), findsNothing);
+    expect(find.text(SalesUnitsKeys.summaryBelowCost.en), findsNothing);
 
     for (final size in const [
       Size(360, 800),
