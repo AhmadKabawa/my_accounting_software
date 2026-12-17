@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 
 import 'sales_units_actions.dart';
@@ -160,19 +160,21 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
           ),
           if (widget.header != null) widget.header!,
           const AppText(SalesUnitsKeys.panelTask),
-          AppChipSelect<SalesUnitsAction>(
-            multiple: false,
-            options: [
-              for (final task in widget.tasks)
-                AppChipOption(
-                  value: task.action,
-                  label: task.labelKey.tr(context: context),
+          AppDropdownMenu(
+            anchorBuilder: (menuContext, toggle, open) => AppButton.raw(
+              task.labelKey.tr(context: menuContext),
+              variant: AppButtonVariant.outlined,
+              size: AppButtonSize.small,
+              onPressed: toggle,
+            ),
+            children: [
+              for (final option in widget.tasks)
+                AppDropdownItem(
+                  label: option.labelKey,
+                  selected: option.action == _action,
+                  onPressed: () => setState(() => _action = option.action),
                 ),
             ],
-            selected: {_action},
-            onChanged: (next) {
-              if (next.isNotEmpty) setState(() => _action = next.first);
-            },
           ),
           AppText.raw(
             '${SalesUnitsKeys.panelImpact.tr(context: context)}: ${plan.targets.length}',
