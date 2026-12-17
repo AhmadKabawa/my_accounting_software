@@ -21,8 +21,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
-import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_variant_panel.dart';
 
 class ProductSalesUnitsToolbar extends StatefulWidget {
   const ProductSalesUnitsToolbar({super.key, required this.scope});
@@ -55,24 +53,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
         widget.scope.productId == null) {
       return;
     }
-    final variants = ensureVariantsSection(context, widget.scope);
-    _variants = variants;
-    if (widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] == null) {
-      final scope = widget.scope;
-      scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] = (_) {
-        scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
-        scope.desktopSidePanel.value = (panelContext) => Padding(
-          padding: EdgeInsets.all(panelContext.ui.spacing.md),
-          child: SalesUnitsVariantControlPanel(
-            scope: scope,
-            variants: variants,
-          ),
-        );
-      };
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) scope.salesUnitsPrimaryActionsRevision.value++;
-      });
-    }
+    _variants = ensureVariantsSection(context, widget.scope);
   }
 
   @override
