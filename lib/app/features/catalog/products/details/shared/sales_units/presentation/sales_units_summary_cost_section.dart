@@ -31,6 +31,13 @@ class _SalesUnitsSummaryCostsSectionState
   @override
   Widget build(BuildContext context) {
     final report = widget.report;
+    if (report.activeVariantCount == 0) {
+      return _section(
+        context,
+        SalesUnitsKeys.summaryCostTitle,
+        AppText(SalesUnitsKeys.summaryNoVariants),
+      );
+    }
     if (!report.costsAvailable) {
       return _section(
         context,
