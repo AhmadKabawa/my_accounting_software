@@ -235,13 +235,10 @@ class _SalesUnitsSelectionBarState extends State<SalesUnitsSelectionBar> {
     _previousCount = count;
     if (mounted) setState(() {});
     if (shouldOpenDesktop && mounted && context.ui.screen.isDesktop) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted &&
-            widget.controller.state.selectedRowKeys.isNotEmpty &&
-            context.ui.screen.isDesktop) {
-          widget.onOpen(null);
-        }
-      });
+      // The selection notification is already delivered after the controller
+      // state has changed. Open synchronously so the desktop side-panel host
+      // cannot miss the first-selection transition between frames.
+      widget.onOpen(null);
     }
   }
 
