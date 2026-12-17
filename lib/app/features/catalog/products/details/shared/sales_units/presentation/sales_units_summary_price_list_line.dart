@@ -68,11 +68,15 @@ class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceL
                     : SalesUnitsKeys.summaryUnavailable,
         type: AppTextType.bodySmall,
       ));
-    } else if (row.groups.length == 1) {
+    } else if (row.groups.length == 1 &&
+        row.missingCount == 0 &&
+        row.noRateCount == 0) {
       lines.add(AppText.raw(
         '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${widget.formatMoney(row.groups.first.money, row.priceList)}',
         type: AppTextType.bodyMedium,
       ));
+    } else if (row.groups.length == 1) {
+      lines.add(_groupLine(context, row.groups.first));
     } else if (row.kind == PriceListUniformityKind.unifiedExcept) {
       lines.add(AppText.raw(
         '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${widget.formatMoney(row.groups.first.money, row.priceList)} · ${SalesUnitsKeys.summaryExcept.tr(context: context)}',
