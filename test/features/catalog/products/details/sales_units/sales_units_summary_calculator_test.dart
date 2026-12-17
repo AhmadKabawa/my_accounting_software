@@ -282,6 +282,22 @@ void main() {
       expect(report.priceAlertCount, 1);
     });
 
+    test('hides cost and margin values when base currency metadata is unavailable', () {
+      final report = _calculate(
+        ids: const {1},
+        lists: [_list(1)],
+        rows: {
+          1: [_row(1, price: '5', averageCost: '3', lastCost: '2', margin: '20')],
+        },
+      );
+
+      expect(report.costsAvailable, isFalse);
+      expect(report.averageCostGroups, isEmpty);
+      expect(report.lastPurchaseCostGroups, isEmpty);
+      expect(report.marginMinimum, isNull);
+      expect(report.marginMaximum, isNull);
+    });
+
     test('does not expose cost issue counts without costs.view', () {
       final report = _calculate(
         ids: const {1},
