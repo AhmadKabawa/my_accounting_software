@@ -15,6 +15,7 @@ abstract final class SalesUnitsPersistedFilterSort {
     required List<SalesUnitsBarcodeRead> barcodeEntries,
     required SalesUnitsQuery query,
     required bool canViewCosts,
+    Set<int> priceAlertVariantIds = const {},
   }) {
     final variantById = {
       for (final row in variantsState.rows)
@@ -66,6 +67,7 @@ abstract final class SalesUnitsPersistedFilterSort {
             row,
             query: query,
             canViewCosts: canViewCosts,
+            priceAlertVariantIds: priceAlertVariantIds,
           )) {
         continue;
       }
