@@ -205,7 +205,7 @@ void main() {
       final summary = report.priceListRows.single;
       expect(summary.groups, isEmpty);
       expect(summary.missingCount, 0);
-      expect(summary.kind, PriceListUniformityKind.missing);
+      expect(summary.kind, PriceListUniformityKind.unified);
     });
 
     test('marks a failed list unavailable instead of treating it as zero', () {
