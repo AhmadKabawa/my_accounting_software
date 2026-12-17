@@ -8,7 +8,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 
 class ProductPricingHeader extends StatelessWidget {
   const ProductPricingHeader({
