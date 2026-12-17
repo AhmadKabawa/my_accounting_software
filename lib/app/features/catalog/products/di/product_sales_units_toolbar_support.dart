@@ -89,6 +89,7 @@ static List<FilterBarFilter> activeFilters(
           SalesUnitsPriceIssueFilter.belowCost => SalesUnitsKeys.filterBelowCost,
           SalesUnitsPriceIssueFilter.missingCost => SalesUnitsKeys.filterMissingCost,
           SalesUnitsPriceIssueFilter.noRate => SalesUnitsKeys.filterNoRate,
+          SalesUnitsPriceIssueFilter.priceAlerts => SalesUnitsKeys.filterPriceAlerts,
         };
         filters.add(FilterBarFilter(
           id: 'priceIssue',

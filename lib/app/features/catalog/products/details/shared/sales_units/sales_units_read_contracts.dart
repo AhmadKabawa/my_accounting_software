@@ -11,6 +11,9 @@ class SalesUnitsVariantRead {
     this.productColorId,
     this.productColorTempId,
     this.sizeId,
+    this.unitId,
+    this.colorName,
+    this.sizeName,
     this.variantName = '',
     required this.sku,
     this.isActive = true,
@@ -21,6 +24,9 @@ class SalesUnitsVariantRead {
   final int? productColorId;
   final String? productColorTempId;
   final int? sizeId;
+  final int? unitId;
+  final String? colorName;
+  final String? sizeName;
   final String variantName;
   final String sku;
   final bool isActive;
@@ -30,13 +36,7 @@ class SalesUnitsVariantRead {
 }
 
 class SalesUnitsColorRead {
-  const SalesUnitsColorRead({
-    required this.key,
-    required this.name,
-    this.id,
-    this.tempId,
-  });
-
+  const SalesUnitsColorRead({required this.key, required this.name, this.id, this.tempId});
   final String key;
   final String name;
   final int? id;
@@ -44,15 +44,18 @@ class SalesUnitsColorRead {
 }
 
 class SalesUnitsSizeRead {
-  const SalesUnitsSizeRead({
-    required this.id,
-    required this.name,
-    this.sortOrder = 0,
-  });
-
+  const SalesUnitsSizeRead({required this.id, required this.name, this.sortOrder = 0});
   final int id;
   final String name;
   final int sortOrder;
+}
+
+class SalesUnitsUnitRead {
+  const SalesUnitsUnitRead({required this.id, required this.name, this.symbol = ''});
+  final int id;
+  final String name;
+  final String symbol;
+  String get label => symbol.trim().isEmpty ? name : '$name ($symbol)';
 }
 
 class SalesUnitsVariantsRead {
@@ -60,11 +63,12 @@ class SalesUnitsVariantsRead {
     this.rows = const [],
     this.colors = const [],
     this.sizes = const [],
+    this.units = const [],
   });
-
   final List<SalesUnitsVariantRead> rows;
   final List<SalesUnitsColorRead> colors;
   final List<SalesUnitsSizeRead> sizes;
+  final List<SalesUnitsUnitRead> units;
 }
 
 class SalesUnitsBarcodeRead {
@@ -76,7 +80,6 @@ class SalesUnitsBarcodeRead {
     required this.isPrimary,
     required this.isActive,
   });
-
   final int variantId;
   final String barcode;
   final String barcodeType;
@@ -92,7 +95,6 @@ class SalesUnitsPricingRead {
     this.pricesByPriceList = const {},
     this.priceListLoadFailures = const {},
   });
-
   final ProductPricingPriceList? selectedPriceList;
   final List<ProductVariantPricing> variants;
   final Map<int, List<ProductVariantPricing>> pricesByPriceList;
@@ -103,26 +105,52 @@ class SalesUnitsPricingRead {
 /// data, not ProductPricingCubit or VariantsSectionCubit state.
 class SalesUnitsSummaryRead {
   const SalesUnitsSummaryRead({
+    this.productName,
     this.priceLists = const [],
+    this.currenciesById = const {},
     this.pricesByPriceList = const {},
     this.priceListLoadFailures = const {},
     this.activePersistedVariantIds = const {},
+    this.activeVariants = const [],
     this.inactiveVariantsCount = 0,
     this.barcodeEntries = const [],
-    this.activePricingRows = const [],
+    this.rulePrices = const [],
+    this.applicableRules = const [],
+    this.priceAlerts = const [],
+    this.units = const [],
+    this.selectedPriceListId,
+    this.costCurrencyId,
     this.variantsAvailable = true,
+    this.variantDetailsAvailable = true,
     this.barcodesAvailable = true,
     this.pricingAvailable = true,
+    this.rulesAvailable = true,
+    this.alertsAvailable = true,
+    this.quantitiesAvailable = true,
   });
 
+  final String? productName;
   final List<ProductPricingPriceList> priceLists;
+  final Map<int, ProductPricingCurrency> currenciesById;
   final Map<int, List<ProductVariantPricing>> pricesByPriceList;
   final Set<int> priceListLoadFailures;
   final Set<int> activePersistedVariantIds;
+  final List<SalesUnitsVariantRead> activeVariants;
   final int inactiveVariantsCount;
   final List<SalesUnitsBarcodeRead> barcodeEntries;
-  final List<ProductVariantPricing> activePricingRows;
+  /// Rule prices, applicable rules and alerts belong to selectedPriceListId only.
+  final List<ProductRulePricing> rulePrices;
+  final List<ProductApplicableRule> applicableRules;
+  final List<ProductPriceAlert> priceAlerts;
+  final List<SalesUnitsUnitRead> units;
+  final int? selectedPriceListId;
+  /// Currency of average/last purchase costs returned by the pricing RPC.
+  final int? costCurrencyId;
   final bool variantsAvailable;
+  final bool variantDetailsAvailable;
   final bool barcodesAvailable;
   final bool pricingAvailable;
+  final bool rulesAvailable;
+  final bool alertsAvailable;
+  final bool quantitiesAvailable;
 }

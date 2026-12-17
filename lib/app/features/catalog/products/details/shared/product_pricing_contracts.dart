@@ -91,6 +91,7 @@ class ProductVariantPricing {
 
   ProductVariantPricing copyWith({String? sku, String? effectivePrice, int? effectiveCurrencyId,
     String? priceSource, String? manualPrice, int? manualPriceId, String? originalAmount,
+    String? averageCost, String? lastPurchaseCost, String? profitMargin,
     int? originalCurrencyId, String? entrySource, bool? fixedNonBase}) => ProductVariantPricing(
     variantId: variantId, sku: sku ?? this.sku, colorName: colorName, sizeName: sizeName,
     isActive: isActive, quantityOnHand: quantityOnHand,
@@ -102,7 +103,9 @@ class ProductVariantPricing {
     manualPrice: manualPrice ?? this.manualPrice,
     manualPriceId: manualPriceId ?? this.manualPriceId,
     winningRuleId: winningRuleId, winningRuleName: winningRuleName,
-    lastPurchaseCost: lastPurchaseCost, averageCost: averageCost, profitMargin: profitMargin,
+    lastPurchaseCost: lastPurchaseCost ?? this.lastPurchaseCost,
+    averageCost: averageCost ?? this.averageCost,
+    profitMargin: profitMargin ?? this.profitMargin,
     originalAmount: originalAmount ?? this.originalAmount, originalCurrencyId: originalCurrencyId ?? this.originalCurrencyId,
     entrySource: entrySource ?? this.entrySource, fixedNonBase: fixedNonBase ?? this.fixedNonBase,
   );

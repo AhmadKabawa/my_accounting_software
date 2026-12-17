@@ -205,6 +205,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
       clearFailure: true,
       clearSuccess: true,
       clearRuleOutcome: true,
+      priceListLoadFailures: const {},
     ));
     unawaited(_loadProductName(nameGeneration));
     final lists = await _productPricing.getActivePriceLists();

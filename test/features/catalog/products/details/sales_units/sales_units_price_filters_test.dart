@@ -37,6 +37,21 @@ void main() {
     expect(result.map((row) => row.variantId), [1]);
   });
 
+  test('price-alert filter uses only IDs supplied for the selected list', () {
+    final result = SalesUnitsPriceFilters.applyRows(
+      [
+        row(id: 1, color: 'Red', size: 'S'),
+        row(id: 2, color: 'Blue', size: 'M'),
+      ],
+      query: const SalesUnitsQuery(
+        priceIssue: SalesUnitsPriceIssueFilter.priceAlerts,
+      ),
+      canViewCosts: false,
+      priceAlertVariantIds: const {2},
+    );
+    expect(result.map((row) => row.variantId), [2]);
+  });
+
   test('an unresolved lookup key does not silently disable the filter', () {
     final result = SalesUnitsPriceFilters.applyRows(
       [row(id: 1, color: 'Red', size: 'S')],

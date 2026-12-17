@@ -31,6 +31,7 @@ abstract final class SalesUnitsFilterSort {
     required List<SalesUnitsBarcodeRead> barcodeEntries,
     required SalesUnitsQuery query,
     required bool canViewCosts,
+    Set<int> priceAlertVariantIds = const {},
   }) => SalesUnitsPersistedFilterSort.filterAndSortPersistedRows(
     tab: tab,
     persistedVariants: persistedVariants,
@@ -39,6 +40,7 @@ abstract final class SalesUnitsFilterSort {
     barcodeEntries: barcodeEntries,
     query: query,
     canViewCosts: canViewCosts,
+    priceAlertVariantIds: priceAlertVariantIds,
   );
 
   static int hiddenSelectedCount({

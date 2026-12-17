@@ -5,11 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_content.dart';
@@ -52,7 +52,7 @@ class _ProductSalesUnitsSummaryBlockState
     final productId = widget.scope.productId;
     if (productId == null) return;
     if (_canViewPricing) {
-      _pricing = sl<ProductPricingCubit>(param1: productId)..load();
+      _pricing = ProductPricingCubitProvider.obtain(widget.scope);
     }
     if (_canViewCatalog) {
       final manager = widget.scope.barcodeManager;
@@ -61,7 +61,6 @@ class _ProductSalesUnitsSummaryBlockState
     }
     _events = widget.scope.events?.stream.listen((event) {
       if (event is! SaveCompleted) return;
-      _pricing?.load();
       _variants?.load();
       _barcodes?.load();
     });
@@ -93,7 +92,6 @@ class _ProductSalesUnitsSummaryBlockState
   @override
   void dispose() {
     _events?.cancel();
-    _pricing?.close();
     super.dispose();
   }
 
@@ -182,11 +180,10 @@ class _ProductSalesUnitsSummaryBlockState
         (_canViewPricing && pricing.loading && pricing.priceLists.isEmpty)) {
       return const AppSkeleton.tableRow(columns: 2);
     }
-    return _summary(context, variants, pricing, barcodes);
+    return _summary(variants, pricing, barcodes);
   }
 
   Widget _summary(
-    BuildContext context,
     VariantsSectionState variants,
     ProductPricingState pricing,
     ProductBarcodesSection? barcodes,
@@ -200,30 +197,18 @@ class _ProductSalesUnitsSummaryBlockState
       canViewPricing: _canViewPricing,
     );
     final actions = ProductSalesUnitsSummaryActions(widget.scope);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_canViewCatalog && variants.failure != null) ...[
-          InlineBanner(
-            messageKey: variants.failure!.messageKey,
-            variant: InlineBannerVariant.error,
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-        ],
-        SalesUnitsSummaryContent(
+    return SalesUnitsSummaryContent(
           report: snapshot.report,
           canViewPricing: _canViewPricing,
+          canViewCosts: _canViewCosts,
           pricingAvailable: snapshot.pricingAvailable,
-          hasUnavailableSources: snapshot.hasUnavailableSources,
-          onOpenPriceList: actions.openPriceList,
+          onOpenPriceAlerts: actions.openPriceAlerts,
+          onOpenMissingPrice: actions.openMissingPrice,
+          onOpenNoRate: actions.openNoRateForList,
+          onOpenBelowCost: actions.openBelowCostForList,
           onOpenMissingBarcode: actions.openMissingBarcode,
           onOpenMissingCost: actions.openMissingCost,
-          onOpenBelowCost: actions.openBelowCost,
-          onOpenNoRate: actions.openNoRate,
           onOpenInactive: actions.openInactive,
-        ),
-      ],
-    );
-
-}
+        );
+  }
 }

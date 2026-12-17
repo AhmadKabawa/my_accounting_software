@@ -29,7 +29,9 @@ abstract final class ProductPricingCubitProvider {
     final events = scope.events;
     if (events != null) {
       owner.subscription = events.stream.listen(
-        (_) {},
+        (event) {
+          if (event is SaveCompleted) unawaited(cubit.load());
+        },
         onDone: () => _release(scope, owner),
       );
     } else {

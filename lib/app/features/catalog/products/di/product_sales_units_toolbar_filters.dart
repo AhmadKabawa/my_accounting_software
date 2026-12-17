@@ -146,6 +146,7 @@ abstract final class ProductSalesUnitsToolbarFilters {
                 SalesUnitsPriceIssueFilter.missingCost,
               ],
               SalesUnitsPriceIssueFilter.noRate,
+              SalesUnitsPriceIssueFilter.priceAlerts,
             ],
             label: (context, option) => tr(context, switch (option) {
               SalesUnitsPriceIssueFilter.all ||
@@ -156,6 +157,7 @@ abstract final class ProductSalesUnitsToolbarFilters {
               SalesUnitsPriceIssueFilter.missingCost =>
                 SalesUnitsKeys.filterMissingCost,
               SalesUnitsPriceIssueFilter.noRate => SalesUnitsKeys.filterNoRate,
+              SalesUnitsPriceIssueFilter.priceAlerts => SalesUnitsKeys.filterPriceAlerts,
             }),
             value: (query) => query.priceIssue == SalesUnitsPriceIssueFilter.all
                 ? null
