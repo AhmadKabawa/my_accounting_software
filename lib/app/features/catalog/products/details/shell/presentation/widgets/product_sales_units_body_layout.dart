@@ -196,7 +196,7 @@ class _ProductSalesUnitsBodyLayoutState
                 top: false,
                 child: Material(
                   color: Theme.of(context).colorScheme.surface,
-                  elevation: 8,
+                  elevation: context.ui.shadow.md,
                   child: Padding(
                     padding: EdgeInsets.all(context.ui.spacing.md),
                     child: SalesUnitsSelectionBar(
