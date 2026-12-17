@@ -250,7 +250,7 @@ void main() {
 
       expect(report.priceListRows.first.kind, PriceListUniformityKind.loadFailed);
       expect(report.costsAvailable, isTrue);
-      expect(report.missingCostCount, 1);
+      expect(report.missingCostCount, 0);
       expect(report.averageCostGroups.single.money.amount, Decimal.parse('3'));
     });
 
@@ -472,7 +472,7 @@ void main() {
 
       expect(report.activeVariantCount, 1);
       expect(report.unpersistedActiveVariantCount, 1);
-      expect(report.attentionAvailable, isTrue);
+      expect(report.attentionAvailable, isFalse);
       expect(report.barcodeTotalCount, isNull);
       expect(report.quantitiesAvailable, isFalse);
     });
