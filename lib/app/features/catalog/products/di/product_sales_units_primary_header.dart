@@ -25,10 +25,36 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 /// The section header is outside AppTabs; tab navigation therefore never
 /// pushes the primary action or preview control below the tab strip.
-class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
+class ProductSalesUnitsPrimaryHeader extends StatefulWidget {
   const ProductSalesUnitsPrimaryHeader({super.key, required this.scope});
 
   final ProductDetailsScope scope;
+
+  @override
+  State<ProductSalesUnitsPrimaryHeader> createState() =>
+      _ProductSalesUnitsPrimaryHeaderState();
+}
+
+class _ProductSalesUnitsPrimaryHeaderState
+    extends State<ProductSalesUnitsPrimaryHeader> {
+  ProductDetailsScope get scope => widget.scope;
+  void Function(SalesUnitsAction? action)? _quantityLabelsOpener;
+
+  @override
+  void didUpdateWidget(covariant ProductSalesUnitsPrimaryHeader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.scope, widget.scope)) {
+      final opener = _quantityLabelsOpener;
+      if (opener != null &&
+          identical(
+            oldWidget.scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity],
+            opener,
+          )) {
+        oldWidget.scope.salesUnitsPanelOpeners.remove(SalesUnitsTab.quantity);
+      }
+      _quantityLabelsOpener = null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +101,7 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
       );
     }
 
+    _quantityLabelsOpener = openLabels;
     scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity] = openLabels;
     final registered = openLabels;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -205,5 +232,18 @@ class ProductSalesUnitsPrimaryHeader extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    final opener = _quantityLabelsOpener;
+    if (opener != null &&
+        identical(
+          scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity],
+          opener,
+        )) {
+      scope.salesUnitsPanelOpeners.remove(SalesUnitsTab.quantity);
+    }
+    super.dispose();
   }
 }
