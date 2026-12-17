@@ -73,6 +73,14 @@ class SalesUnitsTable<T> extends StatelessWidget {
       ];
 
 
+  void _toggleRowSelection(T row) {
+    final key = rowKeyFor(row).value;
+    final next = Set<Object>.from(controller.selectedRowKeys);
+    if (!next.add(key)) next.remove(key);
+    controller.updateSelection(next);
+    onSelectionChanged?.call(next);
+  }
+
   void _enterSelectionWithRow(T row) {
     if (controller.viewController.state.selectionMode) {
       _toggleRowSelection(row);
