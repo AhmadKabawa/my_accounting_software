@@ -35,8 +35,8 @@ abstract final class ProductSalesUnitsSummaryData {
     final barcodesAvailable =
         !canViewCatalog || (barcodes != null && !barcodes.failed);
     final pricingAvailable = !canViewPricing ||
-        (pricing.failure == null && pricing.priceLists.isEmpty) ||
-        pricing.priceLists.isNotEmpty;
+        pricing.failure == null ||
+        pricing.priceListLoadFailures.isNotEmpty;
 
     final colorNames = {
       for (final color in variants.colors) color.key: color.name,
