@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
@@ -18,6 +19,52 @@ void main() {
         registry: ProductDraftRegistry(),
         salesUnitsViewController: controller,
       );
+
+  testWidgets('primary header sends the price action to the tab opener', (tester) async {
+    setScreenSize(tester, const Size(800, 900));
+    final controller = SalesUnitsViewController(initialTab: SalesUnitsTab.price);
+    final scope = createScope(controller: controller);
+    addTearDown(scope.dispose);
+    SalesUnitsAction? received;
+    scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
+      received = action;
+    };
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: ProductSalesUnitsBodyLayout(
+            tabs: const Text('price content'),
+            scope: scope,
+            previewColumnBuilder: ({required isDesktop}) => const Text('preview'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Pricing'));
+    expect(received, SalesUnitsAction.price);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('price tab header indicates immediate saving', (tester) async {
+    setScreenSize(tester, const Size(800, 900));
+    final controller = SalesUnitsViewController(initialTab: SalesUnitsTab.price);
+    final scope = createScope(controller: controller);
+    addTearDown(scope.dispose);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: ProductSalesUnitsBodyLayout(
+            tabs: const Text('price content'),
+            scope: scope,
+            previewColumnBuilder: ({required isDesktop}) => const Text('preview'),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Sales units'), findsOneWidget);
+    expect(find.text('Saved immediately'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('desktop keeps the preview closed until asked', (tester) async {
     setScreenSize(tester, const Size(1366, 900));
@@ -38,6 +85,12 @@ void main() {
     );
 
     expect(find.text('variants content'), findsOneWidget);
+    expect(find.text('Sales units'), findsOneWidget);
+    expect(find.text('Draft'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Sales units')).dy,
+      lessThan(tester.getTopLeft(find.text('variants content')).dy),
+    );
     expect(find.text('default preview'), findsNothing);
     final before = tester.getRect(find.text('variants content'));
 
@@ -122,7 +175,7 @@ void main() {
         ..setSearch('navy')
         ..setColorFilter('id:7')
         ..setStatusFilter(SalesUnitsStatusFilter.active)
-        ..setPriceListFilter(2)
+        ..setPriceListFilter({2})
         ..setBarcodePresenceFilter(SalesUnitsBarcodePresenceFilter.missingOnly)
         ..setQuantityFilter(SalesUnitsQuantityFilter.outOfStock)
         ..toggleSelectionMode()
@@ -139,7 +192,7 @@ void main() {
       for (var index = 0; index < tabs.length; index++) {
         tableController.restoreVerticalOffsetFor(
           tabs[index],
-          (index + 1) * 24.0,
+          24.0,
         );
       }
 
@@ -173,7 +226,7 @@ void main() {
         expect(state.query.search, 'navy');
         expect(state.query.colorKey, 'id:7');
         expect(state.query.status, SalesUnitsStatusFilter.active);
-        expect(state.query.priceListId, 2);
+        expect(state.query.priceListIds, {2});
         expect(
           state.query.barcodePresence,
           SalesUnitsBarcodePresenceFilter.missingOnly,
@@ -184,7 +237,7 @@ void main() {
         expect(state.showFilters, isTrue);
         expect(
           tableController.verticalOffsetFor(tabs[index]),
-          (index + 1) * 24.0,
+          24.0,
         );
         expect(find.text('shared bulk panel'), findsOneWidget);
         expect(find.text('tab ${tabs[index].name}'), findsOneWidget);

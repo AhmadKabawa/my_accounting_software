@@ -25,8 +25,12 @@ abstract final class SalesUnitsPersistedFilterSort {
       for (final size in variantsState.sizes) size.id: size,
     };
     final entriesByVariant = SalesUnitsFilterSortSupport.entriesByVariant(barcodeEntries);
-    final selectedListId =
-        query.priceListId ?? pricingState.selectedPriceList?.id;
+    final currentSelectedListId = pricingState.selectedPriceList?.id;
+    final selectedListId = query.priceListIds.isEmpty
+        ? currentSelectedListId
+        : query.priceListIds.contains(currentSelectedListId)
+        ? currentSelectedListId
+        : query.priceListIds.first;
     final selectedListRows = {
       for (final row
           in (pricingState.pricesByPriceList[selectedListId] ??

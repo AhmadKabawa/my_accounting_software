@@ -107,4 +107,74 @@ void main() {
       );
     },
   );
+
+  testWidgets('single-or-menu mode renders no actions as an empty slot', (tester) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(body: AppRowActions(singleOrMenu: true)),
+      ),
+    );
+    expect(find.byType(AppIconButton), findsNothing);
+    expect(find.byTooltip('More actions'), findsNothing);
+  });
+
+  testWidgets('single-or-menu mode renders one action as an icon', (tester) async {
+    var invoked = 0;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppRowActions(
+            singleOrMenu: true,
+            primary: [
+              AppRowAction(
+                icon: AppIcons.edit,
+                labelKey: CatalogUiKeys.retry,
+                onPressed: () => invoked++,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(AppIconButton), findsOneWidget);
+    expect(find.byTooltip('Retry'), findsOneWidget);
+    await tester.tap(find.byType(AppIconButton));
+    expect(invoked, 1);
+  });
+
+  testWidgets('single-or-menu mode collapses two or more actions into menu', (tester) async {
+    var invoked = 0;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppRowActions(
+            singleOrMenu: true,
+            primary: [
+              AppRowAction(
+                icon: AppIcons.edit,
+                labelKey: CatalogUiKeys.retry,
+                onPressed: () {},
+              ),
+            ],
+            overflow: [
+              AppRowAction(
+                icon: AppIcons.restore,
+                labelKey: CatalogUiKeys.apply,
+                onPressed: () => invoked++,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(AppIconButton), findsNothing);
+    expect(find.byTooltip('More actions'), findsOneWidget);
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    expect(invoked, 1);
+  });
+
 }
+

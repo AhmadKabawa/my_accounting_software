@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_primary_header.dart';
 
 class ProductSalesUnitsBodyLayout extends StatefulWidget {
   const ProductSalesUnitsBodyLayout({
@@ -99,7 +100,13 @@ class _ProductSalesUnitsBodyLayoutState
   Widget build(BuildContext context) => OverlayPortal(
     controller: _overlay,
     overlayChildBuilder: _buildPanel,
-    child: widget.tabs,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProductSalesUnitsPrimaryHeader(scope: widget.scope),
+        widget.tabs,
+      ],
+    ),
   );
 
   Widget _buildPanel(BuildContext overlayContext) {

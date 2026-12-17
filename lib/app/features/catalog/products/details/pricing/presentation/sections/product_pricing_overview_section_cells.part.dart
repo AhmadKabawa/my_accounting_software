@@ -44,7 +44,7 @@ extension _OverviewCells on _OverviewState {
         numeric: true,
         cellBuilder: (context, row) => _priceCell(context, list, row.variantId),
       ),
-    if (_view == 'price' && widget.salesUnitsQuery?.priceListId != null) ...[
+    if (_view == 'price' && widget.salesUnitsQuery?.priceListIds.isNotEmpty == true) ...[
       DataTableColumn(
         labelKey: ProductPricingKeys.effectiveCurrency,
         cellBuilder: (context, row) {
@@ -75,7 +75,7 @@ extension _OverviewCells on _OverviewState {
       ),
     ],
     if (widget.canViewCosts && _view == 'price' &&
-        widget.salesUnitsQuery?.priceListId != null) ...[
+        widget.salesUnitsQuery?.priceListIds.isNotEmpty == true) ...[
       DataTableColumn(
         labelKey: ProductPricingKeys.averageCost,
         numeric: true,

@@ -2,87 +2,88 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 
 class ProductPricingHeader extends StatelessWidget {
   const ProductPricingHeader({
     super.key,
     required this.state,
-    required this.onPriceListChanged,
-    required this.showAllLists,
-    required this.onShowAllListsChanged,
-    this.onPrintPriceCards,
-    this.priceCardsUnsupported = false,
+    required this.selectedPriceListIds,
+    required this.onPriceListIdsChanged,
+    this.onOpenAlerts,
   });
 
   final ProductPricingState state;
-  final ValueChanged<ProductPricingPriceList> onPriceListChanged;
-  final bool showAllLists;
-  final ValueChanged<bool> onShowAllListsChanged;
-  final VoidCallback? onPrintPriceCards;
-  final bool priceCardsUnsupported;
+  final Set<int> selectedPriceListIds;
+  final ValueChanged<Set<int>> onPriceListIdsChanged;
+  final VoidCallback? onOpenAlerts;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
     children: [
-      if (onPrintPriceCards != null) ...[
-        AppButton(ProductPricingKeys.priceCards, onPressed: onPrintPriceCards),
-        SizedBox(height: context.ui.spacing.sm),
-      ],
-      if (priceCardsUnsupported) ...[
-        AppText(ProductPricingKeys.priceCardsUnsupported),
-        SizedBox(height: context.ui.spacing.sm),
-      ],
-      if (state.priceLists.length > 1) ...[
-        AppChipSelect<String>(
-          multiple: false,
-          options: [
-            AppChipOption(value: 'all', label: ProductPricingKeys.allListsView.tr(context: context)),
-            AppChipOption(value: 'selected', label: ProductPricingKeys.selectedListView.tr(context: context)),
-          ],
-          selected: {showAllLists ? 'all' : 'selected'},
-          onChanged: (values) => onShowAllListsChanged(values.contains('all')),
+      ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: context.ui.size.width(
+            AppComponentSize.filterControlWidth,
+            mode: ResponsiveMode.adaptiveOnly,
+          ),
         ),
-        SizedBox(height: context.ui.spacing.sm),
-      ],
-      SearchableDropdown<ProductPricingPriceList>(
-        options: state.priceLists,
-        labelKey: ProductPricingKeys.priceList,
-        value: state.selectedPriceList,
-        optionLabel: (item) => ProductPricingKeys.priceListOption.tr(
-          context: context,
-          namedArgs: {'name': item.name, 'currency': item.currencyCode},
+        child: SharedCatalogMultiSelectPicker<int>(
+                label: selectedPriceListIds.isEmpty
+            ? ProductPricingKeys.allListsView.tr(context: context)
+            : ProductPricingKeys.priceList.tr(context: context),
+        options: [
+          for (final item in state.priceLists)
+            SharedCatalogPickerOption<int>(
+              value: item.id,
+              label: ProductPricingKeys.priceListOption.tr(
+                context: context,
+                namedArgs: {'name': item.name, 'currency': item.currencyCode},
+              ),
+              subtitle: item.isDefault
+                  ? ProductPricingKeys.defaultList.tr(context: context)
+                  : item.priceType,
+            ),
+        ],
+        selected: selectedPriceListIds.isEmpty
+            ? state.priceLists.map((item) => item.id).toList(growable: false)
+            : selectedPriceListIds.toList(growable: false),
+        showSelectAll: true,
+        onChanged: (values) {
+          final selected = values.toSet();
+          onPriceListIdsChanged(
+            selected.length == state.priceLists.length ? <int>{} : selected,
+          );
+        },
         ),
-        optionSubtitle: (item) => item.isDefault
-            ? ProductPricingKeys.defaultList.tr(context: context)
-            : item.priceType,
-        onChanged: (item) { if (item != null) onPriceListChanged(item); },
-        clearable: false,
-        showAllOption: false,
-        mode: SearchableDropdownMode.panel,
       ),
-      if (state.selectedPriceList != null) ...[
-        SizedBox(height: context.ui.spacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm.of(context),
-          children: [
-            const AppBadge(label: ProductPricingKeys.baseCurrency),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: AppText.raw(
-                state.baseCurrency?.code ?? state.selectedPriceList!.currencyCode,
+      if (state.priceAlerts.isNotEmpty || state.priceAlertsUnavailable) ...[
+        SizedBox(width: context.ui.spacing.sm),
+        Tooltip(
+          message: onOpenAlerts == null
+              ? SalesUnitsKeys.controlUnavailable.tr(context: context)
+              : SalesUnitsShellKeys.alertsCount.tr(
+                  context: context,
+                  namedArgs: {'count': state.priceAlerts.length.toString()},
+                ),
+          child: InkWell(
+            onTap: onOpenAlerts,
+            borderRadius: BorderRadius.circular(AppRadius.md.of(context)),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppBadge(
+                label: SalesUnitsShellKeys.alertsCount,
+                labelArgs: {'count': state.priceAlerts.length.toString()},
+                tone: AppBadgeTone.warning,
+                size: AppBadgeSize.small,
               ),
             ),
-            if (state.selectedPriceList!.isDefault)
-              const AppBadge(label: ProductPricingKeys.defaultList),
-          ],
+          ),
         ),
       ],
     ],

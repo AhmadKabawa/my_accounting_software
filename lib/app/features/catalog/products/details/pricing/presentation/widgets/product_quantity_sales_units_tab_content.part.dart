@@ -54,10 +54,10 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
         colorNamesByKey: colorNamesByKey,
         sizeNamesById: sizeNamesById,
       );
-      if (state.loading && state.variants.isEmpty && pendingDraftRows.isEmpty) {
+      if (tableController == null && state.loading && state.variants.isEmpty && pendingDraftRows.isEmpty) {
         return const AppSkeleton.tableRow(columns: 2);
       }
-      if (state.failure != null && state.variants.isEmpty && pendingDraftRows.isEmpty) {
+      if (tableController == null && state.failure != null && state.variants.isEmpty && pendingDraftRows.isEmpty) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -131,7 +131,8 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (state.failure != null) ...[
+          if (state.failure != null &&
+              (tableController == null || tableRows.isNotEmpty)) ...[
             InlineBanner(
               messageKey: state.failure!.messageKey,
               variant: InlineBannerVariant.error,
@@ -158,6 +159,12 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
               rowKeyFor: (row) => row.key,
               controller: tableController!,
               loading: state.loading,
+              errorState: state.failure == null
+                  ? null
+                  : InlineBanner(
+                      messageKey: state.failure!.messageKey,
+                      variant: InlineBannerVariant.error,
+                    ),
               viewMode: AppViewMode.table,
 
             )

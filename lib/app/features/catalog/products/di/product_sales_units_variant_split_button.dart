@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/me
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/product_details_sales_tabs_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
@@ -41,7 +42,7 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!_canManageCatalog) return const SizedBox.shrink();
     return AppButton(
-      SalesUnitsKeys.addNewVariant,
+      SalesUnitsShellKeys.addVariant,
       icon: AppIcons.add,
       onPressed: variants == null ? null : () => _addVariant(context),
     );

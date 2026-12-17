@@ -24,7 +24,7 @@ void main() {
   Future<void> pumpOverview(
     WidgetTester tester, {
     required bool canViewCosts,
-    SalesUnitsQuery query = const SalesUnitsQuery(priceListId: 1),
+    SalesUnitsQuery query = const SalesUnitsQuery(priceListIds: {1}),
   }) async {
     const row = ProductVariantPricing(
       variantId: 1,

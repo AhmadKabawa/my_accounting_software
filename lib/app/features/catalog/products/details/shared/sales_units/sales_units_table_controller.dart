@@ -2,12 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'sales_units_view_controller.dart';
 import 'sales_units_query.dart';
 
-/// Shared selection adapter with one independent scroll position per mounted tab.
-class SalesUnitsTableController {
+/// Shared selection adapter that carries the active scroll offset across tabs.
+class SalesUnitsTableController extends ChangeNotifier {
   SalesUnitsTableController({
     required this.viewController,
     ScrollController? scrollController,
-  }) {
+  }) : _lastActiveTab = viewController.state.activeTab {
+    viewController.addListener(_syncScrollPositionAcrossTabs);
     if (scrollController != null) {
       final tab = viewController.state.activeTab;
       _scrollControllers[tab] = scrollController;
@@ -18,8 +19,37 @@ class SalesUnitsTableController {
   final SalesUnitsViewController viewController;
   final Map<SalesUnitsTab, ScrollController> _scrollControllers = {};
   final Map<SalesUnitsTab, double> _verticalOffsets = {};
+  final Map<SalesUnitsTab, Set<String>> _visibleRowKeys = {};
+  bool _disposed = false;
+  SalesUnitsTab _lastActiveTab;
+
+  Set<String> visibleRowKeysFor(SalesUnitsTab tab) =>
+      _visibleRowKeys[tab] ?? const <String>{};
+
+  void setVisibleRowKeys(SalesUnitsTab tab, Set<String> keys) {
+    if (_disposed) return;
+    final current = _visibleRowKeys[tab] ?? const <String>{};
+    if (current.length == keys.length && current.containsAll(keys)) return;
+    _visibleRowKeys[tab] = Set<String>.unmodifiable(keys);
+    notifyListeners();
+  }
 
   Set<String> get selectedRowKeys => viewController.state.selectedRowKeys;
+
+  void _syncScrollPositionAcrossTabs() {
+    final nextTab = viewController.state.activeTab;
+    if (nextTab == _lastActiveTab) return;
+    final offset = verticalOffsetFor(_lastActiveTab);
+    _verticalOffsets[nextTab] = offset;
+    final nextController = _scrollControllers[nextTab];
+    if (nextController != null && nextController.hasClients) {
+      final position = nextController.position;
+      nextController.jumpTo(
+        offset.clamp(position.minScrollExtent, position.maxScrollExtent).toDouble(),
+      );
+    }
+    _lastActiveTab = nextTab;
+  }
 
   bool isSelected(String rowKey) => selectedRowKeys.contains(rowKey);
 
@@ -71,11 +101,16 @@ class SalesUnitsTableController {
     }
   }
 
+  @override
   void dispose() {
+    _disposed = true;
+    viewController.removeListener(_syncScrollPositionAcrossTabs);
     for (final controller in _scrollControllers.values) {
       controller.dispose();
     }
     _scrollControllers.clear();
     _verticalOffsets.clear();
+    _visibleRowKeys.clear();
+    super.dispose();
   }
 }

@@ -13,6 +13,39 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
+  testWidgets('multi picker select all adds every loaded option', (tester) async {
+    setScreenSize(tester, const Size(390, 844));
+    List<int>? committed;
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [
+              AppEntityOption<int>(value: 1, label: 'Alpha'),
+              AppEntityOption<int>(value: 2, label: 'Beta'),
+            ],
+            selectionMode: AppEntitySelectionMode.multi,
+            showSelectAll: true,
+            onChanged: (values) => committed = values,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.descendant(
+      of: find.byType(AppEntityPicker<int>),
+      matching: find.byType(InkWell),
+    ).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select all'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 Selected'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(committed, [1, 2]);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('clear selection tooltip distinguishes selection from search', (
     tester,
   ) async {

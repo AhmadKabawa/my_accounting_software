@@ -453,7 +453,18 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           .of(AppTextType.labelLarge)
           .copyWith(color: scheme.primary),
     );
+    final selectableAll = all.where((o) => o.isActive && !_draft.contains(o.value)).length;
     final actions = <Widget>[
+      if (_picker.showSelectAll && selectableAll > 0)
+        TextButton(
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: context.ui.spacing.xs),
+            minimumSize: Size(0, AppComponentSize.hitArea.of(context)),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          onPressed: () => _selectVisible(all),
+          child: Text(CatalogUiKeys.selectAllOptions.tr(context: context)),
+        ),
       if (selectableVisible > 0)
         TextButton(
           style: TextButton.styleFrom(
@@ -489,11 +500,12 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               child: Wrap(spacing: context.ui.spacing.xs, children: actions),
             ),
         ] else
-          Row(
-            children: [
-              Expanded(child: counter),
-              ...actions,
-            ],
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: context.ui.spacing.xs,
+            runSpacing: context.ui.spacing.xs,
+            children: [counter, ...actions],
           ),
         if (_draft.isNotEmpty)
           // One horizontally scrolling line: a growing Wrap pushed the list

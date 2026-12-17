@@ -9,16 +9,20 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
-import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_variant_panel.dart';
 
 class ProductSalesUnitsToolbar extends StatefulWidget {
   const ProductSalesUnitsToolbar({super.key, required this.scope});
@@ -51,7 +55,24 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
         widget.scope.productId == null) {
       return;
     }
-    _variants = ensureVariantsSection(context, widget.scope);
+    final variants = ensureVariantsSection(context, widget.scope);
+    _variants = variants;
+    if (widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] == null) {
+      final scope = widget.scope;
+      scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] = (_) {
+        scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+        scope.desktopSidePanel.value = (panelContext) => Padding(
+          padding: EdgeInsets.all(panelContext.ui.spacing.md),
+          child: SalesUnitsVariantControlPanel(
+            scope: scope,
+            variants: variants,
+          ),
+        );
+      };
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) scope.salesUnitsPrimaryActionsRevision.value++;
+      });
+    }
   }
 
   @override
@@ -67,14 +88,22 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     final variants = _variants;
     if (variants == null) {
       return AnimatedBuilder(
-        animation: Listenable.merge([controller, widget.scope.salesUnitsPrimaryActionsRevision]),
+        animation: Listenable.merge([
+          controller,
+          widget.scope.salesUnitsTableController!,
+          widget.scope.salesUnitsPrimaryActionsRevision,
+        ]),
         builder: (context, _) => _toolbar(context, controller, null),
       );
     }
     return BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
       bloc: variants,
       builder: (context, state) => AnimatedBuilder(
-        animation: controller,
+        animation: Listenable.merge([
+          controller,
+          widget.scope.salesUnitsTableController!,
+          widget.scope.salesUnitsPrimaryActionsRevision,
+        ]),
         builder: (context, _) => _toolbar(context, controller, state),
       ),
     );
@@ -94,76 +123,26 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       );
     }
     final canViewCosts = sl<AccessCubit>().can(const Permission('costs.view'));
+    final canManageCatalog = widget.scope.canManage && !widget.scope.readOnly;
     final canManagePricing = sl<AccessCubit>().can(
       const Permission('pricing.manage'),
     );
-    final canManageCatalog = widget.scope.canManage && !widget.scope.readOnly;
-    final sortOptions = ProductSalesUnitsToolbarSupport.sortOptions(viewState.activeTab, canViewCosts);
     final canSelect = switch (viewState.activeTab) {
       SalesUnitsTab.variants || SalesUnitsTab.barcode => canManageCatalog,
       SalesUnitsTab.price =>
         (canManagePricing && !widget.scope.readOnly) || widget.scope.canManage,
-      // The selection is shared by all list tabs, quantity included.
       SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
       SalesUnitsTab.summary => false,
     };
-    final isVariants = viewState.activeTab == SalesUnitsTab.variants;
-    final primaryActionCallback =
-        widget.scope.salesUnitsPrimaryActions[viewState.activeTab];
-    final canRunPrimaryAction = switch (viewState.activeTab) {
-      SalesUnitsTab.price =>
-        (canManagePricing || canManageCatalog) &&
-        viewState.selectionMode &&
-        viewState.selectedRowKeys.any(
-          (key) => SalesUnitsRowKey.tryParse(key) is SavedSalesUnitsRowKey,
-        ),
-      SalesUnitsTab.barcode => canManageCatalog && primaryActionCallback != null,
-      _ => false,
-    };
-    final primaryAction = switch (viewState.activeTab) {
-      SalesUnitsTab.price => (
-          SalesUnitsKeys.primaryActionPrice,
-          AppIcons.sale,
-        ),
-      SalesUnitsTab.barcode => (
-          SalesUnitsKeys.primaryActionBarcode,
-          AppIcons.scan,
-        ),
-      SalesUnitsTab.quantity => (
-          SalesUnitsKeys.primaryActionQuantity,
-          AppIcons.tableView,
-        ),
-      SalesUnitsTab.summary => (
-          SalesUnitsKeys.primaryActionSummary,
-          AppIcons.info,
-        ),
-      SalesUnitsTab.variants => (
-          SalesUnitsKeys.addNewVariant,
-          AppIcons.add,
-        ),
-    };
-    final actions = <Widget>[
-      ValueListenableBuilder<bool>(
-        valueListenable: widget.scope.salesUnitsPreviewOpen,
-        builder: (context, open, _) => AppIconButton(
-          open ? AppIcons.visibilityOff : AppIcons.visibility,
-          tooltipKey:
-              open ? SalesUnitsKeys.hidePreview : SalesUnitsKeys.showPreview,
-          onPressed: () => widget.scope.salesUnitsPreviewOpen.value = !open,
-        ),
-      ),
-      if (isVariants && canManageCatalog)
-        ProductSalesUnitsVariantSplitButton(
-          scope: widget.scope,
-          variants: _variants,
-        )
-      else
-        AppIconButton(
-          primaryAction.$2,
-          tooltipKey: primaryAction.$1,
-          onPressed: canRunPrimaryAction ? primaryActionCallback : null,
-        ),
-    ];
+    final selectedCount = viewState.selectedRowKeys.length;
+    final visibleKeys = widget.scope.salesUnitsTableController!
+        .visibleRowKeysFor(viewState.activeTab);
+    final hiddenSelectedCount =
+        viewState.selectedRowKeys.difference(visibleKeys).length;
+    final sortOptions = ProductSalesUnitsToolbarSupport.sortOptions(
+      viewState.activeTab,
+      canViewCosts,
+    );
     return FilterBar(
       searchController: _search,
       searchHintKey: SalesUnitsKeys.searchHint,
@@ -177,40 +156,49 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       onClearAll: controller.clearFilters,
       sorts: query.sorts,
       sortOptions: sortOptions,
-      defaultSorts: ProductSalesUnitsToolbarSupport.defaultSorts(viewState.activeTab),
+      defaultSorts: ProductSalesUnitsToolbarSupport.defaultSorts(
+        viewState.activeTab,
+      ),
       maxSorts: sortOptions.length,
       onSortsChanged: controller.setSorts,
-      // Same place as the CRUD list pages; disabled instead of removed.
-      searchSuffix: Semantics(
-        selected: canSelect && viewState.selectionMode,
-        child: AppIconButton(
-          AppIcons.checklist,
-          tooltipKey: viewState.selectionMode
-              ? SalesUnitsKeys.finishSelection
-              : SalesUnitsKeys.selectRows,
-          variant: canSelect && viewState.selectionMode
-              ? AppButtonVariant.primary
-              : AppButtonVariant.text,
-          onPressed: canSelect ? controller.toggleSelectionMode : null,
-        ),
-      ),
+      searchSuffix: canSelect
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  selected: viewState.selectionMode,
+                  child: AppIconButton(
+                    AppIcons.checklist,
+                    tooltipKey: viewState.selectionMode
+                        ? SalesUnitsKeys.finishSelection
+                        : SalesUnitsKeys.selectRows,
+                    variant: viewState.selectionMode
+                        ? AppButtonVariant.primary
+                        : AppButtonVariant.text,
+                    onPressed: controller.toggleSelectionMode,
+                  ),
+                ),
+                if (viewState.selectionMode && selectedCount > 0) ...[
+                  SizedBox(width: context.ui.spacing.xs),
+                  AppText.raw(
+                    CatalogUiKeys.selectedCountWithHidden.tr(
+                      context: context,
+                      namedArgs: {
+                        'count': selectedCount.toString(),
+                        'hidden': hiddenSelectedCount.toString(),
+                      },
+                    ),
+                    type: AppTextType.labelSmall,
+                  ),
+                ],
+              ],
+            )
+          : null,
       filterControls: ProductSalesUnitsToolbarFilters.build(
         controller,
         variants,
         canViewCosts,
       ),
-      // Everything that differs between tabs goes after sort and filters,
-      // so search, sort and filters never move.
-      trailing: actions.isEmpty
-          ? null
-          : Wrap(
-              spacing: context.ui.spacing.sm,
-              runSpacing: context.ui.spacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: actions,
-            ),
     );
   }
-
-
 }

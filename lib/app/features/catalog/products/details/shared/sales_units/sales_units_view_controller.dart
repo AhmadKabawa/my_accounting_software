@@ -92,11 +92,10 @@ class SalesUnitsViewController extends ChangeNotifier {
     _state.copyWith(query: _state.query.copyWith(brokenReferenceOnly: value)),
   );
 
-  void setPriceListFilter(int? priceListId) => _update(
+  void setPriceListFilter(Set<int> priceListIds) => _update(
     _state.copyWith(
       query: _state.query.copyWith(
-        priceListId: priceListId,
-        clearPriceList: priceListId == null,
+        priceListIds: Set<int>.unmodifiable(priceListIds),
       ),
     ),
   );

@@ -1,6 +1,7 @@
 part of 'product_pricing_content.dart';
 
 extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
+
   Widget _pricingBody(
     BuildContext context,
     ProductPricingState state,
@@ -60,7 +61,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         });
       });
     }
-    final rowActions = priceList == null || controller?.state.query.priceListId == null
+    final rowActions = priceList == null || controller?.state.query.priceListIds.length != 1
         ? null
         : ProductPricingVariantRowActions(
             state: state,
@@ -69,42 +70,36 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             canManageCosts: canManageCosts,
             modelPrice: modelPrice,
           );
+    final registerPriceOpener =
+        widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] == null;
+    widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.price] = (action) {
+        widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+        widget.scope.desktopSidePanel.value = (panelContext) {
+          if (action == null) return _buildProductPriceAlertsPanel(panelContext, state);
+          return ProductPricingSalesUnitsSplitButton(
+            scope: widget.scope,
+            state: state,
+            canManage: canManage,
+            canViewCatalog: canViewCatalog,
+            canManageCosts: canManageCosts,
+            onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
+                ? () => PricingPriceCardsPrintAction.show(
+                    panelContext,
+                    scope: widget.scope,
+                    state: state,
+                  )
+                : null,
+          );
+        };
+      };
+    if (registerPriceOpener) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.scope.salesUnitsPrimaryActionsRevision.value++;
+      });
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (canManage || canViewCatalog || canManageCosts) ...[
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ProductPricingSalesUnitsSplitButton(
-              scope: widget.scope,
-              state: state,
-              canManage: canManage,
-              canViewCatalog: canViewCatalog,
-              canManageCosts: canManageCosts,
-              onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
-                  ? () => PricingPriceCardsPrintAction.show(
-                      context,
-                      scope: widget.scope,
-                      state: state,
-                    )
-                  : null,
-            ),
-          ),
-          gap,
-        ],
-        ProductPricingHeader(
-          state: state,
-          showAllLists: controller?.state.query.priceListId == null,
-          onShowAllListsChanged: (showAll) => controller?.setPriceListFilter(
-            showAll ? null : state.selectedPriceList?.id,
-          ),
-          onPriceListChanged: (list) {
-            unawaited(cubit.selectPriceList(list));
-            controller?.setPriceListFilter(list.id);
-          },
-          priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
-        ),
-        gap,
         if (selectionMode && priceList != null) ...[
           ProductPricingVariantsBulkActions(
             state: state,
@@ -115,7 +110,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             selectedIds: selectedIds ?? const {},
             controller: controller,
             scope: widget.scope,
-            chooseTargetList: controller?.state.query.priceListId == null,
+            chooseTargetList: controller?.state.query.priceListIds.length != 1,
           ),
           gap,
         ],

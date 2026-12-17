@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_m
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
 
 class BarcodeSalesUnitsSplitButton extends StatelessWidget {
   const BarcodeSalesUnitsSplitButton({
@@ -38,7 +39,7 @@ class BarcodeSalesUnitsSplitButton extends StatelessWidget {
           onSelected: onShowList,
         ),
     ];
-    final label = SalesUnitsKeys.completeBarcodesCount.tr(
+    final label = SalesUnitsShellKeys.primaryGenerate.tr(
       context: context,
       namedArgs: {'count': _missingCount.toString()},
     );

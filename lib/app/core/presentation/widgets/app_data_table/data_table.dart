@@ -23,12 +23,15 @@ class DataTableColumn<T> {
     this.flex = 1,
     this.numeric = false,
     this.labelText,
+    this.loading = false,
   });
 
   final AppKey labelKey;
 
   /// Runtime header (user data, e.g. a price list name); replaces [labelKey].
   final String? labelText;
+  /// Shows a compact progress mark beside the header while this column loads.
+  final bool loading;
   final Widget Function(BuildContext context, T row) cellBuilder;
   final String? sortKey;
   final DataTableColumnPriority priority;
@@ -69,6 +72,8 @@ class AppDataTable<T> extends StatelessWidget {
     this.rowActionsBuilder,
     this.onRowActivated,
     this.onRowTap,
+    this.onRowLongPress,
+    this.onRowDoubleTap,
     this.density,
     this.zebra = DataTableStyle.defaultZebra,
   });
@@ -115,6 +120,8 @@ class AppDataTable<T> extends StatelessWidget {
   /// Row activation that takes precedence over selection when supplied.
   /// Checkboxes remain the explicit selection affordance.
   final ValueChanged<T>? onRowTap;
+  final ValueChanged<T>? onRowLongPress;
+  final ValueChanged<T>? onRowDoubleTap;
   final AppDensity? density;
   final bool zebra;
 
@@ -251,6 +258,14 @@ class AppDataTable<T> extends StatelessWidget {
             ),
             // Every sortable column shows an arrow: the active one points the
             // way it sorts, the others show the neutral "sortable" mark.
+            if (column.loading)
+              SizedBox.square(
+                dimension: AppIconSize.sm.of(style.context),
+                child: CircularProgressIndicator(
+                  strokeWidth: AppBorderWidth.thin.of(style.context),
+                  color: style.headerForeground,
+                ),
+              ),
             if (column.sortable)
               AppIcon(
                 !sorted
@@ -321,6 +336,8 @@ class AppDataTable<T> extends StatelessWidget {
                 : onRowActivated == null
                 ? null
                 : () => onRowActivated!(row),
+            onLongPress: onRowLongPress == null ? null : () => onRowLongPress!(row),
+            onDoubleTap: onRowDoubleTap == null ? null : () => onRowDoubleTap!(row),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: style.rowHeight),
               child: Theme(

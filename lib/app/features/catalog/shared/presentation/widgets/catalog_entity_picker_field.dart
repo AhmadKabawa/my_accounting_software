@@ -30,6 +30,7 @@ class CatalogEntityPickerField<T> extends StatelessWidget {
     this.enabled = true,
     this.readOnly = false,
     this.clearable = true,
+    this.showSelectAll = false,
     this.maxSelected,
     this.filters,
     this.sorts,
@@ -59,6 +60,7 @@ class CatalogEntityPickerField<T> extends StatelessWidget {
   final bool enabled;
   final bool readOnly;
   final bool clearable;
+  final bool showSelectAll;
   final int? maxSelected;
   final List<AppEntityFilter<T>>? filters;
   final List<AppEntitySort<T>>? sorts;
@@ -89,6 +91,7 @@ class CatalogEntityPickerField<T> extends StatelessWidget {
     enabled: enabled,
     readOnly: readOnly,
     clearable: clearable,
+    showSelectAll: showSelectAll,
     maxSelected: maxSelected,
     filters: filters,
     sorts: sorts,

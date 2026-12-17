@@ -43,6 +43,7 @@ class AppRowActions extends StatelessWidget {
     super.key,
     this.primary = const [],
     this.overflow = const [],
+    this.singleOrMenu = false,
   });
 
   static const maxVisible = 2;
@@ -50,8 +51,18 @@ class AppRowActions extends StatelessWidget {
   final List<AppRowAction> primary;
   final List<AppRowAction> overflow;
 
+  /// Sales-units rows use one icon for a single action and one menu for 2+.
+  /// Other CRUD surfaces retain the default two-inline-actions behavior.
+  final bool singleOrMenu;
+
   @override
   Widget build(BuildContext context) {
+    final all = [...primary, ...overflow];
+    if (singleOrMenu) {
+      if (all.isEmpty) return const SizedBox.shrink();
+      if (all.length == 1) return _row([all.single], const []);
+      return _row(const [], all);
+    }
     final inline = primary.take(maxVisible).toList();
     final menu = [...primary.skip(maxVisible), ...overflow];
     return _row(inline, menu);

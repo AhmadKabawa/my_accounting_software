@@ -324,7 +324,7 @@ void salesUnitsActiveFilterTests() {
       ..setSearch('shirt')
       ..setPriceSourceFilter(SalesUnitsPriceSourceFilter.manual)
       ..setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice)
-      ..setPriceListFilter(17);
+      ..setPriceListFilter({17});
     late List<FilterBarFilter> filters;
     await tester.pumpWidget(
       buildTestApp(
@@ -342,7 +342,7 @@ void salesUnitsActiveFilterTests() {
     );
     expect(
       filters.map((filter) => filter.id).toList(),
-      ['search', 'priceSource', 'priceIssue'],
+      ['search', 'priceListIds', 'priceSource', 'priceIssue'],
     );
     for (final filter in filters) {
       if (filter.id == 'priceSource') filter.onRemove();

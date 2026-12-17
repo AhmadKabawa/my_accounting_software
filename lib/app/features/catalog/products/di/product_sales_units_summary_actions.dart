@@ -13,7 +13,7 @@ class ProductSalesUnitsSummaryActions {
     SalesUnitsTab.price,
     (controller) {
       controller.clearFilters();
-      controller.setPriceListFilter(row.priceList.id);
+      controller.setPriceListFilter({row.priceList.id});
       controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.priceAlerts);
     },
   );
@@ -22,7 +22,7 @@ class ProductSalesUnitsSummaryActions {
     SalesUnitsTab.price,
     (controller) {
       controller.clearFilters();
-      controller.setPriceListFilter(row.priceList.id);
+      controller.setPriceListFilter({row.priceList.id});
       controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
     },
   );
@@ -31,7 +31,7 @@ class ProductSalesUnitsSummaryActions {
     SalesUnitsTab.price,
     (controller) {
       controller.clearFilters();
-      controller.setPriceListFilter(row.priceList.id);
+      controller.setPriceListFilter({row.priceList.id});
       controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.noRate);
     },
   );
@@ -40,7 +40,7 @@ class ProductSalesUnitsSummaryActions {
     SalesUnitsTab.price,
     (controller) {
       controller.clearFilters();
-      controller.setPriceListFilter(row.priceList.id);
+      controller.setPriceListFilter({row.priceList.id});
       controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.belowCost);
     },
   );

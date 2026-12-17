@@ -71,7 +71,7 @@ class ProductDetailsPageBody extends StatelessWidget {
     final activeTab = ProductDetailsSalesTabsMapper.tabFromLocation(selected);
     return AppTabs(
       selectedIndex: tabs.indexOf(activeTab),
-      sizeToActiveTab: true,
+      sizeToActiveTab: false,
       // The summary is not a list, so search and filters do not apply to it.
       header: Builder(
         builder: (context) => Padding(
@@ -88,18 +88,12 @@ class ProductDetailsPageBody extends StatelessWidget {
         for (final tab in tabs)
           AppTab(
             dirty: switch (tab) {
-              SalesUnitsTab.variants => variantsDirty,
+              SalesUnitsTab.variants => variantsDirty || hasUnsavedDrafts,
               SalesUnitsTab.barcode => barcodesDirty,
-              _ => false,
+              SalesUnitsTab.summary ||
+              SalesUnitsTab.price ||
+              SalesUnitsTab.quantity => false,
             },
-            statusLabel: tab == SalesUnitsTab.price
-                ? SalesUnitsKeys.tabStatusImmediateSaved
-                : hasUnsavedDrafts &&
-                      (tab == SalesUnitsTab.variants ||
-                          tab == SalesUnitsTab.barcode ||
-                          tab == SalesUnitsTab.quantity)
-                    ? SalesUnitsKeys.tabStatusUnsavedDraft
-                    : null,
             label: switch (tab) {
               SalesUnitsTab.summary => SalesUnitsKeys.tabSummary,
               SalesUnitsTab.variants => SalesUnitsKeys.tabVariants,
