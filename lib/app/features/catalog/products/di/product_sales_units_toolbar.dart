@@ -10,11 +10,15 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_split_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
@@ -67,14 +71,14 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     final variants = _variants;
     if (variants == null) {
       return AnimatedBuilder(
-        animation: Listenable.merge([controller, widget.scope.salesUnitsPrimaryActionsRevision]),
+        animation: Listenable.merge([controller, widget.scope.salesUnitsTableController!, widget.scope.salesUnitsPrimaryActionsRevision]),
         builder: (context, _) => _toolbar(context, controller, null),
       );
     }
     return BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
       bloc: variants,
       builder: (context, state) => AnimatedBuilder(
-        animation: controller,
+        animation: Listenable.merge([controller, widget.scope.salesUnitsTableController!, widget.scope.salesUnitsPrimaryActionsRevision]),
         builder: (context, _) => _toolbar(context, controller, state),
       ),
     );
@@ -109,26 +113,20 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     };
     final isVariants = viewState.activeTab == SalesUnitsTab.variants;
     final panelOpener = widget.scope.salesUnitsPanelOpeners[viewState.activeTab];
-    final primaryAction = switch (viewState.activeTab) {
-      SalesUnitsTab.price => SalesUnitsKeys.completePrices,
-      SalesUnitsTab.barcode => SalesUnitsKeys.generateInternalBarcode,
-      SalesUnitsTab.quantity => SalesUnitsKeys.availableQtyColumn,
-      SalesUnitsTab.summary => SalesUnitsKeys.primaryActionSummary,
-      SalesUnitsTab.variants => SalesUnitsKeys.addNewVariant,
+    final primaryLabel = switch (viewState.activeTab) {
+      SalesUnitsTab.price => SalesUnitsShellKeys.primaryPricing.tr(context: context),
+      SalesUnitsTab.barcode => SalesUnitsShellKeys.primaryGenerate.tr(
+          context: context,
+          namedArgs: {'count': viewState.selectedRowKeys.length.toString()},
+        ),
+      SalesUnitsTab.quantity => SalesUnitsShellKeys.primaryLabels.tr(context: context),
+      SalesUnitsTab.summary => SalesUnitsShellKeys.primarySummary.tr(context: context),
+      SalesUnitsTab.variants => SalesUnitsShellKeys.primaryAdd.tr(context: context),
     };
-    final panelAction = switch (viewState.activeTab) {
-      SalesUnitsTab.price => SalesUnitsAction.price,
-      SalesUnitsTab.barcode => SalesUnitsAction.generateBarcode,
-      SalesUnitsTab.quantity => SalesUnitsAction.labels,
-      SalesUnitsTab.summary || SalesUnitsTab.variants => null,
-    };
-    final canOpenPanel = switch (viewState.activeTab) {
-      SalesUnitsTab.summary => false,
-      SalesUnitsTab.variants => canManageCatalog,
-      SalesUnitsTab.price => canManagePricing || canManageCatalog,
-      SalesUnitsTab.barcode => canManageCatalog,
-      SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
-    };
+    final selectedCount = viewState.selectedRowKeys.length;
+    final visibleKeys = widget.scope.salesUnitsTableController!
+        .visibleRowKeysFor(viewState.activeTab);
+    final hiddenSelectedCount = viewState.selectedRowKeys.difference(visibleKeys).length;
     final actions = <Widget>[
       ValueListenableBuilder<bool>(
         valueListenable: widget.scope.salesUnitsPreviewOpen,
@@ -142,16 +140,15 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       Tooltip(
         message: panelOpener == null
             ? SalesUnitsKeys.controlUnavailable.tr(context: context)
-            : primaryAction.tr(context: context),
-        child: AppButton(
-          primaryAction,
+            : primaryLabel,
+        child: AppButton.raw(
+          primaryLabel,
           onPressed: canOpenPanel && panelOpener != null
               ? () => panelOpener(panelAction)
               : null,
           size: AppButtonSize.small,
         ),
-      ),
-    ];
+      )    ];
     return FilterBar(
       searchController: _search,
       searchHintKey: SalesUnitsKeys.searchHint,
@@ -169,19 +166,39 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       maxSorts: sortOptions.length,
       onSortsChanged: controller.setSorts,
       // Same place as the CRUD list pages; disabled instead of removed.
-      searchSuffix: Semantics(
-        selected: canSelect && viewState.selectionMode,
-        child: AppIconButton(
-          AppIcons.checklist,
-          tooltipKey: viewState.selectionMode
-              ? SalesUnitsKeys.finishSelection
-              : SalesUnitsKeys.selectRows,
-          variant: canSelect && viewState.selectionMode
-              ? AppButtonVariant.primary
-              : AppButtonVariant.text,
-          onPressed: canSelect ? controller.toggleSelectionMode : null,
-        ),
-      ),
+      searchSuffix: canSelect
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  selected: viewState.selectionMode,
+                  child: AppIconButton(
+                    AppIcons.checklist,
+                    tooltipKey: viewState.selectionMode
+                        ? SalesUnitsKeys.finishSelection
+                        : SalesUnitsKeys.selectRows,
+                    variant: viewState.selectionMode
+                        ? AppButtonVariant.primary
+                        : AppButtonVariant.text,
+                    onPressed: controller.toggleSelectionMode,
+                  ),
+                ),
+                if (viewState.selectionMode && selectedCount > 0) ...[
+                  SizedBox(width: context.ui.spacing.xs),
+                  AppText.raw(
+                    CatalogUiKeys.selectedCountWithHidden.tr(
+                      context: context,
+                      namedArgs: {
+                        'count': selectedCount.toString(),
+                        'hidden': hiddenSelectedCount.toString(),
+                      },
+                    ),
+                    type: AppTextType.labelSmall,
+                  ),
+                ],
+              ],
+            )
+          : null,
       filterControls: ProductSalesUnitsToolbarFilters.build(
         controller,
         variants,

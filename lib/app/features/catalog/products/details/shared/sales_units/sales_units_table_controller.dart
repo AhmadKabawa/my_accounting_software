@@ -3,7 +3,7 @@ import 'sales_units_view_controller.dart';
 import 'sales_units_query.dart';
 
 /// Shared selection adapter with one independent scroll position per mounted tab.
-class SalesUnitsTableController {
+class SalesUnitsTableController extends ChangeNotifier {
   SalesUnitsTableController({
     required this.viewController,
     ScrollController? scrollController,
@@ -18,6 +18,19 @@ class SalesUnitsTableController {
   final SalesUnitsViewController viewController;
   final Map<SalesUnitsTab, ScrollController> _scrollControllers = {};
   final Map<SalesUnitsTab, double> _verticalOffsets = {};
+  final Map<SalesUnitsTab, Set<String>> _visibleRowKeys = {};
+  bool _disposed = false;
+
+  Set<String> visibleRowKeysFor(SalesUnitsTab tab) =>
+      _visibleRowKeys[tab] ?? const <String>{};
+
+  void setVisibleRowKeys(SalesUnitsTab tab, Set<String> keys) {
+    if (_disposed) return;
+    final current = _visibleRowKeys[tab] ?? const <String>{};
+    if (current.length == keys.length && current.containsAll(keys)) return;
+    _visibleRowKeys[tab] = Set<String>.unmodifiable(keys);
+    notifyListeners();
+  }
 
   Set<String> get selectedRowKeys => viewController.state.selectedRowKeys;
 
@@ -71,11 +84,15 @@ class SalesUnitsTableController {
     }
   }
 
+  @override
   void dispose() {
+    _disposed = true;
     for (final controller in _scrollControllers.values) {
       controller.dispose();
     }
     _scrollControllers.clear();
     _verticalOffsets.clear();
+    _visibleRowKeys.clear();
+    super.dispose();
   }
 }

@@ -1,7 +1,12 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum SalesUnitsShellKeys implements AppKey {
-  select(ar: 'تحديد', en: 'Select');
+  select(ar: 'تحديد', en: 'Select'),
+  primaryAdd(ar: 'إضافة', en: 'Add'),
+  primaryPricing(ar: 'تسعير', en: 'Pricing'),
+  primaryGenerate(ar: 'توليد ({count})', en: 'Generate ({count})'),
+  primaryLabels(ar: 'ملصقات', en: 'Labels'),
+  primarySummary(ar: 'ملخص', en: 'Summary');
 
   const SalesUnitsShellKeys({required this.ar, required this.en});
 

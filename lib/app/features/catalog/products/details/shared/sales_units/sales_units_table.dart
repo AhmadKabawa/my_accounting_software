@@ -80,6 +80,10 @@ class SalesUnitsTable<T> extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: controller.viewController,
         builder: (context, _) {
+          final visibleKeys = rows.map((row) => rowKeyFor(row).value).toSet();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            controller.setVisibleRowKeys(tab, visibleKeys);
+          });
           final selecting = selectionEnabled &&
               controller.viewController.state.selectionMode;
           if (loading && rows.isEmpty) {
