@@ -26,6 +26,21 @@ void main() {
       expect(summary.maximum, isNull);
     });
 
+    test('collapses identical values and currencies across active price lists', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(2), _list(1, isDefault: true)],
+        rows: {
+          1: [_row(1, price: '5'), _row(2, price: '5')],
+          2: [_row(1, price: '5'), _row(2, price: '5')],
+        },
+      );
+
+      expect(report.allPriceListsSame, isTrue);
+      expect(report.sharedPrice!.amount, Decimal.parse('5'));
+      expect(report.priceListRows.first.priceList.isDefault, isTrue);
+    });
+
     test('reports one identical amount and currency as one shared value', () {
       final report = _calculate(
         ids: const {1, 2, 3},
