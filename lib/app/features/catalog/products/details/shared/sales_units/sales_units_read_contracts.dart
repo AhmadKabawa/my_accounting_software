@@ -117,6 +117,7 @@ class SalesUnitsSummaryRead {
     this.rulePrices = const [],
     this.applicableRules = const [],
     this.priceAlerts = const [],
+    this.units = const [],
     this.selectedPriceListId,
     this.variantsAvailable = true,
     this.barcodesAvailable = true,
@@ -139,6 +140,7 @@ class SalesUnitsSummaryRead {
   final List<ProductRulePricing> rulePrices;
   final List<ProductApplicableRule> applicableRules;
   final List<ProductPriceAlert> priceAlerts;
+  final List<SalesUnitsUnitRead> units;
   final int? selectedPriceListId;
   final bool variantsAvailable;
   final bool barcodesAvailable;
