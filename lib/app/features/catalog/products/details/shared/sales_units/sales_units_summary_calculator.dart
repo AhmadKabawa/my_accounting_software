@@ -188,7 +188,9 @@ abstract final class SalesUnitsSummaryCalculator {
     final priceListRows = <PriceListSummaryRow>[
       if (canViewPricing && source.pricingAvailable)
         for (final list in _orderedPriceLists(source.priceLists))
-          _summarizePriceList(list, source, activeIds),
+          source.variantsAvailable
+              ? _summarizePriceList(list, source, activeIds)
+              : PriceListSummaryRow(priceList: list, kind: PriceListUniformityKind.loadFailed),
     ];
 
     final variantsWithPrimary = {
@@ -207,6 +209,7 @@ abstract final class SalesUnitsSummaryCalculator {
     // composition adapter supplies that currency identity from getCurrencies.
     final costRowsAvailable = canViewCosts &&
         source.costCurrencyId != null &&
+        source.variantsAvailable &&
         source.pricingAvailable &&
         source.priceLists.isNotEmpty &&
         source.priceListLoadFailures.isEmpty;
@@ -224,6 +227,7 @@ abstract final class SalesUnitsSummaryCalculator {
         .whereType<Decimal>()
         .toList();
     final missingCostCount = canViewCosts &&
+            source.variantsAvailable &&
             source.pricingAvailable &&
             source.priceLists.isNotEmpty &&
             source.priceListLoadFailures.isEmpty
@@ -244,7 +248,7 @@ abstract final class SalesUnitsSummaryCalculator {
         ? const <ProductVariantPricing>[]
         : (source.pricesByPriceList[source.selectedPriceListId] ?? const [])
             .where((row) => row.isActive && activeIds.contains(row.variantId));
-    final noRateCount = canViewPricing && source.pricingAvailable &&
+    final noRateCount = canViewPricing && source.variantsAvailable && source.pricingAvailable &&
             source.selectedPriceListId != null &&
             !source.priceListLoadFailures.contains(source.selectedPriceListId)
         ? _uniqueVariantCount(selectedRows.where(SalesUnitsPriceFilters.hasNoRate))
@@ -601,7 +605,8 @@ abstract final class SalesUnitsSummaryCalculator {
     String? minimumVariant;
     var outOfStock = 0;
     var complete = true;
-    for (final (row, variant) in rows) {
+    for (final entry in rows) {
+      final row = entry.$1;
       if (row == null) {
         complete = false;
         continue;
