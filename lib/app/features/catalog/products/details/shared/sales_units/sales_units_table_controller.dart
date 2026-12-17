@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'sales_units_view_controller.dart';
 import 'sales_units_query.dart';
 
-/// Shared selection adapter with one independent scroll position per mounted tab.
+/// Shared selection adapter that carries the active scroll offset across tabs.
 class SalesUnitsTableController extends ChangeNotifier {
   SalesUnitsTableController({
     required this.viewController,
@@ -45,7 +45,7 @@ class SalesUnitsTableController extends ChangeNotifier {
     if (nextController != null && nextController.hasClients) {
       final position = nextController.position;
       nextController.jumpTo(
-        offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+        offset.clamp(position.minScrollExtent, position.maxScrollExtent).toDouble(),
       );
     }
     _lastActiveTab = nextTab;
