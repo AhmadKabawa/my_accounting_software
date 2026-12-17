@@ -250,7 +250,8 @@ enum SalesUnitsKeys implements AppKey {
   summaryAllPriceLists(ar: 'كل قوائم الأسعار', en: 'All price lists'),
   summaryRuleMethodMarkup(ar: 'زيادة على التكلفة', en: 'Markup'),
   summaryRuleMethodMargin(ar: 'هامش ربح', en: 'Margin'),
-  summaryDifferentCurrencies(ar: 'الأسعار بعملات مختلفة؛ لا يمكن مقارنة حد أدنى وأعلى مباشرة.', en: 'Prices use different currencies; a single minimum/maximum range is not comparable.');
+  summaryDifferentCurrencies(ar: 'الأسعار بعملات مختلفة؛ لا يمكن مقارنة حد أدنى وأعلى مباشرة.', en: 'Prices use different currencies; a single minimum/maximum range is not comparable.'),
+  summaryAttentionUnavailable(ar: 'تعذر التحقق من جميع مصادر التنبيهات.', en: 'Some attention sources could not be verified.');
 
   const SalesUnitsKeys({required this.ar, required this.en});
 
