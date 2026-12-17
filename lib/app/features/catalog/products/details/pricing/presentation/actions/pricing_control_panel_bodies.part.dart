@@ -10,7 +10,7 @@ class _PriceBody extends StatefulWidget {
 }
 
 class _PriceBodyState extends State<_PriceBody> {
-  final _amount = TextEditingController();
+  late final _amount = TextEditingController(text: widget.initialAmount);
   bool _busy = false;
   bool get _valid => (double.tryParse(_amount.text.trim()) ?? 0) > 0;
 
