@@ -448,12 +448,7 @@ abstract final class SalesUnitsSummaryCalculator {
       });
     final groups = [
       for (final entry in entries)
-        SalesUnitsPriceGroup(
-          money: entry.key,
-          variantCount: entry.value.length,
-          labels: _labelsForGroup(entry.value),
-          moreCount: entry.value.length > 3 ? entry.value.length - 3 : 0,
-        ),
+        _priceGroup(entry.key, entry.value),
     ];
     final distinctCurrencies = groups.map((group) => group.money.currencyId).toSet();
     final kind = groups.length <= 1
@@ -501,13 +496,25 @@ abstract final class SalesUnitsSummaryCalculator {
       ..sort((a, b) => b.value.length.compareTo(a.value.length));
     return [
       for (final entry in entries)
-        SalesUnitsPriceGroup(
-          money: entry.key,
-          variantCount: entry.value.length,
-          labels: _labelsForGroup(entry.value),
-          moreCount: entry.value.length > 3 ? entry.value.length - 3 : 0,
-        ),
+        _priceGroup(entry.key, entry.value),
     ];
+  }
+
+  static SalesUnitsPriceGroup _priceGroup(
+    Money money,
+    List<ProductVariantPricing> rows,
+  ) {
+    final labels = _labelsForGroup(rows);
+    return SalesUnitsPriceGroup(
+      money: money,
+      variantCount: rows.length,
+      labels: labels,
+      moreCount: labels.length == 1 && rows.length > 1
+          ? 0
+          : rows.length > labels.length
+              ? rows.length - labels.length
+              : 0,
+    );
   }
 
   static List<SalesUnitsDecimalGroup> _marginGroups(
