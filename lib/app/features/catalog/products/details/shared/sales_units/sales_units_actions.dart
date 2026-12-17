@@ -20,7 +20,6 @@ enum SalesUnitsAction {
   unit(),
   size(),
   color(),
-  renameColor(needsOneColor: true),
   generateBarcode(needsSaved: true),
   factoryBarcode(needsSaved: true, mode: SalesUnitsActionMode.sequential),
   labels(needsSaved: true),
