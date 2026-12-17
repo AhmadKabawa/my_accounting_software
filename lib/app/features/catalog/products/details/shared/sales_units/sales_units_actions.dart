@@ -56,6 +56,17 @@ enum SalesUnitsAction {
 
 enum SalesUnitsActionBlock { noTargets, multipleTargets }
 
+enum SalesUnitsPanelCloseIntent { close, confirm, cancelConfirmation }
+
+SalesUnitsPanelCloseIntent salesUnitsPanelCloseIntent({
+  required bool hasUnsavedChanges,
+  required bool confirmationVisible,
+}) {
+  if (confirmationVisible) return SalesUnitsPanelCloseIntent.cancelConfirmation;
+  if (hasUnsavedChanges) return SalesUnitsPanelCloseIntent.confirm;
+  return SalesUnitsPanelCloseIntent.close;
+}
+
 class SalesUnitsActionPlan {
   const SalesUnitsActionPlan({
     required this.targets,
