@@ -112,6 +112,7 @@ class SalesUnitsSummaryReport {
   const SalesUnitsSummaryReport({
     required this.productName,
     required this.activeVariantCount,
+    required this.unpersistedActiveVariantCount,
     required this.barcodeTotalCount,
     required this.inactiveVariantsCount,
     required this.colorCount,
@@ -147,6 +148,7 @@ class SalesUnitsSummaryReport {
 
   final String? productName;
   final int? activeVariantCount;
+  final int? unpersistedActiveVariantCount;
   final int? barcodeTotalCount;
   final int? inactiveVariantsCount;
   final int? colorCount;
