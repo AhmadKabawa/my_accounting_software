@@ -210,13 +210,7 @@ class _ProductSalesUnitsPrimaryHeaderState
                 size: AppButtonSize.small,
                 menuTooltipKey: SalesUnitsKeys.addMenuTooltip,
                 onPressed: canOpenPanel && panelOpener != null
-                    ? () => panelOpener.call(switch (tab) {
-                        SalesUnitsTab.variants => SalesUnitsAction.addVariant,
-                        SalesUnitsTab.price => SalesUnitsAction.price,
-                        SalesUnitsTab.barcode => SalesUnitsAction.generateBarcode,
-                        SalesUnitsTab.quantity => SalesUnitsAction.labels,
-                        SalesUnitsTab.summary => null,
-                      })
+                    ? () => invokeSalesUnitsPanelOpener(tab, scope.salesUnitsPanelOpeners)
                     : null,
                 entries: switch (tab) {
                   SalesUnitsTab.variants => [
