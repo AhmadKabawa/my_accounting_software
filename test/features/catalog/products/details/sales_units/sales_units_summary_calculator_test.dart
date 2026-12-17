@@ -179,6 +179,20 @@ void main() {
       expect(report.priceListRows.map((row) => row.belowCostCount), [1, 1]);
     });
 
+    test('counts active variants missing a row in a price list as missing price', () {
+      final report = _calculate(
+        ids: const {1, 2},
+        lists: [_list(1)],
+        rows: {
+          1: [_row(1, price: '5')],
+        },
+      );
+
+      expect(report.priceListRows.single.missingCount, 1);
+      expect(report.costsAvailable, isFalse);
+      expect(report.missingCostCount, isNull);
+    });
+
     test('does not fall back to inactive rows when active rows are absent', () {
       final report = _calculate(
         ids: const {},
