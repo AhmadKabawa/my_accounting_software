@@ -62,6 +62,8 @@ class AppDataView<T> extends StatelessWidget {
     this.rowActionsBuilder,
     this.onRowActivated,
     this.onRowTap,
+    this.onRowLongPress,
+    this.onRowDoubleTap,
     this.summaryBuilder,
     this.page = 1,
     this.pageSize = AppConfig.defaultPageSize,
@@ -96,6 +98,8 @@ class AppDataView<T> extends StatelessWidget {
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
   final ValueChanged<T>? onRowActivated;
   final ValueChanged<T>? onRowTap;
+  final ValueChanged<T>? onRowLongPress;
+  final ValueChanged<T>? onRowDoubleTap;
   final Widget? summaryBuilder;
   final int page;
   final int pageSize;
@@ -164,6 +168,8 @@ class AppDataView<T> extends StatelessWidget {
             rowActionsBuilder: rowActionsBuilder,
             onRowActivated: onRowActivated,
             onRowTap: onRowTap,
+            onRowLongPress: onRowLongPress,
+            onRowDoubleTap: onRowDoubleTap,
             density: density,
             zebra: zebra,
           ),
@@ -233,7 +239,10 @@ class AppDataView<T> extends StatelessWidget {
         final row = rows[index];
         final id = rowId(row);
         final selected = selectedIds.contains(id);
-        return AppRecordCard<T>(
+        return GestureDetector(
+          onLongPress: onRowLongPress == null ? null : () => onRowLongPress!(row),
+          onDoubleTap: onRowDoubleTap == null ? null : () => onRowDoubleTap!(row),
+          child: AppRecordCard<T>(
           row: row,
           columns: columns,
           cardBuilder: cardBuilder,
@@ -257,6 +266,7 @@ class AppDataView<T> extends StatelessWidget {
               ? null
               : () => onRowActivated!(row),
           actions: rowActionsBuilder?.call(context, row),
+          ),
         );
       },
     );

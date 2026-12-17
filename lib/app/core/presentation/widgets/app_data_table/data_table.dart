@@ -69,6 +69,8 @@ class AppDataTable<T> extends StatelessWidget {
     this.rowActionsBuilder,
     this.onRowActivated,
     this.onRowTap,
+    this.onRowLongPress,
+    this.onRowDoubleTap,
     this.density,
     this.zebra = DataTableStyle.defaultZebra,
   });
@@ -115,6 +117,8 @@ class AppDataTable<T> extends StatelessWidget {
   /// Row activation that takes precedence over selection when supplied.
   /// Checkboxes remain the explicit selection affordance.
   final ValueChanged<T>? onRowTap;
+  final ValueChanged<T>? onRowLongPress;
+  final ValueChanged<T>? onRowDoubleTap;
   final AppDensity? density;
   final bool zebra;
 
@@ -321,6 +325,8 @@ class AppDataTable<T> extends StatelessWidget {
                 : onRowActivated == null
                 ? null
                 : () => onRowActivated!(row),
+            onLongPress: onRowLongPress == null ? null : () => onRowLongPress!(row),
+            onDoubleTap: onRowDoubleTap == null ? null : () => onRowDoubleTap!(row),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: style.rowHeight),
               child: Theme(

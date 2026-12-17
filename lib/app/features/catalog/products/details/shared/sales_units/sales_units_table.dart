@@ -58,6 +58,24 @@ class SalesUnitsTable<T> extends StatelessWidget {
           ),
       ];
 
+
+  void _toggleRowSelection(T row) {
+    final key = rowKeyFor(row).value;
+    final next = Set<Object>.from(controller.selectedRowKeys);
+    if (!next.add(key)) next.remove(key);
+    controller.updateSelection(next);
+    onSelectionChanged?.call(next);
+  }
+
+  void _enterSelectionWithRow(T row) {
+    if (!controller.viewController.state.selectionMode) {
+      controller.viewController.toggleSelectionMode();
+    }
+    final next = Set<Object>.from(controller.selectedRowKeys)..add(rowKeyFor(row).value);
+    controller.updateSelection(next);
+    onSelectionChanged?.call(next);
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: controller.viewController,
@@ -110,7 +128,15 @@ class SalesUnitsTable<T> extends StatelessWidget {
                       onSelectionChanged?.call(ids);
                     }
                   : null,
-              onRowTap: onRowTap,
+              onRowTap: (row) {
+                if (selecting) {
+                  _toggleRowSelection(row);
+                } else {
+                  onRowTap?.call(row);
+                }
+              },
+              onRowLongPress: selectionEnabled ? _enterSelectionWithRow : null,
+              onRowDoubleTap: selectionEnabled ? _enterSelectionWithRow : null,
               rowActionsBuilder: rowActionsBuilder,
             ),
           );
