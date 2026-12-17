@@ -11,6 +11,48 @@ import '../../../../../helpers/localized_app.dart';
 void main() {
   setUp(() => useTranslations(const Locale('en')));
 
+
+  testWidgets('visible shortcut selects only filtered visible rows', (tester) async {
+    final controller = SalesUnitsViewController();
+    addTearDown(controller.dispose);
+    final items = [
+      SalesUnitsPanelItem(
+        row: const SalesUnitsSelectionRow(key: SavedSalesUnitsRowKey(1)),
+        label: 'Visible one',
+        isVisible: true,
+      ),
+      SalesUnitsPanelItem(
+        row: const SalesUnitsSelectionRow(key: SavedSalesUnitsRowKey(2)),
+        label: 'Hidden row',
+        isVisible: false,
+      ),
+      SalesUnitsPanelItem(
+        row: const SalesUnitsSelectionRow(key: SavedSalesUnitsRowKey(3)),
+        label: 'Visible two',
+        isVisible: true,
+      ),
+    ];
+    await tester.pumpWidget(buildTestApp(
+      home: Scaffold(
+        body: SalesUnitsControlPanel(
+          controller: controller,
+          items: items,
+          tasks: [
+            SalesUnitsPanelTask(
+              action: SalesUnitsAction.status,
+              labelKey: SalesUnitsKeys.bulkActivate,
+              body: (_) => const Text('task'),
+            ),
+          ],
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Visible'));
+    await tester.pump();
+    expect(controller.state.selectedRowKeys, {'id:1', 'id:3'});
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [390.0, 800.0, 1024.0, 1366.0]) {
     testWidgets('panel and selection entry render without overflow at $width px', (tester) async {
       setScreenSize(tester, Size(width, 900));
