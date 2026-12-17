@@ -15,6 +15,14 @@ class ProductSalesUnitsSummaryActions {
     });
   }
 
+  void openPriceAlerts(PriceListSummaryRow row) => _open(
+    SalesUnitsTab.price,
+    (controller) {
+      controller.setPriceListFilter(row.priceList.id);
+      controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.priceAlerts);
+    },
+  );
+
   void openMissingPrice(PriceListSummaryRow row) => _open(
     SalesUnitsTab.price,
     (controller) {
