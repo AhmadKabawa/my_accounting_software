@@ -197,9 +197,9 @@ class SalesUnitsTable<T> extends StatelessWidget {
                       onSelectionChanged?.call(ids);
                     }
                   : null,
-              // Leave row taps to AppDataTable's built-in selection handler
-              // while selecting; outside selection mode, taps open the side panel.
-              onRowTap: selecting ? null : onRowTap,
+              // Route taps through the shared controller while selecting;
+              // otherwise they activate the row's side panel.
+              onRowTap: selecting ? _enterSelectionWithRow : onRowTap,
               onRowLongPress:
                   selectionEnabled ? _enterSelectionWithRow : null,
               onRowDoubleTap:
