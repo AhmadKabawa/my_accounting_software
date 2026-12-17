@@ -5,10 +5,13 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 abstract final class SalesUnitsPriceFilters {
   static bool hasNoPrice(ProductVariantPricing row) {
     final source = row.priceSource.toUpperCase();
-    return source == 'NONE' ||
-        source == 'NO_PRICE' ||
-        (row.effectivePrice == null && source != 'NO_RATE');
+    if (source == 'NO_RATE') return false;
+    if (source == 'NONE' || source == 'NO_PRICE') return true;
+    return Decimal.tryParse(row.effectivePrice?.trim() ?? '') == null;
   }
+
+  static bool _isMissingAmount(String? value) =>
+      value == null || value.trim().isEmpty;
 
   static bool hasNoRate(ProductVariantPricing row) =>
       row.priceSource.toUpperCase() == 'NO_RATE';
@@ -18,7 +21,7 @@ abstract final class SalesUnitsPriceFilters {
       (Decimal.tryParse(row.profitMargin!) ?? Decimal.zero) < Decimal.zero;
 
   static bool hasMissingCost(ProductVariantPricing row) =>
-      row.averageCost == null && row.lastPurchaseCost == null;
+      _isMissingAmount(row.averageCost) && _isMissingAmount(row.lastPurchaseCost);
 
   static List<ProductVariantPricing> applyRows(
     Iterable<ProductVariantPricing> rows, {
