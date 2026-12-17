@@ -75,27 +75,6 @@ extension _ProductPricingRulesManagementActions on _PricingRulesManagementBodySt
     );
   }
 
-  Future<void> _addNewRule(
-    BuildContext context,
-    PricingRulesCubit cubit,
-    List<PricingRule> rules,
-  ) async {
-    if (widget.priceLists.isEmpty) return;
-    final list = widget.priceLists.where((item) => item.isDefault).firstOrNull ??
-        widget.priceLists.first;
-    final priority = rules.fold<int>(
-          0,
-          (current, rule) => rule.priority > current ? rule.priority : current,
-        ) +
-        1;
-    await sl<ProductPriceRuleEditor>().show(
-      context: context,
-      productId: widget.productId,
-      priceListId: list.id,
-      suggestedPriority: priority,
-    );
-    if (context.mounted) await cubit.refresh();
-  }
 
 
 }
