@@ -289,6 +289,7 @@ void main() {
           pricesByPriceList: pricesByList,
           inactiveVariantsCount: 1,
           costCurrencyId: 1,
+          selectedPriceListId: 1,
           activePersistedVariantIds: const {1, 2, 3},
           barcodeEntries: const [
             SalesUnitsBarcodeRead(variantId: 2, barcode: 'B2', barcodeType: 'EAN13', isPrimary: true, isActive: true),
