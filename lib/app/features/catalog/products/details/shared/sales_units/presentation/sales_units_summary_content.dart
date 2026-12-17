@@ -11,7 +11,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_cost_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_rules_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_stock_sections.dart';
-
 class SalesUnitsSummaryContent extends StatelessWidget {
   const SalesUnitsSummaryContent({
     super.key,
@@ -27,7 +26,6 @@ class SalesUnitsSummaryContent extends StatelessWidget {
     required this.onOpenMissingCost,
     required this.onOpenInactive,
   });
-
   final SalesUnitsSummaryReport report;
   final bool canViewPricing;
   final bool canViewCosts;
@@ -39,7 +37,6 @@ class SalesUnitsSummaryContent extends StatelessWidget {
   final VoidCallback onOpenMissingBarcode;
   final VoidCallback onOpenMissingCost;
   final VoidCallback onOpenInactive;
-
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -76,7 +73,6 @@ class SalesUnitsSummaryContent extends StatelessWidget {
       );
     },
   );
-
   Widget _header(BuildContext context) {
     final parts = <String>[];
     if (report.activeVariantCount != null) {
@@ -130,7 +126,6 @@ class SalesUnitsSummaryContent extends StatelessWidget {
       ),
     );
   }
-
   Widget _attention(BuildContext context) {
     final items = <Widget>[];
     void add(AppKey key, int? count, VoidCallback action) {
