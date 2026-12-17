@@ -38,6 +38,13 @@ void main() {
     }
   });
 
+  test('adding a variant does not require an existing selection', () {
+    final plan = SalesUnitsAction.addVariant.plan(const []);
+    expect(plan.targets, isEmpty);
+    expect(plan.block, isNull);
+    expect(plan.canRun, isTrue);
+  });
+
   test('color change is blocked for mixed colors', () {
     final plan = SalesUnitsAction.color.plan([red, blue]);
     expect(plan.block, SalesUnitsActionBlock.mixedColors);

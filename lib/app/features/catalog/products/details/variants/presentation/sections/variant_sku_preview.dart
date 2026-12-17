@@ -19,6 +19,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_loading/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/actions/variant_control_panel_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/local_lookup_picker_field.dart';
@@ -100,6 +102,25 @@ class _VariantsContentState extends State<_VariantsContent> {
   }
 
   @override
-  Widget build(BuildContext context) => _buildWithSalesUnitsQuery(context);
+  Widget build(BuildContext context) {
+    final controller = widget.scope.salesUnitsViewController;
+    if (controller != null && widget.canManage) {
+      widget.scope.salesUnitsPanelOpeners[SalesUnitsTab.variants] = (action) {
+        openVariantsControlPanel(
+          scope: widget.scope,
+          controller: controller,
+          cubit: widget.cubit,
+          action: action,
+        );
+      };
+    }
+    return _buildWithSalesUnitsQuery(context);
+  }
+
+  @override
+  void dispose() {
+    widget.scope.salesUnitsPanelOpeners.remove(SalesUnitsTab.variants);
+    super.dispose();
+  }
 
 }

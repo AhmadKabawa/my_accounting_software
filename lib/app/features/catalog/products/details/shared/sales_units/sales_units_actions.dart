@@ -20,16 +20,19 @@ enum SalesUnitsAction {
   color(needsOneColor: true),
   generateBarcode(needsSaved: true),
   factoryBarcode(needsSaved: true, mode: SalesUnitsActionMode.sequential),
-  labels(needsSaved: true);
+  labels(needsSaved: true),
+  addVariant(needsSelection: false);
 
   const SalesUnitsAction({
     this.needsSaved = false,
     this.needsOneColor = false,
+    this.needsSelection = true,
     this.mode = SalesUnitsActionMode.bulk,
   });
 
   final bool needsSaved;
   final bool needsOneColor;
+  final bool needsSelection;
   final SalesUnitsActionMode mode;
 
   SalesUnitsActionPlan plan(List<SalesUnitsSelectionRow> selected) {
@@ -42,7 +45,7 @@ enum SalesUnitsAction {
     return SalesUnitsActionPlan(
       targets: targets,
       excludedCount: selected.length - targets.length,
-      block: targets.isEmpty
+      block: targets.isEmpty && needsSelection
           ? SalesUnitsActionBlock.noTargets
           : mixedColors
           ? SalesUnitsActionBlock.mixedColors

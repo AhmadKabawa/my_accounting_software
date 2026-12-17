@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
+
+void openVariantsControlPanel({
+  required ProductDetailsScope scope,
+  required SalesUnitsViewController controller,
+  required VariantsSectionCubit cubit,
+  SalesUnitsAction? action,
+}) {
+  final state = cubit.state;
+  scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+  scope.desktopSidePanel.value = (context) => AppDetailsPanel(
+    titleKey: SalesUnitsKeys.panelTitle,
+    closeLabelKey: SalesUnitsKeys.panelClose,
+    onClose: () {
+      scope.desktopSidePanel.value = null;
+      if (ModalRoute.of(context) is PopupRoute) Navigator.of(context).pop();
+    },
+    child: SalesUnitsControlPanel(
+      controller: controller,
+      initialAction: action,
+      items: [
+        for (final row in state.rows)
+          SalesUnitsPanelItem(
+            row: SalesUnitsSelectionRow(
+              key: SalesUnitsRowKey.tryParse(row.key)!,
+              colorKey: row.productColorId == null
+                  ? row.productColorTempId
+                  : 'id:${row.productColorId}',
+              sizeId: row.sizeId,
+              unitId: row.unitId,
+            ),
+            label: [
+              state.colors.where((item) => item.key == (row.productColorId == null
+                  ? row.productColorTempId
+                  : 'id:${row.productColorId}')).firstOrNull?.name,
+              state.sizes.where((item) => item.id == row.sizeId).firstOrNull?.name,
+            ].nonNulls.join(' · '),
+            color: state.colors.where((item) => item.key == (row.productColorId == null
+                ? row.productColorTempId
+                : 'id:${row.productColorId}')).firstOrNull?.name,
+            size: state.sizes.where((item) => item.id == row.sizeId).firstOrNull?.name,
+            isVisible: row.isActive,
+            isMissing: row.productColorId == null && row.productColorTempId == null || row.sizeId == null,
+          ),
+      ],
+      tasks: [
+        SalesUnitsPanelTask(
+          action: SalesUnitsAction.color,
+          labelKey: SalesUnitsKeys.bulkSetColor,
+          body: (plan) => _VariantChoiceBody<String>(
+            options: [
+              for (final color in state.colors)
+                AppChipOption(value: color.key, label: color.name),
+            ],
+            onApply: plan.canRun
+                ? (value) => cubit.setColorRows(
+                    {for (final row in plan.targets) row.key.value},
+                    value,
+                  )
+                : null,
+          ),
+        ),
+        SalesUnitsPanelTask(
+          action: SalesUnitsAction.size,
+          labelKey: SalesUnitsKeys.bulkSetSize,
+          body: (plan) => _VariantChoiceBody<int>(
+            options: [
+              for (final size in state.sizes)
+                AppChipOption(value: size.id, label: size.name),
+            ],
+            onApply: plan.canRun
+                ? (value) => cubit.setSizeRows(
+                    {for (final row in plan.targets) row.key.value},
+                    value,
+                  )
+                : null,
+          ),
+        ),
+        SalesUnitsPanelTask(
+          action: SalesUnitsAction.unit,
+          labelKey: SalesUnitsKeys.bulkSetUnit,
+          body: (plan) => _VariantChoiceBody<int>(
+            options: [
+              for (final unit in state.units)
+                AppChipOption(value: unit.id, label: unit.name),
+            ],
+            onApply: plan.canRun
+                ? (value) => cubit.setUnitRows(
+                    {for (final row in plan.targets) row.key.value},
+                    value,
+                  )
+                : null,
+          ),
+        ),
+        SalesUnitsPanelTask(
+          action: SalesUnitsAction.status,
+          labelKey: SalesUnitsKeys.filterStatus,
+          body: (plan) => _VariantStatusBody(
+            onActivate: plan.canRun
+                ? () => cubit.setActiveRows(
+                    {for (final row in plan.targets) row.key.value},
+                    true,
+                  )
+                : null,
+            onDeactivate: plan.canRun
+                ? () => cubit.setActiveRows(
+                    {for (final row in plan.targets) row.key.value},
+                    false,
+                  )
+                : null,
+          ),
+        ),
+        SalesUnitsPanelTask(
+          action: SalesUnitsAction.addVariant,
+          labelKey: SalesUnitsKeys.addNewVariant,
+          body: (_) => _AddVariantBody(cubit: cubit),
+        ),
+      ],
+    ),
+  );
+}
+
+class _VariantChoiceBody<T> extends StatefulWidget {
+  const _VariantChoiceBody({required this.options, required this.onApply});
+  final List<AppChipOption<T>> options;
+  final void Function(T value)? onApply;
+
+  @override
+  State<_VariantChoiceBody<T>> createState() => _VariantChoiceBodyState<T>();
+}
+
+class _VariantChoiceBodyState<T> extends State<_VariantChoiceBody<T>> {
+  T? _selected;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppChipSelect<T>(
+        multiple: false,
+        options: widget.options,
+        selected: _selected == null ? const {} : {_selected as T},
+        onChanged: (next) => setState(() => _selected = next.firstOrNull),
+      ),
+      AppText(SalesUnitsKeys.draftSaveNotice),
+      AppButton(
+        SalesUnitsKeys.panelRun,
+        onPressed: _selected == null || widget.onApply == null
+            ? null
+            : () => widget.onApply!(_selected as T),
+      ),
+    ],
+  );
+}
+
+class _VariantStatusBody extends StatelessWidget {
+  const _VariantStatusBody({required this.onActivate, required this.onDeactivate});
+  final VoidCallback? onActivate;
+  final VoidCallback? onDeactivate;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppButton(SalesUnitsKeys.bulkActivate, onPressed: onActivate),
+      AppButton(SalesUnitsKeys.bulkDeactivate, onPressed: onDeactivate),
+      const AppText(SalesUnitsKeys.draftSaveNotice),
+    ],
+  );
+}
+
+class _AddVariantBody extends StatefulWidget {
+  const _AddVariantBody({required this.cubit});
+  final VariantsSectionCubit cubit;
+
+  @override
+  State<_AddVariantBody> createState() => _AddVariantBodyState();
+}
+
+class _AddVariantBodyState extends State<_AddVariantBody> {
+  String? _colorKey;
+  int? _sizeId;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.cubit.state;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppText(SalesUnitsKeys.colorColumn),
+        AppChipSelect<String>(
+          multiple: false,
+          options: [
+            for (final color in state.colors)
+              AppChipOption(value: color.key, label: color.name),
+          ],
+          selected: _colorKey == null ? const {} : {_colorKey!},
+          onChanged: (next) {
+            setState(() => _colorKey = next.firstOrNull);
+            widget.cubit.selectColorForNew(_colorKey);
+          },
+        ),
+        AppText(SalesUnitsKeys.sizeColumn),
+        AppChipSelect<int>(
+          multiple: false,
+          options: [
+            for (final size in state.sizes)
+              AppChipOption(value: size.id, label: size.name),
+          ],
+          selected: _sizeId == null ? const {} : {_sizeId!},
+          onChanged: (next) {
+            setState(() => _sizeId = next.firstOrNull);
+            widget.cubit.selectSizeForNew(_sizeId);
+          },
+        ),
+        const AppText(SalesUnitsKeys.draftSaveNotice),
+        AppButton(
+          SalesUnitsKeys.addNewVariant,
+          onPressed: _colorKey == null || _sizeId == null
+              ? null
+              : () => widget.cubit.addSelectedVariant(),
+        ),
+      ],
+    );
+  }
+}
