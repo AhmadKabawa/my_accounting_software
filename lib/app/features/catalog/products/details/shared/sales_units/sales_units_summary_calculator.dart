@@ -193,7 +193,7 @@ abstract final class SalesUnitsSummaryCalculator {
       if (canViewPricing && source.pricingAvailable)
         for (final list in _orderedPriceLists(source.priceLists))
           source.variantsAvailable
-              ? _summarizePriceList(list, source, activeIds)
+              ? _summarizePriceList(list, source, activeIds, canViewCosts)
               : PriceListSummaryRow(priceList: list, kind: PriceListUniformityKind.loadFailed),
     ];
 
@@ -397,6 +397,7 @@ abstract final class SalesUnitsSummaryCalculator {
     ProductPricingPriceList list,
     SalesUnitsSummaryRead source,
     Set<int> activeIds,
+    bool canViewCosts,
   ) {
     if (source.priceListLoadFailures.contains(list.id)) {
       return PriceListSummaryRow(
@@ -478,9 +479,9 @@ abstract final class SalesUnitsSummaryCalculator {
       currencyCount: distinctCurrencies.length,
       manualCount: sources['MANUAL'] ?? 0,
       ruleCount: (sources['RULE'] ?? 0) + (sources['AUTOMATIC'] ?? 0),
-      belowCostCount: _uniqueVariantCount(
-        rows.where(SalesUnitsPriceFilters.isBelowCost),
-      ),
+      belowCostCount: canViewCosts
+          ? _uniqueVariantCount(rows.where(SalesUnitsPriceFilters.isBelowCost))
+          : 0,
       minimum: _extremeMoney(groups, minimum: true),
       maximum: _extremeMoney(groups, minimum: false),
     );
