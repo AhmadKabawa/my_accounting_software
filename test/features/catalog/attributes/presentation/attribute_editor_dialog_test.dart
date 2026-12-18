@@ -191,8 +191,6 @@ void main() {
       expect(repository.createdDrafts.single.isActive, isTrue);
     },
   );
-}
-
 
   testWidgets('inactive current unit and option-set choices stay selected', (
     tester,
@@ -280,3 +278,4 @@ void main() {
       }
     }
   });
+}
