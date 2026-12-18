@@ -5,13 +5,29 @@ import '../print_transport.dart';
 import 'serial_print_transport_stub.dart'
     if (dart.library.io) 'serial_print_transport_io.dart' as platform;
 
+/// Configured serial endpoint operations consumed by the application service.
+abstract interface class SerialPrintGateway {
+  bool get isAvailable;
+  @override
+  String? get configuredPortName;
+  @override
+  int? get configuredBaudRate;
+  @override
+  Future<PrintResult> sendConfigured(
+    PrintPayload payload, {
+    required String portName,
+    required int baudRate,
+  });
+}
+
 /// Serial printer transport with per-job endpoint selection.
-final class SerialPrintTransport implements PrintTransport {
+final class SerialPrintTransport implements PrintTransport, SerialPrintGateway {
   const SerialPrintTransport();
 
   @override
   PrinterTransportKind get kind => PrinterTransportKind.serial;
 
+  @override
   @override
   bool get isAvailable => platform.isAvailable;
 
