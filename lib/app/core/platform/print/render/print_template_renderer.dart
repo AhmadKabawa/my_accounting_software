@@ -277,7 +277,8 @@ final class PrintTemplateRenderer {
         return b.order.compareTo(a.order);
       });
 
-    var contentHeight = _blocksHeight(blocks);
+    final blockGap = _pixels(1, dpi).toDouble();
+    var contentHeight = _blocksHeight(blocks, blockGap);
     for (final candidate in candidates) {
       if (contentHeight <= availableHeight) break;
       candidate.dropped = true;
@@ -289,7 +290,7 @@ final class PrintTemplateRenderer {
           blocking: false,
         ),
       );
-      contentHeight = _blocksHeight(blocks);
+      contentHeight = _blocksHeight(blocks, blockGap);
     }
 
     if (contentHeight > availableHeight) {
@@ -304,6 +305,7 @@ final class PrintTemplateRenderer {
     }
 
     var cursorY = y + verticalPadding;
+    var paintedBlocks = 0;
     for (final block in blocks) {
       final blockHeight = block.height;
       if (blockHeight == 0) continue;
@@ -315,7 +317,11 @@ final class PrintTemplateRenderer {
           ui.Offset(x + horizontalPadding + positioned.x, cursorY),
         );
       }
-      cursorY += blockHeight + _pixels(1, dpi);
+      cursorY += blockHeight;
+      paintedBlocks++;
+      if (paintedBlocks < blocks.where((item) => item.height > 0).length) {
+        cursorY += blockGap;
+      }
     }
     canvas.restore();
   }
@@ -533,13 +539,14 @@ final class PrintTemplateRenderer {
     PrintListValue() => value.values.join(' / '),
   };
 
-  double _blocksHeight(List<_CellBlock> blocks) {
+  double _blocksHeight(List<_CellBlock> blocks, double gap) {
     final visibleBlocks = blocks.where((block) => block.height > 0).toList();
     if (visibleBlocks.isEmpty) return 0;
-    return visibleBlocks.fold<double>(
+    final totalHeight = visibleBlocks.fold<double>(
       0,
-      (sum, block) => sum + block.height + 1,
-    ) - 1;
+      (sum, block) => sum + block.height,
+    );
+    return totalHeight + gap * (visibleBlocks.length - 1);
   }
 
   int _pixels(double millimetres, int dpi) =>
