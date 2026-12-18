@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
+import 'package:accounting_software/app/features/costs/presentation/routing/costs_routes.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/routing/route_registry.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
@@ -16,6 +17,8 @@ void main() {
         PricingRoutes.priceLists.path,
         PricingRoutes.priceRules.path,
         PricingRoutes.priceAlerts.path,
+        CostsRoutes.costs.path,
+        CostsRoutes.history.path,
       ]),
     );
   });
@@ -30,6 +33,8 @@ void main() {
       '/pricing/price-lists',
       '/pricing/price-rules',
       '/pricing/alerts',
+      '/pricing/costs',
+      '/pricing/costs/history',
     ]);
   });
 }
