@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 PrintTemplate _template({
   double widthMm = 50,
-  double heightMm = 30,
+  double? heightMm = 30,
   PrintTemplateKind kind = PrintTemplateKind.label,
   PrintSheetLayout? sheet,
   List<PrintTemplateElement> elements = const [
@@ -94,6 +94,41 @@ void main() {
     expect(renderedDocument.pages, hasLength(2));
     expect(renderedDocument.pages.first.labelCount, 4);
     expect(renderedDocument.pages.last.labelCount, 1);
+  });
+
+  testWidgets('derives physical page height for a sheet without heightMm', (
+    tester,
+  ) async {
+    final template = _template(
+      widthMm: 100,
+      heightMm: null,
+      kind: PrintTemplateKind.sheet,
+      sheet: const PrintSheetLayout(
+        columns: 2,
+        rows: 2,
+        cellWidthMm: 45,
+        cellHeightMm: 35,
+        gapXMm: 5,
+        gapYMm: 5,
+      ),
+    );
+    final record = ComposedRecord([
+      ComposedElement(
+        templateElement: PrintStaticTextElement('Label'),
+      ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(template, [record]),
+        dpi: 203,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    expect(rendered!.template.heightMm, isNull);
+    expect(rendered.template.resolvedHeightMm, 75);
+    expect(rendered.pages.single.heightPx, 600);
+    expect(rendered.hasBlockingIssues, isFalse);
   });
 
   testWidgets('drops low-priority text and reports remaining overflow', (
