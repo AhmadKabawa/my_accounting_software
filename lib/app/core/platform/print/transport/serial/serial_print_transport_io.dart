@@ -13,18 +13,28 @@ const _baudRate = int.fromEnvironment('PRINT_SERIAL_BAUD', defaultValue: 9600);
 String? get configuredPortName => _portName.trim().isEmpty ? null : _portName;
 int? get configuredBaudRate => configuredPortName == null ? null : _baudRate;
 
-bool get isAvailable =>
-    (io.Platform.isWindows || io.Platform.isLinux || io.Platform.isMacOS ||
-        io.Platform.isAndroid) &&
-    configuredPortName != null;
+bool get isAvailable => io.Platform.isWindows || io.Platform.isLinux ||
+    io.Platform.isMacOS || io.Platform.isAndroid;
+
+List<String> get availablePorts => isAvailable
+    ? List<String>.unmodifiable(SerialPort.availablePorts)
+    : const [];
 
 /// Writes one binary job using 8N1 with flow control disabled.
-Future<PrintResult> send(PrintPayload payload) async {
+Future<PrintResult> send(
+  PrintPayload payload, {
+  String? portName,
+  int? baudRate,
+}) async {
   if (payload is! BytesPrintPayload) return PrintFailed(ArgumentError());
-  if (!isAvailable) {
-    return PrintFailed(const PrintTransportException(PrintFailureKind.disconnected));
+  final selectedPort = portName ?? configuredPortName;
+  final selectedBaudRate = baudRate ?? configuredBaudRate ?? _baudRate;
+  if (!isAvailable || selectedPort == null || selectedPort.trim().isEmpty) {
+    return PrintFailed(
+      const PrintTransportException(PrintFailureKind.disconnected),
+    );
   }
-  final port = SerialPort(_portName);
+  final port = SerialPort(selectedPort);
   var opened = false;
   try {
     opened = port.openReadWrite();
@@ -37,7 +47,7 @@ Future<PrintResult> send(PrintPayload payload) async {
     final config = SerialPortConfig();
     try {
       config
-        ..baudRate = _baudRate
+        ..baudRate = selectedBaudRate
         ..bits = 8
         ..parity = 0
         ..stopBits = 1
@@ -46,7 +56,10 @@ Future<PrintResult> send(PrintPayload payload) async {
     } finally {
       config.dispose();
     }
-    final written = port.write(Uint8List.fromList(payload.bytes), timeout: 10000);
+    final written = port.write(
+      Uint8List.fromList(payload.bytes),
+      timeout: 10000,
+    );
     if (written != payload.bytes.length) {
       throw PrintTransportException(
         PrintFailureKind.disconnected,
@@ -71,12 +84,14 @@ Future<PrintResult> send(PrintPayload payload) async {
 
 PrintFailureKind _classify(String message) {
   final normalized = message.toLowerCase();
-  if (normalized.contains('busy') || normalized.contains('access denied') ||
+  if (normalized.contains('busy') ||
+      normalized.contains('access denied') ||
       normalized.contains('in use')) {
     return PrintFailureKind.portBusy;
   }
   if (normalized.contains('paper')) return PrintFailureKind.paperOut;
-  if (normalized.contains('not found') || normalized.contains('disconnected') ||
+  if (normalized.contains('not found') ||
+      normalized.contains('disconnected') ||
       normalized.contains('no such')) {
     return PrintFailureKind.disconnected;
   }

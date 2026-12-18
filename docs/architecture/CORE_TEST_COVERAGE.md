@@ -269,3 +269,16 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - test/core/platform/print/print_template_repository_test.dart: أولوية البعيد على الكاش، fallback عند فشل البعيد، تجاهل الكاش التالف، وحماية معرّفات القوالب المدمجة.
 - test/architecture/print_boundaries_test.dart: يمنع الميزات من استيراد تفاصيل template/ وstorage/ مباشرة؛ الاعتماد العام عبر print.dart.
 - لم تتوفر بيئة Flutter محلية؛ التحقق المعتمد هو GitHub Actions عبر `.github/workflows/flutter-ci.yml` (Flutter 3.38.1). حالة التشغيل النهائية للفرع ورقم commit موثقان في `docs/reports/PRINT_FOUNDATION_REPORT.md`.
+
+
+## طباعة القوالب والرسم — P2A
+
+أضيفت اختبارات مباشرة للمسارات التالية، ولم تُعتبر ناجحة حتى يؤكد CI:
+
+- `print_template_codec_test.dart`: مفتاح `sheet` الاختياري، التوافق مع القوالب القديمة، حد 262144 حرفاً، و`copyWith`.
+- `print_template_renderer_test.dart`: أبعاد 50 مم عند 203 DPI، تقسيم شبكة الورق إلى صفحات، إسقاط النص منخفض الأولوية، الفيض المانع، والباركود الذي لا يتسع.
+- `print_document_encoder_test.dart`: عدد صفحات PDF وترويسة الملف، ورأس أوامر ESC/POS raster.
+- `print_document_service_test.dart`: فتح الحوار/الإلغاء، منع الإرسال عند أخطاء التركيب، وفشل النقل مع فهرس الصفحة.
+- `printer_role_settings_test.dart`: القيم الافتراضية عند غياب المفاتيح، تجاهل المفاتيح المستقبلية، رفض الأنواع غير الصحيحة، واحترام المنفذ المحفوظ.
+
+لم تُشغّل محلياً؛ لا تتوفر بيئة Flutter في جلسة التنفيذ. حالة CI هي المرجع.

@@ -1,0 +1,244 @@
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+PrintTemplate _template({
+  double widthMm = 50,
+  double? heightMm = 30,
+  PrintTemplateKind kind = PrintTemplateKind.label,
+  PrintSheetLayout? sheet,
+  List<PrintTemplateElement> elements = const [
+    PrintStaticTextElement('Label'),
+  ],
+}) => PrintTemplate(
+  id: 'test.print',
+  name: 'Test print',
+  kind: kind,
+  printerRole: PrinterRole.label,
+  widthMm: widthMm,
+  heightMm: heightMm,
+  schemaVersion: 1,
+  sheet: sheet,
+  elements: elements,
+);
+
+ComposedDocument _document(
+  PrintTemplate template,
+  List<ComposedRecord> records,
+) => ComposedDocument(
+  template: template,
+  records: records,
+  issues: const [],
+);
+
+void main() {
+  testWidgets('renders physical page dimensions at the requested DPI', (
+    tester,
+  ) async {
+    final template = _template();
+    final document = _document(
+      template,
+      [
+        ComposedRecord([
+          ComposedElement(
+            templateElement: PrintStaticTextElement('Label'),
+          ),
+        ]),
+      ],
+    );
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(document, dpi: 203),
+    );
+
+    expect(rendered, isNotNull);
+    final renderedDocument = rendered!;
+    expect(renderedDocument.pages.single.widthPx, 400);
+    expect(renderedDocument.pages.single.heightPx, 240);
+    final png = await tester.runAsync(
+      () => renderedDocument.pages.single.toPng(),
+    );
+    expect(png, isNotNull);
+    expect(png!.take(8).toList(), [137, 80, 78, 71, 13, 10, 26, 10]);
+  });
+
+  testWidgets('distributes sheet records over grid pages', (tester) async {
+    final template = _template(
+      widthMm: 100,
+      heightMm: 80,
+      kind: PrintTemplateKind.sheet,
+      sheet: const PrintSheetLayout(
+        columns: 2,
+        rows: 2,
+        cellWidthMm: 45,
+        cellHeightMm: 35,
+        gapXMm: 5,
+        gapYMm: 5,
+      ),
+    );
+    final records = List.generate(
+      5,
+      (_) => ComposedRecord([
+        ComposedElement(
+          templateElement: PrintStaticTextElement('Label'),
+        ),
+      ]),
+    );
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(template, records),
+        dpi: 203,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    final renderedDocument = rendered!;
+    expect(renderedDocument.pages, hasLength(2));
+    expect(renderedDocument.pages.first.labelCount, 4);
+    expect(renderedDocument.pages.last.labelCount, 1);
+  });
+
+  testWidgets('derives physical page height for a sheet without heightMm', (
+    tester,
+  ) async {
+    final template = _template(
+      widthMm: 100,
+      heightMm: null,
+      kind: PrintTemplateKind.sheet,
+      sheet: const PrintSheetLayout(
+        columns: 2,
+        rows: 2,
+        cellWidthMm: 45,
+        cellHeightMm: 35,
+        gapXMm: 5,
+        gapYMm: 5,
+      ),
+    );
+    final record = ComposedRecord([
+      ComposedElement(
+        templateElement: PrintStaticTextElement('Label'),
+      ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(template, [record]),
+        dpi: 203,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    expect(rendered!.template.heightMm, isNull);
+    expect(rendered.template.resolvedHeightMm, 75);
+    expect(rendered.pages.single.heightPx, 600);
+    expect(rendered.hasBlockingIssues, isFalse);
+  });
+
+  testWidgets('drops low-priority text and reports remaining overflow', (
+    tester,
+  ) async {
+    const lowPriority = PrintTextFieldElement(
+      fieldId: 'optional',
+      fontSizePt: 24,
+      priority: 0,
+    );
+    const highPriority = PrintTextFieldElement(
+      fieldId: 'required',
+      fontSizePt: 24,
+      priority: 10,
+    );
+    final template = _template(
+      heightMm: 8,
+      elements: const [lowPriority, highPriority],
+    );
+    final record = ComposedRecord([
+      ComposedElement(
+        templateElement: lowPriority,
+        value: PrintTextValue(List.filled(100, 'optional ').join()),
+      ),
+      ComposedElement(
+        templateElement: highPriority,
+        value: PrintTextValue(List.filled(100, 'required ').join()),
+      ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(template, [record]),
+        dpi: 203,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    final renderedDocument = rendered!;
+    expect(
+      renderedDocument.issues.map((issue) => issue.reason),
+      contains(PrintLayoutIssueReason.elementDropped),
+    );
+    expect(renderedDocument.hasBlockingIssues, isTrue);
+    expect(
+      renderedDocument.issues.map((issue) => issue.reason),
+      contains(PrintLayoutIssueReason.contentOverflow),
+    );
+  });
+
+  testWidgets('a barcode that cannot fit is a blocking issue', (tester) async {
+    const barcode = PrintBarcodeElement(
+      fieldId: 'barcode',
+      symbology: BarcodeSymbology.code128,
+      heightMm: 8,
+    );
+    final template = _template(
+      widthMm: 10,
+      elements: const [barcode],
+    );
+    final record = ComposedRecord([
+      ComposedElement(
+        templateElement: barcode,
+        value: PrintBarcodeValue('12345678901234567890'),
+      ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(template, [record]),
+        dpi: 203,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    final renderedDocument = rendered!;
+    expect(
+      renderedDocument.issues.map((issue) => issue.reason),
+      contains(PrintLayoutIssueReason.barcodeTooWide),
+    );
+    expect(renderedDocument.hasBlockingIssues, isTrue);
+  });
+
+  testWidgets('a one-dot barcode module is reported as low density', (
+    tester,
+  ) async {
+    const barcode = PrintBarcodeElement(
+      fieldId: 'barcode',
+      symbology: BarcodeSymbology.code128,
+      heightMm: 8,
+    );
+    final template = _template(elements: const [barcode]);
+    final record = ComposedRecord([
+      ComposedElement(
+        templateElement: barcode,
+        value: PrintBarcodeValue('ABCDEFGHIJKLMNOPQRST'),
+      ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(template, [record]),
+        dpi: 203,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    final renderedDocument = rendered!;
+    expect(
+      renderedDocument.issues.map((issue) => issue.reason),
+      contains(PrintLayoutIssueReason.barcodeLowDensity),
+    );
+    expect(renderedDocument.hasBlockingIssues, isFalse);
+  });
+
+}

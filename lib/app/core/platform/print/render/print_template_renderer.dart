@@ -1,0 +1,754 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:barcode/barcode.dart' as barcode_lib;
+import 'package:flutter/painting.dart';
+
+import '../compose/print_composer.dart';
+import '../fields/print_field.dart';
+import '../template/print_template.dart';
+
+enum PrintLayoutIssueReason {
+  elementDropped,
+  contentOverflow,
+  barcodeTooWide,
+  barcodeLowDensity,
+  invalidBarcode,
+  invalidSheetLayout,
+  compositionIssue,
+}
+
+final class PrintLayoutIssue {
+  const PrintLayoutIssue({
+    required this.recordIndex,
+    required this.elementIndex,
+    required this.reason,
+    required this.blocking,
+  });
+
+  final int recordIndex;
+  final int elementIndex;
+  final PrintLayoutIssueReason reason;
+  final bool blocking;
+}
+
+final class RenderedPrintPage {
+  RenderedPrintPage({
+    required this.widthPx,
+    required this.heightPx,
+    required Uint8List rgba,
+    required Uint8List png,
+    required this.labelCount,
+  }) : rgba = Uint8List.fromList(rgba),
+       _png = Uint8List.fromList(png);
+
+  final int widthPx;
+  final int heightPx;
+  final Uint8List rgba;
+  final int labelCount;
+  final Uint8List _png;
+
+  Future<Uint8List> toPng() async => Uint8List.fromList(_png);
+}
+
+final class RenderedPrintDocument {
+  RenderedPrintDocument({
+    required this.template,
+    required this.dpi,
+    required Iterable<RenderedPrintPage> pages,
+    required Iterable<PrintLayoutIssue> issues,
+  }) : pages = List.unmodifiable(pages),
+       issues = List.unmodifiable(issues);
+
+  final PrintTemplate template;
+  final int dpi;
+  final List<RenderedPrintPage> pages;
+  final List<PrintLayoutIssue> issues;
+
+  bool get hasBlockingIssues => issues.any((issue) => issue.blocking);
+}
+
+/// Flutter raster renderer shared by preview, PDF and printer transports.
+final class PrintTemplateRenderer {
+  Future<RenderedPrintDocument> render(
+    ComposedDocument document, {
+    required int dpi,
+  }) async {
+    if (dpi <= 0) {
+      throw ArgumentError.value(dpi, 'dpi', 'Must be greater than zero.');
+    }
+
+    final template = document.template;
+    final issues = <PrintLayoutIssue>[
+      for (final issue in document.issues)
+        PrintLayoutIssue(
+          recordIndex: issue.recordIndex,
+          elementIndex: issue.elementIndex,
+          reason: PrintLayoutIssueReason.compositionIssue,
+          blocking: true,
+        ),
+    ];
+    final sheet = template.kind == PrintTemplateKind.sheet
+        ? template.sheet
+        : null;
+    if (template.kind == PrintTemplateKind.sheet &&
+        !_isValidSheet(template, sheet)) {
+      issues.add(
+        const PrintLayoutIssue(
+          recordIndex: -1,
+          elementIndex: -1,
+          reason: PrintLayoutIssueReason.invalidSheetLayout,
+          blocking: true,
+        ),
+      );
+      return RenderedPrintDocument(
+        template: template,
+        dpi: dpi,
+        pages: const [],
+        issues: issues,
+      );
+    }
+
+    final capacity = sheet == null ? 1 : sheet.columns * sheet.rows;
+    final pageCount = (document.records.length + capacity - 1) ~/ capacity;
+    final pages = <RenderedPrintPage>[];
+    final pageWidth = _pixels(template.widthMm, dpi);
+    final effectiveHeight = template.resolvedHeightMm;
+    if (effectiveHeight == null) {
+      return RenderedPrintDocument(
+        template: template,
+        dpi: dpi,
+        pages: const [],
+        issues: [
+          ...issues,
+          const PrintLayoutIssue(
+            recordIndex: -1,
+            elementIndex: -1,
+            reason: PrintLayoutIssueReason.invalidSheetLayout,
+            blocking: true,
+          ),
+        ],
+      );
+    }
+    final pageHeight = _pixels(effectiveHeight, dpi);
+
+    for (var pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      canvas.drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
+      final firstRecord = pageIndex * capacity;
+      final endRecord = (firstRecord + capacity)
+          .clamp(0, document.records.length);
+      var labelsOnPage = 0;
+
+      for (var recordIndex = firstRecord;
+          recordIndex < endRecord;
+          recordIndex++) {
+        final cell = recordIndex - firstRecord;
+        final cellWidth = sheet == null
+            ? pageWidth.toDouble() -
+                _pixels(template.margins.leftMm + template.margins.rightMm, dpi)
+            : _pixels(sheet.cellWidthMm, dpi).toDouble();
+        final cellHeight = sheet == null
+            ? pageHeight.toDouble() -
+                _pixels(template.margins.topMm + template.margins.bottomMm, dpi)
+            : _pixels(sheet.cellHeightMm, dpi).toDouble();
+        final cellX = sheet == null
+            ? _pixels(template.margins.leftMm, dpi).toDouble()
+            : _pixels(
+                template.margins.leftMm +
+                    (cell % sheet.columns) *
+                        (sheet.cellWidthMm + sheet.gapXMm),
+                dpi,
+              ).toDouble();
+        final cellY = sheet == null
+            ? _pixels(template.margins.topMm, dpi).toDouble()
+            : _pixels(
+                template.margins.topMm +
+                    (cell ~/ sheet.columns) *
+                        (sheet.cellHeightMm + sheet.gapYMm),
+                dpi,
+              ).toDouble();
+
+        _paintRecord(
+          canvas,
+          document.records[recordIndex],
+          recordIndex: recordIndex,
+          x: cellX,
+          y: cellY,
+          width: cellWidth,
+          height: cellHeight,
+          dpi: dpi,
+          issues: issues,
+        );
+        labelsOnPage++;
+      }
+
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(pageWidth, pageHeight);
+      final rgbaData = await image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      );
+      final pngData = await image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      if (rgbaData == null || pngData == null) {
+        image.dispose();
+        picture.dispose();
+        throw StateError('Unable to encode rendered print page.');
+      }
+      pages.add(
+        RenderedPrintPage(
+          widthPx: pageWidth,
+          heightPx: pageHeight,
+          rgba: Uint8List.fromList(rgbaData.buffer.asUint8List()),
+          png: Uint8List.fromList(pngData.buffer.asUint8List()),
+          labelCount: labelsOnPage,
+        ),
+      );
+      image.dispose();
+      picture.dispose();
+    }
+
+    return RenderedPrintDocument(
+      template: template,
+      dpi: dpi,
+      pages: pages,
+      issues: issues,
+    );
+  }
+
+  void _paintRecord(
+    ui.Canvas canvas,
+    ComposedRecord record, {
+    required int recordIndex,
+    required double x,
+    required double y,
+    required double width,
+    required double height,
+    required int dpi,
+    required List<PrintLayoutIssue> issues,
+  }) {
+    final horizontalPadding = _pixels(1, dpi).toDouble();
+    final verticalPadding = _pixels(1, dpi).toDouble();
+    final contentWidth = (width - horizontalPadding * 2)
+        .clamp(1.0, width)
+        .toDouble();
+    final blocks = <_CellBlock>[];
+
+    for (var index = 0; index < record.elements.length; index++) {
+      final composed = record.elements[index];
+      if (!composed.visible) continue;
+      final element = composed.templateElement;
+      if (element is PrintTwoColumnRowElement &&
+          composed.children.length == 2) {
+        final totalRatio = element.leftRatio + element.rightRatio;
+        final leftWidth = contentWidth * element.leftRatio / totalRatio;
+        final left = _prepare(
+          composed.children[0],
+          recordIndex: recordIndex,
+          elementIndex: index,
+          width: leftWidth,
+          order: index * 2,
+          dpi: dpi,
+          issues: issues,
+        );
+        final right = _prepare(
+          composed.children[1],
+          recordIndex: recordIndex,
+          elementIndex: index,
+          width: contentWidth - leftWidth,
+          order: index * 2 + 1,
+          dpi: dpi,
+          issues: issues,
+        );
+        blocks.add(
+          _CellBlock([
+            if (left != null) _PositionedContent(left, 0),
+            if (right != null) _PositionedContent(right, leftWidth),
+          ]),
+        );
+      } else {
+        final prepared = _prepare(
+          composed,
+          recordIndex: recordIndex,
+          elementIndex: index,
+          width: contentWidth,
+          order: index * 2,
+          dpi: dpi,
+          issues: issues,
+        );
+        if (prepared != null) {
+          blocks.add(_CellBlock([_PositionedContent(prepared, 0)]));
+        }
+      }
+    }
+
+    canvas.save();
+    canvas.clipRect(ui.Rect.fromLTWH(x, y, width, height));
+    final availableHeight = height - verticalPadding * 2;
+    final candidates = <_PreparedText>[
+      for (final block in blocks)
+        for (final positioned in block.contents)
+          if (positioned.content case final _PreparedText text) text,
+    ]..sort((a, b) {
+        final priority = a.priority.compareTo(b.priority);
+        if (priority != 0) return priority;
+        final index = b.elementIndex.compareTo(a.elementIndex);
+        if (index != 0) return index;
+        return b.order.compareTo(a.order);
+      });
+
+    final blockGap = _pixels(1, dpi).toDouble();
+    var contentHeight = _blocksHeight(blocks, blockGap);
+    // Keep the highest-priority text even when the cell cannot fit it. Lower
+    // priority content may be removed, but the remaining overflow must stay
+    // visible as a blocking layout issue instead of silently dropping every
+    // field in the record.
+    final highestPriority = candidates.isEmpty ? null : candidates.last.priority;
+    for (final candidate in candidates) {
+      if (contentHeight <= availableHeight) break;
+      if (candidate.priority == highestPriority) break;
+      candidate.dropped = true;
+      issues.add(
+        PrintLayoutIssue(
+          recordIndex: candidate.recordIndex,
+          elementIndex: candidate.elementIndex,
+          reason: PrintLayoutIssueReason.elementDropped,
+          blocking: false,
+        ),
+      );
+      contentHeight = _blocksHeight(blocks, blockGap);
+    }
+
+    if (contentHeight > availableHeight) {
+      issues.add(
+        PrintLayoutIssue(
+          recordIndex: recordIndex,
+          elementIndex: -1,
+          reason: PrintLayoutIssueReason.contentOverflow,
+          blocking: true,
+        ),
+      );
+    }
+
+    var cursorY = y + verticalPadding;
+    var paintedBlocks = 0;
+    final visibleBlockCount = blocks.where((item) => item.height > 0).length;
+    for (final block in blocks) {
+      final blockHeight = block.height;
+      if (blockHeight == 0) continue;
+      for (final positioned in block.contents) {
+        final item = positioned.content;
+        if (item is _PreparedText && item.dropped) continue;
+        item.paint(
+          canvas,
+          ui.Offset(x + horizontalPadding + positioned.x, cursorY),
+        );
+      }
+      cursorY += blockHeight;
+      paintedBlocks++;
+      if (paintedBlocks < visibleBlockCount) {
+        cursorY += blockGap;
+      }
+    }
+    canvas.restore();
+  }
+
+  _PreparedContent? _prepare(
+    ComposedElement element, {
+    required int recordIndex,
+    required int elementIndex,
+    required double width,
+    required int order,
+    required int dpi,
+    required List<PrintLayoutIssue> issues,
+  }) {
+    if (!element.visible) return null;
+    final templateElement = element.templateElement;
+    if (templateElement is PrintStaticTextElement) {
+      return _text(
+        templateElement.text,
+        width: width,
+        fontSize: templateElement.fontSizePt * dpi / 72,
+        bold: templateElement.bold,
+        alignment: templateElement.alignment,
+        priority: 0,
+        recordIndex: recordIndex,
+        elementIndex: elementIndex,
+        order: order,
+      );
+    }
+    if (templateElement is PrintTextFieldElement) {
+      final value = element.value;
+      if (value == null) return null;
+      final text = _formatValue(value);
+      final caption = templateElement.caption;
+      final display = caption == null || caption.isEmpty
+          ? text
+          : '$caption: $text';
+      return _text(
+        display,
+        width: width,
+        fontSize: templateElement.fontSizePt * dpi / 72,
+        bold: templateElement.bold,
+        alignment: templateElement.alignment,
+        priority: templateElement.priority,
+        recordIndex: recordIndex,
+        elementIndex: elementIndex,
+        order: order,
+        blackBox: value is PrintMoneyValue,
+        mono: templateElement.fieldId == 'sku' ||
+            templateElement.fieldId == 'barcode',
+      );
+    }
+    if (templateElement is PrintBarcodeElement) {
+      final value = element.value;
+      if (value is! PrintBarcodeValue) return null;
+      final requestedHeight = _pixels(templateElement.heightMm, dpi);
+      final bars = templateElement.symbology.makeBars(
+        value.value,
+        width: (width - 20).clamp(1.0, width).toDouble(),
+        height: requestedHeight.toDouble(),
+      ).whereType<barcode_lib.BarcodeBar>().toList(growable: false);
+      if (bars.isEmpty) {
+        issues.add(
+          PrintLayoutIssue(
+            recordIndex: recordIndex,
+            elementIndex: elementIndex,
+            reason: PrintLayoutIssueReason.invalidBarcode,
+            blocking: true,
+          ),
+        );
+        return null;
+      }
+      final moduleWidth = bars
+          .map((bar) => bar.width)
+          .where((barWidth) => barWidth > 0)
+          .reduce((a, b) => a < b ? a : b);
+      if (moduleWidth < 1) {
+        issues.add(
+          PrintLayoutIssue(
+            recordIndex: recordIndex,
+            elementIndex: elementIndex,
+            reason: PrintLayoutIssueReason.barcodeTooWide,
+            blocking: true,
+          ),
+        );
+        return _PreparedBarcode.empty(recordIndex, elementIndex);
+      }
+      final integerModule = moduleWidth.floorToDouble();
+      if (dpi <= 203 && integerModule < 2) {
+        issues.add(
+          PrintLayoutIssue(
+            recordIndex: recordIndex,
+            elementIndex: elementIndex,
+            reason: PrintLayoutIssueReason.barcodeLowDensity,
+            blocking: false,
+          ),
+        );
+      }
+      final scale = integerModule / moduleWidth;
+      final minLeft = bars
+          .map((bar) => bar.left)
+          .reduce((a, b) => a < b ? a : b);
+      final maxRight = bars
+          .map((bar) => bar.right)
+          .reduce((a, b) => a > b ? a : b);
+      final quietZone = integerModule * 10;
+      final symbolWidth = (maxRight - minLeft) * scale + quietZone * 2;
+      if (symbolWidth > width) {
+        issues.add(
+          PrintLayoutIssue(
+            recordIndex: recordIndex,
+            elementIndex: elementIndex,
+            reason: PrintLayoutIssueReason.barcodeTooWide,
+            blocking: true,
+          ),
+        );
+        return _PreparedBarcode.empty(recordIndex, elementIndex);
+      }
+      final valuePainter = templateElement.showValue
+          ? _makeTextPainter(
+              value.value,
+              width: width,
+              fontSize: 10 * dpi / 72,
+              bold: false,
+              alignment: PrintTextAlignment.center,
+              mono: true,
+            )
+          : null;
+      return _PreparedBarcode(
+        bars: bars,
+        minLeft: minLeft,
+        scale: scale,
+        quietZone: quietZone,
+        symbolWidth: symbolWidth,
+        availableWidth: width,
+        symbolHeight: bars
+            .map((bar) => bar.bottom)
+            .reduce((a, b) => a > b ? a : b),
+        valuePainter: valuePainter,
+        valueHeight: valuePainter?.height ?? 0,
+        recordIndex: recordIndex,
+        elementIndex: elementIndex,
+      );
+    }
+    return null;
+  }
+
+  _PreparedText _text(
+    String value, {
+    required double width,
+    required double fontSize,
+    required bool bold,
+    required PrintTextAlignment alignment,
+    required int priority,
+    required int recordIndex,
+    required int elementIndex,
+    required int order,
+    bool blackBox = false,
+    bool mono = false,
+  }) {
+    final painter = _makeTextPainter(
+      value,
+      width: width,
+      fontSize: fontSize,
+      bold: bold,
+      alignment: alignment,
+      mono: mono,
+      color: blackBox ? const ui.Color(0xFFFFFFFF) : const ui.Color(0xFF000000),
+    );
+    return _PreparedText(
+      painter: painter,
+      priority: priority,
+      recordIndex: recordIndex,
+      elementIndex: elementIndex,
+      blackBox: blackBox,
+      order: order,
+    );
+  }
+
+
+  TextPainter _makeTextPainter(
+    String value, {
+    required double width,
+    required double fontSize,
+    required bool bold,
+    required PrintTextAlignment alignment,
+    bool mono = false,
+    ui.Color color = const ui.Color(0xFF000000),
+  }) {
+    final rtl = value.runes.any(
+      (rune) => rune >= 0x0590 && rune <= 0x08FF,
+    );
+    final textAlignment = switch (alignment) {
+      PrintTextAlignment.start => TextAlign.start,
+      PrintTextAlignment.center => TextAlign.center,
+      PrintTextAlignment.end => TextAlign.end,
+    };
+    return TextPainter(
+      text: TextSpan(
+        text: value,
+        style: TextStyle(
+          color: color,
+          fontSize: fontSize,
+          fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+          fontFamily: mono
+              ? 'IBMPlexMono'
+              : 'IBMPlexSansArabic',
+        ),
+      ),
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+      textAlign: textAlignment,
+    )..layout(minWidth: width, maxWidth: width);
+  }
+
+  String _formatValue(PrintValue value) => switch (value) {
+    PrintTextValue() => value.value,
+    PrintMoneyValue() => value.format(),
+    PrintBarcodeValue() => value.value,
+    PrintListValue() => value.values.join(' / '),
+  };
+
+  double _blocksHeight(List<_CellBlock> blocks, double gap) {
+    final visibleBlocks = blocks.where((block) => block.height > 0).toList();
+    if (visibleBlocks.isEmpty) return 0;
+    final totalHeight = visibleBlocks.fold<double>(
+      0,
+      (sum, block) => sum + block.height,
+    );
+    return totalHeight + gap * (visibleBlocks.length - 1);
+  }
+
+  bool _isValidSheet(
+    PrintTemplate template,
+    PrintSheetLayout? sheet,
+  ) {
+    if (sheet == null ||
+        sheet.columns < 1 ||
+        sheet.rows < 1 ||
+        sheet.cellWidthMm <= 0 ||
+        sheet.cellHeightMm <= 0 ||
+        sheet.gapXMm < 0 ||
+        sheet.gapYMm < 0 ||
+        !sheet.cellWidthMm.isFinite ||
+        !sheet.cellHeightMm.isFinite ||
+        !sheet.gapXMm.isFinite ||
+        !sheet.gapYMm.isFinite) {
+      return false;
+    }
+    final gridWidth = sheet.columns * sheet.cellWidthMm +
+        (sheet.columns - 1) * sheet.gapXMm;
+    final gridHeight = sheet.rows * sheet.cellHeightMm +
+        (sheet.rows - 1) * sheet.gapYMm;
+    return gridWidth <=
+            template.widthMm -
+                template.margins.leftMm -
+                template.margins.rightMm &&
+        gridHeight <=
+            (template.resolvedHeightMm ?? 0) -
+                template.margins.topMm -
+                template.margins.bottomMm;
+  }
+
+  int _pixels(double millimetres, int dpi) =>
+      (millimetres * dpi / 25.4).ceil();
+}
+
+sealed class _PreparedContent {
+  double get height;
+  void paint(ui.Canvas canvas, ui.Offset offset);
+}
+
+final class _PreparedText extends _PreparedContent {
+  _PreparedText({
+    required this.painter,
+    required this.priority,
+    required this.recordIndex,
+    required this.elementIndex,
+    required this.blackBox,
+    required this.order,
+  });
+
+  final TextPainter painter;
+  final int priority;
+  final int recordIndex;
+  final int elementIndex;
+  final bool blackBox;
+  final int order;
+  bool dropped = false;
+
+  @override
+  double get height => painter.height + (blackBox ? 8 : 2);
+
+  @override
+  void paint(ui.Canvas canvas, ui.Offset offset) {
+    if (blackBox) {
+      canvas.drawRect(
+        ui.Rect.fromLTWH(
+          offset.dx,
+          offset.dy,
+          painter.width,
+          height,
+        ),
+        ui.Paint()..color = const ui.Color(0xFF000000),
+      );
+      painter.paint(canvas, offset + const ui.Offset(0, 4));
+    } else {
+      painter.paint(canvas, offset);
+    }
+  }
+}
+
+final class _PreparedBarcode extends _PreparedContent {
+  _PreparedBarcode({
+    required this.bars,
+    required this.minLeft,
+    required this.scale,
+    required this.quietZone,
+    required this.symbolWidth,
+    required this.availableWidth,
+    required this.symbolHeight,
+    required this.valuePainter,
+    required this.valueHeight,
+    required this.recordIndex,
+    required this.elementIndex,
+  });
+
+  _PreparedBarcode.empty(this.recordIndex, this.elementIndex)
+      : bars = const [],
+        minLeft = 0,
+        scale = 1,
+        quietZone = 0,
+        symbolWidth = 0,
+        availableWidth = 0,
+        symbolHeight = 0,
+        valuePainter = null,
+        valueHeight = 0;
+
+  final List<barcode_lib.BarcodeBar> bars;
+  final double minLeft;
+  final double scale;
+  final double quietZone;
+  final double symbolWidth;
+  final double availableWidth;
+  final double symbolHeight;
+  final TextPainter? valuePainter;
+  final double valueHeight;
+  final int recordIndex;
+  final int elementIndex;
+
+  @override
+  double get height =>
+      symbolHeight + (valuePainter == null ? 0 : valueHeight + 4);
+
+  @override
+  void paint(ui.Canvas canvas, ui.Offset offset) {
+    final startX = offset.dx + (availableWidth - symbolWidth) / 2;
+    for (final bar in bars) {
+      if (!bar.black) continue;
+      final rect = ui.Rect.fromLTWH(
+        startX + quietZone +
+            ((bar.left - minLeft) * scale).roundToDouble(),
+        offset.dy + bar.top,
+        (bar.width * scale).roundToDouble(),
+        bar.height,
+      );
+      canvas.drawRect(
+        rect,
+        ui.Paint()..color = const ui.Color(0xFF000000),
+      );
+    }
+    final painter = valuePainter;
+    if (painter != null) {
+      painter.paint(
+        canvas,
+        ui.Offset(offset.dx, offset.dy + symbolHeight + 4),
+      );
+    }
+  }
+}
+
+final class _PositionedContent {
+  const _PositionedContent(this.content, this.x);
+
+  final _PreparedContent content;
+  final double x;
+}
+
+final class _CellBlock {
+  _CellBlock(this.contents);
+
+  final List<_PositionedContent> contents;
+
+  double get height {
+    final visible = contents
+        .where((item) => item.content is! _PreparedText ||
+            !(item.content as _PreparedText).dropped)
+        .map((item) => item.content.height);
+    return visible.isEmpty
+        ? 0
+        : visible.reduce((a, b) => a > b ? a : b);
+  }
+}

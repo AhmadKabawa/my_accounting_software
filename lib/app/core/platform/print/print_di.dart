@@ -46,6 +46,39 @@ void registerPrintCore(GetIt locator) {
       () => const WebSerialPrintTransport(),
     );
   }
+  if (!locator.isRegistered<PrintTemplateRenderer>()) {
+    locator.registerLazySingleton<PrintTemplateRenderer>(
+      () => PrintTemplateRenderer(),
+    );
+  }
+  if (!locator.isRegistered<PdfPrintDocumentEncoder>()) {
+    locator.registerLazySingleton<PdfPrintDocumentEncoder>(
+      () => PdfPrintDocumentEncoder(),
+    );
+  }
+  if (!locator.isRegistered<EscPosImageEncoder>()) {
+    locator.registerLazySingleton<EscPosImageEncoder>(
+      () => EscPosImageEncoder(),
+    );
+  }
+  if (!locator.isRegistered<SystemPrintTransport>()) {
+    locator.registerLazySingleton<SystemPrintTransport>(
+      () => const PrintingSystemPrintTransport(),
+    );
+  }
+  if (!locator.isRegistered<PrintDocumentService>()) {
+    locator.registerLazySingleton<PrintDocumentService>(
+      () => PrintDocumentService(
+        renderer: locator<PrintTemplateRenderer>(),
+        pdfEncoder: locator<PdfPrintDocumentEncoder>(),
+        escPosEncoder: locator<EscPosImageEncoder>(),
+        settingsStore: locator<PrinterSettingsStore>(),
+        serialTransport: locator<SerialPrintTransport>(),
+        webSerialTransport: locator<WebSerialPrintTransport>(),
+        systemTransport: locator<SystemPrintTransport>(),
+      ),
+    );
+  }
   if (!locator.isRegistered<PrintLabelsUseCase>()) {
     locator.registerLazySingleton<PrintLabelsUseCase>(
       () => PrintLabelsUseCase(

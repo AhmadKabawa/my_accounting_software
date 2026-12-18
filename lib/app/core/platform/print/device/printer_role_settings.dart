@@ -5,15 +5,17 @@ import 'package:accounting_software/app/core/storage/storage_service.dart';
 
 import 'printer_role.dart';
 
-enum PrinterSendMethod { systemDialog, serial }
+enum PrinterSendMethod { systemDialog, systemPrinter, serial }
 
 final class PrinterRoleSettings {
   static const int defaultBaudRate = 9600;
   static const int defaultDpi = 203;
   static const int defaultPrintableWidthDots = 480;
+
   const PrinterRoleSettings({
-    required this.method,
+    this.method = PrinterSendMethod.systemDialog,
     this.portName,
+    this.systemPrinterName,
     this.baudRate = defaultBaudRate,
     this.printableWidthDots,
     this.dpi = defaultDpi,
@@ -24,6 +26,7 @@ final class PrinterRoleSettings {
 
   final PrinterSendMethod method;
   final String? portName;
+  final String? systemPrinterName;
   final int baudRate;
   final int? printableWidthDots;
   final int dpi;
@@ -34,6 +37,7 @@ final class PrinterRoleSettings {
   Map<String, Object?> toJson() => {
     'method': method.name,
     'portName': portName,
+    'systemPrinterName': systemPrinterName,
     'baudRate': baudRate,
     'printableWidthDots': printableWidthDots,
     'dpi': dpi,
@@ -46,25 +50,54 @@ final class PrinterRoleSettings {
     if (value is! Map) return null;
     try {
       final map = Map<String, Object?>.from(value);
-      const keys = {'method','portName','baudRate','printableWidthDots','dpi','cutAfterPrint','calibrationOffsetXMm','calibrationOffsetYMm'};
-      if (map.keys.any((key) => !keys.contains(key)) || keys.any((key) => !map.containsKey(key))) return null;
+      final methodValue = map['method'];
       final port = map['portName'];
+      final printer = map['systemPrinterName'];
       final width = map['printableWidthDots'];
-      final x = map['calibrationOffsetXMm'];
-      final y = map['calibrationOffsetYMm'];
-      if ((port != null && port is! String) || (width != null && width is! int) ||
-          map['baudRate'] is! int || map['dpi'] is! int || map['cutAfterPrint'] is! bool ||
-          x is! num || y is! num || !x.isFinite || !y.isFinite) {
+      final baud = map.containsKey('baudRate')
+          ? map['baudRate']
+          : defaultBaudRate;
+      final dpi = map.containsKey('dpi') ? map['dpi'] : defaultDpi;
+      final cut = map.containsKey('cutAfterPrint')
+          ? map['cutAfterPrint']
+          : false;
+      final x = map.containsKey('calibrationOffsetXMm')
+          ? map['calibrationOffsetXMm']
+          : 0;
+      final y = map.containsKey('calibrationOffsetYMm')
+          ? map['calibrationOffsetYMm']
+          : 0;
+
+      if ((map.containsKey('method') && methodValue is! String) ||
+          (port != null && port is! String) ||
+          (printer != null && printer is! String) ||
+          (width != null && width is! int) ||
+          baud is! int ||
+          dpi is! int ||
+          cut is! bool ||
+          x is! num ||
+          y is! num ||
+          !x.isFinite ||
+          !y.isFinite) {
         return null;
       }
-      final method = PrinterSendMethod.values.byName(map['method'] as String);
+
+      final method = !map.containsKey('method')
+          ? PrinterSendMethod.systemDialog
+          : PrinterSendMethod.values.byName(methodValue as String);
       final settings = PrinterRoleSettings(
-        method: method, portName: port as String?, baudRate: map['baudRate'] as int,
-        printableWidthDots: width as int?, dpi: map['dpi'] as int,
-        cutAfterPrint: map['cutAfterPrint'] as bool,
-        calibrationOffsetXMm: x.toDouble(), calibrationOffsetYMm: y.toDouble(),
+        method: method,
+        portName: port as String?,
+        systemPrinterName: printer as String?,
+        baudRate: baud,
+        printableWidthDots: width as int?,
+        dpi: dpi,
+        cutAfterPrint: cut,
+        calibrationOffsetXMm: x.toDouble(),
+        calibrationOffsetYMm: y.toDouble(),
       );
-      if (settings.baudRate <= 0 || settings.dpi <= 0 ||
+      if (settings.baudRate <= 0 ||
+          settings.dpi <= 0 ||
           (width is int && width <= 0)) {
         return null;
       }
@@ -77,6 +110,7 @@ final class PrinterRoleSettings {
 
 final class PrinterSettingsStore {
   PrinterSettingsStore(this._storage);
+
   final StorageService _storage;
 
   Future<PrinterRoleSettings?> read(PrinterRole role) async {
@@ -95,14 +129,20 @@ final class PrinterSettingsStore {
     final raw = await _storage.read<String>(StorageKeys.printRoleSettings);
     final decoded = raw == null ? <String, Object?>{} : _decodeMap(raw);
     decoded[role.name] = settings.toJson();
-    await _storage.write<String>(StorageKeys.printRoleSettings, jsonEncode(decoded));
+    await _storage.write<String>(
+      StorageKeys.printRoleSettings,
+      jsonEncode(decoded),
+    );
   }
 
   Future<void> delete(PrinterRole role) async {
     final raw = await _storage.read<String>(StorageKeys.printRoleSettings);
     if (raw == null) return;
     final decoded = _decodeMap(raw)..remove(role.name);
-    await _storage.write<String>(StorageKeys.printRoleSettings, jsonEncode(decoded));
+    await _storage.write<String>(
+      StorageKeys.printRoleSettings,
+      jsonEncode(decoded),
+    );
   }
 
   Map<String, Object?> _decodeMap(String raw) {

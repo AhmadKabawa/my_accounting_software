@@ -4,16 +4,53 @@ import '../device/printer_role.dart';
 import '../label/barcode_symbology.dart';
 
 enum PrintTemplateKind { label, priceTag, sheet }
+
 enum PrintTextAlignment { start, center, end }
 
 final class PrintMargins extends Equatable {
-  const PrintMargins({this.topMm = 0, this.rightMm = 0, this.bottomMm = 0, this.leftMm = 0});
+  const PrintMargins({
+    this.topMm = 0,
+    this.rightMm = 0,
+    this.bottomMm = 0,
+    this.leftMm = 0,
+  });
+
   final double topMm;
   final double rightMm;
   final double bottomMm;
   final double leftMm;
+
   @override
   List<Object?> get props => [topMm, rightMm, bottomMm, leftMm];
+}
+
+/// Optional grid geometry for sheet templates.
+final class PrintSheetLayout extends Equatable {
+  const PrintSheetLayout({
+    required this.columns,
+    required this.rows,
+    required this.cellWidthMm,
+    required this.cellHeightMm,
+    this.gapXMm = 0,
+    this.gapYMm = 0,
+  });
+
+  final int columns;
+  final int rows;
+  final double cellWidthMm;
+  final double cellHeightMm;
+  final double gapXMm;
+  final double gapYMm;
+
+  @override
+  List<Object?> get props => [
+    columns,
+    rows,
+    cellWidthMm,
+    cellHeightMm,
+    gapXMm,
+    gapYMm,
+  ];
 }
 
 sealed class PrintTemplateElement extends Equatable {
@@ -30,6 +67,7 @@ final class PrintTextFieldElement extends PrintTemplateElement {
     this.priority = 0,
     this.visible = true,
   });
+
   final String fieldId;
   final String? caption;
   final int fontSizePt;
@@ -37,36 +75,66 @@ final class PrintTextFieldElement extends PrintTemplateElement {
   final PrintTextAlignment alignment;
   final int priority;
   final bool visible;
+
   @override
-  List<Object?> get props => [fieldId, caption, fontSizePt, bold, alignment, priority, visible];
+  List<Object?> get props => [
+    fieldId,
+    caption,
+    fontSizePt,
+    bold,
+    alignment,
+    priority,
+    visible,
+  ];
 }
 
 final class PrintStaticTextElement extends PrintTemplateElement {
-  const PrintStaticTextElement(this.text, {this.fontSizePt = 10, this.bold = false, this.alignment = PrintTextAlignment.center});
+  const PrintStaticTextElement(
+    this.text, {
+    this.fontSizePt = 10,
+    this.bold = false,
+    this.alignment = PrintTextAlignment.center,
+  });
+
   final String text;
   final int fontSizePt;
   final bool bold;
   final PrintTextAlignment alignment;
+
   @override
   List<Object?> get props => [text, fontSizePt, bold, alignment];
 }
 
 final class PrintBarcodeElement extends PrintTemplateElement {
-  const PrintBarcodeElement({required this.fieldId, required this.symbology, this.showValue = true, this.heightMm = 12});
+  const PrintBarcodeElement({
+    required this.fieldId,
+    required this.symbology,
+    this.showValue = true,
+    this.heightMm = 12,
+  });
+
   final String fieldId;
   final BarcodeSymbology symbology;
   final bool showValue;
   final double heightMm;
+
   @override
   List<Object?> get props => [fieldId, symbology, showValue, heightMm];
 }
 
 final class PrintTwoColumnRowElement extends PrintTemplateElement {
-  const PrintTwoColumnRowElement({required this.left, required this.right, this.leftRatio = 1, this.rightRatio = 1});
+  const PrintTwoColumnRowElement({
+    required this.left,
+    required this.right,
+    this.leftRatio = 1,
+    this.rightRatio = 1,
+  });
+
   final PrintTemplateElement left;
   final PrintTemplateElement right;
   final int leftRatio;
   final int rightRatio;
+
   @override
   List<Object?> get props => [left, right, leftRatio, rightRatio];
 }
@@ -82,6 +150,7 @@ final class PrintTemplate extends Equatable {
     required this.schemaVersion,
     required List<PrintTemplateElement> elements,
     this.margins = const PrintMargins(),
+    this.sheet,
   }) : elements = List.unmodifiable(elements);
 
   final String id;
@@ -89,11 +158,64 @@ final class PrintTemplate extends Equatable {
   final PrintTemplateKind kind;
   final PrinterRole printerRole;
   final double widthMm;
-  final double heightMm;
+  final double? heightMm;
   final PrintMargins margins;
   final int schemaVersion;
   final List<PrintTemplateElement> elements;
+  final PrintSheetLayout? sheet;
+
+  PrintTemplate copyWith({
+    String? id,
+    String? name,
+    PrintTemplateKind? kind,
+    PrinterRole? printerRole,
+    double? widthMm,
+    double? heightMm,
+    bool clearHeight = false,
+    PrintMargins? margins,
+    int? schemaVersion,
+    List<PrintTemplateElement>? elements,
+    PrintSheetLayout? sheet,
+    bool clearSheet = false,
+  }) {
+    return PrintTemplate(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      kind: kind ?? this.kind,
+      printerRole: printerRole ?? this.printerRole,
+      widthMm: widthMm ?? this.widthMm,
+      heightMm: clearHeight ? null : heightMm ?? this.heightMm,
+      margins: margins ?? this.margins,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      elements: elements ?? this.elements,
+      sheet: clearSheet ? null : sheet ?? this.sheet,
+    );
+  }
+
+  /// Physical page height. Sheet templates may omit an explicit height;
+  /// in that case the grid plus margins defines the page height.
+  double? get resolvedHeightMm {
+    final explicitHeight = heightMm;
+    if (explicitHeight != null) return explicitHeight;
+    final layout = sheet;
+    if (kind != PrintTemplateKind.sheet || layout == null) return null;
+    return layout.rows * layout.cellHeightMm +
+        (layout.rows - 1) * layout.gapYMm +
+        margins.topMm +
+        margins.bottomMm;
+  }
 
   @override
-  List<Object?> get props => [id, name, kind, printerRole, widthMm, heightMm, margins, schemaVersion, elements];
+  List<Object?> get props => [
+    id,
+    name,
+    kind,
+    printerRole,
+    widthMm,
+    heightMm,
+    margins,
+    schemaVersion,
+    elements,
+    sheet,
+  ];
 }
