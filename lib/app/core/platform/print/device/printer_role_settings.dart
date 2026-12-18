@@ -131,7 +131,10 @@ final class PrinterSettingsStore {
     final raw = await _storage.read<String>(StorageKeys.printRoleSettings);
     if (raw == null) return;
     final decoded = _decodeMap(raw)..remove(role.name);
-    await _storage.write<String>(StorageKeys.printRoleSettings, jsonEncode(decoded));
+    await _storage.write<String>(
+      StorageKeys.printRoleSettings,
+      jsonEncode(decoded),
+    );
   }
 
   Map<String, Object?> _decodeMap(String raw) {
