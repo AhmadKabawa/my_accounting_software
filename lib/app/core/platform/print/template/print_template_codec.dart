@@ -111,7 +111,7 @@ abstract final class PrintTemplateCodec {
           ),
         ),
         widthMm: _number(root['widthMm']),
-        heightMm: _number(root['heightMm']),
+        heightMm: _numberOrNull(root['heightMm']),
         schemaVersion: version,
         margins: PrintMargins(
           topMm: _number(margins['topMm']),
@@ -382,7 +382,7 @@ abstract final class PrintTemplateCodec {
 
     final dimensions = [
       template.widthMm,
-      template.heightMm,
+      if (template.heightMm != null) template.heightMm!,
       template.margins.topMm,
       template.margins.rightMm,
       template.margins.bottomMm,
@@ -395,12 +395,18 @@ abstract final class PrintTemplateCodec {
         throw const FormatException();
       }
     }
-    if (template.widthMm < PrintTemplateLimits.minDimensionMm ||
-        template.heightMm < PrintTemplateLimits.minDimensionMm ||
+    final effectiveHeight = template.resolvedHeightMm;
+    if ((template.kind != PrintTemplateKind.sheet &&
+            template.heightMm == null) ||
+        (effectiveHeight != null &&
+            (effectiveHeight < PrintTemplateLimits.minDimensionMm ||
+                effectiveHeight > PrintTemplateLimits.maxDimensionMm)) ||
+        template.widthMm < PrintTemplateLimits.minDimensionMm ||
         template.margins.leftMm + template.margins.rightMm >=
             template.widthMm ||
-        template.margins.topMm + template.margins.bottomMm >=
-            template.heightMm) {
+        (effectiveHeight != null &&
+            template.margins.topMm + template.margins.bottomMm >=
+                effectiveHeight)) {
       throw const FormatException();
     }
     if (template.elements.length > PrintTemplateLimits.maxElements) {
@@ -430,10 +436,11 @@ abstract final class PrintTemplateCodec {
               template.widthMm -
                   template.margins.leftMm -
                   template.margins.rightMm ||
-          gridHeight >
-              template.heightMm -
-                  template.margins.topMm -
-                  template.margins.bottomMm) {
+          (effectiveHeight == null ||
+              gridHeight >
+                  effectiveHeight -
+                      template.margins.topMm -
+                      template.margins.bottomMm)) {
         throw const FormatException();
       }
     } else if (sheet != null) {
@@ -528,6 +535,9 @@ abstract final class PrintTemplateCodec {
     }
     return value.toDouble();
   }
+
+  static double? _numberOrNull(Object? value) =>
+      value == null ? null : _number(value);
 
   static bool _bool(Object? value) {
     if (value is! bool) throw const FormatException();
