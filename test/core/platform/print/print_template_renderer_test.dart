@@ -170,4 +170,35 @@ void main() {
     );
     expect(rendered.hasBlockingIssues, isTrue);
   });
+
+  testWidgets('a one-dot barcode module is reported as low density', (
+    tester,
+  ) async {
+    const barcode = PrintBarcodeElement(
+      fieldId: 'barcode',
+      symbology: BarcodeSymbology.code128,
+      heightMm: 8,
+    );
+    final template = _template(elements: const [barcode]);
+    final record = ComposedRecord([
+      ComposedElement(
+        templateElement: barcode,
+        value: PrintBarcodeValue('ABCDEFGHIJKLMNOPQRST'),
+      ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(template, [record]),
+        dpi: 203,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    expect(
+      rendered!.issues.map((issue) => issue.reason),
+      contains(PrintLayoutIssueReason.barcodeLowDensity),
+    );
+    expect(rendered.hasBlockingIssues, isFalse);
+  });
+
 }
