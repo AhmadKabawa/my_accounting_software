@@ -179,15 +179,15 @@ abstract final class ProductPrintRecordBuilder {
     for (final value in raw) {
       if (value is! Map) continue;
       final row = Map<String, Object?>.from(value);
-      final name = row['name']?.toString() ??
-          row['part_name']?.toString() ??
-          '';
-      if (name.isEmpty) continue;
+      final name = row['name']?.toString() ?? '';
+      final part = row['part_name']?.toString() ?? '';
+      final label = part.isEmpty ? name : '$part: $name';
+      if (label.trim().isEmpty) continue;
       final percentage = row['percentage']?.toString();
       final showPercent = mode == ProductPrintColorMode.partsWithPercentages;
       result.add(showPercent && percentage != null
-          ? '$name ($percentage%)'
-          : name);
+          ? '$label ($percentage%)'
+          : label);
     }
     return List.unmodifiable(result);
   }
@@ -213,18 +213,16 @@ abstract final class ProductPrintRecordBuilder {
   }
 
   static String? _firstValidBarcode(List<Map<String, Object?>> rows) {
-    final sorted = [...rows]
-      ..sort((a, b) {
-        final primary = (b['is_primary'] == true ? 1 : 0) -
-            (a['is_primary'] == true ? 1 : 0);
-        return primary;
-      });
-    for (final row in sorted) {
-      if (row['is_active'] != true) continue;
-      final value = row['barcode']?.toString().trim() ?? '';
-      final type = row['barcode_type']?.toString() ?? '';
-      final symbology = BarcodeSymbology.tryParse(type);
-      if (symbology != null && symbology.isValid(value)) return value;
+    for (final primary in [true, false]) {
+      for (final row in rows) {
+        if (row['is_active'] != true || row['is_primary'] != primary) {
+          continue;
+        }
+        final value = row['barcode']?.toString().trim() ?? '';
+        final type = row['barcode_type']?.toString() ?? '';
+        final symbology = BarcodeSymbology.tryParse(type);
+        if (symbology != null && symbology.isValid(value)) return value;
+      }
     }
     return null;
   }
