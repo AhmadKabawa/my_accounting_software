@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
 import 'product_print_data.dart';
@@ -58,7 +58,7 @@ final class ProductPrintLoader {
       selection: effectiveSelection,
     );
     return loaded.fold(
-      Left.new,
+      (failure) => Left(failure),
       (data) {
         final records = <ProductPrintLoadedRecord>[];
         final inactive = <int>[];
@@ -67,21 +67,28 @@ final class ProductPrintLoader {
           if (!item.isActive) {
             inactive.add(item.variantId);
             continue;
-      }
-              final built = ProductPrintRecordBuilder.build(
-        item,
-        data,
-        effectiveSelection,
-      );
-          records.add(ProductPrintLoadedRecord(\n        variantId: item.variantId,\n        record: built.record,\n      ));
+          }
+          final built = ProductPrintRecordBuilder.build(
+            item,
+            data,
+            effectiveSelection,
+          );
+          records.add(
+            ProductPrintLoadedRecord(
+              variantId: item.variantId,
+              record: built.record,
+            ),
+          );
           priceStatuses[item.variantId] = built.priceStatus;
-    }
-        return Right(ProductPrintLoadResult(
-          records: List.unmodifiable(records),
-          missingVariantIds: data.missingVariantIds,
-          inactiveVariantIds: List.unmodifiable(inactive),
-          priceStatusByVariant: Map.unmodifiable(priceStatuses),
-        ));
+        }
+        return Right(
+          ProductPrintLoadResult(
+            records: List.unmodifiable(records),
+            missingVariantIds: data.missingVariantIds,
+            inactiveVariantIds: List.unmodifiable(inactive),
+            priceStatusByVariant: Map.unmodifiable(priceStatuses),
+          ),
+        );
       },
     );
   }
