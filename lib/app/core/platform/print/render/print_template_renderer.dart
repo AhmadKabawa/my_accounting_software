@@ -38,8 +38,8 @@ final class RenderedPrintPage {
     required Uint8List rgba,
     required Uint8List png,
     required this.labelCount,
-  }) : rgba = Uint8List.unmodifiable(rgba),
-       _png = Uint8List.unmodifiable(png);
+  }) : rgba = Uint8List.fromList(rgba),
+       _png = Uint8List.fromList(png);
 
   final int widthPx;
   final int heightPx;
@@ -118,13 +118,15 @@ final class PrintTemplateRenderer {
           recordIndex++) {
         final cell = recordIndex - firstRecord;
         final cellWidth = sheet == null
-            ? pageWidth.toDouble()
+            ? pageWidth.toDouble() -
+                _pixels(template.margins.leftMm + template.margins.rightMm, dpi)
             : _pixels(sheet.cellWidthMm, dpi).toDouble();
         final cellHeight = sheet == null
-            ? pageHeight.toDouble()
+            ? pageHeight.toDouble() -
+                _pixels(template.margins.topMm + template.margins.bottomMm, dpi)
             : _pixels(sheet.cellHeightMm, dpi).toDouble();
         final cellX = sheet == null
-            ? 0.0
+            ? _pixels(template.margins.leftMm, dpi).toDouble()
             : _pixels(
                 template.margins.leftMm +
                     (cell % sheet.columns) *
@@ -132,7 +134,7 @@ final class PrintTemplateRenderer {
                 dpi,
               ).toDouble();
         final cellY = sheet == null
-            ? 0.0
+            ? _pixels(template.margins.topMm, dpi).toDouble()
             : _pixels(
                 template.margins.topMm +
                     (cell ~/ sheet.columns) *
@@ -201,10 +203,9 @@ final class PrintTemplateRenderer {
   }) async {
     final horizontalPadding = _pixels(1, dpi).toDouble();
     final verticalPadding = _pixels(1, dpi).toDouble();
-    final contentWidth = (width - horizontalPadding * 2).clamp(
-      1.0,
-      width,
-    );
+    final contentWidth = (width - horizontalPadding * 2)
+        .clamp(1.0, width)
+        .toDouble();
     final blocks = <_CellBlock>[];
 
     for (var index = 0; index < record.elements.length; index++) {
@@ -252,6 +253,8 @@ final class PrintTemplateRenderer {
       }
     }
 
+    canvas.save();
+    canvas.clipRect(ui.Rect.fromLTWH(x, y, width, height));
     final availableHeight = height - verticalPadding * 2;
     final candidates = <_PreparedText>[
       for (final block in blocks)
@@ -304,6 +307,7 @@ final class PrintTemplateRenderer {
       }
       cursorY += blockHeight + _pixels(1, dpi);
     }
+    canvas.restore();
   }
 
   _PreparedContent? _prepare(
@@ -356,7 +360,7 @@ final class PrintTemplateRenderer {
       final requestedHeight = _pixels(templateElement.heightMm, dpi);
       final bars = templateElement.symbology.makeBars(
         value.value,
-        width: (width - 20).clamp(1, width),
+        width: (width - 20).clamp(1.0, width).toDouble(),
         height: requestedHeight.toDouble(),
       ).whereType<barcode_lib.BarcodeBar>().toList(growable: false);
       if (bars.isEmpty) {
