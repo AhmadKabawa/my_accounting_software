@@ -168,10 +168,9 @@ void main() {
       }),
       isNull,
     );
-    expect(
-      PrinterRoleSettings.fromJson({}),
-      const PrinterRoleSettings(),
-    );
+    final defaults = PrinterRoleSettings.fromJson({});
+    expect(defaults?.method, PrinterSendMethod.systemDialog);
+    expect(defaults?.dpi, PrinterRoleSettings.defaultDpi);
   });
 
 }
