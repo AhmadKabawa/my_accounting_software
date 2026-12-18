@@ -606,6 +606,7 @@ final class _PreparedBarcode extends _PreparedContent {
     required this.scale,
     required this.quietZone,
     required this.symbolWidth,
+    required this.availableWidth,
     required this.symbolHeight,
     required this.valuePainter,
     required this.valueHeight,
@@ -637,7 +638,8 @@ final class _PreparedBarcode extends _PreparedContent {
   final int elementIndex;
 
   @override
-  double get height => symbolHeight + (valuePainter == null ? 0 : valueHeight + 4);
+  double get height =>
+      symbolHeight + (valuePainter == null ? 0 : valueHeight + 4);
 
   @override
   void paint(ui.Canvas canvas, ui.Offset offset) {
@@ -659,7 +661,7 @@ final class _PreparedBarcode extends _PreparedContent {
     if (painter != null) {
       painter.paint(
         canvas,
-        ui.Offset(startX, offset.dy + symbolHeight + 4),
+        ui.Offset(offset.dx, offset.dy + symbolHeight + 4),
       );
     }
   }
