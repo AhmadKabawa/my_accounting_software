@@ -29,7 +29,11 @@ abstract final class ProductPrintRecordBuilder {
     final origin = _map(product['origin_country']);
 
     _putText(values, 'sku', item.json['sku']);
-    _putText(values, 'productName', product['name']);
+    _putText(
+      values,
+      'productName',
+      product['name'] ?? item.json['variant_name'],
+    );
     _putText(values, 'brand', brand['name']);
     _putText(values, 'modelCode', product['model_code']);
     _putText(values, 'description', product['description']);
@@ -184,7 +188,11 @@ abstract final class ProductPrintRecordBuilder {
       final row = Map<String, Object?>.from(value);
       final name = row['name']?.toString() ?? '';
       final part = row['part_name']?.toString() ?? '';
-      final label = part.isEmpty ? name : '$part: $name';
+      final label = name.isEmpty
+          ? part
+          : part.isEmpty
+              ? name
+              : '$part: $name';
       if (label.trim().isEmpty) continue;
       final percentage = row['percentage']?.toString();
       final showPercent = mode == ProductPrintColorMode.partsWithPercentages;
