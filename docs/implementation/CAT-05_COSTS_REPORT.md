@@ -60,6 +60,5 @@ The authenticated-role TRUNCATE grants on cost-related tables documented in the 
 ## Current branch checkpoint
 
 - Branch: `feat/cat05-costs`
-- Latest recorded implementation commit at report update: `2fdff62f14f10b7c30802b6b3359d0bcee0d24c6`
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/247
 - CI run history: https://github.com/AhmadKabawa/my_accounting_software/actions?query=branch%3Afeat%2Fcat05-costs
