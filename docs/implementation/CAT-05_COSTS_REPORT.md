@@ -26,7 +26,6 @@
 - `lib/app/features/costs/domain/cost_adjustment.dart`
 - `lib/app/features/costs/domain/cost_change_preview.dart`
 - `lib/app/features/costs/domain/cost_entry.dart`
-- `lib/app/features/costs/domain/cost_currency.dart`
 - `lib/app/features/costs/domain/costs_history_query.dart`
 - `lib/app/features/costs/domain/cost_input_validator.dart`
 - `lib/app/features/costs/domain/costs_query.dart`
@@ -37,7 +36,6 @@
 - `lib/app/features/costs/presentation/cubit/costs_history_cubit.dart`
 - `lib/app/features/costs/presentation/cubit/costs_form_cubit.dart`
 - `lib/app/features/costs/presentation/cost_editor_dialog.dart`
-- `lib/app/features/costs/domain/cost_currency.dart`
 - `lib/app/features/costs/presentation/localization/costs_keys.dart`
 - `lib/app/features/costs/presentation/routing/costs_routes.dart`
 - `lib/app/features/costs/presentation/costs_screen.dart`
@@ -45,10 +43,9 @@
 - `test/features/costs/domain/cost_input_validator_test.dart`
 - `test/features/costs/domain/cost_entry_test.dart`
 - `test/features/costs/domain/costs_query_test.dart`
-- `test/features/costs/domain/costs_history_query_test.dart
+- `test/features/costs/domain/costs_history_query_test.dart`
 - `test/features/costs/domain/cost_adjustment_currency_test.dart`
-- `test/features/costs/domain/cost_adjustment_currency_test.dart`
-- Updated `lib/app/app_di.dart`, `lib/app/localization/key_registry.dart`, and pricing route declarations.
+- Updated `lib/app/app_di.dart`, `lib/app/localization/key_registry.dart`, `lib/app/shell/destinations.dart`, pricing route declarations, and `test/features/pricing/pricing_routes_and_sidebar_test.dart`.
 
 ## Remaining work / gaps
 
