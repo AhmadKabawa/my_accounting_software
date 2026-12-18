@@ -266,3 +266,10 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - test/core/platform/print/print_template_repository_test.dart: أولوية البعيد على الكاش، fallback عند فشل البعيد، تجاهل الكاش التالف، وحماية معرّفات القوالب المدمجة.
 - test/architecture/print_boundaries_test.dart: يمنع الميزات من استيراد تفاصيل template/ وstorage/ مباشرة؛ الاعتماد العام عبر print.dart.
 - لم تتوفر بيئة Flutter محلية؛ التحقق المعتمد هو GitHub Actions عبر `.github/workflows/flutter-ci.yml` (Flutter 3.38.1). حالة التشغيل النهائية للفرع ورقم commit موثقان في `docs/reports/PRINT_FOUNDATION_REPORT.md`.
+
+
+### Print P2B additions
+- `test/core/platform/print/print_template_repository_test.dart`: remote/cache precedence, P1 cache compatibility, metadata precision, stale fallback, inactive filtering, save caching and built-in protection/copy behavior.
+- `test/features/print_templates/data/print_template_remote_data_source_test.dart`: UUID/column override and `price_tag` mapping, malformed-row isolation, RPC payload, ERP31/ERP32/ERP16 and duplicate-name mapping.
+- `test/core/platform/print/print_composer_test.dart` and `print_money_value_test.dart`: optional/required fields, repeated copies, source record issue indexes and approximate money prefix.
+- `test/features/catalog/products/details/print/`: RPC fixture parsing, field IDs, color/component/size modes, price formatting, batching limits, access-gated prices and inactive variant handling.
