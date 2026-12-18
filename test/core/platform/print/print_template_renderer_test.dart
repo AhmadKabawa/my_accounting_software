@@ -114,11 +114,11 @@ void main() {
     final record = ComposedRecord([
       ComposedElement(
         templateElement: lowPriority,
-        value: PrintTextValue('optional ' * 100),
+        value: PrintTextValue(List.filled(100, 'optional ').join()),
       ),
       ComposedElement(
         templateElement: highPriority,
-        value: PrintTextValue('required ' * 100),
+        value: PrintTextValue(List.filled(100, 'required ').join()),
       ),
     ]);
     final rendered = await tester.runAsync(
