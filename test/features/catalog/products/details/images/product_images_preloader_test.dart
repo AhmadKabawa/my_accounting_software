@@ -256,7 +256,9 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pump();
-    await tester.pumpAndSettle();
+    // The product request is intentionally held by [gate], so its loading
+    // indicator keeps animating. A fixed frame is enough to assert reuse.
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(ImagesBlock), findsOneWidget);
     expect(
       scope.section(ProductSectionKey.productImages),
