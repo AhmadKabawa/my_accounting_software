@@ -9,7 +9,7 @@
 - أساس P1: `feat/print-foundation-p1` عند `66894bd791600104b1def96ebfea4d3076c5a606`
 - مقارنة P1 مع vscode: P1 سلف مشترك لـ vscode (ahead_by=0, behind_by=580)، لذلك لم تكن هناك حاجة لإعادة دمجه.
 - حالة CI لمرجع vscode قبل العمل: آخر تشغيلَي push المعروفين (#12265 و#12264) كانا `success`.
-- آخر commit أنشأه هذا التنفيذ: `c036becbc930247921b37509adbd0b8a82157586`.
+- آخر commit أنشأه هذا التنفيذ: `809a85f2cd0f4fb9da1f7af85c885ac367b439a4`.
 - CI للفرع: **NOT_VERIFIED**. لم تُرجع GitHub Actions أي تشغيل push للـ commits المنشأة عبر واجهة Contents API، ولم تتوفر بيئة Flutter محلية.
 
 ## ما نُفّذ
