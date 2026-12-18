@@ -1,53 +1,58 @@
 # PRINT P2B DATA — تقرير التنفيذ
 
-## الحالة
+## الحالة الحالية
 
-**غير مكتملة — لا تدمج هذا الفرع بوصفه تسليم P2B نهائياً.**
+**تنفيذ B1 وB2 موجود على الفرع، لكن التسليم غير معتمد بعد.** يلزم CI أخضر على رأس الفرع، كما أن دعم ارتفاع الورقة nullable في نموذج القالب ما زال يعتمد على معالجة P2A.
 
-الفرع: `feat/print-p2b-data`  
-طلب المراجعة: [#239](https://github.com/AhmadKabawa/my_accounting_software/pull/239) (Draft)  
-قاعدة العمل: `vscode` عند `4703855b542b4c190436010c58d0652fcb17e9ca`.
+- الفرع: `feat/print-p2b-data`
+- PR: [#239](https://github.com/AhmadKabawa/my_accounting_software/pull/239) — Draft
+- الأساس: `vscode` عند `4703855b542b4c190436010c58d0652fcb17e9ca`
+- رأس الفرع عند تحديث هذا التقرير: `ecb06a10777b903b392d01fc0cc98f7e97e5af85`
 
-## ما نُفّذ
+## B1 — تخزين قوالب الطباعة
 
-- أضيف `PrintFieldDefinition.required` بافتراضي `false`.
-- أضيف `PrintMoneyValue.approximate` بافتراضي `false`، ويضيف `format()` بادئة `≈ ` عند التحويل التقريبي.
-- أضيف `PrintRecord.copies` بافتراضي 1.
-- عُدّل `PrintComposer` ليحسب النسخ لكل سجل مضروبة في `PrintCompositionOptions.copies`، ويرفض النسخ غير الصالحة والإجمالي فوق `LabelLimits.maxTotal`، ويكرر السجلات متتالية. مشاكل الحقول تحمل فهرس سجل الإدخال الأصلي.
-- وُثّقت الدلالات في ADR وخريطة Core.
+- أضيفت `StoredPrintTemplate` و`PrintTemplateRemoteMeta` ونتائج الحفظ المختومة: Saved / Conflict / Invalid / Forbidden / Failed.
+- توسعت واجهة المستودع لتقديم القوالب مع metadata، وبيانات `isStale/remoteFailed`، وخيار `includeInactive`، والحفظ مع `dbId/expectedUpdatedAt`، ونسخ القالب المدمج إلى قالب جديد.
+- توسعت الذاكرة المحلية لتخزين metadata مع الحفاظ على قراءة صيغة P1 القديمة.
+- المستودع المركب يقدّم القوالب المدمجة، ويمنع استبدال معرفاتها، ويستخدم cache عند فشل remote. عند نجاح جلب المجموعة يستبدل cache بالمجموعة الحالية حتى لا تبقى قوالب محذوفة/قديمة.
+- أضيف مصدر remote لـ`public.print_templates` وRPC `save_print_template` مع تحويل `price_tag`، metadata، optimistic concurrency، وتحويل ERP31/ERP32 وERP16.
+- أضيف التسجيل في DI.
+- أضيفت `print.templates.manage` إلى مفاتيح الصلاحيات المعروفة، ورسائل ERP31/ERP32 بالعربية والإنجليزية.
 
-## قرارات تحفظية
+## B2 — بيانات المنتج والتركيب
 
-- مقارنة P1 مع `vscode` أظهرت أن `feat/print-foundation-p1` موجود بالفعل في تاريخ `vscode` (لا توجد commits فريدة لدمجها)، لذلك لم يُجرَ دمج ثانٍ.
-- لم تُضف أي تغييرات إلى قاعدة البيانات أو migrations أو مفاتيح سرية.
-- لا يمكن اعتماد أي حقل على أنه مطلوب تلقائياً؛ سجل المنتج المستقبلي يجب أن يعلن صراحةً أن `barcode` و`price` مطلوبان.
-- لم أُجرِ أي تعديل على ملفات المنفّذ A المحمية.
+- أضيف `PrintFieldDefinition.required` افتراضياً false و`PrintMoneyValue.approximate` افتراضياً false مع بادئة التقريب `≈`.
+- أضيف `PrintRecord.copies` افتراضياً 1. يوسّع `PrintComposer` النسخ لكل سجل متتالياً (A,A,B,B)، ويجمعها مع نسخ المستند، ويرفض القيم غير الصالحة والإجمالي فوق حد 500.
+- أضيف سجل حقول المنتج بمعرفات ثابتة، ومحلل بيانات RPC، واختيارات اللون/المقاس/المكونات/الأسعار، وbuilder وloader ومصدر remote ومستودع DI.
+- تقسم طلبات المتغيرات إلى دفعات لا تتجاوز 500، وتُقيد اختيارات قوائم الأسعار إلى 5 والعملات إلى 4.
+- لا تُطلب الأسعار إلا عند وجود `catalog.manage` أو `pricing.manage`، بما يطابق عقد `get_product_print_data`. لا تُبنى أي قيمة تكلفة ولا تُعرض.
+- تتعامل البيانات مع المفقود وغير النشط و`rate_missing` دون تحويلها إلى سعر صفري.
 
-## ما لم يُنفّذ
+## الاختبارات المضافة/المعدلة
 
-- `StoredPrintTemplate` و`PrintTemplateRemoteMeta` ونتيجة الحفظ المختومة.
-- توسيع cache/repository ببيانات meta و`isStale/remoteFailed` ودعم `includeInactive` والحفظ وحماية القوالب المدمجة في مسار الحفظ.
-- مصدر Dio لجدول `print_templates` وRPC `save_print_template` وتحويل الصفوف وحقن DI.
-- ميزة `features/print_templates/`.
-- صلاحية `print.templates.manage` ومفاتيح ERP31/ERP32 وترجمات ar/en.
-- ميزة بيانات المنتج: RPC client، الدفعات، النماذج/parser، سجل الحقول، builder، loader، DI.
-- اختبارات الوحدات والـ fixtures واختبارات حدود الاستيراد المطلوبة.
-- تحديث اختبارات المُركّب الحالية لتغطية النسخ والحقول الاختيارية وعلامة التقريب.
+- تخزين metadata والتوافق مع cache P1 القديم.
+- إظهار القوالب المعطلة عند `includeInactive` فقط، fallback عند فشل remote، منع استبدال القوالب المدمجة، الحفظ والتعارض والتحقق.
+- اختبار إزالة القوالب القديمة من cache بعد refresh ناجح، وعدم إحياء قالب remote أعاد أنه غير موجود.
+- نسخ السجلات وحدود التركيب والحقول الاختيارية وعلامة التقريب.
+- parser وbuilder والحقول والأسعار المفقودة ومعدل الصرف، صلاحيات الأسعار، وحدود الدفعات 500/5/4.
 
-## التحقق وCI
+## حدود الملكية والتكامل
+
+- لم تُعدّل ملفات `template/`, `render/`, `transport/`, `encoding/`, `application/`, `device/`, أو `built_in_print_templates.dart`، ولم يُعدّل `pubspec.yaml`.
+- ملفات Core المشتركة عُدلت بالإضافة فقط؛ لم تُحذف تغييرات الطرف الآخر.
+- عقد backend يسمح بأن تكون `height_mm` فارغة لقالب `sheet`، لكن نموذج/codec القالب الحالي يطلب `heightMm` رقمياً. محول P2B يحافظ على حقيقة null ويتجاوز الصف الذي لا يمكن تمثيله بدلاً من اختراع ارتفاع. أُبلغ منفذ P2A بذلك في PR #240 بتاريخ 2026-12-18؛ يلزم دعم nullable أو قرار تمثيل صريح قبل اعتبار جميع قوالب sheet مدعومة.
+- لم تُنفذ كتابة مباشرة على Supabase أو migrations أو مفاتيح خدمة.
+
+## CI والتحقق
 
 - لا تتوفر بيئة Flutter محلية في جلسة التنفيذ؛ لم يُشغّل `dart format` أو `flutter analyze` أو `flutter test` محلياً.
-- مرجع P1: CI run [#12045](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/49968479331) ناجح على `ce1df9377044c61028f1f1f86e8819d430837d5f`.
-- على `vscode`: run [#12265](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50184517871) ناجح؛ run [#12266](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50197150476) كان قيد الانتظار عند بدء العمل.
-- محاولة CI على أول commit للفرع (#12271) أُلغيت، ولا توجد نتيجة CI مؤكدة على رأس الفرع الحالي. الحالة: **NOT_VERIFIED**.
-- لم يتم التحقق من الاتصال الحي بـ Supabase أو الصلاحيات الفعلية أو أسعار فعلية.
-- لا يوجد دمج إلى `vscode`.
+- فشل run [#12564](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50203015932) في shard 3/5 بسبب اختبار شكل المفتاح `product_print.sku`: قواعد المشروع لا تسمح بشرطة سفلية في اسم section. عولج السبب بتحويل prefix إلى `productPrint.*`.
+- أضيفت معالجة cache واختباراتها بعد ذلك.
+- أحدث تشغيل PR عند هذا التحديث: [#12571](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50205135687) على `ecb06a10777b903b392d01fc0cc98f7e97e5af85`؛ حالته **pending** ولم تصدر نتيجة نهائية. لا يُعلن CI أخضر حتى يكتمل.
+- لم تُجرَ اختبارات HTTP/JWT فعلية أو طباعة فعلية على جهاز؛ الاعتماد هنا على عقد backend الموثق والاختبارات الآلية.
 
-## commits
+## المتبقي قبل التسليم
 
-- `ee91a15187c8231680f39cb9d958eb72c0d091fc` — الحقول الاختيارية وبيانات التقريب.
-- `31b0b7edf9aba9c660f8fd7f25d8c5dc1743a966` — نسخ السجل والتركيب.
-- `8d274fb2022307e1b8ab9144d2b0adcb57c6ec52` — توثيق ADR.
-- `dc42adc281c724c99be6e5f41fbb8e8d63e11993` — خريطة Core.
-
-رأس الفرع وقت إعداد التقرير: `dc42adc281c724c99be6e5f41fbb8e8d63e11993`.
+1. انتظار اكتمال CI على رأس الفرع وإصلاح أي فشل جديد.
+2. تنسيق دعم `height_mm = null` مع P2A، ثم إضافة اختبار صف sheet ذي ارتفاع nullable بعد اعتماد التمثيل.
+3. تحديث PR من Draft فقط بعد اجتياز CI وحسم نقطة nullable، ثم اتخاذ قرار الدمج إلى `vscode`.
