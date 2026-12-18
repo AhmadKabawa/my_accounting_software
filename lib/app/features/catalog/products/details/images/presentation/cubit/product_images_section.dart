@@ -90,6 +90,9 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
           _loadedColorIds = colorIds == null ? null : List.unmodifiable(colorIds);
         },
       );
+    } catch (_) {
+      failed = true;
+      rethrow;
     } finally {
       loading = false;
       if (failed) _hasLoaded = false;
