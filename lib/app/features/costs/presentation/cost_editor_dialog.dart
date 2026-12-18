@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -39,15 +40,26 @@ class _CostEditorState extends State<_CostEditor> {
   String? _costError;
   String? _reasonError;
   bool _previewRequested = false;
+  String? _saveError;
+  StreamSubscription<CostsFormEffect>? _effects;
 
   @override
   void initState() {
     super.initState();
     _cost = TextEditingController(text: widget.row.averageCost);
+    _effects = context.read<CostsFormCubit>().effectStream.listen((effect) {
+      if (!mounted) return;
+      if (effect is CostsSaved) {
+        Navigator.of(context).pop(true);
+      } else if (effect is CostsFormFailed) {
+        setState(() => _saveError = effect.failure.messageKey.tr(context: context));
+      }
+    });
   }
 
   @override
   void dispose() {
+    _effects?.cancel();
     _cost.dispose();
     _reason.dispose();
     super.dispose();
@@ -59,7 +71,7 @@ class _CostEditorState extends State<_CostEditor> {
   Future<void> _preview() async {
     final validCost = CostInputValidator.validateCost(_cost.text);
     if (validCost != null) {
-      setState(() => _costError = validCost.tr(context: context));
+      setState(() => _costError = CostsKeys.invalidCost.tr(context: context));
       return;
     }
     setState(() { _costError = null; _previewRequested = true; });
@@ -73,8 +85,9 @@ class _CostEditorState extends State<_CostEditor> {
     final costError = CostInputValidator.validateCost(_cost.text);
     final reasonError = CostInputValidator.validateReason(_reason.text);
     setState(() {
-      _costError = costError?.tr(context: context);
-      _reasonError = reasonError?.tr(context: context);
+      _costError = costError == null ? null : CostsKeys.invalidCost.tr(context: context);
+      _reasonError = reasonError == null ? null : (reasonError == 'reason_too_long' ? CostsKeys.reasonTooLong.tr(context: context) : CostsKeys.reasonRequired.tr(context: context));
+      _saveError = null;
     });
     if (costError != null || reasonError != null) return;
     await context.read<CostsFormCubit>().saveVariant(
@@ -119,6 +132,7 @@ class _CostEditorState extends State<_CostEditor> {
                 onChanged: (_) => setState(() => _reasonError = null),
               ),
               if (_reasonError != null) AppText.raw(_reasonError!),
+              if (_saveError != null) AppText.raw(_saveError!),
               AppButton(
                 CostsKeys.preview,
                 variant: AppButtonVariant.outlined,
