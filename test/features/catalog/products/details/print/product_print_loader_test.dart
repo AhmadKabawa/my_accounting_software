@@ -83,25 +83,21 @@ Future<AccessCubit> _access(Iterable<Permission> permissions) async {
 }
 
 void main() {
-  test('prices are not requested without catalog or pricing permission',
-      () async {
-    final access = await _access(const []);
-    final repository = _PrintRepository(_data());
-    final loader = ProductPrintLoader(
-      repository: repository,
-      access: access,
-    );
+  test(
+    'prices are not requested without catalog or pricing permission',
+    () async {
+      final access = await _access(const []);
+      final repository = _PrintRepository(_data());
+      final loader = ProductPrintLoader(repository: repository, access: access);
 
-    final result = await loader.load(
-      [1, 2],
-      ProductPrintSelection(priceListIds: [10], currencyIds: [20]),
-    );
+      final result = await loader.load([
+        1,
+        2,
+      ], ProductPrintSelection(priceListIds: [10], currencyIds: [20]));
 
-    expect(repository.selection?.priceListIds, isEmpty);
-    expect(repository.selection?.currencyIds, isEmpty);
-    result.fold(
-      (_) => fail('unexpected failure'),
-      (loaded) {
+      expect(repository.selection?.priceListIds, isEmpty);
+      expect(repository.selection?.currencyIds, isEmpty);
+      result.fold((_) => fail('unexpected failure'), (loaded) {
         expect(loaded.records, hasLength(1));
         expect(loaded.records.single.variantId, 1);
         expect(loaded.inactiveVariantIds, [2]);
@@ -109,23 +105,19 @@ void main() {
         expect(loaded.priceStatusByVariant[1], 'unavailable');
         expect(loaded.priceStatusByVariant[2], 'inactive');
         expect(loaded.priceStatusByVariant[99], 'missing');
-      },
-    );
-    await access.close();
-  });
+      });
+      await access.close();
+    },
+  );
 
   test('catalog permission allows the selected price data request', () async {
     final access = await _access([const Permission('catalog.manage')]);
     final repository = _PrintRepository(_data());
-    final loader = ProductPrintLoader(
-      repository: repository,
-      access: access,
-    );
+    final loader = ProductPrintLoader(repository: repository, access: access);
 
-    await loader.load(
-      [1],
-      ProductPrintSelection(priceListIds: [10], currencyIds: [20]),
-    );
+    await loader.load([
+      1,
+    ], ProductPrintSelection(priceListIds: [10], currencyIds: [20]));
 
     expect(repository.selection?.priceListIds, [10]);
     expect(repository.selection?.currencyIds, [20]);

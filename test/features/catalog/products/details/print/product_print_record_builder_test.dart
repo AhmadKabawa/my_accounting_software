@@ -13,9 +13,11 @@ void main() {
   late ProductPrintItem item;
 
   setUp(() {
-    final json = jsonDecode(
-      File('test/fixtures/product_print_data.json').readAsStringSync(),
-    ) as Map<String, Object?>;
+    final json =
+        jsonDecode(
+              File('test/fixtures/product_print_data.json').readAsStringSync(),
+            )
+            as Map<String, Object?>;
     data = ProductPrintData.fromJson(json);
     item = data.items.single;
   });
@@ -223,10 +225,7 @@ void main() {
       ProductPrintBuildOptions(
         currencies: rateMissing.currencies,
         priceLists: rateMissing.priceLists,
-        selection: ProductPrintSelection(
-          priceListIds: [20],
-          currencyIds: [1],
-        ),
+        selection: ProductPrintSelection(priceListIds: [20], currencyIds: [1]),
       ),
     );
     expect(result.record['price'], isNull);
@@ -239,10 +238,7 @@ void main() {
       ProductPrintBuildOptions(
         currencies: data.currencies,
         priceLists: data.priceLists,
-        selection: ProductPrintSelection(
-          priceListIds: [999],
-          currencyIds: [1],
-        ),
+        selection: ProductPrintSelection(priceListIds: [999], currencyIds: [1]),
       ),
     );
     expect(result.record['price'], isNull);
@@ -268,10 +264,7 @@ void main() {
       ProductPrintBuildOptions(
         currencies: unavailable.currencies,
         priceLists: unavailable.priceLists,
-        selection: ProductPrintSelection(
-          priceListIds: [20],
-          currencyIds: [1],
-        ),
+        selection: ProductPrintSelection(priceListIds: [20], currencyIds: [1]),
       ),
     );
     expect(result.record['price'], isNull);

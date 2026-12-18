@@ -55,13 +55,15 @@ final class ProductPrintRepositoryImpl implements ProductPrintRepository {
       }
     }
 
-    return Right(ProductPrintData(
-      generatedAt: generatedAt,
-      priceAt: priceAt,
-      currencies: List.unmodifiable(currencies.values),
-      priceLists: List.unmodifiable(priceLists.values),
-      missingVariantIds: List.unmodifiable(missing),
-      items: List.unmodifiable(items),
-    ));
+    return Right(
+      ProductPrintData(
+        generatedAt: generatedAt,
+        priceAt: priceAt,
+        currencies: List.unmodifiable(currencies.values),
+        priceLists: List.unmodifiable(priceLists.values),
+        missingVariantIds: List.unmodifiable(missing),
+        items: List.unmodifiable(items),
+      ),
+    );
   }
 }

@@ -8,10 +8,7 @@ abstract interface class SystemPrintTransport {
   Future<bool> get supportsDirectPrint;
   Future<List<String>> listPrinters();
 
-  Future<bool> openDialog(
-    Uint8List pdfBytes, {
-    required String name,
-  });
+  Future<bool> openDialog(Uint8List pdfBytes, {required String name});
 
   Future<bool> directPrint(
     Uint8List pdfBytes, {
@@ -37,16 +34,11 @@ final class PrintingSystemPrintTransport implements SystemPrintTransport {
     final info = await Printing.info();
     if (!info.canListPrinters) return const [];
     final printers = await Printing.listPrinters();
-    return List<String>.unmodifiable(
-      printers.map((printer) => printer.name),
-    );
+    return List<String>.unmodifiable(printers.map((printer) => printer.name));
   }
 
   @override
-  Future<bool> openDialog(
-    Uint8List pdfBytes, {
-    required String name,
-  }) async {
+  Future<bool> openDialog(Uint8List pdfBytes, {required String name}) async {
     if (!await supportsSystemDialog) return false;
     return Printing.layoutPdf(
       name: name,

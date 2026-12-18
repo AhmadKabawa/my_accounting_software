@@ -13,9 +13,7 @@ void main() {
       rgba[i * 4 + 3] = 255;
     }
     rgba[0] = 0;
-    final packed = EscPosRasterPacker.pack(
-      rgba: rgba, width: 9, height: 2,
-    );
+    final packed = EscPosRasterPacker.pack(rgba: rgba, width: 9, height: 2);
 
     expect(packed.sublist(0, 8), [0x1D, 0x76, 0x30, 0, 2, 0, 2, 0]);
     expect(packed, hasLength(12));
@@ -24,9 +22,7 @@ void main() {
 
   test('rejects inconsistent pixel buffers', () {
     expect(
-      () => EscPosRasterPacker.pack(
-        rgba: Uint8List(4), width: 2, height: 2,
-      ),
+      () => EscPosRasterPacker.pack(rgba: Uint8List(4), width: 2, height: 2),
       throwsArgumentError,
     );
   });

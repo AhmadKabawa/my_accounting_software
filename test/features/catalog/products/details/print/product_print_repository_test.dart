@@ -23,21 +23,23 @@ final class _Remote implements ProductPrintRemoteDataSource {
 }
 
 void main() {
-  test('variant ids are deduplicated and split into batches of at most 500',
-      () async {
-    final remote = _Remote();
-    final repository = ProductPrintRepositoryImpl(remote);
-    final ids = [...List.generate(501, (index) => index + 1), 1, 2];
+  test(
+    'variant ids are deduplicated and split into batches of at most 500',
+    () async {
+      final remote = _Remote();
+      final repository = ProductPrintRepositoryImpl(remote);
+      final ids = [...List.generate(501, (index) => index + 1), 1, 2];
 
-    final result = await repository.load(
-      variantIds: ids,
-      selection: ProductPrintSelection(),
-    );
+      final result = await repository.load(
+        variantIds: ids,
+        selection: ProductPrintSelection(),
+      );
 
-    expect(result.isRight(), isTrue);
-    expect(remote.batches.map((batch) => batch.length), [500, 1]);
-    expect(remote.batches.expand((batch) => batch).toSet().length, 501);
-  });
+      expect(result.isRight(), isTrue);
+      expect(remote.batches.map((batch) => batch.length), [500, 1]);
+      expect(remote.batches.expand((batch) => batch).toSet().length, 501);
+    },
+  );
 
   test('selection enforces the five price-list and four currency limits', () {
     final selection = ProductPrintSelection(

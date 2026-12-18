@@ -43,20 +43,13 @@ enum BarcodeSymbology {
     required double height,
   }) {
     if (!isValid(value)) return const [];
-    return _barcode.make(
-      value,
-      width: width,
-      height: height,
-      drawText: false,
-    );
+    return _barcode.make(value, width: width, height: height, drawText: false);
   }
 
   /// Returns an SVG bars-only representation, or null for invalid values.
   String? toSvg(String value, {double width = 360, double height = 110}) {
     if (!isValid(value)) return null;
-    return _barcode.toSvg(
-      value, width: width, height: height, drawText: false,
-    );
+    return _barcode.toSvg(value, width: width, height: height, drawText: false);
   }
 
   barcode_lib.Barcode get _barcode => switch (this) {

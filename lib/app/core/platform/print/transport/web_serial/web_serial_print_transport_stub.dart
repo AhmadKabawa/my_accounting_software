@@ -4,6 +4,5 @@ import '../print_transport_failure.dart';
 
 bool get isAvailable => false;
 
-Future<PrintResult> send(PrintPayload payload) async => PrintFailed(
-  const PrintTransportException(PrintFailureKind.disconnected),
-);
+Future<PrintResult> send(PrintPayload payload) async =>
+    PrintFailed(const PrintTransportException(PrintFailureKind.disconnected));

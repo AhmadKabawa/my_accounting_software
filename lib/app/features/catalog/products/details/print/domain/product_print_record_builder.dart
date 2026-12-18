@@ -187,8 +187,8 @@ abstract final class ProductPrintRecordBuilder {
         final listLabel = listName.isNotEmpty
             ? listName
             : listCode.isNotEmpty
-                ? listCode
-                : 'List $selectedListId';
+            ? listCode
+            : 'List $selectedListId';
         formatted.add(
           selection.priceListIds.length == 1
               ? formattedValue
@@ -203,10 +203,10 @@ abstract final class ProductPrintRecordBuilder {
       status: firstPrice != null
           ? 'ok'
           : hasRateMissing
-              ? 'rate_missing'
-              : hasMissingPrice
-                  ? 'missing'
-                  : 'unavailable',
+          ? 'rate_missing'
+          : hasMissingPrice
+          ? 'missing'
+          : 'unavailable',
     );
   }
 
@@ -245,14 +245,14 @@ abstract final class ProductPrintRecordBuilder {
       final label = name.isEmpty
           ? part
           : part.isEmpty
-              ? name
-              : '$part: $name';
+          ? name
+          : '$part: $name';
       if (label.trim().isEmpty) continue;
       final percentage = row['percentage']?.toString();
       final showPercent = mode == ProductPrintColorMode.partsWithPercentages;
-      result.add(showPercent && percentage != null
-          ? '$label ($percentage%)'
-          : label);
+      result.add(
+        showPercent && percentage != null ? '$label ($percentage%)' : label,
+      );
     }
     return List.unmodifiable(result);
   }
@@ -293,7 +293,9 @@ abstract final class ProductPrintRecordBuilder {
   }
 
   static Map<String, Object?> _map(Object? value) =>
-      value is Map<String, Object?> ? Map<String, Object?>.from(value) : const {};
+      value is Map<String, Object?>
+      ? Map<String, Object?>.from(value)
+      : const {};
 
   static void _putText(
     Map<String, PrintValue> values,
@@ -304,10 +306,7 @@ abstract final class ProductPrintRecordBuilder {
     if (value.isNotEmpty) values[key] = PrintTextValue(value);
   }
 
-  static String _firstText(
-    Map<String, Object?> row,
-    List<String> keys,
-  ) {
+  static String _firstText(Map<String, Object?> row, List<String> keys) {
     for (final key in keys) {
       final value = row[key]?.toString().trim() ?? '';
       if (value.isNotEmpty) return value;

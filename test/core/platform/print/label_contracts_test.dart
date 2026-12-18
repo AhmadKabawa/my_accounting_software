@@ -27,10 +27,15 @@ void main() {
     final batch = LabelBatch(labels: labels, copies: 2);
     labels.clear();
     expect(batch.total, 2);
-    expect(batch, LabelBatch(
-      labels: [LabelSpec(elements: const [LabelText(text: 'Item')])],
-      copies: 2,
-    ));
+    expect(
+      batch,
+      LabelBatch(
+        labels: [
+          LabelSpec(elements: const [LabelText(text: 'Item')]),
+        ],
+        copies: 2,
+      ),
+    );
     expect(batch.expanded, hasLength(2));
 
     final second = LabelSpec(elements: const [LabelText(text: 'Second')]);
@@ -50,12 +55,15 @@ void main() {
 
   test('media presets distinguish gap, continuous and sheet media', () {
     expect(MediaPresets.label50x30.kind, MediaKind.gap);
-    expect(MediaPresets.label50x30, MediaSpec(
-      kind: MediaKind.gap, widthMm: 50, heightMm: 30,
-    ));
+    expect(
+      MediaPresets.label50x30,
+      MediaSpec(kind: MediaKind.gap, widthMm: 50, heightMm: 30),
+    );
     expect(MediaPresets.rollCard50x30.kind, MediaKind.continuous);
     expect(MediaPresets.a4Sheet.columns, 2);
-    expect(PrinterProfiles.escPos480(MediaPresets.rollCard50x30)
-        .printableWidthDots, 480);
+    expect(
+      PrinterProfiles.escPos480(MediaPresets.rollCard50x30).printableWidthDots,
+      480,
+    );
   });
 }

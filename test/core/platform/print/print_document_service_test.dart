@@ -14,8 +14,7 @@ final class _MemoryStorage implements StorageService {
   }
 
   @override
-  Future<T?> read<T>(StorageKey key) async =>
-      values[key.toStringKey()] as T?;
+  Future<T?> read<T>(StorageKey key) async => values[key.toStringKey()] as T?;
 
   @override
   Future<void> delete(StorageKey key) async {
@@ -30,7 +29,6 @@ final class _MemoryStorage implements StorageService {
   @override
   Future<bool> containsKey(StorageKey key) async =>
       values.containsKey(key.toStringKey());
-
 }
 
 final class _FakeSystemPrintTransport implements SystemPrintTransport {
@@ -51,10 +49,7 @@ final class _FakeSystemPrintTransport implements SystemPrintTransport {
   Future<List<String>> listPrinters() async => printers;
 
   @override
-  Future<bool> openDialog(
-    Uint8List pdfBytes, {
-    required String name,
-  }) async {
+  Future<bool> openDialog(Uint8List pdfBytes, {required String name}) async {
     dialogCalls++;
     return dialogResult;
   }
@@ -123,9 +118,7 @@ ComposedDocument _document({
     records: [
       for (var index = 0; index < recordCount; index++)
         ComposedRecord([
-          ComposedElement(
-            templateElement: template.elements.single,
-          ),
+          ComposedElement(templateElement: template.elements.single),
         ]),
     ],
     issues: issues,
@@ -161,16 +154,12 @@ void main() {
       serial: _FakeSerialGateway(),
     );
 
-    final opened = await tester.runAsync(
-      () => service.print(_document()),
-    );
+    final opened = await tester.runAsync(() => service.print(_document()));
     expect(opened, isA<DialogOpened>());
     expect(system.dialogCalls, 1);
 
     system.dialogResult = false;
-    final cancelled = await tester.runAsync(
-      () => service.print(_document()),
-    );
+    final cancelled = await tester.runAsync(() => service.print(_document()));
     expect(cancelled, isA<Cancelled>());
   });
 
@@ -198,16 +187,12 @@ void main() {
       ],
     );
 
-    final result = await tester.runAsync(
-      () => service.print(document),
-    );
+    final result = await tester.runAsync(() => service.print(document));
     expect(result, isA<Blocked>());
     expect(system.dialogCalls, 0);
   });
 
-  testWidgets('serial failure reports the original page index', (
-    tester,
-  ) async {
+  testWidgets('serial failure reports the original page index', (tester) async {
     final store = PrinterSettingsStore(_MemoryStorage());
     await store.write(
       PrinterRole.label,
@@ -249,12 +234,9 @@ void main() {
       serial: _FakeSerialGateway(),
     );
 
-    final result = await tester.runAsync(
-      () => service.print(_document()),
-    );
+    final result = await tester.runAsync(() => service.print(_document()));
     expect(result, isA<Sent>());
     expect(system.directCalls, 1);
     expect(system.dialogCalls, 0);
   });
-
 }

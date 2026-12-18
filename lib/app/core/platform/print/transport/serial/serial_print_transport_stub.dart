@@ -11,6 +11,5 @@ Future<PrintResult> send(
   PrintPayload payload, {
   String? portName,
   int? baudRate,
-}) async => PrintFailed(
-  const PrintTransportException(PrintFailureKind.disconnected),
-);
+}) async =>
+    PrintFailed(const PrintTransportException(PrintFailureKind.disconnected));

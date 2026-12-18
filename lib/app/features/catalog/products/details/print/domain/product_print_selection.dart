@@ -5,8 +5,12 @@ final class ProductPrintSelection {
     this.colorMode = ProductPrintColorMode.name,
     this.materialMode = ProductPrintComponentMode.names,
     this.sizeMode = ProductPrintSizeMode.name,
-  })  : priceListIds = List.unmodifiable(priceListIds.where((id) => id > 0).toSet().take(5)),
-        currencyIds = List.unmodifiable(currencyIds.where((id) => id > 0).toSet().take(4));
+  }) : priceListIds = List.unmodifiable(
+         priceListIds.where((id) => id > 0).toSet().take(5),
+       ),
+       currencyIds = List.unmodifiable(
+         currencyIds.where((id) => id > 0).toSet().take(4),
+       );
 
   final List<int> priceListIds;
   final List<int> currencyIds;

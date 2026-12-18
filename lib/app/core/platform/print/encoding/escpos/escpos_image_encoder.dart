@@ -23,7 +23,8 @@ final class EscPosImageEncoder {
     final output = BytesBuilder(copy: false)..add([0x1B, 0x40]);
     for (var index = startPage; index < document.pages.length; index++) {
       final page = document.pages[index];
-      final width = settings.printableWidthDots ??
+      final width =
+          settings.printableWidthDots ??
           PrinterRoleSettings.defaultPrintableWidthDots;
       if (width <= 0 || width > 65535 || page.heightPx > 65535) {
         throw ArgumentError('ESC/POS raster dimensions are out of range.');
@@ -64,7 +65,8 @@ final class EscPosImageEncoder {
       result[index + 3] = 255;
     }
 
-    final offsetX = ((targetWidth - page.widthPx) / 2).round() +
+    final offsetX =
+        ((targetWidth - page.widthPx) / 2).round() +
         (offsetXMm * dpi / 25.4).round();
     final offsetY = (offsetYMm * dpi / 25.4).round();
     for (var sourceY = 0; sourceY < page.heightPx; sourceY++) {

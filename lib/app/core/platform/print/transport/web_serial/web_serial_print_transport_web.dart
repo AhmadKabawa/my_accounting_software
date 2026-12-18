@@ -65,7 +65,9 @@ Future<PrintResult> send(PrintPayload payload) async {
     );
   }
   if (_busy) {
-    return PrintFailed(const PrintTransportException(PrintFailureKind.portBusy));
+    return PrintFailed(
+      const PrintTransportException(PrintFailureKind.portBusy),
+    );
   }
 
   _busy = true;
@@ -74,13 +76,17 @@ Future<PrintResult> send(PrintPayload payload) async {
   try {
     port = await _selectPort(serial);
     if (port.writable == null) {
-      await port.open(_OpenOptions(
-        baudRate: _baudRate,
-        dataBits: 8,
-        stopBits: 1,
-        parity: 'none',
-        flowControl: 'none',
-      )).toDart;
+      await port
+          .open(
+            _OpenOptions(
+              baudRate: _baudRate,
+              dataBits: 8,
+              stopBits: 1,
+              parity: 'none',
+              flowControl: 'none',
+            ),
+          )
+          .toDart;
       openedHere = true;
     }
     await _writeAll(port, payload.bytes);

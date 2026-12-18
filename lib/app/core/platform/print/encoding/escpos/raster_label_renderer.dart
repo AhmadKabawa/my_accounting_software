@@ -41,14 +41,19 @@ class RasterLabelRenderer {
       } else if (element is LabelBarcode &&
           element.symbology.isValid(element.value)) {
         final svg = element.symbology.toSvg(
-          element.value, width: width - padding * 2, height: 112,
+          element.value,
+          width: width - padding * 2,
+          height: 112,
         );
         if (svg != null) {
           final pictureInfo = await vg.loadPicture(SvgStringLoader(svg), null);
-          layouts.add(_RenderBarcode(
-            pictureInfo.picture, pictureInfo.size,
-            element.showValue ? element.value : null,
-          ));
+          layouts.add(
+            _RenderBarcode(
+              pictureInfo.picture,
+              pictureInfo.size,
+              element.showValue ? element.value : null,
+            ),
+          );
           contentHeight += 112 + (element.showValue ? 25 : 0) + 6;
         }
       }
@@ -74,10 +79,14 @@ class RasterLabelRenderer {
         item.picture.dispose();
         if (item.value != null) {
           final value = TextPainter(
-            text: TextSpan(text: item.value, style: const TextStyle(
-              color: ui.Color(0xFF000000), fontSize: 18,
-              fontFamily: 'IBMPlexMono',
-            )),
+            text: TextSpan(
+              text: item.value,
+              style: const TextStyle(
+                color: ui.Color(0xFF000000),
+                fontSize: 18,
+                fontFamily: 'IBMPlexMono',
+              ),
+            ),
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.center,
           )..layout(maxWidth: width - padding * 2);
@@ -95,7 +104,8 @@ class RasterLabelRenderer {
       throw StateError('Unable to read rendered label pixels.');
     }
     final result = RasterLabel(
-      width: width, height: height,
+      width: width,
+      height: height,
       rgba: Uint8List.fromList(data.buffer.asUint8List()),
     );
     image.dispose();
@@ -129,12 +139,17 @@ class RasterLabelRenderer {
     return TextStyle(
       color: const ui.Color(0xFF000000),
       fontSize: size,
-      fontWeight: element.bold || element.role == LabelTextRole.title ||
+      fontWeight:
+          element.bold ||
+              element.role == LabelTextRole.title ||
               element.role == LabelTextRole.price
-          ? FontWeight.bold : FontWeight.normal,
-      fontFamily: element.role == LabelTextRole.code ||
+          ? FontWeight.bold
+          : FontWeight.normal,
+      fontFamily:
+          element.role == LabelTextRole.code ||
               element.direction == LabelTextDirection.ltr
-          ? 'IBMPlexMono' : 'IBMPlexSansArabic',
+          ? 'IBMPlexMono'
+          : 'IBMPlexSansArabic',
     );
   }
 }

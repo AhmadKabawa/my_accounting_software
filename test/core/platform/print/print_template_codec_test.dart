@@ -4,9 +4,7 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  PrintTemplate sample({
-    List<PrintTemplateElement>? elements,
-  }) => PrintTemplate(
+  PrintTemplate sample({List<PrintTemplateElement>? elements}) => PrintTemplate(
     id: 'test.label',
     name: 'Test label',
     kind: PrintTemplateKind.label,
@@ -14,12 +12,10 @@ void main() {
     widthMm: 50,
     heightMm: 30,
     schemaVersion: 1,
-    elements: elements ??
+    elements:
+        elements ??
         const [
-          PrintTextFieldElement(
-            fieldId: 'title',
-            caption: 'Title',
-          ),
+          PrintTextFieldElement(fieldId: 'title', caption: 'Title'),
           PrintStaticTextElement('Sample'),
           PrintBarcodeElement(
             fieldId: 'barcode',
@@ -46,9 +42,8 @@ void main() {
   });
 
   test('unknown schema versions are rejected', () {
-    final json = jsonDecode(
-      PrintTemplateCodec.encode(sample()),
-    ) as Map<String, Object?>;
+    final json =
+        jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
     json['schemaVersion'] = 999;
     final decoded = PrintTemplateCodec.decode(jsonEncode(json));
     expect(decoded, isA<PrintTemplateDecodeFailure>());
@@ -59,9 +54,8 @@ void main() {
   });
 
   test('unknown properties are rejected', () {
-    final json = jsonDecode(
-      PrintTemplateCodec.encode(sample()),
-    ) as Map<String, Object?>;
+    final json =
+        jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
     json['unexpected'] = true;
     final decoded = PrintTemplateCodec.decode(jsonEncode(json));
     expect(decoded, isA<PrintTemplateDecodeFailure>());
@@ -78,9 +72,7 @@ void main() {
         (_) => const PrintStaticTextElement('x'),
       ),
     );
-    final decoded = PrintTemplateCodec.decode(
-      PrintTemplateCodec.encode(value),
-    );
+    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(value));
     expect(decoded, isA<PrintTemplateDecodeFailure>());
     expect(
       (decoded as PrintTemplateDecodeFailure).error,
@@ -90,13 +82,9 @@ void main() {
 
   test('HTML-like markup is rejected in static content', () {
     final value = sample(
-      elements: const [
-        PrintStaticTextElement('<script>alert(1)</script>'),
-      ],
+      elements: const [PrintStaticTextElement('<script>alert(1)</script>')],
     );
-    final decoded = PrintTemplateCodec.decode(
-      PrintTemplateCodec.encode(value),
-    );
+    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(value));
     expect(decoded, isA<PrintTemplateDecodeFailure>());
     expect(
       (decoded as PrintTemplateDecodeFailure).error,
@@ -105,9 +93,8 @@ void main() {
   });
 
   test('dimensions above the central bound are rejected', () {
-    final json = jsonDecode(
-      PrintTemplateCodec.encode(sample()),
-    ) as Map<String, Object?>;
+    final json =
+        jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
     json['widthMm'] = PrintTemplateLimits.maxDimensionMm + 1;
     expect(
       PrintTemplateCodec.decode(jsonEncode(json)),
@@ -132,9 +119,7 @@ void main() {
   test('built-in templates satisfy the codec schema', () {
     for (final template in BuiltInPrintTemplates.all) {
       expect(
-        PrintTemplateCodec.decode(
-          PrintTemplateCodec.encode(template),
-        ),
+        PrintTemplateCodec.decode(PrintTemplateCodec.encode(template)),
         isA<PrintTemplateDecoded>(),
       );
     }
@@ -157,9 +142,7 @@ void main() {
       ),
       elements: const [PrintStaticTextElement('Label')],
     );
-    final decoded = PrintTemplateCodec.decode(
-      PrintTemplateCodec.encode(value),
-    );
+    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(value));
     expect(decoded, isA<PrintTemplateDecoded>());
     expect((decoded as PrintTemplateDecoded).template.sheet, value.sheet);
   });
@@ -183,9 +166,7 @@ void main() {
       ),
       elements: const [PrintStaticTextElement('Label')],
     );
-    final decoded = PrintTemplateCodec.decode(
-      PrintTemplateCodec.encode(value),
-    );
+    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(value));
     expect(decoded, isA<PrintTemplateDecoded>());
     final template = (decoded as PrintTemplateDecoded).template;
     expect(template.heightMm, isNull);
@@ -194,9 +175,8 @@ void main() {
   });
 
   test('non-sheet templates reject a nullable physical height', () {
-    final json = jsonDecode(
-      PrintTemplateCodec.encode(sample()),
-    ) as Map<String, Object?>;
+    final json =
+        jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
     json['heightMm'] = null;
     final decoded = PrintTemplateCodec.decode(jsonEncode(json));
     expect(decoded, isA<PrintTemplateDecodeFailure>());
@@ -207,9 +187,8 @@ void main() {
   });
 
   test('older templates without sheet remain valid', () {
-    final json = jsonDecode(
-      PrintTemplateCodec.encode(sample()),
-    ) as Map<String, Object?>;
+    final json =
+        jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
     json.remove('sheet');
     expect(
       PrintTemplateCodec.decode(jsonEncode(json)),

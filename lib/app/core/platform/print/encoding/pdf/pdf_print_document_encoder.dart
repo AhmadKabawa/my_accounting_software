@@ -25,10 +25,7 @@ final class PdfPrintDocumentEncoder {
                 PdfPageFormat.mm,
             marginAll: 0,
           ),
-          build: (_) => pw.Image(
-            image,
-            fit: pw.BoxFit.fill,
-          ),
+          build: (_) => pw.Image(image, fit: pw.BoxFit.fill),
         ),
       );
     }

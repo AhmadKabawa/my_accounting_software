@@ -25,11 +25,7 @@ enum ProductPrintKeys implements AppKey {
     en: 'Prices by list and currency',
   );
 
-  const ProductPrintKeys(
-    this.key, {
-    required this.ar,
-    required this.en,
-  });
+  const ProductPrintKeys(this.key, {required this.ar, required this.en});
 
   @override
   final String key;

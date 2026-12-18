@@ -108,9 +108,7 @@ void main() {
     final row = _row(kind: 'sheet', role: 'document');
     row['height_mm'] = null;
     row['width_mm'] = 100;
-    final definition = Map<String, Object?>.from(
-      row['definition']! as Map,
-    );
+    final definition = Map<String, Object?>.from(row['definition']! as Map);
     definition['kind'] = 'sheet';
     definition['heightMm'] = null;
     definition['sheet'] = {
@@ -122,9 +120,7 @@ void main() {
       'gapYMm': 5,
     };
     row['definition'] = definition;
-    final api = _Api(
-      getResult: ApiSuccess<List<Map<String, Object?>>>([row]),
-    );
+    final api = _Api(getResult: ApiSuccess<List<Map<String, Object?>>>([row]));
 
     final stored = await PrintTemplateRemoteDataSource(
       api,
@@ -165,10 +161,7 @@ void main() {
     );
 
     expect(result, isA<PrintTemplateSaved>());
-    expect(
-      (result as PrintTemplateSaved).value.remote?.isActive,
-      isFalse,
-    );
+    expect((result as PrintTemplateSaved).value.remote?.isActive, isFalse);
     expect(api.lastPostData?['p_template_id'], 42);
     expect(
       api.lastPostData?['p_expected_updated_at'],

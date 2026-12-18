@@ -63,8 +63,8 @@ final class PrintLabelsUseCase {
         final kind = error is PrintTransportException
             ? error.kind
             : error is TimeoutException
-                ? PrintFailureKind.timeout
-                : PrintFailureKind.unknown;
+            ? PrintFailureKind.timeout
+            : PrintFailureKind.unknown;
         return PrintLabelsFailed(error, kind);
       }
       return const PrintLabelsUnsupported(PrintUnsupportedReason.noTransport);
@@ -72,8 +72,8 @@ final class PrintLabelsUseCase {
       final kind = error is PrintTransportException
           ? error.kind
           : error is TimeoutException
-              ? PrintFailureKind.timeout
-              : PrintFailureKind.unknown;
+          ? PrintFailureKind.timeout
+          : PrintFailureKind.unknown;
       return PrintLabelsFailed(error, kind);
     }
   }

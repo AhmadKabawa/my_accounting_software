@@ -25,9 +25,7 @@ void main() {
       records: [
         for (var index = 0; index < 3; index++)
           ComposedRecord([
-            ComposedElement(
-              templateElement: template.elements.single,
-            ),
+            ComposedElement(templateElement: template.elements.single),
           ]),
       ],
       issues: const [],
@@ -47,10 +45,7 @@ void main() {
     expect(source, startsWith('%PDF'));
     expect(source, contains('283.464'));
     expect(source, contains('141.732'));
-    expect(
-      RegExp(r'/Type\s*/Page\b').allMatches(source),
-      hasLength(2),
-    );
+    expect(RegExp(r'/Type\s*/Page\b').allMatches(source), hasLength(2));
   });
 
   testWidgets('PDF page format uses derived sheet height', (tester) async {
@@ -94,7 +89,6 @@ void main() {
     expect(source, contains('212.598'));
   });
 
-
   testWidgets('ESC/POS image output includes raster commands', (tester) async {
     final template = PrintTemplate(
       id: 'test.escpos',
@@ -110,9 +104,7 @@ void main() {
       template: template,
       records: [
         ComposedRecord([
-          ComposedElement(
-            templateElement: template.elements.single,
-          ),
+          ComposedElement(templateElement: template.elements.single),
         ]),
       ],
       issues: const [],
@@ -125,9 +117,7 @@ void main() {
 
     final bytes = EscPosImageEncoder().encode(
       renderedDocument,
-      settings: const PrinterRoleSettings(
-        method: PrinterSendMethod.serial,
-      ),
+      settings: const PrinterRoleSettings(method: PrinterSendMethod.serial),
     );
     expect(bytes, isNotEmpty);
     expect(bytes.take(2).toList(), [0x1B, 0x40]);

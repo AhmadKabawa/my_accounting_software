@@ -36,16 +36,19 @@ class _Transport implements PrintTransport {
   }
 }
 
-LabelBatch _batch() => LabelBatch(labels: [
-  LabelSpec(elements: const [LabelText(text: 'item')]),
-]);
+LabelBatch _batch() => LabelBatch(
+  labels: [
+    LabelSpec(elements: const [LabelText(text: 'item')]),
+  ],
+);
 
 void main() {
   test('selects encoder and transport matching the profile', () async {
     final encoder = _Encoder(PrinterLanguage.html);
     final transport = _Transport(PrinterTransportKind.browser);
     final useCase = PrintLabelsUseCase(
-      encoders: [encoder], transports: [transport],
+      encoders: [encoder],
+      transports: [transport],
     );
 
     final outcome = await useCase(
@@ -61,9 +64,7 @@ void main() {
   test('returns the explicit gap-media unsupported reason', () async {
     final useCase = PrintLabelsUseCase(
       encoders: [_Encoder(PrinterLanguage.escPos, supported: false)],
-      transports: [
-        _Transport(PrinterTransportKind.browser, available: false),
-      ],
+      transports: [_Transport(PrinterTransportKind.browser, available: false)],
     );
     final outcome = await useCase(
       batch: _batch(),
@@ -71,8 +72,10 @@ void main() {
     );
 
     expect(outcome, isA<PrintLabelsUnsupported>());
-    expect((outcome as PrintLabelsUnsupported).reason,
-        PrintUnsupportedReason.gapMediaNotImplemented);
+    expect(
+      (outcome as PrintLabelsUnsupported).reason,
+      PrintUnsupportedReason.gapMediaNotImplemented,
+    );
   });
 
   test('returns noTransport when no matching transport is available', () async {
@@ -85,8 +88,10 @@ void main() {
       profile: PrinterProfiles.browser(MediaPresets.rollCard50x30),
     );
 
-    expect((outcome as PrintLabelsUnsupported).reason,
-        PrintUnsupportedReason.noTransport);
+    expect(
+      (outcome as PrintLabelsUnsupported).reason,
+      PrintUnsupportedReason.noTransport,
+    );
   });
 
   test('preserves normalized transport failure kinds', () async {
@@ -112,12 +117,11 @@ void main() {
 
   test('rejects invalid batches before encoding', () async {
     final encoder = _Encoder(PrinterLanguage.html);
-    final outcome = await PrintLabelsUseCase(
-      encoders: [encoder], transports: [],
-    )(
-      batch: LabelBatch(labels: []),
-      profile: PrinterProfiles.browser(MediaPresets.rollCard50x30),
-    );
+    final outcome =
+        await PrintLabelsUseCase(encoders: [encoder], transports: [])(
+          batch: LabelBatch(labels: []),
+          profile: PrinterProfiles.browser(MediaPresets.rollCard50x30),
+        );
 
     expect(outcome, isA<PrintLabelsInvalid>());
     expect(encoder.encoded, isNull);

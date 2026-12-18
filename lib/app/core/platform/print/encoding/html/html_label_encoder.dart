@@ -64,7 +64,11 @@ ${sheet ? '<main class="sheet">$labels</main>' : labels}
           '${escapePrintHtml(element.text)}</div>';
     }
     if (element is LabelBarcode) {
-      final svg = element.symbology.toSvg(element.value, width: 360, height: 110);
+      final svg = element.symbology.toSvg(
+        element.value,
+        width: 360,
+        height: 110,
+      );
       if (svg == null) return '';
       final value = element.showValue
           ? '<div class="barcode-value" dir="ltr">${escapePrintHtml(element.value)}</div>'
@@ -86,7 +90,8 @@ ${sheet ? '<main class="sheet">$labels</main>' : labels}
       return '''
 .sheet { display: grid; grid-template-columns: repeat(${media.columns}, minmax(0, 1fr)); gap: 2mm; }
 .label { min-height: 35mm; padding: 3mm; border: 0.2mm solid #bbb; break-inside: avoid; text-align: center; }
-'''+_textStyles(title, subtitle, body, code, price, note);
+''' +
+          _textStyles(title, subtitle, body, code, price, note);
     }
     return '''
 .label { width: ${media.widthMm}mm; height: ${media.heightMm}mm; padding: 1mm; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; page-break-after: always; break-after: page; }
@@ -94,12 +99,19 @@ ${sheet ? '<main class="sheet">$labels</main>' : labels}
 .barcode { width: 100%; max-height: ${compact ? 12 : 22}mm; display: flex; justify-content: center; overflow: hidden; }
 .barcode svg { max-width: 100%; max-height: 100%; }
 .barcode-value { font-family: IBMPlexMono, monospace; font-size: ${compact ? 5 : 7}pt; line-height: 1.1; }
-'''+_textStyles(title, subtitle, body, code, price, note);
+''' +
+        _textStyles(title, subtitle, body, code, price, note);
   }
 
   String _textStyles(
-    int title, int subtitle, int body, int code, int price, int note,
-  ) => '''
+    int title,
+    int subtitle,
+    int body,
+    int code,
+    int price,
+    int note,
+  ) =>
+      '''
 .text { width: 100%; overflow-wrap: anywhere; line-height: 1.15; }
 .title { font-size: ${title}pt; font-weight: 700; }
 .subtitle { font-size: ${subtitle}pt; }

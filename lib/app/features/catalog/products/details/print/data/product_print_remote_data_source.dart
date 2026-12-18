@@ -16,9 +16,7 @@ final class ProductPrintRemoteDataSourceImpl
 
   final IApiClient _api;
 
-  static const _endpoint = AppEndpoint(
-    '/rest/v1/rpc/get_product_print_data',
-  );
+  static const _endpoint = AppEndpoint('/rest/v1/rpc/get_product_print_data');
 
   @override
   Future<ApiResult<Map<String, Object?>>> load({

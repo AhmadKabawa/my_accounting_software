@@ -35,9 +35,9 @@ Future<PrintResult> dispatchHtmlToBrowser(String html) async {
     Timer(const Duration(minutes: 2), () {
       cleanup();
       if (!completer.isCompleted) {
-        completer.complete(PrintFailed(
-          TimeoutException('Browser print frame did not load.'),
-        ));
+        completer.complete(
+          PrintFailed(TimeoutException('Browser print frame did not load.')),
+        );
       }
     });
     frame.onLoad.listen((_) {

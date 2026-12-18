@@ -49,8 +49,7 @@ final class LocalPrintTemplateCache {
   /// Legacy P1 API writes entries in the new envelope without metadata.
   Future<void> writeAll(Iterable<PrintTemplate> templates) async {
     await writeStoredAll([
-      for (final template in templates)
-        StoredPrintTemplate(template: template),
+      for (final template in templates) StoredPrintTemplate(template: template),
     ]);
   }
 
@@ -98,12 +97,8 @@ final class LocalPrintTemplateCache {
         );
       }
     }
-    return StoredPrintTemplate(
-      template: decoded.template,
-      remote: remote,
-    );
+    return StoredPrintTemplate(template: decoded.template, remote: remote);
   }
 
-  int? _asInt(Object? value) =>
-      value is int ? value : int.tryParse('$value');
+  int? _asInt(Object? value) => value is int ? value : int.tryParse('$value');
 }

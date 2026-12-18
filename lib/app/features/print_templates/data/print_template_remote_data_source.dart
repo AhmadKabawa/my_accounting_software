@@ -32,11 +32,7 @@ final class PrintTemplateRemoteDataSource
   Future<StoredPrintTemplate?> fetchStored(String id) async {
     final result = await _api.get<List<Map<String, Object?>>>(
       PrintTemplatesEndpoints.templates,
-      queryParameters: {
-        'select': _select,
-        'uuid': 'eq.$id',
-        'limit': '1',
-      },
+      queryParameters: {'select': _select, 'uuid': 'eq.$id', 'limit': '1'},
       fromJsonList: (rows) => rows
           .whereType<Map<String, Object?>>()
           .map((row) => Map<String, Object?>.from(row))
@@ -171,9 +167,7 @@ final class PrintTemplateRemoteDataSource
   PrintTemplateSaveResult _saved(Map<String, Object?> row) {
     final stored = _decodeRow(row);
     if (stored == null) {
-      return const PrintTemplateSaveFailed(
-        UnexpectedFailure(),
-      );
+      return const PrintTemplateSaveFailed(UnexpectedFailure());
     }
     return PrintTemplateSaved(stored);
   }
@@ -196,9 +190,9 @@ final class PrintTemplateRemoteDataSource
     }
     if (exception is Exception) {
       return PrintTemplateSaveFailed(
-        ExceptionMapper.map(ApiException.unknown(
-          serverMessage: exception.toString(),
-        )),
+        ExceptionMapper.map(
+          ApiException.unknown(serverMessage: exception.toString()),
+        ),
       );
     }
     return const PrintTemplateSaveFailed(UnexpectedFailure());
@@ -220,6 +214,7 @@ final class PrintTemplateRemoteDataSource
   int? _asInt(Object? value) =>
       value is int ? value : int.tryParse(value?.toString() ?? '');
 
-  double? _asDouble(Object? value) =>
-      value is num ? value.toDouble() : double.tryParse(value?.toString() ?? '');
+  double? _asDouble(Object? value) => value is num
+      ? value.toDouble()
+      : double.tryParse(value?.toString() ?? '');
 }

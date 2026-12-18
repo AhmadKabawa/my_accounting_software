@@ -12,8 +12,7 @@ final class _MemoryStorage implements StorageService {
   }
 
   @override
-  Future<T?> read<T>(StorageKey key) async =>
-      values[key.toStringKey()] as T?;
+  Future<T?> read<T>(StorageKey key) async => values[key.toStringKey()] as T?;
 
   @override
   Future<void> delete(StorageKey key) async {
@@ -38,9 +37,7 @@ void main() {
       portName: 'COM4',
       baudRate: 19200,
     );
-    const receipt = PrinterRoleSettings(
-      method: PrinterSendMethod.systemDialog,
-    );
+    const receipt = PrinterRoleSettings(method: PrinterSendMethod.systemDialog);
     await store.write(PrinterRole.label, label);
     await store.write(PrinterRole.receipt, receipt);
 
@@ -64,36 +61,37 @@ void main() {
   test(
     'resolver uses system dialog for unset and systemDialog roles',
     () async {
-    final storage = _MemoryStorage();
-    final store = PrinterSettingsStore(storage);
-    final resolver = PrinterProfileResolver(
-      serialTransport: const SerialPrintTransport(),
-      settingsStore: store,
-    );
+      final storage = _MemoryStorage();
+      final store = PrinterSettingsStore(storage);
+      final resolver = PrinterProfileResolver(
+        serialTransport: const SerialPrintTransport(),
+        settingsStore: store,
+      );
 
-    for (final role in PrinterRole.values) {
-      await store.write(
-        role,
-        const PrinterRoleSettings(method: PrinterSendMethod.systemDialog),
-      );
-      final profile = await resolver.resolveForRole(
-        role: role,
-        media: MediaPresets.label50x30,
-      );
-      expect(profile.transport, PrinterTransportKind.system);
-    }
+      for (final role in PrinterRole.values) {
+        await store.write(
+          role,
+          const PrinterRoleSettings(method: PrinterSendMethod.systemDialog),
+        );
+        final profile = await resolver.resolveForRole(
+          role: role,
+          media: MediaPresets.label50x30,
+        );
+        expect(profile.transport, PrinterTransportKind.system);
+      }
 
-    final withoutSettings = PrinterProfileResolver(
-      serialTransport: const SerialPrintTransport(),
-    );
-    for (final role in PrinterRole.values) {
-      final profile = await withoutSettings.resolveForRole(
-        role: role,
-        media: MediaPresets.label50x30,
+      final withoutSettings = PrinterProfileResolver(
+        serialTransport: const SerialPrintTransport(),
       );
-      expect(profile.transport, PrinterTransportKind.system);
-    }
-  });
+      for (final role in PrinterRole.values) {
+        final profile = await withoutSettings.resolveForRole(
+          role: role,
+          media: MediaPresets.label50x30,
+        );
+        expect(profile.transport, PrinterTransportKind.system);
+      }
+    },
+  );
 
   test('invalid settings payload is rejected', () {
     expect(
@@ -127,10 +125,7 @@ void main() {
 
   test('fromJson rejects present fields with invalid types', () {
     expect(
-      PrinterRoleSettings.fromJson({
-        'method': 'serial',
-        'baudRate': '9600',
-      }),
+      PrinterRoleSettings.fromJson({'method': 'serial', 'baudRate': '9600'}),
       isNull,
     );
   });
@@ -151,10 +146,7 @@ void main() {
     final profile = await PrinterProfileResolver(
       serialTransport: const SerialPrintTransport(),
       settingsStore: store,
-    ).resolveForRole(
-      role: PrinterRole.label,
-      media: MediaPresets.label50x30,
-    );
+    ).resolveForRole(role: PrinterRole.label, media: MediaPresets.label50x30);
 
     if (const SerialPrintTransport().isPlatformSupported) {
       expect(profile.transport, PrinterTransportKind.serial);
@@ -168,17 +160,13 @@ void main() {
 
   test('explicit null does not bypass a present field type check', () {
     expect(
-      PrinterRoleSettings.fromJson({
-        'method': 'serial',
-        'baudRate': null,
-      }),
+      PrinterRoleSettings.fromJson({'method': 'serial', 'baudRate': null}),
       isNull,
     );
     final defaults = PrinterRoleSettings.fromJson({});
     expect(defaults?.method, PrinterSendMethod.systemDialog);
     expect(defaults?.dpi, PrinterRoleSettings.defaultDpi);
   });
-
 
   test('saved system printer profile keeps name and calibration', () async {
     final store = PrinterSettingsStore(_MemoryStorage());
@@ -192,13 +180,14 @@ void main() {
         calibrationOffsetYMm: -1,
       ),
     );
-    final profile = await PrinterProfileResolver(
-      serialTransport: const SerialPrintTransport(),
-      settingsStore: store,
-    ).resolveForRole(
-      role: PrinterRole.document,
-      media: MediaPresets.label50x30,
-    );
+    final profile =
+        await PrinterProfileResolver(
+          serialTransport: const SerialPrintTransport(),
+          settingsStore: store,
+        ).resolveForRole(
+          role: PrinterRole.document,
+          media: MediaPresets.label50x30,
+        );
 
     expect(profile.transport, PrinterTransportKind.system);
     expect(profile.systemPrinterName, 'Office');
@@ -206,5 +195,4 @@ void main() {
     expect(profile.calibrationOffsetXMm, 0.5);
     expect(profile.calibrationOffsetYMm, -1);
   });
-
 }

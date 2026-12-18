@@ -14,9 +14,14 @@ abstract final class EscPosRasterPacker {
     final widthBytes = (width + 7) ~/ 8;
     final output = BytesBuilder(copy: false)
       ..add([
-        0x1D, 0x76, 0x30, 0x00,
-        widthBytes & 0xFF, (widthBytes >> 8) & 0xFF,
-        height & 0xFF, (height >> 8) & 0xFF,
+        0x1D,
+        0x76,
+        0x30,
+        0x00,
+        widthBytes & 0xFF,
+        (widthBytes >> 8) & 0xFF,
+        height & 0xFF,
+        (height >> 8) & 0xFF,
       ]);
     final pixels = Uint8List(widthBytes * height);
     for (var y = 0; y < height; y++) {

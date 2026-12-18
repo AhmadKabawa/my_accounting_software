@@ -40,11 +40,7 @@ final class Unsupported extends PrintDocumentOutcome {
 }
 
 final class Failed extends PrintDocumentOutcome {
-  const Failed(
-    this.kind,
-    this.error, {
-    this.failedPageIndex,
-  });
+  const Failed(this.kind, this.error, {this.failedPageIndex});
 
   final PrintFailureKind kind;
   final Object error;
@@ -87,10 +83,7 @@ final class PrintDocumentService {
     final selectedRole = role ?? document.template.printerRole;
     try {
       final settings = await _settingsForRole(selectedRole);
-      final rendered = await renderer.render(
-        document,
-        dpi: settings.dpi,
-      );
+      final rendered = await renderer.render(document, dpi: settings.dpi);
       if (rendered.hasBlockingIssues) {
         return Blocked(rendered.issues);
       }
@@ -147,11 +140,7 @@ final class PrintDocumentService {
       final kind = error is PrintTransportException
           ? error.kind
           : PrintFailureKind.unknown;
-      return Failed(
-        kind,
-        error,
-        failedPageIndex: startPage,
-      );
+      return Failed(kind, error, failedPageIndex: startPage);
     }
   }
 
@@ -164,7 +153,8 @@ final class PrintDocumentService {
       return PrinterRoleSettings(
         method: PrinterSendMethod.serial,
         portName: serialTransport.configuredPortName,
-        baudRate: serialTransport.configuredBaudRate ??
+        baudRate:
+            serialTransport.configuredBaudRate ??
             PrinterRoleSettings.defaultBaudRate,
       );
     }
@@ -186,10 +176,7 @@ final class PrintDocumentService {
       for (var index = 0; index < document.pages.length; index++) {
         try {
           final onePage = _singlePage(document, index);
-          final bytes = escPosEncoder.encode(
-            onePage,
-            settings: settings,
-          );
+          final bytes = escPosEncoder.encode(onePage, settings: settings);
           final result = await webSerial.send(BytesPrintPayload(bytes));
           final outcome = _mapTransportResult(
             result,
@@ -212,10 +199,7 @@ final class PrintDocumentService {
     for (var index = 0; index < document.pages.length; index++) {
       try {
         final onePage = _singlePage(document, index);
-        final bytes = escPosEncoder.encode(
-          onePage,
-          settings: settings,
-        );
+        final bytes = escPosEncoder.encode(onePage, settings: settings);
         final result = await serialTransport.sendConfigured(
           BytesPrintPayload(bytes),
           portName: configuredPort,
@@ -247,11 +231,7 @@ final class PrintDocumentService {
     final kind = error is PrintTransportException
         ? error.kind
         : PrintFailureKind.unknown;
-    return Failed(
-      kind,
-      error,
-      failedPageIndex: pageIndex,
-    );
+    return Failed(kind, error, failedPageIndex: pageIndex);
   }
 
   PrintDocumentOutcome? _mapTransportResult(
@@ -265,11 +245,7 @@ final class PrintDocumentService {
       final kind = error is PrintTransportException
           ? error.kind
           : PrintFailureKind.unknown;
-      return Failed(
-        kind,
-        error,
-        failedPageIndex: failedPageIndex,
-      );
+      return Failed(kind, error, failedPageIndex: failedPageIndex);
     }
     return const Unsupported('unsupportedTransportResult');
   }

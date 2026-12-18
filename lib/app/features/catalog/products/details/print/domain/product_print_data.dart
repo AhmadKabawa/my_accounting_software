@@ -47,7 +47,9 @@ final class ProductPrintItem {
   List<Map<String, Object?>> get prices => _asMaps(json['prices']);
 
   static Map<String, Object?> _asMap(Object? value) =>
-      value is Map<String, Object?> ? Map<String, Object?>.from(value) : const {};
+      value is Map<String, Object?>
+      ? Map<String, Object?>.from(value)
+      : const {};
 
   static List<Map<String, Object?>> _asMaps(Object? value) {
     if (value is! List) return const [];
@@ -87,12 +89,14 @@ final class ProductPrintData {
         final row = Map<String, Object?>.from(raw);
         final id = _asInt(row['id']);
         if (id == null) continue;
-        currencies.add(ProductPrintCurrency(
-          id: id,
-          code: row['code']?.toString() ?? '',
-          symbol: row['symbol']?.toString(),
-          decimalPlaces: _asInt(row['decimal_places']) ?? 2,
-        ));
+        currencies.add(
+          ProductPrintCurrency(
+            id: id,
+            code: row['code']?.toString() ?? '',
+            symbol: row['symbol']?.toString(),
+            decimalPlaces: _asInt(row['decimal_places']) ?? 2,
+          ),
+        );
       }
     }
 
@@ -105,13 +109,15 @@ final class ProductPrintData {
         final id = _asInt(row['id']);
         final currencyId = _asInt(row['currency_id']);
         if (id == null || currencyId == null) continue;
-        lists.add(ProductPrintPriceList(
-          id: id,
-          currencyId: currencyId,
-          code: row['code']?.toString() ?? '',
-          name: row['name']?.toString() ?? '',
-          priceType: row['price_type']?.toString() ?? '',
-        ));
+        lists.add(
+          ProductPrintPriceList(
+            id: id,
+            currencyId: currencyId,
+            code: row['code']?.toString() ?? '',
+            name: row['name']?.toString() ?? '',
+            priceType: row['price_type']?.toString() ?? '',
+          ),
+        );
       }
     }
 
