@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('removed picker APIs do not return to lib', () {
     final symbolPatterns = [
-      RegExp(r'\bLookupMultiPicker\\b'),
-      RegExp(r'\bLookupSinglePicker\\b'),
-      RegExp(r'\bCategorySelectionPicker\\b'),
-      RegExp(r'\bLookupFilterBar\\b'),
-      RegExp(r'\bAppLookupPicker\\b'),
+      RegExp(r'\bLookupMultiPicker\b'),
+      RegExp(r'\bLookupSinglePicker\b'),
+      RegExp(r'\bCategorySelectionPicker\b'),
+      RegExp(r'\bLookupFilterBar\b'),
+      RegExp(r'\bAppLookupPicker\b'),
     ];
     const importPaths = [
       'app_lookup_picker/',
