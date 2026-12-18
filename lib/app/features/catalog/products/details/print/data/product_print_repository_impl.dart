@@ -18,7 +18,7 @@ final class ProductPrintRepositoryImpl implements ProductPrintRepository {
   }) async {
     final ids = variantIds.where((id) => id > 0).toSet().toList();
     if (ids.isEmpty) {
-      return ProductPrintData.fromJson(const {});
+      return ProductPrintData.fromJson(const <String, Object?>{});
     }
     final items = <ProductPrintItem>[];
     final missing = <int>{};
@@ -28,7 +28,7 @@ final class ProductPrintRepositoryImpl implements ProductPrintRepository {
     DateTime? priceAt;
 
     for (var start = 0; start < ids.length; start += 500) {
-      final end = (start + 500).clamp(0, ids.length);
+      final end = (start + 500).clamp(0, ids.length).toInt();
       final batch = ids.sublist(start, end);
       final result = await _remote.load(
         variantIds: batch,
