@@ -6,6 +6,8 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -137,7 +139,16 @@ class _CostsContentState extends State<_CostsContent> {
                       labelKey: CostsKeys.averageCost,
                       numeric: true,
                       sortKey: 'average_cost',
-                      cellBuilder: (_, row) => AppText.raw(row.averageCost),
+                      cellBuilder: (_, row) => AppText.raw(
+                        AmountFormatter.format(
+                          Money.fromRaw(row.averageCost, row.currencyId),
+                          currency: CurrencyDisplay(
+                            currencyId: row.currencyId,
+                            decimalPlaces: row.currencyDecimalPlaces,
+                            label: row.currencyCode,
+                          ),
+                        ),
+                      ),
                     ),
                     DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.lastPurchaseCost,
@@ -146,7 +157,16 @@ class _CostsContentState extends State<_CostsContent> {
                       cellBuilder: (_, row) =>
                           row.lastPurchaseCost == null
                               ? const AppText(CommonKeys.noValue)
-                              : AppText.raw(row.lastPurchaseCost!),
+                              : AppText.raw(
+                                  AmountFormatter.format(
+                                    Money.fromRaw(row.lastPurchaseCost!, row.currencyId),
+                                    currency: CurrencyDisplay(
+                                      currencyId: row.currencyId,
+                                      decimalPlaces: row.currencyDecimalPlaces,
+                                      label: row.currencyCode,
+                                    ),
+                                  ),
+                                ),
                     ),
                     DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.editCost,
