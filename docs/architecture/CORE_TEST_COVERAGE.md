@@ -251,6 +251,9 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `quantity_matrix_view_test.dart`: color-size quantity matrix rendering and read-only cells.
 - `product_barcodes_section_test.dart`: product-wide internal generation skips variants with an existing primary barcode; promotion keeps a single primary.
 - `variants_responsive_test.dart`: variant editor at phone/tablet/desktop widths, RTL/LTR, light/dark, desktop AppDetailsPanel, and tablet sheet behavior.
+- `app_data_table_selection_test.dart` verifies that the pinned identity column stays in place in both directions and only the affected row rebuilds on a selection change.
+- `sales_units_tab_widgets_test.dart` compares the four table frames and tests row batches, page scrolling and read-only inventory. `sales_units_side_panel_host_test.dart` exercises task switching and panel geometry at 390, 800 and 1366.
+- `barcode_scan_bar_test.dart` covers the optional `FilterBar.searchPanel` with a simulated scan. `product_pricing_rules_section_test.dart` verifies that a shared rule is linked after confirmation.
 - `variants_section_cubit_test.dart`: editor snapshot restore without discarding changes made before the editor opened.
 - `product_sales_units_variant_split_button_test.dart`: read-only behavior, pricing.manage-only navigation, costs.view-only navigation, and no catalog mutation actions when read-only.
 - `app_split_button_test.dart`: primary/secondary action separation, async and guarded callbacks, disabled menu entries, and RTL raw-label rendering.

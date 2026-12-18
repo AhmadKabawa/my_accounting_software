@@ -281,6 +281,8 @@
 - `ListPageTemplate` أضيف إلى `app_page_template/app_page_templates.dart` (L4) ويجمع `AppPageHeader`, `FilterBar`, `AppDataTable`, `AppSkeleton`, `AppEmptyState`. في حالة الخطأ يترك عرض البانر وRetry لـ AppDataTable حتى لا يتكرر المصدر.
 - `AppPageBody` (`app_page_body/app_page_body.dart`): إطار الصفحة الموحد؛ حشوة متجاوبة، وعرض أقصى مركزي، وتمرير عمودي واحد. `ListPageTemplate` يعتمد عليه، وتنتقل إليه بقية القوالب في مراحل لاحقة من [خريطة الإصلاح](../design/UI_REMEDIATION_ROADMAP.md). المحتوى بارتفاع غير محدود: لا `Expanded` مباشرة داخله.
 - `AppDataTable` يدعم ارتفاعاً غير محدود (داخل `AppPageBody`) بلا تغيير في سلوكه عند ارتفاع محدود.
+- `AppDataTable.pinFirstColumn` يثبّت هوية الصف عند التمرير الأفقي. يمكن تحديث تحديد الصفوف عبر `selectionListenable` و`readSelectedIds` من دون بناء الصفوف التي لم يتغيّر تحديدها.
+- `FilterBar.searchPanel` يعرض أداة إدخال اختيارية أسفل شريط البحث. تستخدمه وحدات البيع لعرض قارئ الباركود.
 - لا مكوّن متصل بـ Supabase أو منطق أعمال. لا شاشة CAT-07 أو ADM-01/02 أُنشئت في هذا التحديث.
 
 
@@ -325,6 +327,7 @@
 
 - `widgets/app_data_view/`: `AppDataView` (جدول/بطاقات/شبكة، حالات، ترقيم، تحديد)، `ViewModeSwitcher`، `ViewModeCubit`، `AppPaginationBar`، `AppRecordCard`، `AppDataGrid`. الجدول وحده في `app_data_table/`.
 - `widgets/app_details_panel/app_details_panel.dart`: `AppDetailsPanel` سطح تفاصيل عام داخل قوائم CRUD؛ يمكن وضعه كلوحة جانبية داخل `Row` أو داخل Bottom Sheet/حوار. لا يفرض ارتفاعاً مرناً رأسياً، ويغلق عبر callback مع اختصار Escape.
+- يقبل `AppDetailsPanel` خيار `flexibleBody` ضمن مساحة محددة الارتفاع وتذييلاً ثابتاً عبر `footer`. يوفّر `AppFormDialog.embedded` واجهة النموذج داخل مسار صفحة، مع تأكيد إغلاق التغييرات داخل الصفحة.
 - `AppDataView.onRowTap` يمرر تفعيل الصف إلى الجدول والبطاقات؛ في الجدول يدعم صف Core Focus/Tab وArrow/Enter. استخدمه لفتح التفاصيل دون خلطه بالتحديد الجماعي.
 - `widgets/app_stat_card/`: `AppStatCard`.
 - `widgets/app_filter_bar/`: `FilterBar` بخانات `leading/trailing` وفرز وفلاتر ومربع بحث حبة.

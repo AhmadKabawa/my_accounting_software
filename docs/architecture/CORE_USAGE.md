@@ -560,6 +560,10 @@ BlocEffectListener<AuthFlowEffect, AuthFlowCubit>(
 
 ## AppDataTable: الشكل
 
+- الجداول الموضوعة داخل تمرير الصفحة يمكنها تمرير `pinFirstColumn: true` لتثبيت العمود الأول وتمكين التمرير الأفقي عند الحاجة. مرّر `selectionListenable` مع `readSelectedIds` إذا كانت الشاشة تدير التحديد في كائن مشترك. تظل قائمة الصفوف ودفعاتها مملوكة للشاشة.
+- اجمع `FilterBar.searchSuffix` و`searchPanel` عندما يفتح زر بجانب البحث أداة إدخال إضافية. يملك المستدعي حالة الفتح وقيمة البحث.
+- تقبل شرائح `AppChipSelect` خيار `small: true` للّوحات المدمجة. يمكن تثبيت زر التنفيذ أسفل `AppDetailsPanel` بتمريره في `footer` ووضع التمرير داخل الجسم المرن.
+
 يُعرض الجدول داخل سطح بحواف مدوّرة وإطار رفيع (`DataTableStyle.radius/border`)، بترويسة هادئة (`surfaceContainerLow`) وإبراز عند المرور على الصف (`rowHover`)، والترقيم خارج الإطار. كل القيم من `DataTableStyle`؛ لا تلوّن الجدول من الميزة.
 
 
