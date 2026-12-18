@@ -73,6 +73,7 @@ final class ProductPrintLoader {
             ProductPrintBuildOptions(
               selection: effectiveSelection,
               currencies: data.currencies,
+              priceLists: data.priceLists,
             ),
           );
           records.add(
