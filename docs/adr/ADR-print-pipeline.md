@@ -67,3 +67,8 @@ PrinterRole.label لملصقات الباركود، وPrinterRole.receipt للإ
 - PrinterSettingsStore: تخزين محلي مستقل لإعدادات الأدوار، لا يستخدم جدول settings.
 
 تُحكم حدود الطبقات والاستيرادات وسياسة AppKey بالوثائق المرجعية ARCHITECTURE_RULES.md وLOCALIZATION.md؛ لا تُكرر قواعدهما هنا.
+### P2B — دلالات الحقول والنسخ
+
+- `PrintFieldDefinition.required` يحدد ما إذا كان غياب قيمة الحقل ينتج مشكلة تركيب؛ الحقول الاختيارية تبقى فارغة بلا مشكلة.
+- `PrintMoneyValue.approximate` يميز المبالغ المحوّلة، ويعرضها ببادئة `≈ ` دون تغيير قيمة `Money` أو دقة `AmountFormatter`.
+- `PrintRecord.copies` يحدد عدد نسخ السجل. يكرر المُركّب كل سجل متتالياً، ثم يطبق `PrintCompositionOptions.copies` على كل سجل، ويحسب الإجمالي قبل التركيب ضمن `LabelLimits`. تُربط المشاكل بفهرس سجل الإدخال لا بفهرس النسخة المطبوعة.
