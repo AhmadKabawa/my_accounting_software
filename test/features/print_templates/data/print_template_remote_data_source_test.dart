@@ -19,7 +19,7 @@ final class _Api implements IApiClient {
   @override
   Future<ApiResult<T>> get<T>(
     AppEndpoint path, {
-    Map<String, Object?>? queryParameters,
+    Map<String, dynamic>? queryParameters,
     Options? options,
     JsonFactory<T>? fromJson,
     JsonListFactory<T>? fromJsonList,
@@ -31,7 +31,7 @@ final class _Api implements IApiClient {
   Future<ApiResult<T>> post<T>(
     AppEndpoint path, {
     dynamic data,
-    Map<String, Object?>? queryParameters,
+    Map<String, dynamic>? queryParameters,
     Options? options,
     JsonFactory<T>? fromJson,
     JsonListFactory<T>? fromJsonList,
