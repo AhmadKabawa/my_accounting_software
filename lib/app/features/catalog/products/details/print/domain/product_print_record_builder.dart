@@ -216,7 +216,7 @@ abstract final class ProductPrintRecordBuilder {
   static String? _firstValidBarcode(List<Map<String, Object?>> rows) {
     for (final primary in [true, false]) {
       for (final row in rows) {
-        if (row['is_active'] != true || row['is_primary'] != primary) {
+        if (row['is_active'] == false || row['is_primary'] != primary) {
           continue;
         }
         final value = row['barcode']?.toString().trim() ?? '';
