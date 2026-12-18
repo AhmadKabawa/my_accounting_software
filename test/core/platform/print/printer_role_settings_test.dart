@@ -21,6 +21,55 @@ final class _MemoryStorage implements StorageService {
   }
   @override
   Future<bool> containsKey(StorageKey key) async => values.containsKey(key.toStringKey());
+  test('fromJson accepts missing and unknown fields with defaults', () {
+    final settings = PrinterRoleSettings.fromJson({
+      'method': 'serial',
+      'portName': 'COM9',
+      'unknownFutureField': true,
+    });
+    expect(settings, isNotNull);
+    expect(settings!.method, PrinterSendMethod.serial);
+    expect(settings.portName, 'COM9');
+    expect(settings.baudRate, PrinterRoleSettings.defaultBaudRate);
+    expect(settings.dpi, PrinterRoleSettings.defaultDpi);
+    expect(settings.cutAfterPrint, isFalse);
+  });
+
+  test('fromJson rejects present fields with invalid types', () {
+    expect(
+      PrinterRoleSettings.fromJson({
+        'method': 'serial',
+        'baudRate': '9600',
+      }),
+      isNull,
+    );
+  });
+
+  test('saved serial port is not compared with build-time port', () async {
+    final storage = _MemoryStorage();
+    final store = PrinterSettingsStore(storage);
+    await store.write(
+      PrinterRole.label,
+      const PrinterRoleSettings(
+        method: PrinterSendMethod.serial,
+        portName: 'COM9',
+        baudRate: 19200,
+      ),
+    );
+    final profile = await PrinterProfileResolver(
+      serialTransport: const SerialPrintTransport(),
+      settingsStore: store,
+    ).resolveForRole(
+      role: PrinterRole.label,
+      media: MediaPresets.label50x30,
+    );
+    if (const SerialPrintTransport().isAvailable) {
+      expect(profile.transport, PrinterTransportKind.serial);
+      expect(profile.serialPortName, 'COM9');
+      expect(profile.serialBaudRate, 19200);
+    }
+  });
+
 }
 
 void main() {
@@ -58,7 +107,7 @@ void main() {
         role: role,
         media: MediaPresets.label50x30,
       );
-      expect(profile.transport, PrinterTransportKind.browser);
+      expect(profile.transport, PrinterTransportKind.system);
     }
 
     final withoutSettings = PrinterProfileResolver(
@@ -69,14 +118,14 @@ void main() {
         role: PrinterRole.receipt,
         media: MediaPresets.rollCard50x30,
       ),
-      withoutSettings.resolve(MediaPresets.rollCard50x30),
+      PrinterProfiles.system(MediaPresets.rollCard50x30),
     );
     expect(
       (await withoutSettings.resolveForRole(
         role: PrinterRole.label,
         media: MediaPresets.label50x30,
       )).transport,
-      PrinterTransportKind.browser,
+      PrinterTransportKind.system,
     );
     expect(
       (await withoutSettings.resolveForRole(
