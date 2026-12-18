@@ -306,6 +306,7 @@ final class PrintTemplateRenderer {
 
     var cursorY = y + verticalPadding;
     var paintedBlocks = 0;
+    final visibleBlockCount = blocks.where((item) => item.height > 0).length;
     for (final block in blocks) {
       final blockHeight = block.height;
       if (blockHeight == 0) continue;
@@ -319,7 +320,7 @@ final class PrintTemplateRenderer {
       }
       cursorY += blockHeight;
       paintedBlocks++;
-      if (paintedBlocks < blocks.where((item) => item.height > 0).length) {
+      if (paintedBlocks < visibleBlockCount) {
         cursorY += blockGap;
       }
     }
