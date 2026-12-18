@@ -86,4 +86,71 @@ void main() {
       expect(PrintTemplateCodec.decode(PrintTemplateCodec.encode(template)), isA<PrintTemplateDecoded>());
     }
   });
+  test('sheet layout round-trips through the optional sheet key', () {
+    final value = PrintTemplate(
+      id: 'test.sheet',
+      name: 'Test sheet',
+      kind: PrintTemplateKind.sheet,
+      printerRole: PrinterRole.document,
+      widthMm: 210,
+      heightMm: 297,
+      schemaVersion: 1,
+      sheet: const PrintSheetLayout(
+        columns: 3,
+        rows: 8,
+        cellWidthMm: 70,
+        cellHeightMm: 37,
+      ),
+      elements: const [PrintStaticTextElement('Label')],
+    );
+    final decoded = PrintTemplateCodec.decode(
+      PrintTemplateCodec.encode(value),
+    );
+    expect(decoded, isA<PrintTemplateDecoded>());
+    expect((decoded as PrintTemplateDecoded).template.sheet, value.sheet);
+  });
+
+  test('older templates without sheet remain valid', () {
+    final json = jsonDecode(
+      PrintTemplateCodec.encode(sample()),
+    ) as Map<String, Object?>;
+    json.remove('sheet');
+    expect(
+      PrintTemplateCodec.decode(jsonEncode(json)),
+      isA<PrintTemplateDecoded>(),
+    );
+  });
+
+  test('decode input above the server limit is rejected as out of bounds', () {
+    final decoded = PrintTemplateCodec.decode(
+      'x' * (PrintTemplateLimits.maxDecodeLength + 1),
+    );
+    expect(decoded, isA<PrintTemplateDecodeFailure>());
+    expect(
+      (decoded as PrintTemplateDecodeFailure).error,
+      PrintTemplateDecodeError.outOfBounds,
+    );
+  });
+
+  test('copyWith preserves and can clear the optional sheet layout', () {
+    final value = PrintTemplate(
+      id: 'test.sheet',
+      name: 'Test sheet',
+      kind: PrintTemplateKind.sheet,
+      printerRole: PrinterRole.document,
+      widthMm: 210,
+      heightMm: 297,
+      schemaVersion: 1,
+      sheet: const PrintSheetLayout(
+        columns: 3,
+        rows: 8,
+        cellWidthMm: 70,
+        cellHeightMm: 37,
+      ),
+      elements: const [],
+    );
+    expect(value.copyWith(name: 'Changed').sheet, value.sheet);
+    expect(value.copyWith(clearSheet: true).sheet, isNull);
+  });
+
 }
