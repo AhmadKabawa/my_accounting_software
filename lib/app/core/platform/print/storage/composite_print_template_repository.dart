@@ -77,34 +77,42 @@ final class CompositePrintTemplateRepository
     bool includeInactive = false,
   }) async {
     final result = <String, StoredPrintTemplate>{};
-    var remoteFailed = false;
     final remoteIds = <String>{};
+    var remoteFailed = false;
     final source = remote;
     if (source is ManagedPrintTemplateRemoteSource) {
+      List<StoredPrintTemplate> fetched = const [];
       try {
-        final fetched = await source.fetchAllStored();
-        for (final item in fetched) {
-          remoteIds.add(item.template.id);
-          if (_builtIn(item.template.id) == null &&
-              (includeInactive || item.remote?.isActive != false)) {
-            result[item.template.id] = item;
-          }
-        }
-        await _cacheRemote(fetched);
+        fetched = await source.fetchAllStored();
       } on Object {
         remoteFailed = true;
       }
-    } else if (source != null) {
-      try {
-        final fetched = await source.fetchAll();
-        for (final template in fetched) {
-          if (_builtIn(template.id) == null) {
-            result[template.id] = StoredPrintTemplate(template: template);
-          }
+      for (final item in fetched) {
+        remoteIds.add(item.template.id);
+        if (_builtIn(item.template.id) == null &&
+            (includeInactive || item.remote?.isActive != false)) {
+          result[item.template.id] = item;
         }
-        await _cacheRemote(result.values.toList());
+      }
+      if (!remoteFailed) await _cacheRemote(fetched);
+    } else if (source != null) {
+      List<PrintTemplate> fetched = const [];
+      try {
+        fetched = await source.fetchAll();
       } on Object {
         remoteFailed = true;
+      }
+      for (final template in fetched) {
+        remoteIds.add(template.id);
+        if (_builtIn(template.id) == null) {
+          result[template.id] = StoredPrintTemplate(template: template);
+        }
+      }
+      if (!remoteFailed) {
+        await _cacheRemote([
+          for (final template in fetched)
+            StoredPrintTemplate(template: template),
+        ]);
       }
     }
     for (final item in await cache.readStoredAll()) {
