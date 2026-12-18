@@ -116,7 +116,7 @@ final class PrintBarcodeElement extends PrintTemplateElement {
   final String fieldId;
   final BarcodeSymbology symbology;
   final bool showValue;
-  final double? heightMm;
+  final double heightMm;
 
   @override
   List<Object?> get props => [fieldId, symbology, showValue, heightMm];
