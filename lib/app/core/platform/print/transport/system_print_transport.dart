@@ -2,12 +2,17 @@ import 'dart:typed_data';
 
 import 'package:printing/printing.dart';
 
-/// Testable contract for system print dialogs and capability-gated direct print.
+/// Testable contract for system dialogs and capability-gated direct printing.
 abstract interface class SystemPrintTransport {
   Future<bool> get supportsSystemDialog;
   Future<bool> get supportsDirectPrint;
   Future<List<String>> listPrinters();
-  Future<bool> openDialog(Uint8List pdfBytes, {required String name});
+
+  Future<bool> openDialog(
+    Uint8List pdfBytes, {
+    required String name,
+  });
+
   Future<bool> directPrint(
     Uint8List pdfBytes, {
     required String printerName,
@@ -42,12 +47,12 @@ final class PrintingSystemPrintTransport implements SystemPrintTransport {
     Uint8List pdfBytes, {
     required String name,
   }) async {
-    if (!(await supportsSystemDialog)) return false;
+    if (!await supportsSystemDialog) return false;
     return Printing.layoutPdf(
-    name: name,
-    dynamicLayout: false,
-    onLayout: (_) async => pdfBytes,
-  );
+      name: name,
+      dynamicLayout: false,
+      onLayout: (_) async => pdfBytes,
+    );
   }
 
   @override
@@ -58,6 +63,7 @@ final class PrintingSystemPrintTransport implements SystemPrintTransport {
   }) async {
     final info = await Printing.info();
     if (!info.directPrint || !info.canListPrinters) return false;
+
     final printers = await Printing.listPrinters();
     Printer? selected;
     for (final printer in printers) {
@@ -67,6 +73,7 @@ final class PrintingSystemPrintTransport implements SystemPrintTransport {
       }
     }
     if (selected == null) return false;
+
     return Printing.directPrintPdf(
       printer: selected,
       name: name,
