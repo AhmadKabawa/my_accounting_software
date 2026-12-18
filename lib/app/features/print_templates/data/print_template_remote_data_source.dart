@@ -113,8 +113,7 @@ final class PrintTemplateRemoteDataSource
   }
 
   List<StoredPrintTemplate> _decodeRows(List<Map<String, Object?>> rows) => [
-    for (final row in rows)
-      if (_decodeRow(row) case final stored?) stored,
+    for (final row in rows) ?_decodeRow(row),
   ];
 
   StoredPrintTemplate? _decodeRow(Map<String, Object?> row) {
