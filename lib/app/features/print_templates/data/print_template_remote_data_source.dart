@@ -136,6 +136,7 @@ final class PrintTemplateRemoteDataSource
           kind == null ||
           role == null ||
           width == null ||
+          (height == null && kind != PrintTemplateKind.sheet) ||
           schemaVersion == null ||
           dbId == null ||
           updatedAt == null) {
@@ -146,8 +147,8 @@ final class PrintTemplateRemoteDataSource
       root['kind'] = kind.name;
       root['printerRole'] = role;
       root['widthMm'] = width;
-      // Keep the nullable DB column authoritative. Until the template codec
-      // accepts a nullable sheet height, such rows are skipped by the decoder.
+      // The nullable DB column is authoritative. Sheet templates may derive
+      // their physical height from the sheet grid and margins.
       root['heightMm'] = height;
       root['schemaVersion'] = schemaVersion;
       final decoded = PrintTemplateCodec.decode(jsonEncode(root));
