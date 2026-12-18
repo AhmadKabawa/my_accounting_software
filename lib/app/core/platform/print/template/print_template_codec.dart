@@ -23,6 +23,9 @@ abstract final class PrintTemplateCodec {
   static String encode(PrintTemplate template) => jsonEncode(_templateToJson(template));
 
   static PrintTemplateDecodeResult decode(String source) {
+    if (source.length > PrintTemplateLimits.maxDecodeLength) {
+      return const PrintTemplateDecodeFailure(PrintTemplateDecodeError.outOfBounds);
+    }
     Object? value;
     try {
       value = jsonDecode(source);
@@ -32,7 +35,7 @@ abstract final class PrintTemplateCodec {
     try {
       if (value is! Map) throw const FormatException();
       final root = _map(value);
-      _keys(root, {'schemaVersion','id','name','kind','printerRole','widthMm','heightMm','margins','elements'});
+      _keys(root, {'schemaVersion','id','name','kind','printerRole','widthMm','heightMm','margins','elements','sheet'}, required: {'schemaVersion','id','name','kind','printerRole','widthMm','heightMm','margins','elements'});
       final version = _int(root['schemaVersion']);
       if (version != PrintTemplateLimits.currentSchemaVersion) {
         return const PrintTemplateDecodeFailure(PrintTemplateDecodeError.unknownSchemaVersion);
@@ -58,6 +61,7 @@ abstract final class PrintTemplateCodec {
           leftMm: _number(margins['leftMm']),
         ),
         elements: elementsRaw.map((e) => _element(_map(e))).toList(growable: false),
+        sheet: root['sheet'] == null ? null : _sheet(_map(root['sheet'])),
       );
       _validate(template);
       return PrintTemplateDecoded(template);
@@ -78,7 +82,29 @@ abstract final class PrintTemplateCodec {
     'widthMm': t.widthMm, 'heightMm': t.heightMm,
     'margins': {'topMm': t.margins.topMm, 'rightMm': t.margins.rightMm, 'bottomMm': t.margins.bottomMm, 'leftMm': t.margins.leftMm},
     'elements': t.elements.map(_elementToJson).toList(growable: false),
+    if (t.sheet != null) 'sheet': _sheetToJson(t.sheet!),
   };
+
+  static Map<String, Object?> _sheetToJson(PrintSheetLayout sheet) => {
+    'columns': sheet.columns,
+    'rows': sheet.rows,
+    'cellWidthMm': sheet.cellWidthMm,
+    'cellHeightMm': sheet.cellHeightMm,
+    'gapXMm': sheet.gapXMm,
+    'gapYMm': sheet.gapYMm,
+  };
+
+  static PrintSheetLayout _sheet(Map<String, Object?> map) {
+    _keys(map, {'columns','rows','cellWidthMm','cellHeightMm','gapXMm','gapYMm'}, required: {'columns','rows','cellWidthMm','cellHeightMm'});
+    return PrintSheetLayout(
+      columns: _int(map['columns']),
+      rows: _int(map['rows']),
+      cellWidthMm: _number(map['cellWidthMm']),
+      cellHeightMm: _number(map['cellHeightMm']),
+      gapXMm: map.containsKey('gapXMm') ? _number(map['gapXMm']) : 0,
+      gapYMm: map.containsKey('gapYMm') ? _number(map['gapYMm']) : 0,
+    );
+  }
 
   static Map<String, Object?> _elementToJson(PrintTemplateElement e) {
     if (e is PrintTextFieldElement) return {'type':'field','fieldId':e.fieldId,'caption':e.caption,'fontSizePt':e.fontSizePt,'bold':e.bold,'alignment':e.alignment.name,'priority':e.priority,'visible':e.visible};
@@ -118,6 +144,26 @@ abstract final class PrintTemplateCodec {
     }
     if (t.widthMm < PrintTemplateLimits.minDimensionMm || t.heightMm < PrintTemplateLimits.minDimensionMm) throw const FormatException();
     if (t.elements.length > PrintTemplateLimits.maxElements) throw const FormatException();
+    final sheet = t.sheet;
+    if (t.kind == PrintTemplateKind.sheet) {
+      if (sheet == null || sheet.columns < 1 || sheet.rows < 1 ||
+          sheet.cellWidthMm <= 0 || sheet.cellHeightMm <= 0 ||
+          sheet.gapXMm < 0 || sheet.gapYMm < 0 ||
+          !sheet.cellWidthMm.isFinite || !sheet.cellHeightMm.isFinite ||
+          !sheet.gapXMm.isFinite || !sheet.gapYMm.isFinite) {
+        throw const FormatException();
+      }
+      final gridWidth = sheet.columns * sheet.cellWidthMm +
+          (sheet.columns - 1) * sheet.gapXMm;
+      final gridHeight = sheet.rows * sheet.cellHeightMm +
+          (sheet.rows - 1) * sheet.gapYMm;
+      if (gridWidth > t.widthMm - t.margins.leftMm - t.margins.rightMm ||
+          gridHeight > t.heightMm - t.margins.topMm - t.margins.bottomMm) {
+        throw const FormatException();
+      }
+    } else if (sheet != null) {
+      throw const FormatException();
+    }
     for (final e in t.elements) { _validateElement(e); }
   }
   static void _validateElement(PrintTemplateElement e, {int depth = 0}) {
