@@ -160,11 +160,13 @@ enum ErpErrorKeys implements AppKey {
   ),
   printTemplateConflict(
     code: 'ERP31',
+    keyValue: 'erp.print_template_conflict',
     ar: 'عُدّل قالب الطباعة من مستخدم آخر؛ أعد تحميله قبل الحفظ',
     en: 'This print template was changed by another user; reload it before saving',
   ),
   printTemplateInvalid(
     code: 'ERP32',
+    keyValue: 'erp.print_template_invalid',
     ar: 'بيانات قالب الطباعة غير صالحة',
     en: 'The print template definition is invalid',
   ),
@@ -174,10 +176,16 @@ enum ErpErrorKeys implements AppKey {
     en: 'The operation could not be completed; try again or contact support',
   );
 
-  const ErpErrorKeys({required this.code, required this.ar, required this.en});
+  const ErpErrorKeys({
+    required this.code,
+    required this.ar,
+    required this.en,
+    this.keyValue,
+  });
 
   /// The database code (`ERPnn`); `null` for the generic [unknown] text.
   final String? code;
+  final String? keyValue;
 
   @override
   final String ar;
@@ -185,7 +193,7 @@ enum ErpErrorKeys implements AppKey {
   final String en;
 
   @override
-  String get key => 'erp.$name';
+  String get key => keyValue ?? 'erp.$name';
 
   static final Map<String, ErpErrorKeys> _byCode = {
     for (final k in values)
