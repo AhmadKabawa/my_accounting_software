@@ -121,8 +121,7 @@ abstract final class ProductPrintRecordBuilder {
     final selectedCurrencies = selection.currencyIds.toSet();
     final formatted = <String>[];
     PrintMoneyValue? firstPrice;
-    var foundPriceList = false;
-    var hasMissingList = false;
+    var hasMissingPrice = false;
     var hasRateMissing = false;
 
     for (final selectedListId in selection.priceListIds) {
@@ -134,14 +133,14 @@ abstract final class ProductPrintRecordBuilder {
         }
       }
       if (priceRow == null) {
-        hasMissingList = true;
+        hasMissingPrice = true;
         continue;
       }
 
-      foundPriceList = true;
       final status = priceRow['status']?.toString() ?? 'unavailable';
       if (status != 'ok') {
         if (status == 'rate_missing') hasRateMissing = true;
+        if (status == 'missing') hasMissingPrice = true;
         continue;
       }
 
@@ -158,6 +157,10 @@ abstract final class ProductPrintRecordBuilder {
         final valueStatus = row['status']?.toString();
         if (valueStatus == 'rate_missing') {
           hasRateMissing = true;
+          continue;
+        }
+        if (valueStatus == 'missing') {
+          hasMissingPrice = true;
           continue;
         }
         if (valueStatus == 'unavailable') continue;
@@ -179,10 +182,17 @@ abstract final class ProductPrintRecordBuilder {
         );
         firstPrice ??= value;
         final formattedValue = value.format();
+        final listName = list?.name.trim() ?? '';
+        final listCode = list?.code.trim() ?? '';
+        final listLabel = listName.isNotEmpty
+            ? listName
+            : listCode.isNotEmpty
+                ? listCode
+                : 'List $selectedListId';
         formatted.add(
           selection.priceListIds.length == 1
               ? formattedValue
-              : '${list?.name.isNotEmpty == true ? list!.name : list?.code.isNotEmpty == true ? list!.code : 'List $selectedListId'}: $formattedValue',
+              : '$listLabel: $formattedValue',
         );
       }
     }
@@ -194,7 +204,7 @@ abstract final class ProductPrintRecordBuilder {
           ? 'ok'
           : hasRateMissing
               ? 'rate_missing'
-              : !foundPriceList && hasMissingList
+              : hasMissingPrice
                   ? 'missing'
                   : 'unavailable',
     );
