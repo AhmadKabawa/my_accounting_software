@@ -1,9 +1,9 @@
-import 'package:accounting_software/app/core/platform/print/print.dart';
-import 'package:accounting_software/app/core/storage/storage_key.dart';
-import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'dart:convert';
 
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:accounting_software/app/core/storage/storage_key.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final class _Storage implements StorageService {
@@ -23,7 +23,8 @@ final class _Storage implements StorageService {
     values.clear();
   }
   @override
-  Future<bool> containsKey(StorageKey key) async => values.containsKey(key.toStringKey());
+  Future<bool> containsKey(StorageKey key) async =>
+      values.containsKey(key.toStringKey());
 }
 
 final class _Remote implements PrintTemplateRemoteSource {
@@ -117,7 +118,6 @@ final class _ManagedRemote implements ManagedPrintTemplateRemoteSource {
 }
 
 void main() {
-
   test('cache round-trips remote metadata with microsecond timestamp', () async {
     final cache = LocalPrintTemplateCache(_Storage());
     final updatedAt = DateTime.utc(2026, 12, 17, 12, 0, 0, 123, 456);
@@ -174,8 +174,14 @@ void main() {
     );
     final visible = await repository.getAllStored();
     final all = await repository.getAllStored(includeInactive: true);
-    expect(visible.templates.map((item) => item.template.id), contains('active'));
-    expect(visible.templates.map((item) => item.template.id), isNot(contains('inactive')));
+    expect(
+      visible.templates.map((item) => item.template.id),
+      contains('active'),
+    );
+    expect(
+      visible.templates.map((item) => item.template.id),
+      isNot(contains('inactive')),
+    );
     expect(all.templates.map((item) => item.template.id), contains('inactive'));
   });
 
@@ -199,7 +205,10 @@ void main() {
     final result = await repository.getAllStored();
     expect(result.isStale, isTrue);
     expect(result.remoteFailed, isTrue);
-    expect(result.templates.map((item) => item.template.id), contains('cached'));
+    expect(
+      result.templates.map((item) => item.template.id),
+      contains('cached'),
+    );
   });
 
   test('successful save updates cache with the returned metadata', () async {
@@ -224,7 +233,9 @@ void main() {
     expect(remote.savedExpectedUpdatedAt?.microsecond, 456);
   });
 
-  test('built-in templates cannot be overwritten but can be saved as new', () async {
+  test(
+    'built-in templates cannot be overwritten but can be saved as new',
+    () async {
     final builtIn = BuiltInPrintTemplates.all.first;
     final remote = _ManagedRemote();
     final repository = CompositePrintTemplateRepository(
@@ -242,8 +253,9 @@ void main() {
       newId: 'custom-copy',
     );
     expect(copied, isA<PrintTemplateSaved>());
-    expect(remote.savedDbId, isNull);
-  });
+      expect(remote.savedDbId, isNull);
+    },
+  );
 
   test('updates require the exact loaded version timestamp', () async {
     final repository = CompositePrintTemplateRepository(
