@@ -238,6 +238,8 @@
 | ERP28 | REQUIRED_ATTRIBUTES_MISSING | خصائص إلزامية ناقصة، لا يمكن نشر المنتج |
 | ERP29 | PRODUCT_MUST_START_DRAFT | يُنشأ المنتج مسودة أولاً ثم تُحفظ خصائصه ثم يُنشر |
 | ERP30 | PRODUCT_VERSION_CONFLICT | عُدّل المنتج من جهة أخرى بعد تحميله؛ أعد التحميل قبل الحفظ |
+| ERP31 | PRINT_TEMPLATE_VERSION_CONFLICT | عُدّل قالب الطباعة من مستخدم آخر؛ أعد التحميل قبل الحفظ |
+| ERP32 | PRINT_TEMPLATE_INVALID | بيانات قالب الطباعة غير صالحة |
 
 ---
 
