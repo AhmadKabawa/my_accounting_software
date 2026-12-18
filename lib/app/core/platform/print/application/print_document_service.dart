@@ -108,7 +108,6 @@ final class PrintDocumentService {
         return _sendSerial(
           selectedDocument,
           settings: settings,
-          role: selectedRole,
           originalStartPage: startPage,
         );
       }
@@ -171,7 +170,6 @@ final class PrintDocumentService {
   Future<PrintDocumentOutcome> _sendSerial(
     RenderedPrintDocument document, {
     required PrinterRoleSettings settings,
-    required PrinterRole role,
     required int originalStartPage,
   }) async {
     final configuredPort = settings.portName;
