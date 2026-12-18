@@ -1,0 +1,115 @@
+# حالة تنفيذ مسار إدخال البضاعة — A
+
+**الفرع:** `feat/v2-intake-a`  
+**الأساس:** `vscode`  
+**تاريخ البدء:** 2026-12-18  
+**آخر تحديث:** 2026-12-18  
+**الحالة:** A0 — توثيق واكتشاف؛ لم يبدأ تنفيذ واجهات أو كود إنتاج.
+
+## 1. حدود المسار
+
+يمتلك A: `system_settings` و`org` و`parties` و`accounting`، ووحدات `finance/banks` و`cashboxes` و`financial_accounts` و`categories` و`payment_reasons` و`balances` و`statements` و`balance_adjustments`.
+
+لا تعديل لأي مسار مملوك لـB: `purchasing` و`inventory` و`finance/payments` و`finance/opening_balances`. لا تعديل للكتالوج أو التسعير أو العملات أو أسعار الصرف. لم يُعثر على فرع B أو ملف حالة B عند بدء هذه الجلسة؛ لذلك لم تُقرأ حالة B بعد، ويجب إعادة البحث عنها قبل كل مرحلة لاحقة. لا تُنشأ ميزة أو route بديلة باسم B.
+
+## 2. مراجع مقروءة على vscode
+
+- `AGENTS.md` و`CLAUDE.md`.
+- `docs/architecture/ARCHITECTURE_RULES.md` و`CORE_MAP.md` و`CORE_USAGE.md` و`FEATURE_CHECKLIST.md` و`FEATURE_TEMPLATE.md` و`KNOWN_PITFALLS.md` و`LOCALIZATION.md` و`QUICK_CREATE_CONTRACT.md` و`SECURITY_DECISIONS.md`.
+- ADR-0004؛ لم يوجد ملفان بالمسارين المتوقعين `ADR/0007-quick-create-launcher.md` و`ADR/0008-quick-create-entity-picker.md` (NOT_FOUND). العقد الحالي موجود في QUICK_CREATE_CONTRACT.md ويشير إلى ADR-quick-create-unified.
+- `docs/design/SCREEN_BUILD_PLAYBOOK.md` و`docs/design/README.md`.
+- `docs/product/V1_SCOPE.md` و`V2_SCOPE.md`، و`docs/OPEN_DECISIONS.md`.
+- `docs/backend/DATA_MODEL.md` و`SUPABASE_API_INTEGRATION.md` و`GET_MY_ACCESS.md) و`BACKEND_REQUESTS.md`.
+- سيناريوهات `02_structure_settings` و`04_parties` و`06_purchasing` و`08_finance` و`09_accounting_reports` وملحقات `A1` و`A2` و`A3` و`A4`.
+- `ERP_Screen_Navigation_Map.md` و`ERP_System_Dependency_Map.md) وملفات خطة المكوّنات ذات الصلة.
+- ملاحظة مسار: مرجع القاعدة الرسمي على الفرع هو `docs/backend/DATA_MODEL.md` وليس `docs/architecture/DATA_MODEL.md`.
+
+## 3. مصفوفة الخلفية الأولية
+
+**دلالة الحالة:** «مكتوب» = موثق في مستند؛ «مطبّق بحسب اللقطة» = DATA_MODEL المستخرج من قاعدة الاختبار في 2026-12-02 يصف الكائن ككائن حي/موجود؛ «متحقّق» لا يُمنح هنا لأي كائن لأن لا REST/JWT أو تحقق حي جديد نُفّذ في هذه المهمة. هذه المصفوفة ليست إثباتاً مستقلاً للقاعدة الحية الحالية.
+
+| الكائن | الأعمدة/العقد والقيود الفعلية الموثقة | صلاحية RLS/الدالة | الحالة |
+|---|---|---|---|
+| branches | id, code, name, address, phone, is_active؛ UNIQUE(code) | قراءة branch(branches.id)، كتابة org.manage | مكتوب + مطبّق بحسب لقطة 02-12؛ REST/JWT غير متحقق |
+| warehouses | branch_id nullable, code, name, warehouse_type default GENERAL, is_sellable, is_online_fulfillment, address, is_active؛ FK branches؛ UNIQUE(code) | read can_access_warehouse(id)، write org.manage | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| parties | code, party_type, name, phone, whatsapp, email, address, is_active؛ UNIQUE(code)؛ طرف موحد | parties.view / parties.manage | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| suppliers | party_id, company_name, supplier_code, payment_terms_days default 0, default_currency_id, is_active؛ FK parties/currencies؛ UNIQUE(party_id), UNIQUE(supplier_code)؛ payment_terms_days >= 0 | parties.view أو purchasing.view أو accounting.view للقراءة؛ parties.manage أو purchasing.create للكتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| customers | party_id, customer_code, credit_limit, credit_limit_currency_id, default_price_list_id, is_active؛ FK parties/currencies/price_lists؛ UNIQUE(customer_code), UNIQUE(party_id)؛ الحد غير سالب ويتطلب عملة عند وجوده | parties.view/sales.view/sales.create/accounting.view؛ parties.manage للكتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| customer_addresses | customer_id, label, city, address NOT NULL, phone, is_default؛ FK cascade؛ فهرس فريد جزئي لعنوان افتراضي واحد لكل زبون | قراءة عبر وجود customer؛ parties.manage للكتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| supplier_notes | supplier_id, purchase_invoice_id, type, note, status default OPEN, created_by, created_at, resolved_at؛ CHECK يطابق RESOLVED مع resolved_at غير NULL | purchasing.view/parties.view قراءة؛ purchasing.create/parties.manage كتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| banks | name, code, is_active؛ UNIQUE(code) | القراءة true؛ finance.manage أو masterdata.manage كتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| bank_accounts | bank_id, branch_id, currency_id, account_name, account_number, is_active؛ FK banks/branches/currencies؛ UNIQUE(bank_id, account_number) | finance.view/finance.manage/finance.payments/accounting.view/pos.session/pos.manage/reconcile.cash/sales.post مع نطاق الفرع؛ finance.manage كتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| cashboxes | branch_id, name, code, is_active؛ FK branches؛ UNIQUE(code) | مجموعة صلاحيات القراءة المالية/المحاسبية/POS مع can_access_branch؛ finance.manage أو pos.manage للكتابة مع operate | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| cashbox_accounts | cashbox_id, currency_id, is_active؛ FK cashboxes/currencies؛ UNIQUE(cashbox_id,currency_id) | القراءة عبر cashbox؛ finance.manage أو pos.manage مع تشغيل فرع الصندوق | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| financial_accounts | name, type, currency_id, branch_id, cashbox_account_id, bank_account_id, gl_account_id, is_active؛ مصدر واحد CASH أو BANK؛ UNIQUE لكل source FK؛ financial_account_guard | finance.view/finance.manage/finance.payments/accounting.view/POS/reconcile/sales مع نطاق الفرع؛ finance.manage كتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| expense_categories | name, code, gl_account_id, is_active؛ UNIQUE(code)، FK gl_accounts | القراءة true؛ accounting.manage أو finance.manage كتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| payment_reasons | code, name, applies_to, payment_type, gl_account_id, is_active؛ UNIQUE(code)؛ CHECK لأنواع payment_type | القراءة true؛ accounting.manage أو finance.manage كتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| gl_accounts (دليل الحسابات) | parent_id, code, name, account_type, normal_balance, is_postable, is_system, is_active؛ UNIQUE(code)؛ FK ذاتي؛ منع parent_id=self؛ guard | القراءة بحسب accounting.view/accounting.manage/finance.view/finance.manage؛ الكتابة accounting.manage | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| gl_account_mappings | mapping_key, branch_id nullable, gl_account_id؛ FK؛ UNIQUE NULLS NOT DISTINCT(mapping_key,branch_id) | accounting.view/accounting.manage/finance.view/finance.manage قراءة؛ accounting.manage كتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| journal_entries | entry_number, entry_date, fiscal_period_id, branch_id, description, source_type/source_id, status, reversal_of_id, created/posted metadata؛ UNIQUE(entry_number)، قيد مصدر واحد، عكس واحد، حماية POSTED وERP16 | accounting.view/manage/post للقراءة ضمن الفرع؛ accounting.manage أو accounting.post للكتابة ضمن operate | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| journal_entry_lines | journal_entry_id, gl_account_id, party_id, currency_id, debit/credit, exchange_rate, debit_base/credit_base, description؛ CHECK مبالغ موجبة/أحادية الجانب وسعر موجب | القراءة عبر journal entry؛ accounting.manage/accounting.post للكتابة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| fiscal_periods | name, start_date, end_date, status default OPEN, closed_by/closed_at؛ UNIQUE(start_date,end_date)، CHECK start_date <= end_date، fiscal_period_guard | accounting.view/manage/finance.view/finance.manage قراءة؛ accounting.manage كتابة | مكتوب + مطبّق بحسب اللقطة؛ RPC إدارة الفترات تحتاج مطابقة عقدها قبل أي تحرير |
+| v_party_balances | party_id/name/type, customer/supplier flags, currency_id/code, total_debit/credit, balance, last_entry_date؛ invoker | RLS للجداول المصدر؛ صلاحيات الأطراف/المالية/المحاسبة بحسب السيناريو | مكتوب + View في اللقطة؛ REST/JWT غير متحقق |
+| v_open_documents | doc_type/id/number, branch, party, currency, dates, total/paid/remaining, payment_status, days_overdue؛ لا تخصم المرتجعات (N-06) | invoker؛ صلاحيات مصادره | مكتوب + View في اللقطة؛ REST/JWT غير متحقق |
+| party_ledger_entries | party_id, currency_id, entry_date, entry_type, debit, credit, source_type/id؛ CHECK طرف واحد موجب؛ append-only | parties.view/accounting.view/finance.view/reports.view قراءة؛ لا كتابة مباشرة | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| list_party_advances | يعيد allocations للسلف المتبقية بترتيب payment_date ثم id، مع العملة والفرع والمبلغ الأصلي/المستخدم/المتبقي | finance.payments أو finance.view أو accounting.view أو parties.view، مع نطاق فروع القراءة | موثق كـ Stable في DATA_MODEL؛ REST/JWT غير متحقق |
+| apply_advance | party + currency + allocations JSON؛ إما sale_id أو purchase_invoice_id دون خلط؛ الأقدم أولاً؛ ذري، بلا حركة نقدية | finance.payments + صلاحية تشغيل فرع الفواتير؛ ERP16/22/18/10/08/13 | موثق ومذكور مطبق في سجل s2؛ REST/JWT غير متحقق |
+| balance_adjustments | adjustment_number, party_id, currency_id, side, amount, reason_id, adjustment_date, status, reversal_of_id, metadata؛ amount > 0، UNIQUE(number)، عكس واحد، reason_guard('ADJUSTMENT')، حماية POSTED | accounting.view/parties.view/balance.adjust/finance.view قراءة؛ balance.adjust كتابة؛ الترحيل والعكس RPC فقط | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| settings | scope_type, branch_id, user_id, setting_key, value_text, updated_by؛ CHECK تطابق أعمدة النطاق؛ unique partial لكل نطاق/مفتاح | GLOBAL للجميع، BRANCH عبر can_access_branch، USER لصاحبه، settings.manage؛ الكتابة settings.manage أو صاحب USER | مكتوب + مطبّق بحسب اللقطة؛ REST/JWT غير متحقق |
+| opening_readiness | RPC بلا معاملات ترجع jsonb؛ صلاحيتها accounting.manage أو accounting.view وفق S68/S68 في السيناريو | accounting.manage/accounting.view | موثقة كدالة في DATA_MODEL/API؛ تفاصيل JSON وعقد REST/JWT غير متحققين |
+
+### الربط المحاسبي الموثق
+
+الربوط العامة الـ24 في DATA_MODEL §7: AP_SUPPLIERS→2101، AR_CUSTOMERS→1201، CASH_OVER→4202، CASH_SHORT→6110، COGS→5101، CUSTOMER_ADVANCES→2102، EMPLOYEE_ADVANCES→1203، FX_GAIN→4201، FX_LOSS→6108، INVENTORY→1301، INVENTORY_ADJUSTMENT→5102، INVENTORY_IN_TRANSIT→1302، OPENING_BALANCE_EQUITY→3104، OWNER_CAPITAL→3101، OWNER_DRAWINGS→3102، RETAINED_EARNINGS→3103، ROUNDING_DIFF→6109، SALARIES_PAYABLE→2103، SALES_DISCOUNT→4103، SALES_RETURNS→4102، SALES_REVENUE→4101، SUPPLIER_ADVANCES→1202، TAX_INPUT→1401، TAX_OUTPUT→2201. غياب المفتاح يؤدي ERP22 حسب الوثيقة. يجب التحقق من الحسابات المرتبطة وقابليتها للترحيل والتفعيل قبل بناء محرر الربط.
+
+### الإعدادات المعروفة
+
+لقطة DATA_MODEL §7 وS78 تسجل: NEGATIVE_STOCK_POLICY=BLOCK، COST_METHOD=LAST، REQUIRE_COST_ON_SALE=N، DISCOUNT_MAX_PERCENT=10، TIMEZONE=Asia/Damascus. COST_METHOD أساس تسعير لا حساب ربح. DISCOUNT_MAX_PERCENT للعرض فقط ويُعدّل عبر set_discount_cap في مسار البيع. لا نفترض قيم ENUM/قواعد إضافية. REQUIRE_COST_ON_SALE=Y يبقى محجوباً ما لم يثبت اكتمال opening_readiness؛ إن لم يُثبت العقد أو الإتاحة يبقى الإجراء معطلاً.
+
+## 4. جرد Core الأولي
+
+| المكوّن المطلوب | نتيجة البحث في CORE_MAP ومجلد widgets |
+|---|---|
+| TreeView | لم يظهر في CORE_MAP ولم يظهر مجلد/مكوّن مطابق في widgets؛ غير موجود بحسب الفهرس والشجرة الحالية |
+| PeriodPicker | لم يظهر في CORE_MAP أو widgets؛ غير موجود بحسب الفهرس والشجرة الحالية |
+| AppStepper | موجود: `app_stepper/`، مؤشر خطوات للمعالجات؛ الشاشة/Cubit يملكان الحالة |
+| AppDataTable | موجود: `app_data_table/`؛ ثلاث تمثيلات حسب عرض الحاوية، فرز وترقيم من الخادم |
+| FormPageTemplate | موجود ضمن `app_page_template/` |
+| AppFormDialog | موجود: `app_form_dialog/` + `showAppFormDialog` |
+| SearchableDropdown | موجود: `app_searchable_dropdown/` |
+| AppRowActions | موجود: `app_row_actions/` |
+| SecretReveal | لم يظهر في CORE_MAP أو مجلد widgets؛ غير موجود بحسب الفهرس والشجرة الحالية |
+
+لم يُنشأ مكوّن Core في A0. TreeView وPeriodPicker يُدرسان عند A6/A7 وفق قاعدة فجوة Core، ولا يُنشأ SecretReveal إلا إذا أثبتت حقول سرية فعلية حاجة مستقلة له.
+
+## 5. الهيكل والمسارات والتنقل
+
+على `vscode` مجلدات Features الحالية: access, auth, catalog, finance, home, on_boarding, pricing, print_templates, profile, splash. لم تظهر Features `system_settings` أو `org` أو `parties` أو `accounting` ولا routes الخاصة بها. الموجود في finance حالياً: currencies وexchange_rates وpresentation وshared فقط. هذا يعني أن مسارات A المطلوبة لا يمكن استيرادها بعد وفق ADR-0004. تُضاف routes داخل ملفات ميزات A عند بنائها، وتُسجل في AppRouter/route registry وDI والتنقل وفق البنية الفعلية؛ أي روابط إلى B أو غيرها تبقى نصاً بلا رابط حتى وجود ملف routes على vscode. يلزم تدقيق ملف تسجيل المسارات وDI بدقة قبل أول commit كود.
+
+المسارات المقترحة حسب العقد المقدم: /settings/system؛ /org/branches و/org/branches/:id؛ /parties/suppliers و/new و/:id؛ /parties/customers و/new و/:id؛ /finance/banks؛ /finance/cashboxes؛ /finance/accounts؛ /finance/categories-reasons؛ /accounting/chart؛ /accounting/mapping؛ /accounting/journal و/:id؛ /accounting/periods؛ /finance/balances؛ /finance/statements/:partyId؛ /finance/balance-adjustments و/new و/:id. إذا تعارضت مع route_registry الفعلية يُتبع نمط المشروع وتوثق الفروقات.
+
+## 6. سجل المرحلة
+
+### A0 — الاكتشاف والتوثيق
+
+- **المنجز:** إنشاء الفرع؛ قراءة المراجع الأساسية المذكورة أعلاه؛ بناء المصفوفة الأولية؛ جرد Core؛ تحديد غياب ميزات A وroutes؛ تحديد الفجوات بين توثيق القاعدة والتحقق REST/JWT؛ إضافة قرارات I-01 إلى I-16 إلى OPEN_DECISIONS (مطلوب في نفس PR).
+- **الملفات:** `docs/implementation/V2_INTAKE_A_STATUS.md`، `docs/OPEN_DECISIONS.md`.
+- **الاختبارات:** لا اختبارات Dart؛ مرحلة توثيق فقط. CI الخاص بالـPR مطلوب بعد الدفع. لا Flutter/Dart/Supabase محلياً.
+- **SHA:** يُحدّث بعد إنشاء commit.
+- **CI:** NOT_RUN حتى ظهور run مرتبط بـSHA؛ لا ادعاء نجاح.
+- **طلبات Backend:** لا طلب جديد في A0. تُسجل B-xx عند إثبات غياب كائن مطلوب أثناء مرحلة تنفيذه.
+- **روابط معلّقة:** كل انتقال من A إلى ميزات B، وكذلك روابط A غير المنشأة حتى وجود route file معتمد.
+- **قرارات اتخذت:** DATA_MODEL.md في docs/backend هو مرجع البيانات؛ snapshot بتاريخ 2026-12-02 دليل مكتوب/مطبّق بحسب الوثيقة لا تحقق REST/JWT؛ لا إنشاء بديل مكوّن Core في A0؛ لا اعتبار غياب مجلد Feature دليلاً على غياب كل كائن خلفي.
+- **NOT_VERIFIED:** القاعدة الحية بعد 2026-12-02؛ REST/JWT/RLS؛ صلاحيات الأدوار السبعة؛ opening_readiness response؛ تفاصيل RPC الفترات؛ جميع اختبارات الواجهة/المقاسات؛ حالات الفشل الجزئي؛ صحة بيانات القيم المعدودة مقابل live CHECK.
+- **اختبارات القبول المتبقية للمالك:** اختبار JWT للأدوار السبعة؛ رفض ERP16 لكل مورد كتابة؛ RLS نطاق الفروع؛ الفترة المغلقة ERP08/ERP13؛ العكس؛ مطابقة الدفتر والأرصدة؛ قبول الواجهات بصرياً على 360/600/900/1200 وRTL/LTR وفاتح/داكن.
+- **المرحلة التالية:** A1 بعد اكتمال A0 وCI أخضر، وقراءة ملف حالة B إن ظهر قبل بدء المرحلة.
+
+## 7. قائمة بوابات القبول المتبقية للمالك (تتكرر وتتحدث لكل مرحلة)
+
+1. JWT بالأدوار السبعة على القراءة والكتابة والرفض ERP16.
+2. رفض كل مورد كتابة خارج الصلاحية ونطاق الفرع.
+3. اختبار فترة مغلقة ERP08/ERP13 لكل مسار ترحيل ذي صلة.
+4. اختبار العكس بمستند معاكس وعدم تعديل/حذف POSTED.
+5. مطابقة أرصدة الأطراف والقيود والمجاميع مع مصادرها.
+6. اختبار opening_readiness قبل تفعيل REQUIRE_COST_ON_SALE.
+7. اعتماد بصري Responsive/RTL/LTR/Light/Dark.
