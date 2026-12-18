@@ -328,6 +328,38 @@ void main() {
     expect((await repository.getById('custom'))?.name, 'cached');
   });
 
+  test('successful remote refresh removes deleted cached templates', () async {
+    final cache = LocalPrintTemplateCache(_Storage());
+    await cache.writeAll([_template('deleted', 'Deleted')]);
+    final repository = CompositePrintTemplateRepository(
+      cache: cache,
+      remote: _ManagedRemote(),
+    );
+
+    final result = await repository.getAllStored();
+
+    expect(
+      result.templates.map((item) => item.template.id),
+      isNot(contains('deleted')),
+    );
+    expect(
+      (await cache.readStoredAll()).map((item) => item.template.id),
+      isNot(contains('deleted')),
+    );
+  });
+
+  test('successful remote not-found does not resurrect a cached template',
+      () async {
+    final cache = LocalPrintTemplateCache(_Storage());
+    await cache.writeAll([_template('deleted', 'Deleted')]);
+    final repository = CompositePrintTemplateRepository(
+      cache: cache,
+      remote: _ManagedRemote(),
+    );
+
+    expect(await repository.getById('deleted'), isNull);
+  });
+
   test('corrupt cache is ignored and built-ins remain available', () async {
     final storage = _Storage()..values['print.template_cache.v1'] = '{bad';
     final repository = CompositePrintTemplateRepository(
