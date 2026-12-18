@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import '../localization/product_print_keys.dart';
 
 abstract final class ProductPrintFields {
-  static const registry = PrintFieldRegistry([
+  static final registry = PrintFieldRegistry([
     PrintFieldDefinition(
       id: 'sku',
       group: 'definition',
