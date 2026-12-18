@@ -28,33 +28,36 @@ void main() {
     expect(parsed.missingVariantIds, isEmpty);
   });
 
-  test('built-in field identifiers are registered with correct requirements', () {
-    final ids = ProductPrintFields.registry.definitions
-        .map((definition) => definition.id)
-        .toSet();
-    expect(
-      ids,
-      containsAll([
-      'sku',
-      'barcode',
-      'productName',
-      'price',
-      'brand',
-      'modelCode',
-      'size',
-      'color',
-      'colorParts',
-      'materials',
-      'fabrics',
-      'care',
-      'origin',
-      'description',
-      'priceAll',
-      ]),
-    );
-    expect(ProductPrintFields.registry['barcode']?.required, isTrue);
-    expect(ProductPrintFields.registry['price']?.required, isTrue);
-  });
+  test(
+    'built-in field identifiers are registered with correct requirements',
+    () {
+      final ids = ProductPrintFields.registry.definitions
+          .map((definition) => definition.id)
+          .toSet();
+      expect(
+        ids,
+        containsAll([
+          'sku',
+          'barcode',
+          'productName',
+          'price',
+          'brand',
+          'modelCode',
+          'size',
+          'color',
+          'colorParts',
+          'materials',
+          'fabrics',
+          'care',
+          'origin',
+          'description',
+          'priceAll',
+        ]),
+      );
+      expect(ProductPrintFields.registry['barcode']?.required, isTrue);
+      expect(ProductPrintFields.registry['price']?.required, isTrue);
+    },
+  );
 
   test('builder applies color, component, size and currency selection', () {
     final result = ProductPrintRecordBuilder.build(
