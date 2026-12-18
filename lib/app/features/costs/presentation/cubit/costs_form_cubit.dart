@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
 
 enum CostsFormStatus { idle, previewing, saving }
@@ -23,6 +24,18 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
   Failure? previewFailure;
   List<int> modelVariantIds = const [];
   Failure? modelLookupFailure;
+  List<CostCurrency> currencies = const [];
+  Failure? currenciesFailure;
+
+  Future<void> loadCurrencies() async {
+    final result = await _repository.getActiveCurrencies();
+    if (isClosed) return;
+    result.fold((failure) => currenciesFailure = failure, (rows) {
+      currencies = rows;
+      currenciesFailure = null;
+    });
+    if (!isClosed) emit(CostsFormStatus.idle);
+  }
 
   Future<void> loadModelVariants(int productId) async {
     final result = await _repository.getProductVariantIds(productId);
