@@ -40,6 +40,63 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
 
   bool loading = true;
   bool failed = false;
+  bool _hasLoaded = false;
+  Future<void>? _loadFuture;
+  List<int>? _requestedColorIds;
+  List<int>? _loadedColorIds;
+
+  bool get hasLoaded => _hasLoaded;
+
+  static bool _sameColorIds(List<int>? left, List<int> right) =>
+      left != null && left.length == right.length &&
+      left.asMap().entries.every((entry) => entry.value == right[entry.key]);
+
+  Future<void> _loadOnce(
+    Future<Either<Failure, List<ProductImageEntry>>> Function() request, {
+    List<int>? colorIds,
+  }) {
+    final active = _loadFuture;
+    if (active != null) {
+      if (colorIds == null || _sameColorIds(_requestedColorIds, colorIds)) {
+        return active;
+      }
+      return active.then((_) => _loadOnce(request, colorIds: colorIds));
+    }
+    if (_hasLoaded && !failed &&
+        (colorIds == null || _sameColorIds(_loadedColorIds, colorIds))) {
+      return Future<void>.value();
+    }
+    _requestedColorIds = colorIds == null ? null : List.unmodifiable(colorIds);
+    loading = true;
+    failed = false;
+    notifyListeners();
+    final future = _performLoad(request, colorIds: colorIds);
+    _loadFuture = future;
+    return future;
+  }
+
+  Future<void> _performLoad(
+    Future<Either<Failure, List<ProductImageEntry>>> Function() request, {
+    List<int>? colorIds,
+  }) async {
+    try {
+      final result = await request();
+      result.fold(
+        (_) => failed = true,
+        (loaded) {
+          images = loaded;
+          _baseline = List.unmodifiable(images);
+          _hasLoaded = true;
+          _loadedColorIds = colorIds == null ? null : List.unmodifiable(colorIds);
+        },
+      );
+    } finally {
+      loading = false;
+      if (failed) _hasLoaded = false;
+      _loadFuture = null;
+      notifyListeners();
+    }
+  }
   bool cleanupFailed = false;
   List<ProductImageEntry> images = const [];
   List<ProductImageEntry> _baseline = const [];
@@ -238,6 +295,7 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
 
   @override
   List<SectionIssue> validate() {
+    if (!_hasLoaded || loading || failed) return const [];
     final active = visibleImages;
     if (sectionKey == ProductSectionKey.productImages) {
       if (active.isNotEmpty && active.where((item) => item.isPrimary).length != 1) {
@@ -459,21 +517,9 @@ class ProductImagesSection extends ProductImagesSectionBase {
       'products/${productId.toString()}';
 
   @override
-  Future<void> load() async {
-    loading = true;
-    failed = false;
-    notifyListeners();
-    final result = await _repository.loadProductImages(productId);
-    result.fold(
-      (_) => failed = true,
-      (loaded) {
-        images = loaded;
-        _baseline = List.unmodifiable(images);
-      },
-    );
-    loading = false;
-    notifyListeners();
-  }
+  Future<void> load() => _loadOnce(
+    () => _repository.loadProductImages(productId),
+  );
 }
 
 class ProductColorImagesSection extends ProductImagesSectionBase {
@@ -502,21 +548,12 @@ class ProductColorImagesSection extends ProductImagesSectionBase {
     return super.uploadImage(image, productColorId: productColorId);
   }
 
-  Future<void> loadForColors(List<int> colorIds) async {
+  Future<void> loadForColors(List<int> colorIds) {
     final ids = colorIds.toSet().toList()..sort();
-    loading = true;
-    failed = false;
-    notifyListeners();
-    final result = await _repository.loadColorImages(ids);
-    result.fold(
-      (_) => failed = true,
-      (loaded) {
-        images = loaded;
-        _baseline = List.unmodifiable(images);
-      },
+    return _loadOnce(
+      () => _repository.loadColorImages(ids),
+      colorIds: ids,
     );
-    loading = false;
-    notifyListeners();
   }
 
   @override
