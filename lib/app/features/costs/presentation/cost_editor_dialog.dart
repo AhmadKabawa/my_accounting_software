@@ -71,6 +71,10 @@ class _CostEditorState extends State<_CostEditor> {
       _cost.text != widget.row.averageCost || _reason.text.isNotEmpty;
 
   Future<void> _preview() async {
+    if (widget.model && context.read<CostsFormCubit>().modelVariantIds.isEmpty) {
+      setState(() => _saveError = CostsKeys.previewUnavailable.tr(context: context));
+      return;
+    }
     final validCost = CostInputValidator.validateCost(_cost.text);
     if (validCost != null) {
       setState(() => _costError = CostsKeys.invalidCost.tr(context: context));
