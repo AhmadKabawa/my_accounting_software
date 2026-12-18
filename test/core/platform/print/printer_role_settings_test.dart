@@ -61,7 +61,9 @@ void main() {
     );
   });
 
-  test('resolver uses system dialog for unset and systemDialog roles', () async {
+  test(
+    'resolver uses system dialog for unset and systemDialog roles',
+    () async {
     final storage = _MemoryStorage();
     final store = PrinterSettingsStore(storage);
     final resolver = PrinterProfileResolver(
