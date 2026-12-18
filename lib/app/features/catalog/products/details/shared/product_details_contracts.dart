@@ -654,7 +654,7 @@ class ProductDetailsScope {
     this.salesUnitsViewController,
   }) {
     _previewSubscription = previewHub?.stream.listen((_) {
-      previewRevision.value++;
+      if (!_disposed) previewRevision.value++;
     });
   }
 
@@ -709,6 +709,24 @@ class ProductDetailsScope {
   countAttributeValuesToDelete;
   final Map<String, GlobalKey> navigationTargets = {};
   final Map<ProductSectionKey, ProductSection> _sections = {};
+  final List<void Function()> _disposers = [];
+  bool _disposed = false;
+
+  bool get isDisposed => _disposed;
+
+  /// Registers page-runtime resources (subscriptions/listeners) for disposal.
+  void registerDisposer(void Function() disposer) {
+    if (_disposed) {
+      disposer();
+      return;
+    }
+    _disposers.add(disposer);
+  }
+
+  void registerSubscription(StreamSubscription<dynamic> subscription) {
+    registerDisposer(() => unawaited(subscription.cancel()));
+  }
+
   final ValueNotifier<WidgetBuilder?> desktopSidePanel =
       ValueNotifier<WidgetBuilder?>(null);
   final ValueNotifier<SalesUnitsSidePanelMode?> desktopSidePanelMode =
@@ -738,6 +756,12 @@ class ProductDetailsScope {
   }
 
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    for (final disposer in _disposers.reversed) {
+      disposer();
+    }
+    _disposers.clear();
     salesUnitsPanelOpeners.clear();
     salesUnitsAvailableActions.clear();
     salesUnitsAlertsOpeners.clear();
@@ -762,6 +786,7 @@ class ProductDetailsScope {
     ProductSectionKey key,
     ProductSection Function() factory,
   ) {
+    if (_disposed) throw StateError('Product details scope is disposed');
     final existing = _sections[key];
     if (existing != null) {
       return existing;
