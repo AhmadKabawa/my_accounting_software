@@ -33,7 +33,7 @@ final class PrinterProfileResolver {
           );
         case PrinterSendMethod.serial:
           if (saved.portName != null &&
-              (serialTransport.isAvailable ||
+              (serialTransport.isPlatformSupported ||
                   (webSerialTransport?.isAvailable ?? false))) {
             return PrinterProfile(
               id: 'saved-${role.name}',
@@ -73,9 +73,6 @@ final class PrinterProfileResolver {
 
   /// Legacy resolver retained for existing consumers.
   PrinterProfile resolve(MediaSpec media) {
-    if (serialTransport.isAvailable) {
-      return PrinterProfiles.escPos480(media);
-    }
     final webSerial = webSerialTransport;
     if (webSerial != null &&
         webSerial.isAvailable &&
