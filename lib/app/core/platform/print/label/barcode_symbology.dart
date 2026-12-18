@@ -36,6 +36,21 @@ enum BarcodeSymbology {
   /// Validates a value using the selected barcode implementation.
   bool isValid(String value) => _barcode.isValid(value);
 
+  /// Returns drawing primitives for the bars-only barcode.
+  Iterable<barcode_lib.BarcodeElement> makeBars(
+    String value, {
+    required double width,
+    required double height,
+  }) {
+    if (!isValid(value)) return const [];
+    return _barcode.make(
+      value,
+      width: width,
+      height: height,
+      drawText: false,
+    );
+  }
+
   /// Returns an SVG bars-only representation, or null for invalid values.
   String? toSvg(String value, {double width = 360, double height = 110}) {
     if (!isValid(value)) return null;
