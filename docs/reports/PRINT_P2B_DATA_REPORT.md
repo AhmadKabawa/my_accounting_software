@@ -7,7 +7,7 @@
 - الفرع: `feat/print-p2b-data`
 - PR: [#239](https://github.com/AhmadKabawa/my_accounting_software/pull/239) — Draft
 - الأساس: `vscode` عند `4703855b542b4c190436010c58d0652fcb17e9ca`
-- رأس الفرع عند تحديث هذا التقرير: `ecb06a10777b903b392d01fc0cc98f7e97e5af85`
+- رأس الفرع عند تحديث هذا التقرير: `5ff507d3a59b507df5e14f06a02f8146022fe08c`
 
 ## B1 — تخزين قوالب الطباعة
 
@@ -46,9 +46,10 @@
 ## CI والتحقق
 
 - لا تتوفر بيئة Flutter محلية في جلسة التنفيذ؛ لم يُشغّل `dart format` أو `flutter analyze` أو `flutter test` محلياً.
-- فشل run [#12564](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50203015932) في shard 3/5 بسبب اختبار شكل المفتاح `product_print.sku`: قواعد المشروع لا تسمح بشرطة سفلية في اسم section. عولج السبب بتحويل prefix إلى `productPrint.*`.
+- فشل run [#12564](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50203015932) أولاً بسبب `product_print.sku`، ثم فشل run [#12573](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50205372939) في الاختبار نفسه بعد محاولة إصلاح غير مكتملة: `productPrint.sku` يخالف شرط أن يكون section بحروف صغيرة. صححناه إلى `productprint.*` في commit `5ff507d3a59b507df5e14f06a02f8146022fe08c`.
 - أضيفت معالجة cache واختباراتها بعد ذلك.
-- أحدث تشغيل PR عند هذا التحديث: [#12571](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50205135687) على `ecb06a10777b903b392d01fc0cc98f7e97e5af85`؛ حالته **pending** ولم تصدر نتيجة نهائية. لا يُعلن CI أخضر حتى يكتمل.
+- في run #12573 نجح Analyze وأربعة shards، وفشل shard 3/5 فقط بسبب قسم المفتاح بحالة الأحرف. الإصلاح النهائي دفع بعد ذلك، لكن لم يظهر حتى وقت التقرير تشغيل جديد مؤكّد على SHA الجديد.
+- أحدث تشغيل مكتمل: [#12573](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50205372939) على `74c925afd1543397c14eb9e34f214741e06db3b1`؛ Analyze وأربعة shards نجحت، لكن shard 3/5 فشل بسبب المفتاح المذكور. الإصلاح اللاحق موجود على `5ff507d3a59b507df5e14f06a02f8146022fe08c`، ولم يتوفر بعد تشغيل CI نهائي على هذا الرأس. لا يُعلن CI أخضر حتى يكتمل.
 - لم تُجرَ اختبارات HTTP/JWT فعلية أو طباعة فعلية على جهاز؛ الاعتماد هنا على عقد backend الموثق والاختبارات الآلية.
 
 ## المتبقي قبل التسليم
