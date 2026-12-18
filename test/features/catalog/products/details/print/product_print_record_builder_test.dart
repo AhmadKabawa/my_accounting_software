@@ -98,6 +98,40 @@ void main() {
     expect(record['colorParts'], isNull);
   });
 
+  test('rate-missing values are not exposed as prices', () {
+    final rateMissing = ProductPrintData.fromJson({
+      'currencies': [
+        {'id': 1, 'code': 'EUR', 'decimal_places': 2},
+      ],
+      'items': [
+        {
+          ...item.json,
+          'prices': [
+            {
+              'price_list_id': 20,
+              'status': 'ok',
+              'values': [
+                {
+                  'currency_id': 1,
+                  'amount': null,
+                  'approximate': false,
+                  'status': 'rate_missing',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    final result = ProductPrintRecordBuilder.build(
+      rateMissing.items.single,
+      rateMissing,
+      ProductPrintSelection(priceListIds: [20], currencyIds: [1]),
+    );
+    expect(result.record['price'], isNull);
+    expect(result.priceStatus, 'rate_missing');
+  });
+
   test('unavailable and missing prices do not create price values', () {
     final unavailable = ProductPrintData.fromJson({
       'currencies': [
