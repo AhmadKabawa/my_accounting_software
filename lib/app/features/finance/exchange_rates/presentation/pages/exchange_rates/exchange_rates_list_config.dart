@@ -21,6 +21,8 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/latest_rates_summary.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rates_filter_bar.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rates_list_data_section.dart';
+import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 
 const _labels = CrudLabels(edit: ExchangeRatesKeys.add);
 CrudListConfig<
