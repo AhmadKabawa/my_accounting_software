@@ -48,6 +48,26 @@ void main() {
     expect(document.issues, isEmpty);
   });
 
+  test('record copies outside the supported range are rejected', () {
+    final document = PrintComposer.compose(
+      template: template(const [PrintTextFieldElement(fieldId: 'title')]),
+      records: [
+        PrintRecord(
+          const {},
+          copies: LabelLimits.maxCopies + 1,
+        ),
+      ],
+      registry: registry,
+    );
+    expect(document.records, isEmpty);
+    expect(document.issues, hasLength(1));
+    expect(
+      document.issues.single.reason,
+      PrintCompositionIssueReason.invalidCopies,
+    );
+    expect(document.issues.single.recordIndex, 0);
+  });
+
   test('record copies expand consecutively and multiply by option copies', () {
     final document = PrintComposer.compose(
       template: template(const [PrintTextFieldElement(fieldId: 'title')]),
