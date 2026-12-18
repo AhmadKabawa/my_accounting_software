@@ -1,11 +1,11 @@
 import '../device/media_spec.dart';
+import '../device/printer_profile.dart';
 import '../device/printer_role.dart';
 import '../device/printer_role_settings.dart';
-import '../device/printer_profile.dart';
 import '../transport/print_transport.dart';
 import '../transport/serial/serial_print_transport.dart';
 
-/// Selects the best configured profile without exposing printer selection UI.
+/// Resolves a role's persisted printer configuration without UI dependencies.
 final class PrinterProfileResolver {
   const PrinterProfileResolver({
     required this.serialTransport,
@@ -17,38 +17,65 @@ final class PrinterProfileResolver {
   final PrintTransport? webSerialTransport;
   final PrinterSettingsStore? settingsStore;
 
-  /// Saved settings are applied only when the configured serial endpoint matches
-  /// the active transport. This prevents a stored port choice from silently
-  /// sending jobs to a different build-time port.
   Future<PrinterProfile> resolveForRole({
     required PrinterRole role,
     required MediaSpec media,
   }) async {
     final saved = await settingsStore?.read(role);
     if (saved != null) {
-      final sameSerialEndpoint = saved.method == PrinterSendMethod.serial &&
-          saved.portName != null &&
-          saved.portName == serialTransport.configuredPortName &&
-          saved.baudRate == serialTransport.configuredBaudRate;
-      if (sameSerialEndpoint && serialTransport.isAvailable) {
-        return PrinterProfile(
-          id: 'saved-${role.name}',
-          language: PrinterLanguage.escPos,
-          transport: PrinterTransportKind.serial,
-          media: media,
-          printableWidthDots: saved.printableWidthDots ?? PrinterRoleSettings.defaultPrintableWidthDots,
-          cutAfterEachLabel: saved.cutAfterPrint,
-        );
+      switch (saved.method) {
+        case PrinterSendMethod.systemDialog:
+          return PrinterProfiles.system(media);
+        case PrinterSendMethod.systemPrinter:
+          return PrinterProfiles.system(
+            media,
+            printerName: saved.systemPrinterName,
+          );
+        case PrinterSendMethod.serial:
+          if (saved.portName != null &&
+              (serialTransport.isAvailable ||
+                  (webSerialTransport?.isAvailable ?? false))) {
+            return PrinterProfile(
+              id: 'saved-${role.name}',
+              language: PrinterLanguage.escPos,
+              transport: PrinterTransportKind.serial,
+              media: media,
+              printableWidthDots:
+                  saved.printableWidthDots ??
+                  PrinterRoleSettings.defaultPrintableWidthDots,
+              cutAfterEachLabel: saved.cutAfterPrint,
+              serialPortName: saved.portName,
+              serialBaudRate: saved.baudRate,
+            );
+          }
+          return PrinterProfiles.system(media);
       }
-      return PrinterProfiles.browser(media);
     }
-    if (role == PrinterRole.receipt) return resolve(media);
-    return PrinterProfiles.browser(media);
+
+    // Build-time serial settings remain a compatibility fallback for receipts.
+    if (role == PrinterRole.receipt &&
+        serialTransport.isAvailable &&
+        serialTransport.configuredPortName != null) {
+      return PrinterProfile(
+        id: 'receipt-build-config',
+        language: PrinterLanguage.escPos,
+        transport: PrinterTransportKind.serial,
+        media: media,
+        printableWidthDots: PrinterRoleSettings.defaultPrintableWidthDots,
+        serialPortName: serialTransport.configuredPortName,
+        serialBaudRate:
+            serialTransport.configuredBaudRate ??
+            PrinterRoleSettings.defaultBaudRate,
+      );
+    }
+    return PrinterProfiles.system(media);
   }
 
   /// Legacy resolver retained for existing consumers.
   PrinterProfile resolve(MediaSpec media) {
-    if (serialTransport.isAvailable) return PrinterProfiles.escPos480(media);
+    if (serialTransport.isAvailable) {
+      return PrinterProfiles.escPos480(media);
+    }
     final webSerial = webSerialTransport;
     if (webSerial != null &&
         webSerial.isAvailable &&
