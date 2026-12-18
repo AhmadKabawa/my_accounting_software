@@ -181,7 +181,7 @@ final class CompositePrintTemplateRepository
       );
     }
     final json = Map<String, Object?>.from(
-      jsonDecode(PrintTemplateCodec.encode(builtIn)) as Map,
+      jsonDecode(PrintTemplateCodec.encode(builtIn)) as Map<String, Object?>,
     )..['id'] = newId;
     final decoded = PrintTemplateCodec.decode(jsonEncode(json));
     if (decoded is! PrintTemplateDecoded) {
