@@ -276,7 +276,10 @@ class _CurrencyEditorDialogState extends State<CurrencyEditorDialog> {
               decimalPlacesText: _places.text,
               roundingIncrementText: _increment.text,
               method: _method,
-              symbol: widget.currency?.symbol ?? _code.text.toUpperCase(),
+              symbol: widget.currency?.symbol ??
+                  (_symbol.text.trim().isEmpty
+                      ? _code.text.toUpperCase()
+                      : _symbol.text.trim()),
             ),
           ],
         ),
