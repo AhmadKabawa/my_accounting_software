@@ -7,6 +7,16 @@ import 'product_print_record_builder.dart';
 import 'product_print_repository.dart';
 import 'product_print_selection.dart';
 
+final class ProductPrintLoadedRecord {
+  const ProductPrintLoadedRecord({
+    required this.variantId,
+    required this.record,
+  });
+
+  final int variantId;
+  final PrintRecord record;
+}
+
 final class ProductPrintLoadResult {
   const ProductPrintLoadResult({
     required this.records,
@@ -15,7 +25,7 @@ final class ProductPrintLoadResult {
     required this.priceStatusByVariant,
   });
 
-  final List<({int variantId, PrintRecord record})> records;
+  final List<ProductPrintLoadedRecord> records;
   final List<int> missingVariantIds;
   final List<int> inactiveVariantIds;
   final Map<int, String> priceStatusByVariant;
@@ -45,7 +55,7 @@ final class ProductPrintLoader {
       variantIds: variantIds,
       selection: effectiveSelection,
     );
-    final records = <({int variantId, PrintRecord record})>[];
+    final records = <ProductPrintLoadedRecord>[];
     final inactive = <int>[];
     final priceStatuses = <int, String>{};
     for (final item in data.items) {
@@ -58,7 +68,7 @@ final class ProductPrintLoader {
         data,
         effectiveSelection,
       );
-      records.add((variantId: item.variantId, record: built.record));
+      records.add(ProductPrintLoadedRecord(\n        variantId: item.variantId,\n        record: built.record,\n      ));
       priceStatuses[item.variantId] = built.priceStatus;
     }
     return ProductPrintLoadResult(
