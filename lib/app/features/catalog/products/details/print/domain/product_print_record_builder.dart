@@ -112,19 +112,17 @@ abstract final class ProductPrintRecordBuilder {
       return (price: null, all: const [], status: 'unavailable');
     }
 
-    final byCurrency = <int, Map<String, Object?>>{};
+    final selectedCurrencies = selection.currencyIds.toSet();
+    final formatted = <String>[];
+    PrintMoneyValue? firstPrice;
+    var hasRateMissing = false;
     for (final raw in rawValues) {
       if (raw is! Map) continue;
       final row = Map<String, Object?>.from(raw);
       final currencyId = _asInt(row['currency_id']);
-      if (currencyId != null) byCurrency[currencyId] = row;
-    }
-    final formatted = <String>[];
-    PrintMoneyValue? firstPrice;
-    var hasRateMissing = false;
-    for (final currencyId in selection.currencyIds) {
-      final row = byCurrency[currencyId];
-      if (row == null) continue;
+      if (currencyId == null || !selectedCurrencies.contains(currencyId)) {
+        continue;
+      }
       final valueStatus = row['status']?.toString();
       if (valueStatus == 'rate_missing') {
         hasRateMissing = true;
@@ -181,7 +179,9 @@ abstract final class ProductPrintRecordBuilder {
     for (final value in raw) {
       if (value is! Map) continue;
       final row = Map<String, Object?>.from(value);
-      final name = row['name']?.toString() ?? '';
+      final name = row['name']?.toString() ??
+          row['part_name']?.toString() ??
+          '';
       if (name.isEmpty) continue;
       final percentage = row['percentage']?.toString();
       final showPercent = mode == ProductPrintColorMode.partsWithPercentages;
@@ -222,14 +222,8 @@ abstract final class ProductPrintRecordBuilder {
     for (final row in sorted) {
       if (row['is_active'] != true) continue;
       final value = row['barcode']?.toString().trim() ?? '';
-      final type = row['barcode_type']?.toString().toUpperCase();
-      BarcodeSymbology? symbology;
-      for (final candidate in BarcodeSymbology.values) {
-        if (candidate.name.toUpperCase() == type) {
-          symbology = candidate;
-          break;
-        }
-      }
+      final type = row['barcode_type']?.toString() ?? '';
+      final symbology = BarcodeSymbology.tryParse(type);
       if (symbology != null && symbology.isValid(value)) return value;
     }
     return null;
