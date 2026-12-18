@@ -207,6 +207,12 @@ void main() {
     preloadProductImages(scope, snapshots);
     await tester.runAsync(_flush);
     expect(repository.productLoads, 1);
+    unawaited(
+      (scope.section(ProductSectionKey.productImages) as ProductImagesSection)
+          .load(),
+    );
+    await tester.runAsync(_flush);
+    expect(repository.productLoads, 1);
 
     await tester.pumpWidget(
       EasyLocalization(
