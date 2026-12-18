@@ -68,8 +68,8 @@ void main() {
     final record = result.record;
     expect((record['size'] as PrintTextValue).value, 'L');
     expect((record['colorParts'] as PrintListValue).values, [
-      'Navy (70%)',
-      'White (30%)',
+      'Body: Navy (70%)',
+      'Trim: White (30%)',
     ]);
     expect((record['materials'] as PrintListValue).values, [
       'Cotton (80%)',
