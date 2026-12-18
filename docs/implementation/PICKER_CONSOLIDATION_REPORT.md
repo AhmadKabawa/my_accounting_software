@@ -14,7 +14,7 @@
 | AttributeOptionSetPicker | SearchableDropdown<AttributeOptionSetChoice> | CoreEntityPickerField<int> مع حفظ FormField/required/locked/clearable |
 | SizeSystem picker | SearchableDropdown<SizeSystem> | CoreEntityPickerField<int>؛ GetSizeSystemsUseCase وpageSize=100 محفوظان |
 | Pricing filter | AppEntityPickerAdapter<int> | CoreEntityPickerField<int> مع onQueryChanged |
-| AppEntityPickerAdapter | adapter مستخدم من التسعير | ينتظر تأكيد عدم وجود مستهلكات أخرى قبل الحذف |
+| AppEntityPickerAdapter | adapter مستخدم في التسعير | أزيل بعد نقل جميع مستهلكيه الثلاثة المكتشفين في CI |
 | AppLookupPicker | مكوّن قديم | أزيل مع ملفاته واختباره |
 | LookupMultiPicker / LookupSinglePicker | wrappers قديمة | حُذفت الملفات والتصديرات والاختبارات المباشرة |
 | CategorySelectionPicker / LookupFilterBar | مكونات قديمة | حُذفت مبدئياً؛ إن كشف CI مستهلكاً في lib تُعاد كما كانت على vscode ويُسجل «يلزم قرار» |
@@ -31,7 +31,7 @@
 
 - LookupMultiPicker وLookupSinglePicker وCategorySelectionPicker وLookupFilterBar وAppLookupPicker.
 - ملفات اختبار AppLookupPicker واختبارات wrappers القديمة.
-- AppEntityPickerAdapter لم يُحذف بعد؛ يلزم إثبات عدم وجود مستهلك آخر.
+- AppEntityPickerAdapter أزيل بعد نقل مستهلكي pricing_filter_pickers وprice_list_editor_dialog وpricing_rule_v2_editor_sections إلى CoreEntityPickerField.
 - حارس legacy_lookup_wrapper_usage_test سيمنع عودة الأسماء المحذوفة في lib.
 
 ## ما بقي
