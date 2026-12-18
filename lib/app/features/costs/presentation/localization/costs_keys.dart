@@ -6,6 +6,8 @@ enum CostsKeys implements AppKey {
   searchHint(ar: 'ابحث بالمنتج أو SKU', en: 'Search product or SKU'),
   product(ar: 'المنتج', en: 'Product'),
   variant(ar: 'المتغير', en: 'Variant'),
+  color(ar: 'اللون', en: 'Color'),
+  size(ar: 'المقاس', en: 'Size'),
   sku(ar: 'رمز SKU', en: 'SKU'),
   averageCost(ar: 'متوسط التكلفة', en: 'Average cost'),
   lastPurchaseCost(ar: 'آخر تكلفة شراء', en: 'Last purchase cost'),
