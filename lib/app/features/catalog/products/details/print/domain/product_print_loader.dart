@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
@@ -48,8 +48,8 @@ final class ProductPrintLoader {
     ProductPrintSelection selection,
   ) async {
     final canReadPrices = _access.canAny(const [
-      Permission('catalog.manage'),
-      Permission('pricing.manage'),
+      Permissions.catalog.manage,
+      Permissions.pricing.manage,
     ]);
     final effectiveSelection =
         canReadPrices ? selection : selection.withoutPrices();
