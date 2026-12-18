@@ -132,6 +132,9 @@ void main() {
     hub.publish(first);
     await _flush();
     expect(repository.colorLoads, 1);
+    hub.publish(first);
+    await _flush();
+    expect(repository.colorLoads, 1);
     repository.colorGates[0].complete(Right(<ProductImageEntry>[]));
     await _flush();
 
@@ -183,6 +186,8 @@ void main() {
   testWidgets('opening ImagesBlock reuses the preloaded section instances', (
     tester,
   ) async {
+    final gate = Completer<Either<Failure, List<ProductImageEntry>>>();
+    repository.productGate = gate;
     final hub = ProductPreviewHub();
     final snapshots = ProductPreviewSnapshotStore(hub);
     final scope = ProductDetailsScope(
@@ -216,6 +221,8 @@ void main() {
 
     scope.dispose();
     await tester.runAsync(() async {
+      gate.complete(Right(<ProductImageEntry>[]));
+      await _flush();
       await snapshots.close();
       await hub.close();
     });
@@ -237,11 +244,13 @@ void main() {
     preloadProductImages(scope, snapshots);
     await _flush();
     expect(repository.productLoads, 1);
+    final beforeClose = snapshots.latest<ImagesPreviewSlice>();
+    expect(beforeClose, isNotNull);
     scope.dispose();
     gate.complete(Right(<ProductImageEntry>[]));
     await _flush();
 
-    expect(snapshots.latest<ImagesPreviewSlice>(), isNotNull);
+    expect(snapshots.latest<ImagesPreviewSlice>(), same(beforeClose));
     await snapshots.close();
     await hub.close();
   });
