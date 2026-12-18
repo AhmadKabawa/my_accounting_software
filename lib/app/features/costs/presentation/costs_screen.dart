@@ -8,6 +8,8 @@ import 'package:accounting_software/app/core/localization/keys/common_keys.dart'
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -141,10 +143,17 @@ class _CostsContentState extends State<_CostsContent> {
                       sortKey: 'average_cost',
                       cellBuilder: (_, row) => AppText.raw(
                         AmountFormatter.format(
-                          Money.fromRaw(row.averageCost, row.currencyId),
+                          Money.fromRaw(row.averageCost, row.currencyId).rounded(
+                            MoneyRounding.fromCurrencyRow(
+                              decimalPlaces: row.currencyDecimalPlaces,
+                              roundingIncrement: row.currencyRoundingIncrement,
+                              roundingMethod: row.currencyRoundingMethod,
+                            ),
+                          ),
                           currency: CurrencyDisplay(
                             currencyId: row.currencyId,
                             decimalPlaces: row.currencyDecimalPlaces,
+                            roundingMethod: MoneyRoundingMethod.fromCode(row.currencyRoundingMethod),
                             label: row.currencyCode,
                           ),
                         ),
@@ -159,10 +168,17 @@ class _CostsContentState extends State<_CostsContent> {
                               ? const AppText(CommonKeys.noValue)
                               : AppText.raw(
                                   AmountFormatter.format(
-                                    Money.fromRaw(row.lastPurchaseCost!, row.currencyId),
+                                    Money.fromRaw(row.lastPurchaseCost!, row.currencyId).rounded(
+                                      MoneyRounding.fromCurrencyRow(
+                                        decimalPlaces: row.currencyDecimalPlaces,
+                                        roundingIncrement: row.currencyRoundingIncrement,
+                                        roundingMethod: row.currencyRoundingMethod,
+                                      ),
+                                    ),
                                     currency: CurrencyDisplay(
                                       currencyId: row.currencyId,
                                       decimalPlaces: row.currencyDecimalPlaces,
+                                      roundingMethod: MoneyRoundingMethod.fromCode(row.currencyRoundingMethod),
                                       label: row.currencyCode,
                                     ),
                                   ),
