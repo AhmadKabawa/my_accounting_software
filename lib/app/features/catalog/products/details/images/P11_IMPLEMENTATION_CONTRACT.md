@@ -1,13 +1,24 @@
 # P11 — Images block implementation contract
 
-Status: PARTIAL pending final CI and B-57 image-ID-map confirmation.
+Status: PARTIAL pending final exact-head CI and live PostgREST/JWT plus Storage API verification.
 
 ## Ownership and save boundary
 
 - P11 owns `details/images/**` and `ProductSectionKey.productImages` / `ProductSectionKey.colorImages`.
 - Image metadata is submitted only through the page-wide B-57 `save_product_definition_full` RPC using the normal `ProductSection` payload. The images block does not call an image-specific save RPC or write metadata tables.
-- No edits are made to `product_details_contracts.dart`, the coordinator, migrations, or the prohibited detail sections.
-- P11 does not publish `StepStatusSlice(7, ...)`. The shared step-7 aggregation gap remains with P7.
+- The shared `product_details_contracts.dart` scope was extended only with lifecycle/disposer registration (`registerDisposer`, `registerSubscription`, and idempotent `dispose`) so page-owned image listeners and subscriptions are detached on teardown. The coordinator, migrations, and prohibited detail sections were not changed.
+- P11 publishes `ImagesPreviewSlice` and its existing `StepStatusSlice(7, ...)` from the shared image-preview synchronizer. This is emitted by the page preloader as well as after every image-section change, so preview and step 7 do not depend on opening the Images block.
+
+## Page-level preload and section reuse
+
+- The page preloader is registered for both `ProductSectionKey.productImages` and `ProductSectionKey.colorImages`. The preloader registry invokes a shared function only once per runtime even when that function is registered for multiple keys.
+- Both image sections are constructed through `ProductDetailsScope.ensure`. `ImagesBlock` calls the same `ensure` keys and therefore receives the preloaded instances rather than creating replacements.
+- Product image metadata is loaded before the Images block is opened. Color image metadata is loaded when the latest `ColorsPreviewSlice` becomes available and reloaded only when the normalized set of persisted color IDs changes.
+- The conversion from `ColorsPreviewSlice` rows to persisted color IDs is centralized in `productColorIdsFromPreview`; temporary color keys are excluded.
+- Product and color image sections deduplicate concurrent requests. Reopening the Images block or repeating the same color ID set does not issue another request. A failed request remains retryable through the block's existing `section.load` / `loadForColors` actions.
+- The shared `publishProductImagesPreview` function is the sole publisher for image preview and step 7. It preserves the previous completion calculation and missing-count behavior; the preloader publishes the initial loading state and every later section notification.
+- Preloader subscriptions and section listeners are registered with `ProductDetailsScope` and are detached by `scope.dispose()`, including conflict reload and page teardown. No BuildContext is retained or used after an await.
+- Loading/not-yet-loaded image sections do not contribute validation issues before their initial result is available.
 
 ## Confirmed storage contract
 
@@ -57,12 +68,18 @@ P11 publishes the already-declared `ImagesPreviewSlice` through the page-scoped 
 | `is_primary` | `bool` | Primary image flag |
 | `sort_order` | `int` | Stable display order |
 
-This preview does not alter shared slice definitions or claim ownership of step 7.
+This preview reuses the existing shared slice definitions. The page-level preloader publishes the existing step-7 status through the shared image-preview synchronizer.
 
-## Open B-57 questions for the owner
+## B-57 image contract confirmation (test project SQL)
 
-1. **Unsaved color association:** Does B-57 accept `product_color_temp_id` on a `color_images` entry and resolve it through the same transaction's color ID map? P11 intentionally does not send it and keeps temp-color uploads disabled. Please confirm whether this is the intended safe behavior until the color is persisted.
-2. **Image ID-map input:** Confirm that new product/color image entries accept `temp_id`, and that `product_image_id_map` / `color_image_id_map` use that exact value as their key. P11 uses `temp_id` for local image-row correlation; this remains an integration question until B-57's owner confirms the exact request/response field names.
+The applied `public.save_product_definition_full(bigint,timestamptz,jsonb)` definition was inspected directly on test project `mgtkjmkaydqrugvhplci`:
+
+- New `product_images` and `color_images` entries accept `temp_id`; the function returns `product_image_id_map` and `color_image_id_map` keyed by that exact string.
+- The Flutter request payload, response model, and section `onSaved()` path use those exact field names. Unit coverage now verifies both product-image and color-image ID reconciliation.
+- The RPC is `SECURITY INVOKER`, executable by `authenticated`, and not executable by `anon` on the inspected test project.
+- B-57 accepts `product_color_temp_id` for color-image ownership and resolves it through `color_id_map`. However, it validates the uploaded object path against the resolved persisted color ID. Since the client must upload bytes before calling the atomic RPC and cannot know a newly created color ID in advance, P11 correctly keeps uploads to unsaved colors disabled; it must not invent a temporary Storage folder ID.
+
+This confirms the SQL field contract only. It does **not** replace live PostgREST/JWT verification, Storage upload/cleanup API tests, or explicit backend-owner sign-off.
 
 ## Residual orphan risk and backend request
 
@@ -72,9 +89,11 @@ Force-closing the app, process termination, or losing connectivity before the us
 
 ## Verification
 
+The image-preload regression suite is in `test/features/catalog/products/details/images/product_images_preloader_test.dart`. It covers one-time preload/reuse, step-7 publication before opening the Images block, color-ID change deduplication, retry after a failed preload, and scope disposal during an active request. The existing `product_images_section_test.dart` remains unchanged.
+
 The repository connector does not provide a local Flutter/Dart execution environment. The first CI attempt exposed UI architecture-gate violations and a responsive widget test blocked by `pumpAndSettle` waiting on a perpetual loading animation. P11 was corrected by extracting image tile widgets into a separate presentation file, replacing direct visual dimensions and grid gaps with responsive design tokens, removing a false-positive `Colors.` identifier match, restricting cleanup to tracked pending uploads, and using a bounded frame pump in the responsive matrix. A subsequent inspection found and fixed a missing `buildTestApp` closing delimiter in that matrix test. These are source-level corrections only; they are not a substitute for CI execution.
 
-The current PR branch is four commits behind its `vscode` base. Do not merge this PR until the base is reconciled, the exact-head Analyze job and all five test shards pass, and the B-57 image ID-map fields are confirmed. The repository connector has not yet returned an Actions run for the latest head, so the latest edits remain NOT_VERIFIED. The architecture boundary tests that must pass include `catalog_details_boundaries_test`, `no_raw_ui_in_features_test`, and `platform_isolation_test`.
+The current branch is synchronized with its `vscode` base (0 commits behind; 32 commits ahead at the latest comparison). CI run `50217429974` passed Analyze and all five test shards on commit `58494325`, before the later color-image ID-map regression test and contract-documentation updates. The exact latest head must still pass its own CI run before this branch is considered verified. Do not merge until exact-head Analyze and all five test shards pass, and live PostgREST/JWT plus Storage API checks are completed. The architecture boundary tests that must pass include `catalog_details_boundaries_test`, `no_raw_ui_in_features_test`, and `platform_isolation_test`.
 
 ## Batch image workspace — UI refinement
 
@@ -93,4 +112,12 @@ No database schema, image RPC, save coordinator, preview slice, or storage-clean
 
 ## Backend acceptance remains open
 
-The batch UI does not close B-39. Backend must still provide the documented REST/JWT evidence for path ownership, file existence and type, permission rejection, attach/delete behavior, and orphan handling. B-57 image ID-map field confirmation also remains an integration gate. Do not mark the image feature API-verified based on Flutter-side tests alone.
+The batch UI does not close B-39. Backend must still provide the documented REST/JWT evidence for path ownership, file existence and type, permission rejection, attach/delete behavior, and orphan handling. B-57 image ID-map field names and SQL mapping are confirmed against the applied test-project function definition; the live PostgREST/JWT and Storage API behavior remain unverified. Do not mark the image feature API-verified based on Flutter-side tests or SQL inspection alone.
+
+
+## Image display performance review
+
+- `AppImage.network` delegates to Flutter `Image.network`, which uses Flutter's in-memory global image cache; it does not add a persistent disk cache manager.
+- The current product image resolver returns the public Storage object URL. Image tiles constrain display dimensions but still request the original object bytes.
+- Explicit `precacheImage` at page initialization is intentionally not added: metadata preload must not force image-byte downloads before a preview or image tile actually displays the image.
+- Supabase Storage `render/image` transformations are recommended for bounded thumbnail delivery after confirming project/plan availability, CORS, cache headers, and URL behavior. No transformation URL or persisted path format was changed in P11.

@@ -29,6 +29,7 @@ import 'package:accounting_software/app/features/catalog/products/details/images
 import 'package:accounting_software/app/features/catalog/products/details/images/domain/repositories/product_images_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_images_preloader.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
@@ -51,6 +52,14 @@ void registerProductDetailBlocks() {
   ProductDetailsPreviewPreloaders.register(
     ProductSectionKey.sizeGroups,
     preloadProductSizes,
+  );
+  ProductDetailsPreviewPreloaders.register(
+    ProductSectionKey.productImages,
+    preloadProductImages,
+  );
+  ProductDetailsPreviewPreloaders.register(
+    ProductSectionKey.colorImages,
+    preloadProductImages,
   );
 
 
