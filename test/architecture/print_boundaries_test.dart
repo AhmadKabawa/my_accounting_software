@@ -8,7 +8,7 @@ const _allowedImporters = [
 ];
 
 final _internalPrintImport = RegExp(
-  r'''^\s*(?:import|export)\s+['"][^'"]*/print/(?:adapters|template|storage)/''',
+  r'''^\s*(?:import|export)\s+['"][^'"]*/print/(?:adapters|template|storage|render|transport)/''',
   multiLine: true,
 );
 
@@ -22,6 +22,19 @@ Set<String> printInternalImportViolations(Map<String, String> sources) {
     }
   }
   return violations;
+  test('feature imports of renderer and transport internals are detected', () {
+    expect(
+      printInternalImportViolations({
+        'lib/app/features/catalog/preview.dart': '''
+import 'package:accounting_software/app/core/platform/print/render/print_template_renderer.dart';
+import 'package:accounting_software/app/core/platform/print/transport/system_print_transport.dart';
+''',
+      }),
+      {'lib/app/features/catalog/preview.dart:1',
+       'lib/app/features/catalog/preview.dart:2'},
+    );
+  });
+
 }
 
 void main() {
@@ -40,7 +53,7 @@ void main() {
     );
   });
 
-  test('feature imports of template internals are detected', () {
+  test('feature imports of private print modules are detected', () {
     expect(
       printInternalImportViolations({
         'lib/app/features/catalog/print_button.dart': '''
