@@ -10,6 +10,8 @@ class CostEntry {
     required this.currencyId,
     required this.currencyCode,
     this.currencyDecimalPlaces = 2,
+    this.currencyRoundingIncrement = '0',
+    this.currencyRoundingMethod = 'HALF_UP',
     required this.averageCost,
     required this.updatedAt,
     this.lastPurchaseCost,
@@ -24,6 +26,8 @@ class CostEntry {
   final int currencyId;
   final String currencyCode;
   final int currencyDecimalPlaces;
+  final String currencyRoundingIncrement;
+  final String currencyRoundingMethod;
   final String averageCost;
   final String? lastPurchaseCost;
   final String? colorName;
@@ -44,6 +48,8 @@ class CostEntry {
       currencyId: _integer(json['currency_id']),
       currencyCode: (currency['code'] ?? '').toString(),
       currencyDecimalPlaces: int.tryParse((currency['decimal_places'] ?? 2).toString()) ?? 2,
+      currencyRoundingIncrement: (currency['rounding_increment'] ?? '0').toString(),
+      currencyRoundingMethod: (currency['rounding_method'] ?? 'HALF_UP').toString(),
       averageCost: _decimal(json['average_cost'], _integer(json['currency_id'])),
       lastPurchaseCost: json['last_purchase_cost'] == null
           ? null
