@@ -671,7 +671,7 @@ class ProductDetailsScope {
     this.salesUnitsViewController,
   }) {
     _previewSubscription = previewHub?.stream.listen((_) {
-      previewRevision.value++;
+      if (!_disposed) previewRevision.value++;
     });
   }
 
