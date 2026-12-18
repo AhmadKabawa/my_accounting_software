@@ -69,10 +69,16 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
     _requestedColorIds = colorIds == null ? null : List.unmodifiable(colorIds);
     loading = true;
     failed = false;
+    final completer = Completer<void>();
+    _loadFuture = completer.future;
     notifyListeners();
-    final future = _performLoad(request, colorIds: colorIds);
-    _loadFuture = future;
-    return future;
+    _performLoad(request, colorIds: colorIds).then(
+      completer.complete,
+      onError: (Object error, StackTrace stackTrace) {
+        completer.completeError(error, stackTrace);
+      },
+    );
+    return completer.future;
   }
 
   Future<void> _performLoad(
