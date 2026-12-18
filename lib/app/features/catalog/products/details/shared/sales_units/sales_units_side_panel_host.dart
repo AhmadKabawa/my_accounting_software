@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 
-enum SalesUnitsSidePanelMode { preview, rowEdit, bulkEdit }
+enum SalesUnitsSidePanelMode { preview, rowEdit, bulkEdit, tasks, add }
 
 /// Shared responsive host for preview, row edit and bulk edit panel slots.
 class SalesUnitsSidePanelHost extends StatelessWidget {
@@ -23,11 +23,13 @@ class SalesUnitsSidePanelHost extends StatelessWidget {
   final double? panelWidth;
 
   Widget? get activeSlot => switch (mode) {
-        SalesUnitsSidePanelMode.preview => previewSlot,
-        SalesUnitsSidePanelMode.rowEdit => rowEditSlot,
-        SalesUnitsSidePanelMode.bulkEdit => bulkEditSlot,
-        null => null,
-      };
+    SalesUnitsSidePanelMode.preview => previewSlot,
+    SalesUnitsSidePanelMode.rowEdit => rowEditSlot,
+    SalesUnitsSidePanelMode.bulkEdit ||
+    SalesUnitsSidePanelMode.tasks ||
+    SalesUnitsSidePanelMode.add => bulkEditSlot,
+    null => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +41,10 @@ class SalesUnitsSidePanelHost extends StatelessWidget {
         Expanded(child: content),
         SizedBox(width: context.ui.spacing.lg),
         SizedBox(
-          width: panelWidth ??
+          width:
+              panelWidth ??
               context.ui.size.width(
-                AppComponentSize.detailsPanelWidth,
+                AppComponentSize.salesUnitsPanelWidth,
                 mode: ResponsiveMode.adaptiveOnly,
               ),
           child: panel,
@@ -50,17 +53,26 @@ class SalesUnitsSidePanelHost extends StatelessWidget {
     );
   }
 
+  static double editorWidth(BuildContext context) => context.ui.screen.isDesktop
+      ? context.ui.size.width(
+          AppComponentSize.salesUnitsPanelWidth,
+          mode: ResponsiveMode.adaptiveOnly,
+        )
+      : MediaQuery.sizeOf(context).width;
+
+  static double editorMaxHeight(BuildContext context) =>
+      MediaQuery.sizeOf(context).height * 0.7;
+
   static Future<T?> showMobileSheet<T>(
     BuildContext context, {
     required WidgetBuilder builder,
     bool isScrollControlled = true,
-  }) =>
-      showModalBottomSheet<T>(
-        context: context,
-        isScrollControlled: isScrollControlled,
-        useSafeArea: true,
-        isDismissible: false,
-        enableDrag: false,
-        builder: builder,
-      );
+  }) => showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: isScrollControlled,
+    useSafeArea: true,
+    isDismissible: false,
+    enableDrag: false,
+    builder: builder,
+  );
 }

@@ -25,24 +25,33 @@ class _AccountingCostBodyState extends State<_AccountingCostBody> {
 
   Decimal get _totalQuantity {
     final rows = (_preview ?? const <ProductCostPreview>[]).where((row) {
-      final quantity = ProductPricingFormatters.tryDecimal(row.quantityOnHand) ?? Decimal.zero;
+      final quantity =
+          ProductPricingFormatters.tryDecimal(row.quantityOnHand) ??
+          Decimal.zero;
       return quantity.compareTo(Decimal.zero) > 0;
     });
     return rows.fold<Decimal>(
       Decimal.zero,
       (total, row) =>
-          total + (ProductPricingFormatters.tryDecimal(row.quantityOnHand) ?? Decimal.zero),
+          total +
+          (ProductPricingFormatters.tryDecimal(row.quantityOnHand) ??
+              Decimal.zero),
     );
   }
 
   Money get _totalDelta => Money.sum(
     widget.currency!.id,
-    (_preview ?? const <ProductCostPreview>[]).where((row) {
-      final quantity = ProductPricingFormatters.tryDecimal(row.quantityOnHand) ?? Decimal.zero;
-      return quantity.compareTo(Decimal.zero) > 0;
-    }).map(
-      (row) => Money.fromRaw(row.valuationDelta ?? '0', widget.currency!.id),
-    ),
+    (_preview ?? const <ProductCostPreview>[])
+        .where((row) {
+          final quantity =
+              ProductPricingFormatters.tryDecimal(row.quantityOnHand) ??
+              Decimal.zero;
+          return quantity.compareTo(Decimal.zero) > 0;
+        })
+        .map(
+          (row) =>
+              Money.fromRaw(row.valuationDelta ?? '0', widget.currency!.id),
+        ),
   );
 
   Future<void> _previewImpact() async {
@@ -87,7 +96,9 @@ class _AccountingCostBodyState extends State<_AccountingCostBody> {
 
   @override
   Widget build(BuildContext context) {
-    final valid = (double.tryParse(_amount.text.trim()) ?? 0) > 0 &&
+    final valid =
+        (Decimal.tryParse(_amount.text.trim()) ?? Decimal.zero) >
+            Decimal.zero &&
         _reason.text.trim().isNotEmpty;
     final currency = widget.currency;
     if (_preview != null && currency != null) {
@@ -96,56 +107,54 @@ class _AccountingCostBodyState extends State<_AccountingCostBody> {
         _totalDelta.amount.toString(),
         currency,
       );
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      return SalesUnitsPanelForm(
+        footer: Wrap(
+          spacing: context.ui.spacing.sm,
+          children: [
+            AppButton(
+              SalesUnitsPanelKeys.back,
+              size: AppButtonSize.small,
+              onPressed: _busy ? null : () => setState(() => _preview = null),
+            ),
+            AppButton(
+              SalesUnitsKeys.panelRun,
+              size: AppButtonSize.small,
+              isLoading: _busy,
+              onPressed: _busy ? null : _confirm,
+            ),
+          ],
+        ),
         children: [
           const AppText(ProductPricingKeys.costPreviewTitle),
-          AppText.raw(
-            '${_totalQuantity.toString()} · $delta',
-          ),
+          AppText.raw('${_totalQuantity.toString()} · $delta'),
           const AppText(SalesUnitsKeys.immediateSaveNotice),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  SalesUnitsPanelKeys.back,
-                  onPressed: _busy ? null : () => setState(() => _preview = null),
-                ),
-              ),
-              Expanded(
-                child: AppButton(
-                  SalesUnitsKeys.panelRun,
-                  isLoading: _busy,
-                  onPressed: _busy ? null : _confirm,
-                ),
-              ),
-            ],
-          ),
         ],
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SalesUnitsPanelForm(
+      footer: AppButton(
+        ProductPricingKeys.costPreviewTitle,
+        size: AppButtonSize.small,
+        isLoading: _busy,
+        onPressed: valid && widget.variantIds.isNotEmpty && currency != null
+            ? _previewImpact
+            : null,
+      ),
       children: [
         AppText.raw('${widget.count}'),
         AppTextField(
+          density: AppDensity.compact,
           controller: _amount,
           labelKey: ProductPricingKeys.editCost,
           onChanged: (_) => setState(() => _preview = null),
         ),
         AppTextField(
+          density: AppDensity.compact,
           controller: _reason,
           labelKey: ProductPricingKeys.marketCostReason,
           onChanged: (_) => setState(() => _preview = null),
         ),
         const AppText(SalesUnitsKeys.immediateSaveNotice),
-        AppButton(
-          ProductPricingKeys.costPreviewTitle,
-          isLoading: _busy,
-          onPressed: valid && widget.variantIds.isNotEmpty && currency != null
-              ? _previewImpact
-              : null,
-        ),
       ],
     );
   }

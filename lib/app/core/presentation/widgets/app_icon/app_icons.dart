@@ -22,6 +22,7 @@ abstract final class AppIcons {
   static const catalog = AppIconData.material(Icons.category_outlined);
   static const categories = AppIconData.material(Icons.account_tree_outlined);
   static const products = AppIconData.material(Icons.shopping_bag_outlined);
+  static const warehouses = AppIconData.material(Icons.warehouse_outlined);
   static const productTypes = AppIconData.material(Icons.inventory_2_outlined);
   static const units = AppIconData.material(Icons.straighten_outlined);
   static const optionSets = AppIconData.material(Icons.list_alt_outlined);

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +22,8 @@ class BarcodeScanBar extends StatelessWidget {
     required this.readOnly,
     required this.productId,
     required this.onFoundHere,
+    this.onFoundVariant,
+    this.searchOnly = false,
   });
 
   final BarcodeScanCubit cubit;
@@ -28,77 +31,87 @@ class BarcodeScanBar extends StatelessWidget {
   final bool readOnly;
   final int productId;
   final ValueChanged<String> onFoundHere;
+  final ValueChanged<BarcodeFoundHere>? onFoundVariant;
+  final bool searchOnly;
 
   @override
-  Widget build(BuildContext context) => BlocListener<BarcodeScanCubit, BarcodeScanState>(
-    bloc: cubit,
-    listener: (context, state) {
-      final outcome = state.outcome;
-      if (outcome is BarcodeFoundHere) onFoundHere(outcome.barcode);
-    },
-    child: BlocBuilder<BarcodeScanCubit, BarcodeScanState>(
-      bloc: cubit,
-      builder: (context, state) {
-        final sku = cubit.currentVariantSku;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppChipSelect<BarcodeScanMode>(
-              multiple: false,
-              enabled: !state.busy,
-              selected: {state.mode},
-              options: [
-                AppChipOption(
-                  value: BarcodeScanMode.search,
-                  label: BarcodeScanKeys.searchMode.tr(context: context),
+  Widget build(BuildContext context) =>
+      BlocListener<BarcodeScanCubit, BarcodeScanState>(
+        bloc: cubit,
+        listener: (context, state) {
+          final outcome = state.outcome;
+          if (outcome is BarcodeFoundHere) {
+            onFoundHere(outcome.barcode);
+            onFoundVariant?.call(outcome);
+          }
+        },
+        child: BlocBuilder<BarcodeScanCubit, BarcodeScanState>(
+          bloc: cubit,
+          builder: (context, state) {
+            final sku = cubit.currentVariantSku;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!searchOnly)
+                  AppChipSelect<BarcodeScanMode>(
+                    multiple: false,
+                    enabled: !state.busy,
+                    selected: {state.mode},
+                    options: [
+                      AppChipOption(
+                        value: BarcodeScanMode.search,
+                        label: BarcodeScanKeys.searchMode.tr(context: context),
+                      ),
+                      AppChipOption(
+                        value: BarcodeScanMode.add,
+                        label: BarcodeScanKeys.addMode.tr(context: context),
+                        enabled: !readOnly,
+                      ),
+                    ],
+                    onChanged: (values) {
+                      if (values.isNotEmpty) cubit.setMode(values.first);
+                    },
+                  ),
+                if (!searchOnly &&
+                    state.mode == BarcodeScanMode.add &&
+                    sku != null) ...[
+                  SizedBox(height: context.ui.spacing.xs),
+                  AppText.raw(
+                    BarcodeScanKeys.currentVariant.tr(
+                      context: context,
+                      namedArgs: {'sku': sku},
+                    ),
+                    type: SalesUnitsTextStyles.description,
+                  ),
+                ],
+                SizedBox(height: context.ui.spacing.sm),
+                AppScanInput(
+                  scanService: scanService,
+                  enabled: true,
+                  onScan: cubit.submit,
                 ),
-                AppChipOption(
-                  value: BarcodeScanMode.add,
-                  label: BarcodeScanKeys.addMode.tr(context: context),
-                  enabled: !readOnly,
-                ),
+                if (!searchOnly &&
+                    state.mode == BarcodeScanMode.add &&
+                    state.currentVariantId != null) ...[
+                  SizedBox(height: context.ui.spacing.xs),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AppButton(
+                      BarcodeScanKeys.skip,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: state.busy ? null : cubit.skip,
+                    ),
+                  ),
+                ],
+                if (state.outcome != null) ...[
+                  SizedBox(height: context.ui.spacing.sm),
+                  _outcome(context, state.outcome!),
+                ],
               ],
-              onChanged: (values) {
-                if (values.isNotEmpty) cubit.setMode(values.first);
-              },
-            ),
-            if (state.mode == BarcodeScanMode.add && sku != null) ...[
-              SizedBox(height: context.ui.spacing.xs),
-              AppText.raw(
-                BarcodeScanKeys.currentVariant.tr(
-                  context: context,
-                  namedArgs: {'sku': sku},
-                ),
-                type: AppTextType.bodySmall,
-              ),
-            ],
-            SizedBox(height: context.ui.spacing.sm),
-            AppScanInput(
-              scanService: scanService,
-              enabled: true,
-              onScan: cubit.submit,
-            ),
-            if (state.mode == BarcodeScanMode.add &&
-                state.currentVariantId != null) ...[
-              SizedBox(height: context.ui.spacing.xs),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AppButton(
-                  BarcodeScanKeys.skip,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: state.busy ? null : cubit.skip,
-                ),
-              ),
-            ],
-            if (state.outcome != null) ...[
-              SizedBox(height: context.ui.spacing.sm),
-              _outcome(context, state.outcome!),
-            ],
-          ],
-        );
-      },
-    ),
-  );
+            );
+          },
+        ),
+      );
 
   Widget _outcome(BuildContext context, BarcodeScanOutcome outcome) {
     if (outcome is BarcodeFoundHere) {

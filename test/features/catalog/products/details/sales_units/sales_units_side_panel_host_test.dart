@@ -21,9 +21,13 @@ void main() {
         salesUnitsViewController: controller,
       );
 
-  testWidgets('primary header sends the price action to the tab opener', (tester) async {
+  testWidgets('primary header sends the price action to the tab opener', (
+    tester,
+  ) async {
     setScreenSize(tester, const Size(800, 900));
-    final controller = SalesUnitsViewController(initialTab: SalesUnitsTab.price);
+    final controller = SalesUnitsViewController(
+      initialTab: SalesUnitsTab.price,
+    );
     final scope = createScope(controller: controller);
     addTearDown(scope.dispose);
     SalesUnitsAction? received;
@@ -40,7 +44,8 @@ void main() {
           body: ProductSalesUnitsBodyLayout(
             tabs: const Text('price content'),
             scope: scope,
-            previewColumnBuilder: ({required isDesktop}) => const Text('preview'),
+            previewColumnBuilder: ({required isDesktop}) =>
+                const Text('preview'),
           ),
         ),
       ),
@@ -55,10 +60,7 @@ void main() {
   });
 
   test('each tab maps its primary button to the correct panel task', () {
-    expect(
-      salesUnitsPrimaryPanelAction(SalesUnitsTab.variants),
-      isNull,
-    );
+    expect(salesUnitsPrimaryPanelAction(SalesUnitsTab.variants), isNull);
     expect(
       salesUnitsPrimaryPanelAction(SalesUnitsTab.price),
       SalesUnitsAction.price,
@@ -71,15 +73,14 @@ void main() {
       salesUnitsPrimaryPanelAction(SalesUnitsTab.quantity),
       SalesUnitsAction.labels,
     );
-    expect(
-      salesUnitsPrimaryPanelAction(SalesUnitsTab.summary),
-      isNull,
-    );
+    expect(salesUnitsPrimaryPanelAction(SalesUnitsTab.summary), isNull);
   });
 
   testWidgets('price tab header indicates immediate saving', (tester) async {
     setScreenSize(tester, const Size(800, 900));
-    final controller = SalesUnitsViewController(initialTab: SalesUnitsTab.price);
+    final controller = SalesUnitsViewController(
+      initialTab: SalesUnitsTab.price,
+    );
     final scope = createScope(controller: controller);
     addTearDown(scope.dispose);
     await tester.pumpWidget(
@@ -88,7 +89,8 @@ void main() {
           body: ProductSalesUnitsBodyLayout(
             tabs: const Text('price content'),
             scope: scope,
-            previewColumnBuilder: ({required isDesktop}) => const Text('preview'),
+            previewColumnBuilder: ({required isDesktop}) =>
+                const Text('preview'),
           ),
         ),
       ),
@@ -167,7 +169,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('mobile opens the side panel as a bottom sheet', (tester) async {
+  testWidgets('mobile row editor opens as a bottom sheet', (tester) async {
     setScreenSize(tester, const Size(390, 844));
     final scope = createScope();
     addTearDown(scope.dispose);
@@ -193,11 +195,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-
-
-  testWidgets('tablet panel uses a bounded sheet at 1024 pixels', (
-    tester,
-  ) async {
+  testWidgets('tablet row editor opens as a bottom sheet', (tester) async {
     setScreenSize(tester, const Size(1024, 900));
     final scope = createScope();
     addTearDown(scope.dispose);
@@ -256,10 +254,7 @@ void main() {
 
     expect(find.text('1 selected'), findsOneWidget);
     expect(find.text('Actions'), findsOneWidget);
-    expect(
-      tester.getBottomLeft(find.text('1 selected')).dy,
-      greaterThan(780),
-    );
+    expect(tester.getBottomLeft(find.text('1 selected')).dy, greaterThan(780));
     await tester.tap(find.text('Actions'));
     expect(opened, isTrue);
     expect(received, isNull);
@@ -267,14 +262,25 @@ void main() {
   });
 
   testWidgets(
-    'search, filters, selection, scroll offsets and panel survive all four tabs',
+    'an open panel follows the active tab while preserving the query and selection',
     (tester) async {
       setScreenSize(tester, const Size(1366, 900));
       final controller = SalesUnitsViewController();
       final scope = createScope(controller: controller);
       addTearDown(scope.dispose);
-      scope.desktopSidePanel.value = (_) => const Text('shared bulk panel');
-      scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.bulkEdit;
+      final actions = <SalesUnitsTab, SalesUnitsAction?>{};
+      for (final tab in SalesUnitsTab.values) {
+        scope.salesUnitsPanelOpeners[tab] = (action) {
+          actions[tab] = action;
+          controller.panelAction = action;
+          scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.tasks;
+          scope.desktopSidePanel.value = (_) =>
+              Text('Open task for ${tab.name}');
+        };
+      }
+      scope.salesUnitsPanelOpeners[SalesUnitsTab.variants]!(
+        SalesUnitsAction.labels,
+      );
 
       controller
         ..setSearch('navy')
@@ -287,19 +293,12 @@ void main() {
         ..setSelectedRowKeys({'id:5'})
         ..toggleFilters();
 
-      final tableController = scope.salesUnitsTableController!;
       const tabs = [
         SalesUnitsTab.variants,
         SalesUnitsTab.price,
         SalesUnitsTab.barcode,
         SalesUnitsTab.quantity,
       ];
-      for (var index = 0; index < tabs.length; index++) {
-        tableController.restoreVerticalOffsetFor(
-          tabs[index],
-          24.0,
-        );
-      }
 
       late StateSetter updateTabs;
       await tester.pumpWidget(
@@ -324,7 +323,7 @@ void main() {
         if (index > 0) {
           controller.setTab(tabs[index], canViewCosts: true);
           updateTabs(() {});
-          await tester.pump();
+          await tester.pumpAndSettle();
         }
         final state = controller.state;
         expect(state.activeTab, tabs[index]);
@@ -340,15 +339,50 @@ void main() {
         expect(state.selectionMode, isTrue);
         expect(state.selectedRowKeys, {'id:5'});
         expect(state.showFilters, isTrue);
-        expect(
-          tableController.verticalOffsetFor(tabs[index]),
-          24.0,
-        );
-        expect(find.text('shared bulk panel'), findsOneWidget);
+        expect(find.text('Open task for ${tabs[index].name}'), findsOneWidget);
         expect(find.text('tab ${tabs[index].name}'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
-
+      expect(actions, {
+        SalesUnitsTab.variants: SalesUnitsAction.labels,
+        SalesUnitsTab.price: SalesUnitsAction.price,
+        SalesUnitsTab.barcode: SalesUnitsAction.generateBarcode,
+        SalesUnitsTab.quantity: SalesUnitsAction.labels,
+      });
+      controller.setTab(SalesUnitsTab.summary, canViewCosts: true);
+      await tester.pumpAndSettle();
+      expect(find.text('Open task for quantity'), findsNothing);
+      expect(controller.state.selectedRowKeys, {'id:5'});
     },
   );
+
+  for (final width in [390.0, 800.0, 1366.0]) {
+    testWidgets('editor uses the requested width and height at $width', (
+      tester,
+    ) async {
+      setScreenSize(tester, Size(width, 900));
+      final scope = createScope();
+      addTearDown(scope.dispose);
+      const panelKey = ValueKey('panel geometry');
+      scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.tasks;
+      scope.desktopSidePanel.value = (_) =>
+          const SizedBox.expand(key: panelKey);
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: ProductSalesUnitsBodyLayout(
+              tabs: const Text('Variants'),
+              scope: scope,
+              previewColumnBuilder: ({required isDesktop}) =>
+                  const Text('Preview'),
+            ),
+          ),
+        ),
+      );
+      final panel = tester.getSize(find.byKey(panelKey));
+      expect(panel.width, width == 1366 ? 420 : width);
+      expect(panel.height, closeTo(630, 0.01));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

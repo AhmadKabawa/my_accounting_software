@@ -22,19 +22,16 @@ enum SalesUnitsAction {
   color(),
   generateBarcode(needsSaved: true),
   factoryBarcode(needsSaved: true, mode: SalesUnitsActionMode.sequential),
-  labels(needsSaved: true),
-  addVariant(needsSelection: false);
+  labels(needsSaved: true);
 
   const SalesUnitsAction({
     this.needsSaved = false,
     this.requiresSingle = false,
-    this.needsSelection = true,
     this.mode = SalesUnitsActionMode.bulk,
   });
 
   final bool needsSaved;
   final bool requiresSingle;
-  final bool needsSelection;
   final SalesUnitsActionMode mode;
 
   SalesUnitsActionPlan plan(List<SalesUnitsSelectionRow> selected) {
@@ -45,7 +42,7 @@ enum SalesUnitsAction {
     return SalesUnitsActionPlan(
       targets: targets,
       excludedCount: selected.length - targets.length,
-      block: targets.isEmpty && needsSelection
+      block: targets.isEmpty
           ? SalesUnitsActionBlock.noTargets
           : requiresSingle && targets.length > 1
           ? SalesUnitsActionBlock.multipleTargets

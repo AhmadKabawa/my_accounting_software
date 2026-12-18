@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'sales_units_column_set.dart';
@@ -9,10 +10,10 @@ import 'sales_units_row_key.dart';
 import 'sales_units_query.dart';
 import 'sales_units_table_controller.dart';
 import 'sales_units_shell_keys.dart';
+import 'sales_units_table_frame.dart';
 
-/// One table renderer for all Sales Units tabs. Selection is supplied by
-/// AppDataView; the identity column is always the first, primary column.
-class SalesUnitsTable<T> extends StatelessWidget {
+/// Shared sales-units table with a fixed identity column and batches of rows.
+class SalesUnitsTable<T> extends StatefulWidget {
   const SalesUnitsTable({
     super.key,
     required this.columnSet,
@@ -22,8 +23,6 @@ class SalesUnitsTable<T> extends StatelessWidget {
     this.loading = false,
     this.emptyState,
     this.errorState,
-    this.viewMode,
-    this.gridItemBuilder,
     this.onRowTap,
     this.rowActionsBuilder,
     this.selectionEnabled = true,
@@ -38,179 +37,183 @@ class SalesUnitsTable<T> extends StatelessWidget {
   final bool loading;
   final Widget? emptyState;
   final Widget? errorState;
-  final AppViewMode? viewMode;
-  final Widget Function(BuildContext context, T row)? gridItemBuilder;
   final ValueChanged<T>? onRowTap;
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
   final bool selectionEnabled;
   final ValueChanged<Set<Object>>? onSelectionChanged;
   final SalesUnitsTab tab;
 
-  List<DataTableColumn<T>> get _columns => [
-        for (final column in columnSet.allColumns)
-          DataTableColumn<T>(
-            labelKey: column.titleKey,
-            labelText: column.titleText,
-            sortKey: column.sortKey,
-            priority: column.id == 'identity'
-                ? DataTableColumnPriority.primary
-                : column.priority,
-            flex: column.width.round().clamp(1, 12).toInt(),
-            loading: loading,
-            cellBuilder: (context, row) => loading
-                ? AppSkeleton.line(
-                    width: context.ui.spacing.xxl,
-                    height: context.ui.spacing.sm,
-                    delay: Duration.zero,
-                  )
-                : column.buildCell(
-              context,
-              row,
-              editing: controller.viewController.state.activeVariantKey ==
-                  rowKeyFor(row).value,
-            ),
-          ),
-      ];
+  @override
+  State<SalesUnitsTable<T>> createState() => _SalesUnitsTableState<T>();
+}
 
+class _SalesUnitsTableState<T> extends State<SalesUnitsTable<T>> {
+  static const _batchSize = 50;
+  int _limit = _batchSize;
+  late SalesUnitsQuery _query;
+  late bool _selectionMode;
+  late List<T> _batch;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+    _updateRows();
+  }
+
+  void _listen() {
+    final view = widget.controller.viewController;
+    _query = view.state.query;
+    _selectionMode = view.state.selectionMode;
+    view.addListener(_onViewChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant SalesUnitsTable<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.viewController.removeListener(_onViewChanged);
+      _listen();
+    }
+    if (oldWidget.tab != widget.tab ||
+        oldWidget.controller != widget.controller) {
+      _limit = _batchSize;
+    }
+    if (!identical(oldWidget.rows, widget.rows) ||
+        oldWidget.tab != widget.tab ||
+        oldWidget.controller != widget.controller) {
+      _updateRows();
+    }
+  }
+
+  void _onViewChanged() {
+    final state = widget.controller.viewController.state;
+    if (_query == state.query && _selectionMode == state.selectionMode) return;
+    setState(() {
+      if (_query != state.query) {
+        _query = state.query;
+        _limit = _batchSize;
+        _updateBatch();
+      }
+      _selectionMode = state.selectionMode;
+    });
+  }
+
+  void _updateBatch() {
+    _batch = widget.rows.take(_limit).toList(growable: false);
+  }
+
+  void _updateRows() {
+    _updateBatch();
+    final controller = widget.controller;
+    final tab = widget.tab;
+    final keys = widget.rows.map((row) => widget.rowKeyFor(row).value).toSet();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.controller == controller && widget.tab == tab) {
+        controller.setVisibleRowKeys(tab, keys);
+      }
+    });
+  }
+
+  void _updateSelection(Set<Object> next) {
+    widget.controller.updateSelection(next);
+    widget.onSelectionChanged?.call(next);
+  }
 
   void _enterSelectionWithRow(T row) {
-    final rowKey = rowKeyFor(row).value;
-    final next = Set<Object>.from(controller.selectedRowKeys);
-    if (controller.viewController.state.selectionMode) {
+    final rowKey = widget.rowKeyFor(row).value;
+    final next = Set<Object>.of(widget.controller.selectedRowKeys);
+    if (_selectionMode) {
       if (!next.add(rowKey)) next.remove(rowKey);
     } else {
-      controller.viewController.toggleSelectionMode();
+      widget.controller.viewController.toggleSelectionMode();
       next.add(rowKey);
     }
-    controller.updateSelection(next);
-    onSelectionChanged?.call(next);
+    _updateSelection(next);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.viewController.removeListener(_onViewChanged);
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final tableHeight = (MediaQuery.sizeOf(context).height * 0.45)
-        .clamp(280.0, 560.0)
-        .toDouble();
-    return AnimatedBuilder(
-      animation: controller.viewController,
-      builder: (context, _) {
-        final visibleKeys = rows.map((row) => rowKeyFor(row).value).toSet();
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          controller.setVisibleRowKeys(tab, visibleKeys);
-        });
-        final selecting = selectionEnabled &&
-            controller.viewController.state.selectionMode;
-        if (loading && rows.isEmpty) {
-          return SizedBox(
-            key: const ValueKey('sales-units-table-viewport'),
-            height: tableHeight,
-            child: SingleChildScrollView(
-              key: PageStorageKey<String>(
-                'cat02.salesUnits.${tab.name}.sharedTable',
+    final selecting = widget.selectionEnabled && _selectionMode;
+    final view = widget.controller.viewController;
+    final columns = [
+      for (final column in widget.columnSet.allColumns)
+        DataTableColumn<T>(
+          labelKey: column.titleKey,
+          labelText: column.titleText,
+          sortKey: column.sortKey,
+          priority: column.priority,
+          flex: column.width.round().clamp(1, 12).toInt(),
+          cellBuilder: (context, row) => column.buildCell(
+            context,
+            row,
+            editing: view.state.activeVariantKey == widget.rowKeyFor(row).value,
+          ),
+        ),
+    ];
+    return SalesUnitsTableFrame(
+      children: [
+        AppDataTable<T>(
+          columns: columns,
+          rows: _batch,
+          rowId: (row) => widget.rowKeyFor(row).value,
+          showSelection: true,
+          selectionEnabled: selecting,
+          onSelectionChanged: selecting ? _updateSelection : null,
+          selectionListenable: view,
+          readSelectedIds: () => widget.controller.selectedRowKeys,
+          highlightedRowId: () => widget.tab == SalesUnitsTab.barcode
+              ? view.scannedRow ?? view.state.activeVariantKey
+              : view.state.activeVariantKey,
+          pinFirstColumn: true,
+          onRowTap: selecting ? _enterSelectionWithRow : widget.onRowTap,
+          onRowLongPress: widget.selectionEnabled
+              ? _enterSelectionWithRow
+              : null,
+          onRowDoubleTap: widget.selectionEnabled && !selecting
+              ? _enterSelectionWithRow
+              : null,
+          rowActionsBuilder:
+              widget.rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
+        ),
+        if (_batch.isEmpty)
+          if (widget.loading)
+            for (var index = 0; index < 5; index++)
+              AppSkeleton.tableRow(columns: columns.length + 2)
+          else
+            Padding(
+              padding: context.ui.padding.all(AppSpacing.lg),
+              child: Center(
+                child:
+                    widget.errorState ??
+                    widget.emptyState ??
+                    const AppText(SalesUnitsShellKeys.emptyRows),
               ),
-              controller: controller.scrollControllerFor(tab),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppDataTable<T>(
-                    columns: _columns,
-                    rows: const [],
-                    rowId: (row) => rowKeyFor(row).value,
-                    showSelection: true,
-                    selectionEnabled: selecting,
-                    onSelectionChanged: selecting
-                        ? (ids) {
-                            controller.updateSelection(ids);
-                            onSelectionChanged?.call(ids);
-                          }
-                        : null,
-                    selectedIds: controller.selectedRowKeys.cast<Object>(),
-                    rowActionsBuilder:
-                        rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
-                  ),
-                  for (var index = 0; index < 5; index++)
-                    AppSkeleton.tableRow(columns: _columns.length + 2),
-                ],
-              ),
-            ),
-          );
-        }
-        if (rows.isEmpty) {
-          return SizedBox(
-            key: const ValueKey('sales-units-table-viewport'),
-            height: tableHeight,
-            child: SingleChildScrollView(
-              key: PageStorageKey<String>(
-                'cat02.salesUnits.${tab.name}.sharedTable',
-              ),
-              controller: controller.scrollControllerFor(tab),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppDataTable<T>(
-                    columns: _columns,
-                    rows: const [],
-                    rowId: (row) => rowKeyFor(row).value,
-                    showSelection: true,
-                    selectionEnabled: false,
-                    selectedIds: controller.selectedRowKeys.cast<Object>(),
-                    rowActionsBuilder:
-                        rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
-                  ),
-                  SizedBox(
-                    height: tableHeight * 0.45,
-                    child: Center(
-                      child: errorState ??
-                          emptyState ??
-                          const AppText(SalesUnitsShellKeys.emptyRows),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-        final displayColumns = MediaQuery.sizeOf(context).width < 600
-            ? _columns.take(3).toList(growable: false)
-            : _columns;
-        return SizedBox(
-          key: const ValueKey('sales-units-table-viewport'),
-          height: tableHeight,
-          child: SingleChildScrollView(
-            key: PageStorageKey<String>(
-              'cat02.salesUnits.${tab.name}.sharedTable',
-            ),
-            controller: controller.scrollControllerFor(tab),
-            child: AppDataView<T>(
-              columns: displayColumns,
-              rows: rows,
-              rowId: (row) => rowKeyFor(row).value,
-              mode: AppViewMode.table,
-              refreshing: loading,
-              gridItemBuilder: gridItemBuilder,
-              selectedIds: controller.selectedRowKeys.cast<Object>(),
-              showSelection: true,
-              selectionEnabled: selecting,
-              onSelectionChanged: selecting
-                  ? (ids) {
-                      controller.updateSelection(ids);
-                      onSelectionChanged?.call(ids);
-                    }
-                  : null,
-              // Route taps through the shared controller while selecting;
-              // otherwise they activate the row's side panel.
-              onRowTap: selecting ? _enterSelectionWithRow : onRowTap,
-              onRowLongPress:
-                  selectionEnabled ? _enterSelectionWithRow : null,
-              onRowDoubleTap:
-                  selectionEnabled && !selecting ? _enterSelectionWithRow : null,
-              rowActionsBuilder:
-                  rowActionsBuilder ?? (_, _) => const SizedBox.shrink(),
+            )
+        else if (widget.loading)
+          AppSkeleton.tableRow(columns: columns.length + 2)
+        else if (widget.errorState case final error?)
+          error,
+        if (_batch.length < widget.rows.length)
+          Align(
+            alignment: AlignmentDirectional.center,
+            child: AppButton(
+              CatalogUiKeys.showMore,
+              size: AppButtonSize.small,
+              variant: AppButtonVariant.outlined,
+              onPressed: () => setState(() {
+                _limit += _batchSize;
+                _updateBatch();
+              }),
             ),
           ),
-        );
-      },
+      ],
     );
   }
-
 }

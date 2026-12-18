@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -35,6 +37,7 @@ import 'variant_sku_status_label.dart';
 part 'variant_sku_preview_editor.part.dart';
 part 'variant_sku_preview_sales_units.part.dart';
 part 'variant_sku_preview_sales_units_table.part.dart';
+
 class VariantsBlock extends StatelessWidget {
   const VariantsBlock({super.key, required this.scope});
   final ProductDetailsScope scope;
@@ -76,6 +79,7 @@ class _VariantsContentState extends State<_VariantsContent> {
   void _dismissMissingCombinations() {
     setState(() => _dismissMissingCombinationsForSession = true);
   }
+
   void _openRowEditorTracked(
     BuildContext context,
     String rowKey,
@@ -98,6 +102,12 @@ class _VariantsContentState extends State<_VariantsContent> {
           action: action,
         );
       };
+      widget.scope.openSalesUnitsAdd = () => openVariantsControlPanel(
+        scope: widget.scope,
+        controller: controller,
+        cubit: widget.cubit,
+        mode: SalesUnitsPanelMode.add,
+      );
       if (needsHeaderRefresh) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) widget.scope.salesUnitsPanelOpenersRevision.value++;
@@ -109,8 +119,8 @@ class _VariantsContentState extends State<_VariantsContent> {
 
   @override
   void dispose() {
+    widget.scope.openSalesUnitsAdd = null;
     widget.scope.salesUnitsPanelOpeners.remove(SalesUnitsTab.variants);
     super.dispose();
   }
-
 }

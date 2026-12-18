@@ -44,6 +44,7 @@ enum CatalogUiKeys implements AppKey {
   apply(ar: 'تطبيق', en: 'Apply'),
   previousPage(ar: 'السابق', en: 'Previous'),
   nextPage(ar: 'التالي', en: 'Next'),
+  showMore(ar: 'عرض المزيد', en: 'Show more'),
   loadMore(ar: 'تحميل المزيد', en: 'Load more'),
   rowsPerPage(ar: 'عدد الصفوف', en: 'Rows per page'),
   sortBy(ar: 'ترتيب حسب', en: 'Sort by'),

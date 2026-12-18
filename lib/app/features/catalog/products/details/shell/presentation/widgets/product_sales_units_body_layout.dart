@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_task_catalog.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
@@ -30,8 +31,12 @@ class ProductSalesUnitsBodyLayout extends StatefulWidget {
 class _ProductSalesUnitsBodyLayoutState
     extends State<ProductSalesUnitsBodyLayout> {
   final OverlayPortalController _overlay = OverlayPortalController();
-  bool _mobileSheetOpen = false;
-  WidgetBuilder? _lastMobileBuilder;
+  SalesUnitsTab? _activeTab;
+  bool _rowSheetScheduled = false;
+  bool _rowSheetOpen = false;
+  SalesUnitsTab? _pendingTaskTab;
+  bool _panelSyncScheduled = false;
+  bool _closeOnTabChange = false;
 
   @override
   void initState() {
@@ -44,14 +49,17 @@ class _ProductSalesUnitsBodyLayoutState
     scope.desktopSidePanel.addListener(_onPanelChanged);
     scope.desktopSidePanelMode.addListener(_onPanelChanged);
     scope.salesUnitsPreviewOpen.addListener(_onPanelChanged);
-    scope.salesUnitsViewController?.addListener(_onPanelChanged);
+    _activeTab = scope.salesUnitsViewController?.state.activeTab;
+    scope.salesUnitsViewController?.addListener(_onTabChanged);
+    scope.salesUnitsPanelOpenersRevision.addListener(_schedulePanelSync);
   }
 
   void _stopListeningToScope(ProductDetailsScope scope) {
     scope.desktopSidePanel.removeListener(_onPanelChanged);
     scope.desktopSidePanelMode.removeListener(_onPanelChanged);
     scope.salesUnitsPreviewOpen.removeListener(_onPanelChanged);
-    scope.salesUnitsViewController?.removeListener(_onPanelChanged);
+    scope.salesUnitsViewController?.removeListener(_onTabChanged);
+    scope.salesUnitsPanelOpenersRevision.removeListener(_schedulePanelSync);
   }
 
   @override
@@ -66,33 +74,88 @@ class _ProductSalesUnitsBodyLayoutState
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _scheduleMobileSheet();
+    _scheduleRowSheet();
   }
 
   void _onPanelChanged() {
     if (mounted) setState(() {});
-    _scheduleMobileSheet();
+    _scheduleRowSheet();
   }
 
-  void _scheduleMobileSheet() {
-    if (!mounted || context.ui.screen.isDesktop) return;
-    final builder = widget.scope.desktopSidePanel.value;
-    if (builder == null ||
-        _mobileSheetOpen ||
-        identical(builder, _lastMobileBuilder)) {
+  void _scheduleRowSheet() {
+    if (!mounted ||
+        _rowSheetScheduled ||
+        _rowSheetOpen ||
+        context.ui.screen.isDesktop ||
+        widget.scope.desktopSidePanelMode.value !=
+            SalesUnitsSidePanelMode.rowEdit ||
+        widget.scope.desktopSidePanel.value == null) {
       return;
     }
-    _lastMobileBuilder = builder;
+    _rowSheetScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted || context.ui.screen.isDesktop || _mobileSheetOpen) return;
-      _mobileSheetOpen = true;
+      _rowSheetScheduled = false;
+      if (!mounted || context.ui.screen.isDesktop || _rowSheetOpen) return;
+      final scope = widget.scope;
+      final builder = scope.desktopSidePanel.value;
+      if (builder == null ||
+          scope.desktopSidePanelMode.value != SalesUnitsSidePanelMode.rowEdit)
+        return;
+      _rowSheetOpen = true;
       try {
         await SalesUnitsSidePanelHost.showMobileSheet<void>(
           context,
           builder: builder,
         );
       } finally {
-        _mobileSheetOpen = false;
+        _rowSheetOpen = false;
+        if (mounted && identical(scope.desktopSidePanel.value, builder)) {
+          scope.desktopSidePanel.value = null;
+          scope.salesUnitsViewController?.closeVariantDetails();
+        }
+      }
+    });
+  }
+
+  void _onTabChanged() {
+    final tab = widget.scope.salesUnitsViewController?.state.activeTab;
+    if (_activeTab == tab) return;
+    _activeTab = tab;
+    final scope = widget.scope;
+    _pendingTaskTab =
+        scope.desktopSidePanel.value != null &&
+            scope.desktopSidePanelMode.value == SalesUnitsSidePanelMode.tasks &&
+            tab != SalesUnitsTab.summary
+        ? tab
+        : null;
+    _closeOnTabChange = _pendingTaskTab == null;
+    _schedulePanelSync();
+    _onPanelChanged();
+  }
+
+  void _schedulePanelSync() {
+    if (_panelSyncScheduled || !mounted) return;
+    _panelSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _panelSyncScheduled = false;
+      if (!mounted) return;
+      final scope = widget.scope;
+      final tab = _pendingTaskTab;
+      if (tab != null) {
+        final opener = scope.salesUnitsPanelOpeners[tab];
+        if (opener != null) {
+          _pendingTaskTab = null;
+          opener(
+            SalesUnitsTaskCatalog.resolve(
+              tab,
+              scope.salesUnitsViewController?.panelAction,
+              available: scope.salesUnitsAvailableActions[tab],
+            ),
+          );
+        }
+      } else if (_closeOnTabChange) {
+        _closeOnTabChange = false;
+        scope.desktopSidePanel.value = null;
       }
     });
   }
@@ -114,27 +177,28 @@ class _ProductSalesUnitsBodyLayoutState
 
   Widget _buildPanel(BuildContext overlayContext) {
     final isDesktop = context.ui.screen.isDesktop;
-    // Below desktop, edit panels use the modal bottom sheet instead.
-    final editor = isDesktop ? widget.scope.desktopSidePanel.value : null;
+    final editor =
+        _pendingTaskTab == null && _activeTab != SalesUnitsTab.summary
+        ? widget.scope.desktopSidePanel.value
+        : null;
     final showPreview =
-        widget.scope.salesUnitsPreviewOpen.value &&
-        widget.scope.desktopSidePanel.value == null;
+        widget.scope.salesUnitsPreviewOpen.value && editor == null;
     final viewController = widget.scope.salesUnitsViewController;
-    final showSelectionBar = viewController != null &&
-        viewController.state.activeTab != SalesUnitsTab.summary;
-    if (editor == null && !showPreview && !showSelectionBar) {
-      return const SizedBox.shrink();
-    }
-
-    final surface = Material(
-      color: Theme.of(context).colorScheme.surface,
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(context.ui.spacing.md),
-          child: SingleChildScrollView(
-            child: editor != null
-                ? Builder(builder: editor)
-                : Column(
+    final showSelectionBar =
+        viewController != null &&
+        viewController.state.activeTab != SalesUnitsTab.summary &&
+        (isDesktop || editor == null);
+    final rowSheet =
+        !isDesktop &&
+        widget.scope.desktopSidePanelMode.value ==
+            SalesUnitsSidePanelMode.rowEdit;
+    final panel = rowSheet && editor != null
+        ? null
+        : editor == null
+        ? showPreview
+              ? SingleChildScrollView(
+                  primary: false,
+                  child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -147,41 +211,39 @@ class _ProductSalesUnitsBodyLayoutState
                               widget.scope.salesUnitsPreviewOpen.value = false,
                         ),
                       ),
-                      widget.previewColumnBuilder(isDesktop: true),
+                      widget.previewColumnBuilder(isDesktop: isDesktop),
                     ],
                   ),
-          ),
-        ),
-      ),
-    );
+                )
+              : null
+        : Builder(builder: editor);
 
     return Stack(
       children: [
-        if (editor != null || showPreview)
-          isDesktop
-              ? PositionedDirectional(
-                  top: 0,
-                  bottom: 0,
-                  end: 0,
-                  width: context.ui.size.width(
-                    AppComponentSize.detailsPanelWidth,
-                    mode: ResponsiveMode.adaptiveOnly,
-                  ),
-                  child: surface,
-                )
-              : Positioned.fill(
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: FractionallySizedBox(
-                      heightFactor: 0.75,
-                      child: surface,
-                    ),
-                  ),
+        if (panel != null)
+          PositionedDirectional(
+            top: isDesktop ? 0 : null,
+            bottom: isDesktop ? null : 0,
+            end: 0,
+            width: SalesUnitsSidePanelHost.editorWidth(context),
+            child: SafeArea(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: SalesUnitsSidePanelHost.editorMaxHeight(context),
                 ),
+                child: Material(
+                  color: context.ui.theme.colors.surface,
+                  elevation: context.ui.shadow.md,
+                  child: panel,
+                ),
+              ),
+            ),
+          ),
         if (showSelectionBar)
           if (isDesktop)
             SalesUnitsSelectionBar(
               controller: viewController,
+              autoOpen: editor == null,
               onOpen: (action) {
                 final tab = viewController.state.activeTab;
                 widget.scope.salesUnitsPanelOpeners[tab]?.call(action);

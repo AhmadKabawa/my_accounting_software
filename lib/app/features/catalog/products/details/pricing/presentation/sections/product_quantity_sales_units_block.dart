@@ -46,24 +46,32 @@ class ProductQuantitySalesUnitsBlock extends StatelessWidget {
       value: ProductPricingCubitProvider.obtain(scope),
       child: AnimatedBuilder(
         animation: scope.previewRevision,
-        builder: (context, _) => BlocBuilder<ProductPricingCubit, ProductPricingState>(
-        builder: (context, state) => ProductQuantitySalesUnitsTab(
-          controller: controller,
-          tableController: scope.salesUnitsTableController,
-          pendingDraftRows: scope.latestPreviewSlice<VariantsPreviewSlice>()?.values ?? const [],
-          state: state,
-          canViewInventory: true,
-          colorNamesByKey: SalesUnitsVariantLabels.colors(scope),
-          sizeNamesById: SalesUnitsVariantLabels.sizes(scope),
-          pendingNewVariantCount: scope
-                  .latestPreviewSlice<VariantsPreviewSlice>()
-                  ?.values
-                  .where((row) => row['id'] == null)
-                  .length ??
-              0,
-          onRetry: () => context.read<ProductPricingCubit>().load(),
-        ),
-      ),
+        builder: (context, _) =>
+            BlocBuilder<ProductPricingCubit, ProductPricingState>(
+              buildWhen: (previous, current) =>
+                  previous.variants != current.variants ||
+                  previous.loading != current.loading ||
+                  previous.failure != current.failure,
+              builder: (context, state) => ProductQuantitySalesUnitsTab(
+                controller: controller,
+                tableController: scope.salesUnitsTableController,
+                pendingDraftRows:
+                    scope.latestPreviewSlice<VariantsPreviewSlice>()?.values ??
+                    const [],
+                state: state,
+                canViewInventory: true,
+                colorNamesByKey: SalesUnitsVariantLabels.colors(scope),
+                sizeNamesById: SalesUnitsVariantLabels.sizes(scope),
+                pendingNewVariantCount:
+                    scope
+                        .latestPreviewSlice<VariantsPreviewSlice>()
+                        ?.values
+                        .where((row) => row['id'] == null)
+                        .length ??
+                    0,
+                onRetry: () => context.read<ProductPricingCubit>().load(),
+              ),
+            ),
       ),
     );
   }

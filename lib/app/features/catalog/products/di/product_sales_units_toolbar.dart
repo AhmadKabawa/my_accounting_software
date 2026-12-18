@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_scan_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/ensure_variants_section.dart';
@@ -34,6 +36,7 @@ class ProductSalesUnitsToolbar extends StatefulWidget {
 class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
   late final TextEditingController _search;
   VariantsSectionCubit? _variants;
+  bool _scanOpen = false;
 
   @override
   void initState() {
@@ -70,6 +73,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       return AnimatedBuilder(
         animation: Listenable.merge([
           controller,
+          widget.scope.salesUnitsScanBuilder,
           widget.scope.salesUnitsTableController!,
         ]),
         builder: (context, _) => _toolbar(context, controller, null),
@@ -80,6 +84,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       builder: (context, state) => AnimatedBuilder(
         animation: Listenable.merge([
           controller,
+          widget.scope.salesUnitsScanBuilder,
           widget.scope.salesUnitsTableController!,
         ]),
         builder: (context, _) => _toolbar(context, controller, state),
@@ -115,12 +120,16 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     final selectedCount = viewState.selectedRowKeys.length;
     final visibleKeys = widget.scope.salesUnitsTableController!
         .visibleRowKeysFor(viewState.activeTab);
-    final hiddenSelectedCount =
-        viewState.selectedRowKeys.difference(visibleKeys).length;
+    final hiddenSelectedCount = viewState.selectedRowKeys
+        .difference(visibleKeys)
+        .length;
     final sortOptions = ProductSalesUnitsToolbarSupport.sortOptions(
       viewState.activeTab,
       canViewCosts,
     );
+    final scanBuilder = viewState.activeTab == SalesUnitsTab.barcode
+        ? widget.scope.salesUnitsScanBuilder.value
+        : null;
     return FilterBar(
       searchController: _search,
       searchHintKey: SalesUnitsKeys.searchHint,
@@ -139,39 +148,51 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       ),
       maxSorts: sortOptions.length,
       onSortsChanged: controller.setSorts,
-      searchSuffix: canSelect
-          ? Row(
+      searchPanel: _scanOpen && scanBuilder != null
+          ? Builder(builder: scanBuilder)
+          : null,
+      searchSuffix: !canSelect && scanBuilder == null
+          ? null
+          : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Semantics(
-                  selected: viewState.selectionMode,
-                  child: AppIconButton(
-                    AppIcons.checklist,
-                    tooltipKey: viewState.selectionMode
-                        ? SalesUnitsKeys.finishSelection
-                        : SalesUnitsKeys.selectRows,
-                    variant: viewState.selectionMode
-                        ? AppButtonVariant.primary
-                        : AppButtonVariant.text,
-                    onPressed: controller.toggleSelectionMode,
+                if (scanBuilder != null)
+                  AppIconButton(
+                    _scanOpen ? AppIcons.close : AppIcons.scan,
+                    tooltipKey: BarcodeScanKeys.scanToggle,
+                    size: AppButtonSize.small,
+                    onPressed: () => setState(() => _scanOpen = !_scanOpen),
                   ),
-                ),
-                if (viewState.selectionMode && selectedCount > 0) ...[
-                  SizedBox(width: context.ui.spacing.xs),
-                  AppText.raw(
-                    CatalogUiKeys.selectedCountWithHidden.tr(
-                      context: context,
-                      namedArgs: {
-                        'count': selectedCount.toString(),
-                        'hidden': hiddenSelectedCount.toString(),
-                      },
+                if (canSelect) ...[
+                  Semantics(
+                    selected: viewState.selectionMode,
+                    child: AppIconButton(
+                      AppIcons.checklist,
+                      tooltipKey: viewState.selectionMode
+                          ? SalesUnitsKeys.finishSelection
+                          : SalesUnitsKeys.selectRows,
+                      variant: viewState.selectionMode
+                          ? AppButtonVariant.primary
+                          : AppButtonVariant.text,
+                      onPressed: controller.toggleSelectionMode,
                     ),
-                    type: AppTextType.labelSmall,
                   ),
+                  if (viewState.selectionMode && selectedCount > 0) ...[
+                    SizedBox(width: context.ui.spacing.xs),
+                    AppText.raw(
+                      CatalogUiKeys.selectedCountWithHidden.tr(
+                        context: context,
+                        namedArgs: {
+                          'count': selectedCount.toString(),
+                          'hidden': hiddenSelectedCount.toString(),
+                        },
+                      ),
+                      type: SalesUnitsTextStyles.secondary,
+                    ),
+                  ],
                 ],
               ],
-            )
-          : null,
+            ),
       filterControls: ProductSalesUnitsToolbarFilters.build(
         controller,
         variants,

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,12 +21,14 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
+
 class BarcodesBlock extends StatefulWidget {
   const BarcodesBlock({super.key, this.scope});
   final ProductDetailsScope? scope;
   @override
   State<BarcodesBlock> createState() => _BarcodesBlockState();
 }
+
 class _BarcodesBlockState extends State<BarcodesBlock> {
   ProductBarcodesSection? _section;
   BarcodeScanCubit? _scanCubit;
@@ -41,20 +44,42 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     final scope = widget.scope;
     final productId = scope?.productId;
     if (scope == null || productId == null) return;
-    _section = scope.ensure(
-          ProductSectionKey.barcodes,
-          () => ProductBarcodesSection(
-            productId: productId,
-            repository: sl<ProductBarcodesRepository>(),
-            previewHub: scope.previewHub,
-            scope: scope,
-          ),
-        )
-        as ProductBarcodesSection;
+    _section =
+        scope.ensure(
+              ProductSectionKey.barcodes,
+              () => ProductBarcodesSection(
+                productId: productId,
+                repository: sl<ProductBarcodesRepository>(),
+                previewHub: scope.previewHub,
+                scope: scope,
+              ),
+            )
+            as ProductBarcodesSection;
     _scanCubit = sl<BarcodeScanCubit>(
       param1: _section!,
       param2: scope.canManage && !scope.readOnly,
     );
+    final scanCubit = _scanCubit;
+    final controller = scope.salesUnitsViewController;
+    if (scanCubit != null && controller != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        scope.salesUnitsScanBuilder.value = (_) => !mounted
+            ? const SizedBox.shrink()
+            : BarcodeScanBar(
+                cubit: scanCubit,
+                scanService: sl(),
+                readOnly: scope.readOnly || !scope.canManage,
+                productId: productId,
+                searchOnly: true,
+                onFoundHere: (_) {},
+                onFoundVariant: (outcome) => controller.showScannedBarcode(
+                  outcome.barcode,
+                  SavedSalesUnitsRowKey(outcome.variantId).value,
+                ),
+              );
+      });
+    }
     _draftActions = BarcodeDraftActions(_section!);
     _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
@@ -71,10 +96,12 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       _refreshUnsavedVariantChanges();
     });
   }
+
   void _onBarcodeSectionChanged() {
     _scanCubit?.refreshInitialVariant();
     widget.scope?.events?.publish(const BarcodesChanged());
   }
+
   bool _variantsAreDirty(ProductDetailsScope scope) =>
       scope.registry.dirtyKeys.contains(ProductSectionKey.variants);
 
@@ -86,6 +113,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       setState(() => _hasUnsavedVariantChanges = dirty);
     }
   }
+
   BarcodeDraftActions get _actions => _draftActions!;
 
   Future<void> _generateInternalForEmptyVariants() async {
@@ -123,8 +151,10 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     return AnimatedBuilder(
       animation: section,
       builder: (context, _) {
-        if (section.loading) return const AppSkeleton.tableRow(columns: 2);
-        if (section.failed) {
+        final hasSharedTable = widget.scope?.salesUnitsTableController != null;
+        if (!hasSharedTable && section.loading)
+          return const AppSkeleton.tableRow(columns: 2);
+        if (!hasSharedTable && section.failed) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -143,7 +173,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             ],
           );
         }
-        if (section.variants.isEmpty) {
+        if (!hasSharedTable && section.variants.isEmpty) {
           return const AppText(ProductBarcodesKeys.noVariants);
         }
         final scope = widget.scope!;
@@ -152,55 +182,69 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         Widget buildContent() => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+            BlocBuilder<
+              ProductDraftCoordinatorCubit,
+              ProductDraftCoordinatorState
+            >(
               builder: (context, saveState) => BarcodesBlockContent(
-            section: section,
-            scope: scope,
-            salesUnitsQuery: scope.salesUnitsViewController?.state.query ??
-                const SalesUnitsQuery(),
-            salesUnitsController: scope.salesUnitsViewController,
-            productName: productName,
-            scanBarBuilder: (onFoundHere) => BarcodeScanBar(
-              cubit: _scanCubit!,
-              scanService: sl(),
-              readOnly: scope.readOnly || !scope.canManage,
-              productId: section.productId,
-              onFoundHere: onFoundHere,
-            ),
-            readOnly: scope.readOnly || !scope.canManage,
-            hasUnsavedVariants: _hasUnsavedVariantChanges ||
-                _variantsAreDirty(scope),
-            errorsByVariant: Map.unmodifiable(_actions.errorsByVariant),
-            isSaving: saveState.status == SaveStatus.saving,
-            onSave: scope.onSave,
-            bulkRequestedCount: _bulkRequestedCount,
-            barcodeTypes: productBarcodeTypeOptions,
-            controllerFor: _actions.controllerFor,
-            barcodeTypeFor: _actions.barcodeTypeFor,
-            isManualType: (id) => _actions.manualBarcodeTypes.containsKey(id),
-            onBarcodeTypeChanged: (id) => (type) => setState(() {
-              _actions.manualBarcodeTypes[id] = type;
-              final value = _actions.controllerFor(id).text.trim();
-              final valid = value.isEmpty ||
-                  BarcodeFormat.hasValidCheckDigit(value, barcodeType: type);
-              _actions.setVariantError(
-                id,
-                valid ? null : ProductBarcodesKeys.invalidCheckDigit,
-              );
-            }),
-            onBarcodeChanged: (id) => (value) => setState(
-              () => _actions.onFactoryBarcodeChanged(id, value),
-            ),
-            onAddFactory: (id) async {
-              final added = await _actions.addFactoryBarcode(id);
-              if (mounted) setState(() {});
-              return added;
-            },
-            onGenerateInternal: (id) => () => setState(() => _actions.generateInternalBarcode(id)),
-            onGenerateInternalForEmpty: _generateInternalForEmptyVariants,
-            advancedVariantId: _advancedVariantId,
-            onAdvancedVariantChanged: (id) =>
-                setState(() => _advancedVariantId = id),
+                section: section,
+                scope: scope,
+                salesUnitsQuery:
+                    scope.salesUnitsViewController?.state.query ??
+                    const SalesUnitsQuery(),
+                salesUnitsController: scope.salesUnitsViewController,
+                productName: productName,
+                scanBarBuilder: scope.salesUnitsViewController == null
+                    ? (onFoundHere) => BarcodeScanBar(
+                        cubit: _scanCubit!,
+                        scanService: sl(),
+                        readOnly: scope.readOnly || !scope.canManage,
+                        productId: section.productId,
+                        onFoundHere: onFoundHere,
+                      )
+                    : null,
+                readOnly: scope.readOnly || !scope.canManage,
+                hasUnsavedVariants:
+                    _hasUnsavedVariantChanges || _variantsAreDirty(scope),
+                errorsByVariant: Map.unmodifiable(_actions.errorsByVariant),
+                isSaving: saveState.status == SaveStatus.saving,
+                onSave: scope.onSave,
+                bulkRequestedCount: _bulkRequestedCount,
+                barcodeTypes: productBarcodeTypeOptions,
+                controllerFor: _actions.controllerFor,
+                barcodeTypeFor: _actions.barcodeTypeFor,
+                isManualType: (id) =>
+                    _actions.manualBarcodeTypes.containsKey(id),
+                onBarcodeTypeChanged: (id) =>
+                    (type) => setState(() {
+                      _actions.manualBarcodeTypes[id] = type;
+                      final value = _actions.controllerFor(id).text.trim();
+                      final valid =
+                          value.isEmpty ||
+                          BarcodeFormat.hasValidCheckDigit(
+                            value,
+                            barcodeType: type,
+                          );
+                      _actions.setVariantError(
+                        id,
+                        valid ? null : ProductBarcodesKeys.invalidCheckDigit,
+                      );
+                    }),
+                onBarcodeChanged: (id) =>
+                    (value) => setState(
+                      () => _actions.onFactoryBarcodeChanged(id, value),
+                    ),
+                onAddFactory: (id) async {
+                  final added = await _actions.addFactoryBarcode(id);
+                  if (mounted) setState(() {});
+                  return added;
+                },
+                onGenerateInternal: (id) =>
+                    () => setState(() => _actions.generateInternalBarcode(id)),
+                onGenerateInternalForEmpty: _generateInternalForEmptyVariants,
+                advancedVariantId: _advancedVariantId,
+                onAdvancedVariantChanged: (id) =>
+                    setState(() => _advancedVariantId = id),
               ),
             ),
           ],
@@ -209,12 +253,13 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         return viewController == null
             ? buildContent()
             : AnimatedBuilder(
-                animation: viewController,
+                animation: viewController.queryListenable,
                 builder: (context, _) => buildContent(),
               );
       },
     );
   }
+
   @override
   void dispose() {
     _scanCubit?.close();

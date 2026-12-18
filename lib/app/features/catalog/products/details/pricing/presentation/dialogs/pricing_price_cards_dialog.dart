@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -23,6 +24,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 part 'pricing_price_cards_dialog_state.dart';
 part 'pricing_price_cards_dialog_view.dart';
+part 'pricing_price_cards_dialog_preview.part.dart';
 
 class PriceCardsRequest {
   const PriceCardsRequest({required this.batch});
@@ -68,13 +70,17 @@ class PricingPriceCardsDialog extends StatefulWidget {
   final String selectionLabel, colorLabel, sizeLabel, manualLabel, scanLabel;
   final String sizeLabelText, layoutLabel;
   final String thermalLabel, a4Label, previewLabel;
-  final String excludedLabel, missingBarcodeLabel, priceMissingLabel, rateMissingLabel;
+  final String excludedLabel,
+      missingBarcodeLabel,
+      priceMissingLabel,
+      rateMissingLabel;
   final String invalidCopiesLabel, noEligibleVariantsLabel;
   final String fixedNonBaseLabel, originalPriceLabel;
   final Future<void> Function(PriceCardsRequest request)? onSubmitRequest;
 
   @override
-  State<PricingPriceCardsDialog> createState() => _PricingPriceCardsDialogState();
+  State<PricingPriceCardsDialog> createState() =>
+      _PricingPriceCardsDialogState();
 }
 
 class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
@@ -118,7 +124,9 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
     if (productId == null) {
       setState(() {
         _barcodeLoading = false;
-        _barcodeError = ProductPricingKeys.priceCardsBarcodeLoadFailed.tr(context: context);
+        _barcodeError = ProductPricingKeys.priceCardsBarcodeLoadFailed.tr(
+          context: context,
+        );
       });
       return;
     }
@@ -131,7 +139,9 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
     result.fold(
       (_) => setState(() {
         _barcodeLoading = false;
-        _barcodeError = ProductPricingKeys.priceCardsBarcodeLoadFailed.tr(context: context);
+        _barcodeError = ProductPricingKeys.priceCardsBarcodeLoadFailed.tr(
+          context: context,
+        );
       }),
       (entries) => setState(() {
         _barcodeEntries = entries.where((entry) => entry.isActive).toList();
@@ -147,9 +157,13 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
         .where((entry) => entry.barcode.trim().toLowerCase() == value)
         .map((entry) => entry.variantId)
         .toSet();
-    final match = widget.state.variants.where((row) =>
-      row.sku.toLowerCase() == value || barcodeMatch.contains(row.variantId),
-    ).toList();
+    final match = widget.state.variants
+        .where(
+          (row) =>
+              row.sku.toLowerCase() == value ||
+              barcodeMatch.contains(row.variantId),
+        )
+        .toList();
     if (match.isEmpty) {
       MessageViewWidgets.showMessage(
         context,
@@ -171,9 +185,16 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
       setState(() => _error = widget.invalidCopiesLabel);
       return;
     }
-    if (_productName.isEmpty || _barcodeLoading || _barcodeError != null ||
-        widget.cubit.state.productNameLoading || widget.cubit.state.productNameFailure != null) {
-      setState(() => _error = ProductPricingKeys.priceCardsDataRequired.tr(context: context));
+    if (_productName.isEmpty ||
+        _barcodeLoading ||
+        _barcodeError != null ||
+        widget.cubit.state.productNameLoading ||
+        widget.cubit.state.productNameFailure != null) {
+      setState(
+        () => _error = ProductPricingKeys.priceCardsDataRequired.tr(
+          context: context,
+        ),
+      );
       return;
     }
     final cards = _cards;
@@ -182,7 +203,12 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
       return;
     }
     final request = PriceCardsRequest(
-      batch: PriceCardBatch(cards: cards, copies: copies, size: _cardSize, layout: _layout)..validate(),
+      batch: PriceCardBatch(
+        cards: cards,
+        copies: copies,
+        size: _cardSize,
+        layout: _layout,
+      )..validate(),
     );
     final submit = widget.onSubmitRequest;
     if (submit != null) {

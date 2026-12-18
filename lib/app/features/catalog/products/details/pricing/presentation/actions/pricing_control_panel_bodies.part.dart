@@ -1,7 +1,11 @@
 part of 'pricing_control_panel_action.dart';
 
 class _PriceBody extends StatefulWidget {
-  const _PriceBody({required this.count, required this.onApply, this.initialAmount = ''});
+  const _PriceBody({
+    required this.count,
+    required this.onApply,
+    this.initialAmount = '',
+  });
   final int count;
   final String initialAmount;
   final Future<void> Function(String amount)? onApply;
@@ -13,7 +17,8 @@ class _PriceBody extends StatefulWidget {
 class _PriceBodyState extends State<_PriceBody> {
   late final _amount = TextEditingController(text: widget.initialAmount);
   bool _busy = false;
-  bool get _valid => (double.tryParse(_amount.text.trim()) ?? 0) > 0;
+  bool get _valid =>
+      (Decimal.tryParse(_amount.text.trim()) ?? Decimal.zero) > Decimal.zero;
 
   void _apply() async {
     final apply = widget.onApply;
@@ -24,11 +29,17 @@ class _PriceBodyState extends State<_PriceBody> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => SalesUnitsPanelForm(
+    footer: AppButton(
+      SalesUnitsKeys.panelRun,
+      size: AppButtonSize.small,
+      isLoading: _busy,
+      onPressed: widget.onApply != null && _valid ? _apply : null,
+    ),
     children: [
       AppText.raw('${widget.count}'),
       AppTextField(
+        density: AppDensity.compact,
         controller: _amount,
         labelKey: SalesUnitsKeys.panelAmount,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -36,16 +47,22 @@ class _PriceBodyState extends State<_PriceBody> {
         onSubmitted: _apply,
       ),
       const AppText(SalesUnitsKeys.draftSaveNotice),
-      AppButton(SalesUnitsKeys.panelRun, isLoading: _busy, onPressed: widget.onApply != null && _valid ? _apply : null),
     ],
   );
 
   @override
-  void dispose() { _amount.dispose(); super.dispose(); }
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
 }
 
 class _PercentageBody extends StatefulWidget {
-  const _PercentageBody({required this.count, required this.listName, required this.onApply});
+  const _PercentageBody({
+    required this.count,
+    required this.listName,
+    required this.onApply,
+  });
   final int count;
   final String listName;
   final Future<void> Function(String value)? onApply;
@@ -58,8 +75,10 @@ class _PercentageBodyState extends State<_PercentageBody> {
   final _value = TextEditingController();
   bool _busy = false;
   bool get _valid {
-    final value = double.tryParse(_value.text.trim());
-    return value != null && value > -100 && value <= 1000;
+    final value = Decimal.tryParse(_value.text.trim());
+    return value != null &&
+        value > Decimal.fromInt(-100) &&
+        value <= Decimal.fromInt(1000);
   }
 
   Future<void> _apply() async {
@@ -70,30 +89,52 @@ class _PercentageBodyState extends State<_PercentageBody> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => SalesUnitsPanelForm(
+    footer: AppButton(
+      SalesUnitsKeys.panelRun,
+      size: AppButtonSize.small,
+      isLoading: _busy,
+      onPressed: _valid && widget.onApply != null ? _apply : null,
+    ),
     children: [
-      AppText.raw(ProductPricingKeys.bulkPercentageImpact.tr(
-        context: context,
-        namedArgs: {'count': widget.count.toString(), 'percentage': _value.text.isEmpty ? '0' : _value.text, 'list': widget.listName},
-      )),
+      AppText.raw(
+        ProductPricingKeys.bulkPercentageImpact.tr(
+          context: context,
+          namedArgs: {
+            'count': widget.count.toString(),
+            'percentage': _value.text.isEmpty ? '0' : _value.text,
+            'list': widget.listName,
+          },
+        ),
+      ),
       AppTextField(
+        density: AppDensity.compact,
         controller: _value,
         labelKey: ProductPricingKeys.percentagePrompt,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+        keyboardType: const TextInputType.numberWithOptions(
+          decimal: true,
+          signed: true,
+        ),
         onChanged: (_) => setState(() {}),
       ),
       const AppText(SalesUnitsKeys.draftSaveNotice),
-      AppButton(SalesUnitsKeys.panelRun, isLoading: _busy, onPressed: _valid && widget.onApply != null ? _apply : null),
     ],
   );
 
   @override
-  void dispose() { _value.dispose(); super.dispose(); }
+  void dispose() {
+    _value.dispose();
+    super.dispose();
+  }
 }
 
 class _CopyFromListBody extends StatefulWidget {
-  const _CopyFromListBody({required this.lists, required this.targetListId, required this.count, required this.onApply});
+  const _CopyFromListBody({
+    required this.lists,
+    required this.targetListId,
+    required this.count,
+    required this.onApply,
+  });
   final List<ProductPricingPriceList> lists;
   final int targetListId;
   final int count;
@@ -109,36 +150,64 @@ class _CopyFromListBodyState extends State<_CopyFromListBody> {
 
   @override
   Widget build(BuildContext context) {
-    final sources = widget.lists.where((item) => item.id != widget.targetListId).toList();
-    final sourceName = sources.where((item) => item.id == _sourceId).firstOrNull?.name ?? '';
-    final targetName = widget.lists.where((item) => item.id == widget.targetListId).firstOrNull?.name ?? '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final sources = widget.lists
+        .where((item) => item.id != widget.targetListId)
+        .toList();
+    final sourceName =
+        sources.where((item) => item.id == _sourceId).firstOrNull?.name ?? '';
+    final targetName =
+        widget.lists
+            .where((item) => item.id == widget.targetListId)
+            .firstOrNull
+            ?.name ??
+        '';
+    return SalesUnitsPanelForm(
+      footer: AppButton(
+        SalesUnitsKeys.panelRun,
+        size: AppButtonSize.small,
+        isLoading: _busy,
+        onPressed: _sourceId == null || widget.onApply == null
+            ? null
+            : () async {
+                setState(() => _busy = true);
+                await widget.onApply!(_sourceId!);
+                if (mounted) setState(() => _busy = false);
+              },
+      ),
       children: [
         AppChipSelect<int>(
+          small: true,
           searchable: true,
           multiple: false,
-          options: [for (final item in sources) AppChipOption(value: item.id, label: item.name)],
+          options: [
+            for (final item in sources)
+              AppChipOption(value: item.id, label: item.name),
+          ],
           selected: _sourceId == null ? const {} : {_sourceId!},
           onChanged: (values) => setState(() => _sourceId = values.firstOrNull),
         ),
-        AppText.raw(SalesUnitsPanelKeys.copyPriceImpact.tr(
-          context: context,
-          namedArgs: {'count': widget.count.toString(), 'source': sourceName, 'target': targetName},
-        )),
+        AppText.raw(
+          SalesUnitsPanelKeys.copyPriceImpact.tr(
+            context: context,
+            namedArgs: {
+              'count': widget.count.toString(),
+              'source': sourceName,
+              'target': targetName,
+            },
+          ),
+        ),
         const AppText(SalesUnitsKeys.draftSaveNotice),
-        AppButton(SalesUnitsKeys.panelRun, isLoading: _busy, onPressed: _sourceId == null || widget.onApply == null ? null : () async {
-          setState(() => _busy = true);
-          await widget.onApply!(_sourceId!);
-          if (mounted) setState(() => _busy = false);
-        }),
       ],
     );
   }
 }
 
 class _ClearAutomaticBody extends StatefulWidget {
-  const _ClearAutomaticBody({required this.count, required this.listName, required this.onApply});
+  const _ClearAutomaticBody({
+    required this.count,
+    required this.listName,
+    required this.onApply,
+  });
   final int count;
   final String listName;
   final Future<void> Function()? onApply;
@@ -152,106 +221,49 @@ class _ClearAutomaticBodyState extends State<_ClearAutomaticBody> {
   bool _busy = false;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => SalesUnitsPanelForm(
+    footer: Wrap(
+      spacing: context.ui.spacing.sm,
+      children: [
+        if (_reviewing)
+          AppButton(
+            SalesUnitsPanelKeys.back,
+            size: AppButtonSize.small,
+            onPressed: _busy ? null : () => setState(() => _reviewing = false),
+          ),
+        AppButton(
+          SalesUnitsKeys.panelRun,
+          size: AppButtonSize.small,
+          isLoading: _busy,
+          onPressed: widget.onApply == null
+              ? null
+              : () async {
+                  if (!_reviewing) {
+                    setState(() => _reviewing = true);
+                    return;
+                  }
+                  setState(() => _busy = true);
+                  await widget.onApply!();
+                  if (mounted)
+                    setState(() {
+                      _busy = false;
+                      _reviewing = false;
+                    });
+                },
+        ),
+      ],
+    ),
     children: [
-      AppText.raw(ProductPricingKeys.clearAutomaticImpact.tr(
-        context: context,
-        namedArgs: {'count': widget.count.toString(), 'list': widget.listName},
-      )),
+      AppText.raw(
+        ProductPricingKeys.clearAutomaticImpact.tr(
+          context: context,
+          namedArgs: {
+            'count': widget.count.toString(),
+            'list': widget.listName,
+          },
+        ),
+      ),
       const AppText(SalesUnitsKeys.immediateSaveNotice),
-      if (_reviewing) ...[
-        AppButton(SalesUnitsPanelKeys.back, onPressed: () => setState(() => _reviewing = false)),
-        AppButton(SalesUnitsKeys.panelRun, isLoading: _busy, onPressed: widget.onApply == null ? null : () async {
-          setState(() => _busy = true);
-          await widget.onApply!();
-          if (mounted) setState(() { _busy = false; _reviewing = false; });
-        }),
-      ] else
-        AppButton(SalesUnitsKeys.panelRun, onPressed: widget.onApply == null ? null : () => setState(() => _reviewing = true)),
     ],
   );
 }
-
-class _MarketCostBody extends StatefulWidget {
-  const _MarketCostBody({required this.count, required this.currencyId, required this.onApply});
-  final int count;
-  final int? currencyId;
-  final Future<void> Function(String amount, String reason)? onApply;
-
-  @override
-  State<_MarketCostBody> createState() => _MarketCostBodyState();
-}
-
-class _MarketCostBodyState extends State<_MarketCostBody> {
-  final _amount = TextEditingController();
-  final _reason = TextEditingController();
-  bool _busy = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final valid = (double.tryParse(_amount.text.trim()) ?? 0) > 0 && _reason.text.trim().isNotEmpty;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(ProductPricingKeys.marketCostDescription),
-        AppText.raw(ProductPricingKeys.marketCostPreview.tr(
-          context: context,
-          namedArgs: {'count': widget.count.toString()},
-        )),
-        AppTextField(controller: _amount, labelKey: ProductPricingKeys.marketCostAmount, onChanged: (_) => setState(() {})),
-        AppTextField(controller: _reason, labelKey: ProductPricingKeys.marketCostReason, onChanged: (_) => setState(() {})),
-        const AppText(SalesUnitsKeys.immediateSaveNotice),
-        AppButton(SalesUnitsKeys.panelRun, isLoading: _busy, onPressed: valid && widget.currencyId != null && widget.onApply != null ? () async {
-          setState(() => _busy = true);
-          await widget.onApply!(_amount.text.trim(), _reason.text.trim());
-          if (mounted) setState(() => _busy = false);
-        } : null),
-      ],
-    );
-  }
-
-  @override
-  void dispose() { _amount.dispose(); _reason.dispose(); super.dispose(); }
-}
-
-class _MarketCostHistoryBody extends StatefulWidget {
-  const _MarketCostHistoryBody({required this.cubit, required this.variantIds});
-  final ProductPricingCubit cubit;
-  final List<int> variantIds;
-
-  @override
-  State<_MarketCostHistoryBody> createState() => _MarketCostHistoryBodyState();
-}
-
-class _MarketCostHistoryBodyState extends State<_MarketCostHistoryBody> {
-  bool _loading = false;
-
-  Future<void> _load() async {
-    if (widget.variantIds.length != 1 || _loading) return;
-    setState(() => _loading = true);
-    await widget.cubit.loadVariantMarketCostHistory(widget.variantIds.single);
-    if (mounted) setState(() => _loading = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final history = widget.cubit.state.marketCostHistory;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(ProductPricingKeys.marketCostHistory),
-        if (history.isEmpty) const AppText(ProductPricingKeys.marketCostNoHistory),
-        for (final item in history)
-          AppText.raw('${item.baseCost ?? item.inputAmount ?? ''} · ${item.createdAt ?? ''} · ${item.reason ?? ''}'),
-        AppButton(
-          ProductPricingKeys.marketCostHistory,
-          isLoading: _loading,
-          onPressed: widget.variantIds.length == 1 ? _load : null,
-        ),
-      ],
-    );
-  }
-}
-
-

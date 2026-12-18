@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
@@ -51,10 +54,7 @@ ScanEvent _event(String value) => ScanEvent(
   at: DateTime.utc(2026),
 );
 
-Future<void> _pumpBar(
-  WidgetTester tester,
-  BarcodeScanCubit cubit,
-) async {
+Future<void> _pumpBar(WidgetTester tester, BarcodeScanCubit cubit) async {
   await tester.pumpWidget(
     buildTestApp(
       home: Scaffold(
@@ -75,12 +75,74 @@ Future<void> _pumpBar(
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
+  testWidgets(
+    'a scan in the search bar sets the query and highlights its variant',
+    (tester) async {
+      final repository = _Repository();
+      final section =
+          ProductBarcodesSection(productId: 7, repository: repository)
+            ..variants = const [ProductBarcodeVariant(id: 1, sku: 'SKU-LOCAL')]
+            ..entries = const [
+              ProductBarcodeEntry(
+                id: 3,
+                variantId: 1,
+                barcode: 'CODE128-A',
+                barcodeType: 'CODE128',
+                source: 'factory',
+                isPrimary: true,
+                isActive: true,
+              ),
+            ];
+      final view = SalesUnitsViewController()..setColorFilter('id:9');
+      final cubit = BarcodeScanCubit(
+        section: section,
+        repository: repository,
+        canManage: true,
+      );
+      final search = TextEditingController();
+      addTearDown(search.dispose);
+      addTearDown(view.dispose);
+      addTearDown(cubit.close);
+      addTearDown(section.dispose);
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: FilterBar(
+              searchHintKey: CatalogUiKeys.search,
+              searchController: search,
+              onSearchChanged: view.setSearch,
+              activeFilters: const [],
+              onClearAll: view.clearFilters,
+              searchPanel: BarcodeScanBar(
+                cubit: cubit,
+                scanService: FakeScanService(),
+                readOnly: true,
+                productId: 7,
+                searchOnly: true,
+                onFoundHere: (barcode) => search.text = barcode,
+                onFoundVariant: (outcome) => view.showScannedBarcode(
+                  outcome.barcode,
+                  'id:${outcome.variantId}',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await cubit.submit(_event('CODE128-A'));
+      await tester.pumpAndSettle();
+      expect(search.text, 'CODE128-A');
+      expect(view.state.query.search, 'CODE128-A');
+      expect(view.state.query.colorKey, isNull);
+      expect(view.scannedRow, 'id:1');
+      expect(find.byType(AppChipSelect<BarcodeScanMode>), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('shows the local variant SKU in the scan result', (tester) async {
     final repository = _Repository();
-    final section = ProductBarcodesSection(
-      productId: 7,
-      repository: repository,
-    )
+    final section = ProductBarcodesSection(productId: 7, repository: repository)
       ..variants = const [ProductBarcodeVariant(id: 1, sku: 'SKU-LOCAL')]
       ..entries = const [
         ProductBarcodeEntry(
@@ -162,9 +224,11 @@ void main() {
     await tester.pump();
 
     expect(
-      tester.widget<AppChipSelect<BarcodeScanMode>>(
-        find.byType(AppChipSelect<BarcodeScanMode>),
-      ).enabled,
+      tester
+          .widget<AppChipSelect<BarcodeScanMode>>(
+            find.byType(AppChipSelect<BarcodeScanMode>),
+          )
+          .enabled,
       isFalse,
     );
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);

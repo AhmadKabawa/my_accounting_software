@@ -47,24 +47,43 @@ final class PricingPriceCardsPrintAction {
         scope: scope,
         scanService: sl<ScanService>(),
         titleKey: ProductPricingKeys.priceCardsTitle,
-        selectionLabel: ProductPricingKeys.priceCardsSelection.tr(context: context),
+        selectionLabel: ProductPricingKeys.priceCardsSelection.tr(
+          context: context,
+        ),
         colorLabel: ProductPricingKeys.priceCardsColor.tr(context: context),
         sizeLabel: ProductPricingKeys.priceCardsSize.tr(context: context),
         manualLabel: ProductPricingKeys.priceCardsManual.tr(context: context),
         scanLabel: ProductPricingKeys.priceCardsScan.tr(context: context),
-        sizeLabelText: ProductPricingKeys.priceCardsCardSize.tr(context: context),
+        sizeLabelText: ProductPricingKeys.priceCardsCardSize.tr(
+          context: context,
+        ),
         layoutLabel: ProductPricingKeys.priceCardsLayout.tr(context: context),
         thermalLabel: ProductPricingKeys.priceCardsThermal.tr(context: context),
         a4Label: ProductPricingKeys.priceCardsA4.tr(context: context),
         previewLabel: ProductPricingKeys.priceCardsPreview.tr(context: context),
-        invalidCopiesLabel: ProductPricingKeys.priceCardsInvalidCopies.tr(context: context),
-        noEligibleVariantsLabel: ProductPricingKeys.priceCardsNoEligibleVariants.tr(context: context),
-        fixedNonBaseLabel: ProductPricingKeys.fixedNonBaseBadge.tr(context: context),
-        originalPriceLabel: ProductPricingKeys.originalPriceLabel.tr(context: context),
-        excludedLabel: ProductPricingKeys.priceCardsExcluded.tr(context: context),
-        missingBarcodeLabel: ProductPricingKeys.priceCardsMissingBarcode.tr(context: context),
-        priceMissingLabel: ProductPricingKeys.priceCardsMissingPrice.tr(context: context),
-        rateMissingLabel: ProductPricingKeys.priceCardsMissingRate.tr(context: context),
+        invalidCopiesLabel: ProductPricingKeys.priceCardsInvalidCopies.tr(
+          context: context,
+        ),
+        noEligibleVariantsLabel: ProductPricingKeys.priceCardsNoEligibleVariants
+            .tr(context: context),
+        fixedNonBaseLabel: ProductPricingKeys.fixedNonBaseBadge.tr(
+          context: context,
+        ),
+        originalPriceLabel: ProductPricingKeys.originalPriceLabel.tr(
+          context: context,
+        ),
+        excludedLabel: ProductPricingKeys.priceCardsExcluded.tr(
+          context: context,
+        ),
+        missingBarcodeLabel: ProductPricingKeys.priceCardsMissingBarcode.tr(
+          context: context,
+        ),
+        priceMissingLabel: ProductPricingKeys.priceCardsMissingPrice.tr(
+          context: context,
+        ),
+        rateMissingLabel: ProductPricingKeys.priceCardsMissingRate.tr(
+          context: context,
+        ),
       ),
     );
     if (request == null || !context.mounted) return;
@@ -75,19 +94,21 @@ final class PricingPriceCardsPrintAction {
     BuildContext context, {
     required ProductDetailsScope scope,
     required ProductPricingState state,
+    required ProductPricingCubit cubit,
   }) {
     if (!isSupported) {
       return const AppText(ProductPricingKeys.priceCardsUnsupported);
     }
-    final pricingCubit = context.read<ProductPricingCubit>();
     return PricingPriceCardsDialog(
       state: state,
-      cubit: pricingCubit,
+      cubit: cubit,
       barcodeRepository: sl<ProductDetailsBarcodeSource>(),
       scope: scope,
       scanService: sl<ScanService>(),
       titleKey: ProductPricingKeys.priceCardsTitle,
-      selectionLabel: ProductPricingKeys.priceCardsSelection.tr(context: context),
+      selectionLabel: ProductPricingKeys.priceCardsSelection.tr(
+        context: context,
+      ),
       colorLabel: ProductPricingKeys.priceCardsColor.tr(context: context),
       sizeLabel: ProductPricingKeys.priceCardsSize.tr(context: context),
       manualLabel: ProductPricingKeys.priceCardsManual.tr(context: context),
@@ -97,32 +118,48 @@ final class PricingPriceCardsPrintAction {
       thermalLabel: ProductPricingKeys.priceCardsThermal.tr(context: context),
       a4Label: ProductPricingKeys.priceCardsA4.tr(context: context),
       previewLabel: ProductPricingKeys.priceCardsPreview.tr(context: context),
-      invalidCopiesLabel: ProductPricingKeys.priceCardsInvalidCopies.tr(context: context),
-      noEligibleVariantsLabel: ProductPricingKeys.priceCardsNoEligibleVariants.tr(context: context),
-      fixedNonBaseLabel: ProductPricingKeys.fixedNonBaseBadge.tr(context: context),
-      originalPriceLabel: ProductPricingKeys.originalPriceLabel.tr(context: context),
+      invalidCopiesLabel: ProductPricingKeys.priceCardsInvalidCopies.tr(
+        context: context,
+      ),
+      noEligibleVariantsLabel: ProductPricingKeys.priceCardsNoEligibleVariants
+          .tr(context: context),
+      fixedNonBaseLabel: ProductPricingKeys.fixedNonBaseBadge.tr(
+        context: context,
+      ),
+      originalPriceLabel: ProductPricingKeys.originalPriceLabel.tr(
+        context: context,
+      ),
       excludedLabel: ProductPricingKeys.priceCardsExcluded.tr(context: context),
-      missingBarcodeLabel: ProductPricingKeys.priceCardsMissingBarcode.tr(context: context),
-      priceMissingLabel: ProductPricingKeys.priceCardsMissingPrice.tr(context: context),
-      rateMissingLabel: ProductPricingKeys.priceCardsMissingRate.tr(context: context),
+      missingBarcodeLabel: ProductPricingKeys.priceCardsMissingBarcode.tr(
+        context: context,
+      ),
+      priceMissingLabel: ProductPricingKeys.priceCardsMissingPrice.tr(
+        context: context,
+      ),
+      rateMissingLabel: ProductPricingKeys.priceCardsMissingRate.tr(
+        context: context,
+      ),
       onSubmitRequest: (request) => _dispatch(context, request),
     );
   }
 
-  static Future<void> _dispatch(BuildContext context, PriceCardsRequest request) async {
+  static Future<void> _dispatch(
+    BuildContext context,
+    PriceCardsRequest request,
+  ) async {
     final batch = request.batch;
     final media = switch (batch.layout) {
       PriceCardLayout.a4Grid => MediaPresets.a4Sheet,
       PriceCardLayout.thermalPage => MediaSpec(
-          kind: MediaKind.gap,
-          widthMm: batch.size == PriceCardSize.mm50x30 ? 50 : 70,
-          heightMm: batch.size == PriceCardSize.mm50x30 ? 30 : 50,
-        ),
+        kind: MediaKind.gap,
+        widthMm: batch.size == PriceCardSize.mm50x30 ? 50 : 70,
+        heightMm: batch.size == PriceCardSize.mm50x30 ? 30 : 50,
+      ),
       PriceCardLayout.roll => MediaSpec(
-          kind: MediaKind.continuous,
-          widthMm: batch.size == PriceCardSize.mm50x30 ? 50 : 70,
-          heightMm: batch.size == PriceCardSize.mm50x30 ? 30 : 50,
-        ),
+        kind: MediaKind.continuous,
+        widthMm: batch.size == PriceCardSize.mm50x30 ? 50 : 70,
+        heightMm: batch.size == PriceCardSize.mm50x30 ? 30 : 50,
+      ),
     };
     final profile = batch.layout == PriceCardLayout.roll
         ? sl<PrinterProfileResolver>().resolve(media)
@@ -131,10 +168,7 @@ final class PricingPriceCardsPrintAction {
         .map(PricingPriceCardLabelSpec.from)
         .toList(growable: false);
     final result = await sl<PrintLabelsUseCase>()(
-      batch: LabelBatch(
-        labels: labels,
-        copies: batch.copies,
-      ),
+      batch: LabelBatch(labels: labels, copies: batch.copies),
       profile: profile,
     );
     if (!context.mounted) return;

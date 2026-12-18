@@ -5,8 +5,10 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     BuildContext context,
     VariantsSectionState state,
     List<VariantDraft> rows,
-    bool canManage,
-  ) {
+    bool canManage, {
+    bool loading = false,
+    Widget? error,
+  }) {
     final controller = widget.scope.salesUnitsViewController;
     final selectionEnabled =
         canManage && (controller?.state.selectionMode ?? false);
@@ -15,7 +17,8 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     final tableRows = [
       for (final row in rows)
         SalesUnitsTableRow<Object>(
-          key: SalesUnitsRowKey.tryParse(row.key) ??
+          key:
+              SalesUnitsRowKey.tryParse(row.key) ??
               DraftSalesUnitsRowKey(row.key),
           data: row,
           isActive: row.isActive,
@@ -45,13 +48,12 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
             rows: tableRows,
             rowKeyFor: (row) => row.key,
             controller: tableController,
-            viewMode: AppViewMode.table,
-            selectionEnabled: selectionEnabled,
-            onRowTap: (row) => _openRowEditorTracked(
-              context,
-              row.key.value,
-              canManage,
-            ),
+            loading: loading,
+            errorState: error,
+
+            selectionEnabled: canManage,
+            onRowTap: (row) =>
+                _openRowEditorTracked(context, row.key.value, canManage),
           )
         else
           AppDataView<VariantDraft>(

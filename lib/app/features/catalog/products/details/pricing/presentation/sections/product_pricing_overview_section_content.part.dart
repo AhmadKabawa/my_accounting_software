@@ -7,19 +7,25 @@ extension _OverviewContentPart on _OverviewState {
     final rows = widget.showLocalFilters
         ? state.variants.where(_matches).toList()
         : query == null
-            ? state.variants
-            : SalesUnitsPriceFilters.applyRows(
-                state.variants,
-                query: query,
-                canViewCosts: widget.canViewCosts,
-                colorNamesByKey: widget.colorNamesByKey,
-                sizeNamesById: widget.sizeNamesById,
-              );
-    final visibleRows = query?.variantRecord == SalesUnitsVariantRecordFilter.draft
+        ? state.variants
+        : SalesUnitsPriceFilters.applyRows(
+            state.variants,
+            query: query,
+            canViewCosts: widget.canViewCosts,
+            colorNamesByKey: widget.colorNamesByKey,
+            sizeNamesById: widget.sizeNamesById,
+          );
+    final visibleRows =
+        query?.variantRecord == SalesUnitsVariantRecordFilter.draft
         ? <ProductVariantPricing>[]
-        : rows.where((row) =>
-            query?.brokenReferenceOnly != true ||
-            row.colorName == null || row.sizeName == null).toList();
+        : rows
+              .where(
+                (row) =>
+                    query?.brokenReferenceOnly != true ||
+                    row.colorName == null ||
+                    row.sizeName == null,
+              )
+              .toList();
     final tableRows = <SalesUnitsTableRow<Object>>[
       for (final row in visibleRows)
         SalesUnitsTableRow<Object>(
@@ -45,7 +51,9 @@ extension _OverviewContentPart on _OverviewState {
       for (final draft in widget.pendingDraftRows)
         if (_draftMatchesSharedQuery(draft, query))
           SalesUnitsTableRow<Object>(
-            key: DraftSalesUnitsRowKey(draft['temp_id']?.toString() ?? draft['key']?.toString() ?? ''),
+            key: DraftSalesUnitsRowKey(
+              draft['temp_id']?.toString() ?? draft['key']?.toString() ?? '',
+            ),
             data: draft,
             isActive: draft['is_active'] != false,
             identityLabel: [
@@ -63,7 +71,9 @@ extension _OverviewContentPart on _OverviewState {
     final selectedListIds = query?.priceListIds ?? const <int>{};
     final displayedLists = selectedListIds.isEmpty
         ? state.priceLists
-        : state.priceLists.where((list) => selectedListIds.contains(list.id)).toList(growable: false);
+        : state.priceLists
+              .where((list) => selectedListIds.contains(list.id))
+              .toList(growable: false);
     final sharedColumnSet = _sharedColumnSet(context, displayedLists);
     final gap = SizedBox(height: context.ui.spacing.sm);
     return Column(
@@ -71,7 +81,7 @@ extension _OverviewContentPart on _OverviewState {
       children: [
         const AppText(
           ProductPricingKeys.overview,
-          type: AppTextType.titleMedium,
+          type: SalesUnitsTextStyles.sectionTitle,
         ),
         gap,
         if (widget.unified) ...[
@@ -84,43 +94,50 @@ extension _OverviewContentPart on _OverviewState {
                 ('barcode', ProductPricingKeys.viewBarcode),
                 ('quantity', ProductPricingKeys.viewQuantity),
               ])
-                AppChipOption(value: value, label: key.tr(context: context)),
+                AppChipOption(
+                  value: value,
+                  label: key.tr(context: context),
+                ),
             ],
             selected: {_view},
-            onChanged: (values) => _updateState(() => _view = values.firstOrNull ?? _view),
-          ),
-          gap,
-        ],
-        if (widget.showLocalFilters && widget.canManage && _view == 'price') ...[
-          AppButton(
-            ProductPricingKeys.newPricing,
-            onPressed: state.saving || state.variants.isEmpty
-                ? null
-                : () => showProductPricingComposer(context),
+            onChanged: (values) =>
+                _updateState(() => _view = values.firstOrNull ?? _view),
           ),
           gap,
         ],
         if (widget.showLocalFilters) ...[
-        AppTextField(
-          controller: _search,
-          labelKey: ProductPricingKeys.searchVariants,
-          onChanged: (_) => _updateState(() {}),
-        ),
-        gap,
-        AppChipSelect<String>(
-          multiple: false,
-          options: [
-            AppChipOption(value: 'all', label: ProductPricingKeys.filterAll.tr(context: context)),
-            AppChipOption(value: 'missing', label: ProductPricingKeys.missingPriceTitle.tr(context: context)),
-            if (widget.canViewCosts)
-              AppChipOption(value: 'below', label: ProductPricingKeys.belowCostTitle.tr(context: context)),
-          ],
-          selected: {_filter},
-          onChanged: (values) => _updateState(() => _filter = values.firstOrNull ?? 'all'),
-        ),
-        gap,
+          AppTextField(
+            controller: _search,
+            labelKey: ProductPricingKeys.searchVariants,
+            onChanged: (_) => _updateState(() {}),
+          ),
+          gap,
+          AppChipSelect<String>(
+            multiple: false,
+            options: [
+              AppChipOption(
+                value: 'all',
+                label: ProductPricingKeys.filterAll.tr(context: context),
+              ),
+              AppChipOption(
+                value: 'missing',
+                label: ProductPricingKeys.missingPriceTitle.tr(
+                  context: context,
+                ),
+              ),
+              if (widget.canViewCosts)
+                AppChipOption(
+                  value: 'below',
+                  label: ProductPricingKeys.belowCostTitle.tr(context: context),
+                ),
+            ],
+            selected: {_filter},
+            onChanged: (values) =>
+                _updateState(() => _filter = values.firstOrNull ?? 'all'),
+          ),
+          gap,
         ],
-        if (state.failure != null) ...[
+        if (state.failure != null && widget.tableController == null) ...[
           InlineBanner(
             messageKey: state.failure!.messageKey,
             variant: InlineBannerVariant.error,
@@ -129,14 +146,33 @@ extension _OverviewContentPart on _OverviewState {
         ],
         if (widget.tableController != null)
           SalesUnitsTable<SalesUnitsTableRow<Object>>(
-              tab: SalesUnitsTab.price,
+            tab: SalesUnitsTab.price,
             columnSet: sharedColumnSet,
             rows: tableRows,
             rowKeyFor: (row) => row.key,
             controller: widget.tableController!,
             loading: state.loading,
-            onRowTap: (row) => widget.tableController!.viewController.openVariantDetails(row.key.value),
-            selectionEnabled: widget.onSelectionChanged != null,
+            onRowTap: (row) => widget.tableController!.viewController
+                .openVariantDetails(row.key.value),
+            errorState: state.failure == null
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      InlineBanner(
+                        messageKey: state.failure!.messageKey,
+                        variant: InlineBannerVariant.error,
+                      ),
+                      AppButton(
+                        ProductPricingKeys.retry,
+                        size: AppButtonSize.small,
+                        onPressed: cubit.load,
+                      ),
+                    ],
+                  ),
+            selectionEnabled:
+                widget.sharedSelectionEnabled ??
+                (widget.onSelectionChanged != null),
             onSelectionChanged: widget.onSelectionChanged == null
                 ? null
                 : (ids) => widget.onSelectionChanged!(
@@ -150,7 +186,8 @@ extension _OverviewContentPart on _OverviewState {
                 ? null
                 : (context, row) {
                     final data = row.data;
-                    if (data is! ProductVariantPricing) return const SizedBox.shrink();
+                    if (data is! ProductVariantPricing)
+                      return const SizedBox.shrink();
                     return widget.rowActionsBuilder!(context, data);
                   },
           )
@@ -180,5 +217,4 @@ extension _OverviewContentPart on _OverviewState {
       ],
     );
   }
-
 }

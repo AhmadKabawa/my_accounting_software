@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -67,11 +68,17 @@ class BarcodePrintPanelBody extends StatelessWidget {
           type: skipped == 0 ? MessageType.success : MessageType.warning,
         );
       case BarcodePrintStatus.unsupported:
-        MessageViewWidgets.showMessage(context, messageKey: BarcodePrintKeys.unsupported, type: MessageType.warning);
+        MessageViewWidgets.showMessage(
+          context,
+          messageKey: BarcodePrintKeys.unsupported,
+          type: MessageType.warning,
+        );
       case BarcodePrintStatus.failed:
         MessageViewWidgets.showMessage(
           context,
-          messageKey: skipped == 0 ? BarcodePrintKeys.failed : BarcodePrintKeys.failedWithSkipped,
+          messageKey: skipped == 0
+              ? BarcodePrintKeys.failed
+              : BarcodePrintKeys.failedWithSkipped,
           messageArgs: skipped == 0 ? null : {'count': skipped.toString()},
           type: MessageType.error,
         );
@@ -79,13 +86,18 @@ class BarcodePrintPanelBody extends StatelessWidget {
         MessageViewWidgets.showMessage(
           context,
           messageKey: BarcodePrintKeys.overLimit,
-          messageArgs: {'maxCopies': BarcodeLabelLimits.maxCopiesPerLabel.toString(), 'maxTotal': BarcodeLabelLimits.maxTotalLabels.toString()},
+          messageArgs: {
+            'maxCopies': BarcodeLabelLimits.maxCopiesPerLabel.toString(),
+            'maxTotal': BarcodeLabelLimits.maxTotalLabels.toString(),
+          },
           type: MessageType.error,
         );
       case BarcodePrintStatus.nothingPrintable:
         MessageViewWidgets.showMessage(
           context,
-          messageKey: skipped == 0 ? BarcodePrintKeys.nothingPrintable : BarcodePrintKeys.allSkipped,
+          messageKey: skipped == 0
+              ? BarcodePrintKeys.nothingPrintable
+              : BarcodePrintKeys.allSkipped,
           messageArgs: skipped == 0 ? null : {'count': skipped.toString()},
           type: MessageType.warning,
         );
@@ -95,14 +107,22 @@ class BarcodePrintPanelBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (section.isDirty) {
-      return const InlineBanner(
-        messageKey: BarcodePrintKeys.saveFirst,
-        variant: InlineBannerVariant.warning,
+      return const SalesUnitsPanelForm(
+        children: [
+          InlineBanner(
+            messageKey: BarcodePrintKeys.saveFirst,
+            variant: InlineBannerVariant.warning,
+          ),
+        ],
       );
     }
     final eligible = _eligible;
-    if (eligible.isEmpty) return const AppText(BarcodePrintKeys.noEligibleVariants);
+    if (eligible.isEmpty)
+      return const SalesUnitsPanelForm(
+        children: [AppText(BarcodePrintKeys.noEligibleVariants)],
+      );
     return BarcodePrintDialog(
+      key: ValueKey(eligible.map((variant) => variant.id).join(',')),
       variants: eligible,
       onSubmitRequest: (request) => _print(context, request),
     );

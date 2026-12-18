@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -93,6 +95,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
   @override
   void dispose() {
     widget.scope?.salesUnitsPanelOpeners.remove(SalesUnitsTab.barcode);
+    widget.scope?.salesUnitsAvailableActions.remove(SalesUnitsTab.barcode);
     _searchController.dispose();
     super.dispose();
   }
@@ -101,16 +104,24 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
   Widget build(BuildContext context) {
     final section = widget.section;
     final controller = widget.salesUnitsController;
-    if (widget.scope != null && controller != null && !widget.readOnly) {
+    if (widget.scope != null && controller != null) {
       final scope = widget.scope!;
       final needsHeaderRefresh =
           scope.salesUnitsPanelOpeners[SalesUnitsTab.barcode] == null;
+      scope.salesUnitsAvailableActions[SalesUnitsTab.barcode] = {
+        if (!widget.readOnly) ...[
+          SalesUnitsAction.generateBarcode,
+          SalesUnitsAction.factoryBarcode,
+        ],
+        SalesUnitsAction.labels,
+      };
       scope.salesUnitsPanelOpeners[SalesUnitsTab.barcode] = (action) {
         openBarcodeControlPanel(
           scope: scope,
           controller: controller,
           section: section,
           action: action,
+          canManage: !widget.readOnly,
         );
       };
       if (needsHeaderRefresh) {
@@ -118,8 +129,6 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           if (mounted) scope.salesUnitsPanelOpenersRevision.value++;
         });
       }
-    } else if (widget.readOnly) {
-      widget.scope?.salesUnitsPanelOpeners.remove(SalesUnitsTab.barcode);
     }
     final selectionMode = controller?.state.selectionMode ?? false;
     final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};
@@ -142,7 +151,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
         SizedBox(height: context.ui.spacing.xs),
         AppText(
           SalesUnitsKeys.draftSaveNotice,
-          type: AppTextType.bodySmall,
+          type: SalesUnitsTextStyles.description,
           color: context.ui.theme.colors.onSurfaceVariant,
         ),
         BarcodeVariantsListContent(
@@ -173,14 +182,11 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           onSearchChanged: (_) => setState(() {}),
         ),
         BarcodeSectionActions(
-          section: section,
-          productName: widget.productName,
           scanBarBuilder: widget.scanBarBuilder,
           onFoundBarcode: _showFoundBarcode,
           hasUnsavedVariants: widget.hasUnsavedVariants,
           isSaving: widget.isSaving,
           onSave: widget.onSave,
-          readOnly: widget.readOnly,
           bulkRequestedCount: widget.bulkRequestedCount,
         ),
       ],

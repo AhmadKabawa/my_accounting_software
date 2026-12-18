@@ -5,10 +5,24 @@ import 'package:accounting_software/app/features/pricing/price_alerts/presentati
 import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
 
 List<RouteBase> buildPricingGoRoutes() => [
-  GoRoute(path: PricingRoutes.priceLists.path, name: PricingRoutes.priceLists.name,
-    builder: (context, state) => const PriceListsScreen()),
-  GoRoute(path: PricingRoutes.priceRules.path, name: PricingRoutes.priceRules.name,
-    builder: (context, state) => const PriceRulesScreen()),
-  GoRoute(path: PricingRoutes.priceAlerts.path, name: PricingRoutes.priceAlerts.name,
-    builder: (context, state) => const PriceAlertsScreen()),
+  GoRoute(
+    path: PricingRoutes.priceLists.path,
+    name: PricingRoutes.priceLists.name,
+    builder: (context, state) => const PriceListsScreen(),
+  ),
+  GoRoute(
+    path: PricingRoutes.priceRules.path,
+    name: PricingRoutes.priceRules.name,
+    builder: (context, state) => PriceRulesScreen(
+      editor: switch (state.extra) {
+        final PriceRuleRouteArgs args => args,
+        _ => null,
+      },
+    ),
+  ),
+  GoRoute(
+    path: PricingRoutes.priceAlerts.path,
+    name: PricingRoutes.priceAlerts.name,
+    builder: (context, state) => const PriceAlertsScreen(),
+  ),
 ];

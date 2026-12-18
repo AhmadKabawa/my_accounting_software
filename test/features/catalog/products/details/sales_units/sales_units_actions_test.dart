@@ -54,13 +54,19 @@ void main() {
     expect(plan.canRun, isFalse);
   });
 
-  test('selection-free actions block empty selection and factory barcode is sequential', () {
-    expect(
-      SalesUnitsAction.price.plan(const []).block,
-      SalesUnitsActionBlock.noTargets,
-    );
-    expect(SalesUnitsAction.factoryBarcode.mode, SalesUnitsActionMode.sequential);
-  });
+  test(
+    'selection-free actions block empty selection and factory barcode is sequential',
+    () {
+      expect(
+        SalesUnitsAction.price.plan(const []).block,
+        SalesUnitsActionBlock.noTargets,
+      );
+      expect(
+        SalesUnitsAction.factoryBarcode.mode,
+        SalesUnitsActionMode.sequential,
+      );
+    },
+  );
 
   test('draft-editable actions can include draft rows', () {
     for (final action in [
@@ -74,11 +80,11 @@ void main() {
     }
   });
 
-  test('adding a variant does not require an existing selection', () {
-    final plan = SalesUnitsAction.addVariant.plan(const []);
+  test('editing a variant unit requires a selection', () {
+    final plan = SalesUnitsAction.unit.plan(const []);
     expect(plan.targets, isEmpty);
-    expect(plan.block, isNull);
-    expect(plan.canRun, isTrue);
+    expect(plan.block, SalesUnitsActionBlock.noTargets);
+    expect(plan.canRun, isFalse);
   });
 
   test('bulk color assignment accepts mixed source colors', () {
@@ -90,29 +96,32 @@ void main() {
     expect(plan.canRun, isTrue);
   });
 
-  test('unsaved panel close asks for confirmation before keeping the draft', () {
-    expect(
-      salesUnitsPanelCloseIntent(
-        hasUnsavedChanges: true,
-        confirmationVisible: false,
-      ),
-      SalesUnitsPanelCloseIntent.confirm,
-    );
-    expect(
-      salesUnitsPanelCloseIntent(
-        hasUnsavedChanges: false,
-        confirmationVisible: false,
-      ),
-      SalesUnitsPanelCloseIntent.close,
-    );
-    expect(
-      salesUnitsPanelCloseIntent(
-        hasUnsavedChanges: true,
-        confirmationVisible: true,
-      ),
-      SalesUnitsPanelCloseIntent.cancelConfirmation,
-    );
-  });
+  test(
+    'unsaved panel close asks for confirmation before keeping the draft',
+    () {
+      expect(
+        salesUnitsPanelCloseIntent(
+          hasUnsavedChanges: true,
+          confirmationVisible: false,
+        ),
+        SalesUnitsPanelCloseIntent.confirm,
+      );
+      expect(
+        salesUnitsPanelCloseIntent(
+          hasUnsavedChanges: false,
+          confirmationVisible: false,
+        ),
+        SalesUnitsPanelCloseIntent.close,
+      );
+      expect(
+        salesUnitsPanelCloseIntent(
+          hasUnsavedChanges: true,
+          confirmationVisible: true,
+        ),
+        SalesUnitsPanelCloseIntent.cancelConfirmation,
+      );
+    },
+  );
 
   test('a group shortcut adds then removes its rows', () {
     bool isRed(SalesUnitsSelectionRow row) => row.colorKey == 'red';

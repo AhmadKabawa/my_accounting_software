@@ -7,11 +7,8 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
       return _buildForQuery(context, const SalesUnitsQuery());
     }
     return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) => _buildForQuery(
-        context,
-        controller.state.query,
-      ),
+      animation: controller.queryListenable,
+      builder: (context, _) => _buildForQuery(context, controller.state.query),
     );
   }
 
@@ -20,51 +17,73 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
     SalesUnitsQuery query,
   ) => BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
     bloc: widget.cubit,
+    buildWhen: (previous, current) =>
+        previous.status != current.status ||
+        previous.failure != current.failure ||
+        previous.rows != current.rows ||
+        previous.colors != current.colors ||
+        previous.sizes != current.sizes ||
+        previous.units != current.units ||
+        previous.modelCode != current.modelCode ||
+        previous.selectedUnitId != current.selectedUnitId ||
+        previous.requiresVariantOptionValues !=
+            current.requiresVariantOptionValues,
     builder: (context, state) {
-      if (state.status == VariantsLoadStatus.initial ||
-          state.status == VariantsLoadStatus.loading) {
-        return const Center(child: AppLoadingIndicator());
-      }
-      if (state.status == VariantsLoadStatus.error) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            InlineBanner(
-              messageKey:
-                  state.failure?.messageKey ?? ProductVariantsKeys.loadFailed,
-              variant: InlineBannerVariant.error,
-            ),
-            SizedBox(height: context.ui.spacing.sm),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppButton(
-                ProductVariantsKeys.retry,
-                onPressed: widget.cubit.load,
-                variant: AppButtonVariant.secondary,
-              ),
-            ),
-          ],
-        );
+      final loading =
+          state.status == VariantsLoadStatus.initial ||
+          state.status == VariantsLoadStatus.loading;
+      final failed = state.status == VariantsLoadStatus.error;
+      final canManage = widget.canManage;
+      if (loading || failed) {
+        final error = failed
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  InlineBanner(
+                    messageKey:
+                        state.failure?.messageKey ??
+                        ProductVariantsKeys.loadFailed,
+                    variant: InlineBannerVariant.error,
+                  ),
+                  AppButton(
+                    ProductVariantsKeys.retry,
+                    size: AppButtonSize.small,
+                    onPressed: widget.cubit.load,
+                  ),
+                ],
+              )
+            : null;
+        if (widget.scope.salesUnitsTableController != null) {
+          return _buildVariantTable(
+            context,
+            state,
+            const [],
+            canManage,
+            loading: loading,
+            error: error,
+          );
+        }
+        return error ?? const Center(child: AppLoadingIndicator());
       }
 
       final rows = SalesUnitsVariantFilters.applyRows(state.rows, state, query);
-      final canManage = widget.canManage;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.scope.salesUnitsViewController == null) ...[
             AppText(
               ProductVariantsKeys.variantsDescription,
-              type: AppTextType.bodyMedium,
+              type: SalesUnitsTextStyles.cellTitle,
             ),
             SizedBox(height: context.ui.spacing.xs),
           ],
           AppText(
             SalesUnitsKeys.draftSaveNotice,
-            type: AppTextType.bodySmall,
+            type: SalesUnitsTextStyles.description,
             color: context.ui.theme.colors.onSurfaceVariant,
           ),
           SizedBox(height: context.ui.spacing.md),
+          _buildVariantTable(context, state, rows, canManage),
           Builder(
             builder: (context) {
               final combinationSummary = VariantCombinationCalculator.calculate(
@@ -72,7 +91,8 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
                 sizes: state.sizes,
                 rows: state.rows,
               );
-              if (_dismissMissingCombinationsForSession) {
+              if (_dismissMissingCombinationsForSession ||
+                  combinationSummary.totalToGenerate == 0) {
                 return const SizedBox.shrink();
               }
               return Column(
@@ -85,7 +105,7 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
                         'count': combinationSummary.totalToGenerate.toString(),
                       },
                     ),
-                    type: AppTextType.bodySmall,
+                    type: SalesUnitsTextStyles.description,
                     color: context.ui.theme.colors.onSurfaceVariant,
                   ),
                   SizedBox(height: context.ui.spacing.xs),
@@ -104,11 +124,14 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
                           units: state.units,
                           selectedUnitId: state.selectedUnitId,
                           enabled: true,
-                          requiresVariantOptionValues: state.requiresVariantOptionValues,
-                          actionLabelKey: ProductVariantsKeys.reviewAndGenerateMissing,
+                          requiresVariantOptionValues:
+                              state.requiresVariantOptionValues,
+                          actionLabelKey:
+                              ProductVariantsKeys.reviewAndGenerateMissing,
                           onUnitChanged: widget.cubit.selectUnitForNew,
                           onSelectionChanged: widget.cubit.syncMatrixSelection,
-                          onPreflightSelection: widget.cubit.preflightAndSyncMatrixSelection,
+                          onPreflightSelection:
+                              widget.cubit.preflightAndSyncMatrixSelection,
                         ),
                       AppButton(
                         ProductVariantsKeys.dismissMissingCombinations,
@@ -121,7 +144,6 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
               );
             },
           ),
-          _buildVariantTable(context, state, rows, canManage),
         ],
       );
     },

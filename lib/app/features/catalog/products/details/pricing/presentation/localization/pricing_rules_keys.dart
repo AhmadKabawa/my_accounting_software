@@ -26,23 +26,57 @@ enum PricingRulesKeys implements AppKey {
   system(ar: 'قاعدة نظام مقفلة', en: 'Locked system rule'),
   readOnly(ar: 'قاعدة النظام للقراءة فقط', en: 'System rules are read-only'),
   empty(ar: 'لا توجد قواعد تسعير', en: 'No pricing rules'),
-  emptyDescription(ar: 'أضف قاعدة لتحديد طريقة احتساب الأسعار للمنتج.', en: 'Add a rule to define how this product price is calculated.'),
-  loadFailed(ar: 'تعذر تحميل قواعد التسعير', en: 'Could not load pricing rules'),
+  emptyDescription(
+    ar: 'أضف قاعدة لتحديد طريقة احتساب الأسعار للمنتج.',
+    en: 'Add a rule to define how this product price is calculated.',
+  ),
+  loadFailed(
+    ar: 'تعذر تحميل قواعد التسعير',
+    en: 'Could not load pricing rules',
+  ),
   nameRequired(ar: 'اسم القاعدة مطلوب', en: 'Rule name is required'),
-  lineRequired(ar: 'أضف قائمة أسعار واحدة على الأقل', en: 'Add at least one price-list line'),
-  duplicatePriceList(ar: 'لا يمكن تكرار قائمة الأسعار في القاعدة نفسها', en: 'A price list can appear only once in a rule'),
-  targetRequired(ar: 'أضف هدفاً واحداً على الأقل أو أكد أنها قاعدة عامة', en: 'Add a target or confirm this is a global rule'),
-  percentageInvalid(ar: 'النسبة يجب أن تكون بين 0 و1000', en: 'Percentage must be between 0 and 1000'),
-  dateInvalid(ar: 'تاريخ النهاية يجب أن يأتي بعد تاريخ البداية', en: 'End date must be after start date'),
+  lineRequired(
+    ar: 'أضف قائمة أسعار واحدة على الأقل',
+    en: 'Add at least one price-list line',
+  ),
+  duplicatePriceList(
+    ar: 'لا يمكن تكرار قائمة الأسعار في القاعدة نفسها',
+    en: 'A price list can appear only once in a rule',
+  ),
+  targetRequired(
+    ar: 'أضف هدفاً واحداً على الأقل أو أكد أنها قاعدة عامة',
+    en: 'Add a target or confirm this is a global rule',
+  ),
+  percentageInvalid(
+    ar: 'النسبة يجب أن تكون بين 0 و1000',
+    en: 'Percentage must be between 0 and 1000',
+  ),
+  dateInvalid(
+    ar: 'تاريخ النهاية يجب أن يأتي بعد تاريخ البداية',
+    en: 'End date must be after start date',
+  ),
   deleteTitle(ar: 'حذف قاعدة التسعير؟', en: 'Delete pricing rule?'),
-  deleteConfirm(ar: 'لا يمكن التراجع عن حذف القاعدة.', en: 'This rule cannot be restored after deletion.'),
+  deleteConfirm(
+    ar: 'لا يمكن التراجع عن حذف القاعدة.',
+    en: 'This rule cannot be restored after deletion.',
+  ),
   confirm(ar: 'تأكيد', en: 'Confirm'),
   delete(ar: 'حذف', en: 'Delete'),
-  applicableOnly(ar: 'القواعد المنطبقة على هذا المنتج', en: 'Rules applicable to this product'),
+  applicableOnly(
+    ar: 'القواعد المنطبقة على هذا المنتج',
+    en: 'Rules applicable to this product',
+  ),
   inherited(ar: 'موروثة', en: 'Inherited'),
   generalRule(ar: 'قاعدة عامة', en: 'General rule'),
   applies(ar: 'منطبقة', en: 'Applicable'),
   allRules(ar: 'كل القواعد', en: 'All rules'),
+  newRule(ar: 'قاعدة جديدة', en: 'New rule'),
+  openRule(ar: 'فتح القاعدة', en: 'Open rule'),
+  confirmLink(ar: 'تأكيد ربط القاعدة', en: 'Confirm rule link'),
+  sharedRuleImpact(
+    ar: 'هذه القاعدة مشتركة مع {count} من الأهداف الأخرى. تعديلها يؤثر في جميع هذه الأهداف.',
+    en: 'This rule is shared with {count} other targets. Editing it affects all of them.',
+  ),
   openRulesScreen(ar: 'إدارة قواعد التسعير', en: 'Manage pricing rules'),
   priorityMandatory(ar: 'إلزامي', en: 'Mandatory'),
   general(ar: 'كل المنتجات', en: 'All products'),
@@ -75,13 +109,25 @@ enum PricingRulesKeys implements AppKey {
   costLast(ar: 'آخر شراء', en: 'Last purchase'),
   costAverage(ar: 'متوسط التكلفة', en: 'Average cost'),
   noTargets(ar: 'بلا أهداف (عامة)', en: 'No targets (global)'),
-  globalConfirm(ar: 'تأكيد تطبيق القاعدة على كل المنتجات', en: 'Confirm applying this rule to all products'),
-  globalConfirmTitle(ar: 'تأكيد القاعدة العامة', en: 'Confirm global pricing rule'),
-  globalConfirmMessage(ar: 'ستطبق هذه القاعدة على جميع المنتجات. هل تريد المتابعة؟', en: 'This rule will apply to every product. Do you want to continue?'),
+  globalConfirm(
+    ar: 'تأكيد تطبيق القاعدة على كل المنتجات',
+    en: 'Confirm applying this rule to all products',
+  ),
+  globalConfirmTitle(
+    ar: 'تأكيد القاعدة العامة',
+    en: 'Confirm global pricing rule',
+  ),
+  globalConfirmMessage(
+    ar: 'ستطبق هذه القاعدة على جميع المنتجات. هل تريد المتابعة؟',
+    en: 'This rule will apply to every product. Do you want to continue?',
+  ),
   copySuffix(ar: ' (نسخة)', en: ' (Copy)');
 
   const PricingRulesKeys({required this.ar, required this.en});
-  @override final String ar;
-  @override final String en;
-  @override String get key => 'catalog.pricingRules.$name';
+  @override
+  final String ar;
+  @override
+  final String en;
+  @override
+  String get key => 'catalog.pricingRules.$name';
 }

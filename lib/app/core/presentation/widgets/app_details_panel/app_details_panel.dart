@@ -16,6 +16,8 @@ class AppDetailsPanel extends StatelessWidget {
     required this.onClose,
     required this.child,
     this.width,
+    this.flexibleBody = false,
+    this.footer,
   });
 
   final AppKey titleKey;
@@ -23,6 +25,8 @@ class AppDetailsPanel extends StatelessWidget {
   final VoidCallback onClose;
   final Widget child;
   final double? width;
+  final bool flexibleBody;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) => CallbackShortcuts(
@@ -58,7 +62,11 @@ class AppDetailsPanel extends StatelessWidget {
             ),
             context.ui.spacing.gap(AppSpacing.sm),
             Divider(color: context.ui.theme.colors.outline),
-            child,
+            if (flexibleBody) Flexible(child: child) else child,
+            if (footer case final footer?) ...[
+              context.ui.spacing.gap(AppSpacing.sm),
+              footer,
+            ],
           ],
         ),
       ),

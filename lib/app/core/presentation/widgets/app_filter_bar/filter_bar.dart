@@ -20,6 +20,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 
 export 'filter_bar_style.dart';
 
+part 'filter_bar_layout.part.dart';
+part 'filter_bar_sheet.part.dart';
+
 /// A filter chip represents an already-applied filter. Its owner controls
 /// query state and data fetching; this widget only presents events and slots.
 class FilterBarFilter {
@@ -83,6 +86,7 @@ class FilterBar extends StatefulWidget {
     this.onSortsChanged,
     this.maxSorts = 0,
     this.searchSuffix,
+    this.searchPanel,
     this.resultCount,
   });
 
@@ -115,6 +119,9 @@ class FilterBar extends StatefulWidget {
 
   /// Placed right after the search field (e.g. a refresh button).
   final Widget? searchSuffix;
+
+  /// An optional input surface below the main search row.
+  final Widget? searchPanel;
   final int? resultCount;
 
   @override
@@ -201,6 +208,11 @@ class _FilterBarState extends State<FilterBar> {
 
   void _apply() => widget.onApply?.call();
 
+  void _applyAndClose() {
+    _apply();
+    setState(() => _showEditor = false);
+  }
+
   Future<void> _openFilters({required bool compact}) async {
     if (!_hasFilterEditor) return;
     if (!compact) {
@@ -263,355 +275,6 @@ class _FilterBarState extends State<FilterBar> {
     );
   }
 
-  Widget _searchField() => ValueListenableBuilder<TextEditingValue>(
-    valueListenable: _controller,
-    builder: (context, value, _) => AppTextField(
-      controller: _controller,
-      labelKey: CatalogUiKeys.search,
-      hintKey: widget.searchHintKey,
-      prefixIcon: AppIcons.search,
-      textInputAction: TextInputAction.search,
-      onChanged: widget.onSearchChanged,
-      onSubmitted: _submitSearch,
-      suffix: value.text.isEmpty
-          ? null
-          : AppIconButton(
-              AppIcons.close,
-              tooltipKey: CatalogUiKeys.clearSearch,
-              onPressed: _clearSearch,
-            ),
-    ),
-  );
-
-  Widget _sortButton({required bool compact}) {
-    if (_multiSort) {
-      if (compact) {
-        return AppButton(
-          CatalogUiKeys.sortBy,
-          icon: AppIcons.sort,
-          variant: AppButtonVariant.outlined,
-          onPressed: () => showModalBottomSheet<void>(
-            context: context,
-            useSafeArea: true,
-            builder: (_) => Padding(
-              padding: context.ui.padding.all(AppSpacing.md),
-              child: _multiSortPanel(width: double.infinity),
-            ),
-          ),
-        );
-      }
-      return AppDropdownMenu(
-        minWidth: AppComponentSize.none,
-        anchorBuilder: (context, toggle, open) => AppButton(
-          CatalogUiKeys.sortBy,
-          icon: AppIcons.sort,
-          variant: AppButtonVariant.outlined,
-          onPressed: toggle,
-        ),
-        children: [_multiSortPanel()],
-      );
-    }
-    final button = AppButton(
-      CatalogUiKeys.sortBy,
-      icon: AppIcons.sort,
-      variant: AppButtonVariant.outlined,
-      onPressed: compact ? _openSort : () {},
-    );
-    // A phone keeps the bottom sheet; wider screens get a small menu.
-    if (compact) return button;
-    return AppDropdownMenu(
-      anchorBuilder: (context, toggle, open) => AppButton(
-        CatalogUiKeys.sortBy,
-        icon: AppIcons.sort,
-        variant: AppButtonVariant.outlined,
-        onPressed: toggle,
-      ),
-      children: [
-        for (final option in widget.sortOptions)
-          AppDropdownItem(
-            label: option.label,
-            selected: option.key == widget.sortKey,
-            trailing: option.key == widget.sortKey
-                ? AppIcon(
-                    widget.sortAscending
-                        ? AppIcons.sortAscending
-                        : AppIcons.sortDescending,
-                    size: AppIconSize.md,
-                    color: context.ui.theme.saasColors.onSelected,
-                  )
-                : null,
-            onPressed: () {
-              // Choosing the active field again reverses its direction.
-              final same = option.key == widget.sortKey;
-              widget.onSort?.call(
-                option.key,
-                same ? !widget.sortAscending : true,
-              );
-            },
-          ),
-      ],
-    );
-  }
-
-  Widget _filtersButton({required bool compact}) => AppButton(
-    CatalogUiKeys.filters,
-    icon: AppIcons.filter,
-    variant: AppButtonVariant.outlined,
-    onPressed: () => _openFilters(compact: compact),
-  );
-
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final style = FilterBarStyle(context);
-      final width = constraints.hasBoundedWidth
-          ? constraints.maxWidth
-          : MediaQuery.sizeOf(context).width;
-      final compact = width < ScreenEngine.compactContentBreakpoint;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (compact)
-            _mobileToolbar(context, compact: true)
-          else
-            _wideToolbar(context, style, width),
-          if (!compact && _showEditor && _hasFilterEditor) ...[
-            context.ui.spacing.gap(AppSpacing.sm),
-            if (widget.filterPanelBuilder != null)
-              widget.filterPanelBuilder!(context, () {
-                _apply();
-                setState(() => _showEditor = false);
-              })
-            else
-              _controlsRow(context, style),
-          ],
-          if (widget.activeFilters.isNotEmpty) ...[
-            context.ui.spacing.gap(AppSpacing.sm),
-            _activeFilters(context, style),
-          ],
-        ],
-      );
-    },
-  );
-
-  /// Phone: search; then view switcher, sort and filters; then the action.
-  Widget _mobileToolbar(BuildContext context, {required bool compact}) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: _searchField()),
-              if (widget.searchSuffix != null) ...[
-                context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-                widget.searchSuffix!,
-              ],
-            ],
-          ),
-          if (widget.leading != null ||
-              _hasSort ||
-              _hasFilterEditor ||
-              widget.trailing != null) ...[
-            context.ui.spacing.gap(AppSpacing.sm),
-            Wrap(
-              spacing: context.ui.spacing.sm,
-              runSpacing: context.ui.spacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                ?widget.leading,
-                if (_hasSort) _sortButton(compact: compact),
-                if (_hasFilterEditor) _filtersButton(compact: compact),
-                ?widget.trailing,
-              ],
-            ),
-          ],
-        ],
-      );
-
-  /// One wrapping row, in this order: view switcher, search pill, sort,
-  /// filters, result count, primary action (at the end).
-  Widget _wideToolbar(
-    BuildContext context,
-    FilterBarStyle style,
-    double availableWidth,
-  ) {
-    final searchWidth = context.ui.size.width(
-      AppComponentSize.searchFieldWidth,
-    );
-    final suffixWidth = widget.searchSuffix == null
-        ? 0.0
-        : context.ui.size.width(AppComponentSize.hitArea) + style.gap;
-    final searchGroupWidth = math
-        .min(
-          searchWidth,
-          math.max(
-            _minimumSearchWidth.of(context),
-            availableWidth - suffixWidth,
-          ),
-        )
-        .toDouble();
-    final count = widget.resultCount;
-    return Wrap(
-      spacing: style.gap,
-      runSpacing: style.gap,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        ?widget.leading,
-        SizedBox(
-          width: searchGroupWidth,
-          child: Row(
-            children: [
-              Expanded(child: _searchField()),
-              if (widget.searchSuffix != null) ...[
-                context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-                widget.searchSuffix!,
-              ],
-            ],
-          ),
-        ),
-        if (_hasSort) _sortButton(compact: false),
-        if (_hasFilterEditor) _filtersButton(compact: false),
-        if (count != null)
-          AppText.raw(
-            CatalogUiKeys.resultsCount.tr(
-              context: context,
-              namedArgs: {'count': count.toString()},
-            ),
-            type: AppTextType.bodySmall,
-            color: style.colors.onSurfaceVariant,
-          ),
-        ?widget.trailing,
-      ],
-    );
-  }
-
-  Widget _controlsRow(BuildContext context, FilterBarStyle style) {
-    final controlWidth = context.ui.size.width(
-      AppComponentSize.filterControlWidth,
-    );
-    return Wrap(
-      spacing: style.gap,
-      runSpacing: style.gap,
-      children: [
-        for (final control in widget.filterControls)
-          SizedBox(width: controlWidth, child: control),
-      ],
-    );
-  }
-
-  Widget _activeFilters(BuildContext context, FilterBarStyle style) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        children: [
-          Expanded(
-            child: AppText(
-              CatalogUiKeys.activeFilters,
-              type: AppTextType.labelMedium,
-            ),
-          ),
-          AppButton(
-            CatalogUiKeys.clearAll,
-            variant: AppButtonVariant.text,
-            size: AppButtonSize.small,
-            onPressed: _clearAll,
-          ),
-        ],
-      ),
-      Wrap(
-        spacing: style.gap,
-        runSpacing: style.gap,
-        children: [
-          for (final filter in widget.activeFilters)
-            AppBadge(
-              label: CatalogUiKeys.activeFilterLabel,
-              labelArgs: {
-                'label': filter.label.tr(context: context),
-                'value': filter.value,
-              },
-              size: AppBadgeSize.small,
-              onRemove: () => _removeFilter(filter),
-              removeLabel: CatalogUiKeys.removeFilter,
-            ),
-        ],
-      ),
-    ],
-  );
-}
-
-/// Phone sort sheet: pick a field, then the direction. Reports and closes.
-class _SortSheet extends StatefulWidget {
-  const _SortSheet({
-    required this.options,
-    required this.sortKey,
-    required this.ascending,
-    required this.onSort,
-  });
-
-  final List<FilterBarSortOption> options;
-  final String? sortKey;
-  final bool ascending;
-  final void Function(String key, bool ascending) onSort;
-
-  @override
-  State<_SortSheet> createState() => _SortSheetState();
-}
-
-class _SortSheetState extends State<_SortSheet> {
-  late String? _key = widget.sortKey ?? widget.options.first.key;
-  late bool _ascending = widget.ascending;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: context.ui.padding.all(AppSpacing.md),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(CatalogUiKeys.sortBy, type: AppTextType.titleMedium),
-        context.ui.spacing.gap(AppSpacing.sm),
-        for (final option in widget.options)
-          AppButton(
-            option.label,
-            variant: option.key == _key
-                ? AppButtonVariant.primary
-                : AppButtonVariant.text,
-            onPressed: () => setState(() => _key = option.key),
-          ),
-        context.ui.spacing.gap(AppSpacing.sm),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                CatalogUiKeys.sortAscendingLabel,
-                icon: AppIcons.sortAscending,
-                variant: _ascending
-                    ? AppButtonVariant.primary
-                    : AppButtonVariant.outlined,
-                onPressed: () => setState(() => _ascending = true),
-              ),
-            ),
-            context.ui.spacing.gap(AppSpacing.sm),
-            Expanded(
-              child: AppButton(
-                CatalogUiKeys.sortDescendingLabel,
-                icon: AppIcons.sortDescending,
-                variant: !_ascending
-                    ? AppButtonVariant.primary
-                    : AppButtonVariant.outlined,
-                onPressed: () => setState(() => _ascending = false),
-              ),
-            ),
-          ],
-        ),
-        context.ui.spacing.gap(AppSpacing.md),
-        AppButton(
-          CatalogUiKeys.done,
-          onPressed: _key == null
-              ? null
-              : () => widget.onSort(_key!, _ascending),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => _buildBar(context);
 }

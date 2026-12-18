@@ -1,3 +1,8 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,6 +30,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 part 'product_pricing_rules_management_body.part.dart';
 part 'product_pricing_rules_management_actions.part.dart';
+part 'product_pricing_rule_link_panel.part.dart';
 
 class ProductPricingRulesManagementSection extends StatelessWidget {
   const ProductPricingRulesManagementSection({
@@ -34,6 +40,8 @@ class ProductPricingRulesManagementSection extends StatelessWidget {
     required this.applicableRuleIds,
     required this.assignments,
     required this.canManage,
+    this.scope,
+    this.onRefresh,
   });
 
   final int productId;
@@ -41,6 +49,8 @@ class ProductPricingRulesManagementSection extends StatelessWidget {
   final Set<int> applicableRuleIds;
   final List<ProductRuleAssignment> assignments;
   final bool canManage;
+  final ProductDetailsScope? scope;
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -51,10 +61,11 @@ class ProductPricingRulesManagementSection extends StatelessWidget {
       applicableRuleIds: applicableRuleIds,
       assignments: assignments,
       canManage: canManage,
+      scope: scope,
+      onRefresh: onRefresh,
     ),
   );
 }
-
 
 class _PricingRulesManagementBody extends StatefulWidget {
   const _PricingRulesManagementBody({
@@ -63,6 +74,8 @@ class _PricingRulesManagementBody extends StatefulWidget {
     required this.applicableRuleIds,
     required this.assignments,
     required this.canManage,
+    this.scope,
+    this.onRefresh,
   });
 
   final int productId;
@@ -70,9 +83,10 @@ class _PricingRulesManagementBody extends StatefulWidget {
   final Set<int> applicableRuleIds;
   final List<ProductRuleAssignment> assignments;
   final bool canManage;
+  final ProductDetailsScope? scope;
+  final Future<void> Function()? onRefresh;
 
   @override
   State<_PricingRulesManagementBody> createState() =>
       _PricingRulesManagementBodyState();
 }
-

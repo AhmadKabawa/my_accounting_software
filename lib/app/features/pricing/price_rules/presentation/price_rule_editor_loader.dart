@@ -19,6 +19,8 @@ class PricingRuleEditorLoader extends StatefulWidget {
     super.key,
     required this.repository,
     this.item,
+    this.ruleId,
+    this.embedded = false,
     this.duplicate = false,
     this.readOnly = false,
     this.productId,
@@ -28,6 +30,8 @@ class PricingRuleEditorLoader extends StatefulWidget {
 
   final PricingRepository repository;
   final PriceRule? item;
+  final int? ruleId;
+  final bool embedded;
   final bool duplicate;
   final bool readOnly;
   final int? productId;
@@ -59,11 +63,11 @@ class _PricingRuleEditorLoaderState extends State<PricingRuleEditorLoader> {
 
   Future<void> _load() async {
     final repository = widget.repository;
-    final item = widget.item;
+    final ruleId = widget.ruleId ?? widget.item?.id;
     // Every request starts now; none waits for another.
-    final ruleRequest = item == null
+    final ruleRequest = ruleId == null
         ? null
-        : repository.getPricingRule(item.id);
+        : repository.getPricingRule(ruleId);
     final listsRequest = repository.getActivePricingRuleLists();
     final lookupRequests = Future.wait([
       if (widget.productId == null)
@@ -98,6 +102,7 @@ class _PricingRuleEditorLoaderState extends State<PricingRuleEditorLoader> {
       }, (rows) => rows.toList());
     }
     if (widget.productId != null &&
+        widget.priceListId != null &&
         !lists.any((list) => list.id == widget.priceListId)) {
       error ??= PricingKeys.ruleProductListUnavailable;
     }
@@ -116,6 +121,7 @@ class _PricingRuleEditorLoaderState extends State<PricingRuleEditorLoader> {
       if (error != null) return;
       _editor = PricingRuleV2EditorDialog(
         repository: repository,
+        embedded: widget.embedded,
         rule: rule,
         priceLists: lists,
         lookups: lookups,
@@ -136,8 +142,10 @@ class _PricingRuleEditorLoaderState extends State<PricingRuleEditorLoader> {
   Widget build(BuildContext context) {
     final editor = _editor;
     if (editor != null) return editor;
-    final isNew = widget.item == null || widget.duplicate;
+    final isNew =
+        (widget.item == null && widget.ruleId == null) || widget.duplicate;
     return AppFormDialog(
+      embedded: widget.embedded,
       titleKey: isNew ? PricingKeys.addRule : PricingKeys.editRule,
       subtitleKey: PricingKeys.subtitle,
       isEditing: !isNew,

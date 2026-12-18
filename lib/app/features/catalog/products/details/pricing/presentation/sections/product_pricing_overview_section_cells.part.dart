@@ -17,7 +17,9 @@ extension _OverviewCells on _OverviewState {
       DataTableColumn(
         labelKey: ProductPricingKeys.status,
         cellBuilder: (context, row) => AppText(
-          row.isActive ? ProductPricingKeys.active : ProductPricingKeys.inactive,
+          row.isActive
+              ? ProductPricingKeys.active
+              : ProductPricingKeys.inactive,
         ),
       ),
     if (_view == 'barcode')
@@ -25,7 +27,8 @@ extension _OverviewCells on _OverviewState {
         labelKey: ProductPricingKeys.viewBarcode,
         cellBuilder: (context, row) {
           final codes = widget.barcodes?[row.variantId];
-          if (widget.barcodes == null) return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
+          if (widget.barcodes == null)
+            return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
           return codes == null
               ? const AppText(ProductPricingKeys.noBarcode)
               : _ltr(codes.join('\n'));
@@ -35,24 +38,34 @@ extension _OverviewCells on _OverviewState {
       DataTableColumn(
         labelKey: ProductPricingKeys.viewQuantity,
         numeric: true,
-        cellBuilder: (context, row) => _ltr(row.quantityOnHand ?? ProductPricingKeys.notAvailable.tr(context: context)),
+        cellBuilder: (context, row) => _ltr(
+          row.quantityOnHand ??
+              ProductPricingKeys.notAvailable.tr(context: context),
+        ),
       ),
-    for (final list in _view == 'price' ? displayedLists : const <ProductPricingPriceList>[])
+    for (final list
+        in _view == 'price'
+            ? displayedLists
+            : const <ProductPricingPriceList>[])
       DataTableColumn(
         labelKey: ProductPricingKeys.price,
         labelText: '${list.name} (${list.currencyCode})',
         numeric: true,
         cellBuilder: (context, row) => _priceCell(context, list, row.variantId),
       ),
-    if (_view == 'price' && widget.salesUnitsQuery?.priceListIds.isNotEmpty == true) ...[
+    if (_view == 'price' &&
+        widget.salesUnitsQuery?.priceListIds.isNotEmpty == true) ...[
       DataTableColumn(
         labelKey: ProductPricingKeys.effectiveCurrency,
         cellBuilder: (context, row) {
-          final currencyId = row.effectiveCurrencyId ??
-              displayedLists.firstOrNull?.currencyId;
-          return _ltr(currencyId == null
-              ? ProductPricingKeys.notAvailable.tr(context: context)
-              : state.currenciesById[currencyId]?.code ?? currencyId.toString());
+          final currencyId =
+              row.effectiveCurrencyId ?? displayedLists.firstOrNull?.currencyId;
+          return _ltr(
+            currencyId == null
+                ? ProductPricingKeys.notAvailable.tr(context: context)
+                : state.currenciesById[currencyId]?.code ??
+                      currencyId.toString(),
+          );
         },
       ),
       DataTableColumn(
@@ -69,26 +82,37 @@ extension _OverviewCells on _OverviewState {
           label: row.hasFuturePrice
               ? ProductPricingKeys.scheduled
               : ProductPricingKeys.noFuturePrice,
-          tone: row.hasFuturePrice ? AppBadgeTone.warning : AppBadgeTone.neutral,
+          tone: row.hasFuturePrice
+              ? AppBadgeTone.warning
+              : AppBadgeTone.neutral,
           size: AppBadgeSize.small,
         ),
       ),
     ],
-    if (widget.canViewCosts && _view == 'price' &&
+    if (widget.canViewCosts &&
+        _view == 'price' &&
         widget.salesUnitsQuery?.priceListIds.isNotEmpty == true) ...[
       DataTableColumn(
         labelKey: ProductPricingKeys.averageCost,
         numeric: true,
-        cellBuilder: (context, row) => _ltr(ProductPricingFormatters.formatLookupMoney(
-          context, row.averageCost, state.baseCurrency,
-        )),
+        cellBuilder: (context, row) => _ltr(
+          ProductPricingFormatters.formatLookupMoney(
+            context,
+            row.averageCost,
+            state.baseCurrency,
+          ),
+        ),
       ),
       DataTableColumn(
         labelKey: ProductPricingKeys.lastPurchaseCost,
         numeric: true,
-        cellBuilder: (context, row) => _ltr(ProductPricingFormatters.formatLookupMoney(
-          context, row.lastPurchaseCost, state.baseCurrency,
-        )),
+        cellBuilder: (context, row) => _ltr(
+          ProductPricingFormatters.formatLookupMoney(
+            context,
+            row.lastPurchaseCost,
+            state.baseCurrency,
+          ),
+        ),
       ),
       DataTableColumn(
         labelKey: ProductPricingKeys.margin,
@@ -97,9 +121,12 @@ extension _OverviewCells on _OverviewState {
           final margin = ProductPricingFormatters.calculateMarginPercent(
             sellingPrice: row.effectivePrice,
             costInBaseCurrency: row.averageCost ?? row.lastPurchaseCost,
-            priceIsBaseCurrency: state.showBaseCurrencyPrices ||
-                (state.selectedPriceList != null && state.baseCurrency != null &&
-                    state.selectedPriceList!.currencyId == state.baseCurrency!.id),
+            priceIsBaseCurrency:
+                state.showBaseCurrencyPrices ||
+                (state.selectedPriceList != null &&
+                    state.baseCurrency != null &&
+                    state.selectedPriceList!.currencyId ==
+                        state.baseCurrency!.id),
             exchangeRate: state.exchangeRate,
             rateIsPriceToBase: state.exchangeRateIsPriceToBase,
           );
@@ -129,44 +156,80 @@ extension _OverviewCells on _OverviewState {
     child: AppText.raw(text),
   );
 
-  Widget _priceCell(BuildContext context, ProductPricingPriceList list, int variantId) {
+  Widget _priceCell(
+    BuildContext context,
+    ProductPricingPriceList list,
+    int variantId, {
+    VoidCallback? onEdit,
+  }) {
     final row = _priceIn(list.id, variantId);
-    if (row == null) return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
-    if (row.priceSource.toUpperCase() == 'NO_RATE' || row.effectivePrice == null) {
-      return AppText.raw(ProductPricingFormatters.source(context, row.priceSource));
+    Widget amountCell(String amount) => onEdit == null
+        ? Directionality(
+            textDirection: TextDirection.ltr,
+            child: AppText.raw(amount, style: salesUnitsNumberStyle(context)),
+          )
+        : AppButton.raw(
+            amount,
+            size: AppButtonSize.small,
+            variant: AppButtonVariant.text,
+            onPressed: onEdit,
+          );
+    if (row == null)
+      return amountCell(ProductPricingKeys.notAvailable.tr(context: context));
+    if (row.priceSource.toUpperCase() == 'NO_RATE' ||
+        row.effectivePrice == null) {
+      return amountCell(
+        ProductPricingFormatters.source(context, row.priceSource),
+      );
     }
     final currency = state.currenciesById[list.currencyId];
     final isFixedNonBase = row.fixedNonBase;
     final amount = isFixedNonBase
         ? ProductPricingFormatters.formatBaseCurrencyApproximation(
-            context, row.effectivePrice,
-            state.baseCurrency ?? currency, null, true,
+            context,
+            row.effectivePrice,
+            state.baseCurrency ?? currency,
+            null,
+            true,
             isAlreadyBaseCurrency: true,
           )
         : ProductPricingFormatters.formatPrice(
-            context, row.effectivePrice, list, currency?.decimalPlaces,
-            currency?.roundingMethod, currency?.roundingIncrement,
+            context,
+            row.effectivePrice,
+            list,
+            currency?.decimalPlaces,
+            currency?.roundingMethod,
+            currency?.roundingIncrement,
           );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        _ltr(amount),
+        amountCell(amount),
         if (isFixedNonBase) ...[
-          const AppBadge(label: ProductPricingKeys.fixedNonBaseWarning, tone: AppBadgeTone.warning, size: AppBadgeSize.small),
-          AppText.raw(ProductPricingKeys.originalPriceValue.tr(
-            context: context,
-            namedArgs: {
-              'amount': row.originalAmount ?? ProductPricingKeys.notAvailable.tr(context: context),
-              'currency': row.originalCurrencyId == null
-                  ? ProductPricingKeys.notAvailable.tr(context: context)
-                  : state.currenciesById[row.originalCurrencyId]?.code ?? row.originalCurrencyId.toString(),
-            },
-          )),
+          const AppBadge(
+            label: ProductPricingKeys.fixedNonBaseWarning,
+            tone: AppBadgeTone.warning,
+            size: AppBadgeSize.small,
+          ),
+          AppText.raw(
+            ProductPricingKeys.originalPriceValue.tr(
+              context: context,
+              namedArgs: {
+                'amount':
+                    row.originalAmount ??
+                    ProductPricingKeys.notAvailable.tr(context: context),
+                'currency': row.originalCurrencyId == null
+                    ? ProductPricingKeys.notAvailable.tr(context: context)
+                    : state.currenciesById[row.originalCurrencyId]?.code ??
+                          row.originalCurrencyId.toString(),
+              },
+            ),
+          ),
         ],
         AppText.raw(
           ProductPricingFormatters.source(context, row.priceSource),
-          type: AppTextType.labelSmall,
+          type: SalesUnitsTextStyles.secondary,
         ),
       ],
     );

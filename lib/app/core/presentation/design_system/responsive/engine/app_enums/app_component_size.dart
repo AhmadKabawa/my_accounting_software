@@ -74,6 +74,8 @@ class AppComponentSize extends ResponsiveToken {
 
   /// Minimum width for the inline details panel.
   /// Mobile: 360px | Tablet: 360px | Desktop: 360px
+  static const chipHeight = AppComponentSize(28, 28, 28);
+  static const salesUnitsPanelWidth = AppComponentSize(420, 420, 420);
   static const detailsPanelWidth = AppComponentSize(360, 360, 360);
 
   /// Minimum width used when sizing search fields and statistics cards.

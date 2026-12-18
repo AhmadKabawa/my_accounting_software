@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -25,6 +27,9 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
 part 'pricing_control_panel_bodies.part.dart';
+part 'pricing_control_panel_market_cost.part.dart';
+part 'pricing_control_panel_host.part.dart';
+part 'pricing_control_panel_price_tasks.part.dart';
 part 'pricing_control_panel_target_list.part.dart';
 part 'pricing_control_panel_accounting_cost.part.dart';
 
@@ -42,248 +47,59 @@ void openPricingControlPanel({
   required ProductPricingPriceList list,
   SalesUnitsAction? action,
   bool chooseTargetList = false,
+  Set<SalesUnitsAction>? allowedActions,
 }) {
   final visibleRowKeys =
       scope.salesUnitsTableController?.visibleRowKeysFor(SalesUnitsTab.price) ??
       const <String>{};
+  scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.tasks;
+  controller.panelAction = action;
   scope.desktopSidePanel.value = (context) => _PricingControlPanelHost(
     initialTargetListId: chooseTargetList ? null : list.id,
-    builder: (context, selectedTargetListId) => AppDetailsPanel(
-    titleKey: SalesUnitsKeys.panelTitle,
-    closeLabelKey: SalesUnitsKeys.panelClose,
-    onClose: () {
-      scope.desktopSidePanel.value = null;
-      if (ModalRoute.of(context) is PopupRoute) Navigator.of(context).pop();
-    },
-    child: SalesUnitsControlPanel(
-      controller: controller,
-      initialAction: action,
-      header: chooseTargetList
-          ? _PriceListTargetPicker(lists: cubit.state.priceLists, selectedId: selectedTargetListId)
-          : null,
-      items: [
-        for (final row in rows)
-          SalesUnitsPanelItem(
-            row: SalesUnitsSelectionRow(
-              key: SavedSalesUnitsRowKey(row.variantId),
-              colorKey: row.colorName,
-            ),
-            label: [row.colorName, row.sizeName].nonNulls.join(' · '),
-            color: row.colorName,
-            size: row.sizeName,
-            isVisible: visibleRowKeys.contains(
-              SavedSalesUnitsRowKey(row.variantId).value,
-            ),
-            isMissing: row.effectivePrice == null || row.effectivePrice!.trim().isEmpty,
-          ),
-      ],
-      tasks: [
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.price,
-          labelKey: SalesUnitsKeys.tabPrice,
-          body: (plan) => _withTargetPriceList(
-            selectedTargetListId,
-            cubit.state.priceLists,
-            (target) => _PriceBody(
-              count: plan.targets.length,
-              onApply: plan.canRun
-                  ? (amount) => cubit.setPrice(
-                      _savedIds(plan),
-                      amount,
-                      currencyId: target.currencyId,
-                      priceListId: target.id,
-                    )
-                  : null,
-            ),
-          ),
-        ),
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.completeMissing,
-          labelKey: SalesUnitsKeys.completePrices,
-          body: (plan) {
-            final missingIds = [
-              for (final row in rows)
-                if (_savedIds(plan).contains(row.variantId) &&
-                    (row.effectivePrice == null || row.effectivePrice!.trim().isEmpty))
-                  row.variantId,
-            ];
-            return _withTargetPriceList(
-              selectedTargetListId,
-              cubit.state.priceLists,
-              (target) => _PriceBody(
-                count: missingIds.length,
-                onApply: plan.canRun && missingIds.isNotEmpty
-                    ? (amount) => cubit.setPrice(
-                        missingIds,
-                        amount,
-                        currencyId: target.currencyId,
-                        priceListId: target.id,
-                      )
-                    : null,
-              ),
-            );
+    builder: (context, selectedTargetListId, onTargetChanged) =>
+        AppDetailsPanel(
+          flexibleBody: true,
+          titleKey: SalesUnitsKeys.panelTitle,
+          closeLabelKey: SalesUnitsKeys.panelClose,
+          onClose: () {
+            scope.desktopSidePanel.value = null;
           },
-        ),
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.percentage,
-          labelKey: ProductPricingKeys.percentageChange,
-          body: (plan) => _withTargetPriceList(
-            selectedTargetListId,
-            cubit.state.priceLists,
-            (target) => _PercentageBody(
-              count: plan.targets.length,
-              listName: target.name,
-              onApply: plan.canRun
-                  ? (value) => cubit.changePricesByPercentage(
-                      _savedIds(plan),
-                      target.id,
-                      value,
-                    )
-                  : null,
-            ),
-          ),
-        ),
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.copyFromList,
-          labelKey: ProductPricingKeys.copyFromList,
-          body: (plan) => _withTargetPriceList(
-            selectedTargetListId,
-            cubit.state.priceLists,
-            (target) => _CopyFromListBody(
-              lists: cubit.state.priceLists,
-              targetListId: target.id,
-              count: plan.targets.length,
-              onApply: plan.canRun
-                  ? (sourceId) => cubit.copyPricesFromList(
-                      _savedIds(plan),
-                      sourcePriceListId: sourceId,
-                      targetPriceListId: target.id,
-                    )
-                  : null,
-            ),
-          ),
-        ),
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.clearAutomatic,
-          labelKey: ProductPricingKeys.clearAutomatic,
-          body: (plan) => _withTargetPriceList(
-            selectedTargetListId,
-            cubit.state.priceLists,
-            (target) => _ClearAutomaticBody(
-              count: plan.targets.length,
-              listName: target.name,
-              onApply: plan.canRun
-                  ? () => cubit.clearAutomatic(_savedIds(plan), priceListId: target.id)
-                  : null,
-            ),
-          ),
-        ),
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.marketCost,
-          labelKey: ProductPricingKeys.marketCost,
-          body: (plan) => _MarketCostBody(
-            count: plan.targets.length,
-            currencyId: cubit.state.baseCurrency?.id,
-            onApply: plan.canRun && cubit.state.baseCurrency != null
-                ? (amount, reason) => cubit.setVariantsMarketCost(
-                    _savedIds(plan),
-                    amount,
-                    cubit.state.baseCurrency!.id,
-                    reason,
+          child: SalesUnitsControlPanel(
+            controller: controller,
+            tab: SalesUnitsTab.price,
+            initialAction: action,
+            header: chooseTargetList
+                ? _PriceListTargetPicker(
+                    lists: cubit.state.priceLists,
+                    selectedId: selectedTargetListId,
+                    onChanged: onTargetChanged,
                   )
                 : null,
-          ),
-        ),
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.copyModelPrice,
-          labelKey: ProductPricingKeys.copyModelPrice,
-          body: (plan) => _withTargetPriceList(
-            selectedTargetListId,
-            cubit.state.priceLists,
-            (target) => _PriceBody(
-              count: plan.targets.length,
-              initialAmount: ProductPricingFormatters.inferModelPrice(cubit.state.variants) ?? '',
-              onApply: plan.canRun
-                  ? (amount) => cubit.setPrice(
-                      _savedIds(plan),
-                      amount,
-                      currencyId: target.currencyId,
-                      priceListId: target.id,
+            items: [
+              for (final row in rows)
+                SalesUnitsPanelItem(
+                  row: SalesUnitsSelectionRow(
+                    key: SavedSalesUnitsRowKey(row.variantId),
+                    colorKey: row.colorName,
+                  ),
+                  label: [row.colorName, row.sizeName].nonNulls.join(' · '),
+                  color: row.colorName,
+                  size: row.sizeName,
+                  isVisible: visibleRowKeys.contains(
+                    SavedSalesUnitsRowKey(row.variantId).value,
+                  ),
+                  isMissing:
+                      row.effectivePrice == null ||
+                      row.effectivePrice!.trim().isEmpty,
+                ),
+            ],
+            tasks:
+                _priceTasks(context, scope, cubit, rows, selectedTargetListId)
+                    .where(
+                      (task) => allowedActions?.contains(task.action) ?? true,
                     )
-                  : null,
-            ),
+                    .toList(growable: false),
           ),
         ),
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.accountingCost,
-          labelKey: ProductPricingKeys.editCost,
-          body: (plan) => _AccountingCostBody(
-            count: plan.targets.length,
-            variantIds: _savedIds(plan),
-            currency: cubit.state.baseCurrency,
-            cubit: cubit,
-          ),
-        ),
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.priceCards,
-          labelKey: ProductPricingKeys.priceCards,
-          body: (plan) => _withTargetPriceList(
-            selectedTargetListId,
-            cubit.state.priceLists,
-            (target) => plan.canRun && plan.targets.isNotEmpty
-                ? PricingPriceCardsPrintAction.inline(
-                    context,
-                    scope: scope,
-                    state: cubit.state.copyWith(
-                      selectedPriceList: target,
-                      variants: rows.where((row) => _savedIds(plan).contains(row.variantId)).toList(),
-                    ),
-                  )
-                : const AppText(SalesUnitsKeys.panelNoTargets),
-          ),
-        ),
-        SalesUnitsPanelTask(
-          action: SalesUnitsAction.marketCostHistory,
-          labelKey: ProductPricingKeys.marketCostHistory,
-          body: (plan) => _MarketCostHistoryBody(
-            cubit: cubit,
-            variantIds: _savedIds(plan),
-          ),
-        ),
-      ],
-    ),
-    ),
   );
 }
-
-class _PricingControlPanelHost extends StatefulWidget {
-  const _PricingControlPanelHost({
-    required this.initialTargetListId,
-    required this.builder,
-  });
-
-  final int? initialTargetListId;
-  final Widget Function(BuildContext context, ValueNotifier<int?> selectedId)
-      builder;
-
-  @override
-  State<_PricingControlPanelHost> createState() =>
-      _PricingControlPanelHostState();
-}
-
-class _PricingControlPanelHostState extends State<_PricingControlPanelHost> {
-  late final ValueNotifier<int?> _selectedTargetListId =
-      ValueNotifier(widget.initialTargetListId);
-
-  @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, _selectedTargetListId);
-
-  @override
-  void dispose() {
-    _selectedTargetListId.dispose();
-    super.dispose();
-  }
-}
-
-

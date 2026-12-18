@@ -44,7 +44,8 @@ abstract interface class ProductDetailsBarcodeSource {
 }
 
 /// Shared capabilities used by the pricing board without importing sibling owners.
-abstract interface class ProductDetailsBarcodeManager implements ProductSection {
+abstract interface class ProductDetailsBarcodeManager
+    implements ProductSection {
   bool get isDirty;
   Future<void> load();
   List<ProductDetailsBarcode> get activeBarcodes;
@@ -86,7 +87,8 @@ abstract interface class ProductDetailsColorManager {
   AppKey? renameColor(String colorKey, String newName, {String? newSwatch});
 }
 
-abstract interface class ProductDetailsVariantActions implements ProductSection {
+abstract interface class ProductDetailsVariantActions
+    implements ProductSection {
   bool setActiveVariants(Set<int> variantIds, bool active);
 }
 
@@ -193,9 +195,10 @@ class ProductDraftRegistry {
       _listeners[section.sectionKey] = listener;
       (section as Listenable).addListener(listener);
     } else if (section is Cubit<dynamic>) {
-      _subscriptions[section.sectionKey] = (section as Cubit<dynamic>).stream.listen((_) {
-        onChanged?.call();
-      });
+      _subscriptions[section.sectionKey] = (section as Cubit<dynamic>).stream
+          .listen((_) {
+            onChanged?.call();
+          });
     }
   }
 
@@ -212,7 +215,8 @@ class ProductDraftRegistry {
   void dispose() {
     for (final entry in _listeners.entries) {
       final section = _sections[entry.key];
-      if (section is Listenable) (section as Listenable).removeListener(entry.value);
+      if (section is Listenable)
+        (section as Listenable).removeListener(entry.value);
     }
     _listeners.clear();
     for (final subscription in _subscriptions.values) {
@@ -702,7 +706,7 @@ class ProductDetailsScope {
   Future<void> Function()? onSave;
   VoidCallback? onDraftChanged;
   Future<int?> Function(int currentTypeId, int nextTypeId)?
-      countAttributeValuesToDelete;
+  countAttributeValuesToDelete;
   final Map<String, GlobalKey> navigationTargets = {};
   final Map<ProductSectionKey, ProductSection> _sections = {};
   final ValueNotifier<WidgetBuilder?> desktopSidePanel =
@@ -715,7 +719,10 @@ class ProductDetailsScope {
   final ValueNotifier<bool> salesUnitsPreviewOpen = ValueNotifier(false);
 
   final Map<SalesUnitsTab, void Function(SalesUnitsAction? action)>
-      salesUnitsPanelOpeners = {};
+  salesUnitsPanelOpeners = {};
+  final salesUnitsAvailableActions = <SalesUnitsTab, Set<SalesUnitsAction>>{};
+  VoidCallback? openSalesUnitsAdd;
+  final salesUnitsScanBuilder = ValueNotifier<WidgetBuilder?>(null);
   final Map<SalesUnitsTab, VoidCallback> salesUnitsAlertsOpeners = {};
   final ValueNotifier<int> salesUnitsPanelOpenersRevision = ValueNotifier(0);
   final ValueNotifier<int> previewRevision = ValueNotifier(0);
@@ -732,8 +739,10 @@ class ProductDetailsScope {
 
   void dispose() {
     salesUnitsPanelOpeners.clear();
+    salesUnitsAvailableActions.clear();
     salesUnitsAlertsOpeners.clear();
     salesUnitsPanelOpenersRevision.dispose();
+    salesUnitsScanBuilder.dispose();
     unawaited(_previewSubscription?.cancel() ?? Future<void>.value());
     previewRevision.dispose();
     _salesUnitsTableController?.dispose();
@@ -746,7 +755,8 @@ class ProductDetailsScope {
   GlobalKey navigationTargetKey(String target) =>
       navigationTargets.putIfAbsent(target, GlobalKey.new);
 
-  void navigateTo(ProductDetailsLocation location) => onNavigate?.call(location);
+  void navigateTo(ProductDetailsLocation location) =>
+      onNavigate?.call(location);
 
   ProductSection ensure(
     ProductSectionKey key,
@@ -770,7 +780,16 @@ class ProductDetailsScope {
   ProductSection? section(ProductSectionKey key) => _sections[key];
 }
 
-enum ProductDetailsTab { basic, classification, colors, sizes, variants, details, pricing, review }
+enum ProductDetailsTab {
+  basic,
+  classification,
+  colors,
+  sizes,
+  variants,
+  details,
+  pricing,
+  review,
+}
 
 enum ProductDetailsSection { barcodes, images, descriptive, attributes }
 

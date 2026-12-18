@@ -42,12 +42,14 @@ class AppChipSelect<T> extends StatefulWidget {
     this.searchable = false,
     this.enabled = true,
     this.maxSelected,
+    this.small = false,
   });
 
   final List<AppChipOption<T>> options;
   final Set<T> selected;
   final ValueChanged<Set<T>> onChanged;
   final bool multiple;
+  final bool small;
 
   /// Adds a search field above the chips; filtering is local.
   final bool searchable;
@@ -124,6 +126,7 @@ class _AppChipSelectState<T> extends State<AppChipSelect<T>> {
               for (final option in visible)
                 _ChipItem(
                   label: option.label,
+                  small: widget.small,
                   selected: widget.selected.contains(option.value),
                   enabled: widget.enabled && option.enabled,
                   selectionColors: AppChipSelectionColors.from(scheme),
@@ -139,6 +142,7 @@ class _AppChipSelectState<T> extends State<AppChipSelect<T>> {
 class _ChipItem extends StatelessWidget {
   const _ChipItem({
     required this.label,
+    required this.small,
     required this.selected,
     required this.enabled,
     required this.selectionColors,
@@ -146,6 +150,7 @@ class _ChipItem extends StatelessWidget {
   });
 
   final String label;
+  final bool small;
   final bool selected;
   final bool enabled;
   final AppChipSelectionColors selectionColors;
@@ -181,10 +186,16 @@ class _ChipItem extends StatelessWidget {
           onTap: enabled ? onTap : null,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: AppComponentSize.hitArea.of(context),
+              minHeight:
+                  (small
+                          ? AppComponentSize.chipHeight
+                          : AppComponentSize.hitArea)
+                      .of(context),
             ),
             child: Padding(
-              padding: context.ui.padding.symmetric(horizontal: AppSpacing.md),
+              padding: context.ui.padding.symmetric(
+                horizontal: small ? AppSpacing.sm : AppSpacing.md,
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -199,7 +210,9 @@ class _ChipItem extends StatelessWidget {
                   Flexible(
                     child: AppText.raw(
                       label,
-                      type: AppTextType.bodyMedium,
+                      type: small
+                          ? AppTextType.labelSmall
+                          : AppTextType.bodyMedium,
                       color: foreground,
                     ),
                   ),

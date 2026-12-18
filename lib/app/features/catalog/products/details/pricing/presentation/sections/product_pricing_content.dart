@@ -1,5 +1,8 @@
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 import 'dart:async';
-
 
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -28,7 +31,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_side_panel_host.dart';
 
 part 'product_pricing_content_sales_units.part.dart';
@@ -48,6 +50,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
   @override
   void dispose() {
     widget.scope.salesUnitsPanelOpeners.remove(SalesUnitsTab.price);
+    widget.scope.salesUnitsAvailableActions.remove(SalesUnitsTab.price);
     widget.scope.salesUnitsAlertsOpeners.remove(SalesUnitsTab.price);
     super.dispose();
   }
@@ -56,7 +59,8 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
   Widget build(BuildContext context) {
     final access = sl<AccessCubit>();
     final canManage =
-        access.can(const Permission('pricing.manage')) && !widget.scope.readOnly;
+        access.can(const Permission('pricing.manage')) &&
+        !widget.scope.readOnly;
     final canViewCatalog = access.can(const Permission('catalog.manage'));
     final canViewCosts = access.can(const Permission('costs.view'));
     final canManageCosts =
@@ -65,21 +69,25 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
     if (controller == null) {
       return AnimatedBuilder(
         animation: widget.scope.previewRevision,
-        builder: (context, _) => BlocBuilder<ProductPricingCubit, ProductPricingState>(
-        builder: (context, state) => _content(
-          context,
-          state,
-          canManage,
-          canViewCatalog,
-          canViewCosts,
-          canManageCosts,
-          null,
-        ),
-      ),
+        builder: (context, _) =>
+            BlocBuilder<ProductPricingCubit, ProductPricingState>(
+              builder: (context, state) => _content(
+                context,
+                state,
+                canManage,
+                canViewCatalog,
+                canViewCosts,
+                canManageCosts,
+                null,
+              ),
+            ),
       );
     }
     return AnimatedBuilder(
-      animation: Listenable.merge([controller, widget.scope.previewRevision]),
+      animation: Listenable.merge([
+        controller.queryListenable,
+        widget.scope.previewRevision,
+      ]),
       builder: (context, _) =>
           BlocBuilder<ProductPricingCubit, ProductPricingState>(
             builder: (context, state) => _content(
@@ -94,5 +102,4 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
           ),
     );
   }
-
 }

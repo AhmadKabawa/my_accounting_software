@@ -23,51 +23,58 @@ class _VariantStatusBodyState extends State<_VariantStatusBody> {
     final action = _nextActive == true
         ? widget.onActivate
         : _nextActive == false
-            ? widget.onDeactivate
-            : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+        ? widget.onDeactivate
+        : null;
+    return SalesUnitsPanelForm(
+      footer: Wrap(
+        spacing: context.ui.spacing.sm,
+        children: [
+          if (_nextActive == null) ...[
+            AppButton(
+              SalesUnitsKeys.bulkActivate,
+              size: AppButtonSize.small,
+              onPressed: widget.onActivate == null
+                  ? null
+                  : () => setState(() => _nextActive = true),
+            ),
+            AppButton(
+              SalesUnitsKeys.bulkDeactivate,
+              size: AppButtonSize.small,
+              onPressed: widget.onDeactivate == null
+                  ? null
+                  : () => setState(() => _nextActive = false),
+            ),
+          ] else ...[
+            AppButton(
+              SalesUnitsPanelKeys.back,
+              variant: AppButtonVariant.outlined,
+              size: AppButtonSize.small,
+              onPressed: () => setState(() => _nextActive = null),
+            ),
+            AppButton(
+              SalesUnitsKeys.panelRun,
+              size: AppButtonSize.small,
+              onPressed: action,
+            ),
+          ],
+        ],
+      ),
       children: [
-        if (_nextActive == null) ...[
-          AppButton(
-            SalesUnitsKeys.bulkActivate,
-            onPressed: widget.onActivate == null
-                ? null
-                : () => setState(() => _nextActive = true),
-          ),
-          AppButton(
-            SalesUnitsKeys.bulkDeactivate,
-            onPressed: widget.onDeactivate == null
-                ? null
-                : () => setState(() => _nextActive = false),
-          ),
-        ] else ...[
+        if (_nextActive case final active?) ...[
           AppText.raw(
             SalesUnitsPanelKeys.statusChangeImpact.tr(
               context: context,
               namedArgs: {
                 'count': widget.count.toString(),
-                'status': (_nextActive!
-                    ? SalesUnitsKeys.bulkActivate
-                    : SalesUnitsKeys.bulkDeactivate).tr(context: context),
+                'status':
+                    (active
+                            ? SalesUnitsKeys.bulkActivate
+                            : SalesUnitsKeys.bulkDeactivate)
+                        .tr(context: context),
               },
             ),
           ),
           const AppText(SalesUnitsKeys.draftSaveNotice),
-          Wrap(
-            spacing: context.ui.spacing.sm,
-            children: [
-              AppButton(
-                SalesUnitsPanelKeys.back,
-                variant: AppButtonVariant.outlined,
-                onPressed: () => setState(() => _nextActive = null),
-              ),
-              AppButton(
-                SalesUnitsKeys.panelRun,
-                onPressed: action,
-              ),
-            ],
-          ),
         ],
       ],
     );

@@ -12,6 +12,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_confirm_di
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 
+part 'app_form_dialog_surface.part.dart';
+
 /// Shared responsive shell for create/edit forms.
 ///
 /// Dirty forms can be reset to their initial values through a confirmed,
@@ -40,6 +42,7 @@ class AppFormDialog extends StatefulWidget {
     this.dirty = false,
     this.requireDirtyToSave = true,
     this.errorKey,
+    this.embedded = false,
   });
 
   final AppKey titleKey;
@@ -62,6 +65,7 @@ class AppFormDialog extends StatefulWidget {
   /// Whether an edit form must change before its save action is enabled.
   final bool requireDirtyToSave;
   final AppKey? errorKey;
+  final bool embedded;
 
   @override
   State<AppFormDialog> createState() => _AppFormDialogState();
@@ -72,6 +76,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
 
   final _formFocusScopeKey = GlobalKey();
   bool _autofocusRequested = false;
+  bool _confirmDiscard = false;
 
   Future<void> _requestClose() async {
     if (widget.busy) return;
@@ -82,6 +87,10 @@ class _AppFormDialogState extends State<AppFormDialog> {
       return;
     }
 
+    if (widget.embedded) {
+      setState(() => _confirmDiscard = true);
+      return;
+    }
     final confirmed = await showConfirmDialog(
       context,
       titleKey: TemplateKeys.ignoreChangesQuestion,
@@ -155,241 +164,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
     );
   }
 
-  Widget _buildSurface(BuildContext context) {
-    final ui = context.ui;
-    final isSheet =
-        _AppFormDialogResultScope.isSheetFor(context) ?? ui.screen.isMobile;
-    final isDialog = !isSheet;
-    final content = <Widget>[
-      if (widget.errorKey != null) ...[
-        InlineBanner(
-          messageKey: widget.errorKey!,
-          variant: InlineBannerVariant.error,
-        ),
-        ui.spacing.gap(AppSpacing.md),
-      ],
-      FocusScope(
-        child: Builder(key: _formFocusScopeKey, builder: (_) => widget.child),
-      ),
-    ];
-    final title = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(
-          widget.titleKey,
-          type: AppTextType.titleLarge,
-          maxLines: 2,
-          useEllipsis: true,
-        ),
-        if (widget.subtitleKey != null) ...[
-          ui.spacing.gap(AppSpacing.xs),
-          AppText(
-            widget.subtitleKey!,
-            type: AppTextType.bodySmall,
-            maxLines: 2,
-            useEllipsis: true,
-          ),
-        ],
-      ],
-    );
-    final actions = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AppIconButton(
-          AppIcons.deleteSweep,
-          tooltipKey: TemplateKeys.clearAllFields,
-          color: ui.theme.colors.error,
-          onPressed: !widget.busy && widget.dirty && widget.onClearAll != null
-              ? _clearAll
-              : null,
-        ),
-        ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-        AppIconButton(
-          AppIcons.restartAlt,
-          tooltipKey: TemplateKeys.restoreOriginalValues,
-          onPressed:
-              !widget.busy &&
-                  widget.dirty &&
-                  (widget.onRestoreOriginal != null || widget.onReset != null)
-              ? _restoreOriginal
-              : null,
-        ),
-        ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-        AppIconButton(
-          AppIcons.close,
-          tooltipKey: TemplateKeys.closeForm,
-          onPressed: widget.busy ? null : _requestClose,
-        ),
-      ],
-    );
-    final mobileHeader = LayoutBuilder(
-      builder: (context, constraints) {
-        // Header constraints already account for horizontal padding. Keep
-        // the touch-target estimate fixed so it cannot shrink along with a
-        // narrow viewport and incorrectly select the inline layout.
-        final actionExtent = context.ui.size.width(
-          AppComponentSize.large,
-          mode: ResponsiveMode.fixed,
-        );
-        final actionsWidth =
-            actionExtent * _headerActionCount + context.ui.spacing.xs * 2;
-        const minimumTitleWidth = 120.0;
-        final availableWidth = constraints.maxWidth;
-        if (availableWidth.isFinite &&
-            availableWidth >= actionsWidth + minimumTitleWidth) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: AppText(
-                      widget.titleKey,
-                      type: AppTextType.titleLarge,
-                      maxLines: 1,
-                      useEllipsis: true,
-                    ),
-                  ),
-                  actions,
-                ],
-              ),
-              if (widget.subtitleKey != null) ...[
-                ui.spacing.gap(AppSpacing.xs),
-                AppText(
-                  widget.subtitleKey!,
-                  type: AppTextType.bodySmall,
-                  maxLines: 2,
-                  useEllipsis: true,
-                ),
-              ],
-            ],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            title,
-            ui.spacing.gap(AppSpacing.sm),
-            Align(alignment: AlignmentDirectional.centerEnd, child: actions),
-          ],
-        );
-      },
-    );
-    final header = Padding(
-      padding: ui.padding.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      child: ScreenEngine.isMobile(context)
-          ? mobileHeader
-          : Row(
-              children: [
-                Expanded(child: title),
-                actions,
-              ],
-            ),
-    );
-    final cancelButton = AppButton(
-      widget.cancelLabelKey ?? CommonKeys.cancel,
-      variant: AppButtonVariant.outlined,
-      onPressed: widget.busy ? null : _requestClose,
-    );
-    final saveButton = AppButton(
-      widget.saveLabelKey ?? CommonKeys.save,
-      isLoading: widget.busy,
-      onPressed:
-          widget.busy ||
-              !widget.saveEnabled ||
-              (widget.isEditing && widget.requireDirtyToSave && !widget.dirty)
-          ? null
-          : _save,
-    );
-    final footer = Padding(
-      padding: ui.padding.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      child: ScreenEngine.isMobile(context)
-          ? Row(
-              children: [
-                Expanded(child: cancelButton),
-                ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-                Expanded(child: saveButton),
-              ],
-            )
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(child: cancelButton),
-                ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-                Flexible(child: saveButton),
-              ],
-            ),
-    );
-    if (isDialog) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          header,
-          Divider(
-            height: AppBorderWidth.thin.of(context),
-            thickness: AppBorderWidth.thin.of(context),
-            color: ui.theme.colors.outlineVariant,
-          ),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: ui.padding.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: content,
-              ),
-            ),
-          ),
-          Divider(
-            height: AppBorderWidth.thin.of(context),
-            thickness: AppBorderWidth.thin.of(context),
-            color: ui.theme.colors.outlineVariant,
-          ),
-          footer,
-        ],
-      );
-    }
-
-    return Column(
-      mainAxisSize: MainAxisSize.max,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        header,
-        Divider(
-          height: AppBorderWidth.thin.of(context),
-          thickness: AppBorderWidth.thin.of(context),
-          color: ui.theme.colors.outlineVariant,
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: ui.padding.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: content,
-            ),
-          ),
-        ),
-        Divider(
-          height: AppBorderWidth.thin.of(context),
-          thickness: AppBorderWidth.thin.of(context),
-          color: ui.theme.colors.outlineVariant,
-        ),
-        footer,
-      ],
-    );
-  }
+  void _cancelDiscard() => setState(() => _confirmDiscard = false);
 }
 
 /// Opens the shared form shell as a centered dialog or a full-height mobile

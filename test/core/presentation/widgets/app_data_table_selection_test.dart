@@ -6,6 +6,92 @@ import '../../../helpers/localized_app.dart';
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
+  testWidgets('changing one selected id rebuilds only its row', (tester) async {
+    final selection = ValueNotifier<Set<Object>>({});
+    addTearDown(selection.dispose);
+    final builds = <int, int>{};
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppDataTable<int>(
+            columns: [
+              DataTableColumn(
+                labelKey: CatalogUiKeys.search,
+                cellBuilder: (_, row) {
+                  builds.update(row, (count) => count + 1, ifAbsent: () => 1);
+                  return Text('Unit $row');
+                },
+              ),
+            ],
+            rows: const [1, 2, 3],
+            rowId: (row) => row,
+            showSelection: true,
+            selectionListenable: selection,
+            readSelectedIds: () => selection.value,
+            onSelectionChanged: (ids) => selection.value = ids,
+            pinFirstColumn: true,
+          ),
+        ),
+      ),
+    );
+    final before = Map.of(builds);
+    selection.value = {2};
+    await tester.pump();
+    expect(builds, {...before, 2: before[2]! + 1});
+    expect(
+      tester
+          .widgetList<Checkbox>(find.byType(Checkbox))
+          .where((box) => box.value == true),
+      hasLength(1),
+    );
+  });
+
+  for (final direction in TextDirection.values) {
+    testWidgets('first column stays pinned while scrolling $direction', (
+      tester,
+    ) async {
+      setScreenSize(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: direction,
+          home: Scaffold(
+            body: AppDataTable<int>(
+              columns: [
+                DataTableColumn(
+                  labelKey: CatalogUiKeys.search,
+                  cellBuilder: (_, _) => const Text('Identity'),
+                ),
+                for (var index = 1; index <= 6; index++)
+                  DataTableColumn(
+                    labelKey: CatalogUiKeys.select,
+                    cellBuilder: (_, _) => Text('Value $index'),
+                  ),
+              ],
+              rows: const [1],
+              rowId: (row) => row,
+              pinFirstColumn: true,
+            ),
+          ),
+        ),
+      );
+      final viewport = find.byType(SingleChildScrollView);
+      final identity = find.text('Identity');
+      final before = tester.getTopLeft(identity).dx;
+      final detailsBefore = tester.getTopLeft(find.text('Value 3')).dx;
+      await tester.drag(
+        viewport,
+        Offset(direction == TextDirection.ltr ? -150 : 150, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(identity).dx, closeTo(before, 0.01));
+      expect(
+        tester.getTopLeft(find.text('Value 3')).dx,
+        isNot(closeTo(detailsBefore, 0.01)),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('selected rows use the primary container palette', (
     tester,
   ) async {

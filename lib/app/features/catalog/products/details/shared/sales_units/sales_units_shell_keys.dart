@@ -12,6 +12,7 @@ enum SalesUnitsShellKeys implements AppKey {
   selectedPriceLists(ar: 'قوائم الأسعار', en: 'Price lists'),
   sectionTitle(ar: 'وحدات البيع', en: 'Sales units'),
   statusImmediate(ar: 'يُحفظ فوراً', en: 'Saved immediately'),
+  statusReadOnly(ar: 'للقراءة فقط', en: 'Read only'),
   statusDraft(ar: 'مسودة', en: 'Draft'),
   addVariant(ar: 'إضافة وحدة', en: 'Add variant');
 

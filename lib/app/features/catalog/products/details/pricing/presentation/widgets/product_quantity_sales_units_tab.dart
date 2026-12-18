@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -49,8 +50,6 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
   final Map<int, String> sizeNamesById;
   final int pendingNewVariantCount;
 
-
   @override
   Widget build(BuildContext context) => _buildContent(context);
-
 }

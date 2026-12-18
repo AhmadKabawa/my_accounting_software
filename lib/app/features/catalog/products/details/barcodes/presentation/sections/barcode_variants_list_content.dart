@@ -1,10 +1,12 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
@@ -68,21 +70,22 @@ class BarcodeVariantsListContent extends StatelessWidget {
   final SalesUnitsTableController? tableController;
   final ProductDetailsScope? scope;
 
-  BarcodeVariantCard _editor(ProductBarcodeVariant variant) => BarcodeVariantCard(
-    section: section,
-    variant: variant,
-    readOnly: readOnly || !variant.isActive,
-    controller: controllerFor(variant.id),
-    barcodeType: barcodeTypeFor(variant.id),
-    isManualType: isManualType(variant.id),
-    barcodeTypes: barcodeTypes,
-    onBarcodeTypeChanged: onBarcodeTypeChanged(variant.id),
-    onBarcodeChanged: onBarcodeChanged(variant.id),
-    onAddFactory: () => onAddFactory(variant.id),
-    onGenerateInternal: onGenerateInternal(variant.id),
-    useInlineFactoryForm: tableController != null,
-    errorKey: errorsByVariant[variant.id],
-  );
+  BarcodeVariantCard _editor(ProductBarcodeVariant variant) =>
+      BarcodeVariantCard(
+        section: section,
+        variant: variant,
+        readOnly: readOnly || !variant.isActive,
+        controller: controllerFor(variant.id),
+        barcodeType: barcodeTypeFor(variant.id),
+        isManualType: isManualType(variant.id),
+        barcodeTypes: barcodeTypes,
+        onBarcodeTypeChanged: onBarcodeTypeChanged(variant.id),
+        onBarcodeChanged: onBarcodeChanged(variant.id),
+        onAddFactory: () => onAddFactory(variant.id),
+        onGenerateInternal: onGenerateInternal(variant.id),
+        useInlineFactoryForm: tableController != null,
+        errorKey: errorsByVariant[variant.id],
+      );
 
   void _openEditor(BuildContext context, SalesUnitsTableRow<Object> row) {
     final owner = scope;
@@ -90,11 +93,14 @@ class BarcodeVariantsListContent extends StatelessWidget {
     final variant = row.data as ProductBarcodeVariant;
     owner.salesUnitsViewController?.closeVariantDetails();
     owner.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
-    owner.desktopSidePanel.value = (_) => AppDetailsPanel(
+    owner.desktopSidePanel.value = (panelContext) => AppDetailsPanel(
       titleKey: ProductBarcodesKeys.manageUnitBarcodes,
+      flexibleBody: true,
       closeLabelKey: SalesUnitsKeys.closeDetails,
       onClose: () {
         owner.desktopSidePanel.value = null;
+        if (ModalRoute.of(panelContext) is PopupRoute)
+          Navigator.of(panelContext).pop();
       },
       child: SingleChildScrollView(child: _editor(variant)),
     );
@@ -133,7 +139,9 @@ class BarcodeVariantsListContent extends StatelessWidget {
             displayCellBuilder: (context, row) {
               final variant = row.data as ProductBarcodeVariant;
               final entries = section.entries
-                  .where((entry) => entry.variantId == variant.id && entry.isActive)
+                  .where(
+                    (entry) => entry.variantId == variant.id && entry.isActive,
+                  )
                   .toList(growable: false);
               final factoryValues = entries
                   .where((entry) => entry.source == 'factory')
@@ -142,9 +150,13 @@ class BarcodeVariantsListContent extends StatelessWidget {
                   .join(', ');
               final internalValues = entries
                   .where((entry) => entry.source == 'internal')
-                  .map((entry) => entry.generateInternal
-                      ? ProductBarcodesKeys.pendingGeneration.tr(context: context)
-                      : entry.barcode)
+                  .map(
+                    (entry) => entry.generateInternal
+                        ? ProductBarcodesKeys.pendingGeneration.tr(
+                            context: context,
+                          )
+                        : entry.barcode,
+                  )
                   .where((value) => value.isNotEmpty)
                   .join(', ');
               return Column(
@@ -153,18 +165,18 @@ class BarcodeVariantsListContent extends StatelessWidget {
                 children: [
                   AppText.raw(
                     '${ProductBarcodesKeys.factorySource.tr(context: context)}: ${factoryValues.isEmpty ? ProductBarcodesKeys.emptyBarcodeValue.tr(context: context) : factoryValues}',
-                    type: AppTextType.bodySmall,
+                    type: SalesUnitsTextStyles.description,
                   ),
                   AppText.raw(
                     '${ProductBarcodesKeys.internalSource.tr(context: context)}: ${internalValues.isEmpty ? ProductBarcodesKeys.emptyBarcodeValue.tr(context: context) : internalValues}',
-                    type: AppTextType.bodySmall,
+                    type: SalesUnitsTextStyles.description,
                   ),
                   AppText.raw(
                     ProductBarcodesKeys.barcodeCountValue.tr(
                       context: context,
                       namedArgs: {'count': entries.length.toString()},
                     ),
-                    type: AppTextType.bodySmall,
+                    type: SalesUnitsTextStyles.description,
                   ),
                 ],
               );
@@ -183,19 +195,38 @@ class BarcodeVariantsListContent extends StatelessWidget {
             ),
             SizedBox(height: context.ui.spacing.md),
           ],
-          if (rows.isEmpty)
-            const AppText(ProductBarcodesKeys.noSearchResults)
-          else
-            SalesUnitsTable<SalesUnitsTableRow<Object>>(
-              tab: SalesUnitsTab.barcode,
-              columnSet: columnSet,
-              rows: rows,
-              rowKeyFor: (row) => row.key,
-              controller: sharedController,
-              selectionEnabled: selectionMode && !readOnly,
-              viewMode: AppViewMode.table,
-              onRowTap: (row) => _openEditor(context, row),
+          SalesUnitsTable<SalesUnitsTableRow<Object>>(
+            tab: SalesUnitsTab.barcode,
+            columnSet: columnSet,
+            rows: rows,
+            rowKeyFor: (row) => row.key,
+            controller: sharedController,
+            emptyState: AppText(
+              section.variants.isEmpty
+                  ? ProductBarcodesKeys.noVariants
+                  : ProductBarcodesKeys.noSearchResults,
             ),
+            loading: section.loading,
+            errorState: section.failed
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const InlineBanner(
+                        messageKey: ProductBarcodesKeys.loadFailed,
+                        variant: InlineBannerVariant.error,
+                      ),
+                      AppButton(
+                        ProductBarcodesKeys.retry,
+                        size: AppButtonSize.small,
+                        onPressed: section.load,
+                      ),
+                    ],
+                  )
+                : null,
+            selectionEnabled: !readOnly,
+
+            onRowTap: (row) => _openEditor(context, row),
+          ),
         ],
       );
     }

@@ -56,10 +56,11 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
               },
             ),
           );
-    if (state.loading && state.priceLists.isEmpty) {
+    final usesSharedTable = widget.scope.salesUnitsTableController != null;
+    if (!usesSharedTable && state.loading && state.priceLists.isEmpty) {
       return const Center(child: AppLoadingIndicator());
     }
-    if (state.failure != null && state.priceLists.isEmpty) {
+    if (!usesSharedTable && state.failure != null && state.priceLists.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -68,7 +69,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
         ],
       );
     }
-    if (state.priceLists.isEmpty) {
+    if (state.priceLists.isEmpty && !state.loading && state.failure == null) {
       return const InlineBanner(
         messageKey: ProductPricingKeys.noLists,
         variant: InlineBannerVariant.warning,
@@ -83,5 +84,4 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
       canManageCosts,
     );
   }
-
 }

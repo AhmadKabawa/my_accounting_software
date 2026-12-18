@@ -1,112 +1,86 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_fields.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_rule_editor_form.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_dialog.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_sections.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import '../../../../../helpers/localized_app.dart';
 
+class _Repository implements PricingRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
-  testWidgets('rule editor renders independent line fields for each selected list', (tester) async {
-    useTranslations(const Locale('ar'));
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(900, 1100);
-    addTearDown(tester.view.reset);
-
-    final categoryPicker = LookupPickerCubit.fromItems(
-      kind: LookupFieldSpecs.category.kind,
-      items: const [],
-    );
-    final productPicker = LookupPickerCubit.fromItems(
-      kind: LookupFieldSpecs.product.kind,
-      items: const [],
-      selectedIds: const {7},
-    );
-    final fields = CrudEditorFields(initialValues: {
-      'name': '',
-      'code': '',
-      'priority': '0',
-      'notes': '',
-      'targetIds_product': '7',
-      'targetNames_product': 'حذاء',
-      'targetIds_category': '',
-      'targetNames_category': '',
-      'percentage_1': '30',
-      'rounding_1': '1',
-      'percentage_2': '15',
-      'rounding_2': '0.5',
-    });
-
-    await tester.pumpWidget(buildTestApp(
-      direction: TextDirection.rtl,
-      locale: const Locale('ar'),
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: Builder(
-            builder: (context) => buildPricingRuleEditorForm(
-              context: context,
-              fields: fields,
+  testWidgets(
+    'rule editor renders independent line fields for each selected list',
+    (tester) async {
+      useTranslations(const Locale('ar'));
+      setScreenSize(tester, const Size(900, 1100));
+      await tester.pumpWidget(
+        buildTestApp(
+          locale: const Locale('ar'),
+          home: Scaffold(
+            body: PricingRuleV2EditorDialog(
+              repository: _Repository(),
+              embedded: true,
+              lookups: const {},
               priceLists: const [
-                ProductPricingPriceList(
-                  id: 1, name: 'مفرق', currencyId: 1, currencyCode: 'USD',
-                  currencyName: 'US Dollar', priceType: 'retail',
-                  isDefault: true, isActive: true,
-                ),
-                ProductPricingPriceList(
-                  id: 2, name: 'جملة', currencyId: 1, currencyCode: 'USD',
-                  currencyName: 'US Dollar', priceType: 'wholesale',
-                  isDefault: false, isActive: true,
-                ),
+                PricingRulePriceList(id: 1, name: 'Retail', code: 'RTL'),
+                PricingRulePriceList(id: 2, name: 'Wholesale', code: 'WSL'),
               ],
-              selectedLists: {1, 2},
-              forced: false,
-              onForcedChanged: (_) {},
-              status: 'draft',
-              onStatusChanged: (_) {},
-              validFrom: null,
-              onValidFromChanged: (_) {},
-              validTo: null,
-              onValidToChanged: (_) {},
-              globalRule: false,
-              onGlobalChanged: (_) {},
-              targetTypes: const ['product', 'category'],
-              onTargetTypesChanged: (_) {},
-              targetPickers: {
-                'product': productPicker,
-                'category': categoryPicker,
-              },
-              targetSpecs: {
-                'product': LookupFieldSpecs.product,
-                'category': LookupFieldSpecs.category,
-              },
-              methodByList: {1: 'markup', 2: 'margin'},
-              costBasisByList: {1: 'last_purchase', 2: 'average'},
-              setDialogState: (callback) => callback(),
+              rule: const PricingRule(
+                name: 'Rule',
+                lines: [
+                  PricingRuleLine(
+                    priceListId: 1,
+                    calculationMethod: 'markup',
+                    percentage: 30,
+                    costBasis: 'last_purchase',
+                    roundingIncrement: 1,
+                  ),
+                  PricingRuleLine(
+                    priceListId: 2,
+                    calculationMethod: 'margin',
+                    percentage: 15,
+                    costBasis: 'average',
+                    roundingIncrement: 0.5,
+                  ),
+                ],
+                targets: [
+                  PricingRuleTarget(targetType: 'product', targetId: 7),
+                  PricingRuleTarget(targetType: 'category', targetId: 2),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    ));
-    await tester.pumpAndSettle();
+      );
+      List<String> fieldValues(PricingKeys key) => tester
+          .widgetList<AppTextField>(
+            find.byWidgetPredicate(
+              (widget) => widget is AppTextField && widget.labelKey == key,
+            ),
+          )
+          .map((field) => field.controller.text)
+          .toList();
 
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is AppTextField && identical(widget.controller, fields['name']),
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('فئة'), findsOneWidget);
-    expect(find.text('منتج'), findsOneWidget);
-    expect(find.text('مفرق'), findsOneWidget);
-    expect(find.text('جملة'), findsOneWidget);
-    expect(find.text('النسبة %'), findsNWidgets(2));
-    expect(find.text('مقدار التقريب'), findsNWidgets(2));
-    expect(find.text('تأكيد تطبيق القاعدة على كل المنتجات'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    fields.dispose();
-    await categoryPicker.close();
-    await productPicker.close();
-  });
+      expect(fieldValues(PricingKeys.entityName), ['Rule']);
+      expect(fieldValues(PricingKeys.percentage), ['30', '15']);
+      expect(fieldValues(PricingKeys.ruleRounding), ['1', '0.5']);
+      expect(find.text('Retail'), findsOneWidget);
+      expect(find.text('Wholesale'), findsOneWidget);
+      expect(
+        tester
+            .widget<PricingRuleV2TargetsSection>(
+              find.byType(PricingRuleV2TargetsSection),
+            )
+            .selected,
+        containsPair('product', {7}),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

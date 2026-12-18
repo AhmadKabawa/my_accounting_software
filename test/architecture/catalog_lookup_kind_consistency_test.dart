@@ -28,31 +28,35 @@ const _featureFolders = <CatalogLookupKind, String>{
 };
 
 void main() {
-  test('lookup kinds map to a CRUD feature or an explicit entity-picker exception', () {
-    final kinds = CatalogLookupKind.values;
-    expect(kinds, hasLength(18));
-    expect(
-      _featureFolders.keys.toSet(),
-      kinds.where((kind) => kind != CatalogLookupKind.products).toSet(),
-    );
-    expect(kinds.map((kind) => kind.table).toSet(), hasLength(18));
-
-    for (final kind in kinds) {
-      final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
-      if (quickKind == null) {
-        expect(
-          {CatalogLookupKind.products, CatalogLookupKind.sizeGroups, CatalogLookupKind.sizes},
-          contains(kind),
-        );
-        continue;
-      }
-      expect(QuickCreateKind.values, contains(quickKind));
+  test(
+    'lookup kinds map to a CRUD feature or an explicit entity-picker exception',
+    () {
+      final kinds = CatalogLookupKind.values;
+      expect(kinds, hasLength(18));
       expect(
-        QuickCreatePermissions.permissionFor(quickKind),
-        Permissions.masterData.manage,
+        _featureFolders.keys.toSet(),
+        kinds.where((kind) => kind != CatalogLookupKind.products).toSet(),
       );
-    }
-  });
+      expect(kinds.map((kind) => kind.table).toSet(), hasLength(18));
+
+      for (final kind in kinds) {
+        final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
+        if (quickKind == null) {
+          expect({
+            CatalogLookupKind.products,
+            CatalogLookupKind.sizeGroups,
+            CatalogLookupKind.sizes,
+          }, contains(kind));
+          continue;
+        }
+        expect(QuickCreateKind.values, contains(quickKind));
+        expect(
+          QuickCreatePermissions.permissionFor(quickKind),
+          Permissions.masterData.manage,
+        );
+      }
+    },
+  );
 
   test('size lookups are local and scoped by their parent group', () {
     expect(CatalogLookupKind.sizeGroups.capabilities.serverPaged, isFalse);
@@ -78,7 +82,7 @@ void main() {
         'catalog_lookup_remote_data_source.dart',
       ].join(Platform.pathSeparator),
     );
-    final source = sourceFile.readAsStringSync();
+    final source = sourceFile.readAsStringSync().replaceAll('\r\n', '\n');
 
     expect(source, contains(r"AppEndpoint('/rest/v1/${kind.table}')"));
     expect(source, contains('String _selectFor(CatalogLookupKind kind)'));
@@ -89,12 +93,20 @@ void main() {
       expect(source, contains('CatalogLookupKind.' + kind.name));
     }
 
-    expect(source, contains("CatalogLookupKind.products => 'id,name,model_code,status'"));
-    expect(source, contains("CatalogLookupKind.brands => 'id,name,slug'"));
-    expect(source, contains("CatalogLookupKind.sizeGroups => 'id,name,code,is_active'"));
     expect(
       source,
-      contains("CatalogLookupKind.sizes =>\n      'id,name,code,size_group_id,sort_order,is_active'"),
+      contains("CatalogLookupKind.products => 'id,name,model_code,status'"),
+    );
+    expect(source, contains("CatalogLookupKind.brands => 'id,name,slug'"));
+    expect(
+      source,
+      contains("CatalogLookupKind.sizeGroups => 'id,name,code,is_active'"),
+    );
+    expect(
+      source,
+      contains(
+        "CatalogLookupKind.sizes =>\n      'id,name,code,size_group_id,sort_order,is_active'",
+      ),
     );
     expect(
       source,

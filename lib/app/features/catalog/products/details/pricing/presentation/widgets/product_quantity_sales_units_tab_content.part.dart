@@ -38,7 +38,7 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
   }
 
   Widget _buildContent(BuildContext context) => AnimatedBuilder(
-    animation: controller,
+    animation: controller.queryListenable,
     builder: (context, _) {
       if (!canViewInventory) {
         return const InlineBanner(
@@ -49,15 +49,21 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
       final query = controller.state.query;
       final List<ProductVariantPricing> rows =
           SalesUnitsQuantityFilters.applyRows(
-        state.variants,
-        query: query,
-        colorNamesByKey: colorNamesByKey,
-        sizeNamesById: sizeNamesById,
-      );
-      if (tableController == null && state.loading && state.variants.isEmpty && pendingDraftRows.isEmpty) {
+            state.variants,
+            query: query,
+            colorNamesByKey: colorNamesByKey,
+            sizeNamesById: sizeNamesById,
+          );
+      if (tableController == null &&
+          state.loading &&
+          state.variants.isEmpty &&
+          pendingDraftRows.isEmpty) {
         return const AppSkeleton.tableRow(columns: 2);
       }
-      if (tableController == null && state.failure != null && state.variants.isEmpty && pendingDraftRows.isEmpty) {
+      if (tableController == null &&
+          state.failure != null &&
+          state.variants.isEmpty &&
+          pendingDraftRows.isEmpty) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -70,11 +76,17 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
           ],
         );
       }
-      final visibleRows = query.variantRecord == SalesUnitsVariantRecordFilter.draft
+      final visibleRows =
+          query.variantRecord == SalesUnitsVariantRecordFilter.draft
           ? <ProductVariantPricing>[]
-          : rows.where((row) =>
-              !query.brokenReferenceOnly ||
-              row.colorName == null || row.sizeName == null).toList();
+          : rows
+                .where(
+                  (row) =>
+                      !query.brokenReferenceOnly ||
+                      row.colorName == null ||
+                      row.sizeName == null,
+                )
+                .toList();
       final tableRows = <SalesUnitsTableRow<Object>>[
         for (final row in visibleRows)
           SalesUnitsTableRow<Object>(
@@ -117,10 +129,10 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
         children: [
           AppText.raw(
             '${row.colorName ?? ''} · ${row.sizeName ?? ''}',
-            type: AppTextType.titleSmall,
+            type: SalesUnitsTextStyles.sectionTitle,
           ),
           SizedBox(height: context.ui.spacing.xs),
-          AppText.raw(row.sku, type: AppTextType.bodySmall),
+          AppText.raw(row.sku, type: SalesUnitsTextStyles.description),
           SizedBox(height: context.ui.spacing.xs),
           AppText.raw(
             row.quantityOnHand ??
@@ -139,14 +151,11 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
             ),
             SizedBox(height: context.ui.spacing.sm),
           ],
-          const AppText(SalesUnitsKeys.readOnlyTabNotice),
           if (pendingNewVariantCount > 0) ...[
             SizedBox(height: context.ui.spacing.xs),
             InlineBanner(
               messageKey: SalesUnitsKeys.pendingNewVariantsBanner,
-              messageArgs: {
-                'count': pendingNewVariantCount.toString(),
-              },
+              messageArgs: {'count': pendingNewVariantCount.toString()},
               variant: InlineBannerVariant.info,
             ),
           ],
@@ -165,8 +174,6 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
                       messageKey: state.failure!.messageKey,
                       variant: InlineBannerVariant.error,
                     ),
-              viewMode: AppViewMode.table,
-
             )
           else
             AppDataView<ProductVariantPricing>(
@@ -199,7 +206,7 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
                 titleKey: SalesUnitsKeys.tabQuantity,
                 descriptionKey: SalesUnitsKeys.readOnlyTabNotice,
               ),
-            )
+            ),
         ],
       );
     },

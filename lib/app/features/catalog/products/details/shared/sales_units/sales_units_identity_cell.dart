@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -20,10 +21,10 @@ class SalesUnitsIdentityCell<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final swatch = _swatchColor(row.swatchHex);
-    final name = [row.colorName, row.sizeName]
-        .whereType<String>()
-        .where((value) => value.isNotEmpty)
-        .join(' · ');
+    final name = [
+      row.colorName,
+      row.sizeName,
+    ].whereType<String>().where((value) => value.isNotEmpty).join(' · ');
     final sku = row.sku ?? '';
     return Row(
       children: [
@@ -55,7 +56,7 @@ class SalesUnitsIdentityCell<T> extends StatelessWidget {
             children: [
               AppText.raw(
                 name.isNotEmpty ? name : row.variantName ?? row.identityLabel,
-                type: AppTextType.bodyMedium,
+                type: SalesUnitsTextStyles.cellTitle,
                 maxLines: 1,
               ),
               if (sku.isNotEmpty)
@@ -63,7 +64,7 @@ class SalesUnitsIdentityCell<T> extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   child: AppText.raw(
                     sku,
-                    type: AppTextType.labelSmall,
+                    type: SalesUnitsTextStyles.secondary,
                     color: scheme.onSurfaceVariant,
                     maxLines: 1,
                   ),

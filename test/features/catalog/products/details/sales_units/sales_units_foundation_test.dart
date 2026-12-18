@@ -32,51 +32,60 @@ void main() {
     });
   });
 
-  test('keeps search, filters and saved/draft selection across tab changes', () {
-    final view = SalesUnitsViewController();
-    addTearDown(view.dispose);
-    view.setSearch('navy');
-    view.setColorFilter('temp:blue');
-    view.setSizeFilter(42);
-    view.setStatusFilter(SalesUnitsStatusFilter.active);
-    view.setSelectedRowKeys({'id:7', 'draft:local-2'});
+  test(
+    'keeps search, filters and saved/draft selection across tab changes',
+    () {
+      final view = SalesUnitsViewController();
+      addTearDown(view.dispose);
+      view.setSearch('navy');
+      view.setColorFilter('temp:blue');
+      view.setSizeFilter(42);
+      view.setStatusFilter(SalesUnitsStatusFilter.active);
+      view.setSelectedRowKeys({'id:7', 'draft:local-2'});
 
-    view.setTab(SalesUnitsTab.price, canViewCosts: true);
+      view.setTab(SalesUnitsTab.price, canViewCosts: true);
+      view.setTab(SalesUnitsTab.barcode, canViewCosts: true);
+
+      expect(view.state.query.search, 'navy');
+      expect(view.state.query.colorKey, 'temp:blue');
+      expect(view.state.query.sizeId, 42);
+      expect(view.state.query.status, SalesUnitsStatusFilter.active);
+      expect(view.state.selectedRowKeys, {'id:7', 'draft:local-2'});
+    },
+  );
+
+  test(
+    'table controller adapts saved and draft selection to shared view state',
+    () {
+      final view = SalesUnitsViewController();
+      final table = SalesUnitsTableController(viewController: view);
+      table.updateSelection({'id:7', 'draft:local-2'});
+      expect(view.state.selectedRowKeys, {'id:7', 'draft:local-2'});
+      expect(table.isSelected('draft:local-2'), isTrue);
+      table.dispose();
+      view.dispose();
+    },
+  );
+
+  test('keeps independent filtered keys for concurrently mounted tabs', () {
+    final view = SalesUnitsViewController();
+    final table = SalesUnitsTableController(viewController: view);
+    addTearDown(view.dispose);
+    addTearDown(table.dispose);
+
+    table.setVisibleRowKeys(SalesUnitsTab.variants, {'id:1', 'draft:local-2'});
+    table.setVisibleRowKeys(SalesUnitsTab.price, {'id:3'});
+    table.setVisibleRowKeys(SalesUnitsTab.barcode, {'id:4', 'id:5'});
+    table.setVisibleRowKeys(SalesUnitsTab.quantity, {'id:1'});
     view.setTab(SalesUnitsTab.barcode, canViewCosts: true);
 
-    expect(view.state.query.search, 'navy');
-    expect(view.state.query.colorKey, 'temp:blue');
-    expect(view.state.query.sizeId, 42);
-    expect(view.state.query.status, SalesUnitsStatusFilter.active);
-    expect(view.state.selectedRowKeys, {'id:7', 'draft:local-2'});
-  });
-
-  test('table controller adapts saved and draft selection to shared view state', () {
-    final view = SalesUnitsViewController();
-    final table = SalesUnitsTableController(viewController: view);
-    table.updateSelection({'id:7', 'draft:local-2'});
-    expect(view.state.selectedRowKeys, {'id:7', 'draft:local-2'});
-    expect(table.isSelected('draft:local-2'), isTrue);
-    table.dispose();
-    view.dispose();
-  });
-
-  test('keeps independent scroll controllers for concurrently mounted tabs', () {
-    final view = SalesUnitsViewController();
-    final table = SalesUnitsTableController(viewController: view);
-    addTearDown(table.dispose);
-    addTearDown(view.dispose);
-
-    final variants = table.scrollControllerFor(SalesUnitsTab.variants);
-    final price = table.scrollControllerFor(SalesUnitsTab.price);
-    final barcode = table.scrollControllerFor(SalesUnitsTab.barcode);
-    final quantity = table.scrollControllerFor(SalesUnitsTab.quantity);
-
-    expect(identical(variants, price), isFalse);
-    expect(identical(price, barcode), isFalse);
-    expect(identical(barcode, quantity), isFalse);
-    expect(table.verticalOffsetFor(SalesUnitsTab.variants), 0);
-    expect(table.verticalOffsetFor(SalesUnitsTab.price), 0);
+    expect(table.visibleRowKeysFor(SalesUnitsTab.variants), {
+      'id:1',
+      'draft:local-2',
+    });
+    expect(table.visibleRowKeysFor(SalesUnitsTab.price), {'id:3'});
+    expect(table.visibleRowKeysFor(SalesUnitsTab.barcode), {'id:4', 'id:5'});
+    expect(table.visibleRowKeysFor(SalesUnitsTab.quantity), {'id:1'});
   });
 
   group('SalesUnitsSelectionScope', () {
@@ -100,8 +109,18 @@ void main() {
     test('identifies all rows and exposes homogeneous fields', () {
       final scope = SalesUnitsSelectionScope.fromRows(
         selected: const [
-          SalesUnitsSelectionRow(key: saved, colorKey: 'blue', sizeId: 40, unitId: 1),
-          SalesUnitsSelectionRow(key: draft, colorKey: 'red', sizeId: 42, unitId: 2),
+          SalesUnitsSelectionRow(
+            key: saved,
+            colorKey: 'blue',
+            sizeId: 40,
+            unitId: 1,
+          ),
+          SalesUnitsSelectionRow(
+            key: draft,
+            colorKey: 'red',
+            sizeId: 42,
+            unitId: 2,
+          ),
         ],
         totalCount: 2,
       );

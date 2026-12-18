@@ -27,17 +27,30 @@ part 'pricing_rule_v2_editor_dialog_form.part.dart';
 part 'pricing_rule_v2_editor_dialog_fields.part.dart';
 
 class PricingRuleV2EditorDialog extends StatefulWidget {
-  const PricingRuleV2EditorDialog({super.key, required this.repository, required this.priceLists, required this.lookups, this.rule, this.readOnly = false, this.lockedProductId, this.initialPriceListId, this.initialPriority});
+  const PricingRuleV2EditorDialog({
+    super.key,
+    required this.repository,
+    required this.priceLists,
+    required this.lookups,
+    this.rule,
+    this.embedded = false,
+    this.readOnly = false,
+    this.lockedProductId,
+    this.initialPriceListId,
+    this.initialPriority,
+  });
   final PricingRepository repository;
   final List<PricingRulePriceList> priceLists;
   final Map<String, List<PricingLookupOption>> lookups;
   final PricingRule? rule;
+  final bool embedded;
   final bool readOnly;
   final int? lockedProductId;
   final int? initialPriceListId;
   final int? initialPriority;
   @override
-  State<PricingRuleV2EditorDialog> createState() => _PricingRuleV2EditorDialogState();
+  State<PricingRuleV2EditorDialog> createState() =>
+      _PricingRuleV2EditorDialogState();
 }
 
 class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
@@ -56,7 +69,13 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   bool get _system => widget.rule?.isSystem ?? false;
   bool get _readOnly => widget.readOnly || _system;
   bool get _isNew => widget.rule?.id == null;
-  static const _targetTypes = ['product', 'category', 'tag', 'brand', 'product_type'];
+  static const _targetTypes = [
+    'product',
+    'category',
+    'tag',
+    'brand',
+    'product_type',
+  ];
 
   @override
   void initState() {
@@ -65,20 +84,34 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
     final rule = widget.rule;
     _name = TextEditingController(text: rule?.name ?? '');
     _code = TextEditingController(text: rule?.code ?? '');
-    _priority = TextEditingController(text: (rule?.priority ?? widget.initialPriority ?? 0).toString());
+    _priority = TextEditingController(
+      text: (rule?.priority ?? widget.initialPriority ?? 0).toString(),
+    );
     _notes = TextEditingController(text: rule?.notes ?? '');
-    _from = rule?.validFrom; _to = rule?.validTo;
-    _status = rule?.status ?? 'draft'; _forced = rule?.isForced ?? false;
+    _from = rule?.validFrom;
+    _to = rule?.validTo;
+    _status = rule?.status ?? 'draft';
+    _forced = rule?.isForced ?? false;
     for (final list in widget.priceLists) {
-      final line = rule?.lines.where((item) => item.priceListId == list.id).firstOrNull;
+      final line = rule?.lines
+          .where((item) => item.priceListId == list.id)
+          .firstOrNull;
       _lines[list.id] = PricingRuleV2LineDraft(
-        included: line != null || list.id == widget.initialPriceListId, method: line?.calculationMethod ?? 'markup',
-        percentage: line?.percentage.toString() ?? '', basis: line?.costBasis ?? 'last_purchase',
-        rounding: line?.roundingIncrement?.toString() ?? '', active: line?.isActive ?? true,
+        included: line != null || list.id == widget.initialPriceListId,
+        method: line?.calculationMethod ?? 'markup',
+        percentage: line?.percentage.toString() ?? '',
+        basis: line?.costBasis ?? 'last_purchase',
+        rounding: line?.roundingIncrement?.toString() ?? '',
+        active: line?.isActive ?? true,
       );
     }
     for (final type in _targetTypes) {
-      _targets[type] = rule?.targets.where((target) => target.targetType == type).map((target) => target.targetId).toSet() ?? {};
+      _targets[type] =
+          rule?.targets
+              .where((target) => target.targetType == type)
+              .map((target) => target.targetId)
+              .toSet() ??
+          {};
     }
     if (widget.lockedProductId != null) {
       _targets['product'] = {widget.lockedProductId!};
@@ -90,7 +123,10 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   }
 
   Iterable<TextEditingController> get _controllers => [
-    _name, _code, _priority, _notes,
+    _name,
+    _code,
+    _priority,
+    _notes,
     for (final line in _lines.values) ...[line.percentage, line.rounding],
   ];
 
@@ -102,14 +138,20 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
 
   @override
   void dispose() {
-    _name.dispose(); _code.dispose(); _priority.dispose(); _notes.dispose();
-    for (final line in _lines.values) { line.dispose(); }
+    _name.dispose();
+    _code.dispose();
+    _priority.dispose();
+    _notes.dispose();
+    for (final line in _lines.values) {
+      line.dispose();
+    }
     unawaited(_formCubit.close());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => AppFormDialog(
+    embedded: widget.embedded,
     titleKey: _isNew ? PricingKeys.addRule : PricingKeys.editRule,
     subtitleKey: PricingKeys.subtitle,
     isEditing: !_isNew,
@@ -126,15 +168,21 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
         spacing: context.ui.spacing.md,
         children: [
           if (_validationKey != null || _serverError != null) _error(context),
-          if (_system) const Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppBadge(label: PricingKeys.ruleSystem, icon: AppIcons.lock),
-          ),
+          if (_system)
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppBadge(
+                label: PricingKeys.ruleSystem,
+                icon: AppIcons.lock,
+              ),
+            ),
           if (!_system) ..._generalFields(context, setState),
           const AppDivider(),
           PricingRuleV2LinesSection(
-            priceLists: widget.priceLists, lines: _lines,
-            isSystem: _system, readOnly: _readOnly,
+            priceLists: widget.priceLists,
+            lines: _lines,
+            isSystem: _system,
+            readOnly: _readOnly,
             onChanged: () => setState(() {}),
           ),
           const AppDivider(),
@@ -142,22 +190,36 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
             AppCollapsible(
               header: const AppText(PricingKeys.ruleAdvanced),
               showDivider: false,
-              child: AppTextField(controller: _code, labelKey: PricingKeys.code, textDirection: TextDirection.ltr, enabled: !_readOnly),
+              child: AppTextField(
+                controller: _code,
+                labelKey: PricingKeys.code,
+                textDirection: TextDirection.ltr,
+                enabled: !_readOnly,
+              ),
             ),
-          AppTextField(controller: _notes, labelKey: PricingKeys.ruleNotes, maxLines: 3, enabled: !_readOnly),
+          AppTextField(
+            controller: _notes,
+            labelKey: PricingKeys.ruleNotes,
+            maxLines: 3,
+            enabled: !_readOnly,
+          ),
         ],
       ),
     ),
   );
-
-
 }
 
 class _FormValues {
   const _FormValues({
-    required this.name, required this.code, required this.priority,
-    required this.notes, required this.status, required this.forced,
-    required this.from, required this.to, required this.lines,
+    required this.name,
+    required this.code,
+    required this.priority,
+    required this.notes,
+    required this.status,
+    required this.forced,
+    required this.from,
+    required this.to,
+    required this.lines,
     required this.targets,
   });
 
@@ -169,7 +231,16 @@ class _FormValues {
 
   /// Comparable form of every value, independent of selection order.
   String get signature => [
-    name, code, priority, notes, status, forced, from, to, lines,
-    for (final entry in targets.entries) (entry.key, entry.value.toList()..sort()),
+    name,
+    code,
+    priority,
+    notes,
+    status,
+    forced,
+    from,
+    to,
+    lines,
+    for (final entry in targets.entries)
+      (entry.key, entry.value.toList()..sort()),
   ].toString();
 }

@@ -37,7 +37,6 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 // [track-a:end]
 import 'package:accounting_software/app/features/catalog/products/details/shell/di/shell_di.dart';
@@ -65,9 +64,6 @@ void initProductsDI() {
   );
   sl.registerFactory<PricingRulesCubit>(
     () => PricingRulesCubit(sl<PricingRulesRepository>()),
-  );
-  sl.registerFactory<PricingRuleEditorCubit>(
-    () => PricingRuleEditorCubit(sl<PricingRulesRepository>()),
   );
   // [track-a:end]
 

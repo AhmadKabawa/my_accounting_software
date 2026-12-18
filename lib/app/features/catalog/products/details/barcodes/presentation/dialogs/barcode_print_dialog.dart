@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -23,7 +25,11 @@ final class BarcodePrintRequest {
 }
 
 class BarcodePrintDialog extends StatefulWidget {
-  const BarcodePrintDialog({super.key, required this.variants, this.onSubmitRequest});
+  const BarcodePrintDialog({
+    super.key,
+    required this.variants,
+    this.onSubmitRequest,
+  });
   final List<ProductBarcodeVariant> variants;
   final Future<void> Function(BarcodePrintRequest request)? onSubmitRequest;
 
@@ -101,6 +107,85 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
           ].join(' · '),
         ),
     ];
+    final inline = widget.onSubmitRequest != null;
+    final fields = <Widget>[
+      const AppText(BarcodePrintKeys.selectVariants),
+      SizedBox(height: context.ui.spacing.sm),
+      AppChipSelect<int>(
+        small: inline,
+        options: options,
+        selected: _selectedIds,
+        onChanged: (value) => setState(() => _selectedIds = value),
+        multiple: true,
+        searchable: true,
+      ),
+      SizedBox(height: context.ui.spacing.md),
+      AppText.raw(BarcodePrintKeys.outputMedia.tr(context: context)),
+      AppChipSelect<BarcodeLabelMedia>(
+        small: inline,
+        options: [
+          AppChipOption(
+            value: BarcodeLabelMedia.label,
+            label: BarcodePrintKeys.mediaLabel.tr(context: context),
+          ),
+          AppChipOption(
+            value: BarcodeLabelMedia.a4,
+            label: BarcodePrintKeys.mediaA4.tr(context: context),
+          ),
+          AppChipOption(
+            value: BarcodeLabelMedia.roll,
+            label: BarcodePrintKeys.mediaRoll.tr(context: context),
+          ),
+        ],
+        selected: {_media},
+        multiple: false,
+        onChanged: (value) {
+          if (value.isNotEmpty) setState(() => _media = value.first);
+        },
+      ),
+      AppTextField(
+        density: inline ? AppDensity.compact : null,
+        controller: _copiesController,
+        labelKey: BarcodePrintKeys.copies,
+        keyboardType: TextInputType.number,
+        textDirection: TextDirection.ltr,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        onChanged: (_) => setState(() {}),
+      ),
+      SizedBox(height: context.ui.spacing.sm),
+      AppText.raw(
+        BarcodePrintKeys.totalLabels.tr(
+          context: context,
+          namedArgs: {'count': _total.toString()},
+        ),
+      ),
+      if (_validationMessage != null)
+        Padding(
+          padding: EdgeInsets.only(top: context.ui.spacing.xs),
+          child: _validationMessage == BarcodePrintKeys.overLimit
+              ? AppText.raw(
+                  BarcodePrintKeys.overLimit.tr(
+                    context: context,
+                    namedArgs: {
+                      'maxCopies': BarcodeLabelLimits.maxCopiesPerLabel
+                          .toString(),
+                      'maxTotal': BarcodeLabelLimits.maxTotalLabels.toString(),
+                    },
+                  ),
+                )
+              : AppText(_validationMessage!),
+        ),
+    ];
+    if (inline) {
+      return SalesUnitsPanelForm(
+        footer: AppButton(
+          BarcodePrintKeys.print,
+          size: AppButtonSize.small,
+          onPressed: _valid ? _submit : null,
+        ),
+        children: fields,
+      );
+    }
     return AppFormDialog(
       titleKey: BarcodePrintKeys.title,
       saveLabelKey: BarcodePrintKeys.print,
@@ -109,61 +194,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
       dirty: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const AppText(BarcodePrintKeys.selectVariants),
-          SizedBox(height: context.ui.spacing.sm),
-          AppChipSelect<int>(
-            options: options,
-            selected: _selectedIds,
-            onChanged: (value) => setState(() => _selectedIds = value),
-            multiple: true,
-            searchable: true,
-          ),
-          SizedBox(height: context.ui.spacing.md),
-          AppText.raw(BarcodePrintKeys.outputMedia.tr(context: context)),
-          AppChipSelect<BarcodeLabelMedia>(
-            options: [
-              AppChipOption(value: BarcodeLabelMedia.label, label: BarcodePrintKeys.mediaLabel.tr(context: context)),
-              AppChipOption(value: BarcodeLabelMedia.a4, label: BarcodePrintKeys.mediaA4.tr(context: context)),
-              AppChipOption(value: BarcodeLabelMedia.roll, label: BarcodePrintKeys.mediaRoll.tr(context: context)),
-            ],
-            selected: {_media},
-            multiple: false,
-            onChanged: (value) {
-              if (value.isNotEmpty) setState(() => _media = value.first);
-            },
-          ),
-          AppTextField(
-            controller: _copiesController,
-            labelKey: BarcodePrintKeys.copies,
-            keyboardType: TextInputType.number,
-            textDirection: TextDirection.ltr,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onChanged: (_) => setState(() {}),
-          ),
-          SizedBox(height: context.ui.spacing.sm),
-          AppText.raw(
-            BarcodePrintKeys.totalLabels.tr(
-              context: context,
-              namedArgs: {'count': _total.toString()},
-            ),
-          ),
-          if (_validationMessage != null)
-            Padding(
-              padding: EdgeInsets.only(top: context.ui.spacing.xs),
-              child: _validationMessage == BarcodePrintKeys.overLimit
-                  ? AppText.raw(
-                      BarcodePrintKeys.overLimit.tr(
-                        context: context,
-                        namedArgs: {
-                          'maxCopies': BarcodeLabelLimits.maxCopiesPerLabel.toString(),
-                          'maxTotal': BarcodeLabelLimits.maxTotalLabels.toString(),
-                        },
-                      ),
-                    )
-                  : AppText(_validationMessage!),
-            ),
-        ],
+        children: fields,
       ),
     );
   }

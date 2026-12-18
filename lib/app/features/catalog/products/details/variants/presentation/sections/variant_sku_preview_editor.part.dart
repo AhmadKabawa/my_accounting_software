@@ -5,9 +5,7 @@ extension _VariantsContentEditor on _VariantsContentState {
       BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
         bloc: widget.cubit,
         builder: (context, latestState) {
-          final matches = latestState.rows.where(
-            (row) => row.key == rowKey,
-          );
+          final matches = latestState.rows.where((row) => row.key == rowKey);
           if (matches.isEmpty) {
             return const AppText(ProductVariantsKeys.variantNotFound);
           }
@@ -21,11 +19,7 @@ extension _VariantsContentEditor on _VariantsContentState {
         },
       );
 
-  void _openRowEditor(
-    BuildContext context,
-    String rowKey,
-    bool canManage,
-  ) {
+  void _openRowEditor(BuildContext context, String rowKey, bool canManage) {
     final snapshot = List<VariantDraft>.unmodifiable(widget.cubit.state.rows);
     widget.scope.salesUnitsViewController?.openVariantDetails(rowKey);
     widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
@@ -83,25 +77,22 @@ extension _VariantsContentEditor on _VariantsContentState {
                       ),
                     ],
                   )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _rowEditorContent(rowKey, canManage),
-                      SizedBox(height: panelContext.ui.spacing.md),
-                      AppButton(
-                        ProductVariantsKeys.doneEditing,
-                        onPressed: () => finish(),
-                      ),
-                    ],
+                : SingleChildScrollView(
+                    primary: false,
+                    child: _rowEditorContent(rowKey, canManage),
+                  ),
+            flexibleBody: true,
+            footer: confirmClose
+                ? null
+                : AppButton(
+                    ProductVariantsKeys.doneEditing,
+                    size: AppButtonSize.small,
+                    onPressed: () => finish(),
                   ),
           );
-          return context.ui.screen.isDesktop
-              ? panel
-              : SingleChildScrollView(child: panel);
+          return panel;
         },
       );
     };
   }
-
 }

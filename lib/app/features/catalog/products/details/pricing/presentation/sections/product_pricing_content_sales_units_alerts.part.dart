@@ -1,7 +1,8 @@
 part of 'product_pricing_content.dart';
 
-extension _ProductPricingContentSalesUnitsAlerts on _ProductPricingContentState {
-Widget _buildProductPriceAlertsPanel(
+extension _ProductPricingContentSalesUnitsAlerts
+    on _ProductPricingContentState {
+  Widget _buildProductPriceAlertsPanel(
     BuildContext context,
     ProductPricingState state,
   ) {
@@ -12,7 +13,7 @@ Widget _buildProductPriceAlertsPanel(
         children: [
           AppText(
             ProductPricingKeys.alertsPanelTitle,
-            type: AppTextType.titleMedium,
+            type: SalesUnitsTextStyles.sectionTitle,
           ),
           SizedBox(height: context.ui.spacing.sm),
           if (state.priceAlerts.isEmpty)
@@ -25,28 +26,30 @@ Widget _buildProductPriceAlertsPanel(
             Expanded(
               child: ListView.separated(
                 itemCount: state.priceAlerts.length,
-                separatorBuilder: (context, _) => Divider(height: context.ui.spacing.xs),
+                separatorBuilder: (context, _) =>
+                    Divider(height: context.ui.spacing.xs),
                 itemBuilder: (context, index) {
                   final alert = state.priceAlerts[index];
-                  final matchingLists = state.priceLists
-                      .where((list) => list.id == alert.priceListId);
+                  final matchingLists = state.priceLists.where(
+                    (list) => list.id == alert.priceListId,
+                  );
                   final priceListName = matchingLists.isEmpty
                       ? alert.priceListId.toString()
                       : matchingLists.first.name;
                   final title = switch (alert.alertType) {
                     'below_cost' => ProductPricingKeys.alertBelowCost.tr(
-                        context: context,
-                      ),
+                      context: context,
+                    ),
                     'below_margin' => ProductPricingKeys.alertBelowMargin.tr(
-                        context: context,
-                      ),
+                      context: context,
+                    ),
                     'rule_difference' =>
                       ProductPricingKeys.alertRuleDifference.tr(
                         context: context,
                       ),
                     _ => ProductPricingKeys.alertCheckSkipped.tr(
-                        context: context,
-                      ),
+                      context: context,
+                    ),
                   };
                   final detail = [
                     priceListName,
@@ -57,7 +60,8 @@ Widget _buildProductPriceAlertsPanel(
                     dense: true,
                     title: Text(title),
                     subtitle: Text(detail),
-                    trailing: alert.difference == null && alert.effectivePrice == null
+                    trailing:
+                        alert.difference == null && alert.effectivePrice == null
                         ? null
                         : Text(alert.difference ?? alert.effectivePrice!),
                   );
@@ -68,5 +72,4 @@ Widget _buildProductPriceAlertsPanel(
       ),
     );
   }
-
 }

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -14,7 +15,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_composer_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart';
@@ -31,6 +31,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 part 'product_pricing_overview_section_cells.part.dart';
 part 'product_pricing_overview_section_table.part.dart';
+part 'product_pricing_overview_section_query.part.dart';
 part 'product_pricing_overview_section_content.part.dart';
 
 // Keep this host focused; table/content builders live in bounded part files for P-06.
@@ -49,6 +50,8 @@ class ProductPricingOverviewSection extends StatefulWidget {
     this.onSelectionChanged,
     this.rowActionsBuilder,
     this.tableController,
+    this.sharedSelectionEnabled,
+    this.onPricePressed,
     this.salesUnitsQuery,
     this.pendingDraftRows = const [],
     this.colorNamesByKey = const {},
@@ -75,6 +78,9 @@ class ProductPricingOverviewSection extends StatefulWidget {
   final Widget Function(BuildContext context, ProductVariantPricing row)?
   rowActionsBuilder;
   final SalesUnitsTableController? tableController;
+  final bool? sharedSelectionEnabled;
+  final void Function(ProductVariantPricing row, ProductPricingPriceList list)?
+  onPricePressed;
   final SalesUnitsQuery? salesUnitsQuery;
   final List<Map<String, Object?>> pendingDraftRows;
   final Map<String, String> colorNamesByKey;
@@ -99,10 +105,10 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
     super.dispose();
   }
 
-  ProductVariantPricing? _priceIn(int listId, int variantId) =>
-      state.pricesByPriceList[listId]
-          ?.where((row) => row.variantId == variantId)
-          .firstOrNull;
+  ProductVariantPricing? _priceIn(int listId, int variantId) => state
+      .pricesByPriceList[listId]
+      ?.where((row) => row.variantId == variantId)
+      .firstOrNull;
 
   bool _matches(ProductVariantPricing row) {
     final query = _search.text.trim().toLowerCase();
@@ -122,5 +128,4 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
 
   @override
   Widget build(BuildContext context) => _buildContent(context);
-
 }

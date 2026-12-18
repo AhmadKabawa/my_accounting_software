@@ -1,3 +1,4 @@
+import 'sales_units_actions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -5,12 +6,11 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 /// Holds UI view state only for the Sales Units section (no data copies, no save logic).
 class SalesUnitsViewController extends ChangeNotifier {
-  SalesUnitsViewController({
-    SalesUnitsTab initialTab = SalesUnitsTab.variants,
-  }) : _state = SalesUnitsViewState(
-         activeTab: initialTab,
-         query: SalesUnitsQuery(sorts: _defaultSortsFor(initialTab)),
-       );
+  SalesUnitsViewController({SalesUnitsTab initialTab = SalesUnitsTab.variants})
+    : _state = SalesUnitsViewState(
+        activeTab: initialTab,
+        query: SalesUnitsQuery(sorts: _defaultSortsFor(initialTab)),
+      );
 
   static List<FilterBarSort> _defaultSortsFor(SalesUnitsTab tab) =>
       switch (tab) {
@@ -27,13 +27,13 @@ class SalesUnitsViewController extends ChangeNotifier {
       };
 
   SalesUnitsViewState _state;
+  late final _query = ValueNotifier(_state.query);
+  ValueListenable<SalesUnitsQuery> get queryListenable => _query;
   bool _disposed = false;
   SalesUnitsViewState get state => _state;
+  SalesUnitsAction? panelAction;
 
-  void syncFromTab(
-    SalesUnitsTab nextTab, {
-    required bool canViewCosts,
-  }) {
+  void syncFromTab(SalesUnitsTab nextTab, {required bool canViewCosts}) {
     if (nextTab == _state.activeTab) return;
     _setTabInternal(nextTab, canViewCosts: canViewCosts);
   }
@@ -63,8 +63,40 @@ class SalesUnitsViewController extends ChangeNotifier {
     );
   }
 
-  void setSearch(String value) =>
-      _update(_state.copyWith(query: _state.query.copyWith(search: value)));
+  String? _scannedRow;
+  String? get scannedRow => _scannedRow;
+
+  void setSearch(String value) {
+    final hadScannedRow = _scannedRow != null;
+    _scannedRow = null;
+    final query = _state.query.copyWith(search: value);
+    if (hadScannedRow && query == _state.query && !_disposed) {
+      notifyListeners();
+    } else {
+      _update(_state.copyWith(query: query));
+    }
+  }
+
+  void showScannedBarcode(String barcode, String rowKey) {
+    if (_disposed) return;
+    _scannedRow = rowKey;
+    final query = _state.query.copyWith(
+      search: barcode,
+      clearColor: true,
+      clearSize: true,
+      status: SalesUnitsStatusFilter.all,
+      variantRecord: SalesUnitsVariantRecordFilter.all,
+      brokenReferenceOnly: false,
+      barcodePresence: SalesUnitsBarcodePresenceFilter.all,
+      barcodeSource: SalesUnitsBarcodeSourceFilter.all,
+      clearBarcodeType: true,
+    );
+    if (query == _state.query) {
+      notifyListeners();
+    } else {
+      _update(_state.copyWith(query: query));
+    }
+  }
 
   void setColorFilter(String? colorKey) => _update(
     _state.copyWith(
@@ -100,8 +132,9 @@ class SalesUnitsViewController extends ChangeNotifier {
     ),
   );
 
-  void setPriceSourceFilter(SalesUnitsPriceSourceFilter value) =>
-      _update(_state.copyWith(query: _state.query.copyWith(priceSource: value)));
+  void setPriceSourceFilter(SalesUnitsPriceSourceFilter value) => _update(
+    _state.copyWith(query: _state.query.copyWith(priceSource: value)),
+  );
 
   void setPriceIssueFilter(SalesUnitsPriceIssueFilter value) =>
       _update(_state.copyWith(query: _state.query.copyWith(priceIssue: value)));
@@ -131,9 +164,7 @@ class SalesUnitsViewController extends ChangeNotifier {
       _update(_state.copyWith(query: _state.query.copyWith(sorts: sorts)));
 
   void clearFilters() => _update(
-    _state.copyWith(
-      query: SalesUnitsQuery(sorts: _state.query.sorts),
-    ),
+    _state.copyWith(query: SalesUnitsQuery(sorts: _state.query.sorts)),
   );
 
   void toggleFilters() =>
@@ -151,9 +182,8 @@ class SalesUnitsViewController extends ChangeNotifier {
     );
   }
 
-  void setSelectedRowKeys(Set<String> keys) => _update(
-    _state.copyWith(selectedRowKeys: Set<String>.unmodifiable(keys)),
-  );
+  void setSelectedRowKeys(Set<String> keys) =>
+      _update(_state.copyWith(selectedRowKeys: Set<String>.unmodifiable(keys)));
 
   void clearSelection() =>
       _update(_state.copyWith(selectedRowKeys: const {}, selectionMode: false));
@@ -186,9 +216,7 @@ class SalesUnitsViewController extends ChangeNotifier {
       _state.copyWith(
         activeTab: tab,
         query: baseQuery.copyWith(
-          sorts: filteredSorts.isEmpty
-              ? _defaultSortsFor(tab)
-              : filteredSorts,
+          sorts: filteredSorts.isEmpty ? _defaultSortsFor(tab) : filteredSorts,
         ),
         showFilters: true,
       ),
@@ -199,12 +227,14 @@ class SalesUnitsViewController extends ChangeNotifier {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    _query.dispose();
     super.dispose();
   }
 
   void _update(SalesUnitsViewState next) {
     if (_disposed || next == _state) return;
     _state = next;
+    _query.value = next.query;
     notifyListeners();
   }
 }
