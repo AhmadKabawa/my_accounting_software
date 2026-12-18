@@ -9,6 +9,10 @@ enum ExchangeRatesKeys implements AppKey {
   from(ar: 'من عملة', en: 'From currency'),
   to(ar: 'إلى عملة', en: 'To currency'),
   rate(ar: 'السعر', en: 'Rate'),
+  equation(
+    ar: '\u20681\u2069 {from} = {rate} {to}',
+    en: '\u20681\u2069 {from} = {rate} {to}',
+  ),
   date(ar: 'التاريخ', en: 'Date'),
   source(ar: 'المصدر', en: 'Source'),
   note(ar: 'ملاحظة', en: 'Note'),

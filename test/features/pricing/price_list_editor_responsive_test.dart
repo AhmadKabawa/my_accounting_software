@@ -83,7 +83,7 @@ void main() {
       ),
     );
     final picker = tester.widget<CoreEntityPickerField<int>>(
-      find.byType(AppEntityPickerAdapter<int>),
+      find.byType(CoreEntityPickerField<int>),
     );
     expect(picker.selected, [1]);
     expect(picker.enabled, isFalse);
