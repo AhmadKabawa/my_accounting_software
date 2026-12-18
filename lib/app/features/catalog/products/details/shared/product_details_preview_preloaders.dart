@@ -26,7 +26,7 @@ class ProductDetailsPreviewPreloaders {
     ProductDetailsScope scope,
     ProductPreviewSnapshotStore snapshots,
   ) {
-    for (final preloader in _preloaders.values) {
+    for (final preloader in _preloaders.values.toSet()) {
       preloader(scope, snapshots);
     }
   }
