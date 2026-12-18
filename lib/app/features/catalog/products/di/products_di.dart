@@ -1,11 +1,11 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/print/data/product_print_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/print/data/product_print_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/print/domain/product_print_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/print/domain/product_print_loader.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_repository_impl.dart';
@@ -42,7 +42,6 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rule_editor_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/pricing_rules_cubit.dart';
 // [track-a:end]
 import 'package:accounting_software/app/features/catalog/products/details/shell/di/shell_di.dart';
@@ -83,9 +82,6 @@ void initProductsDI() {
   );
   sl.registerFactory<PricingRulesCubit>(
     () => PricingRulesCubit(sl<PricingRulesRepository>()),
-  );
-  sl.registerFactory<PricingRuleEditorCubit>(
-    () => PricingRuleEditorCubit(sl<PricingRulesRepository>()),
   );
   // [track-a:end]
 
