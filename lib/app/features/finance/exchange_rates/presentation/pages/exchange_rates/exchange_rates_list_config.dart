@@ -31,6 +31,7 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/latest_rates_summary.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rates_filter_bar.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rate_card.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rate_equation.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/currency_codes_builder.dart';
 
@@ -153,8 +154,10 @@ get exchangeRatesListConfig => CrudListConfig(
               children: [
                 AppText.raw(r.rate),
                 CurrencyCodesBuilder(
-                  builder: (_, code) => AppText.raw(
-                    '1 ${code(r.fromCurrencyId)} = ${r.rate} ${code(r.toCurrencyId)}',
+                  builder: (_, code) => ExchangeRateEquation(
+                    from: code(r.fromCurrencyId),
+                    rate: r.rate,
+                    to: code(r.toCurrencyId),
                   ),
                 ),
               ],
@@ -280,7 +283,10 @@ String _currencyLabel(
   CrudSlotContext<ExchangeRate, ExchangeRateListQuery, ExchangeRatesListCubit>
   slot,
   int id,
-) => slot.context.read<CurrencyOptionsCubit>().state.byId(id)?.code ?? '…';
+) => slot.context.read<CurrencyOptionsCubit>().state.byId(id)?.code ??
+    CommonKeys.noValue.tr(context: slot.context);
+// The list currently displays the first eight UUID characters. A user-name
+// lookup source is still needed before replacing this identifier.
 Widget _createdBy(BuildContext context, ExchangeRate r) {
   final id = r.createdBy;
   if (id == null || id.isEmpty) return const AppText(CommonKeys.noValue);
