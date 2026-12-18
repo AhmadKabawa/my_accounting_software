@@ -445,3 +445,11 @@
 - `PrintFieldDefinition.required` افتراضه `false`؛ الحقل الاختياري المفقود لا ينتج مشكلة. الحقول المطلوبة (ومنها barcode وprice في سجل المنتج) تصدر أسباب المشكلة typed.
 - `PrintMoneyValue.approximate` يعرض بادئة `≈ ` للقيم المحوّلة مع الإبقاء على `Money` و`AmountFormatter`.
 - `PrintRecord.copies` يكرر نسخ السجل متتالية؛ يضربه المُركّب في `PrintCompositionOptions.copies` ويتحقق من `LabelLimits.maxCopies` و`LabelLimits.maxTotal` قبل إنتاج النتائج. فهارس المشاكل تشير إلى سجل الإدخال الأصلي.
+
+
+### Print P2B — managed templates and product records
+- `PrintTemplateRemoteSource` is the P1 read contract; `ManagedPrintTemplateRemoteSource` adds row metadata and save outcomes. `CompositePrintTemplateRepository.getAllStored` exposes stale/remote-failed state and supports `includeInactive`. Built-in IDs are protected; `saveBuiltInCopy` rewrites only the template JSON ID and creates with a null database row ID.
+- `LocalPrintTemplateCache` stores `StoredPrintTemplate` envelopes with microsecond `updatedAt`, database ID, default and active flags; P1 string entries remain readable.
+- `features/print_templates/data` uses the shared `IApiClient`: PostgREST read of `print_templates` and RPC-only writes through `save_print_template`. No direct table writes.
+- `features/catalog/products/details/print` calls `get_product_print_data` in batches of at most 500 variant IDs. Selection caps price lists at 5 and currencies at 4; the loader removes price selection unless access grants `catalog.manage` or `pricing.manage`. Product field IDs are centralized in `ProductPrintFields.registry`; no cost field exists.
+- Product records carry missing/inactive variant IDs and per-variant price status. Monetary values use `Money` and `AmountFormatter`; converted values retain the `approximate` flag and display `≈`.
