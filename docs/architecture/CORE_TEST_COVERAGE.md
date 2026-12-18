@@ -288,3 +288,10 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `test/features/print_templates/data/print_template_remote_data_source_test.dart`: UUID/column override and `price_tag` mapping, malformed-row isolation, RPC payload, ERP31/ERP32/ERP16 and duplicate-name mapping.
 - `test/core/platform/print/print_composer_test.dart` and `print_money_value_test.dart`: optional/required fields, repeated copies, source record issue indexes and approximate money prefix.
 - `test/features/catalog/products/details/print/`: RPC fixture parsing, field IDs, color/component/size modes, price formatting, batching limits, access-gated prices and inactive variant handling.
+
+
+## Picker consolidation — 2026-12-18
+
+- `CoreEntityPickerField` لا يضيف قدرة جديدة؛ اختباراته المباشرة الحالية تبقى المرجع لسلوك `AppEntityPicker`.
+- أضيف اختبار ترجمة معادلة سعر الصرف في العربية والإنجليزية، RTL/LTR، العروض 360/600/900/1200 والثيمين.
+- اختبارات الترحيل الخاصة بالخصائص وتكافؤ البحث في التسعير واختبارات معاينة تقريب العملة لا تزال بحاجة إلى تأكيد CI؛ لا تسجل نجاحاً محلياً.
