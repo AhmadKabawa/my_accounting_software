@@ -75,7 +75,10 @@ final class _FakeSerialGateway implements SerialPrintGateway {
   int calls = 0;
 
   @override
-  bool get isAvailable => true;
+  bool get isAvailable => false;
+
+  @override
+  bool get isPlatformSupported => true;
 
   @override
   String? get configuredPortName => null;
