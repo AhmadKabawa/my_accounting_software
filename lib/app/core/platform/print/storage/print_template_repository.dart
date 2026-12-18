@@ -84,6 +84,8 @@ abstract interface class ManagedPrintTemplateRemoteSource
     required PrintTemplate template,
     required int? dbId,
     required DateTime? expectedUpdatedAt,
+    required bool isDefault,
+    required bool isActive,
   });
 }
 
@@ -100,5 +102,12 @@ abstract interface class PrintTemplateRepository {
     required PrintTemplate template,
     int? dbId,
     DateTime? expectedUpdatedAt,
+    bool isDefault = false,
+    bool isActive = true,
+  });
+
+  Future<PrintTemplateSaveResult> saveBuiltInCopy({
+    required String builtInId,
+    required String newId,
   });
 }
