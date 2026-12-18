@@ -18,7 +18,7 @@ void main() {
     });
     expect(item.oldCostBase, isNull);
     expect(item.newCostBase, '12.34');
-    expect(item.inputCost, '15.2500');
+    expect(item.inputCost, '15.25');
     expect(item.inputCurrencyCode, 'EUR');
   });
 
