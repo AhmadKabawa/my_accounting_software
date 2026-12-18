@@ -53,6 +53,47 @@ void main() {
     );
   });
 
+  testWidgets('PDF page format uses derived sheet height', (tester) async {
+    final template = PrintTemplate(
+      id: 'test.pdf.derived-height',
+      name: 'Derived PDF sheet',
+      kind: PrintTemplateKind.sheet,
+      printerRole: PrinterRole.document,
+      widthMm: 100,
+      heightMm: null,
+      schemaVersion: 1,
+      sheet: const PrintSheetLayout(
+        columns: 2,
+        rows: 2,
+        cellWidthMm: 45,
+        cellHeightMm: 35,
+        gapXMm: 5,
+        gapYMm: 5,
+      ),
+      elements: const [PrintStaticTextElement('Label')],
+    );
+    final document = ComposedDocument(
+      template: template,
+      records: [
+        ComposedRecord([
+          ComposedElement(templateElement: template.elements.single),
+        ]),
+      ],
+      issues: const [],
+    );
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(document, dpi: 203),
+    );
+    expect(rendered, isNotNull);
+    final pdf = await tester.runAsync(
+      () => PdfPrintDocumentEncoder().encode(rendered!),
+    );
+    expect(pdf, isNotNull);
+    final source = String.fromCharCodes(pdf!);
+    expect(source, contains('283.464'));
+    expect(source, contains('212.598'));
+  });
+
   testWidgets('ESC/POS image output includes raster commands', (tester) async {
     final template = PrintTemplate(
       id: 'test.escpos',
