@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/cubit/locale_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
@@ -66,6 +68,10 @@ Future<void> _flush() => pumpEventQueue(times: 5);
 
 void main() {
   late _ImagesRepository repository;
+
+  setUpAll(() async {
+    await EasyLocalization.ensureInitialized();
+  });
 
   setUp(() async {
     await sl.reset();
@@ -202,14 +208,24 @@ void main() {
     expect(repository.productLoads, 1);
 
     await tester.pumpWidget(
-      RepositoryProvider<ProductPreviewSnapshotStore>.value(
-        value: snapshots,
-        child: MaterialApp(
-          home: Scaffold(
-            body: ImagesBlock(
-              scope: scope,
-              repository: repository,
-              cleanup: _Cleanup(),
+      EasyLocalization(
+        supportedLocales: LocaleCubit.supportedLocales,
+        path: 'assets/translations',
+        fallbackLocale: LocaleCubit.fallbackLocale,
+        child: Builder(
+          builder: (context) => MaterialApp(
+            locale: context.locale,
+            supportedLocales: context.supportedLocales,
+            localizationsDelegates: context.localizationDelegates,
+            home: RepositoryProvider<ProductPreviewSnapshotStore>.value(
+              value: snapshots,
+              child: Scaffold(
+                body: ImagesBlock(
+                  scope: scope,
+                  repository: repository,
+                  cleanup: _Cleanup(),
+                ),
+              ),
             ),
           ),
         ),
