@@ -1,0 +1,93 @@
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('PDF output preserves the rendered page count', (tester) async {
+    final template = PrintTemplate(
+      id: 'test.pdf',
+      name: 'PDF test',
+      kind: PrintTemplateKind.sheet,
+      printerRole: PrinterRole.document,
+      widthMm: 100,
+      heightMm: 50,
+      schemaVersion: 1,
+      sheet: const PrintSheetLayout(
+        columns: 2,
+        rows: 1,
+        cellWidthMm: 45,
+        cellHeightMm: 40,
+        gapXMm: 5,
+      ),
+      elements: const [PrintStaticTextElement('Label')],
+    );
+    final document = ComposedDocument(
+      template: template,
+      records: [
+        for (var index = 0; index < 3; index++)
+          ComposedRecord([
+            ComposedElement(
+              templateElement: template.elements.single,
+            ),
+          ]),
+      ],
+      issues: const [],
+    );
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(document, dpi: 203),
+    );
+    expect(rendered, isNotNull);
+    expect(rendered!.pages, hasLength(2));
+
+    final pdf = await tester.runAsync(
+      () => PdfPrintDocumentEncoder().encode(rendered),
+    );
+    expect(pdf, isNotNull);
+    final source = String.fromCharCodes(pdf!);
+    expect(source, startsWith('%PDF'));
+    expect(
+      RegExp(r'/Type\s*/Page\b').allMatches(source),
+      hasLength(2),
+    );
+  });
+
+  testWidgets('ESC/POS image output includes raster commands', (tester) async {
+    final template = PrintTemplate(
+      id: 'test.escpos',
+      name: 'ESC/POS test',
+      kind: PrintTemplateKind.label,
+      printerRole: PrinterRole.label,
+      widthMm: 50,
+      heightMm: 30,
+      schemaVersion: 1,
+      elements: const [PrintStaticTextElement('Label')],
+    );
+    final document = ComposedDocument(
+      template: template,
+      records: [
+        ComposedRecord([
+          ComposedElement(
+            templateElement: template.elements.single,
+          ),
+        ]),
+      ],
+      issues: const [],
+    );
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(document, dpi: 203),
+    );
+    expect(rendered, isNotNull);
+
+    final bytes = EscPosImageEncoder().encode(
+      rendered!,
+      settings: const PrinterRoleSettings(
+        method: PrinterSendMethod.serial,
+      ),
+    );
+    expect(bytes, isNotEmpty);
+    expect(bytes.take(2).toList(), [0x1B, 0x40]);
+    expect(
+      bytes.toList().toString(),
+      contains('[29, 118, 48, 0'),
+    );
+  });
+}
