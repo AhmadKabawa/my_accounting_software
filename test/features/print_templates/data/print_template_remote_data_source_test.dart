@@ -62,6 +62,7 @@ Map<String, Object?> _row({
   String name = 'Column name',
   String kind = 'price_tag',
   String role = 'document',
+  bool active = true,
 }) => {
   'id': 42,
   'uuid': uuid,
@@ -73,7 +74,7 @@ Map<String, Object?> _row({
   'schema_version': 1,
   'definition': jsonDecode(PrintTemplateCodec.encode(_template('definition-id'))),
   'is_default': true,
-  'is_active': true,
+  'is_active': active,
   'updated_at': '2026-12-17T12:30:45.123456Z',
 };
 
@@ -111,7 +112,9 @@ void main() {
 
   test('save sends RPC arguments and returns stored metadata', () async {
     final api = _Api(
-      postResult: ApiSuccess<Map<String, Object?>>(_row(uuid: 'saved-uuid')),
+      postResult: ApiSuccess<Map<String, Object?>>(
+        _row(uuid: 'saved-uuid', active: false),
+      ),
     );
     final source = PrintTemplateRemoteDataSource(api);
     final expected = DateTime.utc(2026, 12, 17, 12, 0, 0, 123, 456);
@@ -124,6 +127,10 @@ void main() {
     );
 
     expect(result, isA<PrintTemplateSaved>());
+    expect(
+      (result as PrintTemplateSaved).value.remote?.isActive,
+      isFalse,
+    );
     expect(api.lastPostData?['p_template_id'], 42);
     expect(
       api.lastPostData?['p_expected_updated_at'],
