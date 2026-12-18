@@ -102,8 +102,8 @@ abstract interface class PrintTemplateRepository {
     required PrintTemplate template,
     int? dbId,
     DateTime? expectedUpdatedAt,
-    bool isDefault = false,
-    bool isActive = true,
+    required bool isDefault,
+    required bool isActive,
   });
 
   Future<PrintTemplateSaveResult> saveBuiltInCopy({
