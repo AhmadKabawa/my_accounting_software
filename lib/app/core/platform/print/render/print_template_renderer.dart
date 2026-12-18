@@ -151,7 +151,7 @@ final class PrintTemplateRenderer {
                 dpi,
               ).toDouble();
 
-        await _paintRecord(
+        _paintRecord(
           canvas,
           document.records[recordIndex],
           recordIndex: recordIndex,
@@ -199,7 +199,7 @@ final class PrintTemplateRenderer {
     );
   }
 
-  Future<void> _paintRecord(
+  void _paintRecord(
     ui.Canvas canvas,
     ComposedRecord record, {
     required int recordIndex,
@@ -230,6 +230,7 @@ final class PrintTemplateRenderer {
           recordIndex: recordIndex,
           elementIndex: index,
           width: leftWidth,
+          order: index * 2,
           dpi: dpi,
           issues: issues,
         );
@@ -238,6 +239,7 @@ final class PrintTemplateRenderer {
           recordIndex: recordIndex,
           elementIndex: index,
           width: contentWidth - leftWidth,
+          order: index * 2 + 1,
           dpi: dpi,
           issues: issues,
         );
@@ -253,6 +255,7 @@ final class PrintTemplateRenderer {
           recordIndex: recordIndex,
           elementIndex: index,
           width: contentWidth,
+          order: index * 2,
           dpi: dpi,
           issues: issues,
         );
@@ -332,6 +335,7 @@ final class PrintTemplateRenderer {
     required int recordIndex,
     required int elementIndex,
     required double width,
+    required int order,
     required int dpi,
     required List<PrintLayoutIssue> issues,
   }) {
@@ -347,6 +351,7 @@ final class PrintTemplateRenderer {
         priority: 0,
         recordIndex: recordIndex,
         elementIndex: elementIndex,
+        order: order,
       );
     }
     if (templateElement is PrintTextFieldElement) {
@@ -366,6 +371,7 @@ final class PrintTemplateRenderer {
         priority: templateElement.priority,
         recordIndex: recordIndex,
         elementIndex: elementIndex,
+        order: order,
         blackBox: value is PrintMoneyValue,
         mono: templateElement.fieldId == 'sku' ||
             templateElement.fieldId == 'barcode',
@@ -475,6 +481,7 @@ final class PrintTemplateRenderer {
     required int priority,
     required int recordIndex,
     required int elementIndex,
+    required int order,
     bool blackBox = false,
     bool mono = false,
   }) {
@@ -493,11 +500,10 @@ final class PrintTemplateRenderer {
       recordIndex: recordIndex,
       elementIndex: elementIndex,
       blackBox: blackBox,
-      order: _nextOrder++,
+      order: order,
     );
   }
 
-  int _nextOrder = 0;
 
   TextPainter _makeTextPainter(
     String value, {
