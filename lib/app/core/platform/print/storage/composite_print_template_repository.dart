@@ -33,27 +33,23 @@ final class CompositePrintTemplateRepository
     }
     final source = remote;
     if (source is ManagedPrintTemplateRemoteSource) {
-      StoredPrintTemplate? found;
       try {
-        found = await source.fetchStored(id);
-      } on Object {
-        // The stale cache remains the fallback when the remote source is down.
-      }
-      if (found != null) {
+        final found = await source.fetchStored(id);
+        if (found == null) return null;
         await _cacheRemote([found]);
         return found.remote?.isActive == false ? null : found;
-      }
-    } else if (source != null) {
-      PrintTemplate? found;
-      try {
-        found = await source.fetch(id);
       } on Object {
         // The stale cache remains the fallback when the remote source is down.
       }
-      if (found != null) {
+    } else if (source != null) {
+      try {
+        final found = await source.fetch(id);
+        if (found == null) return null;
         final stored = StoredPrintTemplate(template: found);
         await _cacheRemote([stored]);
         return stored;
+      } on Object {
+        // The stale cache remains the fallback when the remote source is down.
       }
     }
     for (final item in await cache.readStoredAll()) {
@@ -78,8 +74,8 @@ final class CompositePrintTemplateRepository
   }) async {
     final result = <String, StoredPrintTemplate>{};
     final remoteIds = <String>{};
-    var remoteFailed = false;
     final source = remote;
+    var remoteFailed = source == null;
     if (source is ManagedPrintTemplateRemoteSource) {
       List<StoredPrintTemplate> fetched = const [];
       try {
@@ -94,7 +90,7 @@ final class CompositePrintTemplateRepository
           result[item.template.id] = item;
         }
       }
-      if (!remoteFailed) await _cacheRemote(fetched);
+      if (!remoteFailed) await cache.writeStoredAll(fetched);
     } else if (source != null) {
       List<PrintTemplate> fetched = const [];
       try {
@@ -109,7 +105,7 @@ final class CompositePrintTemplateRepository
         }
       }
       if (!remoteFailed) {
-        await _cacheRemote([
+        await cache.writeStoredAll([
           for (final template in fetched)
             StoredPrintTemplate(template: template),
         ]);
