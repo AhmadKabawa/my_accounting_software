@@ -7,6 +7,7 @@ class CostAdjustment {
     required this.newCostBase,
     required this.inputCost,
     required this.inputCurrencyId,
+    this.inputCurrencyCode = '',
     required this.reason,
     required this.createdAt,
     this.oldCostBase,
@@ -19,6 +20,7 @@ class CostAdjustment {
   final String newCostBase;
   final String inputCost;
   final int inputCurrencyId;
+  final String inputCurrencyCode;
   final String reason;
   final DateTime? createdAt;
 
@@ -34,6 +36,7 @@ class CostAdjustment {
         inputCost: (json['input_cost'] ?? '0').toString(),
         inputCurrencyId:
             int.tryParse(json['input_currency_id']?.toString() ?? '') ?? 0,
+        inputCurrencyCode: (json['currencies'] as Map<String, dynamic>?)?['code']?.toString() ?? '',
         reason: (json['reason'] ?? '').toString(),
         createdAt: DateTime.tryParse((json['created_at'] ?? '').toString()),
       );
