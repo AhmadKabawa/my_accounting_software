@@ -1,0 +1,135 @@
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/costs/data/costs_endpoints.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
+import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
+
+abstract interface class CostsRemoteDataSource {
+  Future<ApiResult<PaginatedResult<CostEntry>>> getCosts(CostsQuery query);
+  Future<ApiResult<PaginatedResult<CostAdjustment>>> getHistory({
+    required int page,
+    required int pageSize,
+    String? targetType,
+    DateTime? from,
+    DateTime? to,
+  });
+  Future<ApiResult<List<CostChangePreview>>> previewChange({
+    required List<int> variantIds,
+    required String newCost,
+  });
+  Future<ApiResult<Unit>> setVariantCost({
+    required int variantId,
+    required String cost,
+    required int currencyId,
+    required String reason,
+  });
+  Future<ApiResult<Unit>> setModelCost({
+    required int productId,
+    required String cost,
+    required int currencyId,
+    required String reason,
+  });
+}
+
+class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
+  const CostsRemoteDataSourceImpl(this._api);
+  final IApiClient _api;
+
+  @override
+  Future<ApiResult<PaginatedResult<CostEntry>>> getCosts(
+    CostsQuery q,
+  ) => _api.getPaginated<CostEntry>(
+    CostsEndpoints.variantCosts,
+    fromJson: CostEntry.fromJson,
+    page: q.page,
+    limit: q.pageSize,
+    parser: PaginatedParserPresets.supabase,
+    queryParameters: {
+      'select': 'variant_id,currency_id,average_cost,last_purchase_cost,updated_at,'
+          'currencies(code),product_variants(sku,products(id,name),colors(name),sizes(name))',
+      'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},variant_id.asc',
+      if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
+      if (q.search.trim().isNotEmpty)
+        'or': '(product_variants.sku.ilike.*${q.search.trim()}*,'
+            'product_variants.products.name.ilike.*${q.search.trim()}*)',
+    },
+  );
+
+  @override
+  Future<ApiResult<PaginatedResult<CostAdjustment>>> getHistory({
+    required int page,
+    required int pageSize,
+    String? targetType,
+    DateTime? from,
+    DateTime? to,
+  }) => _api.getPaginated<CostAdjustment>(
+    CostsEndpoints.adjustments,
+    fromJson: CostAdjustment.fromJson,
+    page: page,
+    limit: pageSize,
+    parser: PaginatedParserPresets.supabase,
+    queryParameters: {
+      'select': 'id,target_type,target_id,old_cost_base,new_cost_base,'
+          'input_cost,input_currency_id,reason,created_at',
+      'order': 'created_at.desc,id.desc',
+      if (targetType != null && targetType.isNotEmpty)
+        'target_type': 'eq.$targetType',
+      if (from != null) 'created_at': 'gte.${from.toUtc().toIso8601String()}',
+      if (to != null)
+        'and': '(created_at.lte.${to.toUtc().toIso8601String()})',
+    },
+  );
+
+  @override
+  Future<ApiResult<List<CostChangePreview>>> previewChange({
+    required List<int> variantIds,
+    required String newCost,
+  }) => _api.post(
+    CostsEndpoints.previewCostChange,
+    data: {'p_variant_ids': variantIds, 'p_new_cost': newCost},
+    fromJsonList: (rows) => rows
+        .whereType<Map<String, dynamic>>()
+        .map(CostChangePreview.fromJson)
+        .toList(),
+  );
+
+  @override
+  Future<ApiResult<Unit>> setVariantCost({
+    required int variantId,
+    required String cost,
+    required int currencyId,
+    required String reason,
+  }) => _api.post(
+    CostsEndpoints.setVariantCost,
+    data: {
+      'p_variant': variantId,
+      'p_cost': cost,
+      'p_currency': currencyId,
+      'p_reason': reason.trim(),
+    },
+    fromJson: (_) => unit,
+  );
+
+  @override
+  Future<ApiResult<Unit>> setModelCost({
+    required int productId,
+    required String cost,
+    required int currencyId,
+    required String reason,
+  }) => _api.post(
+    CostsEndpoints.setModelCost,
+    data: {
+      'p_product': productId,
+      'p_cost': cost,
+      'p_currency': currencyId,
+      'p_reason': reason.trim(),
+    },
+    fromJson: (_) => unit,
+  );
+}
