@@ -116,7 +116,7 @@ final class PrintBarcodeElement extends PrintTemplateElement {
   final String fieldId;
   final BarcodeSymbology symbology;
   final bool showValue;
-  final double heightMm;
+  final double? heightMm;
 
   @override
   List<Object?> get props => [fieldId, symbology, showValue, heightMm];
@@ -171,6 +171,7 @@ final class PrintTemplate extends Equatable {
     PrinterRole? printerRole,
     double? widthMm,
     double? heightMm,
+    bool clearHeight = false,
     PrintMargins? margins,
     int? schemaVersion,
     List<PrintTemplateElement>? elements,
@@ -183,12 +184,25 @@ final class PrintTemplate extends Equatable {
       kind: kind ?? this.kind,
       printerRole: printerRole ?? this.printerRole,
       widthMm: widthMm ?? this.widthMm,
-      heightMm: heightMm ?? this.heightMm,
+      heightMm: clearHeight ? null : heightMm ?? this.heightMm,
       margins: margins ?? this.margins,
       schemaVersion: schemaVersion ?? this.schemaVersion,
       elements: elements ?? this.elements,
       sheet: clearSheet ? null : sheet ?? this.sheet,
     );
+  }
+
+  /// Physical page height. Sheet templates may omit an explicit height;
+  /// in that case the grid plus margins defines the page height.
+  double? get resolvedHeightMm {
+    final explicitHeight = heightMm;
+    if (explicitHeight != null) return explicitHeight;
+    final layout = sheet;
+    if (kind != PrintTemplateKind.sheet || layout == null) return null;
+    return layout.rows * layout.cellHeightMm +
+        (layout.rows - 1) * layout.gapYMm +
+        margins.topMm +
+        margins.bottomMm;
   }
 
   @override
