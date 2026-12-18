@@ -118,7 +118,7 @@ class _CostsHistoryContent extends StatelessWidget {
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.inputCost,
                       numeric: true,
-                      cellBuilder: (_, row) => AppText.raw(row.inputCost),
+                      cellBuilder: (_, row) => AppText.raw(row.inputCost + ' ' + row.inputCurrencyCode),
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.reason,
