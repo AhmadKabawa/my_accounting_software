@@ -4,6 +4,7 @@ import 'package:printing/printing.dart';
 
 /// Testable contract for system print dialogs and capability-gated direct print.
 abstract interface class SystemPrintTransport {
+  Future<bool> get supportsSystemDialog;
   Future<bool> get supportsDirectPrint;
   Future<List<String>> listPrinters();
   Future<bool> openDialog(Uint8List pdfBytes, {required String name});
@@ -17,6 +18,10 @@ abstract interface class SystemPrintTransport {
 /// Adapter over the cross-platform printing plugin.
 final class PrintingSystemPrintTransport implements SystemPrintTransport {
   const PrintingSystemPrintTransport();
+
+  @override
+  Future<bool> get supportsSystemDialog async =>
+      (await Printing.info()).canPrint;
 
   @override
   Future<bool> get supportsDirectPrint async =>
@@ -36,11 +41,14 @@ final class PrintingSystemPrintTransport implements SystemPrintTransport {
   Future<bool> openDialog(
     Uint8List pdfBytes, {
     required String name,
-  }) => Printing.layoutPdf(
+  }) async {
+    if (!(await supportsSystemDialog)) return false;
+    return Printing.layoutPdf(
     name: name,
     dynamicLayout: false,
     onLayout: (_) async => pdfBytes,
   );
+  }
 
   @override
   Future<bool> directPrint(
