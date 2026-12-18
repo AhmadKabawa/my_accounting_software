@@ -71,8 +71,10 @@ final class ProductPrintLoader {
           }
           final built = ProductPrintRecordBuilder.build(
             item,
-            data,
-            effectiveSelection,
+            ProductPrintBuildOptions(
+              selection: effectiveSelection,
+              currencies: data.currencies,
+            ),
           );
           records.add(
             ProductPrintLoadedRecord(
