@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/pricing/price_rules/presentatio
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/pricing_filter_pickers.dart';
 import '../../helpers/screen_matrix.dart';
+import '../../helpers/localized_app.dart';
 
 class _Repository implements PricingRepository {
   final searches = <String>[];

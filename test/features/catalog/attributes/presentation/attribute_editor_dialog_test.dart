@@ -1,11 +1,14 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/entity/catalog_attribute.dart';
+import 'package:accounting_software/app/features/catalog/attributes/domain/entity/attribute_lookup_choices.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/usecase/create_attribute_use_case.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/usecase/update_attribute_use_case.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/usecase/get_attribute_unit_choices_use_case.dart';
@@ -21,9 +24,15 @@ Future<void> _openEditor(
   FakeAttributesRepository repository, {
   CatalogAttribute? attribute,
   bool duplicate = false,
+  double width = 900,
+  TextDirection direction = TextDirection.rtl,
+  bool dark = false,
 }) async {
+  setScreenSize(tester, Size(width, 800));
   await tester.pumpWidget(
     buildTestApp(
+      direction: direction,
+      theme: dark ? AppTheme.dark() : AppTheme.light(),
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(
@@ -183,3 +192,91 @@ void main() {
     },
   );
 }
+
+
+  testWidgets('inactive current unit and option-set choices stay selected', (
+    tester,
+  ) async {
+    final optionRepository = FakeAttributesRepository()
+      ..optionSetChoicesResult = const Right([
+        AttributeOptionSetChoice(
+          id: 3,
+          name: 'Sizes',
+          code: 'SIZES',
+          isActive: false,
+        ),
+      ]);
+    await _openEditor(tester, optionRepository, attribute: _attribute());
+    final optionPicker = tester.widget<CoreEntityPickerField<int>>(
+      find.byType(CoreEntityPickerField<int>),
+    );
+    expect(optionPicker.selected, [3]);
+    expect(optionPicker.options.single.isActive, isFalse);
+    expect(optionPicker.clearable, isTrue);
+    optionPicker.onChanged([]);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<CoreEntityPickerField<int>>(
+        find.byType(CoreEntityPickerField<int>),
+      ).selected,
+      isEmpty,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    final unitRepository = FakeAttributesRepository()
+      ..unitChoicesResult = const Right([
+        AttributeUnitChoice(
+          id: 2,
+          name: 'Kilogram',
+          symbol: 'kg',
+          isActive: false,
+        ),
+      ]);
+    await _openEditor(
+      tester,
+      unitRepository,
+      attribute: _attribute(
+        type: AttributeDataType.number,
+        unitId: 2,
+        optionSetId: null,
+      ),
+    );
+    final unitPicker = tester.widget<CoreEntityPickerField<int>>(
+      find.byType(CoreEntityPickerField<int>),
+    );
+    expect(unitPicker.selected, [2]);
+    expect(unitPicker.options.single.isActive, isFalse);
+    expect(unitPicker.clearable, isTrue);
+  });
+
+  testWidgets('attribute unit and option-set pickers fit the full UI matrix', (
+    tester,
+  ) async {
+    for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+      for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
+        for (final dark in [false, true]) {
+          for (final attribute in [
+            _attribute(),
+            _attribute(
+              type: AttributeDataType.number,
+              unitId: 2,
+              optionSetId: null,
+            ),
+          ]) {
+            final repository = FakeAttributesRepository();
+            await _openEditor(
+              tester,
+              repository,
+              attribute: attribute,
+              width: width,
+              direction: direction,
+              dark: dark,
+            );
+            expect(find.byType(CoreEntityPickerField<int>), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox.shrink());
+          }
+        }
+      }
+    }
+  });

@@ -302,3 +302,10 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `test/features/finance/currencies/presentation/dialogs/currency_editor_dialog_test.dart`: valid preview, invalid decimal places, invalid increment, and all three rounding modes (`halfUp`, `up`, `down`); asserts no swallowed exception.
 - The preview is extracted as `CurrencyRoundingPreview` so it can be verified without a synthetic currency identifier.
 - Test execution remains pending GitHub Actions.
+
+
+## Migrated picker responsive coverage — 2026-12-18
+
+- Attribute unit and option-set pickers are exercised at 360/600/900/1200, RTL/LTR, light/dark; inactive current values, clearability, and locked/required paths are asserted.
+- SizeSystem picker is exercised at the same responsive matrix and asserts active status, `GetSizeSystemsUseCase`, page size 100, and selected result.
+- Pricing filter asserts remote search forwarding and the same responsive matrix.

@@ -109,7 +109,7 @@ void main() {
     tester,
   ) async {
     await _pumpEditor(tester);
-    await tester.enterText(find.byType(AppTextField).at(4), '-1');
+    await tester.enterText(find.byType(AppTextField).at(4), '0.0000001');
     await tester.pumpAndSettle();
 
     expect(find.text('Rounding preview unavailable'), findsOneWidget);
