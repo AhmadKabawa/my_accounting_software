@@ -32,9 +32,9 @@ void main() {
     expect(pricing.item.children.map((child) => child.path), [
       '/pricing/price-lists',
       '/pricing/price-rules',
-      '/pricing/alerts',
       '/pricing/costs',
       '/pricing/costs/history',
+      '/pricing/alerts',
     ]);
   });
 }
