@@ -121,7 +121,10 @@ final class PrinterSettingsStore {
     final raw = await _storage.read<String>(StorageKeys.printRoleSettings);
     final decoded = raw == null ? <String, Object?>{} : _decodeMap(raw);
     decoded[role.name] = settings.toJson();
-    await _storage.write<String>(StorageKeys.printRoleSettings, jsonEncode(decoded));
+    await _storage.write<String>(
+      StorageKeys.printRoleSettings,
+      jsonEncode(decoded),
+    );
   }
 
   Future<void> delete(PrinterRole role) async {
