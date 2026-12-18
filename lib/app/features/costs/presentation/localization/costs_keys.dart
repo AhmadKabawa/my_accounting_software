@@ -29,6 +29,8 @@ enum CostsKeys implements AppKey {
   reasonTooLong(ar: 'يجب ألا يتجاوز السبب 500 حرف', en: 'Reason must be 500 characters or fewer'),
   noResults(ar: 'لا توجد تكاليف مطابقة', en: 'No matching costs'),
   readOnly(ar: 'العرض فقط؛ لا تملك صلاحية تعديل التكلفة', en: 'Read only; you do not have permission to change costs'),
+  currencyRequired(ar: 'اختر عملة نشطة', en: 'Choose an active currency'),
+  previewBaseOnly(ar: 'معاينة الأثر متاحة عند اختيار العملة الأساسية فقط', en: 'Impact preview is available only in the base currency'),
   viewDenied(ar: 'لا تملك صلاحية عرض بيانات التكلفة', en: 'You do not have permission to view cost data'),
   previewUnavailable(ar: 'تعذرت معاينة الأثر؛ يمكنك إعادة المحاولة قبل الحفظ', en: 'Impact preview is unavailable; retry before saving'),
   unsavedChanges(ar: 'لديك تغييرات غير محفوظة', en: 'You have unsaved changes');
