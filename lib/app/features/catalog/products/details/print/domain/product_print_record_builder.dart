@@ -1,4 +1,3 @@
-import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
@@ -40,9 +39,14 @@ abstract final class ProductPrintRecordBuilder {
         : size['name'];
     _putText(values, 'size', sizeValue);
 
-    _putText(values, 'color', color['name']);
-    final parts = _colorParts(color, selection.colorMode);
-    if (parts.isNotEmpty) values['colorParts'] = PrintListValue(parts);
+    if (selection.colorMode == ProductPrintColorMode.name) {
+      _putText(values, 'color', color['name']);
+    } else {
+      final parts = _colorParts(color, selection.colorMode);
+      if (parts.isNotEmpty) {
+        values['colorParts'] = PrintListValue(parts);
+      }
+    }
 
     final materials = _components(
       item.materials,
@@ -54,7 +58,7 @@ abstract final class ProductPrintRecordBuilder {
     }
     final fabrics = _components(
       item.fabrics,
-      ProductPrintComponentMode.names,
+      selection.materialMode,
       'percentage',
     );
     if (fabrics.isNotEmpty) values['fabrics'] = PrintListValue(fabrics);
