@@ -13,8 +13,8 @@ enum _Keys implements AppKey {
 void main() {
   final registry = PrintFieldRegistry([
     const PrintFieldDefinition(id: 'title', group: 'general', type: PrintFieldType.text, labelKey: _Keys.title),
-    const PrintFieldDefinition(id: 'price', group: 'general', type: PrintFieldType.money, labelKey: _Keys.title),
-    const PrintFieldDefinition(id: 'barcode', group: 'general', type: PrintFieldType.barcode, labelKey: _Keys.title),
+    const PrintFieldDefinition(id: 'price', group: 'general', type: PrintFieldType.money, labelKey: _Keys.title, required: true),
+    const PrintFieldDefinition(id: 'barcode', group: 'general', type: PrintFieldType.barcode, labelKey: _Keys.title, required: true),
   ]);
 
   PrintTemplate template(List<PrintTemplateElement> elements) => PrintTemplate(
@@ -33,10 +33,57 @@ void main() {
       registry: registry,
     );
     expect(document.issues.map((issue) => issue.reason), [
-      PrintCompositionIssueReason.missingRequiredField,
       PrintCompositionIssueReason.missingPrice,
       PrintCompositionIssueReason.missingBarcode,
     ]);
+  });
+
+  test('missing optional field is empty without a composition issue', () {
+    final document = PrintComposer.compose(
+      template: template(const [PrintTextFieldElement(fieldId: 'title')]),
+      records: [PrintRecord(const {})],
+      registry: registry,
+    );
+    expect(document.records.single.elements.single.value, isNull);
+    expect(document.issues, isEmpty);
+  });
+
+  test('record copies expand consecutively and multiply by option copies', () {
+    final document = PrintComposer.compose(
+      template: template(const [PrintTextFieldElement(fieldId: 'title')]),
+      records: [
+        PrintRecord({'title': const PrintTextValue('A')}, copies: 2),
+        PrintRecord({'title': const PrintTextValue('B')}),
+      ],
+      registry: registry,
+      options: const PrintCompositionOptions(copies: 2),
+    );
+    final values = document.records
+        .map((record) => (record.elements.single.value as PrintTextValue).value)
+        .toList();
+    expect(values, ['A', 'A', 'A', 'A', 'B', 'B']);
+    expect(document.issues, isEmpty);
+  });
+
+  test('missing required barcode is reported once per source record', () {
+    final document = PrintComposer.compose(
+      template: template(const [
+        PrintBarcodeElement(
+          fieldId: 'barcode',
+          symbology: BarcodeSymbology.code128,
+        ),
+      ]),
+      records: [PrintRecord(const {}, copies: 4)],
+      registry: registry,
+      options: const PrintCompositionOptions(copies: 3),
+    );
+    expect(document.records, isEmpty);
+    expect(document.issues, hasLength(1));
+    expect(document.issues.single.recordIndex, 0);
+    expect(
+      document.issues.single.reason,
+      PrintCompositionIssueReason.missingBarcode,
+    );
   });
 
   test('invalid barcode is reported', () {
