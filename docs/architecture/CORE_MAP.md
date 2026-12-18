@@ -439,3 +439,9 @@
 - platform/print/storage/: عقد repository ومصدر بعيد مجرد وكاش محلي فوق StorageService وقوالب مدمجة. القوالب المدمجة محمية من الاستبدال.
 - device/: PrinterRole وإعدادات محلية لكل دور عبر PrinterSettingsStore. PrinterProfileResolver.resolveForRole يقرأ الإعدادات المحفوظة ويحافظ على resolve(MediaSpec) القديم. إعدادات serial المخزنة لا تُستخدم لتوجيه منفذ مختلف عن نقطة الاتصال الفعلية الحالية.
 - print_di.dart يسجل الكاش والمستودع وإعدادات الطابعة كـ lazy singletons فوق PrefsStorageService؛ تُحل الخدمة بعد اكتمال Core DI. لا يوجد تسجيل لمصدر بعيد في P1.
+
+
+### Print composition — P2B
+- `PrintFieldDefinition.required` افتراضه `false`؛ الحقل الاختياري المفقود لا ينتج مشكلة. الحقول المطلوبة (ومنها barcode وprice في سجل المنتج) تصدر أسباب المشكلة typed.
+- `PrintMoneyValue.approximate` يعرض بادئة `≈ ` للقيم المحوّلة مع الإبقاء على `Money` و`AmountFormatter`.
+- `PrintRecord.copies` يكرر نسخ السجل متتالية؛ يضربه المُركّب في `PrintCompositionOptions.copies` ويتحقق من `LabelLimits.maxCopies` و`LabelLimits.maxTotal` قبل إنتاج النتائج. فهارس المشاكل تشير إلى سجل الإدخال الأصلي.
