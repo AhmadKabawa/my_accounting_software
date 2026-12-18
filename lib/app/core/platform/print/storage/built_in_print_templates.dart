@@ -86,11 +86,12 @@ abstract final class BuiltInPrintTemplates {
       widthMm: 210,
       heightMm: 297,
       schemaVersion: 1,
-      margins: const PrintMargins(
-        topMm: 5,
-        rightMm: 5,
-        bottomMm: 5,
-        leftMm: 5,
+      margins: const PrintMargins(),
+      sheet: const PrintSheetLayout(
+        columns: 3,
+        rows: 8,
+        cellWidthMm: 70,
+        cellHeightMm: 37,
       ),
       elements: const [
         PrintTextFieldElement(
