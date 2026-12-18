@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/storage/storage_key.dart';
 import 'package:accounting_software/app/core/storage/storage_service.dart';
@@ -50,7 +52,7 @@ final class _FakeSystemPrintTransport implements SystemPrintTransport {
 
   @override
   Future<bool> openDialog(
-    List<int> pdfBytes, {
+    Uint8List pdfBytes, {
     required String name,
   }) async {
     dialogCalls++;
