@@ -30,7 +30,9 @@ Future<PrintResult> send(
   final selectedPort = portName ?? configuredPortName;
   final selectedBaudRate = baudRate ?? configuredBaudRate ?? _baudRate;
   if (!isAvailable || selectedPort == null || selectedPort.trim().isEmpty) {
-    return PrintFailed(const PrintTransportException(PrintFailureKind.disconnected));
+    return PrintFailed(
+      const PrintTransportException(PrintFailureKind.disconnected),
+    );
   }
   final port = SerialPort(selectedPort);
   var opened = false;
@@ -54,7 +56,10 @@ Future<PrintResult> send(
     } finally {
       config.dispose();
     }
-    final written = port.write(Uint8List.fromList(payload.bytes), timeout: 10000);
+    final written = port.write(
+      Uint8List.fromList(payload.bytes),
+      timeout: 10000,
+    );
     if (written != payload.bytes.length) {
       throw PrintTransportException(
         PrintFailureKind.disconnected,
@@ -79,12 +84,14 @@ Future<PrintResult> send(
 
 PrintFailureKind _classify(String message) {
   final normalized = message.toLowerCase();
-  if (normalized.contains('busy') || normalized.contains('access denied') ||
+  if (normalized.contains('busy') ||
+      normalized.contains('access denied') ||
       normalized.contains('in use')) {
     return PrintFailureKind.portBusy;
   }
   if (normalized.contains('paper')) return PrintFailureKind.paperOut;
-  if (normalized.contains('not found') || normalized.contains('disconnected') ||
+  if (normalized.contains('not found') ||
+      normalized.contains('disconnected') ||
       normalized.contains('no such')) {
     return PrintFailureKind.disconnected;
   }
