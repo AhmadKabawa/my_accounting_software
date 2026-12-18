@@ -164,6 +164,48 @@ void main() {
     expect((decoded as PrintTemplateDecoded).template.sheet, value.sheet);
   });
 
+  test('sheet templates round-trip a nullable physical height', () {
+    final value = PrintTemplate(
+      id: 'test.sheet.null-height',
+      name: 'Derived sheet',
+      kind: PrintTemplateKind.sheet,
+      printerRole: PrinterRole.document,
+      widthMm: 100,
+      heightMm: null,
+      schemaVersion: 1,
+      sheet: const PrintSheetLayout(
+        columns: 2,
+        rows: 2,
+        cellWidthMm: 45,
+        cellHeightMm: 35,
+        gapXMm: 5,
+        gapYMm: 5,
+      ),
+      elements: const [PrintStaticTextElement('Label')],
+    );
+    final decoded = PrintTemplateCodec.decode(
+      PrintTemplateCodec.encode(value),
+    );
+    expect(decoded, isA<PrintTemplateDecoded>());
+    final template = (decoded as PrintTemplateDecoded).template;
+    expect(template.heightMm, isNull);
+    expect(template.resolvedHeightMm, 75);
+    expect(PrintTemplateCodec.encode(template), contains('"heightMm":null'));
+  });
+
+  test('non-sheet templates reject a nullable physical height', () {
+    final json = jsonDecode(
+      PrintTemplateCodec.encode(sample()),
+    ) as Map<String, Object?>;
+    json['heightMm'] = null;
+    final decoded = PrintTemplateCodec.decode(jsonEncode(json));
+    expect(decoded, isA<PrintTemplateDecodeFailure>());
+    expect(
+      (decoded as PrintTemplateDecodeFailure).error,
+      PrintTemplateDecodeError.invalidValue,
+    );
+  });
+
   test('older templates without sheet remain valid', () {
     final json = jsonDecode(
       PrintTemplateCodec.encode(sample()),
