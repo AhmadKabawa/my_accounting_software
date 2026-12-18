@@ -91,19 +91,21 @@ final class PrintTemplateRenderer {
     final sheet = template.kind == PrintTemplateKind.sheet
         ? template.sheet
         : null;
-    if (template.kind == PrintTemplateKind.sheet && sheet == null) {
+    if (template.kind == PrintTemplateKind.sheet &&
+        !_isValidSheet(template, sheet)) {
+      issues.add(
+        const PrintLayoutIssue(
+          recordIndex: -1,
+          elementIndex: -1,
+          reason: PrintLayoutIssueReason.invalidSheetLayout,
+          blocking: true,
+        ),
+      );
       return RenderedPrintDocument(
         template: template,
         dpi: dpi,
         pages: const [],
-        issues: const [
-          PrintLayoutIssue(
-            recordIndex: -1,
-            elementIndex: -1,
-            reason: PrintLayoutIssueReason.invalidSheetLayout,
-            blocking: true,
-          ),
-        ],
+        issues: issues,
       );
     }
 
@@ -554,6 +556,37 @@ final class PrintTemplateRenderer {
       (sum, block) => sum + block.height,
     );
     return totalHeight + gap * (visibleBlocks.length - 1);
+  }
+
+  bool _isValidSheet(
+    PrintTemplate template,
+    PrintSheetLayout? sheet,
+  ) {
+    if (sheet == null ||
+        sheet.columns < 1 ||
+        sheet.rows < 1 ||
+        sheet.cellWidthMm <= 0 ||
+        sheet.cellHeightMm <= 0 ||
+        sheet.gapXMm < 0 ||
+        sheet.gapYMm < 0 ||
+        !sheet.cellWidthMm.isFinite ||
+        !sheet.cellHeightMm.isFinite ||
+        !sheet.gapXMm.isFinite ||
+        !sheet.gapYMm.isFinite) {
+      return false;
+    }
+    final gridWidth = sheet.columns * sheet.cellWidthMm +
+        (sheet.columns - 1) * sheet.gapXMm;
+    final gridHeight = sheet.rows * sheet.cellHeightMm +
+        (sheet.rows - 1) * sheet.gapYMm;
+    return gridWidth <=
+            template.widthMm -
+                template.margins.leftMm -
+                template.margins.rightMm &&
+        gridHeight <=
+            template.heightMm -
+                template.margins.topMm -
+                template.margins.bottomMm;
   }
 
   int _pixels(double millimetres, int dpi) =>
