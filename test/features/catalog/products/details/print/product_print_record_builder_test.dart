@@ -32,7 +32,9 @@ void main() {
     final ids = ProductPrintFields.registry.definitions
         .map((definition) => definition.id)
         .toSet();
-    expect(ids, containsAll([
+    expect(
+      ids,
+      containsAll([
       'sku',
       'barcode',
       'productName',
@@ -48,7 +50,8 @@ void main() {
       'origin',
       'description',
       'priceAll',
-    ]));
+      ]),
+    );
     expect(ProductPrintFields.registry['barcode']?.required, isTrue);
     expect(ProductPrintFields.registry['price']?.required, isTrue);
   });
@@ -59,11 +62,11 @@ void main() {
       ProductPrintBuildOptions(
         currencies: data.currencies,
         selection: ProductPrintSelection(
-        priceListIds: [20],
-        currencyIds: [1, 2],
-        colorMode: ProductPrintColorMode.partsWithPercentages,
-        materialMode: ProductPrintComponentMode.namesWithPercentages,
-        sizeMode: ProductPrintSizeMode.code,
+          priceListIds: [20],
+          currencyIds: [1, 2],
+          colorMode: ProductPrintColorMode.partsWithPercentages,
+          materialMode: ProductPrintComponentMode.namesWithPercentages,
+          sizeMode: ProductPrintSizeMode.code,
         ),
       ),
     );
