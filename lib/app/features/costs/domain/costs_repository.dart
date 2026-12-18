@@ -15,6 +15,7 @@ abstract interface class CostsRepository {
     DateTime? from,
     DateTime? to,
   });
+  Future<Either<Failure, List<int>>> getProductVariantIds(int productId);
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
