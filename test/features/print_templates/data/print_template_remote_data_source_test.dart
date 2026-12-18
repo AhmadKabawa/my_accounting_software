@@ -83,21 +83,21 @@ Map<String, Object?> _row({
 void main() {
   test(
     'row mapping uses UUID, kind conversion and authoritative columns',
-      () async {
-    final api = _Api(
-      getResult: ApiSuccess<List<Map<String, Object?>>>([_row()]),
-    );
-    final source = PrintTemplateRemoteDataSource(api);
-    final stored = await source.fetchStored('remote-uuid');
+    () async {
+      final api = _Api(
+        getResult: ApiSuccess<List<Map<String, Object?>>>([_row()]),
+      );
+      final source = PrintTemplateRemoteDataSource(api);
+      final stored = await source.fetchStored('remote-uuid');
 
-    expect(stored?.template.id, 'remote-uuid');
-    expect(stored?.template.name, 'Column name');
-    expect(stored?.template.kind, PrintTemplateKind.priceTag);
-    expect(stored?.template.printerRole, PrinterRole.document);
-    expect(stored?.template.widthMm, 62);
-    expect(stored?.template.heightMm, 38);
-    expect(stored?.remote?.dbId, 42);
-    expect(stored?.remote?.updatedAt.microsecond, 456);
+      expect(stored?.template.id, 'remote-uuid');
+      expect(stored?.template.name, 'Column name');
+      expect(stored?.template.kind, PrintTemplateKind.priceTag);
+      expect(stored?.template.printerRole, PrinterRole.document);
+      expect(stored?.template.widthMm, 62);
+      expect(stored?.template.heightMm, 38);
+      expect(stored?.remote?.dbId, 42);
+      expect(stored?.remote?.updatedAt.microsecond, 456);
       expect(stored?.remote?.isDefault, isTrue);
     },
   );
