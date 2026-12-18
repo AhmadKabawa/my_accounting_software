@@ -30,7 +30,7 @@ final class PrintTemplateRemoteDataSource
 
   @override
   Future<StoredPrintTemplate?> fetchStored(String id) async {
-    final result = await _api.get<List<Map<String, dynamic>>>(
+    final result = await _api.get<List<Map<String, Object?>>>(
       PrintTemplatesEndpoints.templates,
       queryParameters: {
         'select': _select,
@@ -39,7 +39,7 @@ final class PrintTemplateRemoteDataSource
       },
       fromJsonList: (rows) => rows
           .whereType<Map>()
-          .map((row) => Map<String, dynamic>.from(row))
+          .map((row) => Map<String, Object?>.from(row))
           .toList(growable: false),
       requiresAuth: true,
     );
@@ -51,7 +51,7 @@ final class PrintTemplateRemoteDataSource
 
   @override
   Future<List<StoredPrintTemplate>> fetchAllStored() async {
-    final result = await _api.get<List<Map<String, dynamic>>>(
+    final result = await _api.get<List<Map<String, Object?>>>(
       PrintTemplatesEndpoints.templates,
       queryParameters: {
         'select': _select,
@@ -60,7 +60,7 @@ final class PrintTemplateRemoteDataSource
       },
       fromJsonList: (rows) => rows
           .whereType<Map>()
-          .map((row) => Map<String, dynamic>.from(row))
+          .map((row) => Map<String, Object?>.from(row))
           .toList(growable: false),
       requiresAuth: true,
     );
@@ -78,7 +78,7 @@ final class PrintTemplateRemoteDataSource
     required bool isDefault,
     required bool isActive,
   }) async {
-    final result = await _api.post<Map<String, dynamic>>(
+    final result = await _api.post<Map<String, Object?>>(
       PrintTemplatesEndpoints.saveTemplate,
       data: {
         'p_template_id': dbId,
@@ -95,7 +95,7 @@ final class PrintTemplateRemoteDataSource
           'is_active': isActive,
         },
       },
-      fromJson: (json) => json,
+      fromJson: (json) => Map<String, Object?>.from(json),
       requiresAuth: true,
     );
     return switch (result) {
@@ -104,7 +104,7 @@ final class PrintTemplateRemoteDataSource
     };
   }
 
-  StoredPrintTemplate? _firstValid(List<Map<String, dynamic>> rows) {
+  StoredPrintTemplate? _firstValid(List<Map<String, Object?>> rows) {
     for (final row in rows) {
       final stored = _decodeRow(row);
       if (stored != null) return stored;
@@ -112,12 +112,12 @@ final class PrintTemplateRemoteDataSource
     return null;
   }
 
-  List<StoredPrintTemplate> _decodeRows(List<Map<String, dynamic>> rows) => [
+  List<StoredPrintTemplate> _decodeRows(List<Map<String, Object?>> rows) => [
     for (final row in rows)
       if (_decodeRow(row) case final stored?) stored,
   ];
 
-  StoredPrintTemplate? _decodeRow(Map<String, dynamic> row) {
+  StoredPrintTemplate? _decodeRow(Map<String, Object?> row) {
     try {
       final definition = row['definition'];
       if (definition is! Map) return null;
@@ -168,7 +168,7 @@ final class PrintTemplateRemoteDataSource
     }
   }
 
-  PrintTemplateSaveResult _saved(Map<String, dynamic> row) {
+  PrintTemplateSaveResult _saved(Map<String, Object?> row) {
     final stored = _decodeRow(row);
     if (stored == null) {
       return const PrintTemplateSaveFailed(
