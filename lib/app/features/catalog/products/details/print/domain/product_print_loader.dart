@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
 
 import 'product_print_data.dart';
 import 'product_print_record_builder.dart';
@@ -14,7 +15,7 @@ final class ProductPrintLoadResult {
     required this.priceStatusByVariant,
   });
 
-  final List<({int variantId, dynamic record})> records;
+  final List<({int variantId, PrintRecord record})> records;
   final List<int> missingVariantIds;
   final List<int> inactiveVariantIds;
   final Map<int, String> priceStatusByVariant;
@@ -44,7 +45,7 @@ final class ProductPrintLoader {
       variantIds: variantIds,
       selection: effectiveSelection,
     );
-    final records = <({int variantId, dynamic record})>[];
+    final records = <({int variantId, PrintRecord record})>[];
     final inactive = <int>[];
     final priceStatuses = <int, String>{};
     for (final item in data.items) {
