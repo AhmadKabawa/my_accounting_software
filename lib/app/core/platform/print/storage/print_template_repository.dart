@@ -73,12 +73,6 @@ final class PrintTemplateCollection {
 abstract interface class PrintTemplateRemoteSource {
   Future<PrintTemplate?> fetch(String id);
   Future<List<PrintTemplate>> fetchAll();
-}
-
-abstract interface class ManagedPrintTemplateRemoteSource
-    implements PrintTemplateRemoteSource {
-  Future<StoredPrintTemplate?> fetchStored(String id);
-  Future<List<StoredPrintTemplate>> fetchAllStored();
 
   Future<PrintTemplateSaveResult> save({
     required PrintTemplate template,
@@ -87,6 +81,12 @@ abstract interface class ManagedPrintTemplateRemoteSource
     required bool isDefault,
     required bool isActive,
   });
+}
+
+abstract interface class ManagedPrintTemplateRemoteSource
+    implements PrintTemplateRemoteSource {
+  Future<StoredPrintTemplate?> fetchStored(String id);
+  Future<List<StoredPrintTemplate>> fetchAllStored();
 }
 
 abstract interface class PrintTemplateRepository {
