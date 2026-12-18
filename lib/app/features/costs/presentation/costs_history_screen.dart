@@ -7,6 +7,8 @@ import 'package:accounting_software/app/core/presentation/state_management/paged
 import 'package:accounting_software/app/features/costs/domain/costs_history_query.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
@@ -41,6 +43,17 @@ class _CostsHistoryContent extends StatelessWidget {
                   CostsKeys.historyTitle,
                   type: AppTextType.titleLarge,
                 ),
+                if (state.failure != null && result != null) ...[
+                  InlineBanner(
+                    messageKey: state.failure!.messageKey,
+                    variant: InlineBannerVariant.error,
+                  ),
+                  AppButton(
+                    CommonKeys.retry,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: cubit.refresh,
+                  ),
+                ],
                 AppDataView<CostAdjustment>(
                   columns: [
                     DataTableColumn<CostAdjustment>(
@@ -85,7 +98,7 @@ class _CostsHistoryContent extends StatelessWidget {
                   rowId: (row) => row.id,
                   loading: state.isInitialLoading,
                   refreshing: state.isRefreshing,
-                  errorKey: state.failure?.messageKey,
+                  errorKey: result == null ? state.failure?.messageKey : null,
                   onRetry: cubit.refresh,
                   page: state.query.page,
                   pageSize: state.query.pageSize,
