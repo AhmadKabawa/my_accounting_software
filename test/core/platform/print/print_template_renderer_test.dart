@@ -39,7 +39,7 @@ void main() {
       template,
       [
         ComposedRecord([
-          const ComposedElement(
+          ComposedElement(
             templateElement: PrintStaticTextElement('Label'),
           ),
         ]),
@@ -76,7 +76,7 @@ void main() {
     final records = List.generate(
       5,
       (_) => ComposedRecord([
-        const ComposedElement(
+        ComposedElement(
           templateElement: PrintStaticTextElement('Label'),
         ),
       ]),
@@ -151,7 +151,7 @@ void main() {
       elements: const [barcode],
     );
     final record = ComposedRecord([
-      const ComposedElement(
+      ComposedElement(
         templateElement: barcode,
         value: PrintBarcodeValue('12345678901234567890'),
       ),
