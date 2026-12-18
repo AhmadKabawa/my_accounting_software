@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/cubit/product_images_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_color_images_panel.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/images_preview_sync.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_images_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
@@ -67,85 +68,20 @@ class _ImagesBlockState extends State<ImagesBlock> {
     _previewSubscription = _snapshots.stream.listen((slice) {
       if (slice is ColorsPreviewSlice) _applyColors(slice);
     });
-    if (_productImages.loading) unawaited(_productImages.load());
-    if (latest == null) unawaited(_colorImages.loadForColors(const []));
-    _productImages.addListener(_publishImagesPreview);
-    _colorImages.addListener(_publishImagesPreview);
-    _publishImagesPreview();
   }
 
   void _applyColors(ColorsPreviewSlice slice) {
     final values = slice.values
         .map((value) => Map<String, Object?>.from(value))
         .toList(growable: false);
-    final ids = <int>[];
-    for (final color in values) {
-      final key = color['key'];
-      final id = color['id'];
-      if (key is String && key.startsWith('id:') && id is int && id > 0) {
-        ids.add(id);
-      }
-    }
-    final nextIds = ids.toSet().toList()..sort();
-    final changed = !_sameIds(_loadedColorIds, nextIds);
     _colors = values;
+    _loadedColorIds = productColorIdsFromPreview(slice);
     if (mounted) setState(() {});
-    if (changed || _colorImages.loading) {
-      _loadedColorIds = List.unmodifiable(nextIds);
-      unawaited(_colorImages.loadForColors(nextIds));
-    }
-  }
-
-  bool _sameIds(List<int> left, List<int> right) =>
-      left.length == right.length &&
-      left.asMap().entries.every((entry) => entry.value == right[entry.key]);
-
-  void _publishImagesPreview() {
-    final values = <Map<String, Object?>>[
-      for (final image in _productImages.visibleImages)
-        {
-          'kind': 'product',
-          'id': image.id,
-          'temp_id': image.tempId,
-          'product_color_id': null,
-          'image_url': image.storagePath,
-          'image_type': image.imageType,
-          'alt_text': image.altText,
-          'is_primary': image.isPrimary,
-          'sort_order': image.sortOrder,
-        },
-      for (final image in _colorImages.visibleImages)
-        {
-          'kind': 'color',
-          'id': image.id,
-          'temp_id': image.tempId,
-          'product_color_id': image.productColorId,
-          'image_url': image.storagePath,
-          'image_type': image.imageType,
-          'alt_text': image.altText,
-          'is_primary': image.isPrimary,
-          'sort_order': image.sortOrder,
-        },
-    ];
-    widget.scope.previewHub?.publish(ImagesPreviewSlice(values));
-    final issues = _productImages.validate();
-    final complete =
-        !_productImages.loading && !_productImages.failed && issues.isEmpty;
-    widget.scope.previewHub?.publish(
-      StepStatusSlice(
-        7,
-        complete,
-        complete ? 0 : issues.isEmpty ? 1 : issues.length,
-        source: 'p9',
-      ),
-    );
   }
 
   @override
   void dispose() {
     _previewSubscription?.cancel();
-    _productImages.removeListener(_publishImagesPreview);
-    _colorImages.removeListener(_publishImagesPreview);
     super.dispose();
   }
 
