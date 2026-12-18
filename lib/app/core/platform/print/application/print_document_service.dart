@@ -189,17 +189,21 @@ final class PrintDocumentService {
         webSerial != null &&
         webSerial.isAvailable) {
       for (var index = 0; index < document.pages.length; index++) {
-        final onePage = _singlePage(document, index);
-        final bytes = escPosEncoder.encode(
-          onePage,
-          settings: settings,
-        );
-        final result = await webSerial.send(BytesPrintPayload(bytes));
-        final outcome = _mapTransportResult(
-          result,
-          failedPageIndex: originalStartPage + index,
-        );
-        if (outcome != null) return outcome;
+        try {
+          final onePage = _singlePage(document, index);
+          final bytes = escPosEncoder.encode(
+            onePage,
+            settings: settings,
+          );
+          final result = await webSerial.send(BytesPrintPayload(bytes));
+          final outcome = _mapTransportResult(
+            result,
+            failedPageIndex: originalStartPage + index,
+          );
+          if (outcome != null) return outcome;
+        } on Object catch (error) {
+          return _failedAt(error, originalStartPage + index);
+        }
       }
       return const Sent();
     }
@@ -211,21 +215,25 @@ final class PrintDocumentService {
     }
 
     for (var index = 0; index < document.pages.length; index++) {
-      final onePage = _singlePage(document, index);
-      final bytes = escPosEncoder.encode(
-        onePage,
-        settings: settings,
-      );
-      final result = await serialTransport.sendConfigured(
-        BytesPrintPayload(bytes),
-        portName: configuredPort,
-        baudRate: configuredBaud,
-      );
-      final outcome = _mapTransportResult(
-        result,
-        failedPageIndex: originalStartPage + index,
-      );
-      if (outcome != null) return outcome;
+      try {
+        final onePage = _singlePage(document, index);
+        final bytes = escPosEncoder.encode(
+          onePage,
+          settings: settings,
+        );
+        final result = await serialTransport.sendConfigured(
+          BytesPrintPayload(bytes),
+          portName: configuredPort,
+          baudRate: configuredBaud,
+        );
+        final outcome = _mapTransportResult(
+          result,
+          failedPageIndex: originalStartPage + index,
+        );
+        if (outcome != null) return outcome;
+      } on Object catch (error) {
+        return _failedAt(error, originalStartPage + index);
+      }
     }
     return const Sent();
   }
@@ -239,6 +247,17 @@ final class PrintDocumentService {
     pages: [document.pages[index]],
     issues: document.issues,
   );
+
+  Failed _failedAt(Object error, int pageIndex) {
+    final kind = error is PrintTransportException
+        ? error.kind
+        : PrintFailureKind.unknown;
+    return Failed(
+      kind,
+      error,
+      failedPageIndex: pageIndex,
+    );
+  }
 
   PrintDocumentOutcome? _mapTransportResult(
     PrintResult result, {
