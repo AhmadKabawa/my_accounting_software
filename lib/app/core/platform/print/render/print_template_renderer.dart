@@ -284,8 +284,14 @@ final class PrintTemplateRenderer {
 
     final blockGap = _pixels(1, dpi).toDouble();
     var contentHeight = _blocksHeight(blocks, blockGap);
+    // Keep the highest-priority text even when the cell cannot fit it. Lower
+    // priority content may be removed, but the remaining overflow must stay
+    // visible as a blocking layout issue instead of silently dropping every
+    // field in the record.
+    final highestPriority = candidates.isEmpty ? null : candidates.last.priority;
     for (final candidate in candidates) {
       if (contentHeight <= availableHeight) break;
+      if (candidate.priority == highestPriority) break;
       candidate.dropped = true;
       issues.add(
         PrintLayoutIssue(
