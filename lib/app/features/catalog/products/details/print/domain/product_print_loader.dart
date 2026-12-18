@@ -66,6 +66,7 @@ final class ProductPrintLoader {
         for (final item in data.items) {
           if (!item.isActive) {
             inactive.add(item.variantId);
+            priceStatuses[item.variantId] = 'inactive';
             continue;
           }
           final built = ProductPrintRecordBuilder.build(
@@ -80,6 +81,9 @@ final class ProductPrintLoader {
             ),
           );
           priceStatuses[item.variantId] = built.priceStatus;
+        }
+        for (final missingId in data.missingVariantIds) {
+          priceStatuses.putIfAbsent(missingId, () => 'missing');
         }
         return Right(
           ProductPrintLoadResult(
