@@ -143,6 +143,9 @@ void main() {
         method: PrinterSendMethod.serial,
         portName: 'COM9',
         baudRate: 19200,
+        dpi: 300,
+        calibrationOffsetXMm: 1.5,
+        calibrationOffsetYMm: -0.5,
       ),
     );
     final profile = await PrinterProfileResolver(
@@ -157,6 +160,9 @@ void main() {
       expect(profile.transport, PrinterTransportKind.serial);
       expect(profile.serialPortName, 'COM9');
       expect(profile.serialBaudRate, 19200);
+      expect(profile.dpi, 300);
+      expect(profile.calibrationOffsetXMm, 1.5);
+      expect(profile.calibrationOffsetYMm, -0.5);
     }
   });
 
