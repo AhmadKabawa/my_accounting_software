@@ -107,6 +107,8 @@ void main() {
         expect(loaded.inactiveVariantIds, [2]);
         expect(loaded.missingVariantIds, [99]);
         expect(loaded.priceStatusByVariant[1], 'unavailable');
+        expect(loaded.priceStatusByVariant[2], 'inactive');
+        expect(loaded.priceStatusByVariant[99], 'missing');
       },
     );
     await access.close();
