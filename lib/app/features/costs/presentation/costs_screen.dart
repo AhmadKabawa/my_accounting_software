@@ -131,11 +131,11 @@ class _CostsContentState extends State<_CostsContent> {
                     ),
                     DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.color,
-                      cellBuilder: (_, row) => AppText.raw(row.colorName ?? '—'),
+                      cellBuilder: (_, row) => row.colorName == null ? const AppText(CommonKeys.noValue) : AppText.raw(row.colorName!),
                     ),
                     DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.size,
-                      cellBuilder: (_, row) => AppText.raw(row.sizeName ?? '—'),
+                      cellBuilder: (_, row) => row.sizeName == null ? const AppText(CommonKeys.noValue) : AppText.raw(row.sizeName!),
                     ),
                     DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.averageCost,
@@ -217,7 +217,7 @@ class _CostsContentState extends State<_CostsContent> {
                     DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.updatedAt,
                       cellBuilder: (_, row) => AppText.raw(
-                        row.updatedAt?.toLocal().toString() ?? '—',
+                        row.updatedAt?.toLocal().toString() ?? CommonKeys.noValue.tran,
                       ),
                     ),
                   ],
