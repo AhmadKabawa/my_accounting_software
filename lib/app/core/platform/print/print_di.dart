@@ -13,6 +13,9 @@ void registerPrintCore(GetIt locator) {
     locator.registerLazySingleton<PrintTemplateRepository>(
       () => CompositePrintTemplateRepository(
         cache: locator<LocalPrintTemplateCache>(),
+        remote: locator.isRegistered<PrintTemplateRemoteSource>()
+            ? locator<PrintTemplateRemoteSource>()
+            : null,
       ),
     );
   }
