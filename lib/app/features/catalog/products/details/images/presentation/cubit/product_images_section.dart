@@ -47,6 +47,10 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
 
   bool get hasLoaded => _hasLoaded;
 
+  /// True only after a load request has actually been started.
+  /// `loading` also represents the initial UI state before the first request.
+  bool get isLoadInProgress => _loadFuture != null;
+
   static bool _sameColorIds(List<int>? left, List<int> right) =>
       left != null && left.length == right.length &&
       left.asMap().entries.every((entry) => entry.value == right[entry.key]);
