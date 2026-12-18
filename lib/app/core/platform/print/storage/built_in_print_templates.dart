@@ -102,13 +102,13 @@ abstract final class BuiltInPrintTemplates {
           priority: 10,
         ),
         PrintTextFieldElement(
-          fieldId: 'colorName',
+          fieldId: 'color',
           fontSizePt: 8,
           alignment: PrintTextAlignment.center,
           priority: 4,
         ),
         PrintTextFieldElement(
-          fieldId: 'sizeName',
+          fieldId: 'size',
           fontSizePt: 8,
           alignment: PrintTextAlignment.center,
           priority: 4,
@@ -130,6 +130,12 @@ abstract final class BuiltInPrintTemplates {
           bold: true,
           alignment: PrintTextAlignment.center,
           priority: 10,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'priceAll',
+          fontSizePt: 6,
+          alignment: PrintTextAlignment.center,
+          priority: 1,
         ),
       ],
     ),
