@@ -38,7 +38,9 @@ final class _Api implements IApiClient {
     CancelToken? cancelToken,
     bool requiresAuth = true,
   }) async {
-    if (data is Map<String, Object?>) {\n      lastPostData = Map<String, Object?>.from(data);\n    }
+    if (data is Map<String, Object?>) {
+      lastPostData = Map<String, Object?>.from(data);
+    }
     return postResult as ApiResult<T>;
   }
 
