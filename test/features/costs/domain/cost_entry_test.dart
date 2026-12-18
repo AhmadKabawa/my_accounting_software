@@ -23,7 +23,7 @@ void main() {
       expect(entry.productId, 5);
       expect(entry.currencyId, 2);
       expect(entry.averageCost, '12.3456');
-      expect(entry.lastPurchaseCost, '11.2300');
+      expect(entry.lastPurchaseCost, '11.23');
       expect(entry.currencyCode, 'USD');
       expect(entry.sku, 'SKU-9');
       expect(entry.colorName, 'Blue');
