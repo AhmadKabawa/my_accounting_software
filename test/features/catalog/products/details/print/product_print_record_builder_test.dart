@@ -1,0 +1,115 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:accounting_software/app/features/catalog/products/details/print/domain/product_print_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/print/domain/product_print_fields.dart';
+import 'package:accounting_software/app/features/catalog/products/details/print/domain/product_print_record_builder.dart';
+import 'package:accounting_software/app/features/catalog/products/details/print/domain/product_print_selection.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late ProductPrintData data;
+  late ProductPrintItem item;
+
+  setUp(() {
+    final json = jsonDecode(
+      File('test/fixtures/product_print_data.json').readAsStringSync(),
+    ) as Map<String, Object?>;
+    data = ProductPrintData.fromJson(json);
+    item = data.items.single;
+  });
+
+  test('built-in field identifiers are registered with correct requirements', () {
+    final ids = ProductPrintFields.registry.definitions
+        .map((definition) => definition.id)
+        .toSet();
+    expect(ids, containsAll([
+      'sku',
+      'barcode',
+      'productName',
+      'price',
+      'brand',
+      'modelCode',
+      'size',
+      'color',
+      'colorParts',
+      'materials',
+      'fabrics',
+      'care',
+      'origin',
+      'description',
+      'priceAll',
+    ]));
+    expect(ProductPrintFields.registry['barcode']?.required, isTrue);
+    expect(ProductPrintFields.registry['price']?.required, isTrue);
+  });
+
+  test('builder applies color, component, size and currency selection', () {
+    final result = ProductPrintRecordBuilder.build(
+      item,
+      data,
+      ProductPrintSelection(
+        priceListIds: [20],
+        currencyIds: [1, 2],
+        colorMode: ProductPrintColorMode.partsWithPercentages,
+        materialMode: ProductPrintComponentMode.namesWithPercentages,
+        sizeMode: ProductPrintSizeMode.code,
+      ),
+    );
+    final record = result.record;
+    expect((record['size'] as PrintTextValue).value, 'L');
+    expect((record['colorParts'] as PrintListValue).values, [
+      'Navy (70%)',
+      'White (30%)',
+    ]);
+    expect((record['materials'] as PrintListValue).values, [
+      'Cotton (80%)',
+      'Polyester (20%)',
+    ]);
+    expect((record['barcode'] as PrintBarcodeValue).value, '654321');
+    final price = record['price'] as PrintMoneyValue;
+    expect(price.approximate, isFalse);
+    final all = (record['priceAll'] as PrintListValue).values;
+    expect(all, hasLength(2));
+    expect(all.last, startsWith('≈ '));
+    expect(result.priceStatus, 'ok');
+  });
+
+  test('name modes keep color and size labels without optional parts', () {
+    final record = ProductPrintRecordBuilder.build(
+      item,
+      data,
+      ProductPrintSelection(
+        colorMode: ProductPrintColorMode.name,
+        sizeMode: ProductPrintSizeMode.name,
+      ),
+    ).record;
+    expect((record['color'] as PrintTextValue).value, 'Blue');
+    expect((record['size'] as PrintTextValue).value, 'Large');
+    expect(record['colorParts'], isNull);
+  });
+
+  test('unavailable and missing prices do not create price values', () {
+    final unavailable = ProductPrintData.fromJson({
+      'currencies': [
+        {'id': 1, 'code': 'EUR', 'decimal_places': 2},
+      ],
+      'items': [
+        {
+          ...item.json,
+          'prices': [
+            {'price_list_id': 20, 'status': 'unavailable', 'values': []},
+          ],
+        },
+      ],
+    });
+    final result = ProductPrintRecordBuilder.build(
+      unavailable.items.single,
+      unavailable,
+      ProductPrintSelection(priceListIds: [20], currencyIds: [1]),
+    );
+    expect(result.record['price'], isNull);
+    expect(result.priceStatus, 'unavailable');
+  });
+}
