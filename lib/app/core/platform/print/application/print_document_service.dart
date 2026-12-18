@@ -147,7 +147,11 @@ final class PrintDocumentService {
       final kind = error is PrintTransportException
           ? error.kind
           : PrintFailureKind.unknown;
-      return Failed(kind, error);
+      return Failed(
+        kind,
+        error,
+        failedPageIndex: startPage,
+      );
     }
   }
 
