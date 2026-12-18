@@ -18,6 +18,13 @@ import 'package:accounting_software/app/features/catalog/products/details/images
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 
+class _TestAssetLoader extends AssetLoader {
+  const _TestAssetLoader();
+
+  @override
+  Future<Map<String, dynamic>> load(String path, Locale locale) async => {};
+}
+
 class _ImagesRepository implements ProductImagesRepository {
   int productLoads = 0;
   int colorLoads = 0;
@@ -217,6 +224,7 @@ void main() {
 
     await tester.pumpWidget(
       EasyLocalization(
+        assetLoader: const _TestAssetLoader(),
         saveLocale: false,
         supportedLocales: LocaleCubit.supportedLocales,
         path: 'assets/translations',
