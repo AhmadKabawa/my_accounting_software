@@ -17,6 +17,9 @@ final class PrinterProfile extends Equatable {
     required this.media,
     this.printableWidthDots,
     this.cutAfterEachLabel = false,
+    this.dpi = 203,
+    this.calibrationOffsetXMm = 0,
+    this.calibrationOffsetYMm = 0,
     this.serialPortName,
     this.serialBaudRate,
     this.systemPrinterName,
@@ -28,6 +31,9 @@ final class PrinterProfile extends Equatable {
   final MediaSpec media;
   final int? printableWidthDots;
   final bool cutAfterEachLabel;
+  final int dpi;
+  final double calibrationOffsetXMm;
+  final double calibrationOffsetYMm;
   final String? serialPortName;
   final int? serialBaudRate;
   final String? systemPrinterName;
@@ -40,6 +46,9 @@ final class PrinterProfile extends Equatable {
     media,
     printableWidthDots,
     cutAfterEachLabel,
+    dpi,
+    calibrationOffsetXMm,
+    calibrationOffsetYMm,
     serialPortName,
     serialBaudRate,
     systemPrinterName,
@@ -55,14 +64,22 @@ abstract final class PrinterProfiles {
     media: media,
   );
 
-  static PrinterProfile system(MediaSpec media, {String? printerName}) =>
-      PrinterProfile(
-        id: 'system',
-        language: PrinterLanguage.html,
-        transport: PrinterTransportKind.system,
-        media: media,
-        systemPrinterName: printerName,
-      );
+  static PrinterProfile system(
+    MediaSpec media, {
+    String? printerName,
+    int dpi = 203,
+    double calibrationOffsetXMm = 0,
+    double calibrationOffsetYMm = 0,
+  }) => PrinterProfile(
+    id: 'system',
+    language: PrinterLanguage.html,
+    transport: PrinterTransportKind.system,
+    media: media,
+    systemPrinterName: printerName,
+    dpi: dpi,
+    calibrationOffsetXMm: calibrationOffsetXMm,
+    calibrationOffsetYMm: calibrationOffsetYMm,
+  );
 
   static PrinterProfile escPos480(MediaSpec media) => PrinterProfile(
     id: 'escpos-480',
