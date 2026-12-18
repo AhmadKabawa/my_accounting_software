@@ -104,6 +104,37 @@ void main() {
     },
   );
 
+  test('sheet row with null height derives dimensions from its grid', () async {
+    final row = _row(kind: 'sheet', role: 'document');
+    row['height_mm'] = null;
+    final definition = Map<String, Object?>.from(
+      row['definition']! as Map,
+    );
+    definition['kind'] = 'sheet';
+    definition['heightMm'] = null;
+    definition['sheet'] = {
+      'columns': 2,
+      'rows': 2,
+      'cellWidthMm': 45,
+      'cellHeightMm': 35,
+      'gapXMm': 5,
+      'gapYMm': 5,
+    };
+    row['definition'] = definition;
+    final api = _Api(
+      getResult: ApiSuccess<List<Map<String, Object?>>>([row]),
+    );
+
+    final stored = await PrintTemplateRemoteDataSource(
+      api,
+    ).fetchStored('remote-uuid');
+
+    expect(stored, isNotNull);
+    expect(stored!.template.kind, PrintTemplateKind.sheet);
+    expect(stored.template.heightMm, isNull);
+    expect(stored.template.resolvedHeightMm, 75);
+  });
+
   test('a malformed row is skipped without dropping valid rows', () async {
     final api = _Api(
       getResult: ApiSuccess<List<Map<String, Object?>>>([
