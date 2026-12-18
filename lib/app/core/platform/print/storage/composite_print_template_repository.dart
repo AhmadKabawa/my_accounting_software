@@ -143,8 +143,10 @@ final class CompositePrintTemplateRepository
     bool isDefault = false,
     bool isActive = true,
   }) async {
-    if (_builtIn(template.id) != null) {
-      return const PrintTemplateSaveFailed(
+    if (_builtIn(template.id) != null ||
+        (dbId == null && expectedUpdatedAt != null) ||
+        (dbId != null && expectedUpdatedAt == null)) {
+      return const PrintTemplateInvalid(
         ValidationFailure(messageKey: ErrorKeys.validation),
       );
     }
