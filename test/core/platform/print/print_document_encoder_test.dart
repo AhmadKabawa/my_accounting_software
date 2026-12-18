@@ -44,6 +44,8 @@ void main() {
     expect(pdf, isNotNull);
     final source = String.fromCharCodes(pdf!);
     expect(source, startsWith('%PDF'));
+    expect(source, contains('283.464'));
+    expect(source, contains('141.732'));
     expect(
       RegExp(r'/Type\s*/Page\b').allMatches(source),
       hasLength(2),
