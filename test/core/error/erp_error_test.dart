@@ -94,6 +94,17 @@ void main() {
       );
     });
 
+    test('ERP31 and ERP32 map to print template errors', () {
+      expect(
+        ErpErrorKeys.fromCode('ERP31'),
+        ErpErrorKeys.printTemplateConflict,
+      );
+      expect(
+        ErpErrorKeys.fromCode('ERP32'),
+        ErpErrorKeys.printTemplateInvalid,
+      );
+    });
+
     test('an unknown well-formed code gives the generic text', () {
       expect(ErpErrorKeys.fromCode('ERP99'), ErpErrorKeys.unknown);
       expect(ErpErrorKeys.fromCode(null), ErpErrorKeys.unknown);
@@ -165,6 +176,34 @@ void main() {
     });
 
     for (final locale in const [Locale('ar'), Locale('en')]) {
+      test('shows ERP31 in ${locale.languageCode}', () async {
+        await _useLocale(locale);
+        final failure = await _failureOf(
+          400,
+          '{"code":"ERP31","message":"raw server text"}',
+        );
+        expect(
+          FailureTranslator.translate(failure),
+          locale.languageCode == 'ar'
+              ? ErpErrorKeys.printTemplateConflict.ar
+              : ErpErrorKeys.printTemplateConflict.en,
+        );
+      });
+
+      test('shows ERP32 in ${locale.languageCode}', () async {
+        await _useLocale(locale);
+        final failure = await _failureOf(
+          400,
+          '{"code":"ERP32","message":"raw server text"}',
+        );
+        expect(
+          FailureTranslator.translate(failure),
+          locale.languageCode == 'ar'
+              ? ErpErrorKeys.printTemplateInvalid.ar
+              : ErpErrorKeys.printTemplateInvalid.en,
+        );
+      });
+
       test('shows ERP30 in ${locale.languageCode}', () async {
         await _useLocale(locale);
         final failure = await _failureOf(
