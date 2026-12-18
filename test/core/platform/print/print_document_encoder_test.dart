@@ -94,6 +94,47 @@ void main() {
     expect(source, contains('212.598'));
   });
 
+
+  testWidgets('PDF derives sheet page height when height is omitted', (tester) async {
+    const template = PrintTemplate(
+      id: 'test.sheet.derived',
+      name: 'Derived sheet height',
+      kind: PrintTemplateKind.sheet,
+      printerRole: PrinterRole.document,
+      widthMm: 100,
+      heightMm: null,
+      schemaVersion: 1,
+      sheet: PrintSheetLayout(
+        columns: 2,
+        rows: 1,
+        cellWidthMm: 45,
+        cellHeightMm: 40,
+        gapXMm: 5,
+      ),
+      elements: [PrintStaticTextElement('Label')],
+    );
+    final document = ComposedDocument(
+      template: template,
+      records: [
+        ComposedRecord([
+          ComposedElement(templateElement: template.elements.single),
+        ]),
+      ],
+      issues: const [],
+    );
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(document, dpi: 203),
+    );
+    expect(rendered, isNotNull);
+    final pdf = await tester.runAsync(
+      () => PdfPrintDocumentEncoder().encode(rendered!),
+    );
+    expect(pdf, isNotNull);
+    final source = String.fromCharCodes(pdf!);
+    expect(source, contains('283.464'));
+    expect(source, contains('113.386'));
+  });
+
   testWidgets('ESC/POS image output includes raster commands', (tester) async {
     final template = PrintTemplate(
       id: 'test.escpos',

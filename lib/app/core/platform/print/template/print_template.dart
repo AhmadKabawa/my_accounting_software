@@ -158,7 +158,7 @@ final class PrintTemplate extends Equatable {
   final PrintTemplateKind kind;
   final PrinterRole printerRole;
   final double widthMm;
-  final double heightMm;
+  final double? heightMm;
   final PrintMargins margins;
   final int schemaVersion;
   final List<PrintTemplateElement> elements;
