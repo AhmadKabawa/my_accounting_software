@@ -103,6 +103,14 @@ void main() {
         ErpErrorKeys.fromCode('ERP32'),
         ErpErrorKeys.printTemplateInvalid,
       );
+      expect(
+        ErpErrorKeys.printTemplateConflict.key,
+        'erp.print_template_conflict',
+      );
+      expect(
+        ErpErrorKeys.printTemplateInvalid.key,
+        'erp.print_template_invalid',
+      );
     });
 
     test('an unknown well-formed code gives the generic text', () {
