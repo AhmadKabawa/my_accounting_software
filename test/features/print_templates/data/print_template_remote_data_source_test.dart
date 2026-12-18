@@ -19,7 +19,7 @@ final class _Api implements IApiClient {
   @override
   Future<ApiResult<T>> get<T>(
     AppEndpoint path, {
-    Map<String, dynamic>? queryParameters,
+    Map<String, Object?>? queryParameters,
     Options? options,
     JsonFactory<T>? fromJson,
     JsonListFactory<T>? fromJsonList,
@@ -31,7 +31,7 @@ final class _Api implements IApiClient {
   Future<ApiResult<T>> post<T>(
     AppEndpoint path, {
     dynamic data,
-    Map<String, dynamic>? queryParameters,
+    Map<String, Object?>? queryParameters,
     Options? options,
     JsonFactory<T>? fromJson,
     JsonListFactory<T>? fromJsonList,
@@ -57,7 +57,7 @@ PrintTemplate _template(String id) => PrintTemplate(
   elements: const [PrintStaticTextElement('Sample')],
 );
 
-Map<String, dynamic> _row({
+Map<String, Object?> _row({
   String uuid = 'remote-uuid',
   String name = 'Column name',
   String kind = 'price_tag',
@@ -81,7 +81,7 @@ void main() {
   test('row mapping uses UUID, kind conversion and authoritative columns',
       () async {
     final api = _Api(
-      getResult: ApiSuccess<List<Map<String, dynamic>>>([_row()]),
+      getResult: ApiSuccess<List<Map<String, Object?>>>([_row()]),
     );
     final source = PrintTemplateRemoteDataSource(api);
     final stored = await source.fetchStored('remote-uuid');
@@ -99,7 +99,7 @@ void main() {
 
   test('a malformed row is skipped without dropping valid rows', () async {
     final api = _Api(
-      getResult: ApiSuccess<List<Map<String, dynamic>>>([
+      getResult: ApiSuccess<List<Map<String, Object?>>>([
         {'id': 'bad', 'definition': '<script>bad</script>'},
         _row(uuid: 'valid-row'),
       ]),
@@ -111,7 +111,7 @@ void main() {
 
   test('save sends RPC arguments and returns stored metadata', () async {
     final api = _Api(
-      postResult: ApiSuccess<Map<String, dynamic>>(_row(uuid: 'saved-uuid')),
+      postResult: ApiSuccess<Map<String, Object?>>(_row(uuid: 'saved-uuid')),
     );
     final source = PrintTemplateRemoteDataSource(api);
     final expected = DateTime.utc(2026, 12, 17, 12, 0, 0, 123, 456);
@@ -140,7 +140,7 @@ void main() {
   test('ERP31, ERP32, ERP16 and duplicate names have typed outcomes', () async {
     Future<PrintTemplateSaveResult> saveFailure(ApiException exception) {
       final source = PrintTemplateRemoteDataSource(
-        _Api(postResult: ApiFailure<Map<String, dynamic>>(exception)),
+        _Api(postResult: ApiFailure<Map<String, Object?>>(exception)),
       );
       return source.save(
         template: _template('failure'),
