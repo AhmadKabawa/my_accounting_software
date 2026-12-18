@@ -211,7 +211,7 @@ final class PrintTemplateRenderer {
     required double height,
     required int dpi,
     required List<PrintLayoutIssue> issues,
-  }) async {
+  }) {
     final horizontalPadding = _pixels(1, dpi).toDouble();
     final verticalPadding = _pixels(1, dpi).toDouble();
     final contentWidth = (width - horizontalPadding * 2)
