@@ -163,23 +163,6 @@ abstract interface class ProductAttributeTypeChangeCounter {
 /// Registry owns lifecycle bookkeeping, not section state.
 class ProductDraftRegistry {
   final Map<ProductSectionKey, ProductSection> _sections = {};
-  final List<void Function()> _disposers = [];
-  bool _disposed = false;
-
-  bool get isDisposed => _disposed;
-
-  /// Registers page-runtime resources (subscriptions/listeners) for disposal.
-  void registerDisposer(void Function() disposer) {
-    if (_disposed) {
-      disposer();
-      return;
-    }
-    _disposers.add(disposer);
-  }
-
-  void registerSubscription(StreamSubscription<dynamic> subscription) {
-    registerDisposer(() => unawaited(subscription.cancel()));
-  }
   final Map<ProductSectionKey, VoidCallback> _listeners = {};
   final Map<ProductSectionKey, StreamSubscription<dynamic>> _subscriptions = {};
 
@@ -726,6 +709,24 @@ class ProductDetailsScope {
   countAttributeValuesToDelete;
   final Map<String, GlobalKey> navigationTargets = {};
   final Map<ProductSectionKey, ProductSection> _sections = {};
+  final List<void Function()> _disposers = [];
+  bool _disposed = false;
+
+  bool get isDisposed => _disposed;
+
+  /// Registers page-runtime resources (subscriptions/listeners) for disposal.
+  void registerDisposer(void Function() disposer) {
+    if (_disposed) {
+      disposer();
+      return;
+    }
+    _disposers.add(disposer);
+  }
+
+  void registerSubscription(StreamSubscription<dynamic> subscription) {
+    registerDisposer(() => unawaited(subscription.cancel()));
+  }
+
   final ValueNotifier<WidgetBuilder?> desktopSidePanel =
       ValueNotifier<WidgetBuilder?>(null);
   final ValueNotifier<SalesUnitsSidePanelMode?> desktopSidePanelMode =
