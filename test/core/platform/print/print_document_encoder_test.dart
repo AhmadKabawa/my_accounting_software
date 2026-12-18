@@ -36,10 +36,11 @@ void main() {
       () => PrintTemplateRenderer().render(document, dpi: 203),
     );
     expect(rendered, isNotNull);
-    expect(rendered!.pages, hasLength(2));
+    final renderedDocument = rendered!;
+    expect(renderedDocument.pages, hasLength(2));
 
     final pdf = await tester.runAsync(
-      () => PdfPrintDocumentEncoder().encode(rendered),
+      () => PdfPrintDocumentEncoder().encode(renderedDocument),
     );
     expect(pdf, isNotNull);
     final source = String.fromCharCodes(pdf!);
@@ -78,9 +79,10 @@ void main() {
       () => PrintTemplateRenderer().render(document, dpi: 203),
     );
     expect(rendered, isNotNull);
+    final renderedDocument = rendered!;
 
     final bytes = EscPosImageEncoder().encode(
-      rendered!,
+      renderedDocument,
       settings: const PrinterRoleSettings(
         method: PrinterSendMethod.serial,
       ),
