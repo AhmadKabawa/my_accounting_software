@@ -9,7 +9,10 @@
 - Implemented read access through `variant_costs` and `cost_adjustments`; all cost changes are routed through `set_variant_cost` and `set_model_cost` RPCs. The client does not write either table directly.
 - Added a repository contract/implementation and decimal/reason input validation.
 - Added focused validator tests, numeric parsing tests, and costs query constraint tests.
-- Added a paged costs list cubit and read-only history cubit.
+- Added a paged costs list cubit, read-only history cubit, and cost form cubit.
+- Added active currency lookup and selection, variant/model RPC editor, base-currency-only impact preview, and model variant impact count.
+- Added server-side search/currency filters to the costs list and target/date filters to history.
+- Added currency-aware audit history display.
 - Added Arabic/English costs keys and registered them in the localization key registry.
 - Registered costs dependencies in the application composition root.
 - Added costs and history screens and mounted both destinations in the pricing shell.
@@ -30,6 +33,9 @@
 - `lib/app/features/costs/presentation/cubit/costs_list_cubit.dart`
 - `lib/app/features/costs/presentation/cubit/costs_list_effect.dart`
 - `lib/app/features/costs/presentation/cubit/costs_history_cubit.dart`
+- `lib/app/features/costs/presentation/cubit/costs_form_cubit.dart`
+- `lib/app/features/costs/presentation/cost_editor_dialog.dart`
+- `lib/app/features/costs/domain/cost_currency.dart`
 - `lib/app/features/costs/presentation/localization/costs_keys.dart`
 - `lib/app/features/costs/presentation/routing/costs_routes.dart`
 - `lib/app/features/costs/presentation/costs_screen.dart`
@@ -37,6 +43,7 @@
 - `test/features/costs/domain/cost_input_validator_test.dart`
 - `test/features/costs/domain/cost_entry_test.dart`
 - `test/features/costs/domain/costs_query_test.dart`
+- `test/features/costs/domain/cost_adjustment_currency_test.dart`
 - Updated `lib/app/app_di.dart`, `lib/app/localization/key_registry.dart`, and pricing route declarations.
 
 ## Remaining work / gaps
