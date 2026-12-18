@@ -159,4 +159,19 @@ void main() {
       expect(profile.serialBaudRate, 19200);
     }
   });
+
+  test('explicit null does not bypass a present field type check', () {
+    expect(
+      PrinterRoleSettings.fromJson({
+        'method': 'serial',
+        'baudRate': null,
+      }),
+      isNull,
+    );
+    expect(
+      PrinterRoleSettings.fromJson({}),
+      const PrinterRoleSettings(),
+    );
+  });
+
 }
