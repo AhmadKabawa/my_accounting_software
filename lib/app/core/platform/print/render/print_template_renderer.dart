@@ -113,7 +113,24 @@ final class PrintTemplateRenderer {
     final pageCount = (document.records.length + capacity - 1) ~/ capacity;
     final pages = <RenderedPrintPage>[];
     final pageWidth = _pixels(template.widthMm, dpi);
-    final pageHeight = _pixels(template.heightMm, dpi);
+    final effectiveHeight = template.resolvedHeightMm;
+    if (effectiveHeight == null) {
+      return RenderedPrintDocument(
+        template: template,
+        dpi: dpi,
+        pages: const [],
+        issues: [
+          ...issues,
+          const PrintLayoutIssue(
+            recordIndex: -1,
+            elementIndex: -1,
+            reason: PrintLayoutIssueReason.invalidSheetLayout,
+            blocking: true,
+          ),
+        ],
+      );
+    }
+    final pageHeight = _pixels(effectiveHeight, dpi);
 
     for (var pageIndex = 0; pageIndex < pageCount; pageIndex++) {
       final recorder = ui.PictureRecorder();
@@ -590,7 +607,7 @@ final class PrintTemplateRenderer {
                 template.margins.leftMm -
                 template.margins.rightMm &&
         gridHeight <=
-            template.heightMm -
+            (template.resolvedHeightMm ?? 0) -
                 template.margins.topMm -
                 template.margins.bottomMm;
   }
