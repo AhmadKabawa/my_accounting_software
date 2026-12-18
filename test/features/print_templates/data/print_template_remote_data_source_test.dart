@@ -1,0 +1,171 @@
+import 'dart:convert';
+
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:accounting_software/app/features/print_templates/data/print_template_remote_data_source.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final class _Api implements IApiClient {
+  _Api({this.getResult, this.postResult});
+
+  final Object? getResult;
+  final Object? postResult;
+  Map<String, Object?>? lastPostData;
+
+  @override
+  Future<ApiResult<T>> get<T>(
+    AppEndpoint path, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool requiresAuth = true,
+  }) async => getResult as ApiResult<T>;
+
+  @override
+  Future<ApiResult<T>> post<T>(
+    AppEndpoint path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool requiresAuth = true,
+  }) async {
+    if (data is Map) lastPostData = Map<String, Object?>.from(data);
+    return postResult as ApiResult<T>;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+PrintTemplate _template(String id) => PrintTemplate(
+  id: id,
+  name: 'Definition name',
+  kind: PrintTemplateKind.label,
+  printerRole: PrinterRole.label,
+  widthMm: 50,
+  heightMm: 30,
+  schemaVersion: 1,
+  elements: const [PrintStaticTextElement('Sample')],
+);
+
+Map<String, dynamic> _row({
+  String uuid = 'remote-uuid',
+  String name = 'Column name',
+  String kind = 'price_tag',
+  String role = 'document',
+}) => {
+  'id': 42,
+  'uuid': uuid,
+  'name': name,
+  'kind': kind,
+  'printer_role': role,
+  'width_mm': 62,
+  'height_mm': 38,
+  'schema_version': 1,
+  'definition': jsonDecode(PrintTemplateCodec.encode(_template('definition-id'))),
+  'is_default': true,
+  'is_active': true,
+  'updated_at': '2026-12-17T12:30:45.123456Z',
+};
+
+void main() {
+  test('row mapping uses UUID, kind conversion and authoritative columns',
+      () async {
+    final api = _Api(
+      getResult: ApiSuccess<List<Map<String, dynamic>>>([_row()]),
+    );
+    final source = PrintTemplateRemoteDataSource(api);
+    final stored = await source.fetchStored('remote-uuid');
+
+    expect(stored?.template.id, 'remote-uuid');
+    expect(stored?.template.name, 'Column name');
+    expect(stored?.template.kind, PrintTemplateKind.priceTag);
+    expect(stored?.template.printerRole, PrinterRole.document);
+    expect(stored?.template.widthMm, 62);
+    expect(stored?.template.heightMm, 38);
+    expect(stored?.remote?.dbId, 42);
+    expect(stored?.remote?.updatedAt.microsecond, 456);
+    expect(stored?.remote?.isDefault, isTrue);
+  });
+
+  test('a malformed row is skipped without dropping valid rows', () async {
+    final api = _Api(
+      getResult: ApiSuccess<List<Map<String, dynamic>>>([
+        {'id': 'bad', 'definition': '<script>bad</script>'},
+        _row(uuid: 'valid-row'),
+      ]),
+    );
+    final rows = await PrintTemplateRemoteDataSource(api).fetchAllStored();
+    expect(rows, hasLength(1));
+    expect(rows.single.template.id, 'valid-row');
+  });
+
+  test('save sends RPC arguments and returns stored metadata', () async {
+    final api = _Api(
+      postResult: ApiSuccess<Map<String, dynamic>>(_row(uuid: 'saved-uuid')),
+    );
+    final source = PrintTemplateRemoteDataSource(api);
+    final expected = DateTime.utc(2026, 12, 17, 12, 0, 0, 123, 456);
+    final result = await source.save(
+      template: _template('saved-uuid'),
+      dbId: 42,
+      expectedUpdatedAt: expected,
+      isDefault: true,
+      isActive: false,
+    );
+
+    expect(result, isA<PrintTemplateSaved>());
+    expect(api.lastPostData?['p_template_id'], 42);
+    expect(
+      api.lastPostData?['p_expected_updated_at'],
+      expected.toIso8601String(),
+    );
+    final payload = api.lastPostData?['p_payload'] as Map<String, Object?>;
+    expect(payload['kind'], 'label');
+    expect(payload['printer_role'], 'label');
+    expect(payload['is_default'], isTrue);
+    expect(payload['is_active'], isFalse);
+    expect(payload['definition'], isA<Map>());
+  });
+
+  test('ERP31, ERP32, ERP16 and duplicate names have typed outcomes', () async {
+    Future<PrintTemplateSaveResult> saveFailure(ApiException exception) {
+      final source = PrintTemplateRemoteDataSource(
+        _Api(postResult: ApiFailure<Map<String, dynamic>>(exception)),
+      );
+      return source.save(
+        template: _template('failure'),
+        dbId: null,
+        expectedUpdatedAt: null,
+        isDefault: false,
+        isActive: true,
+      );
+    }
+
+    expect(
+      await saveFailure(ApiException.erp(errorCode: 'ERP31')),
+      isA<PrintTemplateConflict>(),
+    );
+    expect(
+      await saveFailure(ApiException.erp(errorCode: 'ERP32')),
+      isA<PrintTemplateInvalid>(),
+    );
+    expect(
+      await saveFailure(ApiException.erp(errorCode: 'ERP16')),
+      isA<PrintTemplateForbidden>(),
+    );
+    expect(
+      await saveFailure(ApiException.conflict(errorCode: '23505')),
+      isA<PrintTemplateInvalid>(),
+    );
+  });
+}
