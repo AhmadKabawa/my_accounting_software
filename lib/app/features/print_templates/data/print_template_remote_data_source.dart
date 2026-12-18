@@ -146,8 +146,8 @@ final class PrintTemplateRemoteDataSource
       root['kind'] = kind.name;
       root['printerRole'] = role;
       root['widthMm'] = width;
-      // Keep the nullable DB column authoritative. Sheet decoding relies on
-      // the template codec's nullable-height support from the parallel P2A work.
+      // Keep the nullable DB column authoritative. Until the template codec
+      // accepts a nullable sheet height, such rows are skipped by the decoder.
       root['heightMm'] = height;
       root['schemaVersion'] = schemaVersion;
       final decoded = PrintTemplateCodec.decode(jsonEncode(root));
