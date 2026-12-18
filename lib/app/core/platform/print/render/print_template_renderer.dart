@@ -306,6 +306,7 @@ final class PrintTemplateRenderer {
     var cursorY = y + verticalPadding;
     for (final block in blocks) {
       final blockHeight = block.height;
+      if (blockHeight == 0) continue;
       for (final positioned in block.contents) {
         final item = positioned.content;
         if (item is _PreparedText && item.dropped) continue;
