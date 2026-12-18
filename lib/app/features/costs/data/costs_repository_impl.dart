@@ -7,12 +7,17 @@ import 'package:accounting_software/app/features/costs/data/costs_remote_data_so
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
 
 class CostsRepositoryImpl implements CostsRepository {
   const CostsRepositoryImpl(this._remote);
   final CostsRemoteDataSource _remote;
+
+  @override
+  Future<Either<Failure, List<CostCurrency>>> getActiveCurrencies() async =>
+      (await _remote.getActiveCurrencies()).toEither();
 
   @override
   Future<Either<Failure, PagedResult<CostEntry>>> getCosts(CostsQuery query) async {
