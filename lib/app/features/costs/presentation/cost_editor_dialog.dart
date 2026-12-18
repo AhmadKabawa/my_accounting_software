@@ -15,21 +15,22 @@ import 'package:accounting_software/app/features/costs/domain/cost_input_validat
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_form_cubit.dart';
 import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 
-Future<bool> showCostEditor(BuildContext context, CostEntry row) async {
+Future<bool> showCostEditor(BuildContext context, CostEntry row, {bool model = false}) async {
   if (!sl<AccessCubit>().can(Permissions.costs.manage)) return false;
   final result = await showAppFormDialog<bool>(
     context,
     (_) => BlocProvider(
       create: (_) => sl<CostsFormCubit>(),
-      child: _CostEditor(row: row),
+      child: _CostEditor(row: row, model: model),
     ),
   );
   return result == true;
 }
 
 class _CostEditor extends StatefulWidget {
-  const _CostEditor({required this.row});
+  const _CostEditor({required this.row, this.model = false});
   final CostEntry row;
+  final bool model;
   @override
   State<_CostEditor> createState() => _CostEditorState();
 }
@@ -47,6 +48,7 @@ class _CostEditorState extends State<_CostEditor> {
   void initState() {
     super.initState();
     _cost = TextEditingController(text: widget.row.averageCost);
+    if (widget.model) context.read<CostsFormCubit>().loadModelVariants(widget.row.productId);
     _effects = context.read<CostsFormCubit>().effectStream.listen((effect) {
       if (!mounted) return;
       if (effect is CostsSaved) {
@@ -75,10 +77,12 @@ class _CostEditorState extends State<_CostEditor> {
       return;
     }
     setState(() { _costError = null; _previewRequested = true; });
-    await context.read<CostsFormCubit>().previewChange(
-      [widget.row.variantId],
-      _cost.text.trim(),
-    );
+    final cubit = context.read<CostsFormCubit>();
+    if (widget.model) {
+      await cubit.previewModel(_cost.text.trim());
+    } else {
+      await cubit.previewChange([widget.row.variantId], _cost.text.trim());
+    }
   }
 
   Future<void> _save() async {
@@ -90,12 +94,22 @@ class _CostEditorState extends State<_CostEditor> {
       _saveError = null;
     });
     if (costError != null || reasonError != null) return;
-    await context.read<CostsFormCubit>().saveVariant(
-      variantId: widget.row.variantId,
-      cost: _cost.text.trim(),
-      currencyId: widget.row.currencyId,
-      reason: _reason.text.trim(),
-    );
+    final cubit = context.read<CostsFormCubit>();
+    if (widget.model) {
+      await cubit.saveModel(
+        productId: widget.row.productId,
+        cost: _cost.text.trim(),
+        currencyId: widget.row.currencyId,
+        reason: _reason.text.trim(),
+      );
+    } else {
+      await cubit.saveVariant(
+        variantId: widget.row.variantId,
+        cost: _cost.text.trim(),
+        currencyId: widget.row.currencyId,
+        reason: _reason.text.trim(),
+      );
+    }
   }
 
   @override
@@ -104,7 +118,7 @@ class _CostEditorState extends State<_CostEditor> {
     builder: (context, status) {
       final cubit = context.read<CostsFormCubit>();
       return AppFormDialog(
-        titleKey: CostsKeys.editCost,
+        titleKey: widget.model ? CostsKeys.editModelCost : CostsKeys.editCost,
         isEditing: true,
         dirty: _dirty,
         busy: status != CostsFormStatus.idle,
@@ -138,6 +152,8 @@ class _CostEditorState extends State<_CostEditor> {
                 variant: AppButtonVariant.outlined,
                 onPressed: status == CostsFormStatus.idle ? _preview : null,
               ),
+              if (widget.model && cubit.modelLookupFailure != null)
+                const AppText(CostsKeys.previewUnavailable),
               if (_previewRequested && cubit.previewFailure != null)
                 const AppText(CostsKeys.previewUnavailable),
               if (cubit.preview.isNotEmpty) ...[
