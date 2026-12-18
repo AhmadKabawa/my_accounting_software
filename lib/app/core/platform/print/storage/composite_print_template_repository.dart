@@ -33,25 +33,27 @@ final class CompositePrintTemplateRepository
     }
     final source = remote;
     if (source is ManagedPrintTemplateRemoteSource) {
+      StoredPrintTemplate? found;
       try {
-        final found = await source.fetchStored(id);
-        if (found != null) {
-          await _cacheRemote([found]);
-          return found.remote?.isActive == false ? null : found;
-        }
+        found = await source.fetchStored(id);
       } on Object {
-        // The cached copy remains available when the remote source is offline.
+        // The stale cache remains the fallback when the remote source is down.
+      }
+      if (found != null) {
+        await _cacheRemote([found]);
+        return found.remote?.isActive == false ? null : found;
       }
     } else if (source != null) {
+      PrintTemplate? found;
       try {
-        final found = await source.fetch(id);
-        if (found != null) {
-          final stored = StoredPrintTemplate(template: found);
-          await _cacheRemote([stored]);
-          return stored;
-        }
+        found = await source.fetch(id);
       } on Object {
-        // The cached copy remains available when the remote source is offline.
+        // The stale cache remains the fallback when the remote source is down.
+      }
+      if (found != null) {
+        final stored = StoredPrintTemplate(template: found);
+        await _cacheRemote([stored]);
+        return stored;
       }
     }
     for (final item in await cache.readStoredAll()) {
