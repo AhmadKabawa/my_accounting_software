@@ -89,4 +89,24 @@ void main() {
     );
     expect((await repository.getById(builtIn.id))?.name, builtIn.name);
   });
+
+  test('built-in A4 template is a 3 by 8 sheet', () {
+    final template = BuiltInPrintTemplates.all.singleWhere(
+      (item) => item.id == 'builtin.sheet.a4',
+    );
+
+    expect(template.kind, PrintTemplateKind.sheet);
+    expect(template.widthMm, 210);
+    expect(template.heightMm, 297);
+    expect(
+      template.sheet,
+      const PrintSheetLayout(
+        columns: 3,
+        rows: 8,
+        cellWidthMm: 70,
+        cellHeightMm: 37,
+      ),
+    );
+  });
+
 }
