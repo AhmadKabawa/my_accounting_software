@@ -19,7 +19,10 @@ final class PdfPrintDocumentEncoder {
         pw.Page(
           pageFormat: PdfPageFormat(
             document.template.widthMm * PdfPageFormat.mm,
-            document.template.heightMm * PdfPageFormat.mm,
+            (document.template.resolvedHeightMm ??
+                    document.template.heightMm ??
+                    0) *
+                PdfPageFormat.mm,
             marginAll: 0,
           ),
           build: (_) => pw.Image(
