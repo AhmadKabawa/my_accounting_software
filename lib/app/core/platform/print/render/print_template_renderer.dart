@@ -653,9 +653,10 @@ final class _PreparedBarcode extends _PreparedContent {
     for (final bar in bars) {
       if (!bar.black) continue;
       final rect = ui.Rect.fromLTWH(
-        startX + quietZone + (bar.left - minLeft) * scale,
+        startX + quietZone +
+            ((bar.left - minLeft) * scale).roundToDouble(),
         offset.dy + bar.top,
-        bar.width * scale,
+        (bar.width * scale).roundToDouble(),
         bar.height,
       );
       canvas.drawRect(
