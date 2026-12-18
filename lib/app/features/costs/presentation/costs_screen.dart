@@ -15,6 +15,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_list_cubit.dart';
+import 'package:accounting_software/app/features/costs/presentation/cost_editor_dialog.dart';
 import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 import 'package:accounting_software/app/features/costs/presentation/routing/costs_routes.dart';
 
@@ -98,6 +99,19 @@ class _CostsContent extends StatelessWidget {
                           row.lastPurchaseCost == null
                               ? const AppText(CommonKeys.noValue)
                               : AppText.raw(row.lastPurchaseCost!),
+                    ),
+                    DataTableColumn<CostEntry>(
+                      labelKey: CostsKeys.editCost,
+                      cellBuilder: (context, row) => sl<AccessCubit>().can(Permissions.costs.manage)
+                          ? AppButton(
+                              CostsKeys.editCost,
+                              variant: AppButtonVariant.text,
+                              onPressed: () async {
+                                final saved = await showCostEditor(context, row);
+                                if (saved && context.mounted) await cubit.onCostSaved();
+                              },
+                            )
+                          : const AppText(CostsKeys.readOnly),
                     ),
                     DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.currency,
