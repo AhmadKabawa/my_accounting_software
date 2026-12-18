@@ -107,6 +107,7 @@ void main() {
   test('sheet row with null height derives dimensions from its grid', () async {
     final row = _row(kind: 'sheet', role: 'document');
     row['height_mm'] = null;
+    row['width_mm'] = 100;
     final definition = Map<String, Object?>.from(
       row['definition']! as Map,
     );
