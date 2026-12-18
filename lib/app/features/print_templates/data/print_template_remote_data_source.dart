@@ -38,7 +38,7 @@ final class PrintTemplateRemoteDataSource
         'limit': '1',
       },
       fromJsonList: (rows) => rows
-          .whereType<Map>()
+          .whereType<Map<String, Object?>>()
           .map((row) => Map<String, Object?>.from(row))
           .toList(growable: false),
       requiresAuth: true,
@@ -59,7 +59,7 @@ final class PrintTemplateRemoteDataSource
         'limit': '500',
       },
       fromJsonList: (rows) => rows
-          .whereType<Map>()
+          .whereType<Map<String, Object?>>()
           .map((row) => Map<String, Object?>.from(row))
           .toList(growable: false),
       requiresAuth: true,
@@ -119,7 +119,7 @@ final class PrintTemplateRemoteDataSource
   StoredPrintTemplate? _decodeRow(Map<String, Object?> row) {
     try {
       final definition = row['definition'];
-      if (definition is! Map) return null;
+      if (definition is! Map<String, Object?>) return null;
       final root = Map<String, Object?>.from(definition);
       final uuid = row['uuid']?.toString();
       final name = row['name']?.toString();
