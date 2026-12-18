@@ -60,28 +60,28 @@ final class ProductPrintLoader {
     return loaded.fold(
       Left.new,
       (data) {
-    final records = <ProductPrintLoadedRecord>[];
-    final inactive = <int>[];
-    final priceStatuses = <int, String>{};
-    for (final item in data.items) {
-      if (!item.isActive) {
-        inactive.add(item.variantId);
-        continue;
+        final records = <ProductPrintLoadedRecord>[];
+        final inactive = <int>[];
+        final priceStatuses = <int, String>{};
+        for (final item in data.items) {
+          if (!item.isActive) {
+            inactive.add(item.variantId);
+            continue;
       }
-      final built = ProductPrintRecordBuilder.build(
+              final built = ProductPrintRecordBuilder.build(
         item,
         data,
         effectiveSelection,
       );
-      records.add(ProductPrintLoadedRecord(\n        variantId: item.variantId,\n        record: built.record,\n      ));
-      priceStatuses[item.variantId] = built.priceStatus;
+          records.add(ProductPrintLoadedRecord(\n        variantId: item.variantId,\n        record: built.record,\n      ));
+          priceStatuses[item.variantId] = built.priceStatus;
     }
-    return Right(ProductPrintLoadResult(
-      records: List.unmodifiable(records),
-      missingVariantIds: data.missingVariantIds,
-      inactiveVariantIds: List.unmodifiable(inactive),
-      priceStatusByVariant: Map.unmodifiable(priceStatuses),
-    ));
+        return Right(ProductPrintLoadResult(
+          records: List.unmodifiable(records),
+          missingVariantIds: data.missingVariantIds,
+          inactiveVariantIds: List.unmodifiable(inactive),
+          priceStatusByVariant: Map.unmodifiable(priceStatuses),
+        ));
       },
     );
   }
