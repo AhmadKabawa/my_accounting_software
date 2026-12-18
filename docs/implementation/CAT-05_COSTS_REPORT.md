@@ -26,6 +26,8 @@
 - `lib/app/features/costs/domain/cost_adjustment.dart`
 - `lib/app/features/costs/domain/cost_change_preview.dart`
 - `lib/app/features/costs/domain/cost_entry.dart`
+- `lib/app/features/costs/domain/cost_currency.dart`
+- `lib/app/features/costs/domain/costs_history_query.dart`
 - `lib/app/features/costs/domain/cost_input_validator.dart`
 - `lib/app/features/costs/domain/costs_query.dart`
 - `lib/app/features/costs/domain/costs_repository.dart`
@@ -43,12 +45,14 @@
 - `test/features/costs/domain/cost_input_validator_test.dart`
 - `test/features/costs/domain/cost_entry_test.dart`
 - `test/features/costs/domain/costs_query_test.dart`
+- `test/features/costs/domain/costs_history_query_test.dart
+- `test/features/costs/domain/cost_adjustment_currency_test.dart`
 - `test/features/costs/domain/cost_adjustment_currency_test.dart`
 - Updated `lib/app/app_di.dart`, `lib/app/localization/key_registry.dart`, and pricing route declarations.
 
 ## Remaining work / gaps
 
-The feature is not complete. The current screens are read-only; the cost editor, preview interaction, model-level cost action, currency picker/active-currency validation, manage-permission gating, history filters, and complete dirty-form/save lifecycle remain to be implemented. Data-source/repository fake-client tests, comprehensive cubit/widget tests, responsive/RTL verification, and the final implementation checklist also remain.
+The main feature flows are now present: costs list and history, server filters, active currency selection, variant/model cost RPC editor, base-currency preview, model affected-variant count, manage-permission gating, and dirty-form protection. Remaining work is comprehensive fake-client data-source/repository tests, form/list/history cubit and widget tests, breakpoint/RTL/light-dark checks, final successful CI, and live backend contract verification.
 
 The list/history PostgREST relationship projections and filters have not been verified against a live backend. The preview RPC response shape also needs confirmation with backend fixtures. No migrations or database permissions were changed.
 
@@ -56,7 +60,7 @@ The list/history PostgREST relationship projections and filters have not been ve
 
 - No local Flutter/Dart toolchain or checkout is available in this execution environment.
 - GitHub Actions did run against earlier intermediate commits. The initial Analyze job identified an unused Dio import, which was removed in commit `3f46809e4a0b4b79a5454842c1592ce3f9929420`.
-- Subsequent workflow runs were cancelled as newer commits superseded the previous branch head; no final green Analyze/test run is recorded for the current branch head.
+- Subsequent workflow runs were cancelled as newer commits superseded the previous branch head; the latest branch head has a queued Actions run; no final green Analyze/test run is recorded yet.
 - No local formatter, Chrome/runtime, or live backend verification was performed.
 
 ## Security note
@@ -68,4 +72,5 @@ The authenticated-role TRUNCATE grants on cost-related tables documented in the 
 
 - Branch: `feat/cat05-costs`
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/247
+- Shell destinations and route/sidebar tests now include both costs and cost history.
 - CI run history: https://github.com/AhmadKabawa/my_accounting_software/actions?query=branch%3Afeat%2Fcat05-costs
