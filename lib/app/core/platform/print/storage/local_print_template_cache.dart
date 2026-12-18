@@ -77,7 +77,7 @@ final class LocalPrintTemplateCache {
       }
       return null;
     }
-    if (item is! Map) return null;
+    if (item is! Map<String, Object?>) return null;
     final map = Map<String, Object?>.from(item);
     final source = map['template'];
     if (source is! String) return null;
@@ -85,7 +85,7 @@ final class LocalPrintTemplateCache {
     if (decoded is! PrintTemplateDecoded) return null;
     final remoteRaw = map['remote'];
     PrintTemplateRemoteMeta? remote;
-    if (remoteRaw is Map) {
+    if (remoteRaw is Map<String, Object?>) {
       final values = Map<String, Object?>.from(remoteRaw);
       final dbId = _asInt(values['dbId']);
       final updatedAt = DateTime.tryParse('${values['updatedAt'] ?? ''}');
