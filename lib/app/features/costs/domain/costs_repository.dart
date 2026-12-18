@@ -4,9 +4,11 @@ import 'package:accounting_software/app/core/presentation/state_management/paged
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 
 abstract interface class CostsRepository {
+  Future<Either<Failure, List<CostCurrency>>> getActiveCurrencies();
   Future<Either<Failure, PagedResult<CostEntry>>> getCosts(CostsQuery query);
   Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({
     required int page,
