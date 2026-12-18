@@ -22,7 +22,8 @@ class ProductTypeLinkCards<T> extends StatefulWidget {
   final Future<void> Function(Set<Object> ids)? onBulkRemove;
 
   @override
-  State<ProductTypeLinkCards<T>> createState() => _ProductTypeLinkCardsState<T>();
+  State<ProductTypeLinkCards<T>> createState() =>
+      _ProductTypeLinkCardsState<T>();
 }
 
 class _ProductTypeLinkCardsState<T> extends State<ProductTypeLinkCards<T>> {

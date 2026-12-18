@@ -17,10 +17,7 @@ class ProductDescriptiveRemoteDataSourceImpl
     int productId,
   ) => _api.get<List<Map<String, Object?>>>(
     endpoint,
-    queryParameters: {
-      'select': projection,
-      'product_id': 'eq.$productId',
-    },
+    queryParameters: {'select': projection, 'product_id': 'eq.$productId'},
     fromJsonList: (rows) => rows
         .map((row) => Map<String, Object?>.from(row as Map))
         .toList(growable: false),

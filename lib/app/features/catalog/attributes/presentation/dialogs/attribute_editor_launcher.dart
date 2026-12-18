@@ -17,10 +17,7 @@ Future<int?> showAttributeQuickCreate(
       BlocProvider(create: (_) => sl<AttributeFormCubit>()),
       BlocProvider(create: (_) => sl<AttributeLookupsCubit>()..load()),
     ],
-    child: AttributeEditorDialog(
-      initialName: initialName,
-      returnId: true,
-    ),
+    child: AttributeEditorDialog(initialName: initialName, returnId: true),
   ),
 );
 

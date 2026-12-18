@@ -17,9 +17,8 @@ class ProductAttributesRemoteDataSourceImpl
   ) => _api.get<List<Map<String, dynamic>>>(
     endpoint,
     queryParameters: query,
-    fromJsonList: (rows) => rows
-        .map((row) => row as Map<String, dynamic>)
-        .toList(growable: false),
+    fromJsonList: (rows) =>
+        rows.map((row) => row as Map<String, dynamic>).toList(growable: false),
     requiresAuth: true,
   );
 
@@ -33,30 +32,25 @@ class ProductAttributesRemoteDataSourceImpl
     required int productId,
     required int productTypeId,
   }) async {
-    final attributesResult = await _rows(
-      ProductAttributesEndpoints.attributes,
-      {
-        'select':
-            'id,name,code,data_type,is_required,option_set_id,unit_id,is_active',
-        'is_active': 'eq.true',
-        'order': 'name.asc,id.asc',
-      },
-    );
+    final attributesResult = await _rows(ProductAttributesEndpoints.attributes, {
+      'select':
+          'id,name,code,data_type,is_required,option_set_id,unit_id,is_active',
+      'is_active': 'eq.true',
+      'order': 'name.asc,id.asc',
+    });
     final attributesFailure =
         _failure<ProductAttributesData, List<Map<String, dynamic>>>(
           attributesResult,
         );
     if (attributesFailure != null) return attributesFailure;
 
-    final definitionsResult = await _rows(
-      ProductAttributesEndpoints.typeDefinitions,
-      {
-        'select': '*',
-        'product_type_id': 'eq.$productTypeId',
-        'is_active': 'eq.true',
-        'order': 'sort_order.asc,item_id.asc',
-      },
-    );
+    final definitionsResult =
+        await _rows(ProductAttributesEndpoints.typeDefinitions, {
+          'select': '*',
+          'product_type_id': 'eq.$productTypeId',
+          'is_active': 'eq.true',
+          'order': 'sort_order.asc,item_id.asc',
+        });
     final definitionsFailure =
         _failure<ProductAttributesData, List<Map<String, dynamic>>>(
           definitionsResult,
@@ -69,10 +63,10 @@ class ProductAttributesRemoteDataSourceImpl
 
     final valuesResult = productId <= 0
         ? const ApiSuccess<List<Map<String, dynamic>>>([])
-        : await _rows(
-            ProductAttributesEndpoints.productAttributes,
-            {'select': '*', 'product_id': 'eq.$productId'},
-          );
+        : await _rows(ProductAttributesEndpoints.productAttributes, {
+            'select': '*',
+            'product_id': 'eq.$productId',
+          });
     final valuesFailure =
         _failure<ProductAttributesData, List<Map<String, dynamic>>>(
           valuesResult,
@@ -81,14 +75,11 @@ class ProductAttributesRemoteDataSourceImpl
 
     final optionValuesResult = productId <= 0
         ? const ApiSuccess<List<Map<String, dynamic>>>([])
-        : await _rows(
-            ProductAttributesEndpoints.productOptionValues,
-            {
-              'select': 'product_id,option_set_id,option_id,sort_order',
-              'product_id': 'eq.$productId',
-              'order': 'option_set_id.asc,sort_order.asc,option_id.asc',
-            },
-          );
+        : await _rows(ProductAttributesEndpoints.productOptionValues, {
+            'select': 'product_id,option_set_id,option_id,sort_order',
+            'product_id': 'eq.$productId',
+            'order': 'option_set_id.asc,sort_order.asc,option_id.asc',
+          });
     final optionValuesFailure =
         _failure<ProductAttributesData, List<Map<String, dynamic>>>(
           optionValuesResult,
@@ -107,22 +98,23 @@ class ProductAttributesRemoteDataSourceImpl
     final optionSetRows = definitionRows.where(
       (row) => row['kind'] == 'option_set',
     );
-    final orderedAttributeRows = [...attributeRows]..sort((left, right) {
-      final leftId = int.tryParse('${left['id']}') ?? 0;
-      final rightId = int.tryParse('${right['id']}') ?? 0;
-      final leftType = typeAttributesById[leftId];
-      final rightType = typeAttributesById[rightId];
-      final leftOrder = leftType == null
-          ? 1 << 30
-          : int.tryParse('${leftType['sort_order']}') ?? 0;
-      final rightOrder = rightType == null
-          ? 1 << 30
-          : int.tryParse('${rightType['sort_order']}') ?? 0;
-      final order = leftOrder.compareTo(rightOrder);
-      return order != 0
-          ? order
-          : '${left['name'] ?? ''}'.compareTo('${right['name'] ?? ''}');
-    });
+    final orderedAttributeRows = [...attributeRows]
+      ..sort((left, right) {
+        final leftId = int.tryParse('${left['id']}') ?? 0;
+        final rightId = int.tryParse('${right['id']}') ?? 0;
+        final leftType = typeAttributesById[leftId];
+        final rightType = typeAttributesById[rightId];
+        final leftOrder = leftType == null
+            ? 1 << 30
+            : int.tryParse('${leftType['sort_order']}') ?? 0;
+        final rightOrder = rightType == null
+            ? 1 << 30
+            : int.tryParse('${rightType['sort_order']}') ?? 0;
+        final order = leftOrder.compareTo(rightOrder);
+        return order != 0
+            ? order
+            : '${left['name'] ?? ''}'.compareTo('${right['name'] ?? ''}');
+      });
     final valueRows =
         (valuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
     final savedAttributeIds = <int>{
@@ -134,16 +126,21 @@ class ProductAttributesRemoteDataSourceImpl
             (int.tryParse('${row['item_id']}') ?? 0) > 0)
           int.parse('${row['item_id']}'),
     };
-    final visibleAttributeRows = orderedAttributeRows.where((row) {
-      final id = int.tryParse('${row['id']}') ?? 0;
-      return typeAttributesById.containsKey(id) || savedAttributeIds.contains(id);
-    }).toList(growable: false);
-    final availableAttributeRows = orderedAttributeRows.where((row) {
-      final id = int.tryParse('${row['id']}') ?? 0;
-      return id > 0 &&
-          !typeAttributesById.containsKey(id) &&
-          !savedAttributeIds.contains(id);
-    }).toList(growable: false);
+    final visibleAttributeRows = orderedAttributeRows
+        .where((row) {
+          final id = int.tryParse('${row['id']}') ?? 0;
+          return typeAttributesById.containsKey(id) ||
+              savedAttributeIds.contains(id);
+        })
+        .toList(growable: false);
+    final availableAttributeRows = orderedAttributeRows
+        .where((row) {
+          final id = int.tryParse('${row['id']}') ?? 0;
+          return id > 0 &&
+              !typeAttributesById.containsKey(id) &&
+              !savedAttributeIds.contains(id);
+        })
+        .toList(growable: false);
     var definitions = <AttributeDefinition>[];
     for (final row in visibleAttributeRows) {
       final id = int.tryParse('${row['id']}') ?? 0;
@@ -164,32 +161,29 @@ class ProductAttributesRemoteDataSourceImpl
         ),
       );
     }
-    final unitIds = [...definitions, ...[
-      for (final row in availableAttributeRows)
-        AttributeDefinition(
-          id: int.tryParse('${row['id']}') ?? 0,
-          name: '${row['name'] ?? ''}',
-          code: '${row['code'] ?? ''}',
-          dataType: '${row['data_type'] ?? 'text'}',
-          isRequired: false,
-          optionSetId: int.tryParse('${row['option_set_id']}'),
-          unitId: int.tryParse('${row['unit_id']}'),
-          isTypeLinked: false,
-        ),
-    ]]
-        .map((definition) => definition.unitId)
-        .whereType<int>()
-        .toSet();
+    final unitIds = [
+      ...definitions,
+      ...[
+        for (final row in availableAttributeRows)
+          AttributeDefinition(
+            id: int.tryParse('${row['id']}') ?? 0,
+            name: '${row['name'] ?? ''}',
+            code: '${row['code'] ?? ''}',
+            dataType: '${row['data_type'] ?? 'text'}',
+            isRequired: false,
+            optionSetId: int.tryParse('${row['option_set_id']}'),
+            unitId: int.tryParse('${row['unit_id']}'),
+            isTypeLinked: false,
+          ),
+      ],
+    ].map((definition) => definition.unitId).whereType<int>().toSet();
     final unitLabels = <int, String>{};
     if (unitIds.isNotEmpty) {
-      final unitsResult = await _rows(
-        ProductAttributesEndpoints.units,
-        {
-          'select': 'id,name,symbol',
-          'id': 'in.(${unitIds.join(',')})',
-          'order': 'id.asc',
-        },
-      );
+      final unitsResult = await _rows(ProductAttributesEndpoints.units, {
+        'select': 'id,name,symbol',
+        'id': 'in.(${unitIds.join(',')})',
+        'order': 'id.asc',
+      });
       final unitsFailure =
           _failure<ProductAttributesData, List<Map<String, dynamic>>>(
             unitsResult,
@@ -223,7 +217,8 @@ class ProductAttributesRemoteDataSourceImpl
         (optionValuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
     final productOptionSetIds = <int>{
       for (final row in optionSetRows)
-        if ((int.tryParse('${row['option_set_id'] ?? row['item_id']}') ?? 0) > 0)
+        if ((int.tryParse('${row['option_set_id'] ?? row['item_id']}') ?? 0) >
+            0)
           int.parse('${row['option_set_id'] ?? row['item_id']}'),
       for (final row in optionValueRows)
         if ((int.tryParse('${row['option_set_id']}') ?? 0) > 0)
@@ -237,14 +232,11 @@ class ProductAttributesRemoteDataSourceImpl
 
     final optionSetMetadata = <int, Map<String, dynamic>>{};
     if (productOptionSetIds.isNotEmpty) {
-      final result = await _rows(
-        ProductAttributesEndpoints.optionSets,
-        {
-          'select': 'id,name,selection_type,is_active',
-          'id': 'in.(${productOptionSetIds.join(',')})',
-          'order': 'id.asc',
-        },
-      );
+      final result = await _rows(ProductAttributesEndpoints.optionSets, {
+        'select': 'id,name,selection_type,is_active',
+        'id': 'in.(${productOptionSetIds.join(',')})',
+        'order': 'id.asc',
+      });
       final failure =
           _failure<ProductAttributesData, List<Map<String, dynamic>>>(result);
       if (failure != null) return failure;
@@ -259,14 +251,11 @@ class ProductAttributesRemoteDataSourceImpl
     final allOptions = <int, List<AttributeOption>>{};
     final activeOptions = <int, List<AttributeOption>>{};
     if (allOptionSetIds.isNotEmpty) {
-      final result = await _rows(
-        ProductAttributesEndpoints.options,
-        {
-          'select': 'id,name,option_set_id,sort_order,is_active',
-          'option_set_id': 'in.(${orderedOptionSetIds.join(',')})',
-          'order': 'sort_order.asc,name.asc,id.asc',
-        },
-      );
+      final result = await _rows(ProductAttributesEndpoints.options, {
+        'select': 'id,name,option_set_id,sort_order,is_active',
+        'option_set_id': 'in.(${orderedOptionSetIds.join(',')})',
+        'order': 'sort_order.asc,name.asc,id.asc',
+      });
       final failure =
           _failure<ProductAttributesData, List<Map<String, dynamic>>>(result);
       if (failure != null) return failure;
@@ -381,24 +370,24 @@ class ProductAttributesRemoteDataSourceImpl
     required Set<int> currentOptionSetIds,
   }) async {
     if (productId <= 0) return const ApiSuccess(0);
-    final definitionsResult = await _rows(
-      ProductAttributesEndpoints.typeDefinitions,
-      {
-        'select': 'item_id,kind,option_set_id',
-        'product_type_id': 'eq.$nextProductTypeId',
-        'is_active': 'eq.true',
-      },
+    final definitionsResult =
+        await _rows(ProductAttributesEndpoints.typeDefinitions, {
+          'select': 'item_id,kind,option_set_id',
+          'product_type_id': 'eq.$nextProductTypeId',
+          'is_active': 'eq.true',
+        });
+    final definitionsFailure = _failure<int, List<Map<String, dynamic>>>(
+      definitionsResult,
     );
-    final definitionsFailure =
-        _failure<int, List<Map<String, dynamic>>>(definitionsResult);
     if (definitionsFailure != null) return definitionsFailure;
 
     final optionValuesResult = await _rows(
       ProductAttributesEndpoints.productOptionValues,
       {'select': 'option_set_id,option_id', 'product_id': 'eq.$productId'},
     );
-    final optionValuesFailure =
-        _failure<int, List<Map<String, dynamic>>>(optionValuesResult);
+    final optionValuesFailure = _failure<int, List<Map<String, dynamic>>>(
+      optionValuesResult,
+    );
     if (optionValuesFailure != null) return optionValuesFailure;
 
     final nextDefinitions =
@@ -408,7 +397,8 @@ class ProductAttributesRemoteDataSourceImpl
     final allowedOptionSetIds = <int>{
       for (final row in nextDefinitions)
         if (row['kind'] == 'option_set' &&
-            (int.tryParse('${row['option_set_id'] ?? row['item_id']}') ?? 0) > 0)
+            (int.tryParse('${row['option_set_id'] ?? row['item_id']}') ?? 0) >
+                0)
           int.parse('${row['option_set_id'] ?? row['item_id']}'),
     };
     final persistedOptionSetIds = <int>{
@@ -416,12 +406,14 @@ class ProductAttributesRemoteDataSourceImpl
         if (int.tryParse('${row['option_set_id']}') != null)
           int.parse('${row['option_set_id']}'),
     };
-    final currentOnlyOptionSetIds =
-        currentOptionSetIds.difference(persistedOptionSetIds);
-    final removedOptions = persistedOptions.where((row) {
-      final setId = int.tryParse('${row['option_set_id']}');
-      return setId == null || !allowedOptionSetIds.contains(setId);
-    }).length +
+    final currentOnlyOptionSetIds = currentOptionSetIds.difference(
+      persistedOptionSetIds,
+    );
+    final removedOptions =
+        persistedOptions.where((row) {
+          final setId = int.tryParse('${row['option_set_id']}');
+          return setId == null || !allowedOptionSetIds.contains(setId);
+        }).length +
         currentOnlyOptionSetIds
             .where((id) => !allowedOptionSetIds.contains(id))
             .length;

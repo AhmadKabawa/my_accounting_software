@@ -4,10 +4,7 @@ import 'package:accounting_software/app/core/platform/scan/scan_input_normalizer
 void main() {
   group('ScanInputNormalizer', () {
     test('removes control and zero-width characters', () {
-      expect(
-        ScanInputNormalizer.normalize(' 12\u0000\u200B34\u001F '),
-        '1234',
-      );
+      expect(ScanInputNormalizer.normalize(' 12\u0000\u200B34\u001F '), '1234');
     });
 
     test('removes direction marks and isolates', () {

@@ -4,10 +4,14 @@ import 'package:accounting_software/app/features/pricing/shared/presentation/loc
 class PricingDuplicateFailure extends Failure {
   const PricingDuplicateFailure() : super(messageKey: PricingKeys.duplicate);
 }
+
 class PricingReferenceFailure extends Failure {
-  const PricingReferenceFailure([this.field = 'scope']) : super(messageKey: PricingKeys.reference);
+  const PricingReferenceFailure([this.field = 'scope'])
+    : super(messageKey: PricingKeys.reference);
   final String field;
 }
+
 class PricingRuleConflictFailure extends Failure {
-  const PricingRuleConflictFailure() : super(messageKey: PricingKeys.conflictWarning);
+  const PricingRuleConflictFailure()
+    : super(messageKey: PricingKeys.conflictWarning);
 }

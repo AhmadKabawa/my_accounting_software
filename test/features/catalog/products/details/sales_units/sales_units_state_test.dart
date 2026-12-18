@@ -10,30 +10,32 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 void main() {
   group('SalesUnitsViewController', () {
-    test('preserves search, common filters, selection and drops tab-only sorts when switching tabs', () {
-      final controller = SalesUnitsViewController(
-        initialTab: SalesUnitsTab.variants,
-      );
-      controller.toggleSelectionMode();
-      controller.setSearch('red');
-      controller.setColorFilter('id:1');
-      controller.setSelectedRowKeys({'id:10', 'id:11'});
-      controller.setSorts([
-        const FilterBarSort(SalesUnitsSortKeys.draftsFirst, true),
-        const FilterBarSort(SalesUnitsSortKeys.color, true),
-      ]);
+    test(
+      'preserves search, common filters, selection and drops tab-only sorts when switching tabs',
+      () {
+        final controller = SalesUnitsViewController(
+          initialTab: SalesUnitsTab.variants,
+        );
+        controller.toggleSelectionMode();
+        controller.setSearch('red');
+        controller.setColorFilter('id:1');
+        controller.setSelectedRowKeys({'id:10', 'id:11'});
+        controller.setSorts([
+          const FilterBarSort(SalesUnitsSortKeys.draftsFirst, true),
+          const FilterBarSort(SalesUnitsSortKeys.color, true),
+        ]);
 
-      controller.setTab(SalesUnitsTab.price, canViewCosts: false);
-      expect(controller.state.activeTab, SalesUnitsTab.price);
-      expect(controller.state.query.search, 'red');
-      expect(controller.state.query.colorKey, 'id:1');
-      expect(controller.state.selectedRowKeys, {'id:10', 'id:11'});
-      expect(controller.state.selectionMode, isTrue);
-      expect(controller.state.query.sorts, [
-        const FilterBarSort(SalesUnitsSortKeys.color, true),
-      ]);
-    });
-
+        controller.setTab(SalesUnitsTab.price, canViewCosts: false);
+        expect(controller.state.activeTab, SalesUnitsTab.price);
+        expect(controller.state.query.search, 'red');
+        expect(controller.state.query.colorKey, 'id:1');
+        expect(controller.state.selectedRowKeys, {'id:10', 'id:11'});
+        expect(controller.state.selectionMode, isTrue);
+        expect(controller.state.query.sorts, [
+          const FilterBarSort(SalesUnitsSortKeys.color, true),
+        ]);
+      },
+    );
   });
 
   group('SalesUnitsFilterSort', () {
@@ -47,9 +49,24 @@ void main() {
         SalesUnitsSizeRead(id: 10, name: 'S', sortOrder: 10),
       ],
       rows: const [
-        SalesUnitsVariantRead(id: 1, productColorId: 1, sizeId: 20, sku: 'SKU-L'),
-        SalesUnitsVariantRead(tempId: 't1', productColorId: 2, sizeId: 10, sku: 'SKU-S'),
-        SalesUnitsVariantRead(id: 2, productColorId: 999, sizeId: 10, sku: 'SKU-BROKEN'),
+        SalesUnitsVariantRead(
+          id: 1,
+          productColorId: 1,
+          sizeId: 20,
+          sku: 'SKU-L',
+        ),
+        SalesUnitsVariantRead(
+          tempId: 't1',
+          productColorId: 2,
+          sizeId: 10,
+          sku: 'SKU-S',
+        ),
+        SalesUnitsVariantRead(
+          id: 2,
+          productColorId: 999,
+          sizeId: 10,
+          sku: 'SKU-BROKEN',
+        ),
       ],
     );
 
@@ -74,22 +91,25 @@ void main() {
       expect(draftsFirst.first.tempId, 't1');
     });
 
-    test('detects broken color or size references and hidden selected count', () {
-      final broken = SalesUnitsFilterSort.filterAndSortVariants(
-        variantsState: variantsState,
-        barcodeEntries: const [],
-        query: const SalesUnitsQuery(brokenReferenceOnly: true),
-      );
-      expect(broken.map((e) => e.sku), ['SKU-BROKEN']);
+    test(
+      'detects broken color or size references and hidden selected count',
+      () {
+        final broken = SalesUnitsFilterSort.filterAndSortVariants(
+          variantsState: variantsState,
+          barcodeEntries: const [],
+          query: const SalesUnitsQuery(brokenReferenceOnly: true),
+        );
+        expect(broken.map((e) => e.sku), ['SKU-BROKEN']);
 
-      expect(
-        SalesUnitsFilterSort.hiddenSelectedCount(
-          selectedKeys: {'id:1', 'id:2', 'temp:t1'},
-          visibleKeys: {'id:2'},
-        ),
-        2,
-      );
-    });
+        expect(
+          SalesUnitsFilterSort.hiddenSelectedCount(
+            selectedKeys: {'id:1', 'id:2', 'temp:t1'},
+            visibleKeys: {'id:2'},
+          ),
+          2,
+        );
+      },
+    );
 
     test('matches barcode search in variants tab', () {
       final result = SalesUnitsFilterSort.filterAndSortVariants(
@@ -152,25 +172,27 @@ void main() {
   });
 
   group('SalesUnitsSummaryCalculator', () {
+    test(
+      'hides catalog and pricing summary counts without their permissions',
+      () {
+        final report = SalesUnitsSummaryCalculator.compute(
+          source: const SalesUnitsSummaryRead(
+            activePersistedVariantIds: {1, 2},
+            inactiveVariantsCount: 3,
+          ),
+          canViewCatalog: false,
+          canViewCosts: false,
+          canViewPricing: false,
+        );
 
-    test('hides catalog and pricing summary counts without their permissions', () {
-      final report = SalesUnitsSummaryCalculator.compute(
-        source: const SalesUnitsSummaryRead(
-          activePersistedVariantIds: {1, 2},
-          inactiveVariantsCount: 3,
-        ),
-        canViewCatalog: false,
-        canViewCosts: false,
-        canViewPricing: false,
-      );
-
-      expect(report.priceListRows, isEmpty);
-      expect(report.missingBarcodeCount, isNull);
-      expect(report.inactiveVariantsCount, isNull);
-      expect(report.missingCostCount, isNull);
-      expect(report.belowCostCount, isNull);
-      expect(report.noRateCount, isNull);
-    });
+        expect(report.priceListRows, isEmpty);
+        expect(report.missingBarcodeCount, isNull);
+        expect(report.inactiveVariantsCount, isNull);
+        expect(report.missingCostCount, isNull);
+        expect(report.belowCostCount, isNull);
+        expect(report.noRateCount, isNull);
+      },
+    );
 
     test('keeps unavailable source counts unknown', () {
       final report = SalesUnitsSummaryCalculator.compute(
@@ -213,7 +235,9 @@ void main() {
       final report = SalesUnitsSummaryCalculator.compute(
         source: const SalesUnitsSummaryRead(
           priceLists: [list],
-          pricesByPriceList: {3: [row]},
+          pricesByPriceList: {
+            3: [row],
+          },
           activePersistedVariantIds: const {30},
           selectedPriceListId: 3,
         ),
@@ -292,8 +316,20 @@ void main() {
           selectedPriceListId: 1,
           activePersistedVariantIds: const {1, 2, 3},
           barcodeEntries: const [
-            SalesUnitsBarcodeRead(variantId: 2, barcode: 'B2', barcodeType: 'EAN13', isPrimary: true, isActive: true),
-            SalesUnitsBarcodeRead(variantId: 3, barcode: 'B3', barcodeType: 'EAN13', isPrimary: true, isActive: true),
+            SalesUnitsBarcodeRead(
+              variantId: 2,
+              barcode: 'B2',
+              barcodeType: 'EAN13',
+              isPrimary: true,
+              isActive: true,
+            ),
+            SalesUnitsBarcodeRead(
+              variantId: 3,
+              barcode: 'B3',
+              barcodeType: 'EAN13',
+              isPrimary: true,
+              isActive: true,
+            ),
           ],
         ),
         canViewCatalog: true,
@@ -301,8 +337,13 @@ void main() {
         canViewPricing: true,
       );
 
-      expect(report.priceListRows[0].kind, PriceListUniformityKind.unifiedExcept);
-      expect(report.priceListRows[0].exceptionGroups.single.labels, ['Red / L']);
+      expect(
+        report.priceListRows[0].kind,
+        PriceListUniformityKind.unifiedExcept,
+      );
+      expect(report.priceListRows[0].exceptionGroups.single.labels, [
+        'Red / L',
+      ]);
       expect(report.priceListRows[1].kind, PriceListUniformityKind.missing);
       expect(report.priceListRows[1].missingCount, 1);
       expect(report.missingBarcodeCount, 1);

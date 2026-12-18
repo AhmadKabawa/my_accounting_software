@@ -24,15 +24,16 @@ extension _TypeAttributesBlockView on _TypeAttributesBlockState {
   }
 
   Widget _buildAttributes(BuildContext context) {
-    final typeAttributes = _section.definitions
-        .where((definition) => definition.isTypeLinked)
-        .toList()
-      ..sort((left, right) {
-        if (left.isRequired != right.isRequired) {
-          return left.isRequired ? -1 : 1;
-        }
-        return left.name.compareTo(right.name);
-      });
+    final typeAttributes =
+        _section.definitions
+            .where((definition) => definition.isTypeLinked)
+            .toList()
+          ..sort((left, right) {
+            if (left.isRequired != right.isRequired) {
+              return left.isRequired ? -1 : 1;
+            }
+            return left.name.compareTo(right.name);
+          });
     final extraAttributes = _section.definitions
         .where((definition) => !definition.isTypeLinked)
         .toList(growable: false);

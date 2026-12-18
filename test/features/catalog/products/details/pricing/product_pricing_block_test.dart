@@ -6,7 +6,9 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
-  testWidgets('unsaved product shows a read-only pricing notice', (tester) async {
+  testWidgets('unsaved product shows a read-only pricing notice', (
+    tester,
+  ) async {
     useTranslations(const Locale('en'));
     final scope = ProductDetailsScope(
       productId: null,

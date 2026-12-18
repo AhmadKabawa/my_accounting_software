@@ -28,15 +28,11 @@ class CatalogEntityPickerState<T> extends Equatable {
 ///
 /// This controller deliberately knows nothing about CatalogLookupKind,
 /// product lookup endpoints, or option-set persistence.
-class CatalogEntityPickerCubit<T>
-    extends Cubit<CatalogEntityPickerState<T>> {
+class CatalogEntityPickerCubit<T> extends Cubit<CatalogEntityPickerState<T>> {
   CatalogEntityPickerCubit({
     List<AppEntityOption<T>> options = const [],
     Set<T> selected = const {},
-  }) : super(CatalogEntityPickerState<T>(
-         options: options,
-         selected: selected,
-       ));
+  }) : super(CatalogEntityPickerState<T>(options: options, selected: selected));
 
   void replaceOptions(List<AppEntityOption<T>> options) {
     if (isClosed) return;

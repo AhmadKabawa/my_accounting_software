@@ -27,8 +27,7 @@ class SizesSelectedGroupCard extends StatefulWidget {
   final bool readOnly;
 
   @override
-  State<SizesSelectedGroupCard> createState() =>
-      _SizesSelectedGroupCardState();
+  State<SizesSelectedGroupCard> createState() => _SizesSelectedGroupCardState();
 }
 
 class _SizesSelectedGroupCardState extends State<SizesSelectedGroupCard> {
@@ -42,7 +41,8 @@ class _SizesSelectedGroupCardState extends State<SizesSelectedGroupCard> {
         code: size.code,
         parentId: size.groupId,
         sortOrder: size.sortOrder,
-        isActive: source.group.isActive &&
+        isActive:
+            source.group.isActive &&
             !source.state.variantSizeIds.contains(size.id) &&
             (size.isActive || source.state.selectedSizeIds.contains(size.id)),
       ),
@@ -95,15 +95,23 @@ class _SizesSelectedGroupCardState extends State<SizesSelectedGroupCard> {
               onChanged:
                   widget.readOnly ||
                       (!widget.group.isActive &&
-                          !widget.state.selectedGroupIds.contains(widget.group.id)) ||
+                          !widget.state.selectedGroupIds.contains(
+                            widget.group.id,
+                          )) ||
                       hasUsedSize
                   ? null
                   : (value) => widget.cubit.toggleGroup(
                       widget.group.id,
                       value ?? false,
                     ),
-              title: AppText.raw(widget.group.name, type: AppTextType.titleSmall),
-              subtitle: AppText.raw(widget.group.code, type: AppTextType.codeMono),
+              title: AppText.raw(
+                widget.group.name,
+                type: AppTextType.titleSmall,
+              ),
+              subtitle: AppText.raw(
+                widget.group.code,
+                type: AppTextType.codeMono,
+              ),
               controlAffinity: ListTileControlAffinity.leading,
             ),
             if (widget.state.selectedGroupIds.contains(widget.group.id)) ...[
@@ -119,10 +127,14 @@ class _SizesSelectedGroupCardState extends State<SizesSelectedGroupCard> {
                   final next = widget.state.selectedSizeIds
                       .difference(groupIds)
                       .union(values.toSet());
-                  for (final id in widget.state.selectedSizeIds.difference(next)) {
+                  for (final id in widget.state.selectedSizeIds.difference(
+                    next,
+                  )) {
                     widget.cubit.toggleSize(id, false);
                   }
-                  for (final id in next.difference(widget.state.selectedSizeIds)) {
+                  for (final id in next.difference(
+                    widget.state.selectedSizeIds,
+                  )) {
                     widget.cubit.toggleSize(id, true);
                   }
                 },

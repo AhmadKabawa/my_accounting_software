@@ -9,15 +9,15 @@ class ProductReviewDirtySections {
     ProductSectionKey.header => ProductPublishKeys.unsavedBasic,
     ProductSectionKey.categories => ProductPublishKeys.unsavedCategories,
     ProductSectionKey.genders => ProductPublishKeys.unsavedGenders,
-    ProductSectionKey.sizeGroups || ProductSectionKey.sizes =>
-      ProductPublishKeys.unsavedSizes,
+    ProductSectionKey.sizeGroups ||
+    ProductSectionKey.sizes => ProductPublishKeys.unsavedSizes,
     ProductSectionKey.colors => ProductPublishKeys.unsavedColors,
     ProductSectionKey.descriptive => ProductPublishKeys.unsavedDescriptive,
     ProductSectionKey.attributes => ProductPublishKeys.unsavedAttributes,
     ProductSectionKey.variants => ProductPublishKeys.unsavedVariants,
     ProductSectionKey.barcodes => ProductPublishKeys.unsavedBarcodes,
-    ProductSectionKey.productImages || ProductSectionKey.colorImages =>
-      ProductPublishKeys.unsavedImages,
+    ProductSectionKey.productImages ||
+    ProductSectionKey.colorImages => ProductPublishKeys.unsavedImages,
   };
 
   static ProductDetailsLocation location(ProductSectionKey key) =>
@@ -27,10 +27,8 @@ class ProductReviewDirtySections {
         ProductSectionKey.genders => const ProductDetailsLocation(
           tab: ProductDetailsTab.basic,
         ),
-        ProductSectionKey.sizeGroups ||
-        ProductSectionKey.sizes => const ProductDetailsLocation(
-          tab: ProductDetailsTab.sizes,
-        ),
+        ProductSectionKey.sizeGroups || ProductSectionKey.sizes =>
+          const ProductDetailsLocation(tab: ProductDetailsTab.sizes),
         ProductSectionKey.colors => const ProductDetailsLocation(
           tab: ProductDetailsTab.colors,
         ),
@@ -49,10 +47,10 @@ class ProductReviewDirtySections {
           tab: ProductDetailsTab.details,
           section: ProductDetailsSection.barcodes,
         ),
-        ProductSectionKey.productImages || ProductSectionKey.colorImages =>
-          const ProductDetailsLocation(
-            tab: ProductDetailsTab.details,
-            section: ProductDetailsSection.images,
-          ),
+        ProductSectionKey.productImages ||
+        ProductSectionKey.colorImages => const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.images,
+        ),
       };
 }

@@ -29,7 +29,8 @@ class BasicSections {
               () => ProductHeaderSection(
                 loader: sl<BasicSectionsLoader>(param1: productId),
                 scope: scope,
-                suggestModelCode: sl.isRegistered<SuggestProductModelCodeUseCase>()
+                suggestModelCode:
+                    sl.isRegistered<SuggestProductModelCodeUseCase>()
                     ? sl<SuggestProductModelCodeUseCase>()
                     : null,
                 flashMessages: sl.isRegistered<FlashMessages>()

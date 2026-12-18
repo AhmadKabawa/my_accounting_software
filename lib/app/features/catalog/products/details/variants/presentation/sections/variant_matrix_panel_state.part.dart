@@ -27,18 +27,22 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
             for (final candidate in combinationSummary.candidates)
               '${candidate.color?.key ?? 'null'}:${candidate.size?.id ?? 'null'}',
           };
-          final suggestions = VariantMatrixSuggestions.build(
-            productId: widget.productId,
-            modelCode: widget.modelCode,
-            colorOptions: widget.colors,
-            sizes: widget.sizes,
-            rows: widget.rows,
-            selectedColorKeys: selectedColorKeys,
-            selectedSizes: selectedSizes,
-          ).where((suggestion) =>
-              eligiblePairs.contains(
-                '${suggestion.color?.key ?? 'null'}:${suggestion.size?.id ?? 'null'}',
-              )).toList(growable: false);
+          final suggestions =
+              VariantMatrixSuggestions.build(
+                    productId: widget.productId,
+                    modelCode: widget.modelCode,
+                    colorOptions: widget.colors,
+                    sizes: widget.sizes,
+                    rows: widget.rows,
+                    selectedColorKeys: selectedColorKeys,
+                    selectedSizes: selectedSizes,
+                  )
+                  .where(
+                    (suggestion) => eligiblePairs.contains(
+                      '${suggestion.color?.key ?? 'null'}:${suggestion.size?.id ?? 'null'}',
+                    ),
+                  )
+                  .toList(growable: false);
           final overLimit = combinationSummary.exceedsLimit;
           final canGenerate = suggestions.isNotEmpty && !overLimit;
           return AppFormDialog(
@@ -213,4 +217,3 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
     );
   }
 }
-

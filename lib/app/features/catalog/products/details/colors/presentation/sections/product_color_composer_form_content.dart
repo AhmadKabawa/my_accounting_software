@@ -86,7 +86,10 @@ class ProductColorComposerFormContent extends StatelessWidget {
                 SizedBox(height: ui.spacing.md),
               ],
               if (lockRemoval) ...[
-                AppText(ProductColorsKeys.usedByVariant, type: AppTextType.bodySmall),
+                AppText(
+                  ProductColorsKeys.usedByVariant,
+                  type: AppTextType.bodySmall,
+                ),
                 SizedBox(height: ui.spacing.sm),
               ],
               for (var p = 0; p < parts.length; p++) ...[

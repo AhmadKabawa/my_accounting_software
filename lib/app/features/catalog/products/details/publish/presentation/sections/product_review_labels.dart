@@ -4,18 +4,34 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 
 class ProductReviewStatusPresentation {
-  const ProductReviewStatusPresentation({required this.label, required this.tone});
+  const ProductReviewStatusPresentation({
+    required this.label,
+    required this.tone,
+  });
   final AppKey label;
   final AppBadgeTone tone;
 }
 
 abstract final class ProductReviewLabels {
-  static ProductReviewStatusPresentation status(String value) => switch (value) {
-    'draft' => const ProductReviewStatusPresentation(label: ProductPublishKeys.statusDraft, tone: AppBadgeTone.warning),
-    'published' => const ProductReviewStatusPresentation(label: ProductPublishKeys.statusPublished, tone: AppBadgeTone.success),
-    'archived' => const ProductReviewStatusPresentation(label: ProductPublishKeys.statusArchived, tone: AppBadgeTone.neutral),
-    _ => const ProductReviewStatusPresentation(label: ProductPublishKeys.statusOther, tone: AppBadgeTone.neutral),
-  };
+  static ProductReviewStatusPresentation status(String value) =>
+      switch (value) {
+        'draft' => const ProductReviewStatusPresentation(
+          label: ProductPublishKeys.statusDraft,
+          tone: AppBadgeTone.warning,
+        ),
+        'published' => const ProductReviewStatusPresentation(
+          label: ProductPublishKeys.statusPublished,
+          tone: AppBadgeTone.success,
+        ),
+        'archived' => const ProductReviewStatusPresentation(
+          label: ProductPublishKeys.statusArchived,
+          tone: AppBadgeTone.neutral,
+        ),
+        _ => const ProductReviewStatusPresentation(
+          label: ProductPublishKeys.statusOther,
+          tone: AppBadgeTone.neutral,
+        ),
+      };
 
   static AppKey statusMeaning(String value) => switch (value) {
     'draft' => ProductPublishKeys.statusMeaningDraft,
@@ -61,7 +77,8 @@ abstract final class ProductReviewLabels {
 
   static AppBadgeTone itemTone(ReviewItemState state) => switch (state) {
     ReviewItemState.complete => AppBadgeTone.success,
-    ReviewItemState.blocking || ReviewItemState.optionalMissing => AppBadgeTone.warning,
+    ReviewItemState.blocking ||
+    ReviewItemState.optionalMissing => AppBadgeTone.warning,
     _ => AppBadgeTone.neutral,
   };
 }

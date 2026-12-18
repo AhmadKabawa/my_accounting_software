@@ -19,21 +19,27 @@ class _LinksRemote extends Fake implements ProductTypeLinksRemoteDataSource {
   }
 
   @override
-  Future<ApiResult<Unit>> createAttributeLinks(List<Map<String, dynamic>> bodies) async {
+  Future<ApiResult<Unit>> createAttributeLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async {
     batchCreateCalls++;
     final failure = writeFailure;
     return failure == null ? const ApiSuccess(unit) : ApiFailure(failure);
   }
 
   @override
-  Future<ApiResult<Unit>> createOptionSetLinks(List<Map<String, dynamic>> bodies) async {
+  Future<ApiResult<Unit>> createOptionSetLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async {
     batchCreateCalls++;
     final failure = writeFailure;
     return failure == null ? const ApiSuccess(unit) : ApiFailure(failure);
   }
 
   @override
-  Future<ApiResult<Unit>> createCareInstructionLinks(List<Map<String, dynamic>> bodies) async {
+  Future<ApiResult<Unit>> createCareInstructionLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async {
     batchCreateCalls++;
     final failure = writeFailure;
     return failure == null ? const ApiSuccess(unit) : ApiFailure(failure);
@@ -95,25 +101,61 @@ void main() {
     },
   );
 
-  test('forwards all relationship batch creates through the repository', () async {
-    expect((await repository.createAttributeLinks([{'attribute_id': 1}])).isRight(), isTrue);
-    expect((await repository.createOptionSetLinks([{'option_set_id': 2}])).isRight(), isTrue);
-    expect((await repository.createCareInstructionLinks([{'care_instruction_id': 3}])).isRight(), isTrue);
-    expect(remote.batchCreateCalls, 3);
-  });
+  test(
+    'forwards all relationship batch creates through the repository',
+    () async {
+      expect(
+        (await repository.createAttributeLinks([
+          {'attribute_id': 1},
+        ])).isRight(),
+        isTrue,
+      );
+      expect(
+        (await repository.createOptionSetLinks([
+          {'option_set_id': 2},
+        ])).isRight(),
+        isTrue,
+      );
+      expect(
+        (await repository.createCareInstructionLinks([
+          {'care_instruction_id': 3},
+        ])).isRight(),
+        isTrue,
+      );
+      expect(remote.batchCreateCalls, 3);
+    },
+  );
 
-  test('propagates batch-write errors without remapping unique violations', () async {
-    remote.writeFailure = ApiException.conflict(
-      errorCode: '23505',
-      serverMessage: 'duplicate relationship link',
-      details: 'composite primary key already exists',
-    );
+  test(
+    'propagates batch-write errors without remapping unique violations',
+    () async {
+      remote.writeFailure = ApiException.conflict(
+        errorCode: '23505',
+        serverMessage: 'duplicate relationship link',
+        details: 'composite primary key already exists',
+      );
 
-    expect((await repository.createAttributeLinks([{'attribute_id': 1}])).isLeft(), isTrue);
-    expect((await repository.createOptionSetLinks([{'option_set_id': 2}])).isLeft(), isTrue);
-    expect((await repository.createCareInstructionLinks([{'care_instruction_id': 3}])).isLeft(), isTrue);
-    expect(remote.batchCreateCalls, 3);
-  });
+      expect(
+        (await repository.createAttributeLinks([
+          {'attribute_id': 1},
+        ])).isLeft(),
+        isTrue,
+      );
+      expect(
+        (await repository.createOptionSetLinks([
+          {'option_set_id': 2},
+        ])).isLeft(),
+        isTrue,
+      );
+      expect(
+        (await repository.createCareInstructionLinks([
+          {'care_instruction_id': 3},
+        ])).isLeft(),
+        isTrue,
+      );
+      expect(remote.batchCreateCalls, 3);
+    },
+  );
 
   test('maps the default size-group unique index conflict', () async {
     remote.writeFailure = ApiException.conflict(

@@ -39,7 +39,8 @@ class ProductBarcodeEntry {
   final String? tempId;
   final int variantId;
   final String? variantTempId;
-  String get variantRef => variantTempId == null ? 'id:$variantId' : 'temp:$variantTempId';
+  String get variantRef =>
+      variantTempId == null ? 'id:$variantId' : 'temp:$variantTempId';
   final String barcode;
   final String barcodeType;
   final String source;
@@ -88,10 +89,7 @@ class ProductBarcodeEntry {
 }
 
 class ProductBarcodesData {
-  const ProductBarcodesData({
-    required this.variants,
-    required this.entries,
-  });
+  const ProductBarcodesData({required this.variants, required this.entries});
 
   final List<ProductBarcodeVariant> variants;
   final List<ProductBarcodeEntry> entries;

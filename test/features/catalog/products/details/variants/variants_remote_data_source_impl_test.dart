@@ -67,51 +67,64 @@ class _ApiClient implements IApiClient {
 }
 
 void main() {
-  test('reserves generated SKU candidates through authenticated batch RPC', () async {
-    final api = _ApiClient([
-      {'base_sku': 'TS01-C1-S', 'reserved_sku': 'TS01-C1-S'},
-      {'base_sku': 'TS01-C2-M', 'reserved_sku': 'TS01-C2-M-2'},
-    ]);
-    final source = VariantsRemoteDataSourceImpl(api);
+  test(
+    'reserves generated SKU candidates through authenticated batch RPC',
+    () async {
+      final api = _ApiClient([
+        {'base_sku': 'TS01-C1-S', 'reserved_sku': 'TS01-C1-S'},
+        {'base_sku': 'TS01-C2-M', 'reserved_sku': 'TS01-C2-M-2'},
+      ]);
+      final source = VariantsRemoteDataSourceImpl(api);
 
-    final result = await source.reserveVariantSkus(['TS01-C1-S', 'TS01-C2-M']);
+      final result = await source.reserveVariantSkus([
+        'TS01-C1-S',
+        'TS01-C2-M',
+      ]);
 
-    expect(result, isA<ApiSuccess<List<String>>>());
-    expect((result as ApiSuccess<List<String>>).data, [
-      'TS01-C1-S',
-      'TS01-C2-M-2',
-    ]);
-    expect(api.endpoint, same(VariantsEndpoints.reserveVariantSkus));
-    expect(api.data, {
-      'p_base_skus': ['TS01-C1-S', 'TS01-C2-M'],
-    });
-    expect(api.requiresAuth, isTrue);
-  });
+      expect(result, isA<ApiSuccess<List<String>>>());
+      expect((result as ApiSuccess<List<String>>).data, [
+        'TS01-C1-S',
+        'TS01-C2-M-2',
+      ]);
+      expect(api.endpoint, same(VariantsEndpoints.reserveVariantSkus));
+      expect(api.data, {
+        'p_base_skus': ['TS01-C1-S', 'TS01-C2-M'],
+      });
+      expect(api.requiresAuth, isTrue);
+    },
+  );
 
+  test(
+    'load uses usage status to unlock only verified safe variants',
+    () async {
+      final api = _ApiClient(
+        const [],
+        variantRows: [
+          {'id': 91, 'sku': 'SAFE-91', 'is_active': true, 'is_default': false},
+          {
+            'id': 92,
+            'sku': 'PROTECTED-92',
+            'is_active': true,
+            'is_default': false,
+          },
+        ],
+        usageRows: [
+          {'variant_id': 91, 'is_protected': false},
+          {'variant_id': 92, 'is_protected': true},
+        ],
+      );
+      final source = VariantsRemoteDataSourceImpl(api);
 
-  test('load uses usage status to unlock only verified safe variants', () async {
-    final api = _ApiClient(
-      const [],
-      variantRows: [
-        {'id': 91, 'sku': 'SAFE-91', 'is_active': true, 'is_default': false},
-        {'id': 92, 'sku': 'PROTECTED-92', 'is_active': true, 'is_default': false},
-      ],
-      usageRows: [
-        {'variant_id': 91, 'is_protected': false},
-        {'variant_id': 92, 'is_protected': true},
-      ],
-    );
-    final source = VariantsRemoteDataSourceImpl(api);
+      final result = await source.load(7);
 
-    final result = await source.load(7);
-
-    expect(result, isA<ApiSuccess<List<ProductVariantRecord>>>());
-    final records = (result as ApiSuccess<List<ProductVariantRecord>>).data;
-    expect(records.map((record) => record.isProtected), [false, true]);
-    expect(api.endpoint, same(VariantsEndpoints.usageStatus));
-    expect(api.data, {'p_product_id': 7});
-    expect(api.requiresAuth, isTrue);
-  });
+      expect(result, isA<ApiSuccess<List<ProductVariantRecord>>>());
+      final records = (result as ApiSuccess<List<ProductVariantRecord>>).data;
+      expect(records.map((record) => record.isProtected), [false, true]);
+      expect(api.endpoint, same(VariantsEndpoints.usageStatus));
+      expect(api.data, {'p_product_id': 7});
+      expect(api.requiresAuth, isTrue);
+    },
+  );
 
   test('empty SKU reservation batch does not issue an RPC', () async {
     final api = _ApiClient(const []);

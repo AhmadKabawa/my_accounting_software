@@ -14,6 +14,7 @@ class KeyboardOnlyScanService implements ScanService {
   ScanCapabilities get capabilities => _capabilities;
 
   @override
-  Future<ScanResult> scanWithCamera() async =>
-      const ScanUnavailable('Camera scanning is not available in this adapter.');
+  Future<ScanResult> scanWithCamera() async => const ScanUnavailable(
+    'Camera scanning is not available in this adapter.',
+  );
 }

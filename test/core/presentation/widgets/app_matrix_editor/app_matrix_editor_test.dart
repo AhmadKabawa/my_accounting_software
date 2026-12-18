@@ -70,7 +70,10 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
 
-    expect(controller.valueOf('price', const MatrixCellKey('r1', 's')).text, '25');
+    expect(
+      controller.valueOf('price', const MatrixCellKey('r1', 's')).text,
+      '25',
+    );
   });
 
   testWidgets('outside changes show up in the cells', (tester) async {
@@ -89,7 +92,8 @@ void main() {
   });
 
   testWidgets('switching the layer shows that layer values', (tester) async {
-    final controller = build()..setCell('qty', const MatrixCellKey('r2', 'm'), '9');
+    final controller = build()
+      ..setCell('qty', const MatrixCellKey('r2', 'm'), '9');
     await tester.pumpWidget(host(controller));
     expect(find.text('9'), findsNothing);
 
@@ -109,7 +113,8 @@ void main() {
   testWidgets('readOnly hides edit toolbar and disables text entry', (
     tester,
   ) async {
-    final controller = build()..setCell('price', const MatrixCellKey('r1', 's'), '12');
+    final controller = build()
+      ..setCell('price', const MatrixCellKey('r1', 's'), '12');
     await tester.pumpWidget(
       buildTestApp(
         direction: TextDirection.ltr,
@@ -144,7 +149,8 @@ void main() {
               layout: AppMatrixLayout.grid,
               showToolbar: false,
               showAxisMenus: false,
-              cellBuilder: (context, ctrl, layer, key) => Text('${key.rowId}:${key.columnId}'),
+              cellBuilder: (context, ctrl, layer, key) =>
+                  Text('${key.rowId}:${key.columnId}'),
             ),
           ),
         ),

@@ -99,7 +99,12 @@ void main() {
     'factory and owner barcodes resolve through the same product variant',
     () async {
       final api = _BarcodeApi();
-      final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
+      final section = ProductBarcodesSection(
+        productId: 91,
+        repository: ProductBarcodesRepositoryImpl(
+          ProductBarcodesRemoteDataSourceImpl(api),
+        ),
+      );
 
       await section.load();
 
@@ -121,136 +126,173 @@ void main() {
     },
   );
 
-  test('inactive variants remain visible but cannot be edited or saved', () async {
-    final api = _BarcodeApi()
-      ..variantRows.add({
-        'variant_id': 6,
-        'sku': 'MODEL-OLD',
-        'is_active': false,
-      })
-      ..barcodeRows.add({
-        'id': 73,
-        'variant_id': 6,
-        'barcode': 'inactive-123',
-        'barcode_type': 'CODE128',
-        'source': 'factory',
-        'is_primary': true,
-        'is_active': true,
+  test(
+    'inactive variants remain visible but cannot be edited or saved',
+    () async {
+      final api = _BarcodeApi()
+        ..variantRows.add({
+          'variant_id': 6,
+          'sku': 'MODEL-OLD',
+          'is_active': false,
+        })
+        ..barcodeRows.add({
+          'id': 73,
+          'variant_id': 6,
+          'barcode': 'inactive-123',
+          'barcode_type': 'CODE128',
+          'source': 'factory',
+          'is_primary': true,
+          'is_active': true,
+        });
+      final section = ProductBarcodesSection(
+        productId: 91,
+        repository: ProductBarcodesRepositoryImpl(
+          ProductBarcodesRemoteDataSourceImpl(api),
+        ),
+      );
+      await section.load();
+
+      expect(section.variants.map((variant) => variant.id), [5, 6]);
+      expect(section.activeVariants.map((variant) => variant.id), [5]);
+      expect(section.entries.map((entry) => entry.variantId), [5, 5, 6]);
+      expect(
+        section.addFactoryBarcode(variantId: 6, barcode: 'inactive-new'),
+        isFalse,
+      );
+      expect(section.requestInternalBarcode(variantId: 6), isFalse);
+      expect(section.deactivate(73, null), isFalse);
+      expect(section.buildPayload()['barcodes'], isEmpty);
+    },
+  );
+
+  test(
+    'barcode drafts attach to a pending variant through variant_temp_id',
+    () async {
+      final api = _BarcodeApi();
+      final hub = ProductPreviewHub();
+      final scope = ProductDetailsScope(
+        productId: 91,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+        previewHub: hub,
+      );
+      final seen = <ProductPreviewSlice>[];
+      final subscription = hub.stream.listen(seen.add);
+      final section = ProductBarcodesSection(
+        productId: 91,
+        repository: ProductBarcodesRepositoryImpl(
+          ProductBarcodesRemoteDataSourceImpl(api),
+        ),
+        previewHub: hub,
+        scope: scope,
+      );
+      await section.load();
+      hub.publish(
+        VariantsPreviewSlice([
+          {
+            'key': 'id:5',
+            'id': 5,
+            'temp_id': null,
+            'sku': 'MODEL-RED',
+            'variant_name': null,
+            'product_color_id': 11,
+            'product_color_temp_id': null,
+            'product_color_name': 'Red',
+            'size_id': 21,
+            'size_name': 'Small',
+            'unit_id': null,
+            'unit_name': null,
+            'is_active': true,
+            'is_default': false,
+          },
+          {
+            'key': 'temp:variant-new-1',
+            'id': null,
+            'temp_id': 'variant-new-1',
+            'sku': 'MODEL-BLUE',
+            'variant_name': null,
+            'product_color_id': null,
+            'product_color_temp_id': 'color-blue',
+            'product_color_name': 'Blue',
+            'size_id': null,
+            'size_name': null,
+            'unit_id': null,
+            'unit_name': null,
+            'is_active': true,
+            'is_default': false,
+          },
+        ]),
+      );
+      await pumpEventQueue();
+
+      final draftVariant = section.variants.singleWhere(
+        (variant) => variant.tempId != null,
+      );
+      expect(draftVariant.variantRef, 'temp:variant-new-1');
+      expect(
+        section.addFactoryBarcode(
+          variantId: draftVariant.id,
+          barcode: 'DRAFT-NEW-128',
+          barcodeType: 'CODE128',
+        ),
+        isTrue,
+      );
+      final rows = section.buildPayload()['barcodes'] as List;
+      final row = rows.single as Map<String, Object?>;
+      expect(row['variant_temp_id'], 'variant-new-1');
+      expect(row.containsKey('variant_id'), isFalse);
+      expect(row['source'], 'factory');
+
+      final barcodeTempId = section.entries.last.tempId!;
+      section.onSaved(
+        _saveResult(
+          barcodeIds: {barcodeTempId: 701},
+          generatedBarcodes: const {},
+          variantIds: const {'variant-new-1': 501},
+        ),
+        submittedPayload: section.buildPayload(),
+      );
+      await pumpEventQueue();
+      expect(section.entries.last.variantId, 501);
+      expect(section.entries.last.variantTempId, isNull);
+      expect(section.entries.last.variantRef, 'id:501');
+      final preview = seen.whereType<BarcodesPreviewSlice>().last;
+      expect(preview.values.last.keys.toSet(), {
+        'key',
+        'id',
+        'temp_id',
+        'variant_ref',
+        'barcode',
+        'barcode_type',
+        'source',
+        'is_primary',
+        'is_active',
+        'pending_generation',
       });
-    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
-    await section.load();
+      expect(preview.values.last['variant_ref'], 'id:501');
+      expect(
+        seen
+            .whereType<StepStatusSlice>()
+            .lastWhere((slice) => slice.source == 'p8')
+            .isComplete,
+        isTrue,
+      );
 
-    expect(section.variants.map((variant) => variant.id), [5, 6]);
-    expect(section.activeVariants.map((variant) => variant.id), [5]);
-    expect(section.entries.map((entry) => entry.variantId), [5, 5, 6]);
-    expect(section.addFactoryBarcode(variantId: 6, barcode: 'inactive-new'), isFalse);
-    expect(section.requestInternalBarcode(variantId: 6), isFalse);
-    expect(section.deactivate(73, null), isFalse);
-    expect(section.buildPayload()['barcodes'], isEmpty);
-  });
+      await subscription.cancel();
+      section.dispose();
+      await hub.close();
+    },
+  );
 
-  test('barcode drafts attach to a pending variant through variant_temp_id', () async {
-    final api = _BarcodeApi();
-    final hub = ProductPreviewHub();
-    final scope = ProductDetailsScope(
-      productId: 91,
-      readOnly: false,
-      canManage: true,
-      registry: ProductDraftRegistry(),
-      previewHub: hub,
-    );
-    final seen = <ProductPreviewSlice>[];
-    final subscription = hub.stream.listen(seen.add);
+  test('empty state returns when the product has no variants', () async {
+    final api = _BarcodeApi()..variantRows.clear();
     final section = ProductBarcodesSection(
       productId: 91,
       repository: ProductBarcodesRepositoryImpl(
         ProductBarcodesRemoteDataSourceImpl(api),
       ),
-      previewHub: hub,
-      scope: scope,
     );
-    await section.load();
-    hub.publish(VariantsPreviewSlice([
-      {
-        'key': 'id:5',
-        'id': 5,
-        'temp_id': null,
-        'sku': 'MODEL-RED',
-        'variant_name': null,
-        'product_color_id': 11,
-        'product_color_temp_id': null,
-        'product_color_name': 'Red',
-        'size_id': 21,
-        'size_name': 'Small',
-        'unit_id': null,
-        'unit_name': null,
-        'is_active': true,
-        'is_default': false,
-      },
-      {
-        'key': 'temp:variant-new-1',
-        'id': null,
-        'temp_id': 'variant-new-1',
-        'sku': 'MODEL-BLUE',
-        'variant_name': null,
-        'product_color_id': null,
-        'product_color_temp_id': 'color-blue',
-        'product_color_name': 'Blue',
-        'size_id': null,
-        'size_name': null,
-        'unit_id': null,
-        'unit_name': null,
-        'is_active': true,
-        'is_default': false,
-      },
-    ]));
-    await pumpEventQueue();
-
-    final draftVariant = section.variants.singleWhere((variant) => variant.tempId != null);
-    expect(draftVariant.variantRef, 'temp:variant-new-1');
-    expect(section.addFactoryBarcode(
-      variantId: draftVariant.id,
-      barcode: 'DRAFT-NEW-128',
-      barcodeType: 'CODE128',
-    ), isTrue);
-    final rows = section.buildPayload()['barcodes'] as List;
-    final row = rows.single as Map<String, Object?>;
-    expect(row['variant_temp_id'], 'variant-new-1');
-    expect(row.containsKey('variant_id'), isFalse);
-    expect(row['source'], 'factory');
-
-    final barcodeTempId = section.entries.last.tempId!;
-    section.onSaved(
-      _saveResult(
-        barcodeIds: {barcodeTempId: 701},
-        generatedBarcodes: const {},
-        variantIds: const {'variant-new-1': 501},
-      ),
-      submittedPayload: section.buildPayload(),
-    );
-    await pumpEventQueue();
-    expect(section.entries.last.variantId, 501);
-    expect(section.entries.last.variantTempId, isNull);
-    expect(section.entries.last.variantRef, 'id:501');
-    final preview = seen.whereType<BarcodesPreviewSlice>().last;
-    expect(preview.values.last.keys.toSet(), {
-      'key', 'id', 'temp_id', 'variant_ref', 'barcode', 'barcode_type',
-      'source', 'is_primary', 'is_active', 'pending_generation',
-    });
-    expect(preview.values.last['variant_ref'], 'id:501');
-    expect(
-      seen.whereType<StepStatusSlice>().lastWhere((slice) => slice.source == 'p8').isComplete,
-      isTrue,
-    );
-
-    await subscription.cancel();
-    section.dispose();
-    await hub.close();
-  });
-
-  test('empty state returns when the product has no variants', () async {
-    final api = _BarcodeApi()..variantRows.clear();
-    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
 
     await section.load();
 
@@ -269,8 +311,10 @@ void main() {
     );
     await section.load();
     expect(section.deactivate(71, null), isTrue);
-    expect(section.validate().map((issue) => issue.messageKey),
-        contains(ProductBarcodesKeys.primaryRequired));
+    expect(
+      section.validate().map((issue) => issue.messageKey),
+      contains(ProductBarcodesKeys.primaryRequired),
+    );
     expect(section.setPrimary(id: 72, tempId: null), isTrue);
     expect(section.validate(), isEmpty);
   });
@@ -318,7 +362,12 @@ void main() {
 
   test('first factory barcode is primary and primary can be changed', () async {
     final api = _BarcodeApi()..barcodeRows.clear();
-    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
+    final section = ProductBarcodesSection(
+      productId: 91,
+      repository: ProductBarcodesRepositoryImpl(
+        ProductBarcodesRemoteDataSourceImpl(api),
+      ),
+    );
     await section.load();
 
     expect(
@@ -337,12 +386,11 @@ void main() {
     );
     final second = section.entries.last;
     expect(second.isPrimary, isFalse);
+    expect(section.setPrimary(id: second.id, tempId: second.tempId), isTrue);
     expect(
-      section.setPrimary(id: second.id, tempId: second.tempId),
-      isTrue,
-    );
-    expect(
-      section.entries.where((entry) => entry.isPrimary).map((entry) => entry.barcode),
+      section.entries
+          .where((entry) => entry.isPrimary)
+          .map((entry) => entry.barcode),
       ['factory-second'],
     );
   });
@@ -350,56 +398,66 @@ void main() {
   test(
     'internal barcode generation is unique and uses the B-57 contract',
     () async {
-    final api = _BarcodeApi()
-      ..barcodeRows.removeWhere((row) => row['source'] == 'internal');
-    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
-    await section.load();
+      final api = _BarcodeApi()
+        ..barcodeRows.removeWhere((row) => row['source'] == 'internal');
+      final section = ProductBarcodesSection(
+        productId: 91,
+        repository: ProductBarcodesRepositoryImpl(
+          ProductBarcodesRemoteDataSourceImpl(api),
+        ),
+      );
+      await section.load();
 
-    expect(section.requestInternalBarcode(variantId: 5), isTrue);
-    expect(section.requestInternalBarcode(variantId: 5), isFalse);
+      expect(section.requestInternalBarcode(variantId: 5), isTrue);
+      expect(section.requestInternalBarcode(variantId: 5), isFalse);
 
-    final rows = section.buildPayload()['barcodes'] as List;
-    expect(rows, hasLength(1));
-    final row = rows.single as Map<String, Object?>;
-    expect(row['variant_id'], 5);
-    expect(row['source'], 'internal');
-    expect(row['generate_internal'], isTrue);
-    expect(row.containsKey('barcode'), isFalse);
-    expect(row.containsKey('id'), isFalse);
+      final rows = section.buildPayload()['barcodes'] as List;
+      expect(rows, hasLength(1));
+      final row = rows.single as Map<String, Object?>;
+      expect(row['variant_id'], 5);
+      expect(row['source'], 'internal');
+      expect(row['generate_internal'], isTrue);
+      expect(row.containsKey('barcode'), isFalse);
+      expect(row.containsKey('id'), isFalse);
     },
   );
 
   test(
     'save maps generated barcode while retaining edits made in flight',
     () async {
-    final api = _BarcodeApi()
-      ..barcodeRows.removeWhere((row) => row['source'] == 'internal');
-    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
-    await section.load();
-    section.requestInternalBarcode(variantId: 5);
-    final submitted = section.buildPayload();
-    final tempId = section.entries.last.tempId!;
+      final api = _BarcodeApi()
+        ..barcodeRows.removeWhere((row) => row['source'] == 'internal');
+      final section = ProductBarcodesSection(
+        productId: 91,
+        repository: ProductBarcodesRepositoryImpl(
+          ProductBarcodesRemoteDataSourceImpl(api),
+        ),
+      );
+      await section.load();
+      section.requestInternalBarcode(variantId: 5);
+      final submitted = section.buildPayload();
+      final tempId = section.entries.last.tempId!;
 
-    section.deactivate(null, tempId);
-    section.onSaved(
-      _saveResult(
-        barcodeIds: {tempId: 73},
-        generatedBarcodes: {tempId: 'owner-generated-73'},
-      ),
-      submittedPayload: submitted,
-    );
+      section.deactivate(null, tempId);
+      section.onSaved(
+        _saveResult(
+          barcodeIds: {tempId: 73},
+          generatedBarcodes: {tempId: 'owner-generated-73'},
+        ),
+        submittedPayload: submitted,
+      );
 
-    final saved = section.entries.last;
-    expect(saved.id, 73);
-    expect(saved.tempId, isNull);
-    expect(saved.barcode, 'owner-generated-73');
-    expect(saved.isActive, isFalse);
-    expect(section.isDirty, isTrue);
+      final saved = section.entries.last;
+      expect(saved.id, 73);
+      expect(saved.tempId, isNull);
+      expect(saved.barcode, 'owner-generated-73');
+      expect(saved.isActive, isFalse);
+      expect(section.isDirty, isTrue);
 
-    section.discard();
-    expect(section.entries.last.isActive, isTrue);
-    expect(section.entries.last.barcode, 'owner-generated-73');
-    expect(section.isDirty, isFalse);
+      section.discard();
+      expect(section.entries.last.isActive, isTrue);
+      expect(section.entries.last.barcode, 'owner-generated-73');
+      expect(section.isDirty, isFalse);
     },
   );
 
@@ -428,10 +486,7 @@ void main() {
     await section.load();
 
     expect(
-      section.addFactoryBarcode(
-        variantId: 5,
-        barcode: '4006381333932',
-      ),
+      section.addFactoryBarcode(variantId: 5, barcode: '4006381333932'),
       isFalse,
     );
     expect(section.hasInvalidFactoryDraft, isTrue);
@@ -439,45 +494,55 @@ void main() {
     expect(section.validate(), isNotEmpty);
 
     expect(
-      section.addFactoryBarcode(
-        variantId: 5,
-        barcode: '4006381333931',
-      ),
+      section.addFactoryBarcode(variantId: 5, barcode: '4006381333931'),
       isTrue,
     );
     expect(section.hasInvalidFactoryDraft, isFalse);
     expect(section.validate(), isEmpty);
   });
 
-  test('product-wide internal generation targets only variants without a primary', () async {
-    final api = _BarcodeApi()..barcodeRows.clear();
-    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
-    await section.load();
-    section.variants = const [
-      ProductBarcodeVariant(id: 5, sku: 'MODEL-RED'),
-      ProductBarcodeVariant(id: 6, sku: 'MODEL-BLUE'),
-    ];
-    section.entries = const [
-      ProductBarcodeEntry(
-        id: 80,
-        variantId: 5,
-        barcode: 'factory-primary',
-        barcodeType: 'CODE128',
-        source: 'factory',
-        isPrimary: true,
-        isActive: true,
-      ),
-    ];
+  test(
+    'product-wide internal generation targets only variants without a primary',
+    () async {
+      final api = _BarcodeApi()..barcodeRows.clear();
+      final section = ProductBarcodesSection(
+        productId: 91,
+        repository: ProductBarcodesRepositoryImpl(
+          ProductBarcodesRemoteDataSourceImpl(api),
+        ),
+      );
+      await section.load();
+      section.variants = const [
+        ProductBarcodeVariant(id: 5, sku: 'MODEL-RED'),
+        ProductBarcodeVariant(id: 6, sku: 'MODEL-BLUE'),
+      ];
+      section.entries = const [
+        ProductBarcodeEntry(
+          id: 80,
+          variantId: 5,
+          barcode: 'factory-primary',
+          barcodeType: 'CODE128',
+          source: 'factory',
+          isPrimary: true,
+          isActive: true,
+        ),
+      ];
 
-    expect(section.requestInternalForEmptyVariants(), 1);
-    expect(section.primaryOf(5)!.source, 'factory');
-    expect(section.primaryOf(6)!.source, 'internal');
-    expect(section.primaryOf(6)!.generateInternal, isTrue);
-  });
+      expect(section.requestInternalForEmptyVariants(), 1);
+      expect(section.primaryOf(5)!.source, 'factory');
+      expect(section.primaryOf(6)!.source, 'internal');
+      expect(section.primaryOf(6)!.generateInternal, isTrue);
+    },
+  );
 
   test('an unsaved primary is dropped when it is replaced', () async {
     final api = _BarcodeApi()..barcodeRows.clear();
-    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
+    final section = ProductBarcodesSection(
+      productId: 91,
+      repository: ProductBarcodesRepositoryImpl(
+        ProductBarcodesRemoteDataSourceImpl(api),
+      ),
+    );
     await section.load();
 
     expect(
@@ -492,51 +557,61 @@ void main() {
     expect(section.entries.map((entry) => entry.barcode), ['222']);
     expect(section.primaryOf(5)!.barcodeType, 'CODE128');
   });
-  test('global barcode owner lookup blocks duplicates and shows the owning SKU', () async {
-    final repository = _OwnerRepository(
-      const Right(BarcodeOwner(
-        barcodeId: 99,
-        variantId: 12,
-        productId: 44,
-        sku: 'OTHER-SKU',
-        isActive: true,
-      )),
-    );
-    final section = ProductBarcodesSection(productId: 91, repository: repository)
-      ..variants = const [ProductBarcodeVariant(id: 5, sku: 'MODEL-RED')];
+  test(
+    'global barcode owner lookup blocks duplicates and shows the owning SKU',
+    () async {
+      final repository = _OwnerRepository(
+        const Right(
+          BarcodeOwner(
+            barcodeId: 99,
+            variantId: 12,
+            productId: 44,
+            sku: 'OTHER-SKU',
+            isActive: true,
+          ),
+        ),
+      );
+      final section = ProductBarcodesSection(
+        productId: 91,
+        repository: repository,
+      )..variants = const [ProductBarcodeVariant(id: 5, sku: 'MODEL-RED')];
 
-    expect(
-      await section.addFactoryBarcodeWithPreflight(
-        variantId: 5,
-        barcode: 'DUPLICATE-128',
-        barcodeType: 'CODE128',
-      ),
-      isFalse,
-    );
-    expect(section.lastDuplicateOwner?.sku, 'OTHER-SKU');
-    expect(section.entries, isEmpty);
-    section.dispose();
-  });
+      expect(
+        await section.addFactoryBarcodeWithPreflight(
+          variantId: 5,
+          barcode: 'DUPLICATE-128',
+          barcodeType: 'CODE128',
+        ),
+        isFalse,
+      );
+      expect(section.lastDuplicateOwner?.sku, 'OTHER-SKU');
+      expect(section.entries, isEmpty);
+      section.dispose();
+    },
+  );
 
-  test('barcode owner lookup failure fails closed without adding a barcode', () async {
-    final repository = _OwnerRepository(Left(ServerFailure()));
-    final section = ProductBarcodesSection(productId: 91, repository: repository)
-      ..variants = const [ProductBarcodeVariant(id: 5, sku: 'MODEL-RED')];
+  test(
+    'barcode owner lookup failure fails closed without adding a barcode',
+    () async {
+      final repository = _OwnerRepository(Left(ServerFailure()));
+      final section = ProductBarcodesSection(
+        productId: 91,
+        repository: repository,
+      )..variants = const [ProductBarcodeVariant(id: 5, sku: 'MODEL-RED')];
 
-    expect(
-      await section.addFactoryBarcodeWithPreflight(
-        variantId: 5,
-        barcode: 'DUPLICATE-128',
-        barcodeType: 'CODE128',
-      ),
-      isFalse,
-    );
-    expect(section.lastLookupFailed, isTrue);
-    expect(section.entries, isEmpty);
-    section.dispose();
-  });
-
-
+      expect(
+        await section.addFactoryBarcodeWithPreflight(
+          variantId: 5,
+          barcode: 'DUPLICATE-128',
+          barcodeType: 'CODE128',
+        ),
+        isFalse,
+      );
+      expect(section.lastLookupFailed, isTrue);
+      expect(section.entries, isEmpty);
+      section.dispose();
+    },
+  );
 }
 
 class _OwnerRepository implements ProductBarcodesRepository {

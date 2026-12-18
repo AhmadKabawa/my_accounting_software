@@ -29,46 +29,120 @@ import '../../../helpers/memory_storage.dart';
 import '../../../helpers/screen_matrix.dart';
 
 class _NoopAccessRepository implements AccessRepository {
- @override Future<Either<Failure,AccessSnapshot>> getMyAccess() async=>const Right(AccessSnapshot(userId:'test-user',username:'test',email:null,isSuperAdmin:false,roles:[],permissions:{},branches:[],warehouses:[],posTerminals:[]));
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async => const Right(
+    AccessSnapshot(
+      userId: 'test-user',
+      username: 'test',
+      email: null,
+      isSuperAdmin: false,
+      roles: [],
+      permissions: {},
+      branches: [],
+      warehouses: [],
+      posTerminals: [],
+    ),
+  );
 }
+
 class _NoopApiClient implements IApiClient {
- @override dynamic noSuchMethod(Invocation invocation)=>super.noSuchMethod(invocation);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
 class _StaticCountryPickerCubit extends CountryPickerCubit {
- _StaticCountryPickerCubit():super(_NoopApiClient());
- @override Future<void> search(String query) async {}
+  _StaticCountryPickerCubit() : super(_NoopApiClient());
+  @override
+  Future<void> search(String query) async {}
 }
+
 class _StaticCurrencyOptionsCubit extends CurrencyOptionsCubit {
- _StaticCurrencyOptionsCubit():super(GetCurrenciesUseCase(FakeCurrencyRepository()));
- @override Future<void> load() async {}
+  _StaticCurrencyOptionsCubit()
+    : super(GetCurrenciesUseCase(FakeCurrencyRepository()));
+  @override
+  Future<void> load() async {}
 }
-void main(){
- setUpAll(()=>useTranslations(const Locale('en')));
- for(final width in [360.0,600.0,900.0,1200.0]){
-  for(final direction in [TextDirection.rtl,TextDirection.ltr]){
-   for(final dark in [false,true]){
-   testWidgets('currencies screen renders at $width / $direction / dark=$dark', (tester) async {
-    final repo=FakeCurrencyRepository();
-    sl.registerFactory<FlashMessages>(FlashMessages.new);
-    sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage:MemoryStorage()));
-    sl.registerFactory<CountryPickerCubit>(_StaticCountryPickerCubit.new);
-    sl.registerFactory<CurrenciesListCubit>(()=>CurrenciesListCubit(getCurrencies:GetCurrenciesUseCase(repo),setCurrencyActive:SetCurrencyActiveUseCase(repo),flashMessages:sl()));
-    addTearDown(()=>sl.reset());
-    await pumpScreenMatrix(tester,width:width,direction:direction,dark:dark,home:BlocProvider<AccessCubit>(create:(_)=>AccessCubit(getMyAccess:GetMyAccessUseCase(_NoopAccessRepository()))..load(),child:const Scaffold(body:CurrenciesScreen())));
-    expect(find.byType(CurrenciesScreen),findsOneWidget);expect(tester.takeException(),isNull);
-   });
-   testWidgets('exchange-rates screen renders at $width / $direction / dark=$dark',(tester) async {
-    final repo=FakeExchangeRatesRepository();
-    sl.registerFactory<FlashMessages>(FlashMessages.new);
-    sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage:MemoryStorage()));
-    sl.registerFactory<CurrencyOptionsCubit>(_StaticCurrencyOptionsCubit.new);
-    sl.registerFactory<LatestRatesCubit>(()=>LatestRatesCubit(GetLatestApprovedExchangeRatesUseCase(repo)));
-    sl.registerFactory<ExchangeRatesListCubit>(()=>ExchangeRatesListCubit(getRates:GetExchangeRatesUseCase(repo),setApproval:SetExchangeRateApprovalUseCase(repo),flashMessages:sl()));
-    addTearDown(()=>sl.reset());
-    await pumpScreenMatrix(tester,width:width,direction:direction,dark:dark,home:BlocProvider<AccessCubit>(create:(_)=>AccessCubit(getMyAccess:GetMyAccessUseCase(_NoopAccessRepository()))..load(),child:const Scaffold(body:ExchangeRatesScreen())));
-    expect(find.byType(ExchangeRatesScreen),findsOneWidget);expect(tester.takeException(),isNull);
-   });
-   }
+
+void main() {
+  setUpAll(() => useTranslations(const Locale('en')));
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
+      for (final dark in [false, true]) {
+        testWidgets(
+          'currencies screen renders at $width / $direction / dark=$dark',
+          (tester) async {
+            final repo = FakeCurrencyRepository();
+            sl.registerFactory<FlashMessages>(FlashMessages.new);
+            sl.registerSingleton<AppSettingsManager>(
+              AppSettingsManager(storage: MemoryStorage()),
+            );
+            sl.registerFactory<CountryPickerCubit>(
+              _StaticCountryPickerCubit.new,
+            );
+            sl.registerFactory<CurrenciesListCubit>(
+              () => CurrenciesListCubit(
+                getCurrencies: GetCurrenciesUseCase(repo),
+                setCurrencyActive: SetCurrencyActiveUseCase(repo),
+                flashMessages: sl(),
+              ),
+            );
+            addTearDown(() => sl.reset());
+            await pumpScreenMatrix(
+              tester,
+              width: width,
+              direction: direction,
+              dark: dark,
+              home: BlocProvider<AccessCubit>(
+                create: (_) => AccessCubit(
+                  getMyAccess: GetMyAccessUseCase(_NoopAccessRepository()),
+                )..load(),
+                child: const Scaffold(body: CurrenciesScreen()),
+              ),
+            );
+            expect(find.byType(CurrenciesScreen), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          },
+        );
+        testWidgets(
+          'exchange-rates screen renders at $width / $direction / dark=$dark',
+          (tester) async {
+            final repo = FakeExchangeRatesRepository();
+            sl.registerFactory<FlashMessages>(FlashMessages.new);
+            sl.registerSingleton<AppSettingsManager>(
+              AppSettingsManager(storage: MemoryStorage()),
+            );
+            sl.registerFactory<CurrencyOptionsCubit>(
+              _StaticCurrencyOptionsCubit.new,
+            );
+            sl.registerFactory<LatestRatesCubit>(
+              () =>
+                  LatestRatesCubit(GetLatestApprovedExchangeRatesUseCase(repo)),
+            );
+            sl.registerFactory<ExchangeRatesListCubit>(
+              () => ExchangeRatesListCubit(
+                getRates: GetExchangeRatesUseCase(repo),
+                setApproval: SetExchangeRateApprovalUseCase(repo),
+                flashMessages: sl(),
+              ),
+            );
+            addTearDown(() => sl.reset());
+            await pumpScreenMatrix(
+              tester,
+              width: width,
+              direction: direction,
+              dark: dark,
+              home: BlocProvider<AccessCubit>(
+                create: (_) => AccessCubit(
+                  getMyAccess: GetMyAccessUseCase(_NoopAccessRepository()),
+                )..load(),
+                child: const Scaffold(body: ExchangeRatesScreen()),
+              ),
+            );
+            expect(find.byType(ExchangeRatesScreen), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
   }
- }
 }

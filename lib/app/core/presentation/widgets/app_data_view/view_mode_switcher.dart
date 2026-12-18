@@ -25,8 +25,10 @@ class ViewModeSwitcher extends StatelessWidget {
   final AppKey Function(AppViewMode mode)? labelBuilder;
   final AppIconData Function(AppViewMode mode)? iconBuilder;
 
-  AppIconData _iconOf(AppViewMode mode) => iconBuilder?.call(mode) ?? iconOf(mode);
-  AppKey _labelOf(AppViewMode mode) => labelBuilder?.call(mode) ?? labelOf(mode);
+  AppIconData _iconOf(AppViewMode mode) =>
+      iconBuilder?.call(mode) ?? iconOf(mode);
+  AppKey _labelOf(AppViewMode mode) =>
+      labelBuilder?.call(mode) ?? labelOf(mode);
 
   static AppIconData iconOf(AppViewMode mode) => switch (mode) {
     AppViewMode.table => AppIcons.tableView,

@@ -7,40 +7,100 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 
 class InMemoryPricingRulesRepository implements PricingRulesRepository {
   InMemoryPricingRulesRepository()
-      : _rules = [
-          PricingRule(
-            id: 1, name: 'قاعدة النظام العامة', code: 'SYSTEM-ALL',
-            status: 'active', priority: 0, isForced: false,
-            isSystem: true,
-            lines: const [
-              PricingRuleLine(priceListId: 1, priceListName: 'مفرق', calculationMethod: 'markup', percentage: 30, costBasis: 'last_purchase'),
-              PricingRuleLine(priceListId: 2, priceListName: 'جملة', calculationMethod: 'markup', percentage: 15, costBasis: 'average'),
-            ],
-          ),
-          PricingRule(
-            id: 2, name: 'قاعدة الحد الأدنى الإلزامية', code: 'MINIMUM-MARGIN',
-            status: 'active', priority: -100, isForced: true, isSystem: false,
-            lines: const [
-              PricingRuleLine(priceListId: 1, priceListName: 'مفرق', calculationMethod: 'margin', percentage: 20, costBasis: 'average'),
-            ],
-            targets: const [
-              PricingRuleTarget(targetType: 'category', targetId: 12, targetName: 'الأحذية'),
-            ],
-          ),
-          PricingRule(
-            id: 3, name: 'أحذية كرة القدم', code: 'FOOTBALL-SHOES',
-            status: 'active', priority: 20, isForced: false, isSystem: false,
-            lines: const [
-              PricingRuleLine(priceListId: 1, priceListName: 'مفرق', calculationMethod: 'markup', percentage: 35, costBasis: 'last_purchase'),
-              PricingRuleLine(priceListId: 3, priceListName: 'تجاري', calculationMethod: 'markup', percentage: 18, costBasis: 'average'),
-            ],
-            targets: const [
-              PricingRuleTarget(targetType: 'product_type', targetId: 7, targetName: 'أحذية رياضية'),
-              PricingRuleTarget(targetType: 'brand', targetId: 4, targetName: 'Nike'),
-              PricingRuleTarget(targetType: 'product', targetId: 245, targetName: 'حذاء كرة قدم'),
-            ],
-          ),
-        ];
+    : _rules = [
+        PricingRule(
+          id: 1,
+          name: 'قاعدة النظام العامة',
+          code: 'SYSTEM-ALL',
+          status: 'active',
+          priority: 0,
+          isForced: false,
+          isSystem: true,
+          lines: const [
+            PricingRuleLine(
+              priceListId: 1,
+              priceListName: 'مفرق',
+              calculationMethod: 'markup',
+              percentage: 30,
+              costBasis: 'last_purchase',
+            ),
+            PricingRuleLine(
+              priceListId: 2,
+              priceListName: 'جملة',
+              calculationMethod: 'markup',
+              percentage: 15,
+              costBasis: 'average',
+            ),
+          ],
+        ),
+        PricingRule(
+          id: 2,
+          name: 'قاعدة الحد الأدنى الإلزامية',
+          code: 'MINIMUM-MARGIN',
+          status: 'active',
+          priority: -100,
+          isForced: true,
+          isSystem: false,
+          lines: const [
+            PricingRuleLine(
+              priceListId: 1,
+              priceListName: 'مفرق',
+              calculationMethod: 'margin',
+              percentage: 20,
+              costBasis: 'average',
+            ),
+          ],
+          targets: const [
+            PricingRuleTarget(
+              targetType: 'category',
+              targetId: 12,
+              targetName: 'الأحذية',
+            ),
+          ],
+        ),
+        PricingRule(
+          id: 3,
+          name: 'أحذية كرة القدم',
+          code: 'FOOTBALL-SHOES',
+          status: 'active',
+          priority: 20,
+          isForced: false,
+          isSystem: false,
+          lines: const [
+            PricingRuleLine(
+              priceListId: 1,
+              priceListName: 'مفرق',
+              calculationMethod: 'markup',
+              percentage: 35,
+              costBasis: 'last_purchase',
+            ),
+            PricingRuleLine(
+              priceListId: 3,
+              priceListName: 'تجاري',
+              calculationMethod: 'markup',
+              percentage: 18,
+              costBasis: 'average',
+            ),
+          ],
+          targets: const [
+            PricingRuleTarget(
+              targetType: 'product_type',
+              targetId: 7,
+              targetName: 'أحذية رياضية',
+            ),
+            PricingRuleTarget(
+              targetType: 'brand',
+              targetId: 4,
+              targetName: 'Nike',
+            ),
+            PricingRuleTarget(
+              targetType: 'product',
+              targetId: 245,
+              targetName: 'حذاء كرة قدم',
+            ),
+          ],
+        ),
+      ];
 
   final List<PricingRule> _rules;
   int _nextId = 4;
@@ -50,9 +110,11 @@ class InMemoryPricingRulesRepository implements PricingRulesRepository {
     final rows = _rules.where((rule) {
       if (productId == null) return true;
       return rule.targets.isEmpty ||
-          rule.targets.any((target) => target.targetType != 'product' || target.targetId == productId);
-    }).toList()
-      ..sort(comparePricingRules);
+          rule.targets.any(
+            (target) =>
+                target.targetType != 'product' || target.targetId == productId,
+          );
+    }).toList()..sort(comparePricingRules);
     return Right(List.unmodifiable(rows));
   }
 
@@ -86,7 +148,8 @@ class InMemoryPricingRulesRepository implements PricingRulesRepository {
       return Left(const ValidationFailure());
     }
     final index = _rules.indexWhere((rule) => rule.id == id);
-    if (index < 0 || _rules[index].isSystem) return Left(const ValidationFailure());
+    if (index < 0 || _rules[index].isSystem)
+      return Left(const ValidationFailure());
     _rules[index] = _rules[index].copyWith(status: status);
     return Right(_rules[index]);
   }
@@ -94,9 +157,9 @@ class InMemoryPricingRulesRepository implements PricingRulesRepository {
   @override
   Future<Either<Failure, Unit>> delete(int id) async {
     final index = _rules.indexWhere((rule) => rule.id == id);
-    if (index < 0 || _rules[index].isSystem) return Left(const ValidationFailure());
+    if (index < 0 || _rules[index].isSystem)
+      return Left(const ValidationFailure());
     _rules.removeAt(index);
     return Right(unit);
   }
 }
-

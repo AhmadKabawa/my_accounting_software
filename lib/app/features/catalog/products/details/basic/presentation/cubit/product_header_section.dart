@@ -21,7 +21,8 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
     SuggestProductModelCodeUseCase? suggestModelCode,
     FlashMessages? flashMessages,
   }) : _suggestModelCode = suggestModelCode,
-       _flashMessages = flashMessages, super(const ProductHeaderState()) {
+       _flashMessages = flashMessages,
+       super(const ProductHeaderState()) {
     final events = scope.events;
     if (events != null) {
       _eventsSubscription = events.stream.listen((event) {
@@ -150,26 +151,35 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
       return;
     }
     final requestedBrandId = state.brandId;
-    emit(state.copyWith(generatingModelCode: true, clearModelCodeFailure: true));
+    emit(
+      state.copyWith(generatingModelCode: true, clearModelCodeFailure: true),
+    );
     final result = await useCase(requestedBrandId);
     if (isClosed) return;
     result.fold(
       (failure) {
-        if (!state.generatingModelCode || state.brandId != requestedBrandId) return;
-        emit(state.copyWith(generatingModelCode: false, modelCodeFailure: failure));
+        if (!state.generatingModelCode || state.brandId != requestedBrandId)
+          return;
+        emit(
+          state.copyWith(generatingModelCode: false, modelCodeFailure: failure),
+        );
         _flashMessages?.post(failure.messageKey, MessageType.error);
       },
       (code) {
-        if (!state.generatingModelCode || state.brandId != requestedBrandId) return;
-        _changed(state.copyWith(
-          modelCode: code,
-          modelCodeGenerated: true,
-          generatingModelCode: false,
-          clearModelCodeFailure: true,
-        ));
+        if (!state.generatingModelCode || state.brandId != requestedBrandId)
+          return;
+        _changed(
+          state.copyWith(
+            modelCode: code,
+            modelCodeGenerated: true,
+            generatingModelCode: false,
+            clearModelCodeFailure: true,
+          ),
+        );
       },
     );
   }
+
   void updateDescription(String value) =>
       _changed(state.copyWith(description: value));
   void updateAuthenticityStatus(String value) =>
@@ -247,11 +257,13 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
       if (_submittedModelCodeGenerated &&
           state.modelCode == _submittedModelCode &&
           result.modelCode != null) {
-        emit(state.copyWith(
-          modelCode: result.modelCode,
-          modelCodeGenerated: false,
-          clearModelCodeFailure: true,
-        ));
+        emit(
+          state.copyWith(
+            modelCode: result.modelCode,
+            modelCodeGenerated: false,
+            clearModelCodeFailure: true,
+          ),
+        );
       }
     }
     _submittedDisplay = null;

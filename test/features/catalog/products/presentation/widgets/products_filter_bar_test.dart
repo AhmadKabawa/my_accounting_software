@@ -59,13 +59,10 @@ class _LookupRepository implements CatalogLookupRepository {
       return const Left(PermissionFailure());
     }
     final items = query.search.isEmpty
-        ? List.generate(
-            25,
-            (index) {
-              final id = ((query.page - 1) * 25) + index + 1;
-              return CatalogLookup(id: id, name: 'Brand $id');
-            },
-          )
+        ? List.generate(25, (index) {
+            final id = ((query.page - 1) * 25) + index + 1;
+            return CatalogLookup(id: id, name: 'Brand $id');
+          })
         : [CatalogLookup(id: 80, name: 'North ${query.search}')];
     return Right(
       LookupPage(
@@ -197,9 +194,9 @@ void main() {
       ),
     );
 
-    final pickers = tester.widgetList<AppEntityPicker<int>>(
-      find.byType(AppEntityPicker<int>),
-    ).toList();
+    final pickers = tester
+        .widgetList<AppEntityPicker<int>>(find.byType(AppEntityPicker<int>))
+        .toList();
     pickers[0].onChanged(const [3]);
     await tester.pumpAndSettle();
     expect(products.state.query.productTypeId, 3);

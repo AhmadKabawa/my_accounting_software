@@ -21,7 +21,8 @@ abstract final class SalesUnitsPriceFilters {
       (Decimal.tryParse(row.profitMargin!) ?? Decimal.zero) < Decimal.zero;
 
   static bool hasMissingCost(ProductVariantPricing row) =>
-      _isMissingAmount(row.averageCost) && _isMissingAmount(row.lastPurchaseCost);
+      _isMissingAmount(row.averageCost) &&
+      _isMissingAmount(row.lastPurchaseCost);
 
   static List<ProductVariantPricing> applyRows(
     Iterable<ProductVariantPricing> rows, {
@@ -34,11 +35,7 @@ abstract final class SalesUnitsPriceFilters {
     final search = query.search.trim().toLowerCase();
     final filtered = rows.where((row) {
       if (search.isNotEmpty) {
-        final values = [
-          row.sku,
-          row.colorName ?? '',
-          row.sizeName ?? '',
-        ];
+        final values = [row.sku, row.colorName ?? '', row.sizeName ?? ''];
         if (!values.any((value) => value.toLowerCase().contains(search))) {
           return false;
         }
@@ -47,8 +44,7 @@ abstract final class SalesUnitsPriceFilters {
           row.colorName != colorNamesByKey[query.colorKey]) {
         return false;
       }
-      if (query.sizeId != null &&
-          row.sizeName != sizeNamesById[query.sizeId]) {
+      if (query.sizeId != null && row.sizeName != sizeNamesById[query.sizeId]) {
         return false;
       }
       if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
@@ -71,21 +67,27 @@ abstract final class SalesUnitsPriceFilters {
             (a.colorName ?? '').toLowerCase().compareTo(
               (b.colorName ?? '').toLowerCase(),
             ),
-          SalesUnitsSortKeys.size =>
-            (a.sizeName ?? '').toLowerCase().compareTo(
-              (b.sizeName ?? '').toLowerCase(),
-            ),
-          SalesUnitsSortKeys.sku =>
-            a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
-          SalesUnitsSortKeys.status =>
-            (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
-          SalesUnitsSortKeys.price =>
-            _compareDecimal(a.effectivePrice, b.effectivePrice),
-          SalesUnitsSortKeys.margin =>
-            _compareDecimal(a.profitMargin, b.profitMargin),
-          SalesUnitsSortKeys.cost =>
-            _compareDecimal(a.averageCost ?? a.lastPurchaseCost,
-                b.averageCost ?? b.lastPurchaseCost),
+          SalesUnitsSortKeys.size => (a.sizeName ?? '').toLowerCase().compareTo(
+            (b.sizeName ?? '').toLowerCase(),
+          ),
+          SalesUnitsSortKeys.sku => a.sku.toLowerCase().compareTo(
+            b.sku.toLowerCase(),
+          ),
+          SalesUnitsSortKeys.status => (a.isActive ? 0 : 1).compareTo(
+            b.isActive ? 0 : 1,
+          ),
+          SalesUnitsSortKeys.price => _compareDecimal(
+            a.effectivePrice,
+            b.effectivePrice,
+          ),
+          SalesUnitsSortKeys.margin => _compareDecimal(
+            a.profitMargin,
+            b.profitMargin,
+          ),
+          SalesUnitsSortKeys.cost => _compareDecimal(
+            a.averageCost ?? a.lastPurchaseCost,
+            b.averageCost ?? b.lastPurchaseCost,
+          ),
           _ => 0,
         };
         if (comparison != 0) {

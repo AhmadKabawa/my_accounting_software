@@ -26,13 +26,10 @@ void main() {
     );
 
     expect(pricing.branchIndex, 3);
-    expect(
-      pricing.item.children.map((child) => child.path),
-      [
-        '/pricing/price-lists',
-        '/pricing/price-rules',
-        '/pricing/alerts',
-      ],
-    );
+    expect(pricing.item.children.map((child) => child.path), [
+      '/pricing/price-lists',
+      '/pricing/price-rules',
+      '/pricing/alerts',
+    ]);
   });
 }

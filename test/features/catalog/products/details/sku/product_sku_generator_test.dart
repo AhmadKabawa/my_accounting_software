@@ -132,18 +132,21 @@ void main() {
     );
   });
 
-  test('uses color ordinal for an unsaved color without leaking its temp id', () {
-    expect(
-      ProductSkuGenerator.generateVariant(
-        productId: 42,
-        modelCode: 'M-01',
-        colorCode: null,
-        colorIdentity: null,
-        colorOrdinal: 2,
-        sizeCode: 'XL',
-        sizeId: 12,
-      ),
-      'M01-C2-XL',
-    );
-  });
+  test(
+    'uses color ordinal for an unsaved color without leaking its temp id',
+    () {
+      expect(
+        ProductSkuGenerator.generateVariant(
+          productId: 42,
+          modelCode: 'M-01',
+          colorCode: null,
+          colorIdentity: null,
+          colorOrdinal: 2,
+          sizeCode: 'XL',
+          sizeId: 12,
+        ),
+        'M01-C2-XL',
+      );
+    },
+  );
 }

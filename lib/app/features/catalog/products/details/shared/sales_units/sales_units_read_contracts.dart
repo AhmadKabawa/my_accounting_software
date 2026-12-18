@@ -32,11 +32,17 @@ class SalesUnitsVariantRead {
   final bool isActive;
 
   bool get isPersisted => id != null;
-  String get key => SalesUnitsRowKey.fromIdentity(id: id, draftId: tempId).value;
+  String get key =>
+      SalesUnitsRowKey.fromIdentity(id: id, draftId: tempId).value;
 }
 
 class SalesUnitsColorRead {
-  const SalesUnitsColorRead({required this.key, required this.name, this.id, this.tempId});
+  const SalesUnitsColorRead({
+    required this.key,
+    required this.name,
+    this.id,
+    this.tempId,
+  });
   final String key;
   final String name;
   final int? id;
@@ -44,14 +50,22 @@ class SalesUnitsColorRead {
 }
 
 class SalesUnitsSizeRead {
-  const SalesUnitsSizeRead({required this.id, required this.name, this.sortOrder = 0});
+  const SalesUnitsSizeRead({
+    required this.id,
+    required this.name,
+    this.sortOrder = 0,
+  });
   final int id;
   final String name;
   final int sortOrder;
 }
 
 class SalesUnitsUnitRead {
-  const SalesUnitsUnitRead({required this.id, required this.name, this.symbol = ''});
+  const SalesUnitsUnitRead({
+    required this.id,
+    required this.name,
+    this.symbol = '',
+  });
   final int id;
   final String name;
   final String symbol;
@@ -138,12 +152,14 @@ class SalesUnitsSummaryRead {
   final List<SalesUnitsVariantRead> activeVariants;
   final int inactiveVariantsCount;
   final List<SalesUnitsBarcodeRead> barcodeEntries;
+
   /// Rule prices, applicable rules and alerts belong to selectedPriceListId only.
   final List<ProductRulePricing> rulePrices;
   final List<ProductApplicableRule> applicableRules;
   final List<ProductPriceAlert> priceAlerts;
   final List<SalesUnitsUnitRead> units;
   final int? selectedPriceListId;
+
   /// Currency of average/last purchase costs returned by the pricing RPC.
   final int? costCurrencyId;
   final bool variantsAvailable;

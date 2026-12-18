@@ -41,7 +41,10 @@ class ProductTypeCareInstructionCard extends StatelessWidget {
         AppText.raw(link.careInstruction.name, type: AppTextType.titleSmall),
         Directionality(
           textDirection: TextDirection.ltr,
-          child: AppText.raw(link.careInstruction.code, type: AppTextType.labelSmall),
+          child: AppText.raw(
+            link.careInstruction.code,
+            type: AppTextType.labelSmall,
+          ),
         ),
         AppText(careTypeLabel(link.careInstruction.careType)),
         if (canManage)

@@ -26,34 +26,148 @@ import 'package:accounting_software/app/features/finance/currencies/presentation
 import 'package:accounting_software/app/features/finance/currencies/presentation/widgets/currency_card.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/widgets/currency_status_badge.dart';
 
-const _labels=CrudLabels(edit:CurrenciesKeys.edit,activate:CurrenciesKeys.activate,deactivate:CurrenciesKeys.deactivate,deactivateConfirmationTitle:CurrenciesKeys.deactivateTitle,deactivateConfirmationMessage:CurrenciesKeys.deactivateMessage);
-CrudListConfig<Currency,CurrencyListQuery,CurrenciesListCubit,CurrenciesListEffect> get currenciesListConfig=>CrudListConfig(
- screenId:'finance.currencies',titleKey:CurrenciesKeys.title,manageAccess:Permissions.finance.manage,searchHintKey:CurrenciesKeys.search,addLabelKey:CurrenciesKeys.add,createCubit:()=>sl<CurrenciesListCubit>(),rowId:(c)=>c.id,itemLabel:(c)=>c.name,
- sort:CrudSortConfig<CurrencyListQuery,CurrenciesListCubit>(
-  options:CurrenciesFilterBar.sortOptions,
-  current:(q)=>[FilterBarSort(q.sortField.name,q.sortAscending)],tableKey:(q)=>q.sortField.name,tableAscending:(q)=>q.sortAscending,
-  apply:(c,s)=>_applySorts(c,s),applyTable:(c,s)=>c.setSort(_field(s.key),s.ascending),
- ),
- filterControls:(slot)=>CurrenciesFilterBar.controls(slot.context,slot.state.query,onStatusChanged:slot.cubit.setStatus,onCountryChanged:slot.cubit.setCountryId),
- activeFilters:(slot)=>CurrenciesFilterBar.activeFilters(slot.context,slot.state.query,onSearchChanged:slot.cubit.searchChanged,onStatusChanged:slot.cubit.setStatus,onCountryChanged:slot.cubit.setCountryId,countryName:_countryLabel(slot)),
- breadcrumb:(context)=>AppBreadcrumb(items:[AppBreadcrumbItem(label:FinanceKeys.title,onTap:()=>context.go('/finance/currencies')),const AppBreadcrumbItem(label:CurrenciesKeys.title)]),
- capabilities:const CrudCapabilities(duplicate:false,bulkSelection:false),viewModes:const [AppViewMode.table,AppViewMode.cards],
- flows:CrudFlowsConfig<Currency,CurrenciesListCubit>(showEditor:(context,{item,duplicate=false}) async {final id=await showCurrencyEditor(context,currency:item);return id!=null;},onSaved:(c,{required isNew})=>c.onSaved(isNew:isNew),itemLabel:(c)=>c.name,labels:_labels,activate:(c,item)=>c.activate(item),deactivate:(c,item)=>c.deactivate(item),isActive:(c)=>c.isActive),
- dataSection:(data)=>CrudDataSection<Currency,CurrencyListQuery,CurrenciesListCubit>(
-  data:data,labels:_labels,icon:AppIcons.cash,emptyTitleKey:CurrenciesKeys.empty,emptyDescriptionKey:CurrenciesKeys.emptyDescription,noResultsTitleKey:CurrenciesKeys.noResults,noResultsDescriptionKey:CurrenciesKeys.noResultsDescription,
-  columns:[
-   DataTableColumn(labelKey:CurrenciesKeys.code,sortKey:'code',priority:DataTableColumnPriority.primary,cellBuilder:(ctx,c)=>AppText.raw(c.code)),
-   DataTableColumn(labelKey:CurrenciesKeys.name,sortKey:'name',priority:DataTableColumnPriority.primary,cellBuilder:(ctx,c)=>AppText.raw(c.name)),
-   DataTableColumn(labelKey:CurrenciesKeys.symbol,cellBuilder:(ctx,c)=>c.symbol==null?const AppText(CommonKeys.noValue):AppText.raw(c.symbol!)),
-   DataTableColumn(labelKey:CurrenciesKeys.country,cellBuilder:(ctx,c)=>c.countryName==null?const AppText(CommonKeys.noValue):AppText.raw(c.countryName!)),
-   DataTableColumn(labelKey:CurrenciesKeys.decimalPlaces,cellBuilder:(ctx,c)=>AppText.raw(c.decimalPlaces.toString())),
-   DataTableColumn(labelKey:CurrenciesKeys.base,cellBuilder:(ctx,c)=>c.isBase?const AppBadge(label:CurrenciesKeys.base,tone:AppBadgeTone.info):const SizedBox.shrink()),
-  ],
-  statusColumn:CrudStatusColumnConfig<Currency>(labelKey:CurrenciesKeys.status,isActive:(c)=>c.isActive,canToggleStatus:(c)=>!c.isBase,badgeBuilder:(ctx,c)=>CurrencyStatusBadge(c)),
-  cardBuilder:(ctx,c)=>CurrencyCard(c),
- ),
+const _labels = CrudLabels(
+  edit: CurrenciesKeys.edit,
+  activate: CurrenciesKeys.activate,
+  deactivate: CurrenciesKeys.deactivate,
+  deactivateConfirmationTitle: CurrenciesKeys.deactivateTitle,
+  deactivateConfirmationMessage: CurrenciesKeys.deactivateMessage,
 );
-void _applySorts(CurrenciesListCubit c,List<FilterBarSort> sorts){if(sorts.isEmpty)return;c.setSort(_field(sorts.first.key),sorts.first.ascending);}
-CurrencySortField _field(String key)=>switch(key){'name'=>CurrencySortField.name,'createdAt'=>CurrencySortField.createdAt,_=>CurrencySortField.code};
+CrudListConfig<
+  Currency,
+  CurrencyListQuery,
+  CurrenciesListCubit,
+  CurrenciesListEffect
+>
+get currenciesListConfig => CrudListConfig(
+  screenId: 'finance.currencies',
+  titleKey: CurrenciesKeys.title,
+  manageAccess: Permissions.finance.manage,
+  searchHintKey: CurrenciesKeys.search,
+  addLabelKey: CurrenciesKeys.add,
+  createCubit: () => sl<CurrenciesListCubit>(),
+  rowId: (c) => c.id,
+  itemLabel: (c) => c.name,
+  sort: CrudSortConfig<CurrencyListQuery, CurrenciesListCubit>(
+    options: CurrenciesFilterBar.sortOptions,
+    current: (q) => [FilterBarSort(q.sortField.name, q.sortAscending)],
+    tableKey: (q) => q.sortField.name,
+    tableAscending: (q) => q.sortAscending,
+    apply: (c, s) => _applySorts(c, s),
+    applyTable: (c, s) => c.setSort(_field(s.key), s.ascending),
+  ),
+  filterControls: (slot) => CurrenciesFilterBar.controls(
+    slot.context,
+    slot.state.query,
+    onStatusChanged: slot.cubit.setStatus,
+    onCountryChanged: slot.cubit.setCountryId,
+  ),
+  activeFilters: (slot) => CurrenciesFilterBar.activeFilters(
+    slot.context,
+    slot.state.query,
+    onSearchChanged: slot.cubit.searchChanged,
+    onStatusChanged: slot.cubit.setStatus,
+    onCountryChanged: slot.cubit.setCountryId,
+    countryName: _countryLabel(slot),
+  ),
+  breadcrumb: (context) => AppBreadcrumb(
+    items: [
+      AppBreadcrumbItem(
+        label: FinanceKeys.title,
+        onTap: () => context.go('/finance/currencies'),
+      ),
+      const AppBreadcrumbItem(label: CurrenciesKeys.title),
+    ],
+  ),
+  capabilities: const CrudCapabilities(duplicate: false, bulkSelection: false),
+  viewModes: const [AppViewMode.table, AppViewMode.cards],
+  flows: CrudFlowsConfig<Currency, CurrenciesListCubit>(
+    showEditor: (context, {item, duplicate = false}) async {
+      final id = await showCurrencyEditor(context, currency: item);
+      return id != null;
+    },
+    onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
+    itemLabel: (c) => c.name,
+    labels: _labels,
+    activate: (c, item) => c.activate(item),
+    deactivate: (c, item) => c.deactivate(item),
+    isActive: (c) => c.isActive,
+  ),
+  dataSection: (data) =>
+      CrudDataSection<Currency, CurrencyListQuery, CurrenciesListCubit>(
+        data: data,
+        labels: _labels,
+        icon: AppIcons.cash,
+        emptyTitleKey: CurrenciesKeys.empty,
+        emptyDescriptionKey: CurrenciesKeys.emptyDescription,
+        noResultsTitleKey: CurrenciesKeys.noResults,
+        noResultsDescriptionKey: CurrenciesKeys.noResultsDescription,
+        columns: [
+          DataTableColumn(
+            labelKey: CurrenciesKeys.code,
+            sortKey: 'code',
+            priority: DataTableColumnPriority.primary,
+            cellBuilder: (ctx, c) => AppText.raw(c.code),
+          ),
+          DataTableColumn(
+            labelKey: CurrenciesKeys.name,
+            sortKey: 'name',
+            priority: DataTableColumnPriority.primary,
+            cellBuilder: (ctx, c) => AppText.raw(c.name),
+          ),
+          DataTableColumn(
+            labelKey: CurrenciesKeys.symbol,
+            cellBuilder: (ctx, c) => c.symbol == null
+                ? const AppText(CommonKeys.noValue)
+                : AppText.raw(c.symbol!),
+          ),
+          DataTableColumn(
+            labelKey: CurrenciesKeys.country,
+            cellBuilder: (ctx, c) => c.countryName == null
+                ? const AppText(CommonKeys.noValue)
+                : AppText.raw(c.countryName!),
+          ),
+          DataTableColumn(
+            labelKey: CurrenciesKeys.decimalPlaces,
+            cellBuilder: (ctx, c) => AppText.raw(c.decimalPlaces.toString()),
+          ),
+          DataTableColumn(
+            labelKey: CurrenciesKeys.base,
+            cellBuilder: (ctx, c) => c.isBase
+                ? const AppBadge(
+                    label: CurrenciesKeys.base,
+                    tone: AppBadgeTone.info,
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+        statusColumn: CrudStatusColumnConfig<Currency>(
+          labelKey: CurrenciesKeys.status,
+          isActive: (c) => c.isActive,
+          canToggleStatus: (c) => !c.isBase,
+          badgeBuilder: (ctx, c) => CurrencyStatusBadge(c),
+        ),
+        cardBuilder: (ctx, c) => CurrencyCard(c),
+      ),
+);
+void _applySorts(CurrenciesListCubit c, List<FilterBarSort> sorts) {
+  if (sorts.isEmpty) return;
+  c.setSort(_field(sorts.first.key), sorts.first.ascending);
+}
 
-String? _countryLabel(CrudSlotContext<Currency,CurrencyListQuery,CurrenciesListCubit> slot){final id=slot.state.query.countryId;if(id==null)return null;for(final c in slot.context.read<CountryPickerCubit>().state.options){if(c.id==id)return c.name;}return id.toString();}
+CurrencySortField _field(String key) => switch (key) {
+  'name' => CurrencySortField.name,
+  'createdAt' => CurrencySortField.createdAt,
+  _ => CurrencySortField.code,
+};
+
+String? _countryLabel(
+  CrudSlotContext<Currency, CurrencyListQuery, CurrenciesListCubit> slot,
+) {
+  final id = slot.state.query.countryId;
+  if (id == null) return null;
+  for (final c in slot.context.read<CountryPickerCubit>().state.options) {
+    if (c.id == id) return c.name;
+  }
+  return id.toString();
+}

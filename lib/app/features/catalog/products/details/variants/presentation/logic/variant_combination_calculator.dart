@@ -12,7 +12,8 @@ class VariantCombinationCandidate {
   final VariantSizeOption? size;
   final VariantDraft? existing;
 
-  bool get isReactivation => existing?.isPersisted == true && !existing!.isActive;
+  bool get isReactivation =>
+      existing?.isPersisted == true && !existing!.isActive;
   bool get isPreservedDraft => existing != null && !existing!.isPersisted;
   bool get isMissing => existing == null;
 }
@@ -82,17 +83,20 @@ abstract final class VariantCombinationCalculator {
         final colorKey = color.id != null
             ? 'id:${color.id}'
             : color.tempId != null
-                ? 'draft:${color.tempId}'
-                : 'key:${color.key}';
+            ? 'draft:${color.tempId}'
+            : 'key:${color.key}';
         final key = _pairKey(colorKey, size.id);
         final existing = existingByPair[key];
-        if (existing != null && existing.isActive && existing.isPersisted) continue;
+        if (existing != null && existing.isActive && existing.isPersisted)
+          continue;
 
-        candidates.add(VariantCombinationCandidate(
-          color: color,
-          size: size,
-          existing: existing,
-        ));
+        candidates.add(
+          VariantCombinationCandidate(
+            color: color,
+            size: size,
+            existing: existing,
+          ),
+        );
         if (existing == null) {
           missingCount++;
         } else if (existing.isPersisted) {
@@ -111,7 +115,8 @@ abstract final class VariantCombinationCalculator {
 
   static String _rowColorKey(VariantDraft row) {
     if (row.productColorId != null) return 'id:${row.productColorId}';
-    if (row.productColorTempId != null) return 'draft:${row.productColorTempId}';
+    if (row.productColorTempId != null)
+      return 'draft:${row.productColorTempId}';
     return 'none';
   }
 

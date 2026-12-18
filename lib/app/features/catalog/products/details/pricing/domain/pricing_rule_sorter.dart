@@ -10,8 +10,12 @@ int comparePricingRules(PricingRule a, PricingRule b) {
 
 int _specificity(PricingRule rule) {
   if (rule.targets.any((target) => target.targetType == 'product')) return 5;
-  if (rule.targets.any((target) => target.targetType == 'product_type')) return 4;
-  if (rule.targets.any((target) => target.targetType == 'category' || target.targetType == 'brand')) return 3;
+  if (rule.targets.any((target) => target.targetType == 'product_type'))
+    return 4;
+  if (rule.targets.any(
+    (target) => target.targetType == 'category' || target.targetType == 'brand',
+  ))
+    return 3;
   if (rule.targets.any((target) => target.targetType == 'tag')) return 2;
   return 0;
 }

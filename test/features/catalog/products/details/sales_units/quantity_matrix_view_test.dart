@@ -4,7 +4,9 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_matrix_view.dart';
 
 void main() {
-  testWidgets('renders available quantities in a read-only color-size matrix', (tester) async {
+  testWidgets('renders available quantities in a read-only color-size matrix', (
+    tester,
+  ) async {
     final rows = [
       ProductVariantPricing(
         variantId: 1,
@@ -43,8 +45,11 @@ void main() {
     expect(find.text('M'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
     expect(find.text('0'), findsOneWidget);
-    expect(tester.widgetList<EditableText>(find.byType(EditableText)).every(
-      (field) => field.readOnly,
-    ), isTrue);
+    expect(
+      tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .every((field) => field.readOnly),
+      isTrue,
+    );
   });
 }

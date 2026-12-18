@@ -19,28 +19,29 @@ class ProductStatusPresentation {
   final AppBadgeTone tone;
   final AppIconData icon;
 
-  static ProductStatusPresentation fromStatus(String status) => switch (status) {
-    'draft' => ProductStatusPresentation(
-      label: ProductDetailsShellKeys.statusDraft,
-      tone: AppBadgeTone.warning,
-      icon: AppIcons.warning,
-    ),
-    'published' => ProductStatusPresentation(
-      label: ProductDetailsShellKeys.statusPublished,
-      tone: AppBadgeTone.success,
-      icon: AppIcons.success,
-    ),
-    'archived' => ProductStatusPresentation(
-      label: ProductDetailsShellKeys.statusArchived,
-      tone: AppBadgeTone.neutral,
-      icon: AppIcons.block,
-    ),
-    _ => ProductStatusPresentation(
-      label: ProductDetailsShellKeys.statusOther,
-      tone: AppBadgeTone.neutral,
-      icon: AppIcons.info,
-    ),
-  };
+  static ProductStatusPresentation fromStatus(String status) =>
+      switch (status) {
+        'draft' => ProductStatusPresentation(
+          label: ProductDetailsShellKeys.statusDraft,
+          tone: AppBadgeTone.warning,
+          icon: AppIcons.warning,
+        ),
+        'published' => ProductStatusPresentation(
+          label: ProductDetailsShellKeys.statusPublished,
+          tone: AppBadgeTone.success,
+          icon: AppIcons.success,
+        ),
+        'archived' => ProductStatusPresentation(
+          label: ProductDetailsShellKeys.statusArchived,
+          tone: AppBadgeTone.neutral,
+          icon: AppIcons.block,
+        ),
+        _ => ProductStatusPresentation(
+          label: ProductDetailsShellKeys.statusOther,
+          tone: AppBadgeTone.neutral,
+          icon: AppIcons.info,
+        ),
+      };
 }
 
 /// Product identity under the page title: the name and status come first,

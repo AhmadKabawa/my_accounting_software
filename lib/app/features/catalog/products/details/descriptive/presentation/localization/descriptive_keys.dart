@@ -18,13 +18,28 @@ enum ProductDescriptiveKeys implements AppKey {
     ar: 'الخامات ونسبها في المنتج.',
     en: 'Materials and their percentages in the product.',
   ),
-  loadFailed(ar: 'تعذر تحميل بيانات التصنيف الوصفي.', en: 'Could not load descriptive data.'),
+  loadFailed(
+    ar: 'تعذر تحميل بيانات التصنيف الوصفي.',
+    en: 'Could not load descriptive data.',
+  ),
   materialCompositionTitle(ar: 'نسب تركيب الخامات', en: 'Material composition'),
   materialPercentageLabel(ar: 'النسبة المئوية', en: 'Percentage'),
-  materialPercentageRequired(ar: 'أدخل نسبة كل خامة.', en: 'Enter a percentage for each material.'),
-  materialPercentageInvalid(ar: 'أدخل نسبة أكبر من صفر ولا تتجاوز 100.', en: 'Enter a percentage greater than zero and no more than 100.'),
-  materialPercentageTotal(ar: 'يجب أن يساوي مجموع نسب الخامات 100%.', en: 'Material percentages must total 100%.'),
-  materialPercentageSum(ar: 'مجموع النسب الحالي: {total}%', en: 'Current percentage total: {total}%'),
+  materialPercentageRequired(
+    ar: 'أدخل نسبة كل خامة.',
+    en: 'Enter a percentage for each material.',
+  ),
+  materialPercentageInvalid(
+    ar: 'أدخل نسبة أكبر من صفر ولا تتجاوز 100.',
+    en: 'Enter a percentage greater than zero and no more than 100.',
+  ),
+  materialPercentageTotal(
+    ar: 'يجب أن يساوي مجموع نسب الخامات 100%.',
+    en: 'Material percentages must total 100%.',
+  ),
+  materialPercentageSum(
+    ar: 'مجموع النسب الحالي: {total}%',
+    en: 'Current percentage total: {total}%',
+  ),
   primaryMaterialLabel(ar: 'الخامة الأساسية', en: 'Primary material'),
   primaryFabricLabel(ar: 'نوع القماش الأساسي', en: 'Primary fabric type'),
   fabricsTitle(ar: 'أنواع الأقمشة', en: 'Fabric types'),

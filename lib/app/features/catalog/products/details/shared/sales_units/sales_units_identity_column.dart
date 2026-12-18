@@ -9,13 +9,11 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 SalesUnitsColumn<SalesUnitsTableRow<T>> salesUnitsIdentityColumn<T>({
   AppKey titleKey = SalesUnitsKeys.identityColumn,
-}) =>
-    SalesUnitsColumn<SalesUnitsTableRow<T>>(
-      id: 'identity',
-      titleKey: titleKey,
-      width: SalesUnitsColumnWidths.identity,
-      priority: DataTableColumnPriority.primary,
-      controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
-      displayCellBuilder: (context, row) =>
-          SalesUnitsIdentityCell<T>(row: row),
-    );
+}) => SalesUnitsColumn<SalesUnitsTableRow<T>>(
+  id: 'identity',
+  titleKey: titleKey,
+  width: SalesUnitsColumnWidths.identity,
+  priority: DataTableColumnPriority.primary,
+  controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
+  displayCellBuilder: (context, row) => SalesUnitsIdentityCell<T>(row: row),
+);

@@ -25,6 +25,7 @@ class _FakeSection extends ChangeNotifier implements ProductSection {
     _dirty = value;
     notifyListeners();
   }
+
   final Map<String, Object?> additionalPayload;
   int savedCount = 0;
   ProductDefinitionSaveResult? savedResult;
@@ -80,19 +81,22 @@ void main() {
       });
     });
 
-    test('notifies coordinator when a registered Listenable section changes', () {
-      final registry = ProductDraftRegistry();
-      var notifications = 0;
-      registry.onChanged = () => notifications++;
-      final section = _FakeSection(ProductSectionKey.header);
-      registry.register(section);
+    test(
+      'notifies coordinator when a registered Listenable section changes',
+      () {
+        final registry = ProductDraftRegistry();
+        var notifications = 0;
+        registry.onChanged = () => notifications++;
+        final section = _FakeSection(ProductSectionKey.header);
+        registry.register(section);
 
-      section.dirty = false;
+        section.dirty = false;
 
-      expect(notifications, 1);
-      expect(registry.dirtyCount, 0);
-      registry.dispose();
-    });
+        expect(notifications, 1);
+        expect(registry.dirtyCount, 0);
+        registry.dispose();
+      },
+    );
 
     test('flattens additional B-57 keys owned by one section', () {
       final registry = ProductDraftRegistry();
@@ -242,44 +246,39 @@ void main() {
     scope.dispose();
     expect(() => controller.addListener(() {}), throwsFlutterError);
     expect(
-      () => controller.syncFromTab(
-        SalesUnitsTab.price,
-        canViewCosts: false,
-      ),
+      () => controller.syncFromTab(SalesUnitsTab.price, canViewCosts: false),
       returnsNormally,
     );
     registry.dispose();
   });
 
   group('preview slice contracts', () {
-    test('VariantsPreviewSlice freezes each variant row and its collection', () {
-      final source = <String, Object?>{
-        'product_color_id': 12,
-        'product_color_temp_id': null,
-        'size_id': 4,
-        'variant_name': 'Navy / M',
-        'sku': 'TS01-NV-M',
-        'is_sku_manual': true,
-      };
-      final slice = VariantsPreviewSlice([source]);
-      source['sku'] = 'MUTATED';
+    test(
+      'VariantsPreviewSlice freezes each variant row and its collection',
+      () {
+        final source = <String, Object?>{
+          'product_color_id': 12,
+          'product_color_temp_id': null,
+          'size_id': 4,
+          'variant_name': 'Navy / M',
+          'sku': 'TS01-NV-M',
+          'is_sku_manual': true,
+        };
+        final slice = VariantsPreviewSlice([source]);
+        source['sku'] = 'MUTATED';
 
-      expect(slice.values.single['sku'], 'TS01-NV-M');
-      expect(
-        () => slice.values.single['sku'] = 'CHANGED',
-        throwsUnsupportedError,
-      );
-      expect(() => slice.values.add({}), throwsUnsupportedError);
-    });
+        expect(slice.values.single['sku'], 'TS01-NV-M');
+        expect(
+          () => slice.values.single['sku'] = 'CHANGED',
+          throwsUnsupportedError,
+        );
+        expect(() => slice.values.add({}), throwsUnsupportedError);
+      },
+    );
 
     test('StepStatusSlice source is optional and retained when supplied', () {
       const legacy = StepStatusSlice(3, true, 0);
-      const attributed = StepStatusSlice(
-        7,
-        false,
-        2,
-        source: 'p10',
-      );
+      const attributed = StepStatusSlice(7, false, 2, source: 'p10');
 
       expect(legacy.source, isNull);
       expect(attributed.source, 'p10');
@@ -436,52 +435,60 @@ void main() {
   });
 
   group('ProductBlockRegistry', () {
+    test(
+      'matches only the requested subtab while preserving the legacy default',
+      () {
+        final registry = ProductBlockRegistry();
+        final key = ErrorKeys.unknown;
+        ProductBlockSpec block(String id, {String? subTab}) => ProductBlockSpec(
+          id: id,
+          tab: ProductDetailsTab.variants,
+          section: null,
+          subTab: subTab,
+          order: 10,
+          builder: (_, _) => const SizedBox.shrink(),
+          titleKey: key,
+          descriptionKey: key,
+          anchorId: id,
+          stage: ProductStage.salesUnits,
+        );
 
-    test('matches only the requested subtab while preserving the legacy default', () {
-      final registry = ProductBlockRegistry();
-      final key = ErrorKeys.unknown;
-      ProductBlockSpec block(String id, {String? subTab}) => ProductBlockSpec(
-        id: id,
-        tab: ProductDetailsTab.variants,
-        section: null,
-        subTab: subTab,
-        order: 10,
-        builder: (_, _) => const SizedBox.shrink(),
-        titleKey: key,
-        descriptionKey: key,
-        anchorId: id,
-        stage: ProductStage.salesUnits,
-      );
+        registry.register(block('variants'));
+        registry.register(block('summary', subTab: 'summary'));
+        registry.register(block('quantity', subTab: 'quantity'));
 
-      registry.register(block('variants'));
-      registry.register(block('summary', subTab: 'summary'));
-      registry.register(block('quantity', subTab: 'quantity'));
-
-      expect(
-        registry.forLocation(
-          const ProductDetailsLocation(tab: ProductDetailsTab.variants),
-        ).map((item) => item.id),
-        ['variants'],
-      );
-      expect(
-        registry.forLocation(
-          const ProductDetailsLocation(
-            tab: ProductDetailsTab.variants,
-            subTab: 'summary',
-          ),
-        ).map((item) => item.id),
-        ['summary'],
-      );
-      expect(
-        registry.forLocation(
-          const ProductDetailsLocation(
-            tab: ProductDetailsTab.variants,
-            subTab: 'quantity',
-          ),
-        ).map((item) => item.id),
-        ['quantity'],
-      );
-    });
+        expect(
+          registry
+              .forLocation(
+                const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+              )
+              .map((item) => item.id),
+          ['variants'],
+        );
+        expect(
+          registry
+              .forLocation(
+                const ProductDetailsLocation(
+                  tab: ProductDetailsTab.variants,
+                  subTab: 'summary',
+                ),
+              )
+              .map((item) => item.id),
+          ['summary'],
+        );
+        expect(
+          registry
+              .forLocation(
+                const ProductDetailsLocation(
+                  tab: ProductDetailsTab.variants,
+                  subTab: 'quantity',
+                ),
+              )
+              .map((item) => item.id),
+          ['quantity'],
+        );
+      },
+    );
 
     test('orders blocks by their explicit order and rejects duplicate ids', () {
       final registry = ProductBlockRegistry();

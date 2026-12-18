@@ -142,9 +142,15 @@ class VariantRowCardContent extends StatelessWidget {
             SizedBox(height: context.ui.spacing.sm),
             ProductColorRenameField(
               controller: colorNameController,
-              enabled: !readOnly && cubit.state.colors.any((color) =>
-                  (row.productColorId != null && color.id == row.productColorId) ||
-                  (row.productColorTempId != null && color.tempId == row.productColorTempId)),
+              enabled:
+                  !readOnly &&
+                  cubit.state.colors.any(
+                    (color) =>
+                        (row.productColorId != null &&
+                            color.id == row.productColorId) ||
+                        (row.productColorTempId != null &&
+                            color.tempId == row.productColorTempId),
+                  ),
               savedColor: row.productColorId != null,
               errorKey: colorRenameError,
               onSubmitted: onRenameColor,
@@ -163,7 +169,10 @@ class VariantRowCardContent extends StatelessWidget {
           ),
           SizedBox(height: context.ui.spacing.xs),
           if (state.units.isEmpty)
-            const AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
+            const AppText(
+              ProductVariantsKeys.noUnits,
+              type: AppTextType.bodySmall,
+            )
           else
             LookupSinglePickerField(
               spec: LookupFieldSpecs.unit,
@@ -218,8 +227,8 @@ class VariantRowCardContent extends StatelessWidget {
               tone: row.isPersisted
                   ? AppBadgeTone.success
                   : row.isSkuManual
-                      ? AppBadgeTone.info
-                      : AppBadgeTone.neutral,
+                  ? AppBadgeTone.info
+                  : AppBadgeTone.neutral,
               size: AppBadgeSize.small,
             ),
           ),

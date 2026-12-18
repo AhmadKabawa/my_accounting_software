@@ -15,7 +15,5 @@ class ProductDescriptiveRepositoryImpl
 
   @override
   Future<Either<Failure, ProductDescriptiveData>> load(int productId) =>
-      execute(
-        () async => (await _remote.load(productId)).toEither(),
-      );
+      execute(() async => (await _remote.load(productId)).toEither());
 }

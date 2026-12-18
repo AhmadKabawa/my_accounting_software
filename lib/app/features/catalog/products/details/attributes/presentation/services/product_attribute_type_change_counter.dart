@@ -16,9 +16,10 @@ class ProductAttributeTypeChangeCounterImpl
     final source = scope.registry.section(ProductSectionKey.attributes);
     final ProductAttributeTypeImpactSource? impactSource =
         source is ProductAttributeTypeImpactSource
-            ? source as ProductAttributeTypeImpactSource
-            : null;
-    final isCurrent = impactSource != null &&
+        ? source as ProductAttributeTypeImpactSource
+        : null;
+    final isCurrent =
+        impactSource != null &&
         impactSource.isReadyForTypeChange &&
         impactSource.productTypeIdForImpact == currentTypeId;
     final result = await _repository.countValuesRemovedByTypeChange(

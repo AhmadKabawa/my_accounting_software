@@ -73,11 +73,7 @@ void main() {
 
   test('empty size group returns an empty lookup state', () async {
     final api = FakeCatalogApiClient()..rows = [];
-    final cubit = _createCubit(
-      api,
-      CatalogLookupKind.sizes,
-      parentId: 7,
-    );
+    final cubit = _createCubit(api, CatalogLookupKind.sizes, parentId: 7);
 
     await cubit.load();
 
@@ -89,14 +85,22 @@ void main() {
   test('sizes lookup is scoped to the selected size group', () async {
     final api = FakeCatalogApiClient()
       ..rows = [
-        {'id': 1, 'name': 'Small', 'code': 'S', 'size_group_id': 7, 'sort_order': 1},
-        {'id': 2, 'name': 'Large', 'code': 'L', 'size_group_id': 8, 'sort_order': 2},
+        {
+          'id': 1,
+          'name': 'Small',
+          'code': 'S',
+          'size_group_id': 7,
+          'sort_order': 1,
+        },
+        {
+          'id': 2,
+          'name': 'Large',
+          'code': 'L',
+          'size_group_id': 8,
+          'sort_order': 2,
+        },
       ];
-    final cubit = _createCubit(
-      api,
-      CatalogLookupKind.sizes,
-      parentId: 7,
-    );
+    final cubit = _createCubit(api, CatalogLookupKind.sizes, parentId: 7);
 
     await cubit.load();
     expect(cubit.state.items.map((item) => item.id), [1]);

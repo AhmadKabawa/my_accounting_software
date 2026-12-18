@@ -39,7 +39,8 @@ class BarcodeDraftActions {
   void onFactoryBarcodeChanged(int variantId, String value) {
     final normalized = BarcodeFormat.normalize(value);
     final type = barcodeTypeFor(variantId);
-    final error = normalized.isNotEmpty &&
+    final error =
+        normalized.isNotEmpty &&
             !BarcodeFormat.hasValidCheckDigit(normalized, barcodeType: type)
         ? ProductBarcodesKeys.invalidCheckDigit
         : null;
@@ -67,8 +68,8 @@ class BarcodeDraftActions {
       added
           ? null
           : section.lastLookupFailed
-              ? ProductBarcodesKeys.barcodeLookupFailed
-              : ProductBarcodesKeys.duplicateBarcode,
+          ? ProductBarcodesKeys.barcodeLookupFailed
+          : ProductBarcodesKeys.duplicateBarcode,
     );
     if (added) controllerFor(variantId).clear();
     return added;

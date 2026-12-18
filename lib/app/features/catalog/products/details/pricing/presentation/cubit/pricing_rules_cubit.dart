@@ -20,8 +20,12 @@ class PricingRulesState extends Equatable {
   final Failure? failure;
 
   PricingRulesState copyWith({
-    bool? loading, bool? saving, List<PricingRule>? rules,
-    Failure? failure, bool clearFailure = false, bool? applicableOnly,
+    bool? loading,
+    bool? saving,
+    List<PricingRule>? rules,
+    Failure? failure,
+    bool clearFailure = false,
+    bool? applicableOnly,
   }) => PricingRulesState(
     loading: loading ?? this.loading,
     saving: saving ?? this.saving,
@@ -34,7 +38,8 @@ class PricingRulesState extends Equatable {
   List<Object?> get props => [loading, saving, rules, failure, applicableOnly];
 }
 
-class PricingRulesCubit extends BaseCubit<PricingRulesState, PricingRulesEffect> {
+class PricingRulesCubit
+    extends BaseCubit<PricingRulesState, PricingRulesEffect> {
   PricingRulesCubit(this._repository) : super(const PricingRulesState());
   final PricingRulesRepository _repository;
   int _generation = 0;
@@ -57,22 +62,27 @@ class PricingRulesCubit extends BaseCubit<PricingRulesState, PricingRulesEffect>
 
   Future<void> refresh() => load(productId: _productId);
 
-  void setApplicableOnly(bool value) => emit(state.copyWith(applicableOnly: value));
+  void setApplicableOnly(bool value) =>
+      emit(state.copyWith(applicableOnly: value));
 
   Future<bool> save(PricingRuleDraft draft) async {
     if (state.saving) return false;
     emit(state.copyWith(saving: true, clearFailure: true));
     final result = await _repository.save(draft);
     if (isClosed) return false;
-    final saved = result.fold((failure) {
-      emit(state.copyWith(saving: false, failure: failure));
-      return false;
-    }, (rule) {
-      final rows = [...state.rules.where((item) => item.id != rule.id), rule]..sort(comparePricingRules);
-      emit(state.copyWith(saving: false, rules: rows));
-      emitEffect(PricingRulesEffect.saved);
-      return true;
-    });
+    final saved = result.fold(
+      (failure) {
+        emit(state.copyWith(saving: false, failure: failure));
+        return false;
+      },
+      (rule) {
+        final rows = [...state.rules.where((item) => item.id != rule.id), rule]
+          ..sort(comparePricingRules);
+        emit(state.copyWith(saving: false, rules: rows));
+        emitEffect(PricingRulesEffect.saved);
+        return true;
+      },
+    );
     return saved;
   }
 
@@ -81,15 +91,21 @@ class PricingRulesCubit extends BaseCubit<PricingRulesState, PricingRulesEffect>
     emit(state.copyWith(saving: true, clearFailure: true));
     final result = await _repository.setStatus(rule.id, status);
     if (isClosed) return false;
-    return result.fold((failure) {
-      emit(state.copyWith(saving: false, failure: failure));
-      return false;
-    }, (updated) {
-      final rows = [...state.rules.where((item) => item.id != updated.id), updated]..sort(comparePricingRules);
-      emit(state.copyWith(saving: false, rules: rows));
-      emitEffect(PricingRulesEffect.statusChanged);
-      return true;
-    });
+    return result.fold(
+      (failure) {
+        emit(state.copyWith(saving: false, failure: failure));
+        return false;
+      },
+      (updated) {
+        final rows = [
+          ...state.rules.where((item) => item.id != updated.id),
+          updated,
+        ]..sort(comparePricingRules);
+        emit(state.copyWith(saving: false, rules: rows));
+        emitEffect(PricingRulesEffect.statusChanged);
+        return true;
+      },
+    );
   }
 
   Future<bool> delete(PricingRule rule) async {
@@ -97,13 +113,21 @@ class PricingRulesCubit extends BaseCubit<PricingRulesState, PricingRulesEffect>
     emit(state.copyWith(saving: true, clearFailure: true));
     final result = await _repository.delete(rule.id);
     if (isClosed) return false;
-    return result.fold((failure) {
-      emit(state.copyWith(saving: false, failure: failure));
-      return false;
-    }, (_) {
-      emit(state.copyWith(saving: false, rules: state.rules.where((item) => item.id != rule.id).toList()));
-      emitEffect(PricingRulesEffect.deleted);
-      return true;
-    });
+    return result.fold(
+      (failure) {
+        emit(state.copyWith(saving: false, failure: failure));
+        return false;
+      },
+      (_) {
+        emit(
+          state.copyWith(
+            saving: false,
+            rules: state.rules.where((item) => item.id != rule.id).toList(),
+          ),
+        );
+        emitEffect(PricingRulesEffect.deleted);
+        return true;
+      },
+    );
   }
 }

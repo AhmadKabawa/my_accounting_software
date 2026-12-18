@@ -6,18 +6,33 @@ enum PricingKeys implements AppKey {
   ruleForced(ar: 'قسرية', en: 'Forced'),
   ruleSystem(ar: 'ثابتة', en: 'System'),
   ruleExperimental(ar: 'تجريبي', en: 'Experimental'),
-  ruleTargetsOr(ar: 'تُطبَّق القاعدة على المنتج إذا طابق أي هدف، وأخصّ تطابق يُقدَّم', en: 'The rule applies if the product matches any target; the most specific match takes precedence.'),
-  ruleForcedHint(ar: 'تُطبَّق قبل أي قاعدة أخرى مهما كانت خصوصيتها', en: 'Applied before any other rule, regardless of specificity.'),
-  rulePriorityHint(ar: 'الأولوية: الرقم الأصغر أقوى.', en: 'Priority: the smaller number is stronger.'),
+  ruleTargetsOr(
+    ar: 'تُطبَّق القاعدة على المنتج إذا طابق أي هدف، وأخصّ تطابق يُقدَّم',
+    en: 'The rule applies if the product matches any target; the most specific match takes precedence.',
+  ),
+  ruleForcedHint(
+    ar: 'تُطبَّق قبل أي قاعدة أخرى مهما كانت خصوصيتها',
+    en: 'Applied before any other rule, regardless of specificity.',
+  ),
+  rulePriorityHint(
+    ar: 'الأولوية: الرقم الأصغر أقوى.',
+    en: 'Priority: the smaller number is stronger.',
+  ),
   ruleDateFrom(ar: 'صالحة من', en: 'Valid from'),
   ruleDateTo(ar: 'صالحة إلى', en: 'Valid to'),
-  ruleDateToHint(ar: 'تنتهي في نهاية هذا اليوم', en: 'Expires at the end of this day.'),
+  ruleDateToHint(
+    ar: 'تنتهي في نهاية هذا اليوم',
+    en: 'Expires at the end of this day.',
+  ),
   ruleAdvanced(ar: 'خيارات متقدمة', en: 'Advanced options'),
   ruleNotes(ar: 'ملاحظات', en: 'Notes'),
   rulePriceLists(ar: 'قوائم الأسعار', en: 'Price lists'),
   ruleSelectAllLists(ar: 'تحديد كل القوائم', en: 'Select all price lists'),
   ruleDisplayCurrency(ar: 'العملة الأساسية', en: 'Base currency'),
-  ruleDisplayCurrencyHint(ar: 'تُحفظ قوائم الأسعار بالعملة الأساسية، وتُحسب قواعد التسعير بها.', en: 'Price lists are stored in the base currency, and pricing rules are calculated in it.'),
+  ruleDisplayCurrencyHint(
+    ar: 'تُحفظ قوائم الأسعار بالعملة الأساسية، وتُحسب قواعد التسعير بها.',
+    en: 'Price lists are stored in the base currency, and pricing rules are calculated in it.',
+  ),
   ruleIncluded(ar: 'مشمولة', en: 'Included'),
   ruleTargets(ar: 'الأهداف', en: 'Targets'),
   ruleProducts(ar: 'المنتجات', en: 'Products'),
@@ -27,22 +42,64 @@ enum PricingKeys implements AppKey {
   ruleProductTypes(ar: 'أنواع المنتجات', en: 'Product types'),
   ruleRounding(ar: 'التقريب (اختياري)', en: 'Rounding (optional)'),
   ruleInactiveTarget(ar: 'هدف غير فعّال', en: 'Inactive target'),
-  ruleValidationActive(ar: 'القاعدة الفعّالة تحتاج هدفاً واحداً على الأقل وسطر سعر فعّالاً مكتملاً', en: 'An active rule requires at least one target and one complete active price line.'),
-  ruleDateValidation(ar: 'تاريخ النهاية يجب أن يأتي بعد تاريخ البداية', en: 'The end date must be after the start date.'),
-  ruleLineValidation(ar: 'أدخل نسبة صحيحة لكل قائمة مشمولة', en: 'Enter a valid percentage for every included price list.'),
-  ruleGeneralEmpty(ar: 'القاعدة العامة بلا نسب بعد، المنتجات غير المغطاة تُسعَّر غير مسعّر', en: 'The general rule has no percentages yet; uncovered products are priced as “Unpriced”.'),
-  ruleDeleteBlocked(ar: 'لا يمكن حذف القاعدة الثابتة', en: 'System rules cannot be deleted.'),
-  ruleSystemReadOnly(ar: 'قواعد النظام للقراءة فقط ولا يمكن تعديلها.', en: 'System rules are read-only and cannot be edited.'),
-  ruleLastTargetBlocked(ar: 'لا يمكن إزالة الهدف الأخير من القاعدة.', en: 'The last target cannot be removed from a rule.'),
-  rulePermissionDenied(ar: 'لا تملك صلاحية إدارة قواعد التسعير', en: 'You do not have permission to manage pricing rules'),
-  ruleServerError(ar: 'تعذر تنفيذ عملية قاعدة التسعير', en: 'The pricing rule operation could not be completed'),
-  ruleAssignedProduct(ar: 'سيتم إسناد هذه القاعدة إلى المنتج رقم {id} فقط.', en: 'This rule will be assigned to product #{id} only.'),
-  ruleProductListUnavailable(ar: 'قائمة الأسعار المحددة غير متاحة أو غير فعالة؛ حدّث قائمة الأسعار ثم أعد المحاولة.', en: 'The selected price list is unavailable or inactive. Refresh the price lists and try again.'),
-  ruleSaveMissingId(ar: 'حُفظت القاعدة دون إرجاع معرّف صالح؛ أعد تحميل قائمة القواعد للتحقق قبل المتابعة.', en: 'The rule was saved without a valid ID. Reload the rules list to verify it before continuing.'),
+  ruleValidationActive(
+    ar: 'القاعدة الفعّالة تحتاج هدفاً واحداً على الأقل وسطر سعر فعّالاً مكتملاً',
+    en: 'An active rule requires at least one target and one complete active price line.',
+  ),
+  ruleDateValidation(
+    ar: 'تاريخ النهاية يجب أن يأتي بعد تاريخ البداية',
+    en: 'The end date must be after the start date.',
+  ),
+  ruleLineValidation(
+    ar: 'أدخل نسبة صحيحة لكل قائمة مشمولة',
+    en: 'Enter a valid percentage for every included price list.',
+  ),
+  ruleGeneralEmpty(
+    ar: 'القاعدة العامة بلا نسب بعد، المنتجات غير المغطاة تُسعَّر غير مسعّر',
+    en: 'The general rule has no percentages yet; uncovered products are priced as “Unpriced”.',
+  ),
+  ruleDeleteBlocked(
+    ar: 'لا يمكن حذف القاعدة الثابتة',
+    en: 'System rules cannot be deleted.',
+  ),
+  ruleSystemReadOnly(
+    ar: 'قواعد النظام للقراءة فقط ولا يمكن تعديلها.',
+    en: 'System rules are read-only and cannot be edited.',
+  ),
+  ruleLastTargetBlocked(
+    ar: 'لا يمكن إزالة الهدف الأخير من القاعدة.',
+    en: 'The last target cannot be removed from a rule.',
+  ),
+  rulePermissionDenied(
+    ar: 'لا تملك صلاحية إدارة قواعد التسعير',
+    en: 'You do not have permission to manage pricing rules',
+  ),
+  ruleServerError(
+    ar: 'تعذر تنفيذ عملية قاعدة التسعير',
+    en: 'The pricing rule operation could not be completed',
+  ),
+  ruleAssignedProduct(
+    ar: 'سيتم إسناد هذه القاعدة إلى المنتج رقم {id} فقط.',
+    en: 'This rule will be assigned to product #{id} only.',
+  ),
+  ruleProductListUnavailable(
+    ar: 'قائمة الأسعار المحددة غير متاحة أو غير فعالة؛ حدّث قائمة الأسعار ثم أعد المحاولة.',
+    en: 'The selected price list is unavailable or inactive. Refresh the price lists and try again.',
+  ),
+  ruleSaveMissingId(
+    ar: 'حُفظت القاعدة دون إرجاع معرّف صالح؛ أعد تحميل قائمة القواعد للتحقق قبل المتابعة.',
+    en: 'The rule was saved without a valid ID. Reload the rules list to verify it before continuing.',
+  ),
   rulesExperimental(ar: 'تجريبي', en: 'Experimental'),
   duplicate(ar: 'هذا الرمز مستخدم بالفعل', en: 'This code is already in use'),
-  reference(ar: 'تعذر حفظ الارتباط؛ تحقق من القيمة المختارة', en: 'The selected reference could not be saved'),
-  readOnly(ar: 'العرض فقط؛ لا تملك صلاحية إدارة التسعير', en: 'Read only; you do not have pricing management permission'),
+  reference(
+    ar: 'تعذر حفظ الارتباط؛ تحقق من القيمة المختارة',
+    en: 'The selected reference could not be saved',
+  ),
+  readOnly(
+    ar: 'العرض فقط؛ لا تملك صلاحية إدارة التسعير',
+    en: 'Read only; you do not have pricing management permission',
+  ),
   titleLists(ar: 'قوائم الأسعار', en: 'Price lists'),
   titleRules(ar: 'قواعد التسعير', en: 'Pricing rules'),
   addRule(ar: 'قاعدة جديدة', en: 'New rule'),
@@ -55,9 +112,15 @@ enum PricingKeys implements AppKey {
   activate(ar: 'تفعيل', en: 'Activate'),
   deactivate(ar: 'إيقاف', en: 'Deactivate'),
   deactivateTitle(ar: 'إيقاف القائمة؟', en: 'Deactivate price list?'),
-  deactivateMessage(ar: 'لن تكون القائمة متاحة للاستخدام', en: 'This list will no longer be available'),
+  deactivateMessage(
+    ar: 'لن تكون القائمة متاحة للاستخدام',
+    en: 'This list will no longer be available',
+  ),
   deleteTitle(ar: 'حذف قاعدة التسعير؟', en: 'Delete pricing rule?'),
-  deleteMessage(ar: 'لا يمكن التراجع عن هذا الإجراء', en: 'This action cannot be undone'),
+  deleteMessage(
+    ar: 'لا يمكن التراجع عن هذا الإجراء',
+    en: 'This action cannot be undone',
+  ),
   all(ar: 'الكل', en: 'All'),
   allStatuses(ar: 'كل الحالات', en: 'All statuses'),
   allTypes(ar: 'كل الأنواع', en: 'All types'),
@@ -72,26 +135,56 @@ enum PricingKeys implements AppKey {
   sortPriority(ar: 'الأولوية', en: 'Priority'),
   sortPercentage(ar: 'النسبة', en: 'Percentage'),
   listEmpty(ar: 'لا توجد قوائم أسعار', en: 'No price lists'),
-  listEmptyDescription(ar: 'أنشئ قائمة الأسعار الأولى للبدء', en: 'Create the first price list to get started'),
+  listEmptyDescription(
+    ar: 'أنشئ قائمة الأسعار الأولى للبدء',
+    en: 'Create the first price list to get started',
+  ),
   noResults(ar: 'لا توجد نتائج', en: 'No results'),
-  noResultsDescription(ar: 'غيّر البحث أو الفلاتر', en: 'Change the search or filters'),
+  noResultsDescription(
+    ar: 'غيّر البحث أو الفلاتر',
+    en: 'Change the search or filters',
+  ),
   rulesEmpty(ar: 'لا توجد قواعد تسعير', en: 'No pricing rules'),
-  rulesEmptyDescription(ar: 'أضف قاعدة لتحديد طريقة اشتقاق سعر البيع', en: 'Add a rule to define how selling prices are derived'),
+  rulesEmptyDescription(
+    ar: 'أضف قاعدة لتحديد طريقة اشتقاق سعر البيع',
+    en: 'Add a rule to define how selling prices are derived',
+  ),
   priceLists(ar: 'قوائم الأسعار', en: 'Price lists'),
   priceRules(ar: 'قواعد التسعير', en: 'Price rules'),
   titleAlerts(ar: 'تنبيهات الأسعار', en: 'Pricing alerts'),
-  alertsEmpty(ar: 'لا توجد تنبيهات في قائمة الأسعار المحددة.', en: 'No alerts for the selected price list.'),
-  alertsLoadFailed(ar: 'تعذر تحميل تنبيهات الأسعار.', en: 'Could not load pricing alerts.'),
-  alertsLoading(ar: 'جارٍ تحميل تنبيهات الأسعار…', en: 'Loading pricing alerts…'),
+  alertsEmpty(
+    ar: 'لا توجد تنبيهات في قائمة الأسعار المحددة.',
+    en: 'No alerts for the selected price list.',
+  ),
+  alertsLoadFailed(
+    ar: 'تعذر تحميل تنبيهات الأسعار.',
+    en: 'Could not load pricing alerts.',
+  ),
+  alertsLoading(
+    ar: 'جارٍ تحميل تنبيهات الأسعار…',
+    en: 'Loading pricing alerts…',
+  ),
   alertProductName(ar: 'المنتج', en: 'Product'),
   alertStatus(ar: 'الحالة', en: 'Status'),
   alertType(ar: 'نوع التنبيه', en: 'Alert type'),
   alertBelowCost(ar: 'السعر أقل من التكلفة', en: 'Below cost'),
   alertBelowMargin(ar: 'الهامش أقل من الحد الأدنى', en: 'Below minimum margin'),
-  alertRuleDifference(ar: 'السعر اليدوي يختلف عن القاعدة', en: 'Manual price differs from rule'),
-  alertDiffersFromRule(ar: 'السعر الثابت يختلف عن سعر القاعدة', en: 'Fixed price differs from rule'),
-  alertFixedNonBase(ar: 'سعر ثابت بعملة غير العملة الأساسية', en: 'Fixed price in a non-base currency'),
-  alertCheckSkipped(ar: 'تعذر فحص التنبيه بسبب نقص التكلفة أو سعر الصرف', en: 'Check skipped because cost or exchange rate is unavailable'),
+  alertRuleDifference(
+    ar: 'السعر اليدوي يختلف عن القاعدة',
+    en: 'Manual price differs from rule',
+  ),
+  alertDiffersFromRule(
+    ar: 'السعر الثابت يختلف عن سعر القاعدة',
+    en: 'Fixed price differs from rule',
+  ),
+  alertFixedNonBase(
+    ar: 'سعر ثابت بعملة غير العملة الأساسية',
+    en: 'Fixed price in a non-base currency',
+  ),
+  alertCheckSkipped(
+    ar: 'تعذر فحص التنبيه بسبب نقص التكلفة أو سعر الصرف',
+    en: 'Check skipped because cost or exchange rate is unavailable',
+  ),
   alertFixedPrice(ar: 'السعر الثابت', en: 'Fixed price'),
   alertRulePrice(ar: 'سعر القاعدة', en: 'Rule price'),
   alertDifference(ar: 'الفرق', en: 'Difference'),
@@ -103,20 +196,35 @@ enum PricingKeys implements AppKey {
   alertStatusNoCost(ar: 'لا توجد تكلفة', en: 'No cost'),
   alertStatusNoRate(ar: 'لا يوجد سعر صرف', en: 'No rate'),
   alertStatusUnknown(ar: 'حالة غير معروفة', en: 'Unknown status'),
-  alertNamesUnavailable(ar: 'تعذر تحميل بعض أسماء المنتجات.', en: 'Some product names could not be loaded.'),
+  alertNamesUnavailable(
+    ar: 'تعذر تحميل بعض أسماء المنتجات.',
+    en: 'Some product names could not be loaded.',
+  ),
   alertLoadMore(ar: 'تحميل المزيد', en: 'Load more'),
   entityName(ar: 'الاسم', en: 'Name'),
   notAvailable(ar: 'غير متاح', en: 'Not available'),
-  scopePriorityWarning(ar: 'القواعد القسرية تسبق غيرها حسب الأولوية ثم المعرّف. أما القواعد العادية فيتقدم النطاق الأكثر تخصيصاً (منتج، تصنيف، وسم، ماركة، نوع منتج)، ثم الأولوية الأصغر، ثم المعرّف. ربط القاعدة بقائمة لا يمنحها أفضلية.', en: 'Forced rules rank first by priority then ID. Ordinary rules rank by scope specificity (product, category, tag, brand, product type), then smaller priority, then ID. A linked price list adds no precedence.'),
-  missingCostBehavior(ar: 'إذا اختيرت هذه القاعدة ولم تتوفر تكلفتها، فلن ينتقل النظام إلى قاعدة أخرى ولن يعرض سعراً.', en: 'If this rule is selected but its cost is unavailable, the resolver will not try another rule or return a price.'),
-  roundingMethodGap(ar: 'ملاحظة: إعداد rounding_method غير مطبّق حالياً؛ المعاينة تعتمد مقدار التقريب أو عدد المنازل العشرية فقط.', en: 'Gap: rounding_method is not applied yet; the preview uses only rounding_increment or decimal_places.'),
+  scopePriorityWarning(
+    ar: 'القواعد القسرية تسبق غيرها حسب الأولوية ثم المعرّف. أما القواعد العادية فيتقدم النطاق الأكثر تخصيصاً (منتج، تصنيف، وسم، ماركة، نوع منتج)، ثم الأولوية الأصغر، ثم المعرّف. ربط القاعدة بقائمة لا يمنحها أفضلية.',
+    en: 'Forced rules rank first by priority then ID. Ordinary rules rank by scope specificity (product, category, tag, brand, product type), then smaller priority, then ID. A linked price list adds no precedence.',
+  ),
+  missingCostBehavior(
+    ar: 'إذا اختيرت هذه القاعدة ولم تتوفر تكلفتها، فلن ينتقل النظام إلى قاعدة أخرى ولن يعرض سعراً.',
+    en: 'If this rule is selected but its cost is unavailable, the resolver will not try another rule or return a price.',
+  ),
+  roundingMethodGap(
+    ar: 'ملاحظة: إعداد rounding_method غير مطبّق حالياً؛ المعاينة تعتمد مقدار التقريب أو عدد المنازل العشرية فقط.',
+    en: 'Gap: rounding_method is not applied yet; the preview uses only rounding_increment or decimal_places.',
+  ),
   code(ar: 'الرمز', en: 'Code'),
   currency(ar: 'العملة', en: 'Currency'),
   displayCurrency(ar: 'عملة القائمة', en: 'List currency'),
   baseCurrency(ar: 'العملة الأساسية', en: 'Base currency'),
   showMerged(ar: 'عرض القوائم المدموجة', en: 'Show merged lists'),
   merged(ar: 'مدمجة', en: 'Merged'),
-  displayCurrencyHint(ar: 'عملة القائمة هي العملة الأساسية؛ وتبقى عملة السعر اليدوي محفوظة بصورة مستقلة.', en: 'The price-list currency is the base currency; manual-price currency is stored independently.'),
+  displayCurrencyHint(
+    ar: 'عملة القائمة هي العملة الأساسية؛ وتبقى عملة السعر اليدوي محفوظة بصورة مستقلة.',
+    en: 'The price-list currency is the base currency; manual-price currency is stored independently.',
+  ),
   type(ar: 'النوع', en: 'Type'),
   retail(ar: 'مفرق', en: 'Retail'),
   wholesale(ar: 'جملة', en: 'Wholesale'),
@@ -136,7 +244,10 @@ enum PricingKeys implements AppKey {
   subtitle(ar: 'بيانات التسعير', en: 'Pricing details'),
   required(ar: 'هذا الحقل مطلوب', en: 'This field is required'),
   invalidPriority(ar: 'أدخل عدداً صحيحاً', en: 'Enter a whole number'),
-  percentageInvalid(ar: 'النسبة غير صالحة لهذه الطريقة', en: 'Percentage is invalid for this method'),
+  percentageInvalid(
+    ar: 'النسبة غير صالحة لهذه الطريقة',
+    en: 'Percentage is invalid for this method',
+  ),
   calculationMethod(ar: 'طريقة الحساب', en: 'Calculation method'),
   markup(ar: 'زيادة على التكلفة', en: 'Markup'),
   margin(ar: 'هامش ربح', en: 'Margin'),
@@ -152,8 +263,14 @@ enum PricingKeys implements AppKey {
   brand(ar: 'الماركة', en: 'Brand'),
   tag(ar: 'الوسم', en: 'Tag'),
   product(ar: 'المنتج', en: 'Product'),
-  multipleScope(ar: 'نطاقات متعددة (قيمة محفوظة)', en: 'Multiple scopes (stored legacy value)'),
-  complexRuleReadOnly(ar: 'تحتوي هذه القاعدة على عدة أهداف أو قوائم أسعار. التعديل غير متاح في هذا النموذج حتى لا تفقد بياناتها.', en: 'This rule has multiple targets or price lists. Editing is disabled in this single-target editor to prevent data loss.'),
+  multipleScope(
+    ar: 'نطاقات متعددة (قيمة محفوظة)',
+    en: 'Multiple scopes (stored legacy value)',
+  ),
+  complexRuleReadOnly(
+    ar: 'تحتوي هذه القاعدة على عدة أهداف أو قوائم أسعار. التعديل غير متاح في هذا النموذج حتى لا تفقد بياناتها.',
+    en: 'This rule has multiple targets or price lists. Editing is disabled in this single-target editor to prevent data loss.',
+  ),
   targets(ar: 'أهداف', en: 'targets'),
   priceLines(ar: 'أسطر أسعار', en: 'price lines'),
   priceList(ar: 'قائمة الأسعار', en: 'Price list'),
@@ -167,16 +284,37 @@ enum PricingKeys implements AppKey {
   duplicateList(ar: 'تكرار القائمة', en: 'Duplicate list'),
   duplicateRule(ar: 'تكرار', en: 'Duplicate'),
   deleteRule(ar: 'حذف', en: 'Delete'),
-  confirmDelete(ar: 'هل تريد حذف قاعدة التسعير هذه؟', en: 'Delete this pricing rule?'),
-  conflictCheckFailed(ar: 'تعذر التحقق من تعارض الأولوية؛ أعد المحاولة قبل الحفظ', en: 'Could not verify priority conflicts; retry before saving'),
-  permissionRequired(ar: 'لا تملك صلاحية عرض قواعد التسعير', en: 'You do not have permission to view pricing rules'),
-  conflictWarning(ar: 'توجد قاعدة فعّالة أخرى بنفس النطاق والقائمة والأولوية', en: 'Another active rule has the same scope, list and priority'),
-  noScopeTarget(ar: 'اختر قيمة للنطاق المحدد', en: 'Choose a value for the selected scope'),
+  confirmDelete(
+    ar: 'هل تريد حذف قاعدة التسعير هذه؟',
+    en: 'Delete this pricing rule?',
+  ),
+  conflictCheckFailed(
+    ar: 'تعذر التحقق من تعارض الأولوية؛ أعد المحاولة قبل الحفظ',
+    en: 'Could not verify priority conflicts; retry before saving',
+  ),
+  permissionRequired(
+    ar: 'لا تملك صلاحية عرض قواعد التسعير',
+    en: 'You do not have permission to view pricing rules',
+  ),
+  conflictWarning(
+    ar: 'توجد قاعدة فعّالة أخرى بنفس النطاق والقائمة والأولوية',
+    en: 'Another active rule has the same scope, list and priority',
+  ),
+  noScopeTarget(
+    ar: 'اختر قيمة للنطاق المحدد',
+    en: 'Choose a value for the selected scope',
+  ),
   saved(ar: 'تم الحفظ بنجاح', en: 'Saved successfully'),
-  defaultCannotDeactivate(ar: 'لا يمكن إيقاف قائمة الأسعار الافتراضية', en: 'The default price list cannot be deactivated');
+  defaultCannotDeactivate(
+    ar: 'لا يمكن إيقاف قائمة الأسعار الافتراضية',
+    en: 'The default price list cannot be deactivated',
+  );
 
   const PricingKeys({required this.ar, required this.en});
-  @override final String ar;
-  @override final String en;
-  @override String get key => 'pricing.$name';
+  @override
+  final String ar;
+  @override
+  final String en;
+  @override
+  String get key => 'pricing.$name';
 }

@@ -21,8 +21,14 @@ void main() {
     expect(filtered.status, PriceRuleStatusFilter.active);
     expect(filtered.hasActiveFilters, isTrue);
     expect(filtered.cleared().status, PriceRuleStatusFilter.all);
-    expect(initial.copyWith(status: PriceRuleStatusFilter.draft).status, PriceRuleStatusFilter.draft);
-    expect(initial.copyWith(status: PriceRuleStatusFilter.disabled).status, PriceRuleStatusFilter.disabled);
+    expect(
+      initial.copyWith(status: PriceRuleStatusFilter.draft).status,
+      PriceRuleStatusFilter.draft,
+    );
+    expect(
+      initial.copyWith(status: PriceRuleStatusFilter.disabled).status,
+      PriceRuleStatusFilter.disabled,
+    );
   });
 
   test('search and page changes preserve supported filters', () {

@@ -17,22 +17,25 @@ void main() {
     );
   });
 
-  test('each variant input generates its own SKU without shared-value leakage', () {
-    final redSmall = ProductSkuGenerator.generate(
-      modelCode: 'TS-01',
-      colorCode: 'RED',
-      sizeCode: 'S',
-    );
-    final blueLarge = ProductSkuGenerator.generate(
-      modelCode: 'TS-01',
-      colorCode: 'BLUE',
-      sizeCode: 'L',
-    );
+  test(
+    'each variant input generates its own SKU without shared-value leakage',
+    () {
+      final redSmall = ProductSkuGenerator.generate(
+        modelCode: 'TS-01',
+        colorCode: 'RED',
+        sizeCode: 'S',
+      );
+      final blueLarge = ProductSkuGenerator.generate(
+        modelCode: 'TS-01',
+        colorCode: 'BLUE',
+        sizeCode: 'L',
+      );
 
-    expect(redSmall, 'TS01-RED-S');
-    expect(blueLarge, 'TS01-BLUE-L');
-    expect(redSmall, isNot(blueLarge));
-  });
+      expect(redSmall, 'TS01-RED-S');
+      expect(blueLarge, 'TS01-BLUE-L');
+      expect(redSmall, isNot(blueLarge));
+    },
+  );
 
   test('repeated variant input is deterministic and does not add suffixes', () {
     String generateVariant() => ProductSkuGenerator.generate(

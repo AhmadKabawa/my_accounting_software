@@ -22,9 +22,14 @@ class PricingRuleLine extends Equatable {
   final bool isActive;
 
   PricingRuleLine copyWith({
-    int? id, int? priceListId, String? priceListName,
-    String? calculationMethod, num? percentage, String? costBasis,
-    num? roundingIncrement, bool? isActive,
+    int? id,
+    int? priceListId,
+    String? priceListName,
+    String? calculationMethod,
+    num? percentage,
+    String? costBasis,
+    num? roundingIncrement,
+    bool? isActive,
   }) => PricingRuleLine(
     id: id ?? this.id,
     priceListId: priceListId ?? this.priceListId,
@@ -37,7 +42,16 @@ class PricingRuleLine extends Equatable {
   );
 
   @override
-  List<Object?> get props => [id, priceListId, priceListName, calculationMethod, percentage, costBasis, roundingIncrement, isActive];
+  List<Object?> get props => [
+    id,
+    priceListId,
+    priceListName,
+    calculationMethod,
+    percentage,
+    costBasis,
+    roundingIncrement,
+    isActive,
+  ];
 }
 
 class PricingRuleTarget extends Equatable {
@@ -53,13 +67,17 @@ class PricingRuleTarget extends Equatable {
   final int targetId;
   final String targetName;
 
-  PricingRuleTarget copyWith({int? id, String? targetType, int? targetId, String? targetName}) =>
-      PricingRuleTarget(
-        id: id ?? this.id,
-        targetType: targetType ?? this.targetType,
-        targetId: targetId ?? this.targetId,
-        targetName: targetName ?? this.targetName,
-      );
+  PricingRuleTarget copyWith({
+    int? id,
+    String? targetType,
+    int? targetId,
+    String? targetName,
+  }) => PricingRuleTarget(
+    id: id ?? this.id,
+    targetType: targetType ?? this.targetType,
+    targetId: targetId ?? this.targetId,
+    targetName: targetName ?? this.targetName,
+  );
 
   @override
   List<Object?> get props => [id, targetType, targetId, targetName];
@@ -96,10 +114,21 @@ class PricingRule extends Equatable {
   final List<PricingRuleTarget> targets;
 
   PricingRule copyWith({
-    int? id, String? name, String? code, String? status, int? priority,
-    bool? isForced, bool? isSystem, DateTime? validFrom, DateTime? validTo,
-    String? notes, List<PricingRuleLine>? lines, List<PricingRuleTarget>? targets,
-    bool clearValidFrom = false, bool clearValidTo = false, bool clearNotes = false,
+    int? id,
+    String? name,
+    String? code,
+    String? status,
+    int? priority,
+    bool? isForced,
+    bool? isSystem,
+    DateTime? validFrom,
+    DateTime? validTo,
+    String? notes,
+    List<PricingRuleLine>? lines,
+    List<PricingRuleTarget>? targets,
+    bool clearValidFrom = false,
+    bool clearValidTo = false,
+    bool clearNotes = false,
   }) => PricingRule(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -116,7 +145,20 @@ class PricingRule extends Equatable {
   );
 
   @override
-  List<Object?> get props => [id, name, code, status, priority, isForced, isSystem, validFrom, validTo, notes, lines, targets];
+  List<Object?> get props => [
+    id,
+    name,
+    code,
+    status,
+    priority,
+    isForced,
+    isSystem,
+    validFrom,
+    validTo,
+    notes,
+    lines,
+    targets,
+  ];
 }
 
 class PricingRuleDraft extends Equatable {
@@ -147,13 +189,34 @@ class PricingRuleDraft extends Equatable {
   final List<PricingRuleTarget> targets;
 
   @override
-  List<Object?> get props => [id, name, code, status, priority, isForced, isSystem, isGlobalConfirmed, validFrom, validTo, notes, lines, targets];
+  List<Object?> get props => [
+    id,
+    name,
+    code,
+    status,
+    priority,
+    isForced,
+    isSystem,
+    isGlobalConfirmed,
+    validFrom,
+    validTo,
+    notes,
+    lines,
+    targets,
+  ];
 
   PricingRule toEntity(int id) => PricingRule(
-    id: id, name: name.trim(), code: code.trim(), status: status,
+    id: id,
+    name: name.trim(),
+    code: code.trim(),
+    status: status,
     priority: priority,
-    isForced: isForced, isSystem: isSystem, validFrom: validFrom,
-    validTo: validTo, notes: notes, lines: lines,
+    isForced: isForced,
+    isSystem: isSystem,
+    validFrom: validFrom,
+    validTo: validTo,
+    notes: notes,
+    lines: lines,
     targets: targets,
   );
 }

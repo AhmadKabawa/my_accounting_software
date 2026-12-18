@@ -52,7 +52,9 @@ class ExchangeRatesFilterBar {
                 label: _sourceLabel(value).tr(context: context),
               ),
         ],
-        selected: query.source == ExchangeRateSourceFilter.all ? const [] : [query.source],
+        selected: query.source == ExchangeRateSourceFilter.all
+            ? const []
+            : [query.source],
         onChanged: (values) => onSourceChanged(
           values.isEmpty ? ExchangeRateSourceFilter.all : values.first,
         ),
@@ -68,7 +70,9 @@ class ExchangeRatesFilterBar {
                 label: _approvalLabel(value).tr(context: context),
               ),
         ],
-        selected: query.approval == ExchangeRateApprovalFilter.all ? const [] : [query.approval],
+        selected: query.approval == ExchangeRateApprovalFilter.all
+            ? const []
+            : [query.approval],
         onChanged: (values) => onApprovalChanged(
           values.isEmpty ? ExchangeRateApprovalFilter.all : values.first,
         ),
@@ -160,13 +164,12 @@ class ExchangeRatesFilterBar {
     ExchangeRateSourceFilter.all => ExchangeRatesKeys.allSources,
   };
 
-  static AppKey _approvalLabel(ExchangeRateApprovalFilter value) => switch (
-    value
-  ) {
-    ExchangeRateApprovalFilter.approved => ExchangeRatesKeys.approved,
-    ExchangeRateApprovalFilter.pending => ExchangeRatesKeys.pending,
-    ExchangeRateApprovalFilter.all => ExchangeRatesKeys.allApproval,
-  };
+  static AppKey _approvalLabel(ExchangeRateApprovalFilter value) =>
+      switch (value) {
+        ExchangeRateApprovalFilter.approved => ExchangeRatesKeys.approved,
+        ExchangeRateApprovalFilter.pending => ExchangeRatesKeys.pending,
+        ExchangeRateApprovalFilter.all => ExchangeRatesKeys.allApproval,
+      };
 
   static String _dateLabel(DateTime date) =>
       date.toIso8601String().substring(0, 10);

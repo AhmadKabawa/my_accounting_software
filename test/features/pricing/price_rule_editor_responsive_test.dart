@@ -12,34 +12,37 @@ class _Repository implements PricingRepository {
 }
 
 void main() {
-  testWidgets('v2 product assignment editor fits the 360/600/900/1200 RTL matrix', (tester) async {
-    for (final width in [360.0, 600.0, 900.0, 1200.0]) {
-      final repository = _Repository();
-      await pumpScreenMatrix(
-        tester,
-        width: width,
-        direction: TextDirection.rtl,
-        dark: false,
-        home: Scaffold(
-          body: PricingRuleV2EditorDialog(
-            repository: repository,
-            priceLists: const [
-              PricingRulePriceList(
-                id: 2,
-                name: 'Retail',
-                code: 'RETAIL',
-                currencyCode: 'USD',
-              ),
-            ],
-            lookups: const {},
-            lockedProductId: 77,
-            initialPriceListId: 2,
-            initialPriority: -3,
+  testWidgets(
+    'v2 product assignment editor fits the 360/600/900/1200 RTL matrix',
+    (tester) async {
+      for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+        final repository = _Repository();
+        await pumpScreenMatrix(
+          tester,
+          width: width,
+          direction: TextDirection.rtl,
+          dark: false,
+          home: Scaffold(
+            body: PricingRuleV2EditorDialog(
+              repository: repository,
+              priceLists: const [
+                PricingRulePriceList(
+                  id: 2,
+                  name: 'Retail',
+                  code: 'RETAIL',
+                  currencyCode: 'USD',
+                ),
+              ],
+              lookups: const {},
+              lockedProductId: 77,
+              initialPriceListId: 2,
+              initialPriority: -3,
+            ),
           ),
-        ),
-      );
-    }
-  });
+        );
+      }
+    },
+  );
 
   testWidgets('rule editor is dirty only after a real change', (tester) async {
     await pumpScreenMatrix(

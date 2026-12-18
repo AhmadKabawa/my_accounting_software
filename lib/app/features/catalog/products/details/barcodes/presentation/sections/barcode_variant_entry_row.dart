@@ -39,10 +39,8 @@ class BarcodeVariantEntryRow extends StatelessWidget {
         AppMenuEntry(
           label: ProductBarcodesKeys.makePrimaryBarcode,
           icon: AppIcons.star,
-          onSelected: () => section.setPrimary(
-            id: entry.id,
-            tempId: entry.tempId,
-          ),
+          onSelected: () =>
+              section.setPrimary(id: entry.id, tempId: entry.tempId),
         ),
       if (entry.isActive)
         AppMenuEntry(

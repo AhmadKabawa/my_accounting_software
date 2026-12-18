@@ -13,7 +13,6 @@ import 'variant_matrix_unit_picker.dart';
 import '../logic/variant_matrix_suggestions.dart';
 import '../logic/variant_combination_calculator.dart';
 
-
 part 'variant_matrix_panel_state.part.dart';
 
 class VariantMatrixPanel extends StatefulWidget {
@@ -46,9 +45,11 @@ class VariantMatrixPanel extends StatefulWidget {
   final AppKey actionLabelKey;
   final ValueChanged<int?> onUnitChanged;
   final ValueChanged<List<({String? colorKey, int? sizeId, String sku})>>
-      onSelectionChanged;
-  final Future<bool> Function(List<({String? colorKey, int? sizeId, String sku})>)?
-      onPreflightSelection;
+  onSelectionChanged;
+  final Future<bool> Function(
+    List<({String? colorKey, int? sizeId, String sku})>,
+  )?
+  onPreflightSelection;
 
   @override
   State<VariantMatrixPanel> createState() => _VariantMatrixPanelState();

@@ -39,7 +39,8 @@ abstract final class ProductReviewLifecycleActions {
     await cubit.change(action);
     if (!context.mounted) return;
     final next = cubit.state;
-    if (next is ProductReviewLoaded && next.snapshot.status != snapshot.status) {
+    if (next is ProductReviewLoaded &&
+        next.snapshot.status != snapshot.status) {
       scope.events?.publish(StatusChanged(next.snapshot.status));
     }
   }

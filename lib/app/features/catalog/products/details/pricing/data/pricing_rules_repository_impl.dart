@@ -6,7 +6,9 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_rules_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/pricing_rules_remote_data_source.dart';
 
-class PricingRulesRepositoryImpl with RepositoryExecutor implements PricingRulesRepository {
+class PricingRulesRepositoryImpl
+    with RepositoryExecutor
+    implements PricingRulesRepository {
   const PricingRulesRepositoryImpl(this._remote);
 
   final PricingRulesRemoteDataSource _remote;
@@ -28,6 +30,7 @@ class PricingRulesRepositoryImpl with RepositoryExecutor implements PricingRules
       execute(() async => (await _remote.setStatus(id, status)).toEither());
 
   @override
-  Future<Either<Failure, Unit>> delete(int id) =>
-      execute(() async => (await _remote.delete(id)).toEither().map((_) => unit));
+  Future<Either<Failure, Unit>> delete(int id) => execute(
+    () async => (await _remote.delete(id)).toEither().map((_) => unit),
+  );
 }

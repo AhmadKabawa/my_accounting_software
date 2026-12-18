@@ -15,57 +15,58 @@ ProductDetailsScope _scope() => ProductDetailsScope(
 );
 
 void main() {
-  testWidgets('publish action is disabled when required readiness is blocking', (
-    tester,
-  ) async {
-    useTranslations(const Locale('en'));
-    final scope = _scope();
-    addTearDown(scope.registry.dispose);
-    final snapshot = ProductReviewSnapshot(
-      status: 'draft',
-      updatedAt: DateTime.utc(2026, 12, 10),
-      steps: const [
-        ReviewStep(
-          code: 'identity',
-          titleKey: 'identity',
-          items: [
-            ReviewItem(
-              code: 'required_attributes',
-              state: ReviewItemState.blocking,
-            ),
-          ],
-        ),
-      ],
-      missingRequired: const [],
-      advisoryGaps: const [],
-    );
+  testWidgets(
+    'publish action is disabled when required readiness is blocking',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      final scope = _scope();
+      addTearDown(scope.registry.dispose);
+      final snapshot = ProductReviewSnapshot(
+        status: 'draft',
+        updatedAt: DateTime.utc(2026, 12, 10),
+        steps: const [
+          ReviewStep(
+            code: 'identity',
+            titleKey: 'identity',
+            items: [
+              ReviewItem(
+                code: 'required_attributes',
+                state: ReviewItemState.blocking,
+              ),
+            ],
+          ),
+        ],
+        missingRequired: const [],
+        advisoryGaps: const [],
+      );
 
-    await tester.pumpWidget(
-      buildTestApp(
-        direction: TextDirection.ltr,
-        home: Scaffold(
-          body: ProductReviewSnapshotSections(
-            snapshot: snapshot,
-            scope: scope,
-            processing: false,
-            action: null,
-            dirty: false,
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: ProductReviewSnapshotSections(
+              snapshot: snapshot,
+              scope: scope,
+              processing: false,
+              action: null,
+              dirty: false,
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    final publish = tester.widget<AppButton>(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppButton &&
-            widget.labelKey == ProductPublishKeys.publish,
-      ),
-    );
-    expect(snapshot.canPublish, isFalse);
-    expect(publish.onPressed, isNull);
-    expect(tester.takeException(), isNull);
-  });
+      final publish = tester.widget<AppButton>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is AppButton &&
+              widget.labelKey == ProductPublishKeys.publish,
+        ),
+      );
+      expect(snapshot.canPublish, isFalse);
+      expect(publish.onPressed, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('missing required attribute navigates to its editor anchor', (
     tester,
@@ -106,8 +107,7 @@ void main() {
 
     final goToItem = find.byWidgetPredicate(
       (widget) =>
-          widget is AppButton &&
-          widget.labelKey == ProductPublishKeys.goToItem,
+          widget is AppButton && widget.labelKey == ProductPublishKeys.goToItem,
     );
     expect(goToItem, findsOneWidget);
     await tester.tap(goToItem);

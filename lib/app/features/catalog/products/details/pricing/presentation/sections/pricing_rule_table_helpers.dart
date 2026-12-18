@@ -10,23 +10,31 @@ bool pricingRuleAppliesToProduct(
 ) =>
     backendApplicableRuleIds.contains(rule.id) ||
     rule.targets.isEmpty ||
-    rule.targets.any((target) => target.targetType == 'product' && target.targetId == productId);
+    rule.targets.any(
+      (target) =>
+          target.targetType == 'product' && target.targetId == productId,
+    );
 
 String pricingRuleTargetSummary(BuildContext context, PricingRule rule) {
-  if (rule.targets.isEmpty) return PricingRulesKeys.general.tr(context: context);
+  if (rule.targets.isEmpty)
+    return PricingRulesKeys.general.tr(context: context);
   final counts = <String, int>{};
   for (final target in rule.targets) {
     counts.update(target.targetType, (value) => value + 1, ifAbsent: () => 1);
   }
-  return counts.entries.map((entry) {
-    final label = switch (entry.key) {
-      'product' => PricingRulesKeys.productTarget.tr(context: context),
-      'product_type' => PricingRulesKeys.productTypeTarget.tr(context: context),
-      'category' => PricingRulesKeys.categoryTarget.tr(context: context),
-      'brand' => PricingRulesKeys.brandTarget.tr(context: context),
-      'tag' => PricingRulesKeys.tagTarget.tr(context: context),
-      _ => entry.key,
-    };
-    return '${entry.value} $label';
-  }).join('، ');
+  return counts.entries
+      .map((entry) {
+        final label = switch (entry.key) {
+          'product' => PricingRulesKeys.productTarget.tr(context: context),
+          'product_type' => PricingRulesKeys.productTypeTarget.tr(
+            context: context,
+          ),
+          'category' => PricingRulesKeys.categoryTarget.tr(context: context),
+          'brand' => PricingRulesKeys.brandTarget.tr(context: context),
+          'tag' => PricingRulesKeys.tagTarget.tr(context: context),
+          _ => entry.key,
+        };
+        return '${entry.value} $label';
+      })
+      .join('، ');
 }

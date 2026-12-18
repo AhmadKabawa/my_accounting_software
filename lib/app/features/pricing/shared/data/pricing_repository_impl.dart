@@ -17,35 +17,50 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_f
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
-class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository {
+class PricingRepositoryImpl
+    with RepositoryExecutor
+    implements PricingRepository {
   const PricingRepositoryImpl(this._remote);
   final PricingRemoteDataSource _remote;
 
   @override
-  Future<Either<Failure, PagedResult<PriceList>>> getPriceLists(PriceListQuery query) =>
-      execute(() async {
-        final result = await _remote.getPriceLists(query);
-        return switch (result) {
-          ApiSuccess(:final data) => Right(PagedResult(
-            items: data.items.map(_priceList).toList(), totalCount: data.totalCount,
-            currentPage: data.currentPage, totalPages: data.totalPages)),
-          ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
-        };
-      });
+  Future<Either<Failure, PagedResult<PriceList>>> getPriceLists(
+    PriceListQuery query,
+  ) => execute(() async {
+    final result = await _remote.getPriceLists(query);
+    return switch (result) {
+      ApiSuccess(:final data) => Right(
+        PagedResult(
+          items: data.items.map(_priceList).toList(),
+          totalCount: data.totalCount,
+          currentPage: data.currentPage,
+          totalPages: data.totalPages,
+        ),
+      ),
+      ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
+    };
+  });
 
   @override
-  Future<Either<Failure, PriceList>> savePriceList({int? id, required PriceListDraft draft}) =>
-      execute(() async {
-        final result = await _remote.savePriceList(id: id, body: {
-          'name': draft.name.trim(), 'code': draft.code.trim(),
-          'currency_id': draft.currencyId, 'price_type': draft.priceType,
-          'is_active': draft.isActive,
-        });
-        return switch (result) {
-          ApiSuccess(:final data) => Right(_priceList(data)),
-          ApiFailure(:final exception) => Left(_writeFailure(exception)),
-        };
-      });
+  Future<Either<Failure, PriceList>> savePriceList({
+    int? id,
+    required PriceListDraft draft,
+  }) => execute(() async {
+    final result = await _remote.savePriceList(
+      id: id,
+      body: {
+        'name': draft.name.trim(),
+        'code': draft.code.trim(),
+        'currency_id': draft.currencyId,
+        'price_type': draft.priceType,
+        'is_active': draft.isActive,
+      },
+    );
+    return switch (result) {
+      ApiSuccess(:final data) => Right(_priceList(data)),
+      ApiFailure(:final exception) => Left(_writeFailure(exception)),
+    };
+  });
 
   @override
   Future<Either<Failure, Unit>> setPriceListActive(int id, bool active) =>
@@ -55,18 +70,23 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
   Future<Either<Failure, Unit>> setDefaultPriceList(int id) =>
       _unit(() => _remote.setDefaultPriceList(id));
 
-
   @override
-  Future<Either<Failure, PagedResult<PriceRule>>> getPriceRules(PriceRuleQuery query) =>
-      execute(() async {
-        final result = await _remote.getPriceRules(query);
-        return switch (result) {
-          ApiSuccess(:final data) => Right(PagedResult(
-            items: data.items.map(_priceRule).toList(), totalCount: data.totalCount,
-            currentPage: data.currentPage, totalPages: data.totalPages)),
-          ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
-        };
-      });
+  Future<Either<Failure, PagedResult<PriceRule>>> getPriceRules(
+    PriceRuleQuery query,
+  ) => execute(() async {
+    final result = await _remote.getPriceRules(query);
+    return switch (result) {
+      ApiSuccess(:final data) => Right(
+        PagedResult(
+          items: data.items.map(_priceRule).toList(),
+          totalCount: data.totalCount,
+          currentPage: data.currentPage,
+          totalPages: data.totalPages,
+        ),
+      ),
+      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+    };
+  });
 
   @override
   Future<Either<Failure, Unit>> setPriceRuleActive(int id, bool active) =>
@@ -76,35 +96,57 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       _unit(() => _remote.deletePriceRule(id));
 
   @override
-  Future<Either<Failure, List<PricingLookupOption>>> getLookup(String table, {String search = ''}) =>
-      execute(() async {
-        final result = await _remote.getLookup(table, search: search);
-        return switch (result) {
-          ApiSuccess(:final data) => Right(data.map((row) => PricingLookupOption(
-            id: int.parse(row['id'].toString()),
-            label: (row['name'] ?? row['code'] ?? '').toString(),
-            code: (row['code'] ?? row['model_code'] ?? row['slug'])?.toString(),
-            isActive: row['is_active'] as bool? ?? (row['status'] == null || row['status'] == 'active'),
-            roundingIncrement: (row['currencies'] as Map<String, dynamic>?)?['rounding_increment']?.toString(),
-            decimalPlaces: int.tryParse(((row['currencies'] as Map<String, dynamic>?)?['decimal_places'] ?? '').toString()),
-            isBase: row['is_base'] as bool? ?? false,
-          )).toList()),
-          ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
-        };
-      });
+  Future<Either<Failure, List<PricingLookupOption>>> getLookup(
+    String table, {
+    String search = '',
+  }) => execute(() async {
+    final result = await _remote.getLookup(table, search: search);
+    return switch (result) {
+      ApiSuccess(:final data) => Right(
+        data
+            .map(
+              (row) => PricingLookupOption(
+                id: int.parse(row['id'].toString()),
+                label: (row['name'] ?? row['code'] ?? '').toString(),
+                code: (row['code'] ?? row['model_code'] ?? row['slug'])
+                    ?.toString(),
+                isActive:
+                    row['is_active'] as bool? ??
+                    (row['status'] == null || row['status'] == 'active'),
+                roundingIncrement:
+                    (row['currencies']
+                            as Map<String, dynamic>?)?['rounding_increment']
+                        ?.toString(),
+                decimalPlaces: int.tryParse(
+                  ((row['currencies']
+                              as Map<String, dynamic>?)?['decimal_places'] ??
+                          '')
+                      .toString(),
+                ),
+                isBase: row['is_base'] as bool? ?? false,
+              ),
+            )
+            .toList(),
+      ),
+      ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
+    };
+  });
 
-  Future<Either<Failure, Unit>> _unit(Future<ApiResult<Unit>> Function() action) =>
-      execute(() async {
-        final result = await action();
-        return switch (result) {
-          ApiSuccess() => const Right(unit),
-          ApiFailure(:final exception) => Left(_writeFailure(exception)),
-        };
-      });
+  Future<Either<Failure, Unit>> _unit(
+    Future<ApiResult<Unit>> Function() action,
+  ) => execute(() async {
+    final result = await action();
+    return switch (result) {
+      ApiSuccess() => const Right(unit),
+      ApiFailure(:final exception) => Left(_writeFailure(exception)),
+    };
+  });
 
   Failure _writeFailure(AppException exception) {
     if (exception is ApiException && exception.errorCode == 'ERP16') {
-      return const PermissionFailure(messageKey: PricingKeys.rulePermissionDenied);
+      return const PermissionFailure(
+        messageKey: PricingKeys.rulePermissionDenied,
+      );
     }
     if (exception is ApiException && exception.errorCode == 'ERP22') {
       return PricingRuleServerFailure(exception.message);
@@ -114,18 +156,26 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
     }
     if (exception is ApiException && exception.errorCode == '23503') {
       final details = '${exception.details ?? ''} ${exception.message}';
-      final field = details.contains('price_list_id') ? 'priceList' :
-          details.contains('target_currency_id') || details.contains('currency_id') || details.contains('price_list_currency_in_use') ? 'currency' : 'scope';
+      final field = details.contains('price_list_id')
+          ? 'priceList'
+          : details.contains('target_currency_id') ||
+                details.contains('currency_id') ||
+                details.contains('price_list_currency_in_use')
+          ? 'currency'
+          : 'scope';
       return PricingReferenceFailure(field);
     }
     return ExceptionMapper.map(exception);
   }
 
   PriceList _priceList(PricingListRow row) {
-    final j = row.json, currency = j['currencies'] as Map<String, dynamic>? ?? {};
+    final j = row.json,
+        currency = j['currencies'] as Map<String, dynamic>? ?? {};
     return PriceList(
-      id: int.parse(j['id'].toString()), name: j['name'] as String,
-      code: j['code'] as String, currencyId: int.parse(j['currency_id'].toString()),
+      id: int.parse(j['id'].toString()),
+      name: j['name'] as String,
+      code: j['code'] as String,
+      currencyId: int.parse(j['currency_id'].toString()),
       currencyCode: (currency['code'] ?? '').toString(),
       currencyName: (currency['name'] ?? '').toString(),
       priceType: j['price_type'] as String,
@@ -151,13 +201,21 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
     final target = targets.isEmpty ? <String, dynamic>{} : targets.first;
     final targetType = target['target_type']?.toString();
     final targetId = _int(target['target_id']);
-    final summary = rule['targets_summary'] as Map<String, dynamic>? ?? const {};
+    final summary =
+        rule['targets_summary'] as Map<String, dynamic>? ?? const {};
     final labels = targets
-        .map((item) => item['target_name']?.toString() ?? item['target_type']?.toString() ?? '')
+        .map(
+          (item) =>
+              item['target_name']?.toString() ??
+              item['target_type']?.toString() ??
+              '',
+        )
         .where((label) => label.isNotEmpty)
         .toList();
     if (labels.isEmpty && summary.isNotEmpty) {
-      labels.addAll(summary.entries.map((entry) => '${entry.key} (${entry.value})'));
+      labels.addAll(
+        summary.entries.map((entry) => '${entry.key} (${entry.value})'),
+      );
     }
     final listIds = (rule['price_list_ids'] as List<dynamic>? ?? const [])
         .map((value) => _int(value))
@@ -166,8 +224,9 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
     if (listIds.isEmpty && line['price_list_id'] != null) {
       listIds.add(_int(line['price_list_id'])!);
     }
-    final status = (rule['status'] ??
-        (rule['is_active'] == true ? 'active' : 'disabled')).toString();
+    final status =
+        (rule['status'] ?? (rule['is_active'] == true ? 'active' : 'disabled'))
+            .toString();
     return PriceRule(
       id: int.parse((rule['id'] ?? rule['rule_id']).toString()),
       name: (rule['name'] ?? '').toString(),
@@ -182,7 +241,9 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       brandId: targetType == 'brand' ? targetId : null,
       productId: targetType == 'product' ? targetId : null,
       tagId: targetType == 'tag' ? targetId : null,
-      priceListId: _int(line['price_list_id']) ?? (listIds.isEmpty ? null : listIds.first),
+      priceListId:
+          _int(line['price_list_id']) ??
+          (listIds.isEmpty ? null : listIds.first),
       priceListName: line['price_list_code']?.toString(),
       targetCurrencyId: null,
       targetCurrencyCode: null,
@@ -194,7 +255,9 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       isSystem: rule['is_system'] == true,
       isForced: rule['is_forced'] == true,
       notes: rule['notes']?.toString(),
-      targetsSummary: summary.map((key, value) => MapEntry(key, (value as num).toInt())),
+      targetsSummary: summary.map(
+        (key, value) => MapEntry(key, (value as num).toInt()),
+      ),
       validFrom: DateTime.tryParse(rule['valid_from']?.toString() ?? ''),
       validTo: DateTime.tryParse(rule['valid_to']?.toString() ?? ''),
       status: status,
@@ -203,36 +266,61 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
     );
   }
 
-  int? _int(dynamic value) => value == null ? null : int.tryParse(value.toString());
+  int? _int(dynamic value) =>
+      value == null ? null : int.tryParse(value.toString());
   @override
-  Future<Either<Failure, PagedResult<PricingRuleSummary>>> listPricingRules({String? status, int? priceListId, String? search, int limit = 100, int offset = 0}) => execute(() async {
-    final result = await _remote.listPricingRules(status: status, priceListId: priceListId, search: search, limit: limit, offset: offset);
+  Future<Either<Failure, PagedResult<PricingRuleSummary>>> listPricingRules({
+    String? status,
+    int? priceListId,
+    String? search,
+    int limit = 100,
+    int offset = 0,
+  }) => execute(() async {
+    final result = await _remote.listPricingRules(
+      status: status,
+      priceListId: priceListId,
+      search: search,
+      limit: limit,
+      offset: offset,
+    );
     return switch (result) {
-      ApiSuccess(:final data) => Right(PagedResult(items: data.items, totalCount: data.totalCount, currentPage: data.currentPage, totalPages: data.totalPages)),
+      ApiSuccess(:final data) => Right(
+        PagedResult(
+          items: data.items,
+          totalCount: data.totalCount,
+          currentPage: data.currentPage,
+          totalPages: data.totalPages,
+        ),
+      ),
       ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
     };
   });
 
   @override
-  Future<Either<Failure, PricingRule>> getPricingRule(int id) => execute(() async {
-    final result = await _remote.getPricingRule(id);
-    return switch (result) {
-      ApiSuccess(:final data) => Right(data),
-      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
-    };
-  });
+  Future<Either<Failure, PricingRule>> getPricingRule(int id) =>
+      execute(() async {
+        final result = await _remote.getPricingRule(id);
+        return switch (result) {
+          ApiSuccess(:final data) => Right(data),
+          ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+        };
+      });
 
   @override
-  Future<Either<Failure, PricingRule>> savePricingRule(PricingRule rule) => execute(() async {
-    final result = await _remote.savePricingRule(rule);
-    return switch (result) {
-      ApiSuccess(:final data) => Right(data),
-      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
-    };
-  });
+  Future<Either<Failure, PricingRule>> savePricingRule(PricingRule rule) =>
+      execute(() async {
+        final result = await _remote.savePricingRule(rule);
+        return switch (result) {
+          ApiSuccess(:final data) => Right(data),
+          ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+        };
+      });
 
   @override
-  Future<Either<Failure, PricingRule>> setPricingRuleStatus(int id, String status) => execute(() async {
+  Future<Either<Failure, PricingRule>> setPricingRuleStatus(
+    int id,
+    String status,
+  ) => execute(() async {
     final result = await _remote.setPricingRuleStatus(id, status);
     return switch (result) {
       ApiSuccess(:final data) => Right(data),
@@ -241,26 +329,38 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
   });
 
   @override
-  Future<Either<Failure, Unit>> deletePricingRuleV2(int id) => execute(() async {
-    final result = await _remote.deletePricingRule(id);
-    return switch (result) {
-      ApiSuccess() => const Right(unit),
-      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
-    };
-  });
+  Future<Either<Failure, Unit>> deletePricingRuleV2(int id) =>
+      execute(() async {
+        final result = await _remote.deletePricingRule(id);
+        return switch (result) {
+          ApiSuccess() => const Right(unit),
+          ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+        };
+      });
 
   @override
-  Future<Either<Failure, bool>> canRemoveProductTarget(int ruleId, int productId) async {
+  Future<Either<Failure, bool>> canRemoveProductTarget(
+    int ruleId,
+    int productId,
+  ) async {
     final result = await getPricingRule(ruleId);
-    return result.map((rule) =>
-      !rule.isSystem &&
-      rule.targets.length > 1 &&
-      rule.targets.any((target) => target.targetType == 'product' && target.targetId == productId),
+    return result.map(
+      (rule) =>
+          !rule.isSystem &&
+          rule.targets.length > 1 &&
+          rule.targets.any(
+            (target) =>
+                target.targetType == 'product' && target.targetId == productId,
+          ),
     );
   }
 
   @override
-  Future<Either<Failure, Unit>> addRuleTarget(int ruleId, String targetType, int targetId) => execute(() async {
+  Future<Either<Failure, Unit>> addRuleTarget(
+    int ruleId,
+    String targetType,
+    int targetId,
+  ) => execute(() async {
     final result = await _remote.addRuleTarget(ruleId, targetType, targetId);
     return switch (result) {
       ApiSuccess() => const Right(unit),
@@ -269,7 +369,11 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
   });
 
   @override
-  Future<Either<Failure, Unit>> removeRuleTarget(int ruleId, String targetType, int targetId) => execute(() async {
+  Future<Either<Failure, Unit>> removeRuleTarget(
+    int ruleId,
+    String targetType,
+    int targetId,
+  ) => execute(() async {
     final result = await _remote.removeRuleTarget(ruleId, targetType, targetId);
     return switch (result) {
       ApiSuccess() => const Right(unit),
@@ -278,7 +382,8 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
   });
 
   @override
-  Future<Either<Failure, List<PricingRulePriceList>>> getActivePricingRuleLists() => execute(() async {
+  Future<Either<Failure, List<PricingRulePriceList>>>
+  getActivePricingRuleLists() => execute(() async {
     final result = await _remote.getActivePricingRuleLists();
     return switch (result) {
       ApiSuccess(:final data) => Right(data),
@@ -288,12 +393,13 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
 
   Failure _pricingRuleFailure(AppException exception) {
     if (exception is ApiException && exception.errorCode == 'ERP16') {
-      return const PermissionFailure(messageKey: PricingKeys.rulePermissionDenied);
+      return const PermissionFailure(
+        messageKey: PricingKeys.rulePermissionDenied,
+      );
     }
     if (exception is ApiException && exception.errorCode == 'ERP22') {
       return PricingRuleServerFailure(exception.message);
     }
     return ExceptionMapper.map(exception);
   }
-
 }

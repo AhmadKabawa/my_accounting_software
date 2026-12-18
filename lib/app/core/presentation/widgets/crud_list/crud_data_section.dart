@@ -154,15 +154,20 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
         : flows?.deleteDisabledReason?.call(row);
     bool? isActive;
     VoidCallback? onToggleStatus;
-    if (status != null && flows != null && flows.hasStatus &&
-        (!status.isActive(row) || (status.canToggleStatus?.call(row) ?? true))) {
+    if (status != null &&
+        flows != null &&
+        flows.hasStatus &&
+        (!status.isActive(row) ||
+            (status.canToggleStatus?.call(row) ?? true))) {
       isActive = status.isActive(row);
       onToggleStatus = () => flows.toggleStatus(context, row);
     }
     return CrudRowActions(
       permission: data.permission,
       editLabelKey: flows?.canEdit?.call(row) == false ? null : labels.edit,
-      onEdit: flows == null || flows.canEdit?.call(row) == false ? null : () => flows.edit(context, item: row),
+      onEdit: flows == null || flows.canEdit?.call(row) == false
+          ? null
+          : () => flows.edit(context, item: row),
       deleteLabelKey: showDelete && !hideDelete ? labels.delete : null,
       onDelete: flows != null && flows.hasDelete && canDelete
           ? () => flows.deleteItem(context, row)

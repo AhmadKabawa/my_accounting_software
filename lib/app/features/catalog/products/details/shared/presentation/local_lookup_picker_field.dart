@@ -40,8 +40,7 @@ class LocalLookupPickerField extends StatefulWidget {
   final ValueChanged<List<int>> onChanged;
 
   @override
-  State<LocalLookupPickerField> createState() =>
-      _LocalLookupPickerFieldState();
+  State<LocalLookupPickerField> createState() => _LocalLookupPickerFieldState();
 }
 
 class _LocalLookupPickerFieldState extends State<LocalLookupPickerField> {

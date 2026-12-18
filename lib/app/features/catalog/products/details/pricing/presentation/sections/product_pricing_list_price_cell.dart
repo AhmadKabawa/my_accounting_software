@@ -21,12 +21,13 @@ class ProductPricingListPriceCell extends StatelessWidget {
   final ProductVariantPricing row;
   final ProductPricingPriceList list;
 
-  ProductPricingKeys _sourceKey(String source) => switch (source.toUpperCase()) {
-    'MANUAL' => ProductPricingKeys.manual,
-    'RULE' || 'AUTOMATIC' => ProductPricingKeys.rule,
-    'NO_RATE' => ProductPricingKeys.missingRate,
-    _ => ProductPricingKeys.missingPrice,
-  };
+  ProductPricingKeys _sourceKey(String source) =>
+      switch (source.toUpperCase()) {
+        'MANUAL' => ProductPricingKeys.manual,
+        'RULE' || 'AUTOMATIC' => ProductPricingKeys.rule,
+        'NO_RATE' => ProductPricingKeys.missingRate,
+        _ => ProductPricingKeys.missingPrice,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -34,15 +35,15 @@ class ProductPricingListPriceCell extends StatelessWidget {
     final value = row.priceSource.toUpperCase() == 'NO_RATE'
         ? ProductPricingKeys.missingRate.tr(context: context)
         : row.effectivePrice == null
-            ? ProductPricingKeys.missingPrice.tr(context: context)
-            : ProductPricingFormatters.formatPrice(
-                context,
-                row.effectivePrice,
-                list,
-                currency?.decimalPlaces,
-                currency?.roundingMethod,
-                currency?.roundingIncrement,
-              );
+        ? ProductPricingKeys.missingPrice.tr(context: context)
+        : ProductPricingFormatters.formatPrice(
+            context,
+            row.effectivePrice,
+            list,
+            currency?.decimalPlaces,
+            currency?.roundingMethod,
+            currency?.roundingIncrement,
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

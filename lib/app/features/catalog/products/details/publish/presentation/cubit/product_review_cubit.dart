@@ -15,7 +15,11 @@ sealed class ProductReviewState extends Equatable {
   @override
   List<Object?> get props => [];
 }
-class ProductReviewLoading extends ProductReviewState { const ProductReviewLoading(); }
+
+class ProductReviewLoading extends ProductReviewState {
+  const ProductReviewLoading();
+}
+
 class ProductReviewLoaded extends ProductReviewState {
   const ProductReviewLoaded(this.snapshot, {this.notice});
   final ProductReviewSnapshot snapshot;
@@ -23,12 +27,14 @@ class ProductReviewLoaded extends ProductReviewState {
   @override
   List<Object?> get props => [snapshot, notice];
 }
+
 class ProductReviewError extends ProductReviewState {
   const ProductReviewError(this.failure);
   final Failure failure;
   @override
   List<Object?> get props => [failure];
 }
+
 class ProductReviewProcessing extends ProductReviewState {
   const ProductReviewProcessing(this.snapshot, this.action);
   final ProductReviewSnapshot snapshot;
@@ -38,10 +44,18 @@ class ProductReviewProcessing extends ProductReviewState {
 }
 
 class ProductReviewCubit extends Cubit<ProductReviewState> {
-  ProductReviewCubit({required int productId, required GetProductReviewUseCase getReview, required ChangeProductStatusUseCase changeStatus, ProductPricingRepository? productPricing, AccessCubit? accessCubit})
-      : _productId = productId, _getReview = getReview, _changeStatus = changeStatus,
-        _productPricing = productPricing, _accessCubit = accessCubit,
-        super(const ProductReviewLoading());
+  ProductReviewCubit({
+    required int productId,
+    required GetProductReviewUseCase getReview,
+    required ChangeProductStatusUseCase changeStatus,
+    ProductPricingRepository? productPricing,
+    AccessCubit? accessCubit,
+  }) : _productId = productId,
+       _getReview = getReview,
+       _changeStatus = changeStatus,
+       _productPricing = productPricing,
+       _accessCubit = accessCubit,
+       super(const ProductReviewLoading());
   final int _productId;
   final GetProductReviewUseCase _getReview;
   final ChangeProductStatusUseCase _changeStatus;
@@ -56,15 +70,20 @@ class ProductReviewCubit extends Cubit<ProductReviewState> {
     if (isClosed) return;
     await result.fold<Future<void>>(
       (failure) async => emit(ProductReviewError(failure)),
-      (snapshot) async => emit(ProductReviewLoaded(await _withPricingAdvisories(snapshot))),
+      (snapshot) async =>
+          emit(ProductReviewLoaded(await _withPricingAdvisories(snapshot))),
     );
   }
+
   Future<void> retry() => load();
 
-  Future<ProductReviewSnapshot> _withPricingAdvisories(ProductReviewSnapshot snapshot) async {
+  Future<ProductReviewSnapshot> _withPricingAdvisories(
+    ProductReviewSnapshot snapshot,
+  ) async {
     final productPricing = _productPricing;
     if (productPricing == null) return snapshot;
-    final canViewCosts = (_accessCubit?.can(const Permission('costs.view')) ?? false) ||
+    final canViewCosts =
+        (_accessCubit?.can(const Permission('costs.view')) ?? false) ||
         (_accessCubit?.can(const Permission('costs.manage')) ?? false);
     try {
       final pricingGaps = await productPricing.getReviewAdvisoryGaps(
@@ -93,7 +112,11 @@ class ProductReviewCubit extends Cubit<ProductReviewState> {
     _processing = true;
     emit(ProductReviewProcessing(snapshot, action));
     try {
-      final result = await _changeStatus(productId: _productId, expectedStatus: snapshot.status, action: action);
+      final result = await _changeStatus(
+        productId: _productId,
+        expectedStatus: snapshot.status,
+        action: action,
+      );
       if (isClosed) return;
       await result.fold<Future<void>>(
         (failure) async {
@@ -102,13 +125,19 @@ class ProductReviewCubit extends Cubit<ProductReviewState> {
             if (isClosed) return;
             await refreshed.fold<Future<void>>(
               (_) async => emit(ProductReviewError(failure)),
-              (next) async => emit(ProductReviewLoaded(await _withPricingAdvisories(next), notice: failure)),
+              (next) async => emit(
+                ProductReviewLoaded(
+                  await _withPricingAdvisories(next),
+                  notice: failure,
+                ),
+              ),
             );
             return;
           }
           emit(ProductReviewError(failure));
         },
-        (next) async => emit(ProductReviewLoaded(await _withPricingAdvisories(next))),
+        (next) async =>
+            emit(ProductReviewLoaded(await _withPricingAdvisories(next))),
       );
     } finally {
       _processing = false;

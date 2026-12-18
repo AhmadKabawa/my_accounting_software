@@ -39,9 +39,7 @@ class _DescriptiveMaterialCompositionFieldsState
   final Map<int, TextEditingController> _controllers = {};
 
   void _syncControllers() {
-    final selected = widget.section
-        .idsFor(CatalogLookupKind.materials)
-        .toSet();
+    final selected = widget.section.idsFor(CatalogLookupKind.materials).toSet();
     final removed = _controllers.keys
         .where((id) => !selected.contains(id))
         .toList(growable: false);
@@ -70,10 +68,8 @@ class _DescriptiveMaterialCompositionFieldsState
   @override
   Widget build(BuildContext context) {
     if (widget.showMaterials) _syncControllers();
-    final materials = widget.section
-        .idsFor(CatalogLookupKind.materials);
-    final fabrics = widget.section
-        .idsFor(CatalogLookupKind.fabricTypes);
+    final materials = widget.section.idsFor(CatalogLookupKind.materials);
+    final fabrics = widget.section.idsFor(CatalogLookupKind.fabricTypes);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -87,16 +83,18 @@ class _DescriptiveMaterialCompositionFieldsState
             ProductDescriptiveKeys.materialPercentageSum.tr(
               context: context,
               namedArgs: {
-                'total': materials.fold<double>(
-                  0,
-                  (sum, id) =>
-                      sum +
-                      (double.tryParse(
-                            (widget.section.materialPercentages[id] ?? '')
-                                .replaceAll(',', '.'),
-                          ) ??
-                          0),
-                ).toStringAsFixed(2),
+                'total': materials
+                    .fold<double>(
+                      0,
+                      (sum, id) =>
+                          sum +
+                          (double.tryParse(
+                                (widget.section.materialPercentages[id] ?? '')
+                                    .replaceAll(',', '.'),
+                              ) ??
+                              0),
+                    )
+                    .toStringAsFixed(2),
               },
             ),
             type: AppTextType.bodySmall,
@@ -138,7 +136,8 @@ class _DescriptiveMaterialCompositionFieldsState
                               : widget.section.primaryMaterials.first,
                           onChanged: widget.readOnly
                               ? null
-                              : (_) => widget.section.setPrimaryMaterial(id, true),
+                              : (_) =>
+                                    widget.section.setPrimaryMaterial(id, true),
                         ),
                         Expanded(
                           child: AppText(
@@ -176,7 +175,8 @@ class _DescriptiveMaterialCompositionFieldsState
                               : widget.section.primaryFabrics.first,
                           onChanged: widget.readOnly
                               ? null
-                              : (_) => widget.section.setPrimaryFabric(id, true),
+                              : (_) =>
+                                    widget.section.setPrimaryFabric(id, true),
                         ),
                         Expanded(
                           child: AppText(

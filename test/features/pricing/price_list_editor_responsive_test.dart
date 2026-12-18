@@ -14,11 +14,24 @@ class _Repository implements PricingRepository {
   PriceListDraft? savedDraft;
 
   @override
-  Future<Either<Failure, PriceList>> savePriceList({int? id, required PriceListDraft draft}) async {
+  Future<Either<Failure, PriceList>> savePriceList({
+    int? id,
+    required PriceListDraft draft,
+  }) async {
     savedDraft = draft;
-    return Right(PriceList(id: 1, name: draft.name, code: draft.code,
-      currencyId: draft.currencyId, currencyCode: 'USD', currencyName: 'US Dollar',
-      priceType: draft.priceType, isDefault: false, isActive: draft.isActive));
+    return Right(
+      PriceList(
+        id: 1,
+        name: draft.name,
+        code: draft.code,
+        currencyId: draft.currencyId,
+        currencyCode: 'USD',
+        currencyName: 'US Dollar',
+        priceType: draft.priceType,
+        isDefault: false,
+        isActive: draft.isActive,
+      ),
+    );
   }
 
   @override
@@ -26,48 +39,82 @@ class _Repository implements PricingRepository {
 }
 
 void main() {
-
-
   test('price-list form submission retains the base currency id', () async {
     final repository = _Repository();
     final cubit = PriceListFormCubit(repository);
-    await cubit.save(draft: const PriceListDraft(
-      name: 'Retail', code: 'RTL', currencyId: 1,
-      priceType: 'retail', isActive: true,
-    ));
+    await cubit.save(
+      draft: const PriceListDraft(
+        name: 'Retail',
+        code: 'RTL',
+        currencyId: 1,
+        priceType: 'retail',
+        isActive: true,
+      ),
+    );
     expect(repository.savedDraft?.currencyId, 1);
     await cubit.close();
   });
 
-  testWidgets('price-list currency is fixed to the base currency', (tester) async {
+  testWidgets('price-list currency is fixed to the base currency', (
+    tester,
+  ) async {
     final repository = _Repository();
-    await pumpScreenMatrix(tester, width: 900, direction: TextDirection.ltr, dark: false,
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.ltr,
+      dark: false,
       home: BlocProvider(
         create: (_) => PriceListFormCubit(repository),
-        child: Scaffold(body: PriceListEditorDialog(
-          duplicate: false,
-          currencies: const [
-            PricingLookupOption(id: 1, label: 'US Dollar', code: 'USD', isBase: true),
-            PricingLookupOption(id: 2, label: 'Syrian Pound', code: 'SYP'),
-          ],
-        )),
+        child: Scaffold(
+          body: PriceListEditorDialog(
+            duplicate: false,
+            currencies: const [
+              PricingLookupOption(
+                id: 1,
+                label: 'US Dollar',
+                code: 'USD',
+                isBase: true,
+              ),
+              PricingLookupOption(id: 2, label: 'Syrian Pound', code: 'SYP'),
+            ],
+          ),
+        ),
       ),
     );
-    final picker = tester.widget<AppEntityPickerAdapter<int>>(find.byType(AppEntityPickerAdapter<int>));
+    final picker = tester.widget<AppEntityPickerAdapter<int>>(
+      find.byType(AppEntityPickerAdapter<int>),
+    );
     expect(picker.selected, [1]);
     expect(picker.enabled, isFalse);
   });
 
-  testWidgets('price-list editor fits the 360/600/900/1200 RTL matrix', (tester) async {
+  testWidgets('price-list editor fits the 360/600/900/1200 RTL matrix', (
+    tester,
+  ) async {
     for (final width in [360.0, 600.0, 900.0, 1200.0]) {
       final repository = _Repository();
-      await pumpScreenMatrix(tester, width: width, direction: TextDirection.rtl, dark: false,
+      await pumpScreenMatrix(
+        tester,
+        width: width,
+        direction: TextDirection.rtl,
+        dark: false,
         home: BlocProvider(
           create: (_) => PriceListFormCubit(repository),
-          child: Scaffold(body: PriceListEditorDialog(
-            duplicate: false,
-            currencies: const [PricingLookupOption(id: 1, label: 'USD', code: 'USD', isBase: true), PricingLookupOption(id: 2, label: 'SYP', code: 'SYP')],
-            )),
+          child: Scaffold(
+            body: PriceListEditorDialog(
+              duplicate: false,
+              currencies: const [
+                PricingLookupOption(
+                  id: 1,
+                  label: 'USD',
+                  code: 'USD',
+                  isBase: true,
+                ),
+                PricingLookupOption(id: 2, label: 'SYP', code: 'SYP'),
+              ],
+            ),
+          ),
         ),
       );
     }

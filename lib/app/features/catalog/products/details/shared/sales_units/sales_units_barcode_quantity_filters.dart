@@ -40,7 +40,10 @@ abstract final class SalesUnitsBarcodeQuantityFilters {
     return true;
   }
 
-  static bool matchesQuantity(ProductVariantPricing row, SalesUnitsQuery query) {
+  static bool matchesQuantity(
+    ProductVariantPricing row,
+    SalesUnitsQuery query,
+  ) {
     final qty = Decimal.tryParse(row.quantityOnHand ?? '');
     switch (query.quantity) {
       case SalesUnitsQuantityFilter.all:

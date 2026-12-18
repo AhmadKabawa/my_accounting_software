@@ -10,40 +10,41 @@ import '../../../../../helpers/localized_app.dart';
 void main() {
   setUp(() => useTranslations(const Locale('en')));
 
-  testWidgets('shows the selected gender in the clearable single-select field', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      buildTestApp(
-        direction: TextDirection.ltr,
-        home: Scaffold(
-          body: ProductTypeLinkOptionPicker(
-            options: const [
-              ProductTypeLinkOption(
-                id: 7,
-                name: 'Men',
-                code: 'MEN',
-                isActive: true,
-              ),
-            ],
-            label: ProductTypesKeys.gender,
-            enabled: true,
-            selected: const [7],
-            clearable: true,
-            onSelectionChanged: (_) {},
+  testWidgets(
+    'shows the selected gender in the clearable single-select field',
+    (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: ProductTypeLinkOptionPicker(
+              options: const [
+                ProductTypeLinkOption(
+                  id: 7,
+                  name: 'Men',
+                  code: 'MEN',
+                  isActive: true,
+                ),
+              ],
+              label: ProductTypesKeys.gender,
+              enabled: true,
+              selected: const [7],
+              clearable: true,
+              onSelectionChanged: (_) {},
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    final pickerFinder = find.byWidgetPredicate(
-      (widget) => widget is AppEntityPicker<int>,
-    );
-    expect(pickerFinder, findsOneWidget);
-    final picker = tester.widget<AppEntityPicker<int>>(pickerFinder);
-    expect(picker.selectionMode, AppEntitySelectionMode.single);
-    expect(picker.selected, [7]);
-    expect(picker.clearable, isTrue);
-    expect(find.text('Men'), findsOneWidget);
-  });
+      final pickerFinder = find.byWidgetPredicate(
+        (widget) => widget is AppEntityPicker<int>,
+      );
+      expect(pickerFinder, findsOneWidget);
+      final picker = tester.widget<AppEntityPicker<int>>(pickerFinder);
+      expect(picker.selectionMode, AppEntitySelectionMode.single);
+      expect(picker.selected, [7]);
+      expect(picker.clearable, isTrue);
+      expect(find.text('Men'), findsOneWidget);
+    },
+  );
 }

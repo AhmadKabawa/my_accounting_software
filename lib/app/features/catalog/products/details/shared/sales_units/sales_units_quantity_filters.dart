@@ -28,8 +28,7 @@ abstract final class SalesUnitsQuantityFilters {
           row.colorName != colorNamesByKey[query.colorKey]) {
         return false;
       }
-      if (query.sizeId != null &&
-          row.sizeName != sizeNamesById[query.sizeId]) {
+      if (query.sizeId != null && row.sizeName != sizeNamesById[query.sizeId]) {
         return false;
       }
       if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
@@ -56,14 +55,15 @@ abstract final class SalesUnitsQuantityFilters {
             (a.colorName ?? '').toLowerCase().compareTo(
               (b.colorName ?? '').toLowerCase(),
             ),
-          SalesUnitsSortKeys.size =>
-            (a.sizeName ?? '').toLowerCase().compareTo(
-              (b.sizeName ?? '').toLowerCase(),
-            ),
-          SalesUnitsSortKeys.sku =>
-            a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
-          SalesUnitsSortKeys.status =>
-            (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
+          SalesUnitsSortKeys.size => (a.sizeName ?? '').toLowerCase().compareTo(
+            (b.sizeName ?? '').toLowerCase(),
+          ),
+          SalesUnitsSortKeys.sku => a.sku.toLowerCase().compareTo(
+            b.sku.toLowerCase(),
+          ),
+          SalesUnitsSortKeys.status => (a.isActive ? 0 : 1).compareTo(
+            b.isActive ? 0 : 1,
+          ),
           SalesUnitsSortKeys.lowestFirst => _compareQuantity(
             a.quantityOnHand,
             b.quantityOnHand,

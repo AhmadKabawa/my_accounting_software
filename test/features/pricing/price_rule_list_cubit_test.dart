@@ -13,18 +13,30 @@ class _Repository implements PricingRepository {
   PriceRuleQuery? lastQuery;
   bool activationCalled = false;
   @override
-  Future<Either<Failure, PagedResult<PriceRule>>> getPriceRules(PriceRuleQuery query) async {
+  Future<Either<Failure, PagedResult<PriceRule>>> getPriceRules(
+    PriceRuleQuery query,
+  ) async {
     lastQuery = query;
-    return Right(PagedResult<PriceRule>(items: const [], totalCount: 0, currentPage: query.page, totalPages: 0));
+    return Right(
+      PagedResult<PriceRule>(
+        items: const [],
+        totalCount: 0,
+        currentPage: query.page,
+        totalPages: 0,
+      ),
+    );
   }
+
   @override
-  Future<Either<Failure, List<PricingRulePriceList>>> getActivePricingRuleLists() async => const Right([]);
+  Future<Either<Failure, List<PricingRulePriceList>>>
+  getActivePricingRuleLists() async => const Right([]);
 
   @override
   Future<Either<Failure, Unit>> setPriceRuleActive(int id, bool active) async {
     activationCalled = true;
     return const Right(unit);
   }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -32,7 +44,10 @@ class _Repository implements PricingRepository {
 void main() {
   test('supported price-list filter resets the server page', () async {
     final repository = _Repository();
-    final cubit = PriceRuleListCubit(repository: repository, flashMessages: FlashMessages());
+    final cubit = PriceRuleListCubit(
+      repository: repository,
+      flashMessages: FlashMessages(),
+    );
     await cubit.setPriceList(8, 'Wholesale');
     expect(repository.lastQuery?.priceListId, 8);
     expect(repository.lastQuery?.page, 1);
@@ -41,12 +56,29 @@ void main() {
 
   test('activation delegates status transition to the backend RPC', () async {
     final repository = _Repository();
-    final cubit = PriceRuleListCubit(repository: repository, flashMessages: FlashMessages());
-    const item = PriceRule(id: 1, name: 'Rule', code: 'R1', calculationMethod: 'markup',
-      percentage: '20', costBasis: 'last_purchase', priority: 3, isActive: false,
-      productTypeId: 7, categoryId: null, brandId: null, productId: null,
-      priceListId: 2, priceListName: 'Retail', targetCurrencyId: null,
-      targetCurrencyCode: null, scopeLabels: ['Shirts']);
+    final cubit = PriceRuleListCubit(
+      repository: repository,
+      flashMessages: FlashMessages(),
+    );
+    const item = PriceRule(
+      id: 1,
+      name: 'Rule',
+      code: 'R1',
+      calculationMethod: 'markup',
+      percentage: '20',
+      costBasis: 'last_purchase',
+      priority: 3,
+      isActive: false,
+      productTypeId: 7,
+      categoryId: null,
+      brandId: null,
+      productId: null,
+      priceListId: 2,
+      priceListName: 'Retail',
+      targetCurrencyId: null,
+      targetCurrencyCode: null,
+      scopeLabels: ['Shirts'],
+    );
     final result = await cubit.setActive(item, true);
     expect(result.isRight(), isTrue);
     expect(repository.activationCalled, isTrue);

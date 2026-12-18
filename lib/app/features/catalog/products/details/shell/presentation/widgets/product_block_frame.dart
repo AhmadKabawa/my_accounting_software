@@ -28,49 +28,52 @@ class ProductBlockFrame extends StatelessWidget {
   final bool highlighted;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<
-    ProductDraftCoordinatorCubit,
-    ProductDraftCoordinatorState
-  >(
-    bloc: coordinator,
-    builder: (context, _) {
-      final dirtyKeys = scope.registry.dirtyKeys;
-      final hasUnsaved = spec.sectionKeys.any(dirtyKeys.contains);
-      final header = _BlockHeader(spec: spec, hasUnsaved: hasUnsaved);
-      return Padding(
-        padding: context.ui.padding.only(bottom: AppSpacing.md),
-        child: TweenAnimationBuilder<double>(
-          key: ValueKey(highlighted),
-          tween: Tween<double>(begin: highlighted ? 1 : 0, end: 0),
-          duration: const Duration(milliseconds: 1600),
-          builder: (context, highlight, cardChild) => DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: context.ui.radius.md,
-              border: Border.all(
-                color: context.ui.theme.colors.primary.withValues(alpha: highlight),
-                width: highlight > 0 ? AppBorderWidth.thick.of(context) : 0,
+  Widget build(BuildContext context) =>
+      BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+        bloc: coordinator,
+        builder: (context, _) {
+          final dirtyKeys = scope.registry.dirtyKeys;
+          final hasUnsaved = spec.sectionKeys.any(dirtyKeys.contains);
+          final header = _BlockHeader(spec: spec, hasUnsaved: hasUnsaved);
+          return Padding(
+            padding: context.ui.padding.only(bottom: AppSpacing.md),
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey(highlighted),
+              tween: Tween<double>(begin: highlighted ? 1 : 0, end: 0),
+              duration: const Duration(milliseconds: 1600),
+              builder: (context, highlight, cardChild) => DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: context.ui.radius.md,
+                  border: Border.all(
+                    color: context.ui.theme.colors.primary.withValues(
+                      alpha: highlight,
+                    ),
+                    width: highlight > 0 ? AppBorderWidth.thick.of(context) : 0,
+                  ),
+                ),
+                child: cardChild,
+              ),
+              child: AppCard(
+                key: ValueKey(spec.anchorId),
+                child: spec.collapsibleByDefault
+                    ? AppCollapsible(header: header, child: child)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          header,
+                          const AppDivider(),
+                          context.ui.spacing.gap(
+                            AppSpacing.xs,
+                            axis: Axis.vertical,
+                          ),
+                          child,
+                        ],
+                      ),
               ),
             ),
-            child: cardChild,
-          ),
-          child: AppCard(
-            key: ValueKey(spec.anchorId),
-            child: spec.collapsibleByDefault
-                ? AppCollapsible(header: header, child: child)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      header,
-                      const AppDivider(),
-                      context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
-                      child,
-                    ],
-                  ),
-          ),
-        ),
+          );
+        },
       );
-    },
-  );
 }
 
 class _BlockHeader extends StatelessWidget {
@@ -104,10 +107,12 @@ class _BlockHeader extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = constraints.maxWidth > context.ui.size.width(
-          AppComponentSize.cardWidth,
-          mode: ResponsiveMode.adaptiveOnly,
-        );
+        final wide =
+            constraints.maxWidth >
+            context.ui.size.width(
+              AppComponentSize.cardWidth,
+              mode: ResponsiveMode.adaptiveOnly,
+            );
         final gap = context.ui.spacing.sm;
         final row = Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,7 +133,10 @@ class _BlockHeader extends StatelessWidget {
                   children: [
                     titleBlock,
                     if (badge != null) ...[
-                      context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+                      context.ui.spacing.gap(
+                        AppSpacing.sm,
+                        axis: Axis.vertical,
+                      ),
                       badge,
                     ],
                   ],

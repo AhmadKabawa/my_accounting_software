@@ -33,13 +33,11 @@ class CurrenciesFilterBar {
       allStatusesKey: CurrenciesKeys.allStatuses,
       activeKey: CurrenciesKeys.active,
       inactiveKey: CurrenciesKeys.inactive,
-      onChanged: (value) => onStatusChanged(
-        switch (value) {
-          StatusFilterValue.active => CurrencyStatusFilter.active,
-          StatusFilterValue.inactive => CurrencyStatusFilter.inactive,
-          StatusFilterValue.all => CurrencyStatusFilter.all,
-        },
-      ),
+      onChanged: (value) => onStatusChanged(switch (value) {
+        StatusFilterValue.active => CurrencyStatusFilter.active,
+        StatusFilterValue.inactive => CurrencyStatusFilter.inactive,
+        StatusFilterValue.all => CurrencyStatusFilter.all,
+      }),
     ),
     BlocBuilder<CountryPickerCubit, CountryPickerState>(
       builder: (context, state) => CoreEntityPickerField<int>(
@@ -53,9 +51,7 @@ class CurrenciesFilterBar {
             ),
         ],
         selected: query.countryId == null ? const [] : [query.countryId!],
-        onChanged: (ids) => onCountryChanged(
-          ids.isEmpty ? null : ids.first,
-        ),
+        onChanged: (ids) => onCountryChanged(ids.isEmpty ? null : ids.first),
         onQueryChanged: (value, _, __, ___) =>
             context.read<CountryPickerCubit>().search(value),
         isLoading: state.loading,
@@ -86,10 +82,11 @@ class CurrenciesFilterBar {
       FilterBarFilter(
         id: 'status',
         label: CurrenciesKeys.status,
-        value: (query.status == CurrencyStatusFilter.active
-                ? CurrenciesKeys.active
-                : CurrenciesKeys.inactive)
-            .tr(context: context),
+        value:
+            (query.status == CurrencyStatusFilter.active
+                    ? CurrenciesKeys.active
+                    : CurrenciesKeys.inactive)
+                .tr(context: context),
         onRemove: () => onStatusChanged(CurrencyStatusFilter.all),
       ),
     if (query.countryId != null)

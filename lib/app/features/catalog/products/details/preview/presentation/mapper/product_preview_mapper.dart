@@ -33,7 +33,9 @@ abstract final class ProductPreviewMapper {
     final identityValues = identity?.values ?? const <String, Object?>{};
     final imageRows = images?.values ?? const <Map<String, Object?>>[];
     final productImageRows = imageRows
-        .where((row) => row['kind'] != 'color' && row['product_color_id'] == null)
+        .where(
+          (row) => row['kind'] != 'color' && row['product_color_id'] == null,
+        )
         .toList(growable: false);
     final colorImageRows = <int, List<Map<String, Object?>>>{};
     for (final row in imageRows) {
@@ -59,7 +61,8 @@ abstract final class ProductPreviewMapper {
           final hex = _asString(component['hex']);
           hexes.add(hex == null || hex.isEmpty ? null : hex);
           final componentName = _asString(component['color_name']);
-          final percentage = _asString(component['percentage']) ??
+          final percentage =
+              _asString(component['percentage']) ??
               _asInt(component['percentage'])?.toString();
           if (componentName != null && componentName.isNotEmpty) {
             componentLabels.add(
@@ -77,7 +80,8 @@ abstract final class ProductPreviewMapper {
           );
         }
       }
-      final isComposite = parts.length > 1 ||
+      final isComposite =
+          parts.length > 1 ||
           parts.any((part) => _asMaps(part['components']).length > 1);
       colorPreviews.add(
         ProductPreviewColor(
@@ -116,7 +120,8 @@ abstract final class ProductPreviewMapper {
       status: status,
       modelCode: _asString(identityValues['model_code']),
       brandName: _asString(identityValues['brand_name']),
-      categoryName: placement?.categoryName ??
+      categoryName:
+          placement?.categoryName ??
           _asString(identityValues['primary_category_name']) ??
           _asString(identityValues['category_name']),
       productTypeName: _asString(identityValues['product_type_name']),
@@ -154,12 +159,13 @@ abstract final class ProductPreviewMapper {
       }
       final stepMissing = entries.fold<int>(
         0,
-        (total, entry) => total +
+        (total, entry) =>
+            total +
             (entry.isComplete
                 ? 0
                 : entry.missingCount > 0
-                    ? entry.missingCount
-                    : 1),
+                ? entry.missingCount
+                : 1),
       );
       if (stepMissing == 0) {
         completed++;
@@ -177,8 +183,11 @@ abstract final class ProductPreviewMapper {
   static List<String> _mapSizes(SizesPreviewSlice? slice) {
     if (slice == null) return const [];
     final rows = [...slice.values]
-      ..sort((left, right) =>
-          (_asInt(left['sort_order']) ?? 0).compareTo(_asInt(right['sort_order']) ?? 0));
+      ..sort(
+        (left, right) => (_asInt(left['sort_order']) ?? 0).compareTo(
+          _asInt(right['sort_order']) ?? 0,
+        ),
+      );
     return List.unmodifiable([
       for (final row in rows)
         if (_asString(row['name']) case final name?)
@@ -189,19 +198,20 @@ abstract final class ProductPreviewMapper {
   static String _sizeLabel(String name, String? groupName) =>
       groupName == null || groupName.isEmpty ? name : '$groupName · $name';
 
-  static List<ProductPreviewImage> _mapImages(
-    List<Map<String, Object?>> rows,
-  ) {
+  static List<ProductPreviewImage> _mapImages(List<Map<String, Object?>> rows) {
     final sorted = [...rows]
       ..sort((left, right) {
-        final leftHasUrl = ProductImageUrlResolver.resolve(left['image_url']) != null;
-        final rightHasUrl = ProductImageUrlResolver.resolve(right['image_url']) != null;
+        final leftHasUrl =
+            ProductImageUrlResolver.resolve(left['image_url']) != null;
+        final rightHasUrl =
+            ProductImageUrlResolver.resolve(right['image_url']) != null;
         if (leftHasUrl != rightHasUrl) return leftHasUrl ? -1 : 1;
         final leftPrimary = left['is_primary'] == true;
         final rightPrimary = right['is_primary'] == true;
         if (leftPrimary != rightPrimary) return leftPrimary ? -1 : 1;
-        final order = (_asInt(left['sort_order']) ?? 0)
-            .compareTo(_asInt(right['sort_order']) ?? 0);
+        final order = (_asInt(left['sort_order']) ?? 0).compareTo(
+          _asInt(right['sort_order']) ?? 0,
+        );
         return order != 0
             ? order
             : (_asInt(left['id']) ?? 0).compareTo(_asInt(right['id']) ?? 0);

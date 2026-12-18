@@ -20,7 +20,11 @@ class ProductTypeLinkOptionPicker extends StatelessWidget {
     this.selected = const [],
     this.clearable = false,
     this.maxSelected,
-  }) : assert(onSelected != null || onSelectedMany != null || onSelectionChanged != null);
+  }) : assert(
+         onSelected != null ||
+             onSelectedMany != null ||
+             onSelectionChanged != null,
+       );
 
   final List<ProductTypeLinkOption> options;
   final AppKey label;

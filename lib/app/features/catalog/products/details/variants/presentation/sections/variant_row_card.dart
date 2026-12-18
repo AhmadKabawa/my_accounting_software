@@ -51,9 +51,7 @@ class _VariantRowCardState extends State<VariantRowCard> {
     _unitsPicker = LookupPickerCubit.fromItems(
       kind: CatalogLookupKind.units,
       items: _unitItems(),
-      selectedIds: {
-        if (widget.row.unitId != null) widget.row.unitId!,
-      },
+      selectedIds: {if (widget.row.unitId != null) widget.row.unitId!},
     );
   }
 
@@ -84,7 +82,9 @@ class _VariantRowCardState extends State<VariantRowCard> {
   void _renameColor({bool confirmed = false}) {
     final colorKey = _currentColorKey();
     if (colorKey == null || widget.readOnly) return;
-    final color = widget.state.colors.firstWhere((item) => item.key == colorKey);
+    final color = widget.state.colors.firstWhere(
+      (item) => item.key == colorKey,
+    );
     if (color.id != null && !confirmed) {
       setState(() => _confirmColorRename = true);
       return;
@@ -93,7 +93,8 @@ class _VariantRowCardState extends State<VariantRowCard> {
     setState(() {
       _confirmColorRename = false;
       _colorRenameError = error;
-      if (error == null) _colorName.text = _currentColorName() ?? _colorName.text.trim();
+      if (error == null)
+        _colorName.text = _currentColorName() ?? _colorName.text.trim();
     });
   }
 
@@ -139,7 +140,6 @@ class _VariantRowCardState extends State<VariantRowCard> {
     return null;
   }
 
-
   @override
   Widget build(BuildContext context) => VariantRowCardContent(
     row: widget.row,
@@ -154,10 +154,15 @@ class _VariantRowCardState extends State<VariantRowCard> {
     colorRenameError: _colorRenameError,
     onRenameColor: _renameColor,
     confirmColorRename: _confirmColorRename,
-    colorRenameCount: widget.state.rows.where((row) =>
-      (widget.row.productColorId != null && row.productColorId == widget.row.productColorId) ||
-      (widget.row.productColorTempId != null && row.productColorTempId == widget.row.productColorTempId),
-    ).length,
+    colorRenameCount: widget.state.rows
+        .where(
+          (row) =>
+              (widget.row.productColorId != null &&
+                  row.productColorId == widget.row.productColorId) ||
+              (widget.row.productColorTempId != null &&
+                  row.productColorTempId == widget.row.productColorTempId),
+        )
+        .length,
     onConfirmColorRename: () => _renameColor(confirmed: true),
     onCancelColorRename: () => setState(() => _confirmColorRename = false),
     savedSkuUnlocked: _savedSkuUnlocked,

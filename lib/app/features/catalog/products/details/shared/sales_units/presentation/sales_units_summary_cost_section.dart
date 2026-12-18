@@ -42,12 +42,19 @@ class _SalesUnitsSummaryCostsSectionState
       return _section(
         context,
         SalesUnitsKeys.summaryCostTitle,
-        AppText(SalesUnitsKeys.summaryCostCurrencyUnavailable, type: AppTextType.bodySmall),
+        AppText(
+          SalesUnitsKeys.summaryCostCurrencyUnavailable,
+          type: AppTextType.bodySmall,
+        ),
       );
     }
     final list = report.priceListRows.firstOrNull?.priceList;
     if (list == null) {
-      return _section(context, SalesUnitsKeys.summaryCostTitle, AppText(SalesUnitsKeys.summaryUnavailable));
+      return _section(
+        context,
+        SalesUnitsKeys.summaryCostTitle,
+        AppText(SalesUnitsKeys.summaryUnavailable),
+      );
     }
     return _section(
       context,
@@ -55,9 +62,21 @@ class _SalesUnitsSummaryCostsSectionState
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _moneySummaryLine(context, SalesUnitsKeys.summaryAverageCost, report.averageCostGroups, report.averageCostMissingCount, list),
+          _moneySummaryLine(
+            context,
+            SalesUnitsKeys.summaryAverageCost,
+            report.averageCostGroups,
+            report.averageCostMissingCount,
+            list,
+          ),
           SizedBox(height: context.ui.spacing.xs),
-          _moneySummaryLine(context, SalesUnitsKeys.summaryLastPurchase, report.lastPurchaseCostGroups, report.lastPurchaseCostMissingCount, list),
+          _moneySummaryLine(
+            context,
+            SalesUnitsKeys.summaryLastPurchase,
+            report.lastPurchaseCostGroups,
+            report.lastPurchaseCostMissingCount,
+            list,
+          ),
           SizedBox(height: context.ui.spacing.xs),
           _marginSummaryLine(context),
         ],
@@ -74,48 +93,69 @@ class _SalesUnitsSummaryCostsSectionState
   ) {
     final children = <Widget>[AppText(title, type: AppTextType.bodySmall)];
     if (groups.isEmpty) {
-      children.add(missingCount > 0
-          ? AppText.raw(
-              '${SalesUnitsKeys.summaryMissing.tr(context: context)}: $missingCount',
-              type: AppTextType.bodySmall,
-            )
-          : AppText(SalesUnitsKeys.summaryUnavailable, type: AppTextType.bodySmall));
+      children.add(
+        missingCount > 0
+            ? AppText.raw(
+                '${SalesUnitsKeys.summaryMissing.tr(context: context)}: $missingCount',
+                type: AppTextType.bodySmall,
+              )
+            : AppText(
+                SalesUnitsKeys.summaryUnavailable,
+                type: AppTextType.bodySmall,
+              ),
+      );
     } else if (groups.length == 1 && missingCount == 0) {
-      children.add(AppText.raw(
-        '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatMoney(groups.first.money, list)}',
-        type: AppTextType.bodyMedium,
-      ));
+      children.add(
+        AppText.raw(
+          '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatMoney(groups.first.money, list)}',
+          type: AppTextType.bodyMedium,
+        ),
+      );
     } else {
       if (groups.length > 1) {
         final sorted = [...groups]..sort((a, b) => a.money.compareTo(b.money));
-        children.add(AppText.raw(
-          '${_formatMoney(sorted.first.money, list)} – ${_formatMoney(sorted.last.money, list)}',
-          type: AppTextType.bodyMedium,
-        ));
+        children.add(
+          AppText.raw(
+            '${_formatMoney(sorted.first.money, list)} – ${_formatMoney(sorted.last.money, list)}',
+            type: AppTextType.bodyMedium,
+          ),
+        );
       }
       for (final group in groups.take(_expanded ? groups.length : 3)) {
-        children.add(AppText.raw(
-          '${_formatMoney(group.money, list)} · ${group.variantCount} · ${group.labels.join('، ')}',
-          type: AppTextType.bodySmall,
-        ));
+        children.add(
+          AppText.raw(
+            '${_formatMoney(group.money, list)} · ${group.variantCount} · ${group.labels.join('، ')}',
+            type: AppTextType.bodySmall,
+          ),
+        );
         if (group.moreCount > 0) {
-          children.add(AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
-            namedArgs: {'count': group.moreCount.toString()},
-            context: context,
-          ), type: AppTextType.bodySmall));
+          children.add(
+            AppText.raw(
+              SalesUnitsKeys.summaryOtherGroups.tr(
+                namedArgs: {'count': group.moreCount.toString()},
+                context: context,
+              ),
+              type: AppTextType.bodySmall,
+            ),
+          );
         }
       }
       if (groups.length > 3) {
         children.add(_showMore(context, _expanded ? 0 : groups.length - 3));
       }
       if (missingCount > 0) {
-        children.add(AppText.raw(
-          '${SalesUnitsKeys.summaryMissing.tr(context: context)}: $missingCount',
-          type: AppTextType.bodySmall,
-        ));
+        children.add(
+          AppText.raw(
+            '${SalesUnitsKeys.summaryMissing.tr(context: context)}: $missingCount',
+            type: AppTextType.bodySmall,
+          ),
+        );
       }
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
   }
 
   Widget _marginSummaryLine(BuildContext context) {
@@ -131,9 +171,15 @@ class _SalesUnitsSummaryCostsSectionState
           type: AppTextType.bodySmall,
         ),
         if (!report.marginAvailable)
-          AppText(SalesUnitsKeys.summaryUnavailable, type: AppTextType.bodySmall)
+          AppText(
+            SalesUnitsKeys.summaryUnavailable,
+            type: AppTextType.bodySmall,
+          )
         else if (minimum == null || maximum == null)
-          AppText(SalesUnitsKeys.summaryUnavailable, type: AppTextType.bodySmall)
+          AppText(
+            SalesUnitsKeys.summaryUnavailable,
+            type: AppTextType.bodySmall,
+          )
         else if (minimum == maximum && report.marginMissingCount == 0)
           AppText.raw(
             '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatPercent(minimum)}%',
@@ -171,13 +217,18 @@ class _SalesUnitsSummaryCostsSectionState
     children: [
       if (!_expanded)
         Expanded(
-          child: AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
-            namedArgs: {'count': count.toString()},
-            context: context,
-          ), type: AppTextType.bodySmall),
+          child: AppText.raw(
+            SalesUnitsKeys.summaryOtherGroups.tr(
+              namedArgs: {'count': count.toString()},
+              context: context,
+            ),
+            type: AppTextType.bodySmall,
+          ),
         ),
       AppButton(
-        _expanded ? SalesUnitsKeys.summaryShowLess : SalesUnitsKeys.summaryShowMore,
+        _expanded
+            ? SalesUnitsKeys.summaryShowLess
+            : SalesUnitsKeys.summaryShowMore,
         size: AppButtonSize.small,
         variant: AppButtonVariant.secondary,
         onPressed: () => setState(() => _expanded = !_expanded),
@@ -185,11 +236,8 @@ class _SalesUnitsSummaryCostsSectionState
     ],
   );
 
-  String _formatPercent(Decimal value) => AmountFormatter.formatDecimal(
-    value,
-    decimalPlaces: 2,
-    bidiIsolate: true,
-  );
+  String _formatPercent(Decimal value) =>
+      AmountFormatter.formatDecimal(value, decimalPlaces: 2, bidiIsolate: true);
 
   String _formatMoney(Money money, ProductPricingPriceList list) {
     final currency = report.currenciesById[money.currencyId];
@@ -208,7 +256,11 @@ class _SalesUnitsSummaryCostsSectionState
         currencyId: money.currencyId,
         decimalPlaces: currency?.decimalPlaces ?? 2,
         roundingMethod: rounding,
-        label: currency?.code ?? (money.currencyId == list.currencyId ? list.currencyCode : money.currencyId.toString()),
+        label:
+            currency?.code ??
+            (money.currencyId == list.currencyId
+                ? list.currencyCode
+                : money.currencyId.toString()),
       ),
     );
   }

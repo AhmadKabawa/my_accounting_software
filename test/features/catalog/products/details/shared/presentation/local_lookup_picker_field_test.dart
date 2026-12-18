@@ -39,12 +39,10 @@ void main() {
       );
       addTearDown(cubit.close);
 
-      cubit.replaceLocalItems(
-        const [
-          CatalogLookup(id: 1, name: 'Jet black', code: 'JET'),
-          CatalogLookup(id: 2, name: 'Red', code: 'RED'),
-        ],
-      );
+      cubit.replaceLocalItems(const [
+        CatalogLookup(id: 1, name: 'Jet black', code: 'JET'),
+        CatalogLookup(id: 2, name: 'Red', code: 'RED'),
+      ]);
 
       expect(cubit.state.items, hasLength(2));
       expect(cubit.state.selectedIds, {1});

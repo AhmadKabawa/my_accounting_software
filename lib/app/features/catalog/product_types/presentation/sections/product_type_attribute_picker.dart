@@ -27,16 +27,16 @@ class ProductTypeAttributePicker extends StatelessWidget {
   final bool enabled;
   final ValueChanged<List<int>> onSelectedMany;
 
-
   @override
   Widget build(BuildContext context) {
-    final dataTypes = options
-        .map((item) => item.detail)
-        .whereType<String>()
-        .where((value) => value.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
+    final dataTypes =
+        options
+            .map((item) => item.detail)
+            .whereType<String>()
+            .where((value) => value.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
 
     return CatalogEntityPickerField<int>(
       options: [

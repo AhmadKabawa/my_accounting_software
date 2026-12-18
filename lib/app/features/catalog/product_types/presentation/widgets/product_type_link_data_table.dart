@@ -163,54 +163,57 @@ class _ProductTypeLinkDataTableState<T>
           )
         else
           AppDataTable<T>(
-          columns: widget.columns,
-          rows: pageRows,
-          rowId: widget.rowId,
-          selectedIds: _selectedIds,
-          onSelectionChanged: widget.onBulkRemove == null
-              ? null
-              : (ids) => setState(() {
-                  final visibleIds = pageRows.map(widget.rowId).toSet();
-                  _selectedIds.removeWhere(visibleIds.contains);
-                  _selectedIds.addAll(ids);
-                }),
-          sortKey: _sortKey,
-          sortAscending: _ascending,
-          onSort: (sort) => setState(() {
-            if (_sortKey == sort.key) {
-              _ascending = !_ascending;
-            } else {
-              _sortKey = sort.key;
-              _ascending = true;
-            }
-            _page = 0;
-          }),
-          rowActionsBuilder: widget.rowActionsBuilder,
-        ),
+            columns: widget.columns,
+            rows: pageRows,
+            rowId: widget.rowId,
+            selectedIds: _selectedIds,
+            onSelectionChanged: widget.onBulkRemove == null
+                ? null
+                : (ids) => setState(() {
+                    final visibleIds = pageRows.map(widget.rowId).toSet();
+                    _selectedIds.removeWhere(visibleIds.contains);
+                    _selectedIds.addAll(ids);
+                  }),
+            sortKey: _sortKey,
+            sortAscending: _ascending,
+            onSort: (sort) => setState(() {
+              if (_sortKey == sort.key) {
+                _ascending = !_ascending;
+              } else {
+                _sortKey = sort.key;
+                _ascending = true;
+              }
+              _page = 0;
+            }),
+            rowActionsBuilder: widget.rowActionsBuilder,
+          ),
         if (pageCount > 1) ...[
           context.ui.spacing.gap(AppSpacing.sm),
           Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            AppIconButton(
-              AppIcons.chevronStart,
-              tooltipKey: ProductTypesKeys.previousPage,
-              onPressed: safePage == 0 ? null : () => setState(() => _page--),
-            ),
-            AppText.raw(
-              ProductTypesKeys.pageOf.tr(
-                context: context,
-                namedArgs: {'page': (safePage + 1).toString(), 'pages': pageCount.toString()},
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              AppIconButton(
+                AppIcons.chevronStart,
+                tooltipKey: ProductTypesKeys.previousPage,
+                onPressed: safePage == 0 ? null : () => setState(() => _page--),
               ),
-            ),
-            AppIconButton(
-              AppIcons.chevronEnd,
-              tooltipKey: ProductTypesKeys.nextPage,
-              onPressed: safePage + 1 >= pageCount
-                  ? null
-                  : () => setState(() => _page++),
-            ),
-          ],
+              AppText.raw(
+                ProductTypesKeys.pageOf.tr(
+                  context: context,
+                  namedArgs: {
+                    'page': (safePage + 1).toString(),
+                    'pages': pageCount.toString(),
+                  },
+                ),
+              ),
+              AppIconButton(
+                AppIcons.chevronEnd,
+                tooltipKey: ProductTypesKeys.nextPage,
+                onPressed: safePage + 1 >= pageCount
+                    ? null
+                    : () => setState(() => _page++),
+              ),
+            ],
           ),
         ],
       ],

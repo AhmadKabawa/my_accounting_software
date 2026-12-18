@@ -49,7 +49,9 @@ void main() {
     expect(result, isA<ApiSuccess<List<String>>>());
     expect((result as ApiSuccess<List<String>>).data, ['SKU-1', 'SKU-1-2']);
     expect(api.endpoint, same(VariantsEndpoints.reserveVariantSkus));
-    expect(api.data, {'p_base_skus': ['SKU-1', 'SKU-1']});
+    expect(api.data, {
+      'p_base_skus': ['SKU-1', 'SKU-1'],
+    });
     expect(api.requiresAuth, isTrue);
   });
 

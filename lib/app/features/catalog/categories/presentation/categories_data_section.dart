@@ -193,35 +193,35 @@ Widget buildCategoriesDataSection(
             extraRowActions: (actionContext, node) => !canManage
                 ? const []
                 : buildCategoryExtraRowActions(
-                  context: actionContext,
-                  node: node,
-                  tree: data.cubit.tree,
-                  onSaved: () {
-                    flows.onSaved(data.cubit, isNew: true);
-                  },
-                  onToggleStatus: () {
-                    if (node.category.isActive) {
-                      confirmCategoryDeactivation(
+                    context: actionContext,
+                    node: node,
+                    tree: data.cubit.tree,
+                    onSaved: () {
+                      flows.onSaved(data.cubit, isNew: true);
+                    },
+                    onToggleStatus: () {
+                      if (node.category.isActive) {
+                        confirmCategoryDeactivation(
+                          context: actionContext,
+                          node: node,
+                          tree: data.cubit.tree,
+                          cubit: data.cubit,
+                        );
+                      } else {
+                        flows.toggleStatus(actionContext, node);
+                      }
+                    },
+                    onReorder: () {
+                      final tree = data.cubit.tree;
+                      if (tree == null) return;
+                      showCategorySiblingReorderDialog(
                         context: actionContext,
                         node: node,
-                        tree: data.cubit.tree,
+                        tree: tree,
                         cubit: data.cubit,
                       );
-                    } else {
-                      flows.toggleStatus(actionContext, node);
-                    }
-                  },
-                  onReorder: () {
-                    final tree = data.cubit.tree;
-                    if (tree == null) return;
-                    showCategorySiblingReorderDialog(
-                      context: actionContext,
-                      node: node,
-                      tree: tree,
-                      cubit: data.cubit,
-                    );
-                  },
-                ),
+                    },
+                  ),
             cardBuilder: (_, node) => CategoryCard(
               node: node,
               onToggle: node.hasChildren

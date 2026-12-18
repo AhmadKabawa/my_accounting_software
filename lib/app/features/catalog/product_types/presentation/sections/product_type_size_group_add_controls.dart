@@ -51,7 +51,8 @@ class _ProductTypeSizeGroupAddControlsState
   @override
   Widget build(BuildContext context) {
     final section = widget.state.section(ProductTypeDetailsSection.sizeGroups);
-    final enabled = section.status == ProductTypeSectionStatus.loaded &&
+    final enabled =
+        section.status == ProductTypeSectionStatus.loaded &&
         section.processingKeys.isEmpty;
     final genderPicker = widget.state.genderOptions.isEmpty
         ? null
@@ -61,9 +62,8 @@ class _ProductTypeSizeGroupAddControlsState
             selected: _genderId == null ? const [] : [_genderId!],
             clearable: true,
             enabled: enabled,
-            onSelectionChanged: (ids) => setState(
-              () => _genderId = ids.isEmpty ? null : ids.first,
-            ),
+            onSelectionChanged: (ids) =>
+                setState(() => _genderId = ids.isEmpty ? null : ids.first),
           );
     final defaultSwitch = AppSwitch(
       value: _default,
@@ -81,21 +81,18 @@ class _ProductTypeSizeGroupAddControlsState
           onSelected: _add,
         ),
         context.ui.spacing.gap(AppSpacing.sm),
-        AppText(ProductTypesKeys.nextAddSettings, type: AppTextType.labelMedium),
+        AppText(
+          ProductTypesKeys.nextAddSettings,
+          type: AppTextType.labelMedium,
+        ),
         context.ui.grid.widget(
           mobile: (_) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (genderPicker != null) genderPicker,
-              defaultSwitch,
-            ],
+            children: [if (genderPicker != null) genderPicker, defaultSwitch],
           ),
           tablet: (_) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (genderPicker != null) genderPicker,
-              defaultSwitch,
-            ],
+            children: [if (genderPicker != null) genderPicker, defaultSwitch],
           ),
           desktop: (_) => Row(
             children: [

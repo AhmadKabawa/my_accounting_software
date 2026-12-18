@@ -66,8 +66,5 @@ class SalesUnitsColumnSet<T> {
   final SalesUnitsColumn<T> identityColumn;
   final List<SalesUnitsColumn<T>> columns;
 
-  List<SalesUnitsColumn<T>> get allColumns => [
-        identityColumn,
-        ...columns,
-      ];
+  List<SalesUnitsColumn<T>> get allColumns => [identityColumn, ...columns];
 }

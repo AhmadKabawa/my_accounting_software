@@ -26,9 +26,8 @@ class _LookupRepository implements CatalogLookupRepository {
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
     CatalogLookupKind kind, {
     bool activeOnly = true,
-  }) async => Right([
-    CatalogLookup(id: kind.index + 1, name: 'Example ${kind.name}'),
-  ]);
+  }) async =>
+      Right([CatalogLookup(id: kind.index + 1, name: 'Example ${kind.name}')]);
 
   @override
   Future<Either<Failure, CatalogLookup?>> getLookupById(
@@ -40,9 +39,8 @@ class _LookupRepository implements CatalogLookupRepository {
   Future<Either<Failure, LookupPage>> searchLookup(
     CatalogLookupKind kind,
     LookupQuery query,
-  ) async => Right(
-    LookupPage(items: const [], totalCount: 0, page: 1, pageSize: 25),
-  );
+  ) async =>
+      Right(LookupPage(items: const [], totalCount: 0, page: 1, pageSize: 25));
 }
 
 void _registerDependencies() {

@@ -21,10 +21,10 @@ abstract final class SalesUnitsPersistedFilterSort {
       for (final row in variantsState.rows)
         if (row.id != null) row.id!: row,
     };
-    final sizeById = {
-      for (final size in variantsState.sizes) size.id: size,
-    };
-    final entriesByVariant = SalesUnitsFilterSortSupport.entriesByVariant(barcodeEntries);
+    final sizeById = {for (final size in variantsState.sizes) size.id: size};
+    final entriesByVariant = SalesUnitsFilterSortSupport.entriesByVariant(
+      barcodeEntries,
+    );
     final currentSelectedListId = pricingState.selectedPriceList?.id;
     final selectedListId = query.priceListIds.isEmpty
         ? currentSelectedListId
@@ -44,10 +44,20 @@ abstract final class SalesUnitsPersistedFilterSort {
       final row = selectedListRows[baseRow.variantId] ?? baseRow;
       final draft = variantById[row.variantId];
       final colorKey = draft == null
-          ? SalesUnitsFilterSortSupport.matchColorKeyByName(row.colorName, variantsState.colors)
-          : SalesUnitsVariantFilterSort.colorKeyOfVariant(draft, variantsState.colors);
+          ? SalesUnitsFilterSortSupport.matchColorKeyByName(
+              row.colorName,
+              variantsState.colors,
+            )
+          : SalesUnitsVariantFilterSort.colorKeyOfVariant(
+              draft,
+              variantsState.colors,
+            );
       final sizeId =
-          draft?.sizeId ?? SalesUnitsFilterSortSupport.matchSizeIdByName(row.sizeName, variantsState.sizes);
+          draft?.sizeId ??
+          SalesUnitsFilterSortSupport.matchSizeIdByName(
+            row.sizeName,
+            variantsState.sizes,
+          );
       final entries = entriesByVariant[row.variantId] ?? const [];
       final barcodes = [for (final entry in entries) entry.barcode];
 
@@ -131,9 +141,15 @@ abstract final class SalesUnitsPersistedFilterSort {
       case SalesUnitsSortKeys.status:
         return (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1);
       case SalesUnitsSortKeys.price:
-        return SalesUnitsFilterSortSupport.compareDecimal(a.effectivePrice, b.effectivePrice);
+        return SalesUnitsFilterSortSupport.compareDecimal(
+          a.effectivePrice,
+          b.effectivePrice,
+        );
       case SalesUnitsSortKeys.margin:
-        return SalesUnitsFilterSortSupport.compareDecimal(a.profitMargin, b.profitMargin);
+        return SalesUnitsFilterSortSupport.compareDecimal(
+          a.profitMargin,
+          b.profitMargin,
+        );
       case SalesUnitsSortKeys.cost:
         return SalesUnitsFilterSortSupport.compareDecimal(
           a.averageCost ?? a.lastPurchaseCost,
@@ -141,16 +157,25 @@ abstract final class SalesUnitsPersistedFilterSort {
         );
       case SalesUnitsSortKeys.missingFirst:
         final ma =
-            SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(entriesByVariant[a.variantId] ?? const []) == null
+            SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(
+                  entriesByVariant[a.variantId] ?? const [],
+                ) ==
+                null
             ? 0
             : 1;
         final mb =
-            SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(entriesByVariant[b.variantId] ?? const []) == null
+            SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(
+                  entriesByVariant[b.variantId] ?? const [],
+                ) ==
+                null
             ? 0
             : 1;
         return ma.compareTo(mb);
       case SalesUnitsSortKeys.lowestFirst:
-        return SalesUnitsFilterSortSupport.compareDecimal(a.quantityOnHand, b.quantityOnHand);
+        return SalesUnitsFilterSortSupport.compareDecimal(
+          a.quantityOnHand,
+          b.quantityOnHand,
+        );
       default:
         return 0;
     }

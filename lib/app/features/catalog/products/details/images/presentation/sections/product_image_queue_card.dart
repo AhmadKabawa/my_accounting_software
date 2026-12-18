@@ -61,7 +61,10 @@ class ProductImageQueueCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppText.raw(queued.file.fileName, type: AppTextType.titleSmall),
+                    AppText.raw(
+                      queued.file.fileName,
+                      type: AppTextType.titleSmall,
+                    ),
                     SizedBox(height: AppSpacing.xs.of(context)),
                     AppDropdownMenu(
                       anchorBuilder: (context, toggle, open) => AppButton.raw(
@@ -72,7 +75,9 @@ class ProductImageQueueCard extends StatelessWidget {
                       ),
                       children: [
                         AppDropdownItem.raw(
-                          label: ProductImagesKeys.wholeProduct.tr(context: context),
+                          label: ProductImagesKeys.wholeProduct.tr(
+                            context: context,
+                          ),
                           selected: queued.colorId == null,
                           onPressed: () => onColorChanged(null),
                         ),
@@ -98,7 +103,13 @@ class ProductImageQueueCard extends StatelessWidget {
               expand: true,
             ),
             children: [
-              for (final type in const ['front', 'back', 'detail', 'fabric', 'other'])
+              for (final type in const [
+                'front',
+                'back',
+                'detail',
+                'fabric',
+                'other',
+              ])
                 AppDropdownItem.raw(
                   label: _imageTypeKey(type).tr(context: context),
                   selected: queued.imageType == type,

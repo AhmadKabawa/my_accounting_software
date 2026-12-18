@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/keys/matrix_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart'; 
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart'; 
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor_style.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_apply_panel.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_axis_header.dart';
@@ -111,10 +111,15 @@ class _AppMatrixEditorState extends State<AppMatrixEditor> {
     final text = data?.text ?? '';
     final keys = _controller.activeKeys;
     if (text.trim().isEmpty || keys.isEmpty) {
-      setState(() => _notice = MatrixKeys.resultPasteEmpty.tr(context: context));
+      setState(
+        () => _notice = MatrixKeys.resultPasteEmpty.tr(context: context),
+      );
       return;
     }
-    final start = keys.firstWhere(_controller.isSelected, orElse: () => keys.first);
+    final start = keys.firstWhere(
+      _controller.isSelected,
+      orElse: () => keys.first,
+    );
     final result = _controller.pasteGrid(_layerId, start, text);
     setState(
       () => _notice =
@@ -127,8 +132,12 @@ class _AppMatrixEditorState extends State<AppMatrixEditor> {
     _scanText.clear();
     setState(() {
       _notice = switch (status) {
-        MatrixScanStatus.invalid => MatrixKeys.resultInvalid.tr(context: context),
-        MatrixScanStatus.duplicate => MatrixKeys.errorDuplicate.tr(context: context),
+        MatrixScanStatus.invalid => MatrixKeys.resultInvalid.tr(
+          context: context,
+        ),
+        MatrixScanStatus.duplicate => MatrixKeys.errorDuplicate.tr(
+          context: context,
+        ),
         MatrixScanStatus.finished => MatrixKeys.scanDone.tr(context: context),
         _ => null,
       };
@@ -152,7 +161,8 @@ class _AppMatrixEditorState extends State<AppMatrixEditor> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.showToolbar && (!isReadOnly || _controller.layers.length > 1)) ...[
+            if (widget.showToolbar &&
+                (!isReadOnly || _controller.layers.length > 1)) ...[
               _toolbar(context, layer, isReadOnly: isReadOnly),
               SizedBox(height: context.ui.spacing.sm),
             ],

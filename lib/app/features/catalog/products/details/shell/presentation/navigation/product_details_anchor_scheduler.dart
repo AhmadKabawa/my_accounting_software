@@ -19,13 +19,15 @@ class ProductDetailsAnchorScheduler {
     }
     final generation = ++_generation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_resolve(
-        anchor: anchor,
-        anchorKeys: anchorKeys,
-        fieldAnchorKeys: fieldAnchorKeys,
-        isMounted: isMounted,
-        generation: generation,
-      ));
+      unawaited(
+        _resolve(
+          anchor: anchor,
+          anchorKeys: anchorKeys,
+          fieldAnchorKeys: fieldAnchorKeys,
+          isMounted: isMounted,
+          generation: generation,
+        ),
+      );
     });
   }
 
@@ -37,7 +39,8 @@ class ProductDetailsAnchorScheduler {
     required int generation,
   }) async {
     final elapsed = Stopwatch()..start();
-    while (isMounted() && generation == _generation &&
+    while (isMounted() &&
+        generation == _generation &&
         elapsed.elapsed < const Duration(seconds: 3)) {
       final target =
           (anchorKeys[anchor] ?? fieldAnchorKeys[anchor])?.currentContext;

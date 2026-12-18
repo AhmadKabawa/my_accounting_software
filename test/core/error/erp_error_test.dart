@@ -99,10 +99,7 @@ void main() {
         ErpErrorKeys.fromCode('ERP31'),
         ErpErrorKeys.printTemplateConflict,
       );
-      expect(
-        ErpErrorKeys.fromCode('ERP32'),
-        ErpErrorKeys.printTemplateInvalid,
-      );
+      expect(ErpErrorKeys.fromCode('ERP32'), ErpErrorKeys.printTemplateInvalid);
       expect(
         ErpErrorKeys.printTemplateConflict.key,
         'erp.print_template_conflict',

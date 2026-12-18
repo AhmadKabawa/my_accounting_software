@@ -12,7 +12,10 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 
 class _Repository implements ProductBarcodesRepository {
   Either<Failure, BarcodeOwner?> ownerResult = const Right(null);
-  ProductBarcodesData loadData = const ProductBarcodesData(variants: [], entries: []);
+  ProductBarcodesData loadData = const ProductBarcodesData(
+    variants: [],
+    entries: [],
+  );
   Completer<Either<Failure, BarcodeOwner?>>? completer;
   final List<Completer<Either<Failure, BarcodeOwner?>>> pending = [];
   final List<String> searchedBarcodes = [];
@@ -56,7 +59,8 @@ ScanEvent _event(String value) => ScanEvent(
   at: DateTime.utc(2026),
 );
 
-ProductBarcodesSection _section(_Repository repository, {
+ProductBarcodesSection _section(
+  _Repository repository, {
   List<ProductBarcodeVariant> variants = const [],
   List<ProductBarcodeEntry> entries = const [],
 }) {
@@ -67,39 +71,42 @@ ProductBarcodesSection _section(_Repository repository, {
 }
 
 void main() {
-  test('search finds local unsaved and inactive entries without dirtying section', () async {
-    final repository = _Repository();
-    repository.loadData = const ProductBarcodesData(
-      variants: [ProductBarcodeVariant(id: 1, sku: 'A')],
-      entries: [
-        ProductBarcodeEntry(
-          tempId: 'draft',
-          variantId: 1,
-          barcode: 'LOCAL-1',
-          barcodeType: 'CODE128',
-          source: 'factory',
-          isPrimary: false,
-          isActive: false,
-        ),
-      ],
-    );
-    final section = _section(repository);
-    await section.load();
-    final cubit = BarcodeScanCubit(
-      section: section,
-      repository: repository,
-      canManage: true,
-    );
+  test(
+    'search finds local unsaved and inactive entries without dirtying section',
+    () async {
+      final repository = _Repository();
+      repository.loadData = const ProductBarcodesData(
+        variants: [ProductBarcodeVariant(id: 1, sku: 'A')],
+        entries: [
+          ProductBarcodeEntry(
+            tempId: 'draft',
+            variantId: 1,
+            barcode: 'LOCAL-1',
+            barcodeType: 'CODE128',
+            source: 'factory',
+            isPrimary: false,
+            isActive: false,
+          ),
+        ],
+      );
+      final section = _section(repository);
+      await section.load();
+      final cubit = BarcodeScanCubit(
+        section: section,
+        repository: repository,
+        canManage: true,
+      );
 
-    await cubit.submit(_event('LOCAL-1'));
+      await cubit.submit(_event('LOCAL-1'));
 
-    expect(cubit.state.outcome, isA<BarcodeFoundHere>());
-    expect((cubit.state.outcome as BarcodeFoundHere).sku, 'A');
-    expect(section.isDirty, isFalse);
-    expect(repository.lookups, 0);
-    await cubit.close();
-    section.dispose();
-  });
+      expect(cubit.state.outcome, isA<BarcodeFoundHere>());
+      expect((cubit.state.outcome as BarcodeFoundHere).sku, 'A');
+      expect(section.isDirty, isFalse);
+      expect(repository.lookups, 0);
+      await cubit.close();
+      section.dispose();
+    },
+  );
 
   test('search resolves a barcode owned by another product', () async {
     final repository = _Repository()
@@ -122,10 +129,7 @@ void main() {
     await cubit.submit(_event('REMOTE'));
 
     expect(cubit.state.outcome, isA<BarcodeFoundElsewhere>());
-    expect(
-      (cubit.state.outcome as BarcodeFoundElsewhere).owner.sku,
-      'OTHER',
-    );
+    expect((cubit.state.outcome as BarcodeFoundElsewhere).owner.sku, 'OTHER');
     expect(repository.lookups, 1);
     await cubit.close();
     section.dispose();
@@ -150,27 +154,30 @@ void main() {
     section.dispose();
   });
 
-  test('invalid check digit is rejected before section draft validation', () async {
-    final repository = _Repository();
-    final section = _section(
-      repository,
-      variants: const [ProductBarcodeVariant(id: 1, sku: 'A')],
-    );
-    final cubit = BarcodeScanCubit(
-      section: section,
-      repository: repository,
-      canManage: true,
-    );
-    cubit.setMode(BarcodeScanMode.add);
+  test(
+    'invalid check digit is rejected before section draft validation',
+    () async {
+      final repository = _Repository();
+      final section = _section(
+        repository,
+        variants: const [ProductBarcodeVariant(id: 1, sku: 'A')],
+      );
+      final cubit = BarcodeScanCubit(
+        section: section,
+        repository: repository,
+        canManage: true,
+      );
+      cubit.setMode(BarcodeScanMode.add);
 
-    await cubit.submit(_event('4006381333932'));
+      await cubit.submit(_event('4006381333932'));
 
-    expect(cubit.state.outcome, isA<BarcodeInvalidCheckDigit>());
-    expect(section.hasInvalidFactoryDraft, isFalse);
-    expect(section.isDirty, isFalse);
-    await cubit.close();
-    section.dispose();
-  });
+      expect(cubit.state.outcome, isA<BarcodeInvalidCheckDigit>());
+      expect(section.hasInvalidFactoryDraft, isFalse);
+      expect(section.isDirty, isFalse);
+      await cubit.close();
+      section.dispose();
+    },
+  );
 
   test('duplicate barcode is rejected without adding an entry', () async {
     final repository = _Repository();
@@ -208,7 +215,6 @@ void main() {
     section.dispose();
   });
 
-
   test('valid scan preserves a pre-existing invalid factory draft', () async {
     final repository = _Repository();
     final section = _section(
@@ -230,27 +236,31 @@ void main() {
     section.dispose();
   });
 
-  test('add scan fails closed when global barcode owner lookup fails', () async {
-    final repository = _Repository()..ownerResult = Left(const NetworkFailure());
-    final section = _section(
-      repository,
-      variants: const [ProductBarcodeVariant(id: 1, sku: 'A')],
-    );
-    final cubit = BarcodeScanCubit(
-      section: section,
-      repository: repository,
-      canManage: true,
-    );
-    cubit.setMode(BarcodeScanMode.add);
+  test(
+    'add scan fails closed when global barcode owner lookup fails',
+    () async {
+      final repository = _Repository()
+        ..ownerResult = Left(const NetworkFailure());
+      final section = _section(
+        repository,
+        variants: const [ProductBarcodeVariant(id: 1, sku: 'A')],
+      );
+      final cubit = BarcodeScanCubit(
+        section: section,
+        repository: repository,
+        canManage: true,
+      );
+      cubit.setMode(BarcodeScanMode.add);
 
-    await cubit.submit(_event('4006381333931'));
+      await cubit.submit(_event('4006381333931'));
 
-    expect(cubit.state.outcome, isA<BarcodeScanFailed>());
-    expect(section.entries, isEmpty);
-    expect(repository.lookups, 1);
-    await cubit.close();
-    section.dispose();
-  });
+      expect(cubit.state.outcome, isA<BarcodeScanFailed>());
+      expect(section.entries, isEmpty);
+      expect(repository.lookups, 1);
+      await cubit.close();
+      section.dispose();
+    },
+  );
 
   test('add scan reports a barcode already owned by another product', () async {
     final repository = _Repository()

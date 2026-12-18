@@ -13,41 +13,42 @@ import '../../../../../helpers/localized_app.dart';
 void main() {
   setUp(() => useTranslations(const Locale('en')));
 
-  testWidgets('localizes every supported attribute data type and preserves unknown values', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      buildTestApp(
-        direction: TextDirection.ltr,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => Column(
-              children: [
-                for (final type in [
-                  'text',
-                  'number',
-                  'boolean',
-                  'date',
-                  'json',
-                  'option',
-                  'custom',
-                ])
-                  AppText.raw(attributeDataTypeLabel(context, type)),
-              ],
+  testWidgets(
+    'localizes every supported attribute data type and preserves unknown values',
+    (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Column(
+                children: [
+                  for (final type in [
+                    'text',
+                    'number',
+                    'boolean',
+                    'date',
+                    'json',
+                    'option',
+                    'custom',
+                  ])
+                    AppText.raw(attributeDataTypeLabel(context, type)),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('Text'), findsOneWidget);
-    expect(find.text('Number'), findsOneWidget);
-    expect(find.text('Boolean'), findsOneWidget);
-    expect(find.text('Date'), findsOneWidget);
-    expect(find.text('JSON'), findsOneWidget);
-    expect(find.text('Option set'), findsOneWidget);
-    expect(find.text('custom'), findsOneWidget);
-  });
+      expect(find.text('Text'), findsOneWidget);
+      expect(find.text('Number'), findsOneWidget);
+      expect(find.text('Boolean'), findsOneWidget);
+      expect(find.text('Date'), findsOneWidget);
+      expect(find.text('JSON'), findsOneWidget);
+      expect(find.text('Option set'), findsOneWidget);
+      expect(find.text('custom'), findsOneWidget);
+    },
+  );
   Future<void> verifyLocalizedSearch(
     WidgetTester tester, {
     required Locale locale,
@@ -60,28 +61,29 @@ void main() {
         direction: direction,
         home: Scaffold(
           body: Builder(
-            builder: (context) => ProductTypeLinkDataTable<ProductTypeAttributeLink>(
-              rows: const [
-                ProductTypeAttributeLink(
-                  attributeId: 7,
-                  name: 'Material',
-                  code: 'MAT',
-                  dataType: 'text',
-                  isRequired: false,
-                  sortOrder: 1,
+            builder: (context) =>
+                ProductTypeLinkDataTable<ProductTypeAttributeLink>(
+                  rows: const [
+                    ProductTypeAttributeLink(
+                      attributeId: 7,
+                      name: 'Material',
+                      code: 'MAT',
+                      dataType: 'text',
+                      isRequired: false,
+                      sortOrder: 1,
+                    ),
+                  ],
+                  columns: [
+                    DataTableColumn<ProductTypeAttributeLink>(
+                      labelKey: ProductTypesKeys.attributes,
+                      cellBuilder: (_, item) => AppText.raw(item.name),
+                    ),
+                  ],
+                  rowId: (item) => item.attributeId,
+                  searchText: (item) =>
+                      '${item.name} ${item.code} ${attributeDataTypeLabel(context, item.dataType)}',
+                  compare: (a, b, key) => a.name.compareTo(b.name),
                 ),
-              ],
-              columns: [
-                DataTableColumn<ProductTypeAttributeLink>(
-                  labelKey: ProductTypesKeys.attributes,
-                  cellBuilder: (_, item) => AppText.raw(item.name),
-                ),
-              ],
-              rowId: (item) => item.attributeId,
-              searchText: (item) =>
-                  '${item.name} ${item.code} ${attributeDataTypeLabel(context, item.dataType)}',
-              compare: (a, b, key) => a.name.compareTo(b.name),
-            ),
           ),
         ),
       ),
@@ -112,5 +114,4 @@ void main() {
       query: AttributesKeys.text.ar,
     );
   });
-
 }

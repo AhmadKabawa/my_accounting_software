@@ -45,7 +45,8 @@ class ProductPricingVariantRowActions {
   ) {
     final primary = <AppRowAction>[];
     final overflow = <AppRowAction>[];
-    if (canManage && modelPrice != null &&
+    if (canManage &&
+        modelPrice != null &&
         (row.effectivePrice == null ||
             row.effectivePrice!.trim().isEmpty ||
             row.priceSource.toUpperCase() == 'NONE')) {
@@ -100,6 +101,10 @@ class ProductPricingVariantRowActions {
       );
     }
     if (primary.isEmpty && overflow.isEmpty) return const SizedBox.shrink();
-    return AppRowActions(singleOrMenu: true, primary: primary, overflow: overflow);
+    return AppRowActions(
+      singleOrMenu: true,
+      primary: primary,
+      overflow: overflow,
+    );
   }
 }

@@ -47,9 +47,12 @@ class BarcodeMatrixBinding {
   /// The matrix helps only when variants really differ by color or size.
   static bool supports(List<ProductBarcodeVariant> variants) =>
       variants.where((variant) => variant.isActive).length > 1 &&
-      variants.where((variant) => variant.isActive).any(
-        (variant) => variant.productColorId != null || variant.sizeId != null,
-      );
+      variants
+          .where((variant) => variant.isActive)
+          .any(
+            (variant) =>
+                variant.productColorId != null || variant.sizeId != null,
+          );
 
   /// What the section looks like to the matrix; used to detect changes made
   /// elsewhere (advanced panel, reload, discard).
@@ -118,12 +121,13 @@ class BarcodeMatrixBinding {
       );
       sizes.putIfAbsent(
         sizeId,
-        () => MatrixAxisItem(
-          id: sizeId,
-          label: variant.sizeName ?? noSizeLabel,
-        ),
+        () =>
+            MatrixAxisItem(id: sizeId, label: variant.sizeName ?? noSizeLabel),
       );
-      variantByCell.putIfAbsent(MatrixCellKey(colorId, sizeId), () => variant.id);
+      variantByCell.putIfAbsent(
+        MatrixCellKey(colorId, sizeId),
+        () => variant.id,
+      );
     }
     final rows = colors.values.toList(growable: false);
     final columns = sizes.values.toList(growable: false);

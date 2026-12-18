@@ -8,50 +8,55 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
-  testWidgets('pricing advisory in review navigates to the pricing tab without blocking', (tester) async {
-    useTranslations(const Locale('en'));
-    final registry = ProductDraftRegistry();
-    final scope = ProductDetailsScope(
-      productId: 7,
-      readOnly: false,
-      canManage: true,
-      registry: registry,
-    );
-    ProductDetailsLocation? destination;
-    scope.onNavigate = (value) => destination = value;
-    addTearDown(registry.dispose);
-    final snapshot = ProductReviewSnapshot(
-      status: 'draft',
-      updatedAt: DateTime.utc(2026, 12, 11),
-      steps: const [],
-      missingRequired: const [],
-      advisoryGaps: const ['variants_without_price', 'variants_without_cost'],
-    );
+  testWidgets(
+    'pricing advisory in review navigates to the pricing tab without blocking',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      final registry = ProductDraftRegistry();
+      final scope = ProductDetailsScope(
+        productId: 7,
+        readOnly: false,
+        canManage: true,
+        registry: registry,
+      );
+      ProductDetailsLocation? destination;
+      scope.onNavigate = (value) => destination = value;
+      addTearDown(registry.dispose);
+      final snapshot = ProductReviewSnapshot(
+        status: 'draft',
+        updatedAt: DateTime.utc(2026, 12, 11),
+        steps: const [],
+        missingRequired: const [],
+        advisoryGaps: const ['variants_without_price', 'variants_without_cost'],
+      );
 
-    await tester.pumpWidget(
-      buildTestApp(
-        direction: TextDirection.ltr,
-        home: Scaffold(
-          body: ProductReviewSnapshotSections(
-            snapshot: snapshot,
-            scope: scope,
-            processing: false,
-            action: null,
-            dirty: false,
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: ProductReviewSnapshotSections(
+              snapshot: snapshot,
+              scope: scope,
+              processing: false,
+              action: null,
+              dirty: false,
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text(ProductPublishKeys.pricingReminder.en), findsOneWidget);
-    final action = find.byWidgetPredicate(
-      (widget) => widget is AppButton && widget.labelKey == ProductPublishKeys.goPricing,
-    );
-    expect(action, findsOneWidget);
-    await tester.tap(action);
-    await tester.pump();
-    expect(destination?.tab, ProductDetailsTab.pricing);
-    expect(snapshot.canPublish, isTrue);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text(ProductPublishKeys.pricingReminder.en), findsOneWidget);
+      final action = find.byWidgetPredicate(
+        (widget) =>
+            widget is AppButton &&
+            widget.labelKey == ProductPublishKeys.goPricing,
+      );
+      expect(action, findsOneWidget);
+      await tester.tap(action);
+      await tester.pump();
+      expect(destination?.tab, ProductDetailsTab.pricing);
+      expect(snapshot.canPublish, isTrue);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

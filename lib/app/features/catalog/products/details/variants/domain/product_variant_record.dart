@@ -24,5 +24,16 @@ class ProductVariantRecord extends Equatable {
   final bool isDefault;
   final bool isProtected;
   @override
-  List<Object?> get props => [id, productColorId, sizeId, unitId, variantName, variantNameSource, sku, isActive, isDefault, isProtected];
+  List<Object?> get props => [
+    id,
+    productColorId,
+    sizeId,
+    unitId,
+    variantName,
+    variantNameSource,
+    sku,
+    isActive,
+    isDefault,
+    isProtected,
+  ];
 }

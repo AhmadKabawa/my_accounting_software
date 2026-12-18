@@ -10,6 +10,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_summary_calculator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_price_list_line.dart';
+
 class SalesUnitsSummaryPricingSection extends StatelessWidget {
   const SalesUnitsSummaryPricingSection({
     super.key,
@@ -29,42 +30,45 @@ class SalesUnitsSummaryPricingSection extends StatelessWidget {
     !canViewPricing
         ? AppText(SalesUnitsKeys.summaryUnavailable)
         : !pricingAvailable
-            ? AppText(SalesUnitsKeys.summaryPriceUnavailable)
-            : report.priceListRows.isEmpty
-                ? AppText(SalesUnitsKeys.summaryNoLists)
-                : report.allPriceListsSame && report.sharedPrice != null
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppText.raw(
-                            '${SalesUnitsKeys.summaryAllPriceLists.tr(context: context)}: ${_formatMoney(report, report.sharedPrice!, report.priceListRows.first.priceList)}',
-                            type: AppTextType.bodyMedium,
-                          ),
-                          for (final row in report.priceListRows)
-                            AppText.raw(
-                              '${row.priceList.name} · ${_sourceLabel(context, row)}',
-                              type: AppTextType.bodySmall,
-                            ),
-                        ],
-                      )
-                    : Column(
-                        children: [
-                          for (final row in report.priceListRows)
-                            SalesUnitsSummaryPriceListLine(
-                              row: row,
-                              activeVariantCount: report.activeVariantCount,
-                              formatMoney: (money, list) => _formatMoney(report, money, list),
-                            ),
-                        ],
-                      ),
+        ? AppText(SalesUnitsKeys.summaryPriceUnavailable)
+        : report.priceListRows.isEmpty
+        ? AppText(SalesUnitsKeys.summaryNoLists)
+        : report.allPriceListsSame && report.sharedPrice != null
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText.raw(
+                '${SalesUnitsKeys.summaryAllPriceLists.tr(context: context)}: ${_formatMoney(report, report.sharedPrice!, report.priceListRows.first.priceList)}',
+                type: AppTextType.bodyMedium,
+              ),
+              for (final row in report.priceListRows)
+                AppText.raw(
+                  '${row.priceList.name} · ${_sourceLabel(context, row)}',
+                  type: AppTextType.bodySmall,
+                ),
+            ],
+          )
+        : Column(
+            children: [
+              for (final row in report.priceListRows)
+                SalesUnitsSummaryPriceListLine(
+                  row: row,
+                  activeVariantCount: report.activeVariantCount,
+                  formatMoney: (money, list) =>
+                      _formatMoney(report, money, list),
+                ),
+            ],
+          ),
   );
 
   static String _sourceLabel(BuildContext context, PriceListSummaryRow row) {
     if (row.manualCount > 0 && row.ruleCount > 0) {
       return '${SalesUnitsKeys.summaryManualSource.tr(context: context)} / ${SalesUnitsKeys.summaryRuleSource.tr(context: context)}';
     }
-    if (row.manualCount > 0) return SalesUnitsKeys.summaryManualSource.tr(context: context);
-    if (row.ruleCount > 0) return SalesUnitsKeys.summaryRuleSource.tr(context: context);
+    if (row.manualCount > 0)
+      return SalesUnitsKeys.summaryManualSource.tr(context: context);
+    if (row.ruleCount > 0)
+      return SalesUnitsKeys.summaryRuleSource.tr(context: context);
     return SalesUnitsKeys.summaryUnavailable.tr(context: context);
   }
 
@@ -89,7 +93,8 @@ class SalesUnitsSummaryPricingSection extends StatelessWidget {
         currencyId: money.currencyId,
         decimalPlaces: currency?.decimalPlaces ?? 2,
         roundingMethod: rounding,
-        label: currency?.code ??
+        label:
+            currency?.code ??
             (money.currencyId == list.currencyId
                 ? list.currencyCode
                 : money.currencyId.toString()),

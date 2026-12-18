@@ -24,10 +24,7 @@ void main() {
   });
 
   test('new generated SKU has a generated label', () {
-    final generated = VariantDraft(
-      tempId: 'draft-2',
-      sku: 'MODEL-RED-S',
-    );
+    final generated = VariantDraft(tempId: 'draft-2', sku: 'MODEL-RED-S');
     expect(variantSkuStatusLabel(generated), ProductVariantsKeys.generatedSku);
   });
 }

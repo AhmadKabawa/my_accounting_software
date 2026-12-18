@@ -166,9 +166,7 @@ class ProductColorReferencePicker extends StatelessWidget {
         : null;
 
     return LocalLookupPickerField(
-      spec: spec.copyWith(
-        selectionMode: LookupFieldSelectionMode.single,
-      ),
+      spec: spec.copyWith(selectionMode: LookupFieldSelectionMode.single),
       items: items,
       value: selected == null ? const <int>[] : [selected!.id],
       readOnly: !canManage,

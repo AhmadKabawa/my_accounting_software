@@ -73,16 +73,8 @@ class _ProductQuantityMatrixViewState extends State<ProductQuantityMatrixView> {
         'quantity': {
           for (final row in widget.rows)
             MatrixCellKey(
-              'color:${colors.indexOf(
-                row.colorName?.trim().isNotEmpty == true
-                    ? row.colorName!.trim()
-                    : widget.unavailableLabel,
-              )}',
-              'size:${sizes.indexOf(
-                row.sizeName?.trim().isNotEmpty == true
-                    ? row.sizeName!.trim()
-                    : widget.unavailableLabel,
-              )}',
+              'color:${colors.indexOf(row.colorName?.trim().isNotEmpty == true ? row.colorName!.trim() : widget.unavailableLabel)}',
+              'size:${sizes.indexOf(row.sizeName?.trim().isNotEmpty == true ? row.sizeName!.trim() : widget.unavailableLabel)}',
             ): row.quantityOnHand == null
                 ? MatrixCellValue.empty
                 : MatrixCellValue(row.quantityOnHand!, MatrixSource.auto),
@@ -105,7 +97,6 @@ class _ProductQuantityMatrixViewState extends State<ProductQuantityMatrixView> {
     showAxisMenus: false,
   );
 }
-
 
 class ProductQuantityMatrixSection extends StatelessWidget {
   const ProductQuantityMatrixSection({

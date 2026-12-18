@@ -40,7 +40,8 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
     Map<QuickCreateKind, QuickCreateDialogHandler>? handlers,
     QuickCreateCanLaunch? canLaunch,
     FlashMessages? flashMessages,
-  }) : _flashMessages = flashMessages ??
+  }) : _flashMessages =
+           flashMessages ??
            (sl.isRegistered<FlashMessages>() ? sl<FlashMessages>() : null),
        _handlers = handlers ?? _defaultHandlers,
        _canLaunch = canLaunch ?? QuickCreatePermissions.canQuickCreate;
@@ -52,7 +53,11 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
 
   void _reportFailure(Object error, StackTrace stackTrace) {
     final context = contextProvider();
-    Logger.error('Quick create editor failed', error: error, stackTrace: stackTrace);
+    Logger.error(
+      'Quick create editor failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
     final failure = switch (error) {
       Failure value => value,
       AppException value => ExceptionMapper.map(value),
@@ -114,7 +119,10 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
     final handler = _handlers[kind];
     if (context == null || !context.mounted) return null;
     if (handler == null) {
-      _reportFailure(StateError('No quick-create handler for $kind'), StackTrace.current);
+      _reportFailure(
+        StateError('No quick-create handler for $kind'),
+        StackTrace.current,
+      );
       return null;
     }
     try {

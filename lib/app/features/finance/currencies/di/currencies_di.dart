@@ -11,14 +11,31 @@ import 'package:accounting_software/app/features/finance/currencies/domain/useca
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/currencies_list_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/currency_form_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/country_picker_cubit.dart';
-void initCurrenciesDI(){
- sl.registerLazySingleton<CurrenciesRemoteDataSource>(()=>CurrenciesRemoteDataSourceImpl(sl<IApiClient>()));
- sl.registerLazySingleton<CurrenciesRepository>(()=>CurrenciesRepositoryImpl(sl<CurrenciesRemoteDataSource>()));
- sl.registerLazySingleton(()=>GetCurrenciesUseCase(sl()));
- sl.registerLazySingleton(()=>CreateCurrencyUseCase(sl()));
- sl.registerLazySingleton(()=>UpdateCurrencyUseCase(sl()));
- sl.registerLazySingleton(()=>SetCurrencyActiveUseCase(sl()));
- sl.registerFactory(()=>CurrenciesListCubit(getCurrencies:sl(),setCurrencyActive:sl(),flashMessages:sl()));
- sl.registerFactory(()=>CurrencyFormCubit(createCurrency:sl(),updateCurrency:sl(),flashMessages:sl()));
- sl.registerFactory(()=>CountryPickerCubit(sl<IApiClient>()));
+
+void initCurrenciesDI() {
+  sl.registerLazySingleton<CurrenciesRemoteDataSource>(
+    () => CurrenciesRemoteDataSourceImpl(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<CurrenciesRepository>(
+    () => CurrenciesRepositoryImpl(sl<CurrenciesRemoteDataSource>()),
+  );
+  sl.registerLazySingleton(() => GetCurrenciesUseCase(sl()));
+  sl.registerLazySingleton(() => CreateCurrencyUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateCurrencyUseCase(sl()));
+  sl.registerLazySingleton(() => SetCurrencyActiveUseCase(sl()));
+  sl.registerFactory(
+    () => CurrenciesListCubit(
+      getCurrencies: sl(),
+      setCurrencyActive: sl(),
+      flashMessages: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => CurrencyFormCubit(
+      createCurrency: sl(),
+      updateCurrency: sl(),
+      flashMessages: sl(),
+    ),
+  );
+  sl.registerFactory(() => CountryPickerCubit(sl<IApiClient>()));
 }

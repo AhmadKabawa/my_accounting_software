@@ -3,7 +3,15 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 
 export 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart'
-    show AppEntityOption, AppEntitySelectionMode, AppEntityQuickAdd, AppEntityFilter, AppEntityFilterValue, AppEntitySort, AppEntitySortDirection, AppEntityQueryChanged;
+    show
+        AppEntityOption,
+        AppEntitySelectionMode,
+        AppEntityQuickAdd,
+        AppEntityFilter,
+        AppEntityFilterValue,
+        AppEntitySort,
+        AppEntitySortDirection,
+        AppEntityQueryChanged;
 
 /// Core façade for features that consume the shared entity picker without
 /// depending on the catalog feature's template boundary.

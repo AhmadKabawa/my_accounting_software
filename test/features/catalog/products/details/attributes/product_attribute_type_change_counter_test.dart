@@ -35,82 +35,78 @@ class _Repository implements ProductAttributesRepository {
 }
 
 void main() {
-  test('uses loaded attribute impact and keeps option-set IDs separate', () async {
-    final repository = _Repository();
-    final registry = ProductDraftRegistry();
-    final scope = ProductDetailsScope(
-      productId: 91,
-      readOnly: false,
-      canManage: true,
-      registry: registry,
-    );
-    final section = ProductAttributesSection(
-      productId: 91,
-      repository: repository,
-    )
-      ..loading = false
-      ..failed = false
-      ..productTypeId = 4
-      ..definitions = const [
-        AttributeDefinition(
-          id: 11,
-          name: 'Fabric',
-          code: 'fabric',
-          dataType: 'text',
-          isRequired: false,
-          optionSetId: null,
-        ),
-        AttributeDefinition(
-          id: 12,
-          name: 'Season',
-          code: 'season',
-          dataType: 'text',
-          isRequired: false,
-          optionSetId: null,
-          isTypeLinked: false,
-        ),
-      ]
-      ..values = const {11: 'Cotton', 12: 'Summer'};
-    registry.register(section);
-    addTearDown(registry.dispose);
-    addTearDown(section.dispose);
+  test(
+    'uses loaded attribute impact and keeps option-set IDs separate',
+    () async {
+      final repository = _Repository();
+      final registry = ProductDraftRegistry();
+      final scope = ProductDetailsScope(
+        productId: 91,
+        readOnly: false,
+        canManage: true,
+        registry: registry,
+      );
+      final section =
+          ProductAttributesSection(productId: 91, repository: repository)
+            ..loading = false
+            ..failed = false
+            ..productTypeId = 4
+            ..definitions = const [
+              AttributeDefinition(
+                id: 11,
+                name: 'Fabric',
+                code: 'fabric',
+                dataType: 'text',
+                isRequired: false,
+                optionSetId: null,
+              ),
+              AttributeDefinition(
+                id: 12,
+                name: 'Season',
+                code: 'season',
+                dataType: 'text',
+                isRequired: false,
+                optionSetId: null,
+                isTypeLinked: false,
+              ),
+            ]
+            ..values = const {11: 'Cotton', 12: 'Summer'};
+      registry.register(section);
+      addTearDown(registry.dispose);
+      addTearDown(section.dispose);
 
-    final counter = ProductAttributeTypeChangeCounterImpl(repository);
-    expect(
-      await counter.count(
-        scope: scope,
-        currentTypeId: 4,
-        nextTypeId: 5,
-      ),
-      1,
-    );
-    expect(repository.productId, 91);
-    expect(repository.nextProductTypeId, 5);
-    expect(repository.currentAttributeIds, {11});
-    expect(repository.currentOptionSetIds, isEmpty);
-  });
+      final counter = ProductAttributeTypeChangeCounterImpl(repository);
+      expect(
+        await counter.count(scope: scope, currentTypeId: 4, nextTypeId: 5),
+        1,
+      );
+      expect(repository.productId, 91);
+      expect(repository.nextProductTypeId, 5);
+      expect(repository.currentAttributeIds, {11});
+      expect(repository.currentOptionSetIds, isEmpty);
+    },
+  );
 
-  test('uses empty impact sets before the attributes section is loaded', () async {
-    final repository = _Repository();
-    final scope = ProductDetailsScope(
-      productId: 92,
-      readOnly: false,
-      canManage: true,
-      registry: ProductDraftRegistry(),
-    );
-    addTearDown(scope.registry.dispose);
+  test(
+    'uses empty impact sets before the attributes section is loaded',
+    () async {
+      final repository = _Repository();
+      final scope = ProductDetailsScope(
+        productId: 92,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+      );
+      addTearDown(scope.registry.dispose);
 
-    final counter = ProductAttributeTypeChangeCounterImpl(repository);
-    expect(
-      await counter.count(
-        scope: scope,
-        currentTypeId: 4,
-        nextTypeId: 5,
-      ),
-      1,
-    );
-    expect(repository.productId, 92);
-    expect(repository.currentAttributeIds, isEmpty);
-    expect(repository.currentOptionSetIds, isEmpty);
-  });
+      final counter = ProductAttributeTypeChangeCounterImpl(repository);
+      expect(
+        await counter.count(scope: scope, currentTypeId: 4, nextTypeId: 5),
+        1,
+      );
+      expect(repository.productId, 92);
+      expect(repository.currentAttributeIds, isEmpty);
+      expect(repository.currentOptionSetIds, isEmpty);
+    },
+  );
 }

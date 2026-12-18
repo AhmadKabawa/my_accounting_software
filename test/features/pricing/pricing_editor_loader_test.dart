@@ -58,9 +58,7 @@ void main() {
 
     await tester.pumpWidget(
       buildTestApp(
-        home: Scaffold(
-          body: PriceListEditorLoader(repository: repository),
-        ),
+        home: Scaffold(body: PriceListEditorLoader(repository: repository)),
       ),
     );
     await tester.pumpAndSettle();
@@ -84,9 +82,7 @@ void main() {
 
     await tester.pumpWidget(
       buildTestApp(
-        home: Scaffold(
-          body: PriceListEditorLoader(repository: repository),
-        ),
+        home: Scaffold(body: PriceListEditorLoader(repository: repository)),
       ),
     );
     await tester.pump();
@@ -112,9 +108,7 @@ void main() {
 
     await tester.pumpWidget(
       buildTestApp(
-        home: Scaffold(
-          body: PricingRuleEditorLoader(repository: repository),
-        ),
+        home: Scaffold(body: PricingRuleEditorLoader(repository: repository)),
       ),
     );
     await tester.pumpAndSettle();
@@ -138,9 +132,7 @@ void main() {
 
     await tester.pumpWidget(
       buildTestApp(
-        home: Scaffold(
-          body: PricingRuleEditorLoader(repository: repository),
-        ),
+        home: Scaffold(body: PricingRuleEditorLoader(repository: repository)),
       ),
     );
     await tester.pump();
@@ -187,48 +179,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('editing a pricing rule restores original values and supports undo', (
-    tester,
-  ) async {
-    final original = PricingRule(
-      id: 12,
-      name: 'Original rule',
-      notes: 'Original note',
-      priority: 4,
-    );
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: PricingRuleV2EditorDialog(
-            repository: _LoaderRepository(),
-            priceLists: const [],
-            lookups: const {},
-            rule: original,
+  testWidgets(
+    'editing a pricing rule restores original values and supports undo',
+    (tester) async {
+      final original = PricingRule(
+        id: 12,
+        name: 'Original rule',
+        notes: 'Original note',
+        priority: 4,
+      );
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: PricingRuleV2EditorDialog(
+              repository: _LoaderRepository(),
+              priceLists: const [],
+              lookups: const {},
+              rule: original,
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextFormField).first, 'Changed rule');
-    await tester.enterText(find.byType(TextFormField).last, 'Changed note');
-    await tester.pump();
+      await tester.enterText(find.byType(TextFormField).first, 'Changed rule');
+      await tester.enterText(find.byType(TextFormField).last, 'Changed note');
+      await tester.pump();
 
-    final context = tester.element(find.byType(AppFormDialog));
-    await tester.tap(
-      find.byTooltip(TemplateKeys.restoreOriginalValues.tr(context: context)),
-    );
-    await tester.pumpAndSettle();
+      final context = tester.element(find.byType(AppFormDialog));
+      await tester.tap(
+        find.byTooltip(TemplateKeys.restoreOriginalValues.tr(context: context)),
+      );
+      await tester.pumpAndSettle();
 
-    var fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
-    expect(fields.first.controller.text, 'Original rule');
-    expect(fields.last.controller.text, 'Original note');
+      var fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
+      expect(fields.first.controller.text, 'Original rule');
+      expect(fields.last.controller.text, 'Original note');
 
-    await tester.tap(find.text(CommonKeys.undo.tr(context: context)));
-    await tester.pumpAndSettle();
-    fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
-    expect(fields.first.controller.text, 'Changed rule');
-    expect(fields.last.controller.text, 'Changed note');
-    expect(tester.takeException(), isNull);
-  });
+      await tester.tap(find.text(CommonKeys.undo.tr(context: context)));
+      await tester.pumpAndSettle();
+      fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
+      expect(fields.first.controller.text, 'Changed rule');
+      expect(fields.last.controller.text, 'Changed note');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

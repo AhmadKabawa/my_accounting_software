@@ -64,11 +64,8 @@ class ProductTypeSizeGroupsSection extends StatelessWidget {
         processing: section.processingKeys.isNotEmpty,
         onDefaultChanged: (value) =>
             cubit.updateSizeGroup(link: item, isDefault: value),
-        onRemove: () => confirmProductTypeSizeGroupRemoval(
-          context,
-          item,
-          cubit,
-        ),
+        onRemove: () =>
+            confirmProductTypeSizeGroupRemoval(context, item, cubit),
       ),
     );
     final manage = Wrap(

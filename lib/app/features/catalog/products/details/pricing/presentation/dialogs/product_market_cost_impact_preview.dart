@@ -34,9 +34,29 @@ class MarketCostImpactPreviewDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final manual = rows.where((row) => row.status == ProductPricingKeys.marketCostManualUnchanged.tr(context: context)).length;
-    final average = rows.where((row) => row.status == ProductPricingKeys.marketCostAverageUnchanged.tr(context: context)).length;
-    final projected = rows.where((row) => row.status == ProductPricingKeys.marketCostEstimated.tr(context: context)).length;
+    final manual = rows
+        .where(
+          (row) =>
+              row.status ==
+              ProductPricingKeys.marketCostManualUnchanged.tr(context: context),
+        )
+        .length;
+    final average = rows
+        .where(
+          (row) =>
+              row.status ==
+              ProductPricingKeys.marketCostAverageUnchanged.tr(
+                context: context,
+              ),
+        )
+        .length;
+    final projected = rows
+        .where(
+          (row) =>
+              row.status ==
+              ProductPricingKeys.marketCostEstimated.tr(context: context),
+        )
+        .length;
     final unavailable = affectedCount - manual - average - projected;
     final summary = ProductPricingKeys.marketCostImpactSummary.tr(
       context: context,
@@ -76,17 +96,26 @@ class MarketCostImpactPreviewDialog extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const InlineBanner(messageKey: ProductPricingKeys.marketCostPreviewEstimated, variant: InlineBannerVariant.warning),
+          const InlineBanner(
+            messageKey: ProductPricingKeys.marketCostPreviewEstimated,
+            variant: InlineBannerVariant.warning,
+          ),
           AppCard(child: AppText.raw(summary)),
-          AppText.raw(ProductPricingKeys.marketCostImpactRows.tr(context: context)),
+          AppText.raw(
+            ProductPricingKeys.marketCostImpactRows.tr(context: context),
+          ),
           if (rows.isEmpty)
             const AppText(ProductPricingKeys.marketCostNoRows)
           else
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
-                width: context.ui.size.width(AppComponentSize.tableColumnPrimaryMin) +
-                    context.ui.size.width(AppComponentSize.tableColumnMin) * _marketImpactSecondaryColumnCount,
+                width:
+                    context.ui.size.width(
+                      AppComponentSize.tableColumnPrimaryMin,
+                    ) +
+                    context.ui.size.width(AppComponentSize.tableColumnMin) *
+                        _marketImpactSecondaryColumnCount,
                 child: AppDataTable<MarketCostImpactRow>(
                   columns: columns,
                   rows: rows,

@@ -13,15 +13,30 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rate_form_cubit.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/latest_rates_cubit.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
-void initExchangeRatesDI(){
- sl.registerLazySingleton<ExchangeRatesRemoteDataSource>(()=>ExchangeRatesRemoteDataSourceImpl(sl<IApiClient>()));
- sl.registerLazySingleton<ExchangeRatesRepository>(()=>ExchangeRatesRepositoryImpl(sl<ExchangeRatesRemoteDataSource>()));
- sl.registerLazySingleton(()=>GetExchangeRatesUseCase(sl()));
- sl.registerLazySingleton(()=>GetLatestApprovedExchangeRatesUseCase(sl()));
- sl.registerLazySingleton(()=>CreateExchangeRateUseCase(sl()));
- sl.registerLazySingleton(()=>SetExchangeRateApprovalUseCase(sl()));
- sl.registerFactory(()=>ExchangeRatesListCubit(getRates:sl(),setApproval:sl(),flashMessages:sl()));
- sl.registerFactory(()=>ExchangeRateFormCubit(createRate:sl(),flashMessages:sl()));
- sl.registerFactory(()=>LatestRatesCubit(sl<GetLatestApprovedExchangeRatesUseCase>()));
- sl.registerFactory(()=>CurrencyOptionsCubit(sl<GetCurrenciesUseCase>()));
+
+void initExchangeRatesDI() {
+  sl.registerLazySingleton<ExchangeRatesRemoteDataSource>(
+    () => ExchangeRatesRemoteDataSourceImpl(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<ExchangeRatesRepository>(
+    () => ExchangeRatesRepositoryImpl(sl<ExchangeRatesRemoteDataSource>()),
+  );
+  sl.registerLazySingleton(() => GetExchangeRatesUseCase(sl()));
+  sl.registerLazySingleton(() => GetLatestApprovedExchangeRatesUseCase(sl()));
+  sl.registerLazySingleton(() => CreateExchangeRateUseCase(sl()));
+  sl.registerLazySingleton(() => SetExchangeRateApprovalUseCase(sl()));
+  sl.registerFactory(
+    () => ExchangeRatesListCubit(
+      getRates: sl(),
+      setApproval: sl(),
+      flashMessages: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => ExchangeRateFormCubit(createRate: sl(), flashMessages: sl()),
+  );
+  sl.registerFactory(
+    () => LatestRatesCubit(sl<GetLatestApprovedExchangeRatesUseCase>()),
+  );
+  sl.registerFactory(() => CurrencyOptionsCubit(sl<GetCurrenciesUseCase>()));
 }

@@ -7,7 +7,6 @@ import 'package:accounting_software/app/features/catalog/products/details/attrib
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
-
 class ProductAttributesSection extends ChangeNotifier
     implements ProductSection, ProductAttributeTypeImpactSource {
   ProductAttributesSection({
@@ -180,79 +179,78 @@ class ProductAttributesSection extends ChangeNotifier
       productId: productId,
       productTypeId: typeId,
     );
-    result.fold(
-      (_) => failed = true,
-      (data) {
-        availableAttributes = data.availableAttributes;
-        _baselineDefinitions = List.unmodifiable(data.definitions);
-        final nextDefinitions = <int, AttributeDefinition>{
-          for (final definition in data.definitions)
-            if (!_removedAttributeIds.contains(definition.id))
-              definition.id: definition,
-        };
-        for (final id in _manualExtraIds) {
-          final available = data.availableAttributes.where((item) => item.id == id);
-          if (available.isNotEmpty) nextDefinitions[id] = available.first;
-        }
-        for (final entry in previousValues.entries) {
-          if (nextDefinitions.containsKey(entry.key)) continue;
-          final oldDefinition = previousDefinitions[entry.key];
-          final available = data.availableAttributes.where((item) => item.id == entry.key);
-          final definition = oldDefinition ?? (available.isEmpty ? null : available.first);
-          if (definition != null) {
-            nextDefinitions[entry.key] = AttributeDefinition(
-              id: definition.id,
-              name: definition.name,
-              code: definition.code,
-              dataType: definition.dataType,
-              isRequired: false,
-              optionSetId: definition.optionSetId,
-              unitId: definition.unitId,
-              unitLabel: definition.unitLabel,
-              isTypeLinked: false,
-            );
-          }
-        }
-        definitions = nextDefinitions.values.toList(growable: false)
-          ..sort((a, b) => a.name.compareTo(b.name));
-        final displayedIds = definitions.map((item) => item.id).toSet();
-        availableAttributes = List.unmodifiable(
-          availableAttributes.where((item) => !displayedIds.contains(item.id)),
+    result.fold((_) => failed = true, (data) {
+      availableAttributes = data.availableAttributes;
+      _baselineDefinitions = List.unmodifiable(data.definitions);
+      final nextDefinitions = <int, AttributeDefinition>{
+        for (final definition in data.definitions)
+          if (!_removedAttributeIds.contains(definition.id))
+            definition.id: definition,
+      };
+      for (final id in _manualExtraIds) {
+        final available = data.availableAttributes.where(
+          (item) => item.id == id,
         );
-        options = data.attributeOptions;
-        optionSets = data.optionSets;
-        optionValues = data.optionValues;
-        final definitionsById = {
-          for (final definition in definitions) definition.id: definition,
+        if (available.isNotEmpty) nextDefinitions[id] = available.first;
+      }
+      for (final entry in previousValues.entries) {
+        if (nextDefinitions.containsKey(entry.key)) continue;
+        final oldDefinition = previousDefinitions[entry.key];
+        final available = data.availableAttributes.where(
+          (item) => item.id == entry.key,
+        );
+        final definition =
+            oldDefinition ?? (available.isEmpty ? null : available.first);
+        if (definition != null) {
+          nextDefinitions[entry.key] = AttributeDefinition(
+            id: definition.id,
+            name: definition.name,
+            code: definition.code,
+            dataType: definition.dataType,
+            isRequired: false,
+            optionSetId: definition.optionSetId,
+            unitId: definition.unitId,
+            unitLabel: definition.unitLabel,
+            isTypeLinked: false,
+          );
+        }
+      }
+      definitions = nextDefinitions.values.toList(growable: false)
+        ..sort((a, b) => a.name.compareTo(b.name));
+      final displayedIds = definitions.map((item) => item.id).toSet();
+      availableAttributes = List.unmodifiable(
+        availableAttributes.where((item) => !displayedIds.contains(item.id)),
+      );
+      options = data.attributeOptions;
+      optionSets = data.optionSets;
+      optionValues = data.optionValues;
+      final definitionsById = {
+        for (final definition in definitions) definition.id: definition,
+      };
+      final loadedValues = <int, Object?>{};
+      for (final entry in data.attributeValues.entries) {
+        final definition = definitionsById[entry.key];
+        final rawValue = entry.value;
+        if (definition == null || rawValue == null) continue;
+        try {
+          loadedValues[entry.key] = _decodeStoredValue(definition, rawValue);
+        } on FormatException {
+          failed = true;
+          break;
+        }
+      }
+      if (!failed) {
+        values = {
+          ...loadedValues,
+          for (final entry in previousValues.entries)
+            if (definitions.any((item) => item.id == entry.key) &&
+                !loadedValues.containsKey(entry.key))
+              entry.key: entry.value,
         };
-        final loadedValues = <int, Object?>{};
-        for (final entry in data.attributeValues.entries) {
-          final definition = definitionsById[entry.key];
-          final rawValue = entry.value;
-          if (definition == null || rawValue == null) continue;
-          try {
-            loadedValues[entry.key] = _decodeStoredValue(
-              definition,
-              rawValue,
-            );
-          } on FormatException {
-            failed = true;
-            break;
-          }
-        }
-        if (!failed) {
-          values = {
-            ...loadedValues,
-            for (final entry in previousValues.entries)
-              if (definitions.any((item) => item.id == entry.key) &&
-                  !loadedValues.containsKey(entry.key))
-                entry.key: entry.value,
-          };
-          _baseline = Map<int, Object?>.from(loadedValues);
-          _baselineOptionValues = List.unmodifiable(optionValues);
-        }
-      },
-    );
+        _baseline = Map<int, Object?>.from(loadedValues);
+        _baselineOptionValues = List.unmodifiable(optionValues);
+      }
+    });
     loading = false;
     notifyListeners();
   }
@@ -319,8 +317,10 @@ class ProductAttributesSection extends ChangeNotifier
   bool _isValidDateOnly(Object value) {
     final text = value.toString().trim();
     final parts = text.split('-');
-    if (parts.length != 3 || parts[0].length != 4 ||
-        parts[1].length != 2 || parts[2].length != 2) {
+    if (parts.length != 3 ||
+        parts[0].length != 4 ||
+        parts[1].length != 2 ||
+        parts[2].length != 2) {
       return false;
     }
     final year = int.tryParse(parts[0]);
@@ -330,6 +330,7 @@ class ProductAttributesSection extends ChangeNotifier
     final parsed = DateTime(year, month, day);
     return parsed.year == year && parsed.month == month && parsed.day == day;
   }
+
   Object _decodeStoredValue(AttributeDefinition definition, Object rawValue) {
     switch (definition.dataType) {
       case 'boolean':
@@ -398,10 +399,9 @@ class ProductAttributesSection extends ChangeNotifier
   }
 
   List<int> selectedOptionIds(int optionSetId) {
-    final selected = optionValues
-        .where((value) => value.optionSetId == optionSetId)
-        .toList()
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final selected =
+        optionValues.where((value) => value.optionSetId == optionSetId).toList()
+          ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     return selected.map((value) => value.optionId).toList(growable: false);
   }
 
@@ -419,8 +419,7 @@ class ProductAttributesSection extends ChangeNotifier
     for (final definition in definitions) {
       final value = values[definition.id];
       if (definition.isRequired &&
-          (value == null ||
-              (value is String && value.trim().isEmpty))) {
+          (value == null || (value is String && value.trim().isEmpty))) {
         issues.add(
           SectionIssue(
             sectionKey: ProductSectionKey.attributes,
@@ -455,7 +454,9 @@ class ProductAttributesSection extends ChangeNotifier
         try {
           final decoded = value is String ? jsonDecode(value) : value;
           if (decoded is! Map && decoded is! List) {
-            throw const FormatException('JSON attribute must be an object or array.');
+            throw const FormatException(
+              'JSON attribute must be an object or array.',
+            );
           }
         } on FormatException {
           issues.add(
@@ -486,7 +487,9 @@ class ProductAttributesSection extends ChangeNotifier
   @override
   Map<String, Object?> buildPayload() {
     if (loading || failed) {
-      throw StateError('Cannot save attributes while source data is unavailable.');
+      throw StateError(
+        'Cannot save attributes while source data is unavailable.',
+      );
     }
     _submittedValues = Map<int, Object?>.from(values);
     _submittedOptionValues = List.unmodifiable(optionValues);
@@ -539,7 +542,9 @@ class ProductAttributesSection extends ChangeNotifier
   }) {
     _baseline = Map<int, Object?>.from(_submittedValues ?? values);
     _baselineDefinitions = List.unmodifiable(definitions);
-    _baselineOptionValues = List.unmodifiable(_submittedOptionValues ?? optionValues);
+    _baselineOptionValues = List.unmodifiable(
+      _submittedOptionValues ?? optionValues,
+    );
     _baselineProductTypeId = productTypeId;
     _typeChanged = false;
     _removedAttributeIds.clear();

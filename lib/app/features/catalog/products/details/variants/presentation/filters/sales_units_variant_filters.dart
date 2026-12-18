@@ -32,8 +32,7 @@ abstract final class SalesUnitsVariantFilters {
         if (selected.isNotEmpty) {
           final color = selected.first;
           if (color.id != null && row.productColorId != color.id) return false;
-          if (color.tempId != null &&
-              row.productColorTempId != color.tempId) {
+          if (color.tempId != null && row.productColorTempId != color.tempId) {
             return false;
           }
         } else {
@@ -72,8 +71,9 @@ abstract final class SalesUnitsVariantFilters {
     filtered.sort((a, b) {
       for (final sort in query.sorts) {
         final comparison = switch (sort.key) {
-          SalesUnitsSortKeys.draftsFirst =>
-            (a.isPersisted ? 1 : 0).compareTo(b.isPersisted ? 1 : 0),
+          SalesUnitsSortKeys.draftsFirst => (a.isPersisted ? 1 : 0).compareTo(
+            b.isPersisted ? 1 : 0,
+          ),
           SalesUnitsSortKeys.color =>
             (a.colorName(state) ?? '').toLowerCase().compareTo(
               (b.colorName(state) ?? '').toLowerCase(),
@@ -82,10 +82,12 @@ abstract final class SalesUnitsVariantFilters {
             sizesById[a.sizeId],
             sizesById[b.sizeId],
           ),
-          SalesUnitsSortKeys.sku =>
-            a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
-          SalesUnitsSortKeys.status =>
-            (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
+          SalesUnitsSortKeys.sku => a.sku.toLowerCase().compareTo(
+            b.sku.toLowerCase(),
+          ),
+          SalesUnitsSortKeys.status => (a.isActive ? 0 : 1).compareTo(
+            b.isActive ? 0 : 1,
+          ),
           _ => 0,
         };
         if (comparison != 0) {

@@ -20,7 +20,12 @@ enum MatrixOperation { setValue, add, percent, generate }
 
 enum MatrixScopeKind { all, row, column, selection }
 
-enum MatrixApplyStatus { applied, nothingMatched, invalidInput, uniqueNeedsDistinct }
+enum MatrixApplyStatus {
+  applied,
+  nothingMatched,
+  invalidInput,
+  uniqueNeedsDistinct,
+}
 
 /// One row or column of the matrix (a color, a size...). [label] is data, so
 /// it is a ready string. [data] carries the caller's own object for custom

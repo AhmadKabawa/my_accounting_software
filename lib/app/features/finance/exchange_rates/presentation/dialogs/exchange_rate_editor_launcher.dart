@@ -6,4 +6,18 @@ import 'package:accounting_software/app/features/finance/exchange_rates/domain/e
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rate_form_cubit.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/dialogs/exchange_rate_editor_dialog.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
-Future<int?> showExchangeRateEditor(BuildContext context,{ExchangeRate? seed,bool duplicate=false})=>showAppFormDialog<int>(context,(_)=>BlocProvider.value(value:context.read<CurrencyOptionsCubit>(),child:BlocProvider(create:(_)=>sl<ExchangeRateFormCubit>(),child:ExchangeRateEditorDialog(seed:seed,duplicate:duplicate))));
+
+Future<int?> showExchangeRateEditor(
+  BuildContext context, {
+  ExchangeRate? seed,
+  bool duplicate = false,
+}) => showAppFormDialog<int>(
+  context,
+  (_) => BlocProvider.value(
+    value: context.read<CurrencyOptionsCubit>(),
+    child: BlocProvider(
+      create: (_) => sl<ExchangeRateFormCubit>(),
+      child: ExchangeRateEditorDialog(seed: seed, duplicate: duplicate),
+    ),
+  ),
+);

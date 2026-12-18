@@ -50,43 +50,45 @@ class MatrixAxisHeader extends StatelessWidget {
         ),
         if (showMenu)
           AppDropdownMenu(
-          anchorBuilder: (context, toggle, open) => AppIconButton(
-            AppIcons.more,
-            tooltipKey: MatrixKeys.menuMore,
-            size: AppButtonSize.small,
-            onPressed: toggle,
+            anchorBuilder: (context, toggle, open) => AppIconButton(
+              AppIcons.more,
+              tooltipKey: MatrixKeys.menuMore,
+              size: AppButtonSize.small,
+              onPressed: toggle,
+            ),
+            children: [
+              AppDropdownItem(
+                label: isRow
+                    ? MatrixKeys.menuFillRow
+                    : MatrixKeys.menuFillColumn,
+                icon: AppIcons.edit,
+                onPressed: () => onFill(_scope),
+              ),
+              AppDropdownItem(
+                label: isRow
+                    ? MatrixKeys.menuSelectRow
+                    : MatrixKeys.menuSelectColumn,
+                icon: AppIcons.checklist,
+                onPressed: () => controller.selectScope(_scope),
+              ),
+              AppDropdownItem(
+                label: MatrixKeys.menuDisable,
+                icon: AppIcons.close,
+                onPressed: () => controller.setDisabled(
+                  controller.keysFor(_scope),
+                  disabled: true,
+                ),
+              ),
+              AppDropdownItem(
+                label: MatrixKeys.menuEnable,
+                icon: AppIcons.check,
+                onPressed: () => controller.setDisabled(
+                  controller.keysFor(_scope, includeDisabled: true),
+                  disabled: false,
+                ),
+              ),
+            ],
           ),
-          children: [
-            AppDropdownItem(
-              label: isRow ? MatrixKeys.menuFillRow : MatrixKeys.menuFillColumn,
-              icon: AppIcons.edit,
-              onPressed: () => onFill(_scope),
-            ),
-            AppDropdownItem(
-              label: isRow
-                  ? MatrixKeys.menuSelectRow
-                  : MatrixKeys.menuSelectColumn,
-              icon: AppIcons.checklist,
-              onPressed: () => controller.selectScope(_scope),
-            ),
-            AppDropdownItem(
-              label: MatrixKeys.menuDisable,
-              icon: AppIcons.close,
-              onPressed: () => controller.setDisabled(
-                controller.keysFor(_scope),
-                disabled: true,
-              ),
-            ),
-            AppDropdownItem(
-              label: MatrixKeys.menuEnable,
-              icon: AppIcons.check,
-              onPressed: () => controller.setDisabled(
-                controller.keysFor(_scope, includeDisabled: true),
-                disabled: false,
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }

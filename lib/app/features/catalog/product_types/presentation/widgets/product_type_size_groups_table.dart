@@ -98,9 +98,10 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
         'name' => a.sizeGroupName.compareTo(b.sizeGroupName),
         'system' => (a.sizeSystemName ?? '').compareTo(b.sizeSystemName ?? ''),
         'gender' => (a.genderName ?? '').compareTo(b.genderName ?? ''),
-        'order' => a.sortOrder.compareTo(b.sortOrder) != 0
-            ? a.sortOrder.compareTo(b.sortOrder)
-            : a.sizeGroupName.compareTo(b.sizeGroupName),
+        'order' =>
+          a.sortOrder.compareTo(b.sortOrder) != 0
+              ? a.sortOrder.compareTo(b.sortOrder)
+              : a.sizeGroupName.compareTo(b.sizeGroupName),
         _ => 0,
       },
       onBulkRemove: canManage && !busy && onBulkRemove != null
@@ -111,9 +112,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
           ? (context, item) => AppIconButton(
               AppIcons.close,
               tooltipKey: ProductTypesKeys.removeLink,
-              onPressed: busy
-                  ? null
-                  : () => onRemove(item),
+              onPressed: busy ? null : () => onRemove(item),
             )
           : null,
     );

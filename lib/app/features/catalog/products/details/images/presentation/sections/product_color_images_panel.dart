@@ -30,14 +30,21 @@ class ProductColorImagesPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final persisted = colors.where((color) {
-      final key = color['key'];
-      return key is String && key.startsWith('id:') && color['id'] is int && (color['id'] as int) > 0;
-    }).toList(growable: false);
-    final temporary = colors.where((color) {
-      final key = color['key'];
-      return key is String && key.startsWith('temp:');
-    }).toList(growable: false);
+    final persisted = colors
+        .where((color) {
+          final key = color['key'];
+          return key is String &&
+              key.startsWith('id:') &&
+              color['id'] is int &&
+              (color['id'] as int) > 0;
+        })
+        .toList(growable: false);
+    final temporary = colors
+        .where((color) {
+          final key = color['key'];
+          return key is String && key.startsWith('temp:');
+        })
+        .toList(growable: false);
 
     if (section.loading && colors.isNotEmpty) {
       return const Center(child: AppLoadingIndicator());
@@ -95,29 +102,25 @@ class ProductColorImagesPanel extends StatelessWidget {
         ],
         if (persisted.isNotEmpty)
           AppCard(
-          padding: AppSpacing.md,
-          child: Row(
-            children: [
-              Expanded(
-                child: AppText(
-                  ProductImagesKeys.colorCoverage,
+            padding: AppSpacing.md,
+            child: Row(
+              children: [
+                Expanded(
+                  child: AppText(
+                    ProductImagesKeys.colorCoverage,
+                    type: AppTextType.titleSmall,
+                  ),
+                ),
+                AppText.raw(
+                  '$colorsWithImages / ${persisted.length}',
                   type: AppTextType.titleSmall,
                 ),
-              ),
-              AppText.raw(
-                '$colorsWithImages / ${persisted.length}',
-                type: AppTextType.titleSmall,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         SizedBox(height: AppSpacing.md.of(context)),
         for (final color in persisted) ...[
-          ColorImageGroup(
-            color: color,
-            section: section,
-            canManage: canManage,
-          ),
+          ColorImageGroup(color: color, section: section, canManage: canManage),
           SizedBox(height: AppSpacing.md.of(context)),
         ],
         for (final color in temporary) ...[
@@ -126,7 +129,10 @@ class ProductColorImagesPanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppText.raw('${color['name'] ?? ''}', type: AppTextType.titleSmall),
+                AppText.raw(
+                  '${color['name'] ?? ''}',
+                  type: AppTextType.titleSmall,
+                ),
                 SizedBox(height: AppSpacing.sm.of(context)),
                 const InlineBanner(
                   messageKey: ProductImagesKeys.saveColorsFirst,

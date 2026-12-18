@@ -131,7 +131,9 @@ DataTableColumn<T> crudStatusColumn<T>({
       value: isActive(row),
       semanticsKey: isActive(row) ? deactivateLabelKey : activateLabelKey,
       loading: isBusy?.call(row) ?? false,
-      onChanged: (canToggleStatus?.call(row) ?? true) ? (_) => onToggleStatus(row) : null,
+      onChanged: (canToggleStatus?.call(row) ?? true)
+          ? (_) => onToggleStatus(row)
+          : null,
     ),
   ),
 );

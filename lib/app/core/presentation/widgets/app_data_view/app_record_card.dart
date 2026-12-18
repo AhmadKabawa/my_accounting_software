@@ -81,8 +81,18 @@ class AppRecordCard<T> extends StatelessWidget {
                   children: [
                     Expanded(
                       child: column.labelText == null
-                          ? AppText(column.labelKey, type: AppTextType.labelSmall, color: style.colors.onSurfaceVariant, maxLines: 2)
-                          : AppText.raw(column.labelText!, type: AppTextType.labelSmall, color: style.colors.onSurfaceVariant, maxLines: 2),
+                          ? AppText(
+                              column.labelKey,
+                              type: AppTextType.labelSmall,
+                              color: style.colors.onSurfaceVariant,
+                              maxLines: 2,
+                            )
+                          : AppText.raw(
+                              column.labelText!,
+                              type: AppTextType.labelSmall,
+                              color: style.colors.onSurfaceVariant,
+                              maxLines: 2,
+                            ),
                     ),
                     Expanded(flex: 2, child: column.cellBuilder(context, row)),
                   ],

@@ -16,10 +16,18 @@ class SalesUnitsSummaryQuantitySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!report.quantitiesAvailable) {
-      return _section(context, SalesUnitsKeys.summaryQuantityTitle, AppText(SalesUnitsKeys.summaryQuantityUnavailable));
+      return _section(
+        context,
+        SalesUnitsKeys.summaryQuantityTitle,
+        AppText(SalesUnitsKeys.summaryQuantityUnavailable),
+      );
     }
     if (report.quantitySummaries.isEmpty) {
-      return _section(context, SalesUnitsKeys.summaryQuantityTitle, AppText(SalesUnitsKeys.summaryNoVariants));
+      return _section(
+        context,
+        SalesUnitsKeys.summaryQuantityTitle,
+        AppText(SalesUnitsKeys.summaryNoVariants),
+      );
     }
     return _section(
       context,
@@ -36,7 +44,10 @@ class SalesUnitsSummaryQuantitySection extends StatelessWidget {
                 type: AppTextType.bodyMedium,
               )
             else
-              AppText(SalesUnitsKeys.summaryQuantityUnavailable, type: AppTextType.bodySmall),
+              AppText(
+                SalesUnitsKeys.summaryQuantityUnavailable,
+                type: AppTextType.bodySmall,
+              ),
             if (item.minimum != null)
               AppText.raw(
                 '${SalesUnitsKeys.summaryQuantityMinimum.tr(context: context)}: ${item.minimumVariant ?? ''} = ${_formatQuantity(item.minimum!)}',
@@ -54,17 +65,17 @@ class SalesUnitsSummaryQuantitySection extends StatelessWidget {
               ),
           ],
           if (report.quantitySummaries.length > 1)
-            AppText(SalesUnitsKeys.summaryUnitQuantities, type: AppTextType.bodySmall),
+            AppText(
+              SalesUnitsKeys.summaryUnitQuantities,
+              type: AppTextType.bodySmall,
+            ),
         ],
       ),
     );
   }
 
-  String _formatQuantity(Decimal value) => AmountFormatter.formatDecimal(
-    value,
-    decimalPlaces: 3,
-    bidiIsolate: true,
-  );
+  String _formatQuantity(Decimal value) =>
+      AmountFormatter.formatDecimal(value, decimalPlaces: 3, bidiIsolate: true);
 }
 
 class SalesUnitsSummaryBarcodeSection extends StatelessWidget {
@@ -82,14 +93,16 @@ class SalesUnitsSummaryBarcodeSection extends StatelessWidget {
       total == null || missing == null
           ? AppText(SalesUnitsKeys.summaryUnavailable)
           : total == 0
-              ? AppText(SalesUnitsKeys.summaryNoVariants)
-              : AppText.raw(SalesUnitsKeys.summaryPrimaryBarcodeCount.tr(
-              namedArgs: {
-                'withBarcode': (total - missing).toString(),
-                'total': total.toString(),
-              },
-              context: context,
-            )),
+          ? AppText(SalesUnitsKeys.summaryNoVariants)
+          : AppText.raw(
+              SalesUnitsKeys.summaryPrimaryBarcodeCount.tr(
+                namedArgs: {
+                  'withBarcode': (total - missing).toString(),
+                  'total': total.toString(),
+                },
+                context: context,
+              ),
+            ),
     );
   }
 }

@@ -11,7 +11,11 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 
 class MarketCostForm extends StatefulWidget {
-  const MarketCostForm({super.key, required this.ids, required this.currencies});
+  const MarketCostForm({
+    super.key,
+    required this.ids,
+    required this.currencies,
+  });
   final List<int> ids;
   final List<ProductPricingCurrency> currencies;
   @override
@@ -28,7 +32,12 @@ class _MarketCostFormState extends State<MarketCostForm> {
   @override
   void initState() {
     super.initState();
-    _currencyId = widget.currencies.firstWhere((currency) => currency.isBase, orElse: () => widget.currencies.first).id;
+    _currencyId = widget.currencies
+        .firstWhere(
+          (currency) => currency.isBase,
+          orElse: () => widget.currencies.first,
+        )
+        .id;
     _initialCurrencyId = _currencyId;
   }
 
@@ -68,19 +77,26 @@ class _MarketCostFormState extends State<MarketCostForm> {
   Widget build(BuildContext context) => AppFormDialog(
     titleKey: ProductPricingKeys.addMarketCost,
     onSave: _save,
-    saveEnabled: _amount.text.trim().isNotEmpty && _reason.text.trim().isNotEmpty,
-    dirty: _amount.text.trim().isNotEmpty ||
+    saveEnabled:
+        _amount.text.trim().isNotEmpty && _reason.text.trim().isNotEmpty,
+    dirty:
+        _amount.text.trim().isNotEmpty ||
         _reason.text.trim().isNotEmpty ||
         _currencyId != _initialCurrencyId,
     errorKey: _error,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppText.raw(ProductPricingKeys.marketCostPreview.tr(
-          context: context,
-          namedArgs: {'count': widget.ids.length.toString()},
-        )),
-        const InlineBanner(messageKey: ProductPricingKeys.marketCostDescription, variant: InlineBannerVariant.info),
+        AppText.raw(
+          ProductPricingKeys.marketCostPreview.tr(
+            context: context,
+            namedArgs: {'count': widget.ids.length.toString()},
+          ),
+        ),
+        const InlineBanner(
+          messageKey: ProductPricingKeys.marketCostDescription,
+          variant: InlineBannerVariant.info,
+        ),
         AppTextField(
           controller: _amount,
           labelKey: ProductPricingKeys.marketCostAmount,

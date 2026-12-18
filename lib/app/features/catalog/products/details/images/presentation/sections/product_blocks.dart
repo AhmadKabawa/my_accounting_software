@@ -45,22 +45,26 @@ class _ImagesBlockState extends State<ImagesBlock> {
     if (productId == null) {
       throw StateError('Product images require a persisted product ID');
     }
-    _productImages = widget.scope.ensure(
-      ProductSectionKey.productImages,
-      () => ProductImagesSection(
-        productId: productId,
-        repository: widget.repository,
-        cleanup: widget.cleanup,
-      ),
-    ) as ProductImagesSection;
-    _colorImages = widget.scope.ensure(
-      ProductSectionKey.colorImages,
-      () => ProductColorImagesSection(
-        productId: productId,
-        repository: widget.repository,
-        cleanup: widget.cleanup,
-      ),
-    ) as ProductColorImagesSection;
+    _productImages =
+        widget.scope.ensure(
+              ProductSectionKey.productImages,
+              () => ProductImagesSection(
+                productId: productId,
+                repository: widget.repository,
+                cleanup: widget.cleanup,
+              ),
+            )
+            as ProductImagesSection;
+    _colorImages =
+        widget.scope.ensure(
+              ProductSectionKey.colorImages,
+              () => ProductColorImagesSection(
+                productId: productId,
+                repository: widget.repository,
+                cleanup: widget.cleanup,
+              ),
+            )
+            as ProductColorImagesSection;
 
     _snapshots = context.read<ProductPreviewSnapshotStore>();
     final latest = _snapshots.latest<ColorsPreviewSlice>();

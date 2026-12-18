@@ -35,7 +35,9 @@ abstract interface class ProductTypeLinksRepository {
     List<int> linkIds,
   );
   Future<Either<Failure, Unit>> createAttributeLink(Map<String, dynamic> body);
-  Future<Either<Failure, Unit>> createAttributeLinks(List<Map<String, dynamic>> bodies);
+  Future<Either<Failure, Unit>> createAttributeLinks(
+    List<Map<String, dynamic>> bodies,
+  );
   Future<Either<Failure, Unit>> patchAttributeLink(
     int productTypeId,
     int attributeId,
@@ -70,7 +72,9 @@ abstract interface class ProductTypeLinksRepository {
   );
   Future<Either<Failure, Unit>> deleteAllProductTypeLinks(int productTypeId);
   Future<Either<Failure, Unit>> createOptionSetLink(Map<String, dynamic> body);
-  Future<Either<Failure, Unit>> createOptionSetLinks(List<Map<String, dynamic>> bodies);
+  Future<Either<Failure, Unit>> createOptionSetLinks(
+    List<Map<String, dynamic>> bodies,
+  );
   Future<Either<Failure, Unit>> patchOptionSetLink(
     int productTypeId,
     int optionSetId,

@@ -56,19 +56,19 @@ class VariantRowCardAttributes extends StatelessWidget {
               ? ProductVariantsKeys.protectedVariant.tr(context: context)
               : '',
           child: AppText.raw(
-          colorName ??
-              (row.productColorId != null
-                  ? ProductVariantsKeys.unresolvedColorId.tr(
-                      context: context,
-                      namedArgs: {'id': row.productColorId.toString()},
-                    )
-                  : row.productColorTempId != null
-                      ? ProductVariantsKeys.unresolvedColorReference.tr(
-                          context: context,
-                          namedArgs: {'id': row.productColorTempId!},
-                        )
-                      : ProductVariantsKeys.notSelected.tr(context: context)),
-          type: AppTextType.bodySmall,
+            colorName ??
+                (row.productColorId != null
+                    ? ProductVariantsKeys.unresolvedColorId.tr(
+                        context: context,
+                        namedArgs: {'id': row.productColorId.toString()},
+                      )
+                    : row.productColorTempId != null
+                    ? ProductVariantsKeys.unresolvedColorReference.tr(
+                        context: context,
+                        namedArgs: {'id': row.productColorTempId!},
+                      )
+                    : ProductVariantsKeys.notSelected.tr(context: context)),
+            type: AppTextType.bodySmall,
           ),
         ),
         if (!identityLocked) ...[
@@ -84,21 +84,19 @@ class VariantRowCardAttributes extends StatelessWidget {
               ? ProductVariantsKeys.protectedVariant.tr(context: context)
               : ProductVariantsKeys.editColorInMatrix.tr(context: context),
           child: LocalLookupPickerField(
-          spec: LookupFieldSpecs.size.copyWith(
-            selectionMode: LookupFieldSelectionMode.single,
-            clearMaxSelected: true,
-          ),
-          items: [
-            for (final size in state.sizes)
-              CatalogLookup(id: size.id, name: size.name, code: size.code),
-          ],
-          value: row.sizeId == null ? const [] : [row.sizeId!],
-          readOnly: identityLocked,
-          enabled: !identityLocked,
-          onChanged: (values) => cubit.updateSize(
-            row.key,
-            values.isEmpty ? null : values.first,
-          ),
+            spec: LookupFieldSpecs.size.copyWith(
+              selectionMode: LookupFieldSelectionMode.single,
+              clearMaxSelected: true,
+            ),
+            items: [
+              for (final size in state.sizes)
+                CatalogLookup(id: size.id, name: size.name, code: size.code),
+            ],
+            value: row.sizeId == null ? const [] : [row.sizeId!],
+            readOnly: identityLocked,
+            enabled: !identityLocked,
+            onChanged: (values) =>
+                cubit.updateSize(row.key, values.isEmpty ? null : values.first),
           ),
         ),
         if (row.sizeId != null &&

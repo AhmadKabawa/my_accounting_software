@@ -8,12 +8,17 @@ class StorageKeys {
   static const StorageKey isLoggedIn = StorageKey('is_logged_in');
   static const StorageKey userData = StorageKey('user_data');
   static const StorageKey settings = StorageKey('app_settings');
-  static const StorageKey printTemplateCache = StorageKey('print.template_cache.v1');
-  static const StorageKey printRoleSettings = StorageKey('print.role_settings.v1');
+  static const StorageKey printTemplateCache = StorageKey(
+    'print.template_cache.v1',
+  );
+  static const StorageKey printRoleSettings = StorageKey(
+    'print.role_settings.v1',
+  );
   static const StorageKey onboardingKey = StorageKey('onboarding_completed');
   static const StorageKey sidebarCollapsed = StorageKey('sidebar_collapsed');
-  static const StorageKey cat02VariantNewUnit =
-      StorageKey('cat02.variant.new_unit_id');
+  static const StorageKey cat02VariantNewUnit = StorageKey(
+    'cat02.variant.new_unit_id',
+  );
 
   /// Per-screen and per-device view mode (table/cards/grid).
   /// Omitting [deviceClass] keeps access to the legacy screen-only key.

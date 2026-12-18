@@ -36,7 +36,9 @@ Future<void> _pumpUi(WidgetTester tester) async {
 void main() {
   setUpAll(() => useTranslations(const Locale('ar')));
 
-  Future<void> pumpRowCard(WidgetTester tester, _Fixture fixture, {
+  Future<void> pumpRowCard(
+    WidgetTester tester,
+    _Fixture fixture, {
     bool readOnly = false,
   }) async {
     await tester.pumpWidget(
@@ -71,8 +73,9 @@ void main() {
     );
     await tester.enterText(field, name);
     await _pumpUi(tester);
-    final confirmButton =
-        find.text(ProductVariantsKeys.renameColorConfirmAction.ar);
+    final confirmButton = find.text(
+      ProductVariantsKeys.renameColorConfirmAction.ar,
+    );
     if (confirmButton.evaluate().isNotEmpty && confirm) {
       await tester.tap(confirmButton);
       await _pumpUi(tester);
@@ -86,7 +89,13 @@ void main() {
     final fixture = await _Fixture.create(
       tester: tester,
       records: const [
-        ProductVariantRecord(id: 5, sku: 'RED-S', productColorId: 7, sizeId: 10, unitId: 3),
+        ProductVariantRecord(
+          id: 5,
+          sku: 'RED-S',
+          productColorId: 7,
+          sizeId: 10,
+          unitId: 3,
+        ),
       ],
       colors: const [
         {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
@@ -113,7 +122,13 @@ void main() {
     final fixture = await _Fixture.create(
       tester: tester,
       records: const [
-        ProductVariantRecord(id: 5, sku: 'RED-S', productColorId: 7, sizeId: 10, unitId: 3),
+        ProductVariantRecord(
+          id: 5,
+          sku: 'RED-S',
+          productColorId: 7,
+          sizeId: 10,
+          unitId: 3,
+        ),
       ],
       colors: const [
         {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
@@ -141,7 +156,13 @@ void main() {
     final fixture = await _Fixture.create(
       tester: tester,
       records: const [
-        ProductVariantRecord(id: 5, sku: 'RED-S', productColorId: 7, sizeId: 10, unitId: 3),
+        ProductVariantRecord(
+          id: 5,
+          sku: 'RED-S',
+          productColorId: 7,
+          sizeId: 10,
+          unitId: 3,
+        ),
       ],
       colors: const [
         {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
@@ -154,7 +175,10 @@ void main() {
     });
     await pumpRowCard(tester, fixture);
     await renameThroughRowEditor(tester, 'Midnight', confirm: false);
-    expect(find.text(ProductVariantsKeys.renameColorConfirmAction.ar), findsOneWidget);
+    expect(
+      find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
+      findsOneWidget,
+    );
     expect(find.byType(Dialog), findsNothing);
     expect(fixture.colorManager.lastName, isNull);
     expect(fixture.cubit.state.colors.single.name, 'Red');
@@ -167,7 +191,12 @@ void main() {
     final fixture = await _Fixture.create(
       tester: tester,
       colors: const [
-        {'key': 'temp:color-a', 'temp_id': 'color-a', 'name': 'Red', 'sku_code': 'RED'},
+        {
+          'key': 'temp:color-a',
+          'temp_id': 'color-a',
+          'name': 'Red',
+          'sku_code': 'RED',
+        },
       ],
       draftColorKey: 'temp:color-a',
       draftSizeId: 20,
@@ -179,7 +208,10 @@ void main() {
     });
     await pumpRowCard(tester, fixture);
     await renameThroughRowEditor(tester, 'Midnight', confirm: true);
-    expect(find.text(ProductVariantsKeys.renameColorConfirmAction.ar), findsNothing);
+    expect(
+      find.text(ProductVariantsKeys.renameColorConfirmAction.ar),
+      findsNothing,
+    );
     expect(fixture.colorManager.lastName, 'Midnight');
     expect(fixture.cubit.state.colors.single.name, 'Midnight');
     expect(tester.takeException(), isNull);
@@ -190,7 +222,13 @@ void main() {
     final fixture = await _Fixture.create(
       tester: tester,
       records: const [
-        ProductVariantRecord(id: 5, sku: 'RED-S', productColorId: 7, sizeId: 10, unitId: 3),
+        ProductVariantRecord(
+          id: 5,
+          sku: 'RED-S',
+          productColorId: 7,
+          sizeId: 10,
+          unitId: 3,
+        ),
       ],
       colors: const [
         {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
@@ -217,7 +255,13 @@ void main() {
     final fixture = await _Fixture.create(
       tester: tester,
       records: const [
-        ProductVariantRecord(id: 5, sku: 'RED-S', productColorId: 7, sizeId: 10, unitId: 3),
+        ProductVariantRecord(
+          id: 5,
+          sku: 'RED-S',
+          productColorId: 7,
+          sizeId: 10,
+          unitId: 3,
+        ),
       ],
       colors: const [
         {'key': 'id:7', 'id': 7, 'name': 'Red', 'sku_code': 'RED'},
@@ -273,10 +317,12 @@ class _Fixture {
     final snapshots = ProductPreviewSnapshotStore(hub);
     hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
     hub.publish(ColorsPreviewSlice(colors));
-    hub.publish(SizesPreviewSlice([
-      {'size_id': 10, 'name': 'Small', 'code': 'S'},
-      {'size_id': 20, 'name': 'Medium', 'code': 'M'},
-    ]));
+    hub.publish(
+      SizesPreviewSlice([
+        {'size_id': 10, 'name': 'Small', 'code': 'S'},
+        {'size_id': 20, 'name': 'Medium', 'code': 'M'},
+      ]),
+    );
     // Deliver the hub's broadcast events through the widget test's fake clock.
     await tester.pump();
 
@@ -347,18 +393,16 @@ class _VariantsRepository implements VariantsRepository {
   final List<ProductVariantRecord> records;
 
   @override
-  Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async =>
-      Right(records);
+  Future<Either<Failure, List<ProductVariantRecord>>> load(
+    int productId,
+  ) async => Right(records);
 
   @override
-  Future<Either<Failure, VariantOptionsRecord>> loadOptions(int productId) async =>
-      Right(
-        VariantOptionsRecord(
-          modelCode: 'TS01',
-          colors: const [],
-          sizes: const [],
-        ),
-      );
+  Future<Either<Failure, VariantOptionsRecord>> loadOptions(
+    int productId,
+  ) async => Right(
+    VariantOptionsRecord(modelCode: 'TS01', colors: const [], sizes: const []),
+  );
 
   @override
   Future<Either<Failure, List<String>>> reserveVariantSkus(

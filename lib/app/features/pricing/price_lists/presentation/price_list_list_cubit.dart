@@ -10,15 +10,24 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
-class PriceListListCubit extends PagedListCubit<PriceList, PriceListQuery, PriceListMutatedEffect> {
-  PriceListListCubit({required PricingRepository repository, required super.flashMessages})
-      : _repository = repository,
-        super(initialQuery: const PriceListQuery(page: AppConfig.defaultPage, pageSize: AppConfig.defaultPageSize));
+class PriceListListCubit
+    extends PagedListCubit<PriceList, PriceListQuery, PriceListMutatedEffect> {
+  PriceListListCubit({
+    required PricingRepository repository,
+    required super.flashMessages,
+  }) : _repository = repository,
+       super(
+         initialQuery: const PriceListQuery(
+           page: AppConfig.defaultPage,
+           pageSize: AppConfig.defaultPageSize,
+         ),
+       );
 
   final PricingRepository _repository;
 
   @override
-  Future<Either<Failure, PagedResult<PriceList>>> fetch(PriceListQuery query) => _repository.getPriceLists(query);
+  Future<Either<Failure, PagedResult<PriceList>>> fetch(PriceListQuery query) =>
+      _repository.getPriceLists(query);
 
   @override
   Future<Either<Failure, Unit>> deleteItem(PriceList item) =>
@@ -28,16 +37,22 @@ class PriceListListCubit extends PagedListCubit<PriceList, PriceListQuery, Price
   AppKey get deletedMessageKey => PricingKeys.priceLists;
 
   @override
-  PriceListMutatedEffect buildMutationEffect(PagedMutationKind kind) => PriceListMutatedEffect.fromPaged(kind);
+  PriceListMutatedEffect buildMutationEffect(PagedMutationKind kind) =>
+      PriceListMutatedEffect.fromPaged(kind);
 
-  Future<void> setType(PriceListTypeFilter value) => applyQueryAndLoad(state.query.copyWith(type: value, page: 1));
-  Future<void> setStatus(PriceListStatusFilter value) => applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
-  Future<void> setShowMerged(bool value) => applyQueryAndLoad(state.query.copyWith(showMerged: value, page: 1));
-  Future<void> setSort(String field, bool ascending) =>
-      applyQueryAndLoad(state.query.copyWith(sort: field, ascending: ascending, page: 1));
+  Future<void> setType(PriceListTypeFilter value) =>
+      applyQueryAndLoad(state.query.copyWith(type: value, page: 1));
+  Future<void> setStatus(PriceListStatusFilter value) =>
+      applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
+  Future<void> setShowMerged(bool value) =>
+      applyQueryAndLoad(state.query.copyWith(showMerged: value, page: 1));
+  Future<void> setSort(String field, bool ascending) => applyQueryAndLoad(
+    state.query.copyWith(sort: field, ascending: ascending, page: 1),
+  );
 
   Future<Either<Failure, Unit>> setActive(PriceList item, bool active) {
-    if (item.mergedIntoId != null) return Future.value(const Left(UnexpectedFailure()));
+    if (item.mergedIntoId != null)
+      return Future.value(const Left(UnexpectedFailure()));
     if (!active && item.isDefault) {
       return Future.value(const Left(PricingDefaultCannotDeactivateFailure()));
     }
@@ -51,7 +66,8 @@ class PriceListListCubit extends PagedListCubit<PriceList, PriceListQuery, Price
   }
 
   Future<Either<Failure, Unit>> setDefault(PriceList item) {
-    if (item.mergedIntoId != null) return Future.value(const Left(UnexpectedFailure()));
+    if (item.mergedIntoId != null)
+      return Future.value(const Left(UnexpectedFailure()));
     return runMutation(
       () => _repository.setDefaultPriceList(item.id),
       kind: PagedMutationKind.updated,
@@ -67,5 +83,6 @@ class PriceListListCubit extends PagedListCubit<PriceList, PriceListQuery, Price
 }
 
 class PricingDefaultCannotDeactivateFailure extends Failure {
-  const PricingDefaultCannotDeactivateFailure() : super(messageKey: PricingKeys.defaultCannotDeactivate);
+  const PricingDefaultCannotDeactivateFailure()
+    : super(messageKey: PricingKeys.defaultCannotDeactivate);
 }

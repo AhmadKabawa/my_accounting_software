@@ -5,5 +5,6 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 class PriceListsScreen extends StatelessWidget {
   const PriceListsScreen({super.key});
   @override
-  Widget build(BuildContext context) => CrudListScreen(config: priceListsListConfig);
+  Widget build(BuildContext context) =>
+      CrudListScreen(config: priceListsListConfig);
 }

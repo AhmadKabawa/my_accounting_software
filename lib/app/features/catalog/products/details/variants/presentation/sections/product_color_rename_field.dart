@@ -24,30 +24,27 @@ class ProductColorRenameField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppTextField(
-            controller: controller,
-            labelKey: ProductVariantsKeys.productColorName,
-            enabled: enabled,
-            onChanged: (_) => onSubmitted(),
-            textInputAction: TextInputAction.done,
-            onSubmitted: onSubmitted,
-          ),
-          if (savedColor) ...[
-            SizedBox(height: context.ui.spacing.xs),
-            AppText(
-              ProductVariantsKeys.savedColorRenameNote,
-              type: AppTextType.bodySmall,
-            ),
-          ],
-          if (errorKey != null) ...[
-            SizedBox(height: context.ui.spacing.xs),
-            InlineBanner(
-              messageKey: errorKey!,
-              variant: InlineBannerVariant.error,
-            ),
-          ],
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppTextField(
+        controller: controller,
+        labelKey: ProductVariantsKeys.productColorName,
+        enabled: enabled,
+        onChanged: (_) => onSubmitted(),
+        textInputAction: TextInputAction.done,
+        onSubmitted: onSubmitted,
+      ),
+      if (savedColor) ...[
+        SizedBox(height: context.ui.spacing.xs),
+        AppText(
+          ProductVariantsKeys.savedColorRenameNote,
+          type: AppTextType.bodySmall,
+        ),
+      ],
+      if (errorKey != null) ...[
+        SizedBox(height: context.ui.spacing.xs),
+        InlineBanner(messageKey: errorKey!, variant: InlineBannerVariant.error),
+      ],
+    ],
+  );
 }

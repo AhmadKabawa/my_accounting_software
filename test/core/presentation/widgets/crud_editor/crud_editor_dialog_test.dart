@@ -128,7 +128,6 @@ Future<void> _disposeEditor(
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-
   testWidgets('failed save reports its effect to the feature field mapper', (
     tester,
   ) async {

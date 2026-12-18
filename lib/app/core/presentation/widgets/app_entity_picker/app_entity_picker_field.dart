@@ -1,4 +1,4 @@
-﻿part of 'app_entity_picker.dart';
+part of 'app_entity_picker.dart';
 
 class AppEntityPicker<T> extends StatefulWidget {
   const AppEntityPicker({
@@ -62,6 +62,7 @@ class AppEntityPicker<T> extends StatefulWidget {
   /// يظهر زر X داخل الحقل لمسح القيمة فقط، ولا يحذف شيئاً من البيانات.
   final bool clearable;
   final int? maxSelected;
+
   /// Adds a Core-managed action that selects every currently loaded option.
   final bool showSelectAll;
   final List<AppEntityFilter<T>>? filters;

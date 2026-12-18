@@ -76,63 +76,72 @@ Map<String, dynamic> _detail() => {
 };
 
 void main() {
-  test('list uses one authenticated RPC and parses complete lines and targets', () async {
-    final api = _ApiClient([_detail()]);
-    final source = PricingRulesRemoteDataSourceImpl(api);
+  test(
+    'list uses one authenticated RPC and parses complete lines and targets',
+    () async {
+      final api = _ApiClient([_detail()]);
+      final source = PricingRulesRemoteDataSourceImpl(api);
 
-    final result = await source.list();
+      final result = await source.list();
 
-    final rule = (result as ApiSuccess<List<PricingRule>>).data.single;
-    expect(api.requests, hasLength(1));
-    expect(api.requests.single.endpoint, same(PricingRulesEndpoints.listDetails));
-    expect(api.requests.single.auth, isTrue);
-    expect((api.requests.single.data as Map)['p_limit'], 500);
-    expect(rule.id, 7);
-    expect(rule.lines.single.priceListName, 'Retail');
-    expect(rule.targets.single.targetName, 'Trail shoe');
-    expect(rule.validFrom, DateTime.parse('2026-12-01T00:00:00Z'));
-  });
+      final rule = (result as ApiSuccess<List<PricingRule>>).data.single;
+      expect(api.requests, hasLength(1));
+      expect(
+        api.requests.single.endpoint,
+        same(PricingRulesEndpoints.listDetails),
+      );
+      expect(api.requests.single.auth, isTrue);
+      expect((api.requests.single.data as Map)['p_limit'], 500);
+      expect(rule.id, 7);
+      expect(rule.lines.single.priceListName, 'Retail');
+      expect(rule.targets.single.targetName, 'Trail shoe');
+      expect(rule.validFrom, DateTime.parse('2026-12-01T00:00:00Z'));
+    },
+  );
 
-  test('save sends complete multi-line and multi-target draft contract', () async {
-    final api = _ApiClient(_detail());
-    final source = PricingRulesRemoteDataSourceImpl(api);
-    final draft = PricingRuleDraft(
-      name: 'Shoes markup',
-      code: 'SHOES-MARKUP',
-      status: 'active',
-      priority: 12,
-      isForced: false,
-      lines: const [
-        PricingRuleLine(
-          priceListId: 2,
-          priceListName: 'Retail',
-          calculationMethod: 'markup',
-          percentage: 25,
-          costBasis: 'last_purchase',
-          roundingIncrement: 100,
-        ),
-      ],
-      targets: const [
-        PricingRuleTarget(
-          targetType: 'product',
-          targetId: 41,
-          targetName: 'Trail shoe',
-        ),
-      ],
-    );
+  test(
+    'save sends complete multi-line and multi-target draft contract',
+    () async {
+      final api = _ApiClient(_detail());
+      final source = PricingRulesRemoteDataSourceImpl(api);
+      final draft = PricingRuleDraft(
+        name: 'Shoes markup',
+        code: 'SHOES-MARKUP',
+        status: 'active',
+        priority: 12,
+        isForced: false,
+        lines: const [
+          PricingRuleLine(
+            priceListId: 2,
+            priceListName: 'Retail',
+            calculationMethod: 'markup',
+            percentage: 25,
+            costBasis: 'last_purchase',
+            roundingIncrement: 100,
+          ),
+        ],
+        targets: const [
+          PricingRuleTarget(
+            targetType: 'product',
+            targetId: 41,
+            targetName: 'Trail shoe',
+          ),
+        ],
+      );
 
-    final result = await source.save(draft);
+      final result = await source.save(draft);
 
-    expect((result as ApiSuccess<PricingRule>).data.id, 7);
-    expect(api.requests.single.endpoint, same(PricingRulesEndpoints.save));
-    final body = api.requests.single.data as Map<String, dynamic>;
-    final payload = body['p_rule'] as Map<String, dynamic>;
-    expect(payload['lines'], hasLength(1));
-    expect(payload['targets'], [
-      {'target_type': 'product', 'target_id': 41},
-    ]);
-    expect((payload['lines'] as List).single['price_list_id'], 2);
-  });
+      expect((result as ApiSuccess<PricingRule>).data.id, 7);
+      expect(api.requests.single.endpoint, same(PricingRulesEndpoints.save));
+      final body = api.requests.single.data as Map<String, dynamic>;
+      final payload = body['p_rule'] as Map<String, dynamic>;
+      expect(payload['lines'], hasLength(1));
+      expect(payload['targets'], [
+        {'target_type': 'product', 'target_id': 41},
+      ]);
+      expect((payload['lines'] as List).single['price_list_id'], 2);
+    },
+  );
 
   test('status and delete use their dedicated authenticated RPCs', () async {
     final api = _ApiClient(_detail());
@@ -147,7 +156,10 @@ void main() {
     final deleted = await deleteSource.delete(7);
 
     expect(deleted, isA<ApiSuccess<Map<String, dynamic>>>());
-    expect(deleteApi.requests.single.endpoint, same(PricingRulesEndpoints.delete));
+    expect(
+      deleteApi.requests.single.endpoint,
+      same(PricingRulesEndpoints.delete),
+    );
     expect(deleteApi.requests.single.data, {'p_rule_id': 7});
   });
 }

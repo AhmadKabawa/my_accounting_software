@@ -15,12 +15,15 @@ class PricingRuleV2FormState extends Equatable {
 }
 
 class PricingRuleV2FormCubit extends Cubit<PricingRuleV2FormState> {
-  PricingRuleV2FormCubit(this._repository) : super(const PricingRuleV2FormState());
+  PricingRuleV2FormCubit(this._repository)
+    : super(const PricingRuleV2FormState());
   final PricingRepository _repository;
 
   Future<Either<Failure, PricingRule>> save(PricingRule rule) async {
     if (state.isSaving) {
-      return Left(const ValidationFailure(messageKey: PricingKeys.ruleServerError));
+      return Left(
+        const ValidationFailure(messageKey: PricingKeys.ruleServerError),
+      );
     }
     final validation = _validate(rule);
     if (validation != null) return Left(validation);
@@ -38,19 +41,29 @@ class PricingRuleV2FormCubit extends Cubit<PricingRuleV2FormState> {
     if (!rule.isSystem && rule.name.trim().isEmpty) {
       return const ValidationFailure(messageKey: PricingKeys.required);
     }
-    if (!rule.isSystem && rule.validFrom != null && rule.validTo != null &&
+    if (!rule.isSystem &&
+        rule.validFrom != null &&
+        rule.validTo != null &&
         !rule.validTo!.isAfter(rule.validFrom!)) {
-      return const ValidationFailure(messageKey: PricingKeys.ruleDateValidation);
+      return const ValidationFailure(
+        messageKey: PricingKeys.ruleDateValidation,
+      );
     }
     for (final line in rule.lines) {
-      if (line.priceListId <= 0 || line.percentage < 0 ||
+      if (line.priceListId <= 0 ||
+          line.percentage < 0 ||
           (line.calculationMethod == 'margin' && line.percentage >= 100)) {
-        return const ValidationFailure(messageKey: PricingKeys.ruleLineValidation);
+        return const ValidationFailure(
+          messageKey: PricingKeys.ruleLineValidation,
+        );
       }
     }
-    if (!rule.isSystem && rule.status == 'active' &&
+    if (!rule.isSystem &&
+        rule.status == 'active' &&
         (rule.targets.isEmpty || !rule.lines.any((line) => line.isActive))) {
-      return const ValidationFailure(messageKey: PricingKeys.ruleValidationActive);
+      return const ValidationFailure(
+        messageKey: PricingKeys.ruleValidationActive,
+      );
     }
     return null;
   }

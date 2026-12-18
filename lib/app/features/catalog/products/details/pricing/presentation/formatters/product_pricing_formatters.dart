@@ -15,8 +15,13 @@ class ProductPricingFormatters {
   static const int minimumModelPriceSamples = 2;
   static final Decimal percentageBase = Decimal.fromInt(100);
 
-  static String formatLookupMoney(BuildContext context, String? amount, ProductPricingCurrency? currency) {
-    if (amount == null) return ProductPricingKeys.notAvailable.tr(context: context);
+  static String formatLookupMoney(
+    BuildContext context,
+    String? amount,
+    ProductPricingCurrency? currency,
+  ) {
+    if (amount == null)
+      return ProductPricingKeys.notAvailable.tr(context: context);
     if (currency == null || currency.decimalPlaces == null) {
       return amount;
     }
@@ -24,7 +29,8 @@ class ProductPricingFormatters {
       final method = roundingMethod(currency.roundingMethod);
       final rounding = MoneyRounding(
         decimalPlaces: currency.decimalPlaces!,
-        roundingIncrement: tryDecimal(currency.roundingIncrement ?? '0') ?? Decimal.zero,
+        roundingIncrement:
+            tryDecimal(currency.roundingIncrement ?? '0') ?? Decimal.zero,
         method: method,
       );
       final raw = Money.fromRaw(amount, currency.id);
@@ -63,7 +69,9 @@ class ProductPricingFormatters {
     }
     final value = amount == null ? null : tryDecimal(amount);
     final rate = exchangeRate == null ? null : tryDecimal(exchangeRate);
-    if (value == null || rate == null || rate <= Decimal.zero ||
+    if (value == null ||
+        rate == null ||
+        rate <= Decimal.zero ||
         baseCurrency == null) {
       return ProductPricingKeys.missingRate.tr(context: context);
     }
@@ -87,7 +95,8 @@ class ProductPricingFormatters {
     String? roundingMethodCode,
     String? roundingIncrement,
   ) {
-    if (amount == null) return ProductPricingKeys.missingPrice.tr(context: context);
+    if (amount == null)
+      return ProductPricingKeys.missingPrice.tr(context: context);
     if (decimalPlaces == null) return amount;
     try {
       final method = roundingMethod(roundingMethodCode);
@@ -97,7 +106,10 @@ class ProductPricingFormatters {
         method: method,
       );
       final rawMoney = Money.fromRaw(amount, list.currencyId);
-      final roundedMoney = Money(rounding.apply(rawMoney.amount), list.currencyId);
+      final roundedMoney = Money(
+        rounding.apply(rawMoney.amount),
+        list.currencyId,
+      );
       return AmountFormatter.format(
         roundedMoney,
         currency: CurrencyDisplay(
@@ -123,7 +135,9 @@ class ProductPricingFormatters {
     bool rateIsPriceToBase = true,
   }) {
     final price = sellingPrice == null ? null : tryDecimal(sellingPrice);
-    final cost = costInBaseCurrency == null ? null : tryDecimal(costInBaseCurrency);
+    final cost = costInBaseCurrency == null
+        ? null
+        : tryDecimal(costInBaseCurrency);
     if (price == null || cost == null || price <= Decimal.zero) return null;
     Decimal basePrice = price;
     if (!priceIsBaseCurrency) {
@@ -134,8 +148,9 @@ class ProductPricingFormatters {
           : (price / rate).toDecimal(scaleOnInfinitePrecision: 18);
     }
     if (basePrice <= Decimal.zero) return null;
-    final ratio = ((basePrice - cost) / basePrice)
-        .toDecimal(scaleOnInfinitePrecision: 18);
+    final ratio = ((basePrice - cost) / basePrice).toDecimal(
+      scaleOnInfinitePrecision: 18,
+    );
     return (ratio * percentageBase).toString();
   }
 
@@ -159,13 +174,13 @@ class ProductPricingFormatters {
     final formatted = '${parsed.toStringAsFixed(1)}%';
     return switch (method?.toLowerCase()) {
       'markup' => ProductPricingKeys.equationMarkup.tr(
-          context: context,
-          namedArgs: {'percentage': formatted},
-        ),
+        context: context,
+        namedArgs: {'percentage': formatted},
+      ),
       'margin' => ProductPricingKeys.equationMargin.tr(
-          context: context,
-          namedArgs: {'percentage': formatted},
-        ),
+        context: context,
+        namedArgs: {'percentage': formatted},
+      ),
       _ => null,
     };
   }
@@ -173,7 +188,8 @@ class ProductPricingFormatters {
   static RulePriceComparison compareManualToRule(String? manual, String? rule) {
     final manualValue = manual == null ? null : tryDecimal(manual);
     final ruleValue = rule == null ? null : tryDecimal(rule);
-    if (manualValue == null || ruleValue == null) return RulePriceComparison.unavailable;
+    if (manualValue == null || ruleValue == null)
+      return RulePriceComparison.unavailable;
     final comparison = manualValue.compareTo(ruleValue);
     if (comparison > 0) return RulePriceComparison.manualHigher;
     if (comparison < 0) return RulePriceComparison.manualLower;
@@ -204,7 +220,11 @@ class ProductPricingFormatters {
       roundingMethodCode,
       roundingIncrement,
     );
-    final sign = difference > Decimal.zero ? '+' : difference < Decimal.zero ? '−' : '';
+    final sign = difference > Decimal.zero
+        ? '+'
+        : difference < Decimal.zero
+        ? '−'
+        : '';
     return '\u2066$sign$amount (${percentage.toDouble().toStringAsFixed(1)}%)\u2069';
   }
 
@@ -225,9 +245,13 @@ class ProductPricingFormatters {
         if (adjustedPrice.compareTo(adjustedCost) < 0) return true;
         continue;
       }
-      final baseCost = tryDecimal(row.averageCost ?? row.lastPurchaseCost ?? '');
+      final baseCost = tryDecimal(
+        row.averageCost ?? row.lastPurchaseCost ?? '',
+      );
       final rate = tryDecimal(exchangeRate ?? '');
-      if (baseCost != null && rate != null && rate.compareTo(Decimal.zero) > 0) {
+      if (baseCost != null &&
+          rate != null &&
+          rate.compareTo(Decimal.zero) > 0) {
         final below = rateIsPriceToBase
             ? (newPrice * rate).compareTo(baseCost) < 0
             : newPrice.compareTo(baseCost * rate) < 0;
@@ -276,11 +300,13 @@ class ProductPricingFormatters {
     return parsed != null && parsed < 0;
   }
 
-  static String source(BuildContext context, String value) => switch (value.toUpperCase()) {
-    'MANUAL' => ProductPricingKeys.manual.tr(context: context),
-    'RULE' || 'AUTOMATIC' => ProductPricingKeys.rule.tr(context: context),
-    'NO_RATE' => ProductPricingKeys.missingRate.tr(context: context),
-    'NONE' || 'NO_PRICE' => ProductPricingKeys.missingPrice.tr(context: context),
-    _ => value,
-  };
+  static String source(BuildContext context, String value) =>
+      switch (value.toUpperCase()) {
+        'MANUAL' => ProductPricingKeys.manual.tr(context: context),
+        'RULE' || 'AUTOMATIC' => ProductPricingKeys.rule.tr(context: context),
+        'NO_RATE' => ProductPricingKeys.missingRate.tr(context: context),
+        'NONE' ||
+        'NO_PRICE' => ProductPricingKeys.missingPrice.tr(context: context),
+        _ => value,
+      };
 }

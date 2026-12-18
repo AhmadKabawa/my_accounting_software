@@ -254,26 +254,32 @@ void main() {
     },
   );
 
-  test('primary category stays within selected items and validates removed primary', () async {
-    final categories = BasicSections.ensure(scope).categories;
-    await categories.loader.load();
-    await Future<void>.delayed(Duration.zero);
+  test(
+    'primary category stays within selected items and validates removed primary',
+    () async {
+      final categories = BasicSections.ensure(scope).categories;
+      await categories.loader.load();
+      await Future<void>.delayed(Duration.zero);
 
-    categories.setCategories({11}, {11: 'Clothing'}, null);
-    expect(categories.state.primaryCategoryId, 11);
-    expect(categories.validate(), isEmpty);
+      categories.setCategories({11}, {11: 'Clothing'}, null);
+      expect(categories.state.primaryCategoryId, 11);
+      expect(categories.validate(), isEmpty);
 
-    categories.setCategories({11, 12}, {11: 'Clothing', 12: 'Shirts'}, 11);
-    expect(categories.state.primaryCategoryId, 11);
+      categories.setCategories({11, 12}, {11: 'Clothing', 12: 'Shirts'}, 11);
+      expect(categories.state.primaryCategoryId, 11);
 
-    categories.setCategories({12, 13}, {12: 'Shirts', 13: 'Shoes'}, 11);
-    expect(categories.state.primaryCategoryId, isNull);
-    expect(categories.validate().single.messageKey, ProductBasicKeys.primaryCategoryRequired);
+      categories.setCategories({12, 13}, {12: 'Shirts', 13: 'Shoes'}, 11);
+      expect(categories.state.primaryCategoryId, isNull);
+      expect(
+        categories.validate().single.messageKey,
+        ProductBasicKeys.primaryCategoryRequired,
+      );
 
-    categories.setCategories({12}, {12: 'Shirts'}, null);
-    expect(categories.state.primaryCategoryId, 12);
-    expect(categories.validate(), isEmpty);
-  });
+      categories.setCategories({12}, {12: 'Shirts'}, null);
+      expect(categories.state.primaryCategoryId, 12);
+      expect(categories.validate(), isEmpty);
+    },
+  );
 
   test(
     'categories section emits both required top-level payload keys',

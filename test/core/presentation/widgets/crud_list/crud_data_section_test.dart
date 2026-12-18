@@ -283,45 +283,45 @@ void main() {
     );
   });
 
-  testWidgets('extra row actions remain visible when standard actions are hidden', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        _section(
-          showRowActions: false,
-          extraRowActions: (_, _) => [
-            AppRowAction(
-              icon: AppIcons.add,
-              labelKey: _extraAction,
-              onPressed: () {},
-            ),
-          ],
+  testWidgets(
+    'extra row actions remain visible when standard actions are hidden',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(
+          _section(
+            showRowActions: false,
+            extraRowActions: (_, _) => [
+              AppRowAction(
+                icon: AppIcons.add,
+                labelKey: _extraAction,
+                onPressed: () {},
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AppRowActions), findsOneWidget);
-    final actions = tester.widget<AppRowActions>(find.byType(AppRowActions));
-    expect(actions.primary, isEmpty);
-    expect(
-      actions.overflow.map((action) => action.labelKey),
-      contains(_extraAction),
-    );
-  });
+      expect(find.byType(AppRowActions), findsOneWidget);
+      final actions = tester.widget<AppRowActions>(find.byType(AppRowActions));
+      expect(actions.primary, isEmpty);
+      expect(
+        actions.overflow.map((action) => action.labelKey),
+        contains(_extraAction),
+      );
+    },
+  );
 
-  testWidgets('no row actions are built when both action sources are disabled', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(_section(showRowActions: false)),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'no row actions are built when both action sources are disabled',
+    (tester) async {
+      await tester.pumpWidget(_app(_section(showRowActions: false)));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AppRowActions), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byType(AppRowActions), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('a status entity offers activation, duplicate and delete', (
     tester,

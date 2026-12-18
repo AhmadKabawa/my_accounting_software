@@ -79,7 +79,8 @@ class ProductPreviewCompleteness extends Equatable {
   final int totalSteps;
   final int missingCount;
 
-  bool get isComplete => totalSteps > 0 && missingCount == 0 && completedSteps >= totalSteps;
+  bool get isComplete =>
+      totalSteps > 0 && missingCount == 0 && completedSteps >= totalSteps;
 
   double get ratio =>
       totalSteps <= 0 ? 0 : (completedSteps / totalSteps).clamp(0.0, 1.0);

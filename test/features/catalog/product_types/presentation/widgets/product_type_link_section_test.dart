@@ -31,7 +31,8 @@ void main() {
         canManage: canManage,
         hasAvailableOptions: hasOptions,
         noOptionsTitleKey: ProductTypesKeys.noAttributesDefined,
-        noOptionsDescriptionKey: ProductTypesKeys.noAttributesDefinedDescription,
+        noOptionsDescriptionKey:
+            ProductTypesKeys.noAttributesDefinedDescription,
         noLinksTitleKey: ProductTypesKeys.noAttributes,
         noLinksDescriptionKey: ProductTypesKeys.noAttributesDescription,
         picker: const AppText.raw('picker slot'),
@@ -40,7 +41,9 @@ void main() {
     ),
   );
 
-  testWidgets('shows section loading and option loading states', (tester) async {
+  testWidgets('shows section loading and option loading states', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(
         section: const ProductTypeSectionSnapshot(
@@ -57,20 +60,21 @@ void main() {
     expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsNothing);
   });
 
-  testWidgets('does not show the picker before the relationship section loads', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      host(
-        section: const ProductTypeSectionSnapshot(
-          status: ProductTypeSectionStatus.loading,
+  testWidgets(
+    'does not show the picker before the relationship section loads',
+    (tester) async {
+      await tester.pumpWidget(
+        host(
+          section: const ProductTypeSectionSnapshot(
+            status: ProductTypeSectionStatus.loading,
+          ),
+          options: const ProductTypeSectionSnapshot(),
+          hasOptions: true,
         ),
-        options: const ProductTypeSectionSnapshot(),
-        hasOptions: true,
-      ),
-    );
-    expect(find.text('picker slot'), findsNothing);
-  });
+      );
+      expect(find.text('picker slot'), findsNothing);
+    },
+  );
 
   testWidgets('shows section and option failures', (tester) async {
     await tester.pumpWidget(
@@ -92,47 +96,44 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      host(
-        options: const ProductTypeSectionSnapshot(),
-        hasOptions: false,
-      ),
+      host(options: const ProductTypeSectionSnapshot(), hasOptions: false),
     );
     expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsOneWidget);
     expect(find.text(ProductTypesKeys.noAttributes.en), findsNothing);
     expect(find.text('picker slot'), findsOneWidget);
   });
 
-  testWidgets('does not show an empty state while a section mutation is running', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      host(
-        section: const ProductTypeSectionSnapshot(
-          processingKeys: {'attribute-add'},
+  testWidgets(
+    'does not show an empty state while a section mutation is running',
+    (tester) async {
+      await tester.pumpWidget(
+        host(
+          section: const ProductTypeSectionSnapshot(
+            processingKeys: {'attribute-add'},
+          ),
+          options: const ProductTypeSectionSnapshot(),
+          hasOptions: true,
         ),
-        options: const ProductTypeSectionSnapshot(),
-        hasOptions: true,
-      ),
-    );
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    expect(find.text(ProductTypesKeys.noAttributes.en), findsNothing);
-    expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsNothing);
-  });
+      );
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.text(ProductTypesKeys.noAttributes.en), findsNothing);
+      expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsNothing);
+    },
+  );
 
   testWidgets('shows the no-links empty state when options are available', (
     tester,
   ) async {
     await tester.pumpWidget(
-      host(
-        options: const ProductTypeSectionSnapshot(),
-        hasOptions: true,
-      ),
+      host(options: const ProductTypeSectionSnapshot(), hasOptions: true),
     );
     expect(find.text(ProductTypesKeys.noAttributes.en), findsOneWidget);
     expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsNothing);
   });
 
-  testWidgets('reader-only mode hides picker and manage controls', (tester) async {
+  testWidgets('reader-only mode hides picker and manage controls', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(
         canManage: false,

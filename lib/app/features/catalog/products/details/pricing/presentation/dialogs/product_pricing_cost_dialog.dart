@@ -29,17 +29,24 @@ class ProductPricingCostDialog {
     final preview = await cubit.previewCostChange(ids, values['amount']!);
     if (preview == null || !context.mounted) return;
     final stockRows = preview.where((row) {
-      final quantity = ProductPricingFormatters.tryDecimal(row.quantityOnHand) ?? Decimal.zero;
+      final quantity =
+          ProductPricingFormatters.tryDecimal(row.quantityOnHand) ??
+          Decimal.zero;
       return quantity.compareTo(Decimal.zero) > 0;
     }).toList();
     if (stockRows.isNotEmpty) {
       final totalQuantity = stockRows.fold<Decimal>(
         Decimal.zero,
-        (total, row) => total + (ProductPricingFormatters.tryDecimal(row.quantityOnHand) ?? Decimal.zero),
+        (total, row) =>
+            total +
+            (ProductPricingFormatters.tryDecimal(row.quantityOnHand) ??
+                Decimal.zero),
       );
       final totalDelta = Money.sum(
         currency.id,
-        stockRows.map((row) => Money.fromRaw(row.valuationDelta ?? '0', currency.id)),
+        stockRows.map(
+          (row) => Money.fromRaw(row.valuationDelta ?? '0', currency.id),
+        ),
       );
       final confirmed = await showConfirmDialog(
         context,
@@ -48,7 +55,9 @@ class ProductPricingCostDialog {
         messageArgs: {
           'quantity': totalQuantity.toString(),
           'delta': ProductPricingFormatters.formatLookupMoney(
-            context, totalDelta.amount.toString(), currency,
+            context,
+            totalDelta.amount.toString(),
+            currency,
           ),
         },
         severity: ConfirmDialogSeverity.warning,
@@ -56,9 +65,18 @@ class ProductPricingCostDialog {
       if (!confirmed || !context.mounted) return;
     }
     if (variantId == null) {
-      await cubit.setModelCost(values['amount']!, currency.id, values['reason']!);
+      await cubit.setModelCost(
+        values['amount']!,
+        currency.id,
+        values['reason']!,
+      );
     } else {
-      await cubit.setVariantCost(variantId, values['amount']!, currency.id, values['reason']!);
+      await cubit.setVariantCost(
+        variantId,
+        values['amount']!,
+        currency.id,
+        values['reason']!,
+      );
     }
   }
 }
@@ -98,17 +116,17 @@ class _ProductCostFormState extends State<_ProductCostForm> {
       setState(() => _error = ProductPricingKeys.reasonRequired);
       return;
     }
-    Navigator.of(context).pop({
-      'amount': _amount.text.trim(),
-      'reason': _reason.text.trim(),
-    });
+    Navigator.of(
+      context,
+    ).pop({'amount': _amount.text.trim(), 'reason': _reason.text.trim()});
   }
 
   @override
   Widget build(BuildContext context) => AppFormDialog(
     titleKey: ProductPricingKeys.costCorrectionTitle,
     onSave: _save,
-    saveEnabled: _amount.text.trim().isNotEmpty && _reason.text.trim().isNotEmpty,
+    saveEnabled:
+        _amount.text.trim().isNotEmpty && _reason.text.trim().isNotEmpty,
     dirty: _amount.text.trim().isNotEmpty || _reason.text.trim().isNotEmpty,
     errorKey: _error,
     child: Column(

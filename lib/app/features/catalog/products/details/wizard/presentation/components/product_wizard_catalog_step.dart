@@ -155,8 +155,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
                     item.id: item.name,
                 },
                 fallbackItems: {
-                  for (final item in selectedCategoryOptions)
-                    item.id: item,
+                  for (final item in selectedCategoryOptions) item.id: item,
                 },
                 readOnly: state.isBusy,
                 enabled: !state.isBusy && state.categoryIds.isNotEmpty,

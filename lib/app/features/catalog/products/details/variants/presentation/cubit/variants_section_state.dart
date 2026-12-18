@@ -32,7 +32,19 @@ class VariantsSectionState extends Equatable {
   final Failure? failure;
 
   @override
-  List<Object?> get props => [status, rows, colors, sizes, units, modelCode, selectedColorKey, selectedSizeId, selectedUnitId, requiresVariantOptionValues, failure];
+  List<Object?> get props => [
+    status,
+    rows,
+    colors,
+    sizes,
+    units,
+    modelCode,
+    selectedColorKey,
+    selectedSizeId,
+    selectedUnitId,
+    requiresVariantOptionValues,
+    failure,
+  ];
 
   VariantsSectionState copyWith({
     VariantsLoadStatus? status,
@@ -57,10 +69,17 @@ class VariantsSectionState extends Equatable {
     sizes: sizes ?? this.sizes,
     units: units ?? this.units,
     modelCode: modelCode ?? this.modelCode,
-    requiresVariantOptionValues: requiresVariantOptionValues ?? this.requiresVariantOptionValues,
-    selectedColorKey: clearSelectedColor ? null : selectedColorKey ?? this.selectedColorKey,
-    selectedSizeId: clearSelectedSize ? null : selectedSizeId ?? this.selectedSizeId,
-    selectedUnitId: clearSelectedUnit ? null : selectedUnitId ?? this.selectedUnitId,
+    requiresVariantOptionValues:
+        requiresVariantOptionValues ?? this.requiresVariantOptionValues,
+    selectedColorKey: clearSelectedColor
+        ? null
+        : selectedColorKey ?? this.selectedColorKey,
+    selectedSizeId: clearSelectedSize
+        ? null
+        : selectedSizeId ?? this.selectedSizeId,
+    selectedUnitId: clearSelectedUnit
+        ? null
+        : selectedUnitId ?? this.selectedUnitId,
     failure: clearFailure ? null : failure ?? this.failure,
   );
 }

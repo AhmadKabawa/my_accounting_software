@@ -267,56 +267,61 @@ void main() {
       ],
     );
 
-    test('applies status, color, size, record, search and broken-reference filters', () {
-      expect(
-        SalesUnitsVariantFilters.applyRows(
-          state.rows,
-          state,
-          const SalesUnitsQuery(status: SalesUnitsStatusFilter.inactive),
-        ).map((row) => row.sku),
-        ['SKU-INACTIVE'],
-      );
-      expect(
-        SalesUnitsVariantFilters.applyRows(
-          state.rows,
-          state,
-          const SalesUnitsQuery(colorKey: 'id:1', sizeId: 10),
-        ).map((row) => row.sku),
-        ['SKU-ACTIVE', 'SKU-DRAFT'],
-      );
-      expect(
-        SalesUnitsVariantFilters.applyRows(
-          state.rows,
-          state,
-          const SalesUnitsQuery(
-            variantRecord: SalesUnitsVariantRecordFilter.draft,
-          ),
-        ).map((row) => row.sku),
-        ['SKU-DRAFT'],
-      );
-      expect(
-        SalesUnitsVariantFilters.applyRows(
-          state.rows,
-          state,
-          const SalesUnitsQuery(brokenReferenceOnly: true),
-        ).map((row) => row.sku),
-        ['SKU-BROKEN'],
-      );
-      expect(
-        SalesUnitsVariantFilters.applyRows(
-          state.rows,
-          state,
-          const SalesUnitsQuery(search: 'sku-inactive'),
-        ).map((row) => row.sku),
-        ['SKU-INACTIVE'],
-      );
-    });
+    test(
+      'applies status, color, size, record, search and broken-reference filters',
+      () {
+        expect(
+          SalesUnitsVariantFilters.applyRows(
+            state.rows,
+            state,
+            const SalesUnitsQuery(status: SalesUnitsStatusFilter.inactive),
+          ).map((row) => row.sku),
+          ['SKU-INACTIVE'],
+        );
+        expect(
+          SalesUnitsVariantFilters.applyRows(
+            state.rows,
+            state,
+            const SalesUnitsQuery(colorKey: 'id:1', sizeId: 10),
+          ).map((row) => row.sku),
+          ['SKU-ACTIVE', 'SKU-DRAFT'],
+        );
+        expect(
+          SalesUnitsVariantFilters.applyRows(
+            state.rows,
+            state,
+            const SalesUnitsQuery(
+              variantRecord: SalesUnitsVariantRecordFilter.draft,
+            ),
+          ).map((row) => row.sku),
+          ['SKU-DRAFT'],
+        );
+        expect(
+          SalesUnitsVariantFilters.applyRows(
+            state.rows,
+            state,
+            const SalesUnitsQuery(brokenReferenceOnly: true),
+          ).map((row) => row.sku),
+          ['SKU-BROKEN'],
+        );
+        expect(
+          SalesUnitsVariantFilters.applyRows(
+            state.rows,
+            state,
+            const SalesUnitsQuery(search: 'sku-inactive'),
+          ).map((row) => row.sku),
+          ['SKU-INACTIVE'],
+        );
+      },
+    );
   });
   salesUnitsActiveFilterTests();
 }
 
 void salesUnitsActiveFilterTests() {
-  testWidgets('exposes and removes tab-specific active filters', (tester) async {
+  testWidgets('exposes and removes tab-specific active filters', (
+    tester,
+  ) async {
     final controller = SalesUnitsViewController(
       initialTab: SalesUnitsTab.price,
     );
@@ -340,17 +345,16 @@ void salesUnitsActiveFilterTests() {
         ),
       ),
     );
-    expect(
-      filters.map((filter) => filter.id).toList(),
-      ['search', 'priceListIds', 'priceSource', 'priceIssue'],
-    );
+    expect(filters.map((filter) => filter.id).toList(), [
+      'search',
+      'priceListIds',
+      'priceSource',
+      'priceIssue',
+    ]);
     for (final filter in filters) {
       if (filter.id == 'priceSource') filter.onRemove();
     }
-    expect(
-      controller.state.query.priceSource,
-      SalesUnitsPriceSourceFilter.all,
-    );
+    expect(controller.state.query.priceSource, SalesUnitsPriceSourceFilter.all);
     expect(
       controller.state.query.priceIssue,
       SalesUnitsPriceIssueFilter.missingPrice,

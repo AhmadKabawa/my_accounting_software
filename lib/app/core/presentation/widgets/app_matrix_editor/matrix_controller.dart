@@ -26,13 +26,10 @@ class MatrixController extends ChangeNotifier {
     Map<MatrixCellKey, MatrixCellState>? initialStates,
   }) : assert(layers.isNotEmpty, 'at least one layer is required'),
        _values = {
-         for (final layer in layers)
-           layer.id: {...?initialValues?[layer.id]},
+         for (final layer in layers) layer.id: {...?initialValues?[layer.id]},
        },
        _states = {...?initialStates},
-       _rowIndex = {
-         for (var i = 0; i < rows.length; i++) rows[i].id: i,
-       },
+       _rowIndex = {for (var i = 0; i < rows.length; i++) rows[i].id: i},
        _columnIndex = {
          for (var i = 0; i < columns.length; i++) columns[i].id: i,
        };
@@ -228,7 +225,10 @@ class MatrixController extends ChangeNotifier {
     return targets.length;
   }
 
-  List<MatrixCellKey> keysFor(MatrixScope scope, {bool includeDisabled = false}) {
+  List<MatrixCellKey> keysFor(
+    MatrixScope scope, {
+    bool includeDisabled = false,
+  }) {
     final base = includeDisabled
         ? [
             for (final row in rows)
@@ -370,7 +370,11 @@ class MatrixController extends ChangeNotifier {
 
   /// Pastes spreadsheet text (tabs between columns, new lines between rows)
   /// starting at [start]. Invalid or inactive cells are skipped and counted.
-  MatrixPasteResult pasteGrid(String layerId, MatrixCellKey start, String text) {
+  MatrixPasteResult pasteGrid(
+    String layerId,
+    MatrixCellKey start,
+    String text,
+  ) {
     final layer = layerOf(layerId);
     final lines = text.split(RegExp(r'\r?\n'));
     while (lines.isNotEmpty && lines.last.isEmpty) {

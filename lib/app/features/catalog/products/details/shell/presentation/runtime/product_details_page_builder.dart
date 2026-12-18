@@ -47,14 +47,13 @@ class ProductDetailsPageBuilder {
               ProductStage.salesUnits) {
             return;
           }
-          final currentTab =
-              ProductDetailsSalesTabsMapper.tabFromLocation(currentLocation);
+          final currentTab = ProductDetailsSalesTabsMapper.tabFromLocation(
+            currentLocation,
+          );
           if (controller.state.activeTab == currentTab) return;
           controller.syncFromTab(
             currentTab,
-            canViewCosts: sl<AccessCubit>().can(
-              const Permission('costs.view'),
-            ),
+            canViewCosts: sl<AccessCubit>().can(const Permission('costs.view')),
           );
         });
       }
@@ -99,11 +98,10 @@ class ProductDetailsPageBuilder {
       onSave: coordinator.save,
       onDiscard: coordinator.discard,
       onReloadConflict: onReloadConflict,
-      onNavigateToIssue: (key) =>
-          ProductDetailsNavigationMapper.navigate(
-            context,
-            ProductDetailsNavigationMapper.locationForIssue(key),
-          ),
+      onNavigateToIssue: (key) => ProductDetailsNavigationMapper.navigate(
+        context,
+        ProductDetailsNavigationMapper.locationForIssue(key),
+      ),
     );
   }
 }

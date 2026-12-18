@@ -92,6 +92,7 @@ class AppDataView<T> extends StatelessWidget {
   final ValueChanged<DataTableSort>? onSort;
   final Set<Object> selectedIds;
   final ValueChanged<Set<Object>>? onSelectionChanged;
+
   /// Whether to reserve the selection track, independently of editability.
   final bool? showSelection;
   final bool selectionEnabled;
@@ -240,32 +241,36 @@ class AppDataView<T> extends StatelessWidget {
         final id = rowId(row);
         final selected = selectedIds.contains(id);
         return GestureDetector(
-          onLongPress: onRowLongPress == null ? null : () => onRowLongPress!(row),
-          onDoubleTap: onRowDoubleTap == null ? null : () => onRowDoubleTap!(row),
+          onLongPress: onRowLongPress == null
+              ? null
+              : () => onRowLongPress!(row),
+          onDoubleTap: onRowDoubleTap == null
+              ? null
+              : () => onRowDoubleTap!(row),
           child: AppRecordCard<T>(
-          row: row,
-          columns: columns,
-          cardBuilder: cardBuilder,
-          selected: selectedIds.contains(id),
-          onSelectionChanged: onSelectionChanged == null
-              ? null
-              : (checked) {
-                  final next = Set<Object>.from(selectedIds);
-                  checked ? next.add(id) : next.remove(id);
-                  onSelectionChanged!(next);
-                },
-          onTap: onRowTap != null
-              ? () => onRowTap!(row)
-              : onSelectionChanged != null
-              ? () {
-                  final next = Set<Object>.from(selectedIds);
-                  selected ? next.remove(id) : next.add(id);
-                  onSelectionChanged!(next);
-                }
-              : onRowActivated == null
-              ? null
-              : () => onRowActivated!(row),
-          actions: rowActionsBuilder?.call(context, row),
+            row: row,
+            columns: columns,
+            cardBuilder: cardBuilder,
+            selected: selectedIds.contains(id),
+            onSelectionChanged: onSelectionChanged == null
+                ? null
+                : (checked) {
+                    final next = Set<Object>.from(selectedIds);
+                    checked ? next.add(id) : next.remove(id);
+                    onSelectionChanged!(next);
+                  },
+            onTap: onRowTap != null
+                ? () => onRowTap!(row)
+                : onSelectionChanged != null
+                ? () {
+                    final next = Set<Object>.from(selectedIds);
+                    selected ? next.remove(id) : next.add(id);
+                    onSelectionChanged!(next);
+                  }
+                : onRowActivated == null
+                ? null
+                : () => onRowActivated!(row),
+            actions: rowActionsBuilder?.call(context, row),
           ),
         );
       },

@@ -8,11 +8,18 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 
 /// Opens at once; currencies load inside the dialog.
-Future<int?> showPriceListEditor(BuildContext context, {PriceList? item, bool duplicate = false}) =>
-  showAppFormDialog<int>(
-    context,
-    (_) => BlocProvider(
-      create: (_) => sl<PriceListFormCubit>(),
-      child: PriceListEditorLoader(repository: sl<PricingRepository>(), item: item, duplicate: duplicate),
+Future<int?> showPriceListEditor(
+  BuildContext context, {
+  PriceList? item,
+  bool duplicate = false,
+}) => showAppFormDialog<int>(
+  context,
+  (_) => BlocProvider(
+    create: (_) => sl<PriceListFormCubit>(),
+    child: PriceListEditorLoader(
+      repository: sl<PricingRepository>(),
+      item: item,
+      duplicate: duplicate,
     ),
-  );
+  ),
+);

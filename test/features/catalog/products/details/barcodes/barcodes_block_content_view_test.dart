@@ -116,7 +116,9 @@ void main() {
             onBarcodeChanged: (_) => (_) {},
             onAddFactory: (_) async => true,
             onGenerateInternal: (_) => () {},
-            onGenerateInternalForEmpty: () async { generateMissingCount++; },
+            onGenerateInternalForEmpty: () async {
+              generateMissingCount++;
+            },
             advancedVariantId: null,
             onAdvancedVariantChanged: (_) {},
           ),
@@ -124,13 +126,25 @@ void main() {
       ),
     );
 
-    expect(find.byType(SalesUnitsTable<SalesUnitsTableRow<Object>>), findsOneWidget);
+    expect(
+      find.byType(SalesUnitsTable<SalesUnitsTableRow<Object>>),
+      findsOneWidget,
+    );
     expect(find.byType(BarcodeVariantCard), findsNothing);
-    expect(find.textContaining('Factory barcode: 1234567890128'), findsOneWidget);
-    expect(find.textContaining('Internal barcode: INTERNAL-128'), findsOneWidget);
+    expect(
+      find.textContaining('Factory barcode: 1234567890128'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Internal barcode: INTERNAL-128'),
+      findsOneWidget,
+    );
     expect(find.textContaining('MODEL-DRAFT-RED-M'), findsOneWidget);
     await tester.pump();
-    expect(scope.salesUnitsPanelOpeners.containsKey(SalesUnitsTab.barcode), isTrue);
+    expect(
+      scope.salesUnitsPanelOpeners.containsKey(SalesUnitsTab.barcode),
+      isTrue,
+    );
     scope.salesUnitsPanelOpeners[SalesUnitsTab.barcode]!(
       SalesUnitsAction.generateBarcode,
     );

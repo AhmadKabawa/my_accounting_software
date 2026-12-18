@@ -7,18 +7,23 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_f
 
 enum PriceListFormStatus { idle, saving }
 
-sealed class PriceListFormEffect { const PriceListFormEffect(); }
+sealed class PriceListFormEffect {
+  const PriceListFormEffect();
+}
+
 class PriceListSavedEffect extends PriceListFormEffect {
   const PriceListSavedEffect(this.item);
   final PriceList item;
 }
+
 class PriceListSaveFailedEffect extends PriceListFormEffect {
   const PriceListSaveFailedEffect(this.failure, this.field);
   final Failure failure;
   final String? field;
 }
 
-class PriceListFormCubit extends BaseCubit<PriceListFormStatus, PriceListFormEffect> {
+class PriceListFormCubit
+    extends BaseCubit<PriceListFormStatus, PriceListFormEffect> {
   PriceListFormCubit(this._repository) : super(PriceListFormStatus.idle);
   final PricingRepository _repository;
 
@@ -27,17 +32,28 @@ class PriceListFormCubit extends BaseCubit<PriceListFormStatus, PriceListFormEff
     final errors = PricingDraftValidator.priceList(draft);
     if (errors.isNotEmpty) {
       final first = errors.entries.first;
-      emitEffect(PriceListSaveFailedEffect(ValidationFailure(messageKey: first.value), first.key));
+      emitEffect(
+        PriceListSaveFailedEffect(
+          ValidationFailure(messageKey: first.value),
+          first.key,
+        ),
+      );
       return;
     }
     emit(PriceListFormStatus.saving);
     final result = await _repository.savePriceList(id: id, draft: draft);
     if (isClosed) return;
     result.fold(
-      (failure) => emitEffect(PriceListSaveFailedEffect(
-        failure, failure is PricingDuplicateFailure ? 'code' :
-          failure is PricingReferenceFailure ? 'currency' : null,
-      )),
+      (failure) => emitEffect(
+        PriceListSaveFailedEffect(
+          failure,
+          failure is PricingDuplicateFailure
+              ? 'code'
+              : failure is PricingReferenceFailure
+              ? 'currency'
+              : null,
+        ),
+      ),
       (item) => emitEffect(PriceListSavedEffect(item)),
     );
     if (!isClosed) emit(PriceListFormStatus.idle);

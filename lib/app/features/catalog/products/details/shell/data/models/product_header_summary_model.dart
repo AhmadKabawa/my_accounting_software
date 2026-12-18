@@ -64,16 +64,18 @@ class ProductHeaderSummaryModel {
 
   static String? _primaryImagePath(Object? value) {
     if (value is! Iterable<Object?>) return null;
-    final rows = [
-      for (final item in value)
-        if (item is Map<String, dynamic>) Map<String, dynamic>.from(item),
-    ]..sort((left, right) {
-        final leftPrimary = left['is_primary'] == true;
-        final rightPrimary = right['is_primary'] == true;
-        if (leftPrimary != rightPrimary) return leftPrimary ? -1 : 1;
-        return (_integer(left['sort_order']) ?? 0)
-            .compareTo(_integer(right['sort_order']) ?? 0);
-      });
+    final rows =
+        [
+          for (final item in value)
+            if (item is Map<String, dynamic>) Map<String, dynamic>.from(item),
+        ]..sort((left, right) {
+          final leftPrimary = left['is_primary'] == true;
+          final rightPrimary = right['is_primary'] == true;
+          if (leftPrimary != rightPrimary) return leftPrimary ? -1 : 1;
+          return (_integer(left['sort_order']) ?? 0).compareTo(
+            _integer(right['sort_order']) ?? 0,
+          );
+        });
     for (final row in rows) {
       final path = _string(row['image_url']);
       if (path != null && path.trim().isNotEmpty) return path;
@@ -84,7 +86,9 @@ class ProductHeaderSummaryModel {
   static bool _hasPrimaryImage(Object? value) {
     if (value is! Iterable<Object?>) return false;
     return value.any(
-      (item) => item is Map<String, dynamic> && item['is_primary'] == true &&
+      (item) =>
+          item is Map<String, dynamic> &&
+          item['is_primary'] == true &&
           (_string(item['image_url'])?.trim().isNotEmpty ?? false),
     );
   }

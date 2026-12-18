@@ -34,16 +34,15 @@ abstract final class ProductSalesUnitsSummaryData {
         !canViewCatalog || variants.status == VariantsLoadStatus.ready;
     final barcodesAvailable =
         !canViewCatalog || (barcodes != null && !barcodes.failed);
-    final pricingAvailable = !canViewPricing ||
+    final pricingAvailable =
+        !canViewPricing ||
         pricing.failure == null ||
         pricing.priceListLoadFailures.isNotEmpty;
 
     final colorNames = {
       for (final color in variants.colors) color.key: color.name,
     };
-    final sizeNames = {
-      for (final size in variants.sizes) size.id: size.name,
-    };
+    final sizeNames = {for (final size in variants.sizes) size.id: size.name};
     final activeVariants = canViewCatalog && variantsAvailable
         ? [
             for (final row in variants.rows)
@@ -55,13 +54,12 @@ abstract final class ProductSalesUnitsSummaryData {
                   productColorTempId: row.productColorTempId,
                   sizeId: row.sizeId,
                   unitId: row.unitId,
-                  colorName: colorNames[
-                    row.productColorId != null
-                        ? 'id:${row.productColorId}'
-                        : row.productColorTempId != null
-                            ? 'temp:${row.productColorTempId}'
-                            : ''
-                  ],
+                  colorName:
+                      colorNames[row.productColorId != null
+                          ? 'id:${row.productColorId}'
+                          : row.productColorTempId != null
+                          ? 'temp:${row.productColorTempId}'
+                          : ''],
                   sizeName: sizeNames[row.sizeId],
                   variantName: row.variantName,
                   sku: row.sku,
@@ -79,7 +77,8 @@ abstract final class ProductSalesUnitsSummaryData {
         : <int>{
             for (final list in pricing.priceLists)
               if (!pricing.priceListLoadFailures.contains(list.id))
-                for (final row in pricing.pricesByPriceList[list.id] ?? const [])
+                for (final row
+                    in pricing.pricesByPriceList[list.id] ?? const [])
                   if (row.isActive) row.variantId,
           };
 
@@ -123,17 +122,21 @@ abstract final class ProductSalesUnitsSummaryData {
       variantDetailsAvailable: canViewCatalog && variantsAvailable,
       barcodesAvailable: barcodesAvailable,
       pricingAvailable: pricingAvailable,
-      rulesAvailable: !pricing.rulePricingUnavailable &&
+      rulesAvailable:
+          !pricing.rulePricingUnavailable &&
           !pricing.applicableRulesUnavailable,
       alertsAvailable: !pricing.priceAlertsUnavailable,
-      quantitiesAvailable: canViewCatalog &&
+      quantitiesAvailable:
+          canViewCatalog &&
           variantsAvailable &&
-          pricing.priceLists.any((list) =>
-            !pricing.priceListLoadFailures.contains(list.id) &&
-            (activeIds.isEmpty ||
-                (pricing.pricesByPriceList[list.id] ?? const []).any(
-                  (row) => row.isActive && activeIds.contains(row.variantId),
-                )),
+          pricing.priceLists.any(
+            (list) =>
+                !pricing.priceListLoadFailures.contains(list.id) &&
+                (activeIds.isEmpty ||
+                    (pricing.pricesByPriceList[list.id] ?? const []).any(
+                      (row) =>
+                          row.isActive && activeIds.contains(row.variantId),
+                    )),
           ),
     );
 

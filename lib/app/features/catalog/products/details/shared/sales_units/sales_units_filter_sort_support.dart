@@ -79,10 +79,7 @@ abstract final class SalesUnitsFilterSortSupport {
     return null;
   }
 
-  static int? matchSizeIdByName(
-    String? name,
-    List<SalesUnitsSizeRead> sizes,
-  ) {
+  static int? matchSizeIdByName(String? name, List<SalesUnitsSizeRead> sizes) {
     if (name == null) return null;
     for (final size in sizes) {
       if (size.name == name) return size.id;

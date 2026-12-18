@@ -11,10 +11,18 @@ import 'package:accounting_software/app/features/pricing/price_rules/presentatio
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
-class PriceRuleListCubit extends PagedListCubit<PriceRule, PriceRuleQuery, PriceRuleMutatedEffect> {
-  PriceRuleListCubit({required PricingRepository repository, required super.flashMessages})
-      : _repository = repository,
-        super(initialQuery: const PriceRuleQuery(page: AppConfig.defaultPage, pageSize: AppConfig.defaultPageSize)) {
+class PriceRuleListCubit
+    extends PagedListCubit<PriceRule, PriceRuleQuery, PriceRuleMutatedEffect> {
+  PriceRuleListCubit({
+    required PricingRepository repository,
+    required super.flashMessages,
+  }) : _repository = repository,
+       super(
+         initialQuery: const PriceRuleQuery(
+           page: AppConfig.defaultPage,
+           pageSize: AppConfig.defaultPageSize,
+         ),
+       ) {
     _loadPriceListNames();
   }
   final PricingRepository _repository;
@@ -24,25 +32,31 @@ class PriceRuleListCubit extends PagedListCubit<PriceRule, PriceRuleQuery, Price
   Future<void> _loadPriceListNames() async {
     final result = await _repository.getActivePricingRuleLists();
     if (isClosed) return;
-    result.fold((failure) {
-      priceListNamesFailure = failure;
-      if (state.result != null) unawaited(refresh());
-    }, (lists) {
-      priceListNames = {for (final item in lists) item.id: item.name};
-      if (state.result != null) unawaited(refresh());
-    });
+    result.fold(
+      (failure) {
+        priceListNamesFailure = failure;
+        if (state.result != null) unawaited(refresh());
+      },
+      (lists) {
+        priceListNames = {for (final item in lists) item.id: item.name};
+        if (state.result != null) unawaited(refresh());
+      },
+    );
   }
 
   String priceListLabel(int id) => priceListNames[id] ?? id.toString();
 
   @override
-  Future<Either<Failure, PagedResult<PriceRule>>> fetch(PriceRuleQuery query) => _repository.getPriceRules(query);
+  Future<Either<Failure, PagedResult<PriceRule>>> fetch(PriceRuleQuery query) =>
+      _repository.getPriceRules(query);
   @override
-  Future<Either<Failure, Unit>> deleteItem(PriceRule item) => _repository.deletePriceRule(item.id);
+  Future<Either<Failure, Unit>> deleteItem(PriceRule item) =>
+      _repository.deletePriceRule(item.id);
   @override
   AppKey get deletedMessageKey => PricingKeys.deleteRule;
   @override
-  PriceRuleMutatedEffect buildMutationEffect(PagedMutationKind kind) => PriceRuleMutatedEffect.fromPaged(kind);
+  PriceRuleMutatedEffect buildMutationEffect(PagedMutationKind kind) =>
+      PriceRuleMutatedEffect.fromPaged(kind);
 
   Future<void> setStatus(PriceRuleStatusFilter value) =>
       applyQueryAndLoad(state.query.copyWith(status: value, page: 1));

@@ -75,91 +75,90 @@ class BasicCategoriesField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<LookupPickerCubit, LookupPickerState>(
-        bloc: cubit,
-        builder: (context, state) {
-          final options = _categoryPathOptions(
-            options: state.items,
-            knownCategories: knownCategories,
-            knownNames: selectedNames,
-          );
-          final selectedOptions = options
-              .where((item) => selectedIds.contains(item.id))
-              .toList(growable: false);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              LookupPickerField(
-                key: const ValueKey<String>('basic-categories-picker'),
-                spec: LookupFieldSpecs.category.copyWith(
-                  optionBuilder: (item) {
-                    final matches = options.where(
-                      (candidate) => candidate.id == item.id,
-                    );
-                    final path = matches.isEmpty ? null : matches.first;
-                    return AppEntityOption<int>(
-                      value: item.id,
-                      label: path?.name ?? item.name,
-                      code: item.code,
-                      data: {'parentId': item.parentId},
-                    );
-                  },
-                ),
-                cubit: cubit,
-                value: selectedIds.toList(growable: false),
-                readOnly: readOnly,
-                enabled: !readOnly,
-                fallbackNames: <int, String>{
-                  ...selectedNames,
-                  for (final item in options) item.id: item.name,
-                },
-                fallbackItems: {
-                  for (final item in knownCategories) item.id: item,
-                },
-                quickAdd: quickAdd,
-                onChanged: (values) {
-                  final ids = values.toSet();
-                  onChanged(
-                    ids,
-                    buildCategoryNames(
-                      ids: ids,
-                      currentItems: cubit.state.items,
-                      pathOptions: options,
-                      selectedNames: selectedNames,
-                    ),
-                  );
-                },
-              ),
-              SizedBox(height: context.ui.spacing.sm),
-              LocalLookupPickerField(
-                spec: LookupFieldSpecs.category.copyWith(
-                  labelKey: ProductBasicKeys.primaryCategoryLabel,
-                  selectionMode: LookupFieldSelectionMode.single,
-                  clearable: false,
-                  quickAddLabelKey: null,
-                  clearQuickAddLabelKey: true,
-                ),
-                items: selectedOptions,
-                value: primaryCategoryId == null ? const <int>[] : [primaryCategoryId!],
-                fallbackNames: {
-                  for (final item in selectedOptions) item.id: item.name,
-                },
-                fallbackItems: {
-                  for (final item in selectedOptions) item.id: item,
-                },
-                readOnly: readOnly,
-                enabled: selectedIds.isNotEmpty && !readOnly,
-                onChanged: (ids) =>
-                    onPrimaryChanged(ids.isEmpty ? null : ids.first),
-              ),
-              if (selectedIds.isNotEmpty && primaryCategoryId == null)
-                InlineBanner(
-                  messageKey: ProductBasicKeys.primaryCategoryRequired,
-                  variant: InlineBannerVariant.error,
-                ),
-            ],
-          );
-        },
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<LookupPickerCubit, LookupPickerState>(
+    bloc: cubit,
+    builder: (context, state) {
+      final options = _categoryPathOptions(
+        options: state.items,
+        knownCategories: knownCategories,
+        knownNames: selectedNames,
       );
+      final selectedOptions = options
+          .where((item) => selectedIds.contains(item.id))
+          .toList(growable: false);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LookupPickerField(
+            key: const ValueKey<String>('basic-categories-picker'),
+            spec: LookupFieldSpecs.category.copyWith(
+              optionBuilder: (item) {
+                final matches = options.where(
+                  (candidate) => candidate.id == item.id,
+                );
+                final path = matches.isEmpty ? null : matches.first;
+                return AppEntityOption<int>(
+                  value: item.id,
+                  label: path?.name ?? item.name,
+                  code: item.code,
+                  data: {'parentId': item.parentId},
+                );
+              },
+            ),
+            cubit: cubit,
+            value: selectedIds.toList(growable: false),
+            readOnly: readOnly,
+            enabled: !readOnly,
+            fallbackNames: <int, String>{
+              ...selectedNames,
+              for (final item in options) item.id: item.name,
+            },
+            fallbackItems: {for (final item in knownCategories) item.id: item},
+            quickAdd: quickAdd,
+            onChanged: (values) {
+              final ids = values.toSet();
+              onChanged(
+                ids,
+                buildCategoryNames(
+                  ids: ids,
+                  currentItems: cubit.state.items,
+                  pathOptions: options,
+                  selectedNames: selectedNames,
+                ),
+              );
+            },
+          ),
+          SizedBox(height: context.ui.spacing.sm),
+          LocalLookupPickerField(
+            spec: LookupFieldSpecs.category.copyWith(
+              labelKey: ProductBasicKeys.primaryCategoryLabel,
+              selectionMode: LookupFieldSelectionMode.single,
+              clearable: false,
+              quickAddLabelKey: null,
+              clearQuickAddLabelKey: true,
+            ),
+            items: selectedOptions,
+            value: primaryCategoryId == null
+                ? const <int>[]
+                : [primaryCategoryId!],
+            fallbackNames: {
+              for (final item in selectedOptions) item.id: item.name,
+            },
+            fallbackItems: {for (final item in selectedOptions) item.id: item},
+            readOnly: readOnly,
+            enabled: selectedIds.isNotEmpty && !readOnly,
+            onChanged: (ids) =>
+                onPrimaryChanged(ids.isEmpty ? null : ids.first),
+          ),
+          if (selectedIds.isNotEmpty && primaryCategoryId == null)
+            InlineBanner(
+              messageKey: ProductBasicKeys.primaryCategoryRequired,
+              variant: InlineBannerVariant.error,
+            ),
+        ],
+      );
+    },
+  );
 }

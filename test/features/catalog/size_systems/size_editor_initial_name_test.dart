@@ -42,9 +42,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final name = tester.widgetList<TextFormField>(
-      find.byType(TextFormField),
-    ).first;
+    final name = tester
+        .widgetList<TextFormField>(find.byType(TextFormField))
+        .first;
     expect(name.controller!.text, 'Extra Large');
     expect(tester.takeException(), isNull);
   });

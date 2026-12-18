@@ -16,7 +16,8 @@ Future<int?> showPriceRuleEditor(
   int? priceListId,
   int? suggestedPriority,
 }) async {
-  if (productId != null && (productId <= 0 || priceListId == null || priceListId <= 0)) {
+  if (productId != null &&
+      (productId <= 0 || priceListId == null || priceListId <= 0)) {
     MessageViewWidgets.showMessage(
       context,
       messageKey: PricingKeys.ruleProductListUnavailable,

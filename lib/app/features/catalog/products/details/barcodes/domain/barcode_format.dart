@@ -100,8 +100,7 @@ abstract final class BarcodeFormat {
     final d7 = compressed[5];
 
     final String upcBody = switch (d7) {
-      '0' || '1' || '2' =>
-        '$numberSystem$d2$d3$d7' + '0000' + '$d4$d5$d6',
+      '0' || '1' || '2' => '$numberSystem$d2$d3$d7' + '0000' + '$d4$d5$d6',
       '3' => '$numberSystem$d2$d3$d4' + '00000' + '$d5$d6',
       '4' => '$numberSystem$d2$d3$d4$d5' + '00000' + '$d6',
       _ => '$numberSystem$d2$d3$d4$d5$d6' + '0000' + '$d7',

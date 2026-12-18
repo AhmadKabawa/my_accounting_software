@@ -19,35 +19,34 @@ void main() {
   for (final width in [390.0, 768.0, 1366.0]) {
     for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
       for (final dark in [false, true]) {
-        testWidgets(
-          'option picker renders at $width $direction dark=$dark',
-          (tester) async {
-            await pumpScreenMatrix(
-              tester,
-              width: width,
-              direction: direction,
-              dark: dark,
-              home: Scaffold(
-                body: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: CatalogEntityPickerCubitField<int>(
-                    options: _options,
-                    selected: const [1],
-                    label: 'Fabric',
-                    onChanged: (_) {},
-                  ),
+        testWidgets('option picker renders at $width $direction dark=$dark', (
+          tester,
+        ) async {
+          await pumpScreenMatrix(
+            tester,
+            width: width,
+            direction: direction,
+            dark: dark,
+            home: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(16),
+                child: CatalogEntityPickerCubitField<int>(
+                  options: _options,
+                  selected: const [1],
+                  label: 'Fabric',
+                  onChanged: (_) {},
                 ),
               ),
-            );
+            ),
+          );
 
-            expect(
-              find.byType(CatalogEntityPickerCubitField<int>),
-              findsOneWidget,
-            );
-            expect(find.text('Fabric'), findsOneWidget);
-            expect(tester.takeException(), isNull);
-          },
-        );
+          expect(
+            find.byType(CatalogEntityPickerCubitField<int>),
+            findsOneWidget,
+          );
+          expect(find.text('Fabric'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
       }
     }
   }
@@ -69,13 +68,9 @@ void main() {
       ),
     );
 
-    final pickerContext = tester.element(
-      find.byType(AppEntityPicker<int>),
-    );
+    final pickerContext = tester.element(find.byType(AppEntityPicker<int>));
     expect(
-      find.byTooltip(
-        CatalogUiKeys.clearSelection.tr(context: pickerContext),
-      ),
+      find.byTooltip(CatalogUiKeys.clearSelection.tr(context: pickerContext)),
       findsNothing,
     );
     expect(tester.takeException(), isNull);
@@ -115,10 +110,8 @@ void main() {
     setScreenSize(tester, const Size(390, 844));
     final options = List<AppEntityOption<int>>.generate(
       30,
-      (index) => AppEntityOption<int>(
-        value: index + 1,
-        label: 'Option ${index + 1}',
-      ),
+      (index) =>
+          AppEntityOption<int>(value: index + 1, label: 'Option ${index + 1}'),
     );
     await tester.pumpWidget(
       buildTestApp(
@@ -137,9 +130,7 @@ void main() {
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
 
-    final panel = find.byKey(
-      const ValueKey<String>('app-entity-picker-panel'),
-    );
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
     expect(panel, findsOneWidget);
     final target = find.text('Option 30');
     final optionList = find.byType(ListView).last;

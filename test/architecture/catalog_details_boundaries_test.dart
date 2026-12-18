@@ -131,24 +131,26 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
     expect(catalogDetailsBoundaryViolations(sources), hasLength(2));
   });
 
+  test(
+    'only approved detail consumers may use the catalog entity picker contract',
+    () {
+      const target =
+          'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
+      final allowed = catalogDetailsBoundaryViolations({
+        'lib/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart':
+            "import '$target';",
+        'lib/app/features/catalog/products/details/attributes/presentation/sections/type_attributes_block.dart':
+            "import '$target';",
+      });
+      expect(allowed, isEmpty);
 
-  test('only approved detail consumers may use the catalog entity picker contract', () {
-    const target =
-        'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
-    final allowed = catalogDetailsBoundaryViolations({
-      'lib/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart':
-          "import '$target';",
-      'lib/app/features/catalog/products/details/attributes/presentation/sections/type_attributes_block.dart':
-          "import '$target';",
-    });
-    expect(allowed, isEmpty);
-
-    final forbidden = catalogDetailsBoundaryViolations({
-      'lib/app/features/catalog/products/details/basic/example.dart':
-          "import '$target';",
-    });
-    expect(forbidden, isNotEmpty);
-  });
+      final forbidden = catalogDetailsBoundaryViolations({
+        'lib/app/features/catalog/products/details/basic/example.dart':
+            "import '$target';",
+      });
+      expect(forbidden, isNotEmpty);
+    },
+  );
 
   test('the boundary rule detects sibling imports', () {
     expect(

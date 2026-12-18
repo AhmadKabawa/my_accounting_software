@@ -16,7 +16,8 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
     final variantsResult = await _api.get<List<ProductVariantRecord>>(
       VariantsEndpoints.productVariants,
       queryParameters: {
-        'select': 'id,product_color_id,size_id,unit_id,variant_name,variant_name_source,sku,is_active,is_default',
+        'select':
+            'id,product_color_id,size_id,unit_id,variant_name,variant_name_source,sku,is_active,is_default',
         'product_id': 'eq.$productId',
         'order': 'id.asc',
       },
@@ -27,7 +28,8 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
       return variantsResult;
     }
 
-    final records = (variantsResult as ApiSuccess<List<ProductVariantRecord>>).data;
+    final records =
+        (variantsResult as ApiSuccess<List<ProductVariantRecord>>).data;
     final usageResult = await _api.post<Map<int, bool>>(
       VariantsEndpoints.usageStatus,
       data: {'p_product_id': productId},
@@ -50,7 +52,11 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
     if (usageResult is ApiFailure<Map<int, bool>>) {
       // Missing permission or unavailable usage status must never unlock
       // deactivation; saved variants remain protected by default.
-      return ApiSuccess(records.map((record) => _withProtection(record, true)).toList(growable: false));
+      return ApiSuccess(
+        records
+            .map((record) => _withProtection(record, true))
+            .toList(growable: false),
+      );
     }
 
     final usage = (usageResult as ApiSuccess<Map<int, bool>>).data;
@@ -61,19 +67,21 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
     );
   }
 
-  ProductVariantRecord _withProtection(ProductVariantRecord record, bool isProtected) =>
-      ProductVariantRecord(
-        id: record.id,
-        productColorId: record.productColorId,
-        sizeId: record.sizeId,
-        unitId: record.unitId,
-        variantName: record.variantName,
-        variantNameSource: record.variantNameSource,
-        sku: record.sku,
-        isActive: record.isActive,
-        isDefault: record.isDefault,
-        isProtected: isProtected,
-      );
+  ProductVariantRecord _withProtection(
+    ProductVariantRecord record,
+    bool isProtected,
+  ) => ProductVariantRecord(
+    id: record.id,
+    productColorId: record.productColorId,
+    sizeId: record.sizeId,
+    unitId: record.unitId,
+    variantName: record.variantName,
+    variantNameSource: record.variantNameSource,
+    sku: record.sku,
+    isActive: record.isActive,
+    isDefault: record.isDefault,
+    isProtected: isProtected,
+  );
 
   @override
   Future<ApiResult<List<String>>> reserveVariantSkus(List<String> baseSkus) {
@@ -85,14 +93,18 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
     return _api.post<List<String>>(
       VariantsEndpoints.reserveVariantSkus,
       data: {'p_base_skus': values},
-      fromJsonList: (rows) => rows.map((row) {
-        final reservation = _asMap(row);
-        final sku = reservation['reserved_sku'];
-        if (sku is! String || sku.trim().isEmpty) {
-          throw const FormatException('Invalid variant SKU reservation row');
-        }
-        return sku;
-      }).toList(growable: false),
+      fromJsonList: (rows) => rows
+          .map((row) {
+            final reservation = _asMap(row);
+            final sku = reservation['reserved_sku'];
+            if (sku is! String || sku.trim().isEmpty) {
+              throw const FormatException(
+                'Invalid variant SKU reservation row',
+              );
+            }
+            return sku;
+          })
+          .toList(growable: false),
       requiresAuth: true,
     );
   }
@@ -110,16 +122,14 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
         requiresAuth: true,
       );
 
-
   Future<ApiResult<List<Map<String, dynamic>>>> _rows(
     AppEndpoint endpoint,
     Map<String, dynamic> query,
   ) => _api.get<List<Map<String, dynamic>>>(
     endpoint,
     queryParameters: query,
-    fromJsonList: (rows) => rows
-        .map((row) => _asMap(row))
-        .toList(growable: false),
+    fromJsonList: (rows) =>
+        rows.map((row) => _asMap(row)).toList(growable: false),
     requiresAuth: true,
   );
 
@@ -130,47 +140,60 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
 
   @override
   Future<ApiResult<VariantOptionsRecord>> loadOptions(int productId) async {
-    final productResult = await _rows(
-      VariantsEndpoints.products,
-      {'select': 'model_code,product_type_id', 'id': 'eq.$productId', 'limit': '1'},
-    );
-    final productFailure = _failure<VariantOptionsRecord, List<Map<String, dynamic>>>(productResult);
+    final productResult = await _rows(VariantsEndpoints.products, {
+      'select': 'model_code,product_type_id',
+      'id': 'eq.$productId',
+      'limit': '1',
+    });
+    final productFailure =
+        _failure<VariantOptionsRecord, List<Map<String, dynamic>>>(
+          productResult,
+        );
     if (productFailure != null) return productFailure;
-    final productRows = (productResult as ApiSuccess<List<Map<String, dynamic>>>).data;
-    final modelCode = productRows.isEmpty ? '' : productRows.first['model_code']?.toString() ?? '';
-    final productTypeId = productRows.isEmpty ? null : _asInt(productRows.first['product_type_id']);
+    final productRows =
+        (productResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+    final modelCode = productRows.isEmpty
+        ? ''
+        : productRows.first['model_code']?.toString() ?? '';
+    final productTypeId = productRows.isEmpty
+        ? null
+        : _asInt(productRows.first['product_type_id']);
 
     var requiresVariantOptionValues = false;
     if (productTypeId != null) {
-      final optionSetsResult = await _rows(
-        VariantsEndpoints.productTypeOptionSets,
-        {
-          'select': 'option_set_id',
-          'product_type_id': 'eq.$productTypeId',
-          'is_required': 'eq.true',
-          'limit': '1',
-        },
-      );
+      final optionSetsResult =
+          await _rows(VariantsEndpoints.productTypeOptionSets, {
+            'select': 'option_set_id',
+            'product_type_id': 'eq.$productTypeId',
+            'is_required': 'eq.true',
+            'limit': '1',
+          });
       final optionSetsFailure =
-          _failure<VariantOptionsRecord, List<Map<String, dynamic>>>(optionSetsResult);
+          _failure<VariantOptionsRecord, List<Map<String, dynamic>>>(
+            optionSetsResult,
+          );
       if (optionSetsFailure != null) return optionSetsFailure;
       requiresVariantOptionValues =
-          (optionSetsResult as ApiSuccess<List<Map<String, dynamic>>>).data.isNotEmpty;
+          (optionSetsResult as ApiSuccess<List<Map<String, dynamic>>>)
+              .data
+              .isNotEmpty;
     }
 
-    final colorsResult = await _rows(
-      VariantsEndpoints.productColors,
-      {
-        'select': 'id,name,product_color_components(color_id,part_name,percentage,sort_order,colors(code,is_active))',
-        'product_id': 'eq.$productId',
-        'order': 'sort_order.asc,id.asc',
-        'product_color_components.order': 'sort_order.asc,id.asc',
-      },
-    );
-    final colorsFailure = _failure<VariantOptionsRecord, List<Map<String, dynamic>>>(colorsResult);
+    final colorsResult = await _rows(VariantsEndpoints.productColors, {
+      'select':
+          'id,name,product_color_components(color_id,part_name,percentage,sort_order,colors(code,is_active))',
+      'product_id': 'eq.$productId',
+      'order': 'sort_order.asc,id.asc',
+      'product_color_components.order': 'sort_order.asc,id.asc',
+    });
+    final colorsFailure =
+        _failure<VariantOptionsRecord, List<Map<String, dynamic>>>(
+          colorsResult,
+        );
     if (colorsFailure != null) return colorsFailure;
     final colors = <VariantColorRecord>[];
-    for (final row in (colorsResult as ApiSuccess<List<Map<String, dynamic>>>).data) {
+    for (final row
+        in (colorsResult as ApiSuccess<List<Map<String, dynamic>>>).data) {
       final id = _asInt(row['id']);
       final name = row['name'];
       if (id == null || name is! String) continue;
@@ -193,46 +216,52 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
         final percentage = right.percentage.compareTo(left.percentage);
         return percentage != 0 ? percentage : left.order.compareTo(right.order);
       });
-      colors.add(VariantColorRecord(
-        id: id,
-        name: name,
-        skuCode: components.isEmpty
-            ? null
-            : components.take(3).map((component) => component.code).join('*'),
-      ));
+      colors.add(
+        VariantColorRecord(
+          id: id,
+          name: name,
+          skuCode: components.isEmpty
+              ? null
+              : components.take(3).map((component) => component.code).join('*'),
+        ),
+      );
     }
 
-    final sizesResult = await _rows(
-      VariantsEndpoints.productSizes,
-      {
-        'select': 'size_id,sort_order,sizes(id,name,code,sort_order)',
-        'product_id': 'eq.$productId',
-        'order': 'sort_order.asc,size_id.asc',
-      },
-    );
-    final sizesFailure = _failure<VariantOptionsRecord, List<Map<String, dynamic>>>(sizesResult);
+    final sizesResult = await _rows(VariantsEndpoints.productSizes, {
+      'select': 'size_id,sort_order,sizes(id,name,code,sort_order)',
+      'product_id': 'eq.$productId',
+      'order': 'sort_order.asc,size_id.asc',
+    });
+    final sizesFailure =
+        _failure<VariantOptionsRecord, List<Map<String, dynamic>>>(sizesResult);
     if (sizesFailure != null) return sizesFailure;
     final sizes = <VariantSizeRecord>[];
-    for (final row in (sizesResult as ApiSuccess<List<Map<String, dynamic>>>).data) {
+    for (final row
+        in (sizesResult as ApiSuccess<List<Map<String, dynamic>>>).data) {
       final size = _asMap(row['sizes']);
       final id = _asInt(row['size_id']) ?? _asInt(size['id']);
       final name = size['name'];
       if (id == null || name is! String) continue;
-      sizes.add(VariantSizeRecord(
-        id: id,
-        name: name,
-        code: size['code'] is String ? size['code'] as String : null,
-        sortOrder: _asInt(row['sort_order']) ?? _asInt(size['sort_order']) ?? 0,
-      ));
+      sizes.add(
+        VariantSizeRecord(
+          id: id,
+          name: name,
+          code: size['code'] is String ? size['code'] as String : null,
+          sortOrder:
+              _asInt(row['sort_order']) ?? _asInt(size['sort_order']) ?? 0,
+        ),
+      );
     }
 
-    return ApiSuccess(VariantOptionsRecord(
-      modelCode: modelCode,
-      productTypeId: productTypeId,
-      requiresVariantOptionValues: requiresVariantOptionValues,
-      colors: colors,
-      sizes: sizes,
-    ));
+    return ApiSuccess(
+      VariantOptionsRecord(
+        modelCode: modelCode,
+        productTypeId: productTypeId,
+        requiresVariantOptionValues: requiresVariantOptionValues,
+        colors: colors,
+        sizes: sizes,
+      ),
+    );
   }
 
   Map<String, dynamic> _asMap(Object? value) {
@@ -245,24 +274,33 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
   }
 
   VariantUnitRecord _parseUnit(Object? value) {
-    if (value is! Map<Object?, Object?>) throw const FormatException('Invalid unit row');
+    if (value is! Map<Object?, Object?>)
+      throw const FormatException('Invalid unit row');
     final id = _asInt(value['id']);
     final name = value['name'];
-    if (id == null || name is! String) throw const FormatException('Unit is missing id or name');
+    if (id == null || name is! String)
+      throw const FormatException('Unit is missing id or name');
     final symbol = value['symbol'];
-    return VariantUnitRecord(id: id, name: name, symbol: symbol is String ? symbol : '');
+    return VariantUnitRecord(
+      id: id,
+      name: name,
+      symbol: symbol is String ? symbol : '',
+    );
   }
 
   ProductVariantRecord _parse(Object? value) {
-    if (value is! Map<Object?, Object?>) throw const FormatException('Invalid product variant row');
+    if (value is! Map<Object?, Object?>)
+      throw const FormatException('Invalid product variant row');
     final row = <String, Object?>{};
     for (final entry in value.entries) {
-      if (entry.key is! String) throw const FormatException('Invalid product variant key');
+      if (entry.key is! String)
+        throw const FormatException('Invalid product variant key');
       row[entry.key as String] = entry.value;
     }
     final id = _asInt(row['id']);
     final sku = row['sku'];
-    if (id == null || sku is! String) throw const FormatException('Product variant is missing id or SKU');
+    if (id == null || sku is! String)
+      throw const FormatException('Product variant is missing id or SKU');
     return ProductVariantRecord(
       id: id,
       productColorId: _asInt(row['product_color_id']),

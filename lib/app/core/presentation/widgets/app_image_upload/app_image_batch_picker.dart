@@ -78,7 +78,10 @@ class _AppImageBatchPickerState extends State<AppImageBatchPicker> {
               variant: AppButtonVariant.outlined,
             ),
             SizedBox(height: AppSpacing.xs.of(context)),
-            AppText.raw('JPEG · PNG · WebP · 5 MB', type: AppTextType.bodySmall),
+            AppText.raw(
+              'JPEG · PNG · WebP · 5 MB',
+              type: AppTextType.bodySmall,
+            ),
           ],
         ),
       ),

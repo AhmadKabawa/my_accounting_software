@@ -16,73 +16,128 @@ class _UnusedRepository implements ProductPricingRepository {
 }
 
 void main() {
-  testWidgets('price editor uses the shared form shell, not a raw alert dialog', (tester) async {
-    useTranslations(const Locale('en'));
-    final cubit = ProductPricingCubit(productId: 7, productPricing: _UnusedRepository());
-    const baseCurrency = ProductPricingCurrency(
-      id: 1, label: 'US Dollar', code: 'USD', symbol: r'$',
-      isActive: true, decimalPlaces: 2, roundingIncrement: '0.01',
-      roundingMethod: 'HALF_UP', isBase: true,
-    );
-    cubit.emit(cubit.state.copyWith(
-      baseCurrency: baseCurrency,
-      currenciesById: const {1: baseCurrency},
-    ));
-    addTearDown(cubit.close);
-    const list = ProductPricingPriceList(
-      id: 1, name: 'Retail', currencyId: 1, currencyCode: 'USD',
-      currencyName: 'US Dollar', priceType: 'retail',
-      isDefault: true, isActive: true,
-    );
-    await tester.pumpWidget(buildTestApp(
-      direction: TextDirection.ltr,
-      home: BlocProvider.value(
-        value: cubit,
-        child: Builder(builder: (context) => Scaffold(
-          body: ElevatedButton(
-            onPressed: () => ProductPricingDialogs.editPrice(
-              context, [1], const [
-                ProductVariantPricing(
-                  variantId: 1, sku: 'SKU-1', isActive: true,
-                  quantityOnHand: '0', hasFuturePrice: true,
-                  manualPrice: '10', effectivePrice: '10', priceSource: 'MANUAL',
+  testWidgets(
+    'price editor uses the shared form shell, not a raw alert dialog',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: _UnusedRepository(),
+      );
+      const baseCurrency = ProductPricingCurrency(
+        id: 1,
+        label: 'US Dollar',
+        code: 'USD',
+        symbol: r'$',
+        isActive: true,
+        decimalPlaces: 2,
+        roundingIncrement: '0.01',
+        roundingMethod: 'HALF_UP',
+        isBase: true,
+      );
+      cubit.emit(
+        cubit.state.copyWith(
+          baseCurrency: baseCurrency,
+          currenciesById: const {1: baseCurrency},
+        ),
+      );
+      addTearDown(cubit.close);
+      const list = ProductPricingPriceList(
+        id: 1,
+        name: 'Retail',
+        currencyId: 1,
+        currencyCode: 'USD',
+        currencyName: 'US Dollar',
+        priceType: 'retail',
+        isDefault: true,
+        isActive: true,
+      );
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: BlocProvider.value(
+            value: cubit,
+            child: Builder(
+              builder: (context) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () => ProductPricingDialogs.editPrice(
+                    context,
+                    [1],
+                    const [
+                      ProductVariantPricing(
+                        variantId: 1,
+                        sku: 'SKU-1',
+                        isActive: true,
+                        quantityOnHand: '0',
+                        hasFuturePrice: true,
+                        manualPrice: '10',
+                        effectivePrice: '10',
+                        priceSource: 'MANUAL',
+                      ),
+                    ],
+                    list,
+                    2,
+                    'HALF_UP',
+                    '0.01',
+                    null,
+                    true,
+                  ),
+                  child: const Text('Open'),
                 ),
-              ], list, 2, 'HALF_UP', '0.01', null, true,
+              ),
             ),
-            child: const Text('Open'),
           ),
-        )),
-      ),
-    ));
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AppFormDialog), findsOneWidget);
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.textContaining('1 variants will be updated in Retail'), findsOneWidget);
-  });
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppFormDialog), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(TextFormField), findsNWidgets(2));
+      expect(
+        find.textContaining('1 variants will be updated in Retail'),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testWidgets('cost editor owns both form fields in the shared form shell', (tester) async {
+  testWidgets('cost editor owns both form fields in the shared form shell', (
+    tester,
+  ) async {
     useTranslations(const Locale('en'));
-    final cubit = ProductPricingCubit(productId: 7, productPricing: _UnusedRepository());
+    final cubit = ProductPricingCubit(
+      productId: 7,
+      productPricing: _UnusedRepository(),
+    );
     addTearDown(cubit.close);
     const currency = ProductPricingCurrency(
-      id: 1, label: 'US Dollar', code: 'USD', symbol: r'$',
-      isActive: true, decimalPlaces: 2, roundingIncrement: '0.01',
-      roundingMethod: 'HALF_UP', isBase: true,
+      id: 1,
+      label: 'US Dollar',
+      code: 'USD',
+      symbol: r'$',
+      isActive: true,
+      decimalPlaces: 2,
+      roundingIncrement: '0.01',
+      roundingMethod: 'HALF_UP',
+      isBase: true,
     );
-    await tester.pumpWidget(buildTestApp(
-      direction: TextDirection.ltr,
-      home: BlocProvider.value(
-        value: cubit,
-        child: Builder(builder: (context) => Scaffold(
-          body: ElevatedButton(
-            onPressed: () => ProductPricingCostDialog.edit(context, [1], 1, currency),
-            child: const Text('Open'),
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: BlocProvider.value(
+          value: cubit,
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () =>
+                    ProductPricingCostDialog.edit(context, [1], 1, currency),
+                child: const Text('Open'),
+              ),
+            ),
           ),
-        )),
+        ),
       ),
-    ));
+    );
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.byType(AppFormDialog), findsOneWidget);

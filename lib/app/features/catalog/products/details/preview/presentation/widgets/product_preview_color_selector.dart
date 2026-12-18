@@ -83,8 +83,9 @@ class _ColorOption extends StatelessWidget {
             color: selected ? scheme.secondaryContainer : null,
             border: Border.all(
               color: selected ? scheme.primary : scheme.outlineVariant,
-              width: (selected ? AppBorderWidth.thick : AppBorderWidth.thin)
-                  .of(context),
+              width: (selected ? AppBorderWidth.thick : AppBorderWidth.thin).of(
+                context,
+              ),
             ),
           ),
           child: Padding(

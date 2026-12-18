@@ -9,67 +9,50 @@ class ProductSalesUnitsSummaryActions {
 
   final ProductDetailsScope scope;
 
-  void openPriceAlerts(PriceListSummaryRow row) => _open(
-    SalesUnitsTab.price,
-    (controller) {
-      controller.clearFilters();
-      controller.setPriceListFilter({row.priceList.id});
-      controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.priceAlerts);
-    },
-  );
+  void openPriceAlerts(PriceListSummaryRow row) =>
+      _open(SalesUnitsTab.price, (controller) {
+        controller.clearFilters();
+        controller.setPriceListFilter({row.priceList.id});
+        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.priceAlerts);
+      });
 
-  void openMissingPrice(PriceListSummaryRow row) => _open(
-    SalesUnitsTab.price,
-    (controller) {
-      controller.clearFilters();
-      controller.setPriceListFilter({row.priceList.id});
-      controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
-    },
-  );
+  void openMissingPrice(PriceListSummaryRow row) =>
+      _open(SalesUnitsTab.price, (controller) {
+        controller.clearFilters();
+        controller.setPriceListFilter({row.priceList.id});
+        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
+      });
 
-  void openNoRateForList(PriceListSummaryRow row) => _open(
-    SalesUnitsTab.price,
-    (controller) {
-      controller.clearFilters();
-      controller.setPriceListFilter({row.priceList.id});
-      controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.noRate);
-    },
-  );
+  void openNoRateForList(PriceListSummaryRow row) =>
+      _open(SalesUnitsTab.price, (controller) {
+        controller.clearFilters();
+        controller.setPriceListFilter({row.priceList.id});
+        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.noRate);
+      });
 
-  void openBelowCostForList(PriceListSummaryRow row) => _open(
-    SalesUnitsTab.price,
-    (controller) {
-      controller.clearFilters();
-      controller.setPriceListFilter({row.priceList.id});
-      controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.belowCost);
-    },
-  );
+  void openBelowCostForList(PriceListSummaryRow row) =>
+      _open(SalesUnitsTab.price, (controller) {
+        controller.clearFilters();
+        controller.setPriceListFilter({row.priceList.id});
+        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.belowCost);
+      });
 
-  void openMissingBarcode() => _open(
-    SalesUnitsTab.barcode,
-    (controller) {
-      controller.clearFilters();
-      controller.setBarcodePresenceFilter(
+  void openMissingBarcode() => _open(SalesUnitsTab.barcode, (controller) {
+    controller.clearFilters();
+    controller.setBarcodePresenceFilter(
       SalesUnitsBarcodePresenceFilter.missingOnly,
-      );
-    },
-  );
+    );
+  });
 
-  void openMissingCost() => _open(
-    SalesUnitsTab.price,
-    (controller) {
-      controller.clearFilters();
-      controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingCost);
-    },
-  );
+  void openMissingCost() => _open(SalesUnitsTab.price, (controller) {
+    controller.clearFilters();
+    controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingCost);
+  });
 
-  void openInactive() => _open(
-    SalesUnitsTab.variants,
-    (controller) {
-      controller.clearFilters();
-      controller.setStatusFilter(SalesUnitsStatusFilter.inactive);
-    },
-  );
+  void openInactive() => _open(SalesUnitsTab.variants, (controller) {
+    controller.clearFilters();
+    controller.setStatusFilter(SalesUnitsStatusFilter.inactive);
+  });
 
   void _open(
     SalesUnitsTab tab,

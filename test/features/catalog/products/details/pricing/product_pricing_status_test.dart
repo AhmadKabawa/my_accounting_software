@@ -3,10 +3,8 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 
 void main() {
   test('preserves all documented rule pricing states and unknown values', () {
-    ProductRulePricingModel row(String status) => ProductRulePricingModel({
-      'variant_id': 7,
-      'rule_status': status,
-    });
+    ProductRulePricingModel row(String status) =>
+        ProductRulePricingModel({'variant_id': 7, 'rule_status': status});
     expect(row('OK').toEntity().status.name, 'ok');
     expect(row('NO_RULE').toEntity().status.name, 'noRule');
     expect(row('NO_COST').toEntity().status.name, 'noCost');

@@ -1,9 +1,21 @@
 /// Pure normalization for scanner input. No Flutter or platform dependency.
 abstract final class ScanInputNormalizer {
   static const _directionalAndZeroWidth = <int>{
-    0x200B, 0x200C, 0x200D, 0x200E, 0x200F,
-    0x202A, 0x202B, 0x202C, 0x202D, 0x202E,
-    0x2066, 0x2067, 0x2068, 0x2069, 0xFEFF,
+    0x200B,
+    0x200C,
+    0x200D,
+    0x200E,
+    0x200F,
+    0x202A,
+    0x202B,
+    0x202C,
+    0x202D,
+    0x202E,
+    0x2066,
+    0x2067,
+    0x2068,
+    0x2069,
+    0xFEFF,
   };
 
   static String normalize(String input) {
@@ -32,8 +44,7 @@ abstract final class ScanInputNormalizer {
   static bool _isAsciiDigit(int value) => value >= 0x30 && value <= 0x39;
 
   static bool _isAsciiLetter(int value) =>
-      (value >= 0x41 && value <= 0x5A) ||
-      (value >= 0x61 && value <= 0x7A);
+      (value >= 0x41 && value <= 0x5A) || (value >= 0x61 && value <= 0x7A);
 
   static int _asciiDigit(int rune) {
     if (rune >= 0x0660 && rune <= 0x0669) return 0x30 + rune - 0x0660;

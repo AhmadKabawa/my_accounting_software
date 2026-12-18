@@ -1,20 +1,46 @@
-enum PricingScopeType { all, productType, category, brand, tag, product, multiple }
+enum PricingScopeType {
+  all,
+  productType,
+  category,
+  brand,
+  tag,
+  product,
+  multiple,
+}
 
 class PriceRule {
   const PriceRule({
-    required this.id, required this.name, required this.code,
-    required this.calculationMethod, required this.percentage,
-    required this.costBasis, required this.priority, required this.isActive,
-    required this.productTypeId, required this.categoryId,
-    required this.brandId, required this.productId,
-    required this.priceListId, required this.priceListName,
-    required this.targetCurrencyId, required this.targetCurrencyCode,
-    required this.scopeLabels, this.updatedAt,
+    required this.id,
+    required this.name,
+    required this.code,
+    required this.calculationMethod,
+    required this.percentage,
+    required this.costBasis,
+    required this.priority,
+    required this.isActive,
+    required this.productTypeId,
+    required this.categoryId,
+    required this.brandId,
+    required this.productId,
+    required this.priceListId,
+    required this.priceListName,
+    required this.targetCurrencyId,
+    required this.targetCurrencyCode,
+    required this.scopeLabels,
+    this.updatedAt,
     this.tagId,
-    this.linesCount = 1, this.targetsCount = 0, this.priceListIds = const [],
-    this.isSystem = false, this.isForced = false, this.status = 'disabled',
-    this.notes, this.targetsSummary = const {}, this.validFrom, this.validTo,
-    this.roundingIncrement, this.lineIsActive = true,
+    this.linesCount = 1,
+    this.targetsCount = 0,
+    this.priceListIds = const [],
+    this.isSystem = false,
+    this.isForced = false,
+    this.status = 'disabled',
+    this.notes,
+    this.targetsSummary = const {},
+    this.validFrom,
+    this.validTo,
+    this.roundingIncrement,
+    this.lineIsActive = true,
   });
 
   final int id;
@@ -35,6 +61,7 @@ class PriceRule {
   final int? targetCurrencyId;
   final String? targetCurrencyCode;
   final List<String> scopeLabels;
+
   /// `price_rules` has no `created_at` column; `updated_at` (+std) is the
   /// only timestamp the table exposes.
   final DateTime? updatedAt;
@@ -53,7 +80,13 @@ class PriceRule {
 
   PricingScopeType get scopeType {
     if (targetsCount > 1) return PricingScopeType.multiple;
-    final ids = [productTypeId, categoryId, brandId, productId, tagId].whereType<int>();
+    final ids = [
+      productTypeId,
+      categoryId,
+      brandId,
+      productId,
+      tagId,
+    ].whereType<int>();
     if (ids.length > 1) return PricingScopeType.multiple;
     if (ids.isEmpty) return PricingScopeType.all;
     if (productTypeId != null) return PricingScopeType.productType;
@@ -63,5 +96,6 @@ class PriceRule {
     return PricingScopeType.product;
   }
 
-  String get scopeLabel => scopeLabels.isEmpty ? 'all' : scopeLabels.join(' · ');
+  String get scopeLabel =>
+      scopeLabels.isEmpty ? 'all' : scopeLabels.join(' · ');
 }

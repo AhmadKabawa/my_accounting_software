@@ -15,7 +15,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import '../../../../../helpers/localized_app.dart';
 
-class _NoopPricingRepository implements ProductPricingRepository, ProductMarketCostRepository {
+class _NoopPricingRepository
+    implements ProductPricingRepository, ProductMarketCostRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -89,34 +90,45 @@ void main() {
       priceLists: const [list, secondList],
       selectedPriceList: list,
       variants: const [row],
-      pricesByPriceList: const {1: [row], 2: [row2]},
+      pricesByPriceList: const {
+        1: [row],
+        2: [row2],
+      },
       baseCurrency: const ProductPricingCurrency(
-        id: 1, label: 'US Dollar', code: 'USD', isActive: true, isBase: true,
+        id: 1,
+        label: 'US Dollar',
+        code: 'USD',
+        isActive: true,
+        isBase: true,
       ),
     );
-    await tester.pumpWidget(buildTestApp(
-      direction: TextDirection.rtl,
-      locale: const Locale('ar'),
-      home: BlocProvider.value(
-        value: cubit,
-        child: Scaffold(
-          body: SingleChildScrollView(
-            child: ProductPricingOverviewSection(
-              state: state,
-              canManage: false,
-              canViewCosts: canViewCosts,
-              showLocalFilters: false,
-              tableController: tableController,
-              salesUnitsQuery: query,
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.rtl,
+        locale: const Locale('ar'),
+        home: BlocProvider.value(
+          value: cubit,
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: ProductPricingOverviewSection(
+                state: state,
+                canManage: false,
+                canViewCosts: canViewCosts,
+                showLocalFilters: false,
+                tableController: tableController,
+                salesUnitsQuery: query,
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
-  testWidgets('main price table includes cost columns for cost viewers', (tester) async {
+  testWidgets('main price table includes cost columns for cost viewers', (
+    tester,
+  ) async {
     useTranslations(const Locale('ar'));
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1200, 900);
@@ -136,132 +148,152 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('main price table removes cost columns entirely without permission', (tester) async {
-    useTranslations(const Locale('ar'));
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1200, 900);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'main price table removes cost columns entirely without permission',
+    (tester) async {
+      useTranslations(const Locale('ar'));
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1200, 900);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await pumpOverview(tester, canViewCosts: false);
+      await pumpOverview(tester, canViewCosts: false);
 
-    expect(find.text('متوسط التكلفة'), findsNothing);
-    expect(find.text('آخر سعر شراء'), findsNothing);
-    expect(find.text('هامش الربح'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-  testWidgets('all-lists view adds list columns without moving the section title', (tester) async {
-    useTranslations(const Locale('ar'));
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1200, 900);
-    addTearDown(tester.view.reset);
+      expect(find.text('متوسط التكلفة'), findsNothing);
+      expect(find.text('آخر سعر شراء'), findsNothing);
+      expect(find.text('هامش الربح'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
+    'all-lists view adds list columns without moving the section title',
+    (tester) async {
+      useTranslations(const Locale('ar'));
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1200, 900);
+      addTearDown(tester.view.reset);
 
-    await pumpOverview(
-      tester,
-      canViewCosts: true,
-      query: const SalesUnitsQuery(),
-    );
-    final title = find.text('أسعار المتغيرات في كل القوائم');
-    final before = tester.getTopLeft(title).dy;
+      await pumpOverview(
+        tester,
+        canViewCosts: true,
+        query: const SalesUnitsQuery(),
+      );
+      final title = find.text('أسعار المتغيرات في كل القوائم');
+      final before = tester.getTopLeft(title).dy;
 
-    expect(find.text('مفرق (USD)'), findsOneWidget);
-    expect(find.text('جملة (USD)'), findsOneWidget);
-    expect(find.text('متوسط التكلفة'), findsNothing);
-    expect(tester.getTopLeft(title).dy, before);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('مفرق (USD)'), findsOneWidget);
+      expect(find.text('جملة (USD)'), findsOneWidget);
+      expect(find.text('متوسط التكلفة'), findsNothing);
+      expect(tester.getTopLeft(title).dy, before);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('main pricing table has no overflow at 360, 900 and 1200 widths', (tester) async {
-    useTranslations(const Locale('ar'));
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    for (final width in [360.0, 900.0, 1200.0]) {
-      tester.view.physicalSize = Size(width, 900);
-      await pumpOverview(tester, canViewCosts: true);
-      expect(tester.takeException(), isNull, reason: 'width $width');
-    }
-  });
+  testWidgets(
+    'main pricing table has no overflow at 360, 900 and 1200 widths',
+    (tester) async {
+      useTranslations(const Locale('ar'));
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final width in [360.0, 900.0, 1200.0]) {
+        tester.view.physicalSize = Size(width, 900);
+        await pumpOverview(tester, canViewCosts: true);
+        expect(tester.takeException(), isNull, reason: 'width $width');
+      }
+    },
+  );
 
+  testWidgets(
+    'shared price adapter keeps drafts visible and disables draft price cells',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1200, 900);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-  testWidgets('shared price adapter keeps drafts visible and disables draft price cells', (tester) async {
-    useTranslations(const Locale('en'));
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1200, 900);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+      const list = ProductPricingPriceList(
+        id: 1,
+        name: 'Retail',
+        currencyId: 1,
+        currencyCode: 'USD',
+        currencyName: 'US Dollar',
+        priceType: 'retail',
+        isDefault: true,
+        isActive: true,
+      );
+      const saved = ProductVariantPricing(
+        variantId: 7,
+        sku: 'SKU-SAVED-7',
+        colorName: 'Blue',
+        sizeName: 'M',
+        isActive: true,
+        quantityOnHand: '2',
+        hasFuturePrice: false,
+        effectivePrice: '10',
+        priceSource: 'MANUAL',
+      );
+      final repository = _NoopPricingRepository();
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: repository,
+        marketCostPricing: repository,
+      );
+      final viewController = SalesUnitsViewController();
+      final tableController = SalesUnitsTableController(
+        viewController: viewController,
+      );
+      addTearDown(cubit.close);
+      addTearDown(tableController.dispose);
+      addTearDown(viewController.dispose);
 
-    const list = ProductPricingPriceList(
-      id: 1,
-      name: 'Retail',
-      currencyId: 1,
-      currencyCode: 'USD',
-      currencyName: 'US Dollar',
-      priceType: 'retail',
-      isDefault: true,
-      isActive: true,
-    );
-    const saved = ProductVariantPricing(
-      variantId: 7,
-      sku: 'SKU-SAVED-7',
-      colorName: 'Blue',
-      sizeName: 'M',
-      isActive: true,
-      quantityOnHand: '2',
-      hasFuturePrice: false,
-      effectivePrice: '10',
-      priceSource: 'MANUAL',
-    );
-    final repository = _NoopPricingRepository();
-    final cubit = ProductPricingCubit(
-      productId: 7,
-      productPricing: repository,
-      marketCostPricing: repository,
-    );
-    final viewController = SalesUnitsViewController();
-    final tableController = SalesUnitsTableController(viewController: viewController);
-    addTearDown(cubit.close);
-    addTearDown(tableController.dispose);
-    addTearDown(viewController.dispose);
-
-    await tester.pumpWidget(buildTestApp(
-      direction: TextDirection.ltr,
-      home: BlocProvider.value(
-        value: cubit,
-        child: Scaffold(
-          body: SingleChildScrollView(
-            child: ProductPricingOverviewSection(
-              state: const ProductPricingState(
-                loading: false,
-                priceLists: [list],
-                selectedPriceList: list,
-                variants: [saved],
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: BlocProvider.value(
+            value: cubit,
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: ProductPricingOverviewSection(
+                  state: const ProductPricingState(
+                    loading: false,
+                    priceLists: [list],
+                    selectedPriceList: list,
+                    variants: [saved],
+                  ),
+                  canManage: false,
+                  canViewCosts: false,
+                  showLocalFilters: false,
+                  tableController: tableController,
+                  salesUnitsQuery: const SalesUnitsQuery(),
+                  pendingDraftRows: const [
+                    {
+                      'temp_id': 'draft-price-7',
+                      'product_color_name': 'Blue',
+                      'size_name': 'L',
+                      'sku': 'SKU-DRAFT-7',
+                      'is_active': true,
+                    },
+                  ],
+                ),
               ),
-              canManage: false,
-              canViewCosts: false,
-              showLocalFilters: false,
-              tableController: tableController,
-              salesUnitsQuery: const SalesUnitsQuery(),
-              pendingDraftRows: const [
-                {
-                  'temp_id': 'draft-price-7',
-                  'product_color_name': 'Blue',
-                  'size_name': 'L',
-                  'sku': 'SKU-DRAFT-7',
-                  'is_active': true,
-                },
-              ],
             ),
           ),
         ),
-      ),
-    ));
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(SalesUnitsTable<SalesUnitsTableRow<Object>>), findsOneWidget);
-    expect(find.textContaining('SKU-SAVED-7'), findsOneWidget);
-    expect(find.textContaining('SKU-DRAFT-7'), findsOneWidget);
-    expect(find.byTooltip(SalesUnitsKeys.bulkSkipDraftRequiresSave.en), findsWidgets);
-    expect(tester.takeException(), isNull);
-  });
-
+      expect(
+        find.byType(SalesUnitsTable<SalesUnitsTableRow<Object>>),
+        findsOneWidget,
+      );
+      expect(find.textContaining('SKU-SAVED-7'), findsOneWidget);
+      expect(find.textContaining('SKU-DRAFT-7'), findsOneWidget);
+      expect(
+        find.byTooltip(SalesUnitsKeys.bulkSkipDraftRequiresSave.en),
+        findsWidgets,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

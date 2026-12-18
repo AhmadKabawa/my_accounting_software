@@ -52,15 +52,12 @@ class ProductImagesRemoteDataSourceImpl
     int productId,
   ) async {
     if (productId <= 0) return const ApiSuccess([]);
-    final result = await _rows(
-      ProductImagesEndpoints.productImages,
-      {
-        'select':
-            'id,product_id,image_url,image_type,alt_text,is_primary,sort_order',
-        'product_id': 'eq.$productId',
-        'order': 'sort_order.asc,id.asc',
-      },
-    );
+    final result = await _rows(ProductImagesEndpoints.productImages, {
+      'select':
+          'id,product_id,image_url,image_type,alt_text,is_primary,sort_order',
+      'product_id': 'eq.$productId',
+      'order': 'sort_order.asc,id.asc',
+    });
     final failure =
         _failure<List<ProductImageEntry>, List<Map<String, dynamic>>>(result);
     if (failure != null) return failure;
@@ -84,15 +81,12 @@ class ProductImagesRemoteDataSourceImpl
   ) async {
     final ids = productColorIds.toSet().toList()..sort();
     if (ids.isEmpty) return const ApiSuccess([]);
-    final result = await _rows(
-      ProductImagesEndpoints.colorImages,
-      {
-        'select':
-            'id,product_color_id,image_url,image_type,alt_text,is_primary,sort_order',
-        'product_color_id': 'in.(${ids.join(',')})',
-        'order': 'product_color_id.asc,sort_order.asc,id.asc',
-      },
-    );
+    final result = await _rows(ProductImagesEndpoints.colorImages, {
+      'select':
+          'id,product_color_id,image_url,image_type,alt_text,is_primary,sort_order',
+      'product_color_id': 'in.(${ids.join(',')})',
+      'order': 'product_color_id.asc,sort_order.asc,id.asc',
+    });
     final failure =
         _failure<List<ProductImageEntry>, List<Map<String, dynamic>>>(result);
     if (failure != null) return failure;
@@ -137,22 +131,21 @@ class ProductImagesRemoteDataSourceImpl
   @override
   Future<ApiResult<Set<String>>> readReferencedPaths(int productId) async {
     if (productId <= 0) return const ApiSuccess({});
-    final products = await _rows(
-      const AppEndpoint('/rest/v1/product_images'),
-      {'select': 'image_url', 'product_id': 'eq.$productId'},
+    final products = await _rows(const AppEndpoint('/rest/v1/product_images'), {
+      'select': 'image_url',
+      'product_id': 'eq.$productId',
+    });
+    final productsFailure = _failure<Set<String>, List<Map<String, dynamic>>>(
+      products,
     );
-    final productsFailure =
-        _failure<Set<String>, List<Map<String, dynamic>>>(products);
     if (productsFailure != null) return productsFailure;
-    final colors = await _rows(
-      const AppEndpoint('/rest/v1/color_images'),
-      {
-        'select': 'image_url,product_colors!inner(product_id)',
-        'product_colors.product_id': 'eq.$productId',
-      },
+    final colors = await _rows(const AppEndpoint('/rest/v1/color_images'), {
+      'select': 'image_url,product_colors!inner(product_id)',
+      'product_colors.product_id': 'eq.$productId',
+    });
+    final colorsFailure = _failure<Set<String>, List<Map<String, dynamic>>>(
+      colors,
     );
-    final colorsFailure =
-        _failure<Set<String>, List<Map<String, dynamic>>>(colors);
     if (colorsFailure != null) return colorsFailure;
     final paths = <String>{};
     for (final row
@@ -160,8 +153,7 @@ class ProductImagesRemoteDataSourceImpl
       final path = _storagePath(row['image_url']);
       if (path != null) paths.add(path);
     }
-    for (final row
-        in (colors as ApiSuccess<List<Map<String, dynamic>>>).data) {
+    for (final row in (colors as ApiSuccess<List<Map<String, dynamic>>>).data) {
       final path = _storagePath(row['image_url']);
       if (path != null) paths.add(path);
     }

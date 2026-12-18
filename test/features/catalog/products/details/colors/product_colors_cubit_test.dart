@@ -118,9 +118,14 @@ void main() {
       expect(cubit.state.colors, hasLength(1));
       expect(cubit.state.references.single.id, 12);
       expect(cubit.isUsed(_savedColor()), isTrue);
-      final colorPreview = slices.whereType<ColorsPreviewSlice>().single.values.single;
+      final colorPreview = slices
+          .whereType<ColorsPreviewSlice>()
+          .single
+          .values
+          .single;
       final parts = colorPreview['parts']! as List<Map<String, Object?>>;
-      final components = parts.single['components']! as List<Map<String, Object?>>;
+      final components =
+          parts.single['components']! as List<Map<String, Object?>>;
       expect(colorPreview['key'], 'id:4');
       expect(components.single['code'], 'NVY');
       expect(slices.whereType<StepStatusSlice>().last.step, 3);
@@ -384,7 +389,8 @@ void main() {
 
     final rows =
         (cubit.buildPayload()['colors']! as List<Map<String, Object?>>)
-            .single['components']! as List<Map<String, Object?>>;
+                .single['components']!
+            as List<Map<String, Object?>>;
     expect(rows.map((row) => row['part_name']), ['Top', 'Trousers']);
     expect(rows.map((row) => row['color_id']), [1, 1]);
     expect(rows.map((row) => row['percentage']), [100, 100]);
@@ -431,11 +437,12 @@ void main() {
 
     final rows =
         (cubit.buildPayload()['colors']! as List<Map<String, Object?>>)
-            .single['components']! as List<Map<String, Object?>>;
-    expect(
-      rows.map((row) => '${row['part_name']}:${row['color_id']}'),
-      ['Top:2', 'Trousers:1'],
-    );
+                .single['components']!
+            as List<Map<String, Object?>>;
+    expect(rows.map((row) => '${row['part_name']}:${row['color_id']}'), [
+      'Top:2',
+      'Trousers:1',
+    ]);
   });
 
   test('payload supports a two-color top and one-color trousers', () async {
@@ -487,50 +494,61 @@ void main() {
 
     final rows =
         (cubit.buildPayload()['colors']! as List<Map<String, Object?>>)
-            .single['components']! as List<Map<String, Object?>>;
+                .single['components']!
+            as List<Map<String, Object?>>;
     expect(rows.map((row) => row['part_name']), ['Top', 'Top', 'Trousers']);
     expect(rows.map((row) => row['color_id']), [2, 1, 1]);
     expect(rows.map((row) => row['percentage']), [60, 40, 100]);
   });
 
-  test('renames saved product color without changing its identity or composition', () async {
-    cubit = createCubit(_FakeProductColorRepository(colors: [_savedColor()]));
-    await cubit.load();
+  test(
+    'renames saved product color without changing its identity or composition',
+    () async {
+      cubit = createCubit(_FakeProductColorRepository(colors: [_savedColor()]));
+      await cubit.load();
 
-    final result = cubit.renameColor('id:4', '  Midnight Navy  ');
+      final result = cubit.renameColor('id:4', '  Midnight Navy  ');
 
-    expect(result, isNull);
-    expect(cubit.state.colors.single.id, 4);
-    expect(cubit.state.colors.single.name, 'Midnight Navy');
-    expect(cubit.state.colors.single.parts, _savedColor().parts);
-    expect(cubit.isDirty, isTrue);
-    final payload = cubit.buildPayload()['colors']! as List<Map<String, Object?>>;
-    expect(payload.single['id'], 4);
-    expect(payload.single['name'], 'Midnight Navy');
-  });
+      expect(result, isNull);
+      expect(cubit.state.colors.single.id, 4);
+      expect(cubit.state.colors.single.name, 'Midnight Navy');
+      expect(cubit.state.colors.single.parts, _savedColor().parts);
+      expect(cubit.isDirty, isTrue);
+      final payload =
+          cubit.buildPayload()['colors']! as List<Map<String, Object?>>;
+      expect(payload.single['id'], 4);
+      expect(payload.single['name'], 'Midnight Navy');
+    },
+  );
 
-  test('renames a draft product color and rejects empty or duplicate names', () async {
-    cubit = createCubit(_FakeProductColorRepository());
-    await cubit.load();
-    cubit.add(const ProductColor(
-      tempId: 'draft-blue',
-      name: 'Blue',
-      sortOrder: 0,
-      parts: [],
-    ));
-    cubit.add(const ProductColor(
-      tempId: 'draft-red',
-      name: 'Red',
-      sortOrder: 1,
-      parts: [],
-    ));
+  test(
+    'renames a draft product color and rejects empty or duplicate names',
+    () async {
+      cubit = createCubit(_FakeProductColorRepository());
+      await cubit.load();
+      cubit.add(
+        const ProductColor(
+          tempId: 'draft-blue',
+          name: 'Blue',
+          sortOrder: 0,
+          parts: [],
+        ),
+      );
+      cubit.add(
+        const ProductColor(
+          tempId: 'draft-red',
+          name: 'Red',
+          sortOrder: 1,
+          parts: [],
+        ),
+      );
 
-    expect(cubit.renameColor('temp:draft-blue', '   '), isNotNull);
-    expect(cubit.renameColor('temp:draft-blue', ' red '), isNotNull);
-    expect(cubit.renameColor('temp:draft-blue', ' rEd '), isNotNull);
-    expect(cubit.renameColor('temp:draft-blue', 'Azure'), isNull);
-    expect(cubit.state.colors.first.name, 'Azure');
-    expect(cubit.state.colors.first.tempId, 'draft-blue');
-  });
-
+      expect(cubit.renameColor('temp:draft-blue', '   '), isNotNull);
+      expect(cubit.renameColor('temp:draft-blue', ' red '), isNotNull);
+      expect(cubit.renameColor('temp:draft-blue', ' rEd '), isNotNull);
+      expect(cubit.renameColor('temp:draft-blue', 'Azure'), isNull);
+      expect(cubit.state.colors.first.name, 'Azure');
+      expect(cubit.state.colors.first.tempId, 'draft-blue');
+    },
+  );
 }

@@ -5,5 +5,9 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 
 abstract interface class ProductReviewRepository {
   Future<Either<Failure, ProductReviewSnapshot>> getReview(int productId);
-  Future<Either<Failure, ProductReviewSnapshot>> changeStatus({required int productId, required String expectedStatus, required ProductLifecycleAction action});
+  Future<Either<Failure, ProductReviewSnapshot>> changeStatus({
+    required int productId,
+    required String expectedStatus,
+    required ProductLifecycleAction action,
+  });
 }

@@ -38,8 +38,7 @@ class _ProductSalesUnitsSummaryBlockState
   StreamSubscription<ProductDetailsEvent>? _events;
 
   AccessCubit get _access => sl<AccessCubit>();
-  bool get _canViewCatalog =>
-      _access.can(const Permission('catalog.manage'));
+  bool get _canViewCatalog => _access.can(const Permission('catalog.manage'));
   bool get _canViewCosts => _access.can(const Permission('costs.view'));
   bool get _canViewPricing =>
       _canViewCatalog ||
@@ -71,19 +70,18 @@ class _ProductSalesUnitsSummaryBlockState
     super.didChangeDependencies();
     final productId = widget.scope.productId;
     if (!_canViewCatalog || productId == null || _variants != null) return;
-    _variants = widget.scope.ensure(
-      ProductSectionKey.variants,
-      () {
-        final cubit = VariantsSectionCubit(
-          productId: productId,
-          repository: sl<VariantsRepository>(),
-          scope: widget.scope,
-          previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
-        );
-        unawaited(cubit.load());
-        return cubit;
-      },
-    ) as VariantsSectionCubit;
+    _variants =
+        widget.scope.ensure(ProductSectionKey.variants, () {
+              final cubit = VariantsSectionCubit(
+                productId: productId,
+                repository: sl<VariantsRepository>(),
+                scope: widget.scope,
+                previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
+              );
+              unawaited(cubit.load());
+              return cubit;
+            })
+            as VariantsSectionCubit;
     if (_variants!.state.status == VariantsLoadStatus.initial) {
       unawaited(_variants!.load());
     }
@@ -198,17 +196,17 @@ class _ProductSalesUnitsSummaryBlockState
     );
     final actions = ProductSalesUnitsSummaryActions(widget.scope);
     return SalesUnitsSummaryContent(
-          report: snapshot.report,
-          canViewPricing: _canViewPricing,
-          canViewCosts: _canViewCosts,
-          pricingAvailable: snapshot.pricingAvailable,
-          onOpenPriceAlerts: actions.openPriceAlerts,
-          onOpenMissingPrice: actions.openMissingPrice,
-          onOpenNoRate: actions.openNoRateForList,
-          onOpenBelowCost: actions.openBelowCostForList,
-          onOpenMissingBarcode: actions.openMissingBarcode,
-          onOpenMissingCost: actions.openMissingCost,
-          onOpenInactive: actions.openInactive,
-        );
+      report: snapshot.report,
+      canViewPricing: _canViewPricing,
+      canViewCosts: _canViewCosts,
+      pricingAvailable: snapshot.pricingAvailable,
+      onOpenPriceAlerts: actions.openPriceAlerts,
+      onOpenMissingPrice: actions.openMissingPrice,
+      onOpenNoRate: actions.openNoRateForList,
+      onOpenBelowCost: actions.openBelowCostForList,
+      onOpenMissingBarcode: actions.openMissingBarcode,
+      onOpenMissingCost: actions.openMissingCost,
+      onOpenInactive: actions.openInactive,
+    );
   }
 }

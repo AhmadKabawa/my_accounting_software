@@ -15,19 +15,36 @@ import 'package:accounting_software/app/features/pricing/shared/presentation/loc
 import 'package:accounting_software/app/features/pricing/shared/presentation/pricing_form_layout.dart';
 
 class PricingRuleV2LineDraft {
-  PricingRuleV2LineDraft({required this.included, required this.method, required String percentage, required this.basis, required String rounding, required this.active})
-      : percentage = TextEditingController(text: percentage), rounding = TextEditingController(text: rounding);
+  PricingRuleV2LineDraft({
+    required this.included,
+    required this.method,
+    required String percentage,
+    required this.basis,
+    required String rounding,
+    required this.active,
+  }) : percentage = TextEditingController(text: percentage),
+       rounding = TextEditingController(text: rounding);
   bool included;
   String method;
   final TextEditingController percentage;
   String basis;
   final TextEditingController rounding;
   bool active;
-  void dispose() { percentage.dispose(); rounding.dispose(); }
+  void dispose() {
+    percentage.dispose();
+    rounding.dispose();
+  }
 }
 
 class PricingRuleV2LinesSection extends StatelessWidget {
-  const PricingRuleV2LinesSection({super.key, required this.priceLists, required this.lines, required this.isSystem, required this.readOnly, required this.onChanged});
+  const PricingRuleV2LinesSection({
+    super.key,
+    required this.priceLists,
+    required this.lines,
+    required this.isSystem,
+    required this.readOnly,
+    required this.onChanged,
+  });
   final List<PricingRulePriceList> priceLists;
   final Map<int, PricingRuleV2LineDraft> lines;
   final bool isSystem;
@@ -40,14 +57,24 @@ class PricingRuleV2LinesSection extends StatelessWidget {
     spacing: context.ui.spacing.sm,
     children: [
       const AppText(PricingKeys.rulePriceLists, type: AppTextType.titleMedium),
-      const AppText(PricingKeys.ruleDisplayCurrencyHint, type: AppTextType.bodySmall),
-      if (!isSystem && !readOnly) Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: AppButton(PricingKeys.ruleSelectAllLists, variant: AppButtonVariant.outlined, onPressed: () {
-          for (final line in lines.values) { line.included = true; }
-          onChanged();
-        }),
+      const AppText(
+        PricingKeys.ruleDisplayCurrencyHint,
+        type: AppTextType.bodySmall,
       ),
+      if (!isSystem && !readOnly)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppButton(
+            PricingKeys.ruleSelectAllLists,
+            variant: AppButtonVariant.outlined,
+            onPressed: () {
+              for (final line in lines.values) {
+                line.included = true;
+              }
+              onChanged();
+            },
+          ),
+        ),
       for (final list in priceLists) _priceLine(context, list),
     ],
   );
@@ -63,7 +90,12 @@ class PricingRuleV2LinesSection extends StatelessWidget {
         children: [
           CheckboxListTile(
             value: draft.included,
-            onChanged: readOnly ? null : (value) { draft.included = value ?? false; onChanged(); },
+            onChanged: readOnly
+                ? null
+                : (value) {
+                    draft.included = value ?? false;
+                    onChanged();
+                  },
             title: AppText.raw(list.name),
             subtitle: AppText.raw(
               '${list.code} · ${PricingKeys.ruleDisplayCurrency.tr(context: context)}: ${list.currencyCode ?? list.currencySymbol ?? ''}',
@@ -73,30 +105,70 @@ class PricingRuleV2LinesSection extends StatelessWidget {
           if (draft.included) ...[
             AppChipSelect<String>(
               options: [
-                AppChipOption(value: 'markup', label: PricingKeys.markup.tr(context: context)),
-                AppChipOption(value: 'margin', label: PricingKeys.margin.tr(context: context)),
+                AppChipOption(
+                  value: 'markup',
+                  label: PricingKeys.markup.tr(context: context),
+                ),
+                AppChipOption(
+                  value: 'margin',
+                  label: PricingKeys.margin.tr(context: context),
+                ),
               ],
               selected: {draft.method},
-              multiple: false, enabled: !readOnly,
-              onChanged: (values) { draft.method = values.firstOrNull ?? 'markup'; onChanged(); },
+              multiple: false,
+              enabled: !readOnly,
+              onChanged: (values) {
+                draft.method = values.firstOrNull ?? 'markup';
+                onChanged();
+              },
             ),
             PricingFieldRow(
-              first: AppTextField(controller: draft.percentage, labelKey: PricingKeys.percentage,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true), enabled: !readOnly),
-              second: AppTextField(controller: draft.rounding, labelKey: PricingKeys.ruleRounding,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true), enabled: !readOnly),
+              first: AppTextField(
+                controller: draft.percentage,
+                labelKey: PricingKeys.percentage,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                enabled: !readOnly,
+              ),
+              second: AppTextField(
+                controller: draft.rounding,
+                labelKey: PricingKeys.ruleRounding,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                enabled: !readOnly,
+              ),
             ),
             AppChipSelect<String>(
               options: [
-                AppChipOption(value: 'last_purchase', label: PricingKeys.lastPurchase.tr(context: context)),
-                AppChipOption(value: 'average', label: PricingKeys.average.tr(context: context)),
+                AppChipOption(
+                  value: 'last_purchase',
+                  label: PricingKeys.lastPurchase.tr(context: context),
+                ),
+                AppChipOption(
+                  value: 'average',
+                  label: PricingKeys.average.tr(context: context),
+                ),
               ],
               selected: {draft.basis},
-              multiple: false, enabled: !readOnly,
-              onChanged: (values) { draft.basis = values.firstOrNull ?? 'last_purchase'; onChanged(); },
+              multiple: false,
+              enabled: !readOnly,
+              onChanged: (values) {
+                draft.basis = values.firstOrNull ?? 'last_purchase';
+                onChanged();
+              },
             ),
-            AppSwitch(value: draft.active, labelKey: PricingKeys.isActive,
-              onChanged: readOnly ? null : (value) { draft.active = value; onChanged(); }),
+            AppSwitch(
+              value: draft.active,
+              labelKey: PricingKeys.isActive,
+              onChanged: readOnly
+                  ? null
+                  : (value) {
+                      draft.active = value;
+                      onChanged();
+                    },
+            ),
           ],
         ],
       ),
@@ -105,7 +177,15 @@ class PricingRuleV2LinesSection extends StatelessWidget {
 }
 
 class PricingRuleV2TargetsSection extends StatefulWidget {
-  const PricingRuleV2TargetsSection({super.key, required this.repository, required this.rule, required this.lookups, required this.selected, required this.readOnly, required this.onChanged});
+  const PricingRuleV2TargetsSection({
+    super.key,
+    required this.repository,
+    required this.rule,
+    required this.lookups,
+    required this.selected,
+    required this.readOnly,
+    required this.onChanged,
+  });
   final PricingRepository repository;
   final PricingRule? rule;
   final Map<String, List<PricingLookupOption>> lookups;
@@ -115,19 +195,29 @@ class PricingRuleV2TargetsSection extends StatefulWidget {
   static const types = ['product', 'category', 'tag', 'brand', 'product_type'];
 
   @override
-  State<PricingRuleV2TargetsSection> createState() => _PricingRuleV2TargetsSectionState();
+  State<PricingRuleV2TargetsSection> createState() =>
+      _PricingRuleV2TargetsSectionState();
 }
 
-class _PricingRuleV2TargetsSectionState extends State<PricingRuleV2TargetsSection> {
-  late final Map<String, List<PricingLookupOption>> _options = Map.of(widget.lookups);
+class _PricingRuleV2TargetsSectionState
+    extends State<PricingRuleV2TargetsSection> {
+  late final Map<String, List<PricingLookupOption>> _options = Map.of(
+    widget.lookups,
+  );
   final Map<String, bool> _loading = {};
   final Map<String, String?> _errors = {};
   final Map<String, String> _queries = {};
 
   Future<void> _search(String type, String query) async {
     _queries[type] = query;
-    setState(() { _loading[type] = true; _errors[type] = null; });
-    final result = await widget.repository.getLookup(_lookupName(type), search: query);
+    setState(() {
+      _loading[type] = true;
+      _errors[type] = null;
+    });
+    final result = await widget.repository.getLookup(
+      _lookupName(type),
+      search: query,
+    );
     if (!mounted) return;
     result.fold(
       (failure) => setState(() {
@@ -158,17 +248,20 @@ class _PricingRuleV2TargetsSectionState extends State<PricingRuleV2TargetsSectio
           isLoading: _loading[type] ?? false,
           loadError: _errors[type],
           onRetry: () => _search(type, _queries[type] ?? ''),
-          onQueryChanged: (query, filters, sortId, direction) => _search(type, query),
+          onQueryChanged: (query, filters, sortId, direction) =>
+              _search(type, query),
           onChanged: (values) {
             if (values.isEmpty) return;
-            widget.onChanged(type, {...(widget.selected[type] ?? <int>{}), values.first});
+            widget.onChanged(type, {
+              ...(widget.selected[type] ?? <int>{}),
+              values.first,
+            });
           },
         ),
         _selectedChips(context, type),
       ],
     ],
   );
-
 
   Widget _selectedChips(BuildContext context, String type) {
     final options = _targetOptions(type);
@@ -181,42 +274,69 @@ class _PricingRuleV2TargetsSectionState extends State<PricingRuleV2TargetsSectio
         final option = options.where((item) => item.value == id).firstOrNull;
         final isActive = option?.isActive ?? true;
         return InputChip(
-          label: Row(mainAxisSize: MainAxisSize.min, children: [
-            AppText.raw(option?.label ?? id.toString()),
-            if (!isActive) const AppBadge(label: PricingKeys.ruleInactiveTarget),
-          ]),
-          onDeleted: widget.readOnly ? null : () {
-            final next = {...selected}..remove(id);
-            widget.onChanged(type, next);
-          },
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppText.raw(option?.label ?? id.toString()),
+              if (!isActive)
+                const AppBadge(label: PricingKeys.ruleInactiveTarget),
+            ],
+          ),
+          onDeleted: widget.readOnly
+              ? null
+              : () {
+                  final next = {...selected}..remove(id);
+                  widget.onChanged(type, next);
+                },
         );
       }).toList(),
     );
   }
 
   List<AppEntityOption<int>> _targetOptions(String type) {
-    final options = (_options[type] ?? []).map((item) => AppEntityOption<int>(
-      value: item.id, label: item.label, code: item.code, isActive: item.isActive,
-      trailing: item.isActive ? null : const AppBadge(label: PricingKeys.ruleInactiveTarget),
-    )).toList();
-    for (final target in widget.rule?.targets.where((item) => item.targetType == type) ?? const <PricingRuleTarget>[]) {
+    final options = (_options[type] ?? [])
+        .map(
+          (item) => AppEntityOption<int>(
+            value: item.id,
+            label: item.label,
+            code: item.code,
+            isActive: item.isActive,
+            trailing: item.isActive
+                ? null
+                : const AppBadge(label: PricingKeys.ruleInactiveTarget),
+          ),
+        )
+        .toList();
+    for (final target
+        in widget.rule?.targets.where((item) => item.targetType == type) ??
+            const <PricingRuleTarget>[]) {
       if (options.any((option) => option.value == target.targetId)) continue;
-      options.add(AppEntityOption<int>(
-        value: target.targetId, label: target.targetName ?? target.targetId.toString(),
-        isActive: target.isActive,
-        trailing: target.isActive ? null : const AppBadge(label: PricingKeys.ruleInactiveTarget),
-      ));
+      options.add(
+        AppEntityOption<int>(
+          value: target.targetId,
+          label: target.targetName ?? target.targetId.toString(),
+          isActive: target.isActive,
+          trailing: target.isActive
+              ? null
+              : const AppBadge(label: PricingKeys.ruleInactiveTarget),
+        ),
+      );
     }
     return options;
   }
 
   String _lookupName(String type) => switch (type) {
-    'product' => 'products', 'category' => 'categories', 'tag' => 'tags',
-    'brand' => 'brands', _ => 'product_types',
+    'product' => 'products',
+    'category' => 'categories',
+    'tag' => 'tags',
+    'brand' => 'brands',
+    _ => 'product_types',
   };
   AppKey _label(String type) => switch (type) {
-    'product' => PricingKeys.ruleProducts, 'category' => PricingKeys.ruleCategories,
-    'tag' => PricingKeys.ruleTags, 'brand' => PricingKeys.ruleBrands,
+    'product' => PricingKeys.ruleProducts,
+    'category' => PricingKeys.ruleCategories,
+    'tag' => PricingKeys.ruleTags,
+    'brand' => PricingKeys.ruleBrands,
     _ => PricingKeys.ruleProductTypes,
   };
 }

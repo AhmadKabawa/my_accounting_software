@@ -62,8 +62,9 @@ class _ImagesRepository implements ProductImagesRepository {
   }) async => Right(storagePath);
 
   @override
-  Future<Either<Failure, Set<String>>> readReferencedPaths(int productId) async =>
-      Right(<String>{});
+  Future<Either<Failure, Set<String>>> readReferencedPaths(
+    int productId,
+  ) async => Right(<String>{});
 }
 
 class _Cleanup implements ProductStorageCleanup {
@@ -93,39 +94,46 @@ void main() {
     await sl.reset();
   });
 
-  test('preloads once, publishes step 7, and reuses the same sections', () async {
-    final hub = ProductPreviewHub();
-    final snapshots = ProductPreviewSnapshotStore(hub);
-    final scope = ProductDetailsScope(
-      productId: 7,
-      readOnly: false,
-      canManage: true,
-      registry: ProductDraftRegistry(),
-      previewHub: hub,
-    );
+  test(
+    'preloads once, publishes step 7, and reuses the same sections',
+    () async {
+      final hub = ProductPreviewHub();
+      final snapshots = ProductPreviewSnapshotStore(hub);
+      final scope = ProductDetailsScope(
+        productId: 7,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+        previewHub: hub,
+      );
 
-    preloadProductImages(scope, snapshots);
-    await _flush();
+      preloadProductImages(scope, snapshots);
+      await _flush();
 
-    expect(repository.productLoads, 1);
-    final productSection = scope.ensure(
-      ProductSectionKey.productImages,
-      () => throw StateError('The preloader must own the section instance'),
-    ) as ProductImagesSection;
-    await productSection.load();
-    expect(repository.productLoads, 1);
+      expect(repository.productLoads, 1);
+      final productSection =
+          scope.ensure(
+                ProductSectionKey.productImages,
+                () => throw StateError(
+                  'The preloader must own the section instance',
+                ),
+              )
+              as ProductImagesSection;
+      await productSection.load();
+      expect(repository.productLoads, 1);
 
-    final step = snapshots.stepStatuses.singleWhere(
-      (status) => status.step == 7 && status.source == 'p9',
-    );
-    expect(step.isComplete, isTrue);
-    expect(step.missingCount, 0);
-    expect(snapshots.latest<ImagesPreviewSlice>(), isNotNull);
+      final step = snapshots.stepStatuses.singleWhere(
+        (status) => status.step == 7 && status.source == 'p9',
+      );
+      expect(step.isComplete, isTrue);
+      expect(step.missingCount, 0);
+      expect(snapshots.latest<ImagesPreviewSlice>(), isNotNull);
 
-    scope.dispose();
-    await snapshots.close();
-    await hub.close();
-  });
+      scope.dispose();
+      await snapshots.close();
+      await hub.close();
+    },
+  );
 
   test('color changes request each normalized ID set only once', () async {
     final hub = ProductPreviewHub();
@@ -157,9 +165,11 @@ void main() {
     await _flush();
     expect(repository.colorLoads, 1);
 
-    hub.publish(ColorsPreviewSlice([
-      {'key': 'id:12', 'id': 12},
-    ]));
+    hub.publish(
+      ColorsPreviewSlice([
+        {'key': 'id:12', 'id': 12},
+      ]),
+    );
     await _flush();
     expect(repository.colorLoads, 2);
     repository.colorGates[1].complete(Right(<ProductImageEntry>[]));
@@ -184,8 +194,8 @@ void main() {
 
     preloadProductImages(scope, snapshots);
     await _flush();
-    final section = scope.section(ProductSectionKey.productImages)!
-        as ProductImagesSection;
+    final section =
+        scope.section(ProductSectionKey.productImages)! as ProductImagesSection;
     expect(section.failed, isTrue);
 
     await section.load();
@@ -218,7 +228,8 @@ void main() {
     final preloadedProductSection =
         scope.section(ProductSectionKey.productImages) as ProductImagesSection;
     final preloadedColorSection =
-        scope.section(ProductSectionKey.colorImages) as ProductColorImagesSection;
+        scope.section(ProductSectionKey.colorImages)
+            as ProductColorImagesSection;
     unawaited(preloadedProductSection.load());
     await tester.runAsync(_flush);
     expect(repository.productLoads, 1);
@@ -279,30 +290,33 @@ void main() {
     });
   });
 
-  test('closing the scope during an active load detaches preview listeners', () async {
-    final gate = Completer<Either<Failure, List<ProductImageEntry>>>();
-    repository.productGate = gate;
-    final hub = ProductPreviewHub();
-    final snapshots = ProductPreviewSnapshotStore(hub);
-    final scope = ProductDetailsScope(
-      productId: 7,
-      readOnly: false,
-      canManage: true,
-      registry: ProductDraftRegistry(),
-      previewHub: hub,
-    );
+  test(
+    'closing the scope during an active load detaches preview listeners',
+    () async {
+      final gate = Completer<Either<Failure, List<ProductImageEntry>>>();
+      repository.productGate = gate;
+      final hub = ProductPreviewHub();
+      final snapshots = ProductPreviewSnapshotStore(hub);
+      final scope = ProductDetailsScope(
+        productId: 7,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+        previewHub: hub,
+      );
 
-    preloadProductImages(scope, snapshots);
-    await _flush();
-    expect(repository.productLoads, 1);
-    final beforeClose = snapshots.latest<ImagesPreviewSlice>();
-    expect(beforeClose, isNotNull);
-    scope.dispose();
-    gate.complete(Right(<ProductImageEntry>[]));
-    await _flush();
+      preloadProductImages(scope, snapshots);
+      await _flush();
+      expect(repository.productLoads, 1);
+      final beforeClose = snapshots.latest<ImagesPreviewSlice>();
+      expect(beforeClose, isNotNull);
+      scope.dispose();
+      gate.complete(Right(<ProductImageEntry>[]));
+      await _flush();
 
-    expect(snapshots.latest<ImagesPreviewSlice>(), same(beforeClose));
-    await snapshots.close();
-    await hub.close();
-  });
+      expect(snapshots.latest<ImagesPreviewSlice>(), same(beforeClose));
+      await snapshots.close();
+      await hub.close();
+    },
+  );
 }

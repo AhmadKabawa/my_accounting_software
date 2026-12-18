@@ -19,6 +19,7 @@ class ProductHeaderSummary extends Equatable {
   final String status;
   final String? brandName;
   final int variantCount;
+
   /// Storage path of the product's best available image, not a display URL.
   final String? primaryImagePath;
   final bool primaryImageIsPrimary;

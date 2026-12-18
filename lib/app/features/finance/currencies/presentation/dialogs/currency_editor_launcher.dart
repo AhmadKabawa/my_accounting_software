@@ -6,4 +6,15 @@ import 'package:accounting_software/app/features/finance/currencies/domain/entit
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/currency_form_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/country_picker_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/dialogs/currency_editor_dialog.dart';
-Future<int?> showCurrencyEditor(BuildContext context,{Currency? currency})=>showAppFormDialog<int>(context,(_)=>BlocProvider.value(value:context.read<CountryPickerCubit>(),child:BlocProvider(create:(_)=>sl<CurrencyFormCubit>(),child:CurrencyEditorDialog(currency:currency))));
+
+Future<int?> showCurrencyEditor(BuildContext context, {Currency? currency}) =>
+    showAppFormDialog<int>(
+      context,
+      (_) => BlocProvider.value(
+        value: context.read<CountryPickerCubit>(),
+        child: BlocProvider(
+          create: (_) => sl<CurrencyFormCubit>(),
+          child: CurrencyEditorDialog(currency: currency),
+        ),
+      ),
+    );

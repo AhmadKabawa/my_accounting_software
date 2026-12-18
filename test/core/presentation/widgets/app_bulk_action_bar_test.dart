@@ -58,7 +58,6 @@ void main() {
     expect(find.text('6 selected (2 hidden)'), findsOneWidget);
   });
 
-
   testWidgets('supports a feature-specific deselect label', (tester) async {
     await tester.pumpWidget(
       buildTestApp(

@@ -20,28 +20,29 @@ void preloadProductImages(
 
   final repository = sl<ProductImagesRepository>();
   final cleanup = sl<ProductStorageCleanup>();
-  final productImages = scope.ensure(
-    ProductSectionKey.productImages,
-    () => ProductImagesSection(
-      productId: productId,
-      repository: repository,
-      cleanup: cleanup,
-    ),
-  ) as ProductImagesSection;
-  final colorImages = scope.ensure(
-    ProductSectionKey.colorImages,
-    () => ProductColorImagesSection(
-      productId: productId,
-      repository: repository,
-      cleanup: cleanup,
-    ),
-  ) as ProductColorImagesSection;
+  final productImages =
+      scope.ensure(
+            ProductSectionKey.productImages,
+            () => ProductImagesSection(
+              productId: productId,
+              repository: repository,
+              cleanup: cleanup,
+            ),
+          )
+          as ProductImagesSection;
+  final colorImages =
+      scope.ensure(
+            ProductSectionKey.colorImages,
+            () => ProductColorImagesSection(
+              productId: productId,
+              repository: repository,
+              cleanup: cleanup,
+            ),
+          )
+          as ProductColorImagesSection;
 
-  void publish() => publishProductImagesPreview(
-    scope,
-    productImages,
-    colorImages,
-  );
+  void publish() =>
+      publishProductImagesPreview(scope, productImages, colorImages);
   productImages.addListener(publish);
   colorImages.addListener(publish);
   scope.registerDisposer(() {

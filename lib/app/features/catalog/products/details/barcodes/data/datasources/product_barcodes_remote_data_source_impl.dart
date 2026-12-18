@@ -18,9 +18,8 @@ class ProductBarcodesRemoteDataSourceImpl
   ) => _api.get<List<Map<String, dynamic>>>(
     endpoint,
     queryParameters: query,
-    fromJsonList: (rows) => rows
-        .map((row) => row as Map<String, dynamic>)
-        .toList(growable: false),
+    fromJsonList: (rows) =>
+        rows.map((row) => row as Map<String, dynamic>).toList(growable: false),
     requiresAuth: true,
   );
 
@@ -29,25 +28,19 @@ class ProductBarcodesRemoteDataSourceImpl
     failure: (exception) => ApiFailure<T>(exception),
   );
 
-  int? _asInt(Object? value) =>
-      value is int ? value : int.tryParse('$value');
+  int? _asInt(Object? value) => value is int ? value : int.tryParse('$value');
 
   @override
   Future<ApiResult<ProductBarcodesData>> load(int productId) async {
     if (productId <= 0) {
-      return const ApiSuccess(
-        ProductBarcodesData(variants: [], entries: []),
-      );
+      return const ApiSuccess(ProductBarcodesData(variants: [], entries: []));
     }
-    final variantsResult = await _rows(
-      ProductBarcodeEndpoints.variants,
-      {
-        'select':
-            'variant_id,sku,is_active,product_color_id,color_name,size_id,size_name',
-        'product_id': 'eq.$productId',
-        'order': 'variant_id.asc',
-      },
-    );
+    final variantsResult = await _rows(ProductBarcodeEndpoints.variants, {
+      'select':
+          'variant_id,sku,is_active,product_color_id,color_name,size_id,size_name',
+      'product_id': 'eq.$productId',
+      'order': 'variant_id.asc',
+    });
     final variantsFailure =
         _failure<ProductBarcodesData, List<Map<String, dynamic>>>(
           variantsResult,
@@ -77,15 +70,12 @@ class ProductBarcodesRemoteDataSourceImpl
     }
 
     final ids = variants.map((variant) => variant.id).toList(growable: false);
-    final barcodeResult = await _rows(
-      ProductBarcodeEndpoints.barcodes,
-      {
-        'select':
-            'id,variant_id,barcode,barcode_type,source,is_primary,is_active',
-        'variant_id': 'in.(${ids.join(',')})',
-        'order': 'variant_id.asc,is_primary.desc,id.asc',
-      },
-    );
+    final barcodeResult = await _rows(ProductBarcodeEndpoints.barcodes, {
+      'select':
+          'id,variant_id,barcode,barcode_type,source,is_primary,is_active',
+      'variant_id': 'in.(${ids.join(',')})',
+      'order': 'variant_id.asc,is_primary.desc,id.asc',
+    });
     final barcodeFailure =
         _failure<ProductBarcodesData, List<Map<String, dynamic>>>(
           barcodeResult,
@@ -112,6 +102,7 @@ class ProductBarcodesRemoteDataSourceImpl
       ),
     );
   }
+
   @override
   Future<ApiResult<BarcodeOwner?>> findOwner(String barcode) async {
     final normalized = barcode.trim();
@@ -175,6 +166,4 @@ class ProductBarcodesRemoteDataSourceImpl
       requiresAuth: true,
     );
   }
-
-
 }

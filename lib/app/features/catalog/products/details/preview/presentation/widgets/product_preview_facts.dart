@@ -119,7 +119,11 @@ class ProductPreviewPriceRow extends StatelessWidget {
     if (access == ProductPreviewPriceAccess.restricted) {
       return Row(
         children: [
-          AppIcon(AppIcons.lock, size: AppIconSize.sm, tone: AppIconTone.neutral),
+          AppIcon(
+            AppIcons.lock,
+            size: AppIconSize.sm,
+            tone: AppIconTone.neutral,
+          ),
           context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
           Expanded(
             child: AppText(

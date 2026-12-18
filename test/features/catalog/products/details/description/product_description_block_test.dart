@@ -162,9 +162,7 @@ void main() {
                 width: width,
                 direction: direction,
                 dark: dark,
-                home: Scaffold(
-                  body: ProductDescriptionBlock(scope: scope),
-                ),
+                home: Scaffold(body: ProductDescriptionBlock(scope: scope)),
               );
               expect(find.byType(TextFormField), findsOneWidget);
               expect(
@@ -180,5 +178,4 @@ void main() {
       }
     },
   );
-
 }

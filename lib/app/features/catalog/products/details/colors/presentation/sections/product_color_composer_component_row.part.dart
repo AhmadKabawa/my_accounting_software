@@ -152,9 +152,11 @@ class ProductColorComponentRow extends StatelessWidget {
             ),
             if (part.components.length > 1)
               Tooltip(
-                message: (lockRemoval
-                    ? ProductColorsKeys.usedByVariant
-                    : ProductColorsKeys.removeComponent).tr(context: context),
+                message:
+                    (lockRemoval
+                            ? ProductColorsKeys.usedByVariant
+                            : ProductColorsKeys.removeComponent)
+                        .tr(context: context),
                 child: Semantics(
                   label: ProductColorsKeys.removeComponent.tr(context: context),
                   button: true,
@@ -163,7 +165,9 @@ class ProductColorComponentRow extends StatelessWidget {
                     icon: AppIcons.close,
                     size: AppButtonSize.small,
                     variant: AppButtonVariant.secondary,
-                    onPressed: canManage && !busy && !lockRemoval ? _remove : null,
+                    onPressed: canManage && !busy && !lockRemoval
+                        ? _remove
+                        : null,
                   ),
                 ),
               ),

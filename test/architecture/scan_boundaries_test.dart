@@ -14,10 +14,11 @@ bool _isForbiddenImport(String line) {
 void main() {
   test('features never import concrete scan adapters', () {
     final violations = <String>[];
-    for (final file in Directory(_featureRoot)
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'))) {
+    for (final file
+        in Directory(_featureRoot)
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((file) => file.path.endsWith('.dart'))) {
       final lines = file.readAsLinesSync();
       for (var index = 0; index < lines.length; index++) {
         final line = lines[index];

@@ -123,7 +123,9 @@ void main() {
     }
   });
 
-  testWidgets('reports thrown editor errors instead of swallowing them', (tester) async {
+  testWidgets('reports thrown editor errors instead of swallowing them', (
+    tester,
+  ) async {
     late BuildContext appContext;
     await tester.pumpWidget(
       MaterialApp(
@@ -139,7 +141,8 @@ void main() {
     final launcher = AppQuickCreateLauncher(
       contextProvider: () => appContext,
       handlers: {
-        QuickCreateKind.brand: (_, _) async => throw StateError('editor failed'),
+        QuickCreateKind.brand: (_, _) async =>
+            throw StateError('editor failed'),
       },
       canLaunch: (_) => true,
       flashMessages: messages,

@@ -49,18 +49,22 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     final result = await _suggestModelCode(state.brandId);
     if (isClosed) return;
     result.fold(
-      (failure) => emit(state.copyWith(
-        generatingModelCode: false,
-        status: ProductWizardStatus.failure,
-        failure: failure,
-      )),
-      (code) => emit(state.copyWith(
-        modelCode: code,
-        modelCodeGenerated: true,
-        generatingModelCode: false,
-        status: ProductWizardStatus.initial,
-        clearFailure: true,
-      )),
+      (failure) => emit(
+        state.copyWith(
+          generatingModelCode: false,
+          status: ProductWizardStatus.failure,
+          failure: failure,
+        ),
+      ),
+      (code) => emit(
+        state.copyWith(
+          modelCode: code,
+          modelCodeGenerated: true,
+          generatingModelCode: false,
+          status: ProductWizardStatus.initial,
+          clearFailure: true,
+        ),
+      ),
     );
   }
 

@@ -82,89 +82,95 @@ class _ProductImageTileState extends State<ProductImageTile> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-        AppImageUploadField(
-          value: image.publicUrl,
-          onChanged: (url) {
-            if (url == null) {
-              widget.section.removeImage(image);
-            } else {
-              widget.section.replaceImage(
-                image,
-                url,
-                productColorId: widget.productColorId,
-              );
-            }
-          },
-          label: ProductImagesKeys.imageLabel.tr(context: context),
-          policy: productImagePolicy,
-          uploader: (upload) => widget.section.uploadImage(
-            upload,
-            productColorId: widget.productColorId,
+          AppImageUploadField(
+            value: image.publicUrl,
+            onChanged: (url) {
+              if (url == null) {
+                widget.section.removeImage(image);
+              } else {
+                widget.section.replaceImage(
+                  image,
+                  url,
+                  productColorId: widget.productColorId,
+                );
+              }
+            },
+            label: ProductImagesKeys.imageLabel.tr(context: context),
+            policy: productImagePolicy,
+            uploader: (upload) => widget.section.uploadImage(
+              upload,
+              productColorId: widget.productColorId,
+            ),
+            labels: const AppImageUploadFieldLabels(
+              sectionTitle: ProductImagesKeys.imageLabel,
+              upload: ProductImagesKeys.uploadImage,
+              replace: ProductImagesKeys.replaceImage,
+              remove: ProductImagesKeys.removeImage,
+              dropHint: ProductImagesKeys.dropHint,
+            ),
+            previewSize: AppLogoSize.small,
           ),
-          labels: const AppImageUploadFieldLabels(
-            sectionTitle: ProductImagesKeys.imageLabel,
-            upload: ProductImagesKeys.uploadImage,
-            replace: ProductImagesKeys.replaceImage,
-            remove: ProductImagesKeys.removeImage,
-            dropHint: ProductImagesKeys.dropHint,
+          SizedBox(height: AppSpacing.sm.of(context)),
+          AppTextField(
+            controller: _altText,
+            labelKey: ProductImagesKeys.altText,
+            onChanged: (value) => widget.section.updateAltText(image, value),
           ),
-          previewSize: AppLogoSize.small,
-        ),
-        SizedBox(height: AppSpacing.sm.of(context)),
-        AppTextField(
-          controller: _altText,
-          labelKey: ProductImagesKeys.altText,
-          onChanged: (value) => widget.section.updateAltText(image, value),
-        ),
-        SizedBox(height: AppSpacing.sm.of(context)),
-        AppDropdownMenu(
-          anchorBuilder: (context, toggle, open) => AppButton(
-            _imageTypeKey(image.imageType),
-            onPressed: toggle,
-            variant: AppButtonVariant.outlined,
-            expand: true,
+          SizedBox(height: AppSpacing.sm.of(context)),
+          AppDropdownMenu(
+            anchorBuilder: (context, toggle, open) => AppButton(
+              _imageTypeKey(image.imageType),
+              onPressed: toggle,
+              variant: AppButtonVariant.outlined,
+              expand: true,
+            ),
+            children: [
+              for (final type in const [
+                'front',
+                'back',
+                'detail',
+                'fabric',
+                'other',
+              ])
+                AppDropdownItem(
+                  label: _imageTypeKey(type),
+                  selected: image.imageType == type,
+                  onPressed: () => widget.section.updateImageType(image, type),
+                ),
+            ],
           ),
-          children: [
-            for (final type in const ['front', 'back', 'detail', 'fabric', 'other'])
-              AppDropdownItem(
-                label: _imageTypeKey(type),
-                selected: image.imageType == type,
-                onPressed: () => widget.section.updateImageType(image, type),
+          SizedBox(height: AppSpacing.sm.of(context)),
+          Wrap(
+            spacing: AppSpacing.sm.of(context),
+            runSpacing: AppSpacing.sm.of(context),
+            children: [
+              AppButton(
+                image.isPrimary
+                    ? ProductImagesKeys.primaryImage
+                    : ProductImagesKeys.setPrimary,
+                onPressed: image.isPrimary
+                    ? null
+                    : () => widget.section.setPrimary(image),
+                variant: image.isPrimary
+                    ? AppButtonVariant.secondary
+                    : AppButtonVariant.outlined,
               ),
-          ],
-        ),
-        SizedBox(height: AppSpacing.sm.of(context)),
-        Wrap(
-          spacing: AppSpacing.sm.of(context),
-          runSpacing: AppSpacing.sm.of(context),
-          children: [
-            AppButton(
-              image.isPrimary
-                  ? ProductImagesKeys.primaryImage
-                  : ProductImagesKeys.setPrimary,
-              onPressed: image.isPrimary
-                  ? null
-                  : () => widget.section.setPrimary(image),
-              variant: image.isPrimary
-                  ? AppButtonVariant.secondary
-                  : AppButtonVariant.outlined,
-            ),
-            AppButton(
-              ProductImagesKeys.moveUp,
-              onPressed: widget.index == 0
-                  ? null
-                  : () => widget.section.moveImage(image, -1),
-              variant: AppButtonVariant.text,
-            ),
-            AppButton(
-              ProductImagesKeys.moveDown,
-              onPressed: widget.index == widget.count - 1
-                  ? null
-                  : () => widget.section.moveImage(image, 1),
-              variant: AppButtonVariant.text,
-            ),
-          ],
-        ),
+              AppButton(
+                ProductImagesKeys.moveUp,
+                onPressed: widget.index == 0
+                    ? null
+                    : () => widget.section.moveImage(image, -1),
+                variant: AppButtonVariant.text,
+              ),
+              AppButton(
+                ProductImagesKeys.moveDown,
+                onPressed: widget.index == widget.count - 1
+                    ? null
+                    : () => widget.section.moveImage(image, 1),
+                variant: AppButtonVariant.text,
+              ),
+            ],
+          ),
         ],
       ),
     );

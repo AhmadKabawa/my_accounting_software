@@ -380,7 +380,6 @@ void main() {
     }
   }
 
-
   testWidgets('failed details can be retried from the inline error state', (
     tester,
   ) async {
@@ -456,14 +455,20 @@ void main() {
     );
 
     expect(find.byType(SearchableDropdown), findsNothing);
-    expect(find.byWidgetPredicate((widget) => widget is AppEntityPicker<int>), findsNothing);
+    expect(
+      find.byWidgetPredicate((widget) => widget is AppEntityPicker<int>),
+      findsNothing,
+    );
     expect(find.byTooltip(ProductTypesKeys.removeLink.en), findsNothing);
     expect(find.byType(Checkbox), findsNothing);
     expect(find.text(ProductTypesKeys.addSizeGroupFromSystem.en), findsNothing);
     expect(find.text(ProductTypesKeys.manageSizeSystems.en), findsNothing);
     expect(find.byTooltip(ProductTypesKeys.moveAttributeUp.en), findsNothing);
     expect(find.byTooltip(ProductTypesKeys.moveOptionSetUp.en), findsNothing);
-    expect(find.byTooltip(ProductTypesKeys.moveCareInstructionUp.en), findsNothing);
+    expect(
+      find.byTooltip(ProductTypesKeys.moveCareInstructionUp.en),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 }

@@ -191,12 +191,7 @@ void main() {
 
     test('add works on whole numbers', () {
       final c = build()..setCell('qty', r1s, '5');
-      c.apply(
-        'qty',
-        const MatrixScope.all(),
-        MatrixOperation.add,
-        input: '3',
-      );
+      c.apply('qty', const MatrixScope.all(), MatrixOperation.add, input: '3');
       expect(c.valueOf('qty', r1s).text, '8');
     });
 
@@ -225,11 +220,7 @@ void main() {
   group('generate', () {
     test('uses stable ordinals and marks cells as auto', () {
       final c = build();
-      c.apply(
-        'generated',
-        const MatrixScope.all(),
-        MatrixOperation.generate,
-      );
+      c.apply('generated', const MatrixScope.all(), MatrixOperation.generate);
       expect(c.valueOf('generated', r1s).text, '2000');
       expect(c.valueOf('generated', r2s).text, '2003');
       expect(c.valueOf('generated', r1s).source, MatrixSource.auto);

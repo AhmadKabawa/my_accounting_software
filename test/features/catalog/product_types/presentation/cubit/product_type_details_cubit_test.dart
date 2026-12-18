@@ -154,61 +154,107 @@ void main() {
     expect(emitted.whereType<ProductTypeDetailsLoading>(), isEmpty);
   });
 
-  test('adds multiple attributes in one batch and skips existing ids', () async {
-    links.attributeLinks = [
-      const ProductTypeAttributeLink(
-        attributeId: 1, name: 'Existing', code: 'EX', dataType: 'text',
-        isRequired: false, sortOrder: 5,
-      ),
-    ];
-    await cubit.load(9);
+  test(
+    'adds multiple attributes in one batch and skips existing ids',
+    () async {
+      links.attributeLinks = [
+        const ProductTypeAttributeLink(
+          attributeId: 1,
+          name: 'Existing',
+          code: 'EX',
+          dataType: 'text',
+          isRequired: false,
+          sortOrder: 5,
+        ),
+      ];
+      await cubit.load(9);
 
-    await cubit.addAttributes([1, 2, 2, 3]);
+      await cubit.addAttributes([1, 2, 2, 3]);
 
-    expect(links.calls.where((call) => call == 'create-attributes-bulk'), hasLength(1));
-    expect(links.batchBodies.map((body) => body['attribute_id']), [2, 3]);
-    expect(links.batchBodies.map((body) => body['sort_order']), [6, 7]);
-    final state = cubit.state as ProductTypeDetailsLoaded;
-    expect(state.attributes.map((item) => item.attributeId), [1, 2, 3]);
-    expect(state.optionSets, isEmpty);
-    expect(state.careInstructions, isEmpty);
-    expect(links.calls.where((call) => call == 'get-option-sets'), hasLength(1));
-    expect(links.calls.where((call) => call == 'get-care-instructions'), hasLength(1));
-  });
+      expect(
+        links.calls.where((call) => call == 'create-attributes-bulk'),
+        hasLength(1),
+      );
+      expect(links.batchBodies.map((body) => body['attribute_id']), [2, 3]);
+      expect(links.batchBodies.map((body) => body['sort_order']), [6, 7]);
+      final state = cubit.state as ProductTypeDetailsLoaded;
+      expect(state.attributes.map((item) => item.attributeId), [1, 2, 3]);
+      expect(state.optionSets, isEmpty);
+      expect(state.careInstructions, isEmpty);
+      expect(
+        links.calls.where((call) => call == 'get-option-sets'),
+        hasLength(1),
+      );
+      expect(
+        links.calls.where((call) => call == 'get-care-instructions'),
+        hasLength(1),
+      );
+    },
+  );
 
-  test('batch attribute failure leaves the relationship list unchanged', () async {
-    links.batchFailure = const ProductTypeDefaultSizeGroupConflictFailure();
-    await cubit.load(9);
+  test(
+    'batch attribute failure leaves the relationship list unchanged',
+    () async {
+      links.batchFailure = const ProductTypeDefaultSizeGroupConflictFailure();
+      await cubit.load(9);
 
-    await cubit.addAttributes([5, 6]);
+      await cubit.addAttributes([5, 6]);
 
-    final state = cubit.state as ProductTypeDetailsLoaded;
-    expect(state.attributes, isEmpty);
-    expect(state.updateFailure, isA<ProductTypeDefaultSizeGroupConflictFailure>());
-  });
+      final state = cubit.state as ProductTypeDetailsLoaded;
+      expect(state.attributes, isEmpty);
+      expect(
+        state.updateFailure,
+        isA<ProductTypeDefaultSizeGroupConflictFailure>(),
+      );
+    },
+  );
 
-  test('adds option sets and care instructions using one request each', () async {
-    await cubit.load(9);
+  test(
+    'adds option sets and care instructions using one request each',
+    () async {
+      await cubit.load(9);
 
-    await cubit.addOptionSets([11, 12]);
-    await cubit.addCareInstructions([21, 22]);
+      await cubit.addOptionSets([11, 12]);
+      await cubit.addCareInstructions([21, 22]);
 
-    expect(links.calls, contains('create-option-sets-bulk'));
-    expect(links.calls, contains('create-care-instructions-bulk'));
-    expect((cubit.state as ProductTypeDetailsLoaded).careInstructions, hasLength(2));
-    expect(links.batchBodies.where((body) => body.containsKey('option_set_id')).map((body) => body['sort_order']), [1, 2]);
-    expect(links.batchBodies.where((body) => body.containsKey('care_instruction_id')).map((body) => body['sort_order']), [1, 2]);
-  });
+      expect(links.calls, contains('create-option-sets-bulk'));
+      expect(links.calls, contains('create-care-instructions-bulk'));
+      expect(
+        (cubit.state as ProductTypeDetailsLoaded).careInstructions,
+        hasLength(2),
+      );
+      expect(
+        links.batchBodies
+            .where((body) => body.containsKey('option_set_id'))
+            .map((body) => body['sort_order']),
+        [1, 2],
+      );
+      expect(
+        links.batchBodies
+            .where((body) => body.containsKey('care_instruction_id'))
+            .map((body) => body['sort_order']),
+        [1, 2],
+      );
+    },
+  );
 
   test('moveAttribute swaps adjacent sort orders', () async {
     links.attributeLinks = [
       const ProductTypeAttributeLink(
-        attributeId: 1, name: 'A', code: 'A', dataType: 'text',
-        isRequired: false, sortOrder: 1,
+        attributeId: 1,
+        name: 'A',
+        code: 'A',
+        dataType: 'text',
+        isRequired: false,
+        sortOrder: 1,
       ),
       const ProductTypeAttributeLink(
-        attributeId: 2, name: 'B', code: 'B', dataType: 'text',
-        isRequired: false, sortOrder: 2,
+        attributeId: 2,
+        name: 'B',
+        code: 'B',
+        dataType: 'text',
+        isRequired: false,
+        sortOrder: 2,
       ),
     ];
     await cubit.load(9);
@@ -222,73 +268,107 @@ void main() {
     expect(orders, {1: 2, 2: 1});
   });
 
-  test('moveAttribute blocks a second concurrent move and sends two patches', () async {
-    links.attributeLinks = [
-      const ProductTypeAttributeLink(
-        attributeId: 1, name: 'A', code: 'A', dataType: 'text',
-        isRequired: false, sortOrder: 1,
-      ),
-      const ProductTypeAttributeLink(
-        attributeId: 2, name: 'B', code: 'B', dataType: 'text',
-        isRequired: false, sortOrder: 2,
-      ),
-    ];
-    links.attributePatchGate = Completer<void>();
-    await cubit.load(9);
+  test(
+    'moveAttribute blocks a second concurrent move and sends two patches',
+    () async {
+      links.attributeLinks = [
+        const ProductTypeAttributeLink(
+          attributeId: 1,
+          name: 'A',
+          code: 'A',
+          dataType: 'text',
+          isRequired: false,
+          sortOrder: 1,
+        ),
+        const ProductTypeAttributeLink(
+          attributeId: 2,
+          name: 'B',
+          code: 'B',
+          dataType: 'text',
+          isRequired: false,
+          sortOrder: 2,
+        ),
+      ];
+      links.attributePatchGate = Completer<void>();
+      await cubit.load(9);
 
-    final firstMove = cubit.moveAttribute(links.attributeLinks.last, moveUp: true);
-    await Future<void>.delayed(Duration.zero);
-    await cubit.moveAttribute(links.attributeLinks.first, moveUp: false);
-    expect(links.attributePatchCalls, 1);
+      final firstMove = cubit.moveAttribute(
+        links.attributeLinks.last,
+        moveUp: true,
+      );
+      await Future<void>.delayed(Duration.zero);
+      await cubit.moveAttribute(links.attributeLinks.first, moveUp: false);
+      expect(links.attributePatchCalls, 1);
 
-    links.attributePatchGate!.complete();
-    await firstMove;
-    expect(links.attributePatchCalls, 2);
-  });
+      links.attributePatchGate!.complete();
+      await firstMove;
+      expect(links.attributePatchCalls, 2);
+    },
+  );
 
-  test('moveAttribute reloads and restores order after a patch failure', () async {
-    links.attributeLinks = [
-      const ProductTypeAttributeLink(
-        attributeId: 1, name: 'A', code: 'A', dataType: 'text',
-        isRequired: false, sortOrder: 1,
-      ),
-      const ProductTypeAttributeLink(
-        attributeId: 2, name: 'B', code: 'B', dataType: 'text',
-        isRequired: false, sortOrder: 2,
-      ),
-    ];
-    links.failAttributePatchCall = 1;
-    await cubit.load(9);
+  test(
+    'moveAttribute reloads and restores order after a patch failure',
+    () async {
+      links.attributeLinks = [
+        const ProductTypeAttributeLink(
+          attributeId: 1,
+          name: 'A',
+          code: 'A',
+          dataType: 'text',
+          isRequired: false,
+          sortOrder: 1,
+        ),
+        const ProductTypeAttributeLink(
+          attributeId: 2,
+          name: 'B',
+          code: 'B',
+          dataType: 'text',
+          isRequired: false,
+          sortOrder: 2,
+        ),
+      ];
+      links.failAttributePatchCall = 1;
+      await cubit.load(9);
 
-    await cubit.moveAttribute(links.attributeLinks.last, moveUp: true);
+      await cubit.moveAttribute(links.attributeLinks.last, moveUp: true);
 
-    final state = cubit.state as ProductTypeDetailsLoaded;
-    expect(links.attributeLinks.map((item) => item.sortOrder), [1, 2]);
-    expect(state.updateFailure, isA<ValidationFailure>());
-    expect(links.calls.where((call) => call == 'get-attributes').length, greaterThan(1));
-  });
+      final state = cubit.state as ProductTypeDetailsLoaded;
+      expect(links.attributeLinks.map((item) => item.sortOrder), [1, 2]);
+      expect(state.updateFailure, isA<ValidationFailure>());
+      expect(
+        links.calls.where((call) => call == 'get-attributes').length,
+        greaterThan(1),
+      );
+    },
+  );
 
-  test('batch option-set failure leaves the relationship list unchanged', () async {
-    links.batchFailure = const ValidationFailure();
-    await cubit.load(9);
+  test(
+    'batch option-set failure leaves the relationship list unchanged',
+    () async {
+      links.batchFailure = const ValidationFailure();
+      await cubit.load(9);
 
-    await cubit.addOptionSets([11, 12]);
+      await cubit.addOptionSets([11, 12]);
 
-    final state = cubit.state as ProductTypeDetailsLoaded;
-    expect(state.optionSets, isEmpty);
-    expect(state.updateFailure, isA<ValidationFailure>());
-  });
+      final state = cubit.state as ProductTypeDetailsLoaded;
+      expect(state.optionSets, isEmpty);
+      expect(state.updateFailure, isA<ValidationFailure>());
+    },
+  );
 
-  test('batch care-instruction failure leaves the relationship list unchanged', () async {
-    links.batchFailure = const ValidationFailure();
-    await cubit.load(9);
+  test(
+    'batch care-instruction failure leaves the relationship list unchanged',
+    () async {
+      links.batchFailure = const ValidationFailure();
+      await cubit.load(9);
 
-    await cubit.addCareInstructions([21, 22]);
+      await cubit.addCareInstructions([21, 22]);
 
-    final state = cubit.state as ProductTypeDetailsLoaded;
-    expect(state.careInstructions, isEmpty);
-    expect(state.updateFailure, isA<ValidationFailure>());
-  });
+      final state = cubit.state as ProductTypeDetailsLoaded;
+      expect(state.careInstructions, isEmpty);
+      expect(state.updateFailure, isA<ValidationFailure>());
+    },
+  );
 
   test('bulk care-instruction removal sends one repository mutation', () async {
     links.careInstructionLinks.addAll([
@@ -307,23 +387,37 @@ void main() {
 
     await cubit.removeCareInstructions({21, 22});
 
-    expect(links.calls.where((call) => call == 'delete-care-instructions-bulk'), hasLength(1));
+    expect(
+      links.calls.where((call) => call == 'delete-care-instructions-bulk'),
+      hasLength(1),
+    );
     expect((cubit.state as ProductTypeDetailsLoaded).careInstructions, isEmpty);
   });
 
   test('moveOptionSet blocks concurrent moves and sends two patches', () async {
     links.optionSetLinks = [
       const ProductTypeOptionSetLink(
-        optionSetId: 1, name: 'A', code: 'A', isRequired: false, sortOrder: 1,
+        optionSetId: 1,
+        name: 'A',
+        code: 'A',
+        isRequired: false,
+        sortOrder: 1,
       ),
       const ProductTypeOptionSetLink(
-        optionSetId: 2, name: 'B', code: 'B', isRequired: false, sortOrder: 2,
+        optionSetId: 2,
+        name: 'B',
+        code: 'B',
+        isRequired: false,
+        sortOrder: 2,
       ),
     ];
     links.optionSetPatchGate = Completer<void>();
     await cubit.load(9);
 
-    final firstMove = cubit.moveOptionSet(links.optionSetLinks.last, moveUp: true);
+    final firstMove = cubit.moveOptionSet(
+      links.optionSetLinks.last,
+      moveUp: true,
+    );
     await Future<void>.delayed(Duration.zero);
     await cubit.moveOptionSet(links.optionSetLinks.first, moveUp: false);
     expect(links.optionSetPatchCalls, 1);
@@ -333,33 +427,55 @@ void main() {
     expect(links.optionSetPatchCalls, 2);
   });
 
-  test('moveOptionSet reloads and restores order after a patch failure', () async {
-    links.optionSetLinks = [
-      const ProductTypeOptionSetLink(
-        optionSetId: 1, name: 'A', code: 'A', isRequired: false, sortOrder: 1,
-      ),
-      const ProductTypeOptionSetLink(
-        optionSetId: 2, name: 'B', code: 'B', isRequired: false, sortOrder: 2,
-      ),
-    ];
-    links.failOptionSetPatchCall = 1;
-    await cubit.load(9);
+  test(
+    'moveOptionSet reloads and restores order after a patch failure',
+    () async {
+      links.optionSetLinks = [
+        const ProductTypeOptionSetLink(
+          optionSetId: 1,
+          name: 'A',
+          code: 'A',
+          isRequired: false,
+          sortOrder: 1,
+        ),
+        const ProductTypeOptionSetLink(
+          optionSetId: 2,
+          name: 'B',
+          code: 'B',
+          isRequired: false,
+          sortOrder: 2,
+        ),
+      ];
+      links.failOptionSetPatchCall = 1;
+      await cubit.load(9);
 
-    await cubit.moveOptionSet(links.optionSetLinks.last, moveUp: true);
+      await cubit.moveOptionSet(links.optionSetLinks.last, moveUp: true);
 
-    final state = cubit.state as ProductTypeDetailsLoaded;
-    expect(links.optionSetLinks.map((item) => item.sortOrder), [1, 2]);
-    expect(state.updateFailure, isA<ValidationFailure>());
-    expect(links.calls.where((call) => call == 'get-option-sets').length, greaterThan(1));
-  });
+      final state = cubit.state as ProductTypeDetailsLoaded;
+      expect(links.optionSetLinks.map((item) => item.sortOrder), [1, 2]);
+      expect(state.updateFailure, isA<ValidationFailure>());
+      expect(
+        links.calls.where((call) => call == 'get-option-sets').length,
+        greaterThan(1),
+      );
+    },
+  );
 
   test('moveOptionSet swaps adjacent sort orders', () async {
     links.optionSetLinks = [
       const ProductTypeOptionSetLink(
-        optionSetId: 1, name: 'A', code: 'A', isRequired: false, sortOrder: 1,
+        optionSetId: 1,
+        name: 'A',
+        code: 'A',
+        isRequired: false,
+        sortOrder: 1,
       ),
       const ProductTypeOptionSetLink(
-        optionSetId: 2, name: 'B', code: 'B', isRequired: false, sortOrder: 2,
+        optionSetId: 2,
+        name: 'B',
+        code: 'B',
+        isRequired: false,
+        sortOrder: 2,
       ),
     ];
     await cubit.load(9);
@@ -766,14 +882,16 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     if (failure != null) return Left(failure);
     for (final body in bodies) {
       final id = body['attribute_id'] as int;
-      attributeLinks.add(ProductTypeAttributeLink(
-        attributeId: id,
-        name: 'Attribute $id',
-        code: 'ATTR$id',
-        dataType: 'text',
-        isRequired: body['is_required'] as bool,
-        sortOrder: body['sort_order'] as int,
-      ));
+      attributeLinks.add(
+        ProductTypeAttributeLink(
+          attributeId: id,
+          name: 'Attribute $id',
+          code: 'ATTR$id',
+          dataType: 'text',
+          isRequired: body['is_required'] as bool,
+          sortOrder: body['sort_order'] as int,
+        ),
+      );
     }
     return const Right(unit);
   }
@@ -789,7 +907,9 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     if (attributePatchCalls == failAttributePatchCall) {
       return const Left(ValidationFailure());
     }
-    final index = attributeLinks.indexWhere((item) => item.attributeId == attributeId);
+    final index = attributeLinks.indexWhere(
+      (item) => item.attributeId == attributeId,
+    );
     if (index >= 0) {
       final item = attributeLinks[index];
       attributeLinks[index] = ProductTypeAttributeLink(
@@ -828,11 +948,13 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     final failure = batchFailure;
     if (failure != null) return Left(failure);
     for (final body in bodies) {
-      careInstructionLinks.add(ProductTypeCareInstructionLink(
-        careInstruction: _careInstruction(body['care_instruction_id'] as int),
-        isRequired: body['is_required'] as bool,
-        sortOrder: body['sort_order'] as int,
-      ));
+      careInstructionLinks.add(
+        ProductTypeCareInstructionLink(
+          careInstruction: _careInstruction(body['care_instruction_id'] as int),
+          isRequired: body['is_required'] as bool,
+          sortOrder: body['sort_order'] as int,
+        ),
+      );
     }
     return const Right(unit);
   }
@@ -922,13 +1044,15 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     if (failure != null) return Left(failure);
     for (final body in bodies) {
       final id = body['option_set_id'] as int;
-      optionSetLinks.add(ProductTypeOptionSetLink(
-        optionSetId: id,
-        name: 'Option set $id',
-        code: 'OPT$id',
-        isRequired: body['is_required'] as bool,
-        sortOrder: body['sort_order'] as int,
-      ));
+      optionSetLinks.add(
+        ProductTypeOptionSetLink(
+          optionSetId: id,
+          name: 'Option set $id',
+          code: 'OPT$id',
+          isRequired: body['is_required'] as bool,
+          sortOrder: body['sort_order'] as int,
+        ),
+      );
     }
     return const Right(unit);
   }
@@ -944,7 +1068,9 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     if (optionSetPatchCalls == failOptionSetPatchCall) {
       return const Left(ValidationFailure());
     }
-    final index = optionSetLinks.indexWhere((item) => item.optionSetId == optionSetId);
+    final index = optionSetLinks.indexWhere(
+      (item) => item.optionSetId == optionSetId,
+    );
     if (index >= 0) {
       final item = optionSetLinks[index];
       optionSetLinks[index] = ProductTypeOptionSetLink(

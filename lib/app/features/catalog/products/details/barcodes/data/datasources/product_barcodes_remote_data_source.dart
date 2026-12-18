@@ -7,5 +7,7 @@ abstract interface class ProductBarcodesRemoteDataSource {
 
   Future<ApiResult<BarcodeOwner?>> findOwner(String barcode);
 
-  Future<ApiResult<Map<String, BarcodeOwner>>> findOwners(List<String> barcodes);
+  Future<ApiResult<Map<String, BarcodeOwner>>> findOwners(
+    List<String> barcodes,
+  );
 }

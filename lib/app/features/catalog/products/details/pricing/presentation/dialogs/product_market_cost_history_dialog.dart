@@ -46,34 +46,55 @@ abstract final class ProductMarketCostHistoryDialog {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          AppDateText(value: DateTime.tryParse(item.createdAt ?? '')),
+                          AppDateText(
+                            value: DateTime.tryParse(item.createdAt ?? ''),
+                          ),
                           gap,
                           Row(
                             children: [
-                              Expanded(child: AppText(ProductPricingKeys.marketCostAmount)),
-                              AppText.raw(ProductPricingFormatters.formatLookupMoney(
-                                context,
-                                item.inputAmount,
-                                state.currenciesById[item.inputCurrencyId],
-                              )),
+                              Expanded(
+                                child: AppText(
+                                  ProductPricingKeys.marketCostAmount,
+                                ),
+                              ),
+                              AppText.raw(
+                                ProductPricingFormatters.formatLookupMoney(
+                                  context,
+                                  item.inputAmount,
+                                  state.currenciesById[item.inputCurrencyId],
+                                ),
+                              ),
                             ],
                           ),
                           gap,
                           Row(
                             children: [
-                              Expanded(child: AppText(ProductPricingKeys.marketCostBase)),
-                              AppText.raw(ProductPricingFormatters.formatLookupMoney(
-                                context,
-                                item.baseCost,
-                                state.baseCurrency,
-                              )),
+                              Expanded(
+                                child: AppText(
+                                  ProductPricingKeys.marketCostBase,
+                                ),
+                              ),
+                              AppText.raw(
+                                ProductPricingFormatters.formatLookupMoney(
+                                  context,
+                                  item.baseCost,
+                                  state.baseCurrency,
+                                ),
+                              ),
                             ],
                           ),
                           gap,
                           Row(
                             children: [
-                              Expanded(child: AppText(ProductPricingKeys.marketCostFx)),
-                              AppText.raw(item.exchangeRate ?? ProductPricingKeys.notAvailable.tr(context: context)),
+                              Expanded(
+                                child: AppText(ProductPricingKeys.marketCostFx),
+                              ),
+                              AppText.raw(
+                                item.exchangeRate ??
+                                    ProductPricingKeys.notAvailable.tr(
+                                      context: context,
+                                    ),
+                              ),
                             ],
                           ),
                           if (item.reason?.trim().isNotEmpty == true) ...[

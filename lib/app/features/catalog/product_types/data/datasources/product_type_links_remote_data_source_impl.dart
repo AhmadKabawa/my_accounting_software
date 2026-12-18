@@ -183,10 +183,15 @@ class ProductTypeLinksRemoteDataSourceImpl
       );
 
   @override
-  Future<ApiResult<Unit>> createAttributeLinks(List<Map<String, dynamic>> bodies) =>
-      bodies.isEmpty
-          ? Future.value(ApiSuccess<Unit>(unit))
-          : _write(ProductTypeLinksEndpoints.attributeLinks, body: bodies, method: _WriteMethod.post);
+  Future<ApiResult<Unit>> createAttributeLinks(
+    List<Map<String, dynamic>> bodies,
+  ) => bodies.isEmpty
+      ? Future.value(ApiSuccess<Unit>(unit))
+      : _write(
+          ProductTypeLinksEndpoints.attributeLinks,
+          body: bodies,
+          method: _WriteMethod.post,
+        );
 
   @override
   Future<ApiResult<Unit>> patchAttributeLink(
@@ -242,10 +247,15 @@ class ProductTypeLinksRemoteDataSourceImpl
   );
 
   @override
-  Future<ApiResult<Unit>> createCareInstructionLinks(List<Map<String, dynamic>> bodies) =>
-      bodies.isEmpty
-          ? Future.value(ApiSuccess<Unit>(unit))
-          : _write(ProductTypeLinksEndpoints.careInstructionLinks, body: bodies, method: _WriteMethod.post);
+  Future<ApiResult<Unit>> createCareInstructionLinks(
+    List<Map<String, dynamic>> bodies,
+  ) => bodies.isEmpty
+      ? Future.value(ApiSuccess<Unit>(unit))
+      : _write(
+          ProductTypeLinksEndpoints.careInstructionLinks,
+          body: bodies,
+          method: _WriteMethod.post,
+        );
 
   @override
   Future<ApiResult<Unit>> patchCareInstructionLink(
@@ -331,10 +341,15 @@ class ProductTypeLinksRemoteDataSourceImpl
       );
 
   @override
-  Future<ApiResult<Unit>> createOptionSetLinks(List<Map<String, dynamic>> bodies) =>
-      bodies.isEmpty
-          ? Future.value(ApiSuccess<Unit>(unit))
-          : _write(ProductTypeLinksEndpoints.optionSetLinks, body: bodies, method: _WriteMethod.post);
+  Future<ApiResult<Unit>> createOptionSetLinks(
+    List<Map<String, dynamic>> bodies,
+  ) => bodies.isEmpty
+      ? Future.value(ApiSuccess<Unit>(unit))
+      : _write(
+          ProductTypeLinksEndpoints.optionSetLinks,
+          body: bodies,
+          method: _WriteMethod.post,
+        );
 
   @override
   Future<ApiResult<Unit>> patchOptionSetLink(

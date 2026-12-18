@@ -56,7 +56,11 @@ class ProductPricingRuleOutcomeBanner extends StatelessWidget {
     return AppText.raw(
       ProductPricingKeys.ruleWasOverridden.tr(
         context: context,
-        namedArgs: {'rule': outcome.winningRuleName ?? ProductPricingKeys.notAvailable.tr(context: context)},
+        namedArgs: {
+          'rule':
+              outcome.winningRuleName ??
+              ProductPricingKeys.notAvailable.tr(context: context),
+        },
       ),
     );
   }

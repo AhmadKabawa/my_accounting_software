@@ -20,10 +20,7 @@ void main() {
         ProductPreviewImageType.parse(null),
         ProductPreviewImageType.other,
       );
-      expect(
-        ProductPreviewImageType.parse('x'),
-        ProductPreviewImageType.other,
-      );
+      expect(ProductPreviewImageType.parse('x'), ProductPreviewImageType.other);
     });
   });
 
@@ -61,8 +58,11 @@ void main() {
   group('ProductPreviewColor', () {
     test('is composite only with more than one swatch', () {
       expect(
-        const ProductPreviewColor(key: 'id:1', name: 'a', swatchHexes: ['#fff'])
-            .isComposite,
+        const ProductPreviewColor(
+          key: 'id:1',
+          name: 'a',
+          swatchHexes: ['#fff'],
+        ).isComposite,
         isFalse,
       );
       expect(

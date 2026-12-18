@@ -31,11 +31,15 @@ abstract final class ProductSkuGenerator {
       color.isNotEmpty
           ? color
           : colorIdentity != null
-              ? 'C$colorIdentity'
-              : colorOrdinal != null
-                  ? 'C$colorOrdinal'
-                  : 'NC',
-      size.isNotEmpty ? size : sizeId == null ? 'NS' : 'S$sizeId',
+          ? 'C$colorIdentity'
+          : colorOrdinal != null
+          ? 'C$colorOrdinal'
+          : 'NC',
+      size.isNotEmpty
+          ? size
+          : sizeId == null
+          ? 'NS'
+          : 'S$sizeId',
     ].join('-');
   }
 
@@ -54,10 +58,10 @@ abstract final class ProductSkuGenerator {
   }
 
   static String _token(String value, {bool allowStar = false}) {
-    return value
-        .trim()
-        .toUpperCase()
-        .replaceAll(RegExp(allowStar ? r'[^A-Z0-9*]' : r'[^A-Z0-9]'), '');
+    return value.trim().toUpperCase().replaceAll(
+      RegExp(allowStar ? r'[^A-Z0-9*]' : r'[^A-Z0-9]'),
+      '',
+    );
   }
 }
 
@@ -85,11 +89,7 @@ class ProductSkuDraft {
   String get manualSku => _manualOverride ? _manualSku : generatedSku;
   bool get hasManualOverride => _manualOverride;
 
-  void updateParts({
-    String? modelCode,
-    String? colorCode,
-    String? sizeCode,
-  }) {
+  void updateParts({String? modelCode, String? colorCode, String? sizeCode}) {
     _modelCode = modelCode ?? _modelCode;
     _colorCode = colorCode ?? _colorCode;
     _sizeCode = sizeCode ?? _sizeCode;

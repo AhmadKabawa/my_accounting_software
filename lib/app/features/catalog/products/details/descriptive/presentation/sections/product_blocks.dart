@@ -20,10 +20,7 @@ import 'package:accounting_software/app/features/catalog/products/details/descri
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 class DescriptiveClassificationBlock extends StatelessWidget {
-  const DescriptiveClassificationBlock({
-    super.key,
-    required this.scope,
-  });
+  const DescriptiveClassificationBlock({super.key, required this.scope});
 
   final ProductDetailsScope scope;
 
@@ -42,10 +39,7 @@ class DescriptiveClassificationBlock extends StatelessWidget {
 }
 
 class MaterialsCompositionBlock extends StatelessWidget {
-  const MaterialsCompositionBlock({
-    super.key,
-    required this.scope,
-  });
+  const MaterialsCompositionBlock({super.key, required this.scope});
 
   final ProductDetailsScope scope;
 

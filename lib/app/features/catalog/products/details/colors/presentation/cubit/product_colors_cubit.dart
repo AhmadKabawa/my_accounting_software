@@ -154,6 +154,7 @@ class ProductColorsCubit extends Cubit<ProductColorsState>
     // derived from its component reference colors. Do not mutate shared refs.
     return null;
   }
+
   void update(ProductColor color) => _emitColors([
     for (final current in state.colors)
       if (_identity(current) == _identity(color)) color else current,

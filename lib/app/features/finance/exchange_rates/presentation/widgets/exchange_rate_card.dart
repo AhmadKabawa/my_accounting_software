@@ -37,7 +37,9 @@ class ExchangeRateCard extends StatelessWidget {
               label: rate.isApproved
                   ? ExchangeRatesKeys.approved
                   : ExchangeRatesKeys.pending,
-              tone: rate.isApproved ? AppBadgeTone.success : AppBadgeTone.warning,
+              tone: rate.isApproved
+                  ? AppBadgeTone.success
+                  : AppBadgeTone.warning,
             ),
           ],
         ),

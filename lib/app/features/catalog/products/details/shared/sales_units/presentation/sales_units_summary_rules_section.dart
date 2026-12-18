@@ -17,26 +17,23 @@ class SalesUnitsSummaryRulesSection extends StatelessWidget {
     final child = rules == null
         ? AppText(SalesUnitsKeys.summaryUnavailable)
         : !rules.available
-            ? AppText(SalesUnitsKeys.summaryRuleUnavailable)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText.raw(rules.priceListName, type: AppTextType.bodySmall),
-                  AppText.raw(
-                    rules.rule?.ruleName ??
-                        SalesUnitsKeys.summaryNoWinningRule.tr(context: context),
-                    type: AppTextType.bodyMedium,
-                  ),
-                  if (rules.rule != null)
-                    AppText.raw(
-                      '${_methodLabel(context, rules.rule!.method)} · ${rules.rule!.percentage}% · ${SalesUnitsKeys.summaryAppliedTo.tr(
-                        namedArgs: {'count': rules.appliedVariantCount.toString()},
-                        context: context,
-                      )}',
-                      type: AppTextType.bodySmall,
-                    ),
-                ],
-              );
+        ? AppText(SalesUnitsKeys.summaryRuleUnavailable)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText.raw(rules.priceListName, type: AppTextType.bodySmall),
+              AppText.raw(
+                rules.rule?.ruleName ??
+                    SalesUnitsKeys.summaryNoWinningRule.tr(context: context),
+                type: AppTextType.bodyMedium,
+              ),
+              if (rules.rule != null)
+                AppText.raw(
+                  '${_methodLabel(context, rules.rule!.method)} · ${rules.rule!.percentage}% · ${SalesUnitsKeys.summaryAppliedTo.tr(namedArgs: {'count': rules.appliedVariantCount.toString()}, context: context)}',
+                  type: AppTextType.bodySmall,
+                ),
+            ],
+          );
     return _section(context, SalesUnitsKeys.summaryRulesTitle, child);
   }
 

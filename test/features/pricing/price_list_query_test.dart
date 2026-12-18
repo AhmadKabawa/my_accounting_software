@@ -12,7 +12,10 @@ void main() {
 
   test('server filters reset the page and clear preserves sort', () {
     const initial = PriceListQuery(page: 4, sort: 'code', ascending: false);
-    final filtered = initial.copyWith(type: PriceListTypeFilter.wholesale, page: 1);
+    final filtered = initial.copyWith(
+      type: PriceListTypeFilter.wholesale,
+      page: 1,
+    );
     expect(filtered.page, 1);
     expect(filtered.type, PriceListTypeFilter.wholesale);
     expect(filtered.sort, 'code');

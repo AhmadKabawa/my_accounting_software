@@ -3,5 +3,6 @@ import 'package:accounting_software/app/core/presentation/state_management/paged
 class PriceListMutatedEffect {
   const PriceListMutatedEffect(this.kind);
   final PagedMutationKind kind;
-  factory PriceListMutatedEffect.fromPaged(PagedMutationKind kind) => PriceListMutatedEffect(kind);
+  factory PriceListMutatedEffect.fromPaged(PagedMutationKind kind) =>
+      PriceListMutatedEffect(kind);
 }

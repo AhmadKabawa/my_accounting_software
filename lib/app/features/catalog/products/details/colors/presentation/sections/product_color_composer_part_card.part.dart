@@ -121,9 +121,11 @@ class ProductColorPartCard extends StatelessWidget {
                 ),
               if (multi)
                 Tooltip(
-                  message: (lockRemoval
-                      ? ProductColorsKeys.usedByVariant
-                      : ProductColorsKeys.removePart).tr(context: context),
+                  message:
+                      (lockRemoval
+                              ? ProductColorsKeys.usedByVariant
+                              : ProductColorsKeys.removePart)
+                          .tr(context: context),
                   child: Semantics(
                     label: ProductColorsKeys.removePart.tr(context: context),
                     button: true,

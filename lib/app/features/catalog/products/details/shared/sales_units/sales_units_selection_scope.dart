@@ -34,10 +34,10 @@ class SalesUnitsSelectionScope {
   });
 
   const SalesUnitsSelectionScope.empty()
-      : kind = SalesUnitsSelectionKind.mixed,
-        homogeneousFields = const {},
-        selectedCount = 0,
-        totalCount = 0;
+    : kind = SalesUnitsSelectionKind.mixed,
+      homogeneousFields = const {},
+      selectedCount = 0,
+      totalCount = 0;
 
   final SalesUnitsSelectionKind kind;
   final Set<SalesUnitsHomogeneousField> homogeneousFields;
@@ -72,12 +72,12 @@ class SalesUnitsSelectionScope {
     final kind = isAll
         ? SalesUnitsSelectionKind.all
         : sameColor && sameSize
-            ? SalesUnitsSelectionKind.sameColorAndSize
-            : sameColor
-                ? SalesUnitsSelectionKind.sameColor
-                : sameSize
-                    ? SalesUnitsSelectionKind.sameSize
-                    : SalesUnitsSelectionKind.mixed;
+        ? SalesUnitsSelectionKind.sameColorAndSize
+        : sameColor
+        ? SalesUnitsSelectionKind.sameColor
+        : sameSize
+        ? SalesUnitsSelectionKind.sameSize
+        : SalesUnitsSelectionKind.mixed;
     return SalesUnitsSelectionScope(
       kind: kind,
       homogeneousFields: Set.unmodifiable(fields),

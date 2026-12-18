@@ -107,4 +107,3 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
     super.dispose();
   }
 }
-

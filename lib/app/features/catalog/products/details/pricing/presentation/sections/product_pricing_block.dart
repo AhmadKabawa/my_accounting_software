@@ -17,10 +17,14 @@ class ProductPricingBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final productId = scope.productId;
     if (productId == null) {
-      return const InlineBanner(messageKey: ProductPricingKeys.unsavedProduct, variant: InlineBannerVariant.info);
+      return const InlineBanner(
+        messageKey: ProductPricingKeys.unsavedProduct,
+        variant: InlineBannerVariant.info,
+      );
     }
     final access = sl<AccessCubit>();
-    final canAccess = access.can(const Permission('catalog.manage')) ||
+    final canAccess =
+        access.can(const Permission('catalog.manage')) ||
         access.can(const Permission('pricing.manage')) ||
         access.can(const Permission('costs.view'));
     if (!canAccess) {

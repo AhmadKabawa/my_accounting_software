@@ -20,7 +20,9 @@ void main() {
               useTranslations(locale);
               final section = ProductBarcodesSection(
                 productId: 91,
-                repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(FakeCatalogApiClient())),
+                repository: ProductBarcodesRepositoryImpl(
+                  ProductBarcodesRemoteDataSourceImpl(FakeCatalogApiClient()),
+                ),
               );
               section.variants = const [
                 ProductBarcodeVariant(id: 5, sku: 'MODEL-RED-SMALL'),
@@ -62,7 +64,10 @@ void main() {
               );
 
               expect(find.byType(BarcodeVariantCard), findsOneWidget);
-              expect(find.text('123456789012345678901234567890'), findsOneWidget);
+              expect(
+                find.text('123456789012345678901234567890'),
+                findsOneWidget,
+              );
               await tester.tap(find.byType(AppButton).first);
               await tester.pumpAndSettle();
               expect(find.byType(TextField), findsOneWidget);

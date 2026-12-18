@@ -2,7 +2,11 @@ import 'package:equatable/equatable.dart';
 
 /// A selling unit from `units` (read-only lookup for the variants editor).
 class VariantUnitRecord extends Equatable {
-  const VariantUnitRecord({required this.id, required this.name, this.symbol = ''});
+  const VariantUnitRecord({
+    required this.id,
+    required this.name,
+    this.symbol = '',
+  });
   final int id;
   final String name;
   final String symbol;

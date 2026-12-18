@@ -40,58 +40,54 @@ Future<void> _disposePreviewHarness(
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('mobile preview is collapsed and expands to show the product card', (tester) async {
-    tester.view.physicalSize = const Size(360, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'mobile preview is collapsed and expands to show the product card',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
 
-    final hub = ProductPreviewHub();
-    final snapshots = ProductPreviewSnapshotStore(hub);
-    final access = _MockAccessCubit();
-    final accessEvents = StreamController<AccessState>.broadcast();
-    when(() => access.stream).thenAnswer((_) => accessEvents.stream);
-    when(() => access.can(const Permission('pricing.view'))).thenReturn(false);
-    final cubit = ProductPreviewCubit(
-      params: ProductPreviewCubitParams(
-        snapshots: snapshots,
-        productStatus: ProductStatus.draft,
-        productName: 'Test product',
-      ),
-      accessCubit: access,
-    );
-
-    await tester.pumpWidget(
-      buildTestApp(
-        theme: AppTheme.light(),
-        locale: const Locale('en'),
-        home: BlocProvider<ProductPreviewCubit>.value(
-          value: cubit,
-          child: const Scaffold(body: ProductPreviewColumn(isDesktop: false)),
+      final hub = ProductPreviewHub();
+      final snapshots = ProductPreviewSnapshotStore(hub);
+      final access = _MockAccessCubit();
+      final accessEvents = StreamController<AccessState>.broadcast();
+      when(() => access.stream).thenAnswer((_) => accessEvents.stream);
+      when(
+        () => access.can(const Permission('pricing.view')),
+      ).thenReturn(false);
+      final cubit = ProductPreviewCubit(
+        params: ProductPreviewCubitParams(
+          snapshots: snapshots,
+          productStatus: ProductStatus.draft,
+          productName: 'Test product',
         ),
-      ),
-    );
-    await tester.pump();
+        accessCubit: access,
+      );
 
-    expect(find.text('Test product'), findsOneWidget);
-    expect(find.text('Price not set yet'), findsNothing);
+      await tester.pumpWidget(
+        buildTestApp(
+          theme: AppTheme.light(),
+          locale: const Locale('en'),
+          home: BlocProvider<ProductPreviewCubit>.value(
+            value: cubit,
+            child: const Scaffold(body: ProductPreviewColumn(isDesktop: false)),
+          ),
+        ),
+      );
+      await tester.pump();
 
-    await tester.tapAt(tester.getCenter(find.byType(InkWell).first));
-    await tester.pump();
+      expect(find.text('Test product'), findsOneWidget);
+      expect(find.text('Price not set yet'), findsNothing);
 
-    expect(find.text('Test product'), findsNWidgets(2));
-    expect(
-      find.text('Price is hidden for your permissions'),
-      findsOneWidget,
-    );
+      await tester.tapAt(tester.getCenter(find.byType(InkWell).first));
+      await tester.pump();
 
-    await _disposePreviewHarness(
-      tester,
-      cubit,
-      accessEvents,
-      snapshots,
-      hub,
-    );
-  });
+      expect(find.text('Test product'), findsNWidgets(2));
+      expect(find.text('Price is hidden for your permissions'), findsOneWidget);
+
+      await _disposePreviewHarness(tester, cubit, accessEvents, snapshots, hub);
+    },
+  );
 
   testWidgets('desktop preview keeps the product card visible', (tester) async {
     tester.view.physicalSize = const Size(1200, 900);
@@ -141,24 +137,22 @@ void main() {
     expect(find.text('Colors'), findsNothing);
     expect(find.text('Sizes'), findsNothing);
 
-    hub.publish(ColorsPreviewSlice(const [
-      {'key': 'id:1', 'id': 1, 'name': 'Navy'},
-    ]));
-    hub.publish(SizesPreviewSlice(const [
-      {'size_id': 2, 'name': 'M', 'sort_order': 0},
-    ]));
+    hub.publish(
+      ColorsPreviewSlice(const [
+        {'key': 'id:1', 'id': 1, 'name': 'Navy'},
+      ]),
+    );
+    hub.publish(
+      SizesPreviewSlice(const [
+        {'size_id': 2, 'name': 'M', 'sort_order': 0},
+      ]),
+    );
     await tester.pump();
     await tester.pump();
 
     expect(find.text('Colors'), findsOneWidget);
     expect(find.text('Sizes'), findsOneWidget);
 
-    await _disposePreviewHarness(
-      tester,
-      cubit,
-      accessEvents,
-      snapshots,
-      hub,
-    );
+    await _disposePreviewHarness(tester, cubit, accessEvents, snapshots, hub);
   });
 }

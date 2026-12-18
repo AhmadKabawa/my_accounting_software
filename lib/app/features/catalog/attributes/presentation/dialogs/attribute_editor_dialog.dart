@@ -135,8 +135,9 @@ class _AttributeEditorDialogState extends State<AttributeEditorDialog> {
               labels: attributeEditorLabels,
               isSaving: (status) => status == AttributeFormStatus.saving,
               outcome: (effect) => switch (effect) {
-                AttributeSavedEffect(:final id) =>
-                  CrudEditorSuccess(widget.returnId ? id : null),
+                AttributeSavedEffect(:final id) => CrudEditorSuccess(
+                  widget.returnId ? id : null,
+                ),
                 AttributeSaveFailedEffect(:final messageKey) =>
                   CrudEditorFailure(messageKey),
               },

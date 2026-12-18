@@ -64,10 +64,10 @@ class _BarcodeMatrixPanelState extends State<BarcodeMatrixPanel> {
   @override
   Widget build(BuildContext context) {
     final longPrimaryValues = widget.section.activeVariants
-        .map((variant) => (
-              variant: variant,
-              entry: widget.section.primaryOf(variant.id),
-            ))
+        .map(
+          (variant) =>
+              (variant: variant, entry: widget.section.primaryOf(variant.id)),
+        )
         .where(
           (item) =>
               item.entry != null &&

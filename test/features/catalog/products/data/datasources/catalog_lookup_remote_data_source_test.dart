@@ -68,25 +68,32 @@ void main() {
     });
   }
 
+  test(
+    'products use server paging and search model code while excluding archived rows',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..totalCount = 1
+        ..rows = [
+          {
+            'id': 41,
+            'name': 'Trail shoe',
+            'model_code': 'SH-41',
+            'status': 'published',
+          },
+        ];
+      final result = await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
+        CatalogLookupKind.products,
+        const LookupQuery(search: 'SH-41'),
+      );
 
-  test('products use server paging and search model code while excluding archived rows', () async {
-    final api = FakeCatalogApiClient()
-      ..totalCount = 1
-      ..rows = [
-        {'id': 41, 'name': 'Trail shoe', 'model_code': 'SH-41', 'status': 'published'},
-      ];
-    final result = await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
-      CatalogLookupKind.products,
-      const LookupQuery(search: 'SH-41'),
-    );
-
-    expect(result, isA<ApiSuccess<dynamic>>());
-    expect(api.lastRequest.method, 'GET_PAGE');
-    expect(api.lastRequest.path, '/rest/v1/products');
-    expect(api.lastRequest.query['select'], 'id,name,model_code,status');
-    expect(api.lastRequest.query['status'], 'neq.archived');
-    expect(api.lastRequest.query['or'], contains('model_code.ilike'));
-  });
+      expect(result, isA<ApiSuccess<dynamic>>());
+      expect(api.lastRequest.method, 'GET_PAGE');
+      expect(api.lastRequest.path, '/rest/v1/products');
+      expect(api.lastRequest.query['select'], 'id,name,model_code,status');
+      expect(api.lastRequest.query['status'], 'neq.archived');
+      expect(api.lastRequest.query['or'], contains('model_code.ilike'));
+    },
+  );
 
   test('lookup by ID requests only the persisted row', () async {
     final api = FakeCatalogApiClient()
@@ -144,14 +151,11 @@ void main() {
         _ => 'EX',
       };
       expect(item.code, expectedCode);
-      expect(
-        item.parentId,
-        switch (kind) {
-          CatalogLookupKind.categories => 7,
-          CatalogLookupKind.sizes => 7,
-          _ => isNull,
-        },
-      );
+      expect(item.parentId, switch (kind) {
+        CatalogLookupKind.categories => 7,
+        CatalogLookupKind.sizes => 7,
+        _ => isNull,
+      });
       expect(item.sortOrder, 14);
       expect(item.isActive, isTrue);
       expect(api.lastRequest.path, '/rest/v1/${kind.table}');
@@ -178,7 +182,13 @@ void main() {
   test('size lookups map size_group_id to the parent lookup field', () async {
     final api = FakeCatalogApiClient()
       ..rows = [
-        {'id': 12, 'name': 'Large', 'code': 'L', 'size_group_id': 7, 'sort_order': 2},
+        {
+          'id': 12,
+          'name': 'Large',
+          'code': 'L',
+          'size_group_id': 7,
+          'sort_order': 2,
+        },
       ];
     final result = await CatalogLookupRemoteDataSourceImpl(
       api,
@@ -186,7 +196,10 @@ void main() {
 
     final item = (result as ApiSuccess<List<CatalogLookup>>).data.single;
     expect(api.lastRequest.path, '/rest/v1/sizes');
-    expect(api.lastRequest.query['select'], 'id,name,code,size_group_id,sort_order,is_active');
+    expect(
+      api.lastRequest.query['select'],
+      'id,name,code,size_group_id,sort_order,is_active',
+    );
     expect(item.parentId, 7);
     expect(item.sortOrder, 2);
   });

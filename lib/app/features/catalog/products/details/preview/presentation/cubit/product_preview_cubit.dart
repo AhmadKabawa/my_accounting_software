@@ -44,7 +44,8 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
        _primaryImagePath = params.primaryImagePath,
        _primaryImageIsPrimary = params.primaryImageIsPrimary,
        super(const ProductPreviewState()) {
-    _identity = _snapshots.latest<IdentityPreviewSlice>() ??
+    _identity =
+        _snapshots.latest<IdentityPreviewSlice>() ??
         IdentityPreviewSlice({
           'name': params.productName,
           'model_code': params.modelCode,
@@ -123,7 +124,9 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
         primaryImageIsPrimary: _primaryImageIsPrimary,
         fallbackVariantCount: _fallbackVariantCount,
       );
-      emit(ProductPreviewState(status: ProductPreviewLoadStatus.ready, data: data));
+      emit(
+        ProductPreviewState(status: ProductPreviewLoadStatus.ready, data: data),
+      );
     } catch (_) {
       emit(const ProductPreviewState(status: ProductPreviewLoadStatus.error));
     }

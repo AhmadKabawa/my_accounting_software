@@ -72,7 +72,12 @@ class _MatrixApi extends FakeCatalogApiClient {
 }
 
 Future<(ProductBarcodesSection, BarcodeMatrixBinding)> _load() async {
-  final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(_MatrixApi())));
+  final section = ProductBarcodesSection(
+    productId: 91,
+    repository: ProductBarcodesRepositoryImpl(
+      ProductBarcodesRemoteDataSourceImpl(_MatrixApi()),
+    ),
+  );
   await section.load();
   final binding = BarcodeMatrixBinding(
     section: section,
@@ -86,12 +91,18 @@ Future<(ProductBarcodesSection, BarcodeMatrixBinding)> _load() async {
 MatrixCellKey _key(String color, String size) => MatrixCellKey(color, size);
 
 void main() {
-  test('inactive variants remain visible but are excluded from matrix cells', () async {
-    final (section, binding) = await _load();
-    expect(section.variants.map((variant) => variant.id), [5, 6, 7, 8]);
-    expect(section.activeVariants.map((variant) => variant.id), [5, 6, 7]);
-    expect(binding.controller.stateOf(_key('12', '22')), MatrixCellState.disabled);
-  });
+  test(
+    'inactive variants remain visible but are excluded from matrix cells',
+    () async {
+      final (section, binding) = await _load();
+      expect(section.variants.map((variant) => variant.id), [5, 6, 7, 8]);
+      expect(section.activeVariants.map((variant) => variant.id), [5, 6, 7]);
+      expect(
+        binding.controller.stateOf(_key('12', '22')),
+        MatrixCellState.disabled,
+      );
+    },
+  );
 
   test('matrix is offered only when variants differ by color or size', () {
     expect(BarcodeMatrixBinding.supports(const []), isFalse);
@@ -117,35 +128,40 @@ void main() {
     );
   });
 
-  test('cells without a variant are disabled, real variants are locked', () async {
-    final (_, binding) = await _load();
-    final controller = binding.controller;
+  test(
+    'cells without a variant are disabled, real variants are locked',
+    () async {
+      final (_, binding) = await _load();
+      final controller = binding.controller;
 
-    expect(controller.layers.single.readOnlyLocked, isFalse);
-    expect(controller.layers.single.manualSourceLabelKey, isNotNull);
-    expect(controller.layers.single.autoSourceLabelKey, isNotNull);
-    expect(controller.stateOf(_key('11', '21')), MatrixCellState.locked);
-    expect(controller.stateOf(_key('12', '22')), MatrixCellState.disabled);
-    expect(controller.valueOf(_layer, _key('11', '21')).text, _validA);
-    expect(controller.valueOf(_layer, _key('11', '22')).isFilled, isFalse);
-  });
+      expect(controller.layers.single.readOnlyLocked, isFalse);
+      expect(controller.layers.single.manualSourceLabelKey, isNotNull);
+      expect(controller.layers.single.autoSourceLabelKey, isNotNull);
+      expect(controller.stateOf(_key('11', '21')), MatrixCellState.locked);
+      expect(controller.stateOf(_key('12', '22')), MatrixCellState.disabled);
+      expect(controller.valueOf(_layer, _key('11', '21')).text, _validA);
+      expect(controller.valueOf(_layer, _key('11', '22')).isFilled, isFalse);
+    },
+  );
 
-  test('a typed barcode becomes the variant primary with its detected type',
-      () async {
-    final (section, binding) = await _load();
+  test(
+    'a typed barcode becomes the variant primary with its detected type',
+    () async {
+      final (section, binding) = await _load();
 
-    binding.controller.setCell(_layer, _key('11', '22'), _validB);
+      binding.controller.setCell(_layer, _key('11', '22'), _validB);
 
-    final primary = section.primaryOf(6)!;
-    expect(primary.barcode, _validB);
-    expect(primary.barcodeType, 'EAN13');
-    expect(primary.source, 'factory');
-    expect(section.hasInvalidDraft, isFalse);
-    expect(binding.sourceChanged, isFalse);
-    final rows = section.buildPayload()['barcodes'] as List;
-    expect(rows, hasLength(1));
-    expect((rows.single as Map)['variant_id'], 6);
-  });
+      final primary = section.primaryOf(6)!;
+      expect(primary.barcode, _validB);
+      expect(primary.barcodeType, 'EAN13');
+      expect(primary.source, 'factory');
+      expect(section.hasInvalidDraft, isFalse);
+      expect(binding.sourceChanged, isFalse);
+      final rows = section.buildPayload()['barcodes'] as List;
+      expect(rows, hasLength(1));
+      expect((rows.single as Map)['variant_id'], 6);
+    },
+  );
 
   test('a wrong check digit is not applied and blocks saving', () async {
     final (section, binding) = await _load();

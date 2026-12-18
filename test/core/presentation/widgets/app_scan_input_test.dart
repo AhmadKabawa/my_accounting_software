@@ -29,7 +29,10 @@ void main() {
     expect(events.single.raw, ' ١٢٣\u200E٤ ');
     expect(events.single.value, '1234');
     expect(events.single.source, ScanSourceKind.keyboardWedge);
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '',
+    );
     expect(service.cameraCalls, 0);
   });
 
@@ -39,10 +42,7 @@ void main() {
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
-          body: AppScanInput(
-            scanService: FakeScanService(),
-            onScan: (_) {},
-          ),
+          body: AppScanInput(scanService: FakeScanService(), onScan: (_) {}),
         ),
       ),
     );

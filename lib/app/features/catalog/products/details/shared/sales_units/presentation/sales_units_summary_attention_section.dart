@@ -41,37 +41,51 @@ class SalesUnitsSummaryAttentionSection extends StatelessWidget {
       }
     }
 
-    add(SalesUnitsKeys.summaryMissingBarcode, report.missingBarcodeCount, onOpenMissingBarcode);
-    add(SalesUnitsKeys.summaryMissingCost, canViewCosts ? report.missingCostCount : null, onOpenMissingCost);
+    add(
+      SalesUnitsKeys.summaryMissingBarcode,
+      report.missingBarcodeCount,
+      onOpenMissingBarcode,
+    );
+    add(
+      SalesUnitsKeys.summaryMissingCost,
+      canViewCosts ? report.missingCostCount : null,
+      onOpenMissingCost,
+    );
     add(SalesUnitsKeys.summaryInactive, report.inactiveCount, onOpenInactive);
 
     for (final row in report.priceListRows) {
       if (row.missingCount > 0) {
-        items.add(_attentionLine(
-          context,
-          SalesUnitsKeys.summaryNoPrice,
-          row.missingCount,
-          () => onOpenMissingPrice(row),
-          detail: row.priceList.name,
-        ));
+        items.add(
+          _attentionLine(
+            context,
+            SalesUnitsKeys.summaryNoPrice,
+            row.missingCount,
+            () => onOpenMissingPrice(row),
+            detail: row.priceList.name,
+          ),
+        );
       }
       if (row.noRateCount > 0) {
-        items.add(_attentionLine(
-          context,
-          SalesUnitsKeys.summaryNoRateForList,
-          row.noRateCount,
-          () => onOpenNoRate(row),
-          detail: row.priceList.name,
-        ));
+        items.add(
+          _attentionLine(
+            context,
+            SalesUnitsKeys.summaryNoRateForList,
+            row.noRateCount,
+            () => onOpenNoRate(row),
+            detail: row.priceList.name,
+          ),
+        );
       }
       if (canViewCosts && row.belowCostCount > 0) {
-        items.add(_attentionLine(
-          context,
-          SalesUnitsKeys.summaryBelowCost,
-          row.belowCostCount,
-          () => onOpenBelowCost(row),
-          detail: row.priceList.name,
-        ));
+        items.add(
+          _attentionLine(
+            context,
+            SalesUnitsKeys.summaryBelowCost,
+            row.belowCostCount,
+            () => onOpenBelowCost(row),
+            detail: row.priceList.name,
+          ),
+        );
       }
     }
 
@@ -79,17 +93,24 @@ class SalesUnitsSummaryAttentionSection extends StatelessWidget {
         .where((row) => row.priceList.id == report.rules?.priceListId)
         .firstOrNull;
     if (!report.priceAlertsAvailable) {
-      items.add(AppText(SalesUnitsKeys.summaryAlertsUnavailable, type: AppTextType.bodySmall));
+      items.add(
+        AppText(
+          SalesUnitsKeys.summaryAlertsUnavailable,
+          type: AppTextType.bodySmall,
+        ),
+      );
     } else if (report.priceAlertCount != null &&
         report.priceAlertCount! > 0 &&
         selectedList != null) {
-      items.add(_attentionLine(
-        context,
-        SalesUnitsKeys.summaryPriceAlerts,
-        report.priceAlertCount!,
-        () => onOpenPriceAlerts(selectedList),
-        detail: selectedList.priceList.name,
-      ));
+      items.add(
+        _attentionLine(
+          context,
+          SalesUnitsKeys.summaryPriceAlerts,
+          report.priceAlertCount!,
+          () => onOpenPriceAlerts(selectedList),
+          detail: selectedList.priceList.name,
+        ),
+      );
     }
 
     return _section(
@@ -106,7 +127,10 @@ class SalesUnitsSummaryAttentionSection extends StatelessWidget {
               children: [
                 ...items,
                 if (!report.attentionAvailable && report.priceAlertsAvailable)
-                  AppText(SalesUnitsKeys.summaryAttentionUnavailable, type: AppTextType.bodySmall),
+                  AppText(
+                    SalesUnitsKeys.summaryAttentionUnavailable,
+                    type: AppTextType.bodySmall,
+                  ),
               ],
             ),
     );
@@ -126,8 +150,12 @@ class SalesUnitsSummaryAttentionSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InlineBanner(messageKey: key, variant: InlineBannerVariant.warning),
-              if (detail != null) AppText.raw(detail, type: AppTextType.bodySmall),
+              InlineBanner(
+                messageKey: key,
+                variant: InlineBannerVariant.warning,
+              ),
+              if (detail != null)
+                AppText.raw(detail, type: AppTextType.bodySmall),
             ],
           ),
         ),

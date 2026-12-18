@@ -25,7 +25,8 @@ class SalesUnitsSummaryPriceListLine extends StatefulWidget {
       _SalesUnitsSummaryPriceListLineState();
 }
 
-class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceListLine> {
+class _SalesUnitsSummaryPriceListLineState
+    extends State<SalesUnitsSummaryPriceListLine> {
   bool _expanded = false;
 
   @override
@@ -48,90 +49,131 @@ class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceL
               type: AppTextType.bodySmall,
             )
           else if (row.manualCount > 0)
-            AppText(SalesUnitsKeys.summaryManualSource, type: AppTextType.bodySmall)
+            AppText(
+              SalesUnitsKeys.summaryManualSource,
+              type: AppTextType.bodySmall,
+            )
           else if (row.ruleCount > 0)
-            AppText(SalesUnitsKeys.summaryRuleSource, type: AppTextType.bodySmall),
+            AppText(
+              SalesUnitsKeys.summaryRuleSource,
+              type: AppTextType.bodySmall,
+            ),
         ],
       ),
     ];
 
     if (row.kind == PriceListUniformityKind.loadFailed) {
-      lines.add(AppText(SalesUnitsKeys.summaryLoadFailed, type: AppTextType.bodySmall));
+      lines.add(
+        AppText(SalesUnitsKeys.summaryLoadFailed, type: AppTextType.bodySmall),
+      );
     } else if (row.groups.isEmpty) {
-      lines.add(AppText(
-        row.missingCount > 0
-            ? SalesUnitsKeys.summaryMissing
-            : row.noRateCount > 0
-                ? SalesUnitsKeys.summaryNoRateForList
-                : widget.activeVariantCount == 0
-                    ? SalesUnitsKeys.summaryNoVariants
-                    : SalesUnitsKeys.summaryUnavailable,
-        type: AppTextType.bodySmall,
-      ));
+      lines.add(
+        AppText(
+          row.missingCount > 0
+              ? SalesUnitsKeys.summaryMissing
+              : row.noRateCount > 0
+              ? SalesUnitsKeys.summaryNoRateForList
+              : widget.activeVariantCount == 0
+              ? SalesUnitsKeys.summaryNoVariants
+              : SalesUnitsKeys.summaryUnavailable,
+          type: AppTextType.bodySmall,
+        ),
+      );
     } else if (row.groups.length == 1 &&
         row.missingCount == 0 &&
         row.noRateCount == 0) {
-      lines.add(AppText.raw(
-        '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${widget.formatMoney(row.groups.first.money, row.priceList)}',
-        type: AppTextType.bodyMedium,
-      ));
+      lines.add(
+        AppText.raw(
+          '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${widget.formatMoney(row.groups.first.money, row.priceList)}',
+          type: AppTextType.bodyMedium,
+        ),
+      );
     } else if (row.groups.length == 1) {
       lines.add(_groupLine(context, row.groups.first));
     } else if (row.kind == PriceListUniformityKind.unifiedExcept) {
-      lines.add(AppText.raw(
-        '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${widget.formatMoney(row.groups.first.money, row.priceList)} · ${SalesUnitsKeys.summaryExcept.tr(context: context)}',
-        type: AppTextType.bodyMedium,
-      ));
+      lines.add(
+        AppText.raw(
+          '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${widget.formatMoney(row.groups.first.money, row.priceList)} · ${SalesUnitsKeys.summaryExcept.tr(context: context)}',
+          type: AppTextType.bodyMedium,
+        ),
+      );
       final exceptions = row.groups.skip(1).toList(growable: false);
       final visible = _expanded ? exceptions : exceptions.take(3).toList();
       for (final group in visible) {
         lines.add(_groupLine(context, group));
       }
       if (exceptions.length > 3) {
-        lines.add(_showMore(context, _expanded ? 0 : exceptions.length - visible.length));
+        lines.add(
+          _showMore(
+            context,
+            _expanded ? 0 : exceptions.length - visible.length,
+          ),
+        );
       }
     } else {
       if (row.currencyCount > 1) {
-        lines.add(AppText(SalesUnitsKeys.summaryDifferentCurrencies, type: AppTextType.bodySmall));
+        lines.add(
+          AppText(
+            SalesUnitsKeys.summaryDifferentCurrencies,
+            type: AppTextType.bodySmall,
+          ),
+        );
       }
       if (row.minimum != null && row.maximum != null) {
-        lines.add(AppText.raw(
-          '${widget.formatMoney(row.minimum!, row.priceList)} – ${widget.formatMoney(row.maximum!, row.priceList)}',
-          type: AppTextType.bodyMedium,
-        ));
+        lines.add(
+          AppText.raw(
+            '${widget.formatMoney(row.minimum!, row.priceList)} – ${widget.formatMoney(row.maximum!, row.priceList)}',
+            type: AppTextType.bodyMedium,
+          ),
+        );
       }
       final visible = _expanded ? row.groups : row.groups.take(3).toList();
       for (final group in visible) {
         lines.add(_groupLine(context, group));
       }
       if (row.groups.length > 3) {
-        lines.add(_showMore(context, _expanded ? 0 : row.groups.length - visible.length));
+        lines.add(
+          _showMore(
+            context,
+            _expanded ? 0 : row.groups.length - visible.length,
+          ),
+        );
       }
       if (row.distinctValueCount > 1) {
-        lines.add(AppText.raw(SalesUnitsKeys.summaryDifferentValues.tr(
-          namedArgs: {'count': row.distinctValueCount.toString()},
-          context: context,
-        )));
+        lines.add(
+          AppText.raw(
+            SalesUnitsKeys.summaryDifferentValues.tr(
+              namedArgs: {'count': row.distinctValueCount.toString()},
+              context: context,
+            ),
+          ),
+        );
       }
     }
 
     if (row.missingCount > 0) {
-      lines.add(AppText.raw(
-        '${SalesUnitsKeys.summaryNoPrice.tr(context: context)}: ${row.missingCount}',
-        type: AppTextType.bodySmall,
-      ));
+      lines.add(
+        AppText.raw(
+          '${SalesUnitsKeys.summaryNoPrice.tr(context: context)}: ${row.missingCount}',
+          type: AppTextType.bodySmall,
+        ),
+      );
     }
     if (row.noRateCount > 0) {
-      lines.add(AppText.raw(
-        '${SalesUnitsKeys.summaryNoRateForList.tr(context: context)}: ${row.noRateCount}',
-        type: AppTextType.bodySmall,
-      ));
+      lines.add(
+        AppText.raw(
+          '${SalesUnitsKeys.summaryNoRateForList.tr(context: context)}: ${row.noRateCount}',
+          type: AppTextType.bodySmall,
+        ),
+      );
     }
     if (row.belowCostCount > 0) {
-      lines.add(AppText.raw(
-        '${SalesUnitsKeys.summaryBelowCost.tr(context: context)}: ${row.belowCostCount}',
-        type: AppTextType.bodySmall,
-      ));
+      lines.add(
+        AppText.raw(
+          '${SalesUnitsKeys.summaryBelowCost.tr(context: context)}: ${row.belowCostCount}',
+          type: AppTextType.bodySmall,
+        ),
+      );
     }
 
     return Padding(
@@ -143,33 +185,40 @@ class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceL
     );
   }
 
-  Widget _groupLine(BuildContext context, SalesUnitsPriceGroup group) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppText.raw(
-            '${widget.formatMoney(group.money, widget.row.priceList)} · ${group.variantCount} · ${group.labels.join('، ')}',
-            type: AppTextType.bodySmall,
+  Widget _groupLine(BuildContext context, SalesUnitsPriceGroup group) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AppText.raw(
+        '${widget.formatMoney(group.money, widget.row.priceList)} · ${group.variantCount} · ${group.labels.join('، ')}',
+        type: AppTextType.bodySmall,
+      ),
+      if (group.moreCount > 0)
+        AppText.raw(
+          SalesUnitsKeys.summaryOtherGroups.tr(
+            namedArgs: {'count': group.moreCount.toString()},
+            context: context,
           ),
-          if (group.moreCount > 0)
-            AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
-              namedArgs: {'count': group.moreCount.toString()},
-              context: context,
-            ), type: AppTextType.bodySmall),
-        ],
-      );
+          type: AppTextType.bodySmall,
+        ),
+    ],
+  );
 
   Widget _showMore(BuildContext context, int count) => Row(
     children: [
       if (!_expanded)
         Expanded(
-          child: AppText.raw(SalesUnitsKeys.summaryOtherGroups.tr(
-            namedArgs: {'count': count.toString()},
-            context: context,
-          ), type: AppTextType.bodySmall),
+          child: AppText.raw(
+            SalesUnitsKeys.summaryOtherGroups.tr(
+              namedArgs: {'count': count.toString()},
+              context: context,
+            ),
+            type: AppTextType.bodySmall,
+          ),
         ),
       AppButton(
-        _expanded ? SalesUnitsKeys.summaryShowLess : SalesUnitsKeys.summaryShowMore,
+        _expanded
+            ? SalesUnitsKeys.summaryShowLess
+            : SalesUnitsKeys.summaryShowMore,
         size: AppButtonSize.small,
         variant: AppButtonVariant.secondary,
         onPressed: () => setState(() => _expanded = !_expanded),
@@ -177,4 +226,3 @@ class _SalesUnitsSummaryPriceListLineState extends State<SalesUnitsSummaryPriceL
     ],
   );
 }
-

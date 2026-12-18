@@ -122,7 +122,8 @@ class CategoryFormCubit
   void setParent(int? parentId) {
     if (parentId != null && _category != null) {
       if (parentId == _category.id ||
-          (state.tree?.descendantIds(_category.id).contains(parentId) ?? false)) {
+          (state.tree?.descendantIds(_category.id).contains(parentId) ??
+              false)) {
         return;
       }
     }
@@ -233,7 +234,8 @@ class CategoryFormCubit
     final result = await _getCategories(NoParams());
     if (isClosed) return;
     result.fold(
-      (failure) => emit(state.copyWith(treeLoading: false, treeFailure: failure)),
+      (failure) =>
+          emit(state.copyWith(treeLoading: false, treeFailure: failure)),
       (categories) {
         final next = state.copyWith(
           tree: CategoryTree(categories),

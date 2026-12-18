@@ -25,16 +25,19 @@ abstract final class SalesUnitsBarcodeFilters {
             (a.colorName ?? '').toLowerCase().compareTo(
               (b.colorName ?? '').toLowerCase(),
             ),
-          SalesUnitsSortKeys.size =>
-            (a.sizeName ?? '').toLowerCase().compareTo(
-              (b.sizeName ?? '').toLowerCase(),
-            ),
-          SalesUnitsSortKeys.sku =>
-            a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
-          SalesUnitsSortKeys.status =>
-            (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
-          SalesUnitsSortKeys.missingFirst => _hasPrimary(a, entries)
-              .compareTo(_hasPrimary(b, entries)),
+          SalesUnitsSortKeys.size => (a.sizeName ?? '').toLowerCase().compareTo(
+            (b.sizeName ?? '').toLowerCase(),
+          ),
+          SalesUnitsSortKeys.sku => a.sku.toLowerCase().compareTo(
+            b.sku.toLowerCase(),
+          ),
+          SalesUnitsSortKeys.status => (a.isActive ? 0 : 1).compareTo(
+            b.isActive ? 0 : 1,
+          ),
+          SalesUnitsSortKeys.missingFirst => _hasPrimary(
+            a,
+            entries,
+          ).compareTo(_hasPrimary(b, entries)),
           _ => 0,
         };
         if (comparison != 0) {
@@ -49,10 +52,11 @@ abstract final class SalesUnitsBarcodeFilters {
   static int _hasPrimary(
     ProductBarcodeVariant variant,
     List<ProductBarcodeEntry> entries,
-  ) => entries.any(
-    (entry) =>
-        entry.variantId == variant.id && entry.isActive && entry.isPrimary,
-  )
+  ) =>
+      entries.any(
+        (entry) =>
+            entry.variantId == variant.id && entry.isActive && entry.isPrimary,
+      )
       ? 1
       : 0;
 
@@ -111,7 +115,8 @@ abstract final class SalesUnitsBarcodeFilters {
       return false;
     }
     if (query.barcodeSource != SalesUnitsBarcodeSourceFilter.all) {
-      final source = query.barcodeSource == SalesUnitsBarcodeSourceFilter.factory
+      final source =
+          query.barcodeSource == SalesUnitsBarcodeSourceFilter.factory
           ? 'factory'
           : 'internal';
       if (!activeEntries.any((entry) => entry.source == source)) return false;

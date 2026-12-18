@@ -5,9 +5,7 @@ import 'package:accounting_software/app/features/catalog/products/details/previe
 /// Registers the page-scoped preview binder.
 void registerPreviewDi() {
   sl.registerFactoryParam<ProductPreviewCubit, ProductPreviewCubitParams, void>(
-    (params, _) => ProductPreviewCubit(
-      params: params,
-      accessCubit: sl<AccessCubit>(),
-    ),
+    (params, _) =>
+        ProductPreviewCubit(params: params, accessCubit: sl<AccessCubit>()),
   );
 }

@@ -75,7 +75,10 @@ enum ProductTypesKeys implements AppKey {
   moveAttributeUp(ar: 'نقل الخاصية لأعلى', en: 'Move attribute up'),
   moveAttributeDown(ar: 'نقل الخاصية لأسفل', en: 'Move attribute down'),
   moveOptionSetUp(ar: 'نقل مجموعة الخيارات لأعلى', en: 'Move option set up'),
-  moveOptionSetDown(ar: 'نقل مجموعة الخيارات لأسفل', en: 'Move option set down'),
+  moveOptionSetDown(
+    ar: 'نقل مجموعة الخيارات لأسفل',
+    en: 'Move option set down',
+  ),
   nextAddSettings(ar: 'إعدادات الإضافة التالية', en: 'Next addition settings'),
   noAttributesDefined(
     ar: 'لا توجد خصائص معرفة في النظام. عرّف الخصائص أولاً من قسم الخصائص.',
@@ -203,7 +206,10 @@ enum ProductTypesKeys implements AppKey {
   searchLinks(ar: 'ابحث في الروابط', en: 'Search linked records'),
   clearSearch(ar: 'مسح البحث', en: 'Clear search'),
   selectedCount(ar: 'تم تحديد {count}', en: '{count} selected'),
-  noMatchingLinks(ar: 'لا توجد نتائج مطابقة للبحث', en: 'No matching links found'),
+  noMatchingLinks(
+    ar: 'لا توجد نتائج مطابقة للبحث',
+    en: 'No matching links found',
+  ),
   deleteSelectedLinks(ar: 'حذف المحدد', en: 'Remove selected'),
   bulkRemoveTitle(ar: 'إزالة الروابط المحددة', en: 'Remove selected links'),
   bulkRemoveMessage(

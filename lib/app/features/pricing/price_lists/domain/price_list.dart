@@ -22,6 +22,7 @@ class PriceList {
   final String priceType;
   final bool isDefault;
   final bool isActive;
+
   /// `price_lists` has no `created_at` column; `updated_at` (+std) is the
   /// only timestamp the table exposes.
   final DateTime? updatedAt;

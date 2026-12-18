@@ -116,10 +116,11 @@ class _BarcodeVariantCardState extends State<BarcodeVariantCard> {
                     ProductBarcodesKeys.generateInternalBarcode,
                     size: AppButtonSize.small,
                     variant: AppButtonVariant.secondary,
-                    onPressed: entries.any(
-                      (entry) =>
-                          entry.source == 'internal' && entry.isActive,
-                    )
+                    onPressed:
+                        entries.any(
+                          (entry) =>
+                              entry.source == 'internal' && entry.isActive,
+                        )
                         ? null
                         : widget.onGenerateInternal,
                   ),

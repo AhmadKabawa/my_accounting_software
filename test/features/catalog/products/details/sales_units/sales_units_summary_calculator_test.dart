@@ -6,40 +6,46 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 void main() {
   group('SalesUnitsSummaryCalculator', () {
-    test('treats amount and currency together when checking uniform prices', () {
-      final report = _calculate(
-        ids: const {1, 2},
-        lists: [_list(1)],
-        rows: {
-          1: [
-            _row(1, price: '5', currencyId: 1),
-            _row(2, price: '5', currencyId: 2),
-          ],
-        },
-      );
+    test(
+      'treats amount and currency together when checking uniform prices',
+      () {
+        final report = _calculate(
+          ids: const {1, 2},
+          lists: [_list(1)],
+          rows: {
+            1: [
+              _row(1, price: '5', currencyId: 1),
+              _row(2, price: '5', currencyId: 2),
+            ],
+          },
+        );
 
-      final summary = report.priceListRows.single;
-      expect(summary.kind, PriceListUniformityKind.varied);
-      expect(summary.distinctValueCount, 2);
-      expect(summary.currencyCount, 2);
-      expect(summary.minimum, isNull);
-      expect(summary.maximum, isNull);
-    });
+        final summary = report.priceListRows.single;
+        expect(summary.kind, PriceListUniformityKind.varied);
+        expect(summary.distinctValueCount, 2);
+        expect(summary.currencyCount, 2);
+        expect(summary.minimum, isNull);
+        expect(summary.maximum, isNull);
+      },
+    );
 
-    test('collapses identical values and currencies across active price lists', () {
-      final report = _calculate(
-        ids: const {1, 2},
-        lists: [_list(2), _list(1, isDefault: true)],
-        rows: {
-          1: [_row(1, price: '5'), _row(2, price: '5')],
-          2: [_row(1, price: '5'), _row(2, price: '5')],
-        },
-      );
+    test(
+      'collapses identical values and currencies across active price lists',
+      () {
+        final report = _calculate(
+          ids: const {1, 2},
+          lists: [_list(2), _list(1, isDefault: true)],
+          rows: {
+            1: [_row(1, price: '5'), _row(2, price: '5')],
+            2: [_row(1, price: '5'), _row(2, price: '5')],
+          },
+        );
 
-      expect(report.allPriceListsSame, isTrue);
-      expect(report.sharedPrice!.amount, Decimal.parse('5'));
-      expect(report.priceListRows.first.priceList.isDefault, isTrue);
-    });
+        expect(report.allPriceListsSame, isTrue);
+        expect(report.sharedPrice!.amount, Decimal.parse('5'));
+        expect(report.priceListRows.first.priceList.isDefault, isTrue);
+      },
+    );
 
     test('reports one identical amount and currency as one shared value', () {
       final report = _calculate(
@@ -98,7 +104,10 @@ void main() {
       final groups = report.priceListRows.single.groups;
       expect(groups.first.variantCount, 2);
       expect(groups.first.labels, ['Red']);
-      expect(report.priceListRows.single.kind, PriceListUniformityKind.unifiedExcept);
+      expect(
+        report.priceListRows.single.kind,
+        PriceListUniformityKind.unifiedExcept,
+      );
     });
 
     test('reports range and distinct value count for varied prices', () {
@@ -143,20 +152,23 @@ void main() {
       expect(summary.groups.single.variantCount, 1);
     });
 
-    test('counts no-rate variants once per price list and selects the current list count', () {
-      final report = _calculate(
-        ids: const {1, 2},
-        lists: [_list(1), _list(2)],
-        selectedListId: 2,
-        rows: {
-          1: [_row(1, price: null, source: 'NO_RATE'), _row(2, price: '5')],
-          2: [_row(1, price: '5'), _row(2, price: null, source: 'NO_RATE')],
-        },
-      );
+    test(
+      'counts no-rate variants once per price list and selects the current list count',
+      () {
+        final report = _calculate(
+          ids: const {1, 2},
+          lists: [_list(1), _list(2)],
+          selectedListId: 2,
+          rows: {
+            1: [_row(1, price: null, source: 'NO_RATE'), _row(2, price: '5')],
+            2: [_row(1, price: '5'), _row(2, price: null, source: 'NO_RATE')],
+          },
+        );
 
-      expect(report.priceListRows.map((row) => row.noRateCount), [1, 1]);
-      expect(report.noRateCount, 1);
-    });
+        expect(report.priceListRows.map((row) => row.noRateCount), [1, 1]);
+        expect(report.noRateCount, 1);
+      },
+    );
 
     test('deduplicates cost issues by variant across price lists', () {
       final report = _calculate(
@@ -201,58 +213,95 @@ void main() {
       expect(report.priceListRows.map((row) => row.belowCostCount), [1, 1]);
     });
 
-    test('uses available per-variant cost fields across lists without counting twice', () {
-      final report = _calculate(
-        ids: const {1},
-        lists: [_list(1, isDefault: true), _list(2)],
-        selectedListId: 2,
-        rows: {
-          1: [_row(1, price: '5', averageCost: null, lastCost: null, margin: null)],
-          2: [_row(1, price: '6', averageCost: '3', lastCost: '2', margin: '-1')],
-        },
-        costCurrencyId: 1,
-      );
+    test(
+      'uses available per-variant cost fields across lists without counting twice',
+      () {
+        final report = _calculate(
+          ids: const {1},
+          lists: [_list(1, isDefault: true), _list(2)],
+          selectedListId: 2,
+          rows: {
+            1: [
+              _row(
+                1,
+                price: '5',
+                averageCost: null,
+                lastCost: null,
+                margin: null,
+              ),
+            ],
+            2: [
+              _row(
+                1,
+                price: '6',
+                averageCost: '3',
+                lastCost: '2',
+                margin: '-1',
+              ),
+            ],
+          },
+          costCurrencyId: 1,
+        );
 
-      expect(report.missingCostCount, 0);
-      expect(report.averageCostGroups.single.money.amount, Decimal.parse('3'));
-      expect(report.lastPurchaseCostGroups.single.money.amount, Decimal.parse('2'));
-      expect(report.belowCostCount, 1);
-    });
+        expect(report.missingCostCount, 0);
+        expect(
+          report.averageCostGroups.single.money.amount,
+          Decimal.parse('3'),
+        );
+        expect(
+          report.lastPurchaseCostGroups.single.money.amount,
+          Decimal.parse('2'),
+        );
+        expect(report.belowCostCount, 1);
+      },
+    );
 
-    test('counts active variants missing a row in a price list as missing price', () {
-      final report = _calculate(
-        ids: const {1, 2},
-        lists: [_list(1)],
-        rows: {
-          1: [_row(1, price: '5')],
-        },
-      );
+    test(
+      'counts active variants missing a row in a price list as missing price',
+      () {
+        final report = _calculate(
+          ids: const {1, 2},
+          lists: [_list(1)],
+          rows: {
+            1: [_row(1, price: '5')],
+          },
+        );
 
-      expect(report.priceListRows.single.missingCount, 1);
-      expect(report.costsAvailable, isFalse);
-      expect(report.missingCostCount, isNull);
-    });
+        expect(report.priceListRows.single.missingCount, 1);
+        expect(report.costsAvailable, isFalse);
+        expect(report.missingCostCount, isNull);
+      },
+    );
 
-    test('keeps complete cost data when one list fails but another covers all variants', () {
-      final report = _calculate(
-        ids: const {1, 2},
-        lists: [_list(1, isDefault: true), _list(2)],
-        selectedListId: 2,
-        failures: const {1},
-        costCurrencyId: 1,
-        rows: {
-          2: [
-            _row(1, price: '5', averageCost: '3', lastCost: '2'),
-            _row(2, price: '6', averageCost: null, lastCost: '4'),
-          ],
-        },
-      );
+    test(
+      'keeps complete cost data when one list fails but another covers all variants',
+      () {
+        final report = _calculate(
+          ids: const {1, 2},
+          lists: [_list(1, isDefault: true), _list(2)],
+          selectedListId: 2,
+          failures: const {1},
+          costCurrencyId: 1,
+          rows: {
+            2: [
+              _row(1, price: '5', averageCost: '3', lastCost: '2'),
+              _row(2, price: '6', averageCost: null, lastCost: '4'),
+            ],
+          },
+        );
 
-      expect(report.priceListRows.first.kind, PriceListUniformityKind.loadFailed);
-      expect(report.costsAvailable, isTrue);
-      expect(report.missingCostCount, 0);
-      expect(report.averageCostGroups.single.money.amount, Decimal.parse('3'));
-    });
+        expect(
+          report.priceListRows.first.kind,
+          PriceListUniformityKind.loadFailed,
+        );
+        expect(report.costsAvailable, isTrue);
+        expect(report.missingCostCount, 0);
+        expect(
+          report.averageCostGroups.single.money.amount,
+          Decimal.parse('3'),
+        );
+      },
+    );
 
     test('does not fall back to inactive rows when active rows are absent', () {
       final report = _calculate(
@@ -278,34 +327,58 @@ void main() {
         failures: const {1},
       );
 
-      expect(report.priceListRows.single.kind, PriceListUniformityKind.loadFailed);
+      expect(
+        report.priceListRows.single.kind,
+        PriceListUniformityKind.loadFailed,
+      );
       expect(report.noRateCount, isNull);
       expect(report.attentionAvailable, isFalse);
       expect(report.priceAlertsAvailable, isFalse);
     });
 
-    test('groups average and last purchase costs independently in base currency', () {
-      final report = _calculate(
-        ids: const {1, 2},
-        lists: [_list(1)],
-        rows: {
-          1: [
-            _row(1, price: '5', averageCost: '3', lastCost: '2', margin: '20'),
-            _row(2, price: '5', averageCost: '4', lastCost: '3', margin: '30'),
-          ],
-        },
-        costCurrencyId: 1,
-      );
+    test(
+      'groups average and last purchase costs independently in base currency',
+      () {
+        final report = _calculate(
+          ids: const {1, 2},
+          lists: [_list(1)],
+          rows: {
+            1: [
+              _row(
+                1,
+                price: '5',
+                averageCost: '3',
+                lastCost: '2',
+                margin: '20',
+              ),
+              _row(
+                2,
+                price: '5',
+                averageCost: '4',
+                lastCost: '3',
+                margin: '30',
+              ),
+            ],
+          },
+          costCurrencyId: 1,
+        );
 
-      expect(report.costsAvailable, isTrue);
-      expect(report.averageCostGroups.map((group) => group.money.amount).toSet(),
-          {Decimal.parse('3'), Decimal.parse('4')});
-      expect(report.lastPurchaseCostGroups.map((group) => group.money.amount).toSet(),
-          {Decimal.parse('2'), Decimal.parse('3')});
-      expect(report.marginMinimum, Decimal.parse('20'));
-      expect(report.marginMaximum, Decimal.parse('30'));
-      expect(report.marginDistinctValueCount, 2);
-    });
+        expect(report.costsAvailable, isTrue);
+        expect(
+          report.averageCostGroups.map((group) => group.money.amount).toSet(),
+          {Decimal.parse('3'), Decimal.parse('4')},
+        );
+        expect(
+          report.lastPurchaseCostGroups
+              .map((group) => group.money.amount)
+              .toSet(),
+          {Decimal.parse('2'), Decimal.parse('3')},
+        );
+        expect(report.marginMinimum, Decimal.parse('20'));
+        expect(report.marginMaximum, Decimal.parse('30'));
+        expect(report.marginDistinctValueCount, 2);
+      },
+    );
 
     test('uses the selected list for rules and price alerts only', () {
       final report = SalesUnitsSummaryCalculator.compute(
@@ -330,9 +403,24 @@ void main() {
             ),
           ],
           priceAlerts: const [
-            ProductPriceAlert(priceListId: 1, variantId: 1, alertType: 'margin', status: 'warning'),
-            ProductPriceAlert(priceListId: 2, variantId: 2, alertType: 'margin', status: 'warning'),
-            ProductPriceAlert(priceListId: 2, variantId: 2, alertType: 'floor', status: 'warning'),
+            ProductPriceAlert(
+              priceListId: 1,
+              variantId: 1,
+              alertType: 'margin',
+              status: 'warning',
+            ),
+            ProductPriceAlert(
+              priceListId: 2,
+              variantId: 2,
+              alertType: 'margin',
+              status: 'warning',
+            ),
+            ProductPriceAlert(
+              priceListId: 2,
+              variantId: 2,
+              alertType: 'floor',
+              status: 'warning',
+            ),
           ],
         ),
         canViewCatalog: true,
@@ -370,28 +458,47 @@ void main() {
       expect(report.marginMissingCount, 0);
     });
 
-    test('hides cost and margin values when base currency metadata is unavailable', () {
-      final report = _calculate(
-        ids: const {1},
-        lists: [_list(1)],
-        rows: {
-          1: [_row(1, price: '5', averageCost: '3', lastCost: '2', margin: '20')],
-        },
-      );
+    test(
+      'hides cost and margin values when base currency metadata is unavailable',
+      () {
+        final report = _calculate(
+          ids: const {1},
+          lists: [_list(1)],
+          rows: {
+            1: [
+              _row(
+                1,
+                price: '5',
+                averageCost: '3',
+                lastCost: '2',
+                margin: '20',
+              ),
+            ],
+          },
+        );
 
-      expect(report.costsAvailable, isFalse);
-      expect(report.averageCostGroups, isEmpty);
-      expect(report.lastPurchaseCostGroups, isEmpty);
-      expect(report.marginMinimum, isNull);
-      expect(report.marginMaximum, isNull);
-    });
+        expect(report.costsAvailable, isFalse);
+        expect(report.averageCostGroups, isEmpty);
+        expect(report.lastPurchaseCostGroups, isEmpty);
+        expect(report.marginMinimum, isNull);
+        expect(report.marginMaximum, isNull);
+      },
+    );
 
     test('does not expose cost issue counts without costs.view', () {
       final report = _calculate(
         ids: const {1},
         lists: [_list(1)],
         rows: {
-          1: [_row(1, price: '5', averageCost: null, lastCost: null, margin: '-1')],
+          1: [
+            _row(
+              1,
+              price: '5',
+              averageCost: null,
+              lastCost: null,
+              margin: '-1',
+            ),
+          ],
         },
         canViewCosts: false,
       );
@@ -401,106 +508,120 @@ void main() {
       expect(report.costsAvailable, isFalse);
     });
 
-    test('deduplicates quantity across lists and separates different units', () {
-      final report = _calculate(
-        ids: const {1, 2, 3},
-        lists: [_list(1), _list(2)],
-        selectedListId: 1,
-        rows: {
-          1: [
-            _row(1, price: '5', quantity: '5'),
-            _row(2, price: '5', quantity: '7'),
-            _row(3, price: '5', quantity: '0'),
+    test(
+      'deduplicates quantity across lists and separates different units',
+      () {
+        final report = _calculate(
+          ids: const {1, 2, 3},
+          lists: [_list(1), _list(2)],
+          selectedListId: 1,
+          rows: {
+            1: [
+              _row(1, price: '5', quantity: '5'),
+              _row(2, price: '5', quantity: '7'),
+              _row(3, price: '5', quantity: '0'),
+            ],
+            2: [
+              _row(1, price: '6', quantity: '5'),
+              _row(2, price: '6', quantity: '7'),
+              _row(3, price: '6', quantity: '0'),
+            ],
+          },
+          variants: const [
+            SalesUnitsVariantRead(id: 1, sku: 'A', unitId: 10),
+            SalesUnitsVariantRead(id: 2, sku: 'B', unitId: 10),
+            SalesUnitsVariantRead(id: 3, sku: 'C', unitId: 20),
           ],
-          2: [
-            _row(1, price: '6', quantity: '5'),
-            _row(2, price: '6', quantity: '7'),
-            _row(3, price: '6', quantity: '0'),
+          units: const [
+            SalesUnitsUnitRead(id: 10, name: 'Piece', symbol: 'pc'),
+            SalesUnitsUnitRead(id: 20, name: 'Box'),
           ],
-        },
-        variants: const [
-          SalesUnitsVariantRead(id: 1, sku: 'A', unitId: 10),
-          SalesUnitsVariantRead(id: 2, sku: 'B', unitId: 10),
-          SalesUnitsVariantRead(id: 3, sku: 'C', unitId: 20),
-        ],
-        units: const [
-          SalesUnitsUnitRead(id: 10, name: 'Piece', symbol: 'pc'),
-          SalesUnitsUnitRead(id: 20, name: 'Box'),
-        ],
-      );
+        );
 
-      final quantities = report.quantitySummaries;
-      expect(quantities, hasLength(2));
-      final pieces = quantities.singleWhere((item) => item.unitLabel == 'Piece (pc)');
-      final boxes = quantities.singleWhere((item) => item.unitLabel == 'Box');
-      expect(pieces.total, Decimal.parse('12'));
-      expect(boxes.total, Decimal.zero);
-      expect(boxes.outOfStockCount, 1);
-    });
+        final quantities = report.quantitySummaries;
+        expect(quantities, hasLength(2));
+        final pieces = quantities.singleWhere(
+          (item) => item.unitLabel == 'Piece (pc)',
+        );
+        final boxes = quantities.singleWhere((item) => item.unitLabel == 'Box');
+        expect(pieces.total, Decimal.parse('12'));
+        expect(boxes.total, Decimal.zero);
+        expect(boxes.outOfStockCount, 1);
+      },
+    );
 
-    test('does not aggregate quantity when a persisted variant has no known unit', () {
-      final report = _calculate(
-        ids: const {1, 2},
-        lists: [_list(1)],
-        selectedListId: 1,
-        rows: {
-          1: [
-            _row(1, price: '5', quantity: '4'),
-            _row(2, price: '5', quantity: '8'),
+    test(
+      'does not aggregate quantity when a persisted variant has no known unit',
+      () {
+        final report = _calculate(
+          ids: const {1, 2},
+          lists: [_list(1)],
+          selectedListId: 1,
+          rows: {
+            1: [
+              _row(1, price: '5', quantity: '4'),
+              _row(2, price: '5', quantity: '8'),
+            ],
+          },
+          variants: const [
+            SalesUnitsVariantRead(id: 1, sku: 'A', unitId: 10),
+            SalesUnitsVariantRead(id: 2, sku: 'B'),
           ],
-        },
-        variants: const [
-          SalesUnitsVariantRead(id: 1, sku: 'A', unitId: 10),
-          SalesUnitsVariantRead(id: 2, sku: 'B'),
-        ],
-        units: const [SalesUnitsUnitRead(id: 10, name: 'Piece')],
-      );
+          units: const [SalesUnitsUnitRead(id: 10, name: 'Piece')],
+        );
 
-      expect(report.quantitiesAvailable, isFalse);
-      expect(report.quantitySummaries, isEmpty);
-    });
+        expect(report.quantitiesAvailable, isFalse);
+        expect(report.quantitySummaries, isEmpty);
+      },
+    );
 
-    test('does not claim quantity or barcode coverage for unsaved active variants', () {
-      final report = _calculate(
-        ids: const {},
-        lists: [_list(1)],
-        rows: const {1: []},
-        variants: const [
-          SalesUnitsVariantRead(tempId: 'draft-1', sku: 'DRAFT'),
-        ],
-      );
-
-      expect(report.activeVariantCount, 1);
-      expect(report.unpersistedActiveVariantCount, 1);
-      expect(report.attentionAvailable, isFalse);
-      expect(report.barcodeTotalCount, isNull);
-      expect(report.quantitiesAvailable, isFalse);
-    });
-
-    test('does not publish partial quantity totals when a value is missing', () {
-      final report = _calculate(
-        ids: const {1, 2},
-        lists: [_list(1)],
-        selectedListId: 1,
-        rows: {
-          1: [
-            _row(1, price: '5', quantity: '4'),
-            _row(2, price: '5', quantity: null),
+    test(
+      'does not claim quantity or barcode coverage for unsaved active variants',
+      () {
+        final report = _calculate(
+          ids: const {},
+          lists: [_list(1)],
+          rows: const {1: []},
+          variants: const [
+            SalesUnitsVariantRead(tempId: 'draft-1', sku: 'DRAFT'),
           ],
-        },
-        variants: const [
-          SalesUnitsVariantRead(id: 1, sku: 'A', unitId: 10),
-          SalesUnitsVariantRead(id: 2, sku: 'B', unitId: 10),
-        ],
-        units: const [SalesUnitsUnitRead(id: 10, name: 'Piece')],
-      );
+        );
 
-      final quantity = report.quantitySummaries.single;
-      expect(quantity.complete, isFalse);
-      expect(quantity.minimum, isNull);
-      expect(quantity.maximum, isNull);
-      expect(quantity.outOfStockCount, 0);
-    });
+        expect(report.activeVariantCount, 1);
+        expect(report.unpersistedActiveVariantCount, 1);
+        expect(report.attentionAvailable, isFalse);
+        expect(report.barcodeTotalCount, isNull);
+        expect(report.quantitiesAvailable, isFalse);
+      },
+    );
+
+    test(
+      'does not publish partial quantity totals when a value is missing',
+      () {
+        final report = _calculate(
+          ids: const {1, 2},
+          lists: [_list(1)],
+          selectedListId: 1,
+          rows: {
+            1: [
+              _row(1, price: '5', quantity: '4'),
+              _row(2, price: '5', quantity: null),
+            ],
+          },
+          variants: const [
+            SalesUnitsVariantRead(id: 1, sku: 'A', unitId: 10),
+            SalesUnitsVariantRead(id: 2, sku: 'B', unitId: 10),
+          ],
+          units: const [SalesUnitsUnitRead(id: 10, name: 'Piece')],
+        );
+
+        final quantity = report.quantitySummaries.single;
+        expect(quantity.complete, isFalse);
+        expect(quantity.minimum, isNull);
+        expect(quantity.maximum, isNull);
+        expect(quantity.outOfStockCount, 0);
+      },
+    );
   });
 }
 

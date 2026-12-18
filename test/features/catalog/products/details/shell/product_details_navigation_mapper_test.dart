@@ -132,7 +132,9 @@ void main() {
         ProductStage.salesUnits,
       );
       expect(
-        ProductDetailsNavigationMapper.locationForStage(ProductStage.salesUnits),
+        ProductDetailsNavigationMapper.locationForStage(
+          ProductStage.salesUnits,
+        ),
         const ProductDetailsLocation(tab: ProductDetailsTab.variants),
       );
       expect(
@@ -192,58 +194,61 @@ void main() {
       );
     });
 
-    test('sales summary and quantity routes resolve their own stage groups', () {
-      final blocks = [
-        _block(
-          'sales-summary',
-          ProductStageGroup.identity,
-          order: 1,
-          tab: ProductDetailsTab.variants,
-          subTab: 'summary',
-        ),
-        _block(
-          'sales-quantity',
-          ProductStageGroup.attributes,
-          order: 2,
-          tab: ProductDetailsTab.variants,
-          subTab: 'quantity',
-        ),
-        _block(
-          'sales-variants',
-          ProductStageGroup.classification,
-          order: 3,
-          tab: ProductDetailsTab.variants,
-        ),
-      ];
-
-      expect(
-        ProductDetailsNavigationMapper.groupFor(
-          const ProductDetailsLocation(
+    test(
+      'sales summary and quantity routes resolve their own stage groups',
+      () {
+        final blocks = [
+          _block(
+            'sales-summary',
+            ProductStageGroup.identity,
+            order: 1,
             tab: ProductDetailsTab.variants,
             subTab: 'summary',
           ),
-          blocks,
-        ),
-        ProductStageGroup.identity,
-      );
-      expect(
-        ProductDetailsNavigationMapper.groupFor(
-          const ProductDetailsLocation(
+          _block(
+            'sales-quantity',
+            ProductStageGroup.attributes,
+            order: 2,
             tab: ProductDetailsTab.variants,
             subTab: 'quantity',
           ),
-          blocks,
-        ),
-        ProductStageGroup.attributes,
-      );
-      expect(
-        ProductDetailsNavigationMapper.groupFor(
-          const ProductDetailsLocation(tab: ProductDetailsTab.variants),
-          blocks,
-        ),
-        ProductStageGroup.classification,
-      );
-    });
+          _block(
+            'sales-variants',
+            ProductStageGroup.classification,
+            order: 3,
+            tab: ProductDetailsTab.variants,
+          ),
+        ];
+
+        expect(
+          ProductDetailsNavigationMapper.groupFor(
+            const ProductDetailsLocation(
+              tab: ProductDetailsTab.variants,
+              subTab: 'summary',
+            ),
+            blocks,
+          ),
+          ProductStageGroup.identity,
+        );
+        expect(
+          ProductDetailsNavigationMapper.groupFor(
+            const ProductDetailsLocation(
+              tab: ProductDetailsTab.variants,
+              subTab: 'quantity',
+            ),
+            blocks,
+          ),
+          ProductStageGroup.attributes,
+        );
+        expect(
+          ProductDetailsNavigationMapper.groupFor(
+            const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+            blocks,
+          ),
+          ProductStageGroup.classification,
+        );
+      },
+    );
 
     test('material validation issues navigate to the Attributes section', () {
       expect(

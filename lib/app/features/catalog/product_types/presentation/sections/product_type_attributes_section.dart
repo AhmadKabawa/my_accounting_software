@@ -60,7 +60,9 @@ class ProductTypeAttributesSection extends StatelessWidget {
       return AppSwitch(
         value: item.isRequired,
         labelKey: ProductTypesKeys.isRequired,
-        onChanged: busy ? null : (value) => cubit.updateAttribute(item, isRequired: value),
+        onChanged: busy
+            ? null
+            : (value) => cubit.updateAttribute(item, isRequired: value),
         loading: busy,
       );
     }
@@ -86,7 +88,8 @@ class ProductTypeAttributesSection extends StatelessWidget {
         DataTableColumn(
           labelKey: ProductTypesKeys.dataType,
           sortKey: 'type',
-          cellBuilder: (_, item) => AppText.raw(attributeDataTypeLabel(context, item.dataType)),
+          cellBuilder: (_, item) =>
+              AppText.raw(attributeDataTypeLabel(context, item.dataType)),
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.isRequired,
@@ -99,13 +102,18 @@ class ProductTypeAttributesSection extends StatelessWidget {
         ),
       ],
       rows: links,
-      searchText: (item) => '${item.name} ${item.code} ${attributeDataTypeLabel(context, item.dataType)}',
+      searchText: (item) =>
+          '${item.name} ${item.code} ${attributeDataTypeLabel(context, item.dataType)}',
       compare: (a, b, key) => switch (key) {
         'name' => a.name.compareTo(b.name),
-        'type' => attributeDataTypeLabel(context, a.dataType).compareTo(attributeDataTypeLabel(context, b.dataType)),
-        'order' => a.sortOrder.compareTo(b.sortOrder) != 0
-            ? a.sortOrder.compareTo(b.sortOrder)
-            : a.name.compareTo(b.name),
+        'type' => attributeDataTypeLabel(
+          context,
+          a.dataType,
+        ).compareTo(attributeDataTypeLabel(context, b.dataType)),
+        'order' =>
+          a.sortOrder.compareTo(b.sortOrder) != 0
+              ? a.sortOrder.compareTo(b.sortOrder)
+              : a.name.compareTo(b.name),
         _ => 0,
       },
       onBulkRemove: canManage && section.processingKeys.isEmpty
@@ -139,7 +147,8 @@ class ProductTypeAttributesSection extends StatelessWidget {
                     onPressed: busy
                         ? null
                         : () => confirmProductTypeLinkRemoval(
-                            rowContext, () => cubit.removeAttribute(item),
+                            rowContext,
+                            () => cubit.removeAttribute(item),
                           ),
                   ),
                 ],
@@ -202,7 +211,10 @@ class ProductTypeAttributesSection extends StatelessWidget {
         onPressed: () async {
           await context.push<void>(AttributesRoutes.attributes.path);
           if (context.mounted) {
-            await cubit.loadOptions(ProductTypeDetailsSection.attributes, force: true);
+            await cubit.loadOptions(
+              ProductTypeDetailsSection.attributes,
+              force: true,
+            );
           }
         },
       ),

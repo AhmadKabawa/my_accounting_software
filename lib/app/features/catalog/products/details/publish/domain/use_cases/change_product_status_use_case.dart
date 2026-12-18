@@ -7,6 +7,13 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 class ChangeProductStatusUseCase {
   const ChangeProductStatusUseCase(this._repository);
   final ProductReviewRepository _repository;
-  Future<Either<Failure, ProductReviewSnapshot>> call({required int productId, required String expectedStatus, required ProductLifecycleAction action}) =>
-      _repository.changeStatus(productId: productId, expectedStatus: expectedStatus, action: action);
+  Future<Either<Failure, ProductReviewSnapshot>> call({
+    required int productId,
+    required String expectedStatus,
+    required ProductLifecycleAction action,
+  }) => _repository.changeStatus(
+    productId: productId,
+    expectedStatus: expectedStatus,
+    action: action,
+  );
 }

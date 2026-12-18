@@ -89,43 +89,55 @@ class SalesUnitsSummaryContent extends StatelessWidget {
   Widget _header(BuildContext context) {
     final parts = <String>[];
     if (report.activeVariantCount != null) {
-      parts.add(SalesUnitsKeys.summaryActiveVariants.tr(
-        namedArgs: {'count': report.activeVariantCount.toString()},
-        context: context,
-      ));
+      parts.add(
+        SalesUnitsKeys.summaryActiveVariants.tr(
+          namedArgs: {'count': report.activeVariantCount.toString()},
+          context: context,
+        ),
+      );
     }
     if (report.unpersistedActiveVariantCount != null &&
         report.unpersistedActiveVariantCount! > 0) {
-      parts.add(SalesUnitsKeys.summaryUnsavedVariants.tr(
-        namedArgs: {'count': report.unpersistedActiveVariantCount.toString()},
-        context: context,
-      ));
+      parts.add(
+        SalesUnitsKeys.summaryUnsavedVariants.tr(
+          namedArgs: {'count': report.unpersistedActiveVariantCount.toString()},
+          context: context,
+        ),
+      );
     }
     if (report.colorCount != null) {
-      parts.add(SalesUnitsKeys.summaryColorCount.tr(
-        namedArgs: {'count': report.colorCount.toString()},
-        context: context,
-      ));
+      parts.add(
+        SalesUnitsKeys.summaryColorCount.tr(
+          namedArgs: {'count': report.colorCount.toString()},
+          context: context,
+        ),
+      );
     }
     if (report.sizeCount != null) {
-      parts.add(SalesUnitsKeys.summarySizes.tr(
-        namedArgs: {'count': report.sizeCount.toString()},
-        context: context,
-      ));
+      parts.add(
+        SalesUnitsKeys.summarySizes.tr(
+          namedArgs: {'count': report.sizeCount.toString()},
+          context: context,
+        ),
+      );
     }
     if (report.inactiveVariantsCount != null) {
-      parts.add(SalesUnitsKeys.summaryInactiveVariants.tr(
-        namedArgs: {'count': report.inactiveVariantsCount.toString()},
-        context: context,
-      ));
+      parts.add(
+        SalesUnitsKeys.summaryInactiveVariants.tr(
+          namedArgs: {'count': report.inactiveVariantsCount.toString()},
+          context: context,
+        ),
+      );
     }
     if (report.activeVariantCount != null && report.activeVariantCount! > 0) {
-      parts.add(report.unitLabels.isEmpty
-          ? SalesUnitsKeys.summaryUnitUnavailable.tr(context: context)
-          : SalesUnitsKeys.summaryUnit.tr(
-              namedArgs: {'unit': report.unitLabels.join(', ')},
-              context: context,
-            ));
+      parts.add(
+        report.unitLabels.isEmpty
+            ? SalesUnitsKeys.summaryUnitUnavailable.tr(context: context)
+            : SalesUnitsKeys.summaryUnit.tr(
+                namedArgs: {'unit': report.unitLabels.join(', ')},
+                context: context,
+              ),
+      );
     }
     return AppCard(
       child: Padding(

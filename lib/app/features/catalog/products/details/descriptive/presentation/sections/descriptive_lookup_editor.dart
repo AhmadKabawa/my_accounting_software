@@ -203,9 +203,9 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
 
   Widget _picker(BuildContext context, CatalogLookupKind kind) =>
       LookupPickerField(
-        spec: _specFor(kind).copyWith(
-          selectionMode: LookupFieldSelectionMode.multi,
-        ),
+        spec: _specFor(
+          kind,
+        ).copyWith(selectionMode: LookupFieldSelectionMode.multi),
         cubit: _pickers[kind]!,
         value: _section.idsFor(kind),
         readOnly: widget.scope.readOnly,

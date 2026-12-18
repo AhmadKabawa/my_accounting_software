@@ -27,8 +27,9 @@ void main() {
     accessEvents = StreamController<AccessState>.broadcast();
     canViewPrice = false;
     when(() => accessCubit.stream).thenAnswer((_) => accessEvents.stream);
-    when(() => accessCubit.can(const Permission('pricing.view')))
-        .thenAnswer((_) => canViewPrice);
+    when(
+      () => accessCubit.can(const Permission('pricing.view')),
+    ).thenAnswer((_) => canViewPrice);
   });
 
   tearDown(() async {
@@ -37,50 +38,56 @@ void main() {
     await hub.close();
   });
 
-  test('starts from page summary and reacts to each newly published slice', () async {
-    final cubit = ProductPreviewCubit(
-      params: ProductPreviewCubitParams(
-        snapshots: snapshots,
-        productStatus: ProductStatus.draft,
-        productName: 'VAUDE Aqua Suit',
-        modelCode: 'AS-01',
-        brandName: 'VAUDE',
-        fallbackVariantCount: 4,
-      ),
-      accessCubit: accessCubit,
-    );
-    addTearDown(cubit.close);
+  test(
+    'starts from page summary and reacts to each newly published slice',
+    () async {
+      final cubit = ProductPreviewCubit(
+        params: ProductPreviewCubitParams(
+          snapshots: snapshots,
+          productStatus: ProductStatus.draft,
+          productName: 'VAUDE Aqua Suit',
+          modelCode: 'AS-01',
+          brandName: 'VAUDE',
+          fallbackVariantCount: 4,
+        ),
+        accessCubit: accessCubit,
+      );
+      addTearDown(cubit.close);
 
-    expect(cubit.state.status, ProductPreviewLoadStatus.ready);
-    expect(cubit.state.data?.name, 'VAUDE Aqua Suit');
-    expect(cubit.state.data?.variantCount, 4);
-    expect(cubit.state.data?.priceAccess, ProductPreviewPriceAccess.restricted);
+      expect(cubit.state.status, ProductPreviewLoadStatus.ready);
+      expect(cubit.state.data?.name, 'VAUDE Aqua Suit');
+      expect(cubit.state.data?.variantCount, 4);
+      expect(
+        cubit.state.data?.priceAccess,
+        ProductPreviewPriceAccess.restricted,
+      );
 
-    final updated = cubit.stream.firstWhere(
-      (state) => state.data?.colors.length == 1,
-    );
-    hub.publish(
-      ColorsPreviewSlice([
-        {
-          'key': 'id:9',
-          'id': 9,
-          'name': 'Black',
-          'parts': [
-            {
-              'part_name': 'Main',
-              'components': [
-                {'color_name': 'Black', 'hex': '#000000', 'percentage': 100},
-              ],
-            },
-          ],
-        },
-      ]),
-    );
-    await updated;
+      final updated = cubit.stream.firstWhere(
+        (state) => state.data?.colors.length == 1,
+      );
+      hub.publish(
+        ColorsPreviewSlice([
+          {
+            'key': 'id:9',
+            'id': 9,
+            'name': 'Black',
+            'parts': [
+              {
+                'part_name': 'Main',
+                'components': [
+                  {'color_name': 'Black', 'hex': '#000000', 'percentage': 100},
+                ],
+              },
+            ],
+          },
+        ]),
+      );
+      await updated;
 
-    expect(cubit.state.data?.colors.single.name, 'Black');
-    expect(cubit.state.status, ProductPreviewLoadStatus.ready);
-  });
+      expect(cubit.state.data?.colors.single.name, 'Black');
+      expect(cubit.state.status, ProductPreviewLoadStatus.ready);
+    },
+  );
 
   test('re-evaluates pricing.view when the access snapshot changes', () async {
     final cubit = ProductPreviewCubit(

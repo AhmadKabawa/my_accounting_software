@@ -19,13 +19,23 @@ class ProductPricingSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final variants = state.variants;
-    final missingPrice = variants.where((row) =>
-      row.effectivePrice == null || row.priceSource.toUpperCase() == 'NONE').length;
-    final missingCost = variants.where((row) =>
-      row.averageCost == null && row.lastPurchaseCost == null).length;
-    final belowCost = variants.where((row) =>
-      row.profitMargin != null &&
-      (num.tryParse(row.profitMargin!) ?? 0) < 0).length;
+    final missingPrice = variants
+        .where(
+          (row) =>
+              row.effectivePrice == null ||
+              row.priceSource.toUpperCase() == 'NONE',
+        )
+        .length;
+    final missingCost = variants
+        .where((row) => row.averageCost == null && row.lastPurchaseCost == null)
+        .length;
+    final belowCost = variants
+        .where(
+          (row) =>
+              row.profitMargin != null &&
+              (num.tryParse(row.profitMargin!) ?? 0) < 0,
+        )
+        .length;
     return ListStatsBar<String>(
       selected: null,
       onSelected: null,

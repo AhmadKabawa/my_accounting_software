@@ -7,13 +7,55 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 void main() {
   group('ProductLifecycleTransition', () {
     test('allows only the agreed lifecycle transitions', () {
-      expect(ProductLifecycleTransition.targetStatus('draft', ProductLifecycleAction.publish), 'published');
-      expect(ProductLifecycleTransition.targetStatus('draft', ProductLifecycleAction.archive), 'archived');
-      expect(ProductLifecycleTransition.targetStatus('published', ProductLifecycleAction.archive), 'archived');
-      expect(ProductLifecycleTransition.targetStatus('archived', ProductLifecycleAction.restore), 'draft');
-      expect(ProductLifecycleTransition.targetStatus('published', ProductLifecycleAction.publish), isNull);
-      expect(ProductLifecycleTransition.targetStatus('archived', ProductLifecycleAction.archive), isNull);
-      expect(ProductLifecycleTransition.targetStatus('published', ProductLifecycleAction.restore), isNull);
+      expect(
+        ProductLifecycleTransition.targetStatus(
+          'draft',
+          ProductLifecycleAction.publish,
+        ),
+        'published',
+      );
+      expect(
+        ProductLifecycleTransition.targetStatus(
+          'draft',
+          ProductLifecycleAction.archive,
+        ),
+        'archived',
+      );
+      expect(
+        ProductLifecycleTransition.targetStatus(
+          'published',
+          ProductLifecycleAction.archive,
+        ),
+        'archived',
+      );
+      expect(
+        ProductLifecycleTransition.targetStatus(
+          'archived',
+          ProductLifecycleAction.restore,
+        ),
+        'draft',
+      );
+      expect(
+        ProductLifecycleTransition.targetStatus(
+          'published',
+          ProductLifecycleAction.publish,
+        ),
+        isNull,
+      );
+      expect(
+        ProductLifecycleTransition.targetStatus(
+          'archived',
+          ProductLifecycleAction.archive,
+        ),
+        isNull,
+      );
+      expect(
+        ProductLifecycleTransition.targetStatus(
+          'published',
+          ProductLifecycleAction.restore,
+        ),
+        isNull,
+      );
     });
   });
 
@@ -49,13 +91,22 @@ void main() {
 
     test('does not require colors or sizes', () {
       final result = evaluator.evaluate(facts());
-      expect(result.steps[2].items.single.state, ReviewItemState.optionalMissing);
-      expect(result.steps[3].items.single.state, ReviewItemState.optionalMissing);
+      expect(
+        result.steps[2].items.single.state,
+        ReviewItemState.optionalMissing,
+      );
+      expect(
+        result.steps[3].items.single.state,
+        ReviewItemState.optionalMissing,
+      );
     });
 
     test('marks variants without barcode as advisory', () {
       final result = evaluator.evaluate(facts(variants: 3, withoutBarcode: 2));
-      expect(result.steps[5].items.single.state, ReviewItemState.optionalMissing);
+      expect(
+        result.steps[5].items.single.state,
+        ReviewItemState.optionalMissing,
+      );
       expect(
         result.steps[5].items.single.target,
         const ProductDetailsLocation(
@@ -78,7 +129,17 @@ void main() {
     });
 
     test('keeps failed sources unknown rather than zero', () {
-      final result = evaluator.evaluate(facts(colors: null, sizes: null, variants: null, withoutBarcode: null, primaryImage: null, withoutPrice: null, missing: null));
+      final result = evaluator.evaluate(
+        facts(
+          colors: null,
+          sizes: null,
+          variants: null,
+          withoutBarcode: null,
+          primaryImage: null,
+          withoutPrice: null,
+          missing: null,
+        ),
+      );
       expect(result.steps[2].items.single.state, ReviewItemState.unknown);
       expect(result.steps[3].items.single.state, ReviewItemState.unknown);
       expect(result.steps[4].items.single.state, ReviewItemState.unknown);
@@ -86,27 +147,38 @@ void main() {
       expect(result.canPublish, isFalse);
     });
 
-    test('blocks publishing when any required field is blocking or unknown', () {
-      final missingCategory = evaluator.evaluate(
-        facts(primaryCategoryPresent: false),
-      );
-      expect(missingCategory.canPublish, isFalse);
-      expect(missingCategory.hasBlockingItems, isTrue);
+    test(
+      'blocks publishing when any required field is blocking or unknown',
+      () {
+        final missingCategory = evaluator.evaluate(
+          facts(primaryCategoryPresent: false),
+        );
+        expect(missingCategory.canPublish, isFalse);
+        expect(missingCategory.hasBlockingItems, isTrue);
 
-      final unknownCategory = evaluator.evaluate(
-        facts(primaryCategoryPresent: null),
-      );
-      expect(unknownCategory.canPublish, isFalse);
-      expect(unknownCategory.hasUnknownBlockingItems, isTrue);
+        final unknownCategory = evaluator.evaluate(
+          facts(primaryCategoryPresent: null),
+        );
+        expect(unknownCategory.canPublish, isFalse);
+        expect(unknownCategory.hasUnknownBlockingItems, isTrue);
 
-      final complete = evaluator.evaluate(facts());
-      expect(complete.canPublish, isTrue);
-    });
+        final complete = evaluator.evaluate(facts());
+        expect(complete.canPublish, isTrue);
+      },
+    );
 
     test('required attributes are a blocking gap', () {
-      final result = evaluator.evaluate(facts(missing: const [
-        MissingRequiredItem(kind: ReviewMissingKind.attribute, itemId: 8, name: 'Material'),
-      ]));
+      final result = evaluator.evaluate(
+        facts(
+          missing: const [
+            MissingRequiredItem(
+              kind: ReviewMissingKind.attribute,
+              itemId: 8,
+              name: 'Material',
+            ),
+          ],
+        ),
+      );
       expect(result.missingRequired, hasLength(1));
       expect(result.steps[1].items.last.state, ReviewItemState.blocking);
     });

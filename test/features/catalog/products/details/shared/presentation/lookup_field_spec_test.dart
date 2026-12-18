@@ -42,8 +42,8 @@ void main() {
   test(
     'primary category label is distinct from the category multi-picker label',
     () {
-    expect(ProductBasicKeys.categoriesLabel.ar, 'التصنيفات');
-    expect(ProductBasicKeys.primaryCategoryLabel.ar, 'التصنيف الأساسي');
+      expect(ProductBasicKeys.categoriesLabel.ar, 'التصنيفات');
+      expect(ProductBasicKeys.primaryCategoryLabel.ar, 'التصنيف الأساسي');
       expect(
         ProductBasicKeys.categoriesLabel,
         isNot(ProductBasicKeys.primaryCategoryLabel),
@@ -84,7 +84,8 @@ void main() {
       expect(
         QuickAddCoordinator.quickCreateKindFor(entry.key),
         isNotNull,
-        reason: '${entry.key} has a full editor registered by AppQuickCreateLauncher.',
+        reason:
+            '${entry.key} has a full editor registered by AppQuickCreateLauncher.',
       );
     }
   });

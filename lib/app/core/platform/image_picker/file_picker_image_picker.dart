@@ -32,9 +32,7 @@ class FilePickerImagePicker implements MultiImagePickerPort {
       withData: true,
     );
     if (result == null) return const [];
-    return [
-      for (final file in result.files) _toPickedImage(file),
-    ];
+    return [for (final file in result.files) _toPickedImage(file)];
   }
 
   PickedImage _toPickedImage(PlatformFile file) {

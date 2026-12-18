@@ -52,7 +52,8 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
   bool get isLoadInProgress => _loadFuture != null;
 
   static bool _sameColorIds(List<int>? left, List<int> right) =>
-      left != null && left.length == right.length &&
+      left != null &&
+      left.length == right.length &&
       left.asMap().entries.every((entry) => entry.value == right[entry.key]);
 
   Future<void> _loadOnce(
@@ -66,7 +67,8 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
       }
       return active.then((_) => _loadOnce(request, colorIds: colorIds));
     }
-    if (_hasLoaded && !failed &&
+    if (_hasLoaded &&
+        !failed &&
         (colorIds == null || _sameColorIds(_loadedColorIds, colorIds))) {
       return Future<void>.value();
     }
@@ -91,15 +93,12 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
   }) async {
     try {
       final result = await request();
-      result.fold(
-        (_) => failed = true,
-        (loaded) {
-          images = loaded;
-          _baseline = List.unmodifiable(images);
-          _hasLoaded = true;
-          _loadedColorIds = colorIds == null ? null : List.unmodifiable(colorIds);
-        },
-      );
+      result.fold((_) => failed = true, (loaded) {
+        images = loaded;
+        _baseline = List.unmodifiable(images);
+        _hasLoaded = true;
+        _loadedColorIds = colorIds == null ? null : List.unmodifiable(colorIds);
+      });
     } catch (_) {
       failed = true;
       rethrow;
@@ -110,6 +109,7 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
       notifyListeners();
     }
   }
+
   bool cleanupFailed = false;
   List<ProductImageEntry> images = const [];
   List<ProductImageEntry> _baseline = const [];
@@ -121,7 +121,9 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
   List<ProductImageEntry> get visibleImages {
     final active = images.where((item) => !item.deleted).toList();
     active.sort((left, right) {
-      final colorOrder = (left.productColorId ?? 0).compareTo(right.productColorId ?? 0);
+      final colorOrder = (left.productColorId ?? 0).compareTo(
+        right.productColorId ?? 0,
+      );
       if (colorOrder != 0) return colorOrder;
       final order = left.sortOrder.compareTo(right.sortOrder);
       return order != 0 ? order : (left.id ?? 0).compareTo(right.id ?? 0);
@@ -158,9 +160,12 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
       _ => null,
     };
     if (extension == null) {
-      return const Left(ValidationFailure(messageKey: ImageKeys.unsupportedType));
+      return const Left(
+        ValidationFailure(messageKey: ImageKeys.unsupportedType),
+      );
     }
-    final path = '${folderForUpload(productColorId: productColorId)}/${_uuid()}.${extension}';
+    final path =
+        '${folderForUpload(productColorId: productColorId)}/${_uuid()}.${extension}';
     final url = ProductImageUrlResolver.resolve(path);
     if (url == null) return const Left(UnexpectedFailure());
     final result = await _repository.uploadImage(
@@ -179,7 +184,9 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
   void addImage(String url, {int? productColorId}) {
     final path = _pathByPublicUrl[url];
     if (path == null) return;
-    final group = visibleImages.where((item) => item.productColorId == productColorId).toList();
+    final group = visibleImages
+        .where((item) => item.productColorId == productColorId)
+        .toList();
     images = [
       ...images,
       ProductImageEntry(
@@ -285,7 +292,9 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
     final order = <String, int>{};
     final primary = <String, bool>{};
     for (final owner in owners) {
-      final group = active.where((item) => item.productColorId == owner).toList();
+      final group = active
+          .where((item) => item.productColorId == owner)
+          .toList();
       final hasPrimary = group.any((item) => item.isPrimary);
       for (var index = 0; index < group.length; index++) {
         order[group[index].key] = index;
@@ -311,16 +320,31 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
     if (!_hasLoaded || loading || failed) return const [];
     final active = visibleImages;
     if (sectionKey == ProductSectionKey.productImages) {
-      if (active.isNotEmpty && active.where((item) => item.isPrimary).length != 1) {
-        return [SectionIssue(sectionKey: sectionKey, messageKey: ProductImagesKeys.primaryRequired)];
+      if (active.isNotEmpty &&
+          active.where((item) => item.isPrimary).length != 1) {
+        return [
+          SectionIssue(
+            sectionKey: sectionKey,
+            messageKey: ProductImagesKeys.primaryRequired,
+          ),
+        ];
       }
       return const [];
     }
-    final colorIds = active.map((item) => item.productColorId).whereType<int>().toSet();
+    final colorIds = active
+        .map((item) => item.productColorId)
+        .whereType<int>()
+        .toSet();
     for (final colorId in colorIds) {
       final group = active.where((item) => item.productColorId == colorId);
       if (group.where((item) => item.isPrimary).length != 1) {
-        return [SectionIssue(sectionKey: sectionKey, messageKey: ProductImagesKeys.primaryRequired, fieldKey: colorId.toString())];
+        return [
+          SectionIssue(
+            sectionKey: sectionKey,
+            messageKey: ProductImagesKeys.primaryRequired,
+            fieldKey: colorId.toString(),
+          ),
+        ];
       }
     }
     return const [];
@@ -351,7 +375,8 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
     }
     changed.sort((left, right) {
       final leftPrimary = left['is_primary'] == true && left['delete'] != true;
-      final rightPrimary = right['is_primary'] == true && right['delete'] != true;
+      final rightPrimary =
+          right['is_primary'] == true && right['delete'] != true;
       return leftPrimary == rightPrimary ? 0 : (leftPrimary ? 1 : -1);
     });
     return {sectionKey.payloadKey: changed};
@@ -414,7 +439,9 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
 
   Future<void> cleanupPendingUploads() async {
     final activePaths = visibleImages.map((item) => item.storagePath).toSet();
-    final candidates = _pendingUploads.where((path) => !activePaths.contains(path)).toSet();
+    final candidates = _pendingUploads
+        .where((path) => !activePaths.contains(path))
+        .toSet();
     if (candidates.isEmpty) {
       cleanupFailed = false;
       notifyListeners();
@@ -530,13 +557,11 @@ class ProductImagesSection extends ProductImagesSectionBase {
       'products/${productId.toString()}';
 
   @override
-  Future<void> load() => _loadOnce(
-    () => _repository.loadProductImages(productId),
-  );
+  Future<void> load() =>
+      _loadOnce(() => _repository.loadProductImages(productId));
 }
 
 class ProductColorImagesSection extends ProductImagesSectionBase {
-
   ProductColorImagesSection({
     required super.productId,
     required super.repository,
@@ -556,17 +581,18 @@ class ProductColorImagesSection extends ProductImagesSectionBase {
     int? productColorId,
   }) {
     if (productColorId == null || productColorId <= 0) {
-      return Future.value(const Left(ValidationFailure(messageKey: ProductImagesKeys.saveProductFirst)));
+      return Future.value(
+        const Left(
+          ValidationFailure(messageKey: ProductImagesKeys.saveProductFirst),
+        ),
+      );
     }
     return super.uploadImage(image, productColorId: productColorId);
   }
 
   Future<void> loadForColors(List<int> colorIds) {
     final ids = colorIds.toSet().toList()..sort();
-    return _loadOnce(
-      () => _repository.loadColorImages(ids),
-      colorIds: ids,
-    );
+    return _loadOnce(() => _repository.loadColorImages(ids), colorIds: ids);
   }
 
   @override

@@ -4,7 +4,8 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 /// Adapts the barcode owner's repository to the shared product-details contract.
-final class ProductBarcodesPricingAdapter implements ProductDetailsBarcodeSource {
+final class ProductBarcodesPricingAdapter
+    implements ProductDetailsBarcodeSource {
   const ProductBarcodesPricingAdapter(this._repository);
 
   final ProductBarcodesRepository _repository;

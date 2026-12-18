@@ -13,7 +13,9 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('multi picker select all adds every loaded option', (tester) async {
+  testWidgets('multi picker select all adds every loaded option', (
+    tester,
+  ) async {
     setScreenSize(tester, const Size(390, 844));
     List<int>? committed;
     await tester.pumpWidget(
@@ -32,10 +34,14 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.descendant(
-      of: find.byType(AppEntityPicker<int>),
-      matching: find.byType(InkWell),
-    ).first);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(AppEntityPicker<int>),
+            matching: find.byType(InkWell),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Select all'));
     await tester.pumpAndSettle();

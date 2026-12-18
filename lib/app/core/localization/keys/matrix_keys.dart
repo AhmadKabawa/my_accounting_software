@@ -16,8 +16,14 @@ enum MatrixKeys implements AppKey {
   opGenerate(ar: 'توليد تلقائي', en: 'Auto-generate'),
 
   valueLabel(ar: 'القيمة', en: 'Value'),
-  amountLabel(ar: 'المقدار (سالب للنقصان)', en: 'Amount (negative to subtract)'),
-  percentLabel(ar: 'النسبة % (سالبة للتخفيض)', en: 'Percent (negative to reduce)'),
+  amountLabel(
+    ar: 'المقدار (سالب للنقصان)',
+    en: 'Amount (negative to subtract)',
+  ),
+  percentLabel(
+    ar: 'النسبة % (سالبة للتخفيض)',
+    en: 'Percent (negative to reduce)',
+  ),
 
   scopeAll(ar: 'الكل', en: 'All'),
   scopeSelection(ar: 'المحدد', en: 'Selected'),
@@ -48,7 +54,10 @@ enum MatrixKeys implements AppKey {
   disableSelected(ar: 'تعطيل المحدد', en: 'Disable selected'),
   clearSelection(ar: 'مسح التحديد', en: 'Clear selection'),
   selectedCount(ar: 'محدد', en: 'selected'),
-  lockedCell(ar: 'هذه التركيبة ثابتة ولا يمكن تعطيلها', en: 'This combination is fixed and cannot be disabled'),
+  lockedCell(
+    ar: 'هذه التركيبة ثابتة ولا يمكن تعطيلها',
+    en: 'This combination is fixed and cannot be disabled',
+  ),
 
   autoPending(ar: 'تلقائي عند الحفظ', en: 'Auto on save'),
   completion(ar: 'مكتمل', en: 'complete'),
@@ -57,8 +66,14 @@ enum MatrixKeys implements AppKey {
   errorNumber(ar: 'أدخل رقماً صحيحاً أو عشرياً', en: 'Enter a valid number'),
   errorInteger(ar: 'أدخل عدداً صحيحاً', en: 'Enter a whole number'),
   errorDigits(ar: 'أرقام فقط', en: 'Digits only'),
-  errorDuplicate(ar: 'القيمة مكررة في الجدول', en: 'Duplicate value in the table'),
-  errorTaken(ar: 'القيمة مستخدمة في مكان آخر', en: 'Value is already used elsewhere'),
+  errorDuplicate(
+    ar: 'القيمة مكررة في الجدول',
+    en: 'Duplicate value in the table',
+  ),
+  errorTaken(
+    ar: 'القيمة مستخدمة في مكان آخر',
+    en: 'Value is already used elsewhere',
+  ),
 
   resultChanged(ar: 'تم تعديل', en: 'Changed'),
   resultNothing(ar: 'لا توجد خلايا مطابقة', en: 'No matching cells'),

@@ -149,7 +149,9 @@ class CatalogLookupRemoteDataSourceImpl
 
   String _codeColumn(CatalogLookupKind kind) => switch (kind) {
     CatalogLookupKind.products => 'model_code',
-    CatalogLookupKind.brands || CatalogLookupKind.categories || CatalogLookupKind.tags => 'slug',
+    CatalogLookupKind.brands ||
+    CatalogLookupKind.categories ||
+    CatalogLookupKind.tags => 'slug',
     CatalogLookupKind.units => 'symbol',
     _ => 'code',
   };
@@ -178,7 +180,9 @@ class CatalogLookupRemoteDataSourceImpl
     }
     final rawCode = switch (kind) {
       CatalogLookupKind.products => row['model_code'],
-      CatalogLookupKind.brands || CatalogLookupKind.categories || CatalogLookupKind.tags => row['slug'],
+      CatalogLookupKind.brands ||
+      CatalogLookupKind.categories ||
+      CatalogLookupKind.tags => row['slug'],
       CatalogLookupKind.colors => row['code'],
       CatalogLookupKind.units => row['symbol'],
       _ => row['code'],
@@ -195,7 +199,9 @@ class CatalogLookupRemoteDataSourceImpl
       sortOrder: parseInt(row['sort_order']),
       isActive: kind == CatalogLookupKind.products
           ? row['status'] != 'archived'
-          : row['is_active'] is bool ? row['is_active'] as bool : true,
+          : row['is_active'] is bool
+          ? row['is_active'] as bool
+          : true,
     );
   }
 }

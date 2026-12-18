@@ -58,7 +58,11 @@ void publishProductImagesPreview(
     StepStatusSlice(
       7,
       complete,
-      complete ? 0 : issues.isEmpty ? 1 : issues.length,
+      complete
+          ? 0
+          : issues.isEmpty
+          ? 1
+          : issues.length,
       source: 'p9',
     ),
   );

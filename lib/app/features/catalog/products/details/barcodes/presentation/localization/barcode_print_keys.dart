@@ -16,11 +16,26 @@ enum BarcodePrintKeys implements AppKey {
   ),
   print(ar: 'طباعة', en: 'Print'),
   printLabels(ar: 'طباعة الملصقات', en: 'Print labels'),
-  saveFirst(ar: 'احفظ التغييرات أولاً قبل الطباعة.', en: 'Save changes before printing.'),
-  unsupported(ar: 'الطباعة غير مدعومة على هذه المنصة.', en: 'Printing is not supported on this platform.'),
-  noEligibleVariants(ar: 'لا توجد متغيرات بباركود أساسي محفوظ صالح للطباعة.', en: 'No variants have a saved primary barcode eligible for printing.'),
-  noSelection(ar: 'اختر متغيراً واحداً على الأقل.', en: 'Select at least one variant.'),
-  dispatched(ar: 'تم إرسال الملصقات إلى نافذة الطباعة.', en: 'Labels were sent to the print dialog.'),
+  saveFirst(
+    ar: 'احفظ التغييرات أولاً قبل الطباعة.',
+    en: 'Save changes before printing.',
+  ),
+  unsupported(
+    ar: 'الطباعة غير مدعومة على هذه المنصة.',
+    en: 'Printing is not supported on this platform.',
+  ),
+  noEligibleVariants(
+    ar: 'لا توجد متغيرات بباركود أساسي محفوظ صالح للطباعة.',
+    en: 'No variants have a saved primary barcode eligible for printing.',
+  ),
+  noSelection(
+    ar: 'اختر متغيراً واحداً على الأقل.',
+    en: 'Select at least one variant.',
+  ),
+  dispatched(
+    ar: 'تم إرسال الملصقات إلى نافذة الطباعة.',
+    en: 'Labels were sent to the print dialog.',
+  ),
   dispatchedWithSkipped(
     ar: 'تم إرسال الملصقات، واستُبعد {count} باركود غير صالح.',
     en: 'Labels were sent; {count} invalid barcodes were skipped.',

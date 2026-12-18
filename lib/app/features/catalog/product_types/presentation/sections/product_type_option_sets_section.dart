@@ -60,7 +60,9 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
       return AppSwitch(
         value: item.isRequired,
         labelKey: ProductTypesKeys.isRequired,
-        onChanged: busy ? null : (value) => cubit.updateOptionSet(item, isRequired: value),
+        onChanged: busy
+            ? null
+            : (value) => cubit.updateOptionSet(item, isRequired: value),
         loading: busy,
       );
     }
@@ -97,9 +99,10 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
       searchText: (item) => '${item.name} ${item.code}',
       compare: (a, b, key) => switch (key) {
         'name' => a.name.compareTo(b.name),
-        'order' => a.sortOrder.compareTo(b.sortOrder) != 0
-            ? a.sortOrder.compareTo(b.sortOrder)
-            : a.name.compareTo(b.name),
+        'order' =>
+          a.sortOrder.compareTo(b.sortOrder) != 0
+              ? a.sortOrder.compareTo(b.sortOrder)
+              : a.name.compareTo(b.name),
         _ => 0,
       },
       onBulkRemove: canManage && section.processingKeys.isEmpty
@@ -133,7 +136,8 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
                     onPressed: busy
                         ? null
                         : () => confirmProductTypeLinkRemoval(
-                            rowContext, () => cubit.removeOptionSet(item),
+                            rowContext,
+                            () => cubit.removeOptionSet(item),
                           ),
                   ),
                 ],
@@ -187,7 +191,8 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
                       onPressed: busy
                           ? null
                           : () => confirmProductTypeLinkRemoval(
-                              context, () => cubit.removeOptionSet(item),
+                              context,
+                              () => cubit.removeOptionSet(item),
                             ),
                     ),
                   ],
@@ -223,7 +228,10 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
         onPressed: () async {
           await context.push<void>(OptionSetsRoutes.optionSets.path);
           if (context.mounted) {
-            await cubit.loadOptions(ProductTypeDetailsSection.optionSets, force: true);
+            await cubit.loadOptions(
+              ProductTypeDetailsSection.optionSets,
+              force: true,
+            );
           }
         },
       ),

@@ -17,7 +17,9 @@ void main() {
     useTranslations(const Locale('en'));
     final section = ProductBarcodesSection(
       productId: 91,
-      repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(FakeCatalogApiClient())),
+      repository: ProductBarcodesRepositoryImpl(
+        ProductBarcodesRemoteDataSourceImpl(FakeCatalogApiClient()),
+      ),
     );
     section.variants = const [
       ProductBarcodeVariant(id: 5, sku: 'MODEL-RED-S'),
@@ -45,9 +47,7 @@ void main() {
             salesUnitsQuery: const SalesUnitsQuery(),
             readOnly: false,
             hasUnsavedVariants: false,
-            errorsByVariant: const {
-              5: ProductBarcodesKeys.invalidCheckDigit,
-            },
+            errorsByVariant: const {5: ProductBarcodesKeys.invalidCheckDigit},
             isSaving: false,
             onSave: null,
             bulkRequestedCount: null,

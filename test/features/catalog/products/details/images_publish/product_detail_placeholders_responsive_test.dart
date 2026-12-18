@@ -44,7 +44,11 @@ void main() {
                           children: [
                             ImagesBlock(
                               scope: scope,
-                              repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(ImageTestApi())),
+                              repository: ProductImagesRepositoryImpl(
+                                ProductImagesRemoteDataSourceImpl(
+                                  ImageTestApi(),
+                                ),
+                              ),
                               cleanup: ImageTestCleanup(),
                             ),
                             const ReviewBlock(),
@@ -57,77 +61,73 @@ void main() {
               );
               await tester.pump(const Duration(milliseconds: 100));
 
-            expect(find.byType(ImagesBlock), findsOneWidget);
-            expect(find.byType(ReviewBlock), findsOneWidget);
-            expect(find.byType(AppImageBatchPicker), findsNothing);
-            expect(tester.takeException(), isNull);
-            await tester.pumpWidget(const SizedBox.shrink());
-            await tester.pump();
-            await tester.pump();
+              expect(find.byType(ImagesBlock), findsOneWidget);
+              expect(find.byType(ReviewBlock), findsOneWidget);
+              expect(find.byType(AppImageBatchPicker), findsNothing);
+              expect(tester.takeException(), isNull);
+              await tester.pumpWidget(const SizedBox.shrink());
+              await tester.pump();
+              await tester.pump();
             },
           );
         }
       }
     }
   }
-  testWidgets('temporary colors show a translated disabled image-upload reason', (tester) async {
-    useTranslations(const Locale('en'));
-    final hub = ProductPreviewHub();
-    final snapshots = ProductPreviewSnapshotStore(hub);
-    hub.publish(
-      ColorsPreviewSlice([
-        {
-          'key': 'temp:71-1',
-          'id': null,
-          'temp_id': '71-1',
-          'name': 'Red',
-        },
-      ]),
-    );
-    await tester.pump();
-    final scope = ProductDetailsScope(
-      productId: 71,
-      readOnly: false,
-      canManage: true,
-      registry: ProductDraftRegistry(),
-      previewHub: hub,
-    );
+  testWidgets(
+    'temporary colors show a translated disabled image-upload reason',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      final hub = ProductPreviewHub();
+      final snapshots = ProductPreviewSnapshotStore(hub);
+      hub.publish(
+        ColorsPreviewSlice([
+          {'key': 'temp:71-1', 'id': null, 'temp_id': '71-1', 'name': 'Red'},
+        ]),
+      );
+      await tester.pump();
+      final scope = ProductDetailsScope(
+        productId: 71,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+        previewHub: hub,
+      );
 
-    await tester.pumpWidget(
-      buildTestApp(
-        locale: const Locale('en'),
-        direction: TextDirection.ltr,
-        home: RepositoryProvider<ProductPreviewSnapshotStore>.value(
-          value: snapshots,
-          child: Scaffold(
-            body: SingleChildScrollView(
-              child: ImagesBlock(
-                scope: scope,
-                repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(ImageTestApi())),
-                cleanup: ImageTestCleanup(),
+      await tester.pumpWidget(
+        buildTestApp(
+          locale: const Locale('en'),
+          direction: TextDirection.ltr,
+          home: RepositoryProvider<ProductPreviewSnapshotStore>.value(
+            value: snapshots,
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: ImagesBlock(
+                  scope: scope,
+                  repository: ProductImagesRepositoryImpl(
+                    ProductImagesRemoteDataSourceImpl(ImageTestApi()),
+                  ),
+                  cleanup: ImageTestCleanup(),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    await tester.pump();
+      );
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
 
-    expect(
-      find.text('Save the colors first to add images.'),
-      findsOneWidget,
-    );
-    // The only batch picker is for product images; no color picker
-    // is rendered for a temp color.
-    expect(find.byType(AppImageBatchPicker), findsOneWidget);
-    expect(tester.takeException(), isNull);
+      expect(find.text('Save the colors first to add images.'), findsOneWidget);
+      // The only batch picker is for product images; no color picker
+      // is rendered for a temp color.
+      expect(find.byType(AppImageBatchPicker), findsOneWidget);
+      expect(tester.takeException(), isNull);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
-    await tester.pump();
-  });
-
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.pump();
+    },
+  );
 }

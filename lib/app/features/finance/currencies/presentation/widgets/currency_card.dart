@@ -21,7 +21,9 @@ class CurrencyCard extends StatelessWidget {
       context.ui.spacing.gap(AppSpacing.xs),
       AppText.raw(currency.name),
       context.ui.spacing.gap(AppSpacing.sm),
-      AppText.raw(currency.countryName ?? CommonKeys.noValue.tr(context: context)),
+      AppText.raw(
+        currency.countryName ?? CommonKeys.noValue.tr(context: context),
+      ),
       context.ui.spacing.gap(AppSpacing.sm),
       Wrap(
         spacing: context.ui.spacing.sm,

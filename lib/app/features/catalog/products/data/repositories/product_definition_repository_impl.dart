@@ -22,8 +22,9 @@ class ProductDefinitionRepositoryImpl
         final result = await _remote.suggestModelCode(brandId);
         return switch (result) {
           ApiSuccess(:final data) => Right<Failure, String>(data.modelCode),
-          ApiFailure(:final exception) =>
-            Left<Failure, String>(ExceptionMapper.map(exception)),
+          ApiFailure(:final exception) => Left<Failure, String>(
+            ExceptionMapper.map(exception),
+          ),
         };
       });
 

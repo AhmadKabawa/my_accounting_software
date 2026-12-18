@@ -25,7 +25,9 @@ abstract interface class ProductTypeLinksRemoteDataSource {
     List<int> linkIds,
   );
   Future<ApiResult<Unit>> createAttributeLink(Map<String, dynamic> body);
-  Future<ApiResult<Unit>> createAttributeLinks(List<Map<String, dynamic>> bodies);
+  Future<ApiResult<Unit>> createAttributeLinks(
+    List<Map<String, dynamic>> bodies,
+  );
   Future<ApiResult<Unit>> patchAttributeLink(
     int productTypeId,
     int attributeId,
@@ -40,7 +42,9 @@ abstract interface class ProductTypeLinksRemoteDataSource {
     List<int> attributeIds,
   );
   Future<ApiResult<Unit>> createCareInstructionLink(Map<String, dynamic> body);
-  Future<ApiResult<Unit>> createCareInstructionLinks(List<Map<String, dynamic>> bodies);
+  Future<ApiResult<Unit>> createCareInstructionLinks(
+    List<Map<String, dynamic>> bodies,
+  );
   Future<ApiResult<Unit>> patchCareInstructionLink(
     int productTypeId,
     int careInstructionId,
@@ -56,7 +60,9 @@ abstract interface class ProductTypeLinksRemoteDataSource {
   );
   Future<ApiResult<Unit>> deleteAllProductTypeLinks(int productTypeId);
   Future<ApiResult<Unit>> createOptionSetLink(Map<String, dynamic> body);
-  Future<ApiResult<Unit>> createOptionSetLinks(List<Map<String, dynamic>> bodies);
+  Future<ApiResult<Unit>> createOptionSetLinks(
+    List<Map<String, dynamic>> bodies,
+  );
   Future<ApiResult<Unit>> patchOptionSetLink(
     int productTypeId,
     int optionSetId,

@@ -16,16 +16,13 @@ class ProductBarcodesRepositoryImpl
 
   @override
   Future<Either<Failure, ProductBarcodesData>> load(int productId) =>
-      execute(
-        () async => (await _remote.load(productId)).toEither(),
-      );
+      execute(() async => (await _remote.load(productId)).toEither());
   @override
   Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) =>
       execute(() async => (await _remote.findOwner(barcode)).toEither());
 
   @override
-  Future<Either<Failure, Map<String, BarcodeOwner>>> findOwners(List<String> barcodes) =>
-      execute(() async => (await _remote.findOwners(barcodes)).toEither());
-
-
+  Future<Either<Failure, Map<String, BarcodeOwner>>> findOwners(
+    List<String> barcodes,
+  ) => execute(() async => (await _remote.findOwners(barcodes)).toEither());
 }

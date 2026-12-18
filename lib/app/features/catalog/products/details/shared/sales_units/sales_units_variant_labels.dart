@@ -14,10 +14,10 @@ abstract final class SalesUnitsVariantLabels {
       final key = rawKey is String
           ? rawKey
           : id != null
-              ? 'id:$id'
-              : tempId is String
-                  ? 'temp:$tempId'
-                  : null;
+          ? 'id:$id'
+          : tempId is String
+          ? 'temp:$tempId'
+          : null;
       if (key != null) result[key] = name;
     }
     return Map.unmodifiable(result);

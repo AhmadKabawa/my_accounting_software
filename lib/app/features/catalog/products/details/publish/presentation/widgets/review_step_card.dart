@@ -39,14 +39,8 @@ class ReviewStepCard extends StatelessWidget {
             children: [
               Expanded(child: AppText(_itemTitle(item.code))),
               if (item.count != null) ...[
-                AppText.raw(
-                  item.count.toString(),
-                  type: AppTextType.codeMono,
-                ),
-                context.ui.spacing.gap(
-                  AppSpacing.sm,
-                  axis: Axis.horizontal,
-                ),
+                AppText.raw(item.count.toString(), type: AppTextType.codeMono),
+                context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
               ],
               AppBadge(
                 label: _itemState(item.state),
@@ -81,8 +75,7 @@ class ReviewStepCard extends StatelessWidget {
     'colors' => ProductPublishKeys.itemColors,
     'sizes' => ProductPublishKeys.itemSizes,
     'active_variants' => ProductPublishKeys.itemActiveVariants,
-    'variants_without_barcode' =>
-      ProductPublishKeys.itemVariantsWithoutBarcode,
+    'variants_without_barcode' => ProductPublishKeys.itemVariantsWithoutBarcode,
     'primary_image' => ProductPublishKeys.itemPrimaryImage,
     'variants_without_price' => ProductPublishKeys.itemVariantsWithoutPrice,
     _ => ProductPublishKeys.itemPublished,
@@ -99,8 +92,8 @@ class ReviewStepCard extends StatelessWidget {
 
   AppBadgeTone _stateTone(ReviewItemState state) => switch (state) {
     ReviewItemState.complete => AppBadgeTone.success,
-    ReviewItemState.blocking || ReviewItemState.optionalMissing =>
-      AppBadgeTone.warning,
+    ReviewItemState.blocking ||
+    ReviewItemState.optionalMissing => AppBadgeTone.warning,
     _ => AppBadgeTone.neutral,
   };
 
@@ -112,10 +105,14 @@ class ReviewStepCard extends StatelessWidget {
     if (step.items.any((item) => item.state == ReviewItemState.unknown)) {
       return ProductPublishKeys.stateUnknown;
     }
-    if (step.items.any((item) => item.state == ReviewItemState.optionalMissing)) {
+    if (step.items.any(
+      (item) => item.state == ReviewItemState.optionalMissing,
+    )) {
       return ProductPublishKeys.stateOptionalMissing;
     }
-    if (step.items.every((item) => item.state == ReviewItemState.notApplicable)) {
+    if (step.items.every(
+      (item) => item.state == ReviewItemState.notApplicable,
+    )) {
       return ProductPublishKeys.stateNotApplicable;
     }
     return ProductPublishKeys.stateNotStarted;

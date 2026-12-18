@@ -95,11 +95,7 @@ void main() {
             value: hub,
             child: Scaffold(
               body: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    ColorPaletteBlock(scope: scope),
-                  ],
-                ),
+                child: Column(children: [ColorPaletteBlock(scope: scope)]),
               ),
             ),
           ),

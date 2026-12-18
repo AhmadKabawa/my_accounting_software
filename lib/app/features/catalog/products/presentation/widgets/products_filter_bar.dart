@@ -27,8 +27,8 @@ abstract final class ProductsFilterControls {
         ),
         cubit: lookups.productTypePicker,
         value: query.productTypeId == null ? const [] : [query.productTypeId!],
-        fallbackNames: query.productTypeId != null &&
-                query.productTypeLabel != null
+        fallbackNames:
+            query.productTypeId != null && query.productTypeLabel != null
             ? {query.productTypeId!: query.productTypeLabel!}
             : const {},
         readOnly: false,
@@ -44,7 +44,8 @@ abstract final class ProductsFilterControls {
             selected ??
                 CatalogLookup(
                   id: id,
-                  name: query.productTypeLabel ??
+                  name:
+                      query.productTypeLabel ??
                       ProductsKeys.unavailable.tr(context: context),
                 ),
           );
@@ -70,7 +71,9 @@ abstract final class ProductsFilterControls {
             selected ??
                 CatalogLookup(
                   id: id,
-                  name: query.brandLabel ?? ProductsKeys.unavailable.tr(context: context),
+                  name:
+                      query.brandLabel ??
+                      ProductsKeys.unavailable.tr(context: context),
                 ),
           );
         },

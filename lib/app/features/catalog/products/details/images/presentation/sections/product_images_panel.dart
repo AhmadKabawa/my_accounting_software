@@ -34,10 +34,15 @@ class ProductImagesPanel extends StatefulWidget {
 class _ProductImagesPanelState extends State<ProductImagesPanel> {
   final List<QueuedProductImage> _queue = [];
 
-  List<Map<String, Object?>> get _savedColors => widget.colors.where((color) {
-    final key = color['key'];
-    return key is String && key.startsWith('id:') && color['id'] is int && (color['id'] as int) > 0;
-  }).toList(growable: false);
+  List<Map<String, Object?>> get _savedColors => widget.colors
+      .where((color) {
+        final key = color['key'];
+        return key is String &&
+            key.startsWith('id:') &&
+            color['id'] is int &&
+            (color['id'] as int) > 0;
+      })
+      .toList(growable: false);
 
   void _queueFiles(List<PickedImage> files) {
     if (!widget.canManage || files.isEmpty) return;
@@ -120,7 +125,8 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.section.cleanupFailed || widget.colorSection.cleanupFailed) ...[
+        if (widget.section.cleanupFailed ||
+            widget.colorSection.cleanupFailed) ...[
           const InlineBanner(
             messageKey: ProductImagesKeys.cleanupFailed,
             variant: InlineBannerVariant.error,
@@ -149,10 +155,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
                   type: AppTextType.titleSmall,
                 ),
               ),
-              AppText.raw(
-                '${_queue.length}',
-                type: AppTextType.bodySmall,
-              ),
+              AppText.raw('${_queue.length}', type: AppTextType.bodySmall),
             ],
           ),
           SizedBox(height: AppSpacing.sm.of(context)),
@@ -175,7 +178,8 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
                 ? 2
                 : 3;
             final gap = AppSpacing.md.of(context);
-            final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
+            final width =
+                (constraints.maxWidth - (columns - 1) * gap) / columns;
             return Wrap(
               spacing: gap,
               runSpacing: gap,
@@ -209,5 +213,4 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
       ],
     );
   }
-
 }

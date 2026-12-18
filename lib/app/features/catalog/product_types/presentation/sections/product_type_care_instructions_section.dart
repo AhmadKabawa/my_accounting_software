@@ -64,7 +64,9 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
       return AppSwitch(
         value: item.isRequired,
         labelKey: ProductTypesKeys.isRequired,
-        onChanged: busy ? null : (value) => cubit.updateCareInstruction(item, isRequired: value),
+        onChanged: busy
+            ? null
+            : (value) => cubit.updateCareInstruction(item, isRequired: value),
         loading: busy,
       );
     }
@@ -82,7 +84,10 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               AppText.raw(item.careInstruction.name),
               Directionality(
                 textDirection: TextDirection.ltr,
-                child: AppText.raw(item.careInstruction.code, type: AppTextType.labelSmall),
+                child: AppText.raw(
+                  item.careInstruction.code,
+                  type: AppTextType.labelSmall,
+                ),
               ),
             ],
           ),
@@ -90,7 +95,8 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
         DataTableColumn(
           labelKey: ProductTypesKeys.careType,
           sortKey: 'careType',
-          cellBuilder: (_, item) => AppText(careTypeLabel(item.careInstruction.careType)),
+          cellBuilder: (_, item) =>
+              AppText(careTypeLabel(item.careInstruction.careType)),
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.isRequired,
@@ -108,12 +114,16 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
           '${item.careInstruction.name} ${item.careInstruction.code} ${careTypeLabel(item.careInstruction.careType).tr(context: context)}',
       compare: (a, b, key) => switch (key) {
         'name' => a.careInstruction.name.compareTo(b.careInstruction.name),
-        'careType' => careTypeLabel(a.careInstruction.careType)
-            .tr(context: context)
-            .compareTo(careTypeLabel(b.careInstruction.careType).tr(context: context)),
-        'order' => a.sortOrder.compareTo(b.sortOrder) != 0
-            ? a.sortOrder.compareTo(b.sortOrder)
-            : a.careInstruction.name.compareTo(b.careInstruction.name),
+        'careType' =>
+          careTypeLabel(a.careInstruction.careType)
+              .tr(context: context)
+              .compareTo(
+                careTypeLabel(b.careInstruction.careType).tr(context: context),
+              ),
+        'order' =>
+          a.sortOrder.compareTo(b.sortOrder) != 0
+              ? a.sortOrder.compareTo(b.sortOrder)
+              : a.careInstruction.name.compareTo(b.careInstruction.name),
         _ => 0,
       },
       onBulkRemove: canManage && section.processingKeys.isEmpty
@@ -146,7 +156,8 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
                     onPressed: busy
                         ? null
                         : () => confirmProductTypeLinkRemoval(
-                            rowContext, () => cubit.removeCareInstruction(item),
+                            rowContext,
+                            () => cubit.removeCareInstruction(item),
                           ),
                   ),
                 ],
@@ -170,11 +181,13 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
           processing: busy,
           canMoveUp: index > 0,
           canMoveDown: index < links.length - 1,
-          onRequiredChanged: (value) => cubit.updateCareInstruction(item, isRequired: value),
+          onRequiredChanged: (value) =>
+              cubit.updateCareInstruction(item, isRequired: value),
           onMoveUp: () => cubit.moveCareInstruction(item, moveUp: true),
           onMoveDown: () => cubit.moveCareInstruction(item, moveUp: false),
           onRemove: () => confirmProductTypeLinkRemoval(
-            context, () => cubit.removeCareInstruction(item),
+            context,
+            () => cubit.removeCareInstruction(item),
           ),
         );
       },
@@ -188,7 +201,8 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
       canManage: canManage,
       hasAvailableOptions: options.isNotEmpty,
       noOptionsTitleKey: ProductTypesKeys.noCareInstructionOptions,
-      noOptionsDescriptionKey: ProductTypesKeys.noCareInstructionOptionsDescription,
+      noOptionsDescriptionKey:
+          ProductTypesKeys.noCareInstructionOptionsDescription,
       noLinksTitleKey: ProductTypesKeys.noCareInstructions,
       noLinksDescriptionKey: ProductTypesKeys.noCareInstructionsDescription,
       picker: ProductTypeLinkOptionPicker(

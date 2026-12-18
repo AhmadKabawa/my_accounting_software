@@ -54,7 +54,11 @@ abstract final class MatrixMath {
   }
 
   /// [current] changed by [percent] percent (negative lowers it).
-  static String? percent(String current, String percent, {required int digits}) {
+  static String? percent(
+    String current,
+    String percent, {
+    required int digits,
+  }) {
     final a = parse(current);
     final p = parse(percent);
     if (a == null || p == null || a.unscaled.isNegative) return null;

@@ -13,6 +13,7 @@ SalesUnitsPanelTask buildVariantLabelsTask(ProductDetailsScope scope) {
       SalesUnitsPanelTask(
         action: SalesUnitsAction.labels,
         labelKey: SalesUnitsShellKeys.primaryLabels,
-        body: (_) => AppButton(SalesUnitsShellKeys.primaryLabels, onPressed: null),
+        body: (_) =>
+            AppButton(SalesUnitsShellKeys.primaryLabels, onPressed: null),
       );
 }

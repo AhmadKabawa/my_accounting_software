@@ -108,17 +108,19 @@ void main() {
     },
   );
 
-  testWidgets('single-or-menu mode renders no actions as an empty slot', (tester) async {
+  testWidgets('single-or-menu mode renders no actions as an empty slot', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(body: AppRowActions(singleOrMenu: true)),
-      ),
+      buildTestApp(home: Scaffold(body: AppRowActions(singleOrMenu: true))),
     );
     expect(find.byType(AppIconButton), findsNothing);
     expect(find.byTooltip('More actions'), findsNothing);
   });
 
-  testWidgets('single-or-menu mode renders one action as an icon', (tester) async {
+  testWidgets('single-or-menu mode renders one action as an icon', (
+    tester,
+  ) async {
     var invoked = 0;
     await tester.pumpWidget(
       buildTestApp(
@@ -142,7 +144,9 @@ void main() {
     expect(invoked, 1);
   });
 
-  testWidgets('single-or-menu mode collapses two or more actions into menu', (tester) async {
+  testWidgets('single-or-menu mode collapses two or more actions into menu', (
+    tester,
+  ) async {
     var invoked = 0;
     await tester.pumpWidget(
       buildTestApp(
@@ -175,6 +179,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(invoked, 1);
   });
-
 }
-

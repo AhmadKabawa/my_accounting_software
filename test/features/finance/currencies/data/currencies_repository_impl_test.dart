@@ -11,8 +11,9 @@ import 'package:accounting_software/app/features/finance/currencies/domain/entit
 import 'package:accounting_software/app/features/finance/currencies/domain/failures/currency_failures.dart';
 
 class _CurrenciesRemote implements CurrenciesRemoteDataSource {
-  ApiResult<PaginatedResult<CurrencyModel>> listResult =
-      ApiFailure(ApiException.unknown());
+  ApiResult<PaginatedResult<CurrencyModel>> listResult = ApiFailure(
+    ApiException.unknown(),
+  );
   ApiResult<CurrencyModel> writeResult = ApiFailure(ApiException.unknown());
 
   @override
@@ -59,9 +60,7 @@ void main() {
 
   for (final code in ['42703', 'PGRST205']) {
     test('$code maps to CurrencySchemaOutdatedFailure', () async {
-      remote.listResult = ApiFailure(
-        ApiException.badRequest(errorCode: code),
-      );
+      remote.listResult = ApiFailure(ApiException.badRequest(errorCode: code));
 
       final result = await repository.getCurrencies(const CurrencyListQuery());
 
@@ -73,9 +72,7 @@ void main() {
   }
 
   test('23505 maps to CurrencyDuplicateFailure', () async {
-    remote.writeResult = ApiFailure(
-      ApiException.conflict(errorCode: '23505'),
-    );
+    remote.writeResult = ApiFailure(ApiException.conflict(errorCode: '23505'));
 
     final result = await repository.createCurrency(draft);
 

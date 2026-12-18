@@ -34,12 +34,16 @@ abstract final class VariantMatrixSuggestions {
 
     final selectedColorOptions = colorOptions.isEmpty
         ? <VariantColorOption?>[null]
-        : colorOptions.where((color) => selectedColorKeys.contains(color.key))
-            .map<VariantColorOption?>((color) => color).toList();
+        : colorOptions
+              .where((color) => selectedColorKeys.contains(color.key))
+              .map<VariantColorOption?>((color) => color)
+              .toList();
     final selectedSizeOptions = sizes.isEmpty
         ? <VariantSizeOption?>[null]
-        : sizes.where((size) => selectedSizes.contains(size.id))
-            .map<VariantSizeOption?>((size) => size).toList();
+        : sizes
+              .where((size) => selectedSizes.contains(size.id))
+              .map<VariantSizeOption?>((size) => size)
+              .toList();
 
     final usedSkus = rows.map((row) => row.sku).toList();
     final suggestions = <VariantMatrixSuggestion>[];
@@ -50,22 +54,25 @@ abstract final class VariantMatrixSuggestions {
           final sameColor = color == null
               ? row.productColorId == null && row.productColorTempId == null
               : (color.id != null && row.productColorId == color.id) ||
-                  (color.tempId != null && row.productColorTempId == color.tempId);
+                    (color.tempId != null &&
+                        row.productColorTempId == color.tempId);
           if (sameColor && row.sizeId == size?.id) {
             existing = row;
             break;
           }
         }
         if (existing != null) {
-          suggestions.add(VariantMatrixSuggestion(
-            color: color,
-            size: size,
-            sku: existing.sku,
-            existing: existing,
-            status: existing.isActive
-                ? ProductVariantsKeys.alreadyExists
-                : ProductVariantsKeys.reactivateExisting,
-          ));
+          suggestions.add(
+            VariantMatrixSuggestion(
+              color: color,
+              size: size,
+              sku: existing.sku,
+              existing: existing,
+              status: existing.isActive
+                  ? ProductVariantsKeys.alreadyExists
+                  : ProductVariantsKeys.reactivateExisting,
+            ),
+          );
           continue;
         }
         final generated = ProductSkuGenerator.generateVariant(
@@ -79,12 +86,14 @@ abstract final class VariantMatrixSuggestions {
         );
         final unique = ProductSkuGenerator.unique(generated, usedSkus);
         usedSkus.add(unique);
-        suggestions.add(VariantMatrixSuggestion(
-          color: color,
-          size: size,
-          sku: unique,
-          status: ProductVariantsKeys.newVariant,
-        ));
+        suggestions.add(
+          VariantMatrixSuggestion(
+            color: color,
+            size: size,
+            sku: unique,
+            status: ProductVariantsKeys.newVariant,
+          ),
+        );
       }
     }
     return suggestions;

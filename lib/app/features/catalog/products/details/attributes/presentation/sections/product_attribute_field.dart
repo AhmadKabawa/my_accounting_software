@@ -68,10 +68,7 @@ class ProductAttributeField extends StatelessWidget {
               key: ValueKey('attribute-option-set-${definition.optionSetId}'),
               options: [
                 for (final option in options)
-                  AppEntityOption<int>(
-                    value: option.id,
-                    label: option.name,
-                  ),
+                  AppEntityOption<int>(value: option.id, label: option.name),
               ],
               selected: section.values[definition.id] is int
                   ? [section.values[definition.id] as int]
@@ -122,7 +119,8 @@ class ProductAttributeField extends StatelessWidget {
               textDirection: definition.dataType == 'json'
                   ? TextDirection.ltr
                   : null,
-              suffix: definition.dataType == 'number' &&
+              suffix:
+                  definition.dataType == 'number' &&
                       definition.unitLabel != null &&
                       definition.unitLabel!.isNotEmpty
                   ? AppText.raw(

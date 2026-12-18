@@ -31,10 +31,7 @@ void preloadProductColors(
   final cubit =
       scope.ensure(
             ProductSectionKey.colors,
-            () => sl<ProductColorsCubit>(
-              param1: productId,
-              param2: hub,
-            ),
+            () => sl<ProductColorsCubit>(param1: productId, param2: hub),
           )
           as ProductColorsCubit;
   if (cubit.state.status == ProductColorsLoadStatus.initial) {
@@ -96,10 +93,8 @@ class _ColorPaletteContent extends StatelessWidget {
         ? null
         : () => showAppFormDialog<bool>(
             context,
-            (_) => ProductColorComposerDialog(
-              cubit: cubit,
-              canManage: canManage,
-            ),
+            (_) =>
+                ProductColorComposerDialog(cubit: cubit, canManage: canManage),
           ),
   );
 
@@ -124,7 +119,8 @@ class _ColorPaletteContent extends StatelessWidget {
         _addButton(
           context,
           cubit,
-          enabled: state.status == ProductColorsLoadStatus.content ||
+          enabled:
+              state.status == ProductColorsLoadStatus.content ||
               state.status == ProductColorsLoadStatus.empty,
         ),
     ],
@@ -135,7 +131,8 @@ class _ColorPaletteContent extends StatelessWidget {
     final cubit = context.read<ProductColorsCubit>();
     return BlocBuilder<ProductColorsCubit, ProductColorsState>(
       builder: (context, state) {
-        final loaded = state.status == ProductColorsLoadStatus.content ||
+        final loaded =
+            state.status == ProductColorsLoadStatus.content ||
             state.status == ProductColorsLoadStatus.empty;
         if (state.status == ProductColorsLoadStatus.loading ||
             state.status == ProductColorsLoadStatus.initial) {
@@ -245,4 +242,3 @@ class _ColorPaletteContent extends StatelessWidget {
     );
   }
 }
-

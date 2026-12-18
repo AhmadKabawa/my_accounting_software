@@ -103,9 +103,8 @@ class _MatrixCellState extends State<MatrixCell> {
     MatrixValueKind.money => [
       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
     ],
-    MatrixValueKind.integer || MatrixValueKind.digits => [
-      FilteringTextInputFormatter.digitsOnly,
-    ],
+    MatrixValueKind.integer ||
+    MatrixValueKind.digits => [FilteringTextInputFormatter.digitsOnly],
     MatrixValueKind.text => null,
   };
 
@@ -124,7 +123,8 @@ class _MatrixCellState extends State<MatrixCell> {
           child: DecoratedBox(
             decoration: style.disabledFrame,
             child: Center(
-              child: widget.allowEnableDisabled &&
+              child:
+                  widget.allowEnableDisabled &&
                       !widget.readOnly &&
                       !widget.layer.readOnly
                   ? AppIconButton(
@@ -133,7 +133,8 @@ class _MatrixCellState extends State<MatrixCell> {
                       size: AppButtonSize.small,
                       onPressed: controller.selectionMode
                           ? null
-                          : () => controller.setDisabled([key], disabled: false),
+                          : () =>
+                                controller.setDisabled([key], disabled: false),
                     )
                   : const SizedBox.shrink(),
             ),
@@ -177,7 +178,8 @@ class _MatrixCellState extends State<MatrixCell> {
       enabled: !readOnly,
       onSubmitted: _commit,
     );
-    if (controller.selectionMode || readOnly) field = IgnorePointer(child: field);
+    if (controller.selectionMode || readOnly)
+      field = IgnorePointer(child: field);
 
     Widget cell = SizedBox(
       width: style.cellWidth,

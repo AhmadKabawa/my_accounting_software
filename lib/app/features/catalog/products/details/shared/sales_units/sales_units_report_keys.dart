@@ -35,10 +35,7 @@ enum SalesUnitsReportKeys implements AppKey {
     ar: 'حالة التسعير لكل قائمة',
     en: 'Pricing status by price list',
   ),
-  summaryGapsTitle(
-    ar: 'النواقص والتنبيهات',
-    en: 'Missing items & alerts',
-  ),
+  summaryGapsTitle(ar: 'النواقص والتنبيهات', en: 'Missing items & alerts'),
   summaryStatusUnified(ar: 'موحّد', en: 'Uniform'),
   summaryStatusUnifiedExcept(
     ar: 'موحّد ما عدا {exceptions}',
@@ -51,18 +48,12 @@ enum SalesUnitsReportKeys implements AppKey {
     ar: 'متغيرات بلا باركود أساسي',
     en: 'Variants without primary barcode',
   ),
-  summaryMissingCosts(
-    ar: 'متغيرات بلا تكلفة',
-    en: 'Variants without cost',
-  ),
+  summaryMissingCosts(ar: 'متغيرات بلا تكلفة', en: 'Variants without cost'),
   summaryBelowCost(
     ar: 'متغيرات بسعر أقل من التكلفة',
     en: 'Variants priced below cost',
   ),
-  summaryInactiveVariants(
-    ar: 'متغيرات موقوفة',
-    en: 'Inactive variants',
-  ),
+  summaryInactiveVariants(ar: 'متغيرات موقوفة', en: 'Inactive variants'),
   summaryNoRate(
     ar: 'متغيرات بلا سعر صرف',
     en: 'Variants missing exchange rate',

@@ -26,7 +26,9 @@ class ProductPricingHeader extends StatelessWidget {
       state.priceAlerts.length +
       (state.priceAlertsUnavailable ? 1 : 0) +
       (state.pricingDetailUnavailable ? 1 : 0) +
-      (state.rulePricingUnavailable || state.applicableRulesUnavailable ? 1 : 0) +
+      (state.rulePricingUnavailable || state.applicableRulesUnavailable
+          ? 1
+          : 0) +
       (state.exchangeRate == null ||
               state.variants.any(
                 (row) => row.priceSource.toUpperCase() == 'NO_RATE',
@@ -46,32 +48,32 @@ class ProductPricingHeader extends StatelessWidget {
           ),
         ),
         child: SharedCatalogMultiSelectPicker<int>(
-                label: selectedPriceListIds.isEmpty
-            ? ProductPricingKeys.allListsView.tr(context: context)
-            : ProductPricingKeys.priceList.tr(context: context),
-        options: [
-          for (final item in state.priceLists)
-            SharedCatalogPickerOption<int>(
-              value: item.id,
-              label: ProductPricingKeys.priceListOption.tr(
-                context: context,
-                namedArgs: {'name': item.name, 'currency': item.currencyCode},
+          label: selectedPriceListIds.isEmpty
+              ? ProductPricingKeys.allListsView.tr(context: context)
+              : ProductPricingKeys.priceList.tr(context: context),
+          options: [
+            for (final item in state.priceLists)
+              SharedCatalogPickerOption<int>(
+                value: item.id,
+                label: ProductPricingKeys.priceListOption.tr(
+                  context: context,
+                  namedArgs: {'name': item.name, 'currency': item.currencyCode},
+                ),
+                subtitle: item.isDefault
+                    ? ProductPricingKeys.defaultList.tr(context: context)
+                    : item.priceType,
               ),
-              subtitle: item.isDefault
-                  ? ProductPricingKeys.defaultList.tr(context: context)
-                  : item.priceType,
-            ),
-        ],
-        selected: selectedPriceListIds.isEmpty
-            ? state.priceLists.map((item) => item.id).toList(growable: false)
-            : selectedPriceListIds.toList(growable: false),
-        showSelectAll: true,
-        onChanged: (values) {
-          final selected = values.toSet();
-          onPriceListIdsChanged(
-            selected.length == state.priceLists.length ? <int>{} : selected,
-          );
-        },
+          ],
+          selected: selectedPriceListIds.isEmpty
+              ? state.priceLists.map((item) => item.id).toList(growable: false)
+              : selectedPriceListIds.toList(growable: false),
+          showSelectAll: true,
+          onChanged: (values) {
+            final selected = values.toSet();
+            onPriceListIdsChanged(
+              selected.length == state.priceLists.length ? <int>{} : selected,
+            );
+          },
         ),
       ),
       if (_warningCount > 0) ...[

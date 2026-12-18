@@ -4,9 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('direct AppEntityPicker usage is owned only by the catalog template', () {
-    final root = Directory(
-      '${Directory.current.path}/lib/app/features',
-    );
+    final root = Directory('${Directory.current.path}/lib/app/features');
     const templateImplementation =
         'catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
 
@@ -26,7 +24,8 @@ void main() {
     expect(
       sources[templateImplementation],
       contains('AppEntityPicker<'),
-      reason: 'The catalog-level template must own the direct Core picker call.',
+      reason:
+          'The catalog-level template must own the direct Core picker call.',
     );
 
     for (final entry in sources.entries) {
@@ -34,7 +33,8 @@ void main() {
       expect(
         entry.key,
         templateImplementation,
-        reason: '${entry.key} uses AppEntityPicker< outside the catalog-level template.',
+        reason:
+            '${entry.key} uses AppEntityPicker< outside the catalog-level template.',
       );
     }
   });

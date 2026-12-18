@@ -64,65 +64,71 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('runs async and guarded menu actions without enabling disabled entries', (
-    tester,
-  ) async {
-    var asyncTapped = 0;
-    var guardedTapped = 0;
-    var disabledTapped = 0;
+  testWidgets(
+    'runs async and guarded menu actions without enabling disabled entries',
+    (tester) async {
+      var asyncTapped = 0;
+      var guardedTapped = 0;
+      var disabledTapped = 0;
 
-    await tester.pumpWidget(
-      buildTestApp(
-        direction: TextDirection.ltr,
-        home: Scaffold(
-          body: AppSplitButton.raw(
-            'Primary action',
-            menuTooltipKey: const TestKey('More actions'),
-            onPressed: () {},
-            entries: [
-              AppMenuEntry(
-                label: const TestKey('Async action'),
-                onSelected: () {},
-                onSelectedAsync: () async {
-                  asyncTapped++;
-                },
-              ),
-              AppMenuEntry(
-                label: const TestKey('Guarded action'),
-                onSelected: () {},
-                onSelectedGuardedAsync: () async {
-                  guardedTapped++;
-                  return false;
-                },
-              ),
-              AppMenuEntry(
-                label: const TestKey('Disabled action'),
-                onSelected: () => disabledTapped++,
-                enabled: false,
-              ),
-            ],
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: AppSplitButton.raw(
+              'Primary action',
+              menuTooltipKey: const TestKey('More actions'),
+              onPressed: () {},
+              entries: [
+                AppMenuEntry(
+                  label: const TestKey('Async action'),
+                  onSelected: () {},
+                  onSelectedAsync: () async {
+                    asyncTapped++;
+                  },
+                ),
+                AppMenuEntry(
+                  label: const TestKey('Guarded action'),
+                  onSelected: () {},
+                  onSelectedGuardedAsync: () async {
+                    guardedTapped++;
+                    return false;
+                  },
+                ),
+                AppMenuEntry(
+                  label: const TestKey('Disabled action'),
+                  onSelected: () => disabledTapped++,
+                  enabled: false,
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.byTooltip('More actions'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Async action'));
-    await tester.pumpAndSettle();
-    expect(asyncTapped, 1);
+      await tester.tap(find.byTooltip('More actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Async action'));
+      await tester.pumpAndSettle();
+      expect(asyncTapped, 1);
 
-    await tester.tap(find.byTooltip('More actions'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Guarded action'));
-    await tester.pumpAndSettle();
-    expect(guardedTapped, 1);
+      await tester.tap(find.byTooltip('More actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Guarded action'));
+      await tester.pumpAndSettle();
+      expect(guardedTapped, 1);
 
-    await tester.tap(find.byTooltip('More actions'));
-    await tester.pumpAndSettle();
-    expect(tester.widgetList<PopupMenuItem<int>>(find.byType(PopupMenuItem<int>)).last.enabled, isFalse);
-    expect(disabledTapped, 0);
-    expect(tester.takeException(), isNull);
-  });
-
+      await tester.tap(find.byTooltip('More actions'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<PopupMenuItem<int>>(find.byType(PopupMenuItem<int>))
+            .last
+            .enabled,
+        isFalse,
+      );
+      expect(disabledTapped, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

@@ -7,9 +7,11 @@ abstract final class PricingDraftValidator {
     final errors = <String, AppKey>{};
     if (draft.name.trim().isEmpty) errors['name'] = PricingKeys.required;
     if (draft.name.length > 100) errors['name'] = PricingKeys.required;
-    if (draft.code.trim().isEmpty || draft.code.length > 50) errors['code'] = PricingKeys.required;
+    if (draft.code.trim().isEmpty || draft.code.length > 50)
+      errors['code'] = PricingKeys.required;
     if (draft.currencyId <= 0) errors['currency'] = PricingKeys.required;
-    if (!const ['retail','wholesale','special'].contains(draft.priceType)) errors['type'] = PricingKeys.required;
+    if (!const ['retail', 'wholesale', 'special'].contains(draft.priceType))
+      errors['type'] = PricingKeys.required;
     return errors;
   }
 }

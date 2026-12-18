@@ -76,7 +76,8 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
                 : ProductDescriptiveKeys.materialPercentageInvalid,
           ),
         );
-      } else if (basisPoints <= 0 || basisPoints > _fullMaterialPercentageBasisPoints) {
+      } else if (basisPoints <= 0 ||
+          basisPoints > _fullMaterialPercentageBasisPoints) {
         allValid = false;
         issues.add(
           SectionIssue(
@@ -140,7 +141,8 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
       for (final id in idsFor(CatalogLookupKind.careInstructions))
         {
           'care_instruction_id': id,
-          'sort_order': careInstructionSortOrders[id] ??
+          'sort_order':
+              careInstructionSortOrders[id] ??
               idsFor(CatalogLookupKind.careInstructions).indexOf(id),
           'notes': careInstructionNotes[id],
         },
@@ -159,9 +161,11 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
         for (final row in materials)
           {
             'material_id': row['material_id'],
-            'percentage': num.tryParse(
-              row['percentage'].toString().replaceAll(',', '.'),
-            ) ?? 0,
+            'percentage':
+                num.tryParse(
+                  row['percentage'].toString().replaceAll(',', '.'),
+                ) ??
+                0,
             'is_primary': row['is_primary'],
           },
       ],
@@ -193,8 +197,8 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
         row['fabric_type_id'] as int,
     };
     final careIds = {
-      for (final row in
-          _baseline['care_instructions'] as List<Map<String, Object?>>)
+      for (final row
+          in _baseline['care_instructions'] as List<Map<String, Object?>>)
         row['care_instruction_id'] as int,
     };
     materialPercentages = {
@@ -218,5 +222,4 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     };
     notifyListeners();
   }
-
 }

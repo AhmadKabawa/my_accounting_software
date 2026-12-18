@@ -44,9 +44,8 @@ class CurrencyPickerField extends StatelessWidget {
               : loadErrorKey.tr(context: context),
           onRetry: () => context.read<CurrencyOptionsCubit>().load(),
           errorText: errorText,
-          onChanged: (values) => onChanged(
-            values.isEmpty ? null : values.first,
-          ),
+          onChanged: (values) =>
+              onChanged(values.isEmpty ? null : values.first),
         ),
       );
 }

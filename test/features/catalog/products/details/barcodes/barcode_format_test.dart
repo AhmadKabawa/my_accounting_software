@@ -28,19 +28,43 @@ void main() {
     expect(BarcodeFormat.hasValidCheckDigit('10012345000018'), isFalse);
     expect(BarcodeFormat.hasValidCheckDigit('04210007'), isTrue);
     expect(BarcodeFormat.hasValidCheckDigit('04210008'), isFalse);
-    expect(BarcodeFormat.hasValidCheckDigit('ABC-123', barcodeType: BarcodeFormat.code39), isTrue);
-    expect(BarcodeFormat.hasValidCheckDigit('abc-123', barcodeType: BarcodeFormat.code39), isFalse);
-    expect(BarcodeFormat.hasValidCheckDigit('bad value!', barcodeType: BarcodeFormat.code128), isFalse);
+    expect(
+      BarcodeFormat.hasValidCheckDigit(
+        'ABC-123',
+        barcodeType: BarcodeFormat.code39,
+      ),
+      isTrue,
+    );
+    expect(
+      BarcodeFormat.hasValidCheckDigit(
+        'abc-123',
+        barcodeType: BarcodeFormat.code39,
+      ),
+      isFalse,
+    );
+    expect(
+      BarcodeFormat.hasValidCheckDigit(
+        'bad value!',
+        barcodeType: BarcodeFormat.code128,
+      ),
+      isFalse,
+    );
     expect(BarcodeFormat.normalize('4006381333931\r\n'), '4006381333931');
   });
 
   test('CODE128 and CODE39 never require a check digit', () {
     expect(
-      BarcodeFormat.hasValidCheckDigit('1234567890123', barcodeType: BarcodeFormat.code128),
+      BarcodeFormat.hasValidCheckDigit(
+        '1234567890123',
+        barcodeType: BarcodeFormat.code128,
+      ),
       isTrue,
     );
     expect(
-      BarcodeFormat.hasValidCheckDigit('12345678', barcodeType: BarcodeFormat.code39),
+      BarcodeFormat.hasValidCheckDigit(
+        '12345678',
+        barcodeType: BarcodeFormat.code39,
+      ),
       isTrue,
     );
     expect(BarcodeFormat.hasValidCheckDigit('ABC-123'), isTrue);

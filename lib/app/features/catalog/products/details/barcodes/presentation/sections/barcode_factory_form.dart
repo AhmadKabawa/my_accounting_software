@@ -137,7 +137,9 @@ class _BarcodeFactoryFormState extends State<BarcodeFactoryForm> {
               AppButton(
                 CommonKeys.cancel,
                 variant: AppButtonVariant.outlined,
-                onPressed: _busy ? null : () => setState(() => _reviewing = false),
+                onPressed: _busy
+                    ? null
+                    : () => setState(() => _reviewing = false),
               ),
             ],
           ),
@@ -145,110 +147,112 @@ class _BarcodeFactoryFormState extends State<BarcodeFactoryForm> {
       );
     }
     return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (_localError != null)
-        InlineBanner(
-          messageKey: _localError!,
-          variant: InlineBannerVariant.error,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_localError != null)
+          InlineBanner(
+            messageKey: _localError!,
+            variant: InlineBannerVariant.error,
+          ),
+        AppTextField(
+          controller: widget.controller,
+          labelKey: ProductBarcodesKeys.factoryBarcodeLabel,
+          textDirection: TextDirection.ltr,
+          onChanged: (value) {
+            widget.onBarcodeChanged(value);
+            setState(() {
+              _ownerSku = null;
+              final normalized = BarcodeFormat.normalize(value);
+              _localError =
+                  normalized.isNotEmpty &&
+                      !BarcodeFormat.hasValidCheckDigit(
+                        normalized,
+                        barcodeType: _selectedType,
+                      )
+                  ? ProductBarcodesKeys.invalidCheckDigit
+                  : null;
+            });
+          },
+          validator: (_) => _localError?.tr(context: context),
         ),
-      AppTextField(
-        controller: widget.controller,
-        labelKey: ProductBarcodesKeys.factoryBarcodeLabel,
-        textDirection: TextDirection.ltr,
-        onChanged: (value) {
-          widget.onBarcodeChanged(value);
-          setState(() {
-            _ownerSku = null;
-            final normalized = BarcodeFormat.normalize(value);
-            _localError = normalized.isNotEmpty &&
-                    !BarcodeFormat.hasValidCheckDigit(
-                      normalized,
-                      barcodeType: _selectedType,
-                    )
-                ? ProductBarcodesKeys.invalidCheckDigit
-                : null;
-          });
-        },
-        validator: (_) => _localError?.tr(context: context),
-      ),
-      SizedBox(height: context.ui.spacing.sm),
-      AppDropdownMenu(
-        minWidth: AppComponentSize.pageSizeControlWidth,
-        anchorBuilder: (menuContext, toggle, open) => Row(
-          mainAxisSize: MainAxisSize.min,
+        SizedBox(height: context.ui.spacing.sm),
+        AppDropdownMenu(
+          minWidth: AppComponentSize.pageSizeControlWidth,
+          anchorBuilder: (menuContext, toggle, open) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppText.raw(_selectedType, type: AppTextType.labelMedium),
+              AppIconButton(
+                AppIcons.expand,
+                tooltipKey: ProductBarcodesKeys.manualTypeOverride,
+                onPressed: toggle,
+                variant: open
+                    ? AppButtonVariant.secondary
+                    : AppButtonVariant.text,
+                size: AppButtonSize.small,
+              ),
+            ],
+          ),
           children: [
-            AppText.raw(_selectedType, type: AppTextType.labelMedium),
-            AppIconButton(
-              AppIcons.expand,
-              tooltipKey: ProductBarcodesKeys.manualTypeOverride,
-              onPressed: toggle,
-              variant: open
-                  ? AppButtonVariant.secondary
-                  : AppButtonVariant.text,
-              size: AppButtonSize.small,
+            for (final type in widget.barcodeTypes)
+              AppDropdownItem.raw(
+                label: type,
+                selected: type == _selectedType,
+                onPressed: () {
+                  _selectedType = type;
+                  _manualType = true;
+                  widget.onBarcodeTypeChanged(type);
+                  setState(() {
+                    final normalized = BarcodeFormat.normalize(
+                      widget.controller.text,
+                    );
+                    _localError =
+                        normalized.isNotEmpty &&
+                            !BarcodeFormat.hasValidCheckDigit(
+                              normalized,
+                              barcodeType: _selectedType,
+                            )
+                        ? ProductBarcodesKeys.invalidCheckDigit
+                        : null;
+                  });
+                },
+              ),
+          ],
+        ),
+        if (_ownerSku != null) ...[
+          SizedBox(height: context.ui.spacing.xs),
+          AppText.raw(
+            ProductBarcodesKeys.barcodeOwnerSku.tr(
+              context: context,
+              namedArgs: {'sku': _ownerSku!},
+            ),
+            type: AppTextType.bodySmall,
+          ),
+        ],
+        SizedBox(height: context.ui.spacing.xs),
+        AppText(
+          _manualType
+              ? ProductBarcodesKeys.manualTypeOverride
+              : ProductBarcodesKeys.detectedTypeLabel,
+          type: AppTextType.bodySmall,
+          color: context.ui.theme.colors.onSurfaceVariant,
+        ),
+        SizedBox(height: context.ui.spacing.md),
+        Wrap(
+          spacing: context.ui.spacing.sm,
+          children: [
+            AppButton(
+              ProductBarcodesKeys.addFactoryBarcode,
+              onPressed: _submit,
+            ),
+            AppButton(
+              CommonKeys.cancel,
+              variant: AppButtonVariant.outlined,
+              onPressed: widget.onCancel,
             ),
           ],
         ),
-        children: [
-          for (final type in widget.barcodeTypes)
-            AppDropdownItem.raw(
-              label: type,
-              selected: type == _selectedType,
-              onPressed: () {
-                _selectedType = type;
-                _manualType = true;
-                widget.onBarcodeTypeChanged(type);
-                setState(() {
-                  final normalized = BarcodeFormat.normalize(
-                    widget.controller.text,
-                  );
-                  _localError = normalized.isNotEmpty &&
-                          !BarcodeFormat.hasValidCheckDigit(
-                            normalized,
-                            barcodeType: _selectedType,
-                          )
-                      ? ProductBarcodesKeys.invalidCheckDigit
-                      : null;
-                });
-              },
-            ),
-        ],
-      ),
-      if (_ownerSku != null) ...[
-        SizedBox(height: context.ui.spacing.xs),
-        AppText.raw(
-          ProductBarcodesKeys.barcodeOwnerSku.tr(
-            context: context,
-            namedArgs: {'sku': _ownerSku!},
-          ),
-          type: AppTextType.bodySmall,
-        ),
       ],
-      SizedBox(height: context.ui.spacing.xs),
-      AppText(
-        _manualType
-            ? ProductBarcodesKeys.manualTypeOverride
-            : ProductBarcodesKeys.detectedTypeLabel,
-        type: AppTextType.bodySmall,
-        color: context.ui.theme.colors.onSurfaceVariant,
-      ),
-      SizedBox(height: context.ui.spacing.md),
-      Wrap(
-        spacing: context.ui.spacing.sm,
-        children: [
-          AppButton(
-            ProductBarcodesKeys.addFactoryBarcode,
-            onPressed: _submit,
-          ),
-          AppButton(
-            CommonKeys.cancel,
-            variant: AppButtonVariant.outlined,
-            onPressed: widget.onCancel,
-          ),
-        ],
-      ),
-    ],
     );
   }
 }

@@ -83,26 +83,28 @@ Future<void> _pumpCategoryEditor(
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  test('loads the category tree automatically when the editor has no tree', () async {
-    final repository = FakeCategoriesRepository(
-      categories: [_category(1), _category(2, parentId: 1)],
-    );
-    final cubit = _cubit(repository);
+  test(
+    'loads the category tree automatically when the editor has no tree',
+    () async {
+      final repository = FakeCategoriesRepository(
+        categories: [_category(1), _category(2, parentId: 1)],
+      );
+      final cubit = _cubit(repository);
 
-    expect(cubit.state.treeLoading, isTrue);
-    await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.treeLoading, isTrue);
+      await Future<void>.delayed(Duration.zero);
 
-    expect(repository.getAllCalls, 1);
-    expect(cubit.state.treeLoading, isFalse);
-    expect(cubit.state.treeFailure, isNull);
-    expect(cubit.parentOptions.map((node) => node.id), [1, 2]);
-    await cubit.close();
-  });
+      expect(repository.getAllCalls, 1);
+      expect(cubit.state.treeLoading, isFalse);
+      expect(cubit.state.treeFailure, isNull);
+      expect(cubit.parentOptions.map((node) => node.id), [1, 2]);
+      await cubit.close();
+    },
+  );
 
   test('exposes tree load failure and retries successfully', () async {
-    final repository = FakeCategoriesRepository(
-      categories: [_category(1)],
-    )..getAllResult = const Left(UnexpectedFailure());
+    final repository = FakeCategoriesRepository(categories: [_category(1)])
+      ..getAllResult = const Left(UnexpectedFailure());
     final cubit = _cubit(repository);
 
     await Future<void>.delayed(Duration.zero);

@@ -27,8 +27,7 @@ enum ProductCardLayout {
 /// It only shows what [Product] carries today. Permission-gated figures such
 /// as price or stock belong here once the list data source provides them.
 class ProductCard extends StatelessWidget {
-  const ProductCard(this.product, {super.key})
-    : layout = ProductCardLayout.row;
+  const ProductCard(this.product, {super.key}) : layout = ProductCardLayout.row;
 
   const ProductCard.tile(this.product, {super.key})
     : layout = ProductCardLayout.tile;

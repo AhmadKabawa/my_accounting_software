@@ -19,7 +19,12 @@ import 'package:accounting_software/app/features/pricing/price_rules/presentatio
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/pricing_filter_pickers.dart';
 
-CrudListConfig<PriceRule, PriceRuleQuery, PriceRuleListCubit, PriceRuleMutatedEffect>
+CrudListConfig<
+  PriceRule,
+  PriceRuleQuery,
+  PriceRuleListCubit,
+  PriceRuleMutatedEffect
+>
 get priceRulesListConfig => CrudListConfig(
   screenId: 'pricing.priceRules',
   titleKey: PricingKeys.titleRules,
@@ -44,34 +49,68 @@ get priceRulesListConfig => CrudListConfig(
       label: PricingKeys.status.tr(context: slot.context),
       hint: PricingKeys.all.tr(context: slot.context),
       options: [
-        AppEntityOption(value: PriceRuleStatusFilter.draft, label: PricingKeys.ruleDraft.tr(context: slot.context)),
-        AppEntityOption(value: PriceRuleStatusFilter.active, label: PricingKeys.active.tr(context: slot.context)),
-        AppEntityOption(value: PriceRuleStatusFilter.disabled, label: PricingKeys.inactive.tr(context: slot.context)),
+        AppEntityOption(
+          value: PriceRuleStatusFilter.draft,
+          label: PricingKeys.ruleDraft.tr(context: slot.context),
+        ),
+        AppEntityOption(
+          value: PriceRuleStatusFilter.active,
+          label: PricingKeys.active.tr(context: slot.context),
+        ),
+        AppEntityOption(
+          value: PriceRuleStatusFilter.disabled,
+          label: PricingKeys.inactive.tr(context: slot.context),
+        ),
       ],
       selected: slot.state.query.status == PriceRuleStatusFilter.all
           ? const []
           : [slot.state.query.status],
-      onChanged: (values) => slot.cubit.setStatus(values.firstOrNull ?? PriceRuleStatusFilter.all),
+      onChanged: (values) =>
+          slot.cubit.setStatus(values.firstOrNull ?? PriceRuleStatusFilter.all),
     ),
   ],
   activeFilters: (slot) => [
     if (slot.state.query.search.trim().isNotEmpty)
-      FilterBarFilter(id: FilterBar.searchFilterId, label: PricingKeys.searchRules,
-        value: slot.state.query.search, onRemove: () => slot.cubit.searchChanged('')),
+      FilterBarFilter(
+        id: FilterBar.searchFilterId,
+        label: PricingKeys.searchRules,
+        value: slot.state.query.search,
+        onRemove: () => slot.cubit.searchChanged(''),
+      ),
     if (slot.state.query.priceListId != null)
-      FilterBarFilter(id: 'priceList', label: PricingKeys.priceList,
+      FilterBarFilter(
+        id: 'priceList',
+        label: PricingKeys.priceList,
         value: slot.state.query.priceListName ?? '',
-        onRemove: () => slot.cubit.setPriceList(null, null)),
+        onRemove: () => slot.cubit.setPriceList(null, null),
+      ),
     if (slot.state.query.status != PriceRuleStatusFilter.all)
-      FilterBarFilter(id: 'status', label: PricingKeys.status,
-        value: switch (slot.state.query.status) { PriceRuleStatusFilter.draft => PricingKeys.ruleDraft.tr(context: slot.context), PriceRuleStatusFilter.active => PricingKeys.active.tr(context: slot.context), PriceRuleStatusFilter.disabled => PricingKeys.inactive.tr(context: slot.context), PriceRuleStatusFilter.all => PricingKeys.all.tr(context: slot.context) },
-        onRemove: () => slot.cubit.setStatus(PriceRuleStatusFilter.all)),
+      FilterBarFilter(
+        id: 'status',
+        label: PricingKeys.status,
+        value: switch (slot.state.query.status) {
+          PriceRuleStatusFilter.draft => PricingKeys.ruleDraft.tr(
+            context: slot.context,
+          ),
+          PriceRuleStatusFilter.active => PricingKeys.active.tr(
+            context: slot.context,
+          ),
+          PriceRuleStatusFilter.disabled => PricingKeys.inactive.tr(
+            context: slot.context,
+          ),
+          PriceRuleStatusFilter.all => PricingKeys.all.tr(
+            context: slot.context,
+          ),
+        },
+        onRemove: () => slot.cubit.setStatus(PriceRuleStatusFilter.all),
+      ),
   ],
   // A single crumb would only repeat the page title.
   breadcrumb: (context) => const AppBreadcrumb(items: []),
   flows: CrudFlowsConfig<PriceRule, PriceRuleListCubit>(
     showEditor: (context, {item, duplicate = false}) async =>
-      await showPriceRuleEditor(context, item: item, duplicate: duplicate) != null,
+        await showPriceRuleEditor(context, item: item, duplicate: duplicate) !=
+        null,
     onSaved: (cubit, {required isNew}) => cubit.onSaved(isNew: isNew),
     itemLabel: (row) => row.name,
     delete: (cubit, row) => cubit.delete(row),
@@ -81,19 +120,28 @@ get priceRulesListConfig => CrudListConfig(
     canDelete: (row) => !row.isSystem,
     deleteDisabledReasonKey: PricingKeys.ruleDeleteBlocked,
     labels: const CrudLabels(
-      edit: PricingKeys.edit, delete: PricingKeys.delete, duplicate: PricingKeys.duplicateRule,
-      activate: PricingKeys.activate, deactivate: PricingKeys.deactivate,
-      deleteConfirmationTitle: PricingKeys.deleteTitle, deleteConfirmationMessage: PricingKeys.deleteMessage,
-      deactivateConfirmationTitle: PricingKeys.deactivateTitle, deactivateConfirmationMessage: PricingKeys.deactivateMessage,
+      edit: PricingKeys.edit,
+      delete: PricingKeys.delete,
+      duplicate: PricingKeys.duplicateRule,
+      activate: PricingKeys.activate,
+      deactivate: PricingKeys.deactivate,
+      deleteConfirmationTitle: PricingKeys.deleteTitle,
+      deleteConfirmationMessage: PricingKeys.deleteMessage,
+      deactivateConfirmationTitle: PricingKeys.deactivateTitle,
+      deactivateConfirmationMessage: PricingKeys.deactivateMessage,
     ),
   ),
   headerExtras: (slot) => [
-    const Align(alignment: AlignmentDirectional.centerStart, child: AppBadge(label: PricingKeys.ruleExperimental)),
-    if (slot.state.result?.totalCount == 1 && slot.state.result!.items.length == 1 && slot.state.result!.items.single.isSystem)
+    const Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: AppBadge(label: PricingKeys.ruleExperimental),
+    ),
+    if (slot.state.result?.totalCount == 1 &&
+        slot.state.result!.items.length == 1 &&
+        slot.state.result!.items.single.isSystem)
       const AppText(PricingKeys.ruleGeneralEmpty),
     if (slot.cubit.priceListNamesFailure != null)
       AppText(slot.cubit.priceListNamesFailure!.messageKey),
   ],
   dataSection: buildPriceRulesDataSection,
 );
-

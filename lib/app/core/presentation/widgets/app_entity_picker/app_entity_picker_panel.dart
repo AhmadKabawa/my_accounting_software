@@ -453,7 +453,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           .of(AppTextType.labelLarge)
           .copyWith(color: scheme.primary),
     );
-    final selectableAll = all.where((o) => o.isActive && !_draft.contains(o.value)).length;
+    final selectableAll = all
+        .where((o) => o.isActive && !_draft.contains(o.value))
+        .length;
     final actions = <Widget>[
       if (_picker.showSelectAll && selectableAll > 0)
         TextButton(

@@ -9,7 +9,11 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 class ReviewMissingItemsCard extends StatelessWidget {
-  const ReviewMissingItemsCard({super.key, required this.items, this.onNavigate});
+  const ReviewMissingItemsCard({
+    super.key,
+    required this.items,
+    this.onNavigate,
+  });
 
   final List<MissingRequiredItem> items;
   final ValueChanged<ProductDetailsLocation>? onNavigate;
@@ -33,15 +37,9 @@ class ReviewMissingItemsCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: AppText.raw(
-                    item.name,
-                    type: AppTextType.bodyMedium,
-                  ),
+                  child: AppText.raw(item.name, type: AppTextType.bodyMedium),
                 ),
-                context.ui.spacing.gap(
-                  AppSpacing.xs,
-                  axis: Axis.horizontal,
-                ),
+                context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
                 AppBadge(
                   label: item.kind == ReviewMissingKind.attribute
                       ? ProductPublishKeys.requiredAttribute

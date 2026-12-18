@@ -22,11 +22,14 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
       final result = await _api.get<_Rows>(
         AppEndpoint('/rest/v1/$table'),
         queryParameters: query,
-        fromJsonList: (rows) => rows.whereType<Map<String, dynamic>>().toList(growable: false),
+        fromJsonList: (rows) =>
+            rows.whereType<Map<String, dynamic>>().toList(growable: false),
         requiresAuth: true,
       );
       return result.when(success: (rows) => rows, failure: (_) => null);
-    } catch (_) { return null; }
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<_Rows?> _missing(int productId) async {
@@ -34,23 +37,48 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
       final result = await _api.post<_Rows>(
         const AppEndpoint('/rest/v1/rpc/product_missing_required'),
         data: {'p_product': productId},
-        fromJsonList: (rows) => rows.whereType<Map<String, dynamic>>().toList(growable: false),
+        fromJsonList: (rows) =>
+            rows.whereType<Map<String, dynamic>>().toList(growable: false),
         requiresAuth: true,
       );
       return result.when(success: (rows) => rows, failure: (_) => null);
-    } catch (_) { return null; }
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
-  Future<Either<Failure, ProductReviewSnapshot>> getReview(int productId) async {
+  Future<Either<Failure, ProductReviewSnapshot>> getReview(
+    int productId,
+  ) async {
     final requests = await Future.wait<_Rows?>([
-      _get('products', {'select': 'id,name,product_type_id,status,updated_at', 'id': 'eq.$productId'}),
-      _get('product_categories', {'select': 'category_id', 'product_id': 'eq.$productId', 'is_primary': 'eq.true'}),
-      _get('product_genders', {'select': 'gender_id', 'product_id': 'eq.$productId'}),
+      _get('products', {
+        'select': 'id,name,product_type_id,status,updated_at',
+        'id': 'eq.$productId',
+      }),
+      _get('product_categories', {
+        'select': 'category_id',
+        'product_id': 'eq.$productId',
+        'is_primary': 'eq.true',
+      }),
+      _get('product_genders', {
+        'select': 'gender_id',
+        'product_id': 'eq.$productId',
+      }),
       _get('product_colors', {'select': 'id', 'product_id': 'eq.$productId'}),
-      _get('product_sizes', {'select': 'size_id', 'product_id': 'eq.$productId'}),
-      _get('product_variants', {'select': 'id,is_active', 'product_id': 'eq.$productId'}),
-      _get('product_images', {'select': 'id', 'product_id': 'eq.$productId', 'is_primary': 'eq.true'}),
+      _get('product_sizes', {
+        'select': 'size_id',
+        'product_id': 'eq.$productId',
+      }),
+      _get('product_variants', {
+        'select': 'id,is_active',
+        'product_id': 'eq.$productId',
+      }),
+      _get('product_images', {
+        'select': 'id',
+        'product_id': 'eq.$productId',
+        'is_primary': 'eq.true',
+      }),
       _missing(productId),
     ]);
     final productRows = requests[0];
@@ -62,38 +90,70 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
         .map((row) => row['id'])
         .whereType<int>()
         .toList(growable: false);
-    final variantFilter = activeIds.isEmpty ? 'in.(-1)' : 'in.(${activeIds.join(',')})';
+    final variantFilter = activeIds.isEmpty
+        ? 'in.(-1)'
+        : 'in.(${activeIds.join(',')})';
     final related = await Future.wait<_Rows?>([
-      _get('barcodes', {'select': 'id,variant_id', 'variant_id': variantFilter, 'is_active': 'eq.true'}),
-      _get('v_variant_list_prices', {'select': 'variant_id', 'variant_id': variantFilter, 'is_current': 'eq.true'}),
+      _get('barcodes', {
+        'select': 'id,variant_id',
+        'variant_id': variantFilter,
+        'is_active': 'eq.true',
+      }),
+      _get('v_variant_list_prices', {
+        'select': 'variant_id',
+        'variant_id': variantFilter,
+        'is_current': 'eq.true',
+      }),
     ]);
     final barcodeRows = related[0];
     final priceRows = related[1];
     final missingRows = requests[7];
-    final missing = missingRows?.map((row) => MissingRequiredItem(
-      kind: row['kind'] == 'option_set' ? ReviewMissingKind.optionSet : ReviewMissingKind.attribute,
-      itemId: (row['item_id'] as num?)?.toInt() ?? 0,
-      name: row['name']?.toString() ?? '',
-    )).toList(growable: false);
-    final activeWithBarcode = barcodeRows?.map((row) => row['variant_id']).toSet();
+    final missing = missingRows
+        ?.map(
+          (row) => MissingRequiredItem(
+            kind: row['kind'] == 'option_set'
+                ? ReviewMissingKind.optionSet
+                : ReviewMissingKind.attribute,
+            itemId: (row['item_id'] as num?)?.toInt() ?? 0,
+            name: row['name']?.toString() ?? '',
+          ),
+        )
+        .toList(growable: false);
+    final activeWithBarcode = barcodeRows
+        ?.map((row) => row['variant_id'])
+        .toSet();
     final activeWithPrice = priceRows?.map((row) => row['variant_id']).toSet();
-    final updatedAt = DateTime.tryParse(product['updated_at']?.toString() ?? '');
+    final updatedAt = DateTime.tryParse(
+      product['updated_at']?.toString() ?? '',
+    );
     if (updatedAt == null) return const Left(UnexpectedFailure());
-    return Right(_evaluator.evaluate(ProductReviewFacts(
-      status: product['status']?.toString() ?? 'unknown',
-      updatedAt: updatedAt,
-      namePresent: product['name']?.toString().trim().isNotEmpty,
-      productTypePresent: product['product_type_id'] != null,
-      primaryCategoryPresent: requests[1] == null ? null : requests[1]!.isNotEmpty,
-      genderCount: requests[2]?.length,
-      missingRequired: missing,
-      colorCount: requests[3]?.length,
-      sizeCount: requests[4]?.length,
-      activeVariantCount: requests[5] == null ? null : activeIds.length,
-      activeVariantsWithoutBarcode: activeWithBarcode == null ? null : activeIds.where((id) => !activeWithBarcode.contains(id)).length,
-      primaryImagePresent: requests[6] == null ? null : requests[6]!.isNotEmpty,
-      activeVariantsWithoutPrice: activeWithPrice == null ? null : activeIds.where((id) => !activeWithPrice.contains(id)).length,
-    )));
+    return Right(
+      _evaluator.evaluate(
+        ProductReviewFacts(
+          status: product['status']?.toString() ?? 'unknown',
+          updatedAt: updatedAt,
+          namePresent: product['name']?.toString().trim().isNotEmpty,
+          productTypePresent: product['product_type_id'] != null,
+          primaryCategoryPresent: requests[1] == null
+              ? null
+              : requests[1]!.isNotEmpty,
+          genderCount: requests[2]?.length,
+          missingRequired: missing,
+          colorCount: requests[3]?.length,
+          sizeCount: requests[4]?.length,
+          activeVariantCount: requests[5] == null ? null : activeIds.length,
+          activeVariantsWithoutBarcode: activeWithBarcode == null
+              ? null
+              : activeIds.where((id) => !activeWithBarcode.contains(id)).length,
+          primaryImagePresent: requests[6] == null
+              ? null
+              : requests[6]!.isNotEmpty,
+          activeVariantsWithoutPrice: activeWithPrice == null
+              ? null
+              : activeIds.where((id) => !activeWithPrice.contains(id)).length,
+        ),
+      ),
+    );
   }
 
   @override
@@ -102,7 +162,10 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
     required String expectedStatus,
     required ProductLifecycleAction action,
   }) async {
-    final target = ProductLifecycleTransition.targetStatus(expectedStatus, action);
+    final target = ProductLifecycleTransition.targetStatus(
+      expectedStatus,
+      action,
+    );
     if (target == null) return const Left(ValidationFailure());
     if (action == ProductLifecycleAction.publish) {
       final readiness = await getReview(productId);
@@ -121,14 +184,22 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
     try {
       final result = await _api.patch<_Rows>(
         const AppEndpoint('/rest/v1/products'),
-        queryParameters: {'id': 'eq.$productId', 'status': 'eq.$expectedStatus'},
+        queryParameters: {
+          'id': 'eq.$productId',
+          'status': 'eq.$expectedStatus',
+        },
         data: {'status': target},
         options: Options(headers: {'Prefer': 'return=representation'}),
-        fromJsonList: (rows) => rows.whereType<Map<String, dynamic>>().toList(growable: false),
+        fromJsonList: (rows) =>
+            rows.whereType<Map<String, dynamic>>().toList(growable: false),
         requiresAuth: true,
       );
       final rows = result.when(success: (value) => value, failure: (_) => null);
-      if (rows == null) return result.toEither().fold(Left.new, (_) => const Left(UnexpectedFailure()));
+      if (rows == null)
+        return result.toEither().fold(
+          Left.new,
+          (_) => const Left(UnexpectedFailure()),
+        );
       if (rows.isEmpty) {
         // PostgREST can return an empty representation when RLS filters UPDATE.
         // Re-read the visible status before claiming an optimistic-concurrency conflict.
@@ -139,15 +210,21 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
         if (currentRows != null &&
             currentRows.isNotEmpty &&
             currentRows.first['status']?.toString() != expectedStatus) {
-          return Left(UnexpectedFailure(messageKey: ProductPublishKeys.staleStatus));
+          return Left(
+            UnexpectedFailure(messageKey: ProductPublishKeys.staleStatus),
+          );
         }
         // A zero-row UPDATE is ambiguous when the caller's write permission
         // was revoked during the session. Never report a false stale-status error.
-        return Left(UnexpectedFailure(
-          messageKey: ProductPublishKeys.statusChangeNotConfirmed,
-        ));
+        return Left(
+          UnexpectedFailure(
+            messageKey: ProductPublishKeys.statusChangeNotConfirmed,
+          ),
+        );
       }
       return getReview(productId);
-    } catch (_) { return const Left(UnexpectedFailure()); }
+    } catch (_) {
+      return const Left(UnexpectedFailure());
+    }
   }
 }

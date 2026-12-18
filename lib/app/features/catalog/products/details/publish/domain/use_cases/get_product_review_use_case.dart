@@ -6,5 +6,6 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 class GetProductReviewUseCase {
   const GetProductReviewUseCase(this._repository);
   final ProductReviewRepository _repository;
-  Future<Either<Failure, ProductReviewSnapshot>> call(int productId) => _repository.getReview(productId);
+  Future<Either<Failure, ProductReviewSnapshot>> call(int productId) =>
+      _repository.getReview(productId);
 }

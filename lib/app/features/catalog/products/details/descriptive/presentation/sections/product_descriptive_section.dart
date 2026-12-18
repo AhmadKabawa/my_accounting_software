@@ -56,11 +56,15 @@ abstract class _ProductDescriptiveSectionBase extends ChangeNotifier {
 }
 
 class ProductDescriptiveSection extends _ProductDescriptiveSectionBase
-    with _DescriptiveAssociationLoading,
+    with
+        _DescriptiveAssociationLoading,
         _DescriptiveAssociationDraft,
         _DescriptiveAssociationRestore
     implements ProductSection {
-  ProductDescriptiveSection({required super.productId, required super.repository});
+  ProductDescriptiveSection({
+    required super.productId,
+    required super.repository,
+  });
 
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.descriptive;
@@ -72,8 +76,8 @@ class ProductDescriptiveSection extends _ProductDescriptiveSectionBase
   int get dirtyChanges {
     final current = _snapshot();
     final keys = {...current.keys, ..._baseline.keys};
-    return keys.where(
-      (key) => jsonEncode(current[key]) != jsonEncode(_baseline[key]),
-    ).length;
+    return keys
+        .where((key) => jsonEncode(current[key]) != jsonEncode(_baseline[key]))
+        .length;
   }
 }

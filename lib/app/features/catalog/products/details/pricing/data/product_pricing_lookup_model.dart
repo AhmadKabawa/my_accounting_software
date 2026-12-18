@@ -29,7 +29,9 @@ class ProductPricingCurrencyModel {
     code: (json['code'] ?? '').toString(),
     isActive: json['is_active'] as bool? ?? false,
     symbol: json['symbol']?.toString(),
-    decimalPlaces: json['decimal_places'] == null ? null : int.parse(json['decimal_places'].toString()),
+    decimalPlaces: json['decimal_places'] == null
+        ? null
+        : int.parse(json['decimal_places'].toString()),
     roundingIncrement: json['rounding_increment']?.toString(),
     roundingMethod: json['rounding_method']?.toString(),
     isBase: json['is_base'] as bool? ?? false,

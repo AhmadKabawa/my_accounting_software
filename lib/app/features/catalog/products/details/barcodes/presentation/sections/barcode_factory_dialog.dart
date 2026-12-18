@@ -42,11 +42,18 @@ class BarcodeFactoryDialog {
           onSave: () async {
             final value = BarcodeFormat.normalize(controller.text);
             if (value.isEmpty) {
-              setDialogState(() => localError = ProductBarcodesKeys.invalidBarcode);
+              setDialogState(
+                () => localError = ProductBarcodesKeys.invalidBarcode,
+              );
               return;
             }
-            if (!BarcodeFormat.hasValidCheckDigit(value, barcodeType: selectedType)) {
-              setDialogState(() => localError = ProductBarcodesKeys.invalidCheckDigit);
+            if (!BarcodeFormat.hasValidCheckDigit(
+              value,
+              barcodeType: selectedType,
+            )) {
+              setDialogState(
+                () => localError = ProductBarcodesKeys.invalidCheckDigit,
+              );
               return;
             }
             final localOwners = section.entries.where(
@@ -94,7 +101,8 @@ class BarcodeFactoryDialog {
                   setDialogState(() {
                     ownerSku = null;
                     final normalized = BarcodeFormat.normalize(value);
-                    localError = normalized.isNotEmpty &&
+                    localError =
+                        normalized.isNotEmpty &&
                             !BarcodeFormat.hasValidCheckDigit(
                               normalized,
                               barcodeType: selectedType,
@@ -133,8 +141,11 @@ class BarcodeFactoryDialog {
                         manualType = true;
                         onBarcodeTypeChanged(type);
                         setDialogState(() {
-                          final normalized = BarcodeFormat.normalize(controller.text);
-                          localError = normalized.isNotEmpty &&
+                          final normalized = BarcodeFormat.normalize(
+                            controller.text,
+                          );
+                          localError =
+                              normalized.isNotEmpty &&
                                   !BarcodeFormat.hasValidCheckDigit(
                                     normalized,
                                     barcodeType: selectedType,
@@ -171,5 +182,4 @@ class BarcodeFactoryDialog {
       sheetOnTablet: true,
     );
   }
-
 }

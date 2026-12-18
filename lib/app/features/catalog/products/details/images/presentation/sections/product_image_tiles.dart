@@ -50,10 +50,11 @@ class ColorImageGroup extends StatelessWidget {
               final columns = constraints.maxWidth >= 1200
                   ? 3
                   : constraints.maxWidth >= 600
-                      ? 2
-                      : 1;
+                  ? 2
+                  : 1;
               final gap = AppSpacing.md.of(context);
-              final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
+              final width =
+                  (constraints.maxWidth - (columns - 1) * gap) / columns;
               return Wrap(
                 spacing: gap,
                 runSpacing: gap,

@@ -8,7 +8,9 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
-  testWidgets('D1 keeps price matrix actions visible but disabled', (tester) async {
+  testWidgets('D1 keeps price matrix actions visible but disabled', (
+    tester,
+  ) async {
     useTranslations(const Locale('en'));
     await tester.pumpWidget(
       buildTestApp(
@@ -25,7 +27,10 @@ void main() {
     final buttons = tester.widgetList<AppButton>(find.byType(AppButton));
     expect(buttons, hasLength(2));
     expect(buttons.every((button) => button.onPressed == null), isTrue);
-    expect(find.byTooltip(ProductPricingKeys.matrixDisabled.en), findsNWidgets(2));
+    expect(
+      find.byTooltip(ProductPricingKeys.matrixDisabled.en),
+      findsNWidgets(2),
+    );
     expect(find.byType(AppMatrixEditor), findsNothing);
     expect(tester.takeException(), isNull);
   });

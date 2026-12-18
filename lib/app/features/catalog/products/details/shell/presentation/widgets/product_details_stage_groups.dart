@@ -57,6 +57,5 @@ class ProductDetailsStageGroups extends StatelessWidget {
     ProductStageGroup.classification => ProductBasicKeys.categoriesLabel,
     ProductStageGroup.description => ProductBasicKeys.descriptionGroup,
     ProductStageGroup.attributes => ProductBasicKeys.attributesGroup,
-
   };
 }

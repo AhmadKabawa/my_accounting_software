@@ -38,33 +38,49 @@ class ProductPricingRuleCell {
       children: [
         Directionality(
           textDirection: TextDirection.ltr,
-          child: AppText.raw(ProductPricingFormatters.formatPrice(
-            context, rule.rulePrice, list, state.currencyDecimalPlaces,
-            state.currencyRoundingMethod, state.currencyRoundingIncrement,
-          )),
+          child: AppText.raw(
+            ProductPricingFormatters.formatPrice(
+              context,
+              rule.rulePrice,
+              list,
+              state.currencyDecimalPlaces,
+              state.currencyRoundingMethod,
+              state.currencyRoundingIncrement,
+            ),
+          ),
         ),
         if (rule.ruleName != null)
           AppText.raw(rule.ruleName!, type: AppTextType.bodySmall),
         if (rule.rulePercentage != null) ...[
           Directionality(
             textDirection: TextDirection.ltr,
-            child: AppText.raw(ProductPricingFormatters.formatRuleEquation(
-              context, rule.ruleMethod, rule.rulePercentage,
-            ) ?? ''),
+            child: AppText.raw(
+              ProductPricingFormatters.formatRuleEquation(
+                    context,
+                    rule.ruleMethod,
+                    rule.rulePercentage,
+                  ) ??
+                  '',
+            ),
           ),
           if (canViewCosts) ...[
-            AppText.raw(ProductPricingKeys.ruleCostBasisValue.tr(
-              context: context,
-              namedArgs: {'basis': _costBasisLabel(context, rule.ruleCostBasis)},
-            )),
-            AppText.raw(ProductPricingKeys.baseCostValue.tr(
-              context: context,
-              namedArgs: {
-                'amount': '\u2066${ProductPricingFormatters.formatLookupMoney(
-                  context, rule.baseCost, state.baseCurrency,
-                )}\u2069',
-              },
-            )),
+            AppText.raw(
+              ProductPricingKeys.ruleCostBasisValue.tr(
+                context: context,
+                namedArgs: {
+                  'basis': _costBasisLabel(context, rule.ruleCostBasis),
+                },
+              ),
+            ),
+            AppText.raw(
+              ProductPricingKeys.baseCostValue.tr(
+                context: context,
+                namedArgs: {
+                  'amount':
+                      '\u2066${ProductPricingFormatters.formatLookupMoney(context, rule.baseCost, state.baseCurrency)}\u2069',
+                },
+              ),
+            ),
           ],
         ],
       ],
@@ -73,6 +89,6 @@ class ProductPricingRuleCell {
 
   String _costBasisLabel(BuildContext context, String? basis) =>
       basis == 'average'
-          ? ProductPricingKeys.costBasisAverage.tr(context: context)
-          : ProductPricingKeys.costBasisLastPurchase.tr(context: context);
+      ? ProductPricingKeys.costBasisAverage.tr(context: context)
+      : ProductPricingKeys.costBasisLastPurchase.tr(context: context);
 }

@@ -4,7 +4,14 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_price_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
 
-enum PriceListUniformityKind { unified, unifiedExcept, varied, missing, noRate, loadFailed }
+enum PriceListUniformityKind {
+  unified,
+  unifiedExcept,
+  varied,
+  missing,
+  noRate,
+  loadFailed,
+}
 
 class SalesUnitsPriceGroup {
   const SalesUnitsPriceGroup({
@@ -183,6 +190,7 @@ class SalesUnitsSummaryReport {
   final int? priceAlertCount;
   final bool priceAlertsAvailable;
   final bool attentionAvailable;
+
   /// False until cost rows and their base-currency identity are complete.
   final bool costsAvailable;
 }
@@ -194,7 +202,10 @@ abstract final class SalesUnitsSummaryCalculator {
     required bool canViewCosts,
     required bool canViewPricing,
   }) {
-    final activeVariants = canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable
+    final activeVariants =
+        canViewCatalog &&
+            source.variantDetailsAvailable &&
+            source.variantsAvailable
         ? source.activeVariants.where((row) => row.isActive).toList()
         : const <SalesUnitsVariantRead>[];
     final activeIds = source.activePersistedVariantIds;
@@ -204,19 +215,23 @@ abstract final class SalesUnitsSummaryCalculator {
         for (final list in _orderedPriceLists(source.priceLists))
           source.variantsAvailable
               ? _summarizePriceList(list, source, activeIds, canViewCosts)
-              : PriceListSummaryRow(priceList: list, kind: PriceListUniformityKind.loadFailed),
+              : PriceListSummaryRow(
+                  priceList: list,
+                  kind: PriceListUniformityKind.loadFailed,
+                ),
     ];
 
     final sharedPrice = _sharedPriceAcrossLists(priceListRows);
 
     final variantsWithPrimary = {
       for (final entry in source.barcodeEntries)
-        if (entry.isActive && entry.isPrimary && activeIds.contains(entry.variantId))
+        if (entry.isActive &&
+            entry.isPrimary &&
+            activeIds.contains(entry.variantId))
           entry.variantId,
     };
-    final missingBarcodeCount = canViewCatalog &&
-            source.variantsAvailable &&
-            source.barcodesAvailable
+    final missingBarcodeCount =
+        canViewCatalog && source.variantsAvailable && source.barcodesAvailable
         ? activeIds.difference(variantsWithPrimary).length
         : null;
 
@@ -224,23 +239,34 @@ abstract final class SalesUnitsSummaryCalculator {
     final completePricingRows = canonicalRows.length == activeIds.length;
     // The pricing RPC returns costs in the configured base currency; the
     // composition adapter supplies that currency identity from getCurrencies.
-    final costRowsAvailable = canViewCosts &&
+    final costRowsAvailable =
+        canViewCosts &&
         source.costCurrencyId != null &&
         source.variantsAvailable &&
         source.pricingAvailable &&
         source.priceLists.isNotEmpty &&
         completePricingRows;
     final averageCostGroups = costRowsAvailable
-        ? _moneyGroups(canonicalRows, (row) => row.averageCost, source.costCurrencyId!)
+        ? _moneyGroups(
+            canonicalRows,
+            (row) => row.averageCost,
+            source.costCurrencyId!,
+          )
         : const <SalesUnitsPriceGroup>[];
     final lastPurchaseCostGroups = costRowsAvailable
-        ? _moneyGroups(canonicalRows, (row) => row.lastPurchaseCost, source.costCurrencyId!)
+        ? _moneyGroups(
+            canonicalRows,
+            (row) => row.lastPurchaseCost,
+            source.costCurrencyId!,
+          )
         : const <SalesUnitsPriceGroup>[];
-    final marginPriceList = source.priceLists
+    final marginPriceList =
+        source.priceLists
             .where((list) => list.id == source.selectedPriceListId)
             .firstOrNull ??
         _orderedPriceLists(source.priceLists).firstOrNull;
-    final marginAvailable = costRowsAvailable &&
+    final marginAvailable =
+        costRowsAvailable &&
         marginPriceList != null &&
         !source.priceListLoadFailures.contains(marginPriceList.id);
     final marginRowsById = <int, ProductVariantPricing>{};
@@ -262,11 +288,15 @@ abstract final class SalesUnitsSummaryCalculator {
         .toList();
     final marginMissingCount = marginAvailable
         ? activeIds.difference(marginRowsById.keys.toSet()).length +
-            _uniqueVariantCount(marginRows.where(
-              (row) => Decimal.tryParse(row.profitMargin?.trim() ?? '') == null,
-            ))
+              _uniqueVariantCount(
+                marginRows.where(
+                  (row) =>
+                      Decimal.tryParse(row.profitMargin?.trim() ?? '') == null,
+                ),
+              )
         : 0;
-    final missingCostCount = canViewCosts &&
+    final missingCostCount =
+        canViewCosts &&
             source.variantsAvailable &&
             source.pricingAvailable &&
             source.priceLists.isNotEmpty &&
@@ -278,12 +308,14 @@ abstract final class SalesUnitsSummaryCalculator {
     final selectedRows = source.selectedPriceListId == null
         ? const <ProductVariantPricing>[]
         : (source.pricesByPriceList[source.selectedPriceListId] ?? const [])
-            .where(
-              (row) => row.isActive && activeIds.contains(row.variantId),
-            );
-    final selectedListFailed = source.selectedPriceListId != null &&
+              .where(
+                (row) => row.isActive && activeIds.contains(row.variantId),
+              );
+    final selectedListFailed =
+        source.selectedPriceListId != null &&
         source.priceListLoadFailures.contains(source.selectedPriceListId);
-    final belowCostCount = canViewCosts &&
+    final belowCostCount =
+        canViewCosts &&
             source.variantsAvailable &&
             source.pricingAvailable &&
             source.selectedPriceListId != null &&
@@ -292,7 +324,8 @@ abstract final class SalesUnitsSummaryCalculator {
             selectedRows.where(SalesUnitsPriceFilters.isBelowCost),
           )
         : null;
-    final noRateCount = canViewPricing &&
+    final noRateCount =
+        canViewPricing &&
             source.variantsAvailable &&
             source.pricingAvailable &&
             source.selectedPriceListId != null &&
@@ -309,12 +342,14 @@ abstract final class SalesUnitsSummaryCalculator {
       (variant) => variant.isActive && variant.id == null,
     );
     final hasUnknownQuantityUnit = activeVariants.any(
-      (variant) => variant.id != null &&
+      (variant) =>
+          variant.id != null &&
           activeIds.contains(variant.id) &&
           (variant.unitId == null ||
               !source.units.any((unit) => unit.id == variant.unitId)),
     );
-    final quantitiesAvailable = canViewCatalog &&
+    final quantitiesAvailable =
+        canViewCatalog &&
         source.quantitiesAvailable &&
         !hasUnknownQuantityUnit &&
         !hasUnpersistedActiveVariant;
@@ -325,10 +360,12 @@ abstract final class SalesUnitsSummaryCalculator {
     final selectedList = source.priceLists
         .where((list) => list.id == source.selectedPriceListId)
         .firstOrNull;
-    final selectedRulesAvailable = source.rulesAvailable &&
+    final selectedRulesAvailable =
+        source.rulesAvailable &&
         source.variantsAvailable &&
         !selectedListFailed;
-    final selectedAlertsAvailable = source.selectedPriceListId == null ||
+    final selectedAlertsAvailable =
+        source.selectedPriceListId == null ||
         (source.alertsAvailable && !selectedListFailed);
     final winningRule = source.applicableRules
         .where((rule) => rule.isWinning)
@@ -349,37 +386,67 @@ abstract final class SalesUnitsSummaryCalculator {
           )
         : null;
 
-    final attentionAvailable = source.variantsAvailable &&
+    final attentionAvailable =
+        source.variantsAvailable &&
         source.pricingAvailable &&
         source.priceListLoadFailures.isEmpty &&
         (!canViewCatalog || source.barcodesAvailable) &&
-        (!canViewCosts || (missingCostCount != null && belowCostCount != null)) &&
+        (!canViewCosts ||
+            (missingCostCount != null && belowCostCount != null)) &&
         selectedAlertsAvailable;
 
     return SalesUnitsSummaryReport(
       productName: source.productName,
-      activeVariantCount: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable ? activeVariants.length : null,
-      unpersistedActiveVariantCount: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable
+      activeVariantCount:
+          canViewCatalog &&
+              source.variantDetailsAvailable &&
+              source.variantsAvailable
+          ? activeVariants.length
+          : null,
+      unpersistedActiveVariantCount:
+          canViewCatalog &&
+              source.variantDetailsAvailable &&
+              source.variantsAvailable
           ? activeVariants.where((variant) => variant.id == null).length
           : null,
-      barcodeTotalCount: canViewCatalog &&
+      barcodeTotalCount:
+          canViewCatalog &&
               source.variantsAvailable &&
               source.barcodesAvailable &&
               (activeIds.isNotEmpty || activeVariants.isEmpty)
           ? activeIds.length
           : null,
       inactiveVariantsCount: inactiveCount,
-      colorCount: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable
+      colorCount:
+          canViewCatalog &&
+              source.variantDetailsAvailable &&
+              source.variantsAvailable
           ? activeVariants
-              .map((row) => row.productColorId ?? (row.productColorTempId == null ? null : row.productColorTempId))
-              .whereType<Object>()
-              .toSet()
-              .length
+                .map(
+                  (row) =>
+                      row.productColorId ??
+                      (row.productColorTempId == null
+                          ? null
+                          : row.productColorTempId),
+                )
+                .whereType<Object>()
+                .toSet()
+                .length
           : null,
-      sizeCount: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable
-          ? activeVariants.map((row) => row.sizeId).whereType<int>().toSet().length
+      sizeCount:
+          canViewCatalog &&
+              source.variantDetailsAvailable &&
+              source.variantsAvailable
+          ? activeVariants
+                .map((row) => row.sizeId)
+                .whereType<int>()
+                .toSet()
+                .length
           : null,
-      unitLabels: canViewCatalog && source.variantDetailsAvailable && source.variantsAvailable
+      unitLabels:
+          canViewCatalog &&
+              source.variantDetailsAvailable &&
+              source.variantsAvailable
           ? _unitLabels(activeVariants, source)
           : const [],
       priceListRows: priceListRows,
@@ -399,8 +466,16 @@ abstract final class SalesUnitsSummaryCalculator {
           ? marginValues.reduce((a, b) => a > b ? a : b)
           : null,
       marginDistinctValueCount: marginGroups.length,
-      averageCostMissingCount: _uniqueVariantCount(canonicalRows.where((row) => Decimal.tryParse(row.averageCost?.trim() ?? '') == null)),
-      lastPurchaseCostMissingCount: _uniqueVariantCount(canonicalRows.where((row) => Decimal.tryParse(row.lastPurchaseCost?.trim() ?? '') == null)),
+      averageCostMissingCount: _uniqueVariantCount(
+        canonicalRows.where(
+          (row) => Decimal.tryParse(row.averageCost?.trim() ?? '') == null,
+        ),
+      ),
+      lastPurchaseCostMissingCount: _uniqueVariantCount(
+        canonicalRows.where(
+          (row) => Decimal.tryParse(row.lastPurchaseCost?.trim() ?? '') == null,
+        ),
+      ),
       marginMissingCount: marginMissingCount,
       missingBarcodeCount: missingBarcodeCount,
       missingCostCount: missingCostCount,
@@ -410,12 +485,17 @@ abstract final class SalesUnitsSummaryCalculator {
       quantitySummaries: quantitySummaries,
       quantitiesAvailable: quantitiesAvailable,
       rules: rules,
-      priceAlertCount: canViewPricing && selectedAlertsAvailable && source.selectedPriceListId != null
+      priceAlertCount:
+          canViewPricing &&
+              selectedAlertsAvailable &&
+              source.selectedPriceListId != null
           ? source.priceAlerts
-              .where((alert) => alert.priceListId == source.selectedPriceListId)
-              .map((alert) => alert.variantId)
-              .toSet()
-              .length
+                .where(
+                  (alert) => alert.priceListId == source.selectedPriceListId,
+                )
+                .map((alert) => alert.variantId)
+                .toSet()
+                .length
           : null,
       priceAlertsAvailable: selectedAlertsAvailable,
       attentionAvailable: attentionAvailable,
@@ -429,14 +509,16 @@ abstract final class SalesUnitsSummaryCalculator {
     if (first.kind != PriceListUniformityKind.unified ||
         first.groups.length != 1 ||
         first.missingCount > 0 ||
-        first.noRateCount > 0) return null;
+        first.noRateCount > 0)
+      return null;
     final shared = first.groups.single.money;
     for (final row in rows.skip(1)) {
       if (row.kind != PriceListUniformityKind.unified ||
           row.groups.length != 1 ||
           row.missingCount > 0 ||
           row.noRateCount > 0 ||
-          row.groups.single.money != shared) return null;
+          row.groups.single.money != shared)
+        return null;
     }
     return shared;
   }
@@ -517,12 +599,14 @@ abstract final class SalesUnitsSummaryCalculator {
     final noRateCount = _uniqueVariantCount(
       rows.where(SalesUnitsPriceFilters.hasNoRate),
     );
-    final valuedRows = rows.where((row) {
-      return !SalesUnitsPriceFilters.hasNoPrice(row) &&
-          !SalesUnitsPriceFilters.hasNoRate(row) &&
-          row.effectivePrice != null &&
-          row.effectivePrice!.trim().isNotEmpty;
-    }).toList(growable: false);
+    final valuedRows = rows
+        .where((row) {
+          return !SalesUnitsPriceFilters.hasNoPrice(row) &&
+              !SalesUnitsPriceFilters.hasNoRate(row) &&
+              row.effectivePrice != null &&
+              row.effectivePrice!.trim().isNotEmpty;
+        })
+        .toList(growable: false);
 
     final groupsByMoney = <Money, List<ProductVariantPricing>>{};
     final sources = <String, int>{};
@@ -544,19 +628,20 @@ abstract final class SalesUnitsSummaryCalculator {
         return currency != 0 ? currency : a.key.amount.compareTo(b.key.amount);
       });
     final groups = [
-      for (final entry in entries)
-        _priceGroup(entry.key, entry.value),
+      for (final entry in entries) _priceGroup(entry.key, entry.value),
     ];
-    final distinctCurrencies = groups.map((group) => group.money.currencyId).toSet();
+    final distinctCurrencies = groups
+        .map((group) => group.money.currencyId)
+        .toSet();
     final kind = groups.length <= 1
         ? (missingCount > 0
-            ? PriceListUniformityKind.missing
-            : noRateCount > 0
-                ? PriceListUniformityKind.noRate
-                : PriceListUniformityKind.unified)
+              ? PriceListUniformityKind.missing
+              : noRateCount > 0
+              ? PriceListUniformityKind.noRate
+              : PriceListUniformityKind.unified)
         : _isDominantWithFewExceptions(groups, missingCount, noRateCount)
-            ? PriceListUniformityKind.unifiedExcept
-            : PriceListUniformityKind.varied;
+        ? PriceListUniformityKind.unifiedExcept
+        : PriceListUniformityKind.varied;
 
     return PriceListSummaryRow(
       priceList: list,
@@ -594,10 +679,7 @@ abstract final class SalesUnitsSummaryCalculator {
         final count = b.value.length.compareTo(a.value.length);
         return count != 0 ? count : a.key.amount.compareTo(b.key.amount);
       });
-    return [
-      for (final entry in entries)
-        _priceGroup(entry.key, entry.value),
-    ];
+    return [for (final entry in entries) _priceGroup(entry.key, entry.value)];
   }
 
   static SalesUnitsPriceGroup _priceGroup(
@@ -612,8 +694,8 @@ abstract final class SalesUnitsSummaryCalculator {
       moreCount: labels.length == 1 && rows.length > 1
           ? 0
           : rows.length > labels.length
-              ? rows.length - labels.length
-              : 0,
+          ? rows.length - labels.length
+          : 0,
     );
   }
 
@@ -649,15 +731,11 @@ abstract final class SalesUnitsSummaryCalculator {
     if (groups.isEmpty) return null;
     final currencyIds = groups.map((group) => group.money.currencyId).toSet();
     if (currencyIds.length != 1) return null;
-    final sorted = [...groups]..sort(
-      (a, b) => a.money.compareTo(b.money),
-    );
+    final sorted = [...groups]..sort((a, b) => a.money.compareTo(b.money));
     return minimum ? sorted.first.money : sorted.last.money;
   }
 
-  static List<String> _labelsForGroup(
-    List<ProductVariantPricing> rows,
-  ) {
+  static List<String> _labelsForGroup(List<ProductVariantPricing> rows) {
     if (rows.isEmpty) return const [];
     final colors = rows.map((row) => row.colorName?.trim() ?? '').toSet();
     if (rows.length > 1 && colors.length == 1 && colors.first.isNotEmpty) {
@@ -667,9 +745,7 @@ abstract final class SalesUnitsSummaryCalculator {
     if (rows.length > 1 && sizes.length == 1 && sizes.first.isNotEmpty) {
       return [sizes.first];
     }
-    return [
-      for (final row in rows.take(3)) _labelForVariant(row),
-    ];
+    return [for (final row in rows.take(3)) _labelForVariant(row)];
   }
 
   static bool _isDominantWithFewExceptions(
@@ -679,10 +755,12 @@ abstract final class SalesUnitsSummaryCalculator {
   ) {
     if (groups.isEmpty || missingCount + noRateCount > 3) return false;
     final dominant = groups.first.variantCount;
-    final exceptions = groups.skip(1).fold<int>(
-      missingCount + noRateCount,
-      (total, group) => total + group.variantCount,
-    );
+    final exceptions = groups
+        .skip(1)
+        .fold<int>(
+          missingCount + noRateCount,
+          (total, group) => total + group.variantCount,
+        );
     return dominant > exceptions && exceptions <= 3;
   }
 
@@ -691,27 +769,35 @@ abstract final class SalesUnitsSummaryCalculator {
     List<SalesUnitsVariantRead> variants,
     Set<int> activeIds,
   ) {
-    final preferred = source.priceLists.where((list) =>
-      list.id == source.selectedPriceListId).toList();
+    final preferred = source.priceLists
+        .where((list) => list.id == source.selectedPriceListId)
+        .toList();
     final candidates = [
       ...preferred,
-      ..._orderedPriceLists(source.priceLists).where(
-        (list) => list.id != source.selectedPriceListId,
-      ),
+      ..._orderedPriceLists(
+        source.priceLists,
+      ).where((list) => list.id != source.selectedPriceListId),
     ];
     ProductPricingPriceList? list;
     var bestCoverage = -1;
     for (final candidate in candidates) {
       if (source.priceListLoadFailures.contains(candidate.id) ||
-          !source.pricesByPriceList.containsKey(candidate.id)) continue;
+          !source.pricesByPriceList.containsKey(candidate.id))
+        continue;
       final coverage = activeIds.isEmpty
           ? 0
           : (source.pricesByPriceList[candidate.id] ?? const [])
-              .where((row) => row.isActive && activeIds.contains(row.variantId))
-              .where((row) => Decimal.tryParse(row.quantityOnHand?.trim() ?? '') != null)
-              .map((row) => row.variantId)
-              .toSet()
-              .length;
+                .where(
+                  (row) => row.isActive && activeIds.contains(row.variantId),
+                )
+                .where(
+                  (row) =>
+                      Decimal.tryParse(row.quantityOnHand?.trim() ?? '') !=
+                      null,
+                )
+                .map((row) => row.variantId)
+                .toSet()
+                .length;
       if (coverage > bestCoverage) {
         bestCoverage = coverage;
         list = candidate;
@@ -727,13 +813,21 @@ abstract final class SalesUnitsSummaryCalculator {
         rowsById.putIfAbsent(row.variantId, () => row);
       }
     }
-    final grouped = <int?, List<(ProductVariantPricing?, SalesUnitsVariantRead)>>{};
-    for (final variant in variants.where((item) => item.id != null && activeIds.contains(item.id))) {
+    final grouped =
+        <int?, List<(ProductVariantPricing?, SalesUnitsVariantRead)>>{};
+    for (final variant in variants.where(
+      (item) => item.id != null && activeIds.contains(item.id),
+    )) {
       final row = rowsById[variant.id];
       grouped.putIfAbsent(variant.unitId, () => []).add((row, variant));
     }
     final entries = grouped.entries.toList()
-      ..sort((a, b) => _unitLabel(a.key ?? -1, source).compareTo(_unitLabel(b.key ?? -1, source)));
+      ..sort(
+        (a, b) => _unitLabel(
+          a.key ?? -1,
+          source,
+        ).compareTo(_unitLabel(b.key ?? -1, source)),
+      );
     return [
       for (final entry in entries)
         _quantityGroup(entry.key, entry.value, source),
@@ -770,9 +864,7 @@ abstract final class SalesUnitsSummaryCalculator {
       }
       if (maximum == null || quantity > maximum) maximum = quantity;
     }
-    final unitLabel = unitId == null
-        ? ''
-        : _unitLabel(unitId, source);
+    final unitLabel = unitId == null ? '' : _unitLabel(unitId, source);
     return SalesUnitsQuantitySummary(
       unitId: unitId,
       unitLabel: unitLabel,
@@ -787,7 +879,10 @@ abstract final class SalesUnitsSummaryCalculator {
   }
 
   static String _unitLabel(int unitId, SalesUnitsSummaryRead source) =>
-      source.units.where((unit) => unit.id == unitId).map((unit) => unit.label).firstOrNull ??
+      source.units
+          .where((unit) => unit.id == unitId)
+          .map((unit) => unit.label)
+          .firstOrNull ??
       unitId.toString();
 
   static List<String> _unitLabels(

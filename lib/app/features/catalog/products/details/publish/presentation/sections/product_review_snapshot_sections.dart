@@ -33,159 +33,205 @@ class ProductReviewSnapshotSections extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-                context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
-                if (!snapshot.canPublish) ...[
-                  AppText(
-                    snapshot.hasUnknownBlockingItems
-                        ? ProductPublishKeys.readinessNotLoaded
-                        : ProductPublishKeys.publishBlocked,
-                    type: AppTextType.bodyMedium,
-                    color: context.ui.theme.colors.error,
+      context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
+      if (!snapshot.canPublish) ...[
+        AppText(
+          snapshot.hasUnknownBlockingItems
+              ? ProductPublishKeys.readinessNotLoaded
+              : ProductPublishKeys.publishBlocked,
+          type: AppTextType.bodyMedium,
+          color: context.ui.theme.colors.error,
+        ),
+        context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+      ],
+      if (snapshot.missingRequired.isNotEmpty) ...[
+        const AppText(
+          ProductPublishKeys.missingRequiredTitle,
+          type: AppTextType.titleSmall,
+        ),
+        context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final missing in snapshot.missingRequired)
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: context.ui.spacing.xs,
                   ),
-                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
-                ],
-                if (snapshot.missingRequired.isNotEmpty) ...[
-                  const AppText(ProductPublishKeys.missingRequiredTitle, type: AppTextType.titleSmall),
-                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (final missing in snapshot.missingRequired)
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Expanded(
-                                  child: AppText.raw(
-                                    '${missing.name} · ${missing.kind == ReviewMissingKind.attribute ? ProductPublishKeys.requiredAttribute.tr(context: context) : ProductPublishKeys.requiredOptionSet.tr(context: context)}',
-                                  ),
-                                ),
-                                context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-                                AppButton(
-                                  ProductPublishKeys.goToItem,
-                                  variant: AppButtonVariant.secondary,
-                                  onPressed: scope.onNavigate == null
-                                      ? null
-                                      : () => scope.navigateTo(
-                                          ProductDetailsLocation(
-                                            tab: ProductDetailsTab.details,
-                                            section: ProductDetailsSection.attributes,
-                                            anchor: missing.kind == ReviewMissingKind.attribute
-                                                ? 'attribute:${missing.itemId}'
-                                                : 'option_set:${missing.itemId}',
-                                          ),
-                                        ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
-                ] else ...[
-                  const AppText(ProductPublishKeys.noReviewGaps),
-                  context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
-                ],
-                for (final step in snapshot.steps) ...[
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText(ProductReviewLabels.stepTitle(step.code), type: AppTextType.titleSmall),
-                        context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
-                        for (final item in step.items)
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Expanded(child: AppText(ProductReviewLabels.itemTitle(item.code))),
-                                if (item.count != null) ...[
-                                  AppText.raw('${item.count}', type: AppTextType.codeMono),
-                                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-                                ],
-                                AppBadge(
-                                  label: ProductReviewLabels.itemState(item.state),
-                                  tone: ProductReviewLabels.itemTone(item.state),
-                                  size: AppBadgeSize.small,
-                                ),
-                                if (item.target != null &&
-                                    item.state != ReviewItemState.complete &&
-                                    item.state != ReviewItemState.notApplicable &&
-                                    item.state != ReviewItemState.notStarted) ...[
-                                  context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-                                  AppButton(
-                                    ProductPublishKeys.goToItem,
-                                    variant: AppButtonVariant.secondary,
-                                    onPressed: scope.onNavigate == null
-                                        ? null
-                                        : () => _navigateToItem(scope, item),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
-                ],
-                if (snapshot.advisoryGaps.contains('variants_without_price') ||
-                    snapshot.advisoryGaps.contains('variants_without_cost')) ...[
-                  const AppText(ProductPublishKeys.pricingReminder),
-                  context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
-                  AppButton(
-                    ProductPublishKeys.goPricing,
-                    variant: AppButtonVariant.secondary,
-                    onPressed: scope.onNavigate == null
-                        ? null
-                        : () => _navigateToPricing(scope, snapshot.advisoryGaps),
-                  ),
-                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
-                ],
-                if (snapshot.advisoryGaps.isNotEmpty) ...[
-                  AppText.raw(
-                    '${snapshot.advisoryGaps.length} · ${ProductPublishKeys.advisoryGaps.tr(context: context)}',
-                    type: AppTextType.bodySmall,
-                  ),
-                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
-                ],
-                Wrap(
-                  spacing: context.ui.spacing.sm,
-                  runSpacing: context.ui.spacing.sm,
-                  children: [
-                    if (snapshot.status == 'draft')
-                      AppButton(
-                        ProductPublishKeys.publish,
-                        onPressed: scope.canManage && !dirty && !processing && snapshot.canPublish
-                            ? () => ProductReviewLifecycleActions.perform(context, ProductLifecycleAction.publish, snapshot, scope)
-                            : null,
-                        isLoading: processing && action == ProductLifecycleAction.publish,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: AppText.raw(
+                          '${missing.name} · ${missing.kind == ReviewMissingKind.attribute ? ProductPublishKeys.requiredAttribute.tr(context: context) : ProductPublishKeys.requiredOptionSet.tr(context: context)}',
+                        ),
                       ),
-                    if (snapshot.status == 'draft' || snapshot.status == 'published')
+                      context.ui.spacing.gap(
+                        AppSpacing.xs,
+                        axis: Axis.horizontal,
+                      ),
                       AppButton(
-                        ProductPublishKeys.archive,
+                        ProductPublishKeys.goToItem,
                         variant: AppButtonVariant.secondary,
-                        onPressed: scope.canManage && !dirty && !processing
-                            ? () => ProductReviewLifecycleActions.perform(context, ProductLifecycleAction.archive, snapshot, scope)
-                            : null,
-                        isLoading: processing && action == ProductLifecycleAction.archive,
+                        onPressed: scope.onNavigate == null
+                            ? null
+                            : () => scope.navigateTo(
+                                ProductDetailsLocation(
+                                  tab: ProductDetailsTab.details,
+                                  section: ProductDetailsSection.attributes,
+                                  anchor:
+                                      missing.kind ==
+                                          ReviewMissingKind.attribute
+                                      ? 'attribute:${missing.itemId}'
+                                      : 'option_set:${missing.itemId}',
+                                ),
+                              ),
                       ),
-                    if (snapshot.status == 'archived')
-                      AppButton(
-                        ProductPublishKeys.restore,
-                        variant: AppButtonVariant.secondary,
-                        onPressed: scope.canManage && !dirty && !processing
-                            ? () => ProductReviewLifecycleActions.perform(context, ProductLifecycleAction.restore, snapshot, scope)
-                            : null,
-                        isLoading: processing && action == ProductLifecycleAction.restore,
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-      
+            ],
+          ),
+        ),
+        context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
+      ] else ...[
+        const AppText(ProductPublishKeys.noReviewGaps),
+        context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
+      ],
+      for (final step in snapshot.steps) ...[
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText(
+                ProductReviewLabels.stepTitle(step.code),
+                type: AppTextType.titleSmall,
+              ),
+              context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+              for (final item in step.items)
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: context.ui.spacing.xs,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: AppText(
+                          ProductReviewLabels.itemTitle(item.code),
+                        ),
+                      ),
+                      if (item.count != null) ...[
+                        AppText.raw(
+                          '${item.count}',
+                          type: AppTextType.codeMono,
+                        ),
+                        context.ui.spacing.gap(
+                          AppSpacing.sm,
+                          axis: Axis.horizontal,
+                        ),
+                      ],
+                      AppBadge(
+                        label: ProductReviewLabels.itemState(item.state),
+                        tone: ProductReviewLabels.itemTone(item.state),
+                        size: AppBadgeSize.small,
+                      ),
+                      if (item.target != null &&
+                          item.state != ReviewItemState.complete &&
+                          item.state != ReviewItemState.notApplicable &&
+                          item.state != ReviewItemState.notStarted) ...[
+                        context.ui.spacing.gap(
+                          AppSpacing.xs,
+                          axis: Axis.horizontal,
+                        ),
+                        AppButton(
+                          ProductPublishKeys.goToItem,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: scope.onNavigate == null
+                              ? null
+                              : () => _navigateToItem(scope, item),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+      ],
+      if (snapshot.advisoryGaps.contains('variants_without_price') ||
+          snapshot.advisoryGaps.contains('variants_without_cost')) ...[
+        const AppText(ProductPublishKeys.pricingReminder),
+        context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
+        AppButton(
+          ProductPublishKeys.goPricing,
+          variant: AppButtonVariant.secondary,
+          onPressed: scope.onNavigate == null
+              ? null
+              : () => _navigateToPricing(scope, snapshot.advisoryGaps),
+        ),
+        context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+      ],
+      if (snapshot.advisoryGaps.isNotEmpty) ...[
+        AppText.raw(
+          '${snapshot.advisoryGaps.length} · ${ProductPublishKeys.advisoryGaps.tr(context: context)}',
+          type: AppTextType.bodySmall,
+        ),
+        context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+      ],
+      Wrap(
+        spacing: context.ui.spacing.sm,
+        runSpacing: context.ui.spacing.sm,
+        children: [
+          if (snapshot.status == 'draft')
+            AppButton(
+              ProductPublishKeys.publish,
+              onPressed:
+                  scope.canManage &&
+                      !dirty &&
+                      !processing &&
+                      snapshot.canPublish
+                  ? () => ProductReviewLifecycleActions.perform(
+                      context,
+                      ProductLifecycleAction.publish,
+                      snapshot,
+                      scope,
+                    )
+                  : null,
+              isLoading: processing && action == ProductLifecycleAction.publish,
+            ),
+          if (snapshot.status == 'draft' || snapshot.status == 'published')
+            AppButton(
+              ProductPublishKeys.archive,
+              variant: AppButtonVariant.secondary,
+              onPressed: scope.canManage && !dirty && !processing
+                  ? () => ProductReviewLifecycleActions.perform(
+                      context,
+                      ProductLifecycleAction.archive,
+                      snapshot,
+                      scope,
+                    )
+                  : null,
+              isLoading: processing && action == ProductLifecycleAction.archive,
+            ),
+          if (snapshot.status == 'archived')
+            AppButton(
+              ProductPublishKeys.restore,
+              variant: AppButtonVariant.secondary,
+              onPressed: scope.canManage && !dirty && !processing
+                  ? () => ProductReviewLifecycleActions.perform(
+                      context,
+                      ProductLifecycleAction.restore,
+                      snapshot,
+                      scope,
+                    )
+                  : null,
+              isLoading: processing && action == ProductLifecycleAction.restore,
+            ),
+        ],
+      ),
     ],
   );
   void _navigateToItem(ProductDetailsScope scope, ReviewItem item) {
@@ -196,9 +242,7 @@ class ProductReviewSnapshotSections extends StatelessWidget {
           SalesUnitsBarcodePresenceFilter.missingOnly,
         );
       } else if (item.code == 'variants_without_price') {
-        controller.setPriceIssueFilter(
-          SalesUnitsPriceIssueFilter.missingPrice,
-        );
+        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
       }
       if (!controller.state.showFilters) controller.toggleFilters();
     }

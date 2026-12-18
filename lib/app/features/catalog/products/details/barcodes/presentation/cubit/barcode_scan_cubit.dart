@@ -34,7 +34,11 @@ final class BarcodeFoundElsewhere extends BarcodeScanOutcome {
   final BarcodeOwner owner;
 
   @override
-  List<Object?> get props => [owner.barcodeId, owner.productId, owner.variantId];
+  List<Object?> get props => [
+    owner.barcodeId,
+    owner.productId,
+    owner.variantId,
+  ];
 }
 
 final class BarcodeNotFound extends BarcodeScanOutcome {
@@ -170,7 +174,9 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
   }
 
   void refreshInitialVariant() {
-    if (_section.loading || state.currentVariantId != null || state.outcome != null) {
+    if (_section.loading ||
+        state.currentVariantId != null ||
+        state.outcome != null) {
       return;
     }
     final next = _firstWithoutPrimary(_section);
@@ -183,12 +189,14 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
     if (mode == BarcodeScanMode.add && state.mode != BarcodeScanMode.add) {
       _skippedVariantIds.clear();
       final first = _firstWithoutPrimary(_section);
-      emit(state.copyWith(
-        mode: mode,
-        currentVariantId: first,
-        clearCurrentVariant: first == null,
-        clearOutcome: true,
-      ));
+      emit(
+        state.copyWith(
+          mode: mode,
+          currentVariantId: first,
+          clearCurrentVariant: first == null,
+          clearOutcome: true,
+        ),
+      );
       return;
     }
     emit(state.copyWith(mode: mode, clearOutcome: true));
@@ -239,7 +247,9 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
       final localResults = <String, BarcodeFoundHere>{};
       final remoteValues = <String>[];
       for (final barcode in batch) {
-        final local = _section.entries.where((entry) => entry.barcode == barcode);
+        final local = _section.entries.where(
+          (entry) => entry.barcode == barcode,
+        );
         if (local.isEmpty) {
           remoteValues.add(barcode);
         } else {
@@ -269,24 +279,30 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
       result.fold(
         (failure) {
           for (final barcode in batch) {
-            emit(state.copyWith(
-              busy: false,
-              outcome: localResults[barcode] ??
-                  BarcodeScanFailed(failure.messageKey),
-            ));
+            emit(
+              state.copyWith(
+                busy: false,
+                outcome:
+                    localResults[barcode] ??
+                    BarcodeScanFailed(failure.messageKey),
+              ),
+            );
           }
         },
         (owners) {
           for (final barcode in batch) {
             final local = localResults[barcode];
             final owner = owners[barcode];
-            emit(state.copyWith(
-              busy: false,
-              outcome: local ??
-                  (owner == null
-                      ? const BarcodeNotFound()
-                      : BarcodeFoundElsewhere(owner)),
-            ));
+            emit(
+              state.copyWith(
+                busy: false,
+                outcome:
+                    local ??
+                    (owner == null
+                        ? const BarcodeNotFound()
+                        : BarcodeFoundElsewhere(owner)),
+              ),
+            );
           }
         },
       );
@@ -333,25 +349,29 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
     }
     if (!added) {
       final owner = _section.lastDuplicateOwner;
-      emit(state.copyWith(
-        busy: false,
-        outcome: _section.lastLookupFailed
-            ? const BarcodeScanFailed(BarcodeScanKeys.scanFailed)
-            : owner != null && owner.productId != _section.productId
-                ? BarcodeFoundElsewhere(owner)
-                : const BarcodeDuplicate(),
-      ));
+      emit(
+        state.copyWith(
+          busy: false,
+          outcome: _section.lastLookupFailed
+              ? const BarcodeScanFailed(BarcodeScanKeys.scanFailed)
+              : owner != null && owner.productId != _section.productId
+              ? BarcodeFoundElsewhere(owner)
+              : const BarcodeDuplicate(),
+        ),
+      );
       return;
     }
     final next = _nextWithoutPrimary();
-    emit(state.copyWith(
-      busy: false,
-      currentVariantId: next,
-      clearCurrentVariant: next == null,
-      outcome: next == null
-          ? const BarcodeScanSessionDone()
-          : BarcodeAssigned(variantId, normalized),
-    ));
+    emit(
+      state.copyWith(
+        busy: false,
+        currentVariantId: next,
+        clearCurrentVariant: next == null,
+        outcome: next == null
+            ? const BarcodeScanSessionDone()
+            : BarcodeAssigned(variantId, normalized),
+      ),
+    );
   }
 
   int? _nextWithoutPrimary({int? excluding}) {
@@ -370,11 +390,13 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
     final current = state.currentVariantId;
     if (current != null) _skippedVariantIds.add(current);
     final next = _nextWithoutPrimary(excluding: current);
-    emit(state.copyWith(
-      currentVariantId: next,
-      clearCurrentVariant: next == null,
-      outcome: next == null ? const BarcodeScanSessionDone() : null,
-      clearOutcome: next != null,
-    ));
+    emit(
+      state.copyWith(
+        currentVariantId: next,
+        clearCurrentVariant: next == null,
+        outcome: next == null ? const BarcodeScanSessionDone() : null,
+        clearOutcome: next != null,
+      ),
+    );
   }
 }

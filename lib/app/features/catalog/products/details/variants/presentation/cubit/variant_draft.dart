@@ -30,22 +30,39 @@ class VariantDraft extends Equatable {
   final bool isActive;
   final bool isDefault;
   final bool isProtected;
-  String get key => SalesUnitsRowKey.fromIdentity(id: id, draftId: tempId).value;
+  String get key =>
+      SalesUnitsRowKey.fromIdentity(id: id, draftId: tempId).value;
   bool get isPersisted => id != null;
 
   VariantDraft copyWith({
-    int? id, bool clearId = false,
-    String? tempId, bool clearTempId = false,
-    int? productColorId, bool clearProductColorId = false,
-    String? productColorTempId, bool clearProductColorTempId = false,
-    int? sizeId, bool clearSizeId = false,
-    int? unitId, bool clearUnitId = false, String? variantName, String? sku,
-    bool? isVariantNameManual, bool? isSkuManual, bool? isActive, bool? isDefault, bool? isProtected,
+    int? id,
+    bool clearId = false,
+    String? tempId,
+    bool clearTempId = false,
+    int? productColorId,
+    bool clearProductColorId = false,
+    String? productColorTempId,
+    bool clearProductColorTempId = false,
+    int? sizeId,
+    bool clearSizeId = false,
+    int? unitId,
+    bool clearUnitId = false,
+    String? variantName,
+    String? sku,
+    bool? isVariantNameManual,
+    bool? isSkuManual,
+    bool? isActive,
+    bool? isDefault,
+    bool? isProtected,
   }) => VariantDraft(
     id: clearId ? null : id ?? this.id,
     tempId: clearTempId ? null : tempId ?? this.tempId,
-    productColorId: clearProductColorId ? null : productColorId ?? this.productColorId,
-    productColorTempId: clearProductColorTempId ? null : productColorTempId ?? this.productColorTempId,
+    productColorId: clearProductColorId
+        ? null
+        : productColorId ?? this.productColorId,
+    productColorTempId: clearProductColorTempId
+        ? null
+        : productColorTempId ?? this.productColorTempId,
     sizeId: clearSizeId ? null : sizeId ?? this.sizeId,
     unitId: clearUnitId ? null : unitId ?? this.unitId,
     variantName: variantName ?? this.variantName,
@@ -58,15 +75,36 @@ class VariantDraft extends Equatable {
   );
 
   @override
-  List<Object?> get props => [id, tempId, productColorId, productColorTempId, sizeId, unitId, variantName, isVariantNameManual, sku, isSkuManual, isActive, isDefault, isProtected];
+  List<Object?> get props => [
+    id,
+    tempId,
+    productColorId,
+    productColorTempId,
+    sizeId,
+    unitId,
+    variantName,
+    isVariantNameManual,
+    sku,
+    isSkuManual,
+    isActive,
+    isDefault,
+    isProtected,
+  ];
 }
 
 class VariantColorOption extends Equatable {
-  const VariantColorOption({required this.key, required this.name, this.id, this.tempId, this.skuCode});
+  const VariantColorOption({
+    required this.key,
+    required this.name,
+    this.id,
+    this.tempId,
+    this.skuCode,
+  });
   final String key;
   final String name;
   final int? id;
   final String? tempId;
+
   /// Canonical SKU token: a simple code or up to three ordered component codes.
   final String? skuCode;
   @override

@@ -4,23 +4,32 @@ import 'package:accounting_software/app/core/contracts/pricing/pricing_ui_status
 
 class ProductVariantPricingModel {
   const ProductVariantPricingModel(this.json);
-  final Map<String,dynamic> json;
+  final Map<String, dynamic> json;
   static int _int(Object? value) => int.parse(value.toString());
-  static String? _optional(Object? value) => value == null ? null : value.toString();
+  static String? _optional(Object? value) =>
+      value == null ? null : value.toString();
   ProductVariantPricing toEntity() => ProductVariantPricing(
-    variantId: _int(json['variant_id']), sku: (json['sku'] ?? '').toString(),
-    colorName: _optional(json['color_name']), sizeName: _optional(json['size_name']),
+    variantId: _int(json['variant_id']),
+    sku: (json['sku'] ?? '').toString(),
+    colorName: _optional(json['color_name']),
+    sizeName: _optional(json['size_name']),
     isActive: json['is_active'] as bool? ?? false,
     quantityOnHand: _optional(json['quantity_on_hand']),
     manualPrice: _optional(json['manual_price']),
-    manualPriceId: json['manual_price_id'] == null ? null : _int(json['manual_price_id']),
+    manualPriceId: json['manual_price_id'] == null
+        ? null
+        : _int(json['manual_price_id']),
     manualValidFrom: _optional(json['manual_valid_from']),
     manualValidTo: _optional(json['manual_valid_to']),
     hasFuturePrice: json['has_future_price'] as bool? ?? false,
     effectivePrice: _optional(json['effective_price']),
-    effectiveCurrencyId: json['effective_currency_id'] == null ? null : _int(json['effective_currency_id']),
+    effectiveCurrencyId: json['effective_currency_id'] == null
+        ? null
+        : _int(json['effective_currency_id']),
     priceSource: (json['price_source'] ?? 'NONE').toString(),
-    winningRuleId: json['winning_rule_id'] == null ? null : _int(json['winning_rule_id']),
+    winningRuleId: json['winning_rule_id'] == null
+        ? null
+        : _int(json['winning_rule_id']),
     winningRuleName: _optional(json['winning_rule_name']),
     lastPurchaseCost: _optional(json['last_purchase_cost']),
     averageCost: _optional(json['average_cost']),
@@ -35,12 +44,18 @@ class ProductPricingDetailModel {
     variantId: int.parse(json['variant_id'].toString()),
     sku: json['sku']?.toString(),
     effectivePrice: json['effective_price']?.toString(),
-    effectiveCurrencyId: json['effective_currency_id'] == null ? null : int.parse(json['effective_currency_id'].toString()),
+    effectiveCurrencyId: json['effective_currency_id'] == null
+        ? null
+        : int.parse(json['effective_currency_id'].toString()),
     priceSource: json['price_source']?.toString(),
     manualPrice: json['manual_price']?.toString(),
-    manualPriceId: json['manual_price_id'] == null ? null : int.parse(json['manual_price_id'].toString()),
+    manualPriceId: json['manual_price_id'] == null
+        ? null
+        : int.parse(json['manual_price_id'].toString()),
     originalAmount: json['original_amount']?.toString(),
-    originalCurrencyId: json['original_currency_id'] == null ? null : int.parse(json['original_currency_id'].toString()),
+    originalCurrencyId: json['original_currency_id'] == null
+        ? null
+        : int.parse(json['original_currency_id'].toString()),
     entrySource: json['entry_source']?.toString(),
     fixedNonBase: json['fixed_non_base'] as bool? ?? false,
   );
@@ -50,7 +65,8 @@ class ProductRulePricingModel {
   const ProductRulePricingModel(this.json);
   final Map<String, dynamic> json;
   static int _int(Object? value) => int.parse(value.toString());
-  static String? _optional(Object? value) => value == null ? null : value.toString();
+  static String? _optional(Object? value) =>
+      value == null ? null : value.toString();
   ProductRulePricing toEntity() => ProductRulePricing(
     variantId: _int(json['variant_id']),
     ruleId: json['rule_id'] == null ? null : _int(json['rule_id']),
@@ -86,12 +102,22 @@ class ProductRuleAssignmentModel {
   ProductRuleAssignment toEntity() {
     final matches = json['matched_via'];
     final matchedVia = matches is List
-        ? matches.whereType<Map>().map((row) => (row['target_name'] ?? row['target_type'] ?? '').toString()).where((value) => value.isNotEmpty).toList()
+        ? matches
+              .whereType<Map>()
+              .map(
+                (row) =>
+                    (row['target_name'] ?? row['target_type'] ?? '').toString(),
+              )
+              .where((value) => value.isNotEmpty)
+              .toList()
         : <String>[];
     List<int> ids(String key) {
       final value = json[key];
-      return value is List ? value.map((item) => int.parse(item.toString())).toList() : const <int>[];
+      return value is List
+          ? value.map((item) => int.parse(item.toString())).toList()
+          : const <int>[];
     }
+
     return ProductRuleAssignment(
       ruleId: int.parse(json['rule_id'].toString()),
       hasDirectTarget: json['has_direct_target'] as bool? ?? false,
@@ -119,16 +145,20 @@ class ProductPriceAlertModel {
 
 class ProductPriceMutationModel {
   const ProductPriceMutationModel(this.json);
-  final Map<String,dynamic> json;
+  final Map<String, dynamic> json;
   ProductPriceMutationResult toEntity() => ProductPriceMutationResult(
-    updatedCount: int.parse((json['updated_count'] ?? json['closed_count'] ?? 0).toString()),
-    deletedFutureCount: int.parse((json['deleted_future_count'] ?? 0).toString()),
+    updatedCount: int.parse(
+      (json['updated_count'] ?? json['closed_count'] ?? 0).toString(),
+    ),
+    deletedFutureCount: int.parse(
+      (json['deleted_future_count'] ?? 0).toString(),
+    ),
   );
 }
 
 class ProductCostPreviewModel {
   const ProductCostPreviewModel(this.json);
-  final Map<String,dynamic> json;
+  final Map<String, dynamic> json;
   ProductCostPreview toEntity() => ProductCostPreview(
     variantId: int.parse(json['variant_id'].toString()),
     quantityOnHand: (json['quantity_on_hand'] ?? '0').toString(),

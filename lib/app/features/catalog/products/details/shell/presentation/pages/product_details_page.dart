@@ -22,6 +22,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
+
 class ProductDetailsPage extends StatefulWidget {
   const ProductDetailsPage({
     super.key,
@@ -35,6 +36,7 @@ class ProductDetailsPage extends StatefulWidget {
   @override
   State<ProductDetailsPage> createState() => _ProductDetailsPageState();
 }
+
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
   late ProductDetailsRuntime _runtime;
   ProductDraftRegistry get _registry => _runtime.registry;
@@ -54,10 +56,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   void initState() {
     super.initState();
     _initializeRuntime();
-    ProductDetailsPreviewPreloaders.preload(
-      _scope,
-      _runtime.previewSnapshots,
-    );
+    ProductDetailsPreviewPreloaders.preload(_scope, _runtime.previewSnapshots);
     _unsavedChangesHandler = ProductDetailsUnsavedChangesHandler(
       context: () => context,
       hasUnsavedChanges: () => _registry.dirtyKeys.isNotEmpty,
@@ -67,6 +66,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
     _summaryFuture = _statusSync.loadSummary();
   }
+
   void _initializeRuntime() {
     _runtime = ProductDetailsRuntime(
       productId: widget.productId,
@@ -145,9 +145,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           _anchorScheduler.reset();
           _initializeRuntime();
           ProductDetailsPreviewPreloaders.preload(
-      _scope,
-      _runtime.previewSnapshots,
-    );
+            _scope,
+            _runtime.previewSnapshots,
+          );
           _coordinator.setBaseline(summary.updatedAt);
           _summaryFuture = Future.value(Right(summary));
         });
@@ -182,14 +182,16 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           final result = snapshot.data;
           if (result == null) {
             return ProductDetailsFailureView(
-              onRetry: () => setState(() => _summaryFuture = _statusSync.loadSummary()),
+              onRetry: () =>
+                  setState(() => _summaryFuture = _statusSync.loadSummary()),
               onBack: () => context.go(ProductsRoutes.products.path),
             );
           }
           return result.fold(
             (failure) => ProductDetailsFailureView(
               failure: failure,
-              onRetry: () => setState(() => _summaryFuture = _statusSync.loadSummary()),
+              onRetry: () =>
+                  setState(() => _summaryFuture = _statusSync.loadSummary()),
               onBack: () => context.go(ProductsRoutes.products.path),
             ),
             (summary) => _buildPage(context, summary),

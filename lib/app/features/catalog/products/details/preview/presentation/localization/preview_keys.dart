@@ -45,7 +45,10 @@ enum ProductPreviewKeys implements AppKey {
     ar: 'يوجد {count} عناصر ناقصة',
     en: '{count} items are missing',
   ),
-  loadFailed(ar: 'تعذر بناء معاينة المنتج.', en: 'The product preview could not be built.'),
+  loadFailed(
+    ar: 'تعذر بناء معاينة المنتج.',
+    en: 'The product preview could not be built.',
+  ),
   retry(ar: 'إعادة المحاولة', en: 'Retry');
 
   const ProductPreviewKeys({required this.ar, required this.en});

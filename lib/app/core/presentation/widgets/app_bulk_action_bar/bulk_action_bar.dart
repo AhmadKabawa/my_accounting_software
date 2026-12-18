@@ -102,7 +102,10 @@ class _BulkActionBarState extends State<BulkActionBar> {
     final reason = action.enabled ? null : action.disabledReasonKey;
     return reason == null
         ? button
-        : Tooltip(message: reason.tr(context: context), child: button);
+        : Tooltip(
+            message: reason.tr(context: context),
+            child: button,
+          );
   }
 
   @override
@@ -113,7 +116,8 @@ class _BulkActionBarState extends State<BulkActionBar> {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
         final compact = width < ScreenEngine.compactContentBreakpoint;
-        final clearLabel = widget.clearLabelKey ?? CatalogUiKeys.finishSelection;
+        final clearLabel =
+            widget.clearLabelKey ?? CatalogUiKeys.finishSelection;
         return Container(
           padding: context.ui.padding.all(AppSpacing.sm),
           decoration: BoxDecoration(

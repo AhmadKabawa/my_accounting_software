@@ -11,24 +11,71 @@ class _Remote implements PricingRemoteDataSource {
   @override
   Future<ApiResult<PricingRule>> savePricingRule(PricingRule rule) async {
     savedRule = rule;
-    return ApiSuccess(PricingRule(
-      id: 42,
-      name: rule.name,
-      code: rule.code,
-      status: rule.status,
-      priority: rule.priority,
-      lines: rule.lines,
-      targets: rule.targets,
-    ));
+    return ApiSuccess(
+      PricingRule(
+        id: 42,
+        name: rule.name,
+        code: rule.code,
+        status: rule.status,
+        priority: rule.priority,
+        lines: rule.lines,
+        targets: rule.targets,
+      ),
+    );
   }
 
   @override
   Future<ApiResult<PricingRule>> getPricingRule(int id) async =>
-      const ApiSuccess(PricingRule(
-        id: 42,
+      const ApiSuccess(
+        PricingRule(
+          id: 42,
+          name: 'Category rule',
+          code: 'CAT-42',
+          status: 'disabled',
+          priority: 7,
+          lines: [
+            PricingRuleLine(
+              priceListId: 2,
+              calculationMethod: 'markup',
+              percentage: 15,
+              costBasis: 'average',
+              roundingIncrement: 0.05,
+              isActive: false,
+            ),
+          ],
+          targets: [
+            PricingRuleTarget(
+              targetType: 'category',
+              targetId: 12,
+              targetName: 'Clothing',
+            ),
+          ],
+        ),
+      );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  test('ERP22 pricing server failure keeps the server message verbatim', () {
+    const message = 'قوائم الأسعار تُحفظ بالعملة الأساسية فقط';
+    final failure = PricingRuleServerFailure(message);
+    expect(failure.serverMessage, message);
+    expect(failure.messageKey.key, message);
+    expect(failure.messageKey.ar, message);
+    expect(failure.messageKey.en, message);
+  });
+
+  test(
+    'v2 save serializes lines and targets in the aggregate RPC payload',
+    () async {
+      final remote = _Remote();
+      final repository = PricingRepositoryImpl(remote);
+      const rule = PricingRule(
         name: 'Category rule',
         code: 'CAT-42',
-        status: 'disabled',
+        status: 'active',
         priority: 7,
         lines: [
           PricingRuleLine(
@@ -40,74 +87,30 @@ class _Remote implements PricingRemoteDataSource {
             isActive: false,
           ),
         ],
-        targets: [
-          PricingRuleTarget(
-            targetType: 'category',
-            targetId: 12,
-            targetName: 'Clothing',
-          ),
-        ],
-      ));
+        targets: [PricingRuleTarget(targetType: 'category', targetId: 12)],
+      );
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+      final result = await repository.savePricingRule(rule);
 
-void main() {
-
-  test('ERP22 pricing server failure keeps the server message verbatim', () {
-    const message = 'قوائم الأسعار تُحفظ بالعملة الأساسية فقط';
-    final failure = PricingRuleServerFailure(message);
-    expect(failure.serverMessage, message);
-    expect(failure.messageKey.key, message);
-    expect(failure.messageKey.ar, message);
-    expect(failure.messageKey.en, message);
-  });
-
-
-  test('v2 save serializes lines and targets in the aggregate RPC payload', () async {
-    final remote = _Remote();
-    final repository = PricingRepositoryImpl(remote);
-    const rule = PricingRule(
-      name: 'Category rule',
-      code: 'CAT-42',
-      status: 'active',
-      priority: 7,
-      lines: [
-        PricingRuleLine(
-          priceListId: 2,
-          calculationMethod: 'markup',
-          percentage: 15,
-          costBasis: 'average',
-          roundingIncrement: 0.05,
-          isActive: false,
-        ),
-      ],
-      targets: [
-        PricingRuleTarget(targetType: 'category', targetId: 12),
-      ],
-    );
-
-    final result = await repository.savePricingRule(rule);
-
-    expect(result.isRight(), isTrue);
-    final payload = remote.savedRule!.toSaveJson();
-    expect(payload['status'], 'active');
-    expect(payload['priority'], 7);
-    expect(payload['lines'], [
-      {
-        'price_list_id': 2,
-        'calculation_method': 'markup',
-        'percentage': 15,
-        'cost_basis': 'average',
-        'rounding_increment': 0.05,
-        'is_active': false,
-      },
-    ]);
-    expect(payload['targets'], [
-      {'target_type': 'category', 'target_id': 12},
-    ]);
-  });
+      expect(result.isRight(), isTrue);
+      final payload = remote.savedRule!.toSaveJson();
+      expect(payload['status'], 'active');
+      expect(payload['priority'], 7);
+      expect(payload['lines'], [
+        {
+          'price_list_id': 2,
+          'calculation_method': 'markup',
+          'percentage': 15,
+          'cost_basis': 'average',
+          'rounding_increment': 0.05,
+          'is_active': false,
+        },
+      ]);
+      expect(payload['targets'], [
+        {'target_type': 'category', 'target_id': 12},
+      ]);
+    },
+  );
 
   test('tag target is serialized as the fifth backend target kind', () async {
     final remote = _Remote();

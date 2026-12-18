@@ -16,7 +16,8 @@ class _EmptyPricingRepository implements ProductPricingRepository {
       const Right('Test product');
 
   @override
-  Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists() async {
+  Future<Either<Failure, List<ProductPricingPriceList>>>
+  getActivePriceLists() async {
     activePriceListCalls++;
     return const Right([]);
   }
@@ -41,45 +42,52 @@ void main() {
     await sl.reset();
   });
 
-  test('shares one Cubit between pricing and quantity tabs and closes it with scope events', () async {
-    final events = ProductDetailsEvents();
-    final registry = ProductDraftRegistry();
-    final scope = ProductDetailsScope(
-      productId: 7,
-      readOnly: false,
-      canManage: true,
-      registry: registry,
-      events: events,
-    );
+  test(
+    'shares one Cubit between pricing and quantity tabs and closes it with scope events',
+    () async {
+      final events = ProductDetailsEvents();
+      final registry = ProductDraftRegistry();
+      final scope = ProductDetailsScope(
+        productId: 7,
+        readOnly: false,
+        canManage: true,
+        registry: registry,
+        events: events,
+      );
 
-    final first = ProductPricingCubitProvider.obtain(scope);
-    final second = ProductPricingCubitProvider.obtain(scope);
-    expect(identical(first, second), isTrue);
+      final first = ProductPricingCubitProvider.obtain(scope);
+      final second = ProductPricingCubitProvider.obtain(scope);
+      expect(identical(first, second), isTrue);
 
-    await Future<void>.delayed(Duration.zero);
-    expect(_EmptyPricingRepository.activePriceListCalls, 1);
+      await Future<void>.delayed(Duration.zero);
+      expect(_EmptyPricingRepository.activePriceListCalls, 1);
 
-    events.publish(SaveCompleted(ProductDefinitionSaveResult(
-      productId: 7,
-      updatedAt: DateTime.utc(2026, 12, 17),
-      colorIdMap: {},
-      variantIdMap: {},
-      barcodeIdMap: {},
-      generatedBarcodeMap: {},
-      productImageIdMap: {},
-      colorImageIdMap: {},
-      appliedSections: [],
-      storageCleanupPaths: [],
-    )));
-    await Future<void>.delayed(Duration.zero);
-    await Future<void>.delayed(Duration.zero);
-    expect(_EmptyPricingRepository.activePriceListCalls, 2);
+      events.publish(
+        SaveCompleted(
+          ProductDefinitionSaveResult(
+            productId: 7,
+            updatedAt: DateTime.utc(2026, 12, 17),
+            colorIdMap: {},
+            variantIdMap: {},
+            barcodeIdMap: {},
+            generatedBarcodeMap: {},
+            productImageIdMap: {},
+            colorImageIdMap: {},
+            appliedSections: [],
+            storageCleanupPaths: [],
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(_EmptyPricingRepository.activePriceListCalls, 2);
 
-    scope.dispose();
-    registry.dispose();
-    await events.close();
-    await Future<void>.delayed(Duration.zero);
+      scope.dispose();
+      registry.dispose();
+      await events.close();
+      await Future<void>.delayed(Duration.zero);
 
-    expect(first.isClosed, isTrue);
-  });
+      expect(first.isClosed, isTrue);
+    },
+  );
 }

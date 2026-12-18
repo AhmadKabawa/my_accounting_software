@@ -19,8 +19,9 @@ abstract final class ProductImageUrlResolver {
         : value;
     final segments = path.split('/');
     if (segments.length < 2 ||
-        segments.any((segment) =>
-            segment.isEmpty || segment == '.' || segment == '..')) {
+        segments.any(
+          (segment) => segment.isEmpty || segment == '.' || segment == '..',
+        )) {
       return null;
     }
     final encodedPath = segments.map(Uri.encodeComponent).join('/');

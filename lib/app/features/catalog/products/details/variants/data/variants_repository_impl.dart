@@ -8,7 +8,9 @@ import '../domain/variant_options_record.dart';
 import '../domain/variants_repository.dart';
 import 'variants_remote_data_source.dart';
 
-class VariantsRepositoryImpl with RepositoryExecutor implements VariantsRepository {
+class VariantsRepositoryImpl
+    with RepositoryExecutor
+    implements VariantsRepository {
   const VariantsRepositoryImpl(this._remote);
   final VariantsRemoteDataSource _remote;
   @override
@@ -20,8 +22,11 @@ class VariantsRepositoryImpl with RepositoryExecutor implements VariantsReposito
       execute(() async => (await _remote.loadOptions(productId)).toEither());
 
   @override
-  Future<Either<Failure, List<String>>> reserveVariantSkus(List<String> baseSkus) =>
-      execute(() async => (await _remote.reserveVariantSkus(baseSkus)).toEither());
+  Future<Either<Failure, List<String>>> reserveVariantSkus(
+    List<String> baseSkus,
+  ) => execute(
+    () async => (await _remote.reserveVariantSkus(baseSkus)).toEither(),
+  );
 
   @override
   Future<Either<Failure, List<VariantUnitRecord>>> loadUnits() =>

@@ -54,23 +54,20 @@ class _ProductPreviewColumnState extends State<ProductPreviewColumn> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   _MobilePreviewImage(data: data),
-                  context.ui.spacing.gap(
-                    AppSpacing.sm,
-                    axis: Axis.horizontal,
-                  ),
+                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         AppButton.raw(
                           name.isEmpty
-                              ? ProductPreviewKeys.columnTitle.tr(context: context)
+                              ? ProductPreviewKeys.columnTitle.tr(
+                                  context: context,
+                                )
                               : name,
                           variant: AppButtonVariant.text,
                           expand: true,
-                          icon: _expanded
-                              ? AppIcons.collapse
-                              : AppIcons.expand,
+                          icon: _expanded ? AppIcons.collapse : AppIcons.expand,
                           onPressed: () =>
                               setState(() => _expanded = !_expanded),
                         ),
@@ -96,32 +93,30 @@ class _ProductPreviewColumnState extends State<ProductPreviewColumn> {
 
 Widget _buildBody(BuildContext context, ProductPreviewState state) {
   switch (state.status) {
-      case ProductPreviewLoadStatus.loading:
-        return AppCard(
-          padding: AppSpacing.lg,
-          child: const Center(child: AppLoadingIndicator()),
-        );
-      case ProductPreviewLoadStatus.error:
-        return AppCard(
-          padding: AppSpacing.lg,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const AppText(ProductPreviewKeys.loadFailed),
-              context.ui.spacing.gap(AppSpacing.sm),
-              AppButton(
-                ProductPreviewKeys.retry,
-                variant: AppButtonVariant.secondary,
-                onPressed: context.read<ProductPreviewCubit>().retry,
-              ),
-            ],
-          ),
-        );
-      case ProductPreviewLoadStatus.ready:
-        final data = state.data;
-        return data == null
-            ? const SizedBox.shrink()
-            : ProductPreviewCard(data);
+    case ProductPreviewLoadStatus.loading:
+      return AppCard(
+        padding: AppSpacing.lg,
+        child: const Center(child: AppLoadingIndicator()),
+      );
+    case ProductPreviewLoadStatus.error:
+      return AppCard(
+        padding: AppSpacing.lg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const AppText(ProductPreviewKeys.loadFailed),
+            context.ui.spacing.gap(AppSpacing.sm),
+            AppButton(
+              ProductPreviewKeys.retry,
+              variant: AppButtonVariant.secondary,
+              onPressed: context.read<ProductPreviewCubit>().retry,
+            ),
+          ],
+        ),
+      );
+    case ProductPreviewLoadStatus.ready:
+      final data = state.data;
+      return data == null ? const SizedBox.shrink() : ProductPreviewCard(data);
   }
 }
 
@@ -135,11 +130,13 @@ class _MobilePreviewImage extends StatelessWidget {
     final size = AppComponentSize.xLarge.of(context);
     final fallback = SizedBox.square(
       dimension: size,
-      child: Center(child: AppIcon(
-        AppIcons.image,
-        size: AppIconSize.md,
-        tone: AppIconTone.neutral,
-      )),
+      child: Center(
+        child: AppIcon(
+          AppIcons.image,
+          size: AppIconSize.md,
+          tone: AppIconTone.neutral,
+        ),
+      ),
     );
     final images = data?.productImages ?? const [];
     final url = images.isEmpty ? null : images.first.url;

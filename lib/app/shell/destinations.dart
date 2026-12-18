@@ -193,8 +193,18 @@ const appDestinations = [
       activeIcon: AppIcons.cash,
       label: FinanceKeys.title,
       children: [
-        NavBarChild(group: FinanceKeys.group, label: CurrenciesKeys.title, icon: AppIcons.cash, path: '/finance/currencies'),
-        NavBarChild(group: FinanceKeys.group, label: ExchangeRatesKeys.title, icon: AppIcons.trendUp, path: '/finance/exchange-rates'),
+        NavBarChild(
+          group: FinanceKeys.group,
+          label: CurrenciesKeys.title,
+          icon: AppIcons.cash,
+          path: '/finance/currencies',
+        ),
+        NavBarChild(
+          group: FinanceKeys.group,
+          label: ExchangeRatesKeys.title,
+          icon: AppIcons.trendUp,
+          path: '/finance/exchange-rates',
+        ),
       ],
     ),
     branchIndex: 2,
@@ -205,9 +215,24 @@ const appDestinations = [
       activeIcon: AppIcons.sale,
       label: PricingKeys.title,
       children: [
-        NavBarChild(group: PricingKeys.title, label: PricingKeys.titleLists, icon: AppIcons.cash, path: '/pricing/price-lists'),
-        NavBarChild(group: PricingKeys.title, label: PricingKeys.titleRules, icon: AppIcons.trendUp, path: '/pricing/price-rules'),
-        NavBarChild(group: PricingKeys.title, label: PricingKeys.titleAlerts, icon: AppIcons.warning, path: '/pricing/alerts'),
+        NavBarChild(
+          group: PricingKeys.title,
+          label: PricingKeys.titleLists,
+          icon: AppIcons.cash,
+          path: '/pricing/price-lists',
+        ),
+        NavBarChild(
+          group: PricingKeys.title,
+          label: PricingKeys.titleRules,
+          icon: AppIcons.trendUp,
+          path: '/pricing/price-rules',
+        ),
+        NavBarChild(
+          group: PricingKeys.title,
+          label: PricingKeys.titleAlerts,
+          icon: AppIcons.warning,
+          path: '/pricing/alerts',
+        ),
       ],
     ),
     branchIndex: 3,

@@ -230,8 +230,8 @@ class ProductDetailsPageContent extends StatelessWidget {
           valueListenable: scope.desktopSidePanel,
           builder: (context, panelBuilder, _) =>
               stage == ProductStage.salesUnits && panelBuilder != null
-                  ? panelBuilder(context)
-                  : previewColumnBuilder(isDesktop: true),
+              ? panelBuilder(context)
+              : previewColumnBuilder(isDesktop: true),
         ),
       ),
     ],

@@ -43,10 +43,10 @@ abstract final class SalesUnitsVariantFilterSort {
     final colorNames = {
       for (final color in variantsState.colors) color.key: color.name,
     };
-    final sizeById = {
-      for (final size in variantsState.sizes) size.id: size,
-    };
-    final barcodesByVariant = SalesUnitsFilterSortSupport.barcodesByVariant(barcodeEntries);
+    final sizeById = {for (final size in variantsState.sizes) size.id: size};
+    final barcodesByVariant = SalesUnitsFilterSortSupport.barcodesByVariant(
+      barcodeEntries,
+    );
     final q = query.search.trim().toLowerCase();
 
     final filtered = [

@@ -11,11 +11,29 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_list_cubit.dart';
 
 void initPricingDI() {
-  sl.registerLazySingleton<ProductPriceRuleEditor>(ProductPriceRuleEditorImpl.new);
-  sl.registerLazySingleton<PricingRemoteDataSource>(() => PricingRemoteDataSourceImpl(sl<IApiClient>()));
-  sl.registerLazySingleton<PricingRepository>(() => PricingRepositoryImpl(sl<PricingRemoteDataSource>()));
-  sl.registerLazySingleton<PricingRuleTargetActions>(() => sl<PricingRepository>());
-  sl.registerFactory(() => PriceListListCubit(repository: sl<PricingRepository>(), flashMessages: sl()));
+  sl.registerLazySingleton<ProductPriceRuleEditor>(
+    ProductPriceRuleEditorImpl.new,
+  );
+  sl.registerLazySingleton<PricingRemoteDataSource>(
+    () => PricingRemoteDataSourceImpl(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<PricingRepository>(
+    () => PricingRepositoryImpl(sl<PricingRemoteDataSource>()),
+  );
+  sl.registerLazySingleton<PricingRuleTargetActions>(
+    () => sl<PricingRepository>(),
+  );
+  sl.registerFactory(
+    () => PriceListListCubit(
+      repository: sl<PricingRepository>(),
+      flashMessages: sl(),
+    ),
+  );
   sl.registerFactory(() => PriceListFormCubit(sl<PricingRepository>()));
-  sl.registerFactory(() => PriceRuleListCubit(repository: sl<PricingRepository>(), flashMessages: sl()));
+  sl.registerFactory(
+    () => PriceRuleListCubit(
+      repository: sl<PricingRepository>(),
+      flashMessages: sl(),
+    ),
+  );
 }

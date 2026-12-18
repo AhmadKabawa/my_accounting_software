@@ -20,12 +20,14 @@ final class PriceCardSelection {
     final active = variants.where(isActive);
     return switch (mode) {
       PriceCardSelectionMode.all => active.toList(),
-      PriceCardSelectionMode.color => color == null
-          ? <T>[]
-          : active.where((variant) => colorOf(variant) == color).toList(),
-      PriceCardSelectionMode.size => size == null
-          ? <T>[]
-          : active.where((variant) => sizeOf(variant) == size).toList(),
+      PriceCardSelectionMode.color =>
+        color == null
+            ? <T>[]
+            : active.where((variant) => colorOf(variant) == color).toList(),
+      PriceCardSelectionMode.size =>
+        size == null
+            ? <T>[]
+            : active.where((variant) => sizeOf(variant) == size).toList(),
       PriceCardSelectionMode.manual =>
         active.where((variant) => manualIds.contains(idOf(variant))).toList(),
       PriceCardSelectionMode.scan =>

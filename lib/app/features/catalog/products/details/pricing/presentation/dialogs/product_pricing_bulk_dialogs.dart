@@ -11,7 +11,9 @@ Future<ProductPricingPriceList?> choosePricingPriceList(
   required AppKey title,
   int? excludedId,
 }) async {
-  final options = lists.where((item) => item.id != excludedId).toList(growable: false);
+  final options = lists
+      .where((item) => item.id != excludedId)
+      .toList(growable: false);
   if (options.isEmpty) return null;
   var selectedId = options.first.id;
   return showDialog<ProductPricingPriceList>(
@@ -34,14 +36,18 @@ Future<ProductPricingPriceList?> choosePricingPriceList(
           },
         ),
         actions: [
-          AppButton(ProductPricingKeys.cancel, variant: AppButtonVariant.outlined,
-            onPressed: () => Navigator.of(dialogContext).pop()),
+          AppButton(
+            ProductPricingKeys.cancel,
+            variant: AppButtonVariant.outlined,
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
 
-          AppButton(ProductPricingKeys.confirm, onPressed: () =>
-            Navigator.of(dialogContext).pop(
-              options.firstWhere((item) => item.id == selectedId),
-            )),
-
+          AppButton(
+            ProductPricingKeys.confirm,
+            onPressed: () => Navigator.of(
+              dialogContext,
+            ).pop(options.firstWhere((item) => item.id == selectedId)),
+          ),
         ],
       ),
     ),
@@ -53,20 +59,32 @@ Future<String?> askPricingPercentage(BuildContext context) async {
   final result = await showDialog<String>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(ProductPricingKeys.percentageChange.tr(context: dialogContext)),
+      title: Text(
+        ProductPricingKeys.percentageChange.tr(context: dialogContext),
+      ),
       content: AppTextField(
         controller: controller,
         labelKey: ProductPricingKeys.percentagePrompt,
         autofocus: true,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+        keyboardType: const TextInputType.numberWithOptions(
+          decimal: true,
+          signed: true,
+        ),
       ),
       actions: [
-        AppButton(ProductPricingKeys.cancel, variant: AppButtonVariant.outlined, onPressed: () => Navigator.of(dialogContext).pop()),
-        AppButton(ProductPricingKeys.confirm, onPressed: () {
-          final value = num.tryParse(controller.text.trim());
-          if (value == null || value <= -100 || value > 1000) return;
-          Navigator.of(dialogContext).pop(controller.text.trim());
-        }),
+        AppButton(
+          ProductPricingKeys.cancel,
+          variant: AppButtonVariant.outlined,
+          onPressed: () => Navigator.of(dialogContext).pop(),
+        ),
+        AppButton(
+          ProductPricingKeys.confirm,
+          onPressed: () {
+            final value = num.tryParse(controller.text.trim());
+            if (value == null || value <= -100 || value > 1000) return;
+            Navigator.of(dialogContext).pop(controller.text.trim());
+          },
+        ),
       ],
     ),
   );

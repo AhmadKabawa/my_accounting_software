@@ -115,7 +115,10 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
           final localizations = MaterialLocalizations.of(context);
           final lastSavedText = updatedAt == null
               ? null
-              : AppDateFormatter.format(updatedAt, localizations: localizations);
+              : AppDateFormatter.format(
+                  updatedAt,
+                  localizations: localizations,
+                );
           final canSave =
               hasDirtyChanges &&
               state.status != SaveStatus.saving &&

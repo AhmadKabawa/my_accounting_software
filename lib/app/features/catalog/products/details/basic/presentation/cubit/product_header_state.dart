@@ -84,7 +84,9 @@ class ProductHeaderState {
     modelCode: modelCode ?? this.modelCode,
     modelCodeGenerated: modelCodeGenerated ?? this.modelCodeGenerated,
     generatingModelCode: generatingModelCode ?? this.generatingModelCode,
-    modelCodeFailure: clearModelCodeFailure ? null : modelCodeFailure ?? this.modelCodeFailure,
+    modelCodeFailure: clearModelCodeFailure
+        ? null
+        : modelCodeFailure ?? this.modelCodeFailure,
     description: description ?? this.description,
     authenticityStatus: authenticityStatus ?? this.authenticityStatus,
     productTypeId: productTypeId ?? this.productTypeId,
