@@ -21,6 +21,21 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
   final CostsRepository _repository;
   List<CostChangePreview> preview = const [];
   Failure? previewFailure;
+  List<int> modelVariantIds = const [];
+  Failure? modelLookupFailure;
+
+  Future<void> loadModelVariants(int productId) async {
+    final result = await _repository.getProductVariantIds(productId);
+    if (isClosed) return;
+    result.fold((failure) => modelLookupFailure = failure, (ids) {
+      modelVariantIds = ids;
+      modelLookupFailure = null;
+    });
+    if (!isClosed) emit(CostsFormStatus.idle);
+  }
+
+  Future<void> previewModel(String cost) =>
+      previewChange(modelVariantIds, cost);
 
   Future<void> previewChange(List<int> ids, String cost) async {
     if (state != CostsFormStatus.idle || ids.isEmpty) return;
