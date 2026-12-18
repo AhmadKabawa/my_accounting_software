@@ -7,6 +7,9 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -15,6 +18,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_list_cubit.dart';
+import 'package:accounting_software/app/features/costs/presentation/cubit/costs_form_cubit.dart';
 import 'package:accounting_software/app/features/costs/presentation/cost_editor_dialog.dart';
 import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 import 'package:accounting_software/app/features/costs/presentation/routing/costs_routes.dart';
@@ -23,14 +27,33 @@ class CostsScreen extends StatelessWidget {
   const CostsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<CostsListCubit>()..load(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => sl<CostsListCubit>()..load()),
+      BlocProvider(create: (_) => sl<CostsFormCubit>()..loadCurrencies()),
+    ],
     child: const _CostsContent(),
   );
 }
 
-class _CostsContent extends StatelessWidget {
+class _CostsContent extends StatefulWidget {
   const _CostsContent();
+  @override
+  State<_CostsContent> createState() => _CostsContentState();
+}
+
+class _CostsContentState extends State<_CostsContent> {
+  late final TextEditingController _search;
+  @override
+  void initState() {
+    super.initState();
+    _search = TextEditingController();
+  }
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -43,6 +66,8 @@ class _CostsContent extends StatelessWidget {
           }
           final cubit = context.read<CostsListCubit>();
           final result = state.result;
+          final currencies = context.watch<CostsFormCubit>().currencies;
+          if (_search.text != state.query.search) _search.value = TextEditingValue(text: state.query.search, selection: TextSelection.collapsed(offset: state.query.search.length));
           return AppPageBody(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,6 +87,20 @@ class _CostsContent extends StatelessWidget {
                       onPressed: () => context.push(CostsRoutes.history.path),
                     ),
                   ],
+                ),
+                AppTextField(
+                  controller: _search,
+                  labelKey: CostsKeys.searchHint,
+                  onChanged: cubit.searchChanged,
+                ),
+                CoreEntityPickerField<int>(
+                  label: CostsKeys.currency.tr(context: context),
+                  options: [
+                    for (final currency in currencies)
+                      AppEntityOption<int>(value: currency.id, label: currency.label, code: currency.code),
+                  ],
+                  selected: state.query.currencyId == null ? const [] : [state.query.currencyId!],
+                  onChanged: (values) => cubit.setCurrency(values.isEmpty ? null : values.first),
                 ),
                 if (state.failure != null && result != null) ...[
                   InlineBanner(
