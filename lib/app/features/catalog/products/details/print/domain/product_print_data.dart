@@ -47,13 +47,13 @@ final class ProductPrintItem {
   List<Map<String, Object?>> get prices => _asMaps(json['prices']);
 
   static Map<String, Object?> _asMap(Object? value) =>
-      value is Map ? Map<String, Object?>.from(value) : const {};
+      value is Map<String, Object?> ? Map<String, Object?>.from(value) : const {};
 
   static List<Map<String, Object?>> _asMaps(Object? value) {
     if (value is! List) return const [];
     return [
       for (final item in value)
-        if (item is Map) Map<String, Object?>.from(item),
+        if (item is Map<String, Object?>) Map<String, Object?>.from(item),
     ];
   }
 
@@ -83,7 +83,7 @@ final class ProductPrintData {
     final rawCurrencies = json['currencies'];
     if (rawCurrencies is List) {
       for (final raw in rawCurrencies) {
-        if (raw is! Map) continue;
+        if (raw is! Map<String, Object?>) continue;
         final row = Map<String, Object?>.from(raw);
         final id = _asInt(row['id']);
         if (id == null) continue;
@@ -119,7 +119,7 @@ final class ProductPrintData {
     final rawItems = json['items'];
     if (rawItems is List) {
       for (final raw in rawItems) {
-        if (raw is Map) {
+        if (raw is Map<String, Object?>) {
           final item = ProductPrintItem(Map<String, Object?>.from(raw));
           if (item.variantId > 0) items.add(item);
         }
