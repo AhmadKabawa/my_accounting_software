@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
+import 'package:accounting_software/app/features/costs/presentation/cubit/costs_history_cubit.dart';
+import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
+
+class CostsHistoryScreen extends StatelessWidget {
+  const CostsHistoryScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => sl<CostsHistoryCubit>()..load(),
+    child: const _CostsHistoryContent(),
+  );
+}
+
+class _CostsHistoryContent extends StatelessWidget {
+  const _CostsHistoryContent();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<CostsHistoryCubit, dynamic>(
+        builder: (context, state) {
+          final cubit = context.read<CostsHistoryCubit>();
+          final result = state.result;
+          return AppPageBody(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AppText(
+                  CostsKeys.historyTitle,
+                  type: AppTextType.titleLarge,
+                ),
+                AppDataView<CostAdjustment>(
+                  columns: [
+                    DataTableColumn<CostAdjustment>(
+                      labelKey: CostsKeys.date,
+                      priority: DataTableColumnPriority.primary,
+                      cellBuilder: (_, row) => AppText.raw(
+                        row.createdAt?.toLocal().toString() ?? '—',
+                      ),
+                    ),
+                    DataTableColumn<CostAdjustment>(
+                      labelKey: CostsKeys.targetType,
+                      cellBuilder: (_, row) => AppText.raw(row.targetType),
+                    ),
+                    DataTableColumn<CostAdjustment>(
+                      labelKey: CostsKeys.targetId,
+                      cellBuilder: (_, row) => AppText.raw(row.targetId.toString()),
+                    ),
+                    DataTableColumn<CostAdjustment>(
+                      labelKey: CostsKeys.oldCost,
+                      numeric: true,
+                      cellBuilder: (_, row) =>
+                          AppText.raw(row.oldCostBase ?? '—'),
+                    ),
+                    DataTableColumn<CostAdjustment>(
+                      labelKey: CostsKeys.newCost,
+                      numeric: true,
+                      cellBuilder: (_, row) => AppText.raw(row.newCostBase),
+                    ),
+                    DataTableColumn<CostAdjustment>(
+                      labelKey: CostsKeys.inputCost,
+                      numeric: true,
+                      cellBuilder: (_, row) => AppText.raw(row.inputCost),
+                    ),
+                    DataTableColumn<CostAdjustment>(
+                      labelKey: CostsKeys.reason,
+                      cellBuilder: (_, row) => AppText.raw(row.reason),
+                    ),
+                  ],
+                  rows: result?.items ?? const <CostAdjustment>[],
+                  rowId: (row) => row.id,
+                  loading: state.isInitialLoading,
+                  refreshing: state.isRefreshing,
+                  errorKey: state.failure?.messageKey,
+                  onRetry: cubit.refresh,
+                  page: state.query.page,
+                  pageSize: state.query.pageSize,
+                  totalCount: result?.totalCount ?? 0,
+                  onPageChanged: cubit.setPage,
+                ),
+              ],
+            ),
+          );
+        },
+      );
+}
