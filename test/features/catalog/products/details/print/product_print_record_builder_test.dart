@@ -56,13 +56,15 @@ void main() {
   test('builder applies color, component, size and currency selection', () {
     final result = ProductPrintRecordBuilder.build(
       item,
-      data,
-      ProductPrintSelection(
+      ProductPrintBuildOptions(
+        currencies: data.currencies,
+        selection: ProductPrintSelection(
         priceListIds: [20],
         currencyIds: [1, 2],
         colorMode: ProductPrintColorMode.partsWithPercentages,
         materialMode: ProductPrintComponentMode.namesWithPercentages,
         sizeMode: ProductPrintSizeMode.code,
+        ),
       ),
     );
     final record = result.record;
@@ -102,8 +104,10 @@ void main() {
     });
     final record = ProductPrintRecordBuilder.build(
       barcodeData.items.single,
-      barcodeData,
-      ProductPrintSelection(),
+      ProductPrintBuildOptions(
+        currencies: barcodeData.currencies,
+        selection: ProductPrintSelection(),
+      ),
     ).record;
     expect((record['barcode'] as PrintBarcodeValue).value, 'ABC123');
   });
@@ -111,10 +115,12 @@ void main() {
   test('name modes keep color and size labels without optional parts', () {
     final record = ProductPrintRecordBuilder.build(
       item,
-      data,
-      ProductPrintSelection(
-        colorMode: ProductPrintColorMode.name,
-        sizeMode: ProductPrintSizeMode.name,
+      ProductPrintBuildOptions(
+        currencies: data.currencies,
+        selection: ProductPrintSelection(
+          colorMode: ProductPrintColorMode.name,
+          sizeMode: ProductPrintSizeMode.name,
+        ),
       ),
     ).record;
     expect((record['color'] as PrintTextValue).value, 'Blue');
@@ -149,8 +155,13 @@ void main() {
     });
     final result = ProductPrintRecordBuilder.build(
       rateMissing.items.single,
-      rateMissing,
-      ProductPrintSelection(priceListIds: [20], currencyIds: [1]),
+      ProductPrintBuildOptions(
+        currencies: rateMissing.currencies,
+        selection: ProductPrintSelection(
+          priceListIds: [20],
+          currencyIds: [1],
+        ),
+      ),
     );
     expect(result.record['price'], isNull);
     expect(result.priceStatus, 'rate_missing');
@@ -159,8 +170,13 @@ void main() {
   test('a missing selected price list does not create a price value', () {
     final result = ProductPrintRecordBuilder.build(
       item,
-      data,
-      ProductPrintSelection(priceListIds: [999], currencyIds: [1]),
+      ProductPrintBuildOptions(
+        currencies: data.currencies,
+        selection: ProductPrintSelection(
+          priceListIds: [999],
+          currencyIds: [1],
+        ),
+      ),
     );
     expect(result.record['price'], isNull);
     expect(result.priceStatus, 'missing');
@@ -182,8 +198,13 @@ void main() {
     });
     final result = ProductPrintRecordBuilder.build(
       unavailable.items.single,
-      unavailable,
-      ProductPrintSelection(priceListIds: [20], currencyIds: [1]),
+      ProductPrintBuildOptions(
+        currencies: unavailable.currencies,
+        selection: ProductPrintSelection(
+          priceListIds: [20],
+          currencyIds: [1],
+        ),
+      ),
     );
     expect(result.record['price'], isNull);
     expect(result.priceStatus, 'unavailable');
