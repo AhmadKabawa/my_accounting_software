@@ -34,6 +34,7 @@ abstract final class KnownPermissionCodes {
     'pos.manage',
     'pos.session',
     'pricing.manage',
+    'print.templates.manage',
     'purchasing.create',
     'purchasing.post',
     'purchasing.return',
