@@ -9,10 +9,12 @@ final class ProductPrintBuildOptions {
   const ProductPrintBuildOptions({
     required this.selection,
     required this.currencies,
+    required this.priceLists,
   });
 
   final ProductPrintSelection selection;
   final List<ProductPrintCurrency> currencies;
+  final List<ProductPrintPriceList> priceLists;
 }
 
 final class ProductPrintBuildResult {
@@ -89,7 +91,12 @@ abstract final class ProductPrintRecordBuilder {
     final barcode = _firstValidBarcode(item.barcodes);
     if (barcode != null) values['barcode'] = PrintBarcodeValue(barcode);
 
-    final priceResult = _prices(item, options.currencies, selection);
+    final priceResult = _prices(
+      item,
+      options.currencies,
+      options.priceLists,
+      selection,
+    );
     if (priceResult.price != null) values['price'] = priceResult.price!;
     if (priceResult.all.isNotEmpty) {
       values['priceAll'] = PrintListValue(priceResult.all);
@@ -104,67 +111,82 @@ abstract final class ProductPrintRecordBuilder {
   static ({PrintMoneyValue? price, List<String> all, String status}) _prices(
     ProductPrintItem item,
     List<ProductPrintCurrency> currencies,
+    List<ProductPrintPriceList> priceLists,
     ProductPrintSelection selection,
   ) {
     if (selection.priceListIds.isEmpty || selection.currencyIds.isEmpty) {
-      return (price: null, all: const [], status: 'unavailable');
-    }
-    final selectedListId = selection.priceListIds.first;
-    Map<String, Object?>? priceRow;
-    for (final row in item.prices) {
-      if (_asInt(row['price_list_id']) == selectedListId) {
-        priceRow = row;
-        break;
-      }
-    }
-    if (priceRow == null) {
-      return (price: null, all: const [], status: 'missing');
-    }
-    final status = priceRow['status']?.toString() ?? 'unavailable';
-    if (status != 'ok') {
-      return (price: null, all: const [], status: status);
-    }
-    final rawValues = priceRow['values'];
-    if (rawValues is! List) {
       return (price: null, all: const [], status: 'unavailable');
     }
 
     final selectedCurrencies = selection.currencyIds.toSet();
     final formatted = <String>[];
     PrintMoneyValue? firstPrice;
+    var foundPriceList = false;
+    var hasMissingList = false;
     var hasRateMissing = false;
-    for (final raw in rawValues) {
-      if (raw is! Map<String, Object?>) continue;
-      final row = Map<String, Object?>.from(raw);
-      final currencyId = _asInt(row['currency_id']);
-      if (currencyId == null || !selectedCurrencies.contains(currencyId)) {
+
+    for (final selectedListId in selection.priceListIds) {
+      Map<String, Object?>? priceRow;
+      for (final row in item.prices) {
+        if (_asInt(row['price_list_id']) == selectedListId) {
+          priceRow = row;
+          break;
+        }
+      }
+      if (priceRow == null) {
+        hasMissingList = true;
         continue;
       }
-      final valueStatus = row['status']?.toString();
-      if (valueStatus == 'rate_missing') {
-        hasRateMissing = true;
+
+      foundPriceList = true;
+      final status = priceRow['status']?.toString() ?? 'unavailable';
+      if (status != 'ok') {
+        if (status == 'rate_missing') hasRateMissing = true;
         continue;
       }
-      if (valueStatus == 'unavailable') continue;
-      final amount = row['amount'];
-      final currency = _currency(currencies, currencyId);
-      if (amount == null || currency == null) continue;
-      final money = Money.fromRaw(amount, currencyId);
-      final display = CurrencyDisplay(
-        currencyId: currencyId,
-        decimalPlaces: currency.decimalPlaces,
-        label: currency.symbol?.isNotEmpty == true
-            ? currency.symbol
-            : currency.code,
-      );
-      final value = PrintMoneyValue(
-        money,
-        display,
-        approximate: row['approximate'] == true,
-      );
-      firstPrice ??= value;
-      formatted.add(value.format());
+
+      final rawValues = priceRow['values'];
+      if (rawValues is! List) continue;
+      final list = _priceList(priceLists, selectedListId);
+      for (final raw in rawValues) {
+        if (raw is! Map<String, Object?>) continue;
+        final row = Map<String, Object?>.from(raw);
+        final currencyId = _asInt(row['currency_id']);
+        if (currencyId == null || !selectedCurrencies.contains(currencyId)) {
+          continue;
+        }
+        final valueStatus = row['status']?.toString();
+        if (valueStatus == 'rate_missing') {
+          hasRateMissing = true;
+          continue;
+        }
+        if (valueStatus == 'unavailable') continue;
+        final amount = row['amount'];
+        final currency = _currency(currencies, currencyId);
+        if (amount == null || currency == null) continue;
+        final money = Money.fromRaw(amount, currencyId);
+        final display = CurrencyDisplay(
+          currencyId: currencyId,
+          decimalPlaces: currency.decimalPlaces,
+          label: currency.symbol?.isNotEmpty == true
+              ? currency.symbol
+              : currency.code,
+        );
+        final value = PrintMoneyValue(
+          money,
+          display,
+          approximate: row['approximate'] == true,
+        );
+        firstPrice ??= value;
+        final formattedValue = value.format();
+        formatted.add(
+          selection.priceListIds.length == 1
+              ? formattedValue
+              : '${list?.name.isNotEmpty == true ? list!.name : list?.code.isNotEmpty == true ? list!.code : 'List $selectedListId'}: $formattedValue',
+        );
+      }
     }
+
     return (
       price: firstPrice,
       all: List.unmodifiable(formatted),
@@ -172,8 +194,20 @@ abstract final class ProductPrintRecordBuilder {
           ? 'ok'
           : hasRateMissing
               ? 'rate_missing'
-              : 'unavailable',
+              : !foundPriceList && hasMissingList
+                  ? 'missing'
+                  : 'unavailable',
     );
+  }
+
+  static ProductPrintPriceList? _priceList(
+    List<ProductPrintPriceList> priceLists,
+    int id,
+  ) {
+    for (final priceList in priceLists) {
+      if (priceList.id == id) return priceList;
+    }
+    return null;
   }
 
   static ProductPrintCurrency? _currency(
