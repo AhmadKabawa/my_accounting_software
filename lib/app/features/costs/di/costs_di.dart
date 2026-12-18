@@ -5,6 +5,7 @@ import 'package:accounting_software/app/features/costs/data/costs_repository_imp
 import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_list_cubit.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_history_cubit.dart';
+import 'package:accounting_software/app/features/costs/presentation/cubit/costs_form_cubit.dart';
 
 void initCostsDI() {
   sl.registerLazySingleton<CostsRemoteDataSource>(
@@ -13,6 +14,7 @@ void initCostsDI() {
   sl.registerLazySingleton<CostsRepository>(
     () => CostsRepositoryImpl(sl<CostsRemoteDataSource>()),
   );
+  sl.registerFactory(() => CostsFormCubit(sl<CostsRepository>()));
   sl.registerFactory(
     () => CostsHistoryCubit(
       repository: sl<CostsRepository>(),
