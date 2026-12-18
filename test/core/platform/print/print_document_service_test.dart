@@ -39,6 +39,9 @@ final class _FakeSystemPrintTransport implements SystemPrintTransport {
   int directCalls = 0;
 
   @override
+  Future<bool> get supportsSystemDialog async => true;
+
+  @override
   Future<bool> get supportsDirectPrint async => directAvailable;
 
   @override
