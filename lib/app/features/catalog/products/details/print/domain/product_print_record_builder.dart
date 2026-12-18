@@ -46,6 +46,8 @@ abstract final class ProductPrintRecordBuilder {
       final parts = _colorParts(color, selection.colorMode);
       if (parts.isNotEmpty) {
         values['colorParts'] = PrintListValue(parts);
+      } else {
+        _putText(values, 'color', color['name']);
       }
     }
 
