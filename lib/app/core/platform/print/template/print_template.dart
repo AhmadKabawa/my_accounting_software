@@ -33,6 +33,7 @@ final class PrintSheetLayout extends Equatable {
     required this.cellHeightMm,
     this.gapXMm = 0,
     this.gapYMm = 0,
+    this.paddingMm = 1,
   });
 
   final int columns;
@@ -41,6 +42,7 @@ final class PrintSheetLayout extends Equatable {
   final double cellHeightMm;
   final double gapXMm;
   final double gapYMm;
+  final double paddingMm;
 
   @override
   List<Object?> get props => [
@@ -50,6 +52,7 @@ final class PrintSheetLayout extends Equatable {
     cellHeightMm,
     gapXMm,
     gapYMm,
+    paddingMm,
   ];
 }
 

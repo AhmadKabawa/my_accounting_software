@@ -57,7 +57,7 @@
 - `test/core/platform/print/` covers label contracts, HTML escaping/layout, raster packing, ESC/POS framing, use-case outcomes and renderer output. CI status is recorded in `docs/reports/PRINT_CORE_REPORT.md`. A physical SENOR GTP-290B3 and Arabic print shaping on paper have not been verified.
 - `template/` provides immutable JSON-schema-versioned `PrintTemplate` models and strict `PrintTemplateCodec` validation; bounds live in `PrintTemplateLimits`. `fields/` exposes typed field definitions/values and a registry without feature-specific product fields; money values use `Money` and `AmountFormatter.
 - `compose/PrintComposer` builds an immutable per-print `ComposedDocument`, reports typed omissions/invalid values, applies temporary visibility overrides, and reuses `LabelLimits` for copy/total bounds.
-- `storage/` provides built-in 50×30 label, 70×50 price-tag and A4 3×8 sheet (70×37 mm cells), `LocalPrintTemplateCache` over `StorageService`, and `CompositePrintTemplateRepository` with remote → cache → built-in precedence. `PrintTemplateRemoteSource` is a contract only; backend implementation is deferred. Built-in IDs are protected from remote/cache replacement.
+- `storage/` provides built-in 50×30 label, 70×50 price-tag and A4 sheets (2×7 default, 3×8 alternate), `LocalPrintTemplateCache` over `StorageService`, and `CompositePrintTemplateRepository` with remote → cache → built-in precedence. `PrintTemplateRemoteSource` is implemented in features/print_templates. Built-in IDs are protected from remote/cache replacement.
 - `PrinterRole` separates label, receipt and document settings. `PrinterSettingsStore` persists role settings locally and tolerates missing/unknown JSON keys while type-checking present values. `PrinterProfileResolver.resolveForRole` honors saved port/baud/name settings without comparing them to build-time values; unset roles use the system dialog, with the build-time serial fallback limited to receipts.
 - Feature consumers import the public `print.dart` barrel; `test/architecture/print_boundaries_test.dart` blocks direct feature imports from `template/`, `storage/`, `render/` and `transport/`. P1 coverage is listed in `docs/architecture/CORE_TEST_COVERAGE.md` and the implementation report.
 
@@ -451,7 +451,7 @@
 - `encoding/pdf/PdfPrintDocumentEncoder` يحفظ PNG واحدة لكل صفحة على مقاس PDF دقيق بالملليمتر. `encoding/escpos/EscPosImageEncoder` يستخدم `EscPosRasterPacker` نفسه مع عرض الطابعة والقص وإزاحات المعايرة.
 - `transport/system_print_transport.dart` يعزل حوار `printing` والطباعة المباشرة المشروطة بـ `Printing.info().directPrint`. `SerialPrintTransport.sendConfigured` يأخذ المنفذ والسرعة لكل مهمة، و`listPorts()` يقرأ `SerialPort.availablePorts` على IO؛ WebSerial يظل بطلب إذن المتصفح.
 - `application/PrintDocumentService` يوفر المعاينة والطباعة ونتائج Outcome مختومة، ويمنع الإرسال عند المشاكل المانعة. تم تسجيله في `print_di.dart` وتصديره من `print.dart`.
-- قالب A4 المدمج أصبح شبكة 3×8 بخلايا 70×37 مم. مجموعة الحقول الأساسية تجمع مسار الباركود القديم ومسار بطاقات السعر القديمة؛ حقول السعر الثاني/المبلغ الأصلي الاختيارية لم تُضف بعد بانتظار عقد الحقول من المنفّذ B.
+- القالب الافتراضي للورقة عند غياب افتراضي بعيد هو A4 بعمودين وسبعة صفوف. يبقى builtin.sheet.a4 للشبكة 3×8. تربط الواجهة مشاكل الرسم بالسجل عبر sourceRecordIndex وتقتصر خيارات الأسعار على القوائم التي يعرضها كيوبت التسعير. الدالة البعيدة لا تطبّق get_allowed_price_lists.
 - اختبارات P2A موجودة في `test/core/platform/print/`; لا تُعتبر ناجحة حتى يؤكد GitHub Actions.
 
 ### Print composition — P2B

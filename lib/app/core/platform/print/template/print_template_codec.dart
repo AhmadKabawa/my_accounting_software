@@ -105,10 +105,7 @@ abstract final class PrintTemplateCodec {
           _string(root['kind'], PrintTemplateLimits.maxEnumNameLength),
         ),
         printerRole: PrinterRole.values.byName(
-          _string(
-            root['printerRole'],
-            PrintTemplateLimits.maxEnumNameLength,
-          ),
+          _string(root['printerRole'], PrintTemplateLimits.maxEnumNameLength),
         ),
         widthMm: _number(root['widthMm']),
         heightMm: _numberOrNull(root['heightMm']),
@@ -122,9 +119,7 @@ abstract final class PrintTemplateCodec {
         elements: elementsRaw
             .map((element) => _element(_map(element)))
             .toList(growable: false),
-        sheet: root['sheet'] == null
-            ? null
-            : _sheet(_map(root['sheet'])),
+        sheet: root['sheet'] == null ? null : _sheet(_map(root['sheet'])),
       );
       _validate(template);
       return PrintTemplateDecoded(template);
@@ -161,9 +156,7 @@ abstract final class PrintTemplateCodec {
       'bottomMm': template.margins.bottomMm,
       'leftMm': template.margins.leftMm,
     },
-    'elements': template.elements
-        .map(_elementToJson)
-        .toList(growable: false),
+    'elements': template.elements.map(_elementToJson).toList(growable: false),
     if (template.sheet != null) 'sheet': _sheetToJson(template.sheet!),
   };
 
@@ -174,6 +167,7 @@ abstract final class PrintTemplateCodec {
     'cellHeightMm': sheet.cellHeightMm,
     'gapXMm': sheet.gapXMm,
     'gapYMm': sheet.gapYMm,
+    if (sheet.paddingMm != 1) 'paddingMm': sheet.paddingMm,
   };
 
   static PrintSheetLayout _sheet(Map<String, Object?> map) {
@@ -186,13 +180,9 @@ abstract final class PrintTemplateCodec {
         'cellHeightMm',
         'gapXMm',
         'gapYMm',
+        'paddingMm',
       },
-      required: {
-        'columns',
-        'rows',
-        'cellWidthMm',
-        'cellHeightMm',
-      },
+      required: {'columns', 'rows', 'cellWidthMm', 'cellHeightMm'},
     );
     return PrintSheetLayout(
       columns: _int(map['columns']),
@@ -200,13 +190,12 @@ abstract final class PrintTemplateCodec {
       cellWidthMm: _number(map['cellWidthMm']),
       cellHeightMm: _number(map['cellHeightMm']),
       gapXMm: map.containsKey('gapXMm') ? _number(map['gapXMm']) : 0,
+      paddingMm: map.containsKey('paddingMm') ? _number(map['paddingMm']) : 1,
       gapYMm: map.containsKey('gapYMm') ? _number(map['gapYMm']) : 0,
     );
   }
 
-  static Map<String, Object?> _elementToJson(
-    PrintTemplateElement element,
-  ) {
+  static Map<String, Object?> _elementToJson(PrintTemplateElement element) {
     if (element is PrintTextFieldElement) {
       return {
         'type': 'field',
@@ -257,10 +246,7 @@ abstract final class PrintTemplateCodec {
       throw const FormatException();
     }
 
-    final type = _string(
-      map['type'],
-      PrintTemplateLimits.maxElementTypeLength,
-    );
+    final type = _string(map['type'], PrintTemplateLimits.maxElementTypeLength);
     switch (type) {
       case 'field':
         _keys(
@@ -298,72 +284,39 @@ abstract final class PrintTemplateCodec {
           fontSizePt: _int(map['fontSizePt']),
           bold: _bool(map['bold']),
           alignment: PrintTextAlignment.values.byName(
-            _string(
-              map['alignment'],
-              PrintTemplateLimits.maxEnumNameLength,
-            ),
+            _string(map['alignment'], PrintTemplateLimits.maxEnumNameLength),
           ),
           priority: _int(map['priority']),
           visible: _bool(map['visible']),
         );
       case 'static':
-        _keys(map, {
-          'type',
-          'text',
-          'fontSizePt',
-          'bold',
-          'alignment',
-        });
+        _keys(map, {'type', 'text', 'fontSizePt', 'bold', 'alignment'});
         return PrintStaticTextElement(
           _string(map['text'], PrintTemplateLimits.maxTextLength),
           fontSizePt: _int(map['fontSizePt']),
           bold: _bool(map['bold']),
           alignment: PrintTextAlignment.values.byName(
-            _string(
-              map['alignment'],
-              PrintTemplateLimits.maxEnumNameLength,
-            ),
+            _string(map['alignment'], PrintTemplateLimits.maxEnumNameLength),
           ),
         );
       case 'barcode':
-        _keys(map, {
-          'type',
-          'fieldId',
-          'symbology',
-          'showValue',
-          'heightMm',
-        });
+        _keys(map, {'type', 'fieldId', 'symbology', 'showValue', 'heightMm'});
         return PrintBarcodeElement(
           fieldId: _string(
             map['fieldId'],
             PrintTemplateLimits.maxFieldIdLength,
           ),
           symbology: BarcodeSymbology.values.byName(
-            _string(
-              map['symbology'],
-              PrintTemplateLimits.maxEnumNameLength,
-            ),
+            _string(map['symbology'], PrintTemplateLimits.maxEnumNameLength),
           ),
           showValue: _bool(map['showValue']),
           heightMm: _number(map['heightMm']),
         );
       case 'row':
-        _keys(map, {
-          'type',
-          'left',
-          'right',
-          'leftRatio',
-          'rightRatio',
-        });
+        _keys(map, {'type', 'left', 'right', 'leftRatio', 'rightRatio'});
         return PrintTwoColumnRowElement(
-          left: _element(
-            _map(map['left']),
-            depth: depth + 1,
-          ),
-          right: _element(
-            _map(map['right']),
-            depth: depth + 1,
-          ),
+          left: _element(_map(map['left']), depth: depth + 1),
+          right: _element(_map(map['right']), depth: depth + 1),
           leftRatio: _int(map['leftRatio']),
           rightRatio: _int(map['rightRatio']),
         );
@@ -420,6 +373,11 @@ abstract final class PrintTemplateCodec {
           sheet.rows < 1 ||
           sheet.cellWidthMm <= 0 ||
           sheet.cellHeightMm <= 0 ||
+          !sheet.paddingMm.isFinite ||
+          sheet.paddingMm < 0 ||
+          (sheet.paddingMm != 1 &&
+              (sheet.paddingMm * 2 >= sheet.cellWidthMm ||
+                  sheet.paddingMm * 2 >= sheet.cellHeightMm)) ||
           sheet.gapXMm < 0 ||
           sheet.gapYMm < 0 ||
           !sheet.cellWidthMm.isFinite ||
@@ -428,10 +386,11 @@ abstract final class PrintTemplateCodec {
           !sheet.gapYMm.isFinite) {
         throw const FormatException();
       }
-      final gridWidth = sheet.columns * sheet.cellWidthMm +
+      final gridWidth =
+          sheet.columns * sheet.cellWidthMm +
           (sheet.columns - 1) * sheet.gapXMm;
-      final gridHeight = sheet.rows * sheet.cellHeightMm +
-          (sheet.rows - 1) * sheet.gapYMm;
+      final gridHeight =
+          sheet.rows * sheet.cellHeightMm + (sheet.rows - 1) * sheet.gapYMm;
       if (gridWidth >
               template.widthMm -
                   template.margins.leftMm -
@@ -452,10 +411,7 @@ abstract final class PrintTemplateCodec {
     }
   }
 
-  static void _validateElement(
-    PrintTemplateElement element, {
-    int depth = 0,
-  }) {
+  static void _validateElement(PrintTemplateElement element, {int depth = 0}) {
     if (depth > PrintTemplateLimits.maxElements) {
       throw const FormatException();
     }
@@ -464,8 +420,7 @@ abstract final class PrintTemplateCodec {
           element.fontSizePt < PrintTemplateLimits.minFontSizePt ||
           element.fontSizePt > PrintTemplateLimits.maxFontSizePt ||
           element.priority < 0 ||
-          (element.caption?.length ?? 0) >
-              PrintTemplateLimits.maxTextLength) {
+          (element.caption?.length ?? 0) > PrintTemplateLimits.maxTextLength) {
         throw const FormatException();
       }
       final caption = element.caption;

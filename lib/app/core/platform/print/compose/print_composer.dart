@@ -38,8 +38,9 @@ final class ComposedElement {
 }
 
 final class ComposedRecord {
-  ComposedRecord(Iterable<ComposedElement> elements)
-      : elements = List.unmodifiable(elements);
+  final int sourceIndex;
+  ComposedRecord(Iterable<ComposedElement> elements, {this.sourceIndex = 0})
+    : elements = List.unmodifiable(elements);
 
   final List<ComposedElement> elements;
 }
@@ -49,8 +50,8 @@ final class ComposedDocument {
     required this.template,
     required Iterable<ComposedRecord> records,
     required Iterable<PrintCompositionIssue> issues,
-  })  : records = List.unmodifiable(records),
-        issues = List.unmodifiable(issues);
+  }) : records = List.unmodifiable(records),
+       issues = List.unmodifiable(issues);
 
   final PrintTemplate template;
   final List<ComposedRecord> records;
@@ -126,11 +127,14 @@ abstract final class PrintComposer {
     for (var recordIndex = 0; recordIndex < records.length; recordIndex++) {
       final record = records[recordIndex];
       final elements = <ComposedElement>[];
-      for (var elementIndex = 0;
-          elementIndex < template.elements.length;
-          elementIndex++) {
+      for (
+        var elementIndex = 0;
+        elementIndex < template.elements.length;
+        elementIndex++
+      ) {
         final element = template.elements[elementIndex];
-        final visible = options.visibilityOverrides[elementIndex] ??
+        final visible =
+            options.visibilityOverrides[elementIndex] ??
             _defaultVisible(element);
         elements.add(
           _composeElement(
@@ -144,7 +148,7 @@ abstract final class PrintComposer {
           ),
         );
       }
-      final composedRecord = ComposedRecord(elements);
+      final composedRecord = ComposedRecord(elements, sourceIndex: recordIndex);
       final repeatCount = record.copies * options.copies;
       for (var copy = 0; copy < repeatCount; copy++) {
         composed.add(composedRecord);
@@ -252,8 +256,8 @@ abstract final class PrintComposer {
       final reason = element is PrintBarcodeElement
           ? PrintCompositionIssueReason.missingBarcode
           : definition?.type == PrintFieldType.money
-              ? PrintCompositionIssueReason.missingPrice
-              : PrintCompositionIssueReason.missingRequiredField;
+          ? PrintCompositionIssueReason.missingPrice
+          : PrintCompositionIssueReason.missingRequiredField;
       issues.add(
         PrintCompositionIssue(
           recordIndex: recordIndex,

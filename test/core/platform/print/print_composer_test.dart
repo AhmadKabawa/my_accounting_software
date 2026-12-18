@@ -4,39 +4,72 @@ import 'package:flutter_test/flutter_test.dart';
 
 enum _Keys implements AppKey {
   title(ar: 'العنوان', en: 'Title');
+
   const _Keys({required this.ar, required this.en});
-  @override final String ar;
-  @override final String en;
-  @override String get key => 'test.$name';
+  @override
+  final String ar;
+  @override
+  final String en;
+  @override
+  String get key => 'test.$name';
 }
 
 void main() {
   final registry = PrintFieldRegistry([
-    const PrintFieldDefinition(id: 'title', group: 'general', type: PrintFieldType.text, labelKey: _Keys.title),
-    const PrintFieldDefinition(id: 'price', group: 'general', type: PrintFieldType.money, labelKey: _Keys.title, required: true),
-    const PrintFieldDefinition(id: 'barcode', group: 'general', type: PrintFieldType.barcode, labelKey: _Keys.title, required: true),
+    const PrintFieldDefinition(
+      id: 'title',
+      group: 'general',
+      type: PrintFieldType.text,
+      labelKey: _Keys.title,
+    ),
+    const PrintFieldDefinition(
+      id: 'price',
+      group: 'general',
+      type: PrintFieldType.money,
+      labelKey: _Keys.title,
+      required: true,
+    ),
+    const PrintFieldDefinition(
+      id: 'barcode',
+      group: 'general',
+      type: PrintFieldType.barcode,
+      labelKey: _Keys.title,
+      required: true,
+    ),
   ]);
 
   PrintTemplate template(List<PrintTemplateElement> elements) => PrintTemplate(
-    id: 'test', name: 'Test', kind: PrintTemplateKind.label, printerRole: PrinterRole.label,
-    widthMm: 50, heightMm: 30, schemaVersion: 1, elements: elements,
+    id: 'test',
+    name: 'Test',
+    kind: PrintTemplateKind.label,
+    printerRole: PrinterRole.label,
+    widthMm: 50,
+    heightMm: 30,
+    schemaVersion: 1,
+    elements: elements,
   );
 
-  test('missing required field, missing price and missing barcode are explicit', () {
-    final document = PrintComposer.compose(
-      template: template(const [
-        PrintTextFieldElement(fieldId: 'title'),
-        PrintTextFieldElement(fieldId: 'price'),
-        PrintBarcodeElement(fieldId: 'barcode', symbology: BarcodeSymbology.code128),
-      ]),
-      records: [PrintRecord(const {})],
-      registry: registry,
-    );
-    expect(document.issues.map((issue) => issue.reason), [
-      PrintCompositionIssueReason.missingPrice,
-      PrintCompositionIssueReason.missingBarcode,
-    ]);
-  });
+  test(
+    'missing required field, missing price and missing barcode are explicit',
+    () {
+      final document = PrintComposer.compose(
+        template: template(const [
+          PrintTextFieldElement(fieldId: 'title'),
+          PrintTextFieldElement(fieldId: 'price'),
+          PrintBarcodeElement(
+            fieldId: 'barcode',
+            symbology: BarcodeSymbology.code128,
+          ),
+        ]),
+        records: [PrintRecord(const {})],
+        registry: registry,
+      );
+      expect(document.issues.map((issue) => issue.reason), [
+        PrintCompositionIssueReason.missingPrice,
+        PrintCompositionIssueReason.missingBarcode,
+      ]);
+    },
+  );
 
   test('missing optional field is empty without a composition issue', () {
     final document = PrintComposer.compose(
@@ -51,12 +84,7 @@ void main() {
   test('record copies outside the supported range are rejected', () {
     final document = PrintComposer.compose(
       template: template(const [PrintTextFieldElement(fieldId: 'title')]),
-      records: [
-        PrintRecord(
-          const {},
-          copies: LabelLimits.maxCopies + 1,
-        ),
-      ],
+      records: [PrintRecord(const {}, copies: LabelLimits.maxCopies + 1)],
       registry: registry,
     );
     expect(document.records, isEmpty);
@@ -81,6 +109,7 @@ void main() {
     final values = document.records
         .map((record) => (record.elements.single.value as PrintTextValue).value)
         .toList();
+    expect(document.records.map((r) => r.sourceIndex), [0, 0, 0, 0, 1, 1]);
     expect(values, ['A', 'A', 'A', 'A', 'B', 'B']);
     expect(document.issues, isEmpty);
   });
@@ -108,11 +137,21 @@ void main() {
 
   test('invalid barcode is reported', () {
     final document = PrintComposer.compose(
-      template: template(const [PrintBarcodeElement(fieldId: 'barcode', symbology: BarcodeSymbology.ean13)]),
-      records: [PrintRecord({'barcode': const PrintBarcodeValue('bad')})],
+      template: template(const [
+        PrintBarcodeElement(
+          fieldId: 'barcode',
+          symbology: BarcodeSymbology.ean13,
+        ),
+      ]),
+      records: [
+        PrintRecord({'barcode': const PrintBarcodeValue('bad')}),
+      ],
       registry: registry,
     );
-    expect(document.issues.single.reason, PrintCompositionIssueReason.invalidBarcode);
+    expect(
+      document.issues.single.reason,
+      PrintCompositionIssueReason.invalidBarcode,
+    );
   });
 
   test('copy limits use LabelLimits', () {
@@ -122,21 +161,25 @@ void main() {
       registry: registry,
       options: const PrintCompositionOptions(copies: LabelLimits.maxCopies + 1),
     );
-    expect(document.issues.single.reason, PrintCompositionIssueReason.invalidCopies);
+    expect(
+      document.issues.single.reason,
+      PrintCompositionIssueReason.invalidCopies,
+    );
   });
 
   test('visibility overrides affect only the composed copy', () {
     final source = template(const [PrintTextFieldElement(fieldId: 'title')]);
     final document = PrintComposer.compose(
       template: source,
-      records: [PrintRecord({'title': const PrintTextValue('A')})],
+      records: [
+        PrintRecord({'title': const PrintTextValue('A')}),
+      ],
       registry: registry,
       options: const PrintCompositionOptions(visibilityOverrides: {0: false}),
     );
     expect(document.records.single.elements.single.visible, isFalse);
     expect((source.elements.single as PrintTextFieldElement).visible, isTrue);
   });
-
 
   test('copy count duplicates composed records without mutating templates', () {
     final source = template(const [PrintStaticTextElement('x')]);
@@ -181,9 +224,15 @@ void main() {
   test('total record limit is enforced', () {
     final document = PrintComposer.compose(
       template: template(const [PrintStaticTextElement('x')]),
-      records: List.generate(LabelLimits.maxTotal + 1, (_) => PrintRecord(const {})),
+      records: List.generate(
+        LabelLimits.maxTotal + 1,
+        (_) => PrintRecord(const {}),
+      ),
       registry: registry,
     );
-    expect(document.issues.single.reason, PrintCompositionIssueReason.tooManyRecords);
+    expect(
+      document.issues.single.reason,
+      PrintCompositionIssueReason.tooManyRecords,
+    );
   });
 }

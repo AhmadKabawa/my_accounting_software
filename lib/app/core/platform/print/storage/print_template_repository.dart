@@ -64,6 +64,18 @@ final class PrintTemplateCollection {
   });
 
   final List<StoredPrintTemplate> templates;
+
+  StoredPrintTemplate? defaultFor(PrintTemplateKind kind) {
+    StoredPrintTemplate? builtIn;
+    for (final item in templates) {
+      if (item.template.kind != kind) continue;
+      if (item.remote?.isActive == true && item.remote?.isDefault == true)
+        return item;
+      if (item.isBuiltIn) builtIn ??= item;
+    }
+    return builtIn;
+  }
+
   final bool isStale;
   final bool remoteFailed;
 }
@@ -94,9 +106,7 @@ abstract interface class PrintTemplateRepository {
   Future<List<PrintTemplate>> getAll();
 
   Future<StoredPrintTemplate?> getStoredById(String id);
-  Future<PrintTemplateCollection> getAllStored({
-    bool includeInactive = false,
-  });
+  Future<PrintTemplateCollection> getAllStored({bool includeInactive = false});
 
   Future<PrintTemplateSaveResult> save({
     required PrintTemplate template,

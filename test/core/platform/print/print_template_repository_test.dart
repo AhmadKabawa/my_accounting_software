@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:get_it/get_it.dart';
+import 'package:accounting_software/app/core/platform/print/print_di.dart';
 
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
@@ -15,8 +17,7 @@ final class _Storage implements StorageService {
   }
 
   @override
-  Future<T?> read<T>(StorageKey key) async =>
-      values[key.toStringKey()] as T?;
+  Future<T?> read<T>(StorageKey key) async => values[key.toStringKey()] as T?;
 
   @override
   Future<void> delete(StorageKey key) async {
@@ -34,10 +35,7 @@ final class _Storage implements StorageService {
 }
 
 final class _Remote implements PrintTemplateRemoteSource {
-  _Remote({
-    this.template,
-    this.fail = false,
-  });
+  _Remote({this.template, this.fail = false});
 
   final PrintTemplate? template;
   final bool fail;
@@ -139,26 +137,47 @@ final class _ManagedRemote implements ManagedPrintTemplateRemoteSource {
 }
 
 void main() {
-  test('cache round-trips remote metadata with microsecond timestamp', () async {
-    final cache = LocalPrintTemplateCache(_Storage());
-    final updatedAt = DateTime.utc(2026, 12, 17, 12, 0, 0, 123, 456);
-    await cache.writeStoredAll([
-      StoredPrintTemplate(
-        template: _template('meta', 'Meta'),
-        remote: PrintTemplateRemoteMeta(
-          dbId: 7,
-          updatedAt: updatedAt,
-          isDefault: true,
-          isActive: true,
+  for (final enabled in [false, true]) {
+    test(
+      "lazy repository resolves optional remote (enabled=$enabled)",
+      () async {
+        final locator = GetIt.asNewInstance();
+        addTearDown(() => locator.reset());
+        locator.registerSingleton(LocalPrintTemplateCache(_Storage()));
+        registerPrintCore(locator);
+        final source = _Remote();
+        if (enabled)
+          locator.registerSingleton<PrintTemplateRemoteSource>(source);
+        final repository =
+            locator<PrintTemplateRepository>()
+                as CompositePrintTemplateRepository;
+        expect(repository.remote, same(enabled ? source : null));
+      },
+    );
+  }
+  test(
+    'cache round-trips remote metadata with microsecond timestamp',
+    () async {
+      final cache = LocalPrintTemplateCache(_Storage());
+      final updatedAt = DateTime.utc(2026, 12, 17, 12, 0, 0, 123, 456);
+      await cache.writeStoredAll([
+        StoredPrintTemplate(
+          template: _template('meta', 'Meta'),
+          remote: PrintTemplateRemoteMeta(
+            dbId: 7,
+            updatedAt: updatedAt,
+            isDefault: true,
+            isActive: true,
+          ),
         ),
-      ),
-    ]);
-    final stored = (await cache.readStoredAll()).single;
-    expect(stored.remote?.dbId, 7);
-    expect(stored.remote?.updatedAt, updatedAt);
-    expect(stored.remote?.isDefault, isTrue);
-    expect(stored.remote?.isActive, isTrue);
-  });
+      ]);
+      final stored = (await cache.readStoredAll()).single;
+      expect(stored.remote?.dbId, 7);
+      expect(stored.remote?.updatedAt, updatedAt);
+      expect(stored.remote?.isDefault, isTrue);
+      expect(stored.remote?.isActive, isTrue);
+    },
+  );
 
   test('P1 string cache entries still decode without remote metadata', () async {
     final storage = _Storage()
@@ -169,71 +188,80 @@ void main() {
     expect(stored.single.remote, isNull);
   });
 
-  test('inactive remote templates are hidden unless includeInactive is true',
-      () async {
-    final active = StoredPrintTemplate(
-      template: _template('active', 'Active'),
-      remote: PrintTemplateRemoteMeta(
-        dbId: 1,
-        updatedAt: DateTime.utc(2026),
-        isDefault: false,
-        isActive: true,
-      ),
-    );
-    final inactive = StoredPrintTemplate(
-      template: _template('inactive', 'Inactive'),
-      remote: PrintTemplateRemoteMeta(
-        dbId: 2,
-        updatedAt: DateTime.utc(2026),
-        isDefault: false,
-        isActive: false,
-      ),
-    );
-    final repository = CompositePrintTemplateRepository(
-      cache: LocalPrintTemplateCache(_Storage()),
-      remote: _ManagedRemote(templates: [active, inactive]),
-    );
-    final visible = await repository.getAllStored();
-    final all = await repository.getAllStored(includeInactive: true);
-    expect(
-      visible.templates.map((item) => item.template.id),
-      contains('active'),
-    );
-    expect(
-      visible.templates.map((item) => item.template.id),
-      isNot(contains('inactive')),
-    );
-    expect(
-      all.templates.map((item) => item.template.id),
-      contains('inactive'),
-    );
-  });
-
-  test('remote failure reports stale cache and keeps cached templates', () async {
-    final cache = LocalPrintTemplateCache(_Storage());
-    await cache.writeStoredAll([
-      StoredPrintTemplate(
-        template: _template('cached', 'Cached'),
+  test(
+    'inactive remote templates are hidden unless includeInactive is true',
+    () async {
+      final active = StoredPrintTemplate(
+        template: _template('active', 'Active'),
         remote: PrintTemplateRemoteMeta(
-          dbId: 8,
+          dbId: 1,
           updatedAt: DateTime.utc(2026),
           isDefault: false,
           isActive: true,
         ),
-      ),
-    ]);
-    final repository = CompositePrintTemplateRepository(
-      cache: cache,
-      remote: _ManagedRemote(fail: true),
-    );
-    final result = await repository.getAllStored();
-    expect(result.isStale, isTrue);
-    expect(result.remoteFailed, isTrue);
-    expect(
-      result.templates.map((item) => item.template.id),
-      contains('cached'),
-    );
-  });
+      );
+      final inactive = StoredPrintTemplate(
+        template: _template('inactive', 'Inactive'),
+        remote: PrintTemplateRemoteMeta(
+          dbId: 2,
+          updatedAt: DateTime.utc(2026),
+          isDefault: false,
+          isActive: false,
+        ),
+      );
+      final repository = CompositePrintTemplateRepository(
+        cache: LocalPrintTemplateCache(_Storage()),
+        remote: _ManagedRemote(templates: [active, inactive]),
+      );
+      final visible = await repository.getAllStored();
+      final all = await repository.getAllStored(includeInactive: true);
+      expect(
+        visible.templates.map((item) => item.template.id),
+        contains('active'),
+      );
+      expect(
+        visible.templates.map((item) => item.template.id),
+        isNot(contains('inactive')),
+      );
+      expect(
+        all.templates.map((item) => item.template.id),
+        contains('inactive'),
+      );
+    },
+  );
+
+  test(
+    'remote failure reports stale cache and keeps cached templates',
+    () async {
+      final cache = LocalPrintTemplateCache(_Storage());
+      await cache.writeStoredAll([
+        StoredPrintTemplate(
+          template: _template('cached', 'Cached'),
+          remote: PrintTemplateRemoteMeta(
+            dbId: 8,
+            updatedAt: DateTime.utc(2026),
+            isDefault: false,
+            isActive: true,
+          ),
+        ),
+      ]);
+      final repository = CompositePrintTemplateRepository(
+        cache: cache,
+        remote: _ManagedRemote(fail: true),
+      );
+      final result = await repository.getAllStored();
+      expect(
+        result.defaultFor(PrintTemplateKind.sheet)?.template.id,
+        'builtin.sheet.a4.twoColumns',
+      );
+      expect(result.isStale, isTrue);
+      expect(result.remoteFailed, isTrue);
+      expect(
+        result.templates.map((item) => item.template.id),
+        contains('cached'),
+      );
+    },
+  );
 
   test('successful save updates cache with the returned metadata', () async {
     final cache = LocalPrintTemplateCache(_Storage());
@@ -360,21 +388,22 @@ void main() {
     );
   });
 
-  test('successful remote not-found does not resurrect a cached template',
-      () async {
-    final cache = LocalPrintTemplateCache(_Storage());
-    await cache.writeAll([_template('deleted', 'Deleted')]);
-    final repository = CompositePrintTemplateRepository(
-      cache: cache,
-      remote: _ManagedRemote(),
-    );
+  test(
+    'successful remote not-found does not resurrect a cached template',
+    () async {
+      final cache = LocalPrintTemplateCache(_Storage());
+      await cache.writeAll([_template('deleted', 'Deleted')]);
+      final repository = CompositePrintTemplateRepository(
+        cache: cache,
+        remote: _ManagedRemote(),
+      );
 
-    expect(await repository.getById('deleted'), isNull);
-  });
+      expect(await repository.getById('deleted'), isNull);
+    },
+  );
 
   test('corrupt cache is ignored and built-ins remain available', () async {
-    final storage = _Storage()
-      ..values['print.template_cache.v1'] = '{bad';
+    final storage = _Storage()..values['print.template_cache.v1'] = '{bad';
     final repository = CompositePrintTemplateRepository(
       cache: LocalPrintTemplateCache(storage),
     );
@@ -386,14 +415,9 @@ void main() {
     final builtIn = BuiltInPrintTemplates.all.first;
     final repository = CompositePrintTemplateRepository(
       cache: LocalPrintTemplateCache(_Storage()),
-      remote: _Remote(
-        template: _template(builtIn.id, 'remote replacement'),
-      ),
+      remote: _Remote(template: _template(builtIn.id, 'remote replacement')),
     );
-    expect(
-      (await repository.getById(builtIn.id))?.name,
-      builtIn.name,
-    );
+    expect((await repository.getById(builtIn.id))?.name, builtIn.name);
   });
 
   test('built-in A4 template is a 3 by 8 sheet', () {

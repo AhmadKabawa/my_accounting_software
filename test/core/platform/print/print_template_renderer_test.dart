@@ -6,9 +6,7 @@ PrintTemplate _template({
   double? heightMm = 30,
   PrintTemplateKind kind = PrintTemplateKind.label,
   PrintSheetLayout? sheet,
-  List<PrintTemplateElement> elements = const [
-    PrintStaticTextElement('Label'),
-  ],
+  List<PrintTemplateElement> elements = const [PrintStaticTextElement('Label')],
 }) => PrintTemplate(
   id: 'test.print',
   name: 'Test print',
@@ -24,27 +22,18 @@ PrintTemplate _template({
 ComposedDocument _document(
   PrintTemplate template,
   List<ComposedRecord> records,
-) => ComposedDocument(
-  template: template,
-  records: records,
-  issues: const [],
-);
+) => ComposedDocument(template: template, records: records, issues: const []);
 
 void main() {
   testWidgets('renders physical page dimensions at the requested DPI', (
     tester,
   ) async {
     final template = _template();
-    final document = _document(
-      template,
-      [
-        ComposedRecord([
-          ComposedElement(
-            templateElement: PrintStaticTextElement('Label'),
-          ),
-        ]),
-      ],
-    );
+    final document = _document(template, [
+      ComposedRecord([
+        ComposedElement(templateElement: PrintStaticTextElement('Label')),
+      ]),
+    ]);
     final rendered = await tester.runAsync(
       () => PrintTemplateRenderer().render(document, dpi: 203),
     );
@@ -77,9 +66,7 @@ void main() {
     final records = List.generate(
       5,
       (_) => ComposedRecord([
-        ComposedElement(
-          templateElement: PrintStaticTextElement('Label'),
-        ),
+        ComposedElement(templateElement: PrintStaticTextElement('Label')),
       ]),
     );
     final rendered = await tester.runAsync(
@@ -113,9 +100,7 @@ void main() {
       ),
     );
     final record = ComposedRecord([
-      ComposedElement(
-        templateElement: PrintStaticTextElement('Label'),
-      ),
+      ComposedElement(templateElement: PrintStaticTextElement('Label')),
     ]);
     final rendered = await tester.runAsync(
       () => PrintTemplateRenderer().render(
@@ -184,25 +169,28 @@ void main() {
       symbology: BarcodeSymbology.code128,
       heightMm: 8,
     );
-    final template = _template(
-      widthMm: 10,
-      elements: const [barcode],
-    );
+    final template = _template(widthMm: 10, elements: const [barcode]);
     final record = ComposedRecord([
       ComposedElement(
         templateElement: barcode,
         value: PrintBarcodeValue('12345678901234567890'),
       ),
-    ]);
+    ], sourceIndex: 7);
     final rendered = await tester.runAsync(
       () => PrintTemplateRenderer().render(
-        _document(template, [record]),
+        _document(template, [record, record]),
         dpi: 203,
       ),
     );
 
     expect(rendered, isNotNull);
-    final renderedDocument = rendered!;
+    expect(
+      rendered!.issues
+          .where((i) => i.reason == PrintLayoutIssueReason.barcodeTooWide)
+          .map((i) => i.sourceRecordIndex),
+      [7, 7],
+    );
+    final renderedDocument = rendered;
     expect(
       renderedDocument.issues.map((issue) => issue.reason),
       contains(PrintLayoutIssueReason.barcodeTooWide),
@@ -240,5 +228,4 @@ void main() {
     );
     expect(renderedDocument.hasBlockingIssues, isFalse);
   });
-
 }

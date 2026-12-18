@@ -31,15 +31,22 @@ final class PrintTextValue extends PrintValue {
 }
 
 final class PrintMoneyValue extends PrintValue {
-  const PrintMoneyValue(
-    this.value,
-    this.display, {
-    this.approximate = false,
-  });
+  const PrintMoneyValue(this.value, this.display, {this.approximate = false});
 
   final Money value;
   final CurrencyDisplay display;
   final bool approximate;
+
+  /// Keep the approximation sign before the digits even with an Arabic suffix.
+  String formatForPrint() {
+    if (!approximate) return format();
+    final amount = AmountFormatter.format(
+      value,
+      currency: display,
+      bidiIsolate: false,
+    );
+    return '${AmountFormatter.leftToRightIsolate}≈ $amount${AmountFormatter.popDirectionalIsolate}';
+  }
 
   String format() {
     final formatted = AmountFormatter.format(value, currency: display);
@@ -54,17 +61,14 @@ final class PrintBarcodeValue extends PrintValue {
 }
 
 final class PrintListValue extends PrintValue {
-  PrintListValue(Iterable<String> values)
-      : values = List.unmodifiable(values);
+  PrintListValue(Iterable<String> values) : values = List.unmodifiable(values);
 
   final List<String> values;
 }
 
 final class PrintRecord {
-  PrintRecord(
-    Map<String, PrintValue> values, {
-    this.copies = 1,
-  }) : values = Map.unmodifiable(values);
+  PrintRecord(Map<String, PrintValue> values, {this.copies = 1})
+    : values = Map.unmodifiable(values);
 
   final Map<String, PrintValue> values;
   final int copies;
@@ -74,9 +78,9 @@ final class PrintRecord {
 
 final class PrintFieldRegistry {
   PrintFieldRegistry(Iterable<PrintFieldDefinition> definitions)
-      : _definitions = Map.unmodifiable({
-          for (final item in definitions) item.id: item,
-        }) {
+    : _definitions = Map.unmodifiable({
+        for (final item in definitions) item.id: item,
+      }) {
     if (_definitions.length != definitions.length) {
       throw ArgumentError('Print field ids must be unique.');
     }

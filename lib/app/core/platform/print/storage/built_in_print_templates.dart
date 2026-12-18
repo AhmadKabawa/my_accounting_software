@@ -14,12 +14,7 @@ abstract final class BuiltInPrintTemplates {
       widthMm: 50,
       heightMm: 30,
       schemaVersion: 1,
-      margins: const PrintMargins(
-        topMm: 1,
-        rightMm: 1,
-        bottomMm: 1,
-        leftMm: 1,
-      ),
+      margins: const PrintMargins(topMm: 1, rightMm: 1, bottomMm: 1, leftMm: 1),
       elements: const [
         PrintTextFieldElement(
           fieldId: 'sku',
@@ -47,12 +42,7 @@ abstract final class BuiltInPrintTemplates {
       widthMm: 70,
       heightMm: 50,
       schemaVersion: 1,
-      margins: const PrintMargins(
-        topMm: 2,
-        rightMm: 2,
-        bottomMm: 2,
-        leftMm: 2,
-      ),
+      margins: const PrintMargins(topMm: 2, rightMm: 2, bottomMm: 2, leftMm: 2),
       elements: const [
         PrintTextFieldElement(
           fieldId: 'productName',
@@ -75,6 +65,64 @@ abstract final class BuiltInPrintTemplates {
           fieldId: 'barcode',
           symbology: BarcodeSymbology.code128,
           heightMm: 16,
+        ),
+      ],
+    ),
+    PrintTemplate(
+      id: 'builtin.sheet.a4.twoColumns',
+      name: PrintTemplateKeys.sheetA4TwoColumns.key,
+      kind: PrintTemplateKind.sheet,
+      printerRole: PrinterRole.document,
+      widthMm: 210,
+      heightMm: 297,
+      schemaVersion: 1,
+      margins: const PrintMargins(topMm: 5, bottomMm: 5, leftMm: 5, rightMm: 5),
+      sheet: const PrintSheetLayout(
+        columns: 2,
+        rows: 7,
+        cellWidthMm: 99,
+        cellHeightMm: 35,
+        gapXMm: 2,
+        gapYMm: 2,
+        paddingMm: 3,
+      ),
+      elements: const [
+        PrintTextFieldElement(
+          fieldId: 'productName',
+          fontSizePt: 9,
+          bold: true,
+          alignment: PrintTextAlignment.center,
+          priority: 8,
+        ),
+        PrintTwoColumnRowElement(
+          left: PrintTextFieldElement(
+            fieldId: 'color',
+            fontSizePt: 7,
+            alignment: PrintTextAlignment.center,
+          ),
+          right: PrintTextFieldElement(
+            fieldId: 'size',
+            fontSizePt: 7,
+            alignment: PrintTextAlignment.center,
+          ),
+        ),
+        PrintTextFieldElement(
+          fieldId: 'sku',
+          fontSizePt: 7,
+          alignment: PrintTextAlignment.center,
+          priority: 6,
+        ),
+        PrintBarcodeElement(
+          fieldId: 'barcode',
+          symbology: BarcodeSymbology.code128,
+          heightMm: 8,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'price',
+          fontSizePt: 10,
+          bold: true,
+          alignment: PrintTextAlignment.center,
+          priority: 10,
         ),
       ],
     ),
