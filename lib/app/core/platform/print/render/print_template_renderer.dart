@@ -15,6 +15,7 @@ enum PrintLayoutIssueReason {
   barcodeLowDensity,
   invalidBarcode,
   invalidSheetLayout,
+  compositionIssue,
 }
 
 final class PrintLayoutIssue {
@@ -78,7 +79,15 @@ final class PrintTemplateRenderer {
     }
 
     final template = document.template;
-    final issues = <PrintLayoutIssue>[];
+    final issues = <PrintLayoutIssue>[
+      for (final issue in document.issues)
+        PrintLayoutIssue(
+          recordIndex: issue.recordIndex,
+          elementIndex: issue.elementIndex,
+          reason: PrintLayoutIssueReason.compositionIssue,
+          blocking: true,
+        ),
+    ];
     final sheet = template.kind == PrintTemplateKind.sheet
         ? template.sheet
         : null;
@@ -436,6 +445,7 @@ final class PrintTemplateRenderer {
         scale: scale,
         quietZone: quietZone,
         symbolWidth: symbolWidth,
+        availableWidth: width,
         symbolHeight: bars
             .map((bar) => bar.bottom)
             .reduce((a, b) => a > b ? a : b),
@@ -523,8 +533,9 @@ final class PrintTemplateRenderer {
   };
 
   double _blocksHeight(List<_CellBlock> blocks) {
-    if (blocks.isEmpty) return 0;
-    return blocks.fold<double>(
+    final visibleBlocks = blocks.where((block) => block.height > 0).toList();
+    if (visibleBlocks.isEmpty) return 0;
+    return visibleBlocks.fold<double>(
       0,
       (sum, block) => sum + block.height + 1,
     ) - 1;
@@ -599,6 +610,7 @@ final class _PreparedBarcode extends _PreparedContent {
         scale = 1,
         quietZone = 0,
         symbolWidth = 0,
+        availableWidth = 0,
         symbolHeight = 0,
         valuePainter = null,
         valueHeight = 0;
@@ -608,6 +620,7 @@ final class _PreparedBarcode extends _PreparedContent {
   final double scale;
   final double quietZone;
   final double symbolWidth;
+  final double availableWidth;
   final double symbolHeight;
   final TextPainter? valuePainter;
   final double valueHeight;
@@ -619,7 +632,7 @@ final class _PreparedBarcode extends _PreparedContent {
 
   @override
   void paint(ui.Canvas canvas, ui.Offset offset) {
-    final startX = offset.dx;
+    final startX = offset.dx + (availableWidth - symbolWidth) / 2;
     for (final bar in bars) {
       if (!bar.black) continue;
       final rect = ui.Rect.fromLTWH(
