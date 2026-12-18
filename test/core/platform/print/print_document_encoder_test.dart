@@ -87,9 +87,6 @@ void main() {
     );
     expect(bytes, isNotEmpty);
     expect(bytes.take(2).toList(), [0x1B, 0x40]);
-    expect(
-      bytes.toList().toString(),
-      contains('[29, 118, 48, 0'),
-    );
+    expect(bytes, containsAllInOrder([0x1D, 0x76, 0x30, 0x00]));
   });
 }
