@@ -29,3 +29,9 @@ export 'storage/print_template_repository.dart';
 export 'storage/local_print_template_cache.dart';
 export 'storage/built_in_print_templates.dart';
 export 'storage/composite_print_template_repository.dart';
+
+export 'render/print_template_renderer.dart';
+export 'encoding/pdf/pdf_print_document_encoder.dart';
+export 'encoding/escpos/escpos_image_encoder.dart';
+export 'transport/system_print_transport.dart';
+export 'application/print_document_service.dart';
