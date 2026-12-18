@@ -84,6 +84,30 @@ void main() {
     expect(result.priceStatus, 'ok');
   });
 
+  test('RPC-filtered barcodes are valid without an is_active property', () {
+    final barcodeData = ProductPrintData.fromJson({
+      'items': [
+        {
+          ...item.json,
+          'barcodes': [
+            {
+              'barcode': 'ABC123',
+              'barcode_type': 'CODE128',
+              'is_primary': true,
+              'source': 'factory',
+            },
+          ],
+        },
+      ],
+    });
+    final record = ProductPrintRecordBuilder.build(
+      barcodeData.items.single,
+      barcodeData,
+      ProductPrintSelection(),
+    ).record;
+    expect((record['barcode'] as PrintBarcodeValue).value, 'ABC123');
+  });
+
   test('name modes keep color and size labels without optional parts', () {
     final record = ProductPrintRecordBuilder.build(
       item,
@@ -132,7 +156,17 @@ void main() {
     expect(result.priceStatus, 'rate_missing');
   });
 
-  test('unavailable and missing prices do not create price values', () {
+  test('a missing selected price list does not create a price value', () {
+    final result = ProductPrintRecordBuilder.build(
+      item,
+      data,
+      ProductPrintSelection(priceListIds: [999], currencyIds: [1]),
+    );
+    expect(result.record['price'], isNull);
+    expect(result.priceStatus, 'missing');
+  });
+
+  test('unavailable prices do not create price values', () {
     final unavailable = ProductPrintData.fromJson({
       'currencies': [
         {'id': 1, 'code': 'EUR', 'decimal_places': 2},
