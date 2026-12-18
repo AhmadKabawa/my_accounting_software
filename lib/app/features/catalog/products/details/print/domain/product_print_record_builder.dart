@@ -134,7 +134,7 @@ abstract final class ProductPrintRecordBuilder {
     PrintMoneyValue? firstPrice;
     var hasRateMissing = false;
     for (final raw in rawValues) {
-      if (raw is! Map) continue;
+      if (raw is! Map<String, Object?>) continue;
       final row = Map<String, Object?>.from(raw);
       final currencyId = _asInt(row['currency_id']);
       if (currencyId == null || !selectedCurrencies.contains(currencyId)) {
@@ -194,7 +194,7 @@ abstract final class ProductPrintRecordBuilder {
     if (raw is! List) return const [];
     final result = <String>[];
     for (final value in raw) {
-      if (value is! Map) continue;
+      if (value is! Map<String, Object?>) continue;
       final row = Map<String, Object?>.from(value);
       final name = row['name']?.toString() ?? '';
       final part = row['part_name']?.toString() ?? '';
@@ -249,7 +249,7 @@ abstract final class ProductPrintRecordBuilder {
   }
 
   static Map<String, Object?> _map(Object? value) =>
-      value is Map ? Map<String, Object?>.from(value) : const {};
+      value is Map<String, Object?> ? Map<String, Object?>.from(value) : const {};
 
   static void _putText(
     Map<String, PrintValue> values,
