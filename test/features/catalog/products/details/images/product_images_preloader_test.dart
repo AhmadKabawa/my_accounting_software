@@ -70,6 +70,7 @@ void main() {
   late _ImagesRepository repository;
 
   setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
     await EasyLocalization.ensureInitialized();
   });
 
@@ -209,6 +210,7 @@ void main() {
 
     await tester.pumpWidget(
       EasyLocalization(
+        saveLocale: false,
         supportedLocales: LocaleCubit.supportedLocales,
         path: 'assets/translations',
         fallbackLocale: LocaleCubit.fallbackLocale,
