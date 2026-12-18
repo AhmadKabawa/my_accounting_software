@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/platform/image_picker/image_picker_
 import 'package:accounting_software/app/features/auth/data/auth_endpoints.dart';
 import 'package:accounting_software/app/features/auth/di/auth_di.dart';
 import 'package:accounting_software/app/features/catalog/di/catalog_di.dart';
+import 'package:accounting_software/app/features/print_templates/di/print_templates_di.dart';
 import 'package:accounting_software/app/features/pricing/di/pricing_di.dart';
 import 'package:accounting_software/app/features/finance/currencies/di/currencies_di.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/di/exchange_rates_di.dart';
@@ -19,6 +20,7 @@ import 'package:accounting_software/app/features/splash/di/splash_di.dart';
 Future<void> initServiceLocator() async {
   await initCoreDI(refreshEndpoint: AuthEndpoints.token);
   initAccessDI();
+  initPrintTemplatesDI();
   await initAuthStorage();
   initAuthDI();
   sl.registerLazySingleton<ImagePickerPort>(
