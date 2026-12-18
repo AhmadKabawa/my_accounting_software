@@ -126,6 +126,14 @@ class _CostsContentState extends State<_CostsContent> {
                       cellBuilder: (_, row) => AppText.raw(row.sku),
                     ),
                     DataTableColumn<CostEntry>(
+                      labelKey: CostsKeys.color,
+                      cellBuilder: (_, row) => AppText.raw(row.colorName ?? '—'),
+                    ),
+                    DataTableColumn<CostEntry>(
+                      labelKey: CostsKeys.size,
+                      cellBuilder: (_, row) => AppText.raw(row.sizeName ?? '—'),
+                    ),
+                    DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.averageCost,
                       numeric: true,
                       sortKey: 'average_cost',
@@ -169,6 +177,12 @@ class _CostsContentState extends State<_CostsContent> {
                     DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.currency,
                       cellBuilder: (_, row) => AppText.raw(row.currencyCode),
+                    ),
+                    DataTableColumn<CostEntry>(
+                      labelKey: CostsKeys.updatedAt,
+                      cellBuilder: (_, row) => AppText.raw(
+                        row.updatedAt?.toLocal().toString() ?? '—',
+                      ),
                     ),
                   ],
                   rows: result?.items ?? const <CostEntry>[],
