@@ -112,7 +112,7 @@ No database schema, image RPC, save coordinator, preview slice, or storage-clean
 
 ## Backend acceptance remains open
 
-The batch UI does not close B-39. Backend must still provide the documented REST/JWT evidence for path ownership, file existence and type, permission rejection, attach/delete behavior, and orphan handling. B-57 image ID-map field confirmation also remains an integration gate. Do not mark the image feature API-verified based on Flutter-side tests alone.
+The batch UI does not close B-39. Backend must still provide the documented REST/JWT evidence for path ownership, file existence and type, permission rejection, attach/delete behavior, and orphan handling. B-57 image ID-map field names and SQL mapping are confirmed against the applied test-project function definition; the live PostgREST/JWT and Storage API behavior remain unverified. Do not mark the image feature API-verified based on Flutter-side tests or SQL inspection alone.
 
 
 ## Image display performance review
