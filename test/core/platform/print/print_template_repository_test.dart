@@ -231,13 +231,25 @@ void main() {
       remote: remote,
     );
     final blocked = await repository.save(template: builtIn);
-    expect(blocked, isA<PrintTemplateSaveFailed>());
+    expect(blocked, isA<PrintTemplateInvalid>());
     final copied = await repository.saveBuiltInCopy(
       builtInId: builtIn.id,
       newId: 'custom-copy',
     );
     expect(copied, isA<PrintTemplateSaved>());
     expect(remote.savedDbId, isNull);
+  });
+
+  test('updates require the exact loaded version timestamp', () async {
+    final repository = CompositePrintTemplateRepository(
+      cache: LocalPrintTemplateCache(_Storage()),
+      remote: _ManagedRemote(),
+    );
+    final result = await repository.save(
+      template: _template('missing-version', 'Missing version'),
+      dbId: 7,
+    );
+    expect(result, isA<PrintTemplateInvalid>());
   });
 
   test('save conflict and validation results remain typed', () async {
