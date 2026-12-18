@@ -237,7 +237,7 @@ const appDestinations = [
         NavBarChild(
           group: PricingKeys.title,
           label: CostsKeys.historyTitle,
-          icon: AppIcons.history,
+          icon: AppIcons.cash,
           path: '/pricing/costs/history',
         ),
         NavBarChild(
