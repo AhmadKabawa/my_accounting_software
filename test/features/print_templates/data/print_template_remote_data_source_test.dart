@@ -72,14 +72,17 @@ Map<String, Object?> _row({
   'width_mm': 62,
   'height_mm': 38,
   'schema_version': 1,
-  'definition': jsonDecode(PrintTemplateCodec.encode(_template('definition-id'))),
+  'definition': jsonDecode(
+    PrintTemplateCodec.encode(_template('definition-id')),
+  ),
   'is_default': true,
   'is_active': active,
   'updated_at': '2026-12-17T12:30:45.123456Z',
 };
 
 void main() {
-  test('row mapping uses UUID, kind conversion and authoritative columns',
+  test(
+    'row mapping uses UUID, kind conversion and authoritative columns',
       () async {
     final api = _Api(
       getResult: ApiSuccess<List<Map<String, Object?>>>([_row()]),
@@ -95,8 +98,9 @@ void main() {
     expect(stored?.template.heightMm, 38);
     expect(stored?.remote?.dbId, 42);
     expect(stored?.remote?.updatedAt.microsecond, 456);
-    expect(stored?.remote?.isDefault, isTrue);
-  });
+      expect(stored?.remote?.isDefault, isTrue);
+    },
+  );
 
   test('a malformed row is skipped without dropping valid rows', () async {
     final api = _Api(
