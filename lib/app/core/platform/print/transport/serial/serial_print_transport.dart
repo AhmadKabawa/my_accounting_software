@@ -5,16 +5,30 @@ import '../print_transport.dart';
 import 'serial_print_transport_stub.dart'
     if (dart.library.io) 'serial_print_transport_io.dart' as platform;
 
-/// Serial printer transport selected only when a port is configured.
+/// Serial printer transport with per-job endpoint selection.
 final class SerialPrintTransport implements PrintTransport {
   const SerialPrintTransport();
 
   @override
   PrinterTransportKind get kind => PrinterTransportKind.serial;
+
   @override
   bool get isAvailable => platform.isAvailable;
+
   String? get configuredPortName => platform.configuredPortName;
   int? get configuredBaudRate => platform.configuredBaudRate;
+  List<String> get availablePorts => platform.availablePorts;
+
+  Future<PrintResult> sendConfigured(
+    PrintPayload payload, {
+    required String portName,
+    required int baudRate,
+  }) => platform.send(
+    payload,
+    portName: portName,
+    baudRate: baudRate,
+  );
+
   @override
   Future<PrintResult> send(PrintPayload payload) => platform.send(payload);
 }
