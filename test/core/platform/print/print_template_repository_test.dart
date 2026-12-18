@@ -182,7 +182,10 @@ void main() {
       visible.templates.map((item) => item.template.id),
       isNot(contains('inactive')),
     );
-    expect(all.templates.map((item) => item.template.id), contains('inactive'));
+    expect(
+      all.templates.map((item) => item.template.id),
+      contains('inactive'),
+    );
   });
 
   test('remote failure reports stale cache and keeps cached templates', () async {
@@ -236,23 +239,23 @@ void main() {
   test(
     'built-in templates cannot be overwritten but can be saved as new',
     () async {
-    final builtIn = BuiltInPrintTemplates.all.first;
-    final remote = _ManagedRemote();
-    final repository = CompositePrintTemplateRepository(
-      cache: LocalPrintTemplateCache(_Storage()),
-      remote: remote,
-    );
-    final blocked = await repository.save(
-      template: builtIn,
-      isDefault: false,
-      isActive: true,
-    );
-    expect(blocked, isA<PrintTemplateInvalid>());
-    final copied = await repository.saveBuiltInCopy(
-      builtInId: builtIn.id,
-      newId: 'custom-copy',
-    );
-    expect(copied, isA<PrintTemplateSaved>());
+      final builtIn = BuiltInPrintTemplates.all.first;
+      final remote = _ManagedRemote();
+      final repository = CompositePrintTemplateRepository(
+        cache: LocalPrintTemplateCache(_Storage()),
+        remote: remote,
+      );
+      final blocked = await repository.save(
+        template: builtIn,
+        isDefault: false,
+        isActive: true,
+      );
+      expect(blocked, isA<PrintTemplateInvalid>());
+      final copied = await repository.saveBuiltInCopy(
+        builtInId: builtIn.id,
+        newId: 'custom-copy',
+      );
+      expect(copied, isA<PrintTemplateSaved>());
       expect(remote.savedDbId, isNull);
     },
   );
