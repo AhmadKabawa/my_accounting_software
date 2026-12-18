@@ -198,7 +198,7 @@ void main() {
       previewHub: hub,
     );
     preloadProductImages(scope, snapshots);
-    await _flush();
+    await tester.runAsync(_flush);
     expect(repository.productLoads, 1);
 
     await tester.pumpWidget(
