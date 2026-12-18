@@ -27,6 +27,7 @@ enum CostsKeys implements AppKey {
   targetType(ar: 'نوع الهدف', en: 'Target type'),
   targetId(ar: 'معرّف الهدف', en: 'Target ID'),
   date(ar: 'التاريخ', en: 'Date'),
+  affectedVariants(ar: 'عدد المتغيرات المتأثرة', en: 'Affected variants'),
   preview(ar: 'معاينة الأثر', en: 'Preview impact'),
   quantityOnHand(ar: 'الكمية المتاحة', en: 'Quantity on hand'),
   valuationDelta(ar: 'فرق قيمة المخزون', en: 'Inventory valuation delta'),
