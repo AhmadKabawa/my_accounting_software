@@ -90,7 +90,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     parser: PaginatedParserPresets.supabase,
     queryParameters: {
       'select': 'id,target_type,target_id,old_cost_base,new_cost_base,'
-          'input_cost,input_currency_id,reason,created_at',
+          'input_cost,input_currency_id,currencies(code),reason,created_at',
       'order': 'created_at.desc,id.desc',
       if (targetType != null && targetType.isNotEmpty)
         'target_type': 'eq.$targetType',
