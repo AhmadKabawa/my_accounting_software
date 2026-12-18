@@ -97,7 +97,59 @@ void main() {
     final multiList = ProductPrintData.fromJson({
       'currencies': [
         {'id': 1, 'code': 'EUR', 'symbol': '€', 'decimal_places': 2},
-        {'id': 2, 'code': 'USD', 'symbol': r'
+        {'id': 2, 'code': 'USD', 'symbol': 'USD', 'decimal_places': 2},
+      ],
+      'price_lists': [
+        {'id': 20, 'name': 'Retail', 'code': 'RETAIL', 'currency_id': 1},
+        {'id': 21, 'name': 'Wholesale', 'code': 'WHOLESALE', 'currency_id': 1},
+      ],
+      'items': [
+        {
+          ...item.json,
+          'prices': [
+            {
+              'price_list_id': 20,
+              'status': 'ok',
+              'values': [
+                {'currency_id': 1, 'amount': '10.00', 'approximate': false},
+                {'currency_id': 2, 'amount': '10.80', 'approximate': true},
+              ],
+            },
+            {
+              'price_list_id': 21,
+              'status': 'ok',
+              'values': [
+                {'currency_id': 1, 'amount': '8.00', 'approximate': false},
+                {'currency_id': 2, 'amount': '8.64', 'approximate': true},
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    final result = ProductPrintRecordBuilder.build(
+      multiList.items.single,
+      ProductPrintBuildOptions(
+        currencies: multiList.currencies,
+        priceLists: multiList.priceLists,
+        selection: ProductPrintSelection(
+          priceListIds: [20, 21],
+          currencyIds: [1, 2],
+        ),
+      ),
+    );
+
+    final all = (result.record['priceAll'] as PrintListValue).values;
+    expect(all, hasLength(4));
+    expect(all[0], startsWith('Retail: '));
+    expect(all[1], startsWith('Retail: ≈ '));
+    expect(all[2], startsWith('Wholesale: '));
+    expect(all[3], startsWith('Wholesale: ≈ '));
+    expect((result.record['price'] as PrintMoneyValue).approximate, isFalse);
+    expect(result.priceStatus, 'ok');
+  });
+
+  test('RPC-filtered barcodes are valid without an is_active property', () {
     final barcodeData = ProductPrintData.fromJson({
       'items': [
         {
