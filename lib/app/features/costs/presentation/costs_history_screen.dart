@@ -12,6 +12,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_view/
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_history_cubit.dart';
@@ -49,6 +52,27 @@ class _CostsHistoryContent extends StatelessWidget {
                 const AppText(
                   CostsKeys.historyTitle,
                   type: AppTextType.titleLarge,
+                ),
+                CoreEntityPickerField<String>(
+                  label: CostsKeys.targetType.tr(context: context),
+                  options: [
+                    AppEntityOption(value: 'VARIANT', label: CostsKeys.variantTarget.tr(context: context)),
+                    AppEntityOption(value: 'PRODUCT', label: CostsKeys.productTarget.tr(context: context)),
+                  ],
+                  selected: state.query.targetType == null ? const [] : [state.query.targetType!],
+                  onChanged: (values) => cubit.setTargetType(values.isEmpty ? null : values.first),
+                ),
+                AppDatePickerField(
+                  label: CostsKeys.dateFrom,
+                  value: state.query.from,
+                  clearable: true,
+                  onChanged: (value) => cubit.setDateRange(from: value, to: state.query.to),
+                ),
+                AppDatePickerField(
+                  label: CostsKeys.dateTo,
+                  value: state.query.to,
+                  clearable: true,
+                  onChanged: (value) => cubit.setDateRange(from: state.query.from, to: value),
                 ),
                 if (state.failure != null && result != null) ...[
                   InlineBanner(
