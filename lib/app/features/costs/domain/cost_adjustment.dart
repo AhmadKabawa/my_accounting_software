@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+
 /// Immutable audit entry. The client never inserts or updates this record.
 class CostAdjustment {
   const CostAdjustment({
@@ -31,9 +33,9 @@ class CostAdjustment {
         targetId: int.tryParse(json['target_id']?.toString() ?? '') ?? 0,
         oldCostBase: json['old_cost_base'] == null
             ? null
-            : json['old_cost_base'].toString(),
-        newCostBase: (json['new_cost_base'] ?? '0').toString(),
-        inputCost: (json['input_cost'] ?? '0').toString(),
+            : Money.fromRaw(json['old_cost_base'], 0).toPlainString(),
+        newCostBase: Money.fromRaw(json['new_cost_base'] ?? '0', 0).toPlainString(),
+        inputCost: Money.fromRaw(json['input_cost'] ?? '0', int.tryParse(json['input_currency_id']?.toString() ?? '') ?? 0).toPlainString(),
         inputCurrencyId:
             int.tryParse(json['input_currency_id']?.toString() ?? '') ?? 0,
         inputCurrencyCode: (json['currencies'] as Map<String, dynamic>?)?['code']?.toString() ?? '',
