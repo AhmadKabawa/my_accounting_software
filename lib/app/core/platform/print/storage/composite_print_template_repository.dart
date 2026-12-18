@@ -35,9 +35,9 @@ final class CompositePrintTemplateRepository
     if (source is ManagedPrintTemplateRemoteSource) {
       try {
         final found = await source.fetchStored(id);
-        if (found != null && found.remote?.isActive != false) {
+        if (found != null) {
           await _cacheRemote([found]);
-          return found;
+          return found.remote?.isActive == false ? null : found;
         }
       } on Object {
         // The cached copy remains available when the remote source is offline.
@@ -76,11 +76,13 @@ final class CompositePrintTemplateRepository
   }) async {
     final result = <String, StoredPrintTemplate>{};
     var remoteFailed = false;
+    final remoteIds = <String>{};
     final source = remote;
     if (source is ManagedPrintTemplateRemoteSource) {
       try {
         final fetched = await source.fetchAllStored();
         for (final item in fetched) {
+          remoteIds.add(item.template.id);
           if (_builtIn(item.template.id) == null &&
               (includeInactive || item.remote?.isActive != false)) {
             result[item.template.id] = item;
@@ -105,6 +107,7 @@ final class CompositePrintTemplateRepository
     }
     for (final item in await cache.readStoredAll()) {
       if (_builtIn(item.template.id) == null &&
+          !remoteIds.contains(item.template.id) &&
           (includeInactive || item.remote?.isActive != false)) {
         result.putIfAbsent(item.template.id, () => item);
       }
