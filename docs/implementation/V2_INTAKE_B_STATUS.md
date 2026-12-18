@@ -1,0 +1,173 @@
+# مسار إدخال البضاعة V2 — حالة التنفيذ B
+
+> المسار: المشتريات، سندات الدفع/القبض، المخزون، والأرصدة الافتتاحية.
+> الملكية: B فقط. لا يشمل البيع وPOS، ولا يملك أي ملف من A.
+> آخر تحديث: 2026-12-18.
+> الفرع: `feat/v2-intake-b` من `vscode`.
+
+## 1. الحالة العامة
+
+- المرحلة الحالية: **B0 — اكتشاف وتوثيق فقط**.
+- الأساس عند إنشاء الفرع: `vscode`، SHA `fc8f2d9ba450d849842f5a1b58160ef0b8be990f`.
+- لا تغييرات Flutter/Dart، ولا migrations، ولا كتابة إلى Supabase.
+- فحص قاعدة الاختبار كان للقراءة فقط على المشروع `mgtkjmkaydqrugvhplci`.
+- B0 يثبت وجود الكائنات وبنية العقود فقط؛ لا يثبت REST/PostgREST أو JWT أو RLS سلوكياً، ولا صحة البيانات الحية في الإنتاج.
+- ملف الطرف A `docs/implementation/V2_INTAKE_A_STATUS.md` غير موجود على `feat/v2-intake-a` عند الفحص. رأس `feat/v2-intake-a` يساوي رأس `vscode` عند SHA أعلاه؛ لم يظهر تقدم A يمكن استهلاكه بعد. لا أعدّل فرع A.
+
+## 2. المراجع التي تمت مراجعتها
+
+- `AGENTS.md` و`CLAUDE.md`.
+- المعمارية: `ARCHITECTURE_RULES.md`، `CORE_MAP.md`، `CORE_USAGE.md`، `FEATURE_CHECKLIST.md`، `FEATURE_TEMPLATE.md`، `KNOWN_PITFALLS.md`، `LOCALIZATION.md`، `SECURITY_DECISIONS.md`، ADR-0004 وADR-0007 وADR-0008.
+- التصميم: `SCREEN_BUILD_PLAYBOOK.md`، `design/README.md`، `SCREEN_UIUX_SPEC_TEMPLATE.md`.
+- النطاق والقرارات: `V2_SCOPE.md`، `V1_SCOPE.md`، `OPEN_DECISIONS.md`.
+- الخلفية: أقسام الجداول والدوال والـViews ذات الصلة في `DATA_MODEL.md`، وواجهات REST/RPC في `SUPABASE_API_INTEGRATION.md`، و`GET_MY_ACCESS.md`، و`BACKEND_REQUESTS.md`.
+- السيناريوهات: `06_purchasing.md` (S21–S24)، `07_inventory.md` (S25–S29 وS66 وS71)، `08_finance.md` (S30 وS31 وS68 وS79)، S77 في `02_structure_settings.md)، وA1–A4.
+- خرائط التنقل والاعتماد: `ERP_Screen_Navigation_Map.md` و`ERP_System_Dependency_Map.md`.
+- المكونات: `Missing_UI_Components_Priority_Plan.md` و`COMPONENT_WORK_ORDER.md).
+
+## 3. مصفوفة كائنات Backend — وجود موثق ومقروء من القاعدة
+
+التعريفات أدناه قورنت مع DATA_MODEL ثم فُحص وجود الجداول/الدوال/الـViews في كتالوج مشروع الاختبار. «مطبّق» هنا تعني وجود الكائن في القاعدة؛ «متحقّق» تعني تحقق الاسم/التوقيع/الأعمدة البنيوية فقط. لا تعني اختبار RPC أو RLS عبر JWT.
+
+| الكائن | في DATA_MODEL | القاعدة الحية | نتيجة B0 |
+|---|---|---|---|
+| `purchase_invoices` | مكتوب | موجود | مطبّق بنيوياً؛ الأعمدة والقيود موثقة |
+| `purchase_invoice_items` | مكتوب | موجود | مطبّق بنيوياً؛ FK للفاتورة والمتغير والمستودع |
+| `purchase_returns` | مكتوب | موجود | مطبّق بنيوياً |
+| `purchase_return_items` | مكتوب | موجود | مطبّق بنيوياً؛ FK إلى بند فاتورة الشراء |
+| `post_purchase_invoice(p_invoice_id bigint)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `post_purchase_return(p_return_id bigint)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `payments` | مكتوب | موجود | مطبّق بنيوياً؛ ملاحظة الحالة أدناه |
+| `payment_lines` | مكتوب | موجود | مطبّق بنيوياً |
+| `payment_allocations` | مكتوب | موجود | مطبّق بنيوياً |
+| `post_payment(p_payment_id bigint)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `reverse_payment(p_payment_id bigint, p_reason text)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `stock_transfers` | مكتوب | موجود | مطبّق بنيوياً |
+| `stock_transfer_items` | مكتوب | موجود | مطبّق بنيوياً |
+| `approve_transfer(p_transfer_id bigint)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `ship_transfer(p_transfer_id bigint, p_items jsonb)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `receive_transfer(p_transfer_id bigint, p_items jsonb)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `cancel_transfer(p_transfer_id bigint)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `stock_adjustments` | مكتوب | موجود | مطبّق بنيوياً |
+| `stock_adjustment_items` | مكتوب | موجود | مطبّق بنيوياً |
+| `post_stock_adjustment(p_adjustment_id bigint)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `reverse_stock_adjustment(p_adjustment_id bigint, p_reason text)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `variant_reorder_levels` | مكتوب | موجود | مطبّق بنيوياً؛ UNIQUE على (variant_id, warehouse_id) |
+| `v_stock_available` | مكتوب | موجود | View موجود |
+| `v_low_stock` | مكتوب | موجود | View موجود |
+| `v_stock_in_transit` | مكتوب | موجود | View موجود |
+| `v_transfer_discrepancies` | مكتوب | موجود | View موجود |
+| `v_transfer_costs` | مكتوب | موجود | View موجود؛ بيانات التكلفة خلف قيد costs.view |
+| `v_stock_movements_costs` | مكتوب | موجود | View موجود؛ بيانات التكلفة خلف قيد costs.view |
+| `v_open_documents` | مكتوب | موجود | View موجود |
+| `opening_readiness()` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `post_opening_stock(p_warehouse bigint, p_date timestamptz, p_items jsonb)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `post_opening_cash(p_financial_account bigint, p_amount numeric, p_date timestamptz, p_notes text)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `post_opening_party_balance(p_party bigint, p_kind text, p_currency bigint, p_amount numeric, p_date timestamptz)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+
+### تفاصيل بنيوية مؤثرة في التنفيذ
+
+- فاتورة الشراء: `purchase_invoices.doc_status` الافتراضي DRAFT، و`payment_status` الافتراضي UNPAID. البنود تتطلب `variant_id` و`warehouse_id` وكمية وتكلفة؛ قيد الكمية والتكلفة يسمح بالتكلفة صفر (>= 0)، لذا تحقق الواجهة من التكلفة الموجبة مطلوب كما نصت المهمة.
+- المرتجع: `purchase_returns.status` الافتراضي DRAFT؛ `CASH_REFUND` عند POSTED يتطلب `refund_payment_id`، ومرجع بند المرتجع `purchase_invoice_item_id` إلزامي.
+- الدفع: القيم في DATA_MODEL هي `payment_type = SUPPLIER_PAYMENT | CUSTOMER_RECEIPT | EMPLOYEE_PAYMENT | OWNER_WITHDRAWAL | OWNER_CONTRIBUTION | REFUND`، و`payment_context = ON_PURCHASE_RECEIPT | REGULAR_PAYMENT | ADVANCE_PAYMENT | SALE_RECEIPT`. طرق الدفع: CASH وCARD وBANK_TRANSFER وCHEQUE وE_WALLET. أنواع B المسموحة في الواجهة فقط: SUPPLIER_PAYMENT وCUSTOMER_RECEIPT وREFUND؛ لا الموظفين/الملاك.
+- `payments.status` افتراضه الحالي في القاعدة POSTED، وليس DRAFT، ولا يوجد عليه trigger باسم `forbid_direct_post`. هذه فجوة متعارضة مع دورة المسودة والترحيل عبر RPC، ومطلوب حسمها في B-71 قبل استعمال الدفع.
+- أنواع المستودعات من CHECK الحي: GENERAL وSHOP_FLOOR وCENTRAL وRETURNS وDAMAGED. الاستلام يرشّح المستودعات الفعالة والمسموحة، ويستبعد RETURNS وDAMAGED من مستودع الاستلام العادي؛ المركزي يتطلب `warehouse.central.access`.
+- أسباب الجرد من CHECK: COUNT_CORRECTION وDAMAGE وLOSS وFOUND وOTHER.
+- حالات التحويل: DRAFT وAPPROVED وIN_TRANSIT وRECEIVED وCANCELLED. بنود التحويل تقيد الكمية المستلمة + التالفة + المفقودة بألا تتجاوز المشحونة؛ التطبيق يفرض المساواة قبل الإرسال وفق عقد S27.
+- `variant_reorder_levels`: الحد الأدنى وكمية إعادة الطلب غير سالبتين، وUNIQUE على زوج المتغير/المستودع.
+- علاقة المسح: `barcodes.variant_id → product_variants.id`؛ والباركود يملك `barcode`, `barcode_type`, `is_primary`, `is_active`, `source`. لا يوجد ربط عبوة. بنود الشراء والمرتجعات والتحويلات والجرد تشير مباشرة إلى `product_variants.id`. يقتصر المسح في الويب على HID/لوحة المفاتيح وEnter؛ لا نفترض كاميرا.
+
+### الدفع عند استلام المشتريات
+
+- `post_purchase_invoice` يقبل معرف الفاتورة فقط؛ لا يستقبل حساباً مالياً أو وسيلة دفع أو مبلغاً ولا ينفّذ الدفع في نفس الطلب.
+- لا توجد RPC ذرية لحفظ مسودة الفاتورة/المرتجع/السند/التحويل/الجرد في قائمة الدوال المفحوصة.
+- لذلك تنفيذ B2 يرحّل الفاتورة أولاً ثم ينشئ/يرحّل دفعة `ON_PURCHASE_RECEIPT` منفصلة. فشل الدفع يبقي الفاتورة POSTED غير مدفوعة، ويظهر تنبيه وإعادة محاولة للدفع وحده؛ لا عكس تلقائياً.
+
+## 4. جرد Core
+
+| المطلوب | الموجود | القرار |
+|---|---|---|
+| EditableGrid | لا يوجد Widget بهذا الاسم؛ `AppDataTable` جدول عرض/اختيار، وليس شبكة تحرير خلايا | لا نبني بديلاً عاماً. |
+| Matrix editor | `AppMatrixEditor` + `MatrixController` + layers/rows/columns + bulk apply + keyboard/scan cursor + disabled/locked cells + undo/redo | يعاد استخدامه أساساً لـVariantMatrixEntry؛ نتحقق من ملاءمته لحقول الكمية والتكلفة ونضيف فقط فجوة عامة مثبتة. |
+| ScanService | موجود في `core/platform/scan` | يعتمد عليه عبر Core فقط؛ لا adapter خاص بالميزة. |
+| AppScanInput | موجود في `core/presentation/widgets/app_scan_input` | يعاد استخدامه لمسح HID مع Enter. |
+| AppStepper | موجود | مناسب لمعالج FIN-09، وليس شريط حالات مستند. |
+| AppDataTable / AppDataView | موجودان؛ يدعمان حالات العرض والفرز والترقيم من الخادم | يعاد استخدامهما للقوائم، ولا فرز/ترقيم محلي. |
+| AppFormDialog | موجود | يعاد استخدامه للنماذج والحوار المتجاوب. |
+| StatusStepper | غير موجود | مكوّن Core جديد لحالات المستند والتحويل. |
+| StickySummaryBar | غير موجود | مكوّن Core جديد، مع حالات اتزان/اختلال دون منطق أعمال. |
+| BalanceStrip | غير موجود | مكوّن Core جديد لعرض الرصيد قبل/بعد. |
+| AllocationTable | غير موجود | مكوّن Core جديد؛ التوزيع والحسابات تبقى في Domain/Cubit. |
+| VariantMatrixEntry | لا يوجد بهذا العقد؛ `AppMatrixEditor` عام موجود | مكوّن تكامل Core رقيق فقط إن ثبتت فجوة مشتركة؛ يُستخدم في الشراء والأرصدة الافتتاحية، مع إبقاء تحويل بيانات المتغيرات في Feature. |
+
+الاختبارات الحالية التي ستُراجع قبل أي توسيع: `test/core/presentation/widgets/app_matrix_editor/`، `app_stepper_test.dart`، `app_data_table_selection_test.dart`، `app_form_dialog/`، واختبارات Scan في `test/core/platform/scan/`.
+
+## 5. أسماء الميزات ونقاط الدخول
+
+تُنشأ الميزات في المسارات التالية دون استيراد ميزات مالية شقيقة أو أطراف A:
+
+- `lib/app/features/purchasing/`
+- `lib/app/features/inventory/`
+- `lib/app/features/finance/payments/`
+- `lib/app/features/finance/opening_balances/`
+
+لكل ميزة مجلدات `domain/`, `data/`, `presentation/`, `di/` فقط عندما يوجد محتوى فعلي. نقاط التوصيل المشتركة إضافة فقط: `lib/app/routing/route_registry.dart`، `lib/app/routing/app_go_router.dart`، `lib/app/app_di.dart`، و`lib/app/localization/key_registry.dart`. تُعلن Routes في ملف كل Feature وحده، ولا يستورد B من أي Feature أخرى إلا ملف routes عند الربط المسموح.
+
+مسارات B حسب النمط القائم:
+- Purchasing: `/purchasing/invoices`, `/purchasing/invoices/new`, `/purchasing/invoices/:id`, و`/purchasing/returns`, `/purchasing/returns/new`, `/purchasing/returns/:id`.
+- Payments: `/finance/payments`, `/finance/payments/new`, `/finance/payments/:id`.
+- Inventory: `/inventory/balances`, `/inventory/variants/:variantId`, `/inventory/transfers`, `/inventory/transfers/new`, `/inventory/transfers/:id`, `/inventory/adjustments`, `/inventory/adjustments/new`, `/inventory/adjustments/:id`, `/inventory/damaged`, `/inventory/reorder-levels`.
+- Opening balances: `/finance/opening-balances`.
+
+الروابط إلى الموردين، الحسابات المالية، كشف الحساب، والإعدادات تبقى معلّقة كنصوص حتى توجد Routes الطرف A في `vscode`. لا نستورد Cubit أو Repository أو شاشة من A.
+
+## 6. طلبات Backend المفتوحة التي أضيفت في B0
+
+- **B-70:** RPC ذرية لحفظ مسودات المستندات ذات الرأس والبنود/الأسطر. الطلب لا يحجب التنفيذ لأن سياسة المالك تسمح بحفظ الرأس ثم البنود في POST دفعة واحدة، وحذف المسودة عند فشل البنود؛ تبقى معالجة فشل التعديل الجزئي بإعادة تحميل المسودة وإظهار رسالة واضحة.
+- **B-71:** فرض مسار DRAFT → POSTED عبر RPC فقط لفاتورة الشراء والدفع. `payments.status` افتراضه الحالي POSTED ولا يملك `forbid_direct_post`، وكذلك `purchase_invoices` لا يظهر عليه هذا الحارس في قائمة triggers الحية. المطلوب جعل الإدخال DRAFT ومنع الترحيل المباشر، مع السماح للدوال الموثوقة `post_payment` و`post_purchase_invoice` عبر سياق النظام. لا نغيّر قاعدة البيانات في هذا المسار.
+- **B-72:** مطابقة تكلفة الرصيد الافتتاحي: `post_opening_stock` الحي يرفض NULL والسالب لكنه يقبل الصفر (`v_cost < 0` فقط)، بينما عقد المهمة يشترط تكلفة موجبة. المطلوب من Backend حسم/فرض `unit_cost > 0` أو تعديل قرار المنتج قبل اعتماد الاختبار؛ لن أغيّر القاعدة ولا أضع نجاحاً وهمياً في الواجهة.
+
+## 7. القرارات التنفيذية المسجلة
+
+- ألتزم حرفياً بقرارات I-01 إلى I-16 في التكليف، وبخاصة Money وعدم استعمال double، وعدم حساب المتوسط المرجّح في Flutter، وقراءة الصلاحيات من get_my_access، وعدم تعديل المستندات المرحلة، وعدم الكتابة في المخزون أو الأرصدة إلا عبر RPC.
+- لا أعيد فتح قرارات المنتج المعتمدة ولا أعدل `OPEN_DECISIONS.md`؛ تحريره في A0 من مسؤولية A.
+- اعتماد تسلسل حفظ المسودة المتدرج وفق سياسة المالك إلى أن ينفذ B-70.
+- لا أستخدم بيانات اختبار/وهمية في الشاشات الإنتاجية.
+- B0 لا يتطلب قراراً جديداً من المالك؛ الفجوات أعلاه طلبات Backend موثقة وليست أسئلة توقف.
+
+## 8. الاختبارات والحدود
+
+- B0: فحص قراءة فقط من كتالوج Supabase (وجود الجداول والدوال والـViews، أنواع CHECK، العلاقات، triggers، وتواقيع RPC) ومقارنة مع DATA_MODEL وSUPABASE_API_INTEGRATION.
+- لم تُشغّل Flutter/Dart محلياً؛ لا SDK وفق التكليف.
+- لم يُجر اختبار REST/PostgREST أو JWT/RLS، ولم تُختبر الأدوار السبعة أو ERP16، ولم يُختبر rollback أو الفترات المغلقة، ولم يُختبر تطابق القيود/المخزون/المتوسط المرجّح.
+- لا يُعلن B0 «متحققاً سلوكياً» قبل CI الخاص بالـPR، ولا يثبت CI تكامل REST/JWT.
+
+### اختبارات القبول المتبقية للمالك
+
+1. JWT بالأدوار السبعة للقراءة والكتابة والرفض ERP16 لكل RPC كتابة.
+2. التحقق من منع الترحيل المباشر للمسودات بعد معالجة B-71.
+3. الفترة المغلقة ERP08 والفترة المقفلة ERP13.
+4. مطابقة رصيد المخزون مع مجموع الحركات بعد كل ترحيل شراء/مرتجع/تحويل/جرد/افتتاحي.
+5. مطابقة المتوسط المرجّح الذي تحسبه القاعدة فقط.
+6. توازن القيود المحاسبية وسجل الطرف والحساب المالي.
+7. اختبار الدفع عند الاستلام: نجاح الفاتورة وفشل الدفعة ثم إعادة محاولة الدفع وحده.
+8. اختبار عدم إظهار بيانات التكلفة لمن لا يملك `costs.view`، خصوصاً Views `barrier`.
+9. اختبار `opening_readiness()` والقيود التي تمنع تكرار بند الرصيد الافتتاحي.
+
+## 9. سجل المراحل
+
+| المرحلة | الحالة | SHA | CI | ما تبقى |
+|---|---|---|---|---|
+| B0 الاكتشاف والتوثيق | قيد فتح PR | — | بانتظار PR | مراجعة CI وتعليق نقطة التفتيش |
+| B1 Core | لم تبدأ | — | — | بعد أخضر B0 |
+| B2 فواتير الشراء | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
+| B3 السندات | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
+| B4 الأرصدة والحركة | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
+| B5 المرتجعات | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
+| B6 التحويلات | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
+| B7 الجرد | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
+| B8 التالف | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
+| B9 إعادة الطلب | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
+| B10 الأرصدة الافتتاحية | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
+| B11 الربط والإغلاق | لم تبدأ | — | — | Routes A، قبول المالك، CI نهائي |
+
