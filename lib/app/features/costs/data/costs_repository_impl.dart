@@ -51,6 +51,10 @@ class CostsRepositoryImpl implements CostsRepository {
   }
 
   @override
+  Future<Either<Failure, List<int>>> getProductVariantIds(int productId) async =>
+      (await _remote.getProductVariantIds(productId)).toEither();
+
+  @override
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
     required List<int> variantIds, required String newCost,
   }) async => (await _remote.previewChange(
