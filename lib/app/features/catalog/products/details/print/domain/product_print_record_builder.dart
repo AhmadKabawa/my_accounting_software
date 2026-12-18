@@ -1,0 +1,259 @@
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
+
+import 'product_print_data.dart';
+import 'product_print_selection.dart';
+
+final class ProductPrintBuildResult {
+  const ProductPrintBuildResult({
+    required this.record,
+    required this.priceStatus,
+  });
+
+  final PrintRecord record;
+  final String priceStatus;
+}
+
+abstract final class ProductPrintRecordBuilder {
+  static ProductPrintBuildResult build(
+    ProductPrintItem item,
+    ProductPrintData data,
+    ProductPrintSelection selection,
+  ) {
+    final values = <String, PrintValue>{};
+    final product = item.product;
+    final size = item.size;
+    final color = item.color;
+    final brand = _map(product['brand']);
+    final origin = _map(product['origin_country']);
+
+    _putText(values, 'sku', item.json['sku']);
+    _putText(values, 'productName', product['name']);
+    _putText(values, 'brand', brand['name']);
+    _putText(values, 'modelCode', product['model_code']);
+    _putText(values, 'description', product['description']);
+    _putText(values, 'origin', origin['name']);
+
+    final sizeValue = selection.sizeMode == ProductPrintSizeMode.code
+        ? size['code']
+        : size['name'];
+    _putText(values, 'size', sizeValue);
+
+    _putText(values, 'color', color['name']);
+    final parts = _colorParts(color, selection.colorMode);
+    if (parts.isNotEmpty) values['colorParts'] = PrintListValue(parts);
+
+    final materials = _components(
+      item.materials,
+      selection.materialMode,
+      'percentage',
+    );
+    if (materials.isNotEmpty) {
+      values['materials'] = PrintListValue(materials);
+    }
+    final fabrics = _components(
+      item.fabrics,
+      ProductPrintComponentMode.names,
+      'percentage',
+    );
+    if (fabrics.isNotEmpty) values['fabrics'] = PrintListValue(fabrics);
+
+    final care = [
+      for (final row in item.care)
+        _firstText(row, const ['name', 'notes', 'code']),
+    ].where((value) => value.isNotEmpty).toList(growable: false);
+    if (care.isNotEmpty) values['care'] = PrintListValue(care);
+
+    final barcode = _firstValidBarcode(item.barcodes);
+    if (barcode != null) values['barcode'] = PrintBarcodeValue(barcode);
+
+    final priceResult = _prices(item, data, selection);
+    if (priceResult.price != null) values['price'] = priceResult.price!;
+    if (priceResult.all.isNotEmpty) {
+      values['priceAll'] = PrintListValue(priceResult.all);
+    }
+
+    return ProductPrintBuildResult(
+      record: PrintRecord(values),
+      priceStatus: priceResult.status,
+    );
+  }
+
+  static ({PrintMoneyValue? price, List<String> all, String status}) _prices(
+    ProductPrintItem item,
+    ProductPrintData data,
+    ProductPrintSelection selection,
+  ) {
+    if (selection.priceListIds.isEmpty || selection.currencyIds.isEmpty) {
+      return (price: null, all: const [], status: 'unavailable');
+    }
+    final selectedListId = selection.priceListIds.first;
+    Map<String, Object?>? priceRow;
+    for (final row in item.prices) {
+      if (_asInt(row['price_list_id']) == selectedListId) {
+        priceRow = row;
+        break;
+      }
+    }
+    if (priceRow == null) {
+      return (price: null, all: const [], status: 'missing');
+    }
+    final status = priceRow['status']?.toString() ?? 'unavailable';
+    if (status != 'ok') {
+      return (price: null, all: const [], status: status);
+    }
+    final rawValues = priceRow['values'];
+    if (rawValues is! List) {
+      return (price: null, all: const [], status: 'unavailable');
+    }
+
+    final byCurrency = <int, Map<String, Object?>>{};
+    for (final raw in rawValues) {
+      if (raw is! Map) continue;
+      final row = Map<String, Object?>.from(raw);
+      final currencyId = _asInt(row['currency_id']);
+      if (currencyId != null) byCurrency[currencyId] = row;
+    }
+    final formatted = <String>[];
+    PrintMoneyValue? firstPrice;
+    var hasRateMissing = false;
+    for (final currencyId in selection.currencyIds) {
+      final row = byCurrency[currencyId];
+      if (row == null) continue;
+      final valueStatus = row['status']?.toString();
+      if (valueStatus == 'rate_missing') {
+        hasRateMissing = true;
+        continue;
+      }
+      if (valueStatus == 'unavailable') continue;
+      final amount = row['amount'];
+      final currency = _currency(data.currencies, currencyId);
+      if (amount == null || currency == null) continue;
+      final money = Money.fromRaw(amount, currencyId);
+      final display = CurrencyDisplay(
+        currencyId: currencyId,
+        decimalPlaces: currency.decimalPlaces,
+        label: currency.symbol?.isNotEmpty == true
+            ? currency.symbol
+            : currency.code,
+      );
+      final value = PrintMoneyValue(
+        money,
+        display,
+        approximate: row['approximate'] == true,
+      );
+      firstPrice ??= value;
+      formatted.add(value.format());
+    }
+    return (
+      price: firstPrice,
+      all: List.unmodifiable(formatted),
+      status: firstPrice != null
+          ? 'ok'
+          : hasRateMissing
+              ? 'rate_missing'
+              : 'unavailable',
+    );
+  }
+
+  static ProductPrintCurrency? _currency(
+    List<ProductPrintCurrency> currencies,
+    int id,
+  ) {
+    for (final currency in currencies) {
+      if (currency.id == id) return currency;
+    }
+    return null;
+  }
+
+  static List<String> _colorParts(
+    Map<String, Object?> color,
+    ProductPrintColorMode mode,
+  ) {
+    final raw = color['components'];
+    if (raw is! List) return const [];
+    final result = <String>[];
+    for (final value in raw) {
+      if (value is! Map) continue;
+      final row = Map<String, Object?>.from(value);
+      final name = row['name']?.toString() ?? '';
+      if (name.isEmpty) continue;
+      final percentage = row['percentage']?.toString();
+      final showPercent = mode == ProductPrintColorMode.partsWithPercentages;
+      result.add(showPercent && percentage != null
+          ? '$name ($percentage%)'
+          : name);
+    }
+    return List.unmodifiable(result);
+  }
+
+  static List<String> _components(
+    List<Map<String, Object?>> rows,
+    ProductPrintComponentMode mode,
+    String percentageKey,
+  ) {
+    final result = <String>[];
+    for (final row in rows) {
+      final name = _firstText(row, const ['name', 'code']);
+      if (name.isEmpty) continue;
+      final percentage = row[percentageKey]?.toString();
+      result.add(
+        mode == ProductPrintComponentMode.namesWithPercentages &&
+                percentage != null
+            ? '$name ($percentage%)'
+            : name,
+      );
+    }
+    return List.unmodifiable(result);
+  }
+
+  static String? _firstValidBarcode(List<Map<String, Object?>> rows) {
+    final sorted = [...rows]
+      ..sort((a, b) {
+        final primary = (b['is_primary'] == true ? 1 : 0) -
+            (a['is_primary'] == true ? 1 : 0);
+        return primary;
+      });
+    for (final row in sorted) {
+      if (row['is_active'] != true) continue;
+      final value = row['barcode']?.toString().trim() ?? '';
+      final type = row['barcode_type']?.toString().toUpperCase();
+      BarcodeSymbology? symbology;
+      for (final candidate in BarcodeSymbology.values) {
+        if (candidate.name.toUpperCase() == type) {
+          symbology = candidate;
+          break;
+        }
+      }
+      if (symbology != null && symbology.isValid(value)) return value;
+    }
+    return null;
+  }
+
+  static Map<String, Object?> _map(Object? value) =>
+      value is Map ? Map<String, Object?>.from(value) : const {};
+
+  static void _putText(
+    Map<String, PrintValue> values,
+    String key,
+    Object? raw,
+  ) {
+    final value = raw?.toString().trim() ?? '';
+    if (value.isNotEmpty) values[key] = PrintTextValue(value);
+  }
+
+  static String _firstText(
+    Map<String, Object?> row,
+    List<String> keys,
+  ) {
+    for (final key in keys) {
+      final value = row[key]?.toString().trim() ?? '';
+      if (value.isNotEmpty) return value;
+    }
+    return '';
+  }
+
+  static int? _asInt(Object? value) =>
+      value is int ? value : int.tryParse(value?.toString() ?? '');
+}
