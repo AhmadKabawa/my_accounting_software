@@ -240,7 +240,11 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    // EasyLocalization loads its asset asynchronously; pump bounded frames so
+    // the child is mounted without waiting on unrelated perpetual animations.
+    for (var frame = 0; frame < 10 && find.byType(ImagesBlock).evaluate().isEmpty; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.byType(ImagesBlock), findsOneWidget);
     expect(repository.productLoads, 1);
 
