@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -10,6 +12,7 @@ import 'package:accounting_software/app/features/catalog/products/details/images
 import 'package:accounting_software/app/features/catalog/products/details/images/domain/repositories/product_images_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/cubit/product_images_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_images_preloader.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 
@@ -175,6 +178,47 @@ void main() {
     scope.dispose();
     await snapshots.close();
     await hub.close();
+  });
+
+  testWidgets('opening ImagesBlock reuses the preloaded section instances', (
+    tester,
+  ) async {
+    final hub = ProductPreviewHub();
+    final snapshots = ProductPreviewSnapshotStore(hub);
+    final scope = ProductDetailsScope(
+      productId: 7,
+      readOnly: true,
+      canManage: false,
+      registry: ProductDraftRegistry(),
+      previewHub: hub,
+    );
+    preloadProductImages(scope, snapshots);
+    await _flush();
+    expect(repository.productLoads, 1);
+
+    await tester.pumpWidget(
+      RepositoryProvider<ProductPreviewSnapshotStore>.value(
+        value: snapshots,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ImagesBlock(
+              scope: scope,
+              repository: repository,
+              cleanup: _Cleanup(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(ImagesBlock), findsOneWidget);
+    expect(repository.productLoads, 1);
+
+    scope.dispose();
+    await tester.runAsync(() async {
+      await snapshots.close();
+      await hub.close();
+    });
   });
 
   test('closing the scope during an active load detaches preview listeners', () async {
