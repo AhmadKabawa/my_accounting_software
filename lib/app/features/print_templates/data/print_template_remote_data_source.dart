@@ -147,9 +147,9 @@ final class PrintTemplateRemoteDataSource
       root['kind'] = kind.name;
       root['printerRole'] = role;
       root['widthMm'] = width;
-      // The foundation model currently requires a numeric height. Keep the
-      // definition's value for sheet templates whose DB height is nullable.
-      if (height != null) root['heightMm'] = height;
+      // Keep the nullable DB column authoritative. Sheet decoding relies on
+      // the template codec's nullable-height support from the parallel P2A work.
+      root['heightMm'] = height;
       root['schemaVersion'] = schemaVersion;
       final decoded = PrintTemplateCodec.decode(jsonEncode(root));
       if (decoded is! PrintTemplateDecoded) return null;
