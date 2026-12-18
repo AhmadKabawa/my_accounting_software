@@ -73,7 +73,7 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
     _loadFuture = completer.future;
     notifyListeners();
     _performLoad(request, colorIds: colorIds).then(
-      completer.complete,
+      (_) => completer.complete(),
       onError: (Object error, StackTrace stackTrace) {
         completer.completeError(error, stackTrace);
       },
