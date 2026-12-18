@@ -13,20 +13,21 @@ final class LocalPrintTemplateCache {
   final StorageService _storage;
 
   Future<List<StoredPrintTemplate>> readStoredAll() async {
+    final raw = await _storage.read<String>(StorageKeys.printTemplateCache);
+    if (raw == null) return const [];
+    final Object? decoded;
     try {
-      final raw = await _storage.read<String>(StorageKeys.printTemplateCache);
-      if (raw == null) return const [];
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return const [];
-      final templates = <StoredPrintTemplate>[];
-      for (final item in decoded) {
-        final stored = _decodeItem(item);
-        if (stored != null) templates.add(stored);
-      }
-      return List.unmodifiable(templates);
-    } on Object {
+      decoded = jsonDecode(raw);
+    } on FormatException {
       return const [];
     }
+    if (decoded is! List) return const [];
+    final templates = <StoredPrintTemplate>[];
+    for (final item in decoded) {
+      final stored = _decodeItem(item);
+      if (stored != null) templates.add(stored);
+    }
+    return List.unmodifiable(templates);
   }
 
   Future<void> writeStoredAll(Iterable<StoredPrintTemplate> templates) async {
