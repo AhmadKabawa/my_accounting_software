@@ -18,6 +18,7 @@ abstract interface class CostsRemoteDataSource {
     DateTime? from,
     DateTime? to,
   });
+  Future<ApiResult<List<int>>> getProductVariantIds(int productId);
   Future<ApiResult<List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
@@ -83,6 +84,21 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
       if (to != null)
         'and': '(created_at.lte.${to.toUtc().toIso8601String()})',
     },
+  );
+
+  @override
+  Future<ApiResult<List<int>>> getProductVariantIds(int productId) => _api.get(
+    CostsEndpoints.variantCosts,
+    queryParameters: {
+      'select': 'variant_id,product_variants!inner(products!inner(id))',
+      'product_variants.products.id': 'eq.$productId',
+      'order': 'variant_id.asc',
+      'limit': '1000',
+    },
+    fromJsonList: (rows) => rows
+        .map((row) => int.tryParse((row['variant_id'] ?? '').toString()) ?? 0)
+        .where((id) => id > 0)
+        .toList(),
   );
 
   @override
