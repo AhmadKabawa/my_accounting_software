@@ -20,6 +20,14 @@ void main() {
     item = data.items.single;
   });
 
+  test('parser tolerates missing optional response keys', () {
+    final parsed = ProductPrintData.fromJson(const <String, Object?>{});
+    expect(parsed.items, isEmpty);
+    expect(parsed.currencies, isEmpty);
+    expect(parsed.priceLists, isEmpty);
+    expect(parsed.missingVariantIds, isEmpty);
+  });
+
   test('built-in field identifiers are registered with correct requirements', () {
     final ids = ProductPrintFields.registry.definitions
         .map((definition) => definition.id)
