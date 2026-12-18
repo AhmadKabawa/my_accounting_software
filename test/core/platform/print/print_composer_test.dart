@@ -77,7 +77,7 @@ void main() {
       registry: registry,
       options: const PrintCompositionOptions(copies: 3),
     );
-    expect(document.records, isEmpty);
+    expect(document.records, hasLength(12));
     expect(document.issues, hasLength(1));
     expect(document.issues.single.recordIndex, 0);
     expect(
