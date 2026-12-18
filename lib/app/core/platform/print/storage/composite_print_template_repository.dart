@@ -151,7 +151,7 @@ final class CompositePrintTemplateRepository
       );
     }
     final source = remote;
-    if (source is! ManagedPrintTemplateRemoteSource) {
+    if (source == null) {
       return const PrintTemplateSaveFailed(
         UnexpectedFailure(messageKey: ErrorKeys.unexpected),
       );
