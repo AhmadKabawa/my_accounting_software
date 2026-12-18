@@ -7,9 +7,11 @@ import 'package:accounting_software/app/features/costs/data/costs_endpoints.dart
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 
 abstract interface class CostsRemoteDataSource {
+  Future<ApiResult<List<CostCurrency>>> getActiveCurrencies();
   Future<ApiResult<PaginatedResult<CostEntry>>> getCosts(CostsQuery query);
   Future<ApiResult<PaginatedResult<CostAdjustment>>> getHistory({
     required int page,
@@ -40,6 +42,18 @@ abstract interface class CostsRemoteDataSource {
 class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
   const CostsRemoteDataSourceImpl(this._api);
   final IApiClient _api;
+
+  @override
+  Future<ApiResult<List<CostCurrency>>> getActiveCurrencies() => _api.get(
+    CostsEndpoints.currencies,
+    queryParameters: {
+      'select': 'id,code,name,decimal_places,is_base',
+      'is_active': 'eq.true',
+      'order': 'is_base.desc,code.asc',
+      'limit': '100',
+    },
+    fromJsonList: (rows) => rows.map(CostCurrency.fromJson).toList(),
+  );
 
   @override
   Future<ApiResult<PaginatedResult<CostEntry>>> getCosts(
