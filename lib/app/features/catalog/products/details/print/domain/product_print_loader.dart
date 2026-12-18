@@ -4,7 +4,6 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
-import 'product_print_data.dart';
 import 'product_print_record_builder.dart';
 import 'product_print_repository.dart';
 import 'product_print_selection.dart';
