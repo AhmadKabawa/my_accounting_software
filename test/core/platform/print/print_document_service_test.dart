@@ -28,31 +28,6 @@ final class _MemoryStorage implements StorageService {
   @override
   Future<bool> containsKey(StorageKey key) async =>
       values.containsKey(key.toStringKey());
-  testWidgets('direct printing requires the explicit platform capability', (
-    tester,
-  ) async {
-    final store = PrinterSettingsStore(_MemoryStorage());
-    await store.write(
-      PrinterRole.label,
-      const PrinterRoleSettings(
-        method: PrinterSendMethod.systemPrinter,
-        systemPrinterName: 'Office',
-      ),
-    );
-    final system = _FakeSystemPrintTransport()..directAvailable = true;
-    final service = _service(
-      settingsStore: store,
-      system: system,
-      serial: _FakeSerialGateway(),
-    );
-
-    final result = await tester.runAsync(
-      () => service.print(_document()),
-    );
-    expect(result, isA<Sent>());
-    expect(system.directCalls, 1);
-    expect(system.dialogCalls, 0);
-  });
 
 }
 
@@ -251,4 +226,30 @@ void main() {
     expect((result as Failed).failedPageIndex, 1);
     expect(serial.calls, 2);
   });
+  testWidgets('direct printing requires the explicit platform capability', (
+    tester,
+  ) async {
+    final store = PrinterSettingsStore(_MemoryStorage());
+    await store.write(
+      PrinterRole.label,
+      const PrinterRoleSettings(
+        method: PrinterSendMethod.systemPrinter,
+        systemPrinterName: 'Office',
+      ),
+    );
+    final system = _FakeSystemPrintTransport()..directAvailable = true;
+    final service = _service(
+      settingsStore: store,
+      system: system,
+      serial: _FakeSerialGateway(),
+    );
+
+    final result = await tester.runAsync(
+      () => service.print(_document()),
+    );
+    expect(result, isA<Sent>());
+    expect(system.directCalls, 1);
+    expect(system.dialogCalls, 0);
+  });
+
 }
