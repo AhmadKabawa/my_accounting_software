@@ -1,0 +1,21 @@
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/costs/data/costs_remote_data_source.dart';
+import 'package:accounting_software/app/features/costs/data/costs_repository_impl.dart';
+import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
+import 'package:accounting_software/app/features/costs/presentation/cubit/costs_list_cubit.dart';
+
+void initCostsDI() {
+  sl.registerLazySingleton<CostsRemoteDataSource>(
+    () => CostsRemoteDataSourceImpl(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<CostsRepository>(
+    () => CostsRepositoryImpl(sl<CostsRemoteDataSource>()),
+  );
+  sl.registerFactory(
+    () => CostsListCubit(
+      repository: sl<CostsRepository>(),
+      flashMessages: sl(),
+    ),
+  );
+}
