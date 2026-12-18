@@ -151,7 +151,7 @@ void main() {
       media: MediaPresets.label50x30,
     );
 
-    if (const SerialPrintTransport().isAvailable) {
+    if (const SerialPrintTransport().isPlatformSupported) {
       expect(profile.transport, PrinterTransportKind.serial);
       expect(profile.serialPortName, 'COM9');
       expect(profile.serialBaudRate, 19200);
