@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
+import 'package:accounting_software/app/features/costs/domain/costs_history_query.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
@@ -24,7 +27,7 @@ class _CostsHistoryContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<CostsHistoryCubit, dynamic>(
+      BlocBuilder<CostsHistoryCubit, PagedListState<CostAdjustment, CostsHistoryQuery>>(
         builder: (context, state) {
           final cubit = context.read<CostsHistoryCubit>();
           final result = state.result;
@@ -43,7 +46,7 @@ class _CostsHistoryContent extends StatelessWidget {
                       labelKey: CostsKeys.date,
                       priority: DataTableColumnPriority.primary,
                       cellBuilder: (_, row) => AppText.raw(
-                        row.createdAt?.toLocal().toString() ?? '—',
+                        row.createdAt?.toLocal().toString() ?? CommonKeys.noValue.tran,
                       ),
                     ),
                     DataTableColumn<CostAdjustment>(
@@ -58,7 +61,9 @@ class _CostsHistoryContent extends StatelessWidget {
                       labelKey: CostsKeys.oldCost,
                       numeric: true,
                       cellBuilder: (_, row) =>
-                          AppText.raw(row.oldCostBase ?? '—'),
+                          row.oldCostBase == null
+                              ? const AppText(CommonKeys.noValue)
+                              : AppText.raw(row.oldCostBase!),
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.newCost,
