@@ -75,6 +75,8 @@ final class PrintTemplateRemoteDataSource
     required PrintTemplate template,
     required int? dbId,
     required DateTime? expectedUpdatedAt,
+    required bool isDefault,
+    required bool isActive,
   }) async {
     final result = await _api.post<Map<String, dynamic>>(
       PrintTemplatesEndpoints.saveTemplate,
@@ -89,8 +91,8 @@ final class PrintTemplateRemoteDataSource
           'height_mm': template.heightMm,
           'schema_version': template.schemaVersion,
           'definition': jsonDecode(PrintTemplateCodec.encode(template)),
-          'is_default': false,
-          'is_active': true,
+          'is_default': isDefault,
+          'is_active': isActive,
         },
       },
       fromJson: (json) => json,
