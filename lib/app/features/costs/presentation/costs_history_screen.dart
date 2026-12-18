@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
@@ -32,6 +34,11 @@ class _CostsHistoryContent extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<CostsHistoryCubit, PagedListState<CostAdjustment, CostsHistoryQuery>>(
         builder: (context, state) {
+          if (!sl<AccessCubit>().can(Permissions.costs.view)) {
+            return const AppPageBody(
+              child: AppText(CostsKeys.viewDenied),
+            );
+          }
           final cubit = context.read<CostsHistoryCubit>();
           final result = state.result;
           return AppPageBody(
