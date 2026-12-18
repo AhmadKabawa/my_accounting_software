@@ -73,7 +73,7 @@ void main() {
         multiLine: true,
       ).allMatches(doc).map((m) => m.group(1)!).toSet();
 
-      expect(codes.length, 30);
+      expect(codes.length, 32);
       final known = ErpErrorKeys.values.map((k) => k.code).whereType<String>();
       expect(known.toSet(), codes);
       for (final k in ErpErrorKeys.values) {
@@ -91,6 +91,25 @@ void main() {
       expect(
         ErpErrorKeys.productVersionConflict.key,
         'erp.productVersionConflict',
+      );
+    });
+
+    test('ERP31 and ERP32 map to print template errors', () {
+      expect(
+        ErpErrorKeys.fromCode('ERP31'),
+        ErpErrorKeys.printTemplateConflict,
+      );
+      expect(
+        ErpErrorKeys.fromCode('ERP32'),
+        ErpErrorKeys.printTemplateInvalid,
+      );
+      expect(
+        ErpErrorKeys.printTemplateConflict.key,
+        'erp.print_template_conflict',
+      );
+      expect(
+        ErpErrorKeys.printTemplateInvalid.key,
+        'erp.print_template_invalid',
       );
     });
 
@@ -165,6 +184,34 @@ void main() {
     });
 
     for (final locale in const [Locale('ar'), Locale('en')]) {
+      test('shows ERP31 in ${locale.languageCode}', () async {
+        await _useLocale(locale);
+        final failure = await _failureOf(
+          400,
+          '{"code":"ERP31","message":"raw server text"}',
+        );
+        expect(
+          FailureTranslator.translate(failure),
+          locale.languageCode == 'ar'
+              ? ErpErrorKeys.printTemplateConflict.ar
+              : ErpErrorKeys.printTemplateConflict.en,
+        );
+      });
+
+      test('shows ERP32 in ${locale.languageCode}', () async {
+        await _useLocale(locale);
+        final failure = await _failureOf(
+          400,
+          '{"code":"ERP32","message":"raw server text"}',
+        );
+        expect(
+          FailureTranslator.translate(failure),
+          locale.languageCode == 'ar'
+              ? ErpErrorKeys.printTemplateInvalid.ar
+              : ErpErrorKeys.printTemplateInvalid.en,
+        );
+      });
+
       test('shows ERP30 in ${locale.languageCode}', () async {
         await _useLocale(locale);
         final failure = await _failureOf(

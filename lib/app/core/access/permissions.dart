@@ -26,6 +26,7 @@ abstract final class Permissions {
   static const hr = HrPermissions();
   static const pos = PosPermissions();
   static const pricing = PricingPermissions();
+  static const printTemplates = PrintTemplatePermissions();
   static const payment = PaymentPermissions();
   static const reconcile = ReconcilePermissions();
   static const audit = AuditPermissions();
@@ -154,6 +155,11 @@ final class PosPermissions {
 final class PricingPermissions {
   const PricingPermissions();
   Permission get manage => const Permission('pricing.manage');
+}
+
+final class PrintTemplatePermissions {
+  const PrintTemplatePermissions();
+  Permission get manage => const Permission('print.templates.manage');
 }
 
 final class PaymentPermissions {

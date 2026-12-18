@@ -98,6 +98,7 @@ void main() {
       Permissions.balance.adjust,
       Permissions.owner.transactions,
       Permissions.masterData.manage,
+      Permissions.printTemplates.manage,
       Permissions.warehouse.centralAccess,
     };
 
