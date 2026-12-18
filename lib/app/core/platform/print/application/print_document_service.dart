@@ -174,15 +174,8 @@ final class PrintDocumentService {
     required PrinterRole role,
     required int originalStartPage,
   }) async {
-    final configuredPort = settings.portName ??
-        (role == PrinterRole.receipt
-            ? serialTransport.configuredPortName
-            : null);
-    final configuredBaud = settings.portName == null &&
-            role == PrinterRole.receipt
-        ? serialTransport.configuredBaudRate ??
-            PrinterRoleSettings.defaultBaudRate
-        : settings.baudRate;
+    final configuredPort = settings.portName;
+    final configuredBaud = settings.baudRate;
 
     final webSerial = webSerialTransport;
     if (!serialTransport.isPlatformSupported &&
