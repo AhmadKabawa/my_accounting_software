@@ -214,6 +214,7 @@ void main() {
       dbId: 9,
       expectedUpdatedAt: DateTime.utc(2026, 12, 17, 12, 0, 0, 123, 456),
       isDefault: true,
+      isActive: true,
     );
     expect(result, isA<PrintTemplateSaved>());
     final cached = (await cache.readStoredAll()).single;
@@ -230,7 +231,11 @@ void main() {
       cache: LocalPrintTemplateCache(_Storage()),
       remote: remote,
     );
-    final blocked = await repository.save(template: builtIn);
+    final blocked = await repository.save(
+      template: builtIn,
+      isDefault: false,
+      isActive: true,
+    );
     expect(blocked, isA<PrintTemplateInvalid>());
     final copied = await repository.saveBuiltInCopy(
       builtInId: builtIn.id,
@@ -248,6 +253,8 @@ void main() {
     final result = await repository.save(
       template: _template('missing-version', 'Missing version'),
       dbId: 7,
+      isDefault: false,
+      isActive: true,
     );
     expect(result, isA<PrintTemplateInvalid>());
   });
@@ -259,6 +266,8 @@ void main() {
     );
     final conflict = await conflictRepository.save(
       template: _template('conflict', 'Conflict'),
+      isDefault: false,
+      isActive: true,
     );
     expect(conflict, isA<PrintTemplateConflict>());
     final invalidRepository = CompositePrintTemplateRepository(
@@ -269,6 +278,8 @@ void main() {
     );
     final invalid = await invalidRepository.save(
       template: _template('invalid', 'Invalid'),
+      isDefault: false,
+      isActive: true,
     );
     expect(invalid, isA<PrintTemplateInvalid>());
   });
