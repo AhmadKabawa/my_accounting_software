@@ -54,13 +54,21 @@ final class PrinterRoleSettings {
       final port = map['portName'];
       final printer = map['systemPrinterName'];
       final width = map['printableWidthDots'];
-      final baud = map['baudRate'] ?? defaultBaudRate;
-      final dpi = map['dpi'] ?? defaultDpi;
-      final cut = map['cutAfterPrint'] ?? false;
-      final x = map['calibrationOffsetXMm'] ?? 0;
-      final y = map['calibrationOffsetYMm'] ?? 0;
+      final baud = map.containsKey('baudRate')
+          ? map['baudRate']
+          : defaultBaudRate;
+      final dpi = map.containsKey('dpi') ? map['dpi'] : defaultDpi;
+      final cut = map.containsKey('cutAfterPrint')
+          ? map['cutAfterPrint']
+          : false;
+      final x = map.containsKey('calibrationOffsetXMm')
+          ? map['calibrationOffsetXMm']
+          : 0;
+      final y = map.containsKey('calibrationOffsetYMm')
+          ? map['calibrationOffsetYMm']
+          : 0;
 
-      if ((methodValue != null && methodValue is! String) ||
+      if ((map.containsKey('method') && methodValue is! String) ||
           (port != null && port is! String) ||
           (printer != null && printer is! String) ||
           (width != null && width is! int) ||
@@ -74,7 +82,7 @@ final class PrinterRoleSettings {
         return null;
       }
 
-      final method = methodValue == null
+      final method = !map.containsKey('method')
           ? PrinterSendMethod.systemDialog
           : PrinterSendMethod.values.byName(methodValue as String);
       final settings = PrinterRoleSettings(
