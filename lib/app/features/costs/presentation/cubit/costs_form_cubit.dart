@@ -50,6 +50,11 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
   Future<void> previewModel(String cost) =>
       previewChange(modelVariantIds, cost);
 
+  void clearPreview() {
+    preview = const [];
+    previewFailure = null;
+  }
+
   Future<void> previewChange(List<int> ids, String cost) async {
     if (state != CostsFormStatus.idle || ids.isEmpty) return;
     emit(CostsFormStatus.previewing);
