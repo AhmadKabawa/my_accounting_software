@@ -8,7 +8,11 @@
 - Added costs REST/RPC endpoint declarations and a remote data source.
 - Implemented read access through `variant_costs` and `cost_adjustments`; all cost changes are routed through `set_variant_cost` and `set_model_cost` RPCs. The client does not write either table directly.
 - Added a repository contract/implementation and decimal/reason input validation.
-- Added focused validator tests.
+- Added focused validator tests, numeric parsing tests, and costs query constraint tests.
+- Added a paged costs list cubit and read-only history cubit.
+- Added Arabic/English costs keys and registered them in the localization key registry.
+- Registered costs dependencies in the application composition root.
+- Added costs and history screens and mounted both destinations in the pricing shell.
 
 ## Files added
 
@@ -22,20 +26,40 @@
 - `lib/app/features/costs/domain/cost_input_validator.dart`
 - `lib/app/features/costs/domain/costs_query.dart`
 - `lib/app/features/costs/domain/costs_repository.dart`
+- `lib/app/features/costs/di/costs_di.dart`
+- `lib/app/features/costs/presentation/cubit/costs_list_cubit.dart`
+- `lib/app/features/costs/presentation/cubit/costs_list_effect.dart`
+- `lib/app/features/costs/presentation/cubit/costs_history_cubit.dart`
+- `lib/app/features/costs/presentation/localization/costs_keys.dart`
+- `lib/app/features/costs/presentation/routing/costs_routes.dart`
+- `lib/app/features/costs/presentation/costs_screen.dart`
+- `lib/app/features/costs/presentation/costs_history_screen.dart`
 - `test/features/costs/domain/cost_input_validator_test.dart`
+- `test/features/costs/domain/cost_entry_test.dart`
+- `test/features/costs/domain/costs_query_test.dart`
+- Updated `lib/app/app_di.dart`, `lib/app/localization/key_registry.dart`, and pricing route declarations.
 
 ## Remaining work / gaps
 
-The feature is not complete. Presentation screens and cubits, DI registration, pricing routes and route registry integration, shell navigation, localization registration, permissions-based UI gating, data-source/repository/cubit/widget tests, responsive/RTL verification, and the final implementation checklist remain to be done.
+The feature is not complete. The current screens are read-only; the cost editor, preview interaction, model-level cost action, currency picker/active-currency validation, manage-permission gating, history filters, and complete dirty-form/save lifecycle remain to be implemented. Data-source/repository fake-client tests, comprehensive cubit/widget tests, responsive/RTL verification, and the final implementation checklist also remain.
 
 The list/history PostgREST relationship projections and filters have not been verified against a live backend. The preview RPC response shape also needs confirmation with backend fixtures. No migrations or database permissions were changed.
 
 ## Validation
 
 - No local Flutter/Dart toolchain or checkout is available in this execution environment.
-- Flutter tests, analyzer, formatter, Chrome/runtime checks, and live backend verification have not been run.
-- GitHub Actions has not yet been used to validate this implementation.
+- GitHub Actions did run against earlier intermediate commits. The initial Analyze job identified an unused Dio import, which was removed in commit `3f46809e4a0b4b79a5454842c1592ce3f9929420`.
+- Subsequent workflow runs were cancelled as newer commits superseded the previous branch head; no final green Analyze/test run is recorded for the current branch head.
+- No local formatter, Chrome/runtime, or live backend verification was performed.
 
 ## Security note
 
 The authenticated-role TRUNCATE grants on cost-related tables documented in the task remain unchanged. They require owner-side remediation because TRUNCATE bypasses row-level security; this branch intentionally does not alter database grants.
+
+
+## Current branch checkpoint
+
+- Branch: `feat/cat05-costs`
+- Latest recorded implementation commit at report update: `2fdff62f14f10b7c30802b6b3359d0bcee0d24c6`
+- Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/247
+- CI run history: https://github.com/AhmadKabawa/my_accounting_software/actions?query=branch%3Afeat%2Fcat05-costs
