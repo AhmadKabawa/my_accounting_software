@@ -8,6 +8,7 @@ import 'serial_print_transport_stub.dart'
 /// Configured serial endpoint operations consumed by the application service.
 abstract interface class SerialPrintGateway {
   bool get isAvailable;
+  bool get isPlatformSupported;
   String? get configuredPortName;
   int? get configuredBaudRate;
 
@@ -27,7 +28,11 @@ final class SerialPrintTransport
   PrinterTransportKind get kind => PrinterTransportKind.serial;
 
   @override
-  bool get isAvailable => platform.isAvailable;
+  bool get isAvailable =>
+      platform.isAvailable && configuredPortName != null;
+
+  @override
+  bool get isPlatformSupported => platform.isAvailable;
 
   @override
   String? get configuredPortName => platform.configuredPortName;
