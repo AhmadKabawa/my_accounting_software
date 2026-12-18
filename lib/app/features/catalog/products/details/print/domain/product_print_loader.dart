@@ -1,4 +1,6 @@
+import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
@@ -41,7 +43,7 @@ final class ProductPrintLoader {
   final ProductPrintRepository _repository;
   final AccessCubit _access;
 
-  Future<ProductPrintLoadResult> load(
+  Future<Either<Failure, ProductPrintLoadResult>> load(
     List<int> variantIds,
     ProductPrintSelection selection,
   ) async {
@@ -51,10 +53,13 @@ final class ProductPrintLoader {
     ]);
     final effectiveSelection =
         canReadPrices ? selection : selection.withoutPrices();
-    final data = await _repository.load(
+    final loaded = await _repository.load(
       variantIds: variantIds,
       selection: effectiveSelection,
     );
+    return loaded.fold(
+      Left.new,
+      (data) {
     final records = <ProductPrintLoadedRecord>[];
     final inactive = <int>[];
     final priceStatuses = <int, String>{};
@@ -71,11 +76,13 @@ final class ProductPrintLoader {
       records.add(ProductPrintLoadedRecord(\n        variantId: item.variantId,\n        record: built.record,\n      ));
       priceStatuses[item.variantId] = built.priceStatus;
     }
-    return ProductPrintLoadResult(
+    return Right(ProductPrintLoadResult(
       records: List.unmodifiable(records),
       missingVariantIds: data.missingVariantIds,
       inactiveVariantIds: List.unmodifiable(inactive),
       priceStatusByVariant: Map.unmodifiable(priceStatuses),
+    ));
+      },
     );
   }
 }
