@@ -140,8 +140,8 @@ final class CompositePrintTemplateRepository
     required PrintTemplate template,
     int? dbId,
     DateTime? expectedUpdatedAt,
-    bool isDefault = false,
-    bool isActive = true,
+    required bool isDefault,
+    required bool isActive,
   }) async {
     if (_builtIn(template.id) != null ||
         (dbId == null && expectedUpdatedAt != null) ||
@@ -189,7 +189,12 @@ final class CompositePrintTemplateRepository
         ValidationFailure(messageKey: ErrorKeys.validation),
       );
     }
-    return save(template: decoded.template, dbId: null);
+    return save(
+      template: decoded.template,
+      dbId: null,
+      isDefault: false,
+      isActive: true,
+    );
   }
 
   PrintTemplate? _builtIn(String id) {
