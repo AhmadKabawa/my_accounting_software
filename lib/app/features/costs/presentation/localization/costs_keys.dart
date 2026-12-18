@@ -1,0 +1,42 @@
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+
+enum CostsKeys implements AppKey {
+  title(ar: 'التكاليف', en: 'Costs'),
+  historyTitle(ar: 'سجل تعديلات التكلفة', en: 'Cost change history'),
+  searchHint(ar: 'ابحث بالمنتج أو SKU', en: 'Search product or SKU'),
+  product(ar: 'المنتج', en: 'Product'),
+  variant(ar: 'المتغير', en: 'Variant'),
+  sku(ar: 'رمز SKU', en: 'SKU'),
+  averageCost(ar: 'متوسط التكلفة', en: 'Average cost'),
+  lastPurchaseCost(ar: 'آخر تكلفة شراء', en: 'Last purchase cost'),
+  currency(ar: 'العملة', en: 'Currency'),
+  updatedAt(ar: 'آخر تحديث', en: 'Updated at'),
+  editCost(ar: 'تعديل التكلفة', en: 'Edit cost'),
+  editModelCost(ar: 'تعديل تكلفة الموديل', en: 'Edit model cost'),
+  reason(ar: 'السبب', en: 'Reason'),
+  oldCost(ar: 'التكلفة السابقة', en: 'Previous cost'),
+  newCost(ar: 'التكلفة الجديدة', en: 'New cost'),
+  inputCost(ar: 'التكلفة المدخلة', en: 'Entered cost'),
+  targetType(ar: 'نوع الهدف', en: 'Target type'),
+  targetId(ar: 'معرّف الهدف', en: 'Target ID'),
+  date(ar: 'التاريخ', en: 'Date'),
+  preview(ar: 'معاينة الأثر', en: 'Preview impact'),
+  quantityOnHand(ar: 'الكمية المتاحة', en: 'Quantity on hand'),
+  valuationDelta(ar: 'فرق قيمة المخزون', en: 'Inventory valuation delta'),
+  save(ar: 'حفظ التكلفة', en: 'Save cost'),
+  invalidCost(ar: 'أدخل تكلفة صحيحة لا تقل عن صفر وبحد أقصى 4 منازل عشرية', en: 'Enter a non-negative cost with up to 4 decimal places'),
+  reasonRequired(ar: 'سبب التعديل مطلوب', en: 'A reason is required'),
+  reasonTooLong(ar: 'يجب ألا يتجاوز السبب 500 حرف', en: 'Reason must be 500 characters or fewer'),
+  noResults(ar: 'لا توجد تكاليف مطابقة', en: 'No matching costs'),
+  readOnly(ar: 'العرض فقط؛ لا تملك صلاحية تعديل التكلفة', en: 'Read only; you do not have permission to change costs'),
+  previewUnavailable(ar: 'تعذرت معاينة الأثر؛ يمكنك إعادة المحاولة قبل الحفظ', en: 'Impact preview is unavailable; retry before saving'),
+  unsavedChanges(ar: 'لديك تغييرات غير محفوظة', en: 'You have unsaved changes');
+
+  const CostsKeys({required this.ar, required this.en});
+  @override
+  final String ar;
+  @override
+  final String en;
+  @override
+  String get key => 'costs.${name}';
+}
