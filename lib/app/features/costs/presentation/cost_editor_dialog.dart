@@ -162,6 +162,8 @@ class _CostEditorState extends State<_CostEditor> {
                 errorText: cubit.currenciesFailure == null ? null : cubit.currenciesFailure!.messageKey.tr(context: context),
                 onChanged: (values) => setState(() {
                   if (values.isNotEmpty) _currencyId = values.first;
+                  context.read<CostsFormCubit>().clearPreview();
+                  _previewRequested = false;
                 }),
               ),
               AppTextField(
@@ -170,7 +172,10 @@ class _CostEditorState extends State<_CostEditor> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 textDirection: TextDirection.ltr,
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                onChanged: (_) => setState(() => _costError = null),
+                onChanged: (_) {
+                  context.read<CostsFormCubit>().clearPreview();
+                  setState(() { _costError = null; _previewRequested = false; });
+                },
               ),
               if (_costError != null) AppText.raw(_costError!),
               AppTextField(
