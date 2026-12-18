@@ -5,6 +5,16 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'product_print_data.dart';
 import 'product_print_selection.dart';
 
+final class ProductPrintBuildOptions {
+  const ProductPrintBuildOptions({
+    required this.selection,
+    required this.currencies,
+  });
+
+  final ProductPrintSelection selection;
+  final List<ProductPrintCurrency> currencies;
+}
+
 final class ProductPrintBuildResult {
   const ProductPrintBuildResult({
     required this.record,
@@ -18,9 +28,9 @@ final class ProductPrintBuildResult {
 abstract final class ProductPrintRecordBuilder {
   static ProductPrintBuildResult build(
     ProductPrintItem item,
-    ProductPrintData data,
-    ProductPrintSelection selection,
+    ProductPrintBuildOptions options,
   ) {
+    final selection = options.selection;
     final values = <String, PrintValue>{};
     final product = item.product;
     final size = item.size;
@@ -79,7 +89,7 @@ abstract final class ProductPrintRecordBuilder {
     final barcode = _firstValidBarcode(item.barcodes);
     if (barcode != null) values['barcode'] = PrintBarcodeValue(barcode);
 
-    final priceResult = _prices(item, data, selection);
+    final priceResult = _prices(item, options.currencies, selection);
     if (priceResult.price != null) values['price'] = priceResult.price!;
     if (priceResult.all.isNotEmpty) {
       values['priceAll'] = PrintListValue(priceResult.all);
@@ -93,7 +103,7 @@ abstract final class ProductPrintRecordBuilder {
 
   static ({PrintMoneyValue? price, List<String> all, String status}) _prices(
     ProductPrintItem item,
-    ProductPrintData data,
+    List<ProductPrintCurrency> currencies,
     ProductPrintSelection selection,
   ) {
     if (selection.priceListIds.isEmpty || selection.currencyIds.isEmpty) {
@@ -137,7 +147,7 @@ abstract final class ProductPrintRecordBuilder {
       }
       if (valueStatus == 'unavailable') continue;
       final amount = row['amount'];
-      final currency = _currency(data.currencies, currencyId);
+      final currency = _currency(currencies, currencyId);
       if (amount == null || currency == null) continue;
       final money = Money.fromRaw(amount, currencyId);
       final display = CurrencyDisplay(
