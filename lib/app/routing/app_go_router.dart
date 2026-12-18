@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/print_settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -81,6 +84,11 @@ class AppRouter {
       ...buildOnBoardingGoRoutes(),
       ...buildAuthGoRoutes(accessCubit: accessCubit),
       ...buildAccessGoRoutes(),
+      GoRoute(
+        path: PrintRoutes.settings.path,
+        name: PrintRoutes.settings.name,
+        builder: (_, _) => const PrintSettingsScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShell(
@@ -94,6 +102,11 @@ class AppRouter {
                 label: ProfileKeys.title,
                 icon: AppIcons.person,
                 onSelected: () => context.go(ProfileRoutes.profile.path),
+              ),
+              AppMenuEntry(
+                label: PrintTemplateKeys.settings,
+                icon: AppIcons.attributes,
+                onSelected: () => context.push(PrintRoutes.settings.path),
               ),
               buildSignOutMenuEntry(
                 signOut: sl<SessionCubit>().signOutWithResult,

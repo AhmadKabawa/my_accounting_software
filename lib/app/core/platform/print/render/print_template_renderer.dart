@@ -74,6 +74,7 @@ final class RenderedPrintDocument {
 final class PrintTemplateRenderer {
   Future<RenderedPrintDocument> render(
     ComposedDocument document, {
+    bool includeRaster = true,
     required int dpi,
   }) async {
     if (dpi <= 0) {
@@ -201,9 +202,9 @@ final class PrintTemplateRenderer {
 
       final picture = recorder.endRecording();
       final image = await picture.toImage(pageWidth, pageHeight);
-      final rgbaData = await image.toByteData(
-        format: ui.ImageByteFormat.rawRgba,
-      );
+      final rgbaData = !includeRaster
+          ? ByteData(0)
+          : await image.toByteData(format: ui.ImageByteFormat.rawRgba);
       final pngData = await image.toByteData(format: ui.ImageByteFormat.png);
       if (rgbaData == null || pngData == null) {
         image.dispose();
@@ -214,8 +215,8 @@ final class PrintTemplateRenderer {
         RenderedPrintPage(
           widthPx: pageWidth,
           heightPx: pageHeight,
-          rgba: Uint8List.fromList(rgbaData.buffer.asUint8List()),
-          png: Uint8List.fromList(pngData.buffer.asUint8List()),
+          rgba: rgbaData.buffer.asUint8List(),
+          png: pngData.buffer.asUint8List(),
           labelCount: labelsOnPage,
         ),
       );
@@ -433,7 +434,7 @@ final class PrintTemplateRenderer {
       final bars = templateElement.symbology
           .makeBars(
             value.value,
-            width: (width - 20).clamp(1.0, width).toDouble(),
+            width: width,
             height: requestedHeight.toDouble(),
           )
           .whereType<barcode_lib.BarcodeBar>()
@@ -454,7 +455,19 @@ final class PrintTemplateRenderer {
           .map((bar) => bar.width)
           .where((barWidth) => barWidth > 0)
           .reduce((a, b) => a < b ? a : b);
-      if (moduleWidth < 1) {
+      final minLeft = bars
+          .map((bar) => bar.left)
+          .reduce((a, b) => a < b ? a : b);
+      final maxRight = bars
+          .map((bar) => bar.right)
+          .reduce((a, b) => a > b ? a : b);
+      // Both quiet zones scale with the module. Include them before rounding
+      // down so short codes can use the next smaller whole-dot module.
+      const quietModules = 10;
+      final symbolModules = ((maxRight - minLeft) / moduleWidth).round();
+      final totalModules = symbolModules + 2 * quietModules;
+      final integerModule = (width / totalModules).floorToDouble();
+      if (integerModule < 1) {
         issues.add(
           PrintLayoutIssue(
             sourceRecordIndex: sourceIndex,
@@ -466,7 +479,6 @@ final class PrintTemplateRenderer {
         );
         return _PreparedBarcode.empty(recordIndex, elementIndex);
       }
-      final integerModule = moduleWidth.floorToDouble();
       if (dpi <= 203 && integerModule < 2) {
         issues.add(
           PrintLayoutIssue(
@@ -479,26 +491,8 @@ final class PrintTemplateRenderer {
         );
       }
       final scale = integerModule / moduleWidth;
-      final minLeft = bars
-          .map((bar) => bar.left)
-          .reduce((a, b) => a < b ? a : b);
-      final maxRight = bars
-          .map((bar) => bar.right)
-          .reduce((a, b) => a > b ? a : b);
-      final quietZone = integerModule * 10;
-      final symbolWidth = (maxRight - minLeft) * scale + quietZone * 2;
-      if (symbolWidth > width) {
-        issues.add(
-          PrintLayoutIssue(
-            sourceRecordIndex: sourceIndex,
-            recordIndex: recordIndex,
-            elementIndex: elementIndex,
-            reason: PrintLayoutIssueReason.barcodeTooWide,
-            blocking: true,
-          ),
-        );
-        return _PreparedBarcode.empty(recordIndex, elementIndex);
-      }
+      final quietZone = integerModule * quietModules;
+      final symbolWidth = totalModules * integerModule;
       final valuePainter = templateElement.showValue
           ? _makeTextPainter(
               value.value,

@@ -114,6 +114,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.variants || SalesUnitsTab.barcode => canManageCatalog,
       SalesUnitsTab.price =>
         (canManagePricing && !widget.scope.readOnly) || widget.scope.canManage,
+      SalesUnitsTab.print => true,
       SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
       SalesUnitsTab.summary => false,
     };

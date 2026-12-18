@@ -69,8 +69,9 @@ final class PrintTemplateCollection {
     StoredPrintTemplate? builtIn;
     for (final item in templates) {
       if (item.template.kind != kind) continue;
-      if (item.remote?.isActive == true && item.remote?.isDefault == true)
+      if (item.remote?.isActive == true && item.remote?.isDefault == true) {
         return item;
+      }
       if (item.isBuiltIn) builtIn ??= item;
     }
     return builtIn;

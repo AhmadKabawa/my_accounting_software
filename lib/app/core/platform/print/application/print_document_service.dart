@@ -1,3 +1,5 @@
+import '../transport/web_serial/web_serial_print_transport.dart';
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import '../compose/print_composer.dart';
 import '../device/printer_role.dart';
 import '../device/printer_role_settings.dart';
@@ -67,23 +69,32 @@ final class PrintDocumentService {
   final SystemPrintTransport systemTransport;
   final PrintTransport? webSerialTransport;
 
-  Future<RenderedPrintDocument> preview(ComposedDocument document) async {
-    final settings = await settingsStore.read(document.template.printerRole);
+  Future<RenderedPrintDocument> preview(
+    ComposedDocument document, {
+    bool includeRaster = true,
+  }) async {
+    final settings = await settingsForRole(document.template.printerRole);
     return renderer.render(
       document,
-      dpi: settings?.dpi ?? PrinterRoleSettings.defaultDpi,
+      dpi: settings.dpi,
+      includeRaster: includeRaster,
     );
   }
 
   Future<PrintDocumentOutcome> print(
     ComposedDocument document, {
     PrinterRole? role,
+    PrinterRoleSettings? settingsOverride,
     int startPage = 0,
   }) async {
     final selectedRole = role ?? document.template.printerRole;
     try {
-      final settings = await _settingsForRole(selectedRole);
-      final rendered = await renderer.render(document, dpi: settings.dpi);
+      final settings = settingsOverride ?? await settingsForRole(selectedRole);
+      final rendered = await renderer.render(
+        document,
+        dpi: settings.dpi,
+        includeRaster: settings.method == PrinterSendMethod.serial,
+      );
       if (rendered.hasBlockingIssues) {
         return Blocked(rendered.issues);
       }
@@ -144,7 +155,7 @@ final class PrintDocumentService {
     }
   }
 
-  Future<PrinterRoleSettings> _settingsForRole(PrinterRole role) async {
+  Future<PrinterRoleSettings> settingsForRole(PrinterRole role) async {
     final saved = await settingsStore.read(role);
     if (saved != null) return saved;
     if (role == PrinterRole.receipt &&
@@ -177,7 +188,13 @@ final class PrintDocumentService {
         try {
           final onePage = _singlePage(document, index);
           final bytes = escPosEncoder.encode(onePage, settings: settings);
-          final result = await webSerial.send(BytesPrintPayload(bytes));
+          final payload = BytesPrintPayload(bytes);
+          final result = webSerial is WebSerialPrintTransport
+              ? await webSerial.sendConfigured(
+                  payload,
+                  baudRate: configuredBaud,
+                )
+              : await webSerial.send(payload);
           final outcome = _mapTransportResult(
             result,
             failedPageIndex: originalStartPage + index,
@@ -250,3 +267,13 @@ final class PrintDocumentService {
     return const Unsupported('unsupportedTransportResult');
   }
 }
+
+PrintTemplateKeys printOutcomeMessage(PrintDocumentOutcome outcome) =>
+    switch (outcome) {
+      Sent() => PrintTemplateKeys.sent,
+      DialogOpened() => PrintTemplateKeys.dialog,
+      Cancelled() => PrintTemplateKeys.cancelled,
+      Blocked() => PrintTemplateKeys.blocked,
+      Unsupported() => PrintTemplateKeys.unsupported,
+      Failed() => PrintTemplateKeys.failed,
+    };

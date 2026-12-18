@@ -76,6 +76,7 @@ extension _QuantityPanel on _ProductSalesUnitsPrimaryHeaderState {
                         return PricingPriceCardsPrintAction.inline(
                           panelContext,
                           scope: owner,
+                          priceCards: false,
                           cubit: cubit,
                           state: state.copyWith(variants: rows),
                         );

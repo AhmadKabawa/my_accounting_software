@@ -36,12 +36,13 @@ class SalesUnitsTabSpec<T> {
 
 /// Primary toolbar action passed to the tab's side-panel opener.
 /// A null action means the tab opens its panel without selecting a task.
-SalesUnitsAction? salesUnitsPrimaryPanelAction(SalesUnitsTab tab) => switch (tab) {
-  SalesUnitsTab.price => SalesUnitsAction.price,
-  SalesUnitsTab.barcode => SalesUnitsAction.generateBarcode,
-  SalesUnitsTab.quantity => SalesUnitsAction.labels,
-  SalesUnitsTab.summary || SalesUnitsTab.variants => null,
-};
+SalesUnitsAction? salesUnitsPrimaryPanelAction(SalesUnitsTab tab) =>
+    switch (tab) {
+      SalesUnitsTab.price => SalesUnitsAction.price,
+      SalesUnitsTab.barcode => SalesUnitsAction.generateBarcode,
+      SalesUnitsTab.print || SalesUnitsTab.quantity => SalesUnitsAction.labels,
+      SalesUnitsTab.summary || SalesUnitsTab.variants => null,
+    };
 
 void invokeSalesUnitsPanelOpener(
   SalesUnitsTab tab,

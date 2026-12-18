@@ -20,6 +20,11 @@ final class WebSerialPrintTransport implements PrintTransport {
   @override
   bool get isAvailable => platform.isAvailable;
 
+  Future<PrintResult> sendConfigured(
+    PrintPayload payload, {
+    required int baudRate,
+  }) => platform.send(payload, baudRate: baudRate);
+
   @override
   Future<PrintResult> send(PrintPayload payload) => platform.send(payload);
 }

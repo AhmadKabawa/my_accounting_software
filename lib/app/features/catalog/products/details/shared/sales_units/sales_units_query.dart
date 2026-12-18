@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 
-enum SalesUnitsTab { summary, variants, price, barcode, quantity }
+enum SalesUnitsTab { summary, variants, price, barcode, quantity, print }
 
 enum SalesUnitsStatusFilter { all, active, inactive }
 
@@ -148,6 +148,7 @@ abstract final class SalesUnitsSortKeys {
     required bool canViewCosts,
   }) => switch (tab) {
     SalesUnitsTab.summary => const {},
+    SalesUnitsTab.print => common,
     SalesUnitsTab.variants => {...common, draftsFirst},
     SalesUnitsTab.price => {
       ...common,

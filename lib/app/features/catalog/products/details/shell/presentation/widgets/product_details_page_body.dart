@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -63,6 +64,7 @@ class ProductDetailsPageBody extends StatelessWidget {
     required Widget priceContent,
     required Widget barcodeContent,
     required Widget quantityContent,
+    required Widget printContent,
     bool variantsDirty = false,
     bool barcodesDirty = false,
     bool hasUnsavedDrafts = false,
@@ -81,9 +83,8 @@ class ProductDetailsPageBody extends StatelessWidget {
               : toolbar,
         ),
       ),
-      onChanged: (index) => onNavigate(
-        ProductDetailsSalesTabsMapper.locationForTab(tabs[index]),
-      ),
+      onChanged: (index) =>
+          onNavigate(ProductDetailsSalesTabsMapper.locationForTab(tabs[index])),
       tabs: [
         for (final tab in tabs)
           AppTab(
@@ -92,6 +93,7 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.barcode => barcodesDirty,
               SalesUnitsTab.summary ||
               SalesUnitsTab.price ||
+              SalesUnitsTab.print ||
               SalesUnitsTab.quantity => false,
             },
             label: switch (tab) {
@@ -100,6 +102,7 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.price => SalesUnitsKeys.tabPrice,
               SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
               SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
+              SalesUnitsTab.print => PrintTemplateKeys.tab,
             },
             child: switch (tab) {
               SalesUnitsTab.summary => summaryContent,
@@ -107,6 +110,7 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.price => priceContent,
               SalesUnitsTab.barcode => barcodeContent,
               SalesUnitsTab.quantity => quantityContent,
+              SalesUnitsTab.print => printContent,
             },
           ),
       ],
@@ -115,7 +119,10 @@ class ProductDetailsPageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+    return BlocBuilder<
+      ProductDraftCoordinatorCubit,
+      ProductDraftCoordinatorState
+    >(
       bloc: coordinator,
       builder: (context, _) => previewScopeBuilder(
         key: ObjectKey(runtime),
@@ -139,14 +146,19 @@ class ProductDetailsPageBody extends StatelessWidget {
               List<ProductBlockSpec> blocksForSalesTab(
                 ProductDetailsTab tab, {
                 ProductDetailsSection? section,
-              }) => stageBlocks.where((block) =>
-                  block.stage == ProductStage.salesUnits &&
-                  block.tab == tab &&
-                  block.subTab == null &&
-                  (section == null
-                      ? block.section == null
-                      : block.section == section)).toList()
-                ..sort((left, right) => left.order.compareTo(right.order));
+              }) =>
+                  stageBlocks
+                      .where(
+                        (block) =>
+                            block.stage == ProductStage.salesUnits &&
+                            block.tab == tab &&
+                            block.subTab == null &&
+                            (section == null
+                                ? block.section == null
+                                : block.section == section),
+                      )
+                      .toList()
+                    ..sort((left, right) => left.order.compareTo(right.order));
 
               Widget blockListForSalesTab(
                 ProductDetailsTab tab, {
@@ -171,21 +183,21 @@ class ProductDetailsPageBody extends StatelessWidget {
                   variantsContent: blockListForSalesTab(
                     ProductDetailsTab.variants,
                   ),
-                  priceContent: blockListForSalesTab(
-                    ProductDetailsTab.pricing,
-                  ),
+                  priceContent: blockListForSalesTab(ProductDetailsTab.pricing),
                   barcodeContent: blockListForSalesTab(
                     ProductDetailsTab.details,
                     section: ProductDetailsSection.barcodes,
                   ),
                   quantityContent: buildProductQuantitySalesUnitsBlock(scope),
+                  printContent: buildProductPrintBlock(scope),
                   variantsDirty: scope.registry.dirtyKeys.contains(
                     ProductSectionKey.variants,
                   ),
                   barcodesDirty: scope.registry.dirtyKeys.contains(
                     ProductSectionKey.barcodes,
                   ),
-                  hasUnsavedDrafts: scope
+                  hasUnsavedDrafts:
+                      scope
                           .latestPreviewSlice<VariantsPreviewSlice>()
                           ?.values
                           .any((row) => row['id'] == null) ??

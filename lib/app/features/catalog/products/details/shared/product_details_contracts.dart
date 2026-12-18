@@ -1,4 +1,7 @@
+import 'sales_units/product_details_sales_tabs_mapper.dart';
 import 'dart:async';
+import 'package:accounting_software/app/core/platform/print/print.dart'
+    show PrintTemplateKind;
 
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
@@ -702,6 +705,33 @@ class ProductDetailsScope {
 
   T? latestPreviewSlice<T extends ProductPreviewSlice>() =>
       latestPreview?.call<T>();
+
+  // A new explicit action must also reset a previously visited, kept-alive tab.
+  int printRequestRevision = 0;
+  PrintTemplateKind? requestedPrintKind;
+  int? requestedPrintList;
+  void openPrint(
+    Iterable<int> ids, {
+    bool priceCards = false,
+    int? priceListId,
+  }) {
+    final selection = {
+      for (final id in ids)
+        if (id > 0) 'id:$id',
+    };
+    if (selection.isEmpty) return;
+    printRequestRevision++;
+    requestedPrintKind = priceCards
+        ? PrintTemplateKind.priceTag
+        : PrintTemplateKind.label;
+    requestedPrintList = priceCards ? priceListId : null;
+    desktopSidePanel.value = null;
+    salesUnitsViewController?.setSelectedRowKeys(selection);
+    navigateTo(
+      ProductDetailsSalesTabsMapper.locationForTab(SalesUnitsTab.print),
+    );
+  }
+
   ValueChanged<ProductDetailsLocation>? onNavigate;
   Future<void> Function()? onSave;
   VoidCallback? onDraftChanged;

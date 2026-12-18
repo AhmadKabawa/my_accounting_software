@@ -1,5 +1,5 @@
 import '../fields/print_field.dart';
-import '../label/label_batch.dart';
+import '../label/label_limits.dart';
 import '../template/print_template.dart';
 
 enum PrintCompositionIssueReason {

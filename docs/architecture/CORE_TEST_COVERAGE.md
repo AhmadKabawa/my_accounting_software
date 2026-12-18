@@ -223,11 +223,11 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `scan_boundaries_test`: feature adapter-import boundary and its self-check.
 - No physical HID scanner, Arabic keyboard layout, Android virtual keyboard/Bluetooth scanner, camera, or native platform adapter was tested.
 
-## تغطية طباعة ملصقات CAT-02 (R8)
+## تغطية طباعة القوالب في وحدات البيع
 
-- `barcode_label_document_test.dart`: صيغ EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14، القيم غير الصالحة/غير المدعومة، حذف الحقول الاختيارية، وتهريب نصوص الملصق.
-- `print_barcode_labels_test.dart`: إرسال المستند إلى FakePrintService، نسخ الطباعة، Unsupported عند غياب باركود صالح أو تجاوز الحدود، وتمرير PrintFailed.
-- `barcode_print_button_test.dart` و`barcode_print_dialog_test.dart`: أهلية الباركود المحفوظ، حالات تعطيل الدعم/dirty/غياب الأهلية، اختيار المتغيرات، حدود النسخ، وRTL/LTR بعرضي 360 و900. الاختبارات مكتوبة؛ CI هو المرجع النهائي.
+- يغطي test/core/platform/print التحقق من الباركود، تركيب النسخ وفهارسها، ترميز القالب، المعاينة، PDF، ESC/POS، نواتج الإرسال، الإعدادات والتخزين.
+- يغطي print_tab_test.dart إعادة التركيب والتحديد والجاهزية واللوحة بالعربية والإنجليزية عند 390 و800 و1366 وحفظ إعدادات الجهاز وإعادة الافتراضيات.
+- يتحقق print_migration_characterization_test.dart من الحقول الإلزامية للقالبين. راجع تقرير P3 للفحوصات المادية المتبقية.
 
 ## توسيعات Core لوحدات البيع (CAT-02) — 2026-12-14
 

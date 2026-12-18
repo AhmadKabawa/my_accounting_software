@@ -2,7 +2,7 @@
 
 ## الحالة العامة
 
-دخل P2A إلى vscode عبر #240. نجح [CI المرجعي](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50222908911) عند 5043c07b4. دُمج P2B محلياً في 52709de88 على feat/print-p3-final. نجح 819 اختباراً قبل الدمج و199 اختباراً مستهدفاً بعده. يتابع تقرير P3 نتائج الحزمة الكاملة وCI.
+دخل P2A عبر #240 ودُمج P2B في 52709de88 ثم دخل vscode عبر [#245](https://github.com/AhmadKabawa/my_accounting_software/pull/245) عند ab9c9d1f6. نجح التحليل محلياً و199 اختباراً مستهدفاً و3326 اختباراً في الحزمة الكاملة بأربع عمليات متوازية. نجح [CI للطلب](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50388019922) و[CI بعد الدمج](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50389505570). تفاصيل الجولة الأولى والقيود في [تقرير P3](PRINT_P3_FINAL_REPORT.md).
 
 ## ما نُفّذ
 

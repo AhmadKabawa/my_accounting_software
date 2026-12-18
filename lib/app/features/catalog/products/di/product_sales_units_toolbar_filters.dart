@@ -157,7 +157,8 @@ abstract final class ProductSalesUnitsToolbarFilters {
               SalesUnitsPriceIssueFilter.missingCost =>
                 SalesUnitsKeys.filterMissingCost,
               SalesUnitsPriceIssueFilter.noRate => SalesUnitsKeys.filterNoRate,
-              SalesUnitsPriceIssueFilter.priceAlerts => SalesUnitsKeys.filterPriceAlerts,
+              SalesUnitsPriceIssueFilter.priceAlerts =>
+                SalesUnitsKeys.filterPriceAlerts,
             }),
             value: (query) => query.priceIssue == SalesUnitsPriceIssueFilter.all
                 ? null
@@ -225,7 +226,7 @@ abstract final class ProductSalesUnitsToolbarFilters {
             ),
           ),
         ],
-        SalesUnitsTab.summary => const <Widget>[],
+        SalesUnitsTab.print || SalesUnitsTab.summary => const <Widget>[],
       },
     ];
   }

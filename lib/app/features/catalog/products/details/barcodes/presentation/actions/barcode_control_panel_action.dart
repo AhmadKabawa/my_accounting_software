@@ -10,7 +10,6 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_print_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/actions/barcode_print_panel_body.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
@@ -134,13 +133,16 @@ void openBarcodeControlPanel({
                     action: SalesUnitsAction.labels,
                     pinsExecution: true,
                     labelKey: BarcodePrintKeys.printLabels,
-                    body: (plan) => BarcodePrintPanelBody(
-                      section: section,
-                      variantIds: [
-                        for (final target in plan.targets)
-                          if (target.key is SavedSalesUnitsRowKey)
-                            (target.key as SavedSalesUnitsRowKey).id,
-                      ],
+                    body: (plan) => AppButton(
+                      BarcodePrintKeys.printLabels,
+                      onPressed: plan.canRun
+                          ? () => scope.openPrint(
+                              plan.targets
+                                  .map((t) => t.key)
+                                  .whereType<SavedSalesUnitsRowKey>()
+                                  .map((k) => k.id),
+                            )
+                          : null,
                     ),
                   ),
                   if (canManage)

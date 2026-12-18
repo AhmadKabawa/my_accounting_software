@@ -1,101 +1,6 @@
-import 'dart:typed_data';
-
 import 'package:accounting_software/app/core/platform/print/print.dart';
-import 'package:accounting_software/app/core/storage/storage_key.dart';
-import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-final class _MemoryStorage implements StorageService {
-  final Map<String, Object?> values = {};
-
-  @override
-  Future<void> write<T>(StorageKey key, T value) async {
-    values[key.toStringKey()] = value;
-  }
-
-  @override
-  Future<T?> read<T>(StorageKey key) async => values[key.toStringKey()] as T?;
-
-  @override
-  Future<void> delete(StorageKey key) async {
-    values.remove(key.toStringKey());
-  }
-
-  @override
-  Future<void> clearAll() async {
-    values.clear();
-  }
-
-  @override
-  Future<bool> containsKey(StorageKey key) async =>
-      values.containsKey(key.toStringKey());
-}
-
-final class _FakeSystemPrintTransport implements SystemPrintTransport {
-  bool directAvailable = false;
-  bool dialogResult = true;
-  bool directResult = true;
-  List<String> printers = const ['Office'];
-  int dialogCalls = 0;
-  int directCalls = 0;
-
-  @override
-  Future<bool> get supportsSystemDialog async => true;
-
-  @override
-  Future<bool> get supportsDirectPrint async => directAvailable;
-
-  @override
-  Future<List<String>> listPrinters() async => printers;
-
-  @override
-  Future<bool> openDialog(Uint8List pdfBytes, {required String name}) async {
-    dialogCalls++;
-    return dialogResult;
-  }
-
-  @override
-  Future<bool> directPrint(
-    List<int> pdfBytes, {
-    required String printerName,
-    required String name,
-  }) async {
-    directCalls++;
-    return directResult;
-  }
-}
-
-final class _FakeSerialGateway implements SerialPrintGateway {
-  _FakeSerialGateway({this.failAt});
-
-  final int? failAt;
-  int calls = 0;
-
-  @override
-  bool get isAvailable => false;
-
-  @override
-  bool get isPlatformSupported => true;
-
-  @override
-  String? get configuredPortName => null;
-
-  @override
-  int? get configuredBaudRate => null;
-
-  @override
-  Future<PrintResult> sendConfigured(
-    PrintPayload payload, {
-    required String portName,
-    required int baudRate,
-  }) async {
-    final current = calls++;
-    if (current == failAt) {
-      return PrintFailed(StateError('simulated serial failure'));
-    }
-    return const PrintDispatched();
-  }
-}
+import 'print_test_fakes.dart';
 
 PrintTemplate _template() => PrintTemplate(
   id: 'test.service',
@@ -125,33 +30,20 @@ ComposedDocument _document({
   );
 }
 
-PrintDocumentService _service({
-  required PrinterSettingsStore settingsStore,
-  required _FakeSystemPrintTransport system,
-  required _FakeSerialGateway serial,
-}) => PrintDocumentService(
-  renderer: PrintTemplateRenderer(),
-  pdfEncoder: PdfPrintDocumentEncoder(),
-  escPosEncoder: EscPosImageEncoder(),
-  settingsStore: settingsStore,
-  serialTransport: serial,
-  systemTransport: system,
-);
-
 void main() {
   testWidgets('system dialog outcome distinguishes opened and cancelled', (
     tester,
   ) async {
-    final store = PrinterSettingsStore(_MemoryStorage());
+    final store = PrinterSettingsStore(PrintTestStorage());
     await store.write(
       PrinterRole.label,
       const PrinterRoleSettings(method: PrinterSendMethod.systemDialog),
     );
-    final system = _FakeSystemPrintTransport();
-    final service = _service(
+    final system = FakeSystemPrintTransport();
+    final service = testPrintService(
       settingsStore: store,
       system: system,
-      serial: _FakeSerialGateway(),
+      serial: FakeSerialGateway(),
     );
 
     final opened = await tester.runAsync(() => service.print(_document()));
@@ -166,16 +58,16 @@ void main() {
   testWidgets('composition issues block output before opening the dialog', (
     tester,
   ) async {
-    final store = PrinterSettingsStore(_MemoryStorage());
+    final store = PrinterSettingsStore(PrintTestStorage());
     await store.write(
       PrinterRole.label,
       const PrinterRoleSettings(method: PrinterSendMethod.systemDialog),
     );
-    final system = _FakeSystemPrintTransport();
-    final service = _service(
+    final system = FakeSystemPrintTransport();
+    final service = testPrintService(
       settingsStore: store,
       system: system,
-      serial: _FakeSerialGateway(),
+      serial: FakeSerialGateway(),
     );
     final document = _document(
       issues: const [
@@ -193,7 +85,7 @@ void main() {
   });
 
   testWidgets('serial failure reports the original page index', (tester) async {
-    final store = PrinterSettingsStore(_MemoryStorage());
+    final store = PrinterSettingsStore(PrintTestStorage());
     await store.write(
       PrinterRole.label,
       const PrinterRoleSettings(
@@ -202,10 +94,10 @@ void main() {
         baudRate: 19200,
       ),
     );
-    final serial = _FakeSerialGateway(failAt: 1);
-    final service = _service(
+    final serial = FakeSerialGateway(failAt: 1);
+    final service = testPrintService(
       settingsStore: store,
-      system: _FakeSystemPrintTransport(),
+      system: FakeSystemPrintTransport(),
       serial: serial,
     );
 
@@ -219,7 +111,7 @@ void main() {
   testWidgets('direct printing requires the explicit platform capability', (
     tester,
   ) async {
-    final store = PrinterSettingsStore(_MemoryStorage());
+    final store = PrinterSettingsStore(PrintTestStorage());
     await store.write(
       PrinterRole.label,
       const PrinterRoleSettings(
@@ -227,11 +119,11 @@ void main() {
         systemPrinterName: 'Office',
       ),
     );
-    final system = _FakeSystemPrintTransport()..directAvailable = true;
-    final service = _service(
+    final system = FakeSystemPrintTransport()..directAvailable = true;
+    final service = testPrintService(
       settingsStore: store,
       system: system,
-      serial: _FakeSerialGateway(),
+      serial: FakeSerialGateway(),
     );
 
     final result = await tester.runAsync(() => service.print(_document()));

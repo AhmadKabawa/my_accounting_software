@@ -15,6 +15,7 @@ abstract final class ProductDetailsSalesTabsMapper {
       'summary' => SalesUnitsTab.summary,
       'price' => SalesUnitsTab.price,
       'barcode' => SalesUnitsTab.barcode,
+      'print' => SalesUnitsTab.print,
       'quantity' => SalesUnitsTab.quantity,
       _ => SalesUnitsTab.variants,
     };
@@ -35,6 +36,10 @@ abstract final class ProductDetailsSalesTabsMapper {
         SalesUnitsTab.barcode => const ProductDetailsLocation(
           tab: ProductDetailsTab.details,
           section: ProductDetailsSection.barcodes,
+        ),
+        SalesUnitsTab.print => const ProductDetailsLocation(
+          tab: ProductDetailsTab.variants,
+          subTab: 'print',
         ),
         SalesUnitsTab.quantity => const ProductDetailsLocation(
           tab: ProductDetailsTab.variants,

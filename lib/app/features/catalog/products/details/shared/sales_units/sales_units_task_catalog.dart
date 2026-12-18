@@ -84,7 +84,7 @@ abstract final class SalesUnitsTaskCatalog {
       ),
       (action: SalesUnitsAction.labels, label: SalesUnitsPanelKeys.printLabels),
     ],
-    SalesUnitsTab.quantity => const [
+    SalesUnitsTab.print || SalesUnitsTab.quantity => const [
       (
         action: SalesUnitsAction.labels,
         label: SalesUnitsShellKeys.primaryLabels,

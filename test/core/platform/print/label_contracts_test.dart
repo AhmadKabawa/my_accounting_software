@@ -16,43 +16,6 @@ void main() {
     expect(BarcodeSymbology.ean13.toSvg('5901234123457'), contains('<svg'));
   });
 
-  test('label collections are immutable and validate batch limits', () {
-    final elements = <LabelElement>[const LabelText(text: 'Item')];
-    final label = LabelSpec(elements: elements);
-    elements.clear();
-    expect(label.elements, hasLength(1));
-    expect(label, LabelSpec(elements: const [LabelText(text: 'Item')]));
-
-    final labels = <LabelSpec>[label];
-    final batch = LabelBatch(labels: labels, copies: 2);
-    labels.clear();
-    expect(batch.total, 2);
-    expect(
-      batch,
-      LabelBatch(
-        labels: [
-          LabelSpec(elements: const [LabelText(text: 'Item')]),
-        ],
-        copies: 2,
-      ),
-    );
-    expect(batch.expanded, hasLength(2));
-
-    final second = LabelSpec(elements: const [LabelText(text: 'Second')]);
-    final repeated = LabelBatch(labels: [label, second], copies: 2);
-    expect(repeated.expanded, [label, second, label, second]);
-    expect(batch.validate(), LabelBatchIssue.none);
-    expect(
-      LabelBatch(labels: [label], copies: 0).validate(),
-      LabelBatchIssue.invalidCopies,
-    );
-    expect(LabelBatch(labels: []).validate(), LabelBatchIssue.empty);
-    expect(
-      LabelBatch(labels: List.filled(11, label), copies: 50).validate(),
-      LabelBatchIssue.overTotal,
-    );
-  });
-
   test('media presets distinguish gap, continuous and sheet media', () {
     expect(MediaPresets.label50x30.kind, MediaKind.gap);
     expect(

@@ -89,34 +89,68 @@ class ProductVariantPricing {
   final int? originalCurrencyId;
   final bool fixedNonBase;
 
-  ProductVariantPricing copyWith({String? sku, String? effectivePrice, int? effectiveCurrencyId,
-    String? priceSource, String? manualPrice, int? manualPriceId, String? originalAmount,
-    String? averageCost, String? lastPurchaseCost, String? profitMargin,
-    int? originalCurrencyId, String? entrySource, bool? fixedNonBase}) => ProductVariantPricing(
-    variantId: variantId, sku: sku ?? this.sku, colorName: colorName, sizeName: sizeName,
-    isActive: isActive, quantityOnHand: quantityOnHand,
-    manualValidFrom: manualValidFrom, manualValidTo: manualValidTo,
+  ProductVariantPricing copyWith({
+    String? sku,
+    String? effectivePrice,
+    int? effectiveCurrencyId,
+    String? priceSource,
+    String? manualPrice,
+    int? manualPriceId,
+    String? originalAmount,
+    String? averageCost,
+    String? lastPurchaseCost,
+    String? profitMargin,
+    int? originalCurrencyId,
+    String? entrySource,
+    bool? fixedNonBase,
+  }) => ProductVariantPricing(
+    variantId: variantId,
+    sku: sku ?? this.sku,
+    colorName: colorName,
+    sizeName: sizeName,
+    isActive: isActive,
+    quantityOnHand: quantityOnHand,
+    manualValidFrom: manualValidFrom,
+    manualValidTo: manualValidTo,
     hasFuturePrice: hasFuturePrice,
     effectivePrice: effectivePrice ?? this.effectivePrice,
     effectiveCurrencyId: effectiveCurrencyId ?? this.effectiveCurrencyId,
     priceSource: priceSource ?? this.priceSource,
     manualPrice: manualPrice ?? this.manualPrice,
     manualPriceId: manualPriceId ?? this.manualPriceId,
-    winningRuleId: winningRuleId, winningRuleName: winningRuleName,
+    winningRuleId: winningRuleId,
+    winningRuleName: winningRuleName,
     lastPurchaseCost: lastPurchaseCost ?? this.lastPurchaseCost,
     averageCost: averageCost ?? this.averageCost,
     profitMargin: profitMargin ?? this.profitMargin,
-    originalAmount: originalAmount ?? this.originalAmount, originalCurrencyId: originalCurrencyId ?? this.originalCurrencyId,
-    entrySource: entrySource ?? this.entrySource, fixedNonBase: fixedNonBase ?? this.fixedNonBase,
+    originalAmount: originalAmount ?? this.originalAmount,
+    originalCurrencyId: originalCurrencyId ?? this.originalCurrencyId,
+    entrySource: entrySource ?? this.entrySource,
+    fixedNonBase: fixedNonBase ?? this.fixedNonBase,
   );
 }
 
 class ProductPricingDetail {
-  const ProductPricingDetail({required this.variantId, this.sku, this.effectivePrice, this.effectiveCurrencyId,
-    this.priceSource, this.manualPrice, this.manualPriceId, this.originalAmount, this.originalCurrencyId,
-    this.entrySource, this.fixedNonBase = false});
+  const ProductPricingDetail({
+    required this.variantId,
+    this.sku,
+    this.effectivePrice,
+    this.effectiveCurrencyId,
+    this.priceSource,
+    this.manualPrice,
+    this.manualPriceId,
+    this.originalAmount,
+    this.originalCurrencyId,
+    this.entrySource,
+    this.fixedNonBase = false,
+  });
   final int variantId;
-  final String? sku, effectivePrice, priceSource, manualPrice, originalAmount, entrySource;
+  final String? sku,
+      effectivePrice,
+      priceSource,
+      manualPrice,
+      originalAmount,
+      entrySource;
   final int? effectiveCurrencyId, manualPriceId, originalCurrencyId;
   final bool fixedNonBase;
 }
@@ -139,7 +173,15 @@ class ProductRuleAssignment {
 }
 
 class ProductPriceAlert {
-  const ProductPriceAlert({required this.priceListId, required this.variantId, required this.alertType, required this.status, this.effectivePrice, this.rulePrice, this.difference});
+  const ProductPriceAlert({
+    required this.priceListId,
+    required this.variantId,
+    required this.alertType,
+    required this.status,
+    this.effectivePrice,
+    this.rulePrice,
+    this.difference,
+  });
   final int priceListId, variantId;
   final String alertType, status;
   final String? effectivePrice, rulePrice, difference;
@@ -225,19 +267,66 @@ class ProductPricingExchangeRate {
 
 abstract interface class ProductPricingRepository {
   Future<Either<Failure, String>> getProductName(int productId);
-  Future<List<String>> getReviewAdvisoryGaps(int productId, {required bool includeCosts});
-  Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(int productId, int priceListId);
-  Future<Either<Failure, List<ProductPricingDetail>>> getProductPricingDetail(int productId, int priceListId);
-  Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId);
-  Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId);
-  Future<Either<Failure, List<ProductPriceAlert>>> getProductPriceAlerts(int productId, int priceListId);
-  Future<Either<Failure, List<ProductRuleAssignment>>> getProductRuleAssignments(int productId);
-  Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount, int currencyId);
-  Future<Either<Failure, ProductPriceMutationResult>> clearVariantsPrice(List<int> ids, int priceListId);
-  Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(List<int> ids, String newCost);
-  Future<Either<Failure, Unit>> setModelCost(int productId, String cost, int currencyId, String reason);
-  Future<Either<Failure, Unit>> setVariantCost(int variantId, String cost, int currencyId, String reason);
+  Future<List<String>> getReviewAdvisoryGaps(
+    int productId, {
+    required bool includeCosts,
+  });
+  Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(
+    int productId,
+    int priceListId,
+  );
+  Future<Either<Failure, List<ProductPricingDetail>>> getProductPricingDetail(
+    int productId,
+    int priceListId,
+  );
+  Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(
+    int productId,
+    int priceListId,
+  );
+  Future<Either<Failure, List<ProductApplicableRule>>>
+  getProductApplicableRules(int productId, int priceListId);
+  Future<Either<Failure, List<ProductPriceAlert>>> getProductPriceAlerts(
+    int productId,
+    int priceListId,
+  );
+  Future<Either<Failure, List<ProductRuleAssignment>>>
+  getProductRuleAssignments(int productId);
+  Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(
+    List<int> ids,
+    int priceListId,
+    String amount,
+    int currencyId,
+  );
+  Future<Either<Failure, ProductPriceMutationResult>> clearVariantsPrice(
+    List<int> ids,
+    int priceListId,
+  );
+  Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(
+    List<int> ids,
+    String newCost,
+  );
+  Future<Either<Failure, Unit>> setModelCost(
+    int productId,
+    String cost,
+    int currencyId,
+    String reason,
+  );
+  Future<Either<Failure, Unit>> setVariantCost(
+    int variantId,
+    String cost,
+    int currencyId,
+    String reason,
+  );
   Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists();
   Future<Either<Failure, List<ProductPricingCurrency>>> getCurrencies();
-  Future<Either<Failure, List<ProductPricingExchangeRate>>> getLatestApprovedExchangeRates();
+  Future<Either<Failure, List<ProductPricingExchangeRate>>>
+  getLatestApprovedExchangeRates();
+}
+
+abstract interface class PrintPricingView {
+  bool get loading;
+  Failure? get failure;
+  List<ProductPricingPriceList> get priceLists;
+  List<ProductVariantPricing> get variants;
+  Map<int, ProductPricingCurrency> get currenciesById;
 }

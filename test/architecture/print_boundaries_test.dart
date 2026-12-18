@@ -2,13 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-const _allowedImporters = [
-  'lib/app/core/platform/print/',
-  'lib/app/core/di/',
-];
+const _allowedImporters = ['lib/app/core/platform/print/', 'lib/app/core/di/'];
 
 final _internalPrintImport = RegExp(
-  r'''^\s*(?:import|export)\s+['"][^'"]*/print/(?:adapters|template|storage|render|transport)/''',
+  r'''^\s*(?:import|export)\s+['"][^'"]*/print/(?:adapters|template|storage|render|transport|encoding|compose|device|fields)/''',
   multiLine: true,
 );
 
@@ -25,14 +22,32 @@ Set<String> printInternalImportViolations(Map<String, String> sources) {
 }
 
 void main() {
+  test('retired label pipeline is not exported or registered', () {
+    const root = 'lib/app/core/platform/print';
+    final sources = [
+      for (final name in ['print.dart', 'print_di.dart'])
+        File('$root/$name').readAsStringSync(),
+    ].join();
+    for (final legacy in [
+      'PrintLabelsUseCase',
+      'BrowserPrintTransport',
+      'label_batch.dart',
+      'label_encoder.dart',
+      'browser_print_transport.dart',
+    ]) {
+      expect(sources, isNot(contains(legacy)));
+    }
+    expect(sources, contains('escpos_raster_packer.dart'));
+  });
   test('only print Core and Core DI import internal print modules', () {
     final sources = {
-      for (final file in Directory('lib')
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((file) => file.path.endsWith('.dart')))
-        file.path.replaceAll(String.fromCharCode(92), '/'):
-            file.readAsStringSync(),
+      for (final file
+          in Directory('lib')
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((file) => file.path.endsWith('.dart')))
+        file.path.replaceAll(String.fromCharCode(92), '/'): file
+            .readAsStringSync(),
     };
     expect(
       printInternalImportViolations(sources),

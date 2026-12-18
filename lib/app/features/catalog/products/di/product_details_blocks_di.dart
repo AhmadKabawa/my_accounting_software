@@ -1,3 +1,5 @@
+import '../details/print/presentation/print_tab.dart';
+import '../details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -61,7 +63,6 @@ void registerProductDetailBlocks() {
     ProductSectionKey.colorImages,
     preloadProductImages,
   );
-
 
   registry.register(
     ProductBlockSpec(
@@ -199,7 +200,8 @@ void registerProductDetailBlocks() {
             selectedId: state.productTypeId,
             selectedName: state.productTypeName,
             typeLocked: state.typeLocked,
-            onChanged: (value) => header.updateProductType(value.id, value.name),
+            onChanged: (value) =>
+                header.updateProductType(value.id, value.name),
           ),
         );
       },
@@ -282,7 +284,10 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductImagesKeys.imagesDescription,
       anchorId: 'block-04-1',
       stage: ProductStage.visualContent,
-      sectionKeys: {ProductSectionKey.productImages, ProductSectionKey.colorImages},
+      sectionKeys: {
+        ProductSectionKey.productImages,
+        ProductSectionKey.colorImages,
+      },
     ),
   );
   registry.register(
@@ -321,3 +326,9 @@ Widget buildProductQuantitySalesUnitsBlock(ProductDetailsScope scope) =>
 
 Widget buildProductSalesUnitsToolbarBlock(ProductDetailsScope scope) =>
     ProductSalesUnitsToolbar(scope: scope);
+
+Widget buildProductPrintBlock(ProductDetailsScope scope) => PrintTab(
+  key: ValueKey((scope, scope.printRequestRevision)),
+  scope: scope,
+  obtainPricing: () => ProductPricingCubitProvider.obtain(scope),
+);

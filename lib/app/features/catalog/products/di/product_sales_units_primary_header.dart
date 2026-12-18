@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
 import 'package:flutter/material.dart';
@@ -139,6 +140,7 @@ class _ProductSalesUnitsPrimaryHeaderState
                   .toString(),
         },
       ),
+      SalesUnitsTab.print => PrintTemplateKeys.tab.tr(context: context),
       SalesUnitsTab.quantity => SalesUnitsShellKeys.primaryLabels.tr(
         context: context,
       ),
@@ -150,6 +152,7 @@ class _ProductSalesUnitsPrimaryHeaderState
       ),
     };
     final canOpenPanel = switch (tab) {
+      SalesUnitsTab.print => true,
       SalesUnitsTab.summary => false,
       SalesUnitsTab.variants => canManageCatalog,
       SalesUnitsTab.price =>

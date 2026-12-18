@@ -25,6 +25,7 @@ abstract final class BuiltInPrintTemplates {
         PrintBarcodeElement(
           fieldId: 'barcode',
           symbology: BarcodeSymbology.code128,
+          showValue: false,
           heightMm: 12,
         ),
         PrintTextFieldElement(

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
 import 'package:accounting_software/app/core/routing/route_item.dart';
@@ -49,6 +50,7 @@ List<RouteItem> buildRouteRegistry({
   ],
   ...HomeRoutes.all,
   ...ProfileRoutes.all,
+  ...PrintRoutes.all,
   ...CatalogRoutes.all,
   ...BrandsRoutes.all,
   ...ProductsRoutes.all,

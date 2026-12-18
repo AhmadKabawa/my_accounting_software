@@ -6,12 +6,10 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/repositories/product_barcodes_pricing_adapter.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/di/barcode_scan_di.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/di/barcode_print_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 void registerBarcodesDi() {
   registerBarcodeScanDi();
-  registerBarcodePrintDi();
   if (!sl.isRegistered<ProductBarcodesRemoteDataSource>()) {
     sl.registerLazySingleton<ProductBarcodesRemoteDataSource>(
       () => ProductBarcodesRemoteDataSourceImpl(sl<IApiClient>()),
@@ -19,9 +17,8 @@ void registerBarcodesDi() {
   }
   if (!sl.isRegistered<ProductBarcodesRepository>()) {
     sl.registerLazySingleton<ProductBarcodesRepository>(
-      () => ProductBarcodesRepositoryImpl(
-        sl<ProductBarcodesRemoteDataSource>(),
-      ),
+      () =>
+          ProductBarcodesRepositoryImpl(sl<ProductBarcodesRemoteDataSource>()),
     );
   }
   if (!sl.isRegistered<ProductDetailsBarcodeSource>()) {

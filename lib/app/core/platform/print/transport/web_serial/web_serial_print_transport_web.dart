@@ -54,7 +54,7 @@ bool get isAvailable => _enabled && _serial != null;
 /// When no port was granted yet, the browser's port chooser opens. Chrome only
 /// allows that during a short window after a click, so the first print after
 /// pressing the dialog's print button is the one that can pair the printer.
-Future<PrintResult> send(PrintPayload payload) async {
+Future<PrintResult> send(PrintPayload payload, {int? baudRate}) async {
   if (payload is! BytesPrintPayload) {
     return PrintFailed(ArgumentError('Web Serial sends binary payloads only.'));
   }
@@ -79,7 +79,7 @@ Future<PrintResult> send(PrintPayload payload) async {
       await port
           .open(
             _OpenOptions(
-              baudRate: _baudRate,
+              baudRate: baudRate ?? _baudRate,
               dataBits: 8,
               stopBits: 1,
               parity: 'none',
