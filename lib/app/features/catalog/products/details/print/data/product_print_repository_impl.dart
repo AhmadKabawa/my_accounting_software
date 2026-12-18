@@ -1,3 +1,5 @@
+import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 
@@ -12,13 +14,13 @@ final class ProductPrintRepositoryImpl implements ProductPrintRepository {
   final ProductPrintRemoteDataSource _remote;
 
   @override
-  Future<ProductPrintData> load({
+  Future<Either<Failure, ProductPrintData>> load({
     required List<int> variantIds,
     required ProductPrintSelection selection,
   }) async {
     final ids = variantIds.where((id) => id > 0).toSet().toList();
     if (ids.isEmpty) {
-      return ProductPrintData.fromJson(const <String, Object?>{});
+      return Right(ProductPrintData.fromJson(const <String, Object?>{}));
     }
     final items = <ProductPrintItem>[];
     final missing = <int>{};
@@ -37,7 +39,7 @@ final class ProductPrintRepositoryImpl implements ProductPrintRepository {
       );
       switch (result) {
         case ApiFailure(:final exception):
-          throw ExceptionMapper.map(exception);
+          return Left(ExceptionMapper.map(exception));
         case ApiSuccess(:final data):
           final parsed = ProductPrintData.fromJson(data);
           generatedAt ??= parsed.generatedAt;
@@ -53,13 +55,13 @@ final class ProductPrintRepositoryImpl implements ProductPrintRepository {
       }
     }
 
-    return ProductPrintData(
+    return Right(ProductPrintData(
       generatedAt: generatedAt,
       priceAt: priceAt,
       currencies: List.unmodifiable(currencies.values),
       priceLists: List.unmodifiable(priceLists.values),
       missingVariantIds: List.unmodifiable(missing),
       items: List.unmodifiable(items),
-    );
+    ));
   }
 }
