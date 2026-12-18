@@ -2,12 +2,12 @@
 
 ## الحالة الحالية
 
-**تنفيذ B1 وB2 موجود على الفرع، لكن التسليم غير معتمد بعد.** يلزم CI أخضر على رأس الفرع، كما أن دعم ارتفاع الورقة nullable في نموذج القالب ما زال يعتمد على معالجة P2A.
+**تنفيذ B1 وB2 موجود، وCI على رأس P2B أخضر، لكن التسليم غير معتمد بعد.** تم إنشاء فرع تكامل من أحدث `vscode` وإعادة توجيه PR #239 إليه. يبقى اعتماد ارتفاع `sheet` nullable من P2A وإعادة CI على الناتج المتكامل قبل الدمج النهائي.
 
 - الفرع: `feat/print-p2b-data`
 - PR: [#239](https://github.com/AhmadKabawa/my_accounting_software/pull/239) — Draft
-- الأساس: `vscode` عند `4703855b542b4c190436010c58d0652fcb17e9ca`
-- رأس الفرع عند تحديث هذا التقرير: `5ff507d3a59b507df5e14f06a02f8146022fe08c`
+- فرع التكامل: `integration/print-p2b-vscode`، من `vscode` عند `d65c2304002e4383f28cc03a5e18482d8225838d`
+- رأس فرع P2B: `c74d1b87b0dae4b4f1c56aeae33e004ab3531575`
 
 ## B1 — تخزين قوالب الطباعة
 
@@ -48,16 +48,14 @@
 ## CI والتحقق
 
 - لا تتوفر بيئة Flutter محلية في جلسة التنفيذ؛ لم يُشغّل `dart format` أو `flutter analyze` أو `flutter test` محلياً.
-- فشل run [#12564](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50203015932) أولاً بسبب `product_print.sku`، ثم فشل run [#12573](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50205372939) في الاختبار نفسه بعد محاولة إصلاح غير مكتملة: `productPrint.sku` يخالف شرط أن يكون section بحروف صغيرة. صححناه إلى `productprint.*` في commit `5ff507d3a59b507df5e14f06a02f8146022fe08c`.
-- أضيفت معالجة cache واختباراتها بعد ذلك.
-- أثناء مراجعة الدمج، وُحّد `products_di.dart` مع آخر `vscode` وأعيد تسجيل Product Print فقط؛ أزيل تسجيل `PricingRuleEditorCubit` الذي حُذف في `vscode`.
-- عولج قصور builder كان يستخدم أول price list فقط؛ أصبح يجمع جميع القوائم والعملات المختارة، مع اختبار متعدد القوائم.
-- في run #12573 نجح Analyze وأربعة shards، وفشل shard 3/5 فقط بسبب قسم المفتاح بحالة الأحرف. الإصلاح النهائي دفع بعد ذلك، لكن لم يظهر حتى وقت التقرير تشغيل جديد مؤكّد على SHA الجديد.
-- أحدث تشغيل مكتمل ذو نتيجة: [#12573](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50205372939) على `74c925afd1543397c14eb9e34f214741e06db3b1`؛ Analyze وأربعة shards نجحت، لكن shard 3/5 فشل بسبب المفتاح المذكور. التشغيل [#12588](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50207712552) أُطلق على `fffc27693f5b2d5df991d98c8faa611e7731790a` ثم أُلغي عند دفع تحديثات الاختبارات والترجمة اللاحقة. لا توجد نتيجة CI نهائية على رأس التنفيذ الحالي بعد؛ يلزم انتظار التشغيل الجديد.
-- لم تُجرَ اختبارات HTTP/JWT فعلية أو طباعة فعلية على جهاز؛ الاعتماد هنا على عقد backend الموثق والاختبارات الآلية.
+- أحدث تشغيل كامل على رأس P2B `c74d1b87b0dae4b4f1c56aeae33e004ab3531575` هو [#12596](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50208375013)، ونتيجته **SUCCESS**: Analyze، الشاردات 0/5 إلى 4/5، وCI gate كلها ناجحة؛ الاختبار المستهدف تخطّاه workflow حسب شروطه.
+- PR #239 أُعيد توجيهه إلى `integration/print-p2b-vscode`، المبني على أحدث `vscode` عند `d65c2304002e4383f28cc03a5e18482d8225838d`. نجاح #12596 يغطي هذا الأساس، لكن يلزم تشغيل CI جديد بعد أي تغيير في عقد P2A أو حل تعارضات التكامل.
+- P2A منفصل: أحدث تشغيل له [#12627](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50211985294) نجحت فيه الشاردات الخمسة، لكن Analyze وCI gate فشلا بسبب تحذير import غير مستخدم في `lib/app/features/catalog/products/presentation/widgets/product_table_columns.dart:1`، وهو ملف موجود في أساس `vscode` وخارج نطاق الطباعة. أُبلغ PR #240 بذلك؛ لم أعدّل الملف خارج النطاق.
+- لا توجد كتابة مباشرة على Supabase أو migrations. لم تُجرَ اختبارات HTTP/JWT فعلية أو طباعة فعلية على جهاز؛ الاعتماد هنا على عقد backend الموثق والاختبارات الآلية.
 
 ## المتبقي قبل التسليم
 
-1. انتظار اكتمال CI على رأس الفرع وإصلاح أي فشل جديد.
-2. تنسيق دعم `height_mm = null` مع P2A، ثم إضافة اختبار صف sheet ذي ارتفاع nullable بعد اعتماد التمثيل.
-3. تحديث PR من Draft فقط بعد اجتياز CI وحسم نقطة nullable، ثم اتخاذ قرار الدمج إلى `vscode`.
+1. إكمال تعديل P2A لجعل `heightMm` nullable حصراً لقوالب `sheet`، مع اشتقاق ارتفاع الصفحة الفعلي من شبكة الورقة والهوامش في renderer وPDF وإضافة اختبارات codec/render/PDF.
+2. معالجة تحذير Analyze الموجود في أساس `vscode` ضمن إصلاح مستقل/منسق، ثم إعادة CI على P2A.
+3. دمج P2B في فرع التكامل بعد حسم عقد الارتفاع، حل أي تعارضات، وتشغيل CI كامل على الناتج.
+4. إنشاء PR نهائي من فرع التكامل إلى `vscode`، وعدم الدمج حتى نجاح Analyze والشاردات الخمسة وCI gate.
