@@ -25,11 +25,19 @@ final class PrinterProfileResolver {
     if (saved != null) {
       switch (saved.method) {
         case PrinterSendMethod.systemDialog:
-          return PrinterProfiles.system(media);
+          return PrinterProfiles.system(
+            media,
+            dpi: saved.dpi,
+            calibrationOffsetXMm: saved.calibrationOffsetXMm,
+            calibrationOffsetYMm: saved.calibrationOffsetYMm,
+          );
         case PrinterSendMethod.systemPrinter:
           return PrinterProfiles.system(
             media,
             printerName: saved.systemPrinterName,
+            dpi: saved.dpi,
+            calibrationOffsetXMm: saved.calibrationOffsetXMm,
+            calibrationOffsetYMm: saved.calibrationOffsetYMm,
           );
         case PrinterSendMethod.serial:
           if (saved.portName != null &&
@@ -44,6 +52,9 @@ final class PrinterProfileResolver {
                   saved.printableWidthDots ??
                   PrinterRoleSettings.defaultPrintableWidthDots,
               cutAfterEachLabel: saved.cutAfterPrint,
+              dpi: saved.dpi,
+              calibrationOffsetXMm: saved.calibrationOffsetXMm,
+              calibrationOffsetYMm: saved.calibrationOffsetYMm,
               serialPortName: saved.portName,
               serialBaudRate: saved.baudRate,
             );
@@ -66,6 +77,7 @@ final class PrinterProfileResolver {
         serialBaudRate:
             serialTransport.configuredBaudRate ??
             PrinterRoleSettings.defaultBaudRate,
+        dpi: PrinterRoleSettings.defaultDpi,
       );
     }
     return PrinterProfiles.system(media);
