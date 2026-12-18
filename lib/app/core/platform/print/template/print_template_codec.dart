@@ -75,6 +75,7 @@ abstract final class PrintTemplateCodec {
           'kind',
           'printerRole',
           'widthMm',
+          'heightMm',
           'margins',
           'elements',
         },
@@ -153,7 +154,7 @@ abstract final class PrintTemplateCodec {
     'kind': template.kind.name,
     'printerRole': template.printerRole.name,
     'widthMm': template.widthMm,
-    if (template.heightMm != null) 'heightMm': template.heightMm,
+    'heightMm': template.heightMm,
     'margins': {
       'topMm': template.margins.topMm,
       'rightMm': template.margins.rightMm,
