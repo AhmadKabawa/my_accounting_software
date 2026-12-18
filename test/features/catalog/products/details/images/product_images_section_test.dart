@@ -370,6 +370,35 @@ void main() {
   });
 
   group('ProductColorImagesSection', () {
+    test('successful B-57 maps the color image ID and clears pending uploads', () async {
+      final section = ProductColorImagesSection(
+        productId: 7,
+        repository: ProductImagesRepositoryImpl(
+          ProductImagesRemoteDataSourceImpl(ImageTestApi()),
+        ),
+        cleanup: ImageTestCleanup(),
+        random: Random(14),
+      );
+      final url = (await section.uploadImage(
+        _png(),
+        productColorId: 55,
+      )).getOrElse(() => '');
+      section.addImage(url, productColorId: 55);
+      final payload = section.buildPayload();
+      final row = (payload['color_images'] as List).single as Map;
+      final tempId = row['temp_id'] as String;
+
+      section.onSaved(
+        _saveResult(colorImageIds: {tempId: 96}),
+        submittedPayload: payload,
+      );
+
+      expect(section.visibleImages.single.id, 96);
+      expect(section.visibleImages.single.productColorId, 55);
+      expect(section.pendingUploads, isEmpty);
+      expect(section.isDirty, isFalse);
+    });
+
     test('temporary color cannot be uploaded; persisted color uses its ID path', () async {
       final api = ImageTestApi();
       final section = ProductColorImagesSection(
