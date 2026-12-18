@@ -22,19 +22,6 @@ Set<String> printInternalImportViolations(Map<String, String> sources) {
     }
   }
   return violations;
-  test('feature imports of renderer and transport internals are detected', () {
-    expect(
-      printInternalImportViolations({
-        'lib/app/features/catalog/preview.dart': '''
-import 'package:accounting_software/app/core/platform/print/render/print_template_renderer.dart';
-import 'package:accounting_software/app/core/platform/print/transport/system_print_transport.dart';
-''',
-      }),
-      {'lib/app/features/catalog/preview.dart:1',
-       'lib/app/features/catalog/preview.dart:2'},
-    );
-  });
-
 }
 
 void main() {
@@ -44,7 +31,8 @@ void main() {
           .listSync(recursive: true)
           .whereType<File>()
           .where((file) => file.path.endsWith('.dart')))
-        file.path.replaceAll(String.fromCharCode(92), '/'): file.readAsStringSync(),
+        file.path.replaceAll(String.fromCharCode(92), '/'):
+            file.readAsStringSync(),
     };
     expect(
       printInternalImportViolations(sources),
@@ -61,6 +49,21 @@ import 'package:accounting_software/app/core/platform/print/template/print_templ
 ''',
       }),
       {'lib/app/features/catalog/print_button.dart:1'},
+    );
+  });
+
+  test('feature imports of renderer and transport internals are detected', () {
+    expect(
+      printInternalImportViolations({
+        'lib/app/features/catalog/preview.dart': '''
+import 'package:accounting_software/app/core/platform/print/render/print_template_renderer.dart';
+import 'package:accounting_software/app/core/platform/print/transport/system_print_transport.dart';
+''',
+      }),
+      {
+        'lib/app/features/catalog/preview.dart:1',
+        'lib/app/features/catalog/preview.dart:2',
+      },
     );
   });
 
