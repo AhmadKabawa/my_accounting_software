@@ -7,8 +7,16 @@ import 'package:accounting_software/app/core/presentation/widgets/app_image/app_
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 
 class ProductPrimaryImage extends StatelessWidget {
-  const ProductPrimaryImage(this.url, {super.key});
+  const ProductPrimaryImage(
+    this.url, {
+    super.key,
+    this.size = AppComponentSize.large,
+  });
   final String? url;
+
+  /// Edge length token: the table and list card use the default, the grid
+  /// tile passes a larger one.
+  final AppComponentSize size;
 
   @override
   Widget build(BuildContext context) {
@@ -18,15 +26,15 @@ class ProductPrimaryImage extends StatelessWidget {
         uri != null &&
         (uri.scheme == 'https' || uri.scheme == 'http') &&
         uri.hasAuthority;
-    final size = AppComponentSize.large.of(context);
+    final edge = size.of(context);
     final radius = AppRadius.lg.of(context);
     final fallback = SizedBox.square(
-      dimension: size,
+      dimension: edge,
       child: Center(child: AppIcon(AppIcons.brands, size: AppIconSize.lg)),
     );
     final Widget image;
     if (imageUrl != null && hasPublicUrl) {
-      image = AppImage.square(imageUrl, size: size, errorWidget: fallback);
+      image = AppImage.square(imageUrl, size: edge, errorWidget: fallback);
     } else {
       image = fallback;
     }
@@ -35,8 +43,8 @@ class ProductPrimaryImage extends StatelessWidget {
       label: ProductsKeys.imageAlt.tr(context: context),
       image: true,
       child: Container(
-        width: size,
-        height: size,
+        width: edge,
+        height: edge,
         decoration: BoxDecoration(
           color:
               Theme.of(context).extension<AppSaasColors>()?.imageSurface ??

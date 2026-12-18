@@ -169,7 +169,7 @@ class ProductsScreen extends StatelessWidget {
               columns: productTableColumns(),
               labels: const CrudLabels(edit: ProductsKeys.productName),
               cardBuilder: (_, item) => ProductCard(item),
-              gridBuilder: (_, item) => ProductCard(item),
+              gridBuilder: (_, item) => ProductCard.tile(item),
               extraRowActions: (context, product) => [
                 AppRowAction(
                   icon: AppIcons.visibility,
