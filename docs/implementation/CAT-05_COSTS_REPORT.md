@@ -38,6 +38,7 @@
 - `lib/app/features/costs/presentation/cost_editor_dialog.dart`
 - `lib/app/features/costs/presentation/localization/costs_keys.dart`
 - `lib/app/features/costs/presentation/routing/costs_routes.dart`
+- `lib/app/features/costs/presentation/routing/costs_go_routes.dart`
 - `lib/app/features/costs/presentation/costs_screen.dart`
 - `lib/app/features/costs/presentation/costs_history_screen.dart`
 - `test/features/costs/domain/cost_input_validator_test.dart`
