@@ -21,8 +21,8 @@ enum ProductPrintKeys implements AppKey {
   description('productprint.description', ar: 'الوصف', en: 'Description'),
   priceAll(
     'productprint.price_all',
-    ar: 'الأسعار والعملات',
-    en: 'Prices by currency',
+    ar: 'الأسعار حسب القائمة والعملة',
+    en: 'Prices by list and currency',
   );
 
   const ProductPrintKeys(
