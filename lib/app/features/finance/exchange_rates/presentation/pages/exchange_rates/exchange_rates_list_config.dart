@@ -32,6 +32,7 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rates_filter_bar.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rate_card.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rate_equation.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rate_created_by.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/currency_codes_builder.dart';
 
@@ -193,7 +194,7 @@ get exchangeRatesListConfig => CrudListConfig(
           ),
           DataTableColumn(
             labelKey: ExchangeRatesKeys.createdBy,
-            cellBuilder: (ctx, r) => _createdBy(ctx, r),
+            cellBuilder: (ctx, r) => ExchangeRateCreatedBy(r),
           ),
         ],
         extraRowActions: (context, r) {
@@ -285,14 +286,6 @@ String _currencyLabel(
   int id,
 ) => slot.context.read<CurrencyOptionsCubit>().state.byId(id)?.code ??
     CommonKeys.noValue.tr(context: slot.context);
-// The list currently displays the first eight UUID characters. A user-name
-// lookup source is still needed before replacing this identifier.
-Widget _createdBy(BuildContext context, ExchangeRate r) {
-  final id = r.createdBy;
-  if (id == null || id.isEmpty) return const AppText(CommonKeys.noValue);
-  return AppText.raw(id.length > 8 ? id.substring(0, 8) : id);
-}
-
 Future<void> _openSimilarRate(BuildContext context, ExchangeRate rate) async {
   final saved = await showExchangeRateEditor(
     context,

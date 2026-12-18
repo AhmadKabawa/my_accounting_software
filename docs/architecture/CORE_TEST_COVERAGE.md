@@ -295,3 +295,10 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `CoreEntityPickerField` لا يضيف قدرة جديدة؛ اختباراته المباشرة الحالية تبقى المرجع لسلوك `AppEntityPicker`.
 - أضيف اختبار ترجمة معادلة سعر الصرف في العربية والإنجليزية، RTL/LTR، العروض 360/600/900/1200 والثيمين.
 - اختبارات الترحيل الخاصة بالخصائص وتكافؤ البحث في التسعير واختبارات معاينة تقريب العملة لا تزال بحاجة إلى تأكيد CI؛ لا تسجل نجاحاً محلياً.
+
+
+## Currency rounding preview — 2026-12-18
+
+- `test/features/finance/currencies/presentation/dialogs/currency_editor_dialog_test.dart`: valid preview, invalid decimal places, invalid increment, and all three rounding modes (`halfUp`, `up`, `down`); asserts no swallowed exception.
+- The preview is extracted as `CurrencyRoundingPreview` so it can be verified without a synthetic currency identifier.
+- Test execution remains pending GitHub Actions.
