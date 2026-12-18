@@ -156,7 +156,7 @@ final class PrintDocumentService {
     final saved = await settingsStore.read(role);
     if (saved != null) return saved;
     if (role == PrinterRole.receipt &&
-        serialTransport.isAvailable &&
+        serialTransport.isPlatformSupported &&
         serialTransport.configuredPortName != null) {
       return PrinterRoleSettings(
         method: PrinterSendMethod.serial,
@@ -185,7 +185,7 @@ final class PrintDocumentService {
         : settings.baudRate;
 
     final webSerial = webSerialTransport;
-    if (!serialTransport.isAvailable &&
+    if (!serialTransport.isPlatformSupported &&
         webSerial != null &&
         webSerial.isAvailable) {
       for (var index = 0; index < document.pages.length; index++) {
@@ -204,7 +204,7 @@ final class PrintDocumentService {
       return const Sent();
     }
 
-    if (!serialTransport.isAvailable ||
+    if (!serialTransport.isPlatformSupported ||
         configuredPort == null ||
         configuredPort.trim().isEmpty) {
       return const Unsupported('serialPortNotConfigured');
