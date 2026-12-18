@@ -6,7 +6,7 @@ Status: PARTIAL pending final exact-head CI and live PostgREST/JWT plus Storage 
 
 - P11 owns `details/images/**` and `ProductSectionKey.productImages` / `ProductSectionKey.colorImages`.
 - Image metadata is submitted only through the page-wide B-57 `save_product_definition_full` RPC using the normal `ProductSection` payload. The images block does not call an image-specific save RPC or write metadata tables.
-- No edits are made to `product_details_contracts.dart`, the coordinator, migrations, or the prohibited detail sections.
+- The shared `product_details_contracts.dart` scope was extended only with lifecycle/disposer registration (`registerDisposer`, `registerSubscription`, and idempotent `dispose`) so page-owned image listeners and subscriptions are detached on teardown. The coordinator, migrations, and prohibited detail sections were not changed.
 - P11 publishes `ImagesPreviewSlice` and its existing `StepStatusSlice(7, ...)` from the shared image-preview synchronizer. This is emitted by the page preloader as well as after every image-section change, so preview and step 7 do not depend on opening the Images block.
 
 ## Page-level preload and section reuse
@@ -68,7 +68,7 @@ P11 publishes the already-declared `ImagesPreviewSlice` through the page-scoped 
 | `is_primary` | `bool` | Primary image flag |
 | `sort_order` | `int` | Stable display order |
 
-This preview does not alter shared slice definitions or claim ownership of step 7.
+This preview reuses the existing shared slice definitions. The page-level preloader publishes the existing step-7 status through the shared image-preview synchronizer.
 
 ## B-57 image contract confirmation (test project SQL)
 
