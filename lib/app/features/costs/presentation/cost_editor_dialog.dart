@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
@@ -122,7 +123,7 @@ class _CostEditorState extends State<_CostEditor> {
       await cubit.saveVariant(
         variantId: widget.row.variantId,
         cost: _cost.text.trim(),
-        currencyId: widget.row.currencyId,
+        currencyId: _currencyId!,
         reason: _reason.text.trim(),
       );
     }
