@@ -105,9 +105,22 @@ class _CostsContent extends StatelessWidget {
                       cellBuilder: (context, row) => sl<AccessCubit>().can(Permissions.costs.manage)
                           ? AppButton(
                               CostsKeys.editCost,
-                              variant: AppButtonVariant.text,
+                              variant: AppButtonVariant.outlined,
                               onPressed: () async {
                                 final saved = await showCostEditor(context, row);
+                                if (saved && context.mounted) await cubit.onCostSaved();
+                              },
+                            )
+                          : const AppText(CostsKeys.readOnly),
+                    ),
+                    DataTableColumn<CostEntry>(
+                      labelKey: CostsKeys.editModelCost,
+                      cellBuilder: (context, row) => sl<AccessCubit>().can(Permissions.costs.manage)
+                          ? AppButton(
+                              CostsKeys.editModelCost,
+                              variant: AppButtonVariant.outlined,
+                              onPressed: () async {
+                                final saved = await showCostEditor(context, row, model: true);
                                 if (saved && context.mounted) await cubit.onCostSaved();
                               },
                             )
