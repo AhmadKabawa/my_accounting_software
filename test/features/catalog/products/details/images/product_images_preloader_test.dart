@@ -215,10 +215,11 @@ void main() {
     preloadProductImages(scope, snapshots);
     await tester.runAsync(_flush);
     expect(repository.productLoads, 1);
-    unawaited(
-      (scope.section(ProductSectionKey.productImages) as ProductImagesSection)
-          .load(),
-    );
+    final preloadedProductSection =
+        scope.section(ProductSectionKey.productImages) as ProductImagesSection;
+    final preloadedColorSection =
+        scope.section(ProductSectionKey.colorImages) as ProductColorImagesSection;
+    unawaited(preloadedProductSection.load());
     await tester.runAsync(_flush);
     expect(repository.productLoads, 1);
 
@@ -257,6 +258,14 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     expect(find.byType(ImagesBlock), findsOneWidget);
+    expect(
+      scope.section(ProductSectionKey.productImages),
+      same(preloadedProductSection),
+    );
+    expect(
+      scope.section(ProductSectionKey.colorImages),
+      same(preloadedColorSection),
+    );
     expect(repository.productLoads, 1);
 
     scope.dispose();
