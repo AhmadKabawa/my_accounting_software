@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import '../compose/print_composer.dart';
 import '../device/printer_role.dart';
 import '../device/printer_role_settings.dart';
