@@ -68,16 +68,31 @@ class _ImagesBlockState extends State<ImagesBlock> {
     _previewSubscription = _snapshots.stream.listen((slice) {
       if (slice is ColorsPreviewSlice) _applyColors(slice);
     });
+
+    // Keep the block usable when mounted outside the shell preloader (tests
+    // and isolated previews). The section-level in-flight dedupe makes these
+    // fallback calls safe when the page preloader already started them.
+    if (_productImages.loading) unawaited(_productImages.load());
+    if (latest == null) unawaited(_colorImages.loadForColors(const []));
   }
 
   void _applyColors(ColorsPreviewSlice slice) {
     final values = slice.values
         .map((value) => Map<String, Object?>.from(value))
         .toList(growable: false);
+    final nextIds = productColorIdsFromPreview(slice);
+    final changed = !_sameIds(_loadedColorIds, nextIds);
     _colors = values;
-    _loadedColorIds = productColorIdsFromPreview(slice);
     if (mounted) setState(() {});
+    if (changed || _colorImages.loading) {
+      _loadedColorIds = List.unmodifiable(nextIds);
+      unawaited(_colorImages.loadForColors(nextIds));
+    }
   }
+
+  bool _sameIds(List<int> left, List<int> right) =>
+      left.length == right.length &&
+      left.asMap().entries.every((entry) => entry.value == right[entry.key]);
 
   @override
   void dispose() {
