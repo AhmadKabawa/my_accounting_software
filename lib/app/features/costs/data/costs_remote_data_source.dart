@@ -66,7 +66,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     parser: PaginatedParserPresets.supabase,
     queryParameters: {
       'select': 'variant_id,currency_id,average_cost,last_purchase_cost,updated_at,'
-          'currencies(code,decimal_places),product_variants(sku,products(id,name),colors(name),sizes(name))',
+          'currencies(code,decimal_places,rounding_increment,rounding_method),product_variants(sku,products(id,name),colors(name),sizes(name))',
       'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},variant_id.asc',
       if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
       if (q.search.trim().isNotEmpty)
