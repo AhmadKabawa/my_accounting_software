@@ -1,6 +1,6 @@
 # P11 — Images block implementation contract
 
-Status: PARTIAL pending final CI and B-57 image-ID-map confirmation.
+Status: PARTIAL pending final exact-head CI and live PostgREST/JWT plus Storage API verification.
 
 ## Ownership and save boundary
 
@@ -70,10 +70,16 @@ P11 publishes the already-declared `ImagesPreviewSlice` through the page-scoped 
 
 This preview does not alter shared slice definitions or claim ownership of step 7.
 
-## Open B-57 questions for the owner
+## B-57 image contract confirmation (test project SQL)
 
-1. **Unsaved color association:** Does B-57 accept `product_color_temp_id` on a `color_images` entry and resolve it through the same transaction's color ID map? P11 intentionally does not send it and keeps temp-color uploads disabled. Please confirm whether this is the intended safe behavior until the color is persisted.
-2. **Image ID-map input:** Confirm that new product/color image entries accept `temp_id`, and that `product_image_id_map` / `color_image_id_map` use that exact value as their key. P11 uses `temp_id` for local image-row correlation; this remains an integration question until B-57's owner confirms the exact request/response field names.
+The applied `public.save_product_definition_full(bigint,timestamptz,jsonb)` definition was inspected directly on test project `mgtkjmkaydqrugvhplci`:
+
+- New `product_images` and `color_images` entries accept `temp_id`; the function returns `product_image_id_map` and `color_image_id_map` keyed by that exact string.
+- The Flutter request payload, response model, and section `onSaved()` path use those exact field names. Unit coverage now verifies both product-image and color-image ID reconciliation.
+- The RPC is `SECURITY INVOKER`, executable by `authenticated`, and not executable by `anon` on the inspected test project.
+- B-57 accepts `product_color_temp_id` for color-image ownership and resolves it through `color_id_map`. However, it validates the uploaded object path against the resolved persisted color ID. Since the client must upload bytes before calling the atomic RPC and cannot know a newly created color ID in advance, P11 correctly keeps uploads to unsaved colors disabled; it must not invent a temporary Storage folder ID.
+
+This confirms the SQL field contract only. It does **not** replace live PostgREST/JWT verification, Storage upload/cleanup API tests, or explicit backend-owner sign-off.
 
 ## Residual orphan risk and backend request
 
