@@ -80,7 +80,8 @@ class _CostEditorState extends State<_CostEditor> {
       setState(() => _saveError = CostsKeys.previewUnavailable.tr(context: context));
       return;
     }
-    final selectedCurrency = context.read<CostsFormCubit>().currencies.where((c) => c.id == _currencyId).firstOrNull;
+    final matches = context.read<CostsFormCubit>().currencies.where((c) => c.id == _currencyId);
+    final selectedCurrency = matches.isEmpty ? null : matches.first;
     if (selectedCurrency == null || !selectedCurrency.isBase) {
       setState(() => _saveError = CostsKeys.previewBaseOnly.tr(context: context));
       return;
