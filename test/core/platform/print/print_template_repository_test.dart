@@ -42,6 +42,15 @@ final class _Remote implements PrintTemplateRemoteSource {
     final value = template;
     return value == null ? const [] : [value];
   }
+
+  @override
+  Future<PrintTemplateSaveResult> save({
+    required PrintTemplate template,
+    required int? dbId,
+    required DateTime? expectedUpdatedAt,
+    required bool isDefault,
+    required bool isActive,
+  }) async => const PrintTemplateSaveFailed(UnexpectedFailure());
 }
 
 PrintTemplate _template(String id, String name) => PrintTemplate(
