@@ -12,7 +12,7 @@
 - لا تغييرات Flutter/Dart، ولا migrations، ولا كتابة إلى Supabase.
 - فحص قاعدة الاختبار كان للقراءة فقط على المشروع `mgtkjmkaydqrugvhplci`.
 - B0 يثبت وجود الكائنات وبنية العقود فقط؛ لا يثبت REST/PostgREST أو JWT أو RLS سلوكياً، ولا صحة البيانات الحية في الإنتاج.
-- ملف الطرف A `docs/implementation/V2_INTAKE_A_STATUS.md` غير موجود على `feat/v2-intake-a` عند الفحص. رأس `feat/v2-intake-a` يساوي رأس `vscode` عند SHA أعلاه؛ لم يظهر تقدم A يمكن استهلاكه بعد. لا أعدّل فرع A.
+- عند أول فحص B0 لم يكن ملف حالة A موجوداً بعد. قبل تسليم B0 ظهر docs/implementation/V2_INTAKE_A_STATUS.md على feat/v2-intake-a، ويصف A0 توثيقاً فقط دون كود إنتاج؛ رأس A الحالي a4f683392d236eceb40650f8636bbae9067f8ee7. لا أعدّل فرع A، وسأعيد قراءة ملفه عند بدء كل مرحلة.
 
 ## 2. المراجع التي تمت مراجعتها
 
@@ -21,9 +21,9 @@
 - التصميم: `SCREEN_BUILD_PLAYBOOK.md`، `design/README.md`، `SCREEN_UIUX_SPEC_TEMPLATE.md`.
 - النطاق والقرارات: `V2_SCOPE.md`، `V1_SCOPE.md`، `OPEN_DECISIONS.md`.
 - الخلفية: أقسام الجداول والدوال والـViews ذات الصلة في `DATA_MODEL.md`، وواجهات REST/RPC في `SUPABASE_API_INTEGRATION.md`، و`GET_MY_ACCESS.md`، و`BACKEND_REQUESTS.md`.
-- السيناريوهات: `06_purchasing.md` (S21–S24)، `07_inventory.md` (S25–S29 وS66 وS71)، `08_finance.md` (S30 وS31 وS68 وS79)، S77 في `02_structure_settings.md)، وA1–A4.
+- السيناريوهات: `06_purchasing.md` (S21–S24)، `07_inventory.md` (S25–S29 وS66 وS71)، `08_finance.md` (S30 وS31 وS68 وS79)، S77 في `02_structure_settings.md`، وA1–A4.
 - خرائط التنقل والاعتماد: `ERP_Screen_Navigation_Map.md` و`ERP_System_Dependency_Map.md`.
-- المكونات: `Missing_UI_Components_Priority_Plan.md` و`COMPONENT_WORK_ORDER.md).
+- المكونات: `Missing_UI_Components_Priority_Plan.md` و`COMPONENT_WORK_ORDER.md`.
 
 ## 3. مصفوفة كائنات Backend — وجود موثق ومقروء من القاعدة
 
@@ -70,11 +70,12 @@
 - فاتورة الشراء: `purchase_invoices.doc_status` الافتراضي DRAFT، و`payment_status` الافتراضي UNPAID. البنود تتطلب `variant_id` و`warehouse_id` وكمية وتكلفة؛ قيد الكمية والتكلفة يسمح بالتكلفة صفر (>= 0)، لذا تحقق الواجهة من التكلفة الموجبة مطلوب كما نصت المهمة.
 - المرتجع: `purchase_returns.status` الافتراضي DRAFT؛ `CASH_REFUND` عند POSTED يتطلب `refund_payment_id`، ومرجع بند المرتجع `purchase_invoice_item_id` إلزامي.
 - الدفع: القيم في DATA_MODEL هي `payment_type = SUPPLIER_PAYMENT | CUSTOMER_RECEIPT | EMPLOYEE_PAYMENT | OWNER_WITHDRAWAL | OWNER_CONTRIBUTION | REFUND`، و`payment_context = ON_PURCHASE_RECEIPT | REGULAR_PAYMENT | ADVANCE_PAYMENT | SALE_RECEIPT`. طرق الدفع: CASH وCARD وBANK_TRANSFER وCHEQUE وE_WALLET. أنواع B المسموحة في الواجهة فقط: SUPPLIER_PAYMENT وCUSTOMER_RECEIPT وREFUND؛ لا الموظفين/الملاك.
-- `payments.status` افتراضه الحالي في القاعدة POSTED، وليس DRAFT، ولا يوجد عليه trigger باسم `forbid_direct_post`. هذه فجوة متعارضة مع دورة المسودة والترحيل عبر RPC، ومطلوب حسمها في B-71 قبل استعمال الدفع.
+- `payments.status` افتراضه الحالي في القاعدة POSTED، وليس DRAFT، ولا يوجد عليه trigger باسم `forbid_direct_post`. كما أن `purchase_invoices` و`purchase_returns` لا يملكان هذا الحارس؛ `purchase_return_guard` يتحقق من مرجع الفاتورة/العملة/المورد ولا يحصر انتقال الحالة بسياق RPC. و`stock_transfers.transfer_guard` يفرض تسلسلاً مسموحاً ويطلب صلاحية الاعتماد، لكنه لا يشترط `sys_active()` للانتقالات؛ لذلك يمكن تجاوز RPC بكتابة حالة مباشرة من مستخدم يملك صلاحية الجدول. بالمقابل `stock_adjustments` يملك `forbid_direct_post` فعلياً. هذه الفجوات موثقة في B-71.
 - أنواع المستودعات من CHECK الحي: GENERAL وSHOP_FLOOR وCENTRAL وRETURNS وDAMAGED. الاستلام يرشّح المستودعات الفعالة والمسموحة، ويستبعد RETURNS وDAMAGED من مستودع الاستلام العادي؛ المركزي يتطلب `warehouse.central.access`.
 - أسباب الجرد من CHECK: COUNT_CORRECTION وDAMAGE وLOSS وFOUND وOTHER.
 - حالات التحويل: DRAFT وAPPROVED وIN_TRANSIT وRECEIVED وCANCELLED. بنود التحويل تقيد الكمية المستلمة + التالفة + المفقودة بألا تتجاوز المشحونة؛ التطبيق يفرض المساواة قبل الإرسال وفق عقد S27.
 - `variant_reorder_levels`: الحد الأدنى وكمية إعادة الطلب غير سالبتين، وUNIQUE على زوج المتغير/المستودع.
+- `v_transfer_discrepancies` يعيد `unit_cost` و`loss_value` كـNULL صراحةً في تعريف الـView؛ لا تُقرأ التكلفة منه. `v_transfer_costs` وحده يعرض تكلفة التحويل/قيمة الخسارة بشرط `costs.view` ونطاق المستودع. و`v_stock_movements_costs` يفرض `costs.view` و`can_access_warehouse` داخل الـView.
 - علاقة المسح: `barcodes.variant_id → product_variants.id`؛ والباركود يملك `barcode`, `barcode_type`, `is_primary`, `is_active`, `source`. لا يوجد ربط عبوة. بنود الشراء والمرتجعات والتحويلات والجرد تشير مباشرة إلى `product_variants.id`. يقتصر المسح في الويب على HID/لوحة المفاتيح وEnter؛ لا نفترض كاميرا.
 
 ### الدفع عند استلام المشتريات
@@ -124,8 +125,8 @@
 ## 6. طلبات Backend المفتوحة التي أضيفت في B0
 
 - **B-70:** RPC ذرية لحفظ مسودات المستندات ذات الرأس والبنود/الأسطر. الطلب لا يحجب التنفيذ لأن سياسة المالك تسمح بحفظ الرأس ثم البنود في POST دفعة واحدة، وحذف المسودة عند فشل البنود؛ تبقى معالجة فشل التعديل الجزئي بإعادة تحميل المسودة وإظهار رسالة واضحة.
-- **B-71:** فرض مسار DRAFT → POSTED عبر RPC فقط لفاتورة الشراء والدفع. `payments.status` افتراضه الحالي POSTED ولا يملك `forbid_direct_post`، وكذلك `purchase_invoices` لا يظهر عليه هذا الحارس في قائمة triggers الحية. المطلوب جعل الإدخال DRAFT ومنع الترحيل المباشر، مع السماح للدوال الموثوقة `post_payment` و`post_purchase_invoice` عبر سياق النظام. لا نغيّر قاعدة البيانات في هذا المسار.
-- **B-72:** مطابقة تكلفة الرصيد الافتتاحي: `post_opening_stock` الحي يرفض NULL والسالب لكنه يقبل الصفر (`v_cost < 0` فقط)، بينما عقد المهمة يشترط تكلفة موجبة. المطلوب من Backend حسم/فرض `unit_cost > 0` أو تعديل قرار المنتج قبل اعتماد الاختبار؛ لن أغيّر القاعدة ولا أضع نجاحاً وهمياً في الواجهة.
+- **B-71:** فرض انتقالات حالة المستند عبر RPC موثوقة فقط لفواتير الشراء والمرتجعات والسندات والتحويلات. `payments` افتراضه POSTED ولا يملك `forbid_direct_post`؛ و`purchase_invoices` و`purchase_returns` لا يملكانه أيضاً؛ و`stock_transfers.transfer_guard` لا يفرض سياق النظام. المطلوب default DRAFT للدفع، ومنع INSERT/UPDATE الذي يرحّل أو يعكس/يلغي خارج سياق الدوال الموثوقة (`post_purchase_invoice`, `post_purchase_return`, `post_payment`, `reverse_payment`, وRPC التحويلات). `stock_adjustments` مستثنى من الطلب لأن `forbid_direct_post` موجود عليه. لا نغيّر القاعدة في مسار B.
+- **B-72:** مطابقة تكلفة الرصيد الافتتاحي: `post_opening_stock` الحي يرفض NULL والسالب لكنه يقبل الصفر (`v_cost < 0` فقط)، بينما عقد المهمة يشترط تكلفة موجبة. المطلوب فرض `unit_cost > 0` داخل RPC/قيد قاعدة البيانات مع ERP22؛ لن أغيّر القاعدة ولا أضع نجاحاً وهمياً في الواجهة.
 
 ## 7. القرارات التنفيذية المسجلة
 
@@ -158,8 +159,8 @@
 
 | المرحلة | الحالة | SHA | CI | ما تبقى |
 |---|---|---|---|---|
-| B0 الاكتشاف والتوثيق | قيد فتح PR | — | بانتظار PR | مراجعة CI وتعليق نقطة التفتيش |
-| B1 Core | لم تبدأ | — | — | بعد أخضر B0 |
+| B0 الاكتشاف والتوثيق | مكتمل توثيقياً؛ CI محجوب بفشلين سابقين في الأساس | `20d8dc9ba4bf1434c48bd8a0651b3c6abf7b223b` | [run #12874](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50412839371) — FAIL؛ لا يوجد run أخضر | الفشل نفسه مثبت على `vscode` SHA الأساسي؛ لا يمكن إصلاحه ضمن ملكية B. لا تبدأ B1 قبل إصلاح الأساس خارج هذا المسار.
+| B1 Core | محجوبة — لم تبدأ | — | — | تنتظر CI أخضر بعد معالجة فشل الأساس خارج ملكية B |
 | B2 فواتير الشراء | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
 | B3 السندات | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
 | B4 الأرصدة والحركة | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
@@ -171,3 +172,30 @@
 | B10 الأرصدة الافتتاحية | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
 | B11 الربط والإغلاق | لم تبدأ | — | — | Routes A، قبول المالك، CI نهائي |
 
+
+## 10. بوابة CI للمرحلة B0 — 2026-12-18
+
+- Commit المختبَر: `20d8dc9ba4bf1434c48bd8a0651b3c6abf7b223b`.
+- PR run #12874: [Flutter CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50412839371) — **FAIL**.
+- Analyze: SUCCESS.
+- Full tests: shard 0/5 SUCCESS، 2/5 SUCCESS، 4/5 SUCCESS؛ shard 1/5 FAIL وshard 3/5 FAIL.
+- Targeted test: SKIPPED لعدم وجود تغيير Dart.
+- CI gate: FAIL. لا يوجد SHA أخضر لهذه المرحلة.
+
+### أخطاء CI المثبتة
+
+1. **shard 1/5 — اختبارات حدود الأسطر:** `ui_quality_gate_test.dart / P-06` يفشل بسبب ملفات خارج ملكية B:
+   - `finance/exchange_rates/presentation/dialogs/exchange_rate_editor_dialog.dart` (399 سطراً).
+   - `finance/currencies/presentation/dialogs/currency_editor_dialog.dart` (306 أسطر).
+   - `catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart` (313 سطراً).
+   - `crud_screens_use_engine_test.dart` يفشل أيضاً بسبب `finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_list_config.dart` الذي يتجاوز 250 سطراً.
+2. **shard 3/5 — اختبار عقد كتالوج خارج النطاق:** `catalog_lookup_kind_consistency_test.dart`، الاختبار `lookup datasource covers each kind and its query projection`، يتوقع فرع الإسقاط `CatalogLookupKind.brands || CatalogLookupKind.categories || CatalogLookupKind.tags => 'slug'` لكنه يجد import `api_result.dart` في الموضع المتوقع.
+
+### إثبات أن الفشل سابق لـB
+
+- تشغيل `vscode` السابق #12702 على SHA الأساسي نفسه `fc8f2d9ba450d849842f5a1b58160ef0b8be990f` كان FAIL أيضاً: [run #12702](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50404327865).
+- shard 1/5 في التشغيل السابق فشل في P-06 وحدود أسطر exchange_rates نفسها، وبالأسماء والأعداد نفسها.
+- shard 3/5 في التشغيل السابق فشل في اختبار `catalog_lookup_kind_consistency_test.dart` نفسه وبالرسالة نفسها.
+- PR B0 يغيّر ملفين توثيقيين فقط؛ لا يغيّر أي ملف Dart أو ملفات العملات/أسعار الصرف/الكتالوج/التسعير. لذلك لا يمكن إصلاح هذين الفشلين من مسار B دون خرق الملكية.
+
+**قرار التنفيذ:** لا أعدّل الملفات المحظورة، ولا أغيّر workflow، ولا أتجاوز بوابة CI. B1 وبقية المراحل متوقفة حتى يعالج المالك/مسار مالك الملفات فشل الأساس ويظهر run أخضر. REST/JWT وRLS وقبول الأدوار السبعة تبقى NOT_VERIFIED.
