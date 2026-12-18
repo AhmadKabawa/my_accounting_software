@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+
 /// A read-only cost row joined to its product variant and currency.
 class CostEntry {
   const CostEntry({
@@ -7,6 +9,7 @@ class CostEntry {
     required this.sku,
     required this.currencyId,
     required this.currencyCode,
+    this.currencyDecimalPlaces = 2,
     required this.averageCost,
     required this.updatedAt,
     this.lastPurchaseCost,
@@ -20,6 +23,7 @@ class CostEntry {
   final String sku;
   final int currencyId;
   final String currencyCode;
+  final int currencyDecimalPlaces;
   final String averageCost;
   final String? lastPurchaseCost;
   final String? colorName;
@@ -39,10 +43,11 @@ class CostEntry {
       sku: (variant['sku'] ?? '').toString(),
       currencyId: _integer(json['currency_id']),
       currencyCode: (currency['code'] ?? '').toString(),
-      averageCost: _decimal(json['average_cost']),
+      currencyDecimalPlaces: int.tryParse((currency['decimal_places'] ?? 2).toString()) ?? 2,
+      averageCost: _decimal(json['average_cost'], _integer(json['currency_id'])),
       lastPurchaseCost: json['last_purchase_cost'] == null
           ? null
-          : _decimal(json['last_purchase_cost']),
+          : _decimal(json['last_purchase_cost'], _integer(json['currency_id'])),
       colorName: color['name']?.toString(),
       sizeName: size['name']?.toString(),
       updatedAt: DateTime.tryParse((json['updated_at'] ?? '').toString()),
@@ -51,4 +56,5 @@ class CostEntry {
 }
 
 int _integer(dynamic value) => int.tryParse(value?.toString() ?? '') ?? 0;
-String _decimal(dynamic value) => value?.toString() ?? '0';
+String _decimal(dynamic value, int currencyId) =>
+    Money.fromRaw(value ?? '0', currencyId).toPlainString();
