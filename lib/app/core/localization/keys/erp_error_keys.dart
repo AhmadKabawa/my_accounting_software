@@ -158,6 +158,16 @@ enum ErpErrorKeys implements AppKey {
     ar: 'عُدّل المنتج من جهة أخرى بعد تحميله؛ أعد التحميل قبل الحفظ',
     en: 'This product was changed elsewhere after you loaded it; reload it before saving',
   ),
+  printTemplateConflict(
+    code: 'ERP31',
+    ar: 'عُدّل قالب الطباعة من مستخدم آخر؛ أعد تحميله قبل الحفظ',
+    en: 'This print template was changed by another user; reload it before saving',
+  ),
+  printTemplateInvalid(
+    code: 'ERP32',
+    ar: 'بيانات قالب الطباعة غير صالحة',
+    en: 'The print template definition is invalid',
+  ),
   unknown(
     code: null,
     ar: 'تعذر تنفيذ العملية، يرجى المحاولة مرة أخرى أو التواصل مع الدعم',
