@@ -72,7 +72,7 @@ class _ImagesBlockState extends State<ImagesBlock> {
     // Keep the block usable when mounted outside the shell preloader (tests
     // and isolated previews). The section-level in-flight dedupe makes these
     // fallback calls safe when the page preloader already started them.
-    if (!_productImages.hasLoaded && !_productImages.loading) {
+    if (!_productImages.hasLoaded && !_productImages.isLoadInProgress) {
       unawaited(_productImages.load());
     }
     if (latest == null) unawaited(_colorImages.loadForColors(const []));
