@@ -50,10 +50,11 @@ void main() {
     );
 
     expect(rendered, isNotNull);
-    expect(rendered!.pages.single.widthPx, 400);
-    expect(rendered.pages.single.heightPx, 240);
+    final renderedDocument = rendered!;
+    expect(renderedDocument.pages.single.widthPx, 400);
+    expect(renderedDocument.pages.single.heightPx, 240);
     final png = await tester.runAsync(
-      () => rendered.pages.single.toPng(),
+      () => renderedDocument.pages.single.toPng(),
     );
     expect(png, isNotNull);
     expect(png!.take(8).toList(), [137, 80, 78, 71, 13, 10, 26, 10]);
@@ -89,9 +90,10 @@ void main() {
     );
 
     expect(rendered, isNotNull);
-    expect(rendered!.pages, hasLength(2));
-    expect(rendered.pages.first.labelCount, 4);
-    expect(rendered.pages.last.labelCount, 1);
+    final renderedDocument = rendered!;
+    expect(renderedDocument.pages, hasLength(2));
+    expect(renderedDocument.pages.first.labelCount, 4);
+    expect(renderedDocument.pages.last.labelCount, 1);
   });
 
   testWidgets('drops low-priority text and reports remaining overflow', (
@@ -129,13 +131,14 @@ void main() {
     );
 
     expect(rendered, isNotNull);
+    final renderedDocument = rendered!;
     expect(
-      rendered!.issues.map((issue) => issue.reason),
+      renderedDocument.issues.map((issue) => issue.reason),
       contains(PrintLayoutIssueReason.elementDropped),
     );
-    expect(rendered.hasBlockingIssues, isTrue);
+    expect(renderedDocument.hasBlockingIssues, isTrue);
     expect(
-      rendered.issues.map((issue) => issue.reason),
+      renderedDocument.issues.map((issue) => issue.reason),
       contains(PrintLayoutIssueReason.contentOverflow),
     );
   });
@@ -164,11 +167,12 @@ void main() {
     );
 
     expect(rendered, isNotNull);
+    final renderedDocument = rendered!;
     expect(
-      rendered!.issues.map((issue) => issue.reason),
+      renderedDocument.issues.map((issue) => issue.reason),
       contains(PrintLayoutIssueReason.barcodeTooWide),
     );
-    expect(rendered.hasBlockingIssues, isTrue);
+    expect(renderedDocument.hasBlockingIssues, isTrue);
   });
 
   testWidgets('a one-dot barcode module is reported as low density', (
@@ -194,11 +198,12 @@ void main() {
     );
 
     expect(rendered, isNotNull);
+    final renderedDocument = rendered!;
     expect(
-      rendered!.issues.map((issue) => issue.reason),
+      renderedDocument.issues.map((issue) => issue.reason),
       contains(PrintLayoutIssueReason.barcodeLowDensity),
     );
-    expect(rendered.hasBlockingIssues, isFalse);
+    expect(renderedDocument.hasBlockingIssues, isFalse);
   });
 
 }
