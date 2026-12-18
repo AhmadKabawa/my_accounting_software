@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 
 abstract final class CostsEndpoints {
+  static const currencies = AppEndpoint('/rest/v1/currencies');
   static const variantCosts = AppEndpoint('/rest/v1/variant_costs');
   static const adjustments = AppEndpoint('/rest/v1/cost_adjustments');
   static const setVariantCost = AppEndpoint('/rest/v1/rpc/set_variant_cost');
