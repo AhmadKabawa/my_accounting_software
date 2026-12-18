@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 
 import '../template/print_template.dart';
+import '../template/print_template_codec.dart';
 import 'built_in_print_templates.dart';
 import 'local_print_template_cache.dart';
 import 'print_template_repository.dart';
@@ -124,6 +127,8 @@ final class CompositePrintTemplateRepository
     required PrintTemplate template,
     int? dbId,
     DateTime? expectedUpdatedAt,
+    bool isDefault = false,
+    bool isActive = true,
   }) async {
     if (_builtIn(template.id) != null) {
       return const PrintTemplateSaveFailed(
@@ -140,11 +145,36 @@ final class CompositePrintTemplateRepository
       template: template,
       dbId: dbId,
       expectedUpdatedAt: expectedUpdatedAt,
+      isDefault: isDefault,
+      isActive: isActive,
     );
     if (result case PrintTemplateSaved(:final value)) {
       await _cacheRemote([value]);
     }
     return result;
+  }
+
+  @override
+  Future<PrintTemplateSaveResult> saveBuiltInCopy({
+    required String builtInId,
+    required String newId,
+  }) async {
+    final builtIn = _builtIn(builtInId);
+    if (builtIn == null || newId.trim().isEmpty || _builtIn(newId) != null) {
+      return const PrintTemplateSaveFailed(
+        ValidationFailure(messageKey: ErrorKeys.validation),
+      );
+    }
+    final json = Map<String, Object?>.from(
+      jsonDecode(PrintTemplateCodec.encode(builtIn)) as Map,
+    )..['id'] = newId;
+    final decoded = PrintTemplateCodec.decode(jsonEncode(json));
+    if (decoded is! PrintTemplateDecoded) {
+      return const PrintTemplateSaveFailed(
+        ValidationFailure(messageKey: ErrorKeys.validation),
+      );
+    }
+    return save(template: decoded.template, dbId: null);
   }
 
   PrintTemplate? _builtIn(String id) {
