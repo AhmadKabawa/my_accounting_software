@@ -248,11 +248,14 @@ void main() {
         ),
       ),
     );
-    // EasyLocalization loads its asset asynchronously; pump bounded frames so
-    // the child is mounted without waiting on unrelated perpetual animations.
-    for (var frame = 0; frame < 10 && find.byType(ImagesBlock).evaluate().isEmpty; frame++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    // EasyLocalization loads translation assets through asynchronous bundle
+    // I/O. Let that I/O finish outside the fake-async zone, then pump the
+    // resulting provider update into the widget tree.
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byType(ImagesBlock), findsOneWidget);
     expect(repository.productLoads, 1);
 
