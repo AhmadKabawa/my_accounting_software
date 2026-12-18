@@ -179,4 +179,32 @@ void main() {
     expect(defaults?.dpi, PrinterRoleSettings.defaultDpi);
   });
 
+
+  test('saved system printer profile keeps name and calibration', () async {
+    final store = PrinterSettingsStore(_MemoryStorage());
+    await store.write(
+      PrinterRole.document,
+      const PrinterRoleSettings(
+        method: PrinterSendMethod.systemPrinter,
+        systemPrinterName: 'Office',
+        dpi: 300,
+        calibrationOffsetXMm: 0.5,
+        calibrationOffsetYMm: -1,
+      ),
+    );
+    final profile = await PrinterProfileResolver(
+      serialTransport: const SerialPrintTransport(),
+      settingsStore: store,
+    ).resolveForRole(
+      role: PrinterRole.document,
+      media: MediaPresets.label50x30,
+    );
+
+    expect(profile.transport, PrinterTransportKind.system);
+    expect(profile.systemPrinterName, 'Office');
+    expect(profile.dpi, 300);
+    expect(profile.calibrationOffsetXMm, 0.5);
+    expect(profile.calibrationOffsetYMm, -1);
+  });
+
 }
