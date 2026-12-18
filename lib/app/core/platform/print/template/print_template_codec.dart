@@ -49,8 +49,8 @@ abstract final class PrintTemplateCodec {
       final template = PrintTemplate(
         id: _string(root['id'], PrintTemplateLimits.maxIdLength),
         name: _string(root['name'], PrintTemplateLimits.maxNameLength),
-        kind: PrintTemplateKind.values.byName(_string(root['kind'], 32)),
-        printerRole: PrinterRole.values.byName(_string(root['printerRole'], 32)),
+        kind: PrintTemplateKind.values.byName(_string(root['kind'], PrintTemplateLimits.maxEnumNameLength)),
+        printerRole: PrinterRole.values.byName(_string(root['printerRole'], PrintTemplateLimits.maxEnumNameLength)),
         widthMm: _number(root['widthMm']),
         heightMm: _number(root['heightMm']),
         schemaVersion: version,
@@ -116,19 +116,19 @@ abstract final class PrintTemplateCodec {
 
   static PrintTemplateElement _element(Map<String, Object?> m, {int depth = 0}) {
     if (depth > PrintTemplateLimits.maxElements) throw const FormatException();
-    final type = _string(m['type'], 16);
+    final type = _string(m['type'], PrintTemplateLimits.maxElementTypeLength);
     switch (type) {
       case 'field':
         _keys(m, {'type','fieldId','caption','fontSizePt','bold','alignment','priority','visible'}, required: {'type','fieldId','fontSizePt','bold','alignment','priority','visible'});
         final caption = m['caption'];
         if (caption != null && caption is! String) throw const FormatException();
-        return PrintTextFieldElement(fieldId:_string(m['fieldId'],PrintTemplateLimits.maxFieldIdLength), caption:caption as String?, fontSizePt:_int(m['fontSizePt']), bold:_bool(m['bold']), alignment:PrintTextAlignment.values.byName(_string(m['alignment'],16)), priority:_int(m['priority']), visible:_bool(m['visible']));
+        return PrintTextFieldElement(fieldId:_string(m['fieldId'],PrintTemplateLimits.maxFieldIdLength), caption:caption as String?, fontSizePt:_int(m['fontSizePt']), bold:_bool(m['bold']), alignment:PrintTextAlignment.values.byName(_string(m['alignment'],PrintTemplateLimits.maxEnumNameLength)), priority:_int(m['priority']), visible:_bool(m['visible']));
       case 'static':
         _keys(m, {'type','text','fontSizePt','bold','alignment'});
-        return PrintStaticTextElement(_string(m['text'],PrintTemplateLimits.maxTextLength),fontSizePt:_int(m['fontSizePt']),bold:_bool(m['bold']),alignment:PrintTextAlignment.values.byName(_string(m['alignment'],16)));
+        return PrintStaticTextElement(_string(m['text'],PrintTemplateLimits.maxTextLength),fontSizePt:_int(m['fontSizePt']),bold:_bool(m['bold']),alignment:PrintTextAlignment.values.byName(_string(m['alignment'],PrintTemplateLimits.maxEnumNameLength)));
       case 'barcode':
         _keys(m, {'type','fieldId','symbology','showValue','heightMm'});
-        return PrintBarcodeElement(fieldId:_string(m['fieldId'],128),symbology:BarcodeSymbology.values.byName(_string(m['symbology'],32)),showValue:_bool(m['showValue']),heightMm:_number(m['heightMm']));
+        return PrintBarcodeElement(fieldId:_string(m['fieldId'],PrintTemplateLimits.maxFieldIdLength),symbology:BarcodeSymbology.values.byName(_string(m['symbology'],PrintTemplateLimits.maxEnumNameLength)),showValue:_bool(m['showValue']),heightMm:_number(m['heightMm']));
       case 'row':
         _keys(m, {'type','left','right','leftRatio','rightRatio'});
         return PrintTwoColumnRowElement(left:_element(_map(m['left']), depth:depth + 1),right:_element(_map(m['right']), depth:depth + 1),leftRatio:_int(m['leftRatio']),rightRatio:_int(m['rightRatio']));
