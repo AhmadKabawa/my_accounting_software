@@ -1,9 +1,13 @@
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+
 import '../template/print_template.dart';
 import 'built_in_print_templates.dart';
 import 'local_print_template_cache.dart';
 import 'print_template_repository.dart';
 
-final class CompositePrintTemplateRepository implements PrintTemplateRepository {
+final class CompositePrintTemplateRepository
+    implements PrintTemplateRepository {
   CompositePrintTemplateRepository({
     required this.cache,
     this.remote,
@@ -15,51 +19,132 @@ final class CompositePrintTemplateRepository implements PrintTemplateRepository 
   final List<PrintTemplate> builtIns;
 
   @override
-  Future<PrintTemplate?> getById(String id) async {
+  Future<PrintTemplate?> getById(String id) async =>
+      (await getStoredById(id))?.template;
+
+  @override
+  Future<StoredPrintTemplate?> getStoredById(String id) async {
+    final builtIn = _builtIn(id);
+    if (builtIn != null) {
+      return StoredPrintTemplate(template: builtIn, isBuiltIn: true);
+    }
     final source = remote;
-    if (source != null) {
+    if (source is ManagedPrintTemplateRemoteSource) {
       try {
-        final found = await source.fetch(id);
-        if (found != null && _builtIn(found.id) == null) {
-          await _cacheRemote(found);
+        final found = await source.fetchStored(id);
+        if (found != null && found.remote?.isActive != false) {
+          await _cacheRemote([found]);
           return found;
         }
       } on Object {
-        // Remote failures fall through to the local cache.
+        // The cached copy remains available when the remote source is offline.
+      }
+    } else if (source != null) {
+      try {
+        final found = await source.fetch(id);
+        if (found != null) {
+          final stored = StoredPrintTemplate(template: found);
+          await _cacheRemote([stored]);
+          return stored;
+        }
+      } on Object {
+        // The cached copy remains available when the remote source is offline.
       }
     }
-    for (final template in await cache.readAll()) {
-      if (template.id == id && _builtIn(id) == null) return template;
+    for (final item in await cache.readStoredAll()) {
+      if (item.template.id == id && item.remote?.isActive != false) {
+        return item;
+      }
     }
-    return _builtIn(id);
+    return null;
   }
 
   @override
   Future<List<PrintTemplate>> getAll() async {
-    final result = <String, PrintTemplate>{};
+    final result = await getAllStored();
+    return List.unmodifiable([
+      for (final item in result.templates) item.template,
+    ]);
+  }
+
+  @override
+  Future<PrintTemplateCollection> getAllStored({
+    bool includeInactive = false,
+  }) async {
+    final result = <String, StoredPrintTemplate>{};
+    var remoteFailed = false;
     final source = remote;
-    if (source != null) {
+    if (source is ManagedPrintTemplateRemoteSource) {
+      try {
+        final fetched = await source.fetchAllStored();
+        for (final item in fetched) {
+          if (_builtIn(item.template.id) == null &&
+              (includeInactive || item.remote?.isActive != false)) {
+            result[item.template.id] = item;
+          }
+        }
+        await _cacheRemote(fetched);
+      } on Object {
+        remoteFailed = true;
+      }
+    } else if (source != null) {
       try {
         final fetched = await source.fetchAll();
         for (final template in fetched) {
-          if (_builtIn(template.id) == null) result[template.id] = template;
+          if (_builtIn(template.id) == null) {
+            result[template.id] = StoredPrintTemplate(template: template);
+          }
         }
-        try {
-          await cache.writeAll(fetched.where((item) => _builtIn(item.id) == null));
-        } on Object {
-          // A read-only or unavailable cache must not hide remote templates.
-        }
+        await _cacheRemote(result.values.toList());
       } on Object {
-        // Keep local data available when the remote service is offline.
+        remoteFailed = true;
       }
     }
-    for (final template in await cache.readAll()) {
-      if (_builtIn(template.id) == null) result.putIfAbsent(template.id, () => template);
+    for (final item in await cache.readStoredAll()) {
+      if (_builtIn(item.template.id) == null &&
+          (includeInactive || item.remote?.isActive != false)) {
+        result.putIfAbsent(item.template.id, () => item);
+      }
     }
     for (final template in builtIns) {
-      result[template.id] = template;
+      result[template.id] = StoredPrintTemplate(
+        template: template,
+        isBuiltIn: true,
+      );
     }
-    return List.unmodifiable(result.values);
+    return PrintTemplateCollection(
+      templates: List.unmodifiable(result.values),
+      isStale: remoteFailed,
+      remoteFailed: remoteFailed,
+    );
+  }
+
+  @override
+  Future<PrintTemplateSaveResult> save({
+    required PrintTemplate template,
+    int? dbId,
+    DateTime? expectedUpdatedAt,
+  }) async {
+    if (_builtIn(template.id) != null) {
+      return const PrintTemplateSaveFailed(
+        ValidationFailure(messageKey: ErrorKeys.validation),
+      );
+    }
+    final source = remote;
+    if (source is! ManagedPrintTemplateRemoteSource) {
+      return const PrintTemplateSaveFailed(
+        UnexpectedFailure(messageKey: ErrorKeys.unexpected),
+      );
+    }
+    final result = await source.save(
+      template: template,
+      dbId: dbId,
+      expectedUpdatedAt: expectedUpdatedAt,
+    );
+    if (result case PrintTemplateSaved(:final value)) {
+      await _cacheRemote([value]);
+    }
+    return result;
   }
 
   PrintTemplate? _builtIn(String id) {
@@ -69,15 +154,16 @@ final class CompositePrintTemplateRepository implements PrintTemplateRepository 
     return null;
   }
 
-  Future<void> _cacheRemote(PrintTemplate template) async {
-    if (_builtIn(template.id) != null) return;
-    try {
-      final current = await cache.readAll();
-      final updated = <String, PrintTemplate>{for (final item in current) item.id: item};
-      updated[template.id] = template;
-      await cache.writeAll(updated.values);
-    } on Object {
-      // Caching is best-effort; the remote result remains usable.
+  Future<void> _cacheRemote(Iterable<StoredPrintTemplate> incoming) async {
+    final current = await cache.readStoredAll();
+    final updated = <String, StoredPrintTemplate>{
+      for (final item in current) item.template.id: item,
+    };
+    for (final item in incoming) {
+      if (_builtIn(item.template.id) == null) {
+        updated[item.template.id] = item;
+      }
     }
+    await cache.writeStoredAll(updated.values);
   }
 }
