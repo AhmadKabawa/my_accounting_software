@@ -113,9 +113,6 @@ final class PrintDocumentService {
         );
       }
 
-      if (!await systemTransport.supportsSystemDialog) {
-        return const Unsupported('systemPrintUnavailable');
-      }
       final pdfBytes = await pdfEncoder.encode(selectedDocument);
       if (settings.method == PrinterSendMethod.systemPrinter &&
           settings.systemPrinterName != null &&
@@ -139,6 +136,9 @@ final class PrintDocumentService {
               );
       }
 
+      if (!await systemTransport.supportsSystemDialog) {
+        return const Unsupported('systemPrintUnavailable');
+      }
       final opened = await systemTransport.openDialog(
         pdfBytes,
         name: document.template.name,
