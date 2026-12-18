@@ -3,9 +3,7 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rules_screen.dart';
 import 'package:accounting_software/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart';
 import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
-import 'package:accounting_software/app/features/costs/presentation/costs_screen.dart';
-import 'package:accounting_software/app/features/costs/presentation/costs_history_screen.dart';
-import 'package:accounting_software/app/features/costs/presentation/routing/costs_routes.dart';
+import 'package:accounting_software/app/features/costs/presentation/routing/costs_go_routes.dart';
 
 List<RouteBase> buildPricingGoRoutes() => [
   GoRoute(
@@ -23,16 +21,7 @@ List<RouteBase> buildPricingGoRoutes() => [
       },
     ),
   ),
-  GoRoute(
-    path: CostsRoutes.costs.path,
-    name: CostsRoutes.costs.name,
-    builder: (context, state) => const CostsScreen(),
-  ),
-  GoRoute(
-    path: CostsRoutes.history.path,
-    name: CostsRoutes.history.name,
-    builder: (context, state) => const CostsHistoryScreen(),
-  ),
+  ...buildCostsGoRoutes(),
   GoRoute(
     path: PricingRoutes.priceAlerts.path,
     name: PricingRoutes.priceAlerts.name,
