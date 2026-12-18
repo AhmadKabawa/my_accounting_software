@@ -98,7 +98,7 @@ void main() {
       Permissions.balance.adjust,
       Permissions.owner.transactions,
       Permissions.masterData.manage,
-      const Permission('print.templates.manage'),
+      Permissions.printTemplates.manage,
       Permissions.warehouse.centralAccess,
     };
 
