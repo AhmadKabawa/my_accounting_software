@@ -439,3 +439,14 @@
 - platform/print/storage/: عقد repository ومصدر بعيد مجرد وكاش محلي فوق StorageService وقوالب مدمجة. القوالب المدمجة محمية من الاستبدال.
 - device/: PrinterRole وإعدادات محلية لكل دور عبر PrinterSettingsStore. PrinterProfileResolver.resolveForRole يقرأ الإعدادات المحفوظة ويحافظ على resolve(MediaSpec) القديم. إعدادات serial المخزنة لا تُستخدم لتوجيه منفذ مختلف عن نقطة الاتصال الفعلية الحالية.
 - print_di.dart يسجل الكاش والمستودع وإعدادات الطابعة كـ lazy singletons فوق PrefsStorageService؛ تُحل الخدمة بعد اكتمال Core DI. لا يوجد تسجيل لمصدر بعيد في P1.
+
+
+## P2A — الرسم والنواقل المشتركة
+
+- `template/PrintTemplate` يدعم `PrintSheetLayout` الاختياري، مع بقاء schemaVersion=1، وحد decode بطول 262144 حرفاً ضمن `PrintTemplateLimits`.
+- `render/PrintTemplateRenderer` يرسم `ComposedDocument` إلى صفحات RGBA وPNG بمحرك Flutter واحد. يدعم sheet grid، والملصق/بطاقة السعر صفحة لكل سجل، وTextPainter، والنص العربي، وmoney/list، والباركود بموديول صحيح النقاط. يسقط النص الأقل أولوية أولاً ويمنع الإرسال عند الفيض المتبقي أو مشاكل الباركود.
+- `encoding/pdf/PdfPrintDocumentEncoder` يحفظ PNG واحدة لكل صفحة على مقاس PDF دقيق بالملليمتر. `encoding/escpos/EscPosImageEncoder` يستخدم `EscPosRasterPacker` نفسه مع عرض الطابعة والقص وإزاحات المعايرة.
+- `transport/system_print_transport.dart` يعزل حوار `printing` والطباعة المباشرة المشروطة بـ `Printing.info().directPrint`. `SerialPrintTransport.sendConfigured` يأخذ المنفذ والسرعة لكل مهمة، و`listPorts()` يقرأ `SerialPort.availablePorts` على IO؛ WebSerial يظل بطلب إذن المتصفح.
+- `application/PrintDocumentService` يوفر المعاينة والطباعة ونتائج Outcome مختومة، ويمنع الإرسال عند المشاكل المانعة. تم تسجيله في `print_di.dart` وتصديره من `print.dart`.
+- قالب A4 المدمج أصبح شبكة 3×8 بخلايا 70×37 مم. مجموعة الحقول الأساسية تجمع مسار الباركود القديم ومسار بطاقات السعر القديمة؛ حقول السعر الثاني/المبلغ الأصلي الاختيارية لم تُضف بعد بانتظار عقد الحقول من المنفّذ B.
+- اختبارات P2A موجودة في `test/core/platform/print/`; لا تُعتبر ناجحة حتى يؤكد GitHub Actions.
