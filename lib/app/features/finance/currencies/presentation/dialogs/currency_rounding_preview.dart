@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/foundation/money/money_rounding.dar
 import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/validation/currency_draft_validator.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 
 Widget buildCurrencyRoundingPreview({
@@ -16,6 +17,10 @@ Widget buildCurrencyRoundingPreview({
   required String? symbol,
   required String code,
 }) {
+  if (CurrencyDraftValidator.decimalPlaces(decimalPlaces) != null ||
+      CurrencyDraftValidator.roundingIncrement(roundingIncrement) != null) {
+    return AppText(CurrenciesKeys.roundingPreviewUnavailable);
+  }
   try {
     final places = int.parse(decimalPlaces);
     final increment = Decimal.parse(roundingIncrement);
