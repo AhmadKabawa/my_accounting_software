@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../device/printer_role.dart';
 import '../label/barcode_symbology.dart';
 import 'print_template.dart';
+import 'print_image_asset_loader.dart';
 import 'print_template_limits.dart';
 
 enum PrintTemplateDecodeError {
@@ -67,6 +68,7 @@ abstract final class PrintTemplateCodec {
           'margins',
           'elements',
           'sheet',
+          'backgroundAssetPath',
         },
         required: {
           'schemaVersion',
@@ -82,7 +84,7 @@ abstract final class PrintTemplateCodec {
       );
 
       final version = _int(root['schemaVersion']);
-      if (version != PrintTemplateLimits.currentSchemaVersion) {
+      if (version < 1 || version > PrintTemplateLimits.currentSchemaVersion) {
         return const PrintTemplateDecodeFailure(
           PrintTemplateDecodeError.unknownSchemaVersion,
         );
@@ -109,7 +111,7 @@ abstract final class PrintTemplateCodec {
         ),
         widthMm: _number(root['widthMm']),
         heightMm: _numberOrNull(root['heightMm']),
-        schemaVersion: version,
+        schemaVersion: PrintTemplateLimits.currentSchemaVersion,
         margins: PrintMargins(
           topMm: _number(margins['topMm']),
           rightMm: _number(margins['rightMm']),
@@ -117,9 +119,12 @@ abstract final class PrintTemplateCodec {
           leftMm: _number(margins['leftMm']),
         ),
         elements: elementsRaw
-            .map((element) => _element(_map(element)))
+            .map((element) => _element(_map(element), version: version))
             .toList(growable: false),
         sheet: root['sheet'] == null ? null : _sheet(_map(root['sheet'])),
+        backgroundAssetPath: root['backgroundAssetPath'] == null
+            ? null
+            : _string(root['backgroundAssetPath'], PrintTemplateLimits.maxImageAssetPathLength),
       );
       _validate(template);
       return PrintTemplateDecoded(template);
@@ -143,7 +148,7 @@ abstract final class PrintTemplateCodec {
   }
 
   static Map<String, Object?> _templateToJson(PrintTemplate template) => {
-    'schemaVersion': template.schemaVersion,
+    'schemaVersion': PrintTemplateLimits.currentSchemaVersion,
     'id': template.id,
     'name': template.name,
     'kind': template.kind.name,
@@ -158,6 +163,7 @@ abstract final class PrintTemplateCodec {
     },
     'elements': template.elements.map(_elementToJson).toList(growable: false),
     if (template.sheet != null) 'sheet': _sheetToJson(template.sheet!),
+    if (template.backgroundAssetPath != null) 'backgroundAssetPath': template.backgroundAssetPath,
   };
 
   static Map<String, Object?> _sheetToJson(PrintSheetLayout sheet) => {
@@ -226,6 +232,15 @@ abstract final class PrintTemplateCodec {
         'heightMm': element.heightMm,
       };
     }
+    if (element is PrintImageElement) {
+      return {
+        'type': 'image',
+        'assetPath': element.assetPath,
+        if (element.widthMm != null) 'widthMm': element.widthMm,
+        'heightMm': element.heightMm,
+        'fit': element.fit.name,
+      };
+    }
     if (element is PrintTwoColumnRowElement) {
       return {
         'type': 'row',
@@ -241,6 +256,7 @@ abstract final class PrintTemplateCodec {
   static PrintTemplateElement _element(
     Map<String, Object?> map, {
     int depth = 0,
+    required int version,
   }) {
     if (depth > PrintTemplateLimits.maxElements) {
       throw const FormatException();
@@ -312,11 +328,28 @@ abstract final class PrintTemplateCodec {
           showValue: _bool(map['showValue']),
           heightMm: _number(map['heightMm']),
         );
+      case 'image':
+        if (version < 2) throw const FormatException();
+        _keys(
+          map,
+          {'type', 'assetPath', 'widthMm', 'heightMm', 'fit'},
+          required: {'type', 'assetPath', 'heightMm'},
+        );
+        return PrintImageElement(
+          assetPath: _string(map['assetPath'], PrintTemplateLimits.maxImageAssetPathLength),
+          widthMm: map['widthMm'] == null ? null : _number(map['widthMm']),
+          heightMm: _number(map['heightMm']),
+          fit: PrintImageFit.values.byName(
+            map.containsKey('fit')
+                ? _string(map['fit'], PrintTemplateLimits.maxEnumNameLength)
+                : 'contain',
+          ),
+        );
       case 'row':
         _keys(map, {'type', 'left', 'right', 'leftRatio', 'rightRatio'});
         return PrintTwoColumnRowElement(
-          left: _element(_map(map['left']), depth: depth + 1),
-          right: _element(_map(map['right']), depth: depth + 1),
+          left: _element(_map(map['left']), depth: depth + 1, version: version),
+          right: _element(_map(map['right']), depth: depth + 1, version: version),
           leftRatio: _int(map['leftRatio']),
           rightRatio: _int(map['rightRatio']),
         );
@@ -326,6 +359,10 @@ abstract final class PrintTemplateCodec {
   }
 
   static void _validate(PrintTemplate template) {
+    if (template.backgroundAssetPath != null &&
+        !PrintImageAssetLoader.isSafeAssetPath(template.backgroundAssetPath!)) {
+      throw const _UnsafeTemplate();
+    }
     if (template.id.isEmpty ||
         template.name.isEmpty ||
         template.name.length > PrintTemplateLimits.maxNameLength) {
@@ -440,6 +477,15 @@ abstract final class PrintTemplateCodec {
           element.heightMm <= 0 ||
           element.heightMm > PrintTemplateLimits.maxDimensionMm) {
         throw const FormatException();
+      }
+    } else if (element is PrintImageElement) {
+      if (!PrintImageAssetLoader.isSafeAssetPath(element.assetPath) ||
+          !element.heightMm.isFinite || element.heightMm <= 0 ||
+          element.heightMm > PrintTemplateLimits.maxDimensionMm ||
+          (element.widthMm != null &&
+              (!element.widthMm!.isFinite || element.widthMm! <= 0 ||
+                  element.widthMm! > PrintTemplateLimits.maxDimensionMm))) {
+        throw const _UnsafeTemplate();
       }
     } else if (element is PrintTwoColumnRowElement) {
       if (element.leftRatio < 1 || element.rightRatio < 1) {
