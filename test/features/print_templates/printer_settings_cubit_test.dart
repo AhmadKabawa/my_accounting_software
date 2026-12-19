@@ -170,6 +170,63 @@ void main() {
     expect(cubit.state.settings?.method, PrinterSendMethod.systemDialog);
     expect(await service.settingsStore.read(PrinterRole.label), isNull);
   });
+  test('changed device discovery invalidates a previously saved port', () async {
+    var availablePorts = const ['COM4'];
+    final cubit = PrinterSettingsCubit(
+      loadDevices: () async => PrinterDeviceSnapshot(
+        supportsSystemDialog: true,
+        supportsDirectPrint: false,
+        printers: const [],
+        ports: availablePorts,
+        webSerialAvailable: false,
+      ),
+      service: service,
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    const settings = PrinterRoleSettings(
+      method: PrinterSendMethod.serial,
+      portName: 'COM4',
+      printableWidthDots: 480,
+    );
+    expect(await cubit.save(settings), isTrue);
+
+    availablePorts = const ['COM5'];
+    await cubit.load();
+
+    expect(cubit.state.settings?.portName, 'COM4');
+    expect(
+      cubit.validate(cubit.state.settings!),
+      PrinterSettingsValidationError.unavailablePort,
+    );
+  });
+
+  test('Web Serial can save without a native port name', () async {
+    final cubit = PrinterSettingsCubit(
+      loadDevices: () async => const PrinterDeviceSnapshot(
+        supportsSystemDialog: true,
+        supportsDirectPrint: false,
+        printers: [],
+        ports: [],
+        webSerialAvailable: true,
+      ),
+      service: service,
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    expect(
+      await cubit.save(
+        const PrinterRoleSettings(
+          method: PrinterSendMethod.serial,
+          printableWidthDots: 480,
+        ),
+      ),
+      isTrue,
+    );
+    expect(cubit.state.action, PrinterSettingsAction.saved);
+  });
+
   test('storage write and reset failures remain visible in cubit state',
       () async {
     final failingService = testPrintService(
