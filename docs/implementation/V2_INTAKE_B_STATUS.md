@@ -230,3 +230,15 @@
 - **B3 (payments):** payment voucher entities/drafts, strict direction/line-type checks, full allocation validation, oldest-first same-currency planner, open-document lookup, draft CRUD, and wrappers for post_payment, reverse_payment, and apply_advance are in progress. ADVANCE_APPLICATION is only created by apply_advance; Flutter does not insert it directly.
 - **Not complete yet:** list/editor screens, account/party selection UX, app-level DI and route registration, invoice→payment retry orchestration, and final tests/CI for the B2+B3 implementation.
 - **No database writes or migrations were applied.** Backend gaps B-70/B-71/B-72 remain open; B-73 was added after inspecting the live test-project function body.
+
+
+## 13. استئناف وتدقيق الرأس السابق — 2026-12-19
+
+- PR #250 Draft إلى vscode؛ لا دمج. الرأس عند الاستئناف `da553b3bd4a57ca81f282f357a79520274679436`، والأساس `fc8f2d9ba450d849842f5a1b58160ef0b8be990f`، behind=0.
+- تم فحص نتائج [Flutter CI #13153](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50431290561) لهذا الرأس: Analyze SUCCESS، shards 0/5–4/5 SUCCESS، CI gate SUCCESS؛ targeted skipped. هذا تحقق للاختبارات الحالية فقط، لا يعني اكتمال B2/B3.
+- تمت قراءة حالة A من feat/v2-intake-a؛ A0 توثيقي حسب الملف. لا استيراد أو تغيير A.
+- المراجعة كشفت أن التنفيذ السابق بدأ B2/B3 معاً قبل اكتمال مواصفة كل منهما، وترك DI غير موصول ومسارات وواجهات غير موجودة. أضيفت المواصفات وتغطية الحقول وأثر التكامل قبل استئناف الكود.
+- فجوات تدقيق B2/B3: تحديث المسودات يحذف كل البنود/الأسطر بدلاً من diff ويعيد كتابة DRAFT في PATCH، ومع الفشل الجزئي لا يعيد تحميل المستند؛ تصفية سندات all قد تجلب أنواعاً خارج B وتفشل mapping؛ التخصيص يحتاج ترتيب الاستحقاق؛ reason_id غير موصول؛ لا اختبار REST/JWT. لا يُعد أي منهما منتهياً.
+- قرار: استكمال B2 قبل إغلاق B3. رقم purchase_invoices.invoice_number هو رقم فاتورة المورد وفق S21 وDATA_MODEL؛ معرف النظام للعرض فقط. لا اختراع عمود إضافي. B-73 حجب خصم السطر، ولا migration.
+- الملفات الجديدة: docs/design/specs/V2_PURCHASE_INVOICES.md وV2_PAYMENTS.md، docs/implementation/v2_purchasing_invoices/{field-coverage,integration-impact}.md وv2_payments/{field-coverage,integration-impact}.md.
+- قبول المالك المتبقي: JWT للأدوار السبعة، ERP16 لكل RPC كتابة، الفترة المغلقة، العكس، المخزون والمتوسط والقيود؛ الروابط إلى A ما زالت معلقة. B4–B11 لم تبدأ.
