@@ -19,6 +19,6 @@ enum FinancialAccountsFailureKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'financialAccounts.failure.$name';
+  String get key => 'finance.financialAccounts.failure.$name';
 }
 
