@@ -22,7 +22,11 @@ import 'package:accounting_software/app/features/catalog/collections/presentatio
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
+import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 
 /// One place the shell can go to: what to show ([item], the model shared by
 /// the bottom bar, the rail and the sidebar), which `StatefulShellBranch` it
@@ -205,6 +209,12 @@ const appDestinations = [
           icon: AppIcons.trendUp,
           path: '/finance/exchange-rates',
         ),
+        NavBarChild(
+          group: FinanceKeys.group,
+          label: FinanceMasterKeys.title,
+          icon: AppIcons.cash,
+          path: '/finance/categories-reasons',
+        ),
       ],
     ),
     branchIndex: 2,
@@ -229,6 +239,18 @@ const appDestinations = [
         ),
         NavBarChild(
           group: PricingKeys.title,
+          label: CostsKeys.title,
+          icon: AppIcons.cash,
+          path: '/pricing/costs',
+        ),
+        NavBarChild(
+          group: PricingKeys.title,
+          label: CostsKeys.historyTitle,
+          icon: AppIcons.cash,
+          path: '/pricing/costs/history',
+        ),
+        NavBarChild(
+          group: PricingKeys.title,
           label: PricingKeys.titleAlerts,
           icon: AppIcons.warning,
           path: '/pricing/alerts',
@@ -244,6 +266,15 @@ const appDestinations = [
       label: NavKeys.person,
     ),
     branchIndex: 4,
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.purchase,
+      activeIcon: AppIcons.purchase,
+      label: PurchasingInvoiceKeys.title,
+    ),
+    branchIndex: 5,
+    permission: PurchaseInvoiceAccess.viewPermission,
   ),
 ];
 
