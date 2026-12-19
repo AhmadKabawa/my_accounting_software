@@ -271,5 +271,5 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => _buildForm(context);
+  Widget build(BuildContext context) => this._buildForm(context);
 }
