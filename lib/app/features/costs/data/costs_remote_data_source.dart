@@ -52,7 +52,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
       'order': 'is_base.desc,code.asc',
       'limit': '100',
     },
-    fromJsonList: (rows) => (rows as List<dynamic>)
+    fromJsonList: (rows) => rows
         .map((row) => CostCurrency.fromJson(Map<String, dynamic>.from(row as Map)))
         .toList(),
   );
@@ -111,7 +111,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
       'order': 'id.asc',
       'limit': '1000',
     },
-    fromJsonList: (rows) => (rows as List<dynamic>)
+    fromJsonList: (rows) => rows
         .map((row) => int.tryParse((row['id'] ?? '').toString()) ?? 0)
         .where((id) => id > 0)
         .toList(),
