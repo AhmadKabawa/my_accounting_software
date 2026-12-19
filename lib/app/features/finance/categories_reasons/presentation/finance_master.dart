@@ -27,6 +27,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_confirm_di
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
@@ -117,7 +118,7 @@ class FinanceMasterCubit extends PagedListCubit<FinanceMasterRow,FinanceMasterQu
   bool get canManage=>access.state.isReady&&access.canAny([Permissions.finance.manage,Permissions.accounting.manage]);
   @override Future<Either<Failure,PaginatedResult<FinanceMasterRow>>> fetch(FinanceMasterQuery q)=>access.state.isReady?repository.page(q):Future.value(const Left(PermissionFailure()));
   @override Future<Either<Failure,Unit>> deleteItem(FinanceMasterRow r)async=>const Left(ValidationFailure());
-  @override AppKey get deletedMessageKey=>CommonKeys.saved;
+  @override AppKey get deletedMessageKey=>CommonKeys.save;
   @override PagedMutationKind buildMutationEffect(PagedMutationKind k)=>k;
   Future<void> setKind(FinanceMasterKind k)=>applyQueryAndLoad(state.query.copyWith(kind:k,page:1));
   Future<void> setQuery(FinanceMasterQuery q)=>applyQueryAndLoad(q);
@@ -154,7 +155,7 @@ CrudListConfig<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutat
  cardBuilder:(_,r)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[AppText.raw(r.name),AppText.raw(r.code??'—'),if(r.appliesTo!=null)AppText.raw(r.appliesTo!),if(r.paymentType!=null)AppText.raw(r.paymentType!),AppText.raw(r.glCode??'—'),AppBadge(label:r.active?FinanceMasterKeys.active:FinanceMasterKeys.inactive)]),
  extraRowActions:(ctx,r)=>[AppRowAction(icon:AppIcons.edit,labelKey:FinanceMasterKeys.edit,onPressed:()=>edit(ctx,d.cubit,r)),AppRowAction(icon:r.active?AppIcons.close:AppIcons.check,labelKey:r.active?FinanceMasterKeys.deactivate:FinanceMasterKeys.activate,onPressed:()=>toggle(ctx,d.cubit,r))]));
 Future<void> edit(BuildContext ctx,FinanceMasterCubit c,[FinanceMasterRow? r])async{if(!c.canManage)return;await showAppFormDialog<FinanceMasterRow>(ctx,(_)=>FinanceMasterEditor(cubit:c,original:r));}
-Future<void> toggle(BuildContext ctx,FinanceMasterCubit c,FinanceMasterRow r)async=>showConfirmDialog(ctx,titleKey:r.active?FinanceMasterKeys.deactivate:FinanceMasterKeys.activate,messageKey:FinanceMasterKeys.confirmStatus,severity:ConfirmDialogSeverity.warning,onConfirm:()async=>(await c.toggle(r)).fold((f)=>f.messageKey,(_)=>null));
+Future<void> toggle(BuildContext ctx,FinanceMasterCubit c,FinanceMasterRow r) async { await showConfirmDialog(ctx,titleKey:r.active?FinanceMasterKeys.deactivate:FinanceMasterKeys.activate,messageKey:FinanceMasterKeys.confirmStatus,severity:ConfirmDialogSeverity.warning,onConfirm:()async=>(await c.toggle(r)).fold((f)=>f.messageKey,(_)=>null)); }
 class FinanceMasterEditor extends StatefulWidget{const FinanceMasterEditor({super.key,required this.cubit,this.original});final FinanceMasterCubit cubit;final FinanceMasterRow? original;@override State<FinanceMasterEditor> createState()=>_FinanceMasterEditorState();}
 class _FinanceMasterEditorState extends State<FinanceMasterEditor>{
  late final TextEditingController name,code;late final Future<Either<Failure,List<FinanceGlAccount>>> gl;String? applies,payment;int? glId;bool busy=false,dirty=false;AppKey? error;
