@@ -51,11 +51,12 @@ abstract final class PrinterSettingsValidator {
             ? null
             : PrinterSettingsValidationError.unavailableSystemPrinter;
       case PrinterSendMethod.serial:
+        if (webSerialAvailable) return null;
         final name = settings.portName;
         if (name == null || name.trim().isEmpty) {
           return PrinterSettingsValidationError.missingPort;
         }
-        return webSerialAvailable || availablePorts.contains(name)
+        return availablePorts.contains(name)
             ? null
             : PrinterSettingsValidationError.unavailablePort;
     }
