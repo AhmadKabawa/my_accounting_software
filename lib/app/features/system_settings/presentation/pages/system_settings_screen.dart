@@ -59,7 +59,7 @@ class _SettingsContent extends StatelessWidget {
                 .toList(growable: false),
           ),
         if (state.settings.isEmpty)
-          const AppText(SystemSettingsKeys.noSettings),
+          const AppText(SystemSettingsKeys.noOverrides),
       ],
     );
   }
