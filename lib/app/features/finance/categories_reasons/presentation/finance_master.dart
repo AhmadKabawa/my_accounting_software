@@ -85,19 +85,19 @@ class FinanceMasterRemote {
   String fields(FinanceMasterKind k)=>k==FinanceMasterKind.expenseCategory?'id,name,code,gl_account_id,is_active,gl_account:gl_accounts(id,code,name)':'id,name,code,gl_account_id,is_active,applies_to,payment_type,gl_account:gl_accounts(id,code,name)';
   FinanceMasterRow decode(FinanceMasterKind k,Map<String,Object?> j){final x=j['gl_account'];final g=x is Map<String,Object?>?x:null;return FinanceMasterRow(id:j['id'] as int,kind:k,name:j['name'] as String,active:j['is_active'] as bool,code:j['code'] as String?,glAccountId:j['gl_account_id'] as int?,glCode:g?['code'] as String?,appliesTo:j['applies_to'] as String?,paymentType:j['payment_type'] as String?);}
   Future<ApiResult<PaginatedResult<FinanceMasterRow>>> page(FinanceMasterQuery q){
-    final p=PostgrestValue.escapeLike(q.search.trim());final o=q.sort.criteria.map((s)=>'\${s.field.name}.\${s.ascending?'asc':'desc'}').join(',');
+    final p=PostgrestValue.escapeLike(q.search.trim());final o=q.sort.criteria.map((s)=>'${s.field.name}.${s.ascending?'asc':'desc'}').join(',');
     return api.getPaginated(endpoint(q.kind),fromJson:(j)=>decode(q.kind,j.cast<String,Object?>()),parser:PaginatedParserPresets.supabase,
-      queryParameters:{'select':fields(q.kind),'order':'\${o.isEmpty?'name.asc':o},id.asc',if(p.isNotEmpty)'or':'(name.ilike."*\$p*",code.ilike."*\$p*")'},page:q.page,limit:q.pageSize);
+      queryParameters:{'select':fields(q.kind),'order':'${o.isEmpty?'name.asc':o},id.asc',if(p.isNotEmpty)'or':'(name.ilike."*$p*",code.ilike."*$p*")'},page:q.page,limit:q.pageSize);
   }
   Future<ApiResult<List<FinanceGlAccount>>> glAccounts()=>api.get(gl,queryParameters:{'select':'id,code,name','is_active':'eq.true','is_postable':'eq.true','order':'code.asc,id.asc','limit':'100'},
     fromJsonList:(rows)=>rows.map((v){final j=(v as Map).cast<String,Object?>();return FinanceGlAccount(j['id'] as int,j['code'] as String,j['name'] as String);}).toList());
   Future<ApiResult<FinanceMasterRow>> save(FinanceMasterDraft d,FinanceMasterRow? old){
-    final options=Options(headers:{'Prefer':'return=representation'});final q={'select':fields(d.kind),if(old!=null)'id':'eq.\${old.id}'};
+    final options=Options(headers:{'Prefer':'return=representation'});final q={'select':fields(d.kind),if(old!=null)'id':'eq.${old.id}'};
     FinanceMasterRow single(List<Object?> rows)=>PostgrestValue.single(rows,(j)=>decode(d.kind,j),what:'finance master');
     return old==null?api.post(endpoint(d.kind),data:d.json,queryParameters:q,options:options,fromJsonList:single):api.patch(endpoint(d.kind),data:d.json,queryParameters:q,options:options,fromJsonList:single);
   }
-  Future<ApiResult<FinanceMasterRow>> active(FinanceMasterRow r,bool a)=>api.patch(endpoint(r.kind),data:{'is_active':a},queryParameters:{'select':fields(r.kind),'id':'eq.\${r.id}'},options:Options(headers:{'Prefer':'return=representation'}),fromJsonList:(rows)=>PostgrestValue.single(rows,(j)=>decode(r.kind,j),what:'finance master'));
-  Future<ApiResult<List<FinanceMasterRow>>> reasonsFor({required String appliesTo,String? paymentType})=>api.get(reasons,queryParameters:{'select':fields(FinanceMasterKind.paymentReason),'is_active':'eq.true','applies_to':'eq.\$appliesTo',if(paymentType!=null)'payment_type':'eq.\$paymentType','order':'name.asc,id.asc'},fromJsonList:(rows)=>rows.map((v)=>decode(FinanceMasterKind.paymentReason,(v as Map).cast<String,Object?>())).toList());
+  Future<ApiResult<FinanceMasterRow>> active(FinanceMasterRow r,bool a)=>api.patch(endpoint(r.kind),data:{'is_active':a},queryParameters:{'select':fields(r.kind),'id':'eq.${r.id}'},options:Options(headers:{'Prefer':'return=representation'}),fromJsonList:(rows)=>PostgrestValue.single(rows,(j)=>decode(r.kind,j),what:'finance master'));
+  Future<ApiResult<List<FinanceMasterRow>>> reasonsFor({required String appliesTo,String? paymentType})=>api.get(reasons,queryParameters:{'select':fields(FinanceMasterKind.paymentReason),'is_active':'eq.true','applies_to':'eq.$appliesTo',if(paymentType!=null)'payment_type':'eq.$paymentType','order':'name.asc,id.asc'},fromJsonList:(rows)=>rows.map((v)=>decode(FinanceMasterKind.paymentReason,(v as Map).cast<String,Object?>())).toList());
 }
 class FinanceMasterRepositoryImpl implements FinanceMasterRepository{
   FinanceMasterRepositoryImpl(this.remote);final FinanceMasterRemote remote;
@@ -153,7 +153,7 @@ CrudListConfig<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutat
  if(d.query.kind==FinanceMasterKind.paymentReason)DataTableColumn<FinanceMasterRow>(labelKey:FinanceMasterKeys.paymentType,cellBuilder:(_,r)=>AppText.raw(r.paymentType??'—')),
  DataTableColumn<FinanceMasterRow>(labelKey:FinanceMasterKeys.glAccount,cellBuilder:(_,r)=>AppText.raw(r.glCode??'—'))],
  cardBuilder:(_,r)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[AppText.raw(r.name),AppText.raw(r.code??'—'),if(r.appliesTo!=null)AppText.raw(r.appliesTo!),if(r.paymentType!=null)AppText.raw(r.paymentType!),AppText.raw(r.glCode??'—'),AppBadge(label:r.active?FinanceMasterKeys.active:FinanceMasterKeys.inactive)]),
- extraRowActions:(ctx,r)=>[AppRowAction(icon:AppIcons.edit,labelKey:FinanceMasterKeys.edit,onPressed:()=>edit(ctx,d.cubit,r)),AppRowAction(icon:r.active?AppIcons.close:AppIcons.check,labelKey:r.active?FinanceMasterKeys.deactivate:FinanceMasterKeys.activate,onPressed:()=>toggle(ctx,d.cubit,r))]));
+ extraRowActions:(ctx,r)=>data.cubit.canManage?[AppRowAction(icon:AppIcons.edit,labelKey:FinanceMasterKeys.edit,onPressed:()=>edit(ctx,d.cubit,r)),AppRowAction(icon:r.active?AppIcons.close:AppIcons.check,labelKey:r.active?FinanceMasterKeys.deactivate:FinanceMasterKeys.activate,onPressed:()=>toggle(ctx,d.cubit,r))]:[]));
 Future<void> edit(BuildContext ctx,FinanceMasterCubit c,[FinanceMasterRow? r])async{if(!c.canManage)return;await showAppFormDialog<FinanceMasterRow>(ctx,(_)=>FinanceMasterEditor(cubit:c,original:r));}
 Future<void> toggle(BuildContext ctx,FinanceMasterCubit c,FinanceMasterRow r) async { await showConfirmDialog(ctx,titleKey:r.active?FinanceMasterKeys.deactivate:FinanceMasterKeys.activate,messageKey:FinanceMasterKeys.confirmStatus,severity:ConfirmDialogSeverity.warning,onConfirm:()async=>(await c.toggle(r)).fold((f)=>f.messageKey,(_)=>null)); }
 class FinanceMasterEditor extends StatefulWidget{const FinanceMasterEditor({super.key,required this.cubit,this.original});final FinanceMasterCubit cubit;final FinanceMasterRow? original;@override State<FinanceMasterEditor> createState()=>_FinanceMasterEditorState();}
@@ -169,7 +169,7 @@ class _FinanceMasterEditorState extends State<FinanceMasterEditor>{
  if(widget.cubit.state.query.kind==FinanceMasterKind.paymentReason)...[
  DropdownButtonFormField<String>(value:applies,decoration:const InputDecoration(labelText:'Applies to'),items:[for(final v in av)DropdownMenuItem(value:v,child:Text(v))],onChanged:busy?null:(v){applies=v;changed();}),
  DropdownButtonFormField<String>(value:payment,decoration:const InputDecoration(labelText:'Payment type (optional)'),items:[const DropdownMenuItem<String>(value:null,child:Text('—')),for(final v in pv)DropdownMenuItem(value:v,child:Text(v))],onChanged:busy?null:(v){payment=v;changed();})],
- FutureBuilder<Either<Failure,List<FinanceGlAccount>>>(future:gl,builder:(ctx,s){final list=s.data?.fold((_)=>const <FinanceGlAccount>[],(v)=>v)??const <FinanceGlAccount>[];return DropdownButtonFormField<int?>(value:list.any((x)=>x.id==glId)?glId:null,decoration:const InputDecoration(labelText:'GL account — active & postable'),items:[const DropdownMenuItem<int?>(value:null,child:Text('—')),for(final x in list)DropdownMenuItem<int?>(value:x.id,child:Text('\${x.code} — \${x.name}'))],onChanged:busy||!s.hasData?null:(v){glId=v;changed();});})
+ FutureBuilder<Either<Failure,List<FinanceGlAccount>>>(future:gl,builder:(ctx,s){final list=s.data?.fold((_)=>const <FinanceGlAccount>[],(v)=>v)??const <FinanceGlAccount>[];return DropdownButtonFormField<int?>(value:list.any((x)=>x.id==glId)?glId:null,decoration:const InputDecoration(labelText:'GL account — active & postable'),items:[const DropdownMenuItem<int?>(value:null,child:Text('—')),for(final x in list)DropdownMenuItem<int?>(value:x.id,child:Text('${x.code} — ${x.name}'))],onChanged:busy||!s.hasData?null:(v){glId=v;changed();});})
  ]))));
 }
 class PaymentReasonPicker{
