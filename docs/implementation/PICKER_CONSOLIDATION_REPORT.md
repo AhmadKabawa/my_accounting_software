@@ -3,36 +3,40 @@
 - المستودع: `AhmadKabawa/my_accounting_software`
 - الفرع الأساسي: `vscode`
 - فرع العمل: `fix/picker-consolidation-finance-cleanup`
-- الحالة: تنفيذ جزئي؛ لا يُعد هذا التقرير إعلان اكتمال قبل CI أخضر.
+- Draft PR: [#248](https://github.com/AhmadKabawa/my_accounting_software/pull/248) — لم يُدمج.
+- PR #140: [fix/product-type-entity-picker-migration](https://github.com/AhmadKabawa/my_accounting_software/pull/140) بقي مفتوحاً وغير مدموج؛ أُضيف إليه تنبيه بتداخل محتمل في ملف SizeSystem.
+- SHA التنفيذ الذي فُحص في GitHub Actions: `79cdc1418fc5d5a044190e575f7bfe8c9d27288a`.
 
 ## الحالة قبل / بعد
 
-| المكوّن / الشاشة | قبل | بعد هذا التغيير |
+| المكوّن / الشاشة | قبل | بعد |
 |---|---|---|
-| CoreEntityPickerField | façade فوق AppEntityPicker | بقي التوقيع والسلوك دون توسيع؛ استخدم مباشرةً في المستهلكين الجدد |
+| CoreEntityPickerField | واجهة Core فوق AppEntityPicker | لم يتغير توقيعه العام؛ Single/Multi، options/selected/onChanged، remote search، pagination، quick add، filters |
 | AttributeUnitPicker | SearchableDropdown<AttributeUnitChoice> | CoreEntityPickerField<int> مع تحويل محلي إلى AppEntityOption |
-| AttributeOptionSetPicker | SearchableDropdown<AttributeOptionSetChoice> | CoreEntityPickerField<int> مع حفظ FormField/required/locked/clearable |
-| SizeSystem picker | SearchableDropdown<SizeSystem> | CoreEntityPickerField<int>؛ GetSizeSystemsUseCase وpageSize=100 محفوظان |
-| Pricing filter | AppEntityPickerAdapter<int> | CoreEntityPickerField<int> مع onQueryChanged |
-| AppEntityPickerAdapter | adapter مستخدم في التسعير | أزيل بعد نقل جميع مستهلكيه الثلاثة المكتشفين في CI |
+| AttributeOptionSetPicker | SearchableDropdown<AttributeOptionSetChoice> | CoreEntityPickerField<int> مع FormField/required/locked/clearable والحفاظ على الخيار الحالي غير النشط |
+| SizeSystem picker | SearchableDropdown<SizeSystem> | CoreEntityPickerField<int>؛ GetSizeSystemsUseCase وpageSize=100 وحالة active محفوظة |
+| Pricing filter | AppEntityPickerAdapter<int> | CoreEntityPickerField<int> مع تمرير البحث البعيد |
+| AppEntityPickerAdapter | adapter مستخدم في التسعير | أزيل بعد نقل المستهلكين الثلاثة: pricing_filter_pickers وprice_list_editor_dialog وpricing_rule_v2_editor_sections |
 | AppLookupPicker | مكوّن قديم | أزيل مع ملفاته واختباره |
 | LookupMultiPicker / LookupSinglePicker | wrappers قديمة | حُذفت الملفات والتصديرات والاختبارات المباشرة |
-| CategorySelectionPicker / LookupFilterBar | مكونات قديمة | حُذفت مبدئياً؛ إن كشف CI مستهلكاً في lib تُعاد كما كانت على vscode ويُسجل «يلزم قرار» |
-| SearchableDropdown | مكوّن قائم | لم يُحذف ولم يُعدّل |
-| Currency preview | try/catch يبتلع الخطأ وMoney.parse بمعرّف 0 | تحقق مسبق من decimalPlaces/increment ثم MoneyRounding.apply(Decimal)، ونص مترجم بمتغيرات مع Bidi |
-| Exchange rate equation | نص حرفي في list config | ExchangeRateEquation ومفتاح ترجمة بمتغيرات مع Bidi |
+| CategorySelectionPicker / LookupFilterBar | مكونات قديمة | حُذفت؛ لم يظهر مستهلك متبقٍ في lib في Analyze |
+| SearchableDropdown | مكوّن قائم | بقي كما هو، وكذلك app_searchable_dropdown_test.dart |
+| Currency preview | try/catch يبتلع الخطأ وMoney.parse بمعرّف 0 | CurrencyRoundingPreview يتحقق أولاً من decimalPlaces/increment ثم يستخدم MoneyRounding.apply(Decimal)، دون معرّف وهمي أو استثناء مبتلع |
+| Exchange rate equation | نص حرفي داخل list config | ExchangeRateEquation ومفتاح ترجمة بمتغيرات from/rate/to مع Bidi |
+| Exchange rates list config | يتجاوز حد 250 سطراً | نقل data section وإجراءات الصف إلى exchange_rates_list_data_section.dart؛ الأعمدة والفلاتر لم تتغير |
 | createdBy | أول 8 أحرف من UUID | بقي كما هو؛ يحتاج مصدر أسماء مستخدمين لاحقاً |
 
 ## الصلاحيات والنطاق
 
-لم تتغير صلاحيات Master Data أو Catalog أو Finance أو FX. لم تُنشأ migration أو dependency. لم تُلمس ملفات CAT-05 أو فرع docs/single-use-component-audit أو feat/picker-generalization.
+لم تتغير صلاحيات Master Data أو Catalog أو Finance أو FX، ولم تُنشأ migration أو dependency. لم تُلمس ملفات CAT-05 أو فرع docs/single-use-component-audit أو feat/picker-generalization. لم تُحرر ملفات docs/audits/*.
 
 ## ما حُذف
 
 - LookupMultiPicker وLookupSinglePicker وCategorySelectionPicker وLookupFilterBar وAppLookupPicker.
 - ملفات اختبار AppLookupPicker واختبارات wrappers القديمة.
-- AppEntityPickerAdapter أزيل بعد نقل مستهلكي pricing_filter_pickers وprice_list_editor_dialog وpricing_rule_v2_editor_sections إلى CoreEntityPickerField.
-- حارس legacy_lookup_wrapper_usage_test سيمنع عودة الأسماء المحذوفة في lib.
+- AppEntityPickerAdapter واختباره المباشر إن وجد؛ لم يبقَ له مستهلك بعد النقل.
+- أزيلت التصديرات القديمة من barrels.
+- حارس legacy_lookup_wrapper_usage_test يطابق الأسماء القديمة كمعرّفات كاملة وحدود كلمات، حتى لا يخلط LookupSinglePickerField المسموح به بالاسم المحذوف.
 
 ## ما بقي
 
@@ -41,17 +45,49 @@
 - LookupPickerField وLookupSinglePickerField وLocalLookupPickerField.
 - CatalogEntityPickerField وCatalogEntityPickerCubit.
 - AppChipSelect وAppDropdownMenu.
+- المستهلكون الستة الذين ظهروا في تقرير الحارس يستخدمون بالفعل LookupSinglePickerField؛ لم يكونوا مراجعاً للـwrapper المحذوف.
+
+## الاختبارات
+
+- محرر الخصائص: required/locked، الخيارات غير النشطة الحالية، clearable، والمصفوفة 360/600/900/1200 مع RTL/LTR وفاتح/داكن.
+- SizeSystem: المصدر وحالة active وpageSize=100 والاختيار، مع المصفوفة نفسها.
+- التسعير: تمرير البحث البعيد والمصفوفة نفسها.
+- Currency preview: القيم الصحيحة، decimal places غير صالح، increment غير صالح، halfUp/up/down، وعدم ابتلاع الاستثناء.
+- Exchange rate equation: العربية والإنجليزية وRTL/LTR.
+- حارس المكونات القديمة والاختبارات المعمارية لم تُضعف.
+
+## CI على SHA التنفيذ
+
+[Flutter CI — Run #50414098540](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50414098540)
+
+| الوظيفة | النتيجة | التفاصيل |
+|---|---|---|
+| Analyze | Success | نجح على SHA التنفيذ |
+| Full tests shard 0/5 | Success | نجح |
+| Full tests shard 1/5 | Failure | P-06 بسبب exchange_rate_editor_dialog.dart (399 lines) وproduct_pricing_dialogs.dart (313 lines) |
+| Full tests shard 2/5 | Success | نجح |
+| Full tests shard 3/5 | Failure | catalog_lookup_kind_consistency_test: إسقاط query المتوقع لا يطابق المصدر |
+| Full tests shard 4/5 | Success | نجح |
+| Targeted test | Skipped | لم يُطلب workflow_dispatch مستهدف |
+| CI gate | Failure | نتيجة إخفاقي shard 1 و3 |
+
+### مقارنة خط الأساس
+
+[Flutter CI على vscode — Run #50404327865](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50404327865) يُظهر الإخفاقين نفسيهما:
+- P-06 في exchange_rate_editor_dialog.dart وproduct_pricing_dialogs.dart.
+- catalog_lookup_kind_consistency_test.
+
+هذان الإخفاقان موجودان على vscode قبل هذه المهمة، والملفان غير داخل نطاق التعديل؛ لذلك لم أعدّلهما. كما ظهر إخفاق عابر مرة واحدة في lookup_picker_cubit_test على تشغيل وسيط، ثم مرّ الاختبار في التشغيل الأحدث دون تعديل له.
 
 ## بنود «يلزم قرار»
 
-- إذا أظهر CI مستهلكاً لـ CategorySelectionPicker أو LookupFilterBar في lib، يجب إعادة الملف المعني إلى حالته الأصلية على vscode مع barrel export والاختبار؛ لا يُخترع ترحيل.
 - createdBy يعرض 8 أحرف من UUID؛ يلزم مصدر أسماء مستخدمين لاحقاً.
-- PR #140 مفتوح وغير مدموج وقت بدء العمل؛ ترحيل SizeSystem مستقل وقد يتعارض معه.
+- PR #140 مفتوح وغير مدموج؛ قد يتعارض تغييره مع ترحيل SizeSystem في هذا الفرع.
+- لا توجد مستهلكات متبقية معروفة لـ CategorySelectionPicker أو LookupFilterBar في lib، لذلك لم يُعد أي منهما.
 
-## التحقق
+## ما لم يُتحقق منه
 
-- لا يوجد تحقق محلي لـ Flutter أو dart format.
-- لا يُعلن نجاح إلا لنتائج GitHub Actions على SHA النهائي.
-- Chrome/runtime والتحقق البصري غير متحققين.
-- SHA النهائي: يُحدّث بعد آخر commit.
-- CI: يُضاف رابط التشغيل والنتائج بعد اكتمال GitHub Actions.
+- لا توجد بيئة تشغيل محلية؛ لم أشغّل Flutter محلياً.
+- dart format لم يُشغّل محلياً؛ لا أدّعي نجاحه.
+- Chrome/runtime والتحقق البصري اليدوي غير متحققين.
+- لا يوجد تشغيل Flutter CI أخضر على SHA التنفيذ بسبب إخفاقي خط الأساس المثبتين أعلاه.
