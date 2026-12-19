@@ -156,7 +156,9 @@ final class PrinterSettingsStore {
 
   Map<String, Object?> _decodeMap(String raw) {
     final value = jsonDecode(raw);
-    if (value is! Map) return {};
+    if (value is! Map) {
+      throw const FormatException('Printer settings root must be an object.');
+    }
     return Map<String, Object?>.from(value);
   }
 }
