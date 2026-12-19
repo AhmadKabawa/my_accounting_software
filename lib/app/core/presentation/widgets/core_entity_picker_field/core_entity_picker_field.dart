@@ -139,10 +139,30 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
   @override
   final AppFieldWidth? fieldWidth;
 
+  // Normalize legacy callers into the same source contract. This preserves
+  // every existing callback and does not infer read denial from enabled.
+  EntityPickerSource<T> get _sourceSnapshot => EntityPickerSource<T>(
+    options: options,
+    filters: filters,
+    sorts: sorts,
+    quickAdd: quickAdd,
+    canQuickAdd: canQuickAdd,
+    isLoading: isLoading,
+    loadError: loadError,
+    onRetry: onRetry,
+    hasMore: hasMore,
+    onLoadMore: onLoadMore,
+    onSearchChanged: onSearchChanged,
+    onQueryChanged: onQueryChanged,
+    unknownItemLabel: unknownItemLabel,
+    inactiveItemLabelKey: inactiveItemLabelKey,
+  );
+
   @override
   Widget build(BuildContext context) {
+    final source = _sourceSnapshot;
     final field = AppEntityPicker<T>(
-      options: options,
+      options: source.options,
       onChanged: onChanged,
       selectionMode: selectionMode,
       selected: selected,
@@ -157,19 +177,19 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
       clearable: clearable,
       maxSelected: maxSelected,
       showSelectAll: showSelectAll,
-      filters: filters,
-      sorts: sorts,
-      quickAdd: quickAdd,
-      canQuickAdd: canQuickAdd,
-      isLoading: isLoading,
-      loadError: loadError,
-      onRetry: onRetry,
-      hasMore: hasMore,
-      onLoadMore: onLoadMore,
-      onSearchChanged: onSearchChanged,
-      onQueryChanged: onQueryChanged,
-      unknownItemLabel: unknownItemLabel,
-      inactiveItemLabelKey: inactiveItemLabelKey,
+      filters: source.resolvedFilters,
+      sorts: source.sorts,
+      quickAdd: source.quickAdd,
+      canQuickAdd: source.canQuickAdd,
+      isLoading: source.isLoading,
+      loadError: source.loadError,
+      onRetry: source.onRetry,
+      hasMore: source.hasMore,
+      onLoadMore: source.onLoadMore,
+      onSearchChanged: source.onSearchChanged,
+      onQueryChanged: source.onQueryChanged,
+      unknownItemLabel: source.unknownItemLabel,
+      inactiveItemLabelKey: source.inactiveItemLabelKey,
     );
     return FormFieldConstraint.apply(fieldWidth, field);
   }

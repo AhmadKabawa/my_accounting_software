@@ -53,7 +53,7 @@ Use AppKey directly for AppText/AppButton; when a String is required use `CostsK
 |---|---|
 | KNOWN_PITFALLS P-06, SCREEN_BUILD_PLAYBOOK, crud_engine_analysis: 250 presentation lines | 300 including dialogs, while configs remain 250; active short guidance corrected, historical reports remain historical |
 | Playbook lists direct ListPageTemplate for lists | Engine now required, even read-only; use new decision tree |
-| CORE_USAGE list padding refers to AppGrid.margin | AppPageBody currently uses AppSpacing.md; use layout rules and source; large CORE_USAGE is not rewritten here |
+| Former CORE_USAGE list padding referred to AppGrid.margin | Corrected in step 8: AppPageBody uses AppSpacing.md; CORE_USAGE split into focused guides |
 | ListPageTemplate docs / old CRUD recipe describe AppFilterBar or legacy slots | Current class FilterBar; preferred engine slots; compatibility not default |
 | CAT-05 Costs spec calls for CrudEditorDialog | CostEditor actually uses AppFormDialog and list standalone; migration debt, not a new reference |
 | V2 finance specs allow AppFormDialog small forms | Actual independently owned editor lifecycle; use new editor contract going forward; separate migration |

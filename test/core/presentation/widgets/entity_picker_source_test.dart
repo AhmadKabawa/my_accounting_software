@@ -26,6 +26,33 @@ void main() {
     expect(resolveEntityPickerSource<int>(locator, 'currency').isLoading, isFalse);
   });
 
+  testWidgets('legacy callers share source forwarding without changing options', (
+    tester,
+  ) async {
+    final query = <String>[];
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: CoreEntityPickerField<int>(
+            options: const [_option],
+            selected: const [1],
+            enabled: false,
+            onSearchChanged: query.add,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    final picker = tester.widget<AppEntityPicker<int>>(
+      find.byType(AppEntityPicker<int>),
+    );
+    expect(picker.options, const [_option]);
+    expect(picker.selected, const [1]);
+    expect(picker.enabled, isFalse);
+    picker.onSearchChanged!('alpha');
+    expect(query, ['alpha']);
+  });
+
   test('branch, status and currency filters use normal query identifiers', () {
     const branch = AppEntityFilter<int>(
       id: 'branch',

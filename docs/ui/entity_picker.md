@@ -11,7 +11,7 @@ Every new entity or unit must answer: **will other modules select this entity?**
 | Low-level appearance and behavior | [AppEntityPicker<T>](../../lib/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart) behind the Core façade (including catalog); do not instantiate directly in features |
 | Small fixed enum/status only | AppDropdownMenu or AppChipSelect (do not turn a fixed enum into remote lookup); existing SearchableDropdown controls may remain |
 
-The general façade accepts optional AppFieldWidth for semantic form layout; choose medium/full for readable picker labels. Use `CoreEntityPickerField<T>.fromSource` for new consumers. `EntityPickerSource<T>` is a typed, feature-owned snapshot (options, filters, sort, server query, pagination, read/quick-create permission, loading/error/retry). Core does not fetch, own repository state or authorize requests. The original constructor remains compatible; CatalogEntityPickerField now adapts its existing inputs through the common source.
+The general façade accepts optional AppFieldWidth for semantic form layout; choose medium/full for readable picker labels. Use `CoreEntityPickerField<T>.fromSource` for new consumers. `EntityPickerSource<T>` is a typed, feature-owned snapshot (options, filters, sort, server query, pagination, read/quick-create permission, loading/error/retry). Core does not fetch, own repository state or authorize requests. The original constructor remains compatible and normalizes its inputs into EntityPickerSource internally; all existing non-catalog consumers share the same contract without changing their call sites. CatalogEntityPickerField adapts its existing inputs through the common source explicitly.
 
 ## Mandatory checklist before implementation
 
