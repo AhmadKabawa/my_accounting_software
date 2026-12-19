@@ -18,7 +18,7 @@ Map<String, String> _readFeaturePages() => {
         'lib/app/features',
       ).listSync(recursive: true).whereType<File>().where((file) {
         final path = file.path.replaceAll('\\', '/');
-        return path.contains('/pages/') &&
+        return path.contains('/presentation/') &&
             path.endsWith('.dart') &&
             !path.endsWith('.freezed.dart') &&
             !path.endsWith('.g.dart');

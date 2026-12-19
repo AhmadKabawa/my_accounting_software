@@ -16,6 +16,8 @@ Baseline: integration/v2-intake-print-picker-combined @ a1102228c81147c121d6473d
 | P2 — implemented (step 5; `01c64ac49676`; CI verification required) | Original gap: no shared wizard shell | ProductWizardPage, PartyRoleEditor | **WizardScaffold**, controlled steps and validation, busy/dirty guard; feature owns draft, no migration. |
 | P2 — implemented (step 6; `e6b3634c0367`; CI verification required) | Original gap: unconditional search/refresh/header statistics | Bounded reference and flat read-only lists | **CrudCapabilities.showSearch/showRefresh/showStats** independent opt-outs, defaults unchanged; retries, other toolbar actions, counts and header extras preserved. |
 
+| P2 — implemented (step 7; commit pending) | Original gap: list guard missed AppDataView and routes outside pages | Costs, Costs History, Org, price alerts and independent editors | **Screen registry and exception gate** plus direct dialog/spacing checks. Known deviations remain documented until actual migration. |
+
 ## Integration and picker gaps
 
 | Priority | Verified gap | Affected | Follow-up |
