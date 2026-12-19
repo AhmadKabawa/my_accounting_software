@@ -117,6 +117,7 @@ class _CostsHistoryContent extends StatelessWidget {
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.inputCost,
+                      priority: DataTableColumnPriority.primary,
                       numeric: true,
                       cellBuilder: (_, row) => AppText.raw(AmountFormatter.format(Money.fromRaw(row.inputCost, row.inputCurrencyId).rounded(MoneyRounding.fromCurrencyRow(decimalPlaces: row.inputCurrencyDecimalPlaces, roundingIncrement: row.inputCurrencyRoundingIncrement, roundingMethod: row.inputCurrencyRoundingMethod)), currency: CurrencyDisplay(currencyId: row.inputCurrencyId, decimalPlaces: row.inputCurrencyDecimalPlaces, roundingMethod: MoneyRoundingMethod.fromCode(row.inputCurrencyRoundingMethod), label: row.inputCurrencyCode))),
                     ),
