@@ -8,3 +8,5 @@ abstract final class CostsRoutes {
   );
   static const List<RouteItem> all = [costs, history];
 }
+
+export 'costs_go_routes.dart';
