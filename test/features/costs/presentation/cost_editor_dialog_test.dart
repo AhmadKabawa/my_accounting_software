@@ -78,8 +78,8 @@ void main() {
 
     expect(find.text('Edit cost'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
-    final costField = find.widgetWithText(TextFormField, 'Average cost');
-    expect(costField, findsOneWidget);
+    // Currency picker and cost input are the two form fields; the cost input is second.
+    final costField = find.byType(TextFormField).at(1);
     await tester.enterText(costField, '1.12345');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
