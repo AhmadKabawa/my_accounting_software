@@ -309,3 +309,11 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - Attribute unit and option-set pickers are exercised at 360/600/900/1200, RTL/LTR, light/dark; inactive current values, clearability, and locked/required paths are asserted.
 - SizeSystem picker is exercised at the same responsive matrix and asserts active status, `GetSizeSystemsUseCase`, page size 100, and selected result.
 - Pricing filter asserts remote search forwarding and the same responsive matrix.
+
+
+## V2 Intake B — Core component coverage
+
+- `test/core/presentation/widgets/v2_intake_core_components_test.dart`: يغطي StatusStepper والتنقل إلى خطوة مكتملة، mismatch في StickySummaryBar، عرض قبل/بعد، ترتيب AllocationTable بالأقدم دون تعديل قائمة الإدخال، وتركيب VariantMatrixEntry فوق AppMatrixEditor.
+- أُضيفت الاختبارات في B1؛ لا تُسجل ناجحة حتى يؤكد GitHub Actions نجاح المرحلة.
+
+- VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.

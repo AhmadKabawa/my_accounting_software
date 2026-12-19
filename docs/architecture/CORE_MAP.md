@@ -473,3 +473,14 @@
 - لا توجد توسعة جديدة في توقيعه ضمن هذا التغيير؛ المستهلكون الحاليون للعملات لم تتغير إعداداتهم.
 - `AppEntityPickerAdapter` أزيل بعد نقل مستهلك التسعير إلى الواجهة المباشرة.
 - `AppLookupPicker` وواجهات lookup القديمة المحددة أزيلت؛ `SearchableDropdown` و`LookupPickerField` و`LookupSinglePickerField` و`LocalLookupPickerField` باقية.
+
+
+## V2 Intake B — Core presentation components
+
+- `presentation/widgets/status_stepper/status_stepper.dart`: `StatusStepper` / `StatusStep` يكيّف حالات المستند التي يملكها Feature إلى `AppStepper`؛ لا يغيّر حالة المستند ولا يملك انتقالاتها.
+- `presentation/widgets/sticky_summary_bar/sticky_summary_bar.dart`: `StickySummaryBar` / `StickySummaryItem` ملخص يوضع في footer أو pinned sliver؛ القيم وحساب المطابقة في Feature.
+- `presentation/widgets/balance_strip/balance_strip.dart`: `BalanceStrip` لعرض الرصيد قبل/بعد؛ القيم واتجاه التغير يحددهما Feature.
+- `presentation/widgets/allocation_table/allocation_table.dart`: `AllocationTable` يرتب الصفوف بالأقدم أولاً مع ID لكسر التعادل؛ محرر المبلغ والحسابات في Feature.
+- `presentation/widgets/variant_matrix_entry/variant_matrix_entry.dart`: مدخل رقيق إلى `AppMatrixEditor`؛ bulk fill all/row/column/cell والتنقل بلوحة المفاتيح من المحرر المشترك، وربط اللون/المقاس يبقى في Feature.
+
+- VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.

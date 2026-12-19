@@ -18,7 +18,7 @@ import 'package:accounting_software/app/features/finance/currencies/presentation
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/country_picker_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/widgets/currency_country_picker_field.dart';
-import 'package:accounting_software/app/features/finance/currencies/presentation/widgets/currency_rounding_preview.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/dialogs/currency_rounding_preview.dart';
 
 class CurrencyEditorDialog extends StatefulWidget {
   const CurrencyEditorDialog({super.key, this.currency});
@@ -272,16 +272,17 @@ class _CurrencyEditorDialogState extends State<CurrencyEditorDialog> {
                       _changed(scope);
                     },
             ),
-            CurrencyRoundingPreview(
-              decimalPlacesText: _places.text,
-              roundingIncrementText: _increment.text,
-              method: _method,
-              symbol: widget.currency?.symbol ??
-                  (_symbol.text.trim().isEmpty
-                      ? _code.text.toUpperCase()
-                      : _symbol.text.trim()),
-            ),
+            _preview(),
           ],
         ),
       );
+  Widget _preview() => buildCurrencyRoundingPreview(
+    context: context,
+    decimalPlaces: _places.text,
+    roundingIncrement: _increment.text,
+    method: _method,
+    currencyId: widget.currency?.id ?? 0,
+    symbol: widget.currency?.symbol,
+    code: _code.text,
+  );
 }

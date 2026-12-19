@@ -799,3 +799,14 @@ CoreEntityPickerField<int>(
 ```
 
 للاختيار المفرد اترك `selectionMode` على default؛ استخدم `LookupPickerField` أو `LookupSinglePickerField` داخل تفاصيل المنتج بدلاً من تجاوز قالب الميزة.
+
+
+## V2 Intake B — document and allocation widgets
+
+- `StatusStepper`: مرّر خطوات `StatusStep(label: AppKey, hasError: ...)` ومؤشر الحالة الحالي المشتق في Feature. لا تنفذ ترحيل المستند من الواجهة.
+- `StickySummaryBar`: مرّر `StickySummaryItem(label: AppKey, value: Widget)` بقيم محسوبة في Feature؛ ضعه في `Scaffold.bottomNavigationBar` أو pinned sliver ليبقى ثابتاً. مرّر mismatch بعد التحقق في Feature.
+- `BalanceStrip`: مرّر عنواني وقيمتي قبل/بعد؛ `BalanceChange` للعرض فقط ولا يحسب الفرق.
+- `AllocationTable`: مرّر `AllocationTableRow` بتاريخ ومصدر وWidget للمتبقي ومحرر المبلغ. Core يرتب من الأقدم؛ تحقق العملة والحدود والتوزيع في Feature/Domain.
+- `VariantMatrixEntry`: مرّر `MatrixController` مبنياً من محاور اللون/المقاس وطبقات القيم. استخدم bulk fill في `AppMatrixEditor` لنطاق all ثم row/column/cell؛ لا تنشئ MatrixController موازياً في Feature.
+
+- VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.

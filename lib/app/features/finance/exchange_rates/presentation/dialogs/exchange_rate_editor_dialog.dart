@@ -21,7 +21,7 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/currency_picker_field.dart';
 
-part 'exchange_rate_editor_dialog_validation.dart';
+part 'exchange_rate_editor_dialog_logic.dart';
 
 class ExchangeRateEditorDialog extends StatefulWidget {
   const ExchangeRateEditorDialog({
@@ -36,26 +36,9 @@ class ExchangeRateEditorDialog extends StatefulWidget {
       _ExchangeRateEditorDialogState();
 }
 
-class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
-  late final CrudEditorFields _fields;
-  int? _from, _to, _initialFrom, _initialTo;
-  DateTime? _date, _initialDate;
-  late ExchangeRateSource _source, _initialSource;
-  bool _approved = false, _initialApproved = false;
-  String? _fromError, _toError, _dateError, _permissionError;
-  TextEditingController get _rate => _fields['rate'];
-  TextEditingController get _note => _fields['note'];
-  bool get _extraDirty =>
-      _from != _initialFrom ||
-      _to != _initialTo ||
-      _date != _initialDate ||
-      _source != _initialSource ||
-      _approved != _initialApproved;
-  bool get _canManage =>
-      context.read<AccessCubit>().can(Permissions.fxRates.manage);
-  bool get _canManual =>
-      context.read<AccessCubit>().can(Permissions.fxRates.manual);
-
+class _ExchangeRateEditorDialogState
+    extends _ExchangeRateEditorDialogStateBase
+    with _ExchangeRateEditorDialogLogic {
   @override
   void initState() {
     super.initState();
@@ -84,60 +67,6 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
   void dispose() {
     _fields.dispose();
     super.dispose();
-  }
-
-  void _changed(CrudEditorScope scope) {
-    setState(() {
-      _fromError = null;
-      _toError = null;
-      _dateError = null;
-      _permissionError = null;
-    });
-    scope
-      ..clearFailure()
-      ..changed();
-  }
-
-  void _resetFeature() {
-    setState(() {
-      _from = _initialFrom;
-      _to = _initialTo;
-      _date = _initialDate;
-      _source = _initialSource;
-      _approved = _initialApproved;
-      _fromError = null;
-      _toError = null;
-      _dateError = null;
-      _permissionError = null;
-    });
-  }
-
-  VoidCallback? _clearFeature() {
-    final oldFrom = _from,
-        oldTo = _to,
-        oldDate = _date,
-        oldSource = _source,
-        oldApproved = _approved;
-    setState(() {
-      _from = null;
-      _to = null;
-      _date = null;
-      _source = _canManual
-          ? ExchangeRateSource.manual
-          : ExchangeRateSource.system;
-      _approved = false;
-      _fromError = null;
-      _toError = null;
-      _dateError = null;
-      _permissionError = null;
-    });
-    return () => setState(() {
-      _from = oldFrom;
-      _to = oldTo;
-      _date = oldDate;
-      _source = oldSource;
-      _approved = oldApproved;
-    });
   }
 
   @override
@@ -172,7 +101,7 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
             ) =>
               CrudEditorFailure(messageKey, fieldErrors: fieldErrors),
           },
-          onSave: () => _save(setState),
+          onSave: _save,
           extraDirty: _extraDirty,
           onReset: _resetFeature,
           onClearAll: _clearFeature,

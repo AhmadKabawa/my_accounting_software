@@ -39,6 +39,8 @@ import 'package:accounting_software/app/features/auth/presentation/localization/
 import 'package:accounting_software/app/features/profile/presentation/localization/profile_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_go_routes.dart';
+
 AppMenuEntry buildSignOutMenuEntry({
   required Future<bool> Function() signOut,
 }) => AppMenuEntry(
@@ -144,6 +146,7 @@ class AppRouter {
               ),
             ),
           ),
+          StatefulShellBranch(routes: buildPurchaseInvoicesGoRoutes()),
         ],
       ),
     ];

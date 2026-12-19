@@ -10,6 +10,7 @@ import 'package:accounting_software/app/features/auth/di/auth_di.dart';
 import 'package:accounting_software/app/features/catalog/di/catalog_di.dart';
 import 'package:accounting_software/app/features/print_templates/di/print_templates_di.dart';
 import 'package:accounting_software/app/features/pricing/di/pricing_di.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/di/purchase_invoices_di.dart';
 import 'package:accounting_software/app/features/costs/di/costs_di.dart';
 import 'package:accounting_software/app/features/finance/currencies/di/currencies_di.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/di/exchange_rates_di.dart';
@@ -30,6 +31,7 @@ Future<void> initServiceLocator() async {
   initCatalogDI();
   initCurrenciesDI();
   initExchangeRatesDI();
+  initPurchaseInvoicesDI();
   initPricingDI();
   initCostsDI();
   sl.registerLazySingleton<QuickCreateLauncher>(
