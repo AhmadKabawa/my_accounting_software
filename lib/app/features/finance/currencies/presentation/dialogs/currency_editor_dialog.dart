@@ -5,8 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
-import 'package:accounting_software/app/core/foundation/money/money.dart';
-import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -20,6 +18,7 @@ import 'package:accounting_software/app/features/finance/currencies/presentation
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/country_picker_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/widgets/currency_country_picker_field.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/dialogs/currency_rounding_preview.dart';
 
 class CurrencyEditorDialog extends StatefulWidget {
   const CurrencyEditorDialog({super.key, this.currency});
@@ -277,30 +276,13 @@ class _CurrencyEditorDialogState extends State<CurrencyEditorDialog> {
           ],
         ),
       );
-  Widget _preview() {
-    try {
-      final p = int.parse(_places.text);
-      final i = Decimal.parse(_increment.text);
-      final r = MoneyRounding(
-        decimalPlaces: p,
-        roundingIncrement: i,
-        method: _method,
-      );
-      final rounded = Money.parse(
-        '123.456789',
-        widget.currency?.id ?? 0,
-      ).rounded(r).toPlainString();
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppText(CurrenciesKeys.preview),
-          AppText.raw(
-            '${CurrenciesKeys.previewAmount.tr(context: context)} → $rounded ${widget.currency?.symbol ?? _code.text.toUpperCase()}',
-          ),
-        ],
-      );
-    } catch (_) {
-      return AppText(CurrenciesKeys.roundingPreviewUnavailable);
-    }
-  }
+  Widget _preview() => buildCurrencyRoundingPreview(
+    context: context,
+    decimalPlaces: _places.text,
+    roundingIncrement: _increment.text,
+    method: _method,
+    currencyId: widget.currency?.id ?? 0,
+    symbol: _symbol.text.trim().isEmpty ? null : _symbol.text.trim(),
+    code: _code.text,
+  );
 }

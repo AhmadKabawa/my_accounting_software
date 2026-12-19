@@ -93,7 +93,7 @@ final class PrintDocumentService {
       final rendered = await renderer.render(
         document,
         dpi: settings.dpi,
-        includeRaster: settings.method == PrinterSendMethod.serial,
+        includeRaster: settings.method != PrinterSendMethod.serial,
       );
       if (rendered.hasBlockingIssues) {
         return Blocked(rendered.issues);

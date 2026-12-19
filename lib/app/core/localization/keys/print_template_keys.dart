@@ -5,6 +5,7 @@ enum PrintTemplateKeys implements AppKey {
   tab(ar: 'الطباعة', en: 'Print'),
   copies(ar: 'النسخ', en: 'Copies'),
   ready(ar: 'جاهز', en: 'Ready'),
+  printReady(ar: 'طباعة الجاهز فقط', en: 'Print ready only'),
   readiness(ar: 'الجاهزية', en: 'Readiness'),
   noBarcode(ar: 'بلا باركود', en: 'Missing barcode'),
   noPrice(ar: 'بلا سعر', en: 'Missing price'),

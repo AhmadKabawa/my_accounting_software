@@ -1,19 +1,19 @@
 # دليل بناء شاشة (للوكيل والمطوّر)
 
-الغاية: أن تمر أي شاشة جديدة بالمسار نفسه فلا تُقبل واجهة ضعيفة.
+الغاية: دراسة كل خاصية ثم قرار مبرّر، لا نسخ كل ميزات شاشة أخرى.
 
-## الخطوات
+## خطوات إلزامية
 
-1. **المواصفة أولاً:** انسخ `SCREEN_UIUX_SPEC_TEMPLATE.md` إلى `docs/design/specs/`. سجّل بطاقة تحليل: المستخدم، الأعمدة والمعلومات المعروضة، مصدر وسبب كل فلتر، الإجراءات، الحالات (تحميل/فارغ/خطأ)، سلوك الهاتف.
-2. **اقرأ** [KNOWN_PITFALLS](../architecture/KNOWN_PITFALLS.md) و[CORE_MAP](../architecture/CORE_MAP.md)؛ استخدم مكوّنات Core ولا تبنِ بديلاً (قاعدة فجوة الـ core).
-3. **الهيكل:** `pages/<page>/<page>_screen.dart` رقيقة + `widgets/` و`sections/`؛ ملف ≤ 250 سطراً.
-4. **الإطار:** `ListPageTemplate` للقوائم، `AppPageBody` لغيرها؛ لا `Scaffold` مع `Expanded` يحبس التمرير.
-5. **القائمة:** `AppDataTable` + `FilterBar` + `AppRowActions`؛ حالات التحميل والفارغ والخطأ كلها.
-6. **النصوص:** enum مفاتيح مسجّل في `key_registry.dart`، متغيرات `{name}`.
-7. **الاختبار:** اختبار عرض لـ 360/600/900/1200 × RTL/LTR × فاتح/داكن (انظر `brands_screen_responsive_test.dart`).
-8. **التحقق:** `dart format .` ثم `flutter analyze` ثم `flutter test`؛ دوّن ما شُغِّل فعلاً وما لم يُشغَّل.
-9. إن اكتُشف خطأ جديد فأضفه إلى KNOWN_PITFALLS مع اختبار يفرضه إن أمكن.
+1. نفّذ Preflight في [AGENTS.md](../../AGENTS.md) قبل كتابة الكود، وافحص Core الفعلي.
+2. صنّف الشاشة وفق [شجرة القرار](../ui/screen_type_decision.md) واقرأ الوصفة الموافقة. حدّد المستخدم وتدفق البيانات والصلاحيات ومواصفة الشاشة في `docs/design/specs/` عبر [SCREEN_UIUX_SPEC_TEMPLATE](SCREEN_UIUX_SPEC_TEMPLATE.md).
+3. اكتب [Screen Design Brief](../ui/screen_capabilities.md): كل خاصية نعم/لا + سبب؛ مصدر كل فلتر، القيمة الافتراضية، بحث خادم/عميل، وAPI الفعلي. لا تضف ميزة بلا فائدة.
+4. كل قائمة CRUD/سجل مسطحة تستخدم CrudListScreen/CrudListConfig. لمحرر كيان اتبع [editors](../ui/editors.md) و[duplicate](../ui/duplicate_rules.md). لكل كيان نفّذ [قرار منتقي الكيان](../ui/entity_picker.md).
+5. التزم بـ [layout_rules](../ui/layout_rules.md): لا أبعاد ثابتة أو تلاصق، عرض مناسب للمحتوى، RTL/LTR ومكوّنات Core. عند نقص مكوّن مشترك سجّله في [core_gaps](../ui/core_gaps.md) ووسّع Core في مهمة مناسبة؛ لا تتحايل داخل الشاشة.
+6. افصل المسؤوليات: pages رقيقة وwidgets/sections/dialogs؛ اتبع الحدود الفعلية (300 عرض، 250 config) في [enforcement](../ui/enforcement.md).
+7. استخدم AppKey بالعربي والإنجليزي وkey_registry وفق [LOCALIZATION](../architecture/LOCALIZATION.md).
+8. راجع الحالات والتمرير والأحجام والهاتف/اللوحي/الحاسوب، الصلاحيات والثيم والترجمة. اختبر السلوك المعدّل في مهمة تنفيذ، واتبع قائمة الفحص البصرية؛ دوّن ما لم يُفحص. لا ادعاء تشغيل فحص لم يُشغَّل.
+9. عند تغيير Core أضف [CORE_CHANGELOG](../core/CORE_CHANGELOG.md) وحدّث الوثيقة في التغيير نفسه. عند خطأ جديد اربطه بـ [KNOWN_PITFALLS](../architecture/KNOWN_PITFALLS.md) وباختبار مناسب مستقبلاً.
 
-## البوابة الآلية
+## البوابات
 
-`test/architecture/ui_quality_gate_test.dart` يفشل CI عند: ملف عرض كبير، SnackBar يدوي، `—` أو ربط نصوص، أزرار نصية في الصفوف، جدول بلا `ListPageTemplate`.
+راجع أسماء الاختبارات الفعلية ونطاقها وثغراتها في [enforcement.md](../ui/enforcement.md)؛ نجاح اختبار regex لا يثبت اكتمال قواعد الواجهة.

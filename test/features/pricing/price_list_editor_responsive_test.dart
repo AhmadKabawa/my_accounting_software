@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_editor_dialog.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_form_cubit.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import '../../helpers/screen_matrix.dart';
 
@@ -82,8 +82,8 @@ void main() {
         ),
       ),
     );
-    final picker = tester.widget<AppEntityPickerAdapter<int>>(
-      find.byType(AppEntityPickerAdapter<int>),
+    final picker = tester.widget<CoreEntityPickerField<int>>(
+      find.byType(CoreEntityPickerField<int>),
     );
     expect(picker.selected, [1]);
     expect(picker.enabled, isFalse);

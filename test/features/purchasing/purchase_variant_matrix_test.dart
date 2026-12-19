@@ -1,0 +1,68 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/matrix/purchase_variant_matrix.dart';
+
+const _variants = [
+  PurchaseVariantOption(
+    id: 1, productId: 4, sku: 'A', colorId: 10, colorName: 'Blue',
+    sizeId: 20, sizeName: 'S',
+  ),
+  PurchaseVariantOption(
+    id: 2, productId: 4, sku: 'B', colorId: 30, colorName: 'Red',
+    sizeId: 40, sizeName: 'M',
+  ),
+];
+
+void main() {
+  late PurchaseVariantMatrix matrix;
+
+  setUp(() {
+    matrix = PurchaseVariantMatrix(
+      variants: _variants,
+      warehouseId: 9,
+      currencyId: 2,
+      currencyDecimalPlaces: 2,
+      noColorLabel: 'No color',
+      noSizeLabel: 'No size',
+    );
+  });
+
+  tearDown(() => matrix.dispose());
+
+  test('missing combinations are disabled and cannot be exported', () {
+    final absent = const MatrixCellKey('10', '40');
+    expect(matrix.controller.stateOf(absent), MatrixCellState.disabled);
+    expect(
+      matrix.controller.setCell(
+        PurchaseVariantMatrix.quantityLayer, absent, '3',
+      ),
+      isFalse,
+    );
+    expect(matrix.exportLines(), isEmpty);
+  });
+
+  test('scanner increments only an existing variant and keeps typed cost', () {
+    expect(matrix.incrementScannedVariant(1), isTrue);
+    expect(matrix.incrementScannedVariant(1), isTrue);
+    expect(matrix.incrementScannedVariant(999), isFalse);
+    matrix.controller.setCell(
+      PurchaseVariantMatrix.costLayer,
+      const MatrixCellKey('10', '20'),
+      '12.50',
+    );
+    final row = matrix.exportLines().single;
+    expect(row.variantId, 1);
+    expect(row.warehouseId, 9);
+    expect(row.quantity, Decimal.parse('2'));
+    expect(row.unitCost.toPlainString(), '12.5');
+    expect(row.unitCost.currencyId, 2);
+  });
+
+  test('nonzero quantity requires positive cost before export', () {
+    matrix.incrementScannedVariant(1);
+    expect(matrix.exportLines, throwsArgumentError);
+  });
+}
