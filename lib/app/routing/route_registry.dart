@@ -33,6 +33,7 @@ import 'package:accounting_software/app/features/system_settings/presentation/ro
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_routes.dart';
 
 /// Build stable feature destinations for dashboard discovery. Disabled
 /// features are absent from the registry, not merely hidden in the UI.
@@ -81,6 +82,7 @@ List<RouteItem> buildRouteRegistry({
   ...OrgRoutes.all,
   ...PartiesRoutes.all,
   ...BanksRoutes.all,
+  ...CashboxesRoutes.all,
 ];
 
 /// Every GoRouter destination, including dynamic detail paths that are not

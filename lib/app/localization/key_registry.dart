@@ -104,6 +104,8 @@ import 'package:accounting_software/app/features/org/domain/org_failure_keys.dar
 import 'package:accounting_software/app/features/parties/domain/party_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/banks_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/domain/cashboxes_failure_keys.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/system_settings/domain/failures/system_settings_failure_keys.dart';
 // [cat02:end]
@@ -216,5 +218,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...PartyFailureKeys.values,
   ...BanksFailureKeys.values,
   ...BankKeys.values,
+  ...CashboxesFailureKeys.values,
+  ...CashboxKeys.values,
   ...PartyKeys.values,
 ];
