@@ -1,3 +1,5 @@
+// ignore_for_file: invalid_use_of_protected_member
+
 part of 'exchange_rate_editor_dialog.dart';
 
 extension _ExchangeRateEditorActions on _ExchangeRateEditorDialogState {
