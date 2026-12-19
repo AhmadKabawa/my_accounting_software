@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -16,8 +14,6 @@ import 'package:accounting_software/app/features/finance/presentation/localizati
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate_list_query.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rates_list_cubit.dart';
-import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/latest_rates_cubit.dart';
-import 'package:accounting_software/app/features/finance/exchange_rates/presentation/dialogs/exchange_rate_editor_launcher.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/latest_rates_summary.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rates_filter_bar.dart';
@@ -117,19 +113,3 @@ String _currencyLabel(
   slot,
   int id,
 ) => slot.context.read<CurrencyOptionsCubit>().state.byId(id)?.code ?? '…';
-Widget _createdBy(BuildContext context, ExchangeRate r) {
-  final id = r.createdBy;
-  if (id == null || id.isEmpty) return const AppText(CommonKeys.noValue);
-  return AppText.raw(id.length > 8 ? id.substring(0, 8) : id);
-}
-
-Future<void> _openSimilarRate(BuildContext context, ExchangeRate rate) async {
-  final saved = await showExchangeRateEditor(
-    context,
-    seed: rate,
-    duplicate: true,
-  );
-  if (!context.mounted || saved == null) return;
-  await context.read<ExchangeRatesListCubit>().onSaved();
-  await context.read<LatestRatesCubit>().load();
-}
