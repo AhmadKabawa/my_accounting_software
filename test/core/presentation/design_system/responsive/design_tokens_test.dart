@@ -50,6 +50,8 @@ void main() {
         expect(AppFieldWidth.small.token.forType(type), 160);
         expect(AppFieldWidth.medium.token.forType(type), 280);
         expect(AppFieldWidth.full.token.forType(type), double.infinity);
+        expect(AppComponentSize.formActionMinWidth.forType(type), 96);
+        expect(AppComponentSize.buttonLabelMaxWidth.forType(type), 280);
       }
     });
 

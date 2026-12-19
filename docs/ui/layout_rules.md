@@ -31,13 +31,13 @@ Source: [app_spacing.dart](../../lib/app/core/presentation/design_system/respons
 | CRUD / flat history | CrudListScreen → ListPageTemplate → AppPageBody, actual 720/1200 caps (phone fills padded content). |
 | Documents / hierarchy / report | AppPageBody same caps, reduce narrow child form groups; no second scroll around it. Detail panel has AppComponentSize.detailsPanelWidth (360 all). |
 | Dialog form | showAppFormDialog uses AppComponentSize.formDialogWidth (480/600/720; phone sheet uses available width). |
-| Single-column full-page form / wizard | AppComponentSize.formContentWidth (720) — exact cap; enforced by shared template in step 2, not yet applied to existing consumers. |
+| Single-column full-page form / wizard | AppComponentSize.formContentWidth (720) — exact cap applied by FormPageTemplate (including header, state and fixed footer). |
 | Settings page | AppComponentSize.settingsContentWidth (840) — exact cap; template scheduled for step 5. |
 | Entity detail | AppComponentSize.detailContentWidth (1100) — exact cap; template scheduled for step 5. |
 | Dashboard | DashboardTemplate exists (cards grid). Require shared AppPageBody-equivalent cap in future Core; its current grid has own scrolling and no max-content wrapper. Do not nest a GridView with unbounded height. |
 
 - Center horizontally with AlignmentDirectional.topCenter + constrained content, use AppPageBody for shell pages that fit its single scroll. Do not place vertical Expanded/Flexible or unconstrained scrollable directly inside its unbounded-height child. Do not nest AppPageBody twice.
-- FormPageTemplate currently supplies separate header/body scroll and full-width Save; don't claim it applies AppPageBody caps. Do not implement an ad hoc competing frame in each screen; record gap or extend shared Core. For a justified narrow content group use the existing token constraints, not raw dimensions.
+- FormPageTemplate uses the AppPageBody horizontal gutter and a centered 720 cap while preserving its bounded scroll body and fixed footer. AppPageHeader supplies vertical header padding; do not stack another page gutter. Pass ScrollView directly when needed (no nested scroll).
 - List content scrolls as a whole; header/toolbar/stats/data in engine. Preserve fixed footer for dialog forms, avoid nested scroll for tables. Use actual width to switch views, not device class alone.
 
 ## Fit field width to content (semantic width API)
@@ -95,9 +95,11 @@ For a group containing multiple FormSections, put a context.ui.spacing.gap(AppSp
 | Low emphasis | text |
 | Row controls | AppRowActions / AppIconButton tooltip, not large text buttons |
 
-- AppButton defaults expand:false and medium; default size maps to AppComponentSize.hitArea (44/48/52); small maps to small and large to large. Do not default everything to large or expand:true. Use small only if dense and accessible.
+- AppButton defaults expand:false and medium; default size maps to AppComponentSize.hitArea (44/48/52); small maps to small and large to large. The label has a one-line ellipsis and buttonLabelMaxWidth (280); keep copy short. Explicit tight parent constraints still work for legacy placements; for new content-width actions use AppButtonGroup (ignores expand, directionally end-aligned Wrap with sm space/run spacing).
+- [FormActionBar](../../lib/app/core/presentation/widgets/form_layout/form_action_bar.dart) uses CommonKeys.cancel/save (or supplied keys), cancel then save in logical order, min width formActionMinWidth (96), gap sm. On actual mobile + narrow pane only, Save occupies remaining width; at insufficient room even for two minimums, stack Cancel then full-row Save. Desktop/tablet use AppButtonGroup. Both disabled while saving; Save shows spinner; disabled by saveEnabled even when not saving.
+- FormPageTemplate exposes optional onCancel, onSave, saveEnabled, saving, saveLabelKey and cancelLabelKey/cancelIcon. It never invents a cancel navigation callback for forced workflows. Example: `FormPageTemplate(titleKey: title, child: fields, onCancel: cancel, onSave: save, saving: busy, saveEnabled: permitted)`.
 - Shared AppFormDialog footer has cancel then save in logical order, aligned at directional end on tablet/desktop; in RTL cancel appears to the right of save, LTR to the left. Phone uses two Expanded buttons with sm gap; allow only this or documented mobile need. Keep footer fixed while body scrolls; busy disables both.
-- Do not stretch a row/cart/card via CrossAxisAlignment.stretch around individual content-sized buttons. Use Wrap/Align/Row(mainAxisSize: min); FormPageTemplate currently sets expand:true for Save, record debt instead of inventing a new footer.
+- Do not stretch a row/card via CrossAxisAlignment.stretch around individual content-sized buttons. Use AppButtonGroup or FormActionBar; use deliberate explicit expansion only when required. The AppFormDialog existing equal-width phone footer is preserved until the editor-engine migration.
 - No raw Material buttons or old template slots for new work; use [AGENTS map](../../AGENTS.md).
 
 ## Common mistake → correct

@@ -71,6 +71,12 @@ class AppComponentSize extends ResponsiveToken {
   static const fieldSmallWidth = AppComponentSize(160, 160, 160);
   static const fieldMediumWidth = AppComponentSize(280, 280, 280);
 
+  /// Minimum horizontal target for form footer actions.
+  static const formActionMinWidth = AppComponentSize(96, 96, 96);
+
+  /// Bound long button text even when the parent offers a wide row.
+  static const buttonLabelMaxWidth = AppComponentSize(280, 280, 280);
+
   /// Search field maximum width in list toolbars (full width on phones).
   /// Mobile: 320px | Tablet: 360px | Desktop: 420px
   static const searchFieldWidth = AppComponentSize(320, 360, 420);

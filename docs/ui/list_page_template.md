@@ -11,7 +11,7 @@
 | Header item count | `count` | None | Rendered beside the page title |
 | Page content | `dataTable` (normally `AppDataView`) | None | Rendered inside the list surface |
 
-All legacy slots remain for compatibility. Do not remove them during feature migration; recommend targeted @Deprecated annotations later after consumer audit. Feature CRUD/read-only pages use [CrudListScreen](new_crud_feature_recipe.md); these slots are the internal frame contract.
+All legacy slots remain for compatibility. Do not remove them during feature migration; the five legacy slots now have targeted @Deprecated annotations; keep compatibility callers until migrated. Feature CRUD/read-only pages use [CrudListScreen](new_crud_feature_recipe.md); these slots are the internal frame contract.
 
 ## Statistics card behavior
 

@@ -30,13 +30,14 @@
 | AppLookupPicker, LookupMultiPicker, LookupSinglePicker, LookupFilterBar, CategorySelectionPicker (أزيلت) | LookupPickerField / LookupSinglePickerField للمنتج؛ CoreEntityPickerField خارج الكتالوج |
 | AppQuickCreateDialog (LEGACY قائم) | AppQuickCreateLauncher → محرر الكيان نفسه عبر QuickCreateLauncher |
 | SearchableDropdown لاختيار كيان جديد | CoreEntityPickerField أو قالب المنتج؛ لا تستبدل فلاتر قائمة ثابتة بلا سبب |
-| ListPageTemplate: filterBar/activeFilters/viewModeSwitcher؛ actions؛ primaryAction | toolbar (ListToolbarConfig)؛ stats؛ addAction؛ استعمل CrudListConfig في صفحات CRUD |
+| ListPageTemplate (وسم @Deprecated للـslots): filterBar/activeFilters/viewModeSwitcher؛ actions؛ primaryAction | toolbar (ListToolbarConfig)؛ stats؛ addAction؛ استعمل CrudListConfig في صفحات CRUD |
 | AppFormDialog.onReset (deprecated) | onRestoreOriginal |
 | CrudFlowsConfig.hideDeleteWhenCannotDelete (deprecated) | canDelete + سبب منع محلي؛ الزر ظاهر ومعطل |
 | SnackBar/ScaffoldMessenger، TextButton/ElevatedButton/IconButton/TextFormField خام | MessageViewWidgets، AppButton/AppIconButton/AppTextField |
 | أزرار الصف النصية | AppRowActions + AppRowAction |
+| زر حفظ صفحة ممتد على الحاسوب أو Row من أزرار Expanded دون حاجة | FormActionBar في FormPageTemplate؛ AppButtonGroup لبقية الإجراءات |
 
-في مهمة Core لاحقة: أضف @Deprecated إلى API القديمة القائمة التي ثبت بديلها بعد جرد المستهلكين؛ لا تُعِد APIs المحذوفة، ولا تُهمل SearchableDropdown أو ListPageTemplate نفسه ما دام لهما استخدام مشروع. لا تعديل Dart لهذا الغرض في مهمة توثيق.
+تم وسم slots القديمة في ListPageTemplate مع الإبقاء على التوافق. لا تُعِد APIs المحذوفة، ولا تُهمل SearchableDropdown أو ListPageTemplate نفسه ما دام لهما استخدام مشروع. راجع [فجوات Core](docs/ui/core_gaps.md) قبل أي deprecation إضافي.
 
 ## العمل الآمن والمعمارية
 
