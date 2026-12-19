@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
@@ -21,7 +20,6 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rates_filter_bar.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rates_data_section.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
-import 'package:accounting_software/app/features/finance/shared/presentation/currency_codes_builder.dart';
 
 const _labels = CrudLabels(edit: ExchangeRatesKeys.add);
 CrudListConfig<
