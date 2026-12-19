@@ -1,0 +1,42 @@
+import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
+import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
+import 'package:accounting_software/app/features/on_boarding/presentation/cubit/on_boarding_effect.dart';
+import 'package:accounting_software/app/features/on_boarding/data/model/on_boarding_model.dart';
+import 'package:accounting_software/app/features/on_boarding/presentation/cubit/on_boarding_state.dart';
+
+class OnBoardingCubit extends BaseCubit<OnBoardingState, OnBoardingEffect> {
+  final AppSettingsManager _settingsManager;
+  OnBoardingCubit({required AppSettingsManager settingsManager})
+    : _settingsManager = settingsManager,
+      super(const OnBoardingState());
+
+  void changePage(int index) {
+    emit(state.copyWith(currentIndexPage: index));
+  }
+  // next button
+
+  void nextPage() {
+    final isLastPage = state.currentIndexPage >= onboardingData.length - 1;
+
+    if (!isLastPage) {
+      emit(state.copyWith(currentIndexPage: state.currentIndexPage + 1));
+      return;
+    }
+
+    _completeOnboarding();
+  }
+
+  void skipOnboarding() {
+    emit(state.copyWith(currentIndexPage: onboardingData.length - 1));
+  }
+
+  void _completeOnboarding() {
+    _settingsManager.setOnboarded();
+
+    emitEffect(const NavigateToHome());
+  }
+}
+
+extension OnBoardingStateX on OnBoardingState {
+  bool isLastPage(int length) => currentIndexPage >= length - 1;
+}

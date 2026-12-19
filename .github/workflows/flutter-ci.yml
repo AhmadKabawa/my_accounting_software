@@ -1,0 +1,218 @@
+name: Flutter CI
+
+on:
+  push:
+    branches:
+      - 'merge/**'
+      - 'integration/**'
+      - vscode
+      - 'feat/**'
+      - 'codex/**'
+      - 'fix/**'
+      - 'uiux/**'
+      - 'trial/web-serial'
+  pull_request:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      test_target:
+        description: 'Optional Dart test file path for an isolated run'
+        required: false
+        type: string
+        default: ''
+      test_name:
+        description: 'Optional --plain-name filter for the isolated test run'
+        required: false
+        type: string
+        default: ''
+      test_scope:
+        description: 'Run all five shards, or select a shard index 0-4 to retry it'
+        required: true
+        type: choice
+        options:
+          - all
+          - '0'
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FLUTTER_VERSION: '3.38.1'
+
+jobs:
+  quality:
+    name: Analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || github.sha }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+  full-tests:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_target != '') }}
+    name: Full tests (shard ${{ matrix.shard }}/5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.test_scope != 'all' && format('[{0}]', inputs.test_scope) || '[0,1,2,3,4]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Run test shard
+        timeout-minutes: 12
+        run: flutter test --total-shards 5 --shard-index ${{ matrix.shard }} --reporter expanded --file-reporter json:test-results-shard-${{ matrix.shard }}.json
+
+      - name: Report failed tests
+        if: failure()
+        env:
+          RESULT_FILE: test-results-shard-${{ matrix.shard }}.json
+        run: |
+          if [ ! -f "$RESULT_FILE" ]; then
+            echo "Test result file not found: $RESULT_FILE" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          jq -s -r '
+            . as $events
+            | $events[]
+            | select(.type == "testDone" and .result == "failure")
+            | .testID as $test_id
+            | ($events | map(select(.type == "testStart" and .test.id == $test_id)) | .[0].test.name // "Unknown test") as $name
+            | ($events | map(select(.type == "error" and .testID == $test_id)) | .[0].error // "No error message") as $message
+            | [$name, ($message | split("\n")[0])] | @tsv
+          ' "$RESULT_FILE" | while IFS="$(printf '\t')" read -r test_name first_message; do
+            echo "::error title=Test failed::$test_name — $first_message"
+            echo "- $test_name" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Upload shard test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-shard-${{ matrix.shard }}
+          path: test-results-shard-${{ matrix.shard }}.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  targeted-test:
+    name: Targeted test
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_target != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Run targeted test
+        env:
+          TEST_TARGET: ${{ inputs.test_target }}
+          TEST_NAME: ${{ inputs.test_name }}
+        run: |
+          if [ ! -f "$TEST_TARGET" ]; then
+            echo "Test file does not exist: $TEST_TARGET"
+            exit 2
+          fi
+          if [ -n "$TEST_NAME" ]; then
+            flutter test "$TEST_TARGET" --reporter expanded --plain-name "$TEST_NAME"
+          else
+            flutter test "$TEST_TARGET" --reporter expanded
+          fi
+
+  ci-gate:
+    name: CI gate
+    if: always()
+    needs: [quality, full-tests, targeted-test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require quality and all test shards
+        env:
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          TESTS_RESULT: ${{ needs.full-tests.result }}
+          TARGETED_RESULT: ${{ needs.targeted-test.result }}
+          TARGETED_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.test_target != '' }}
+        run: |
+          if [ "$QUALITY_RESULT" != "success" ]; then
+            echo "Quality job did not succeed: $QUALITY_RESULT"
+            exit 1
+          fi
+          if [ "$TARGETED_REQUESTED" = "true" ]; then
+            if [ "$TARGETED_RESULT" != "success" ]; then
+              echo "Targeted test job did not succeed: $TARGETED_RESULT"
+              exit 1
+            fi
+          elif [ "$TESTS_RESULT" != "success" ]; then
+            echo "Full test matrix did not succeed: $TESTS_RESULT"
+            exit 1
+          fi
+          echo "Quality and the selected test scope succeeded."

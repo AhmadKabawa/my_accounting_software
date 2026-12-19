@@ -1,0 +1,212 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_content.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_summary_actions.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_summary_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
+
+class ProductSalesUnitsSummaryBlock extends StatefulWidget {
+  const ProductSalesUnitsSummaryBlock({super.key, required this.scope});
+
+  final ProductDetailsScope scope;
+
+  @override
+  State<ProductSalesUnitsSummaryBlock> createState() =>
+      _ProductSalesUnitsSummaryBlockState();
+}
+
+class _ProductSalesUnitsSummaryBlockState
+    extends State<ProductSalesUnitsSummaryBlock> {
+  ProductPricingCubit? _pricing;
+  VariantsSectionCubit? _variants;
+  ProductBarcodesSection? _barcodes;
+  StreamSubscription<ProductDetailsEvent>? _events;
+
+  AccessCubit get _access => sl<AccessCubit>();
+  bool get _canViewCatalog => _access.can(const Permission('catalog.manage'));
+  bool get _canViewCosts => _access.can(const Permission('costs.view'));
+  bool get _canViewPricing =>
+      _canViewCatalog ||
+      _canViewCosts ||
+      _access.can(const Permission('pricing.manage'));
+
+  @override
+  void initState() {
+    super.initState();
+    final productId = widget.scope.productId;
+    if (productId == null) return;
+    if (_canViewPricing) {
+      _pricing = ProductPricingCubitProvider.obtain(widget.scope);
+    }
+    if (_canViewCatalog) {
+      final manager = widget.scope.barcodeManager;
+      _barcodes = manager is ProductBarcodesSection ? manager : null;
+      if (_barcodes != null) unawaited(_barcodes!.load());
+    }
+    _events = widget.scope.events?.stream.listen((event) {
+      if (event is! SaveCompleted) return;
+      _variants?.load();
+      _barcodes?.load();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final productId = widget.scope.productId;
+    if (!_canViewCatalog || productId == null || _variants != null) return;
+    _variants =
+        widget.scope.ensure(ProductSectionKey.variants, () {
+              final cubit = VariantsSectionCubit(
+                productId: productId,
+                repository: sl<VariantsRepository>(),
+                scope: widget.scope,
+                previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
+              );
+              unawaited(cubit.load());
+              return cubit;
+            })
+            as VariantsSectionCubit;
+    if (_variants!.state.status == VariantsLoadStatus.initial) {
+      unawaited(_variants!.load());
+    }
+  }
+
+  @override
+  void dispose() {
+    _events?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_canViewCatalog && !_canViewCosts && !_canViewPricing) {
+      return const InlineBanner(
+        messageKey: SalesUnitsKeys.summaryNoPermission,
+        variant: InlineBannerVariant.warning,
+      );
+    }
+    final pricing = _pricing;
+    final variants = _variants;
+    if ((_canViewPricing && pricing == null) ||
+        (_canViewCatalog && variants == null)) {
+      return const InlineBanner(
+        messageKey: SalesUnitsKeys.viewStateUnavailable,
+        variant: InlineBannerVariant.error,
+      );
+    }
+
+    if (pricing != null && variants != null) {
+      return BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
+        bloc: variants,
+        builder: (context, variantState) =>
+            BlocBuilder<ProductPricingCubit, ProductPricingState>(
+              bloc: pricing,
+              builder: (context, pricingState) =>
+                  _buildWithBarcodes(context, variantState, pricingState),
+            ),
+      );
+    }
+    if (variants != null) {
+      return BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
+        bloc: variants,
+        builder: (context, variantState) => _buildWithBarcodes(
+          context,
+          variantState,
+          const ProductPricingState(),
+        ),
+      );
+    }
+    if (pricing != null) {
+      return BlocBuilder<ProductPricingCubit, ProductPricingState>(
+        bloc: pricing,
+        builder: (context, pricingState) => _buildWithBarcodes(
+          context,
+          const VariantsSectionState(),
+          pricingState,
+        ),
+      );
+    }
+    return _buildWithBarcodes(
+      context,
+      const VariantsSectionState(),
+      const ProductPricingState(),
+    );
+  }
+
+  Widget _buildWithBarcodes(
+    BuildContext context,
+    VariantsSectionState variants,
+    ProductPricingState pricing,
+  ) {
+    final barcodes = _barcodes;
+    if (_canViewCatalog && barcodes != null) {
+      return AnimatedBuilder(
+        animation: barcodes,
+        builder: (context, _) =>
+            _summaryOrLoading(context, variants, pricing, barcodes),
+      );
+    }
+    return _summaryOrLoading(context, variants, pricing, barcodes);
+  }
+
+  Widget _summaryOrLoading(
+    BuildContext context,
+    VariantsSectionState variants,
+    ProductPricingState pricing,
+    ProductBarcodesSection? barcodes,
+  ) {
+    if ((_canViewCatalog &&
+            (variants.status == VariantsLoadStatus.initial ||
+                variants.status == VariantsLoadStatus.loading ||
+                (barcodes?.loading ?? false))) ||
+        (_canViewPricing && pricing.loading && pricing.priceLists.isEmpty)) {
+      return const AppSkeleton.tableRow(columns: 2);
+    }
+    return _summary(variants, pricing, barcodes);
+  }
+
+  Widget _summary(
+    VariantsSectionState variants,
+    ProductPricingState pricing,
+    ProductBarcodesSection? barcodes,
+  ) {
+    final snapshot = ProductSalesUnitsSummaryData.compute(
+      variants: variants,
+      pricing: pricing,
+      barcodes: barcodes,
+      canViewCatalog: _canViewCatalog,
+      canViewCosts: _canViewCosts,
+      canViewPricing: _canViewPricing,
+    );
+    final actions = ProductSalesUnitsSummaryActions(widget.scope);
+    return SalesUnitsSummaryContent(
+      report: snapshot.report,
+      canViewPricing: _canViewPricing,
+      canViewCosts: _canViewCosts,
+      pricingAvailable: snapshot.pricingAvailable,
+      onOpenPriceAlerts: actions.openPriceAlerts,
+      onOpenMissingPrice: actions.openMissingPrice,
+      onOpenNoRate: actions.openNoRateForList,
+      onOpenBelowCost: actions.openBelowCostForList,
+      onOpenMissingBarcode: actions.openMissingBarcode,
+      onOpenMissingCost: actions.openMissingCost,
+      onOpenInactive: actions.openInactive,
+    );
+  }
+}

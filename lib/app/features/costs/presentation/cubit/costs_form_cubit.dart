@@ -1,0 +1,87 @@
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
+import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
+
+enum CostsFormStatus { idle, previewing, saving }
+sealed class CostsFormEffect { const CostsFormEffect(); }
+class CostsPreviewLoaded extends CostsFormEffect {
+  const CostsPreviewLoaded(this.rows);
+  final List<CostChangePreview> rows;
+}
+class CostsFormFailed extends CostsFormEffect {
+  const CostsFormFailed(this.failure);
+  final Failure failure;
+}
+class CostsSaved extends CostsFormEffect { const CostsSaved(); }
+
+class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
+  CostsFormCubit(this._repository) : super(CostsFormStatus.idle);
+  final CostsRepository _repository;
+  List<CostChangePreview> preview = const [];
+  Failure? previewFailure;
+  List<int> modelVariantIds = const [];
+  Failure? modelLookupFailure;
+  List<CostCurrency> currencies = const [];
+  Failure? currenciesFailure;
+
+  Future<void> loadCurrencies() async {
+    final result = await _repository.getActiveCurrencies();
+    if (isClosed) return;
+    result.fold((failure) => currenciesFailure = failure, (rows) {
+      currencies = rows;
+      currenciesFailure = null;
+    });
+    if (!isClosed) emit(CostsFormStatus.idle);
+  }
+
+  Future<void> loadModelVariants(int productId) async {
+    final result = await _repository.getProductVariantIds(productId);
+    if (isClosed) return;
+    result.fold((failure) => modelLookupFailure = failure, (ids) {
+      modelVariantIds = ids;
+      modelLookupFailure = null;
+    });
+    if (!isClosed) emit(CostsFormStatus.idle);
+  }
+
+  Future<void> previewModel(String cost) =>
+      previewChange(modelVariantIds, cost);
+
+  void clearPreview() {
+    preview = const [];
+    previewFailure = null;
+  }
+
+  Future<void> previewChange(List<int> ids, String cost) async {
+    if (state != CostsFormStatus.idle || ids.isEmpty) return;
+    emit(CostsFormStatus.previewing);
+    final result = await _repository.previewChange(variantIds: ids, newCost: cost);
+    if (isClosed) return;
+    result.fold((failure) { previewFailure = failure; emitEffect(CostsFormFailed(failure)); }, (rows) {
+      previewFailure = null;
+      preview = rows;
+      emitEffect(CostsPreviewLoaded(rows));
+    });
+    if (!isClosed) emit(CostsFormStatus.idle);
+  }
+
+  Future<void> saveVariant({required int variantId, required String cost, required int currencyId, required String reason}) async {
+    if (state != CostsFormStatus.idle) return;
+    emit(CostsFormStatus.saving);
+    final result = await _repository.setVariantCost(variantId: variantId, cost: cost, currencyId: currencyId, reason: reason);
+    if (isClosed) return;
+    result.fold((failure) => emitEffect(CostsFormFailed(failure)), (_) => emitEffect(const CostsSaved()));
+    if (!isClosed) emit(CostsFormStatus.idle);
+  }
+
+  Future<void> saveModel({required int productId, required String cost, required int currencyId, required String reason}) async {
+    if (state != CostsFormStatus.idle) return;
+    emit(CostsFormStatus.saving);
+    final result = await _repository.setModelCost(productId: productId, cost: cost, currencyId: currencyId, reason: reason);
+    if (isClosed) return;
+    result.fold((failure) => emitEffect(CostsFormFailed(failure)), (_) => emitEffect(const CostsSaved()));
+    if (!isClosed) emit(CostsFormStatus.idle);
+  }
+}

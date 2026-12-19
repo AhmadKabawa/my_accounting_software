@@ -1,0 +1,192 @@
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+
+import '../device/printer_role.dart';
+import '../label/barcode_symbology.dart';
+import '../template/print_template.dart';
+
+abstract final class BuiltInPrintTemplates {
+  static final List<PrintTemplate> all = List.unmodifiable([
+    PrintTemplate(
+      id: 'builtin.label.50x30',
+      name: PrintTemplateKeys.label50x30.key,
+      kind: PrintTemplateKind.label,
+      printerRole: PrinterRole.label,
+      widthMm: 50,
+      heightMm: 30,
+      schemaVersion: 1,
+      margins: const PrintMargins(topMm: 1, rightMm: 1, bottomMm: 1, leftMm: 1),
+      elements: const [
+        PrintTextFieldElement(
+          fieldId: 'sku',
+          fontSizePt: 8,
+          bold: true,
+          alignment: PrintTextAlignment.center,
+        ),
+        PrintBarcodeElement(
+          fieldId: 'barcode',
+          symbology: BarcodeSymbology.code128,
+          showValue: false,
+          heightMm: 12,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'barcode',
+          fontSizePt: 7,
+          alignment: PrintTextAlignment.center,
+        ),
+      ],
+    ),
+    PrintTemplate(
+      id: 'builtin.price.70x50',
+      name: PrintTemplateKeys.priceTag70x50.key,
+      kind: PrintTemplateKind.priceTag,
+      printerRole: PrinterRole.label,
+      widthMm: 70,
+      heightMm: 50,
+      schemaVersion: 1,
+      margins: const PrintMargins(topMm: 2, rightMm: 2, bottomMm: 2, leftMm: 2),
+      elements: const [
+        PrintTextFieldElement(
+          fieldId: 'productName',
+          fontSizePt: 12,
+          bold: true,
+          alignment: PrintTextAlignment.center,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'sku',
+          fontSizePt: 8,
+          alignment: PrintTextAlignment.center,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'price',
+          fontSizePt: 16,
+          bold: true,
+          alignment: PrintTextAlignment.center,
+        ),
+        PrintBarcodeElement(
+          fieldId: 'barcode',
+          symbology: BarcodeSymbology.code128,
+          heightMm: 16,
+        ),
+      ],
+    ),
+    PrintTemplate(
+      id: 'builtin.sheet.a4.twoColumns',
+      name: PrintTemplateKeys.sheetA4TwoColumns.key,
+      kind: PrintTemplateKind.sheet,
+      printerRole: PrinterRole.document,
+      widthMm: 210,
+      heightMm: 297,
+      schemaVersion: 1,
+      margins: const PrintMargins(topMm: 5, bottomMm: 5, leftMm: 5, rightMm: 5),
+      sheet: const PrintSheetLayout(
+        columns: 2,
+        rows: 7,
+        cellWidthMm: 99,
+        cellHeightMm: 35,
+        gapXMm: 2,
+        gapYMm: 2,
+        paddingMm: 3,
+      ),
+      elements: const [
+        PrintTextFieldElement(
+          fieldId: 'productName',
+          fontSizePt: 9,
+          bold: true,
+          alignment: PrintTextAlignment.center,
+          priority: 8,
+        ),
+        PrintTwoColumnRowElement(
+          left: PrintTextFieldElement(
+            fieldId: 'color',
+            fontSizePt: 7,
+            alignment: PrintTextAlignment.center,
+          ),
+          right: PrintTextFieldElement(
+            fieldId: 'size',
+            fontSizePt: 7,
+            alignment: PrintTextAlignment.center,
+          ),
+        ),
+        PrintTextFieldElement(
+          fieldId: 'sku',
+          fontSizePt: 7,
+          alignment: PrintTextAlignment.center,
+          priority: 6,
+        ),
+        PrintBarcodeElement(
+          fieldId: 'barcode',
+          symbology: BarcodeSymbology.code128,
+          heightMm: 8,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'price',
+          fontSizePt: 10,
+          bold: true,
+          alignment: PrintTextAlignment.center,
+          priority: 10,
+        ),
+      ],
+    ),
+    PrintTemplate(
+      id: 'builtin.sheet.a4',
+      name: PrintTemplateKeys.sheetA4.key,
+      kind: PrintTemplateKind.sheet,
+      printerRole: PrinterRole.document,
+      widthMm: 210,
+      heightMm: 297,
+      schemaVersion: 1,
+      margins: const PrintMargins(),
+      sheet: const PrintSheetLayout(
+        columns: 3,
+        rows: 8,
+        cellWidthMm: 70,
+        cellHeightMm: 37,
+      ),
+      elements: const [
+        PrintTextFieldElement(
+          fieldId: 'productName',
+          fontSizePt: 12,
+          bold: true,
+          alignment: PrintTextAlignment.center,
+          priority: 10,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'color',
+          fontSizePt: 8,
+          alignment: PrintTextAlignment.center,
+          priority: 4,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'size',
+          fontSizePt: 8,
+          alignment: PrintTextAlignment.center,
+          priority: 4,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'sku',
+          fontSizePt: 8,
+          alignment: PrintTextAlignment.center,
+          priority: 6,
+        ),
+        PrintBarcodeElement(
+          fieldId: 'barcode',
+          symbology: BarcodeSymbology.code128,
+          heightMm: 14,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'price',
+          fontSizePt: 14,
+          bold: true,
+          alignment: PrintTextAlignment.center,
+          priority: 10,
+        ),
+        PrintTextFieldElement(
+          fieldId: 'priceAll',
+          fontSizePt: 6,
+          alignment: PrintTextAlignment.center,
+          priority: 1,
+        ),
+      ],
+    ),
+  ]);
+}

@@ -1,0 +1,70 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_publish_keys.dart';
+
+class BarcodeSectionActions extends StatelessWidget {
+  const BarcodeSectionActions({
+    super.key,
+    required this.scanBarBuilder,
+    required this.onFoundBarcode,
+    required this.hasUnsavedVariants,
+    required this.isSaving,
+    required this.onSave,
+    required this.bulkRequestedCount,
+  });
+
+  final Widget Function(ValueChanged<String> onFoundHere)? scanBarBuilder;
+  final ValueChanged<String> onFoundBarcode;
+  final bool hasUnsavedVariants;
+  final bool isSaving;
+  final Future<void> Function()? onSave;
+  final int? bulkRequestedCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (scanBarBuilder != null) ...[
+          scanBarBuilder!(onFoundBarcode),
+          SizedBox(height: context.ui.spacing.md),
+        ],
+        if (hasUnsavedVariants) ...[
+          const InlineBanner(
+            messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
+            variant: InlineBannerVariant.warning,
+          ),
+          SizedBox(height: context.ui.spacing.xs),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              ProductPublishKeys.saveNow,
+              isLoading: isSaving,
+              onPressed: isSaving || onSave == null ? null : () => onSave!(),
+            ),
+          ),
+          SizedBox(height: context.ui.spacing.md),
+        ],
+        if (bulkRequestedCount != null)
+          Padding(
+            padding: EdgeInsets.only(top: context.ui.spacing.xs),
+            child: AppText.raw(
+              bulkRequestedCount == 0
+                  ? ProductBarcodesKeys.bulkNoEmptyVariants.tr(context: context)
+                  : ProductBarcodesKeys.bulkInternalRequested.tr(
+                      context: context,
+                      namedArgs: {'count': bulkRequestedCount.toString()},
+                    ),
+              type: SalesUnitsTextStyles.description,
+            ),
+          ),
+      ],
+    );
+  }
+}
