@@ -39,10 +39,16 @@ class _CostsRepository implements CostsRepository {
   bool get searchWasTruncated => false;
   final entry = const CostEntry(variantId: 7, productId: 4, productName: 'Shirt',
     sku: 'SKU-7', currencyId: 1, currencyCode: 'USD', averageCost: '12.34', updatedAt: null);
-  final history = CostAdjustment(id: 10, targetType: 'VARIANT', targetId: 7,
-    targetName: 'Shirt · SKU-7', oldCostBase: '10.00', newCostBase: '12.50',
-    inputCost: '12.50', inputCurrencyId: 1, inputCurrencyCode: 'USD',
-    reason: 'Initial cost', createdAt: DateTime.utc(2026, 12, 1));
+  final history = [
+    CostAdjustment(id: 10, targetType: 'VARIANT', targetId: 7,
+      targetName: 'Shirt · SKU-7', oldCostBase: '10.00', newCostBase: '12.50',
+      inputCost: '12.50', inputCurrencyId: 1, inputCurrencyCode: 'USD',
+      reason: 'Initial cost', createdAt: DateTime.utc(2026, 12, 1)),
+    CostAdjustment(id: 11, targetType: 'MISC', targetId: 99,
+      oldCostBase: null, newCostBase: '2.00', inputCost: '2.00',
+      inputCurrencyId: 1, inputCurrencyCode: 'USD', reason: 'Correction',
+      createdAt: DateTime.utc(2026, 12, 2)),
+  ];
   @override
   Future<Either<Failure, List<CostCurrency>>> getActiveCurrencies() async =>
       const Right([CostCurrency(id: 1, code: 'USD', name: 'US Dollar', isBase: true)]);
@@ -52,7 +58,7 @@ class _CostsRepository implements CostsRepository {
   @override
   Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({
     required int page, required int pageSize, String? targetType, DateTime? from, DateTime? to,
-  }) async => Right(PagedResult(items: [history], totalCount: 1, currentPage: page, totalPages: 1));
+  }) async => Right(PagedResult(items: history, totalCount: history.length, currentPage: page, totalPages: 1));
   @override
   Future<Either<Failure, List<int>>> getProductVariantIds(int productId) async => const Right([7]);
   @override
@@ -86,6 +92,8 @@ void main() {
             home: BlocProvider.value(value: access, child: const CostsHistoryScreen()));
           expect(find.text('Shirt · SKU-7'), findsOneWidget);
           expect(find.text('Variant'), findsWidgets);
+          expect(find.text('Unknown target'), findsOneWidget);
+          expect(find.text('#99'), findsOneWidget);
           expect(find.textContaining('USD'), findsOneWidget);
           expect(tester.takeException(), isNull);
         });
