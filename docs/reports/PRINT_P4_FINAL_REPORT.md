@@ -97,3 +97,12 @@ Stage 1 is implemented on the temporary branch, pending CI and transfer to PR #2
 Historical comparison: the deleted HTML renderer used compact typography for 50x30 (title 8pt, price 10pt, barcode max 12mm) and larger typography for 70x50 (title 13pt, price 15pt, barcode max 22mm). The raster renderer used fixed role sizes in pixels for both sizes, with black-on-white price text and a profile width defaulting to 480 dots. Current templates are not claimed to be visually identical; physical print parity remains unverified.
 
 Stage 2 template management CRUD is still not implemented. PR #260 remains Draft and unmerged. Temporary work branch SHA before this documentation update: `280e76d04b778c284d412f177d2441bc63c31cc9`.
+
+
+## P4.1 stage 2 checkpoint (not a final sign-off)
+
+A management screen is now implemented on the temporary continuation branch: /settings/printing/templates, using the shared CrudListScreen and AppFormDialog. Supported actions are create (new blank 50x30 label template), duplicate (built-in or custom), rename, activate/archive, search and name/type sort. Built-in templates remain immutable and are only duplicable; hard delete is intentionally absent because the backend contract defines archival via is_active=false.
+
+The backend list API currently reads up to 500 rows without server-side search/sort/pagination. The client reuses that fetched collection and performs search/sort/page slicing locally. print.templates.manage is checked against get_my_access() before reads and writes; remote-stale cache state disables mutations. Tests were added for query behavior, local sort/cache reuse, permission denial and stale read-only behavior.
+
+This remains a checkpoint, not a final sign-off: responsive widget coverage and CI on the final PR SHA are pending. Do not merge until Analyze, all five shards and CI gate are green on that same SHA.

@@ -98,3 +98,8 @@ A0–A4 فقط: توثيق/إعدادات النظام، الهيكل التنظ
 ## Print P4.1 current checkpoint — 2026-12-19
 
 This section supersedes the earlier Print P4 status in this file. Stage 0 is implemented in code; Stage 1 is implemented on temporary branch `work/print-p4-1-continuation` pending CI and transfer to PR #260. The latest PR run had one failure in the reset-failure test fixture; the fixture was corrected by seeding valid stored settings before testing delete/write failure. Stage 2 template management CRUD, search/sort and permission-gated responsive screen remain outstanding. Do not merge PR #260 until the transferred final SHA has Analyze, all five test shards and CI gate green.
+
+
+### Print P4.1 — 2026-12-19 checkpoint
+
+Stage 0 and Stage 1 are implemented in the continuation branch; Stage 2 management CRUD has now been added there. The new /settings/printing/templates screen uses shared CRUD/form components and print.templates.manage fail-closed checks. Backend does not expose server-side search/sort/pagination, so the client loads up to 500 rows and filters/sorts/pages locally. Built-in templates are immutable but duplicable; archive maps to is_active=false, with no hard delete. Added query/cubit tests; responsive widget coverage and final CI on the PR SHA remain pending. PR #260 remains Draft/unmerged.

@@ -268,3 +268,11 @@ public.get_product_print_data(
 - Per-image limits: 4096px per side and 4M pixels. Per-template limits: 8 unique assets and 8M decoded pixels.
 - The client does not upload or delete assets. Replacing or archiving a template does not delete the previous object. Orphan cleanup and compensation remain Backend request B-76.
 - `definition.schemaVersion` is the codec version (v2 reads v1). Database column `schema_version` is independent and remains 1; do not tie the two or add a migration for this client change.
+
+
+### P4.1 management-list client behavior
+
+- The current PostgREST contract exposes a full-list read (limit 500) and the save RPC; it does not expose server-side search, sort, or pagination parameters for this feature.
+- The management screen therefore fetches the collection once, then performs debounced search, name/type sorting, and page slicing locally. It does not claim server-side pagination and currently caps the remotely fetched collection at the data-source limit of 500 rows.
+- Writes always use save_print_template; archive is is_active=false, never DELETE. Rename uses id plus the last updated_at as optimistic concurrency token. ERP31 is shown as a conflict and is not retried over a newer version.
+- print.templates.manage is required from the get_my_access() snapshot before loading or mutating. Permission state is fail-closed. If the remote collection could not be refreshed, cached rows are marked stale and mutations are disabled.
