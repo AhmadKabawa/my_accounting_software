@@ -22,6 +22,10 @@ import 'package:accounting_software/app/features/purchasing/invoices/domain/purc
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_list_query.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_supplier_defaults.dart';
 
+import '../models/purchase_invoice_reference_models.dart';
+import '../purchase_invoice_reference_endpoints.dart';
+import '../../domain/purchase_invoice_reference_data.dart';
+
 class PurchaseInvoicesRemoteDataSourceImpl
     implements PurchaseInvoicesRemoteDataSource {
   const PurchaseInvoicesRemoteDataSourceImpl(this._api);
@@ -32,15 +36,19 @@ class PurchaseInvoicesRemoteDataSourceImpl
   Future<ApiResult<PaginatedResult<PurchaseInvoiceModel>>> getInvoices(
     PurchaseInvoiceListQuery query,
   ) async {
-    final base = await _getBaseCurrencyId();
-    if (base case ApiFailure<int>(:final exception)) {
+    final base = await _getBaseCurrency();
+    if (base case ApiFailure<PurchaseCurrencyOption>(:final exception)) {
       return ApiFailure(exception);
     }
-    final baseId = (base as ApiSuccess<int>).data;
+    final baseCurrency = (base as ApiSuccess<PurchaseCurrencyOption>).data;
     return _api.getPaginated(
       PurchaseInvoicesEndpoint.invoices,
       fromJson: (row) =>
-          PurchaseInvoiceModel.fromJson(row, baseCurrencyId: baseId),
+          PurchaseInvoiceModel.fromJson(
+            row,
+            baseCurrencyId: baseCurrency.id,
+            baseCurrency: baseCurrency,
+          ),
       page: query.page,
       limit: query.pageSize,
       parser: PaginatedParserPresets.supabase,
@@ -50,11 +58,11 @@ class PurchaseInvoicesRemoteDataSourceImpl
 
   @override
   Future<ApiResult<PurchaseInvoiceModel>> getInvoice(int id) async {
-    final base = await _getBaseCurrencyId();
-    if (base case ApiFailure<int>(:final exception)) {
+    final base = await _getBaseCurrency();
+    if (base case ApiFailure<PurchaseCurrencyOption>(:final exception)) {
       return ApiFailure(exception);
     }
-    final baseId = (base as ApiSuccess<int>).data;
+    final baseCurrency = (base as ApiSuccess<PurchaseCurrencyOption>).data;
     return _api.get(
       PurchaseInvoicesEndpoint.invoices,
       queryParameters: {
@@ -64,7 +72,11 @@ class PurchaseInvoicesRemoteDataSourceImpl
       },
       fromJsonList: (rows) => PostgrestValue.single(
         rows,
-        (row) => PurchaseInvoiceModel.fromJson(row, baseCurrencyId: baseId),
+        (row) => PurchaseInvoiceModel.fromJson(
+            row,
+            baseCurrencyId: baseCurrency.id,
+            baseCurrency: baseCurrency,
+          ),
         what: 'purchase invoice',
       ),
     );
@@ -310,12 +322,16 @@ class PurchaseInvoicesRemoteDataSourceImpl
     fromJson: (row) => row,
   );
 
-  Future<ApiResult<int>> _getBaseCurrencyId() => _api.get(
+  Future<ApiResult<PurchaseCurrencyOption>> _getBaseCurrency() => _api.get(
     PurchaseInvoicesEndpoint.currencies,
-    queryParameters: {'select': 'id', 'is_base': 'eq.true', 'limit': '1'},
+    queryParameters: {
+      'select': PurchaseInvoiceReferenceEndpoints.currencySelect,
+      'is_base': 'eq.true',
+      'limit': '1',
+    },
     fromJsonList: (rows) => PostgrestValue.single(
       rows,
-      (row) => _requiredInt(row['id']),
+      PurchaseInvoiceReferenceModels.currency,
       what: 'base currency',
     ),
   );

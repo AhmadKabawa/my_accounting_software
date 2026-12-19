@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
+
+PurchasingInvoiceKeys documentLabel(PurchaseInvoiceStatus status) =>
+    switch (status) {
+      PurchaseInvoiceStatus.draft => PurchasingInvoiceKeys.draft,
+      PurchaseInvoiceStatus.posted => PurchasingInvoiceKeys.posted,
+      PurchaseInvoiceStatus.cancelled => PurchasingInvoiceKeys.cancelled,
+    };
+
+PurchasingInvoiceKeys paymentLabel(PurchaseInvoicePaymentStatus status) =>
+    switch (status) {
+      PurchaseInvoicePaymentStatus.unpaid => PurchasingInvoiceKeys.unpaid,
+      PurchaseInvoicePaymentStatus.partial => PurchasingInvoiceKeys.partial,
+      PurchaseInvoicePaymentStatus.paid => PurchasingInvoiceKeys.paid,
+    };
+
+class PurchaseDocumentBadge extends StatelessWidget {
+  const PurchaseDocumentBadge(this.status, {super.key});
+
+  final PurchaseInvoiceStatus status;
+
+  @override
+  Widget build(BuildContext context) => AppBadge(
+    label: documentLabel(status),
+    tone: switch (status) {
+      PurchaseInvoiceStatus.draft => AppBadgeTone.neutral,
+      PurchaseInvoiceStatus.posted => AppBadgeTone.success,
+      PurchaseInvoiceStatus.cancelled => AppBadgeTone.error,
+    },
+  );
+}
+
+class PurchasePaymentBadge extends StatelessWidget {
+  const PurchasePaymentBadge(this.status, {super.key});
+
+  final PurchaseInvoicePaymentStatus status;
+
+  @override
+  Widget build(BuildContext context) => AppBadge(
+    label: paymentLabel(status),
+    tone: switch (status) {
+      PurchaseInvoicePaymentStatus.unpaid => AppBadgeTone.warning,
+      PurchaseInvoicePaymentStatus.partial => AppBadgeTone.info,
+      PurchaseInvoicePaymentStatus.paid => AppBadgeTone.success,
+    },
+  );
+}
+
+/// Display only persisted amounts using the corresponding currency metadata.
+/// No conversion, exchange-rate estimation or average costing.
+class PurchaseAmountText extends StatelessWidget {
+  const PurchaseAmountText(this.money, this.currency, {super.key});
+
+  final Money money;
+  final PurchaseCurrencyOption? currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final option = currency;
+    if (option == null || option.id != money.currencyId) {
+      return const AppText(CommonKeys.noValue);
+    }
+    return AppText.raw(
+      AmountFormatter.format(
+        money,
+        currency: CurrencyDisplay.fromRounding(
+          option.rounding,
+          currencyId: option.id,
+          label: option.code,
+        ),
+      ),
+    );
+  }
+}

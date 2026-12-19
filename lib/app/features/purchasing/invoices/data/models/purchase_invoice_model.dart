@@ -3,6 +3,9 @@ import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 
+import 'purchase_invoice_reference_models.dart';
+import '../../domain/purchase_invoice_reference_data.dart';
+
 class PurchaseInvoiceModel {
   const PurchaseInvoiceModel(this.invoice);
 
@@ -11,11 +14,16 @@ class PurchaseInvoiceModel {
   factory PurchaseInvoiceModel.fromJson(
     Map<String, Object?> json, {
     required int baseCurrencyId,
+    PurchaseCurrencyOption? baseCurrency,
   }) {
     final id = _requiredInt(json['id']);
     final supplierId = _requiredInt(json['supplier_id']);
     final branchId = _requiredInt(json['branch_id']);
     final currencyId = _requiredInt(json['currency_id']);
+    final currencyRow = json['currency'] as Map<String, Object?>?;
+    final currency = currencyRow == null
+        ? null
+        : PurchaseInvoiceReferenceModels.currency(currencyRow);
     final supplier = json['supplier'] as Map<String, Object?>?;
     final party = supplier?['party'] as Map<String, Object?>?;
     final companyName = (supplier?['company_name'] as String?)?.trim();
@@ -39,6 +47,9 @@ class PurchaseInvoiceModel {
         branchId: branchId,
         currencyId: currencyId,
         baseCurrencyId: baseCurrencyId,
+        currency: currency,
+        baseCurrency: baseCurrency ??
+            (currencyId == baseCurrencyId ? currency : null),
         exchangeRate: Money.fromRaw(json['exchange_rate'], currencyId).amount,
         invoiceDate: DateTime.parse('${json['invoice_date']}'),
         dueDate: DateTime.tryParse('${json['due_date'] ?? ''}'),

@@ -3,6 +3,8 @@ import 'package:equatable/equatable.dart';
 
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 
+import 'purchase_invoice_reference_data.dart';
+
 enum PurchaseInvoiceStatus { draft, posted, cancelled }
 
 enum PurchaseInvoicePaymentStatus { unpaid, partial, paid }
@@ -65,6 +67,8 @@ class PurchaseInvoice extends Equatable {
     this.supplierName,
     this.notes,
     this.postedAt,
+    this.currency,
+    this.baseCurrency,
   });
 
   final int id;
@@ -79,6 +83,8 @@ class PurchaseInvoice extends Equatable {
   final String? supplierName;
   final String? notes;
   final DateTime? postedAt;
+  final PurchaseCurrencyOption? currency;
+  final PurchaseCurrencyOption? baseCurrency;
   final PurchaseInvoiceStatus status;
   final PurchaseInvoicePaymentStatus paymentStatus;
   final Money subtotal;
@@ -95,6 +101,6 @@ class PurchaseInvoice extends Equatable {
   List<Object?> get props => [
     id, supplierId, branchId, currencyId, baseCurrencyId, exchangeRate,
     invoiceDate, dueDate, invoiceNumber, supplierName, notes, postedAt,
-    status, paymentStatus, subtotal, discount, tax, total, totalBase, items,
+    currency, baseCurrency, status, paymentStatus, subtotal, discount, tax, total, totalBase, items,
   ];
 }

@@ -30,6 +30,8 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
 import 'package:accounting_software/app/features/splash/presentation/routing/splash_routes.dart';
 
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_routes.dart';
+
 /// Build stable feature destinations for dashboard discovery. Disabled
 /// features are absent from the registry, not merely hidden in the UI.
 List<RouteItem> buildRouteRegistry({
@@ -73,6 +75,7 @@ List<RouteItem> buildRouteRegistry({
   ...OptionSetsRoutes.all,
   ...AttributesRoutes.all,
   ...SizeSystemsRoutes.all,
+  PurchaseInvoicesRoutes.list,
 ];
 
 /// Every GoRouter destination, including dynamic detail paths that are not
@@ -92,6 +95,7 @@ List<RouteItem> buildRegisteredRouteRegistry({
   ProductTypesRoutes.productTypeDetails,
   SizeSystemsRoutes.groupsRoute,
   SizeSystemsRoutes.sizesRoute,
+  PurchaseInvoicesRoutes.detail,
 ];
 
 /// Stable destinations offered by the home dashboard (dynamic detail routes

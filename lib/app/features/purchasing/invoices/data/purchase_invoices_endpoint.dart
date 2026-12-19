@@ -1,5 +1,7 @@
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 
+import 'purchase_invoice_reference_endpoints.dart';
+
 abstract final class PurchaseInvoicesEndpoint {
   static const invoices = AppEndpoint('/rest/v1/purchase_invoices');
   static const items = AppEndpoint('/rest/v1/purchase_invoice_items');
@@ -12,7 +14,8 @@ abstract final class PurchaseInvoicesEndpoint {
       'id,supplier_id,branch_id,currency_id,exchange_rate,invoice_number,'
       'invoice_date,due_date,subtotal,discount,tax,total_amount,total_base,'
       'doc_status,payment_status,notes,posted_at,'
-      'supplier:suppliers(company_name,supplier_code,party:parties(name))';
+      'supplier:suppliers(company_name,supplier_code,party:parties(name)),'
+      'currency:currencies(${PurchaseInvoiceReferenceEndpoints.currencySelect})';
 
   static const detailSelect =
       '$listSelect,purchase_invoice_items(id,purchase_invoice_id,variant_id,'

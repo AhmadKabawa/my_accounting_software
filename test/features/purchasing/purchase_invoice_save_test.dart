@@ -41,7 +41,17 @@ class _Api extends Fake implements IApiClient {
     bool requiresAuth = true,
   }) async {
     if (path == PurchaseInvoicesEndpoint.currencies) {
-      return ApiSuccess(fromJsonList!([{'id': 1}]));
+      return ApiSuccess(fromJsonList!([
+        {
+          'id': 1,
+          'code': 'USD',
+          'name': 'US Dollar',
+          'is_base': true,
+          'decimal_places': 2,
+          'rounding_increment': '0.01',
+          'rounding_method': 'HALF_UP',
+        },
+      ]));
     }
     calls.add('read');
     return ApiSuccess(
