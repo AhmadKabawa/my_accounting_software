@@ -13,7 +13,8 @@ final class _FailingStorage implements StorageService {
   }
 
   @override
-  Future<T?> read<T>(StorageKey key) async => null;
+  Future<T?> read<T>(StorageKey key) async =>
+      T == String ? '{}' as T : null;
 
   @override
   Future<void> delete(StorageKey key) async {
