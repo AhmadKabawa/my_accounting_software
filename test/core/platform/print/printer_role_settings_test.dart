@@ -195,4 +195,49 @@ void main() {
     expect(profile.calibrationOffsetXMm, 0.5);
     expect(profile.calibrationOffsetYMm, -1);
   });
+  test('printer settings validator rejects invalid transport configuration', () {
+    const serial = PrinterRoleSettings(
+      method: PrinterSendMethod.serial,
+      portName: 'COM8',
+      printableWidthDots: 576,
+    );
+    expect(
+      PrinterSettingsValidator.validate(
+        serial,
+        supportsSystemDialog: true,
+        availablePorts: const ['COM7'],
+        availablePrinters: const [],
+        webSerialAvailable: false,
+      ),
+      PrinterSettingsValidationError.unavailablePort,
+    );
+    expect(
+      PrinterSettingsValidator.validate(
+        serial,
+        supportsSystemDialog: true,
+        availablePorts: const [],
+        availablePrinters: const [],
+        webSerialAvailable: true,
+      ),
+      isNull,
+    );
+  });
+
+  test('printer settings validator enforces physical bounds', () {
+    const invalid = PrinterRoleSettings(
+      method: PrinterSendMethod.systemDialog,
+      printableWidthDots: 5000,
+    );
+    expect(
+      PrinterSettingsValidator.validate(
+        invalid,
+        supportsSystemDialog: true,
+        availablePorts: const [],
+        availablePrinters: const [],
+        webSerialAvailable: false,
+      ),
+      PrinterSettingsValidationError.invalidPrintableWidth,
+    );
+  });
+
 }
