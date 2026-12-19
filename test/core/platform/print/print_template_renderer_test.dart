@@ -273,6 +273,6 @@ void main() {
     // Inverted rendering used a full-width black rectangle; ordinary text
     // should occupy only a small fraction of the white paper area.
     expect(blackPixels, lessThan(whitePixels));
-  });;
-
+  });
 }
+
