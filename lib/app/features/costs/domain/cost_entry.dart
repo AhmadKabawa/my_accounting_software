@@ -64,9 +64,12 @@ class CostEntry {
 int _integer(dynamic value) => int.tryParse(value?.toString() ?? '') ?? 0;
 String _decimal(dynamic value, int currencyId) {
   final raw = value?.toString() ?? '0';
-  if (value is String && RegExp(r'^-?0(?:\\.0+)?
-).hasMatch(raw)) {
-    return raw;
+  if (value is String && raw.startsWith('0.') && raw.length > 2) {
+    final fractionalDigits = raw.substring(2);
+    if (fractionalDigits.isNotEmpty &&
+        fractionalDigits.split('').every((digit) => digit == '0')) {
+      return raw;
+    }
   }
   return Money.fromRaw(raw, currencyId).toPlainString();
 }
