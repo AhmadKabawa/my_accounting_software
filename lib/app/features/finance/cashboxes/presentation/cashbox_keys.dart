@@ -43,6 +43,6 @@ enum CashboxKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'cashboxes.$name';
+  String get key => 'cashboxes.${toString().split('.').last}';
 }
 
