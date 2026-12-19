@@ -254,6 +254,33 @@ void main() {
     );
   });
 
+  test('Web Serial validation leaves browser port selection to the browser', () {
+    const browserSerial = PrinterRoleSettings(
+      method: PrinterSendMethod.serial,
+      printableWidthDots: 480,
+    );
+    expect(
+      PrinterSettingsValidator.validate(
+        browserSerial,
+        supportsSystemDialog: true,
+        availablePorts: const [],
+        availablePrinters: const [],
+        webSerialAvailable: true,
+      ),
+      isNull,
+    );
+    expect(
+      PrinterSettingsValidator.validate(
+        browserSerial,
+        supportsSystemDialog: true,
+        availablePorts: const [],
+        availablePrinters: const [],
+        webSerialAvailable: false,
+      ),
+      PrinterSettingsValidationError.missingPort,
+    );
+  });
+
   test('printer settings validator enforces physical bounds', () {
     const invalid = PrinterRoleSettings(
       method: PrinterSendMethod.systemDialog,
