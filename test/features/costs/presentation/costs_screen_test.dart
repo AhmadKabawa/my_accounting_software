@@ -84,7 +84,7 @@ void main() {
           final access = await _register({const Permission('costs.view'), const Permission('costs.manage')});
           addTearDown(() async { await access.close(); await sl.reset(); });
           await pumpScreenMatrix(tester, width: width, direction: direction, dark: dark,
-            home: BlocProvider.value(value: access, child: const CostsScreen()));
+            home: Scaffold(body: BlocProvider.value(value: access, child: const CostsScreen())));
           expect(find.text('Shirt'), findsOneWidget);
           expect(find.text('Blue / M'), findsOneWidget);
           expect(find.widgetWithText(AppButton, 'Edit cost'), findsOneWidget);
@@ -97,7 +97,7 @@ void main() {
   testWidgets('costs screen fails closed without costs.view', (tester) async {
     final access = await _register({});
     addTearDown(() async { await access.close(); await sl.reset(); });
-    await tester.pumpWidget(buildTestApp(home: BlocProvider.value(value: access, child: const CostsScreen())));
+    await tester.pumpWidget(buildTestApp(home: Scaffold(body: BlocProvider.value(value: access, child: const CostsScreen()))));
     await tester.pumpAndSettle();
     expect(find.text('You do not have permission to view cost data'), findsOneWidget);
     expect(find.text('Shirt'), findsNothing);
@@ -106,7 +106,7 @@ void main() {
   testWidgets('edit actions are hidden without costs.manage', (tester) async {
     final access = await _register({const Permission('costs.view')});
     addTearDown(() async { await access.close(); await sl.reset(); });
-    await tester.pumpWidget(buildTestApp(home: BlocProvider.value(value: access, child: const CostsScreen())));
+    await tester.pumpWidget(buildTestApp(home: Scaffold(body: BlocProvider.value(value: access, child: const CostsScreen()))));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppButton, 'Edit cost'), findsNothing);
     expect(find.widgetWithText(AppButton, 'Edit model cost'), findsNothing);
