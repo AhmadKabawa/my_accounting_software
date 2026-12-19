@@ -96,6 +96,7 @@ List<RouteItem> buildRegisteredRouteRegistry({
   ProductTypesRoutes.productTypeDetails,
   SizeSystemsRoutes.groupsRoute,
   SizeSystemsRoutes.sizesRoute,
+  OrgRoutes.details,
 ];
 
 /// Stable destinations offered by the home dashboard (dynamic detail routes

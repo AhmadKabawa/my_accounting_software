@@ -1,5 +1,86 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+
 enum OrgKeys implements AppKey {
- title(ar:'الفروع والمستودعات',en:'Branches & warehouses'),branches(ar:'الفروع',en:'Branches'),warehouses(ar:'المستودعات',en:'Warehouses'),addBranch(ar:'فرع جديد',en:'New branch'),addWarehouse(ar:'مستودع جديد',en:'New warehouse'),code(ar:'الرمز',en:'Code'),name(ar:'الاسم',en:'Name'),address(ar:'العنوان',en:'Address'),phone(ar:'الهاتف',en:'Phone'),type(ar:'النوع',en:'Type'),branch(ar:'الفرع',en:'Branch'),general(ar:'عام',en:'General'),shopFloor(ar:'صالة',en:'Shop floor'),central(ar:'مركزي',en:'Central'),returns(ar:'مرتجعات',en:'Returns'),damaged(ar:'تالف',en:'Damaged'),sellable(ar:'قابل للبيع',en:'Sellable'),online(ar:'تجهيز طلبات أونلاين',en:'Online fulfillment'),active(ar:'فعّال',en:'Active'),inactive(ar:'معطّل',en:'Inactive'),activate(ar:'تفعيل',en:'Activate'),deactivate(ar:'تعطيل',en:'Deactivate'),search(ar:'ابحث بالرمز أو الاسم',en:'Search by code or name'),emptyBranches(ar:'لا توجد فروع',en:'No branches'),emptyWarehouses(ar:'لا توجد مستودعات',en:'No warehouses'),damagedHint(ar:'تأكد من وجود مستودع تالف لهذا الفرع قبل أول استلام تحويل تالف.',en:'Ensure this branch has a DAMAGED warehouse before receiving damaged transfer quantities.'),createDamagedTitle(ar:'إنشاء مستودع تالف للفرع',en:'Create a DAMAGED warehouse for this branch'),createDamagedMessage(ar:'تم إنشاء الفرع. هل تريد إعداد مستودع تالف له الآن لتجنب فشل استلام التحويلات التالفة؟',en:'The branch was created. Would you like to set up its DAMAGED warehouse now to avoid failed damaged-transfer receipts?'),centralWarehouse(ar:'مستودع مركزي بلا فرع',en:'Central warehouse without a branch'),retry(ar:'إعادة المحاولة',en:'Retry'),error(ar:'تعذر تنفيذ العملية. تحقق من الصلاحية والاتصال.',en:'Could not complete the operation. Check permissions and connection.'),required(ar:'هذا الحقل مطلوب',en:'This field is required');
- const OrgKeys({required this.ar,required this.en}); @override final String ar; @override final String en; @override String get key=>'org.${toString().split('.').last}';
+  title(ar: 'الفروع والمستودعات', en: 'Branches & warehouses'),
+  branches(ar: 'الفروع', en: 'Branches'),
+  warehouses(ar: 'المستودعات', en: 'Warehouses'),
+  addBranch(ar: 'فرع جديد', en: 'New branch'),
+  addWarehouse(ar: 'مستودع جديد', en: 'New warehouse'),
+  editBranch(ar: 'تعديل الفرع', en: 'Edit branch'),
+  editWarehouse(ar: 'تعديل المستودع', en: 'Edit warehouse'),
+  edit(ar: 'تعديل', en: 'Edit'),
+  details(ar: 'التفاصيل', en: 'Details'),
+  home(ar: 'الرئيسية', en: 'Home'),
+  back(ar: 'إلى الفروع', en: 'Back to branches'),
+  code(ar: 'الرمز', en: 'Code'),
+  name(ar: 'الاسم', en: 'Name'),
+  address(ar: 'العنوان', en: 'Address'),
+  phone(ar: 'الهاتف', en: 'Phone'),
+  type(ar: 'النوع', en: 'Type'),
+  branch(ar: 'الفرع', en: 'Branch'),
+  general(ar: 'عام', en: 'General'),
+  shopFloor(ar: 'صالة', en: 'Shop floor'),
+  central(ar: 'مركزي', en: 'Central'),
+  returns(ar: 'مرتجعات', en: 'Returns'),
+  damaged(ar: 'تالف', en: 'Damaged'),
+  sellable(ar: 'قابل للبيع', en: 'Sellable'),
+  notSellable(ar: 'غير قابل للبيع', en: 'Not sellable'),
+  online(ar: 'تجهيز طلبات أونلاين', en: 'Online fulfillment'),
+  active(ar: 'فعّال', en: 'Active'),
+  inactive(ar: 'معطّل', en: 'Inactive'),
+  all(ar: 'الكل', en: 'All'),
+  activate(ar: 'تفعيل', en: 'Activate'),
+  deactivate(ar: 'تعطيل', en: 'Deactivate'),
+  search(ar: 'ابحث بالرمز أو الاسم', en: 'Search by code or name'),
+  clearSearch(ar: 'مسح البحث', en: 'Clear search'),
+  sortName(ar: 'حسب الاسم', en: 'By name'),
+  sortCode(ar: 'حسب الرمز', en: 'By code'),
+  ascending(ar: 'تصاعدي', en: 'Ascending'),
+  descending(ar: 'تنازلي', en: 'Descending'),
+  previous(ar: 'السابق', en: 'Previous'),
+  next(ar: 'التالي', en: 'Next'),
+  rowsPerPage(ar: 'عدد الصفوف', en: 'Rows per page'),
+  emptyBranches(ar: 'لا توجد فروع', en: 'No branches'),
+  emptyWarehouses(ar: 'لا توجد مستودعات', en: 'No warehouses'),
+  showWarehouses(ar: 'عرض المستودعات', en: 'Show warehouses'),
+  hideWarehouses(ar: 'طي المستودعات', en: 'Hide warehouses'),
+  readOnly(ar: 'قراءة فقط', en: 'Read only'),
+  createDamagedTitle(
+    ar: 'إنشاء مستودع تالف للفرع',
+    en: 'Create a DAMAGED warehouse for this branch',
+  ),
+  createDamagedMessage(
+    ar: 'تم إنشاء الفرع. هل تريد إعداد مستودع تالف له الآن؟',
+    en: 'The branch was created. Set up its DAMAGED warehouse now?',
+  ),
+  lastDamaged(
+    ar: 'قد يكون هذا آخر مستودع تالف فعّال للفرع. '
+        'سيؤدي غيابه إلى فشل استلام تحويل فيه تالف.',
+    en: 'This may be the last active damaged warehouse in the branch. '
+        'Without one, receiving damaged transfer quantities will fail.',
+  ),
+  confirmChange(
+    ar: 'هل تريد تغيير حالة التفعيل؟',
+    en: 'Change the active status?',
+  ),
+  centralWarehouse(
+    ar: 'مستودعات مركزية بلا فرع',
+    en: 'Central warehouses without a branch',
+  ),
+  codeLocked(
+    ar: 'رمز الفرع ثابت بعد إنشائه لأنه يدخل في ترقيم المستندات.',
+    en: 'The branch code is fixed because it is used in document numbering.',
+  ),
+  retry(ar: 'إعادة المحاولة', en: 'Retry'),
+  error(ar: 'تعذر تنفيذ العملية', en: 'Could not complete the operation'),
+  required(ar: 'هذا الحقل مطلوب', en: 'This field is required'),
+  invalidLength(ar: 'طول النص غير صالح', en: 'Invalid text length');
+
+  const OrgKeys({required this.ar, required this.en});
+  @override
+  final String ar;
+  @override
+  final String en;
+  @override
+  String get key => 'org.$name';
 }

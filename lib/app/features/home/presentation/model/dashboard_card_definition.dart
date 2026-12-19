@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/features/home/presentation/localization/home_keys.dart';
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_routes.dart';
 import 'package:accounting_software/app/core/routing/route_item.dart';
 
 /// A dashboard destination is shown only when its permission is granted and
@@ -17,6 +18,8 @@ class DashboardCardDefinition {
     required this.icon,
     required this.permission,
     required this.destination,
+    this.allowBranchRead = false,
+    this.allowAuthenticatedRead = false,
   });
 
   final String id;
@@ -25,6 +28,8 @@ class DashboardCardDefinition {
   final AppIconData icon;
   final Permission permission;
   final RouteItem destination;
+  final bool allowBranchRead;
+  final bool allowAuthenticatedRead;
 }
 
 /// Dashboard destinations are declared only when the feature route exists.
@@ -36,6 +41,16 @@ final dashboardCardDefinitions = <DashboardCardDefinition>[
     icon: AppIcons.warehouses,
     permission: Permissions.organization.manage,
     destination: OrgRoutes.management,
+    allowBranchRead: true,
+  ),
+  DashboardCardDefinition(
+    id: 'system-settings',
+    titleKey: HomeKeys.systemSettingsTitle,
+    descriptionKey: HomeKeys.systemSettingsDescription,
+    icon: AppIcons.attributes,
+    permission: Permissions.settings.manage,
+    destination: SystemSettingsRoutes.settings,
+    allowAuthenticatedRead: true,
   ),
 ];
 
@@ -43,6 +58,8 @@ List<DashboardCardDefinition> availableDashboardCards({
   required Iterable<DashboardCardDefinition> definitions,
   required Iterable<RouteItem> registeredRoutes,
   required bool Function(Permission permission) can,
+  bool hasBranchRead = false,
+  bool accessReady = false,
 }) {
   final routes = {
     for (final route in registeredRoutes) '${route.name}|${route.path}',
@@ -53,7 +70,9 @@ List<DashboardCardDefinition> availableDashboardCards({
       if (routes.contains(
             '${definition.destination.name}|${definition.destination.path}',
           ) &&
-          can(definition.permission))
+          (can(definition.permission) ||
+              (definition.allowBranchRead && hasBranchRead) ||
+              (definition.allowAuthenticatedRead && accessReady)))
         definition,
   ];
 }

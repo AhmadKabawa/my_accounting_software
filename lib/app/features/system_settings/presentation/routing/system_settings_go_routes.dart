@@ -1,12 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/cubit/system_settings_cubit.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/pages/system_settings_screen.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_routes.dart';
-import 'package:accounting_software/app/routing/route_guards.dart';
 
 List<RouteBase> buildSystemSettingsGoRoutes({
   required AccessCubit accessCubit,
@@ -14,14 +19,28 @@ List<RouteBase> buildSystemSettingsGoRoutes({
   GoRoute(
     path: SystemSettingsRoutes.settings.path,
     name: SystemSettingsRoutes.settings.name,
-    redirect: AccessRoutingLogic.require(
-      Permissions.settings.manage,
-      can: accessCubit.can,
-    ),
     pageBuilder: (context, state) => NoTransitionPage(
-      child: BlocProvider(
-        create: (_) => sl<SystemSettingsCubit>()..load(),
-        child: const SystemSettingsScreen(),
+      child: BlocBuilder<AccessCubit, AccessState>(
+        bloc: accessCubit,
+        builder: (context, access) {
+          if (!access.isReady) {
+            return Scaffold(body: SafeArea(child: FormPageTemplate(
+              titleKey: SystemSettingsKeys.title,
+              state: access.status == AccessStatus.failure
+                  ? AppPageState.content : AppPageState.loading,
+              child: Column(children: [
+                const AppText(ErrorKeys.permission),
+                AppButton(SystemSettingsKeys.retry, onPressed: accessCubit.retry),
+                AppButton(SystemSettingsKeys.home,
+                  onPressed: () => context.goNamed(HomeRoutes.home.name)),
+              ]),
+            )));
+          }
+          return BlocProvider(
+            create: (_) => sl<SystemSettingsCubit>()..load(),
+            child: const SystemSettingsScreen(),
+          );
+        },
       ),
     ),
   ),

@@ -1,54 +1,249 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
 import 'package:accounting_software/app/features/org/domain/org_models.dart';
+import 'package:accounting_software/app/features/org/presentation/dialogs/branch_editor.dart';
+import 'package:accounting_software/app/features/org/presentation/dialogs/warehouse_editor.dart';
 import 'package:accounting_software/app/features/org/presentation/org_cubit.dart';
 import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
-class OrgScreen extends StatefulWidget {const OrgScreen({super.key});@override State<OrgScreen> createState()=>_OrgScreenState();}
-class _OrgScreenState extends State<OrgScreen> with SingleTickerProviderStateMixin {
- late final TabController tabs; final bs=TextEditingController(),ws=TextEditingController();
- @override void initState(){super.initState();tabs=TabController(length:2,vsync:this);}
- @override void dispose(){tabs.dispose();bs.dispose();ws.dispose();super.dispose();}
- @override Widget build(BuildContext context){final manage=context.read<AccessCubit>().can(Permissions.organization.manage);return BlocBuilder<OrgCubit,OrgState>(builder:(context,s)=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[Padding(padding:context.ui.padding.all(AppSpacing.md),child:const AppText(OrgKeys.title)),TabBar(controller:tabs,tabs:const [Tab(child:AppText(OrgKeys.branches)),Tab(child:AppText(OrgKeys.warehouses))]),Expanded(child:TabBarView(controller:tabs,children:[_branchList(context,s,manage),_warehouseList(context,s,manage)]))]));}
- Widget _branchList(BuildContext c,OrgState s,bool manage){final cub=c.read<OrgCubit>();return Padding(padding:c.ui.padding.all(AppSpacing.md),child:Column(children:[Row(children:[Expanded(child:AppTextField(controller:bs,labelKey:OrgKeys.search,onChanged:cub.searchBranches)),if(manage)AppButton(OrgKeys.addBranch,onPressed:()=>_branchDialog(c))]),Expanded(child:_rows<Branch>(c,s.branchStatus,s.branches?.items??const [],OrgKeys.emptyBranches,()=>cub.loadBranches(),(b)=>_branchCard(c,b,manage))),_pager(c,s.branches?.currentPage??1,s.branches?.totalPages??1,cub.loadBranches)]));}
- Widget _warehouseList(BuildContext c,OrgState s,bool manage){final cub=c.read<OrgCubit>();return Padding(padding:c.ui.padding.all(AppSpacing.md),child:Column(children:[Row(children:[Expanded(child:AppTextField(controller:ws,labelKey:OrgKeys.search,onChanged:cub.searchWarehouses)),if(manage)AppButton(OrgKeys.addWarehouse,onPressed:()=>_warehouseDialog(c))]),Expanded(child:_warehouseRows(c,s,manage)),_pager(c,s.warehouses?.currentPage??1,s.warehouses?.totalPages??1,cub.loadWarehouses)]));}
- Widget _rows<T>(BuildContext c,OrgStatus status,List<T> rows,OrgKeys empty,VoidCallback retry,Widget Function(T) tile){if(status==OrgStatus.initial||(status==OrgStatus.loading&&rows.isEmpty))return const Center(child:CircularProgressIndicator());if(status==OrgStatus.failed&&rows.isEmpty)return Center(child:Column(mainAxisSize:MainAxisSize.min,children:[const AppText(OrgKeys.error),AppButton(OrgKeys.retry,onPressed:retry)]));if(rows.isEmpty)return Center(child:AppText(empty));return ListView.separated(itemCount:rows.length,separatorBuilder:(_,_)=>c.ui.spacing.gap(AppSpacing.sm,axis:Axis.vertical),itemBuilder:(_,i)=>tile(rows[i]));}
- Widget _warehouseRows(BuildContext c,OrgState s,bool manage) {
-  final rows=s.warehouses?.items??const <Warehouse>[];
-  if(s.warehouseStatus==OrgStatus.initial||(s.warehouseStatus==OrgStatus.loading&&rows.isEmpty))return const Center(child:CircularProgressIndicator());
-  if(s.warehouseStatus==OrgStatus.failed&&rows.isEmpty)return Center(child:Column(mainAxisSize:MainAxisSize.min,children:[const AppText(OrgKeys.error),AppButton(OrgKeys.retry,onPressed:()=>c.read<OrgCubit>().loadWarehouses())]));
-  if(rows.isEmpty)return const Center(child:AppText(OrgKeys.emptyWarehouses));
-  final groups=<int?,List<Warehouse>>{};
-  for(final row in rows){groups.putIfAbsent(row.branchId,()=>[]).add(row);}
-  final names={for(final branch in s.branches?.items??const <Branch>[])branch.id:branch.name};
-  return ListView(children:[
-    for(final group in groups.entries)...[
-      Padding(padding:context.ui.padding.symmetric(vertical:AppSpacing.sm),child:AppText.raw(group.key==null?OrgKeys.centralWarehouse.ar:(names[group.key]??'Branch ${group.key}'))),
-      for(final warehouse in group.value)_warehouseCard(c,warehouse,manage),
-    ],
-  ]);
- }
- Widget _branchCard(BuildContext c,Branch b,bool manage)=>AppCard(child:Padding(padding:c.ui.padding.all(AppSpacing.md),child:Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[AppText.raw(b.name),AppText.raw(b.code),if((b.address??'').isNotEmpty)AppText.raw(b.address!),AppText(b.isActive?OrgKeys.active:OrgKeys.inactive),const AppText(OrgKeys.damagedHint)])),if(manage)AppButton(b.isActive?OrgKeys.deactivate:OrgKeys.activate,variant:AppButtonVariant.outlined,onPressed:()=>c.read<OrgCubit>().setBranchActive(b,!b.isActive))])));
- Widget _warehouseCard(BuildContext c,Warehouse w,bool manage)=>AppCard(child:Padding(padding:c.ui.padding.all(AppSpacing.md),child:Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[AppText.raw(w.name),AppText.raw(w.code),AppText.raw(w.type.code),AppText(w.branchId==null?OrgKeys.centralWarehouse:OrgKeys.branch),AppText(w.isSellable?OrgKeys.sellable:OrgKeys.inactive),AppText(w.isActive?OrgKeys.active:OrgKeys.inactive)])),if(manage)AppButton(w.isActive?OrgKeys.deactivate:OrgKeys.activate,variant:AppButtonVariant.outlined,onPressed:()=>c.read<OrgCubit>().setWarehouseActive(w,!w.isActive))])));
- Widget _pager(BuildContext c,int page,int pages,Future<void> Function({int? page,String? search}) load)=>Row(mainAxisAlignment:MainAxisAlignment.center,children:[AppButton.raw('‹',variant:AppButtonVariant.outlined,onPressed:page>1?()=>load(page:page-1):null),AppText.raw('$page / $pages'),AppButton.raw('›',variant:AppButtonVariant.outlined,onPressed:page<pages?()=>load(page:page+1):null)]);
- Future<void> _branchDialog(BuildContext c) async {
-  final created=await showAppFormDialog<Branch>(c,(_)=>_BranchEditor(save:(d)=>c.read<OrgCubit>().createBranch(d)));
-  if(created==null||!c.mounted)return;
-  final confirmed=await showConfirmDialog(c,titleKey:OrgKeys.createDamagedTitle,messageKey:OrgKeys.createDamagedMessage,severity:ConfirmDialogSeverity.warning,confirmLabelKey:OrgKeys.addWarehouse);
-  if(!confirmed||!c.mounted)return;
-  await showAppFormDialog<bool>(c,(_)=>_WarehouseEditor(branches:[created],central:false,initialBranchId:created.id,initialType:WarehouseType.damaged,save:(d)=>c.read<OrgCubit>().createWarehouse(d)));
+import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
+import 'package:accounting_software/app/features/org/presentation/widgets/org_query_controls.dart';
+import 'package:accounting_software/app/features/org/presentation/widgets/warehouse_section.dart';
+class OrgScreen extends StatelessWidget {
+  const OrgScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<OrgCubit>();
+    final detail = cubit.fixedBranchId != null;
+    return Scaffold(
+      body: SafeArea(
+        child: FormPageTemplate(
+          titleKey: OrgKeys.title,
+          child: BlocBuilder<OrgCubit, OrgState>(
+            builder: (context, state) {
+              final canManage = cubit.canManage();
+              return Padding(
+                padding: context.ui.padding.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      spacing: context.ui.spacing.sm,
+                      children: [
+                        AppButton(
+                          detail ? OrgKeys.back : OrgKeys.home,
+                          icon: AppIcons.back,
+                          variant: AppButtonVariant.outlined,
+                          onPressed: () => context.goNamed(
+                            detail ? OrgRoutes.management.name
+                                : HomeRoutes.home.name,
+                          ),
+                        ),
+                        if (canManage && !detail)
+                          AppButton(
+                            OrgKeys.addBranch,
+                            icon: AppIcons.add,
+                            onPressed: state.saving
+                                ? null : () => _editBranch(context),
+                          ),
+                        if (!canManage)
+                          const AppBadge(label: OrgKeys.readOnly),
+                      ],
+                    ),
+                    if (state.writeFailure != null)
+                      InlineBanner(
+                        messageKey: state.writeFailure!.messageKey,
+                        variant: InlineBannerVariant.error,
+                        onDismiss: cubit.clearWriteFailure,
+                      ),
+                    if (!detail)
+                      OrgQueryControls(
+                        query: state.branches.query,
+                        onSearch: cubit.searchBranches,
+                        onQuery: cubit.loadBranches,
+                      ),
+                    context.ui.spacing.gap(AppSpacing.md),
+                    OrgResults<Branch>(
+                      state: state.branches,
+                      empty: OrgKeys.emptyBranches,
+                      onQuery: cubit.loadBranches,
+                      row: (branch) => _branchCard(
+                        context, cubit, state, branch, canManage,
+                      ),
+                    ),
+                    if (!detail && cubit.canCentral())
+                      AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AppButton(
+                              OrgKeys.centralWarehouse,
+                              icon: state.expanded &&
+                                      state.warehouseBranchId == null
+                                  ? AppIcons.collapse : AppIcons.expand,
+                              variant: AppButtonVariant.outlined,
+                              onPressed: () {
+                                if (state.expanded &&
+                                    state.warehouseBranchId == null) {
+                                  cubit.collapse();
+                                } else {
+                                  cubit.expand(null);
+                                }
+                              },
+                            ),
+                            if (state.expanded &&
+                                state.warehouseBranchId == null)
+                              WarehouseSection(
+                                key: const ValueKey('central'),
+                                state: state,
+                                cubit: cubit,
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+  Widget _branchCard(
+    BuildContext context,
+    OrgCubit cubit,
+    OrgState state,
+    Branch branch,
+    bool manage,
+  ) {
+    final expanded =
+        state.expanded && state.warehouseBranchId == branch.id;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            runSpacing: context.ui.spacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AppText.raw(branch.name, type: AppTextType.titleMedium),
+              AppText.raw(branch.code),
+              AppBadge(
+                label: branch.isActive ? OrgKeys.active : OrgKeys.inactive,
+                tone: branch.isActive
+                    ? AppBadgeTone.success : AppBadgeTone.neutral,
+              ),
+              AppRowActions(
+                primary: [
+                  if (manage)
+                    AppRowAction(
+                      icon: AppIcons.edit,
+                      labelKey: OrgKeys.edit,
+                      onPressed: state.saving
+                          ? null : () => _editBranch(context, branch: branch),
+                    ),
+                  if (manage)
+                    AppRowAction(
+                      icon: branch.isActive
+                          ? AppIcons.visibilityOff : AppIcons.visibility,
+                      labelKey: branch.isActive
+                          ? OrgKeys.deactivate : OrgKeys.activate,
+                      onPressed: state.saving
+                          ? null : () => _toggleBranch(context, branch),
+                    ),
+                  if (cubit.fixedBranchId == null)
+                    AppRowAction(
+                      icon: AppIcons.info,
+                      labelKey: OrgKeys.details,
+                      onPressed: () => context.pushNamed(
+                        OrgRoutes.details.name,
+                        pathParameters: {'id': branch.id.toString()},
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          if (branch.address?.isNotEmpty == true)
+            AppText.raw(branch.address!),
+          if (branch.phone?.isNotEmpty == true) AppText.raw(branch.phone!),
+          context.ui.spacing.gap(AppSpacing.sm),
+          AppButton(
+            expanded ? OrgKeys.hideWarehouses : OrgKeys.showWarehouses,
+            icon: expanded ? AppIcons.collapse : AppIcons.expand,
+            variant: AppButtonVariant.outlined,
+            onPressed: () {
+              if (expanded) {
+                cubit.collapse();
+              } else {
+                cubit.expand(branch.id);
+              }
+            },
+          ),
+          if (expanded)
+            WarehouseSection(
+              key: ValueKey(branch.id),
+              cubit: cubit,
+              branch: branch,
+              state: state,
+            ),
+        ],
+      ),
+    );
+  }
+  Future<void> _editBranch(BuildContext context, {Branch? branch}) async {
+    final cubit = context.read<OrgCubit>();
+    cubit.clearWriteFailure();
+    final saved = await showAppFormDialog<Branch>(
+      context,
+      (_) => BranchEditor(cubit: cubit, branch: branch),
+    );
+    if (saved == null || branch != null || !context.mounted) return;
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: OrgKeys.createDamagedTitle,
+      messageKey: OrgKeys.createDamagedMessage,
+      severity: ConfirmDialogSeverity.warning,
+      confirmLabelKey: OrgKeys.addWarehouse,
+    );
+    if (!confirmed || !context.mounted) return;
+    cubit.clearWriteFailure();
+    await showAppFormDialog<Warehouse>(
+      context,
+      (_) => WarehouseEditor(
+        cubit: cubit,
+        branch: saved,
+        initialType: WarehouseType.damaged,
+      ),
+    );
+    if (!context.mounted) return;
+    context.pushNamed(
+      OrgRoutes.details.name,
+      pathParameters: {'id': saved.id.toString()},
+    );
+  }
+  Future<void> _toggleBranch(BuildContext context, Branch branch) async {
+    final cubit = context.read<OrgCubit>();
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: branch.isActive ? OrgKeys.deactivate : OrgKeys.activate,
+      messageKey: OrgKeys.confirmChange,
+      severity: ConfirmDialogSeverity.warning,
+    );
+    if (!confirmed || !context.mounted) return;
+    await cubit.setBranchActive(branch, !branch.isActive);
+  }
 }
- Future<void> _warehouseDialog(BuildContext c) async {final s=c.read<OrgCubit>().state;final branches=s.branches?.items??const <Branch>[];final central=c.read<AccessCubit>().can(Permissions.warehouse.centralAccess);if(branches.isEmpty&&!central)return;await showAppFormDialog<bool>(c,(_)=>_WarehouseEditor(branches:branches,central:central,initialType:branches.isEmpty?WarehouseType.central:null,save:(d)=>c.read<OrgCubit>().createWarehouse(d)));}
-}
-class _BranchEditor extends StatefulWidget {const _BranchEditor({required this.save});final Future<Branch?> Function(BranchDraft) save;@override State<_BranchEditor> createState()=>_BranchEditorState();}
-class _BranchEditorState extends State<_BranchEditor>{final form=GlobalKey<FormState>();final code=TextEditingController(),name=TextEditingController(),address=TextEditingController(),phone=TextEditingController();bool busy=false;@override void dispose(){code.dispose();name.dispose();address.dispose();phone.dispose();super.dispose();}String? valid(String? v)=>v?.trim().isNotEmpty==true?null:OrgKeys.required.ar;@override Widget build(BuildContext c)=>AppFormDialog(titleKey:OrgKeys.addBranch,busy:busy,saveEnabled:!busy,onSave:save,child:Form(key:form,child:Column(children:[AppTextField(controller:code,labelKey:OrgKeys.code,validator:valid),AppTextField(controller:name,labelKey:OrgKeys.name,validator:valid),AppTextField(controller:address,labelKey:OrgKeys.address),AppTextField(controller:phone,labelKey:OrgKeys.phone)])));Future<void> save() async{if(!form.currentState!.validate())return;setState(()=>busy=true);final created=await widget.save(BranchDraft(code:code.text,name:name.text,address:address.text,phone:phone.text));if(!mounted)return;setState(()=>busy=false);if(created!=null)Navigator.pop(context,created);}}
-class _WarehouseEditor extends StatefulWidget {const _WarehouseEditor({required this.branches,required this.central,required this.save,this.initialBranchId,this.initialType});final List<Branch> branches;final bool central;final int? initialBranchId;final WarehouseType? initialType;final Future<bool> Function(WarehouseDraft) save;@override State<_WarehouseEditor> createState()=>_WarehouseEditorState();}
-class _WarehouseEditorState extends State<_WarehouseEditor>{final form=GlobalKey<FormState>();final code=TextEditingController(),name=TextEditingController(),address=TextEditingController();late WarehouseType type;int? branchId;bool sellable=true,online=false,busy=false;@override void initState(){super.initState();branchId=widget.initialBranchId??(widget.branches.isEmpty?null:widget.branches.first.id);type=widget.initialType??(widget.branches.isEmpty?WarehouseType.central:WarehouseType.general);}@override void dispose(){code.dispose();name.dispose();address.dispose();super.dispose();}String? valid(String? v)=>v?.trim().isNotEmpty==true?null:OrgKeys.required.ar;@override Widget build(BuildContext c)=>AppFormDialog(titleKey:OrgKeys.addWarehouse,busy:busy,saveEnabled:!busy,onSave:save,child:Form(key:form,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[AppTextField(controller:code,labelKey:OrgKeys.code,validator:valid),AppTextField(controller:name,labelKey:OrgKeys.name,validator:valid),const AppText(OrgKeys.branch),Wrap(children:[for(final b in widget.branches)AppButton.raw(b.name,variant:branchId==b.id?AppButtonVariant.primary:AppButtonVariant.outlined,onPressed:()=>setState(()=>branchId=b.id)),if(widget.central)AppButton(OrgKeys.centralWarehouse,variant:branchId==null?AppButtonVariant.primary:AppButtonVariant.outlined,onPressed:()=>setState(() {branchId=null;type=WarehouseType.central;}))]),const AppText(OrgKeys.type),Wrap(children:[for(final t in WarehouseType.values)AppButton.raw(t.code,variant:type==t?AppButtonVariant.primary:AppButtonVariant.outlined,onPressed:()=>setState(() {type=t;if(t.forcedNonSellable)sellable=false;if(t==WarehouseType.central)branchId=null;else if(branchId==null)branchId=widget.branches.first.id;}))]),SwitchListTile(title:const AppText(OrgKeys.sellable),value:type.forcedNonSellable?false:sellable,onChanged:type.forcedNonSellable?null:(v)=>setState(()=>sellable=v)),SwitchListTile(title:const AppText(OrgKeys.online),value:online,onChanged:(v)=>setState(()=>online=v)),AppTextField(controller:address,labelKey:OrgKeys.address)])));Future<void> save() async{if(!form.currentState!.validate())return;if(type==WarehouseType.central&&(!widget.central||branchId!=null))return;setState(()=>busy=true);final ok=await widget.save(WarehouseDraft(branchId:branchId,code:code.text,name:name.text,type:type,isSellable:sellable,isOnlineFulfillment:online,address:address.text));if(!mounted)return;setState(()=>busy=false);if(ok)Navigator.pop(context,true);}}

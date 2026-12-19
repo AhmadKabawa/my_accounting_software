@@ -12,7 +12,10 @@ enum HomeKeys implements AppKey {
     en: 'Available screens will appear here when they are enabled.',
   ),
   organizationTitle(ar: 'الفروع والمستودعات', en: 'Branches & warehouses'),
-  organizationDescription(ar: 'إدارة الفروع ومستودعات المتجر.', en: 'Manage store branches and warehouses.');
+  organizationDescription(ar: 'إدارة الفروع ومستودعات المتجر.', en: 'Manage store branches and warehouses.'),
+  systemSettingsTitle(ar: 'إعدادات النظام', en: 'System settings'),
+  systemSettingsDescription(ar: 'قراءة مفاتيح النظام ونطاقاتها.',
+      en: 'Read system settings and their scope.');
 
   const HomeKeys({required this.ar, required this.en});
 

@@ -720,3 +720,12 @@
 - Privileged counter mutation and permission-checked rule serialization are isolated in private `erp` SECURITY DEFINER helpers with fixed empty search paths and explicit authenticated-user/permission checks.
 - Verified anon EXECUTE denied, authenticated EXECUTE granted, both public wrappers `prosecdef=false`, and SQL acceptance passed. Existing project-wide advisor findings are not represented as fixed by this change.
 - Migration: `private_security_definer_pricing_and_sku_helpers`.
+
+
+## B-74 — توثيق جاهزية الأرصدة وخيارات الإعدادات (مفتوح؛ A1)
+
+- **الاكتشاف:** DATA_MODEL يسجل `opening_readiness()` لكن لا يحدد بنية jsonb أو شروط اكتمالها، وSUPABASE_API_INTEGRATION لا يثبتها. لم تُفترض مفاتيح حالة. كما تسجل اللقطة قيمة COST_METHOD وTIMEZONE الحالية دون مجموعة بدائل مقيدة.
+- **العقد المطلوب (اقتراح للمراجعة):** تثبيت عقد RPC public.opening_readiness(): JSON object مع `is_ready: boolean` و`missing: [ { kind: string, branch_id: integer|null, entity_id: integer|null } ]`. is_ready=true فقط عندما تنجح جميع شروط S68؛ missing فارغة عندها. وثّق شروط الفحص والتفويض وتفسير الفروع. لا تفرض البنية المقترحة إن كان العقد الفعلي مختلفاً: وثق العقد الفعلي بدقة.
+- فرض جاهزية الافتتاح داخل الخادم عند أي انتقال REQUIRE_COST_ON_SALE إلى Y، ورفض الطلب غير المكتمل مع ERP22، وغير المخول ERP16. توثيق الخيارات المسموحة لـCOST_METHOD وTIMEZONE ومصدرها، مع التحقق الخادمي؛ NEGATIVE_STOCK_POLICY يبقى BLOCK وفق I-13 وI-01.
+- **واجهة A1 مؤقتاً:** قراءة القيم الفعلية فقط؛ تفعيل Y وتحرير القيم غير الموثقة معطلان بسبب ظاهر، وDISCOUNT_MAX_PERCENT خارج مسار التعديل. تعطيل اشتراط التكلفة إلى N مع تأكيد وصلاحية settings.manage.
+- **التحقق المطلوب:** قبول/رفض حسب شروط S68، تغيّر الجاهزية بين القراءة والحفظ، REST/JWT وERP16 وأدوار القراءة. لم تُطبق migrations أو SQL.

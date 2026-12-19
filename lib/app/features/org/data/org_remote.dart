@@ -4,25 +4,188 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
+import 'package:accounting_software/app/features/org/data/org_endpoints.dart';
 import 'package:accounting_software/app/features/org/domain/org_models.dart';
 
 class OrgRemote {
- const OrgRemote(this.api); final IApiClient api;
- static const _branches=AppEndpoint('/rest/v1/branches'), _warehouses=AppEndpoint('/rest/v1/warehouses');
- Future<ApiResult<PaginatedResult<Branch>>> branches({required String search,required int page}) {
-  final q=PostgrestValue.escapeLike(search.trim());
-  return api.getPaginated<Branch>(_branches,fromJson:_branch,page:page,limit:25,parser:PaginatedParserPresets.supabase,queryParameters:{'select':'id,code,name,address,phone,is_active','order':'name.asc.nullslast,id.asc',if(q.isNotEmpty)'or':'(name.ilike."*$q*",code.ilike."*$q*")'});
- }
- Future<ApiResult<PaginatedResult<Warehouse>>> warehouses({required String search,required int page,required bool includeCentral}) {
-  final q=PostgrestValue.escapeLike(search.trim());
-  return api.getPaginated<Warehouse>(_warehouses,fromJson:_warehouse,page:page,limit:25,parser:PaginatedParserPresets.supabase,queryParameters:{'select':'id,branch_id,code,name,warehouse_type,is_sellable,is_online_fulfillment,address,is_active','order':'branch_id.asc.nullslast,name.asc.nullslast,id.asc',if(!includeCentral)'branch_id':'not.is.null',if(q.isNotEmpty)'or':'(name.ilike."*$q*",code.ilike."*$q*")'});
- }
- Future<ApiResult<Branch>> createBranch(BranchDraft d)=>api.post<Branch>(_branches,data:d.toJson(),options:Options(headers:{'Prefer':'return=representation'}),fromJsonList:(rows)=>PostgrestValue.single(rows,_branch,what:'branch'));
- Future<ApiResult<Warehouse>> createWarehouse(WarehouseDraft d)=>api.post<Warehouse>(_warehouses,data:d.toJson(),options:Options(headers:{'Prefer':'return=representation'}),fromJsonList:(rows)=>PostgrestValue.single(rows,_warehouse,what:'warehouse'));
- Future<ApiResult<Unit>> branchActive(int id,bool active)=>api.patch<Unit>(_branches,queryParameters:{'id':'eq.$id'},data:{'is_active':active},options:Options(headers:{'Prefer':'return=minimal'}),fromJson:(_)=>unit);
- Future<ApiResult<Unit>> warehouseActive(int id,bool active)=>api.patch<Unit>(_warehouses,queryParameters:{'id':'eq.$id'},data:{'is_active':active},options:Options(headers:{'Prefer':'return=minimal'}),fromJson:(_)=>unit);
- Branch _branch(Map<String,dynamic> j){if(j['id'] is! int||j['code'] is! String||j['name'] is! String)throw const FormatException('Invalid branch');return Branch(id:j['id'] as int,code:j['code'] as String,name:j['name'] as String,address:j['address'] as String?,phone:j['phone'] as String?,isActive:j['is_active'] as bool? ?? true);}
- Warehouse _warehouse(Map<String,dynamic> j){if(j['id'] is! int||(j['branch_id']!=null&&j['branch_id'] is! int)||j['code'] is! String||j['name'] is! String)throw const FormatException('Invalid warehouse');final t=WarehouseType.parse(j['warehouse_type'] as String?);return Warehouse(id:j['id'] as int,branchId:j['branch_id'] as int?,code:j['code'] as String,name:j['name'] as String,type:t,isSellable:t.forcedNonSellable?false:j['is_sellable'] as bool? ?? true,isOnlineFulfillment:j['is_online_fulfillment'] as bool? ?? false,isActive:j['is_active'] as bool? ?? true,address:j['address'] as String?);}
+  const OrgRemote(this.api);
+  final IApiClient api;
+
+  static const _branchFields = 'id,code,name,address,phone,is_active';
+  static const _warehouseFields =
+      'id,branch_id,code,name,warehouse_type,is_sellable,'
+      'is_online_fulfillment,address,is_active';
+
+  Future<ApiResult<PaginatedResult<Branch>>> branches(
+    OrgQuery query, {
+    int? branchId,
+  }) => api.getPaginated<Branch>(
+    OrgEndpoints.branches,
+    fromJson: _branch,
+    page: query.page,
+    limit: query.pageSize,
+    parser: PaginatedParserPresets.supabase,
+    queryParameters: {
+      'select': _branchFields,
+      ..._filters(query),
+      if (branchId != null) 'id': 'eq.$branchId',
+    },
+  );
+
+  Future<ApiResult<PaginatedResult<Warehouse>>> warehouses(
+    OrgQuery query, {
+    required int? branchId,
+  }) => api.getPaginated<Warehouse>(
+    OrgEndpoints.warehouses,
+    fromJson: _warehouse,
+    page: query.page,
+    limit: query.pageSize,
+    parser: PaginatedParserPresets.supabase,
+    queryParameters: {
+      'select': _warehouseFields,
+      ..._filters(query),
+      'branch_id': branchId == null ? 'is.null' : 'eq.$branchId',
+    },
+  );
+
+  Future<ApiResult<PaginatedResult<Warehouse>>> activeDamaged(
+    int branchId,
+  ) => api.getPaginated<Warehouse>(
+    OrgEndpoints.warehouses,
+    fromJson: _warehouse,
+    page: 1,
+    limit: 1,
+    parser: PaginatedParserPresets.supabase,
+    queryParameters: {
+      'select': _warehouseFields,
+      'branch_id': 'eq.$branchId',
+      'warehouse_type': 'eq.DAMAGED',
+      'is_active': 'eq.true',
+      'order': 'id.asc',
+    },
+  );
+
+  Map<String, Object?> _filters(OrgQuery query) {
+    final search = PostgrestValue.escapeLike(query.search.trim());
+    final order = [
+      for (final sort in query.sort.criteria)
+        '${sort.field.name}.${sort.ascending ? 'asc' : 'desc'}.nullslast',
+      'id.asc',
+    ].join(',');
+    return {
+      'order': order,
+      if (search.isNotEmpty)
+        'or': '(name.ilike."*$search*",code.ilike."*$search*")',
+      if (query.active != null) 'is_active': 'eq.${query.active}',
+    };
+  }
+
+  Future<ApiResult<Branch>> createBranch(BranchDraft draft) =>
+      api.post<Branch>(
+        OrgEndpoints.branches,
+        data: branchJson(draft),
+        options: _representation(),
+        fromJsonList: (rows) =>
+            PostgrestValue.single(rows, _branch, what: 'branch'),
+      );
+
+  Future<ApiResult<Branch>> updateBranch(int id, BranchDraft draft) =>
+      api.patch<Branch>(
+        OrgEndpoints.branches,
+        queryParameters: {'id': 'eq.$id'},
+        data: branchJson(draft, includeCode: false),
+        options: _representation(),
+        fromJsonList: (rows) =>
+            PostgrestValue.single(rows, _branch, what: 'branch'),
+      );
+
+  Future<ApiResult<Warehouse>> createWarehouse(WarehouseDraft draft) =>
+      api.post<Warehouse>(
+        OrgEndpoints.warehouses,
+        data: warehouseJson(draft),
+        options: _representation(),
+        fromJsonList: (rows) =>
+            PostgrestValue.single(rows, _warehouse, what: 'warehouse'),
+      );
+
+  Future<ApiResult<Warehouse>> updateWarehouse(
+    int id,
+    WarehouseDraft draft,
+  ) => api.patch<Warehouse>(
+    OrgEndpoints.warehouses,
+    queryParameters: {'id': 'eq.$id'},
+    data: warehouseJson(draft),
+    options: _representation(),
+    fromJsonList: (rows) =>
+        PostgrestValue.single(rows, _warehouse, what: 'warehouse'),
+  );
+
+  Future<ApiResult<Unit>> branchActive(int id, bool active) =>
+      api.patch<Unit>(
+        OrgEndpoints.branches,
+        queryParameters: {'id': 'eq.$id'},
+        data: {'is_active': active},
+        options: _representation(),
+        fromJsonList: (rows) {
+          PostgrestValue.single(rows, _branch, what: 'branch');
+          return unit;
+        },
+      );
+
+  Future<ApiResult<Unit>> warehouseActive(int id, bool active) =>
+      api.patch<Unit>(
+        OrgEndpoints.warehouses,
+        queryParameters: {'id': 'eq.$id'},
+        data: {'is_active': active},
+        options: _representation(),
+        fromJsonList: (rows) {
+          PostgrestValue.single(rows, _warehouse, what: 'warehouse');
+          return unit;
+        },
+      );
+
+  Options _representation() =>
+      Options(headers: {'Prefer': 'return=representation'});
+
+  static Map<String, Object?> branchJson(
+    BranchDraft draft, {
+    bool includeCode = true,
+  }) => {
+    if (includeCode) 'code': draft.code.trim(),
+    'name': draft.name.trim(),
+    'address': PostgrestValue.nullableTrim(draft.address),
+    'phone': PostgrestValue.nullableTrim(draft.phone),
+  };
+
+  static Map<String, Object?> warehouseJson(WarehouseDraft draft) => {
+    'branch_id': draft.branchId,
+    'code': draft.code.trim(),
+    'name': draft.name.trim(),
+    'warehouse_type': draft.type.code,
+    'is_sellable': draft.effectiveSellable,
+    'is_online_fulfillment': draft.isOnlineFulfillment,
+    'address': PostgrestValue.nullableTrim(draft.address),
+  };
+
+  Branch _branch(Map<String, Object?> json) => Branch(
+    id: json['id'] as int,
+    code: json['code'] as String,
+    name: json['name'] as String,
+    address: json['address'] as String?,
+    phone: json['phone'] as String?,
+    isActive: json['is_active'] as bool,
+  );
+
+  Warehouse _warehouse(Map<String, Object?> json) => Warehouse(
+    id: json['id'] as int,
+    branchId: json['branch_id'] as int?,
+    code: json['code'] as String,
+    name: json['name'] as String,
+    type: WarehouseType.parse(json['warehouse_type'] as String?),
+    isSellable: json['is_sellable'] as bool,
+    isOnlineFulfillment: json['is_online_fulfillment'] as bool,
+    isActive: json['is_active'] as bool,
+    address: json['address'] as String?,
+  );
 }

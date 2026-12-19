@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/base/use_case.dart';
 import 'package:accounting_software/app/features/system_settings/domain/entity/system_setting_draft.dart';
 import 'package:accounting_software/app/features/system_settings/domain/entity/system_settings_query.dart';
@@ -12,20 +13,36 @@ class SystemSettingsCubit extends Cubit<SystemSettingsState> {
     required GetSystemSettingsUseCase getSettings,
     required GetOpeningReadinessUseCase getOpeningReadiness,
     required SaveSystemSettingUseCase saveSetting,
+    required this.canRead,
+    required this.canManage,
   }) : _getSettings = getSettings,
        _getOpeningReadiness = getOpeningReadiness,
        _saveSetting = saveSetting,
        super(const SystemSettingsState());
 
+  final bool Function() canRead;
+  final bool Function() canManage;
+  int _loadSequence = 0;
   final GetSystemSettingsUseCase _getSettings;
   final GetOpeningReadinessUseCase _getOpeningReadiness;
   final SaveSystemSettingUseCase _saveSetting;
 
   Future<void> load() async {
-    emit(state.copyWith(status: SystemSettingsStatus.loading, clearFailure: true));
+    final request = ++_loadSequence;
+    if (!canRead()) {
+      emit(const SystemSettingsState(
+        status: SystemSettingsStatus.failed,
+        failure: PermissionFailure(),
+      ));
+      return;
+    }
+    emit(state.copyWith(
+      status: SystemSettingsStatus.loading, clearFailure: true,
+    ));
     final result = await _getSettings(const SystemSettingsQuery());
-    await _getOpeningReadiness(NoParams());
-    if (isClosed) return;
+    if (isClosed || request != _loadSequence) return;
+    if (canManage()) await _getOpeningReadiness(NoParams());
+    if (isClosed || request != _loadSequence) return;
     result.fold(
       (failure) => emit(
         state.copyWith(status: SystemSettingsStatus.failed, failure: failure),
@@ -41,16 +58,22 @@ class SystemSettingsCubit extends Cubit<SystemSettingsState> {
   }
 
   Future<void> save(SystemSettingDraft draft) async {
-    emit(state.copyWith(clearActionFailure: true));
+    if (state.saving || isClosed) return;
+    if (!canRead() || !canManage()) {
+      emit(state.copyWith(actionFailure: const PermissionFailure()));
+      return;
+    }
+    emit(state.copyWith(saving: true, clearActionFailure: true));
     final result = await _saveSetting(draft);
     if (isClosed) return;
     if (result.isLeft()) {
       result.fold(
-        (failure) => emit(state.copyWith(actionFailure: failure)),
+        (failure) => emit(state.copyWith(actionFailure: failure, saving: false)),
         (_) {},
       );
       return;
     }
     await load();
+    if (!isClosed) emit(state.copyWith(saving: false));
   }
 }

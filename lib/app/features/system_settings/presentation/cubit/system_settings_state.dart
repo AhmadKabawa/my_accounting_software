@@ -10,22 +10,26 @@ class SystemSettingsState extends Equatable {
     this.settings = const [],
     this.failure,
     this.actionFailure,
+    this.saving = false,
   });
 
   final SystemSettingsStatus status;
   final List<SystemSetting> settings;
   final Failure? failure;
   final Failure? actionFailure;
+  final bool saving;
 
   SystemSettingsState copyWith({
     SystemSettingsStatus? status,
     List<SystemSetting>? settings,
     Failure? failure,
     Failure? actionFailure,
+    bool? saving,
     bool clearFailure = false,
     bool clearActionFailure = false,
   }) => SystemSettingsState(
     status: status ?? this.status,
+    saving: saving ?? this.saving,
     settings: settings ?? this.settings,
     failure: clearFailure ? null : failure ?? this.failure,
     actionFailure: clearActionFailure
@@ -34,5 +38,5 @@ class SystemSettingsState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [status, settings, failure, actionFailure];
+  List<Object?> get props => [status, settings, failure, actionFailure, saving];
 }

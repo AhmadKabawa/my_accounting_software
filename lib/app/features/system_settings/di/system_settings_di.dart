@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/system_settings/data/datasources/system_settings_remote_data_source.dart';
 import 'package:accounting_software/app/features/system_settings/data/datasources/system_settings_remote_data_source_impl.dart';
@@ -30,6 +32,8 @@ void initSystemSettingsDI() {
       getSettings: sl<GetSystemSettingsUseCase>(),
       getOpeningReadiness: sl<GetOpeningReadinessUseCase>(),
       saveSetting: sl<SaveSystemSettingUseCase>(),
+      canRead: () => sl<AccessCubit>().state.isReady,
+      canManage: () => sl<AccessCubit>().can(Permissions.settings.manage),
     ),
   );
 }
