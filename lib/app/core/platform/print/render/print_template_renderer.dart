@@ -352,6 +352,7 @@ final class PrintTemplateRenderer {
             order: index * 2,
             dpi: dpi,
             issues: issues,
+            loadedImages: loadedImages,
           );
           final right = _prepare(
             record.sourceIndex,
@@ -362,6 +363,7 @@ final class PrintTemplateRenderer {
             order: index * 2 + 1,
             dpi: dpi,
             issues: issues,
+            loadedImages: loadedImages,
           );
           preparedBlocks.add(
             _CellBlock([
@@ -379,6 +381,7 @@ final class PrintTemplateRenderer {
             order: index * 2,
             dpi: dpi,
             issues: issues,
+            loadedImages: loadedImages,
           );
           if (preparedContent != null) {
             preparedBlocks.add(
