@@ -104,17 +104,15 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
 
   @override
   Future<ApiResult<List<int>>> getProductVariantIds(int productId) => _api.get(
-    CostsEndpoints.variantCosts,
+    CostsEndpoints.productVariants,
     queryParameters: {
-      'select': 'variant_id,product_variants!inner(products!inner(id))',
-      'product_variants.products.id': 'eq.$productId',
-      'order': 'variant_id.asc',
+      'select': 'id',
+      'product_id': 'eq.$productId',
+      'order': 'id.asc',
       'limit': '1000',
     },
     fromJsonList: (rows) => (rows as List<dynamic>)
-        .map((row) => int.tryParse(
-              (row['variant_id'] ?? '').toString(),
-            ) ?? 0)
+        .map((row) => int.tryParse((row['id'] ?? '').toString()) ?? 0)
         .where((id) => id > 0)
         .toList(),
   );
