@@ -90,3 +90,15 @@ A0–A4 فقط: توثيق/إعدادات النظام، الهيكل التنظ
 ## 6. Picker / Costs
 
 المزايا الأساسية والاختبارات الحالية دُمجت. اختبارات `costs_screen_test` و`costs_history_screen_test` تغطي مصفوفة 360/600/900/1200 وRTL/LTR وفاتح/داكن، واختبار price-list responsive موجود. لم يظهر عمل وظيفي أكبر متبقٍ في هذا النطاق؛ قبول المالك البصري والطباعة اليدوية يبقيان مطلوبين.
+
+
+## 7. متابعة A5–A7 على الفرع المستقل (2026-12-19)
+
+- فرع العمل: `feat/v2-intake-a5-a7-finance-reasons-balances-statements` من `integration/v2-intake-print-picker-combined`؛ لم يُدفع إلى `vscode` أو `main`.
+- الحالة الحالية: مواصفة A5 وتغطية حقولها وأثر تكاملها فقط. كود A5 واختباراته لم يبدآ؛ A5 غير مكتملة، وA6/A7 لم تبدآ.
+- SHA التوثيق الحالي قبل هذا التحديث: `f88b597b091c97cc1d20552e9f2e160d9b04e86e`. رابط CI أخضر: غير متاح/لم يتحقق؛ لا تعتبر هذه الدفعة خضراء.
+- المتبقي في A5: تنفيذ CRUD للقائمتين، GL picker، payment-reason lookup، server-side search/sort/pagination، confirmation، 23505 translation، Domain/Data/Cubit/Widget tests، responsive matrix، DI/Routes/sidebar/ar/en.
+- A6: لم يبدأ؛ الصافي يبقى — حتى توثيق B-75 معنى الإشارة. لا جمع عملات ولا تحويل غياب الصف إلى صفر.
+- A7: لم يبدأ؛ يلزم عقد opening/closing per currency متسق مع ledger قبل عرض الأرصدة. `v_open_documents` لا يصلح لحساب الرصيد لأنه لا يخصم المرتجعات. إعادة استخدام export من Core فقط إن ثبت وجوده؛ وإلا توثيق الفجوة.
+- لا تبدأ A6 قبل CI أخضر كامل لـA5 على SHA واحد (Analyze + خمسة shards + CI gate). لا تبدأ A7 قبل CI أخضر كامل لـA6.
+- لا تغييرات على ملفات B أو قاعدة Supabase أو migrations.
