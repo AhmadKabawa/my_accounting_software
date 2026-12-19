@@ -185,7 +185,9 @@ void main() {
     await cubit.load();
 
     expect(
-      await cubit.save(const PrinterRoleSettings()),
+      await cubit.save(
+        const PrinterRoleSettings(printableWidthDots: 480),
+      ),
       isFalse,
     );
     expect(
