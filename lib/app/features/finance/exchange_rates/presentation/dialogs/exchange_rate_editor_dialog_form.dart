@@ -3,6 +3,7 @@ part of 'exchange_rate_editor_dialog.dart';
 extension _ExchangeRateEditorDialogForm on _ExchangeRateEditorDialogState {
   Widget _buildForm(
     BuildContext context,
+    void Function(VoidCallback) updateState,
   ) => BlocBuilder<CurrencyOptionsCubit, CurrencyOptionsState>(
     builder: (context, _) =>
         CrudEditorDialog<
@@ -49,7 +50,7 @@ extension _ExchangeRateEditorDialogForm on _ExchangeRateEditorDialogState {
                           .fieldErrorFor('from_currency_id')
                           ?.tr(context: context),
                   onChanged: (v) {
-                    setState(() => _from = v);
+                    updateState(() => _from = v);
                     _changed(scope);
                   },
                 ),
@@ -62,7 +63,7 @@ extension _ExchangeRateEditorDialogForm on _ExchangeRateEditorDialogState {
                           .fieldErrorFor('to_currency_id')
                           ?.tr(context: context),
                   onChanged: (v) {
-                    setState(() => _to = v);
+                    updateState(() => _to = v);
                     _changed(scope);
                   },
                 ),
@@ -82,7 +83,7 @@ extension _ExchangeRateEditorDialogForm on _ExchangeRateEditorDialogState {
                   label: ExchangeRatesKeys.date,
                   value: _date,
                   onChanged: (v) {
-                    setState(() => _date = v);
+                    updateState(() => _date = v);
                     _changed(scope);
                   },
                   errorText:
@@ -98,7 +99,7 @@ extension _ExchangeRateEditorDialogForm on _ExchangeRateEditorDialogState {
                   selected: [_source],
                   onChanged: (v) {
                     if (v.isNotEmpty) {
-                      setState(() => _source = v.first);
+                      updateState(() => _source = v.first);
                       _changed(scope);
                     }
                   },
@@ -118,7 +119,7 @@ extension _ExchangeRateEditorDialogForm on _ExchangeRateEditorDialogState {
                       : ExchangeRatesKeys.pending,
                   onChanged: _canManage
                       ? (v) {
-                          setState(() => _approved = v);
+                          updateState(() => _approved = v);
                           _changed(scope);
                         }
                       : null,
