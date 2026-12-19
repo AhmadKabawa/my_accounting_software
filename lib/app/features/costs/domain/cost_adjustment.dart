@@ -40,13 +40,20 @@ class CostAdjustment {
   final String reason;
   final DateTime? createdAt;
 
-  CostAdjustment copyWith({String? targetName}) => CostAdjustment(
+  CostAdjustment copyWith({
+    String? targetName,
+    int? baseCurrencyDecimalPlaces,
+    String? baseCurrencyRoundingIncrement,
+    String? baseCurrencyRoundingMethod,
+  }) => CostAdjustment(
     id: id, targetType: targetType, targetId: targetId, oldCostBase: oldCostBase,
     newCostBase: newCostBase, inputCost: inputCost, inputCurrencyId: inputCurrencyId,
     inputCurrencyCode: inputCurrencyCode, targetName: targetName ?? this.targetName,
     inputCurrencyDecimalPlaces: inputCurrencyDecimalPlaces, inputCurrencyRoundingIncrement: inputCurrencyRoundingIncrement,
-    inputCurrencyRoundingMethod: inputCurrencyRoundingMethod, baseCurrencyDecimalPlaces: baseCurrencyDecimalPlaces,
-    baseCurrencyRoundingIncrement: baseCurrencyRoundingIncrement, baseCurrencyRoundingMethod: baseCurrencyRoundingMethod,
+    inputCurrencyRoundingMethod: inputCurrencyRoundingMethod,
+    baseCurrencyDecimalPlaces: baseCurrencyDecimalPlaces ?? this.baseCurrencyDecimalPlaces,
+    baseCurrencyRoundingIncrement: baseCurrencyRoundingIncrement ?? this.baseCurrencyRoundingIncrement,
+    baseCurrencyRoundingMethod: baseCurrencyRoundingMethod ?? this.baseCurrencyRoundingMethod,
     reason: reason, createdAt: createdAt,
   );
 

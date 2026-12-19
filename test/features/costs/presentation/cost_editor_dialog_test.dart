@@ -69,7 +69,7 @@ void main() {
 
     const row = CostEntry(variantId: 7, productId: 4, productName: 'Shirt',
       sku: 'SKU-7', currencyId: 1, currencyCode: 'USD', averageCost: '10.00',
-      variantName: 'Blue / M');
+      variantName: 'Blue / M', updatedAt: null);
     await tester.pumpWidget(buildTestApp(home: Builder(builder: (context) =>
       Scaffold(body: TextButton(onPressed: () => showCostEditor(context, row),
         child: const Text('Open editor'))))));

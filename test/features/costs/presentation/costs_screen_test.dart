@@ -16,7 +16,6 @@ import 'package:accounting_software/app/features/costs/domain/cost_adjustment.da
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
-import 'package:accounting_software/app/features/costs/domain/costs_history_query.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
 import 'package:accounting_software/app/features/costs/presentation/costs_screen.dart';

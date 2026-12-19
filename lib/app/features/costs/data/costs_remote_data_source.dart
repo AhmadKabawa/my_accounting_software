@@ -125,7 +125,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
       });
     }
     final matches = await _searchVariantIds(search);
-    if (matches is ApiFailure<List<int>>) return ApiFailure((matches as ApiFailure<List<int>>).exception);
+    if (matches is ApiFailure<List<int>>) return ApiFailure(matches.exception);
     final ids = (matches as ApiSuccess<List<int>>).data;
     if (ids.isEmpty) return ApiSuccess(PaginatedResult<CostEntry>(items: const [], totalCount: 0, currentPage: q.page, totalPages: 0));
     return _api.getPaginated<CostEntry>(CostsEndpoints.variantCosts, fromJson: CostEntry.fromJson, page: q.page, limit: q.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
