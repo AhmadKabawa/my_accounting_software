@@ -119,7 +119,8 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     String? targetType,
     DateTime? from,
     DateTime? to,
-  }) => _api.getPaginated<CostAdjustment>(
+  }) async {
+    final result = await _api.getPaginated<CostAdjustment>(
     CostsEndpoints.adjustments,
     fromJson: CostAdjustment.fromJson,
     page: page,
@@ -127,7 +128,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     parser: PaginatedParserPresets.supabase,
     queryParameters: {
       'select': 'id,target_type,target_id,old_cost_base,new_cost_base,'
-          'input_cost,input_currency_id,currencies(code,decimal_places,rounding_increment,rounding_method),reason,created_at',
+          'input_cost,input_currency_id,currencies(code,decimal_places,rounding_increment,rounding_method,is_base),reason,created_at',
       'order': 'created_at.desc,id.desc',
       if (targetType != null && targetType.isNotEmpty)
         'target_type': 'eq.$targetType',
@@ -135,7 +136,40 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
       if (to != null)
         'and': '(created_at.lt.${_dayAfter(to).toUtc().toIso8601String()})',
     },
-  );
+    );
+    if (result is! ApiSuccess<PaginatedResult<CostAdjustment>>) return result;
+    final rows = result.data.items;
+    final variantIds = rows.where((row) => row.targetType == 'VARIANT').map((row) => row.targetId).toSet().toList();
+    final productIds = rows.where((row) => row.targetType == 'PRODUCT').map((row) => row.targetId).toSet().toList();
+    final names = <int, String>{};
+    if (variantIds.isNotEmpty) {
+      final lookup = await _api.get<List<Map<String, dynamic>>>(CostsEndpoints.productVariants,
+        queryParameters: {'select': 'id,sku,variant_name,products(name)', 'id': 'in.(${variantIds.join(',')})'},
+        fromJsonList: (items) => items.map((item) => Map<String, dynamic>.from(item)).toList());
+      if (lookup is ApiSuccess<List<Map<String, dynamic>>>) {
+        for (final item in lookup.data) {
+          final product = item['products'] as Map<String, dynamic>? ?? const {};
+          final productName = (product['name'] ?? '').toString();
+          final sku = (item['sku'] ?? '').toString();
+          names[int.tryParse(item['id'].toString()) ?? 0] = productName.isEmpty ? sku : (sku.isEmpty ? productName : '$productName · $sku');
+        }
+      }
+    }
+    if (productIds.isNotEmpty) {
+      final lookup = await _api.get<List<Map<String, dynamic>>>(CostsEndpoints.products,
+        queryParameters: {'select': 'id,name', 'id': 'in.(${productIds.join(',')})'},
+        fromJsonList: (items) => items.map((item) => Map<String, dynamic>.from(item)).toList());
+      if (lookup is ApiSuccess<List<Map<String, dynamic>>>) {
+        for (final item in lookup.data) {
+          names[int.tryParse(item['id'].toString()) ?? 0] = (item['name'] ?? '').toString();
+        }
+      }
+    }
+    return ApiSuccess(PaginatedResult<CostAdjustment>(
+      items: rows.map((row) => row.copyWith(targetName: names[row.targetId] ?? '#${row.targetId}')).toList(),
+      totalCount: result.data.totalCount, currentPage: result.data.currentPage,
+      totalPages: result.data.totalPages, isFromCache: result.data.isFromCache));
+  }
 
   @override
   Future<ApiResult<List<int>>> getProductVariantIds(int productId) => _api.get(
