@@ -41,8 +41,9 @@ abstract interface class CostsRemoteDataSource {
 }
 
 class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
-  const CostsRemoteDataSourceImpl(this._api);
+  CostsRemoteDataSourceImpl(this._api);
   final IApiClient _api;
+  CostCurrency? _baseCurrency;
   bool _searchWasTruncated = false;
   @override
   bool get searchWasTruncated => _searchWasTruncated;
@@ -52,10 +53,11 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
       : DateTime(value.year, value.month, value.day + 1);
 
   @override
-  Future<ApiResult<List<CostCurrency>>> getActiveCurrencies() => _api.get(
+  Future<ApiResult<List<CostCurrency>>> getActiveCurrencies() async {
+    final result = await _api.get<List<CostCurrency>>(
     CostsEndpoints.currencies,
     queryParameters: {
-      'select': 'id,code,name,decimal_places,is_base',
+      'select': 'id,code,name,decimal_places,is_base,rounding_increment,rounding_method',
       'is_active': 'eq.true',
       'order': 'is_base.desc,code.asc',
       'limit': '100',
@@ -63,7 +65,17 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     fromJsonList: (rows) => rows
         .map((row) => CostCurrency.fromJson(Map<String, dynamic>.from(row as Map)))
         .toList(),
-  );
+    );
+    if (result is ApiSuccess<List<CostCurrency>>) {
+      for (final currency in result.data) {
+        if (currency.isBase) {
+          _baseCurrency = currency;
+          break;
+        }
+      }
+    }
+    return result;
+  }
 
   String _cleanSearch(String raw) {
     final cleaned = raw.replaceAll(RegExp(r'[,()*%\\]'), '').trim();
@@ -152,20 +164,12 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     final variantIds = rows.where((row) => row.targetType == 'VARIANT').map((row) => row.targetId).toSet().toList();
     final productIds = rows.where((row) => row.targetType == 'PRODUCT').map((row) => row.targetId).toSet().toList();
     final names = <String, String>{};
-    var baseDecimalPlaces = 2;
-    var baseRoundingIncrement = '0';
-    var baseRoundingMethod = 'HALF_UP';
-    final baseCurrency = await _api.get<List<Map<String, dynamic>>>(
-      CostsEndpoints.currencies,
-      queryParameters: {'select': 'decimal_places,rounding_increment,rounding_method', 'is_base': 'eq.true', 'limit': '1'},
-      fromJsonList: (items) => items.map((item) => Map<String, dynamic>.from(item)).toList(),
-    );
-    if (baseCurrency is ApiSuccess<List<Map<String, dynamic>>> && baseCurrency.data.isNotEmpty) {
-      final currency = baseCurrency.data.first;
-      baseDecimalPlaces = int.tryParse((currency['decimal_places'] ?? 2).toString()) ?? 2;
-      baseRoundingIncrement = (currency['rounding_increment'] ?? '0').toString();
-      baseRoundingMethod = (currency['rounding_method'] ?? 'HALF_UP').toString();
+    if (_baseCurrency == null) {
+      await getActiveCurrencies();
     }
+    final baseDecimalPlaces = _baseCurrency?.decimalPlaces ?? 2;
+    final baseRoundingIncrement = _baseCurrency?.roundingIncrement ?? '0';
+    final baseRoundingMethod = _baseCurrency?.roundingMethod ?? 'HALF_UP';
 
     if (variantIds.isNotEmpty) {
       final lookup = await _api.get<List<Map<String, dynamic>>>(CostsEndpoints.productVariants, queryParameters: {'select': 'id,sku,variant_name,products(name)', 'id': 'in.(${variantIds.join(',')})'}, fromJsonList: (items) => items.map((item) => Map<String, dynamic>.from(item)).toList());
