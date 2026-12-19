@@ -1,8 +1,31 @@
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/storage/storage_key.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
 
 import '../../core/platform/print/print_test_fakes.dart';
+
+final class _FailingStorage implements StorageService {
+  @override
+  Future<void> write<T>(StorageKey key, T value) async {
+    throw StateError('storage write failed');
+  }
+
+  @override
+  Future<T?> read<T>(StorageKey key) async => null;
+
+  @override
+  Future<void> delete(StorageKey key) async {
+    throw StateError('storage delete failed');
+  }
+
+  @override
+  Future<void> clearAll() async {}
+
+  @override
+  Future<bool> containsKey(StorageKey key) async => false;
+}
 
 PrinterDeviceSnapshot _devices() => const PrinterDeviceSnapshot(
   supportsSystemDialog: true,
@@ -147,4 +170,35 @@ void main() {
     expect(cubit.state.settings?.method, PrinterSendMethod.systemDialog);
     expect(await service.settingsStore.read(PrinterRole.label), isNull);
   });
+  test('storage write and reset failures remain visible in cubit state',
+      () async {
+    final failingService = testPrintService(
+      settingsStore: PrinterSettingsStore(_FailingStorage()),
+      system: system,
+      serial: serial,
+    );
+    final cubit = PrinterSettingsCubit(
+      loadDevices: () async => _devices(),
+      service: failingService,
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    expect(
+      await cubit.save(const PrinterRoleSettings()),
+      isFalse,
+    );
+    expect(
+      cubit.state.actionFailure,
+      PrinterSettingsFailure.settingsWrite,
+    );
+
+    expect(await cubit.reset(), isFalse);
+    expect(
+      cubit.state.actionFailure,
+      PrinterSettingsFailure.settingsReset,
+    );
+  });
+
+
 }
