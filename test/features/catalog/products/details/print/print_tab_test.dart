@@ -54,13 +54,15 @@ void main() {
     );
     final system = FakeSystemPrintTransport();
     final serial = FakeSerialGateway();
-    sl.registerSingleton<PrinterDeviceCatalog>(
-      PrinterDeviceCatalog(
-        systemTransport: system,
-        serialTransport: serial,
-        webSerialTransport: const WebSerialPrintTransport(),
-      ),
-    );
+    if (!sl.isRegistered<PrinterDeviceCatalog>()) {
+      sl.registerSingleton<PrinterDeviceCatalog>(
+        PrinterDeviceCatalog(
+          systemTransport: system,
+          serialTransport: serial,
+          webSerialTransport: const WebSerialPrintTransport(),
+        ),
+      );
+    }
     service = testPrintService(
       settingsStore: PrinterSettingsStore(storage),
       system: system,
