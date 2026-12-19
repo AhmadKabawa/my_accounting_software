@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/features/home/presentation/localization/home_keys.dart';
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_routes.dart';
 import 'package:accounting_software/app/core/routing/route_item.dart';
 
@@ -35,6 +36,11 @@ class DashboardCardDefinition {
 
 /// Dashboard destinations are declared only when the feature route exists.
 final dashboardCardDefinitions = <DashboardCardDefinition>[
+  DashboardCardDefinition(
+    id: 'banks', titleKey: HomeKeys.banksTitle,
+    icon: AppIcons.cash, permission: Permissions.finance.manage,
+    destination: BanksRoutes.banks, allowAuthenticatedRead: true,
+  ),
   DashboardCardDefinition(
     id: 'suppliers', titleKey: HomeKeys.suppliersTitle,
     icon: AppIcons.person, permission: Permissions.parties.view,

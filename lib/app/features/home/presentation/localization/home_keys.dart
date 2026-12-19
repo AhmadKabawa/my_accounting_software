@@ -11,6 +11,7 @@ enum HomeKeys implements AppKey {
     ar: 'ستظهر هنا الشاشات المتاحة لك عند تفعيلها.',
     en: 'Available screens will appear here when they are enabled.',
   ),
+  banksTitle(ar: 'البنوك والحسابات البنكية', en: 'Banks and bank accounts'),
   suppliersTitle(ar: 'الموردون', en: 'Suppliers'),
   customersTitle(ar: 'الزبائن', en: 'Customers'),
   organizationTitle(ar: 'الفروع والمستودعات', en: 'Branches & warehouses'),
