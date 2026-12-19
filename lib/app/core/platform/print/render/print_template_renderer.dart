@@ -77,7 +77,7 @@ final class RenderedPrintDocument {
   bool get hasBlockingIssues => issues.any((issue) => issue.blocking);
 }
 
-Iterable<PrintLayoutIssue> _deduplicateIssues(
+List<PrintLayoutIssue> _deduplicateIssues(
   Iterable<PrintLayoutIssue> issues,
 ) {
   final seen = <(int, int, PrintLayoutIssueReason)>{};
