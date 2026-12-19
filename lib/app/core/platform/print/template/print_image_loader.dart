@@ -37,18 +37,21 @@ final class PrintImageLoader {
          headers: {'apikey': AppConfig.supabaseAnonKey},
          connectTimeout: const Duration(seconds: 10),
          receiveTimeout: const Duration(seconds: 15),
-       )),
-       _readBytes = readBytes ?? ((uri) => _readNetwork(uri, dio));
+       )) {
+    _readBytes = readBytes ?? ((uri) => _readNetwork(uri, _dio));
+  }
 
   final String baseUrl;
-  final Dio? _dio;
-  final PrintImageBytesReader _readBytes;
+  final Dio _dio;
+  late final PrintImageBytesReader _readBytes;
 
   Future<ui.Image> load(String assetPath) async {
     final uri = _assetUri(assetPath);
     final Uint8List bytes;
     try {
       bytes = await _readBytes(uri);
+    } on PrintImageLoadException {
+      rethrow;
     } on Object {
       throw const PrintImageLoadException(PrintImageLoadError.unavailable);
     }

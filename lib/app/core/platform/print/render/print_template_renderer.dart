@@ -368,6 +368,7 @@ final class PrintTemplateRenderer {
             order: index * 2,
             dpi: dpi,
             issues: issues,
+            images: images,
           );
           if (preparedContent != null) {
             preparedBlocks.add(
