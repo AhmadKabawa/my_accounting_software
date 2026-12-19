@@ -50,7 +50,7 @@ class PartiesRepositoryImpl implements PartiesRepository {
 
   @override
   Future<Either<Failure, PaginatedResult<PartyReference>>> references(
-    PartyReferenceKind kind, String search, int page, {int? supplierId},
+    PartyReferenceKind kind, String search, int page, {int? supplierId}
   ) async {
     if (kind == PartyReferenceKind.invoice &&
         (supplierId == null || supplierId <= 0)) {
@@ -158,7 +158,7 @@ class PartiesRepositoryImpl implements PartiesRepository {
 
   @override
   Future<Either<Failure, CustomerAddress>> saveAddress(
-    int customerId, CustomerAddressDraft draft, {int? addressId},
+    int customerId, CustomerAddressDraft draft, {int? addressId}
   ) async {
     if (customerId <= 0 || !draft.isValid) {
       return const Left(ValidationFailure());
@@ -189,7 +189,7 @@ class PartiesRepositoryImpl implements PartiesRepository {
 
   @override
   Future<Either<Failure, SupplierNote>> saveNote(
-    int supplierId, SupplierNoteDraft draft, {int? noteId},
+    int supplierId, SupplierNoteDraft draft, {int? noteId}
   ) async {
     if (supplierId <= 0 || !draft.isValid) {
       return const Left(ValidationFailure());

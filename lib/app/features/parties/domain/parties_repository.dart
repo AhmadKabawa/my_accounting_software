@@ -31,7 +31,7 @@ abstract interface class PartiesRepository {
     String search, int page,
   );
   Future<Either<Failure, PaginatedResult<PartyReference>>> references(
-    PartyReferenceKind kind, String search, int page, {int? supplierId},
+    PartyReferenceKind kind, String search, int page, {int? supplierId}
   );
   Future<Either<Failure, PartyRole>> save(PartySaveRequest request);
   Future<Either<Failure, PartyRole>> setActive(
@@ -42,13 +42,13 @@ abstract interface class PartiesRepository {
     int customerId, int page,
   );
   Future<Either<Failure, CustomerAddress>> saveAddress(
-    int customerId, CustomerAddressDraft draft, {int? addressId},
+    int customerId, CustomerAddressDraft draft, {int? addressId}
   );
   Future<Either<Failure, PaginatedResult<SupplierNote>>> notes(
     int supplierId, SupplierNoteStatus? status, int page,
   );
   Future<Either<Failure, SupplierNote>> saveNote(
-    int supplierId, SupplierNoteDraft draft, {int? noteId},
+    int supplierId, SupplierNoteDraft draft, {int? noteId}
   );
   Future<Either<Failure, SupplierNote>> setNoteStatus(
     int supplierId, int noteId, SupplierNoteStatus status,

@@ -25,7 +25,7 @@ abstract final class PartyQueries {
   }
 
   static Map<String, Object?> roles(
-    PartyKind kind, PartyQuery query, {int? id, int? partyId},
+    PartyKind kind, PartyQuery query, {int? id, int? partyId}
   ) {
     final pattern = PostgrestValue.escapeLike(query.search.trim());
     final code = kind == PartyKind.supplier
@@ -65,7 +65,7 @@ abstract final class PartyQueries {
   }
 
   static Map<String, Object?> references(
-    PartyReferenceKind kind, String search, {int? supplierId},
+    PartyReferenceKind kind, String search, {int? supplierId}
   ) {
     final value = PostgrestValue.escapeLike(search.trim());
     if (kind == PartyReferenceKind.invoice) {

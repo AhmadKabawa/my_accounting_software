@@ -272,3 +272,5 @@
 - اختبار النماذج والتحويل وعدم تكرار party بعد فشل الدور، حالة default/address، ملاحظة RESOLVED/OPEN. لا ادعاء أخضر لهذا الـSHA قبل ظهور CI.
 - التنفيذ **جزئي**: شاشة/مسارات/صلاحيات Cubit ومصفوفة Widget بعد هذه الدفعة، ثم تحقق CI على الرأس الجامع؛ A4–A9 لم تبدأ. لا تغيير B أو Supabase أو workflow. REST/JWT والرؤية الحية ودلالة الرصيد NOT_VERIFIED.
 - حسب توجيه المالك الجديد: متابعة العمل أثناء تشغيل CI، والعودة لإصلاح الفشل عند ظهوره؛ لا إعلان مرحلة مكتملة قبل تحقق SHA.
+
+- CI #13280 [run 50441278505](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50441278505) على `13562508990b61db69e7861872059fe2b5a98063`: Analyze failed expected_token في signatures ذات named parameter بسبب فاصلة بعد الإغلاق }. أصلحت جميع المواضع المطابقة في remote/repository/query/test، ولم أخفف أي اختبار. بقية الشاشات قيد العمل بالتوازي.

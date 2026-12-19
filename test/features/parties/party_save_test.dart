@@ -50,12 +50,12 @@ class _Remote extends PartiesRemote {
 
   @override
   Future<ApiResult<PaginatedResult<PartyRole>>> roles(
-    PartyKind kind, PartyQuery query, {int? id, int? partyId},
+    PartyKind kind, PartyQuery query, {int? id, int? partyId}
   ) async => ApiSuccess(_page(roleExists ? [_role] : <PartyRole>[]));
 
   @override
   Future<ApiResult<PaginatedResult<PartyIdentity>>> parties(
-    String search, int page, {int? id},
+    String search, int page, {int? id}
   ) async => ApiSuccess(_page([_party]));
 }
 

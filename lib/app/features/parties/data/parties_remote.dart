@@ -28,7 +28,7 @@ class PartiesRemote {
   );
 
   Future<ApiResult<PaginatedResult<PartyRole>>> roles(
-    PartyKind kind, PartyQuery query, {int? id, int? partyId},
+    PartyKind kind, PartyQuery query, {int? id, int? partyId}
   ) => _page(
     PartiesEndpoints.role(kind),
     (json) => PartyMapping.role(kind, json),
@@ -37,14 +37,14 @@ class PartiesRemote {
   );
 
   Future<ApiResult<PaginatedResult<PartyIdentity>>> parties(
-    String search, int page, {int? id},
+    String search, int page, {int? id}
   ) => _page(
     PartiesEndpoints.parties, PartyMapping.party,
     PartyQueries.parties(search, id: id), page, id == null ? 25 : 1,
   );
 
   Future<ApiResult<PaginatedResult<PartyReference>>> references(
-    PartyReferenceKind kind, String search, int page, {int? supplierId},
+    PartyReferenceKind kind, String search, int page, {int? supplierId}
   ) => _page(
     switch (kind) {
       PartyReferenceKind.currency => PartiesEndpoints.currencies,
