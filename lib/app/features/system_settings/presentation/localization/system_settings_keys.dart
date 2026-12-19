@@ -54,11 +54,12 @@ enum SystemSettingsKeys implements AppKey {
     en: 'Confirm sensitive setting change',
   ),
   sensitiveChangeMessage(
-    ar: 'تفعيل اشتراط التكلفة يؤثر في عمليات البيع. هل تريد المتابعة؟',
-    en: 'Requiring cost affects sales operations. Do you want to continue?',
+    ar: 'تغيير اشتراط التكلفة يؤثر في عمليات البيع. هل تريد المتابعة؟',
+    en: 'Changing the cost requirement affects sales operations. Continue?',
   ),
   save(ar: 'حفظ', en: 'Save'),
-  cancel(ar: 'إلغاء', en: 'Cancel');
+  cancel(ar: 'إلغاء', en: 'Cancel'),
+  retry(ar: 'إعادة المحاولة', en: 'Retry');
 
   const SystemSettingsKeys({required this.ar, required this.en});
 
