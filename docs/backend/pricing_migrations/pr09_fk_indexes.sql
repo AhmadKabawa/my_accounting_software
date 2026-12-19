@@ -1,2 +1,0 @@
-create index if not exists ix_price_rule_lines_origin_node_id on public.price_rule_lines(origin_node_id);
-create index if not exists ix_price_rule_targets_origin_node_id on public.price_rule_targets(origin_node_id);
