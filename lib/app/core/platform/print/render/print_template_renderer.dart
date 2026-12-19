@@ -7,6 +7,7 @@ import 'package:flutter/painting.dart';
 import '../compose/print_composer.dart';
 import '../fields/print_field.dart';
 import '../template/print_template.dart';
+import '../template/print_image_loader.dart';
 
 enum PrintLayoutIssueReason {
   elementDropped,
@@ -16,6 +17,7 @@ enum PrintLayoutIssueReason {
   invalidBarcode,
   invalidSheetLayout,
   compositionIssue,
+  imageAssetUnavailable,
 }
 
 final class PrintLayoutIssue {
@@ -94,6 +96,10 @@ List<PrintLayoutIssue> _deduplicateIssues(
 
 /// Flutter raster renderer shared by preview, PDF and printer transports.
 final class PrintTemplateRenderer {
+  const PrintTemplateRenderer({this.imageLoader});
+
+  final PrintImageLoader? imageLoader;
+
   Future<RenderedPrintDocument> render(
     ComposedDocument document, {
     bool includeRaster = true,
@@ -114,6 +120,33 @@ final class PrintTemplateRenderer {
           blocking: true,
         ),
     ];
+    final images = <String, ui.Image>{};
+    final imagePaths = <String>{
+      if (template.background != null) template.background!.assetPath,
+      for (final element in template.elements) ..._imagePaths(element),
+    };
+    for (final path in imagePaths) {
+      final loader = imageLoader;
+      if (loader == null) continue;
+      try {
+        images[path] = await loader.load(path);
+      } on Object {
+        // The record receives a blocking issue when the missing image is used.
+      }
+    }
+    if (template.background != null &&
+        !images.containsKey(template.background!.assetPath)) {
+      issues.add(
+        const PrintLayoutIssue(
+          sourceRecordIndex: -1,
+          recordIndex: -1,
+          elementIndex: -1,
+          reason: PrintLayoutIssueReason.imageAssetUnavailable,
+          blocking: true,
+        ),
+      );
+    }
+    try {
     final sheet = template.kind == PrintTemplateKind.sheet
         ? template.sheet
         : null;
@@ -220,6 +253,8 @@ final class PrintTemplateRenderer {
           dpi: dpi,
           issues: issues,
           preparedRecords: preparedRecords,
+          images: images,
+          background: template.background,
         );
         labelsOnPage++;
       }
@@ -258,6 +293,11 @@ final class PrintTemplateRenderer {
       pages: pages,
       issues: issues,
     );
+    } finally {
+      for (final image in images.values) {
+        image.dispose();
+      }
+    }
   }
 
   void _paintRecord(
@@ -272,6 +312,8 @@ final class PrintTemplateRenderer {
     required int dpi,
     required List<PrintLayoutIssue> issues,
     required Map<ComposedRecord, List<_CellBlock>> preparedRecords,
+    required Map<String, ui.Image> images,
+    required PrintTemplateBackground? background,
   }) {
     final horizontalPadding = _pixels(paddingMm, dpi).toDouble();
     final verticalPadding = _pixels(paddingMm, dpi).toDouble();
@@ -345,6 +387,17 @@ final class PrintTemplateRenderer {
 
     canvas.save();
     canvas.clipRect(ui.Rect.fromLTWH(x, y, width, height));
+    final backgroundImage = background == null
+        ? null
+        : images[background.assetPath];
+    if (background != null && backgroundImage != null) {
+      _paintImage(
+        canvas,
+        backgroundImage,
+        ui.Rect.fromLTWH(x, y, width, height),
+        background.fit,
+      );
+    }
     final availableHeight = height - verticalPadding * 2;
     final candidates =
         <_PreparedText>[
@@ -428,9 +481,32 @@ final class PrintTemplateRenderer {
     required int order,
     required int dpi,
     required List<PrintLayoutIssue> issues,
+    required Map<String, ui.Image> images,
   }) {
     if (!element.visible) return null;
     final templateElement = element.templateElement;
+    if (templateElement is PrintImageElement) {
+      final image = images[templateElement.assetPath];
+      if (image == null) {
+        issues.add(
+          PrintLayoutIssue(
+            sourceRecordIndex: sourceIndex,
+            recordIndex: recordIndex,
+            elementIndex: elementIndex,
+            reason: PrintLayoutIssueReason.imageAssetUnavailable,
+            blocking: true,
+          ),
+        );
+        return null;
+      }
+      return _PreparedImage(
+        image: image,
+        availableWidth: width,
+        targetWidth: _pixels(templateElement.widthMm, dpi).toDouble(),
+        targetHeight: _pixels(templateElement.heightMm, dpi).toDouble(),
+        fit: templateElement.fit,
+      );
+    }
     if (templateElement is PrintStaticTextElement) {
       return _text(
         templateElement.text,
@@ -672,6 +748,96 @@ final class PrintTemplateRenderer {
 sealed class _PreparedContent {
   double get height;
   void paint(ui.Canvas canvas, ui.Offset offset);
+}
+
+final class _PreparedImage extends _PreparedContent {
+  _PreparedImage({
+    required this.image,
+    required this.availableWidth,
+    required this.targetWidth,
+    required this.targetHeight,
+    required this.fit,
+  });
+
+  final ui.Image image;
+  final double availableWidth;
+  final double targetWidth;
+  final double targetHeight;
+  final PrintImageFit fit;
+
+  @override
+  double get height => targetHeight;
+
+  @override
+  void paint(ui.Canvas canvas, ui.Offset offset) {
+    final width = targetWidth.clamp(1.0, availableWidth).toDouble();
+    final destination = ui.Rect.fromLTWH(
+      offset.dx + (availableWidth - width) / 2,
+      offset.dy,
+      width,
+      targetHeight,
+    );
+    _paintImage(canvas, image, destination, fit);
+  }
+}
+
+void _paintImage(
+  ui.Canvas canvas,
+  ui.Image image,
+  ui.Rect destination,
+  PrintImageFit fit,
+) {
+  final source = ui.Rect.fromLTWH(
+    0, 0, image.width.toDouble(), image.height.toDouble(),
+  );
+  final widthScale = destination.width / source.width;
+  final heightScale = destination.height / source.height;
+  if (fit == PrintImageFit.fill) {
+    canvas.drawImageRect(
+      image, source, destination,
+      ui.Paint()..filterQuality = ui.FilterQuality.medium,
+    );
+    return;
+  }
+  final scale = fit == PrintImageFit.contain
+      ? (widthScale < heightScale ? widthScale : heightScale)
+      : (widthScale > heightScale ? widthScale : heightScale);
+  if (fit == PrintImageFit.contain) {
+    final width = source.width * scale;
+    final height = source.height * scale;
+    final target = ui.Rect.fromLTWH(
+      destination.left + (destination.width - width) / 2,
+      destination.top + (destination.height - height) / 2,
+      width,
+      height,
+    );
+    canvas.drawImageRect(
+      image, source, target,
+      ui.Paint()..filterQuality = ui.FilterQuality.medium,
+    );
+    return;
+  }
+  final cropWidth = destination.width / scale;
+  final cropHeight = destination.height / scale;
+  final crop = ui.Rect.fromLTWH(
+    (source.width - cropWidth) / 2,
+    (source.height - cropHeight) / 2,
+    cropWidth,
+    cropHeight,
+  );
+  canvas.drawImageRect(
+    image, crop, destination,
+    ui.Paint()..filterQuality = ui.FilterQuality.medium,
+  );
+}
+
+Iterable<String> _imagePaths(PrintTemplateElement element) sync* {
+  if (element is PrintImageElement) {
+    yield element.assetPath;
+  } else if (element is PrintTwoColumnRowElement) {
+    yield* _imagePaths(element.left);
+    yield* _imagePaths(element.right);
+  }
 }
 
 final class _PreparedText extends _PreparedContent {

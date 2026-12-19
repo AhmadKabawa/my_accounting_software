@@ -179,7 +179,9 @@ abstract final class PrintComposer {
   }
 
   static bool _defaultVisible(PrintTemplateElement element) =>
-      element is PrintTextFieldElement ? element.visible : true;
+      element is PrintTextFieldElement || element is PrintImageElement
+                ? element.visible
+                : true;
 
   static ComposedElement _composeElement(
     PrintTemplateElement element,

@@ -1,6 +1,9 @@
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter_test/flutter_test.dart';
 
 PrintTemplate _template({
@@ -27,6 +30,49 @@ ComposedDocument _document(
 ) => ComposedDocument(template: template, records: records, issues: const []);
 
 void main() {
+  testWidgets('renders image elements and template backgrounds', (tester) async {
+    final bytes = await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      canvas.drawColor(const ui.Color(0xFFFF0000), ui.BlendMode.src);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(2, 2);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      picture.dispose();
+      return Uint8List.fromList(data!.buffer.asUint8List());
+    });
+    expect(bytes, isNotNull);
+    final loader = PrintImageLoader(
+      baseUrl: 'https://example.supabase.co',
+      readBytes: (_) async => bytes!,
+    );
+    const imageElement = PrintImageElement(
+      assetPath: 'templates/logo.png',
+      widthMm: 20,
+      heightMm: 10,
+    );
+    final template = _template(elements: const [imageElement]).copyWith(
+      schemaVersion: 2,
+      background: const PrintTemplateBackground(
+        assetPath: 'templates/background.png',
+        fit: PrintImageFit.cover,
+      ),
+    );
+    final record = ComposedRecord([
+      const ComposedElement(templateElement: imageElement),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer(imageLoader: loader).render(
+        _document(template, [record]),
+        dpi: 203,
+      ),
+    );
+    expect(rendered, isNotNull);
+    expect(rendered!.hasBlockingIssues, isFalse);
+    expect(rendered.pages.single.rgba, isNotEmpty);
+  });
+
   testWidgets('renders physical page dimensions at the requested DPI', (
     tester,
   ) async {

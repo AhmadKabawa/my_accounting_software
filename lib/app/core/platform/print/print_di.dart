@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/storage/shared_preferences/prefs_storage_service.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:get_it/get_it.dart';
 
 import 'print.dart';
@@ -45,7 +46,9 @@ void registerPrintCore(GetIt locator) {
   }
   if (!locator.isRegistered<PrintTemplateRenderer>()) {
     locator.registerLazySingleton<PrintTemplateRenderer>(
-      () => PrintTemplateRenderer(),
+      () => PrintTemplateRenderer(
+        imageLoader: PrintImageLoader(baseUrl: AppConfig.baseUrl),
+      ),
     );
   }
   if (!locator.isRegistered<PdfPrintDocumentEncoder>()) {
