@@ -11,7 +11,7 @@ void main() {
     printerRole: PrinterRole.label,
     widthMm: 50,
     heightMm: 30,
-    schemaVersion: 1,
+    schemaVersion: 2,
     elements:
         elements ??
         const [
@@ -30,6 +30,52 @@ void main() {
     );
     expect(decoded, isA<PrintTemplateDecoded>());
     expect((decoded as PrintTemplateDecoded).template, sample());
+  });
+
+  test('version 1 templates migrate to version 2 on decode and encode', () {
+    final legacy =
+        jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
+    legacy['schemaVersion'] = 1;
+    legacy.remove('backgroundAssetPath');
+    final decoded = PrintTemplateCodec.decode(jsonEncode(legacy));
+    expect(decoded, isA<PrintTemplateDecoded>());
+    final migrated = (decoded as PrintTemplateDecoded).template;
+    expect(migrated.schemaVersion, 2);
+    expect(jsonDecode(PrintTemplateCodec.encode(migrated))['schemaVersion'], 2);
+  });
+
+  test('image element and background round-trip in codec v2', () {
+    final value = sample(elements: const [
+      PrintImageElement(
+        assetPath: 'templates/labels/logo.webp',
+        widthMm: 12,
+        heightMm: 8,
+        fit: PrintImageFit.cover,
+      ),
+    ]).copyWith(backgroundAssetPath: 'templates/backgrounds/paper.png');
+    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(value));
+    expect(decoded, isA<PrintTemplateDecoded>());
+    final migrated = (decoded as PrintTemplateDecoded).template;
+    expect(migrated.backgroundAssetPath, 'templates/backgrounds/paper.png');
+    expect(migrated.elements.single, value.elements.single);
+  });
+
+  test('image asset paths reject traversal and remote URLs', () {
+    for (final path in [
+      '../secret.png',
+      '/absolute/logo.png',
+      'https://host/logo.png',
+      r'images\logo.png',
+    ]) {
+      final value = sample(
+        elements: [PrintImageElement(assetPath: path, heightMm: 8)],
+      );
+      expect(
+        PrintTemplateCodec.decode(PrintTemplateCodec.encode(value)),
+        isA<PrintTemplateDecodeFailure>(),
+        reason: path,
+      );
+    }
   });
 
   test('malformed JSON is rejected with a typed result', () {
