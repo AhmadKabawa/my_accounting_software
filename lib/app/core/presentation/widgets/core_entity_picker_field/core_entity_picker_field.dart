@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_constraint.dart';
 
 export 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart'
     show
@@ -15,7 +17,7 @@ export 'package:accounting_software/app/core/presentation/widgets/app_entity_pic
 
 /// Core façade for features that consume the shared entity picker without
 /// depending on the catalog feature's template boundary.
-class CoreEntityPickerField<T> extends StatelessWidget {
+class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware {
   const CoreEntityPickerField({
     super.key,
     required this.options,
@@ -45,6 +47,7 @@ class CoreEntityPickerField<T> extends StatelessWidget {
     this.onQueryChanged,
     this.unknownItemLabel,
     this.inactiveItemLabelKey,
+    this.fieldWidth,
   });
 
   final List<AppEntityOption<T>> options;
@@ -76,33 +79,39 @@ class CoreEntityPickerField<T> extends StatelessWidget {
   final AppKey? inactiveItemLabelKey;
 
   @override
-  Widget build(BuildContext context) => AppEntityPicker<T>(
-    options: options,
-    onChanged: onChanged,
-    selectionMode: selectionMode,
-    selected: selected,
-    defaultValues: defaultValues,
-    label: label,
-    hint: hint,
-    helperText: helperText,
-    errorText: errorText,
-    isRequired: isRequired,
-    enabled: enabled,
-    readOnly: readOnly,
-    clearable: clearable,
-    maxSelected: maxSelected,
-    filters: filters,
-    sorts: sorts,
-    quickAdd: quickAdd,
-    canQuickAdd: canQuickAdd,
-    isLoading: isLoading,
-    loadError: loadError,
-    onRetry: onRetry,
-    hasMore: hasMore,
-    onLoadMore: onLoadMore,
-    onSearchChanged: onSearchChanged,
-    onQueryChanged: onQueryChanged,
-    unknownItemLabel: unknownItemLabel,
-    inactiveItemLabelKey: inactiveItemLabelKey,
-  );
+  final AppFieldWidth? fieldWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final field = AppEntityPicker<T>(
+      options: options,
+      onChanged: onChanged,
+      selectionMode: selectionMode,
+      selected: selected,
+      defaultValues: defaultValues,
+      label: label,
+      hint: hint,
+      helperText: helperText,
+      errorText: errorText,
+      isRequired: isRequired,
+      enabled: enabled,
+      readOnly: readOnly,
+      clearable: clearable,
+      maxSelected: maxSelected,
+      filters: filters,
+      sorts: sorts,
+      quickAdd: quickAdd,
+      canQuickAdd: canQuickAdd,
+      isLoading: isLoading,
+      loadError: loadError,
+      onRetry: onRetry,
+      hasMore: hasMore,
+      onLoadMore: onLoadMore,
+      onSearchChanged: onSearchChanged,
+      onQueryChanged: onQueryChanged,
+      unknownItemLabel: unknownItemLabel,
+      inactiveItemLabelKey: inactiveItemLabelKey,
+    );
+    return FormFieldConstraint.apply(fieldWidth, field);
+  }
 }

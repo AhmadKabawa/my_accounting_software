@@ -41,6 +41,18 @@ void main() {
       expect(AppComponentSize.avatar.desktop, 56);
     });
 
+    test('form content and field widths are fixed semantic caps', () {
+      for (final type in ScreenType.values) {
+        expect(AppComponentSize.formContentWidth.forType(type), 720);
+        expect(AppComponentSize.settingsContentWidth.forType(type), 840);
+        expect(AppComponentSize.detailContentWidth.forType(type), 1100);
+        expect(AppFieldWidth.extraSmall.token.forType(type), 96);
+        expect(AppFieldWidth.small.token.forType(type), 160);
+        expect(AppFieldWidth.medium.token.forType(type), 280);
+        expect(AppFieldWidth.full.token.forType(type), double.infinity);
+      }
+    });
+
     test('elevation', () {
       expect(AppElevation.md.mobile, 4);
       expect(AppElevation.lg.desktop, 16);

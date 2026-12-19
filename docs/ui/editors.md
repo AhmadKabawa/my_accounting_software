@@ -22,7 +22,7 @@
 ## Mandatory lifecycle checklist
 
 - [ ] Header: localized add/edit/duplicate mode title and meaningful subtitle only if needed; context (entity, branch, currency) when required.
-- [ ] Content: titled sections grouped by purpose, field type-based widths, responsive rows, consistent Core components and spacing ([layout](layout_rules.md)); preserve order and keyboard focus.
+- [ ] Content: use FormSection, FormFieldRow and AppFieldWidth for titled sections grouped by purpose, field type-based widths, responsive rows, consistent Core components and spacing ([layout](layout_rules.md)); preserve order and keyboard focus.
 - [ ] Initial loading: distinguish initial/load failed/ready; do not present blank defaults as loaded edit values; disable submit on failure, retry only safe loads.
 - [ ] Validate required values/format, cross-field constraints and business authorization; use AppKey field errors; validate before save and map backend errors to fields or a shared banner.
 - [ ] Supply `CrudEditorLabels` and `outcome` mapping to CrudEditorSuccess / CrudEditorFailure(messageKey, fieldErrors: …). Use scope.fields, scope.busy, scope.fieldErrorFor, scope.clearFailure and scope.changed; caller disposes fields.
@@ -39,4 +39,4 @@
 - [ ] Reuse AppPageBody, AppPageHeader, AppCard, AppTextField, shared entity picker, AppDataTable/AllocationTable where appropriate, and existing confirmation/message/guard components. Follow [composite document recipe](recipes/composite_document.md).
 - [ ] Provide the same sections, draft/permission/validation/dirty/busy/error semantics; no fictional financial transitions or direct POST from widgets. Do not create a general alternate editor framework inside a feature.
 
-See [Core gaps](core_gaps.md) for the missing generic editor/layout contracts. A shared shell improvement must reach all editor entry points using it; migration of existing independent editors is a separate task.
+See [Core gaps](core_gaps.md) for the missing generic editor and remaining layout contracts. A shared shell improvement must reach all editor entry points using it; migration of existing independent editors is a separate task.

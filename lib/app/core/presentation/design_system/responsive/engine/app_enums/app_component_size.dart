@@ -61,6 +61,16 @@ class AppComponentSize extends ResponsiveToken {
   /// Mobile: 480px | Tablet: 600px | Desktop: 720px
   static const formDialogWidth = AppComponentSize(480, 600, 720);
 
+  /// Content caps for full-page forms, settings and details.
+  static const formContentWidth = AppComponentSize(720, 720, 720);
+  static const settingsContentWidth = AppComponentSize(840, 840, 840);
+  static const detailContentWidth = AppComponentSize(1100, 1100, 1100);
+
+  /// Semantic form field widths. Resolve without scaling and clamp to pane.
+  static const fieldExtraSmallWidth = AppComponentSize(96, 96, 96);
+  static const fieldSmallWidth = AppComponentSize(160, 160, 160);
+  static const fieldMediumWidth = AppComponentSize(280, 280, 280);
+
   /// Search field maximum width in list toolbars (full width on phones).
   /// Mobile: 320px | Tablet: 360px | Desktop: 420px
   static const searchFieldWidth = AppComponentSize(320, 360, 420);

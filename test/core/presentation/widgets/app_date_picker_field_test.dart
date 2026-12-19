@@ -22,6 +22,10 @@ void main() {
         ),
       ),
     );
+    expect(
+      tester.getSize(find.byType(TextFormField)).width,
+      tester.view.physicalSize.width / tester.view.devicePixelRatio,
+    );
     await tester.tap(find.byType(TextFormField));
     await tester.pumpAndSettle();
     await tester.tap(find.text('15').last);

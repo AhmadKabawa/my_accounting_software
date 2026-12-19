@@ -11,7 +11,7 @@ Every new entity or unit must answer: **will other modules select this entity?**
 | Low-level appearance and behavior | [AppEntityPicker<T>](../../lib/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart) behind Core or catalog façade; do not instantiate directly in features |
 | Small fixed enum/status only | AppDropdownMenu or AppChipSelect (do not turn a fixed enum into remote lookup); existing SearchableDropdown controls may remain |
 
-The general façade does not fetch or register data by itself. Core accepts options and callbacks; no universal entity registry/service currently connects every new module automatically.
+The general façade accepts optional AppFieldWidth for semantic form layout; choose medium/full for readable picker labels. It does not fetch or register data by itself. Core accepts options and callbacks; no universal entity registry/service currently connects every new module automatically.
 
 ## Mandatory checklist before implementation
 

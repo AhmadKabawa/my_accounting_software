@@ -5,10 +5,12 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field_style.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_constraint.dart';
 
 /// Read-only date input. Features must use this field rather than opening the
 /// raw Material date picker themselves.
-class AppDatePickerField extends StatelessWidget {
+class AppDatePickerField extends StatelessWidget implements FormWidthAware {
   const AppDatePickerField({
     super.key,
     required this.label,
@@ -21,6 +23,7 @@ class AppDatePickerField extends StatelessWidget {
     this.helper,
     this.enabled = true,
     this.clearable = false,
+    this.fieldWidth,
   });
 
   final AppKey label;
@@ -33,6 +36,9 @@ class AppDatePickerField extends StatelessWidget {
   final AppKey? helper;
   final bool enabled;
   final bool clearable;
+
+  @override
+  final AppFieldWidth? fieldWidth;
 
   Future<void> _openPicker(BuildContext context) async {
     if (!enabled) return;
@@ -86,7 +92,7 @@ class AppDatePickerField extends StatelessWidget {
           errorText: validationError,
         );
 
-    return TextFormField(
+    final field = TextFormField(
       key: ValueKey<String?>(
         value == null ? null : DateOnly.toApiString(value!),
       ),
@@ -98,5 +104,6 @@ class AppDatePickerField extends StatelessWidget {
       style: style.textStyle,
       decoration: decoration,
     );
+    return FormFieldConstraint.apply(fieldWidth, field);
   }
 }
