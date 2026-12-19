@@ -172,7 +172,7 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
             ) =>
               CrudEditorFailure(messageKey, fieldErrors: fieldErrors),
           },
-          onSave: _save,
+          onSave: () => _save(setState),
           extraDirty: _extraDirty,
           onReset: _resetFeature,
           onClearAll: _clearFeature,
