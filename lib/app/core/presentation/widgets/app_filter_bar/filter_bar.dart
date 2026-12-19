@@ -71,6 +71,7 @@ class FilterBar extends StatefulWidget {
     required this.onClearAll,
     this.searchController,
     this.searchHintKey = CatalogUiKeys.search,
+    this.showSearch = true,
     this.filterPanelBuilder,
     this.filterControls = const [],
     this.onApply,
@@ -95,6 +96,7 @@ class FilterBar extends StatefulWidget {
   final VoidCallback onClearAll;
   final TextEditingController? searchController;
   final AppKey searchHintKey;
+  final bool showSearch;
   final Widget Function(BuildContext context, VoidCallback apply)?
   filterPanelBuilder;
   final List<Widget> filterControls;

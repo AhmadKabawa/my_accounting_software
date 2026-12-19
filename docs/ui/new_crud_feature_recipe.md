@@ -57,3 +57,5 @@ Both reference configs disable duplicate currently; decide on the entity, not by
 Use [enforcement](enforcement.md): *_list_config.dart <=250; pages/widgets/sections/dialogs <=300 on current integration source, not the old 250 presentation gate. Prefer splitting responsibilities before hitting limits (cell/renderers to widgets, typed shared behavior to Core if justified). Never rename an oversized file to avoid the guard.
 
 No direct ListPageTemplate construction for flat lists. No extra capabilities merely because a different screen uses them. Stop and resolve any missing shared API rather than creating an alternate engine.
+
+- In the Brief decide search, refresh and stats independently; set the corresponding `CrudCapabilities.showSearch/showRefresh/showStats` only when the decision is No. Keep the error retry path enabled. See [configuration](recipes/crud_engine_configuration.md).

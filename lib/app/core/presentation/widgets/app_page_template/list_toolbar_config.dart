@@ -15,6 +15,7 @@ class ListToolbarConfig {
     required this.onSearchChanged,
     required this.onClearAll,
     this.searchHintKey = CatalogUiKeys.search,
+    this.showSearch = true,
     this.searchDebounce = FilterBar.defaultSearchDebounce,
     this.activeFilters = const [],
     this.filterControls = const [],
@@ -39,6 +40,7 @@ class ListToolbarConfig {
   final ValueChanged<String> onSearchChanged;
   final VoidCallback onClearAll;
   final AppKey searchHintKey;
+  final bool showSearch;
   final Duration searchDebounce;
   final List<FilterBarFilter> activeFilters;
   final List<Widget> filterControls;

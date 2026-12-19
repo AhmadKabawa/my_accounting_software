@@ -166,6 +166,7 @@ class ListPageTemplate extends StatelessWidget {
         final hasModes = config.viewModes.length > 1;
         return FilterBar(
           searchHintKey: config.searchHintKey,
+          showSearch: config.showSearch,
           debounce: config.searchDebounce,
           onSearchChanged: config.onSearchChanged,
           onClearAll: config.onClearAll,
