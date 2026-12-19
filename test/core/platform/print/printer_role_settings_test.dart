@@ -68,6 +68,27 @@ void main() {
     );
   });
 
+  test('write does not replace a malformed settings root with an empty map', () async {
+    final storage = _MemoryStorage();
+    storage.values['print.role_settings.v1'] = '[]';
+    final store = PrinterSettingsStore(storage);
+
+    await expectLater(
+      store.write(PrinterRole.label, const PrinterRoleSettings()),
+      throwsFormatException,
+    );
+    expect(storage.values['print.role_settings.v1'], '[]');
+  });
+
+  test('delete does not erase a malformed settings root', () async {
+    final storage = _MemoryStorage();
+    storage.values['print.role_settings.v1'] = '"corrupt"';
+    final store = PrinterSettingsStore(storage);
+
+    await expectLater(store.delete(PrinterRole.label), throwsFormatException);
+    expect(storage.values['print.role_settings.v1'], '"corrupt"');
+  });
+
   test(
     'resolver uses system dialog for unset and systemDialog roles',
     () async {
