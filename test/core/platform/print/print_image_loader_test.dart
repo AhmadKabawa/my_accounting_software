@@ -4,6 +4,26 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('requests only the public print-assets object path over HTTPS', () async {
+    Uri? requested;
+    final loader = PrintImageLoader(
+      baseUrl: 'https://example.supabase.co',
+      readBytes: (uri) async {
+        requested = uri;
+        return Uint8List(0);
+      },
+    );
+    await expectLater(
+      loader.load('templates/logo.png'),
+      throwsA(isA<PrintImageLoadException>()),
+    );
+    expect(requested?.scheme, 'https');
+    expect(
+      requested?.path,
+      '/storage/v1/object/public/print-assets/templates/logo.png',
+    );
+  });
+
   test('rejects traversal before making a network request', () async {
     var requested = false;
     final loader = PrintImageLoader(

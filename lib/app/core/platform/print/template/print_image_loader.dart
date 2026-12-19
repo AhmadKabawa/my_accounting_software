@@ -37,6 +37,8 @@ final class PrintImageLoader {
          headers: {'apikey': AppConfig.supabaseAnonKey},
          connectTimeout: const Duration(seconds: 10),
          receiveTimeout: const Duration(seconds: 15),
+         followRedirects: false,
+         maxRedirects: 0,
        )) {
     _readBytes = readBytes ?? ((uri) => _readNetwork(uri, _dio));
   }
@@ -108,6 +110,9 @@ final class PrintImageLoader {
       throw const PrintImageLoadException(PrintImageLoadError.invalidPath);
     }
     final base = Uri.parse(baseUrl);
+    if (base.scheme != 'https' || base.host.isEmpty) {
+      throw const PrintImageLoadException(PrintImageLoadError.invalidPath);
+    }
     final encodedPath = path;
     return base.replace(
       path: '/storage/v1/object/public/print-assets/$encodedPath',
