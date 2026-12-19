@@ -1,89 +1,85 @@
-import 'dart:async';
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 import 'package:accounting_software/app/features/parties/domain/party_children.dart';
 import 'package:accounting_software/app/features/parties/domain/parties_repository.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_access.dart';
 
-class PartyListState extends Equatable {
-  const PartyListState({
-    this.query = const PartyQuery(),
-    this.loading = true,
-    this.rows,
-    this.failure,
-    this.balances = const [],
-    this.balanceFailure,
-  });
-  final PartyQuery query;
-  final bool loading;
-  final PaginatedResult<PartyRole>? rows;
-  final Failure? failure;
+class PartyListRow extends Equatable {
+  const PartyListRow(this.role, this.balances, this.balanceFailure);
+  final PartyRole role;
   final List<PartyBalance> balances;
   final Failure? balanceFailure;
   @override
-  List<Object?> get props => [
-    query, loading, rows, failure, balances, balanceFailure,
-  ];
+  List<Object?> get props => [role, balances, balanceFailure];
 }
 
-class PartyListCubit extends Cubit<PartyListState> {
-  PartyListCubit(this.repository, this.access, this.kind)
-      : super(const PartyListState());
+class PartyListCubit
+    extends PagedListCubit<PartyListRow, PartyQuery, PagedMutationKind> {
+  PartyListCubit(
+    this.repository, this.access, this.kind, FlashMessages messages,
+  ) : super(initialQuery: const PartyQuery(), flashMessages: messages);
   final PartiesRepository repository;
   final PartyAccess access;
   final PartyKind kind;
-  Timer? _debounce;
-  int _sequence = 0;
-
-  Future<void> load([PartyQuery? query]) async {
-    _debounce?.cancel();
-    final sequence = ++_sequence;
-    final next = query ?? state.query;
-    emit(PartyListState(query: next));
-    if (!access.read(kind)) {
-      emit(PartyListState(
-        query: next, loading: false, failure: const PermissionFailure(),
-      ));
-      return;
-    }
-    final result = await repository.roles(kind, next);
-    if (isClosed || sequence != _sequence) return;
-    result.fold(
-      (failure) => emit(PartyListState(
-        query: next, loading: false, failure: failure,
-      )),
-      (rows) => emit(PartyListState(query: next, loading: false, rows: rows)),
-    );
-    final rows = state.rows;
-    if (rows == null || !access.balancesRead) return;
-    final balances = await repository.balances(
-      rows.items.map((row) => row.partyId).toSet().toList(),
-    );
-    if (isClosed || sequence != _sequence || !access.read(kind)) return;
-    balances.fold(
-      (failure) => emit(PartyListState(
-        query: next, loading: false, rows: rows, balanceFailure: failure,
-      )),
-      (items) => emit(PartyListState(
-        query: next, loading: false, rows: rows, balances: items,
-      )),
-    );
-  }
-
-  void search(String value) {
-    _debounce?.cancel();
-    _sequence++;
-    final query = state.query.copyWith(search: value, page: 1);
-    emit(PartyListState(query: query));
-    _debounce = Timer(const Duration(milliseconds: 300), () => load(query));
-  }
 
   @override
-  Future<void> close() {
-    _debounce?.cancel();
-    return super.close();
+  Future<Either<Failure, PaginatedResult<PartyListRow>>> fetch(
+    PartyQuery query,
+  ) async {
+    if (!access.read(kind)) {
+      return const Left(PermissionFailure());
+    }
+    final response = await repository.roles(kind, query);
+    return response.fold<Future<Either<Failure, PaginatedResult<PartyListRow>>>>(
+      (failure) async => Left(failure), (rows) async {
+      if (!access.read(kind) || isClosed) {
+        return const Left(PermissionFailure());
+      }
+      final balances = access.balancesRead
+          ? await repository.balances(
+              rows.items.map((row) => row.partyId).toSet().toList(),
+            )
+          : const Right<Failure, List<PartyBalance>>([]);
+      if (!access.read(kind) || isClosed) {
+        return const Left(PermissionFailure());
+      }
+      final byParty = <int, List<PartyBalance>>{};
+      Failure? balanceFailure;
+      balances.fold(
+        (failure) => balanceFailure = failure,
+        (items) {
+          for (final balance in items) {
+            (byParty[balance.partyId] ??= []).add(balance);
+          }
+        },
+      );
+      return Right(PaginatedResult(
+        items: [
+          for (final row in rows.items)
+            PartyListRow(row, List.unmodifiable(byParty[row.partyId] ?? []),
+                balanceFailure),
+        ],
+        totalCount: rows.totalCount,
+        currentPage: rows.currentPage,
+        totalPages: rows.totalPages,
+      ));
+    });
   }
+
+  Future<void> setQuery(PartyQuery query) => applyQueryAndLoad(query);
+
+  @override
+  Future<Either<Failure, Unit>> deleteItem(PartyListRow item) async =>
+      const Left(PermissionFailure());
+  @override
+  AppKey get deletedMessageKey => CommonKeys.unknownError;
+  @override
+  PagedMutationKind buildMutationEffect(PagedMutationKind kind) => kind;
 }

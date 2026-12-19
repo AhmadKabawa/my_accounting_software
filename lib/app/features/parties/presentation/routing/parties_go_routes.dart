@@ -13,7 +13,6 @@ import 'package:accounting_software/app/features/home/presentation/routing/home_
 import 'package:accounting_software/app/features/parties/di/parties_di.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_detail_cubit.dart';
-import 'package:accounting_software/app/features/parties/presentation/party_list_cubit.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/pages/party_detail_page.dart';
 import 'package:accounting_software/app/features/parties/presentation/pages/party_list_page.dart';
@@ -96,9 +95,9 @@ class _PartyAccessPage extends StatelessWidget {
         );
       }
       if (!create && id == null) {
-        return BlocProvider(
-          create: (_) => sl<PartyListCubit>(param1: kind)..load(),
-          child: const PartyListPage(),
+        return BlocProvider.value(
+          value: access,
+          child: PartyListPage(kind: kind),
         );
       }
       return BlocProvider(

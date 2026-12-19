@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
+import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
 enum PartyKind { supplier, customer }
 
@@ -16,7 +17,7 @@ enum PartyType {
 
 enum PartySort { partyName, roleCode }
 
-class PartyQuery extends Equatable {
+class PartyQuery extends Equatable implements PagedQuery<PartyQuery> {
   const PartyQuery({
     this.search = '',
     this.active,
@@ -45,6 +46,14 @@ class PartyQuery extends Equatable {
     sort: sort ?? this.sort,
   );
 
+  @override
+  bool get hasActiveFilters => search.isNotEmpty || active != null;
+  @override
+  PartyQuery withSearch(String value) => copyWith(search: value, page: 1);
+  @override
+  PartyQuery withPage(int value) => copyWith(page: value);
+  @override
+  PartyQuery cleared() => copyWith(search: '', page: 1, clearActive: true);
   @override
   List<Object?> get props => [search, active, page, pageSize, sort];
 }

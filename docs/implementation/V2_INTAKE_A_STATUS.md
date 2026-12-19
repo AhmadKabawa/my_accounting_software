@@ -283,3 +283,9 @@
 - **قرار احترازي:** B-75 مفتوح؛ الرصيد الصافي لا يُخمن، يعرض «—» مع سبب مرئي، ويمكن رؤية إجمالي المدين/الدائن الفعلي لكل عملة في تفاصيل الطرف. لا عرض صفر غير متحقق. إضافة العناوين في الخطوة الثانية من مسار إنشاء الزبون بعد حفظ سجل الزبون، مع انتهاء النموذج واختيار id، وكذلك من التفاصيل لاحقاً؛ لا ادعاء حفظ النموذج متعدد الجداول ذرياً. قائمة العملاء لا تعرض الائتمان وقائمة الأسعار لغير parties.manage؛ نافذة الكاشير خارج النطاق.
 - الاختبارات: اختبار access، conversion، latest request، lookup؛ مصفوفة منفصلة 360/600/900/1200 × RTL/LTR × Light/Dark للقائمتين وصفحتي التفاصيل. يلزم اختبار تفاعلات المحرر والـHTTP والقبول البصري؛ لا ادعاء اكتمال المرحلة قبل CI وقبول المالك.
 - روابط كشف الحساب A7 وفاتورة شراء B معلقة حتى routes على vscode. طلب B-75 مفتوح، REST/JWT/RLS والأدوار السبعة وERP16 والفترة المغلقة والعكس NOT_VERIFIED. لا تغيير B أو Supabase أو workflow أو dependencies.
+
+### A3 — correction pending CI (2026-12-19)
+
+- Run [#13301](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50441697360), SHA `91197383`: Analyze failed on missing AppKey translation extension in party lookup. Replaced the list composition with shared CrudListScreen/PagedListCubit and updated tests. New exact-SHA verification pending.
+- Run #13290 on `3b856af3`: Analyze passed; test shards canceled by a subsequent push. Not a green checkpoint.
+- A4 specification drafting in parallel per owner; no A4 feature implementation claimed yet.

@@ -3,6 +3,14 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -107,6 +115,18 @@ class _FakeRepository implements PartiesRepository {
   }
 }
 
+class _Settings extends Mock implements AppSettingsManager {}
+
+class _AccessRepository implements AccessRepository {
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async =>
+      const Right(AccessSnapshot(
+        userId: 'test', username: 'test', email: null, isSuperAdmin: false,
+        roles: [], permissions: {Permissions.parties.view},
+        branches: [], warehouses: [], posTerminals: [],
+      ));
+}
+
 void main() {
   late _FakeRepository repository;
   late bool ready;
@@ -120,7 +140,7 @@ void main() {
   });
   test('fail closed before any list request', () async {
     ready = false;
-    final cubit = PartyListCubit(repository, access, PartyKind.supplier);
+    final cubit = PartyListCubit(repository, access, PartyKind.supplier, FlashMessages());
     await cubit.load();
     expect(repository.reads, 0);
     expect(cubit.state.failure, isA<PermissionFailure>());
@@ -143,17 +163,17 @@ void main() {
     await cubit.close();
   });
   test('new search prevents older results from replacing it', () async {
-    final cubit = PartyListCubit(repository, access, PartyKind.customer);
+    final cubit = PartyListCubit(repository, access, PartyKind.customer, FlashMessages());
     final pending = Completer<Either<Failure, PaginatedResult<PartyRole>>>();
     repository.pending = pending;
     final older = cubit.load();
-    cubit.search('new');
+    cubit.searchChanged('new');
     pending.complete(Right(_page([_row(PartyKind.customer)])));
     await older;
-    expect(cubit.state.rows, isNull);
+    expect(cubit.state.result, isNull);
     expect(cubit.state.query.search, 'new');
     await cubit.load();
-    expect(cubit.state.rows?.items.length, 1);
+    expect(cubit.state.result?.items.length, 1);
     await cubit.close();
   });
   test('lookup uses server paging and refuses missing access', () async {
@@ -176,11 +196,24 @@ void main() {
             final locale = direction == TextDirection.rtl
                 ? const Locale('ar') : const Locale('en');
             useTranslations(locale);
-            final cubit = PartyListCubit(repository, access, kind);
-            await cubit.load();
+            final settings = _Settings();
+            when(() => settings.getViewMode(any(),
+              deviceClass: any(named: 'deviceClass'),
+            )).thenAnswer((_) async => null);
+            sl.registerSingleton<AppSettingsManager>(settings);
+            addTearDown(() => sl.unregister<AppSettingsManager>());
+            final accessCubit = AccessCubit(
+              getMyAccess: GetMyAccessUseCase(_AccessRepository()),
+            );
+            await accessCubit.load();
             await tester.pumpWidget(buildTestApp(
-              home: BlocProvider.value(value: cubit,
-                child: const PartyListPage()),
+              home: BlocProvider.value(value: accessCubit,
+                child: PartyListPage(kind: kind,
+                  createCubit: () => PartyListCubit(
+                    repository, access, kind, FlashMessages(),
+                  ),
+                )),
+
               locale: locale, direction: direction,
               theme: brightness == Brightness.dark
                   ? AppTheme.dark() : AppTheme.light(),
@@ -193,7 +226,7 @@ void main() {
                 findsNothing);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
-            await cubit.close();
+            await accessCubit.close();
           });
           testWidgets('detail $kind $width $direction $brightness',
               (tester) async {
