@@ -14,7 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
 class ProductPriceForm extends StatefulWidget {
-  const _ProductPriceForm({
+  const ProductPriceForm({
     required this.list,
     required this.decimalPlaces,
     required this.roundingMethod,
@@ -38,7 +38,7 @@ class ProductPriceForm extends StatefulWidget {
   final int? baseCurrencyId;
 
   @override
-  State<ProductPriceForm> createState() => _ProductPriceFormState();
+  State<ProductPriceForm> createState() => ProductPriceFormState();
 }
 
 class ProductPriceFormState extends State<ProductPriceForm> {
