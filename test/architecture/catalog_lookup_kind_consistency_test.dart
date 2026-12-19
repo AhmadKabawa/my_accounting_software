@@ -119,7 +119,7 @@ void main() {
       contains("CatalogLookupKind.units => 'id,name,symbol,unit_type'"),
     );
     expect(
-      source,
+      source.replaceAll(RegExp(r'\s+'), ' '),
       contains(
         "CatalogLookupKind.brands || CatalogLookupKind.categories || CatalogLookupKind.tags => 'slug'",
       ),
