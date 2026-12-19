@@ -1,0 +1,226 @@
+import 'dart:async';
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/features/parties/domain/party_children.dart';
+import 'package:accounting_software/app/features/parties/domain/party_models.dart';
+import 'package:accounting_software/app/features/parties/domain/parties_repository.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_access.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_detail_cubit.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_list_cubit.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_lookup_cubit.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
+import 'package:accounting_software/app/features/parties/presentation/pages/party_list_page.dart';
+import 'package:accounting_software/app/features/parties/presentation/pages/party_detail_page.dart';
+import '../../helpers/localized_app.dart';
+
+const _identityDraft = PartyDraft(type: PartyType.company, name: 'Example Co');
+const _identity = PartyIdentity(id: 5, draft: _identityDraft, active: true);
+PartyRole _row(PartyKind kind) => PartyRole(
+  id: 7, partyId: 5, draft: PartyRoleDraft(kind: kind),
+  active: true, party: _identity,
+);
+PaginatedResult<T> _page<T>(List<T> items) => PaginatedResult(
+  items: items, totalCount: items.length, currentPage: 1, totalPages: 1,
+);
+
+class _FakeRepository implements PartiesRepository {
+  int reads = 0;
+  int writes = 0;
+  Completer<Either<Failure, PaginatedResult<PartyRole>>>? pending;
+
+  @override
+  Future<Either<Failure, PaginatedResult<PartyRole>>> roles(
+    PartyKind kind, PartyQuery query,
+  ) async {
+    reads++;
+    final next = pending;
+    pending = null;
+    return next != null ? await next.future : Right(_page([_row(kind)]));
+  }
+  @override
+  Future<Either<Failure, PartyRole>> role(PartyKind kind, int id) async {
+    reads++;
+    return Right(_row(kind));
+  }
+  @override
+  Future<Either<Failure, PaginatedResult<PartyIdentity>>> parties(
+    String search, int page,
+  ) async => Right(_page([_identity]));
+  @override
+  Future<Either<Failure, PaginatedResult<PartyReference>>> references(
+    PartyReferenceKind kind, String search, int page, {int? supplierId}
+  ) async => Right(_page(<PartyReference>[]));
+  @override
+  Future<Either<Failure, PartyRole>> save(PartySaveRequest request) async {
+    writes++;
+    return Right(_row(request.role.kind));
+  }
+  @override
+  Future<Either<Failure, PartyRole>> setActive(
+    PartyKind kind, int roleId, bool active,
+  ) async {
+    writes++;
+    return Right(_row(kind));
+  }
+  @override
+  Future<Either<Failure, List<PartyBalance>>> balances(
+    List<int> partyIds,
+  ) async => const Right([]);
+  @override
+  Future<Either<Failure, PaginatedResult<CustomerAddress>>> addresses(
+    int customerId, int page,
+  ) async => Right(_page(<CustomerAddress>[]));
+  @override
+  Future<Either<Failure, CustomerAddress>> saveAddress(
+    int customerId, CustomerAddressDraft draft, {int? addressId}
+  ) async {
+    writes++;
+    return Right(CustomerAddress(id: 1, customerId: customerId, draft: draft));
+  }
+  @override
+  Future<Either<Failure, PaginatedResult<SupplierNote>>> notes(
+    int supplierId, SupplierNoteStatus? status, int page,
+  ) async => Right(_page(<SupplierNote>[]));
+  @override
+  Future<Either<Failure, SupplierNote>> saveNote(
+    int supplierId, SupplierNoteDraft draft, {int? noteId}
+  ) async {
+    writes++;
+    return Right(SupplierNote(
+      id: 1, supplierId: supplierId, draft: draft,
+      status: SupplierNoteStatus.open, createdAt: DateTime.utc(2026),
+    ));
+  }
+  @override
+  Future<Either<Failure, SupplierNote>> setNoteStatus(
+    int supplierId, int noteId, SupplierNoteStatus status,
+  ) async {
+    writes++;
+    return const Left(UnexpectedFailure());
+  }
+}
+
+void main() {
+  late _FakeRepository repository;
+  late bool ready;
+  late Set<Permission> grants;
+  late PartyAccess access;
+  setUp(() {
+    repository = _FakeRepository();
+    ready = true;
+    grants = {Permissions.parties.view};
+    access = PartyAccess(ready: () => ready, can: grants.contains);
+  });
+  test('fail closed before any list request', () async {
+    ready = false;
+    final cubit = PartyListCubit(repository, access, PartyKind.supplier);
+    await cubit.load();
+    expect(repository.reads, 0);
+    expect(cubit.state.failure, isA<PermissionFailure>());
+    await cubit.close();
+  });
+  test('read-only cubit rejects writes; purchaser may convert only', () async {
+    final cubit = PartyDetailCubit(repository, access, PartyKind.supplier);
+    const draft = PartyRoleDraft(kind: PartyKind.supplier);
+    await cubit.save(const PartySaveRequest(
+      party: _identityDraft, role: draft,
+    ));
+    expect(repository.writes, 0);
+    grants.add(Permissions.purchasing.create);
+    await cubit.save(const PartySaveRequest(
+      party: _identityDraft, role: draft,
+    ));
+    expect(repository.writes, 0);
+    await cubit.save(const PartySaveRequest(partyId: 5, role: draft));
+    expect(repository.writes, 1);
+    await cubit.close();
+  });
+  test('new search prevents older results from replacing it', () async {
+    final cubit = PartyListCubit(repository, access, PartyKind.customer);
+    final pending = Completer<Either<Failure, PaginatedResult<PartyRole>>>();
+    repository.pending = pending;
+    final older = cubit.load();
+    cubit.search('new');
+    pending.complete(Right(_page([_row(PartyKind.customer)])));
+    await older;
+    expect(cubit.state.rows, isNull);
+    expect(cubit.state.query.search, 'new');
+    await cubit.load();
+    expect(cubit.state.rows?.items.length, 1);
+    await cubit.close();
+  });
+  test('lookup uses server paging and refuses missing access', () async {
+    final cubit = PartyLookupCubit(repository, access, const PartyLookupArgs());
+    await cubit.load();
+    expect(cubit.state.items.single.id, 5);
+    ready = false;
+    await cubit.load();
+    expect(cubit.state.failure, isA<PermissionFailure>());
+    expect(cubit.state.items, isEmpty);
+    await cubit.close();
+  });
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final brightness in Brightness.values) {
+        for (final kind in PartyKind.values) {
+          testWidgets('list $kind $width $direction $brightness',
+              (tester) async {
+            setScreenSize(tester, Size(width, 900));
+            final locale = direction == TextDirection.rtl
+                ? const Locale('ar') : const Locale('en');
+            useTranslations(locale);
+            final cubit = PartyListCubit(repository, access, kind);
+            await cubit.load();
+            await tester.pumpWidget(buildTestApp(
+              home: BlocProvider.value(value: cubit,
+                child: const PartyListPage()),
+              locale: locale, direction: direction,
+              theme: brightness == Brightness.dark
+                  ? AppTheme.dark() : AppTheme.light(),
+            ));
+            await tester.pumpAndSettle();
+            expect(find.text(_identityDraft.name), findsWidgets);
+            final add = kind == PartyKind.supplier
+                ? PartyKeys.newSupplier : PartyKeys.newCustomer;
+            expect(find.text(direction == TextDirection.rtl ? add.ar : add.en),
+                findsNothing);
+            expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox.shrink());
+            await cubit.close();
+          });
+          testWidgets('detail $kind $width $direction $brightness',
+              (tester) async {
+            setScreenSize(tester, Size(width, 900));
+            final locale = direction == TextDirection.rtl
+                ? const Locale('ar') : const Locale('en');
+            useTranslations(locale);
+            final cubit = PartyDetailCubit(repository, access, kind, roleId: 7);
+            await cubit.load();
+            await tester.pumpWidget(buildTestApp(
+              home: BlocProvider.value(value: cubit,
+                child: const PartyDetailPage()),
+              locale: locale, direction: direction,
+              theme: brightness == Brightness.dark
+                  ? AppTheme.dark() : AppTheme.light(),
+            ));
+            await tester.pumpAndSettle();
+            expect(find.text(_identityDraft.name), findsWidgets);
+            final edit = direction == TextDirection.rtl
+                ? PartyKeys.edit.ar : PartyKeys.edit.en;
+            expect(find.text(edit), findsNothing);
+            expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox.shrink());
+            await cubit.close();
+          });
+        }
+      }
+    }
+  }
+}

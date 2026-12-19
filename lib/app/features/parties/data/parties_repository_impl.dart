@@ -163,6 +163,15 @@ class PartiesRepositoryImpl implements PartiesRepository {
     if (customerId <= 0 || !draft.isValid) {
       return const Left(ValidationFailure());
     }
+    if (addressId != null) {
+      final existing = await remote.addressById(customerId, addressId);
+      if (existing is ApiFailure<PaginatedResult<CustomerAddress>>) {
+        return Left(_map(existing.exception));
+      }
+      final rows =
+          (existing as ApiSuccess<PaginatedResult<CustomerAddress>>).data;
+      if (rows.items.length != 1) return const Left(NotFoundFailure());
+    }
     if (draft.isDefault) {
       final cleared = await remote.clearOtherDefaults(customerId, addressId);
       if (cleared is ApiFailure<List<CustomerAddress>>) {
@@ -193,6 +202,16 @@ class PartiesRepositoryImpl implements PartiesRepository {
   ) async {
     if (supplierId <= 0 || !draft.isValid) {
       return const Left(ValidationFailure());
+    }
+    final invoiceId = draft.invoiceId;
+    if (invoiceId != null) {
+      final invoice = await remote.invoiceById(supplierId, invoiceId);
+      if (invoice is ApiFailure<PaginatedResult<PartyReference>>) {
+        return Left(_map(invoice.exception));
+      }
+      final rows =
+          (invoice as ApiSuccess<PaginatedResult<PartyReference>>).data;
+      if (rows.items.length != 1) return const Left(NotFoundFailure());
     }
     return _read(remote.saveNote(supplierId, draft, noteId));
   }

@@ -146,6 +146,31 @@ class PartiesRemote {
     select: PartyQueries.roleFields(kind),
   );
 
+  Future<ApiResult<PaginatedResult<CustomerAddress>>> addressById(
+    int customerId, int addressId,
+  ) => _page(
+    PartiesEndpoints.addresses, PartyMapping.address,
+    {
+      'select': PartyQueries.addressFields,
+      'customer_id': 'eq.$customerId',
+      'id': 'eq.$addressId',
+      'order': 'id.asc',
+    },
+    1, 1,
+  );
+
+  Future<ApiResult<PaginatedResult<PartyReference>>> invoiceById(
+    int supplierId, int invoiceId,
+  ) => _page(
+    PartiesEndpoints.invoices, PartyMapping.invoice,
+    {
+      'select': PartyQueries.invoiceFields,
+      'supplier_id': 'eq.$supplierId',
+      'id': 'eq.$invoiceId',
+    },
+    1, 1,
+  );
+
   Future<ApiResult<List<CustomerAddress>>> clearOtherDefaults(
     int customerId, int? keepId,
   ) => api.patch<List<CustomerAddress>>(

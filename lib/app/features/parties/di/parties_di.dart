@@ -4,9 +4,36 @@ import 'package:accounting_software/app/features/parties/data/parties_remote.dar
 import 'package:accounting_software/app/features/parties/data/parties_repository_impl.dart';
 import 'package:accounting_software/app/features/parties/domain/parties_repository.dart';
 
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/features/parties/domain/party_models.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_access.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_list_cubit.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_detail_cubit.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_lookup_cubit.dart';
+
+PartyAccess partiesAccess() {
+  final access = sl<AccessCubit>();
+  return PartyAccess(ready: () => access.state.isReady, can: access.can);
+}
+
 void initPartiesDI() {
   sl.registerLazySingleton(() => PartiesRemote(sl<IApiClient>()));
   sl.registerLazySingleton<PartiesRepository>(
     () => PartiesRepositoryImpl(sl<PartiesRemote>()),
+  );
+  sl.registerFactoryParam<PartyListCubit, PartyKind, void>(
+    (kind, _) => PartyListCubit(
+      sl<PartiesRepository>(), partiesAccess(), kind,
+    ),
+  );
+  sl.registerFactoryParam<PartyDetailCubit, PartyKind, int?>(
+    (kind, id) => PartyDetailCubit(
+      sl<PartiesRepository>(), partiesAccess(), kind, roleId: id,
+    ),
+  );
+  sl.registerFactoryParam<PartyLookupCubit, PartyLookupArgs, void>(
+    (args, _) => PartyLookupCubit(
+      sl<PartiesRepository>(), partiesAccess(), args,
+    ),
   );
 }
