@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,6 +49,28 @@ void main() {
     );
     expect(png, isNotNull);
     expect(png!.take(8).toList(), [137, 80, 78, 71, 13, 10, 26, 10]);
+  });
+
+
+  testWidgets('keeps RGBA for ESC/POS without encoding an unused PNG', (
+    tester,
+  ) async {
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(_template(), [
+          ComposedRecord([
+            ComposedElement(templateElement: PrintStaticTextElement('Label')),
+          ]),
+        ]),
+        dpi: 203,
+        includeRaster: false,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    final page = rendered!.pages.single;
+    expect(page.rgba, hasLength(page.widthPx * page.heightPx * 4));
+    await expectLater(page.toPng(), throwsStateError);
   });
 
   testWidgets('distributes sheet records over grid pages', (tester) async {
@@ -178,7 +202,7 @@ void main() {
     ], sourceIndex: 7);
     final rendered = await tester.runAsync(
       () => PrintTemplateRenderer().render(
-        _document(template, [record, record]),
+        _document(template, [record, record, record]),
         dpi: 203,
       ),
     );
@@ -188,7 +212,7 @@ void main() {
       rendered!.issues
           .where((i) => i.reason == PrintLayoutIssueReason.barcodeTooWide)
           .map((i) => i.sourceRecordIndex),
-      [7, 7],
+      [7],
     );
     final renderedDocument = rendered;
     expect(
@@ -228,4 +252,49 @@ void main() {
     );
     expect(renderedDocument.hasBlockingIssues, isFalse);
   });
+  testWidgets('renders money values as black text on a white background', (
+    tester,
+  ) async {
+    const price = PrintTextFieldElement(fieldId: 'price');
+    final record = ComposedRecord([
+      ComposedElement(
+        templateElement: price,
+        value: PrintMoneyValue(
+          Money.parse('12.34', 1),
+          const CurrencyDisplay(currencyId: 1, decimalPlaces: 2),
+        ),
+      ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(_template(elements: const [price]), [record]),
+        dpi: 203,
+        includeRaster: true,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    final page = rendered!.pages.single;
+    var blackPixels = 0;
+    var whitePixels = 0;
+    for (var y = 8; y < 80; y++) {
+      for (var x = 8; x < page.widthPx - 8; x++) {
+        final offset = (y * page.widthPx + x) * 4;
+        final red = page.rgba[offset];
+        final green = page.rgba[offset + 1];
+        final blue = page.rgba[offset + 2];
+        if (red == 0 && green == 0 && blue == 0) {
+          blackPixels++;
+        } else if (red == 255 && green == 255 && blue == 255) {
+          whitePixels++;
+        }
+      }
+    }
+
+    expect(blackPixels, greaterThan(0));
+    // Inverted rendering used a full-width black rectangle; ordinary text
+    // should occupy only a small fraction of the white paper area.
+    expect(blackPixels, lessThan(whitePixels));
+  });
 }
+
