@@ -58,7 +58,7 @@ final purchaseInvoicesListConfig = CrudListConfig<
     bulkSelection: false,
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
-  sort: CrudSortConfig(
+  sort: CrudSortConfig<PurchaseInvoiceListQuery, PurchaseInvoicesListCubit>(
     options: [
       for (final field in PurchaseInvoiceSortField.values)
         FilterBarSortOption(key: field.name, label: _sortLabel(field)),
@@ -92,38 +92,39 @@ final purchaseInvoicesListConfig = CrudListConfig<
     items: [AppBreadcrumbItem(label: PurchasingInvoiceKeys.title)],
   ),
   onPageSizeChanged: (cubit, size) => cubit.setPageSize(size),
-  dataSection: (data) => CrudDataSection(
+  dataSection: (data) => CrudDataSection<
+      PurchaseInvoice, PurchaseInvoiceListQuery, PurchaseInvoicesListCubit>(
     data: data,
     columns: [
-      DataTableColumn(
+      DataTableColumn<PurchaseInvoice>(
         labelKey: PurchasingInvoiceKeys.systemId,
         priority: DataTableColumnPriority.primary,
         cellBuilder: (_, row) => AppText.raw(row.id.toString()),
       ),
-      DataTableColumn(
+      DataTableColumn<PurchaseInvoice>(
         labelKey: PurchasingInvoiceKeys.invoiceNumber,
         sortKey: PurchaseInvoiceSortField.invoiceNumber.name,
         cellBuilder: (_, row) => ValueOrDash(value: row.invoiceNumber),
       ),
-      DataTableColumn(
+      DataTableColumn<PurchaseInvoice>(
         labelKey: PurchasingInvoiceKeys.supplier,
         cellBuilder: (_, row) => ValueOrDash(value: row.supplierName),
       ),
-      DataTableColumn(
+      DataTableColumn<PurchaseInvoice>(
         labelKey: PurchasingInvoiceKeys.invoiceDate,
         sortKey: PurchaseInvoiceSortField.invoiceDate.name,
         cellBuilder: (_, row) =>
             AppDateText(value: row.invoiceDate, dateOnly: true),
       ),
-      DataTableColumn(
+      DataTableColumn<PurchaseInvoice>(
         labelKey: PurchasingInvoiceKeys.documentState,
         cellBuilder: (_, row) => PurchaseDocumentBadge(row.status),
       ),
-      DataTableColumn(
+      DataTableColumn<PurchaseInvoice>(
         labelKey: PurchasingInvoiceKeys.paymentState,
         cellBuilder: (_, row) => PurchasePaymentBadge(row.paymentStatus),
       ),
-      DataTableColumn(
+      DataTableColumn<PurchaseInvoice>(
         labelKey: PurchasingInvoiceKeys.total,
         sortKey: PurchaseInvoiceSortField.totalAmount.name,
         numeric: true,
@@ -131,7 +132,7 @@ final purchaseInvoicesListConfig = CrudListConfig<
       ),
     ],
     labels: const CrudLabels(edit: PurchasingInvoiceKeys.readDetails),
-    cardBuilder: (context, row) => AppCard(
+    cardBuilder: (BuildContext context, PurchaseInvoice row) => AppCard(
       onTap: () => context.push(PurchaseInvoicesRoutes.detailPath(row.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,7 +157,7 @@ final purchaseInvoicesListConfig = CrudListConfig<
     emptyDescriptionKey: PurchasingInvoiceKeys.emptyDescription,
     noResultsTitleKey: PurchasingInvoiceKeys.noResults,
     noResultsDescriptionKey: PurchasingInvoiceKeys.emptyDescription,
-    onRowTap: (row) =>
+    onRowTap: (PurchaseInvoice row) =>
         data.context!.push(PurchaseInvoicesRoutes.detailPath(row.id)),
   ),
 );
