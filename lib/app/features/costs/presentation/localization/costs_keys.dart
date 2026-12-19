@@ -24,7 +24,7 @@ enum CostsKeys implements AppKey {
   productTarget(ar: 'منتج', en: 'Product'),
   unknownTarget(ar: 'هدف غير معروف', en: 'Unknown target'),
   targetType(ar: 'نوع الهدف', en: 'Target type'),
-  targetId(ar: 'معرّف الهدف', en: 'Target ID'),
+  targetId(ar: 'الهدف', en: 'Target'),
   date(ar: 'التاريخ', en: 'Date'),
   affectedVariants(ar: 'عدد المتغيرات المتأثرة', en: 'Affected variants'),
   preview(ar: 'معاينة الأثر', en: 'Preview impact'),

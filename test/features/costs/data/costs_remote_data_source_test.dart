@@ -15,6 +15,8 @@ class _ApiClientFake implements IApiClient {
   List<dynamic> listResponse = const [];
   final queuedListResponses = <List<dynamic>>[];
   final requests = <({AppEndpoint path, Map<String, dynamic>? query})>[];
+  final queuedListResponses = <List<dynamic>>[];
+  final requests = <({AppEndpoint path, Map<String, dynamic>? query})>[];
   Map<String, dynamic> objectResponse = const {};
   Map<String, dynamic>? lastQuery;
   dynamic lastBody;
@@ -125,6 +127,7 @@ void main() {
       [{'id': 4}],
       [{'id': 7}],
     ]);
+    api.queuedListResponses.addAll([[{'id': 7}], [{'id': 4}], [{'id': 7}]]);
     api.listResponse = [
       {
         'variant_id': 7,
@@ -134,6 +137,7 @@ void main() {
         'currencies': {'code': 'USD'},
         'product_variants': {
           'sku': 'SKU-7',
+          'variant_name': 'Blue / M',
           'variant_name': 'Blue / M',
           'products': {'id': 4, 'name': 'Shirt'},
         },

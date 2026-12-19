@@ -10,6 +10,7 @@ class CostAdjustment {
     required this.inputCost,
     required this.inputCurrencyId,
     this.inputCurrencyCode = '',
+    this.targetName,
     required this.reason,
     required this.createdAt,
     this.oldCostBase,
@@ -23,8 +24,16 @@ class CostAdjustment {
   final String inputCost;
   final int inputCurrencyId;
   final String inputCurrencyCode;
+  final String? targetName;
   final String reason;
   final DateTime? createdAt;
+
+  CostAdjustment copyWith({String? targetName}) => CostAdjustment(
+    id: id, targetType: targetType, targetId: targetId, oldCostBase: oldCostBase,
+    newCostBase: newCostBase, inputCost: inputCost, inputCurrencyId: inputCurrencyId,
+    inputCurrencyCode: inputCurrencyCode, targetName: targetName ?? this.targetName,
+    reason: reason, createdAt: createdAt,
+  );
 
   factory CostAdjustment.fromJson(Map<String, dynamic> json) =>
       CostAdjustment(

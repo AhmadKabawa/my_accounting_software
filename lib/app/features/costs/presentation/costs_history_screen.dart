@@ -95,11 +95,11 @@ class _CostsHistoryContent extends StatelessWidget {
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.targetType,
-                      cellBuilder: (_, row) => AppText.raw(row.targetType),
+                      cellBuilder: (context, row) => AppText.raw(switch (row.targetType) { 'VARIANT' => CostsKeys.variantTarget.tr(context: context), 'PRODUCT' => CostsKeys.productTarget.tr(context: context), _ => CostsKeys.unknownTarget.tr(context: context) }),
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.targetId,
-                      cellBuilder: (_, row) => AppText.raw(row.targetId.toString()),
+                      cellBuilder: (_, row) => AppText.raw(row.targetName ?? '#${row.targetId}'),
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.oldCost,
