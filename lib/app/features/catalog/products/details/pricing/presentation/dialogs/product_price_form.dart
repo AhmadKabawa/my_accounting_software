@@ -41,7 +41,7 @@ class ProductPriceForm extends StatefulWidget {
   State<ProductPriceForm> createState() => _ProductPriceFormState();
 }
 
-class ProductPriceFormState extends State<ProductPriceForm> {
+class _ProductPriceFormState extends State<ProductPriceForm> {
   final _amount = TextEditingController();
   ProductPricingKeys? _error;
   int? _currencyId;
