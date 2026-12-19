@@ -15,8 +15,7 @@ class CostEntry {
     required this.averageCost,
     required this.updatedAt,
     this.lastPurchaseCost,
-    this.colorName,
-    this.sizeName,
+    this.variantName,
   });
 
   final int variantId;
@@ -30,16 +29,13 @@ class CostEntry {
   final String currencyRoundingMethod;
   final String averageCost;
   final String? lastPurchaseCost;
-  final String? colorName;
-  final String? sizeName;
+  final String? variantName;
   final DateTime? updatedAt;
 
   factory CostEntry.fromJson(Map<String, dynamic> json) {
     final variant = json['product_variants'] as Map<String, dynamic>? ?? const {};
     final product = variant['products'] as Map<String, dynamic>? ?? const {};
     final currency = json['currencies'] as Map<String, dynamic>? ?? const {};
-    final color = variant['colors'] as Map<String, dynamic>? ?? const {};
-    final size = variant['sizes'] as Map<String, dynamic>? ?? const {};
     return CostEntry(
       variantId: _integer(json['variant_id']),
       productId: _integer(product['id']),
@@ -54,8 +50,7 @@ class CostEntry {
       lastPurchaseCost: json['last_purchase_cost'] == null
           ? null
           : _decimal(json['last_purchase_cost'], _integer(json['currency_id'])),
-      colorName: color['name']?.toString(),
-      sizeName: size['name']?.toString(),
+      variantName: variant['variant_name']?.toString(),
       updatedAt: DateTime.tryParse((json['updated_at'] ?? '').toString()),
     );
   }

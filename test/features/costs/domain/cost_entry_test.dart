@@ -14,8 +14,7 @@ void main() {
         'product_variants': {
           'sku': 'SKU-9',
           'products': {'id': 5, 'name': 'Product'},
-          'colors': {'name': 'Blue'},
-          'sizes': {'name': 'M'},
+          'variant_name': 'Blue / M',
         },
       });
 
@@ -26,8 +25,7 @@ void main() {
       expect(entry.lastPurchaseCost, '11.23');
       expect(entry.currencyCode, 'USD');
       expect(entry.sku, 'SKU-9');
-      expect(entry.colorName, 'Blue');
-      expect(entry.sizeName, 'M');
+      expect(entry.variantName, 'Blue / M');
     });
 
     test('keeps a null last purchase cost null', () {

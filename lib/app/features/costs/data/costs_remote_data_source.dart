@@ -72,7 +72,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     parser: PaginatedParserPresets.supabase,
     queryParameters: {
       'select': 'variant_id,currency_id,average_cost,last_purchase_cost,updated_at,'
-          'currencies(code,decimal_places,rounding_increment,rounding_method),product_variants(sku,products(id,name),colors(name),sizes(name))',
+          'currencies(code,decimal_places,rounding_increment,rounding_method),product_variants(sku,variant_name,products(id,name))',
       'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},variant_id.asc',
       if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
       if (q.search.trim().isNotEmpty)
@@ -96,7 +96,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     parser: PaginatedParserPresets.supabase,
     queryParameters: {
       'select': 'id,target_type,target_id,old_cost_base,new_cost_base,'
-          'input_cost,input_currency_id,currencies(code),reason,created_at',
+          'input_cost,input_currency_id,currencies(code,decimal_places,rounding_increment,rounding_method),reason,created_at',
       'order': 'created_at.desc,id.desc',
       if (targetType != null && targetType.isNotEmpty)
         'target_type': 'eq.$targetType',
