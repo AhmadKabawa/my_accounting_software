@@ -43,6 +43,10 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
   const CostsRemoteDataSourceImpl(this._api);
   final IApiClient _api;
 
+  DateTime _dayAfter(DateTime value) => value.isUtc
+      ? DateTime.utc(value.year, value.month, value.day + 1)
+      : DateTime(value.year, value.month, value.day + 1);
+
   @override
   Future<ApiResult<List<CostCurrency>>> getActiveCurrencies() => _api.get(
     CostsEndpoints.currencies,
@@ -98,7 +102,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
         'target_type': 'eq.$targetType',
       if (from != null) 'created_at': 'gte.${from.toUtc().toIso8601String()}',
       if (to != null)
-        'and': '(created_at.lt.${to.add(const Duration(days: 1)).toUtc().toIso8601String()})',
+        'and': '(created_at.lt.${_dayAfter(to).toUtc().toIso8601String()})',
     },
   );
 
