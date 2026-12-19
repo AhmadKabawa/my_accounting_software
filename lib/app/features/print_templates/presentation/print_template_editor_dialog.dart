@@ -61,7 +61,7 @@ class _PrintTemplateEditorDialogState extends State<PrintTemplateEditorDialog> {
   Future<void> _save() async {
     if (_busy) return;
     final name = _name.text.trim();
-    if (name.isEmpty || name.length > 120) {
+    if (name.isEmpty || name.length > 100) {
       setState(() => _error = PrintTemplateKeys.invalidName);
       return;
     }
@@ -107,7 +107,7 @@ class _PrintTemplateEditorDialogState extends State<PrintTemplateEditorDialog> {
         labelKey: PrintTemplateKeys.name,
         enabled: !_busy,
         autofocus: !_editing,
-        inputFormatters: [LengthLimitingTextInputFormatter(120)],
+        inputFormatters: [LengthLimitingTextInputFormatter(100)],
         textCapitalization: TextCapitalization.sentences,
       ),
     ),

@@ -107,7 +107,7 @@ enum PrintTemplateKeys implements AppKey {
   saveFailed(ar: 'تعذر حفظ القالب', en: 'Could not save the template'),
   remoteUnavailable(ar: 'الخادم غير متاح؛ التعديل متوقف حتى استعادة الاتصال.', en: 'The server is unavailable; editing is disabled until it reconnects.'),
   conflict(ar: 'تغير القالب على الخادم. أعد تحميله قبل الحفظ.', en: 'The template changed on the server. Reload it before saving.'),
-  invalidName(ar: 'أدخل اسماً من 1 إلى 120 حرفاً.', en: 'Enter a name between 1 and 120 characters.');
+  invalidName(ar: 'أدخل اسماً من 1 إلى 100 حرف.', en: 'Enter a name between 1 and 100 characters.');
 
   const PrintTemplateKeys({required this.ar, required this.en});
   @override

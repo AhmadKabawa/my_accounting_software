@@ -128,7 +128,8 @@ class PrintTemplatesListCubit extends PagedListCubit<
       );
     }
     final isNew = original == null || duplicate;
-    if (!isNew && (original.isBuiltIn || original.remote == null)) {
+    if (!isNew &&
+        (original == null || original.isBuiltIn || original.remote == null)) {
       return const Left(PermissionFailure());
     }
     final payload = template.copyWith(
