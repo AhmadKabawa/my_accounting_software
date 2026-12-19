@@ -47,19 +47,12 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
 
   Future<void> _load() async {
     await _run(() async {
-      final system = service.systemTransport;
-      final serial = service.serialTransport;
-      if (serial is SerialPrintTransport && serial.isPlatformSupported) {
-        ports = await serial.listPorts();
-      }
-      web =
-          !serial.isPlatformSupported &&
-          (service.webSerialTransport?.isAvailable ?? false);
+      final devices = await sl<PrinterDeviceCatalog>().load();
+      ports = devices.ports;
+      printers = devices.printers;
+      web = devices.webSerialAvailable;
+      dialog = devices.supportsSystemDialog;
       await _read();
-      dialog = await system.supportsSystemDialog;
-      if (await system.supportsDirectPrint) {
-        printers = await system.listPrinters();
-      }
     });
   }
 
