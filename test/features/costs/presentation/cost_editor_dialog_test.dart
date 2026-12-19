@@ -17,6 +17,8 @@ import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
 import 'package:accounting_software/app/features/costs/presentation/cost_editor_dialog.dart';
+import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_form_cubit.dart';
 import '../../../helpers/localized_app.dart';
 
@@ -78,8 +80,15 @@ void main() {
 
     expect(find.text('Edit cost'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
-    // Currency picker and cost input are the two form fields; the cost input is second.
-    final costField = find.byType(TextFormField).at(1);
+    final costFieldWidget = find.byWidgetPredicate(
+      (widget) => widget is AppTextField && widget.labelKey == CostsKeys.averageCost,
+    );
+    expect(costFieldWidget, findsOneWidget);
+    final costField = find.descendant(
+      of: costFieldWidget,
+      matching: find.byType(TextFormField),
+    );
+    expect(costField, findsOneWidget);
     await tester.enterText(costField, '1.12345');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
