@@ -56,7 +56,7 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
     fields[_K.offsetY]!.text = settings.calibrationOffsetYMm.toString();
   }
 
-  PrinterRoleSettings? _formSettings(PrinterRole role) =>
+  PrinterRoleSettings? _formSettings() =>
       PrinterRoleSettings.fromJson({
         'method': method.name,
         'portName': method == PrinterSendMethod.serial ? port : null,
@@ -77,7 +77,7 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
     bool test = false,
   }) async {
     final cubit = context.read<PrinterSettingsCubit>();
-    final settings = _formSettings(state.role);
+    final settings = _formSettings();
     if (settings == null || cubit.validate(settings) != null) {
       setState(() => message = _K.invalid);
       return;
@@ -170,7 +170,7 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
           child: FormPageTemplate(
             titleKey: _K.settings,
             child: AbsorbPointer(
-              absorbing: busy || state.status != PrinterSettingsLoadStatus.ready,
+              absorbing: busy,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: context.ui.spacing.md,
