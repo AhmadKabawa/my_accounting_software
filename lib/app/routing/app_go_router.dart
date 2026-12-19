@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_settings_screen.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -101,7 +102,10 @@ class AppRouter {
       GoRoute(
         path: PrintRoutes.settings.path,
         name: PrintRoutes.settings.name,
-        builder: (_, _) => const PrintSettingsScreen(),
+        builder: (_, _) => BlocProvider<PrinterSettingsCubit>(
+          create: (_) => sl<PrinterSettingsCubit>()..load(),
+          child: const PrintSettingsScreen(),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
