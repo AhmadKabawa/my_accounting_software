@@ -165,6 +165,34 @@ void main() {
     ]);
   });
 
+
+  test('sanitizes search text and limits it to sixty characters', () async {
+    api.queuedListResponses.addAll([[{'id': 7}], [], []]);
+    api.listResponse = [];
+    await source.getCosts(const CostsQuery(search: r'a,b(c)*%\\d'));
+    expect(api.requests.first.query?['or'], '(sku.ilike.*abcd*,variant_name.ilike.*abcd*)');
+    expect(api.requests[1].query?['name'], 'ilike.*abcd*');
+  });
+
+  test('sanitized empty search returns an empty page without querying costs', () async {
+    final result = await source.getCosts(const CostsQuery(search: r',()*%\\'));
+    expect((result as ApiSuccess<PaginatedResult<CostEntry>>).data.items, isEmpty);
+    expect(api.requests, isEmpty);
+    expect(api.lastPath, isNull);
+  });
+
+  test('caps combined variant ids at five hundred and exposes the hint', () async {
+    api.queuedListResponses.addAll([
+      List.generate(500, (index) => {'id': index + 1}),
+      [{'id': 99}],
+      [{'id': 501}],
+    ]);
+    api.listResponse = [];
+    await source.getCosts(const CostsQuery(search: 'shirt'));
+    expect(source.searchWasTruncated, isTrue);
+    expect((api.lastQuery?['variant_id'] as String).split(',').length, 500);
+  });
+
   test('preview RPC sends only the documented arguments', () async {
     api.listResponse = [
       {
