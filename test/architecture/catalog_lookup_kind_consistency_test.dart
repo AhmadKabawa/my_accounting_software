@@ -83,6 +83,7 @@ void main() {
       ].join(Platform.pathSeparator),
     );
     final source = sourceFile.readAsStringSync().replaceAll('\r\n', '\n');
+    final normalizedSource = source.replaceAll(RegExp(r'\s+'), ' ');
 
     expect(source, contains(r"AppEndpoint('/rest/v1/${kind.table}')"));
     expect(source, contains('String _selectFor(CatalogLookupKind kind)'));
