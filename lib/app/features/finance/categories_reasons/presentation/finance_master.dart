@@ -131,12 +131,13 @@ class FinanceMasterCubit extends PagedListCubit<FinanceMasterRow,FinanceMasterQu
   }
 }
 class FinanceMasterPage extends StatelessWidget{
-  const FinanceMasterPage({super.key});
-  @override Widget build(BuildContext context)=>Scaffold(body:CrudListScreen<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind>(config:config()));
+  const FinanceMasterPage({super.key,this.createCubit});
+  final FinanceMasterCubit Function()? createCubit;
+  @override Widget build(BuildContext context)=>Scaffold(body:CrudListScreen<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind>(config:config(createCubit??()=>sl<FinanceMasterCubit>())));
 }
-CrudListConfig<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind> config()=>CrudListConfig(
+CrudListConfig<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind> config(FinanceMasterCubit Function() createCubit)=>CrudListConfig(
  screenId:'finance.categories-reasons',titleKey:FinanceMasterKeys.title,manageAccess:Permission.anyOf([Permissions.finance.manage,Permissions.accounting.manage]),
- searchHintKey:FinanceMasterKeys.search,addLabelKey:FinanceMasterKeys.add,createCubit:()=>sl<FinanceMasterCubit>(),rowId:(r)=>r.id,itemLabel:(r)=>r.name,
+ searchHintKey:FinanceMasterKeys.search,addLabelKey:FinanceMasterKeys.add,createCubit:createCubit,rowId:(r)=>r.id,itemLabel:(r)=>r.name,
  sort:CrudSortConfig(options:[FilterBarSortOption(key:'name',label:FinanceMasterKeys.name),FilterBarSortOption(key:'code',label:FinanceMasterKeys.code)],
  current:(q)=>[for(final s in q.sort.criteria)FilterBarSort(s.field.name,s.ascending)],tableKey:(q)=>q.sort.criteria.first.field.name,tableAscending:(q)=>q.sort.criteria.first.ascending,
  apply:(c,s)=>c.setQuery(c.state.query.copyWith(page:1,sort:SortCriteria.of([for(final x in s)SortCriterion(FinanceMasterSort.values.byName(x.key),x.ascending?SortDirection.ascending:SortDirection.descending)]))),
