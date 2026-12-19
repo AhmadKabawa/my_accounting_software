@@ -59,6 +59,7 @@ abstract final class PrintTemplateCodec {
         root,
         {
           'schemaVersion',
+          'codecVersion',
           'id',
           'name',
           'kind',
@@ -71,7 +72,6 @@ abstract final class PrintTemplateCodec {
           'backgroundAssetPath',
         },
         required: {
-          'schemaVersion',
           'id',
           'name',
           'kind',
@@ -83,7 +83,10 @@ abstract final class PrintTemplateCodec {
         },
       );
 
-      final version = _int(root['schemaVersion']);
+      if (!root.containsKey('codecVersion') && !root.containsKey('schemaVersion')) {
+        throw const FormatException();
+      }
+      final version = _int(root['codecVersion'] ?? root['schemaVersion']);
       if (version < 1 || version > PrintTemplateLimits.currentSchemaVersion) {
         return const PrintTemplateDecodeFailure(
           PrintTemplateDecodeError.unknownSchemaVersion,
@@ -111,7 +114,9 @@ abstract final class PrintTemplateCodec {
         ),
         widthMm: _number(root['widthMm']),
         heightMm: _numberOrNull(root['heightMm']),
-        schemaVersion: PrintTemplateLimits.currentSchemaVersion,
+        schemaVersion: root.containsKey('codecVersion')
+            ? _int(root['schemaVersion'] ?? 1)
+            : 1,
         margins: PrintMargins(
           topMm: _number(margins['topMm']),
           rightMm: _number(margins['rightMm']),
@@ -148,7 +153,7 @@ abstract final class PrintTemplateCodec {
   }
 
   static Map<String, Object?> _templateToJson(PrintTemplate template) => {
-    'schemaVersion': PrintTemplateLimits.currentSchemaVersion,
+    'codecVersion': PrintTemplateLimits.currentSchemaVersion,
     'id': template.id,
     'name': template.name,
     'kind': template.kind.name,
