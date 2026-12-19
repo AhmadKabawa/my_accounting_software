@@ -80,7 +80,8 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
     });
     try {
       await task();
-    } catch (_) {
+    } catch (error, stackTrace) {
+      debugPrint('Print settings operation failed: $error\n$stackTrace');
       message = _K.failed;
     } finally {
       if (mounted) setState(() => busy = false);
