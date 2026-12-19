@@ -118,7 +118,7 @@ void main() {
       source,
       contains("CatalogLookupKind.units => 'id,name,symbol,unit_type'"),
     );
-    final normalizedSource = source.replaceAll(RegExp(r'\\s+'), ' ');
+    final normalizedSource = source.replaceAll(RegExp(r'\s+'), ' ');
     expect(
       normalizedSource,
       contains(
