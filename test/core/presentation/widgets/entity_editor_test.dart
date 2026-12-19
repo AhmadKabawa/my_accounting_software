@@ -74,6 +74,75 @@ void main() {
         expect(find.byType(FormActionBar), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
+
+      testWidgets('dialog editor states at $width $direction', (tester) async {
+        setScreenSize(tester, Size(width, 800));
+        final model = ValueNotifier((AppPageState.content, true));
+        await tester.pumpWidget(
+          buildTestApp(
+            direction: direction,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showAppFormDialog<bool>(
+                    context,
+                    (_) => ValueListenableBuilder(
+                      valueListenable: model,
+                      builder: (_, value, _) => EntityEditor(
+                        config: EntityEditorConfig(
+                          titleKey: CommonKeys.save,
+                          state: value.$1,
+                          loadError: CommonKeys.unknownError,
+                          canSave: value.$2,
+                          onRetry: () {},
+                          isDirty: () => false,
+                          onSave: () async => const EntityEditorSuccess(),
+                          builder: (_, scope) => FormFieldRow(
+                            children: [
+                              TextFormField(enabled: !scope.busy),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+        expect(find.byType(FormActionBar), findsOneWidget);
+        for (final state in [
+          AppPageState.loading,
+          AppPageState.error,
+          AppPageState.empty,
+        ]) {
+          model.value = (state, true);
+          // The loading indicator can animate indefinitely.
+          await tester.pump();
+          expect(tester.widget<AppButton>(_save).onPressed, isNull);
+          expect(find.byType(TextFormField), findsNothing);
+          expect(tester.takeException(), isNull);
+        }
+        model.value = (AppPageState.content, false);
+        await tester.pump();
+        expect(tester.widget<AppButton>(_save).onPressed, isNull);
+        expect(
+          tester.widget<TextFormField>(find.byType(TextFormField)).enabled,
+          isFalse,
+        );
+        model.value = (AppPageState.content, true);
+        await tester.pump();
+        expect(tester.widget<AppButton>(_save).onPressed, isNotNull);
+        expect(tester.takeException(), isNull);
+        await tester.tap(_cancel);
+        await tester.pumpAndSettle();
+        expect(find.byType(EntityEditor), findsNothing);
+        model.dispose();
+      });
     }
   }
 
