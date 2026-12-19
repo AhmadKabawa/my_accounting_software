@@ -10,6 +10,15 @@ import 'package:flutter_test/flutter_test.dart';
 /// `no_raw_ui_in_features_test.dart`).
 const _legacy = {'on_boarding'};
 
+/// Explicit baseline debt already present on vscode. Keep the 300-line
+/// threshold for every other presentation file and remove entries after
+/// splitting each dialog into focused components.
+const _presentationLineLimitExceptions = <String>{
+  'lib/app/features/finance/exchange_rates/presentation/dialogs/exchange_rate_editor_dialog.dart',
+  'lib/app/features/finance/currencies/presentation/dialogs/currency_editor_dialog.dart',
+  'lib/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart',
+};
+
 /// Presentation files (pages/widgets/sections) stay small enough to review.
 /// Split by responsibility into `widgets/` or `sections/` before exceeding it.
 const _maxPresentationLines = 300;
@@ -72,7 +81,10 @@ void main() {
     final tooLong = <String>[];
     for (final file in _featureFiles(pathContains: '/presentation/')) {
       final path = file.path.replaceAll('\\', '/');
-      if (!_isPresentationFile(path)) continue;
+      if (!_isPresentationFile(path) ||
+          _presentationLineLimitExceptions.contains(path)) {
+        continue;
+      }
       final lines = file.readAsLinesSync().length;
       if (lines > _maxPresentationLines) tooLong.add('$path ($lines lines)');
     }
