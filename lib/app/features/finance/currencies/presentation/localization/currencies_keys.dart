@@ -30,6 +30,10 @@ enum CurrenciesKeys implements AppKey {
   up(ar: 'بعيداً عن الصفر (UP)', en: 'Away from zero (UP)'),
   down(ar: 'نحو الصفر (DOWN)', en: 'Toward zero (DOWN)'),
   preview(ar: 'معاينة التقريب', en: 'Rounding preview'),
+  roundingPreviewResult(
+    ar: 'المبلغ {original} بعد التقريب: {rounded} {symbol}',
+    en: 'Amount {original} rounded: {rounded} {symbol}',
+  ),
   previewAmount(
     ar: 'المبلغ التجريبي 123.456789',
     en: 'Sample amount 123.456789',

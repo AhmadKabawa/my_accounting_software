@@ -464,3 +464,12 @@
 - `features/print_templates/data` uses the shared `IApiClient`: PostgREST read of `print_templates` and RPC-only writes through `save_print_template`. No direct table writes.
 - `features/catalog/products/details/print` calls `get_product_print_data` in batches of at most 500 variant IDs. Selection caps price lists at 5 and currencies at 4; the loader removes price selection unless access grants `catalog.manage` or `pricing.manage`. Product field IDs are centralized in `ProductPrintFields.registry`; no cost field exists.
 - Product records carry missing/inactive variant IDs and per-variant price status. Monetary values use `Money` and `AmountFormatter`; converted values retain the `approximate` flag and display `≈`.
+
+
+## Picker consolidation — 2026-12-18
+
+- `CoreEntityPickerField<T>` هو façade Core فوق `AppEntityPicker<T>`؛ لا ينشئ نظام اختيار ثانياً.
+- يدعم single/multi، options/selected، callbacks، local/remote search، filters/sorts، quick add، loading/error/retry وpagination عبر معاملات اختيارية.
+- لا توجد توسعة جديدة في توقيعه ضمن هذا التغيير؛ المستهلكون الحاليون للعملات لم تتغير إعداداتهم.
+- `AppEntityPickerAdapter` أزيل بعد نقل مستهلك التسعير إلى الواجهة المباشرة.
+- `AppLookupPicker` وواجهات lookup القديمة المحددة أزيلت؛ `SearchableDropdown` و`LookupPickerField` و`LookupSinglePickerField` و`LocalLookupPickerField` باقية.
