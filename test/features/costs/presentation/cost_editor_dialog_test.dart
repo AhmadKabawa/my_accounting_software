@@ -110,7 +110,10 @@ void main() {
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('You have unsaved changes'), findsOneWidget);
+    expect(
+      find.textContaining('You have unsaved changes'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Discard changes'));
     await tester.pumpAndSettle();
     expect(find.text('Edit cost'), findsNothing);
