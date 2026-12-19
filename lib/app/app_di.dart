@@ -20,6 +20,7 @@ import 'package:accounting_software/app/features/org/di/org_di.dart';
 import 'package:accounting_software/app/features/parties/di/parties_di.dart';
 import 'package:accounting_software/app/features/finance/banks/di/banks_di.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/di/cashboxes_di.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/di/financial_accounts_di.dart';
 
 /// Composition root: infrastructure first, then core access and features.
 Future<void> initServiceLocator() async {
@@ -39,6 +40,7 @@ Future<void> initServiceLocator() async {
   initPartiesDI();
   initBanksDI();
   initCashboxesDI();
+  initFinancialAccountsDI();
   initPricingDI();
   sl.registerLazySingleton<QuickCreateLauncher>(
     () => AppQuickCreateLauncher(

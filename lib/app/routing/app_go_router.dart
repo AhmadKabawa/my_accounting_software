@@ -43,6 +43,7 @@ import 'package:accounting_software/app/features/org/presentation/org_go_routes.
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_go_routes.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_go_routes.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_go_routes.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_go_routes.dart';
 
 AppMenuEntry buildSignOutMenuEntry({
   required Future<bool> Function() signOut,
@@ -94,6 +95,7 @@ class AppRouter {
       ...buildPartiesGoRoutes(accessCubit: accessCubit),
       ...buildBanksGoRoutes(accessCubit: accessCubit),
       ...buildCashboxesGoRoutes(accessCubit: accessCubit),
+      ...buildFinancialAccountsGoRoutes(accessCubit: accessCubit),
       GoRoute(
         path: PrintRoutes.settings.path,
         name: PrintRoutes.settings.name,

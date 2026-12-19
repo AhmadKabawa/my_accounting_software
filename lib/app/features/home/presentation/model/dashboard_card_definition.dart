@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/org/presentation/routing/org_ro
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_routes.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_routes.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_routes.dart';
 import 'package:accounting_software/app/core/routing/route_item.dart';
 
@@ -37,6 +38,16 @@ class DashboardCardDefinition {
 
 /// Dashboard destinations are declared only when the feature route exists.
 final dashboardCardDefinitions = <DashboardCardDefinition>[
+  DashboardCardDefinition(
+    id: 'financial-accounts', titleKey: HomeKeys.financialAccountsTitle,
+    icon: AppIcons.cash, permission: Permission.anyOf([
+      Permissions.finance.view, Permissions.finance.manage,
+      Permissions.finance.payments, Permissions.accounting.view,
+      Permissions.pos.session, Permissions.pos.manage,
+      Permissions.reconcile.cash, Permissions.sales.post,
+    ]),
+    destination: FinancialAccountsRoutes.accounts,
+  ),
   DashboardCardDefinition(
     id: 'cashboxes', titleKey: HomeKeys.cashboxesTitle,
     icon: AppIcons.cash, permission: Permission.anyOf([
