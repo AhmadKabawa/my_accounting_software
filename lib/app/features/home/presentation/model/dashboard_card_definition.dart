@@ -1,6 +1,10 @@
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon_data.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/features/home/presentation/localization/home_keys.dart';
+import 'package:accounting_software/app/features/org/presentation/org_routes.dart';
 import 'package:accounting_software/app/core/routing/route_item.dart';
 
 /// A dashboard destination is shown only when its permission is granted and
@@ -23,9 +27,17 @@ class DashboardCardDefinition {
   final RouteItem destination;
 }
 
-/// No AUTH-04 targets are registered yet. Add a definition alongside the
-/// feature route when its target screen is implemented.
-const dashboardCardDefinitions = <DashboardCardDefinition>[];
+/// Dashboard destinations are declared only when the feature route exists.
+const dashboardCardDefinitions = <DashboardCardDefinition>[
+  DashboardCardDefinition(
+    id: 'organization',
+    titleKey: HomeKeys.organizationTitle,
+    descriptionKey: HomeKeys.organizationDescription,
+    icon: AppIcons.warehouses,
+    permission: Permissions.organization.manage,
+    destination: OrgRoutes.management,
+  ),
+];
 
 List<DashboardCardDefinition> availableDashboardCards({
   required Iterable<DashboardCardDefinition> definitions,
