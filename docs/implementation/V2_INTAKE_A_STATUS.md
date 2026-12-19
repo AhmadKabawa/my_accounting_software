@@ -357,3 +357,14 @@
 - **A5 غير مغلقة بعد:** يجب إصلاح أي فشل من shards ثم إعادة Analyze + 5 shards + CI gate على SHA واحد. لا تبدأ A6 قبل ذلك.
 - A6/A7 لم تبدآ. روابط كشف الحساب A7 في A3 لم تُفعّل بعد.
 - لا تعديل لملفات B، ولا migrations أو SQL.
+ 
+
+## تصحيح حالة A5 وبوابة A6 (2026-12-19)
+
+- **تحقق CI النهائي لـA5:** تشغيل PR رقم `50537451893` نجح بالكامل على SHA `2c6655db1cb28458bff5d6e77f541f3ab0fa6cb0`: Analyze PASS، shards 0–4 PASS، وCI gate PASS. الاختبار targeted كان skipped وفق إعداد workflow ولا يمثل فشلاً.
+- عولج خطأ compile سابق كان يسبب فشل الاختبارات الخمسة: إزالة `const` من DropdownMenuItem الذي يحتوي ترجمة `.tr()`. لم نعتبر أخطاء shards الخمسة خمسة عيوب مستقلة؛ كانت نتيجة compile error مشترك.
+- **مراجعة A5 بعد CI:** GL picker يحمّل حالياً أول 100 حساب فقط (`limit=100`) ولا يثبت تغطية الدليل كاملاً؛ هذه ملاحظة وظيفية متبقية يجب إصلاحها أو إثبات حد الخادم قبل إغلاق A5. لا يُخفى هذا القيد.
+- **A6 اكتشاف/مواصفة فقط حتى الآن:** أضيفت `docs/design/specs/V2_FINANCE_BALANCES.md` وملفا field coverage وintegration impact. لم يبدأ كود A6.
+- **مانع أمني مثبت:** `v_party_balances` و`party_ledger_entries` لا يعرضان `branch_id` في العقد الموثق، ولذلك لا يمكن ضمان تجميع طرف آمن لمستخدم محدود الفروع. B-75 لا يوثق sign لـ`v_party_balances.balance`. كما أن sign لـ`v_financial_account_balances.balance` غير موثق. أضيف طلب Backend جديد A-76 إلى `docs/backend/BACKEND_REQUESTS.md`. لا نعرض هذه الأرصدة أو صافيها بالتخمين.
+- آخر SHA بعد تحديث الوثائق: سيؤخذ من GitHub branch head ويجب أن يجتاز CI كاملاً قبل أي مرحلة تالية.
+- **A7 لم تبدأ**؛ تبقى ممنوعة حتى تنفيذ A6 واجتياز CI الكامل على SHA واحد. لا تعديل لملفات B ولا SQL/migrations.
