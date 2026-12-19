@@ -1,5 +1,12 @@
 # CAT-05 — Costs implementation report
 
+## Latest verification checkpoint — 2026-12-19
+
+- Latest completed PR run before the current head: [Run #50443255776](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50443255776), SHA `ff387ab8550fe33b984501cfe4fcfd169ebaf001`. Analyze and four of five test shards passed; shard 2/5 failed only in `cost editor requires a reason and rejects more than four decimals`. The captured test event identifies the assertion at `cost_editor_dialog_test.dart:86`: the expected invalid-cost message was absent. The test had been locating an input by positional/type assumptions rather than the editor's semantic field identity.
+- Follow-up commits: `c68168d` attempted a positional selector; subsequent inspection showed positional selection was not a reliable contract. `abf265d78ed897b014f74d005074d63e562d6c75` now locates the `AppTextField` by `CostsKeys.averageCost` and enters text into its descendant `TextFormField`, with uniqueness assertions. No validation logic or test expectation was weakened.
+- Current PR head: `abf265d78ed897b014f74d005074d63e562d6c75`. A fresh PR/Push CI run for this exact SHA has not yet appeared at the time of this checkpoint; the immediately preceding run on `c68168d` is not evidence for the current head. Do not mark this task complete until Analyze, all five full-test shards and CI gate succeed on the same final SHA.
+- PR #253 remains open as Draft against `vscode`; no merge was performed.
+
 ## Implemented scope
 
 - Added the CAT-05 feature specification and layered costs feature (data/domain/presentation/DI).
