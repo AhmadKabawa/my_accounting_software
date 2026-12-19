@@ -139,6 +139,11 @@ final class PrintImageLoader {
           }
         },
       );
+      if (response.statusCode == null ||
+          response.statusCode! < 200 ||
+          response.statusCode! >= 300) {
+        throw const PrintImageLoadException(PrintImageLoadError.unavailable);
+      }
       final data = response.data;
       if (data == null) {
         throw const PrintImageLoadException(PrintImageLoadError.unavailable);
