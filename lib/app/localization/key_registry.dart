@@ -33,6 +33,7 @@ import 'package:accounting_software/app/features/finance/presentation/localizati
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/failures/currency_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/failures/exchange_rate_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/failures/brand_failure_keys.dart';
@@ -159,6 +160,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...CurrenciesKeys.values,
   ...ExchangeRatesKeys.values,
   ...PricingKeys.values,
+  ...CostsKeys.values,
   ...CurrencyFailureKeys.values,
   ...ExchangeRateFailureKeys.values,
   ...MaterialsKeys.values,

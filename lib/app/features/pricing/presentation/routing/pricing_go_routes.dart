@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/features/costs/presentation/routing/costs_routes.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_lists_screen.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rules_screen.dart';
 import 'package:accounting_software/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart';
@@ -20,6 +21,7 @@ List<RouteBase> buildPricingGoRoutes() => [
       },
     ),
   ),
+  ...buildCostsGoRoutes(),
   GoRoute(
     path: PricingRoutes.priceAlerts.path,
     name: PricingRoutes.priceAlerts.name,

@@ -776,3 +776,26 @@ final result = await sl<PrintService>().print(
 - `PrintableLabel.caption` is an optional escaped, left-to-right human-readable caption rendered below the SVG barcode. Keep SVG barcode text disabled; the caption is the escaped text path.
 - The HTML browser adapter uses the pure `repeatHtmlBody` helper only for whole-document copies. Physical printer layout and barcode readability remain unverified until tested on the target printer.
 - Per-label counts are validated by `BarcodeLabelLimits`; the adapter must not multiply these counts again after the document has expanded them.
+
+
+## اختيار كيان عام خارج CatalogLookupKind
+
+استخدم `CoreEntityPickerField<T>` عندما تكون بيانات الاختيار مملوكة لميزة ولا تمثل أحد أنواع `CatalogLookupKind`:
+
+```dart
+CoreEntityPickerField<int>(
+  options: [
+    for (final item in items)
+      AppEntityOption<int>(
+        value: item.id,
+        label: item.name,
+        isActive: item.isActive,
+      ),
+  ],
+  selected: selectedId == null ? const [] : [selectedId!],
+  onChanged: (values) => onChanged(values.isEmpty ? null : values.first),
+  onQueryChanged: (query, filters, sort, direction) => load(query),
+)
+```
+
+للاختيار المفرد اترك `selectionMode` على default؛ استخدم `LookupPickerField` أو `LookupSinglePickerField` داخل تفاصيل المنتج بدلاً من تجاوز قالب الميزة.

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -209,7 +208,7 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
                 },
               ),
             ),
-            AppEntityPickerAdapter<int>(
+            CoreEntityPickerField<int>(
               label: PricingKeys.baseCurrency.tr(context: context),
               options: [
                 for (final c in widget.currencies.where((item) => item.isBase))

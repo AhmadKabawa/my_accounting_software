@@ -8,9 +8,10 @@
 | إضافة عدة عناصر إلى جدول | `AppEntityPicker` بوضع trigger | يعيد `List<T>` ثم الجدول يحمل الإلزامي والترتيب |
 | قائمة قصيرة ثابتة (حالة أو نوع أو enum) | `AppChipSelect` أو `AppDropdownMenu` | ليست كياناً من الكتالوج |
 | قائمة lookup محلية تملك الميزة مصدرها | `LocalLookupPickerField` | يكيّف القائمة المملوكة للميزة مع `LookupPickerCubit.fromItems` والقالب المشترك |
-| `AppLookupPicker` وأغلفته | قديم (LEGACY) | عام على كيان `T`، يبقى لمستهلكيه الحاليين |
 | منتقيات وفلتر الاقتطاعات القديمة | قديم (LEGACY) | مرشحة للحذف بعد التعميم |
-| `SearchableDropdown` | قديم للكتالوجات | لا يستخدمه حقل نوع المنتج؛ تم نقله إلى `LookupSinglePickerField` |
+| `CoreEntityPickerField` | الحقول العامة خارج تفاصيل المنتج | الاختيار العام للكيانات والحقول المرجعية |
+| `LookupPickerField` / `LookupSinglePickerField` | تفاصيل المنتج | قوالب الاختيار المملوكة لتفاصيل المنتج |
+| `SearchableDropdown` | قائم للفلاتر والحالات الحالية | لا تستبدله تلقائياً؛ يبقى في مواضعه القائمة |
 | `AppQuickCreateDialog` | خارج مسار الإضافة السريعة الموحدة | لا يُستخدم في كود جديد |
 
 ## كيف أضيف حقل اختيار جديد
@@ -108,3 +109,13 @@
 - تتكرر إعدادات CRUD list في الأنواع الـ17 ولا تُشارك كقالب منتقي.
 - `sizeGroups` و`sizes` لا يملكان بعد `QuickCreateKind` أو معالجاً في Core؛ لم نربطهما بنوع آخر غير مطابق. يلزم من مالك Core إضافة النوعين وربطهما بمساري إنشاء مجموعة المقاسات والمقاس مع صلاحية `masterdata.manage`.
 - بحث الخادم بالعربية لا يطبع العربية مركزياً ولا يحل الترتيب المحلي عكس collation.
+
+
+## توحيد الاختيار خارج CatalogLookupKind — 2026-12-18
+
+- `CoreEntityPickerField<T>` هو واجهة الاختيار العامة للكيانات خارج قوالب تفاصيل المنتج؛ يدعم single افتراضياً وmulti عند الحاجة، ويمرر options/selected/onChanged والبحث البعيد والفلاتر والفرز والصفحات والإضافة السريعة.
+- وحدات الخصائص ومجموعات الخيارات تستخدمان `CoreEntityPickerField<int>` مع إبقاء اختيارات السجل غير النشط ضمن الخيارات عند الحاجة.
+- اختيار `SizeSystem` يستخدم مصدر `GetSizeSystemsUseCase` وصفحة 100؛ ولا يُصنّف كـ `sizes` أو `sizeGroups` في `CatalogLookupKind`.
+- فلاتر التسعير تستخدم `CoreEntityPickerField<int>` مباشرةً مع `onQueryChanged` للحفاظ على البحث الخادمي.
+- `LookupPickerField` و`LookupSinglePickerField` و`LocalLookupPickerField` تبقى القوالب المعتمدة لتفاصيل المنتج؛ لا تستبدلها بمنتقي Core مباشر.
+- `SearchableDropdown` يبقى كما هو للحالات القائمة وغير المهاجرة.

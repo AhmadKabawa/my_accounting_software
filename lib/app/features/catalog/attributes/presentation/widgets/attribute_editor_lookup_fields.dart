@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/entity/attribute_lookup_choices.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/entity/catalog_attribute.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/cubit/attribute_lookups/attribute_lookups_state.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
+
+List<AppEntityOption<int>> _unitOptions(Iterable<AttributeUnitChoice> choices) => [
+  for (final choice in choices)
+    AppEntityOption<int>(
+      value: choice.id,
+      label: choice.name,
+      subtitle: choice.symbol,
+      isActive: choice.isActive,
+    ),
+];
+
+List<AppEntityOption<int>> _optionSetOptions(
+  Iterable<AttributeOptionSetChoice> choices,
+) => [
+  for (final choice in choices)
+    AppEntityOption<int>(
+      value: choice.id,
+      label: choice.name,
+      code: choice.code,
+      isActive: choice.isActive,
+    ),
+];
 
 class AttributeUnitPicker extends StatelessWidget {
   const AttributeUnitPicker({
@@ -38,24 +60,18 @@ class AttributeUnitPicker extends StatelessWidget {
         ),
       );
     }
-    AttributeUnitChoice? selected;
-    for (final option in options) {
-      if (option.id == selectedId) selected = option;
-    }
-    return SearchableDropdown<AttributeUnitChoice>(
-      options: options,
-      labelKey: AttributesKeys.unit,
-      optionLabel: (value) => value.name,
-      optionSubtitle: (value) => value.symbol,
-      value: selected,
-      loading: state.loading,
-      errorKey: state.unitFailure?.messageKey,
+    return CoreEntityPickerField<int>(
+      options: _unitOptions(options),
+      label: AttributesKeys.unit.tr(context: context),
+      selected: selectedId == null ? const [] : [selectedId!],
+      isLoading: state.loading,
+      errorText: state.unitFailure?.messageKey.tr(context: context),
       clearable: true,
-      mode: SearchableDropdownMode.panel,
-      deferPanelRefresh: true,
-      onChanged: (value) {
+      onChanged: (values) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted) onChanged(value?.id);
+          if (context.mounted) {
+            onChanged(values.isEmpty ? null : values.first);
+          }
         });
       },
     );
@@ -95,10 +111,6 @@ class AttributeOptionSetPicker extends StatelessWidget {
         ),
       );
     }
-    AttributeOptionSetChoice? selected;
-    for (final option in options) {
-      if (option.id == selectedId) selected = option;
-    }
     return FormField<int>(
       key: const ValueKey('attribute-option-set'),
       initialValue: selectedId,
@@ -110,22 +122,20 @@ class AttributeOptionSetPicker extends StatelessWidget {
       builder: (field) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SearchableDropdown<AttributeOptionSetChoice>(
-            options: options,
-            labelKey: AttributesKeys.optionSet,
-            optionLabel: (value) => value.name,
-            optionSubtitle: (value) => value.code,
-            value: selected,
-            loading: state.loading,
-            errorKey: state.optionSetFailure?.messageKey,
+          CoreEntityPickerField<int>(
+            options: _optionSetOptions(options),
+            label: AttributesKeys.optionSet.tr(context: context),
+            selected: selectedId == null ? const [] : [selectedId!],
+            isLoading: state.loading,
+            errorText: state.optionSetFailure?.messageKey.tr(
+              context: context,
+            ),
             clearable: true,
             enabled: !locked,
-            mode: SearchableDropdownMode.panel,
-            deferPanelRefresh: true,
-            onChanged: (value) {
+            onChanged: (values) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (!field.mounted) return;
-                onChanged(value?.id);
+                onChanged(values.isEmpty ? null : values.first);
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (field.mounted) field.validate();
                 });
