@@ -255,7 +255,11 @@ void main() {
   testWidgets('renders money values as black text on a white background', (
     tester,
   ) async {
-    const price = PrintTextFieldElement(fieldId: 'price');
+    const price = PrintTextFieldElement(
+      fieldId: 'price',
+      fontSizePt: 10,
+      bold: true,
+    );
     final record = ComposedRecord([
       ComposedElement(
         templateElement: price,
@@ -296,5 +300,56 @@ void main() {
     // should occupy only a small fraction of the white paper area.
     expect(blackPixels, lessThan(whitePixels));
   });
+  testWidgets('70x50 price keeps template typography on white paper', (
+    tester,
+  ) async {
+    const price = PrintTextFieldElement(
+      fieldId: 'price',
+      fontSizePt: 16,
+      bold: true,
+      alignment: PrintTextAlignment.center,
+    );
+    final record = ComposedRecord([
+      ComposedElement(
+        templateElement: price,
+        value: PrintMoneyValue(
+          Money.parse('12.34', 1),
+          const CurrencyDisplay(currencyId: 1, decimalPlaces: 2),
+        ),
+      ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(
+          _template(widthMm: 70, heightMm: 50, elements: const [price]),
+          [record],
+        ),
+        dpi: 203,
+        includeRaster: true,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    final page = rendered!.pages.single;
+    var blackPixels = 0;
+    var whitePixels = 0;
+    for (var y = 8; y < page.heightPx - 8; y++) {
+      for (var x = 8; x < page.widthPx - 8; x++) {
+        final offset = (y * page.widthPx + x) * 4;
+        final red = page.rgba[offset];
+        final green = page.rgba[offset + 1];
+        final blue = page.rgba[offset + 2];
+        if (red == 0 && green == 0 && blue == 0) {
+          blackPixels++;
+        } else if (red == 255 && green == 255 && blue == 255) {
+          whitePixels++;
+        }
+      }
+    }
+
+    expect(blackPixels, greaterThan(0));
+    expect(blackPixels, lessThan(whitePixels));
+  });
+
 }
 
