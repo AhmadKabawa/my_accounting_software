@@ -320,3 +320,19 @@
 - قرارات: عرض المصادر الفعالة حتى لو سبق ربطها، مع رفض 23505 من القاعدة عند التكرار؛ لا نقل حساب قائم إلى مصدر أو عملة أو فرع آخر. GL nullable وفق DB؛ يظهر تحذير إذا غير مرتبط، لا فرض قاعدة جديدة. اختيار بلا فرع صريح في نموذج البنك. لا تغيير بيانات B، ولا حساب رصيد محلي. قوائم/نماذج الصناديق والبنوك ضمن route واحد لكل وحدة؛ التفاصيل داخل القائمة بدلاً من مسار إضافي غير متفق عليه.
 - اختبار قبول المالك: حسابات الأدوار السبعة، ERP16، RLS وcanOperate في الفرع، حساب بلا فرع، عملة المصدر، GL غير قابل للترحيل/ERP09، تعطيل المصدر/ERP20، عرض صفر من view لحساب مستحدث، تعارض الخصوصية والصلاحية؛ اختبار قبول Rest/JWT NOT_VERIFIED.
 - A5 (الفئات والأسباب) ثم A6–A9 لم تُنفذ. B-75 ودلالة الرصيد والروابط المعلقة لا تزال مفتوحة.
+
+
+## A5–A7 — متابعة فرع التنفيذ المستقل (2026-12-19)
+
+- الفرع: `feat/v2-intake-a5-a7-finance-reasons-balances-statements`.
+- الأساس: `integration/v2-intake-print-picker-combined` (كان متقدماً على `vscode` بـ409 commits وقت الإنشاء؛ لم يُدفع إلى vscode أو main).
+- A5: أُنجزت مواصفة التصميم وتغطية الحقول وأثر التكامل في:
+  - `docs/design/specs/V2_FINANCE_CATEGORIES_REASONS.md`
+  - `docs/implementation/v2_intake_a/finance_categories_reasons_coverage.md`
+  - `docs/implementation/v2_intake_a/finance_categories_reasons_integration_impact.md`
+- **A5 غير مكتملة:** لم يبدأ كود الميزة أو الاختبارات؛ لم تُضف DI/Routes/sidebar/localization ولا CRUD ولا Picker. لا يُدّعى نجاح CI أو اختبار JWT.
+- نقاط عقد ثابتة: `expense_categories.code` nullable في DATA_MODEL؛ `payment_reasons.applies_to` = PAYMENT/EXPENSE/ADJUSTMENT؛ payment_type nullable ومقيد بالقيم الموثقة؛ GL picker يقتصر على `is_active` و`is_postable`.
+- B3 لم يُعدّل. نقطة الربط الموثقة فقط هي Picker عام يستقبل appliesTo/paymentType ويعيد السبب، ويستهلكه B3 لاحقاً عند جاهزية consumer.
+- A6 وA7 لم تبدآ. A6 يظل محجوباً عن عرض الصافي حتى توثيق دلالة sign في B-75. A7 لا يستخدم `v_open_documents` لحساب الرصيد؛ لا يوجد ادعاء بوجود مكوّن تصدير قابل لإعادة الاستخدام حتى فحص Core.
+- CI: لا يوجد SHA خاضع لفحص كامل ولا رابط CI أخضر لهذه الدفعة. آخر SHA توثيقي قبل تحديث هذا السجل: `f88b597b091c97cc1d20552e9f2e160d9b04e86e`.
+- المتبقي: تنفيذ A5 كاملاً (Domain/Data/Cubit/Widget/DI/Routes/localization/sidebar/Picker والاختبارات المطلوبة)، ثم Analyze + 5 shards + CI gate على SHA واحد. لا تبدأ A6 قبل تحقق ذلك.
