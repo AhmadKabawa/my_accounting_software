@@ -40,6 +40,12 @@ import 'package:accounting_software/app/features/profile/presentation/localizati
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_go_routes.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_go_routes.dart';
+import 'package:accounting_software/app/features/org/presentation/org_go_routes.dart';
+import 'package:accounting_software/app/features/parties/presentation/routing/parties_go_routes.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_go_routes.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_go_routes.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_go_routes.dart';
 
 AppMenuEntry buildSignOutMenuEntry({
   required Future<bool> Function() signOut,
@@ -86,6 +92,12 @@ class AppRouter {
       ...buildOnBoardingGoRoutes(),
       ...buildAuthGoRoutes(accessCubit: accessCubit),
       ...buildAccessGoRoutes(),
+      ...buildSystemSettingsGoRoutes(accessCubit: accessCubit),
+      ...buildOrgGoRoutes(accessCubit: accessCubit),
+      ...buildPartiesGoRoutes(accessCubit: accessCubit),
+      ...buildBanksGoRoutes(accessCubit: accessCubit),
+      ...buildCashboxesGoRoutes(accessCubit: accessCubit),
+      ...buildFinancialAccountsGoRoutes(accessCubit: accessCubit),
       GoRoute(
         path: PrintRoutes.settings.path,
         name: PrintRoutes.settings.name,
