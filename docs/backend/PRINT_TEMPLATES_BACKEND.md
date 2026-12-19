@@ -130,7 +130,7 @@ public.save_print_template(
 
 - قيمة قاعدة البيانات هي `price_tag`، لا `priceTag`.
 - `definition` كائن حتى 256 KiB؛ قاعدة البيانات تتحقق من نوعه وحجمه ومنع HTML، لكنها لا تتحقق من أسماء مفاتيح عناصر codec.
-- codec في Flutter هو المرجع النهائي لبنية `definition`. `schema_version` عمود مستقل ولا يستبدل إصدار codec الداخلي إن وجد.
+- codec في Flutter هو المرجع النهائي لبنية `definition`. عمود `schema_version` مستقل عن إصدار codec داخل `definition`: القيم القديمة تستخدم `definition.schemaVersion=1`، والإصدار الجديد يستخدم `definition.codecVersion=2`. عند القراءة يظل عمود DB هو `PrintTemplate.schemaVersion`، ولا يغيّر `codecVersion`. يبقى `schema_version=1` حتى migration خلفية مستقلة ومعتمدة.
 - لا تفترض أن تجاهل مفاتيح JSON غير المعروفة في RPC يعني أنها جزء من العقد؛ أرسل الحقول الموثقة فقط.
 
 ## 5. RPC: بيانات الطباعة
