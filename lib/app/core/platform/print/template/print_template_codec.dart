@@ -569,7 +569,13 @@ abstract final class PrintTemplateCodec {
         path.contains('?') ||
         path.contains('#') ||
         path.contains('://') ||
-        !RegExp(r'^[A-Za-z0-9._/-]+
+        !RegExp(r'^[A-Za-z0-9._/-]+$').hasMatch(path) ||
+        path.split('/').any((part) => part.isEmpty || part == '.')) {
+      throw const FormatException();
+    }
+  }
+
+  static bool _unsafe(String text) =>
       RegExp(r'<[A-Za-z][^>]*>').hasMatch(text) || text.contains('</');
 
   static Map<String, Object?> _map(Object? value) {

@@ -15,6 +15,7 @@ abstract final class ProductPrintFields {
           collect(left);
           collect(right);
         case PrintStaticTextElement():
+        case PrintImageElement():
           break;
       }
     }
@@ -39,6 +40,7 @@ abstract final class ProductPrintFields {
     PrintTemplateElement? filter(PrintTemplateElement element) {
       switch (element) {
         case PrintStaticTextElement():
+        case PrintImageElement():
           return element;
         case PrintTwoColumnRowElement():
           final left = filter(element.left);

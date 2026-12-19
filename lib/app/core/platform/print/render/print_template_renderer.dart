@@ -8,6 +8,7 @@ import '../compose/print_composer.dart';
 import '../fields/print_field.dart';
 import '../template/print_template.dart';
 import '../template/print_image_loader.dart';
+import '../template/print_template_limits.dart';
 
 enum PrintLayoutIssueReason {
   elementDropped,
