@@ -44,9 +44,13 @@ class SystemSettingsCubit extends Cubit<SystemSettingsState> {
     emit(state.copyWith(clearActionFailure: true));
     final result = await _saveSetting(draft);
     if (isClosed) return;
-    result.fold(
-      (failure) => emit(state.copyWith(actionFailure: failure)),
-      (_) => load(),
-    );
+    if (result.isLeft()) {
+      result.fold(
+        (failure) => emit(state.copyWith(actionFailure: failure)),
+        (_) {},
+      );
+      return;
+    }
+    await load();
   }
 }
