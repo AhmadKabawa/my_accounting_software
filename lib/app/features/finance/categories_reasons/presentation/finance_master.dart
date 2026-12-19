@@ -97,7 +97,7 @@ class FinanceMasterRemote {
     return old==null?api.post(endpoint(d.kind),data:d.json,queryParameters:q,options:options,fromJsonList:single):api.patch(endpoint(d.kind),data:d.json,queryParameters:q,options:options,fromJsonList:single);
   }
   Future<ApiResult<FinanceMasterRow>> active(FinanceMasterRow r,bool a)=>api.patch(endpoint(r.kind),data:{'is_active':a},queryParameters:{'select':fields(r.kind),'id':'eq.${r.id}'},options:Options(headers:{'Prefer':'return=representation'}),fromJsonList:(rows)=>PostgrestValue.single(rows,(j)=>decode(r.kind,j),what:'finance master'));
-  Future<ApiResult<List<FinanceMasterRow>>> reasonsFor({required String appliesTo,String? paymentType})=>api.get(reasons,queryParameters:{'select':fields(FinanceMasterKind.paymentReason),'is_active':'eq.true','applies_to':'eq.$appliesTo',if(paymentType!=null)'payment_type':'eq.$paymentType','order':'name.asc,id.asc'},fromJsonList:(rows)=>rows.map((v)=>decode(FinanceMasterKind.paymentReason,(v as Map).cast<String,Object?>())).toList());
+  Future<ApiResult<List<FinanceMasterRow>>> reasonsFor({required String appliesTo,String? paymentType})=>api.get(reasons,queryParameters:{'select':fields(FinanceMasterKind.paymentReason),'is_active':'eq.true','applies_to':'eq.$appliesTo',if(paymentType!=null)'or':'(payment_type.is.null,payment_type.eq.$paymentType)','order':'name.asc,id.asc'},fromJsonList:(rows)=>rows.map((v)=>decode(FinanceMasterKind.paymentReason,(v as Map).cast<String,Object?>())).toList());
 }
 class FinanceMasterRepositoryImpl implements FinanceMasterRepository{
   FinanceMasterRepositoryImpl(this.remote);final FinanceMasterRemote remote;
@@ -116,7 +116,7 @@ class FinanceMasterCubit extends PagedListCubit<FinanceMasterRow,FinanceMasterQu
   FinanceMasterCubit(this.repository,this.access,FlashMessages m):super(initialQuery:const FinanceMasterQuery(),flashMessages:m);
   final FinanceMasterRepository repository;final AccessCubit access;
   bool get canManage=>access.state.isReady&&access.canAny([Permissions.finance.manage,Permissions.accounting.manage]);
-  @override Future<Either<Failure,PaginatedResult<FinanceMasterRow>>> fetch(FinanceMasterQuery q)=>access.state.isReady?repository.page(q):Future.value(const Left(PermissionFailure()));
+  @override Future<Either<Failure,PaginatedResult<FinanceMasterRow>>> fetch(FinanceMasterQuery q)=>repository.page(q);
   @override Future<Either<Failure,Unit>> deleteItem(FinanceMasterRow r)async=>const Left(ValidationFailure());
   @override AppKey get deletedMessageKey=>CommonKeys.save;
   @override PagedMutationKind buildMutationEffect(PagedMutationKind k)=>k;
@@ -132,7 +132,7 @@ class FinanceMasterCubit extends PagedListCubit<FinanceMasterRow,FinanceMasterQu
 }
 class FinanceMasterPage extends StatelessWidget{
   const FinanceMasterPage({super.key});
-  @override Widget build(BuildContext context){final a=context.watch<AccessCubit>();if(!a.state.isReady)return const Scaffold(body:Center(child:CircularProgressIndicator()));return Scaffold(body:CrudListScreen<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind>(config:config()));}
+  @override Widget build(BuildContext context)=>Scaffold(body:CrudListScreen<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind>(config:config()));
 }
 CrudListConfig<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind> config()=>CrudListConfig(
  screenId:'finance.categories-reasons',titleKey:FinanceMasterKeys.title,manageAccess:Permission.anyOf([Permissions.finance.manage,Permissions.accounting.manage]),
