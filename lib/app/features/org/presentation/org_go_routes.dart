@@ -1,0 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/org/presentation/org_cubit.dart';
+import 'package:accounting_software/app/features/org/presentation/org_routes.dart';
+import 'package:accounting_software/app/features/org/presentation/org_screen.dart';
+import 'package:accounting_software/app/routing/route_guards.dart';
+List<RouteBase> buildOrgGoRoutes({required AccessCubit accessCubit})=>[GoRoute(path:OrgRoutes.management.path,name:OrgRoutes.management.name,redirect:AccessRoutingLogic.require(Permissions.organization.manage,can:accessCubit.can),pageBuilder:(context,state)=>NoTransitionPage(child:BlocProvider(create:(_)=>sl<OrgCubit>()..load(),child:const OrgScreen())))];

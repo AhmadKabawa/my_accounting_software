@@ -1,0 +1,3 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/org/domain/org_models.dart';
+void main(){test('RETURNS and DAMAGED are always sent non-sellable',(){for(final t in [WarehouseType.returns,WarehouseType.damaged]){final d=WarehouseDraft(code:'X',name:'X',branchId:1,type:t,isSellable:true,isOnlineFulfillment:false);expect(d.toJson()['is_sellable'],false);}});test('central warehouse has no branch',(){final d=WarehouseDraft(code:'C',name:'Central',branchId:2,type:WarehouseType.central,isSellable:true,isOnlineFulfillment:false);expect(d.isValid,false);});}
