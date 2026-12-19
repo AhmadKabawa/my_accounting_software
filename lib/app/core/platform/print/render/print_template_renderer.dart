@@ -159,7 +159,7 @@ final class PrintTemplateRenderer {
       );
     }
     final pageHeight = _pixels(effectiveHeight, dpi);
-    final preparedRecords = <int, List<_CellBlock>>{};
+    final preparedRecords = <ComposedRecord, List<_CellBlock>>{};
 
     for (var pageIndex = 0; pageIndex < pageCount; pageIndex++) {
       final recorder = ui.PictureRecorder();
@@ -271,14 +271,14 @@ final class PrintTemplateRenderer {
     required double height,
     required int dpi,
     required List<PrintLayoutIssue> issues,
-    required Map<int, List<_CellBlock>> preparedRecords,
+    required Map<ComposedRecord, List<_CellBlock>> preparedRecords,
   }) {
     final horizontalPadding = _pixels(paddingMm, dpi).toDouble();
     final verticalPadding = _pixels(paddingMm, dpi).toDouble();
     final contentWidth = (width - horizontalPadding * 2)
         .clamp(1.0, width)
         .toDouble();
-    final blocks = preparedRecords.putIfAbsent(record.sourceIndex, () {
+    final blocks = preparedRecords.putIfAbsent(record, () {
       final preparedBlocks = <_CellBlock>[];
       for (var index = 0; index < record.elements.length; index++) {
         final composed = record.elements[index];
