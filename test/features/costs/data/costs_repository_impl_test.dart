@@ -21,6 +21,10 @@ class _CostsRemoteFake implements CostsRemoteDataSource {
     ),
   );
   CostsQuery? lastQuery;
+  bool searchWasTruncated = false;
+
+  @override
+  bool get searchWasTruncated => this.searchWasTruncated;
 
   @override
   Future<ApiResult<List<CostCurrency>>> getActiveCurrencies() async => currencies;
@@ -61,6 +65,9 @@ void main() {
       },
     );
     expect(remote.lastQuery, query);
+    expect(repository.searchWasTruncated, isFalse);
+    remote.searchWasTruncated = true;
+    expect(repository.searchWasTruncated, isTrue);
   });
 
   test('maps permission exceptions to typed permission failures', () async {

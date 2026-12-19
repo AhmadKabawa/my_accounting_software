@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/costs/presentation/cubit/costs_
 class _CostsRepositoryFake implements CostsRepository {
   final costQueries = <CostsQuery>[];
   final historyQueries = <CostsHistoryQuery>[];
+  bool searchWasTruncated = false;
   bool failCosts = false;
   bool failHistory = false;
 
@@ -66,6 +67,7 @@ void main() {
     );
 
     await cubit.load();
+    expect(cubit.searchWasTruncated, isFalse);
     await cubit.setPage(3);
     await cubit.setCurrency(4);
     expect(cubit.state.query.page, 1);
