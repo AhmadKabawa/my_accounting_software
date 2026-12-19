@@ -20,7 +20,7 @@ Baseline: integration/v2-intake-print-picker-combined @ a1102228c81147c121d6473d
 
 | Priority | Verified gap | Affected | Follow-up |
 |---|---|---|---|
-| P1 — implemented (step 4; commit pending) | Original gap: no typed cross-feature lookup source/registration | Costs currency, catalog lookups, finance/party/invoice references | **EntityPickerSource + typed GetIt registration + CoreEntityPickerField.fromSource**; catalog, Costs and finance reference/currency pickers adapted, old constructor remains. Existing domain providers retain scoping; shared adapter adoption for additional entities is incremental. |
+| P1 — implemented (step 4; `903503613076`; CI verification required) | Original gap: no typed cross-feature lookup source/registration | Costs currency, catalog lookups, finance/party/invoice references | **EntityPickerSource + typed GetIt registration + CoreEntityPickerField.fromSource**; catalog, Costs and finance reference/currency pickers adapted, old constructor remains. Existing domain providers retain scoping; shared adapter adoption for additional entities is incremental. |
 | P1 | CrudListScreen has appropriate standard flows but finance/parties use extraRowActions with showRowActions:false and some custom add/editor flows to model different permissions | Banks, Cashboxes, FinancialAccounts, Parties | Study whether existing CrudFlowsConfig can express each policy; extend only genuine missing permission/flow contract, migrate repeated logic rather than forcing one manage permission |
 
 
