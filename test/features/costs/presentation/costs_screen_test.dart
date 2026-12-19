@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
@@ -87,7 +88,7 @@ void main() {
             home: BlocProvider.value(value: access, child: const CostsScreen()));
           expect(find.text('Shirt'), findsOneWidget);
           expect(find.text('Blue / M'), findsOneWidget);
-          expect(find.text('Edit cost'), findsOneWidget);
+          expect(find.widgetWithText(AppButton, 'Edit cost'), findsOneWidget);
           expect(tester.takeException(), isNull);
         });
       }
@@ -108,8 +109,8 @@ void main() {
     addTearDown(() async { await access.close(); await sl.reset(); });
     await tester.pumpWidget(MaterialApp(home: BlocProvider.value(value: access, child: const CostsScreen())));
     await tester.pumpAndSettle();
-    expect(find.text('Edit cost'), findsNothing);
-    expect(find.text('Edit model cost'), findsNothing);
+    expect(find.widgetWithText(AppButton, 'Edit cost'), findsNothing);
+    expect(find.widgetWithText(AppButton, 'Edit model cost'), findsNothing);
     expect(find.text('Read only; you do not have permission to change costs'), findsWidgets);
   });
 }
