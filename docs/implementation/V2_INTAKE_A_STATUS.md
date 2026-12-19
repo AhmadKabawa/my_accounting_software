@@ -263,3 +263,12 @@
 - B-75: عقد الحفظ الذري الكامل وتبديل العنوان الافتراضي، وتوثيق دلالة balance وRLS في view؛ لا RPC جاهزة مفترضة، لا migration أو SQL؛ عدم تأكيد الصيغة الفعلية للـbalance يوجب إظهار «—» بدلاً من تخمين الرصيد أو الصفر.
 - A3 كود domain/data/DI/Cubit/UI/routes والاختبارات لم تُنفّذ في هذه الدفعة التوثيقية. ربط A7/B معلق. A4–A9 لم تبدأ. لا تُعلن نقطة A3 خضراء أو مكتملة لمجرد CI على التوثيق.
 - قبول المالك: JWT بالأدوار السبعة وERP16، RLS، conversion بلا تكرار، partial save، uniqueness، الافتراضي، notes resolve/reopen، الائتمان، الأرصدة متعددة العملات، S13-AC1 بالتكامل مع B، الفترات المغلقة والعكس حيث ينطبق، قبول بصري. كل ذلك NOT_VERIFIED.
+
+
+## 17. A3 — تنفيذ طبقة الأطراف (دفعة 1)
+
+- تحقق CI على رأس التوثيق السابق `e895a5f297f4b12ece134a73a2fae5c4ddf25547`: [run #13271](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50440147311) SUCCESS.
+- بناء domain/data/DI، endpoints حقيقية موثقة؛ نماذج PartyIdentity/PartyRole/Draft/Address/Note/Balance، Money للاِئتمان والرصيد، paging/search/SortCriteria/filter على الخادم، lookups مخصصة، partial save يعيد القراءة ويحفظ المعرف بلا حذف party؛ منع role duplicate مسبقاً وRLS/unique حارس نهائي. طلب B-75 قائم.
+- اختبار النماذج والتحويل وعدم تكرار party بعد فشل الدور، حالة default/address، ملاحظة RESOLVED/OPEN. لا ادعاء أخضر لهذا الـSHA قبل ظهور CI.
+- التنفيذ **جزئي**: شاشة/مسارات/صلاحيات Cubit ومصفوفة Widget بعد هذه الدفعة، ثم تحقق CI على الرأس الجامع؛ A4–A9 لم تبدأ. لا تغيير B أو Supabase أو workflow. REST/JWT والرؤية الحية ودلالة الرصيد NOT_VERIFIED.
+- حسب توجيه المالك الجديد: متابعة العمل أثناء تشغيل CI، والعودة لإصلاح الفشل عند ظهوره؛ لا إعلان مرحلة مكتملة قبل تحقق SHA.
