@@ -24,6 +24,9 @@ import 'package:accounting_software/app/features/finance/currencies/presentation
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
+
 /// One place the shell can go to: what to show ([item], the model shared by
 /// the bottom bar, the rail and the sidebar), which `StatefulShellBranch` it
 /// opens ([branchIndex]) and, optionally, the permission needed to see it.
@@ -244,6 +247,15 @@ const appDestinations = [
       label: NavKeys.person,
     ),
     branchIndex: 4,
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.purchase,
+      activeIcon: AppIcons.purchase,
+      label: PurchasingInvoiceKeys.title,
+    ),
+    branchIndex: 5,
+    permission: PurchaseInvoiceAccess.viewPermission,
   ),
 ];
 

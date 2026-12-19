@@ -31,6 +31,8 @@ import 'package:accounting_software/app/features/on_boarding/presentation/locali
 import 'package:accounting_software/app/features/profile/presentation/localization/profile_keys.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/failures/currency_failure_keys.dart';
@@ -157,6 +159,8 @@ final List<AppKey> allKeys = <AppKey>[
   // [catalogD:end]
   ...FinanceKeys.values,
   ...CurrenciesKeys.values,
+  ...PurchasingInvoiceKeys.values,
+  ...PaymentVoucherKeys.values,
   ...ExchangeRatesKeys.values,
   ...PricingKeys.values,
   ...CurrencyFailureKeys.values,

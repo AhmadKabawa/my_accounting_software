@@ -288,3 +288,11 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `test/features/print_templates/data/print_template_remote_data_source_test.dart`: UUID/column override and `price_tag` mapping, malformed-row isolation, RPC payload, ERP31/ERP32/ERP16 and duplicate-name mapping.
 - `test/core/platform/print/print_composer_test.dart` and `print_money_value_test.dart`: optional/required fields, repeated copies, source record issue indexes and approximate money prefix.
 - `test/features/catalog/products/details/print/`: RPC fixture parsing, field IDs, color/component/size modes, price formatting, batching limits, access-gated prices and inactive variant handling.
+
+
+## V2 Intake B — Core component coverage
+
+- `test/core/presentation/widgets/v2_intake_core_components_test.dart`: يغطي StatusStepper والتنقل إلى خطوة مكتملة، mismatch في StickySummaryBar، عرض قبل/بعد، ترتيب AllocationTable بالأقدم دون تعديل قائمة الإدخال، وتركيب VariantMatrixEntry فوق AppMatrixEditor.
+- أُضيفت الاختبارات في B1؛ لا تُسجل ناجحة حتى يؤكد GitHub Actions نجاح المرحلة.
+
+- VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.
