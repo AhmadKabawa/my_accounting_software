@@ -291,3 +291,10 @@
 - A4 specification drafting in parallel per owner; no A4 feature implementation claimed yet.
 
 - Run [#13305](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50442018571), SHA `899aa33d`: Analyze found one test-only const expression error accessing Permissions.parties.view. Corrected. Full tests not yet verified.
+
+## A4 — المالية الأساسية (قيد التنفيذ؛ 2026-12-19)
+
+- وثقت المواصفات والتغطية وأثر التكامل للبنوك والصناديق والحسابات المالية قبل كتابة كودها. مرجع DATA_MODEL وS37/S05؛ A4 ليس مكتملاً.
+- قرارات: تثبيت مصدر العملة والفرع بعد إنشاء الحساب؛ خيار بلا فرع يجب اختياره صراحة عند إنشاء الحساب البنكي؛ لا تغيير أرصدة أو قيود من أي نموذج. إظهار صفر فقط إذا أعاده الخادم. لا ربط بمسار B قبل وجود routes في vscode.
+- CI على A3 SHA `d356874a` [#13307](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50442235279) لم ينته عند إعداد هذه الدفعة. آخر أخضر مؤكّد كما سبق، ولا تعتبر A3 أو A4 جاهزة للدمج قبل فحص الرأس.
+- NOT_VERIFIED: REST/JWT، حسابات الأدوار السبعة وERP16 وRLS الفرعي، عمليات المصدر المعطّل وERP20/ERP09، فحص UI الفعلي؛ القبول عند المالك.
