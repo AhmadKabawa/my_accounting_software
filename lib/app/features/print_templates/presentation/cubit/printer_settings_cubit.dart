@@ -140,7 +140,7 @@ final class PrinterSettingsCubit extends Cubit<PrinterSettingsState> {
   }
 
   Future<void> selectRole(PrinterRole role) async {
-    if (isClosed || role == state.role) return;
+    if (isClosed || state.devices == null || role == state.role) return;
     final request = ++_requestSequence;
     emit(state.copyWith(
       role: role,
