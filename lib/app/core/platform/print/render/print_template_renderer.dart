@@ -498,7 +498,7 @@ final class PrintTemplateRenderer {
         availableWidth: width,
         targetWidth: templateElement.widthMm == null
             ? width
-            : _pixels(templateElement.widthMm!, dpi).toDouble().clamp(1.0, width),
+            : _pixels(templateElement.widthMm!, dpi).toDouble().clamp(1.0, width).toDouble(),
         targetHeight: _pixels(templateElement.heightMm, dpi).toDouble(),
         fit: templateElement.fit,
       );
