@@ -4,7 +4,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/features/home/presentation/localization/home_keys.dart';
-import 'package:accounting_software/app/features/org/presentation/org_routes.dart';
+import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 import 'package:accounting_software/app/core/routing/route_item.dart';
 
 /// A dashboard destination is shown only when its permission is granted and
@@ -28,7 +28,7 @@ class DashboardCardDefinition {
 }
 
 /// Dashboard destinations are declared only when the feature route exists.
-const dashboardCardDefinitions = <DashboardCardDefinition>[
+final dashboardCardDefinitions = <DashboardCardDefinition>[
   DashboardCardDefinition(
     id: 'organization',
     titleKey: HomeKeys.organizationTitle,
