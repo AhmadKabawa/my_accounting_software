@@ -8,13 +8,13 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
-import 'package:accounting_software/app/features/costs/domain/costs_history_query.dart';
-import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
 import 'package:accounting_software/app/features/costs/presentation/cost_editor_dialog.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_form_cubit.dart';
@@ -47,9 +47,9 @@ class _CostsRepository implements CostsRepository {
   @override
   Future<Either<Failure, Unit>> setModelCost({required int productId, required String cost, required int currencyId, required String reason}) async => const Right(unit);
   @override
-  Future<Either<Failure, dynamic>> getCosts(CostsQuery query) async => throw UnimplementedError();
+  Future<Either<Failure, PagedResult<CostEntry>>> getCosts(CostsQuery query) async => throw UnimplementedError();
   @override
-  Future<Either<Failure, dynamic>> getHistory({required int page, required int pageSize, String? targetType, DateTime? from, DateTime? to}) async => throw UnimplementedError();
+  Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({required int page, required int pageSize, String? targetType, DateTime? from, DateTime? to}) async => throw UnimplementedError();
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -87,6 +87,6 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('A reason is required'), findsOneWidget);
-    expect(find.byType(CostEditorDialog), findsNothing);
+    expect(find.text('Edit cost'), findsOneWidget);
   });
 }
