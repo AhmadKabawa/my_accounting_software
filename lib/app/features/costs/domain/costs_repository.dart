@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/costs/domain/cost_currency.dart
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 
 abstract interface class CostsRepository {
+  bool get searchWasTruncated;
   Future<Either<Failure, List<CostCurrency>>> getActiveCurrencies();
   Future<Either<Failure, PagedResult<CostEntry>>> getCosts(CostsQuery query);
   Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({

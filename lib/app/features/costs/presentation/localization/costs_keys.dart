@@ -35,6 +35,7 @@ enum CostsKeys implements AppKey {
   reasonRequired(ar: 'سبب التعديل مطلوب', en: 'A reason is required'),
   reasonTooLong(ar: 'يجب ألا يتجاوز السبب 500 حرف', en: 'Reason must be 500 characters or fewer'),
   noResults(ar: 'لا توجد تكاليف مطابقة', en: 'No matching costs'),
+  searchNarrow(ar: 'حدّد البحث أكثر', en: 'Narrow your search'),
   readOnly(ar: 'العرض فقط؛ لا تملك صلاحية تعديل التكلفة', en: 'Read only; you do not have permission to change costs'),
   currencyRequired(ar: 'اختر عملة نشطة', en: 'Choose an active currency'),
   previewBaseOnly(ar: 'معاينة الأثر متاحة عند اختيار العملة الأساسية فقط', en: 'Impact preview is available only in the base currency'),

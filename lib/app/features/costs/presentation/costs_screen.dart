@@ -106,6 +106,8 @@ class _CostsContentState extends State<_CostsContent> {
                   selected: state.query.currencyId == null ? const [] : [state.query.currencyId!],
                   onChanged: (values) => cubit.setCurrency(values.isEmpty ? null : values.first),
                 ),
+                if (cubit.searchWasTruncated)
+                  const InlineBanner(messageKey: CostsKeys.searchNarrow, variant: InlineBannerVariant.info),
                 if (state.failure != null && result != null) ...[
                   InlineBanner(
                     messageKey: state.failure!.messageKey,

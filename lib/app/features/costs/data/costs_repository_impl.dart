@@ -14,6 +14,8 @@ import 'package:accounting_software/app/features/costs/domain/costs_repository.d
 class CostsRepositoryImpl implements CostsRepository {
   const CostsRepositoryImpl(this._remote);
   final CostsRemoteDataSource _remote;
+  @override
+  bool get searchWasTruncated => _remote.searchWasTruncated;
 
   @override
   Future<Either<Failure, List<CostCurrency>>> getActiveCurrencies() async =>

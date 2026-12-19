@@ -24,6 +24,7 @@ class CostsListCubit
        );
 
   final CostsRepository _repository;
+  bool get searchWasTruncated => _repository.searchWasTruncated;
 
   @override
   Future<Either<Failure, PagedResult<CostEntry>>> fetch(CostsQuery query) =>

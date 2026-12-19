@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/costs/domain/cost_currency.dart
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 
 abstract interface class CostsRemoteDataSource {
+  bool get searchWasTruncated;
   Future<ApiResult<List<CostCurrency>>> getActiveCurrencies();
   Future<ApiResult<PaginatedResult<CostEntry>>> getCosts(CostsQuery query);
   Future<ApiResult<PaginatedResult<CostAdjustment>>> getHistory({
@@ -42,6 +43,9 @@ abstract interface class CostsRemoteDataSource {
 class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
   const CostsRemoteDataSourceImpl(this._api);
   final IApiClient _api;
+  bool _searchWasTruncated = false;
+  @override
+  bool get searchWasTruncated => _searchWasTruncated;
 
   DateTime _dayAfter(DateTime value) => value.isUtc
       ? DateTime.utc(value.year, value.month, value.day + 1)
@@ -64,7 +68,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
   Future<ApiResult<List<int>>> _searchVariantIds(String raw) async {
     final cleanedInput = raw.replaceAll(RegExp(r'[,()*%\\]'), '').trim();
     final q = cleanedInput.length > 60 ? cleanedInput.substring(0, 60) : cleanedInput;
-    if (q.isEmpty) return const ApiSuccess(<int>[]);
+    if (q.isEmpty) { _searchWasTruncated = false; return const ApiSuccess(<int>[]); }
     final variants = await _api.get<List<int>>(
       CostsEndpoints.productVariants,
       queryParameters: {'select': 'id', 'or': '(sku.ilike.*$q*,variant_name.ilike.*$q*)', 'limit': '500'},
@@ -88,6 +92,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
       if (productVariants is ApiFailure<List<int>>) return productVariants;
       ids.addAll((productVariants as ApiSuccess<List<int>>).data);
     }
+    _searchWasTruncated = ids.length > 500;
     final sorted = ids.toList()..sort();
     return ApiSuccess(sorted.take(500).toList());
   }
@@ -96,6 +101,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
   Future<ApiResult<PaginatedResult<CostEntry>>> getCosts(CostsQuery q) async {
     const select = 'variant_id,currency_id,average_cost,last_purchase_cost,updated_at,currencies(code,decimal_places,rounding_increment,rounding_method),product_variants(sku,variant_name,products(id,name))';
     if (q.search.trim().isEmpty) {
+      _searchWasTruncated = false;
       return _api.getPaginated<CostEntry>(CostsEndpoints.variantCosts, fromJson: CostEntry.fromJson, page: q.page, limit: q.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
         'select': select, 'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},variant_id.asc',
         if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
