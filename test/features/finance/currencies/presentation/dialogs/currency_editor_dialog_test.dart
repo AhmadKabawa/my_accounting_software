@@ -15,7 +15,7 @@ import 'package:accounting_software/app/features/finance/currencies/domain/useca
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/currency_form_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/country_picker_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/dialogs/currency_editor_dialog.dart';
-import 'package:accounting_software/app/features/finance/currencies/presentation/widgets/currency_rounding_preview.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/dialogs/currency_rounding_preview.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 import '../../../../../helpers/localized_app.dart';
 import '../../../support/fake_finance_repositories.dart';
@@ -66,12 +66,7 @@ Future<void> _pumpEditor(WidgetTester tester) async {
 }
 
 String _previewText(WidgetTester tester) => tester
-    .widget<Text>(
-      find.descendant(
-        of: find.byType(CurrencyRoundingPreview),
-        matching: find.byType(Text),
-      ).last,
-    )
+    .widget<Text>(find.textContaining('123.456789'))
     .data!;
 
 void main() {
@@ -124,12 +119,17 @@ void main() {
     ]) {
       await tester.pumpWidget(
         buildTestApp(
-          home: Scaffold(
-            body: CurrencyRoundingPreview(
-              decimalPlacesText: '0',
-              roundingIncrementText: '1',
-              method: item.$1,
-              symbol: 'USD',
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: buildCurrencyRoundingPreview(
+                context: context,
+                decimalPlaces: '0',
+                roundingIncrement: '1',
+                method: item.$1,
+                currencyId: 1,
+                symbol: 'USD',
+                code: 'USD',
+              ),
             ),
           ),
         ),
