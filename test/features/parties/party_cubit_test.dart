@@ -120,7 +120,7 @@ class _Settings extends Mock implements AppSettingsManager {}
 class _AccessRepository implements AccessRepository {
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async =>
-      const Right(AccessSnapshot(
+      Right(AccessSnapshot(
         userId: 'test', username: 'test', email: null, isSuperAdmin: false,
         roles: [], permissions: {Permissions.parties.view},
         branches: [], warehouses: [], posTerminals: [],

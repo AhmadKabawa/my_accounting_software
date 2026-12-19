@@ -289,3 +289,5 @@
 - Run [#13301](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50441697360), SHA `91197383`: Analyze failed on missing AppKey translation extension in party lookup. Replaced the list composition with shared CrudListScreen/PagedListCubit and updated tests. New exact-SHA verification pending.
 - Run #13290 on `3b856af3`: Analyze passed; test shards canceled by a subsequent push. Not a green checkpoint.
 - A4 specification drafting in parallel per owner; no A4 feature implementation claimed yet.
+
+- Run [#13305](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50442018571), SHA `899aa33d`: Analyze found one test-only const expression error accessing Permissions.parties.view. Corrected. Full tests not yet verified.
