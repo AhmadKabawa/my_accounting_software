@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/features/costs/presentation/costs_screen.dart';
 import 'package:accounting_software/app/features/costs/presentation/costs_history_screen.dart';
-import 'package:accounting_software/app/features/costs/presentation/routing/costs_routes.dart';
+import 'package:accounting_software/app/features/costs/presentation/routing/costs_route_items.dart';
 
 List<RouteBase> buildCostsGoRoutes() => [
   GoRoute(
