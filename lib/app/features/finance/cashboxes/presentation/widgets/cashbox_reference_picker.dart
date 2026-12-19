@@ -18,7 +18,7 @@ class CashboxReferencePicker extends StatefulWidget {
     required this.onChanged,
     required this.enabled,
   });
-  final CashboxsRepository repository;
+  final CashboxesRepository repository;
   final CashboxAccess access;
   final CashboxReferenceKind kind;
   final CashboxReference? selected;

@@ -310,3 +310,5 @@
 - أضيفت `finance/cashboxes` كميزة مستقلة: قائمة/نموذج صندوق بالفرع والرمز والاسم؛ عملات مرتبطة قابلة للإضافة والتفعيل/التعطيل فقط؛ صلاحيات finance.manage أو pos.manage مع canOperate للفرع؛ اختيار الفروع والعملات الفعالة باستعلامات مستقلة؛ بحث/فرز/ترقيم خادمي؛ DI، route /finance/cashboxes، مفاتيح ar/en وبطاقة التنقل.
 - اختبارات Repository وscope و32 حالة للشاشتين؛ CI لم يتحقق بعد. Run #13312 على `ce872fdb`: Analyze PASS، shards قيد التشغيل وقت إعداد الدفعة.
 - A4 تبقى الحسابات المالية GL والمصادر/الرصيد. لا ربط POS أو دفع/بيع/ترحيل هنا. قبول REST/JWT وRLS واختبار حقيقي للأدوار السبعة NOT_VERIFIED.
+
+- Run [#13314](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50442702645) SHA `9909cd26`: Analyze failed on one misspelled repository type in CashboxReferencePicker. Fixed; exact head CI pending.
