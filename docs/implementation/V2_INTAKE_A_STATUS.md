@@ -336,3 +336,24 @@
 - A6 وA7 لم تبدآ. A6 يظل محجوباً عن عرض الصافي حتى توثيق دلالة sign في B-75. A7 لا يستخدم `v_open_documents` لحساب الرصيد؛ لا يوجد ادعاء بوجود مكوّن تصدير قابل لإعادة الاستخدام حتى فحص Core.
 - CI: لا يوجد SHA خاضع لفحص كامل ولا رابط CI أخضر لهذه الدفعة. آخر SHA توثيقي قبل تحديث هذا السجل: `f88b597b091c97cc1d20552e9f2e160d9b04e86e`.
 - المتبقي: تنفيذ A5 كاملاً (Domain/Data/Cubit/Widget/DI/Routes/localization/sidebar/Picker والاختبارات المطلوبة)، ثم Analyze + 5 shards + CI gate على SHA واحد. لا تبدأ A6 قبل تحقق ذلك.
+
+
+## A5 — تنفيذ أولي وكود/اختبارات مضافة (2026-12-19)
+
+- الفرع: `feat/v2-intake-a5-a7-finance-reasons-balances-statements`.
+- ملفات الميزة:
+  - `lib/app/features/finance/categories_reasons/presentation/finance_master.dart`
+  - `lib/app/features/finance/categories_reasons/presentation/finance_master_keys.dart`
+  - `lib/app/features/finance/categories_reasons/presentation/finance_master_routes.dart`
+  - `lib/app/features/finance/categories_reasons/di/finance_master_di.dart`
+- تكامل مشترك بالإضافة فقط: `finance_go_routes.dart`, `route_registry.dart`, `app_di.dart`, `destinations.dart`, `key_registry.dart`.
+- السلوك: CRUD للقائمتين، بحث/فرز/ترقيم خادمي، ترتيب ثابت بـID، GL فعال وقابل للترحيل، تعطيل/تفعيل بتأكيد، 23505 مترجم، PaymentReasonPicker بمرشحي applies_to/payment_type مع الأسباب العامة null.
+- اختبارات أضيفت:
+  - `test/features/finance/categories_reasons/finance_master_test.dart` (Domain).
+  - `finance_master_repository_test.dart` (Data / 23505).
+  - `finance_master_cubit_test.dart` (public read وfail-closed write/query).
+  - `finance_master_screen_test.dart` (Widget matrix 360/600/900/1200 × RTL/LTR × light/dark).
+- CI: Analyze نجح على SHA `aeae36b036f9bc4e2f1bbf5c9957eb674aa3fbac`. Shards الخمسة لم تكن مكتملة وقت إعداد هذا التحديث؛ لا CI gate أخضر مؤكد. هذا السجل نفسه ينشئ SHA جديداً ويستلزم إعادة فحصه كاملاً.
+- **A5 غير مغلقة بعد:** يجب إصلاح أي فشل من shards ثم إعادة Analyze + 5 shards + CI gate على SHA واحد. لا تبدأ A6 قبل ذلك.
+- A6/A7 لم تبدآ. روابط كشف الحساب A7 في A3 لم تُفعّل بعد.
+- لا تعديل لملفات B، ولا migrations أو SQL.
