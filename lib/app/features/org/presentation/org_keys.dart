@@ -82,5 +82,6 @@ enum OrgKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'org.$name';
+  // The enum has a member called name, so use the instance representation.
+  String get key => 'org.${toString().split('.').last}';
 }

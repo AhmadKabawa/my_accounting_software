@@ -1,8 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/org/data/org_remote.dart';
 import 'package:accounting_software/app/features/org/domain/org_models.dart';
+import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
 
 void main() {
+  test('organization localization keys are distinct, including name', () {
+    final keys = OrgKeys.values.map((value) => value.key).toSet();
+    expect(keys.length, OrgKeys.values.length);
+    expect(OrgKeys.name.key, 'org.name');
+    expect(OrgKeys.showWarehouses.key, 'org.showWarehouses');
+  });
+
   test('RETURNS and DAMAGED are always sent non-sellable', () {
     for (final type in [WarehouseType.returns, WarehouseType.damaged]) {
       final draft = WarehouseDraft(

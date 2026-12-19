@@ -3,8 +3,8 @@
 **الفرع:** `feat/v2-intake-a`  
 **الأساس:** `vscode`  
 **تاريخ البدء:** 2026-12-18  
-**آخر تحديث:** 2026-12-18  
-**الحالة:** A0 — توثيق واكتشاف؛ لم يبدأ تنفيذ واجهات أو كود إنتاج.
+**آخر تحديث:** 2026-12-19  
+**الحالة:** A2 — مراجعة وتصحيح A1/A2؛ بوابة CI الجديدة قيد التحقق.
 
 ## 1. حدود المسار
 
@@ -240,3 +240,5 @@
 - المرحلة التالية A3 لا تبدأ قبل تحقق CI على التصحيح الجديد.
 
 - CI محاولة الإصلاح الأولى: SHA `be96b9bf7d333b83cb8543e904fea2cfbd6f8ce7` [run 50438210731](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50438210731)، Analyze فشل بسبب خطأَي expected_token في تعريف named parameters في `test/features/org/org_cubit_test.dart:38,49`. لا أخطاء تحليل في ملفات الإنتاج الجديدة. تم تصحيح بناء الاختبار وإعادة طلب CI للمرحلة نفسها؛ التشغيل الأول غير معتمد.
+
+- CI محاولة ثانية: SHA `79da5a77787be85b16bb7d7ea9c23935973349cb` [run 50438539663](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50438539663): Analyze SUCCESS؛ shard 1/5 و3/5 أظهرا فشل اختبارات التنقل المترجمة وkey_registry_test (expected 3488/actual 3435). السبب الجذري 54 قيمة OrgKeys تعتمد getter `name` لكنه يتصادم مع قيمة enum المسماة name؛ يفقد 53 مفتاحاً. أُعيد getter القديم الذي يستخرج اسم القيمة من تمثيل instance وأضيف regression test. لم تُلغَ أي حالة Widget أو يُخفف اختبار Registry. إعادة CI مطلوبة، A3 لم تبدأ.
