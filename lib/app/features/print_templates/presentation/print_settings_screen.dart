@@ -179,8 +179,14 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
                     _K.close,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
-                  if (state.status == PrinterSettingsLoadStatus.failed)
+                  if (state.status == PrinterSettingsLoadStatus.failed) ...[
                     const AppText(_K.failed),
+                    AppButton(
+                      _K.reload,
+                      onPressed: () =>
+                          context.read<PrinterSettingsCubit>().load(),
+                    ),
+                  ],
                   pick(
                     {
                       PrinterRole.label: _K.label.tr(context: context),
