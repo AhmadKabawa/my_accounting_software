@@ -78,12 +78,14 @@ void main() {
 
     expect(find.text('Edit cost'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
-    await tester.enterText(find.byType(TextFormField).first, '1.12345');
+    final costField = find.widgetWithText(TextFormField, 'Average cost');
+    expect(costField, findsOneWidget);
+    await tester.enterText(costField, '1.12345');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Enter a non-negative cost with up to 4 decimal places'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField).first, '0');
+    await tester.enterText(costField, '0');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('A reason is required'), findsOneWidget);
