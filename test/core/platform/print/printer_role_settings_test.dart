@@ -240,4 +240,22 @@ void main() {
     );
   });
 
+  test('printer settings validator rejects non-finite calibration offsets', () {
+    const invalid = PrinterRoleSettings(
+      method: PrinterSendMethod.systemDialog,
+      printableWidthDots: 480,
+      calibrationOffsetXMm: double.nan,
+    );
+    expect(
+      PrinterSettingsValidator.validate(
+        invalid,
+        supportsSystemDialog: true,
+        availablePorts: const [],
+        availablePrinters: const [],
+        webSerialAvailable: false,
+      ),
+      PrinterSettingsValidationError.invalidCalibrationOffset,
+    );
+  });
+
 }
