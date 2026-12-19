@@ -202,6 +202,23 @@ void main() {
     });
   });
 
+  test('history end date includes the complete selected calendar day', () async {
+    final endDate = DateTime.utc(2026, 12, 18);
+
+    await source.getHistory(
+      page: 1,
+      pageSize: 20,
+      from: DateTime.utc(2026, 12, 1),
+      to: endDate,
+    );
+
+    expect(api.lastPath, CostsEndpoints.adjustments);
+    expect(
+      api.lastQuery?['and'],
+      '(created_at.lt.2026-12-19T00:00:00.000Z)',
+    );
+  });
+
   test('model variant lookup includes all product variants independent of cost rows', () async {
     api.listResponse = [
       {'id': 7},

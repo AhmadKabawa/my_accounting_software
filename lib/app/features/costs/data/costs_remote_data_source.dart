@@ -98,7 +98,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
         'target_type': 'eq.$targetType',
       if (from != null) 'created_at': 'gte.${from.toUtc().toIso8601String()}',
       if (to != null)
-        'and': '(created_at.lte.${to.toUtc().toIso8601String()})',
+        'and': '(created_at.lt.${to.add(const Duration(days: 1)).toUtc().toIso8601String()})',
     },
   );
 
