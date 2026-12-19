@@ -74,21 +74,22 @@ A0–A4 فقط: توثيق/إعدادات النظام، الهيكل التنظ
 
 > استأنف B2 ثم B3 قبل بدء B4–B11، وفق `V2_INTAKE_B_STATUS.md` وملفات `docs/design/specs/V2_*` و`docs/implementation/v2_*`. لا تعتبر القوائم/التفاصيل read-only دليلاً على اكتمال B2. أكمل المحررات وتدفقات الترحيل والدفع أولاً، ثم أكمل واجهات السندات والتخصيص والعكس. بعد إغلاق B2/B3 ابدأ B4 ثم B5 ثم B6 ثم B7 ثم B8 ثم B9 ثم B10 ثم B11. استخدم RPC فقط للترحيل والحركة، ولا تحسب المتوسط المرجح في Flutter، ولا تعرض التكلفة دون costs.view. عالج B-70..B-75 عبر طلبات Backend منفصلة وموافقات المالك؛ لا تنشئ migrations أو تعدل قاعدة حية من هذا الفرع. أضف اختبارات Domain/Data/Widget/Responsive وREST/JWT للأدوار السبعة وERP16 والفترات المغلقة، ولا تنتقل للمرحلة التالية قبل CI أخضر كامل.
 
-## 5. Print P4 — يحتاج إكمالاً منفصلاً
+## 5. Print P4 — P4.1 تسليم جزئي قيد الاستكمال
 
-الموجود من إصلاحات P3 هو إصلاح السعر وcache تخطيط الطباعة والطباعة للمستند الجاهز فقط، مع اختبارات وقائمة التحقق المادية. يجري تنفيذ P4.1 على فرع مستقل `feat/print-p4-1-settings-images-templates` عبر [PR #260](https://github.com/AhmadKabawa/my_accounting_software/pull/260) (Draft إلى `vscode`).
+إصلاحات P3 المحفوظة هي إصلاح السعر، cache تخطيط الطباعة، والطباعة للمستند الجاهز فقط. فرع P4.1 هو `feat/print-p4-1-settings-images-templates`، وPR #260 مفتوح كـ Draft إلى `vscode` ولا يُدمج.
 
-- المرحلة 0 جزئية: أضيف PrinterSettingsValidator وPrinterDeviceCatalog وربط شاشة الإعدادات بهما، واختبارات تحقق واكتشاف، وتسجيل أخطاء القراءة والعمليات. ما زال PrintSettingsCubit والمقارنة التاريخية للسعر غير مكتملين.
-- المرحلة 1 غير منفذة: PrintImageElement وخلفية القالب ومحمّل الصور المحدود وCodec v2.
-- المرحلة 2 غير منفذة: شاشة إدارة القوالب وإجراءاتها.
-- المراحل 3–4 خارج نطاق P4.1 الحالي وغير منفذة.
-- المرحلة 5 جزئية؛ الفحص المادي ما زال يتطلب جهازاً وطباعة فعلية.
-- لا migrations أو تغييرات Storage policies في هذا الفرع. عقد bucket `print-assets` موثق مسبقاً في `docs/backend/PRINT_TEMPLATES_BACKEND.md`؛ بقي قرار تنظيف الأصول اليتيمة في B-76.
-- لا يُعلن P4 مكتملاً قبل تنفيذ مراحل P4.1 وتشغيل CI أخضر على SHA النهائي ثم الفحص المادي.
+| المرحلة | الحالة الحالية | المتبقي |
+|---|---|---|
+| 0 — إعدادات/انحرافات P3 | **جزئي** | PrinterSettingsValidator وPrinterDeviceCatalog موجودان، شاشة الإعدادات تستخدمهما، وتوجد اختبارات validator/catalog/settings. ما زال PrintSettingsCubit غير موجود، وقراءة PrinterSettingsStore ما زالت تحوّل الفشل إلى null بعد التسجيل بدلاً من نتيجة فشل صريحة، واختبارات تبديل الجهاز/المنفذ وWeb Serial غير مكتملة. مقارنة السعر التاريخية من raster_label_renderer.dart وhtml_label_encoder.dart لم تُنجز. |
+| 1 — الصور وCodec v2 | **غير منفذ** | PrintImageElement، خلفية القالب، محمّل صور محدود ومتحقق (MIME/أبعاد/حجم)، رفض الصور الضخمة/الخبيثة، Codec v2 مع قراءة v1 واختبارات ترحيل. |
+| 2 — إدارة القوالب | **غير منفذ** | route وشاشة /settings/printing/templates، قائمة وإنشاء وتكرار وإعادة تسمية وتفعيل/أرشفة وبحث وفرز، صلاحية print.templates.manage من get_my_access مع fail-closed، وإعادة استخدام Core CrudListScreen/AppFormDialog. |
+| 3 — محرر القوالب | خارج P4.1 الحالي | محرر العناصر والمعاينة وحالة التعديلات غير المحفوظة. |
+| 4 — استيراد/تصدير JSON | خارج P4.1 الحالي | تدفقات آمنة وfixtures واختبارات. |
+| 5 — التحقق المادي | **جزئي/يدوي** | قائمة التحقق موجودة؛ لا توجد نتيجة طباعة فعلية موثقة على SENOR GTP-290B3 عبر COM أو على ورق. |
 
-### برومت جاهز لمنفّذ Print P4
-
-> أكمل Print P4 في فرع مستقل بعد مراجعة `PRINT_P4_PROGRESS_REPORT.md` و`PRINT_P4_FINAL_REPORT.md` و`PRINT_PHYSICAL_CHECKLIST.md`. حافظ على ما دُمج: إصلاح السعر، layout cache، والطباعة الجاهزة فقط. نفّذ المراحل 0–5 وفق التقارير، مع فصل كل مرحلة واختبارها، ولا تعِد كتابة مسارات الطباعة المستقرة بلا سبب. لا تدّع نجاح الطباعة الفعلية قبل اختبار SENOR GTP-290B3 عبر COM. غطِّ renderer/cache/template editor/import-export/settings بحسب المواصفة، ثم اختبر RTL/LTR والمقاسات، وأرفق نتائج checklist والصور/السجلات. لا تدمج إلى vscode قبل CI أخضر وقبول المالك.
+- طلب Backend لتنظيف أصول الصور اليتيمة موجود في B-76 داخل `docs/backend/BACKEND_REQUESTS.md`. عقد bucket `print-assets` موثق في `docs/backend/PRINT_TEMPLATES_BACKEND.md`. لا رفع/حذف Storage ولا تغيير policies أو migrations في هذا الفرع.
+- آخر CI أخضر موثق هو [50521957621](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50521957621) على SHA `a9a6a4523dd9ca647eae7b078e01334b53320f36`. لم يُرجع فحص رأس الفرع السابق `1a7bb1c66e3fec615395adf422e75ee016e76f82` أي workflow runs أو status checks؛ لذلك لا يوجد إثبات CI أخضر للرأس الحالي.
+- لا يُعلن P4.1 مكتملاً ولا يُدمج PR #260 قبل إنهاء المرحلة 0 والمرحلتين 1 و2، ثم تشغيل Analyze + خمس shards + CI gate أخضر على SHA واحد. لا تكتب إلى `vscode` أو `main`.
 
 ## 6. Picker / Costs
 
