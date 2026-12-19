@@ -21,7 +21,16 @@ const _knownDebt = <String>{
 const _package = 'package:accounting_software/';
 final _featureOf = RegExp(r'^lib/app/features/([^/]+)/');
 final _routesFile = RegExp(
-  r'^lib/app/features/(.+)/presentation/routing/([^/]+)_routes\\.dart
+  r'^lib/app/features/(.+)/presentation/routing/([^/]+)_routes[.]dart$',
+);
+
+bool _isFeatureRoutesFile(String target) {
+  final match = _routesFile.firstMatch(target);
+  if (match == null) return false;
+  final featureDirectory = match.group(1)!.split('/').last;
+  return match.group(2) == featureDirectory;
+}
+
 final _directive = RegExp(
   r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
   multiLine: true,
