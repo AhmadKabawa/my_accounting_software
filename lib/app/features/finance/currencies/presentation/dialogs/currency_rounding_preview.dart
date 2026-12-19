@@ -33,7 +33,9 @@ Widget buildCurrencyRoundingPreview({
       children: [
         AppText(CurrenciesKeys.preview),
         AppText.raw(
-          '${CurrenciesKeys.previewAmount.tr(context: context)} → ⁨123.456789⁩ → ⁨$rounded⁩ ${symbol ?? code.toUpperCase()}',
+          '${CurrenciesKeys.previewAmount.tr(context: context)} → '
+          '⁨123.456789⁩ → '
+          '⁨$rounded⁩ ${symbol ?? code.toUpperCase()}',
         ),
       ],
     );
