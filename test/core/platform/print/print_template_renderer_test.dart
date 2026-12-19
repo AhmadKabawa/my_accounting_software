@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
@@ -9,6 +11,7 @@ PrintTemplate _template({
   PrintTemplateKind kind = PrintTemplateKind.label,
   PrintSheetLayout? sheet,
   List<PrintTemplateElement> elements = const [PrintStaticTextElement('Label')],
+  String? backgroundAssetPath,
 }) => PrintTemplate(
   id: 'test.print',
   name: 'Test print',
@@ -18,6 +21,7 @@ PrintTemplate _template({
   heightMm: heightMm,
   schemaVersion: 1,
   sheet: sheet,
+  backgroundAssetPath: backgroundAssetPath,
   elements: elements,
 );
 
@@ -51,6 +55,31 @@ void main() {
     expect(png!.take(8).toList(), [137, 80, 78, 71, 13, 10, 26, 10]);
   });
 
+
+  testWidgets('renders image elements and a template background', (tester) async {
+    const encoded = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l2kAAAAASUVORK5CYII=';
+    final imageBytes = base64Decode(encoded);
+    final imageElement = const PrintImageElement(
+      assetPath: 'templates/logos/logo.png',
+      heightMm: 6,
+    );
+    final template = _template(
+      backgroundAssetPath: 'templates/backgrounds/paper.png',
+      elements: [imageElement],
+    );
+    final record = ComposedRecord([
+      ComposedElement(templateElement: imageElement),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer(
+        imageResolver: (_) async => imageBytes,
+      ).render(_document(template, [record]), dpi: 203),
+    );
+
+    expect(rendered, isNotNull);
+    expect(rendered!.pages, hasLength(1));
+    expect(rendered.issues, isEmpty);
+  });
 
   testWidgets('keeps RGBA for ESC/POS without encoding an unused PNG', (
     tester,
