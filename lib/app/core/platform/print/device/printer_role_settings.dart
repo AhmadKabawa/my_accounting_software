@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 
 import 'package:accounting_software/app/core/storage/storage_keys.dart';
@@ -120,7 +121,8 @@ final class PrinterSettingsStore {
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return null;
       return PrinterRoleSettings.fromJson(decoded[role.name]);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      debugPrint('Printer settings read failed for ${role.name}: $error\\n$stackTrace');
       return null;
     }
   }
