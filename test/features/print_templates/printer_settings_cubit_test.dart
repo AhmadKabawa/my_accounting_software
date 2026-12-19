@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,13 +9,16 @@ import 'package:accounting_software/app/core/storage/storage_service.dart';
 import '../../core/platform/print/print_test_fakes.dart';
 
 final class _FailingStorage implements StorageService {
+  _FailingStorage({this.rawValue});
+
+  final String? rawValue;
   @override
   Future<void> write<T>(StorageKey key, T value) async {
     throw StateError('storage write failed');
   }
 
   @override
-  Future<T?> read<T>(StorageKey key) async => null;
+  Future<T?> read<T>(StorageKey key) async => rawValue as T?;
 
   @override
   Future<void> delete(StorageKey key) async {
@@ -229,32 +234,47 @@ void main() {
 
   test('storage write and reset failures remain visible in cubit state',
       () async {
-    final failingService = testPrintService(
-      settingsStore: PrinterSettingsStore(_FailingStorage()),
-      system: system,
-      serial: serial,
-    );
-    final cubit = PrinterSettingsCubit(
+    final writeCubit = PrinterSettingsCubit(
       loadDevices: () async => _devices(),
-      service: failingService,
+      service: testPrintService(
+        settingsStore: PrinterSettingsStore(_FailingStorage()),
+        system: system,
+        serial: serial,
+      ),
     );
-    addTearDown(cubit.close);
-    await cubit.load();
+    addTearDown(writeCubit.close);
+    await writeCubit.load();
 
     expect(
-      await cubit.save(
+      await writeCubit.save(
         const PrinterRoleSettings(printableWidthDots: 480),
       ),
       isFalse,
     );
     expect(
-      cubit.state.actionFailure,
+      writeCubit.state.actionFailure,
       PrinterSettingsFailure.settingsWrite,
     );
 
-    expect(await cubit.reset(), isFalse);
+    final storedSettings = jsonEncode({
+      'label': const PrinterRoleSettings().toJson(),
+    });
+    final resetCubit = PrinterSettingsCubit(
+      loadDevices: () async => _devices(),
+      service: testPrintService(
+        settingsStore: PrinterSettingsStore(
+          _FailingStorage(rawValue: storedSettings),
+        ),
+        system: system,
+        serial: serial,
+      ),
+    );
+    addTearDown(resetCubit.close);
+    await resetCubit.load();
+
+    expect(await resetCubit.reset(), isFalse);
     expect(
-      cubit.state.actionFailure,
+      resetCubit.state.actionFailure,
       PrinterSettingsFailure.settingsReset,
     );
   });
