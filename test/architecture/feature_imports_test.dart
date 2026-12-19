@@ -250,9 +250,9 @@ Set<String> crossFeatureViolations(Map<String, String> sources) {
           : _featureOf.firstMatch(target)?.group(1);
       if (target == null || to == null || to == from) continue;
 
-      final routesFile =
-          'lib/app/features/$to/presentation/routing/${to}_routes.dart';
-      if (target != routesFile) violations.add('$importer -> $target');
+      if (!_isFeatureRoutesFile(target)) {
+        violations.add('$importer -> $target');
+      }
     }
   });
   return violations;
