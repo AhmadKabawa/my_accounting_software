@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:accounting_software/app/features/system_settings/domain/entity/system_setting.dart';
 
 /// Whitelisted settings supported by ADM-06. Unknown database keys are not
 /// editable from this screen.
