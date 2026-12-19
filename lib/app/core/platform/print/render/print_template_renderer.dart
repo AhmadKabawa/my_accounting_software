@@ -39,18 +39,25 @@ final class RenderedPrintPage {
     required this.widthPx,
     required this.heightPx,
     required Uint8List rgba,
-    required Uint8List png,
+    Uint8List? png,
     required this.labelCount,
   }) : rgba = Uint8List.fromList(rgba),
-       _png = Uint8List.fromList(png);
+       _png = png == null ? null : Uint8List.fromList(png);
 
   final int widthPx;
   final int heightPx;
   final Uint8List rgba;
   final int labelCount;
-  final Uint8List _png;
+  final Uint8List? _png;
 
-  Future<Uint8List> toPng() async => Uint8List.fromList(_png);
+  /// Returns the encoded preview image when PNG output was requested.
+  Future<Uint8List> toPng() async {
+    final png = _png;
+    if (png == null) {
+      throw StateError('PNG output was not requested for this print page.');
+    }
+    return Uint8List.fromList(png);
+  }
 }
 
 final class RenderedPrintDocument {
@@ -60,7 +67,7 @@ final class RenderedPrintDocument {
     required Iterable<RenderedPrintPage> pages,
     required Iterable<PrintLayoutIssue> issues,
   }) : pages = List.unmodifiable(pages),
-       issues = List.unmodifiable(issues);
+       issues = _deduplicateIssues(issues);
 
   final PrintTemplate template;
   final int dpi;
@@ -68,6 +75,21 @@ final class RenderedPrintDocument {
   final List<PrintLayoutIssue> issues;
 
   bool get hasBlockingIssues => issues.any((issue) => issue.blocking);
+}
+
+Iterable<PrintLayoutIssue> _deduplicateIssues(
+  Iterable<PrintLayoutIssue> issues,
+) {
+  final seen = <(int, int, PrintLayoutIssueReason)>{};
+  return List.unmodifiable(
+    issues.where(
+      (issue) => seen.add((
+        issue.sourceRecordIndex,
+        issue.elementIndex,
+        issue.reason,
+      )),
+    ),
+  );
 }
 
 /// Flutter raster renderer shared by preview, PDF and printer transports.
@@ -202,11 +224,15 @@ final class PrintTemplateRenderer {
 
       final picture = recorder.endRecording();
       final image = await picture.toImage(pageWidth, pageHeight);
-      final rgbaData = !includeRaster
-          ? ByteData(0)
-          : await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      final pngData = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (rgbaData == null || pngData == null) {
+      // ESC/POS consumes RGBA directly. Only PNG encoding is optional and is
+      // needed by preview/PDF paths.
+      final rgbaData = await image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      );
+      final pngData = includeRaster
+          ? await image.toByteData(format: ui.ImageByteFormat.png)
+          : null;
+      if (rgbaData == null || (includeRaster && pngData == null)) {
         image.dispose();
         picture.dispose();
         throw StateError('Unable to encode rendered print page.');
@@ -216,7 +242,7 @@ final class PrintTemplateRenderer {
           widthPx: pageWidth,
           heightPx: pageHeight,
           rgba: rgbaData.buffer.asUint8List(),
-          png: pngData.buffer.asUint8List(),
+          png: pngData?.buffer.asUint8List(),
           labelCount: labelsOnPage,
         ),
       );

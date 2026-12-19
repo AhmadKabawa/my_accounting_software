@@ -51,6 +51,28 @@ void main() {
     expect(png!.take(8).toList(), [137, 80, 78, 71, 13, 10, 26, 10]);
   });
 
+
+  testWidgets('keeps RGBA for ESC/POS without encoding an unused PNG', (
+    tester,
+  ) async {
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(_template(), [
+          ComposedRecord([
+            ComposedElement(templateElement: PrintStaticTextElement('Label')),
+          ]),
+        ]),
+        dpi: 203,
+        includeRaster: false,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    final page = rendered!.pages.single;
+    expect(page.rgba, hasLength(page.widthPx * page.heightPx * 4));
+    await expectLater(page.toPng(), throwsStateError);
+  });
+
   testWidgets('distributes sheet records over grid pages', (tester) async {
     final template = _template(
       widthMm: 100,
@@ -180,7 +202,7 @@ void main() {
     ], sourceIndex: 7);
     final rendered = await tester.runAsync(
       () => PrintTemplateRenderer().render(
-        _document(template, [record, record]),
+        _document(template, [record, record, record]),
         dpi: 203,
       ),
     );
@@ -190,7 +212,7 @@ void main() {
       rendered!.issues
           .where((i) => i.reason == PrintLayoutIssueReason.barcodeTooWide)
           .map((i) => i.sourceRecordIndex),
-      [7, 7],
+      [7],
     );
     final renderedDocument = rendered;
     expect(
