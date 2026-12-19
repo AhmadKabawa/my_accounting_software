@@ -1,7 +1,10 @@
 part of 'currency_editor_dialog.dart';
 
 extension _CurrencyEditorDialogForm on _CurrencyEditorDialogState {
-  Widget _buildForm(BuildContext context) =>
+  Widget _buildForm(
+    BuildContext context,
+    void Function(VoidCallback) updateState,
+  ) =>
       CrudEditorDialog<
         CurrencyFormCubit,
         CurrencyFormStatus,
@@ -29,7 +32,7 @@ extension _CurrencyEditorDialogForm on _CurrencyEditorDialogState {
         onSave: _save,
         extraDirty: _extraDirty,
         onReset: () {
-          setState(() {
+          updateState(() {
             _countryId = _initialCountry;
             _active = _initialActive;
             _method = _initialMethod;
@@ -38,7 +41,7 @@ extension _CurrencyEditorDialogForm on _CurrencyEditorDialogState {
             context.read<CountryPickerCubit>().loadById(_initialCountry!);
         },
         onClearAll: () {
-          setState(() {
+          updateState(() {
             _countryId = null;
             _active = true;
             _method = MoneyRoundingMethod.halfUp;
@@ -113,7 +116,7 @@ extension _CurrencyEditorDialogForm on _CurrencyEditorDialogState {
               errorText: scope
                   .fieldErrorFor('country_id')
                   ?.tr(context: context),
-              onChanged: (v) => setState(() => _countryId = v),
+              onChanged: (v) => updateState(() => _countryId = v),
               onDirty: () => _changed(scope),
             ),
             AppTextField(
@@ -156,7 +159,7 @@ extension _CurrencyEditorDialogForm on _CurrencyEditorDialogState {
               ],
               selected: [_method],
               onChanged: (v) {
-                setState(() => _method = v.first);
+                updateState(() => _method = v.first);
                 _changed(scope);
               },
             ),
@@ -169,7 +172,7 @@ extension _CurrencyEditorDialogForm on _CurrencyEditorDialogState {
               onChanged: widget.currency?.isBase == true
                   ? null
                   : (v) {
-                      setState(() => _active = v);
+                      updateState(() => _active = v);
                       _changed(scope);
                     },
             ),
