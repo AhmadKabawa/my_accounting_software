@@ -346,14 +346,6 @@ void main() {
       locale: const Locale('en'),
       home: const PrintSettingsScreen(),
     );
-    // buildTestApp resets the service locator; register after constructing it.
-    sl.registerSingleton<PrinterDeviceCatalog>(
-      PrinterDeviceCatalog(
-        systemTransport: FakeSystemPrintTransport(),
-        serialTransport: FakeSerialGateway(),
-        webSerialTransport: const WebSerialPrintTransport(),
-      ),
-    );
     await tester.pumpWidget(app);
     await tester.pumpAndSettle();
     final save = find.text(K.apply.en);
