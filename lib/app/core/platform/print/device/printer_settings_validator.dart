@@ -10,6 +10,7 @@ enum PrinterSettingsValidationError {
   missingSystemPrinter,
   unavailableSystemPrinter,
   unsupportedSystemDialog,
+  deviceSnapshotUnavailable,
 }
 
 abstract final class PrinterSettingsValidator {
