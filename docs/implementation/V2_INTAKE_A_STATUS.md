@@ -368,3 +368,15 @@
 - **مانع أمني مثبت:** `v_party_balances` و`party_ledger_entries` لا يعرضان `branch_id` في العقد الموثق، ولذلك لا يمكن ضمان تجميع طرف آمن لمستخدم محدود الفروع. B-75 لا يوثق sign لـ`v_party_balances.balance`. كما أن sign لـ`v_financial_account_balances.balance` غير موثق. أضيف طلب Backend جديد A-76 إلى `docs/backend/BACKEND_REQUESTS.md`. لا نعرض هذه الأرصدة أو صافيها بالتخمين.
 - آخر SHA بعد تحديث الوثائق: سيؤخذ من GitHub branch head ويجب أن يجتاز CI كاملاً قبل أي مرحلة تالية.
 - **A7 لم تبدأ**؛ تبقى ممنوعة حتى تنفيذ A6 واجتياز CI الكامل على SHA واحد. لا تعديل لملفات B ولا SQL/migrations.
+
+
+## 10. A5 إغلاق التنفيذ والتحقق؛ A6/A7 محجوبتان بعقد Backend (2026-12-19)
+
+- رأس PR #261 الحالي: `24c4bf7745c8b0aa9e042cfa98bf15a54623aa69` على الفرع `feat/v2-intake-a5-a7-finance-reasons-balances-statements` إلى `vscode`؛ PR ما زال Draft. لا دفع إلى `vscode` أو `main`.
+- CI PR run [50539722280](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50539722280) اكتمل بنجاح على merge ref `c279895183d4044499a450293453bfe1acae741f` الذي يختبر رأس PR أعلاه: Analyze PASS، shards 0–4 PASS، CI gate PASS. كل shard طبع `All tests passed!`; targeted test skipped لأن `TARGETED_REQUESTED=false` في workflow، والـgate تحقق من نجاح مصفوفة الاختبارات الكاملة.
+- **A5 مغلقة من ناحية الكود واختبارات CI.** تم إصلاح GL picker ليجلب الصفحات المتتابعة بدلاً من حد 100؛ يوجد اختبار يثبت تحميل 101 حساب عبر صفحتين. كما أُصلح خطأ توقيع fake في اختبار المستودع، ثم نجح Analyze ومصفوفة الاختبارات الكاملة. لا يوجد تخفيف للاختبارات.
+- مراجعة السجلات: لا فشل اختبار. التحذيرات الظاهرة كانت localization keys داخل fixtures/اختبارات عامة وتحذيرات deprecation من Node/url؛ لا تسببت في فشل CI.
+- **A6 لم يبدأ كودها**؛ مواصفة وتغطية الحقول وأثر التكامل جاهزة. لا يمكن تنفيذ عرض party aggregates بأمان قبل إغلاق A-76: `v_party_balances` و`party_ledger_entries` لا يقدمان branch scope موثقاً، ودلالات sign لكل من balance views غير موثقة. إظهار المجموع لمستخدم restricted-branch قد يكشف بيانات فروع أخرى؛ client filtering ليس حلاً. يبقى صافي الرصيد مخفياً حتى توثيق sign. المطلوب Backend + SQL acceptance + REST/JWT restricted-branch كما هو موثق في A-76.
+- الحسابات المالية في A4 تعرض بالفعل حقول total_in/total_out من view ضمن شاشة الحسابات، لكن ذلك لا يغلق A6 ولا يثبت branch/RLS acceptance المطلوب لهذا المسار. لا نكرر أو نعلن تغطية أوسع دون عقد واختبار.
+- **A7 لم تبدأ**؛ تبقى تابعة لإغلاق A6. لا يجوز اشتقاق رصيد الكشف من `v_open_documents` (N-06)، ولا افتراض افتتاح/ختام أو export contract غير موثق.
+- المتبقي لإكمال A6/A7: إغلاق A-76 من Backend، ثم تنفيذ A6 واختبارات الوصول/الفروع والعملات، CI كامل؛ بعدها A7 مع party ledger statement وافتتاح/ختام لكل عملة واختبارات وCI كامل. اختبارات JWT الحية للأدوار السبعة وERP16 والـRLS والقبول البصري تبقى تحققاً يدوياً/Backend، ولا يمكن ادعاء تنفيذها من CI.
