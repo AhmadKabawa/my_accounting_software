@@ -49,5 +49,5 @@ enum CostsKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'costs.${name}';
+  String get key => 'costs.$name';
 }

@@ -14,7 +14,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_history_cubit.dart';
@@ -118,7 +117,7 @@ class _CostsHistoryContent extends StatelessWidget {
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.inputCost,
                       numeric: true,
-                      cellBuilder: (_, row) => AppText.raw(row.inputCost + ' ' + row.inputCurrencyCode),
+                      cellBuilder: (_, row) => AppText.raw('${row.inputCost} ${row.inputCurrencyCode}'),
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.reason,

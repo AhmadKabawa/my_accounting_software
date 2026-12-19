@@ -8,7 +8,6 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -145,7 +144,7 @@ class _CostEditorState extends State<_CostEditor> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppText.raw(widget.row.productName + ' · ' + widget.row.sku),
+              AppText.raw('${widget.row.productName} · ${widget.row.sku}'),
               CoreEntityPickerField<int>(
                 label: CostsKeys.currency.tr(context: context),
                 clearable: false,
@@ -159,7 +158,7 @@ class _CostEditorState extends State<_CostEditor> {
                 ],
                 selected: _currencyId == null ? const [] : [_currencyId!],
                 isLoading: cubit.currencies.isEmpty && cubit.currenciesFailure == null,
-                errorText: cubit.currenciesFailure == null ? null : cubit.currenciesFailure!.messageKey.tr(context: context),
+                errorText: cubit.currenciesFailure?.messageKey.tr(context: context),
                 onChanged: (values) => setState(() {
                   if (values.isNotEmpty) _currencyId = values.first;
                   context.read<CostsFormCubit>().clearPreview();
@@ -209,8 +208,8 @@ class _CostEditorState extends State<_CostEditor> {
                 const AppText(CostsKeys.quantityOnHand),
                 for (final item in cubit.preview)
                   AppText.raw(
-                    item.quantityOnHand + ' · ' + item.oldAverageCost + ' → ' +
-                    item.newAverageCost + ' · ' + item.valuationDelta,
+                    '${item.quantityOnHand} · ${item.oldAverageCost} → '
+                    '${item.newAverageCost} · ${item.valuationDelta}',
                   ),
               ],
             ],
