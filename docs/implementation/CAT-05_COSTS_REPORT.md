@@ -8,7 +8,7 @@
 - Added costs REST/RPC endpoint declarations and a remote data source.
 - Implemented read access through `variant_costs` and `cost_adjustments`; all cost changes are routed through `set_variant_cost` and `set_model_cost` RPCs. The client does not write either table directly.
 - Added a repository contract/implementation and decimal/reason input validation.
-- Added focused validator tests, numeric parsing tests, and costs query constraint tests.
+- Added focused validator tests, numeric parsing tests, costs query constraint tests, and form-cubit lifecycle tests (currency/model variant loading, preview failure, model RPC, and duplicate-submit suppression).
 - Added a paged costs list cubit, read-only history cubit, and cost form cubit.
 - Added active currency lookup and selection, variant/model RPC editor, base-currency-only impact preview, and model variant impact count.
 - Added server-side search/currency filters to the costs list and target/date filters to history.
@@ -72,3 +72,18 @@ The authenticated-role TRUNCATE grants on cost-related tables documented in the 
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/247
 - Shell destinations and route/sidebar tests now include both costs and cost history.
 - CI run history: https://github.com/AhmadKabawa/my_accounting_software/actions?query=branch%3Afeat%2Fcat05-costs
+
+
+## Follow-up corrections
+
+- Typed the active-currency JSON list conversion explicitly to satisfy the API client's list factory contract.
+- Replaced concatenated affected-variant label/count text with separate localized and numeric widgets.
+- Preserved explicit all-zero decimal string scale while continuing to normalize non-zero values through Money.
+- Added form-cubit tests for currency and model-variant lookup, non-blocking preview failures, model save dispatch, and duplicate-submit protection.
+- Changed model variant enumeration to query product_variants rather than variant_costs, avoiding omission of variants that have not yet had a cost row.
+
+## Latest checkpoint
+
+- Latest branch head: `c4765a4c66ad37a9baf9c3fbbbb6d47ac85abce4`
+- Draft PR #247 remains open against `vscode`: https://github.com/AhmadKabawa/my_accounting_software/pull/247
+- The latest observed workflow attempt was cancelled during a newer push; this is not a passing validation. Re-run and inspect Analyze plus all five test shards before declaring completion.
