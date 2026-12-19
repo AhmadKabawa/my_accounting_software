@@ -45,6 +45,6 @@ enum BankKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'banks.$name';
+  String get key => 'banks.${toString().split('.').last}';
 }
 
