@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -57,8 +57,21 @@ void main() {
 
 
   testWidgets('renders image elements and a template background', (tester) async {
-    const encoded = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l2kAAAAASUVORK5CYII=';
-    final imageBytes = base64Decode(encoded);
+    final imageBytes = await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder)
+        ..drawColor(const ui.Color(0xFF336699), ui.BlendMode.src);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(2, 2);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      picture.dispose();
+      if (data == null) {
+        throw StateError('Unable to encode the test image.');
+      }
+      return data.buffer.asUint8List();
+    });
+    expect(imageBytes, isNotNull);
     final imageElement = const PrintImageElement(
       assetPath: 'templates/logos/logo.png',
       heightMm: 6,

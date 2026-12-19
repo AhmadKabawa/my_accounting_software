@@ -88,7 +88,7 @@ enum PrintTemplateKeys implements AppKey {
   manage(ar: 'إدارة القوالب', en: 'Manage templates'),
   create(ar: 'قالب جديد', en: 'New template'),
   rename(ar: 'إعادة تسمية', en: 'Rename'),
-  name(ar: 'اسم القالب', en: 'Template name'),
+  templateName(ar: 'اسم القالب', en: 'Template name'),
   kind(ar: 'النوع', en: 'Type'),
   dimensions(ar: 'الأبعاد', en: 'Dimensions'),
   source(ar: 'المصدر', en: 'Source'),
@@ -107,7 +107,8 @@ enum PrintTemplateKeys implements AppKey {
   saveFailed(ar: 'تعذر حفظ القالب', en: 'Could not save the template'),
   remoteUnavailable(ar: 'الخادم غير متاح؛ التعديل متوقف حتى استعادة الاتصال.', en: 'The server is unavailable; editing is disabled until it reconnects.'),
   conflict(ar: 'تغير القالب على الخادم. أعد تحميله قبل الحفظ.', en: 'The template changed on the server. Reload it before saving.'),
-  invalidName(ar: 'أدخل اسماً من 1 إلى 100 حرف.', en: 'Enter a name between 1 and 100 characters.');
+  invalidName(ar: 'أدخل اسماً من 1 إلى 100 حرف.', en: 'Enter a name between 1 and 100 characters.'),
+  notSet(ar: 'غير محدد', en: 'Not set');
 
   const PrintTemplateKeys({required this.ar, required this.en});
   @override

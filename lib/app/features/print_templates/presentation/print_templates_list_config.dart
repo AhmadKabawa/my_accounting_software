@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/presentation/state_management/paged
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -43,7 +42,7 @@ CrudListConfig<
       itemLabel: (row) => row.template.name,
       sort: CrudSortConfig<PrintTemplateQuery, PrintTemplatesListCubit>(
         options: const [
-          FilterBarSortOption(key: 'name', label: _K.name),
+          FilterBarSortOption(key: 'name', label: _K.templateName),
           FilterBarSortOption(key: 'kind', label: _K.kind),
         ],
         maxSorts: 1,
@@ -152,7 +151,7 @@ CrudListConfig<
         noResultsDescriptionKey: _K.emptyTemplates,
         columns: [
           DataTableColumn<StoredPrintTemplate>(
-            labelKey: _K.name,
+            labelKey: _K.templateName,
             sortKey: PrintTemplateSort.name.name,
             priority: DataTableColumnPriority.primary,
             cellBuilder: (_, item) => AppText.raw(item.template.name),
@@ -165,7 +164,7 @@ CrudListConfig<
           DataTableColumn<StoredPrintTemplate>(
             labelKey: _K.dimensions,
             cellBuilder: (_, item) => AppText.raw(
-              '${item.template.widthMm} × ${item.template.resolvedHeightMm ?? '—'} mm',
+              _dimensions(item),
             ),
           ),
           DataTableColumn<StoredPrintTemplate>(
@@ -181,7 +180,7 @@ CrudListConfig<
             AppText.raw(item.template.name),
             AppText(_kindKey(item.template.kind)),
             AppText.raw(
-              '${item.template.widthMm} × ${item.template.resolvedHeightMm ?? '—'} mm',
+              _dimensions(item),
             ),
             AppBadge(
               label: item.remote?.isActive == false ? _K.archived : _K.active,
@@ -200,3 +199,11 @@ AppKey _kindKey(PrintTemplateKind kind) => switch (kind) {
   PrintTemplateKind.priceTag => _K.priceTag,
   PrintTemplateKind.sheet => _K.sheet,
 };
+
+String _dimensions(StoredPrintTemplate item) {
+  final height = item.template.resolvedHeightMm;
+  if (height == null) {
+    return '${item.template.widthMm} mm · ${_K.notSet.tr()}';
+  }
+  return '${item.template.widthMm} × $height mm';
+}

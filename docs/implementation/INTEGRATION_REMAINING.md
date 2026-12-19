@@ -74,28 +74,22 @@ A0–A4 فقط: توثيق/إعدادات النظام، الهيكل التنظ
 
 > استأنف B2 ثم B3 قبل بدء B4–B11، وفق `V2_INTAKE_B_STATUS.md` وملفات `docs/design/specs/V2_*` و`docs/implementation/v2_*`. لا تعتبر القوائم/التفاصيل read-only دليلاً على اكتمال B2. أكمل المحررات وتدفقات الترحيل والدفع أولاً، ثم أكمل واجهات السندات والتخصيص والعكس. بعد إغلاق B2/B3 ابدأ B4 ثم B5 ثم B6 ثم B7 ثم B8 ثم B9 ثم B10 ثم B11. استخدم RPC فقط للترحيل والحركة، ولا تحسب المتوسط المرجح في Flutter، ولا تعرض التكلفة دون costs.view. عالج B-70..B-75 عبر طلبات Backend منفصلة وموافقات المالك؛ لا تنشئ migrations أو تعدل قاعدة حية من هذا الفرع. أضف اختبارات Domain/Data/Widget/Responsive وREST/JWT للأدوار السبعة وERP16 والفترات المغلقة، ولا تنتقل للمرحلة التالية قبل CI أخضر كامل.
 
-## 5. Print P4 — P4.1 تسليم جزئي قيد الاستكمال
+## 5. Print P4.1 — تنفيذ برمجي بانتظار CI والتحقق المادي
 
-إصلاحات P3 المحفوظة هي إصلاح السعر، cache تخطيط الطباعة، والطباعة للمستند الجاهز فقط. فرع P4.1 هو `feat/print-p4-1-settings-images-templates`، وPR #260 مفتوح كـ Draft إلى `vscode` ولا يُدمج.
-
-| المرحلة | الحالة الحالية | المتبقي |
+| المرحلة | الحالة | التفاصيل / المتبقي |
 |---|---|---|
-| 0 — إعدادات/انحرافات P3 | **مكتمل برمجياً عدا المقارنة التاريخية للسعر** | PrinterSettingsCubit يدير اكتشاف الأجهزة وتحميل/تبديل الدور والحفظ/reset وتصنيف الأخطاء؛ قراءة PrinterSettingsStore تعيد null فقط عند عدم وجود قيمة وتُمرر أخطاء التخزين والبيانات التالفة. الاختبارات تغطي فشل القراءة/الكتابة/reset وتبدل المنفذ وWeb Serial. شاشة الإعدادات تحتفظ بحالة حقول النموذج المحلية داخل StatefulWidget، والعمليات مملوكة للـCubit. المقارنة التاريخية مع renderer القديم ما زالت مطلوبة. |
-| 1 — الصور وCodec v2 | **غير منفذ** | PrintImageElement، خلفية القالب، محمّل صور محدود ومتحقق (MIME/أبعاد/حجم)، رفض الصور الضخمة/الخبيثة، Codec v2 مع قراءة v1 واختبارات ترحيل. |
-| 2 — إدارة القوالب | **موجودة في أساس التكامل؛ تحقق Widget ناقص** | route والشاشة مربوطان، CrudListScreen، صلاحية print.templates.manage مع fail-closed، وقائمة/إنشاء/تكرار/إعادة تسمية/تفعيل/أرشفة وبحث وفرز محلي. المصدر الحالي يجلب حتى 500 صف ولا يدعم query pagination، لذا البحث/الفرز المحليان مناسبين للعقد الحالي. المتبقي اختبارات Widget عبر responsive/RTL/LTR/light/dark والتحقق النهائي. |
-| 3 — محرر القوالب | خارج P4.1 الحالي | محرر العناصر والمعاينة وحالة التعديلات غير المحفوظة. |
-| 4 — استيراد/تصدير JSON | خارج P4.1 الحالي | تدفقات آمنة وfixtures واختبارات. |
-| 5 — التحقق المادي | **جزئي/يدوي** | قائمة التحقق موجودة؛ لا توجد نتيجة طباعة فعلية موثقة على SENOR GTP-290B3 عبر COM أو على ورق. |
+| 0 — إعدادات الطابعة | **منفذة برمجياً** | PrinterSettingsCubit وValidator وDeviceCatalog وربط الشاشة/DI واختبارات أخطاء التخزين وتغيير الجهاز والمنفذ وWeb Serial. مقارنة HTML/Raster التاريخية لمقاسي 50×30 و70×50 موثقة في PRINT_P4_FINAL_REPORT.md؛ لا parity مادي مثبت. |
+| 1 — الصور وCodec v2 | **منفذة برمجياً** | PrintImageElement وخلفية القالب وresolver ومحمّل 2 MiB (PNG/JPEG/WebP، SVG مرفوض، 4096px و16,777,216 بكسل). codecVersion=2 يقرأ v1؛ DB schema_version يبقى 1. لا رفع/حذف أصول ولا Storage policy/migration. |
+| 2 — إدارة القوالب | **منفذة برمجياً** | /settings/printing/templates مع CrudListScreen/AppFormDialog: إنشاء/نسخ/إعادة تسمية/تفعيل/أرشفة/بحث/فرز/ترقيم محلي، صلاحية print.templates.manage fail-closed. مصدر البيانات يقرأ حتى 500 صف؛ لا server-side search/sort/pagination. اختبارات Cubit ومصفوفة Widget 360/600/900/1200، RTL/LTR، light/dark أضيفت. |
+| 3 — محرر القوالب | **غير منفذ ضمن هذا التسليم** | محرر عناصر ومعاينة تفاعلية. |
+| 4 — استيراد وتصدير JSON | **غير منفذ ضمن هذا التسليم** | تدفق import/export وfixtures واختبارات أمنية. |
+| 5 — تحقق الطابعات | **يدوي / غير مثبت** | لم تُسجل طباعة فعلية على طابعة Serial أو نظام أو A4؛ يلزم اتباع PRINT_PHYSICAL_CHECKLIST.md. |
 
-- طلب Backend لتنظيف أصول الصور اليتيمة موجود في B-76 داخل `docs/backend/BACKEND_REQUESTS.md`. عقد bucket `print-assets` موثق في `docs/backend/PRINT_TEMPLATES_BACKEND.md`. لا رفع/حذف Storage ولا تغيير policies أو migrations في هذا الفرع.
-- آخر CI أخضر موثق هو [50521957621](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50521957621) على SHA `a9a6a4523dd9ca647eae7b078e01334b53320f36`. لم يُرجع فحص رأس الفرع السابق `1a7bb1c66e3fec615395adf422e75ee016e76f82` أي workflow runs أو status checks؛ لذلك لا يوجد إثبات CI أخضر للرأس الحالي.
-- لا يُعلن P4.1 مكتملاً ولا يُدمج PR #260 قبل إنهاء المرحلة 0 والمرحلتين 1 و2، ثم تشغيل Analyze + خمس shards + CI gate أخضر على SHA واحد. لا تكتب إلى `vscode` أو `main`.
+### قيود وقرارات P4.1
 
-## 6. Picker / Costs
-
-المزايا الأساسية والاختبارات الحالية دُمجت. اختبارات `costs_screen_test` و`costs_history_screen_test` تغطي مصفوفة 360/600/900/1200 وRTL/LTR وفاتح/داكن، واختبار price-list responsive موجود. لم يظهر عمل وظيفي أكبر متبقٍ في هذا النطاق؛ قبول المالك البصري والطباعة اليدوية يبقيان مطلوبين.
-
-
-### Print P4.1 — 2026-12-19 checkpoint
-
-Stage 0 and Stage 1 are implemented in the current PR branch. Stage 2 management CRUD has now been added: /settings/printing/templates, shared CRUD/form components, and print.templates.manage fail-closed checks. Backend does not expose server-side search/sort/pagination, so the client loads up to 500 rows and filters/sorts/pages locally. Built-in templates are immutable but duplicable; archive maps to is_active=false, with no hard delete. Added query/cubit tests; responsive widget coverage and final CI on the PR SHA remain pending. PR #260 remains Draft/unmerged.
+- إنشاء قالب جديد ينشئ ملصقاً فارغاً 50×30؛ التعديل في شاشة الإدارة يقتصر على الاسم. built-in read-only ويمكن نسخه.
+- الأرشفة عبر is_active=false، ولا يوجد hard delete.
+- عند فشل refresh البعيد تُعرض النسخة المخزنة على أنها stale وتُمنع التعديلات.
+- لا migrations أو DML مباشر أو Storage policy changes أو رفع/حذف أصول ضمن الفرع. تنظيف الأصول اليتيمة والتعويض عند فشل حفظ القالب يبقيان B-76.
+- آخر تشغيل CI الكامل [50542219501](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50542219501) على SHA fc83e9cda8c8581dd95932b3696cd2810f95bccf فشل في Analyze واختبارات بسبب حالات image switch، وتصادم localization key باسم name، وplaceholder غير مترجم، وPNG fixture غير صالح. الإصلاحات واختبارات الانحدار موجودة في التحديث الحالي؛ يلزم CI جديد أخضر على SHA واحد قبل الدمج.
+- PR #260 يبقى Draft وغير مدمج إلى vscode.

@@ -58,8 +58,11 @@ class PrintTemplatesListCubit extends PagedListCubit<
       final needle = query.search.trim().toLowerCase();
       final rows = collection.templates.where((stored) {
         if (needle.isEmpty) return true;
+        final kindLabel = _kindKey(stored.template.kind);
         return stored.template.name.toLowerCase().contains(needle) ||
-            stored.template.kind.name.toLowerCase().contains(needle);
+            stored.template.kind.name.toLowerCase().contains(needle) ||
+            kindLabel.ar.toLowerCase().contains(needle) ||
+            kindLabel.en.toLowerCase().contains(needle);
       }).toList();
       rows.sort((left, right) {
         final comparison = switch (query.sortBy) {
@@ -128,20 +131,22 @@ class PrintTemplatesListCubit extends PagedListCubit<
       );
     }
     final isNew = original == null || duplicate;
-    if (!isNew &&
-        (original == null || original.isBuiltIn || original.remote == null)) {
+    if (original != null &&
+        !duplicate &&
+        (original.isBuiltIn || original.remote == null)) {
       return const Left(PermissionFailure());
     }
+    final remote = original?.remote;
     final payload = template.copyWith(
       id: isNew ? _newTemplateId() : template.id,
     );
     try {
       final result = await _repository.save(
         template: payload,
-        dbId: isNew ? null : original!.remote!.dbId,
-        expectedUpdatedAt: isNew ? null : original!.remote!.updatedAt,
-        isDefault: isNew ? false : original!.remote!.isDefault,
-        isActive: isNew ? true : original!.remote!.isActive,
+        dbId: isNew ? null : remote?.dbId,
+        expectedUpdatedAt: isNew ? null : remote?.updatedAt,
+        isDefault: isNew ? false : remote?.isDefault ?? false,
+        isActive: isNew ? true : remote?.isActive ?? true,
       );
       return _mapSaveResult(result);
     } on Object {
@@ -158,6 +163,7 @@ class PrintTemplatesListCubit extends PagedListCubit<
     if (!canManage || stored.isBuiltIn || stored.remote == null) {
       return const Left(PermissionFailure());
     }
+    applyQuery(state.query.withPage(1));
     return runMutation(
       () async {
         try {
@@ -208,3 +214,9 @@ class PrintTemplatesListCubit extends PagedListCubit<
   Future<Either<Failure, Unit>> deleteItem(StoredPrintTemplate item) async =>
       const Left(PermissionFailure());
 }
+
+AppKey _kindKey(PrintTemplateKind kind) => switch (kind) {
+  PrintTemplateKind.label => PrintTemplateKeys.label,
+  PrintTemplateKind.priceTag => PrintTemplateKeys.priceTag,
+  PrintTemplateKind.sheet => PrintTemplateKeys.sheet,
+};

@@ -270,3 +270,11 @@ public.get_product_print_data(
 - The management screen fetches the collection once, then performs debounced search, name/type sorting, and page slicing locally. It currently caps the remotely fetched collection at the data-source limit of 500 rows.
 - Writes always use save_print_template; archive is is_active=false, never DELETE. Rename uses id plus the last updated_at as optimistic concurrency token. ERP31 is shown as a conflict and is not retried over a newer version.
 - print.templates.manage is required from the get_my_access() snapshot before loading or mutating. Permission state is fail-closed. If the remote collection could not be refreshed, cached rows are marked stale and mutations are disabled.
+
+
+### P4.1 client management list
+
+- The current remote read contract returns up to 500 rows; it does not expose server-side search, sorting, or pagination for print templates. Flutter caches the fetched collection and applies search, name/type sorting, and page slicing locally.
+- Rename and status changes use save_print_template with the row id and last updated_at as the optimistic concurrency token. ERP31 is surfaced as a conflict; the client does not retry by overwriting a newer version.
+- Archiving is is_active=false. There is no hard DELETE path. Built-in templates are immutable and can only be copied into a new custom row.
+- print.templates.manage is checked from get_my_access before reads and writes. A failed remote refresh marks cached rows stale and disables mutation.

@@ -14,6 +14,11 @@ class _FakePrintTemplateRepository implements PrintTemplateRepository {
   _FakePrintTemplateRepository(this.collection);
   PrintTemplateCollection collection;
   int reads = 0;
+  PrintTemplate? lastTemplate;
+  int? lastDbId;
+  DateTime? lastExpectedUpdatedAt;
+  bool? lastIsDefault;
+  bool? lastIsActive;
 
   @override
   Future<PrintTemplateCollection> getAllStored({
@@ -36,17 +41,24 @@ class _FakePrintTemplateRepository implements PrintTemplateRepository {
     DateTime? expectedUpdatedAt,
     required bool isDefault,
     required bool isActive,
-  }) async => PrintTemplateSaved(
-    StoredPrintTemplate(
-      template: template,
-      remote: PrintTemplateRemoteMeta(
-        dbId: dbId ?? 1,
-        updatedAt: DateTime.utc(2026),
-        isDefault: isDefault,
-        isActive: isActive,
+  }) async {
+    lastTemplate = template;
+    lastDbId = dbId;
+    lastExpectedUpdatedAt = expectedUpdatedAt;
+    lastIsDefault = isDefault;
+    lastIsActive = isActive;
+    return PrintTemplateSaved(
+      StoredPrintTemplate(
+        template: template,
+        remote: PrintTemplateRemoteMeta(
+          dbId: dbId ?? 1,
+          updatedAt: DateTime.utc(2026, 1, 1),
+          isDefault: isDefault,
+          isActive: isActive,
+        ),
       ),
-    ),
-  );
+    );
+  }
   @override
   Future<PrintTemplateSaveResult> saveBuiltInCopy({
     required String builtInId,
@@ -61,7 +73,7 @@ PrintTemplate _template(String id, String name) => PrintTemplate(
   printerRole: PrinterRole.label,
   widthMm: 50,
   heightMm: 30,
-  schemaVersion: 2,
+  schemaVersion: 1,
   elements: const [],
 );
 
@@ -128,6 +140,77 @@ void main() {
       await cubit.close();
     });
 
+    test('search and page slicing reuse the fetched collection', () async {
+      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
+      final cubit = PrintTemplatesListCubit(repository: repository, access: access, messages: FlashMessages());
+      await cubit.load();
+      await cubit.setQuery(cubit.state.query.copyWith(pageSize: 1, page: 2));
+      expect(cubit.state.result!.items.single.template.name, 'Beta');
+      await cubit.setQuery(cubit.state.query.withSearch('beta'));
+      expect(cubit.state.result!.items.single.template.name, 'Beta');
+      expect(repository.reads, 1);
+      await cubit.close();
+    });
+
+    test('creates a new template with a draft id and database schema v1', () async {
+      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
+      final cubit = PrintTemplatesListCubit(repository: repository, access: access, messages: FlashMessages());
+      final result = await cubit.saveTemplate(template: _template('draft', 'New label'));
+      expect(result.isRight(), isTrue);
+      expect(repository.lastTemplate!.id, startsWith('draft_'));
+      expect(repository.lastTemplate!.schemaVersion, 1);
+      expect(repository.lastDbId, isNull);
+      expect(repository.lastIsDefault, isFalse);
+      expect(repository.lastIsActive, isTrue);
+      await cubit.close();
+    });
+
+    test('duplicates a built-in template as a new active custom row', () async {
+      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
+      final cubit = PrintTemplatesListCubit(repository: repository, access: access, messages: FlashMessages());
+      await cubit.load();
+      final builtIn = StoredPrintTemplate(template: _template('builtin.label', 'Built-in'), isBuiltIn: true);
+      final result = await cubit.saveTemplate(template: builtIn.template.copyWith(name: 'My copy'), original: builtIn, duplicate: true);
+      expect(result.isRight(), isTrue);
+      expect(repository.lastTemplate!.id, isNot('builtin.label'));
+      expect(repository.lastDbId, isNull);
+      expect(repository.lastIsDefault, isFalse);
+      expect(repository.lastIsActive, isTrue);
+      await cubit.close();
+    });
+
+    test('renames a custom template with its optimistic concurrency token', () async {
+      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
+      final cubit = PrintTemplatesListCubit(repository: repository, access: access, messages: FlashMessages());
+      await cubit.load();
+      final updatedAt = DateTime.utc(2026, 1, 2);
+      final original = StoredPrintTemplate(template: _template('server-id', 'Old name'), remote: PrintTemplateRemoteMeta(dbId: 42, updatedAt: updatedAt, isDefault: true, isActive: true));
+      final result = await cubit.saveTemplate(template: original.template.copyWith(name: 'Renamed'), original: original);
+      expect(result.isRight(), isTrue);
+      expect(repository.lastTemplate!.id, 'server-id');
+      expect(repository.lastTemplate!.name, 'Renamed');
+      expect(repository.lastDbId, 42);
+      expect(repository.lastExpectedUpdatedAt, updatedAt);
+      expect(repository.lastIsDefault, isTrue);
+      expect(repository.lastIsActive, isTrue);
+      await cubit.close();
+    });
+
+    test('archives via the managed save operation without hard delete', () async {
+      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
+      final updatedAt = DateTime.utc(2026, 1, 2);
+      final active = StoredPrintTemplate(template: _template('server-id', 'Active'), remote: PrintTemplateRemoteMeta(dbId: 42, updatedAt: updatedAt, isDefault: true, isActive: true));
+      repository.collection = PrintTemplateCollection(templates: [active], isStale: false, remoteFailed: false);
+      final cubit = PrintTemplatesListCubit(repository: repository, access: access, messages: FlashMessages());
+      await cubit.load();
+      final result = await cubit.setActive(active, false);
+      expect(result.isRight(), isTrue);
+      expect(repository.lastDbId, 42);
+      expect(repository.lastExpectedUpdatedAt, updatedAt);
+      expect(repository.lastIsActive, isFalse);
+      expect(repository.lastIsDefault, isFalse);
+      await cubit.close();
+    });
     test('denies loading and saving until get_my_access grants permission',
         () async {
       when(() => access.can(Permissions.printTemplates.manage))

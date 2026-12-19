@@ -1,37 +1,60 @@
-# تقرير تقدم P4
+# تقرير تقدم P4.1 — 2026-12-19
 
-هذا تقرير مرحلي مختصر؛ التقرير المرجعي هو [PRINT_P4_FINAL_REPORT.md](PRINT_P4_FINAL_REPORT.md).
+**الفرع:** feat/print-p4-1-settings-images-templates  
+**PR:** [#260](https://github.com/AhmadKabawa/my_accounting_software/pull/260) — Draft إلى vscode، مفتوح وغير مدمج.
 
-**الحالة:** تنفيذ جزئي، وليس إغلاقاً لـ P4.
+## الحالة حسب المرحلة
 
-- آخر commit برمجي اجتاز CI: `4f461b0abe1682fcec9ec908561a44309851091a`.
-- التشغيل الناجح: [50445048761](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50445048761).
-- المنفذ: إصلاح تباين السعر، إزالة تكرار مشاكل الرسم، cache للمحتوى المجهز لكل كائن سجل متكرر، منع PNG غير المستخدم في ESC/POS مع الإبقاء على RGBA، وميزة طباعة الجاهز فقط.
-- غير المنفذ: PrintSettingsCubit، دعم الصور وcodec v2، إدارة القوالب، المحرر، الاستيراد/التصدير، وقالب المعايرة المدمج.
-- لم تُختبر طابعات فعلية. لم تُجرَ تغييرات Supabase.
+| المرحلة | الحالة | التفاصيل |
+|---|---|---|
+| 0 — إعدادات الطابعة | منفذة برمجياً | PrinterSettingsCubit وPrinterSettingsValidator وPrinterDeviceCatalog وربط الشاشة وDI. أخطاء القراءة/الكتابة/reset والاكتشاف تظهر كحالات صريحة، مع اختبارات. |
+| 0 — مقارنة السعر التاريخية | موثقة | تمت مقارنة ملفات P2 المحذوفة لمقاسي 50×30 و70×50؛ التفاصيل أدناه. لا ندّعي تطابقاً بصرياً قبل اختبار ورقي. |
+| 1 — الصور وCodec v2 | منفذة برمجياً | PrintImageElement وخلفية القالب وresolver للرسم ومحمّل محدود؛ codecVersion=2 يقرأ صيغة v1، بينما DB schema_version يبقى 1 مستقلاً. |
+| 2 — إدارة القوالب | منفذة برمجياً | /settings/printing/templates: إنشاء ونسخ وإعادة تسمية وتفعيل/أرشفة وبحث وفرز وترقيم محلي، مع print.templates.manage fail-closed. أضيفت اختبارات Cubit ومصفوفة Widget للاستجابة والاتجاه والثيم. |
+| تحقق مادي | غير منفذ | يحتاج طابعة حقيقية وورقاً؛ لا يمكن إثباته عبر CI. |
 
-التفاصيل والقيود في التقرير النهائي.
+## مقارنة السلوك التاريخي
 
+استُعيد المصدر من commit الأب قبل حذف ملفات P2:
 
-## نقطة تحقق P4.1 — 2026-12-19
+- HTML encoder: 50×30 يقع ضمن النمط compact: title 8pt، subtitle 6pt، body/code 7pt، price 10pt، note 5pt، والباركود بحد 12mm.
+- HTML encoder: 70×50 ليس compact: title 13pt، subtitle 9pt، body 10pt، code 9pt، price 15pt، note 8pt، والباركود بحد 22mm.
+- Raster renderer: أحجام أدوار ثابتة بالبكسل للمقاسين: title 30، subtitle 23، code 24، price 36، note 18، body 25؛ الباركود نحو 112px مع 25px للنص المقروء. عرض الطباعة من profile (الافتراضي 480 dots)، ولا يوجد تفرع داخلي بحسب أبعاد الملصق.
+- قوالب Flutter الحالية ليست مطابقة حرفياً لهذه القيم. parity البصري والمادي غير مثبت قبل اختبار الطباعة على ورق.
 
-- فرع العمل: `feat/print-p4-1-settings-images-templates`.
-- PR مسودة: [#260](https://github.com/AhmadKabawa/my_accounting_software/pull/260)، والهدف `vscode`. لم يُدمج.
-- أضيف `PrinterSettingsValidator` للتحقق من طريقة الإرسال، المنفذ/الطابعة، حدود baud/DPI/العرض، وإزاحات المعايرة.
-- أضيف `PrinterDeviceCatalog` لعزل اكتشاف قدرات النظام والطابعات والمنافذ وWeb Serial عن شاشة الإعدادات، مع اختبارات له.
-- شاشة الإعدادات تستخدم catalog وvalidator الجديدين.
-- CI على SHA السابق `a9a6a4523dd9ca647eae7b078e01334b53320f36` أخضر بالكامل: Analyze، shards 0–4، وCI gate؛ لا يغطي التغييرات اللاحقة.
-- CI على التغييرات الأحدث من SHA السابق ما زال قيد التشغيل/الانتظار؛ لا تُعد هذه النقطة خضراء.
-- ما زالت المرحلة 0 جزئية: لم يُستكمل Cubit، تشخيص الأخطاء في طبقة التخزين، ولا المقارنة التاريخية للسعر. المرحلتان 1 و2 لم تُنفذا بعد.
+## حدود الصور والتخزين
 
+- حد الملف 2 MiB؛ PNG/JPEG/WebP فقط بناءً على التوقيع، وSVG مرفوض.
+- حد البعد 4096px وحد البكسلات 16,777,216 للصورة الواحدة. حد عناصر القالب 80؛ لا يوجد في الكود حد منفصل لعدد الصور أو مجموع بكسلات الصور.
+- مسار الأصل نسبي وآمن، بطول لا يتجاوز 256، ويُرفض traversal والمسارات المطلقة والفواصل/المحارف غير المسموحة.
+- definition.codecVersion=2 يقرأ v1؛ عمود قاعدة البيانات schema_version مستقل ويبقى 1. لا migration.
+- لا رفع أو حذف أصول ولا تغيير bucket أو Storage policies. تنظيف الأصول اليتيمة والتعويض عند فشل حفظ القالب يبقيان Backend request B-76.
 
+## إدارة القوالب
 
-## 2026-12-19 — Stage 2 implementation checkpoint
+- القوالب المدمجة للقراءة فقط ويمكن نسخها إلى قالب مخصص.
+- إنشاء قالب جديد ينشئ قالب ملصق فارغاً بقياس 50×30؛ التعديل في هذه المرحلة يقتصر على الاسم، ولا يتضمن محرر عناصر القالب.
+- الأرشفة تحفظ is_active=false؛ لا يوجد DELETE.
+- API الحالي يعيد حتى 500 صف ولا يوفر search/sort/pagination على الخادم؛ لذلك يجري البحث والفرز والترقيم محلياً بعد جلب المجموعة، مع إعادة استخدام المجموعة بين تغييرات query.
+- عند فشل تحديث المصدر البعيد تعرض البيانات المخزنة كقديمة وتُمنع عمليات التعديل.
+- صلاحية print.templates.manage تُقرأ من get_my_access عبر AccessCubit؛ الرفض افتراضي عند غياب الصلاحية أو فشل تحميلها.
 
-- Added /settings/printing/templates and a navigation entry from the user menu.
-- Added a CrudListScreen-based list with create, duplicate, rename, activate/archive, search, name/type sort, and 25-row default paging. AppFormDialog is used for create/rename/duplicate.
-- Access is fail-closed on print.templates.manage from get_my_access(). Built-in templates are read-only but can be duplicated. There is no hard delete operation.
-- Backend returns at most 500 templates and has no server search/sort/page contract; search, sorting and pagination are local over the fetched collection. Stale cached rows are read-only when remote refresh failed.
-- Added cubit/query tests for local sorting, cache reuse, permission denial and stale read-only behavior. Responsive widget tests and final CI are still pending.
+## CI والتحقق
 
-No backend migrations, direct table writes, Storage policy changes, or asset uploads/deletes were made. PR remains Draft; no merge to vscode.
+آخر تشغيل كامل قبل إصلاحات هذه الجولة: [50542219501](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50542219501) على SHA fc83e9cda8c8581dd95932b3696cd2810f95bccf، وفشل. الأسباب المثبتة:
+1. ProductPrintFields لم يتعامل مع PrintImageElement في switchين.
+2. enum member باسم name تسبب بتصادم مفاتيح الترجمة؛ ظهر 3759 مفتاحاً فريداً بدلاً من 3850.
+3. P-08 كشف placeholder غير مترجم في عرض الأبعاد.
+4. اختبار renderer استخدم PNG fixture غير صالح لفك الترميز.
+5. Analyze كشف null assertions وفحوصاً غير ضرورية.
+
+الإصلاحات واختبارات الانحدار مضمنة في تحديث الفرع الحالي؛ نتيجة CI الجديدة مطلوبة قبل اعتمادها. لا توجد Flutter/Dart checks محلية معتمدة؛ GitHub Actions هو مصدر التحقق.
+
+## خارج نطاق P4.1 / المتبقي
+
+- محرر تصميم عناصر القالب ومعاينة تفاعلية.
+- استيراد/تصدير JSON.
+- قالب معايرة مدمج واختبار فعلي للطابعات.
+- لا تغييرات Supabase أو migrations أو packages ضمن هذا الفرع.
+
+لا يُدمج PR #260 إلى vscode ولا يعلن اكتمال P4.1 قبل Analyze وshards 0–4 وCI gate خضراء على SHA واحد، مع بقاء التحقق المادي يدوياً.

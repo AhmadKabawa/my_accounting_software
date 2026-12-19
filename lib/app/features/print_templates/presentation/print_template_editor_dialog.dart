@@ -104,7 +104,7 @@ class _PrintTemplateEditorDialogState extends State<PrintTemplateEditorDialog> {
       }),
       child: AppTextField(
         controller: _name,
-        labelKey: PrintTemplateKeys.name,
+        labelKey: PrintTemplateKeys.templateName,
         enabled: !_busy,
         autofocus: !_editing,
         inputFormatters: [LengthLimitingTextInputFormatter(100)],
