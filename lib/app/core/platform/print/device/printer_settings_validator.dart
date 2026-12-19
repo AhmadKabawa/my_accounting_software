@@ -4,6 +4,7 @@ enum PrinterSettingsValidationError {
   invalidBaudRate,
   invalidDpi,
   invalidPrintableWidth,
+  invalidCalibrationOffset,
   missingPort,
   unavailablePort,
   missingSystemPrinter,
@@ -24,6 +25,12 @@ abstract final class PrinterSettingsValidator {
     }
     if (settings.dpi < 72 || settings.dpi > 600) {
       return PrinterSettingsValidationError.invalidDpi;
+    }
+    if (!settings.calibrationOffsetXMm.isFinite ||
+        !settings.calibrationOffsetYMm.isFinite ||
+        settings.calibrationOffsetXMm.abs() > 100 ||
+        settings.calibrationOffsetYMm.abs() > 100) {
+      return PrinterSettingsValidationError.invalidCalibrationOffset;
     }
     final width = settings.printableWidthDots;
     if (width == null || width < 1 || width > 4096) {
