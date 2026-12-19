@@ -252,12 +252,27 @@ void main() {
     );
 
     expect(rendered, isNotNull);
-    final rgba = rendered!.pages.single.rgba;
-    // The first pixel inside the content padding must remain paper-white.
-    const x = 9;
-    const y = 9;
-    final pixel = (y * rendered.pages.single.widthPx + x) * 4;
-    expect(rgba.sublist(pixel, pixel + 3), [255, 255, 255]);
-  });
+    final page = rendered!.pages.single;
+    var blackPixels = 0;
+    var whitePixels = 0;
+    for (var y = 8; y < 80; y++) {
+      for (var x = 8; x < page.widthPx - 8; x++) {
+        final offset = (y * page.widthPx + x) * 4;
+        final red = page.rgba[offset];
+        final green = page.rgba[offset + 1];
+        final blue = page.rgba[offset + 2];
+        if (red == 0 && green == 0 && blue == 0) {
+          blackPixels++;
+        } else if (red == 255 && green == 255 && blue == 255) {
+          whitePixels++;
+        }
+      }
+    }
+
+    expect(blackPixels, greaterThan(0));
+    // Inverted rendering used a full-width black rectangle; ordinary text
+    // should occupy only a small fraction of the white paper area.
+    expect(blackPixels, lessThan(whitePixels));
+  });;
 
 }
