@@ -183,7 +183,7 @@ final class PrintTemplate extends Equatable {
   final double widthMm;
   final double? heightMm;
   final PrintMargins margins;
-  final int schemaVersion;
+  /// Database `print_templates.schema_version`; independent of codecVersion.\n  final int schemaVersion;
   final List<PrintTemplateElement> elements;
   final PrintSheetLayout? sheet;
   final String? backgroundAssetPath;
