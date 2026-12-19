@@ -153,7 +153,9 @@ void main() {
       expect(source.calls, 1);
     },
   );
-  test('ready-only printing skips rows with blocking composition issues', () async {
+  test(
+    'ready-only printing skips rows with blocking composition issues',
+    () async {
     final fixture = ProductPrintData(
       generatedAt: null,
       priceAt: null,
