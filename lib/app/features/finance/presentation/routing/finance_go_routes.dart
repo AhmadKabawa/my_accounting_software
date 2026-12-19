@@ -5,13 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_go_routes.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_go_routes.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_routes.dart';
 
 List<RouteBase> buildFinanceGoRoutes() => [
   ...buildCurrenciesGoRoutes(),
   ...buildExchangeRatesGoRoutes(),
   GoRoute(
-    path: '/finance/categories-reasons',
-    name: 'finance.categories-reasons',
+    path: FinanceMasterRoutes.categoriesReasons.path,
+    name: FinanceMasterRoutes.categoriesReasons.name,
     builder: (_, _) => BlocProvider.value(
       value: sl<AccessCubit>(),
       child: const FinanceMasterPage(),
