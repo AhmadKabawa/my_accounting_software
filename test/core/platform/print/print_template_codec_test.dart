@@ -11,7 +11,7 @@ void main() {
     printerRole: PrinterRole.label,
     widthMm: 50,
     heightMm: 30,
-    schemaVersion: 2,
+    schemaVersion: 1,
     elements:
         elements ??
         const [
@@ -35,13 +35,14 @@ void main() {
   test('version 1 templates migrate to version 2 on decode and encode', () {
     final legacy =
         jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
+    legacy.remove('codecVersion');
     legacy['schemaVersion'] = 1;
     legacy.remove('backgroundAssetPath');
     final decoded = PrintTemplateCodec.decode(jsonEncode(legacy));
     expect(decoded, isA<PrintTemplateDecoded>());
     final migrated = (decoded as PrintTemplateDecoded).template;
-    expect(migrated.schemaVersion, 2);
-    expect(jsonDecode(PrintTemplateCodec.encode(migrated))['schemaVersion'], 2);
+    expect(migrated.schemaVersion, 1);
+    expect(jsonDecode(PrintTemplateCodec.encode(migrated))['codecVersion'], 2);
   });
 
   test('image element and background round-trip in codec v2', () {
@@ -90,7 +91,7 @@ void main() {
   test('unknown schema versions are rejected', () {
     final json =
         jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
-    json['schemaVersion'] = 999;
+    json['codecVersion'] = 999;
     final decoded = PrintTemplateCodec.decode(jsonEncode(json));
     expect(decoded, isA<PrintTemplateDecodeFailure>());
     expect(
