@@ -14,6 +14,7 @@ export 'transport/serial/serial_print_transport.dart';
 export 'transport/web_serial/web_serial_print_transport.dart';
 export 'template/print_template.dart';
 export 'template/print_template_limits.dart';
+export 'template/print_image_asset_loader.dart';
 export 'template/print_template_codec.dart';
 export 'fields/print_field.dart';
 export 'compose/print_composer.dart';
