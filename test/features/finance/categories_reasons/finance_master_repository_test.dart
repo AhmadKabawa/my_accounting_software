@@ -15,7 +15,9 @@ class _UnusedApi implements IApiClient {
 }
 
 
-class _PagedGlApi extends _UnusedApi {
+class _PagedGlApi implements IApiClient {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
   final requestedPages = <int>[];
 
   @override
