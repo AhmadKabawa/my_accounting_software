@@ -421,7 +421,9 @@ final class PrintTemplateRenderer {
         recordIndex: recordIndex,
         elementIndex: elementIndex,
         order: order,
-        blackBox: value is PrintMoneyValue,
+        // Legacy label and price-card renderers used black text on white paper.
+        // Money values are not a special inverted style.
+        blackBox: false,
         mono:
             templateElement.fieldId == 'sku' ||
             templateElement.fieldId == 'barcode',
