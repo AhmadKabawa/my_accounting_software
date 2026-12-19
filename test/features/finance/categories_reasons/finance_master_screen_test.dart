@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master.dart';
 import '../../../helpers/localized_app.dart';
@@ -79,8 +80,8 @@ void main() {
             locale: locale,
             direction: direction,
             theme: brightness == Brightness.dark
-                ? ThemeData.dark(useMaterial3: true)
-                : ThemeData.light(useMaterial3: true),
+                ? AppTheme.dark()
+                : AppTheme.light(),
           ));
           await tester.pumpAndSettle();
           expect(find.text('Office supplies'), findsWidgets);
