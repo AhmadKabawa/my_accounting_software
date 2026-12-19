@@ -10,7 +10,9 @@ enum HomeKeys implements AppKey {
   noAvailableCardsDescription(
     ar: 'ستظهر هنا الشاشات المتاحة لك عند تفعيلها.',
     en: 'Available screens will appear here when they are enabled.',
-  );
+  ),
+  organizationTitle(ar: 'الفروع والمستودعات', en: 'Branches & warehouses'),
+  organizationDescription(ar: 'إدارة الفروع ومستودعات المتجر.', en: 'Manage store branches and warehouses.');
 
   const HomeKeys({required this.ar, required this.en});
 
