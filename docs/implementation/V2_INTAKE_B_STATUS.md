@@ -253,3 +253,18 @@
 - الملفات: purchasing/invoices/domain, data, presentation/cubit, localization؛ test/features/purchasing/{purchase_invoice_line_changes_test,purchase_invoice_query_parameters_test,purchase_invoice_save_test,purchase_supplier_defaults_test}.dart.
 - B2 **جزئي**: لا تزال شاشة القائمة والمحرر والتفاصيل، صلاحيات العرض/الترحيل، lookups، معاينة Money rounding، تأكيد واختبارات الدفع عند الاستلام، DI/router، روابط المخزون، اختبارات الواجهة وREST/JWT مفتوحة. لا يبدأ B4 حتى إغلاق المرحلتين B2/B3.
 - B3 فجوات الحفظ والتخصيص والتصفية والسبب من التدقيق السابق مفتوحة. لا migrations أو تعديل بيانات، لا تغيير workflow أو A.
+
+
+## 15. نقطة تفتيش جزئية B2 — 2026-12-19
+
+- SHA `d88f641392aa02cd0e3df44a0e12020d9a1306d5`: [Flutter CI #13190](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50438226170) SUCCESS: Analyze + جميع shards 0/5–4/5 + CI gate. Targeted skipped. [تعليق PR](https://github.com/AhmadKabawa/my_accounting_software/pull/250#issuecomment-7860234318).
+- تحقق base مجدداً: behind=0 عن vscode. لا يبدأ B3/B4 كمرحلة جديدة قبل إغلاق B2. لا يعد هذا الرأس اكتمالاً للمرحلة.
+
+### دفعة تحرير الفاتورة (CI جديد مطلوب)
+
+- Core B1: منع إعادة تفعيل خلية غير موجودة في VariantMatrixEntry؛ اختبار وتحديث CORE_MAP وCORE_USAGE وCORE_TEST_COVERAGE في commit مستقل.
+- B2: PurchaseInvoiceAccess من get_my_access فقط — قراءة وعمليات الفرع، إخفاء المستودعات DAMAGED/RETURNS والمركزي دون الصلاحية، fail-closed. القراءات الخاصة بالميزة: مورد/منتج/متغير فعال وعملة ومستودع وحساب مالي، مسح barcode فعال إلى variant فعال، باستخدام عقود الجداول وv_variant_attributes المكتوبة؛ لا ادعاء تحقق REST/RLS.
+- PurchaseInvoiceEditorCubit: حفظ وتحرير من خلال repository، مراجعة إلزامية بعد فشل جزئي، ربط خطأ الترحيل/النقل بإعادة تحميل الحالة من الخادم، لا إعادة ترحيل عمياء. الترحيل الآجل في هذه الدفعة فقط؛ الدفع عند الاستلام ما زال مفتوحاً. ListCubit يحمي القراءة والحذف من snapshot، وتسجيل DI للقراءات والمحرر والقائمة.
+- PurchaseVariantMatrix تربط منتجاً ومستودعاً بالمتغيرات الفعالة فقط؛ تحافظ على معرفات البنود وتزيد المعدود بالمسح. PurchaseInvoicePreview تستخدم تقريب كل عملة عبر Money، لا متوسط تكلفة. الإجماليات الملزمة من الخادم.
+- اختبارات جديدة: purchase_invoice_access, purchase_invoice_reference, purchase_invoice_editor_cubit, purchase_variant_matrix, purchase_invoice_preview, purchase_invoices_list_cubit؛ المورد بشروط استحقاق nullable. CI للدفعة الجديدة لم يتحقق وقت الكتابة.
+- ما بقي: شاشات القائمة والتحرير والتفاصيل ومساراتها، عرض الأخطاء المترجمة وreadOnly والمقاسات والاتجاه/الثيم، تعيين صلاحيات الكلفة، ربط وسيلة الدفع وحفظ/ترحيل الدفعة وإعادة المحاولة دون إعادة شراء، الروابط إلى A وINV. B-70..73 ما زالت مفتوحة. B3–B11 غير مكتملة؛ قبول المالك وREST/JWT/RLS NOT_VERIFIED (الأدوار السبعة، ERP16، الفترة المغلقة، العكس، تطابق المخزون ومتوسط التكلفة والقيود). لا migrations ولا تعديل A.

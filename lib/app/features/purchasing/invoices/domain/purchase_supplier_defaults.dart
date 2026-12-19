@@ -9,10 +9,13 @@ class PurchaseSupplierDefaults extends Equatable {
 
   final int supplierId;
   final int? currencyId;
-  final int paymentTermsDays;
+  final int? paymentTermsDays;
 
-  DateTime dueDateFor(DateTime invoiceDate) =>
-      DateTime(invoiceDate.year, invoiceDate.month, invoiceDate.day + paymentTermsDays);
+  DateTime? dueDateFor(DateTime invoiceDate) {
+    final terms = paymentTermsDays;
+    if (terms == null) return null;
+    return DateTime(invoiceDate.year, invoiceDate.month, invoiceDate.day + terms);
+  }
 
   @override
   List<Object?> get props => [supplierId, currencyId, paymentTermsDays];

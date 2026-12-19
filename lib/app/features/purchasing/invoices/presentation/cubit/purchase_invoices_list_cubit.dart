@@ -1,5 +1,7 @@
 import 'package:dartz/dartz.dart';
 
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
@@ -8,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/state_management/paged
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_list_query.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoices_repository.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
@@ -25,7 +28,9 @@ class PurchaseInvoicesListCubit extends PagedListCubit<
   PurchaseInvoicesListCubit({
     required PurchaseInvoicesRepository repository,
     required FlashMessages flashMessages,
+    required AccessSnapshot? Function() readAccess,
   }) : _repository = repository,
+       _readAccess = readAccess,
        super(
          initialQuery: const PurchaseInvoiceListQuery(
            page: AppConfig.defaultPage,
@@ -35,30 +40,43 @@ class PurchaseInvoicesListCubit extends PagedListCubit<
        );
 
   final PurchaseInvoicesRepository _repository;
+  final AccessSnapshot? Function() _readAccess;
 
   @override
   Future<Either<Failure, PagedResult<PurchaseInvoice>>> fetch(
     PurchaseInvoiceListQuery query,
-  ) => _repository.getInvoices(query);
+  ) {
+    final access = _readAccess();
+    final branch = query.branchId;
+    if (!PurchaseInvoiceAccess.can(access, PurchaseInvoiceAccess.viewPermission) ||
+        (branch != null && !PurchaseInvoiceAccess.canView(access, branch)) ||
+        access!.viewableBranches.isEmpty) {
+      return Future.value(const Left(PermissionFailure()));
+    }
+    return _repository.getInvoices(query);
+  }
 
   @override
-  Future<Either<Failure, Unit>> deleteItem(PurchaseInvoice item) =>
-      item.isDraft
-          ? _repository.deleteDraft(item.id)
-          : Future.value(
-              const Left(
-                PermissionFailure(
-                  messageKey: PurchasingInvoiceKeys.noDeletePosted,
-                ),
-              ),
-            );
+  Future<Either<Failure, Unit>> deleteItem(PurchaseInvoice item) {
+    final failure = beforeDelete(item);
+    if (failure != null) return Future.value(Left(failure));
+    return _repository.deleteDraft(item.id);
+  }
 
   @override
-  Failure? beforeDelete(PurchaseInvoice item) => item.isDraft
-      ? null
-      : const PermissionFailure(
-          messageKey: PurchasingInvoiceKeys.noDeletePosted,
-        );
+  Failure? beforeDelete(PurchaseInvoice item) {
+    if (!item.isDraft) {
+      return const PermissionFailure(
+        messageKey: PurchasingInvoiceKeys.noDeletePosted,
+      );
+    }
+    if (!PurchaseInvoiceAccess.canOperate(
+      _readAccess(), item.branchId, PurchaseInvoiceAccess.createPermission,
+    )) {
+      return const PermissionFailure();
+    }
+    return null;
+  }
 
   @override
   AppKey get deletedMessageKey => PurchasingInvoiceKeys.deleted;
@@ -101,6 +119,10 @@ class PurchaseInvoicesListCubit extends PagedListCubit<
       clearDateTo: to == null,
       page: 1,
     ),
+  );
+
+  Future<void> setPageSize(int value) => applyQueryAndLoad(
+    state.query.copyWith(pageSize: AppConfig.resolvePageSize(value), page: 1),
   );
 
   Future<void> setSort(SortCriteria<PurchaseInvoiceSortField> criteria) =>

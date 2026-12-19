@@ -84,7 +84,7 @@ class PurchaseInvoicesRemoteDataSourceImpl
       rows,
       (row) {
         final terms = _optionalInt(row['payment_terms_days']);
-        if (terms == null || terms < 0) {
+        if (terms != null && terms < 0) {
           throw const FormatException('Invalid supplier payment terms');
         }
         return PurchaseSupplierDefaults(
@@ -400,6 +400,10 @@ class PurchaseInvoicesRemoteDataSourceImpl
     return id;
   }
 
-  static int? _optionalInt(Object? value) =>
-      value == null ? null : value is int ? value : int.tryParse('$value');
+  static int? _optionalInt(Object? value) {
+    if (value == null) return null;
+    final id = value is int ? value : int.tryParse('$value');
+    if (id == null) throw const FormatException('Invalid integer');
+    return id;
+  }
 }

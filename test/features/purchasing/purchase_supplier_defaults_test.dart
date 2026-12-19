@@ -12,4 +12,13 @@ void main() {
     expect(defaults.currencyId, 3);
     expect(defaults.dueDateFor(DateTime(2026, 12, 19)), DateTime(2027, 1, 18));
   });
+
+  test('missing supplier terms do not invent a due date', () {
+    const defaults = PurchaseSupplierDefaults(
+      supplierId: 1,
+      currencyId: null,
+      paymentTermsDays: null,
+    );
+    expect(defaults.dueDateFor(DateTime(2026, 12, 19)), isNull);
+  });
 }
