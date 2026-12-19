@@ -210,7 +210,7 @@ void main() {
       'reason': 'Correction', 'created_at': '2026-12-01T10:00:00Z',
     }];
     api.queuedListResponses.addAll([
-      [{'decimal_places': 2, 'rounding_increment': '0.01', 'rounding_method': 'HALF_UP'}],
+      [{'id': 1, 'code': 'USD', 'name': 'US Dollar', 'is_base': true, 'decimal_places': 2, 'rounding_increment': '0.01', 'rounding_method': 'HALF_UP'}],
       [{'id': 7, 'sku': 'SKU-7', 'products': {'name': 'Shirt'}}],
     ]);
 
@@ -233,7 +233,7 @@ void main() {
       'created_at': '2026-12-01T10:00:00Z',
     }];
     api.queuedListResponses.addAll([
-      [{'decimal_places': 2, 'rounding_increment': '0', 'rounding_method': 'HALF_UP'}],
+      [{'id': 1, 'code': 'USD', 'name': 'US Dollar', 'is_base': true, 'decimal_places': 2, 'rounding_increment': '0', 'rounding_method': 'HALF_UP'}],
     ]);
     api.failingPaths.add(CostsEndpoints.productVariants);
 
