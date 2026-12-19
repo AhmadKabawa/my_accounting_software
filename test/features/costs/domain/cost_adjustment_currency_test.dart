@@ -12,7 +12,7 @@ void main() {
       'new_cost_base': 12.3400,
       'input_cost': '15.2500',
       'input_currency_id': 3,
-      'currencies': {'code': 'EUR'},
+      'currencies': {'code': 'EUR', 'decimal_places': 3, 'rounding_increment': '0.005', 'rounding_method': 'UP'},
       'reason': 'Initial cost',
       'created_at': '2026-03-01T10:00:00Z',
     });
@@ -20,6 +20,9 @@ void main() {
     expect(item.newCostBase, '12.34');
     expect(item.inputCost, '15.25');
     expect(item.inputCurrencyCode, 'EUR');
+    expect(item.inputCurrencyDecimalPlaces, 3);
+    expect(item.inputCurrencyRoundingIncrement, '0.005');
+    expect(item.inputCurrencyRoundingMethod, 'UP');
   });
 
   test('active currency parser retains base and decimal metadata', () {
