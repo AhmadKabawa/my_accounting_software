@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/costs/presentation/cubit/costs_
 class _CostsRepositoryFake implements CostsRepository {
   final costQueries = <CostsQuery>[];
   final historyQueries = <CostsHistoryQuery>[];
+  @override
   bool searchWasTruncated = false;
   bool failCosts = false;
   bool failHistory = false;
