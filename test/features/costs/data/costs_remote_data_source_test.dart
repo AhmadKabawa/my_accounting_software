@@ -184,7 +184,8 @@ void main() {
     final result = await source.getCosts(const CostsQuery(search: r',()*%\\'));
     expect((result as ApiSuccess<PaginatedResult<CostEntry>>).data.items, isEmpty);
     expect(api.requests, isEmpty);
-    expect(api.lastPath, isNull);
+    expect(api.lastPath, CostsEndpoints.variantCosts);
+    expect(api.lastQuery?['variant_id'], isNull);
   });
 
   test('caps combined variant ids at five hundred and exposes the hint', () async {
