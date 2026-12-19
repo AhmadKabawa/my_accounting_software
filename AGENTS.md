@@ -19,15 +19,15 @@
 - الترجمة: enum implements AppKey في feature/presentation/localization أو core/localization/keys؛ اشتق `<section>.<name>` وسجّل ...XKeys.values في lib/app/localization/key_registry.dart؛ صح: BrandsKeys.brandName مع ar/en؛ خطأ: مفتاح مكرر/غير مسجّل، نص فارغ أو متغير @name/غير متطابق.
 - لا أبعاد/تباعد/ألوان/مدد واجهة ثابتة خارج توكنز Core (حتى widgets المشتركة تستخدمها)؛ صح: context.ui.spacing.md وAppComponentSize وcontext.ui.theme.colors؛ خطأ: SizedBox(width: 12)، Colors.red، Duration ثابتة لتأثير واجهة. المصادر: [app_enums](lib/app/core/presentation/design_system/responsive/engine/app_enums/)، [app_colors.dart](lib/app/core/presentation/design_system/theme/app_colors.dart)، [app_motion.dart](lib/app/core/presentation/design_system/tokens/app_motion.dart). القاعدة أوسع من regex الاختبار؛ لا تخلط أرقام الأعمال مع التوكنز.
 - tr: مرّر AppKey مباشرة عند قبول المكوّن له (صح: AppText(BrandsKeys.title)، AppButton(CommonKeys.save, onPressed: save))؛ عند حاجة String استخدم .tr(context: context) أو CatalogUiKeys.resultsCount.tr(context: context, namedArgs: {'count': count.toString()}) (من filter_bar_layout.part.dart؛ خطأ: 'brands.title'.tr() أو AppText.raw('Save') أو تركيب جملة مترجمة بالجمع).
-- كل قائمة CRUD تقليدية تمر بـ CrudListScreen + CrudListConfig؛ AppDataView وحده ليس محركاً. الاستثناء فقط وفق [الشجرة](docs/ui/screen_type_decision.md).
-- محرر كيان أساسي عبر CrudEditorDialog/نقطة التحرير المشتركة؛ لا تبنِ lifecycle مستقلاً أو تحايل تخطيطياً عند نقص Core؛ اتبع [editors](docs/ui/editors.md).
+- كل قائمة CRUD تقليدية تمر بـ CrudListScreen + CrudListConfig؛ AppDataView وحده ليس محركاً. سجّل الشاشة في [screen registry](docs/ui/screen_registry.md)؛ الاستثناء فقط وفق [الشجرة](docs/ui/screen_type_decision.md) و[سجل الاستثناءات](docs/ui/screen_exceptions.md).
+- محرر كيان أساسي عبر EntityEditor أو محوّل CrudEditorDialog/نقطة التحرير المشتركة؛ لا تبنِ lifecycle مستقلاً أو تحايل تخطيطياً عند نقص Core؛ اتبع [editors](docs/ui/editors.md).
 - أي إضافة/تعديل/إزالة/إهمال في Core: سجّل [CORE_CHANGELOG](docs/core/CORE_CHANGELOG.md) وحدّث الوثيقة المعنية في التغيير نفسه؛ وإلا فالتغيير غير مكتمل.
 
 ## Deprecated / بديل (لا تستخدم القديم في عمل جديد)
 
 | قديم/محظور | البديل |
 |---|---|
-| AppLookupPicker, LookupMultiPicker, LookupSinglePicker, LookupFilterBar, CategorySelectionPicker (أزيلت) | LookupPickerField / LookupSinglePickerField للمنتج؛ CoreEntityPickerField خارج الكتالوج |
+| AppLookupPicker, LookupMultiPicker, LookupSinglePicker, LookupFilterBar, CategorySelectionPicker (أزيلت) | LookupPickerField / LookupSinglePickerField للمنتج؛ CoreEntityPickerField.fromSource خارج الكتالوج |
 | AppQuickCreateDialog (LEGACY قائم) | AppQuickCreateLauncher → محرر الكيان نفسه عبر QuickCreateLauncher |
 | SearchableDropdown لاختيار كيان جديد | CoreEntityPickerField أو قالب المنتج؛ لا تستبدل فلاتر قائمة ثابتة بلا سبب |
 | ListPageTemplate (وسم @Deprecated للـslots): filterBar/activeFilters/viewModeSwitcher؛ actions؛ primaryAction | toolbar (ListToolbarConfig)؛ stats؛ addAction؛ استعمل CrudListConfig في صفحات CRUD |
