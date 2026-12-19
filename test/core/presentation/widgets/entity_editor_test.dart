@@ -135,6 +135,20 @@ void main() {
       expect(saves, 0);
       expect(find.text('Required'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField), 'Draft');
+      // Render the dirty state before the next user gesture; enterText does
+      // not pump a frame, so the old footer/PopScope would still be clean.
+      await tester.pumpAndSettle();
+      if (presentation == EntityEditorPresentation.dialog) {
+        expect(
+          tester.widget<AppFormDialog>(find.byType(AppFormDialog)).dirty,
+          isTrue,
+        );
+      } else {
+        expect(
+          tester.widget<FormPageTemplate>(find.byType(FormPageTemplate)).dirty,
+          isTrue,
+        );
+      }
       await tester.tap(_cancel);
       await tester.pumpAndSettle();
       expect(find.text(TemplateKeys.unsavedChanges.en), findsOneWidget);
@@ -165,6 +179,7 @@ void main() {
       );
 
       await tester.enterText(find.byType(TextFormField), 'Corrected');
+      await tester.pumpAndSettle();
       next = Completer<EntityEditorOutcome>();
       await tester.tap(_save);
       await tester.pump();
