@@ -5,6 +5,10 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_history_query.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -95,29 +99,26 @@ class _CostsHistoryContent extends StatelessWidget {
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.targetType,
-                      cellBuilder: (_, row) => AppText.raw(row.targetType),
+                      cellBuilder: (context, row) => AppText.raw(switch (row.targetType) { 'VARIANT' => CostsKeys.variantTarget.tr(context: context), 'PRODUCT' => CostsKeys.productTarget.tr(context: context), _ => CostsKeys.unknownTarget.tr(context: context) }),
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.targetId,
-                      cellBuilder: (_, row) => AppText.raw(row.targetId.toString()),
+                      cellBuilder: (_, row) => AppText.raw(row.targetName ?? '#${row.targetId}'),
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.oldCost,
                       numeric: true,
-                      cellBuilder: (_, row) =>
-                          row.oldCostBase == null
-                              ? const AppText(CommonKeys.noValue)
-                              : AppText.raw(row.oldCostBase!),
+                      cellBuilder: (_, row) => row.oldCostBase == null ? const AppText(CommonKeys.noValue) : AppText.raw(AmountFormatter.format(Money.fromRaw(row.oldCostBase!, 0).rounded(MoneyRounding.fromCurrencyRow(decimalPlaces: row.baseCurrencyDecimalPlaces, roundingIncrement: row.baseCurrencyRoundingIncrement, roundingMethod: row.baseCurrencyRoundingMethod)), currency: CurrencyDisplay(currencyId: 0, decimalPlaces: row.baseCurrencyDecimalPlaces))),
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.newCost,
                       numeric: true,
-                      cellBuilder: (_, row) => AppText.raw(row.newCostBase),
+                      cellBuilder: (_, row) => AppText.raw(AmountFormatter.format(Money.fromRaw(row.newCostBase, 0).rounded(MoneyRounding.fromCurrencyRow(decimalPlaces: row.baseCurrencyDecimalPlaces, roundingIncrement: row.baseCurrencyRoundingIncrement, roundingMethod: row.baseCurrencyRoundingMethod)), currency: CurrencyDisplay(currencyId: 0, decimalPlaces: row.baseCurrencyDecimalPlaces))),
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.inputCost,
                       numeric: true,
-                      cellBuilder: (_, row) => AppText.raw('${row.inputCost} ${row.inputCurrencyCode}'),
+                      cellBuilder: (_, row) => AppText.raw(AmountFormatter.format(Money.fromRaw(row.inputCost, row.inputCurrencyId).rounded(MoneyRounding.fromCurrencyRow(decimalPlaces: row.inputCurrencyDecimalPlaces, roundingIncrement: row.inputCurrencyRoundingIncrement, roundingMethod: row.inputCurrencyRoundingMethod)), currency: CurrencyDisplay(currencyId: row.inputCurrencyId, decimalPlaces: row.inputCurrencyDecimalPlaces, roundingMethod: MoneyRoundingMethod.fromCode(row.inputCurrencyRoundingMethod), label: row.inputCurrencyCode))),
                     ),
                     DataTableColumn<CostAdjustment>(
                       labelKey: CostsKeys.reason,
