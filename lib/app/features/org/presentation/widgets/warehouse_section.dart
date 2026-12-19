@@ -149,9 +149,9 @@ class _WarehouseSectionState extends State<WarehouseSection> {
       severity: ConfirmDialogSeverity.warning,
     );
     if (!context.mounted) return;
-    if (confirmed) await cubit.setWarehouseActive(
-      warehouse, !warehouse.isActive,
-    );
+    if (confirmed) {
+      await cubit.setWarehouseActive(warehouse, !warehouse.isActive);
+    }
     if (mounted) setState(() => _confirming = false);
   }
 }

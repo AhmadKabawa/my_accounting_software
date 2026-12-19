@@ -35,8 +35,9 @@ class _FakeRepository implements OrgRepository {
 
   @override
   Future<Either<Failure, PaginatedResult<Branch>>> branches(
-    OrgQuery query, {int? branchId},
-  ) async {
+    OrgQuery query, {
+    int? branchId,
+  }) async {
     readCount++;
     final pending = nextBranches;
     nextBranches = null;
@@ -46,8 +47,9 @@ class _FakeRepository implements OrgRepository {
 
   @override
   Future<Either<Failure, PaginatedResult<Warehouse>>> warehouses(
-    OrgQuery query, {required int? branchId},
-  ) async {
+    OrgQuery query, {
+    required int? branchId,
+  }) async {
     scopes.add(branchId);
     return Right(_page(branchId == 1 ? [_damaged] : <Warehouse>[]));
   }
