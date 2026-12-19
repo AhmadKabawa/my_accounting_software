@@ -1,0 +1,40 @@
+name: Temporary integration Dart formatter
+
+on:
+  push:
+    branches:
+      - integration/v2-intake-print-picker-combined
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout integration head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - name: Format changed Dart files
+        shell: bash
+        run: |
+          BASE=fc8f2d9ba450d849842f5a1b58160ef0b8be990f
+          mapfile -t files < <(git diff --name-only "$BASE"...HEAD -- '*.dart' | grep -E '\.dart$' || true)
+          if (( ${#files[@]} > 0 )); then
+            dart format -w "${files[@]}"
+          fi
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- "${files[@]}"
+            git commit -m "Format Dart files after integration"
+            git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+          fi
