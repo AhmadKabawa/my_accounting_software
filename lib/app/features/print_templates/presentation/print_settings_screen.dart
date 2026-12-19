@@ -109,13 +109,14 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
       'calibrationOffsetYMm': double.tryParse(fields[_K.offsetY]!.text),
     });
     if (settings == null ||
-        settings.printableWidthDots == null ||
-        settings.dpi > 600 ||
-        settings.printableWidthDots! > 4096 ||
-        (method == PrinterSendMethod.systemPrinter &&
-            !printers.contains(printer)) ||
-        (method == PrinterSendMethod.systemDialog && !dialog) ||
-        (method == PrinterSendMethod.serial && !web && !ports.contains(port))) {
+        PrinterSettingsValidator.validate(
+              settings,
+              supportsSystemDialog: dialog,
+              availablePorts: ports,
+              availablePrinters: printers,
+              webSerialAvailable: web,
+            ) !=
+            null) {
       message = _K.invalid;
       return;
     }
