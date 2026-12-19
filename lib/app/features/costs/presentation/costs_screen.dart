@@ -129,12 +129,10 @@ class _CostsContentState extends State<_CostsContent> {
                       cellBuilder: (_, row) => AppText.raw(row.sku),
                     ),
                     DataTableColumn<CostEntry>(
-                      labelKey: CostsKeys.color,
-                      cellBuilder: (_, row) => row.colorName == null ? const AppText(CommonKeys.noValue) : AppText.raw(row.colorName!),
-                    ),
-                    DataTableColumn<CostEntry>(
-                      labelKey: CostsKeys.size,
-                      cellBuilder: (_, row) => row.sizeName == null ? const AppText(CommonKeys.noValue) : AppText.raw(row.sizeName!),
+                      labelKey: CostsKeys.variant,
+                      cellBuilder: (_, row) => row.variantName == null || row.variantName!.isEmpty
+                          ? const AppText(CommonKeys.noValue)
+                          : AppText.raw(row.variantName!),
                     ),
                     DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.averageCost,

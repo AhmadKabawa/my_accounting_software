@@ -83,13 +83,27 @@ The base branch `vscode` at `fc8f2d9ba450d849842f5a1b58160ef0b8be990f` already h
 
 The authenticated-role TRUNCATE grants on cost-related tables documented in the task remain unchanged. TRUNCATE bypasses row-level security; the owner must revoke the grant. This branch intentionally does not alter database grants or migrations.
 
+## Integration
+
+- Integrated the picker consolidation branch into `integration/picker-finance-costs-combined` at merge commit `80632989fe072fa5ce441ab728d021809b2c0042`.
+- Removed only the three orphan finance part files: `currency_editor_dialog_form.dart`, `exchange_rate_editor_dialog_form.dart`, and `exchange_rates_data_section.dart`. The retained currency/exchange-rate dialogs and `exchange_rates_list_data_section.dart` remain untouched.
+- Corrected the cost-list projection to use `product_variants.variant_name` and the documented `product_variants → products` relationship; removed the unsupported color/size joins. The audit projection now requests currency rounding metadata.
+- Updated the cost-entry model and its parsing test to use `variantName`. The two-stage server search, audit target-name enrichment, base-currency rounding in history, and requested widget matrix remain pending implementation/verification.
+- No SQL, migration, revoke, database write, PR #140, or `docs/single-use-component-audit` changes were made.
+- Security note: TRUNCATE remains granted to `authenticated` on `cost_adjustments`, `product_colors`, and `product_color_components`; no revoke was executed.
+
+## Remaining verification limits
+
+- Live PostgREST query verification has not been performed.
+- Chrome application/runtime verification has not been performed.
+- No local Flutter/Dart execution or formatting is claimed. CI must be rerun on the final SHA.
+
 ## Current checkpoint
 
-- Branch: `feat/cat05-costs`
-- Base: `vscode`
-- Draft PR #247: https://github.com/AhmadKabawa/my_accounting_software/pull/247
-- Latest verified head: `8bcd8fe1a4e94dde49a827fa59f0154bf7a8df0a`
-- Latest CI run: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50427130379 (pending at report update)
-- Previous completed CI run: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50426198380
-- Actions: https://github.com/AhmadKabawa/my_accounting_software/actions?query=branch%3Afeat%2Fcat05-costs
-- Keep the PR draft; do not merge until verification is complete.
+- Branch: `integration/picker-finance-costs-combined`
+- Base target: `vscode`
+- Current head: `c0005b4335afdc8a163830e66d8b067b49546753`
+- Previous green integration run before this merge: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50432428174 (SHA `64d12dab20ba7bfd1d0f702951e554983a3ab11e`).
+- Current branch run on merge SHA `80632989fe072fa5ce441ab728d021809b2c0042`: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50433081995 (Analyze failed; all five test shards passed; CI gate failed).
+- A new run on the updated head is required; no green run is yet recorded for the current head.
+- Keep any PR as Draft; do not merge.

@@ -8,9 +8,10 @@
 | إضافة عدة عناصر إلى جدول | `AppEntityPicker` بوضع trigger | يعيد `List<T>` ثم الجدول يحمل الإلزامي والترتيب |
 | قائمة قصيرة ثابتة (حالة أو نوع أو enum) | `AppChipSelect` أو `AppDropdownMenu` | ليست كياناً من الكتالوج |
 | قائمة lookup محلية تملك الميزة مصدرها | `LocalLookupPickerField` | يكيّف القائمة المملوكة للميزة مع `LookupPickerCubit.fromItems` والقالب المشترك |
-| `AppLookupPicker` وأغلفته | قديم (LEGACY) | عام على كيان `T`، يبقى لمستهلكيه الحاليين |
 | منتقيات وفلتر الاقتطاعات القديمة | قديم (LEGACY) | مرشحة للحذف بعد التعميم |
-| `SearchableDropdown` | قديم للكتالوجات | لا يستخدمه حقل نوع المنتج؛ تم نقله إلى `LookupSinglePickerField` |
+| `CoreEntityPickerField` | الحقول العامة خارج تفاصيل المنتج | الاختيار العام للكيانات والحقول المرجعية |
+| `LookupPickerField` / `LookupSinglePickerField` | تفاصيل المنتج | قوالب الاختيار المملوكة لتفاصيل المنتج |
+| `SearchableDropdown` | قائم للفلاتر والحالات الحالية | لا تستبدله تلقائياً؛ يبقى في مواضعه القائمة |
 | `AppQuickCreateDialog` | خارج مسار الإضافة السريعة الموحدة | لا يُستخدم في كود جديد |
 
 ## كيف أضيف حقل اختيار جديد
