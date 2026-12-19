@@ -65,9 +65,12 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
         .toList(),
   );
 
-  Future<ApiResult<List<int>>> _searchVariantIds(String raw) async {
-    final cleanedInput = raw.replaceAll(RegExp(r'[,()*%\\]'), '').trim();
-    final q = cleanedInput.length > 60 ? cleanedInput.substring(0, 60) : cleanedInput;
+  String _cleanSearch(String raw) {
+    final cleaned = raw.replaceAll(RegExp(r'[,()*%\\]'), '').trim();
+    return cleaned.length > 60 ? cleaned.substring(0, 60) : cleaned;
+  }
+
+  Future<ApiResult<List<int>>> _searchVariantIds(String q) async {
     if (q.isEmpty) { _searchWasTruncated = false; return const ApiSuccess(<int>[]); }
     final variants = await _api.get<List<int>>(
       CostsEndpoints.productVariants,
@@ -100,14 +103,15 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
   @override
   Future<ApiResult<PaginatedResult<CostEntry>>> getCosts(CostsQuery q) async {
     const select = 'variant_id,currency_id,average_cost,last_purchase_cost,updated_at,currencies(code,decimal_places,rounding_increment,rounding_method),product_variants(sku,variant_name,products(id,name))';
-    if (q.search.trim().isEmpty) {
+    final search = _cleanSearch(q.search);
+    if (search.isEmpty) {
       _searchWasTruncated = false;
       return _api.getPaginated<CostEntry>(CostsEndpoints.variantCosts, fromJson: CostEntry.fromJson, page: q.page, limit: q.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
         'select': select, 'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},variant_id.asc',
         if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
       });
     }
-    final matches = await _searchVariantIds(q.search);
+    final matches = await _searchVariantIds(search);
     if (matches is ApiFailure<List<int>>) return ApiFailure((matches as ApiFailure<List<int>>).exception);
     final ids = (matches as ApiSuccess<List<int>>).data;
     if (ids.isEmpty) return ApiSuccess(PaginatedResult<CostEntry>(items: const [], totalCount: 0, currentPage: q.page, totalPages: 0));
