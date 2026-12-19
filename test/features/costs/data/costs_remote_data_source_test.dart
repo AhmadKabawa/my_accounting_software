@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/costs/data/costs_endpoints.dart';
 import 'package:accounting_software/app/features/costs/data/costs_remote_data_source.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 
