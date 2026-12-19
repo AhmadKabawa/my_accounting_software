@@ -62,6 +62,7 @@ The completed run on head `05685e8f0102cd7864a9413ab577d83ca8834ae5` found and p
 - Added remote data-source tests for currency filtering, paged list query projection, preview RPC body, variant/model RPC bodies and model variant enumeration.
 - Added repository tests for paged-result conversion and permission failure mapping.
 - Added list/history cubit tests for server filters, pagination reset, allowed sort fields and retry; added form-cubit lifecycle tests for preview failure, model save and duplicate submit.
+- Fixed the history end-date filter to use the next local calendar day as an exclusive upper bound (including daylight-saving transitions), and added a remote data-source regression test.
 
 ## Known CI baseline failures outside this feature
 
@@ -73,7 +74,8 @@ The base branch `vscode` at `fc8f2d9ba450d849842f5a1b58160ef0b8be990f` already h
 
 ## Remaining verification limits
 
-- Latest GitHub Actions run for the newest branch head must finish; Analyze and all five shards must be inspected.
+- The latest full CI run (`50426198380`) completed with Analyze successful, shards 0/2/4 successful, and shards 1/3 failing on existing Finance/Catalog architecture checks; the CI gate consequently failed. The CAT-05 route registry test passed after its discovery-pattern correction. A fresh run for the current head is pending and must be inspected before merge.
+- Full widget-level coverage for the specified 360/600/900/1200 breakpoints, RTL/LTR and light/dark themes is not complete; current new tests cover domain validation/parsing, remote data source, repository mapping and cubit behavior.
 - Live backend verification of PostgREST relation projections, pagination count semantics, date filter syntax, and RPC response shape remains outstanding.
 - No local Flutter/Dart toolchain or checkout is available in this environment; no local `dart format`, Flutter test, Chrome/runtime, or live backend run is claimed.
 
@@ -86,5 +88,8 @@ The authenticated-role TRUNCATE grants on cost-related tables documented in the 
 - Branch: `feat/cat05-costs`
 - Base: `vscode`
 - Draft PR #247: https://github.com/AhmadKabawa/my_accounting_software/pull/247
+- Latest verified head: `8bcd8fe1a4e94dde49a827fa59f0154bf7a8df0a`
+- Latest CI run: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50427130379 (pending at report update)
+- Previous completed CI run: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50426198380
 - Actions: https://github.com/AhmadKabawa/my_accounting_software/actions?query=branch%3Afeat%2Fcat05-costs
 - Keep the PR draft; do not merge until verification is complete.
