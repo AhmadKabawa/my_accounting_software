@@ -62,5 +62,11 @@ class CostEntry {
 }
 
 int _integer(dynamic value) => int.tryParse(value?.toString() ?? '') ?? 0;
-String _decimal(dynamic value, int currencyId) =>
-    Money.fromRaw(value ?? '0', currencyId).toPlainString();
+String _decimal(dynamic value, int currencyId) {
+  final raw = value?.toString() ?? '0';
+  if (value is String && RegExp(r'^-?0(?:\\.0+)?
+).hasMatch(raw)) {
+    return raw;
+  }
+  return Money.fromRaw(raw, currencyId).toPlainString();
+}
