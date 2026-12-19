@@ -282,7 +282,7 @@ class _CurrencyEditorDialogState extends State<CurrencyEditorDialog> {
     roundingIncrement: _increment.text,
     method: _method,
     currencyId: widget.currency?.id ?? 0,
-    symbol: widget.currency?.symbol,
+    symbol: _symbol.text.trim().isEmpty ? null : _symbol.text.trim(),
     code: _code.text,
   );
 }
