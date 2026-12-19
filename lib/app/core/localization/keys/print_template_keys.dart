@@ -83,7 +83,32 @@ enum PrintTemplateKeys implements AppKey {
   label50x30(ar: 'ملصق 50 × 30', en: 'Label 50 × 30'),
   priceTag70x50(ar: 'بطاقة سعر 70 × 50', en: 'Price tag 70 × 50'),
   sheetA4TwoColumns(ar: 'A4 — عمودان', en: 'A4 — two columns'),
-  sheetA4(ar: 'A4 — ٣×٨', en: 'A4 — 3×8');
+  sheetA4(ar: 'A4 — ٣×٨', en: 'A4 — 3×8'),
+  templates(ar: 'قوالب الطباعة', en: 'Print templates'),
+  manage(ar: 'إدارة القوالب', en: 'Manage templates'),
+  create(ar: 'قالب جديد', en: 'New template'),
+  rename(ar: 'إعادة تسمية', en: 'Rename'),
+  templateName(ar: 'اسم القالب', en: 'Template name'),
+  kind(ar: 'النوع', en: 'Type'),
+  dimensions(ar: 'الأبعاد', en: 'Dimensions'),
+  source(ar: 'المصدر', en: 'Source'),
+  builtIn(ar: 'مدمج', en: 'Built-in'),
+  custom(ar: 'مخصص', en: 'Custom'),
+  active(ar: 'نشط', en: 'Active'),
+  archived(ar: 'مؤرشف', en: 'Archived'),
+  archive(ar: 'أرشفة', en: 'Archive'),
+  activate(ar: 'تفعيل', en: 'Activate'),
+  archiveConfirmation(ar: 'هل تريد أرشفة قالب الطباعة هذا؟', en: 'Archive this print template?'),
+  search(ar: 'ابحث عن قالب', en: 'Search templates'),
+  noTemplates(ar: 'لا توجد قوالب', en: 'No templates'),
+  emptyTemplates(ar: 'أنشئ قالباً جديداً أو انسخ قالباً مدمجاً للبدء.', en: 'Create a template or duplicate a built-in template to get started.'),
+  noResults(ar: 'لا توجد نتائج', en: 'No results'),
+  loadFailed(ar: 'تعذر تحميل القوالب', en: 'Could not load templates'),
+  saveFailed(ar: 'تعذر حفظ القالب', en: 'Could not save the template'),
+  remoteUnavailable(ar: 'الخادم غير متاح؛ التعديل متوقف حتى استعادة الاتصال.', en: 'The server is unavailable; editing is disabled until it reconnects.'),
+  conflict(ar: 'تغير القالب على الخادم. أعد تحميله قبل الحفظ.', en: 'The template changed on the server. Reload it before saving.'),
+  invalidName(ar: 'أدخل اسماً من 1 إلى 100 حرف.', en: 'Enter a name between 1 and 100 characters.'),
+  notSet(ar: 'غير محدد', en: 'Not set');
 
   const PrintTemplateKeys({required this.ar, required this.en});
   @override

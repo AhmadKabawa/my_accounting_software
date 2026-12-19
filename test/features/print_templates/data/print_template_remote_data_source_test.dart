@@ -168,6 +168,10 @@ void main() {
       expected.toIso8601String(),
     );
     final payload = api.lastPostData?['p_payload'] as Map<String, Object?>;
+    expect(payload['schema_version'], 1);
+    final definition = payload['definition'] as Map<String, Object?>;
+    expect(definition['codecVersion'], 2);
+    expect(definition.containsKey('schemaVersion'), isFalse);
     expect(payload['kind'], 'label');
     expect(payload['printer_role'], 'label');
     expect(payload['is_default'], isTrue);

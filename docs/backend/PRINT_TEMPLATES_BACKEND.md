@@ -130,7 +130,7 @@ public.save_print_template(
 
 - قيمة قاعدة البيانات هي `price_tag`، لا `priceTag`.
 - `definition` كائن حتى 256 KiB؛ قاعدة البيانات تتحقق من نوعه وحجمه ومنع HTML، لكنها لا تتحقق من أسماء مفاتيح عناصر codec.
-- codec في Flutter هو المرجع النهائي لبنية `definition`. `schema_version` عمود مستقل ولا يستبدل إصدار codec الداخلي إن وجد.
+- codec في Flutter هو المرجع النهائي لبنية `definition`. عمود `schema_version` مستقل عن إصدار codec داخل `definition`: القيم القديمة تستخدم `definition.schemaVersion=1`، والإصدار الجديد يستخدم `definition.codecVersion=2`. عند القراءة يظل عمود DB هو `PrintTemplate.schemaVersion`، ولا يغيّر `codecVersion`. يبقى `schema_version=1` حتى migration خلفية مستقلة ومعتمدة.
 - لا تفترض أن تجاهل مفاتيح JSON غير المعروفة في RPC يعني أنها جزء من العقد؛ أرسل الحقول الموثقة فقط.
 
 ## 5. RPC: بيانات الطباعة
@@ -203,6 +203,8 @@ public.get_product_print_data(
 | MIME المسموح | `image/png`, `image/jpeg`, `image/webp` |
 | SVG | غير مسموح |
 
+مسارات الكائنات التي يعتمدها Flutter تكون مفاتيح نسبية داخل bucket، بلا URL أو مسار مطلق أو `.`/`..` أو backslash. لا تُخزَّن بايتات الصورة داخل `definition`؛ يحتفظ القالب بمفتاح الأصل فقط. يجب التحقق من التوقيع الفعلي والأبعاد بعد جلب الملف، ولا يكفي MIME المرسل من العميل.
+
 سياسات Storage:
 
 - SELECT: عام للملفات داخل هذا bucket.
@@ -260,3 +262,19 @@ public.get_product_print_data(
 - [DATA_MODEL.md §23](DATA_MODEL.md#23-قوالب-الطباعة-وبيانات-الطباعة--2026-12-17)
 - [SUPABASE_API_INTEGRATION.md — قوالب الطباعة](SUPABASE_API_INTEGRATION.md)
 - [BACKEND_REQUESTS.md](BACKEND_REQUESTS.md)
+
+
+### P4.1 management-list client behavior
+
+- The current PostgREST contract exposes a full-list read (limit 500) and the save RPC; it does not expose server-side search, sort, or pagination parameters for this feature.
+- The management screen fetches the collection once, then performs debounced search, name/type sorting, and page slicing locally. It currently caps the remotely fetched collection at the data-source limit of 500 rows.
+- Writes always use save_print_template; archive is is_active=false, never DELETE. Rename uses id plus the last updated_at as optimistic concurrency token. ERP31 is shown as a conflict and is not retried over a newer version.
+- print.templates.manage is required from the get_my_access() snapshot before loading or mutating. Permission state is fail-closed. If the remote collection could not be refreshed, cached rows are marked stale and mutations are disabled.
+
+
+### P4.1 client management list
+
+- The current remote read contract returns up to 500 rows; it does not expose server-side search, sorting, or pagination for print templates. Flutter caches the fetched collection and applies search, name/type sorting, and page slicing locally.
+- Rename and status changes use save_print_template with the row id and last updated_at as the optimistic concurrency token. ERP31 is surfaced as a conflict; the client does not retry by overwriting a newer version.
+- Archiving is is_active=false. There is no hard DELETE path. Built-in templates are immutable and can only be copied into a new custom row.
+- print.templates.manage is checked from get_my_access before reads and writes. A failed remote refresh marks cached rows stale and disables mutation.

@@ -2,12 +2,12 @@
 
 ## الملخص التنفيذي
 
-هذا الفرع يحتوي إصلاحات وتحسينات قابلة للتحقق في محرك الطباعة وتبويب الطباعة، لكنه **لا ينجز نطاق P4 الكامل** الوارد في طلب التنفيذ. تبقى إدارة القوالب ومحررها واستيراد/تصدير JSON ودعم الصور وإعدادات الطباعة المعاد هيكلتها غير منفذة. لذلك يبقى PR #254 مسودة ولا يُدمج على أنه P4 مكتمل.
+هذا الفرع يحتوي إصلاحات وتحسينات قابلة للتحقق في محرك الطباعة وتبويب الطباعة، لكنه **لا ينجز نطاق P4 الكامل** الوارد في طلب التنفيذ. تبقى إدارة القوالب ومحررها واستيراد/تصدير JSON ودعم الصور وإعدادات الطباعة المعاد هيكلتها غير منفذة. لذلك يبقى PR #260 مسودة ولا يُدمج على أنه P4 مكتمل.
 
-- الفرع: `feat/print-p4`
-- PR: [#254](https://github.com/AhmadKabawa/my_accounting_software/pull/254)
-- آخر commit برمجي اجتاز CI: `4f461b0abe1682fcec9ec908561a44309851091a`
-- تشغيل التحقق: [50445048761](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50445048761)
+- فرع العمل: `feat/print-p4-1-settings-images-templates` (موجود مسبقاً ومبني على `integration/v2-intake-print-picker-combined`).
+- PR المسودة: [#260](https://github.com/AhmadKabawa/my_accounting_software/pull/260) إلى `vscode`؛ مفتوح وغير مدمج.
+- آخر تشغيل CI موثق وناجح: [50521957621](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50521957621) على `a9a6a4523dd9ca647eae7b078e01334b53320f36`.
+- فحص رأس الفرع الحالي قبل هذا التحديث (`1a7bb1c66e3fec615395adf422e75ee016e76f82`) لم يُرجع أي workflow run أو status check؛ لذلك **لا يوجد دليل CI أخضر على رأس الفرع الحالي**. لا تُنقل نتيجة SHA القديم إلى الكود الأحدث.
 
 ## ما أُنجز في هذه الجولة
 
@@ -43,16 +43,16 @@
 
 | المرحلة | الحالة |
 |---|---|
-| 0 — انحرافات P3 | **جزئي**: السعر، تكرار المشاكل، cache تجهيز السجل، عدم ترميز PNG غير المستخدم، والجاهز فقط أُنجزت. إعادة هيكلة PrintSettingsCubit/Validator/PrintDeviceCatalog، معالجة الأخطاء والتسجيل، واختبارات إعدادات الطابعة المطلوبة لم تُنجز. |
-| 1 — الصور وCodec v2 | **غير منفذ**: لا يوجد `PrintImageElement` أو خلفية قالب أو محمّل صور محدود/متحقق أو ترحيل codec إلى v2. |
-| 2 — إدارة القوالب | **غير منفذ**: لا توجد شاشة إدارة `/settings/printing/templates` أو إجراءات الإدارة المطلوبة. |
+| 0 — إعدادات/انحرافات P3 | **مكتمل برمجياً باستثناء المقارنة التاريخية للسعر**: PrinterSettingsCubit يدير اكتشاف الأجهزة وتحميل إعدادات الدور وتغيير الدور والحفظ والاستعادة وتصنيف الفشل؛ PrinterSettingsStore.read يعيد null فقط عند غياب البيانات ويمرر أخطاء التخزين/البيانات التالفة. توجد اختبارات فشل القراءة/الكتابة/reset، وتغير الجهاز الذي يبطل المنفذ المحفوظ، وWeb Serial. شاشة الإعدادات تحتفظ بـ StatefulWidget لحالة حقول النموذج المحلية، لكن عمليات التحميل والحفظ مملوكة للـCubit. أُنجزت المقارنة التاريخية من المصدر القديم: HTML compact لمقاس 50×30 يستخدم title 8pt وprice 10pt وbarcode بحد 12mm؛ أما 70×50 فيستخدم title 13pt وprice 15pt وbarcode بحد 22mm. Raster renderer يستخدم أحجام أدوار ثابتة بالبكسل للمقاسين، ولا يغيرها بحسب أبعاد الملصق. لم يثبت التطابق المادي بعد. |
+| 1 — الصور وCodec v2 | **منفذة برمجياً؛ CI قيد التحقق**: أضيف `PrintImageElement` وخلفية القالب وresolver ومحمّل 2 MiB يقبل PNG/JPEG/WebP ويرفض SVG، بحد 4096px و16,777,216 بكسل للصورة. `codecVersion=2` يقرأ v1؛ عمود DB `schema_version` يبقى 1 ومستقلاً. لا رفع/حذف أصول ولا Storage policy أو migration. |
+| 2 — إدارة القوالب | **منفذة برمجياً؛ CI قيد التحقق**: route `/settings/printing/templates`، وCrudListScreen/AppFormDialog، وإنشاء/نسخ/إعادة تسمية/تفعيل/أرشفة/بحث/فرز وترقيم محلي. built-ins للقراءة فقط وقابلة للنسخ؛ لا hard delete. صلاحية `print.templates.manage` fail-closed. أضيفت اختبارات Cubit وWidget على 360/600/900/1200 مع RTL/LTR وlight/dark. المصدر يعيد حتى 500 صف دون query pagination، لذلك البحث والفرز والترقيم محلي. |
 | 3 — محرر القوالب | **غير منفذ**: لا يوجد محرر قائمة عناصر ومعاينة وتعديلات غير محفوظة. |
 | 4 — استيراد وتصدير JSON | **غير منفذ**: لا يوجد تدفق استيراد/تصدير أو fixtures واختبارات أمنية له. |
 | 5 — تحقق الطابعات | **جزئي**: أضيفت قائمة تحقق مادية أدناه؛ قالب المعايرة المدمج والتحقق على أجهزة فعلية لم يُنجزا. |
 
 ## التحقق الآلي
 
-نجح تشغيل GitHub Actions [50445048761](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50445048761) على commit `4f461b0abe1682fcec9ec908561a44309851091a`:
+آخر تشغيل كامل [50542219501](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50542219501) على SHA `fc83e9cda8c8581dd95932b3696cd2810f95bccf` فشل بسبب عدم شمول PrintImageElement في ProductPrintFields، وتصادم key enum باسم name، وplaceholder غير مترجم، وPNG fixture غير صالح، وتحذيرات null-safety. الإصلاحات واختبارات الانحدار مضمنة في التحديث الحالي؛ CI الجديد لم يكتمل بعد.
 
 | الفحص | النتيجة |
 |---|---|
@@ -82,8 +82,17 @@
 
 - لم تُجرَ أي تغييرات على Supabase أو migrations أو RPC أو Storage policies.
 - لم تُضف اعتماديات.
-- تبقى سياسة مسارات أصول الصور وتنظيف الملفات اليتيمة موضوعاً يحتاج قراراً خلفياً عند تنفيذ مرحلة الصور؛ لم يُرفع شيء إلى `print-assets`.
+- عقد bucket `print-assets` موجود مسبقاً في `docs/backend/PRINT_TEMPLATES_BACKEND.md`؛ أضيف B-76 في `docs/backend/BACKEND_REQUESTS.md` لقرار حذف/تنظيف الأصول اليتيمة والتعويض عند نجاح الرفع وفشل حفظ القالب. لا تُرفع صور ولا تُحذف أصول ولا تتغير Storage policies ضمن هذا الفرع.
 
 ## قرار الدمج
 
-يبقى PR #254 مفتوحاً كـ Draft وغير مدمج. نجاح CI يثبت صحة التحليل والاختبارات الآلية للتغييرات الحالية فقط. لا ينبغي دمج هذا الفرع أو إعلان P4 مكتملاً قبل تنفيذ المراحل 1–4 وبقية المرحلة 0، ومراجعة السلوك التاريخي للسعر، ثم إجراء التحقق المادي على الأجهزة المتاحة.
+يبقى PR #260 مفتوحاً كـ Draft وغير مدمج. المرحلتان 0 و1 والمرحلة 2 لإدارة القوالب منفذة برمجياً؛ CI على رأس الفرع الحالي ما زال مطلوباً بعد إصلاحات Analyze والاختبارات. محرر التصميم واستيراد/تصدير JSON والتحقق المادي خارج P4.1 أو لم تُنفذ بعد. هذا تسليم مرحلي وليس إغلاقاً نهائياً قبل CI أخضر على SHA واحد والاختبار المادي اليدوي. لا تدمج إلى `vscode` ولا تعلن اكتمال P4.1 قبل ذلك.
+
+
+## P4.1 stage 2 checkpoint (not a final sign-off)
+
+A management screen is implemented at /settings/printing/templates using shared CrudListScreen and AppFormDialog. Supported actions are create (new blank 50x30 label template), duplicate (built-in or custom), rename, activate/archive, search and name/type sort. Built-in templates remain immutable and are only duplicable; hard delete is absent because the backend contract defines archival via is_active=false.
+
+The backend list API reads up to 500 rows without server-side search/sort/pagination. The client reuses that fetched collection and performs search/sort/page slicing locally. print.templates.manage is checked against get_my_access() before reads and writes; remote-stale cache state disables mutations. Tests cover query behavior, local sort/cache reuse, permission denial and stale read-only behavior.
+
+This remains a checkpoint, not a final sign-off: responsive widget coverage and CI on the final PR SHA are pending. Do not merge until Analyze, all five shards and CI gate are green on that same SHA.

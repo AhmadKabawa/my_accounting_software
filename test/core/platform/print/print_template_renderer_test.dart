@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
@@ -9,6 +11,7 @@ PrintTemplate _template({
   PrintTemplateKind kind = PrintTemplateKind.label,
   PrintSheetLayout? sheet,
   List<PrintTemplateElement> elements = const [PrintStaticTextElement('Label')],
+  String? backgroundAssetPath,
 }) => PrintTemplate(
   id: 'test.print',
   name: 'Test print',
@@ -18,6 +21,7 @@ PrintTemplate _template({
   heightMm: heightMm,
   schemaVersion: 1,
   sheet: sheet,
+  backgroundAssetPath: backgroundAssetPath,
   elements: elements,
 );
 
@@ -51,6 +55,44 @@ void main() {
     expect(png!.take(8).toList(), [137, 80, 78, 71, 13, 10, 26, 10]);
   });
 
+
+  testWidgets('renders image elements and a template background', (tester) async {
+    final imageBytes = await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder)
+        ..drawColor(const ui.Color(0xFF336699), ui.BlendMode.src);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(2, 2);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      picture.dispose();
+      if (data == null) {
+        throw StateError('Unable to encode the test image.');
+      }
+      return data.buffer.asUint8List();
+    });
+    expect(imageBytes, isNotNull);
+    final imageElement = const PrintImageElement(
+      assetPath: 'templates/logos/logo.png',
+      heightMm: 6,
+    );
+    final template = _template(
+      backgroundAssetPath: 'templates/backgrounds/paper.png',
+      elements: [imageElement],
+    );
+    final record = ComposedRecord([
+      ComposedElement(templateElement: imageElement),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer(
+        imageResolver: (_) async => imageBytes,
+      ).render(_document(template, [record]), dpi: 203),
+    );
+
+    expect(rendered, isNotNull);
+    expect(rendered!.pages, hasLength(1));
+    expect(rendered.issues, isEmpty);
+  });
 
   testWidgets('keeps RGBA for ESC/POS without encoding an unused PNG', (
     tester,
@@ -255,7 +297,11 @@ void main() {
   testWidgets('renders money values as black text on a white background', (
     tester,
   ) async {
-    const price = PrintTextFieldElement(fieldId: 'price');
+    const price = PrintTextFieldElement(
+      fieldId: 'price',
+      fontSizePt: 10,
+      bold: true,
+    );
     final record = ComposedRecord([
       ComposedElement(
         templateElement: price,
@@ -296,5 +342,56 @@ void main() {
     // should occupy only a small fraction of the white paper area.
     expect(blackPixels, lessThan(whitePixels));
   });
+  testWidgets('70x50 price keeps template typography on white paper', (
+    tester,
+  ) async {
+    const price = PrintTextFieldElement(
+      fieldId: 'price',
+      fontSizePt: 16,
+      bold: true,
+      alignment: PrintTextAlignment.center,
+    );
+    final record = ComposedRecord([
+      ComposedElement(
+        templateElement: price,
+        value: PrintMoneyValue(
+          Money.parse('12.34', 1),
+          const CurrencyDisplay(currencyId: 1, decimalPlaces: 2),
+        ),
+      ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(
+          _template(widthMm: 70, heightMm: 50, elements: const [price]),
+          [record],
+        ),
+        dpi: 203,
+        includeRaster: true,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    final page = rendered!.pages.single;
+    var blackPixels = 0;
+    var whitePixels = 0;
+    for (var y = 8; y < page.heightPx - 8; y++) {
+      for (var x = 8; x < page.widthPx - 8; x++) {
+        final offset = (y * page.widthPx + x) * 4;
+        final red = page.rgba[offset];
+        final green = page.rgba[offset + 1];
+        final blue = page.rgba[offset + 2];
+        if (red == 0 && green == 0 && blue == 0) {
+          blackPixels++;
+        } else if (red == 255 && green == 255 && blue == 255) {
+          whitePixels++;
+        }
+      }
+    }
+
+    expect(blackPixels, greaterThan(0));
+    expect(blackPixels, lessThan(whitePixels));
+  });
+
 }
 
