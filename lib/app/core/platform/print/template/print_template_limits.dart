@@ -12,6 +12,10 @@ abstract final class PrintTemplateLimits {
   static const int maxFontSizePt = 200;
   static const double maxDimensionMm = 1000;
   static const double minDimensionMm = 1;
-  static const int maxSchemaVersion = 1;
-  static const int currentSchemaVersion = 1;
+  static const int maxSchemaVersion = 2;
+  static const int currentSchemaVersion = 2;
+  static const int maxImageAssetPathLength = 512;
+  static const int maxImageBytes = 2 * 1024 * 1024;
+  static const int maxImageDimensionPx = 4096;
+  static const int maxImagePixels = 4 * 1024 * 1024;
 }

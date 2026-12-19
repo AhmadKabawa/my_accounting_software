@@ -15,6 +15,8 @@ final class PrintTemplateRemoteDataSource
 
   final IApiClient _api;
 
+  static const _databaseSchemaVersion = 1;
+
   static const _select =
       'id,uuid,name,kind,printer_role,width_mm,height_mm,'
       'schema_version,definition,is_default,is_active,updated_at';
@@ -85,7 +87,7 @@ final class PrintTemplateRemoteDataSource
           'printer_role': template.printerRole.name,
           'width_mm': template.widthMm,
           'height_mm': template.heightMm,
-          'schema_version': template.schemaVersion,
+          'schema_version': _databaseSchemaVersion,
           'definition': jsonDecode(PrintTemplateCodec.encode(template)),
           'is_default': isDefault,
           'is_active': isActive,
@@ -146,7 +148,8 @@ final class PrintTemplateRemoteDataSource
       // The nullable DB column is authoritative. Sheet templates may derive
       // their physical height from the sheet grid and margins.
       root['heightMm'] = height;
-      root['schemaVersion'] = schemaVersion;
+      // The DB column is independent from the codec version in definition.
+      root.putIfAbsent('schemaVersion', () => schemaVersion);
       final decoded = PrintTemplateCodec.decode(jsonEncode(root));
       if (decoded is! PrintTemplateDecoded) return null;
       return StoredPrintTemplate(

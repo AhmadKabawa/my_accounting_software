@@ -104,6 +104,30 @@ void main() {
     },
   );
 
+  test('codec v2 definition is independent from DB schema_version', () async {
+    final row = _row();
+    final definition = Map<String, Object?>.from(row['definition']! as Map);
+    definition['schemaVersion'] = 2;
+    definition['elements'] = [
+      {
+        'type': 'image',
+        'assetPath': 'templates/logo.png',
+        'widthMm': 18,
+        'heightMm': 12,
+        'fit': 'contain',
+        'priority': 0,
+        'visible': true,
+      },
+    ];
+    row['definition'] = definition;
+    row['schema_version'] = 1;
+    final stored = await PrintTemplateRemoteDataSource(
+      _Api(getResult: ApiSuccess<List<Map<String, Object?>>>([row])),
+    ).fetchStored('remote-uuid');
+    expect(stored?.template.schemaVersion, 2);
+    expect(stored?.template.elements.single, isA<PrintImageElement>());
+  });
+
   test('sheet row with null height derives dimensions from its grid', () async {
     final row = _row(kind: 'sheet', role: 'document');
     row['height_mm'] = null;

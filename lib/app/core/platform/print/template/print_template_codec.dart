@@ -35,6 +35,17 @@ abstract final class PrintTemplateCodec {
   static String encode(PrintTemplate template) =>
       jsonEncode(_templateToJson(template));
 
+  /// Explicitly migrates a valid v1 definition without changing its content.
+  static PrintTemplateDecodeResult migrateToCurrent(String source) {
+    final decoded = decode(source);
+    if (decoded is! PrintTemplateDecoded) return decoded;
+    return PrintTemplateDecoded(
+      decoded.template.copyWith(
+        schemaVersion: PrintTemplateLimits.currentSchemaVersion,
+      ),
+    );
+  }
+
   static PrintTemplateDecodeResult decode(String source) {
     if (source.length > PrintTemplateLimits.maxDecodeLength) {
       return const PrintTemplateDecodeFailure(
@@ -67,6 +78,7 @@ abstract final class PrintTemplateCodec {
           'margins',
           'elements',
           'sheet',
+          'background',
         },
         required: {
           'schemaVersion',
@@ -82,7 +94,7 @@ abstract final class PrintTemplateCodec {
       );
 
       final version = _int(root['schemaVersion']);
-      if (version != PrintTemplateLimits.currentSchemaVersion) {
+      if (version < 1 || version > PrintTemplateLimits.maxSchemaVersion) {
         return const PrintTemplateDecodeFailure(
           PrintTemplateDecodeError.unknownSchemaVersion,
         );
@@ -117,9 +129,12 @@ abstract final class PrintTemplateCodec {
           leftMm: _number(margins['leftMm']),
         ),
         elements: elementsRaw
-            .map((element) => _element(_map(element)))
+            .map((element) => _element(_map(element), schemaVersion: version))
             .toList(growable: false),
         sheet: root['sheet'] == null ? null : _sheet(_map(root['sheet'])),
+        background: root['background'] == null
+            ? null
+            : _background(_map(root['background']), schemaVersion: version),
       );
       _validate(template);
       return PrintTemplateDecoded(template);
@@ -158,7 +173,30 @@ abstract final class PrintTemplateCodec {
     },
     'elements': template.elements.map(_elementToJson).toList(growable: false),
     if (template.sheet != null) 'sheet': _sheetToJson(template.sheet!),
+    if (template.background != null)
+      'background': _backgroundToJson(template.background!),
   };
+
+  static Map<String, Object?> _backgroundToJson(
+    PrintTemplateBackground background,
+  ) => {
+    'assetPath': background.assetPath,
+    'fit': background.fit.name,
+  };
+
+  static PrintTemplateBackground _background(
+    Map<String, Object?> map, {
+    required int schemaVersion,
+  }) {
+    if (schemaVersion < 2) throw const FormatException();
+    _keys(map, {'assetPath', 'fit'});
+    return PrintTemplateBackground(
+      assetPath: _string(map['assetPath'], PrintTemplateLimits.maxImageAssetPathLength),
+      fit: PrintImageFit.values.byName(
+        _string(map['fit'], PrintTemplateLimits.maxEnumNameLength),
+      ),
+    );
+  }
 
   static Map<String, Object?> _sheetToJson(PrintSheetLayout sheet) => {
     'columns': sheet.columns,
@@ -226,6 +264,17 @@ abstract final class PrintTemplateCodec {
         'heightMm': element.heightMm,
       };
     }
+    if (element is PrintImageElement) {
+      return {
+        'type': 'image',
+        'assetPath': element.assetPath,
+        'widthMm': element.widthMm,
+        'heightMm': element.heightMm,
+        'fit': element.fit.name,
+        'priority': element.priority,
+        'visible': element.visible,
+      };
+    }
     if (element is PrintTwoColumnRowElement) {
       return {
         'type': 'row',
@@ -241,6 +290,7 @@ abstract final class PrintTemplateCodec {
   static PrintTemplateElement _element(
     Map<String, Object?> map, {
     int depth = 0,
+    required int schemaVersion,
   }) {
     if (depth > PrintTemplateLimits.maxElements) {
       throw const FormatException();
@@ -312,11 +362,27 @@ abstract final class PrintTemplateCodec {
           showValue: _bool(map['showValue']),
           heightMm: _number(map['heightMm']),
         );
+      case 'image':
+        if (schemaVersion < 2) throw const FormatException();
+        _keys(
+          map,
+          {'type', 'assetPath', 'widthMm', 'heightMm', 'fit', 'priority', 'visible'},
+        );
+        return PrintImageElement(
+          assetPath: _string(map['assetPath'], PrintTemplateLimits.maxImageAssetPathLength),
+          widthMm: _number(map['widthMm']),
+          heightMm: _number(map['heightMm']),
+          fit: PrintImageFit.values.byName(
+            _string(map['fit'], PrintTemplateLimits.maxEnumNameLength),
+          ),
+          priority: _int(map['priority']),
+          visible: _bool(map['visible']),
+        );
       case 'row':
         _keys(map, {'type', 'left', 'right', 'leftRatio', 'rightRatio'});
         return PrintTwoColumnRowElement(
-          left: _element(_map(map['left']), depth: depth + 1),
-          right: _element(_map(map['right']), depth: depth + 1),
+          left: _element(_map(map['left']), depth: depth + 1, schemaVersion: schemaVersion),
+          right: _element(_map(map['right']), depth: depth + 1, schemaVersion: schemaVersion),
           leftRatio: _int(map['leftRatio']),
           rightRatio: _int(map['rightRatio']),
         );
@@ -406,6 +472,10 @@ abstract final class PrintTemplateCodec {
       throw const FormatException();
     }
 
+    if (template.background != null) {
+      _validateAssetPath(template.background!.assetPath);
+      if (template.schemaVersion < 2) throw const FormatException();
+    }
     for (final element in template.elements) {
       _validateElement(element);
     }
@@ -441,12 +511,95 @@ abstract final class PrintTemplateCodec {
           element.heightMm > PrintTemplateLimits.maxDimensionMm) {
         throw const FormatException();
       }
+    } else if (element is PrintImageElement) {
+      _validateAssetPath(element.assetPath);
+      if (!element.widthMm.isFinite ||
+          !element.heightMm.isFinite ||
+          element.widthMm < PrintTemplateLimits.minDimensionMm ||
+          element.heightMm < PrintTemplateLimits.minDimensionMm ||
+          element.widthMm > PrintTemplateLimits.maxDimensionMm ||
+          element.heightMm > PrintTemplateLimits.maxDimensionMm ||
+          element.priority < 0) {
+        throw const FormatException();
+      }
     } else if (element is PrintTwoColumnRowElement) {
       if (element.leftRatio < 1 || element.rightRatio < 1) {
         throw const FormatException();
       }
       _validateElement(element.left, depth: depth + 1);
       _validateElement(element.right, depth: depth + 1);
+    }
+  }
+
+  static void _validateAssetPath(String path) {
+    if (path.isEmpty ||
+        path.length > PrintTemplateLimits.maxImageAssetPathLength ||
+        path.startsWith('/') ||
+        path.contains('..') ||
+        path.contains('\\') ||
+        path.contains('?') ||
+        path.contains('#') ||
+        path.contains('://') ||
+        !RegExp(r'^[A-Za-z0-9._/-]+
+      RegExp(r'<[A-Za-z][^>]*>').hasMatch(text) || text.contains('</');
+
+  static Map<String, Object?> _map(Object? value) {
+    if (value is! Map) throw const FormatException();
+    return Map<String, Object?>.from(value);
+  }
+
+  static void _keys(
+    Map<String, Object?> map,
+    Set<String> allowed, {
+    Set<String>? required,
+  }) {
+    if (map.keys.any((key) => !allowed.contains(key))) {
+      throw const _UnknownField();
+    }
+    final requiredKeys = required ?? allowed;
+    if (requiredKeys.any((key) => !map.containsKey(key))) {
+      throw const FormatException();
+    }
+  }
+
+  static String _string(Object? value, int maxLength) {
+    if (value is! String || value.length > maxLength) {
+      throw const FormatException();
+    }
+    return value;
+  }
+
+  static int _int(Object? value) {
+    if (value is! int) throw const FormatException();
+    return value;
+  }
+
+  static double _number(Object? value) {
+    if (value is! num || !value.isFinite) {
+      throw const FormatException();
+    }
+    return value.toDouble();
+  }
+
+  static double? _numberOrNull(Object? value) =>
+      value == null ? null : _number(value);
+
+  static bool _bool(Object? value) {
+    if (value is! bool) throw const FormatException();
+    return value;
+  }
+}
+
+final class _UnknownField implements Exception {
+  const _UnknownField();
+}
+
+final class _UnsafeTemplate implements Exception {
+  const _UnsafeTemplate();
+}
+).hasMatch(path) ||
+        path.split('/').any((part) => part.isEmpty || part == '.')) {
+      throw const FormatException();
     }
   }
 

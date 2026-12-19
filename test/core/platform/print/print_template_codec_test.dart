@@ -32,6 +32,55 @@ void main() {
     expect((decoded as PrintTemplateDecoded).template, sample());
   });
 
+  test('v1 definitions remain readable and can be explicitly migrated', () {
+    final v1 = PrintTemplateCodec.encode(sample());
+    final decoded = PrintTemplateCodec.decode(v1) as PrintTemplateDecoded;
+    expect(decoded.template.schemaVersion, 1);
+    final migrated = PrintTemplateCodec.migrateToCurrent(v1);
+    expect(migrated, isA<PrintTemplateDecoded>());
+    final template = (migrated as PrintTemplateDecoded).template;
+    expect(template.schemaVersion, PrintTemplateLimits.currentSchemaVersion);
+    expect(template.elements, sample().elements);
+    final encoded = jsonDecode(PrintTemplateCodec.encode(template)) as Map;
+    expect(encoded['schemaVersion'], 2);
+  });
+
+  test('v2 image elements and backgrounds round-trip', () {
+    final value = sample(elements: const [
+      PrintImageElement(
+        assetPath: 'templates/logo.png',
+        widthMm: 18,
+        heightMm: 12,
+        fit: PrintImageFit.contain,
+      ),
+    ]).copyWith(
+      schemaVersion: 2,
+      background: const PrintTemplateBackground(
+        assetPath: 'templates/background.webp',
+        fit: PrintImageFit.cover,
+      ),
+    );
+    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(value));
+    expect(decoded, isA<PrintTemplateDecoded>());
+    expect((decoded as PrintTemplateDecoded).template, value);
+  });
+
+  test('v1 rejects v2 image elements', () {
+    final json = jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
+    json['elements'] = [
+      {
+        'type': 'image',
+        'assetPath': 'templates/logo.png',
+        'widthMm': 18,
+        'heightMm': 12,
+        'fit': 'contain',
+        'priority': 0,
+        'visible': true,
+      },
+    ];
+    expect(PrintTemplateCodec.decode(jsonEncode(json)), isA<PrintTemplateDecodeFailure>());
+  });
+
   test('malformed JSON is rejected with a typed result', () {
     final decoded = PrintTemplateCodec.decode('{broken');
     expect(decoded, isA<PrintTemplateDecodeFailure>());
@@ -207,6 +256,17 @@ void main() {
       (decoded as PrintTemplateDecodeFailure).error,
       PrintTemplateDecodeError.outOfBounds,
     );
+  });
+
+  test('unsafe image paths and dimensions are rejected', () {
+    final badPath = sample(elements: const [
+      PrintImageElement(assetPath: '../outside.png', widthMm: 10, heightMm: 10),
+    ]).copyWith(schemaVersion: 2);
+    expect(PrintTemplateCodec.decode(PrintTemplateCodec.encode(badPath)), isA<PrintTemplateDecodeFailure>());
+    final badSize = sample(elements: const [
+      PrintImageElement(assetPath: 'templates/a.png', widthMm: 0, heightMm: 10),
+    ]).copyWith(schemaVersion: 2);
+    expect(PrintTemplateCodec.decode(PrintTemplateCodec.encode(badSize)), isA<PrintTemplateDecodeFailure>());
   });
 
   test('copyWith preserves and can clear the optional sheet layout', () {

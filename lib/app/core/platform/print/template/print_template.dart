@@ -7,6 +7,8 @@ enum PrintTemplateKind { label, priceTag, sheet }
 
 enum PrintTextAlignment { start, center, end }
 
+enum PrintImageFit { contain, cover, fill }
+
 final class PrintMargins extends Equatable {
   const PrintMargins({
     this.topMm = 0,
@@ -125,6 +127,44 @@ final class PrintBarcodeElement extends PrintTemplateElement {
   List<Object?> get props => [fieldId, symbology, showValue, heightMm];
 }
 
+/// Image content stored as an object in the public print-assets bucket.
+final class PrintImageElement extends PrintTemplateElement {
+  const PrintImageElement({
+    required this.assetPath,
+    required this.widthMm,
+    required this.heightMm,
+    this.fit = PrintImageFit.contain,
+    this.priority = 0,
+    this.visible = true,
+  });
+
+  final String assetPath;
+  final double widthMm;
+  final double heightMm;
+  final PrintImageFit fit;
+  final int priority;
+  final bool visible;
+
+  @override
+  List<Object?> get props => [
+    assetPath, widthMm, heightMm, fit, priority, visible,
+  ];
+}
+
+/// Optional image painted beneath the label's content.
+final class PrintTemplateBackground extends Equatable {
+  const PrintTemplateBackground({
+    required this.assetPath,
+    this.fit = PrintImageFit.cover,
+  });
+
+  final String assetPath;
+  final PrintImageFit fit;
+
+  @override
+  List<Object?> get props => [assetPath, fit];
+}
+
 final class PrintTwoColumnRowElement extends PrintTemplateElement {
   const PrintTwoColumnRowElement({
     required this.left,
@@ -154,6 +194,7 @@ final class PrintTemplate extends Equatable {
     required List<PrintTemplateElement> elements,
     this.margins = const PrintMargins(),
     this.sheet,
+    this.background,
   }) : elements = List.unmodifiable(elements);
 
   final String id;
@@ -166,6 +207,7 @@ final class PrintTemplate extends Equatable {
   final int schemaVersion;
   final List<PrintTemplateElement> elements;
   final PrintSheetLayout? sheet;
+  final PrintTemplateBackground? background;
 
   PrintTemplate copyWith({
     String? id,
@@ -180,6 +222,8 @@ final class PrintTemplate extends Equatable {
     List<PrintTemplateElement>? elements,
     PrintSheetLayout? sheet,
     bool clearSheet = false,
+    PrintTemplateBackground? background,
+    bool clearBackground = false,
   }) {
     return PrintTemplate(
       id: id ?? this.id,
@@ -192,6 +236,7 @@ final class PrintTemplate extends Equatable {
       schemaVersion: schemaVersion ?? this.schemaVersion,
       elements: elements ?? this.elements,
       sheet: clearSheet ? null : sheet ?? this.sheet,
+      background: clearBackground ? null : background ?? this.background,
     );
   }
 
@@ -220,5 +265,6 @@ final class PrintTemplate extends Equatable {
     schemaVersion,
     elements,
     sheet,
+    background,
   ];
 }
