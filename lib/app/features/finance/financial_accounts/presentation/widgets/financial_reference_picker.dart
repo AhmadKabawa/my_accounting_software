@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -148,4 +148,3 @@ class _FinancialReferencePickerState<T extends Object>
     );
   }
 }
-
