@@ -4,13 +4,13 @@
 **الأساس:** `vscode`  
 **تاريخ البدء:** 2026-12-18  
 **آخر تحديث:** 2026-12-19  
-**الحالة:** A2 — مراجعة وتصحيح A1/A2؛ بوابة CI الجديدة قيد التحقق.
+**الحالة:** A0–A2 — مراجعة التصحيحات؛ CI الأخضر مؤكد على SHA `2af8c3cc`. A3 قيد الاكتشاف.
 
 ## 1. حدود المسار
 
 يمتلك A: `system_settings` و`org` و`parties` و`accounting`، ووحدات `finance/banks` و`cashboxes` و`financial_accounts` و`categories` و`payment_reasons` و`balances` و`statements` و`balance_adjustments`.
 
-لا تعديل لأي مسار مملوك لـB: `purchasing` و`inventory` و`finance/payments` و`finance/opening_balances`. لا تعديل للكتالوج أو التسعير أو العملات أو أسعار الصرف. تم العثور لاحقاً على فرع `feat/v2-intake-b` وملف حالته؛ تمت قراءة حالته قبل أي انتقال إلى مرحلة لاحقة. B0 موثق، لكنه محجوب بفشل CI الأساسي نفسه، وتبقى ملكية ملفات B منفصلة.
+لا تعديل لأي مسار مملوك لـB: `purchasing` و`inventory` و`finance/payments` و`finance/opening_balances`. لا تعديل للكتالوج أو التسعير أو العملات أو أسعار الصرف. تم العثور لاحقاً على فرع `feat/v2-intake-b` وملف حالته؛ تمت قراءة حالته قبل أي انتقال إلى مرحلة لاحقة. B1 اجتاز CI وB2/B3 قيد عمل الطرف الآخر بحسب آخر قراءة؛ تبقى ملكية ملفات B منفصلة.
 
 ## 2. مراجع مقروءة على vscode
 
@@ -242,3 +242,14 @@
 - CI محاولة الإصلاح الأولى: SHA `be96b9bf7d333b83cb8543e904fea2cfbd6f8ce7` [run 50438210731](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50438210731)، Analyze فشل بسبب خطأَي expected_token في تعريف named parameters في `test/features/org/org_cubit_test.dart:38,49`. لا أخطاء تحليل في ملفات الإنتاج الجديدة. تم تصحيح بناء الاختبار وإعادة طلب CI للمرحلة نفسها؛ التشغيل الأول غير معتمد.
 
 - CI محاولة ثانية: SHA `79da5a77787be85b16bb7d7ea9c23935973349cb` [run 50438539663](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50438539663): Analyze SUCCESS؛ shard 1/5 و3/5 أظهرا فشل اختبارات التنقل المترجمة وkey_registry_test (expected 3488/actual 3435). السبب الجذري 54 قيمة OrgKeys تعتمد getter `name` لكنه يتصادم مع قيمة enum المسماة name؛ يفقد 53 مفتاحاً. أُعيد getter القديم الذي يستخرج اسم القيمة من تمثيل instance وأضيف regression test. لم تُلغَ أي حالة Widget أو يُخفف اختبار Registry. إعادة CI مطلوبة، A3 لم تبدأ.
+
+
+## 15. نقطة تفتيش A1/A2 الخضراء — 2026-12-19
+
+- **SHA الكود المختبَر:** `2af8c3cca8845bd2e92b8735b6e7802e167ec716`.
+- **Flutter CI #13250:** https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50439147486 — SUCCESS (2026-12-19).
+- Analyze وshards 0/5 و1/5 و2/5 و3/5 و4/5 وCI gate: SUCCESS. Targeted test: skipped (متوقع).
+- PR #249 ما زال Draft، وكان behind 0 وmergeable عند الفحص. لم يُدمج ولم يُدفع إلى vscode. سُجلت نقطة التفتيش في تعليق PR.
+- هذه النقطة تحل محل الحالات التاريخية المعلقة في §12–14؛ لا تمحو إخفاقات CI السابقة.
+- **المفتوح:** B-74 وعقد readiness والقيم المسموح بها؛ الاختبارات الحية REST/JWT/RLS والأدوار السبعة وERP16، ونطاق الفروع، والفترات المغلقة والعكس، والقبول البصري؛ لا تستنتج نجاحها من CI.
+- A3: تمت قراءة حالة B في بداية الاكتشاف. ملكية purchasing/inventory/payments/opening_balances لـB؛ لا استيراد من ميزاته. المرحلة التالية الأطراف S12/S13/S24؛ لا كود إنتاج A3 مكتمل بعد.
