@@ -110,38 +110,8 @@ get exchangeRatesListConfig => CrudListConfig(
 );
 ExchangeRateSortField _sortField(String key) =>
     key == 'rate' ? ExchangeRateSortField.rate : ExchangeRateSortField.rateDate;
-AppKey _sourceKey(String s) => switch (s) {
-  'manual' => ExchangeRatesKeys.manual,
-  'system' => ExchangeRatesKeys.system,
-  'bank' => ExchangeRatesKeys.bank,
-  'market' => ExchangeRatesKeys.market,
-  _ => ExchangeRatesKeys.system,
-};
-AppBadgeTone _sourceTone(String s) => switch (s) {
-  'manual' => AppBadgeTone.info,
-  'system' => AppBadgeTone.neutral,
-  'bank' => AppBadgeTone.success,
-  'market' => AppBadgeTone.warning,
-  _ => AppBadgeTone.neutral,
-};
 String _currencyLabel(
   CrudSlotContext<ExchangeRate, ExchangeRateListQuery, ExchangeRatesListCubit>
   slot,
   int id,
 ) => slot.context.read<CurrencyOptionsCubit>().state.byId(id)?.code ?? '…';
-Widget _createdBy(BuildContext context, ExchangeRate r) {
-  final id = r.createdBy;
-  if (id == null || id.isEmpty) return const AppText(CommonKeys.noValue);
-  return AppText.raw(id.length > 8 ? id.substring(0, 8) : id);
-}
-
-Future<void> _openSimilarRate(BuildContext context, ExchangeRate rate) async {
-  final saved = await showExchangeRateEditor(
-    context,
-    seed: rate,
-    duplicate: true,
-  );
-  if (!context.mounted || saved == null) return;
-  await context.read<ExchangeRatesListCubit>().onSaved();
-  await context.read<LatestRatesCubit>().load();
-}
