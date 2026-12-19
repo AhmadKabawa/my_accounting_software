@@ -107,7 +107,7 @@ void main() {
   testWidgets('edit actions are hidden without costs.manage', (tester) async {
     final access = await _register({const Permission('costs.view')});
     addTearDown(() async { await access.close(); await sl.reset(); });
-    await tester.pumpWidget(MaterialApp(home: BlocProvider.value(value: access, child: const CostsScreen())));
+    await tester.pumpWidget(buildTestApp(home: BlocProvider.value(value: access, child: const CostsScreen())));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppButton, 'Edit cost'), findsNothing);
     expect(find.widgetWithText(AppButton, 'Edit model cost'), findsNothing);
