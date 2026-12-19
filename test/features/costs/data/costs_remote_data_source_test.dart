@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -15,6 +16,7 @@ class _ApiClientFake implements IApiClient {
   List<dynamic> listResponse = const [];
   final queuedListResponses = <List<dynamic>>[];
   final requests = <({AppEndpoint path, Map<String, dynamic>? query})>[];
+  final failingPaths = <AppEndpoint>{};
   Map<String, dynamic> objectResponse = const {};
   Map<String, dynamic>? lastQuery;
   dynamic lastBody;
@@ -35,6 +37,7 @@ class _ApiClientFake implements IApiClient {
     lastPath = path;
     lastQuery = queryParameters;
     requests.add((path: path, query: queryParameters));
+    if (failingPaths.contains(path)) return ApiFailure<T>(PermissionException());
     final response = queuedListResponses.isEmpty ? listResponse : queuedListResponses.removeAt(0);
     final value = fromJsonList == null ? null : fromJsonList(response);
     return ApiSuccess<T>(value as T);
@@ -78,6 +81,7 @@ class _ApiClientFake implements IApiClient {
     lastMethod = 'GET_PAGINATED';
     lastPath = path;
     lastQuery = queryParameters;
+    requests.add((path: path, query: queryParameters));
     final items = listResponse
         .map((row) => fromJson(Map<String, dynamic>.from(row as Map)))
         .toList();
@@ -162,6 +166,7 @@ void main() {
       CostsEndpoints.productVariants,
       CostsEndpoints.products,
       CostsEndpoints.productVariants,
+      CostsEndpoints.variantCosts,
     ]);
   });
 
@@ -191,6 +196,49 @@ void main() {
     await source.getCosts(const CostsQuery(search: 'shirt'));
     expect(source.searchWasTruncated, isTrue);
     expect((api.lastQuery?['variant_id'] as String).split(',').length, 500);
+  });
+
+
+  test('history enriches visible variant names and selects currency rounding fields', () async {
+    api.listResponse = [{
+      'id': 1, 'target_type': 'VARIANT', 'target_id': 7,
+      'old_cost_base': '10.00', 'new_cost_base': '12.50',
+      'input_cost': '12.50', 'input_currency_id': 1,
+      'currencies': {'code': 'USD', 'decimal_places': 2, 'rounding_increment': '0', 'rounding_method': 'HALF_UP'},
+      'reason': 'Correction', 'created_at': '2026-12-01T10:00:00Z',
+    }];
+    api.queuedListResponses.addAll([
+      [{'decimal_places': 2, 'rounding_increment': '0.01', 'rounding_method': 'HALF_UP'}],
+      [{'id': 7, 'sku': 'SKU-7', 'products': {'name': 'Shirt'}}],
+    ]);
+
+    final result = await source.getHistory(page: 1, pageSize: 20);
+    final item = (result as ApiSuccess<PaginatedResult<CostAdjustment>>).data.items.single;
+
+    expect(item.targetName, 'Shirt · SKU-7');
+    final historyRequest = api.requests.firstWhere((request) => request.path == CostsEndpoints.adjustments);
+    expect(historyRequest.query?['select'], contains('rounding_increment'));
+    expect(historyRequest.query?['select'], isNot(contains('created_by')));
+    expect(item.baseCurrencyRoundingIncrement, '0.01');
+  });
+
+  test('history name lookup failure falls back to target id without failing page', () async {
+    api.listResponse = [{
+      'id': 2, 'target_type': 'VARIANT', 'target_id': 88,
+      'old_cost_base': null, 'new_cost_base': '2.00',
+      'input_cost': '2.00', 'input_currency_id': 1,
+      'currencies': {'code': 'USD'}, 'reason': 'Correction',
+      'created_at': '2026-12-01T10:00:00Z',
+    }];
+    api.queuedListResponses.addAll([
+      [{'decimal_places': 2, 'rounding_increment': '0', 'rounding_method': 'HALF_UP'}],
+    ]);
+    api.failingPaths.add(CostsEndpoints.productVariants);
+
+    final result = await source.getHistory(page: 1, pageSize: 20);
+    final item = (result as ApiSuccess<PaginatedResult<CostAdjustment>>).data.items.single;
+
+    expect(item.targetName, '#88');
   });
 
   test('preview RPC sends only the documented arguments', () async {
