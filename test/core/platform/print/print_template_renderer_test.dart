@@ -59,7 +59,7 @@ void main() {
   testWidgets('renders image elements and a template background', (tester) async {
     final imageBytes = await tester.runAsync(() async {
       final recorder = ui.PictureRecorder();
-      final canvas = ui.Canvas(recorder)
+      ui.Canvas(recorder)
         ..drawColor(const ui.Color(0xFF336699), ui.BlendMode.src);
       final picture = recorder.endRecording();
       final image = await picture.toImage(2, 2);
