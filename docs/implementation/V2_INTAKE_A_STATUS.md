@@ -158,3 +158,24 @@
 - لا توجد طلبات Backend جديدة من هذا التشخيص.
 - الروابط المعلقة كما هي؛ لا يمكن ربط routes B قبل ظهورها في `vscode`.
 - اختبارات قبول المالك تبقى NOT_VERIFIED: JWT للأدوار السبعة، ERP16، RLS الفروع، الفترات المغلقة، العكس، مطابقة الأرصدة والقيود، والقبول البصري على المقاسات والاتجاهات والثيمات.
+
+## 9. بدء A1 — system_settings / ADM-06 (2026-12-19)
+
+### النطاق المثبت من المراجع
+- المفاتيح: `NEGATIVE_STOCK_POLICY`, `COST_METHOD`, `REQUIRE_COST_ON_SALE`, `DISCOUNT_MAX_PERCENT`, `TIMEZONE`.
+- النطاقات: GLOBAL / BRANCH / USER؛ أولوية القيمة الفعلية USER ثم BRANCH ثم GLOBAL عبر `erp.get_setting(key, branch, user)`.
+- الصلاحية: `settings.manage`؛ لا تُعد إخفاءات الواجهة بديلاً عن RLS.
+- `DISCOUNT_MAX_PERCENT` للعرض فقط؛ تغيير سقف الخصم من مسار `set_discount_cap`.
+- `REQUIRE_COST_ON_SALE=Y` محجوب حتى اكتمال `opening_readiness()`، ويظل fail-closed عند تعذر التحقق.
+
+### توثيق A1 المنجز
+- أضيف `docs/implementation/v2_intake_a/system_settings_field_coverage.md`.
+- أضيف `docs/implementation/v2_intake_a/system_settings_integration_impact.md`.
+- تم تثبيت حدود الأعمدة وقيود النطاق والفهارس الجزئية وسياسات RLS من DATA_MODEL.
+- لم تُخترع خيارات لقيم NEGATIVE_STOCK_POLICY أو COST_METHOD أو TIMEZONE؛ DATA_MODEL يذكر القيم الحالية فقط ولا يوثق قوائم بدائلها.
+- شكل JSON لـ `opening_readiness()` غير موثق في DATA_MODEL/API؛ لذلك لا يجوز افتراض مفتاح `ready` أو تفسير قيم غير معروفة على أنها اكتمال.
+
+### حالة التنفيذ
+- **A1: توثيق التغطية والأثر منجز؛ كود الواجهة/البيانات والاختبارات لم يُسلَّم بعد.**
+- لا تعديل على ملفات B أو قاعدة البيانات أو migrations أو dependencies.
+- CI المستقل لإصلاح أساس vscode يعمل على PR #251؛ لا توجد نتيجة نهائية بعد.
