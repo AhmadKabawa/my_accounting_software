@@ -221,3 +221,12 @@
 - لا كتابة إلى Supabase أو migrations أو تعديل مسارات A أو تسجيل routes على مستوى التطبيق في هذه الدفعة.
 
 - أضيفت عقود Domain أولية لفاتورة الشراء ومسودتها ولسند الدفع/القبض ومسودته؛ تتحقق من المورد/الفرع/العملة/الأسطر، وتفرض التكلفة والكمية الموجبتين، وتفرض FX صريحاً موجباً عند اختلاف العملة. لم تُنشأ أي واجهة أو طلب شبكة حتى الآن.
+
+
+## B1–B3 progress update — 2026-12-18
+
+- **B1:** Core component layer CI is green on run #50427166474: Analyze, all five full-test shards, and CI Gate succeeded.
+- **B2 (purchase invoices):** domain entities/drafts, preview calculator, supplier default-currency lookup, latest approved FX-rate lookup, draft persistence, post_purchase_invoice wrapper, and persisted-total re-read are in progress. Invoice-level discount is supported. Per-line discount is deliberately blocked pending B-73. Pay-on-receipt remains a separate payment step because there is no atomic invoice+payment RPC.
+- **B3 (payments):** payment voucher entities/drafts, strict direction/line-type checks, full allocation validation, oldest-first same-currency planner, open-document lookup, draft CRUD, and wrappers for post_payment, reverse_payment, and apply_advance are in progress. ADVANCE_APPLICATION is only created by apply_advance; Flutter does not insert it directly.
+- **Not complete yet:** list/editor screens, account/party selection UX, app-level DI and route registration, invoice→payment retry orchestration, and final tests/CI for the B2+B3 implementation.
+- **No database writes or migrations were applied.** Backend gaps B-70/B-71/B-72 remain open; B-73 was added after inspecting the live test-project function body.
