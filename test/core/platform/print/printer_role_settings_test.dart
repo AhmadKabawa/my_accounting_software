@@ -49,12 +49,22 @@ void main() {
     expect(await store.read(PrinterRole.document), isNull);
   });
 
-  test('corrupt persisted role settings fail closed', () async {
+  test('corrupt persisted role settings are reported, not defaulted', () async {
     final storage = _MemoryStorage();
     storage.values['print.role_settings.v1'] = '{bad';
-    expect(
-      await PrinterSettingsStore(storage).read(PrinterRole.receipt),
-      isNull,
+    await expectLater(
+      PrinterSettingsStore(storage).read(PrinterRole.receipt),
+      throwsFormatException,
+    );
+  });
+
+  test('invalid role payload is reported instead of treated as unset', () async {
+    final storage = _MemoryStorage();
+    storage.values['print.role_settings.v1'] =
+        '{"receipt":{"method":"serial","baudRate":"9600"}}';
+    await expectLater(
+      PrinterSettingsStore(storage).read(PrinterRole.receipt),
+      throwsFormatException,
     );
   });
 
