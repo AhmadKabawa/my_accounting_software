@@ -52,10 +52,19 @@ void main() {
     templates = CompositePrintTemplateRepository(
       cache: LocalPrintTemplateCache(storage),
     );
+    final system = FakeSystemPrintTransport();
+    final serial = FakeSerialGateway();
+    sl.registerSingleton<PrinterDeviceCatalog>(
+      PrinterDeviceCatalog(
+        systemTransport: system,
+        serialTransport: serial,
+        webSerialTransport: const WebSerialPrintTransport(),
+      ),
+    );
     service = testPrintService(
       settingsStore: PrinterSettingsStore(storage),
-      system: FakeSystemPrintTransport(),
-      serial: FakeSerialGateway(),
+      system: system,
+      serial: serial,
     );
     sl.registerSingleton(loader);
     sl.registerSingleton(templates);
