@@ -342,6 +342,17 @@ void main() {
     tester,
   ) async {
     useTranslations(const Locale('en'));
+    // The settings screen discovers devices during initState. Re-register its
+    // test dependency here because preceding widget tests may reset GetIt.
+    if (!sl.isRegistered<PrinterDeviceCatalog>()) {
+      sl.registerSingleton<PrinterDeviceCatalog>(
+        PrinterDeviceCatalog(
+          systemTransport: FakeSystemPrintTransport(),
+          serialTransport: FakeSerialGateway(),
+          webSerialTransport: const WebSerialPrintTransport(),
+        ),
+      );
+    }
     await tester.pumpWidget(
       buildTestApp(
         locale: const Locale('en'),
