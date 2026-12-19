@@ -10,7 +10,7 @@
 
 يمتلك A: `system_settings` و`org` و`parties` و`accounting`، ووحدات `finance/banks` و`cashboxes` و`financial_accounts` و`categories` و`payment_reasons` و`balances` و`statements` و`balance_adjustments`.
 
-لا تعديل لأي مسار مملوك لـB: `purchasing` و`inventory` و`finance/payments` و`finance/opening_balances`. لا تعديل للكتالوج أو التسعير أو العملات أو أسعار الصرف. لم يُعثر على فرع B أو ملف حالة B عند بدء هذه الجلسة؛ لذلك لم تُقرأ حالة B بعد، ويجب إعادة البحث عنها قبل كل مرحلة لاحقة. لا تُنشأ ميزة أو route بديلة باسم B.
+لا تعديل لأي مسار مملوك لـB: `purchasing` و`inventory` و`finance/payments` و`finance/opening_balances`. لا تعديل للكتالوج أو التسعير أو العملات أو أسعار الصرف. تم العثور لاحقاً على فرع `feat/v2-intake-b` وملف حالته؛ تمت قراءة حالته قبل أي انتقال إلى مرحلة لاحقة. B0 موثق، لكنه محجوب بفشل CI الأساسي نفسه، وتبقى ملكية ملفات B منفصلة.
 
 ## 2. مراجع مقروءة على vscode
 
@@ -96,13 +96,13 @@
 - **الملفات:** `docs/implementation/V2_INTAKE_A_STATUS.md`، `docs/OPEN_DECISIONS.md`.
 - **الاختبارات:** لا اختبارات Dart؛ مرحلة توثيق فقط. CI الخاص بالـPR مطلوب بعد الدفع. لا Flutter/Dart/Supabase محلياً.
 - **SHA:** يُحدّث بعد إنشاء commit.
-- **CI:** NOT_RUN حتى ظهور run مرتبط بـSHA؛ لا ادعاء نجاح.
+- **CI:** FAIL في run #12871 المرتبط بـSHA `a4f683392d236eceb40650f8636bbae9067f8ee7`؛ Analyze وshards 0/2/4 ناجحة، وshards 1/3 وCI gate فاشلة. لا يوجد run أخضر.
 - **طلبات Backend:** لا طلب جديد في A0. تُسجل B-xx عند إثبات غياب كائن مطلوب أثناء مرحلة تنفيذه.
 - **روابط معلّقة:** كل انتقال من A إلى ميزات B، وكذلك روابط A غير المنشأة حتى وجود route file معتمد.
 - **قرارات اتخذت:** DATA_MODEL.md في docs/backend هو مرجع البيانات؛ snapshot بتاريخ 2026-12-02 دليل مكتوب/مطبّق بحسب الوثيقة لا تحقق REST/JWT؛ لا إنشاء بديل مكوّن Core في A0؛ لا اعتبار غياب مجلد Feature دليلاً على غياب كل كائن خلفي.
 - **NOT_VERIFIED:** القاعدة الحية بعد 2026-12-02؛ REST/JWT/RLS؛ صلاحيات الأدوار السبعة؛ opening_readiness response؛ تفاصيل RPC الفترات؛ جميع اختبارات الواجهة/المقاسات؛ حالات الفشل الجزئي؛ صحة بيانات القيم المعدودة مقابل live CHECK.
 - **اختبارات القبول المتبقية للمالك:** اختبار JWT للأدوار السبعة؛ رفض ERP16 لكل مورد كتابة؛ RLS نطاق الفروع؛ الفترة المغلقة ERP08/ERP13؛ العكس؛ مطابقة الدفتر والأرصدة؛ قبول الواجهات بصرياً على 360/600/900/1200 وRTL/LTR وفاتح/داكن.
-- **المرحلة التالية:** A1 بعد اكتمال A0 وCI أخضر، وقراءة ملف حالة B إن ظهر قبل بدء المرحلة.
+- **المرحلة التالية:** A1 محجوبة حتى إصلاح فشل CI الأساسي خارج ملكية A وظهور run أخضر؛ تمت قراءة حالة B بتاريخ 2026-12-18.
 
 ## 7. قائمة بوابات القبول المتبقية للمالك (تتكرر وتتحدث لكل مرحلة)
 
@@ -113,3 +113,48 @@
 5. مطابقة أرصدة الأطراف والقيود والمجاميع مع مصادرها.
 6. اختبار opening_readiness قبل تفعيل REQUIRE_COST_ON_SALE.
 7. اعتماد بصري Responsive/RTL/LTR/Light/Dark.
+
+## 8. تحديث الجلسة — تشخيص بوابة CI (2026-12-18)
+
+### نتيجة A0 على PR #249
+
+- **SHA المختبَر:** `a4f683392d236eceb40650f8636bbae9067f8ee7`.
+- **Flutter CI run #12871:** https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50412512133 — FAIL.
+- Analyze: SUCCESS.
+- Shards 0/5 و2/5 و4/5: SUCCESS.
+- Shards 1/5 و3/5: FAILURE.
+- CI gate: FAILURE.
+- لا توجد تغييرات Dart في PR؛ الملفات المعدّلة فقط `docs/OPEN_DECISIONS.md` و`docs/implementation/V2_INTAKE_A_STATUS.md`.
+
+### نص الفشل
+
+1. Shard 1:
+   - `ui_quality_gate_test.dart / P-06`: ملفات تتجاوز حد الأسطر:
+     - `finance/exchange_rates/presentation/dialogs/exchange_rate_editor_dialog.dart` (399).
+     - `finance/currencies/presentation/dialogs/currency_editor_dialog.dart` (306).
+     - `catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart` (313).
+   - `crud_screens_use_engine_test.dart`: `finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_list_config.dart` تجاوز 250 سطراً.
+2. Shard 3:
+   - `catalog_lookup_kind_consistency_test.dart`: اختبار إسقاط kind يتوقع أن تكون brands/categories/tags في فرع slug واحد، لكن تنسيق switch في الملف لا يطابق النص الذي يفحصه الاختبار.
+
+### إثبات أن المشكلة سابقة للفرع
+
+- `vscode` عند SHA `fc8f2d9ba450d849842f5a1b58160ef0b8be990f` لديه Flutter CI run #12702: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50404327865 — FAIL.
+- على التشغيل الأساسي نفسه، shard 1 وshard 3 فشلتا في الاختبارات نفسها. هذه ليست regression أدخلها PR #249.
+- مقارنة الفرعين تؤكد أن A متقدم باثنين من commits فقط، ولا توجد تغييرات Dart في PR.
+
+### قراءة حالة الطرف B
+
+- الفرع: `feat/v2-intake-b`.
+- رأس الفرع عند الفحص: `45421befcbb7946032af42cfb889fdccb840dd8e`.
+- ملف الحالة: `docs/implementation/V2_INTAKE_B_STATUS.md`.
+- B0 يذكر فشل CI مماثلاً على الأساس نفسه، ويؤكد أن ملفات الفشل خارج ملكية B أيضاً. لم تُعدّل ملفات B ولم يُدفع أي commit إلى فرعه.
+
+### القرار والقيود
+
+- لا يمكن إصلاح أخطاء CI ضمن A دون تعديل ملفات العملات أو أسعار الصرف أو الكتالوج أو التسعير، وهي ملفات ممنوعة صراحةً في تقسيم الملكية.
+- لم أعدّل `vscode` أو workflow أو أي ملف Dart، ولم أتجاوز CI.
+- A1 وما بعده متوقفة حتى يصلح مالك الملفات المشتركة/المحظورة فشل الأساس ويصبح CI أخضر.
+- لا توجد طلبات Backend جديدة من هذا التشخيص.
+- الروابط المعلقة كما هي؛ لا يمكن ربط routes B قبل ظهورها في `vscode`.
+- اختبارات قبول المالك تبقى NOT_VERIFIED: JWT للأدوار السبعة، ERP16، RLS الفروع، الفترات المغلقة، العكس، مطابقة الأرصدة والقيود، والقبول البصري على المقاسات والاتجاهات والثيمات.
