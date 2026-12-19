@@ -260,3 +260,11 @@ public.get_product_print_data(
 - [DATA_MODEL.md §23](DATA_MODEL.md#23-قوالب-الطباعة-وبيانات-الطباعة--2026-12-17)
 - [SUPABASE_API_INTEGRATION.md — قوالب الطباعة](SUPABASE_API_INTEGRATION.md)
 - [BACKEND_REQUESTS.md](BACKEND_REQUESTS.md)
+
+## P4.1 client image implementation notes
+
+- `assetPath` is a relative object key inside `print-assets`, not a complete URL or base64. The client builds the public read URL from `AppConfig.baseUrl`.
+- Absolute paths, traversal, query and fragment are rejected. The loader enforces a 2 MiB download cap and accepts PNG/JPEG/WebP by file signature; SVG is rejected.
+- Per-image limits: 4096px per side and 4M pixels. Per-template limits: 8 unique assets and 8M decoded pixels.
+- The client does not upload or delete assets. Replacing or archiving a template does not delete the previous object. Orphan cleanup and compensation remain Backend request B-76.
+- `definition.schemaVersion` is the codec version (v2 reads v1). Database column `schema_version` is independent and remains 1; do not tie the two or add a migration for this client change.

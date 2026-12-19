@@ -94,3 +94,7 @@ A0–A4 فقط: توثيق/إعدادات النظام، الهيكل التنظ
 ## 6. Picker / Costs
 
 المزايا الأساسية والاختبارات الحالية دُمجت. اختبارات `costs_screen_test` و`costs_history_screen_test` تغطي مصفوفة 360/600/900/1200 وRTL/LTR وفاتح/داكن، واختبار price-list responsive موجود. لم يظهر عمل وظيفي أكبر متبقٍ في هذا النطاق؛ قبول المالك البصري والطباعة اليدوية يبقيان مطلوبين.
+
+## Print P4.1 current checkpoint — 2026-12-19
+
+This section supersedes the earlier Print P4 status in this file. Stage 0 is implemented in code; Stage 1 is implemented on temporary branch `work/print-p4-1-continuation` pending CI and transfer to PR #260. The latest PR run had one failure in the reset-failure test fixture; the fixture was corrected by seeding valid stored settings before testing delete/write failure. Stage 2 template management CRUD, search/sort and permission-gated responsive screen remain outstanding. Do not merge PR #260 until the transferred final SHA has Analyze, all five test shards and CI gate green.

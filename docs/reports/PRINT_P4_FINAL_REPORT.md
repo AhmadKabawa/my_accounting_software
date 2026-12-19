@@ -87,3 +87,13 @@
 ## قرار الدمج
 
 يبقى PR #260 مفتوحاً كـ Draft وغير مدمج. المرحلة 0 جزئية، والمرحلتان 1 و2 غير منفذتين؛ لذلك هذا تسليم جزئي وليس إغلاقاً لـ P4.1. يجب إكمال cubit وعقد أخطاء التخزين واختبارات التغيير/الحفظ/الاستعادة ومقارنة السعر التاريخية، ثم تنفيذ المرحلتين 1 و2 في commits مستقلة، وتشغيل Analyze + shards 0–4 + CI gate أخضر على SHA واحد. لا تدمج إلى `vscode` ولا تعلن اكتمال P4.1 قبل ذلك.
+
+## P4.1 checkpoint update — supersedes earlier stage-status text above
+
+Stage 0 is implemented in code: `PrinterSettingsCubit`, DI/screen integration, explicit read/write/reset/device-discovery failures, and tests for role switching, ports, Web Serial and storage failures. The latest PR run `50538061147` passed Analyze and shards 0–3; shard 4 exposed a test-fixture defect in the reset failure test. The fixture has been corrected on temporary branch `work/print-p4-1-continuation` by seeding a valid stored settings JSON so delete reaches the failing write.
+
+Stage 1 is implemented on the temporary branch, pending CI and transfer to PR #260: `PrintImageElement`, template background, codec v2 with v1 read compatibility and explicit migration, database/codec schema version separation, bounded image loader (2 MiB, PNG/JPEG/WebP only, SVG rejected, pixel and asset-count limits), and rendering with contain/cover/fill. No Storage upload/delete or policy changes were made.
+
+Historical comparison: the deleted HTML renderer used compact typography for 50x30 (title 8pt, price 10pt, barcode max 12mm) and larger typography for 70x50 (title 13pt, price 15pt, barcode max 22mm). The raster renderer used fixed role sizes in pixels for both sizes, with black-on-white price text and a profile width defaulting to 480 dots. Current templates are not claimed to be visually identical; physical print parity remains unverified.
+
+Stage 2 template management CRUD is still not implemented. PR #260 remains Draft and unmerged. Temporary work branch SHA before this documentation update: `280e76d04b778c284d412f177d2441bc63c31cc9`.

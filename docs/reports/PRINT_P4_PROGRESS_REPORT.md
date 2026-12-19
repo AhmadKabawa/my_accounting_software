@@ -24,3 +24,12 @@
 - CI على التغييرات الأحدث من SHA السابق ما زال قيد التشغيل/الانتظار؛ لا تُعد هذه النقطة خضراء.
 - ما زالت المرحلة 0 جزئية: لم يُستكمل Cubit، تشخيص الأخطاء في طبقة التخزين، ولا المقارنة التاريخية للسعر. المرحلتان 1 و2 لم تُنفذا بعد.
 
+
+## P4.1 checkpoint update — 2026-12-19
+
+- Stage 0: `PrinterSettingsCubit` is wired to the settings screen and DI. Read/write/reset failures and device discovery failures are represented explicitly. Historical 50x30 and 70x50 price behavior was recovered from the deleted P2 renderers and documented.
+- Stage 1: implemented on temporary branch `work/print-p4-1-continuation`: `PrintImageElement`, template background, codec v2 with v1 read compatibility and explicit migration, separate DB schema version, bounded PNG/JPEG/WebP loader, and image rendering.
+- Asset limits: 2 MiB download, 4096px maximum side, 4M pixels per image, 8 unique assets and 8M decoded pixels per template. SVG and unsafe paths are rejected. No Storage upload/delete/policy changes.
+- PR #260 head `b990959027283ac0c774ddec04397a070417b557` had Analyze and shards 0–3 green; shard 4 failed only because the reset-failure test fixture returned null storage, so delete correctly skipped the write. The fixture was corrected on the temporary branch by seeding valid stored settings.
+- Temporary branch SHA before this documentation update: `280e76d04b778c284d412f177d2441bc63c31cc9`. It has not yet been moved to PR #260 and has no green CI result yet.
+- Stage 2 template management CRUD, search/sort, permission gating and responsive screen remain unimplemented. PR remains Draft and unmerged.
