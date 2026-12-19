@@ -4,6 +4,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_entity_pic
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_constraint.dart';
 
+import 'entity_picker_source.dart';
+
+export 'entity_picker_source.dart';
 export 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart'
     show
         AppEntityOption,
@@ -33,6 +36,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     this.enabled = true,
     this.readOnly = false,
     this.clearable = true,
+    this.showSelectAll = false,
     this.maxSelected,
     this.filters,
     this.sorts,
@@ -50,6 +54,59 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     this.fieldWidth,
   });
 
+  /// Use the canonical source rather than distributing its query and policy
+  /// arguments across consumers. The original constructor remains supported.
+  factory CoreEntityPickerField.fromSource({
+    Key? key,
+    required EntityPickerSource<T> source,
+    required ValueChanged<List<T>> onChanged,
+    AppEntitySelectionMode selectionMode = AppEntitySelectionMode.single,
+    List<T>? selected,
+    List<T>? defaultValues,
+    String? label,
+    String? hint,
+    String? helperText,
+    String? errorText,
+    bool isRequired = false,
+    bool enabled = true,
+    bool readOnly = false,
+    bool clearable = true,
+    bool showSelectAll = false,
+    int? maxSelected,
+    AppFieldWidth? fieldWidth,
+  }) => CoreEntityPickerField<T>(
+    key: key,
+    options: source.canRead ? source.options : <AppEntityOption<T>>[],
+    onChanged: source.canRead ? onChanged : (_) {},
+    selectionMode: selectionMode,
+    selected: source.canRead ? selected : null,
+    defaultValues: source.canRead ? defaultValues : null,
+    label: label,
+    hint: hint,
+    helperText: helperText,
+    errorText: errorText,
+    isRequired: isRequired,
+    enabled: enabled && source.canRead,
+    readOnly: readOnly,
+    clearable: clearable,
+    showSelectAll: showSelectAll,
+    maxSelected: maxSelected,
+    filters: source.canRead ? source.resolvedFilters : null,
+    sorts: source.canRead ? source.sorts : null,
+    quickAdd: source.canRead ? source.quickAdd : null,
+    canQuickAdd: source.canRead && source.canQuickAdd,
+    isLoading: source.canRead && source.isLoading,
+    loadError: source.canRead ? source.loadError : null,
+    onRetry: source.canRead ? source.onRetry : null,
+    hasMore: source.canRead && source.hasMore,
+    onLoadMore: source.canRead ? source.onLoadMore : null,
+    onSearchChanged: source.canRead ? source.onSearchChanged : null,
+    onQueryChanged: source.canRead ? source.onQueryChanged : null,
+    unknownItemLabel: source.unknownItemLabel,
+    inactiveItemLabelKey: source.inactiveItemLabelKey,
+    fieldWidth: fieldWidth,
+  );
+
   final List<AppEntityOption<T>> options;
   final ValueChanged<List<T>> onChanged;
   final AppEntitySelectionMode selectionMode;
@@ -64,6 +121,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
   final bool readOnly;
   final bool clearable;
   final int? maxSelected;
+  final bool showSelectAll;
   final List<AppEntityFilter<T>>? filters;
   final List<AppEntitySort<T>>? sorts;
   final AppEntityQuickAdd<T>? quickAdd;
@@ -98,6 +156,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
       readOnly: readOnly,
       clearable: clearable,
       maxSelected: maxSelected,
+      showSelectAll: showSelectAll,
       filters: filters,
       sorts: sorts,
       quickAdd: quickAdd,

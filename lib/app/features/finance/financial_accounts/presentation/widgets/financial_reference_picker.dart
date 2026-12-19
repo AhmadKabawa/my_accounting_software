@@ -122,26 +122,28 @@ class _FinancialReferencePickerState<T extends Object>
       if (selected != null) widget.id(selected): selected,
       ..._rows,
     };
-    return CoreEntityPickerField<int>(
+    return CoreEntityPickerField<int>.fromSource(
       label: widget.label.tr(context: context),
       selected: [if (selected != null) widget.id(selected)],
-      options: [
-        for (final entry in rows.entries)
-          AppEntityOption(
-            value: entry.key,
-            label: widget.name(entry.value),
-            subtitle: widget.subtitle(entry.value),
-          ),
-      ],
       enabled: widget.enabled && widget.allowed(),
-      canQuickAdd: false,
-      isLoading: _loading,
-      loadError: _failure?.messageKey.tr(context: context),
-      unknownItemLabel: FinancialAccountKeys.unknown.tr(context: context),
-      hasMore: _more,
-      onLoadMore: () => _load(append: true),
-      onRetry: _load,
-      onSearchChanged: _changed,
+      source: EntityPickerSource<int>(
+        options: [
+          for (final entry in rows.entries)
+            AppEntityOption(
+              value: entry.key,
+              label: widget.name(entry.value),
+              subtitle: widget.subtitle(entry.value),
+            ),
+        ],
+        canQuickAdd: false,
+        isLoading: _loading,
+        loadError: _failure?.messageKey.tr(context: context),
+        unknownItemLabel: FinancialAccountKeys.unknown.tr(context: context),
+        hasMore: _more,
+        onLoadMore: () => _load(append: true),
+        onRetry: _load,
+        onSearchChanged: _changed,
+      ),
       onChanged: (ids) => widget.onChanged(
         ids.isEmpty ? null : rows[ids.single],
       ),
