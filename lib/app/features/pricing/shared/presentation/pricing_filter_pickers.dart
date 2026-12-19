@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_list_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
@@ -65,7 +65,7 @@ class _PriceRulePriceListFilterState extends State<PriceRulePriceListFilter> {
           isActive: false,
         ),
     ];
-    return AppEntityPickerAdapter<int>(
+    return CoreEntityPickerField<int>(
       label: PricingKeys.priceList.tr(context: context),
       options: options,
       selected: widget.query.priceListId == null

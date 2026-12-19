@@ -12,6 +12,7 @@ extension _Panel on _PrintTabState {
     final template = state.template;
     final preview = state.preview;
     final outcome = state.outcome;
+    final readyCount = state.readyVariantIds.length;
     final role = template?.template.printerRole;
     final lists = {
       for (final p in prices?.priceLists ?? const <ProductPricingPriceList>[])
@@ -205,6 +206,10 @@ extension _Panel on _PrintTabState {
               ),
             ],
             if (_selected.isNotEmpty) ...[
+              AppText.raw(
+                '${K.readiness.tr(context: context)}: '
+                '$readyCount / ${_selected.length}',
+              ),
               const AppText(K.copies),
               _counter(
                 state.copies[_selected.first] ?? 1,
@@ -272,6 +277,13 @@ extension _Panel on _PrintTabState {
                 ),
                 onPressed: state.canPrint
                     ? () => cubit.send(startPage: page)
+                    : null,
+              ),
+            if (readyCount > 0 && readyCount < _selected.length)
+              AppButton(
+                K.printReady,
+                onPressed: state.canPrintReady
+                    ? () => cubit.sendReadyOnly()
                     : null,
               ),
             AppButton(
