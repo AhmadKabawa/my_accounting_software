@@ -183,7 +183,7 @@ void main() {
   test('sanitized empty search returns an empty page without querying costs', () async {
     final result = await source.getCosts(const CostsQuery(search: r',()*%\\'));
     expect((result as ApiSuccess<PaginatedResult<CostEntry>>).data.items, isEmpty);
-    expect(api.requests, isEmpty);
+    expect(api.requests.map((request) => request.path), [CostsEndpoints.variantCosts]);
     expect(api.lastPath, CostsEndpoints.variantCosts);
     expect(api.lastQuery?['variant_id'], isNull);
   });

@@ -71,7 +71,8 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
   }
 
   Future<ApiResult<List<int>>> _searchVariantIds(String q) async {
-    if (q.isEmpty) { _searchWasTruncated = false; return const ApiSuccess(<int>[]); }
+    _searchWasTruncated = false;
+    if (q.isEmpty { _searchWasTruncated = false; return const ApiSuccess(<int>[]); }
     final variants = await _api.get<List<int>>(
       CostsEndpoints.productVariants,
       queryParameters: {'select': 'id', 'or': '(sku.ilike.*$q*,variant_name.ilike.*$q*)', 'limit': '500'},
