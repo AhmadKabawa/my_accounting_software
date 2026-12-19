@@ -2,6 +2,8 @@
 
 ## Scope and evidence
 
+Historical implementation analysis. For current limits and rules see [enforcement](enforcement.md) and [CRUD recipe](new_crud_feature_recipe.md); this report describes its original branch, not the current configuration.
+
 This analysis records the CRUD engine design and both catalog adoptions on `feat/crud-list-engine`. Brands and Colors now use the same engine with feature-specific configuration; their deliberate behavior differences remain in their adapters and Cubits. The source of truth is the code and CI configuration, not the names proposed in the task.
 
 Reviewed: `AGENTS.md`, `CLAUDE.md`, both catalog list screens and action classes, paged-list state/cubit/query, list template and toolbar/add-action configuration, selection and bulk actions, row actions/status column, confirmations, filter/sort mapping, view-mode cubit/settings, effect mixin/base cubit/effect listener, relevant Brands/Colors widget tests, test helpers, architecture gates, `.github/workflows/flutter-ci.yml`, and `analysis_options.yaml`.
