@@ -1,3 +1,10 @@
+## Latest verification checkpoint — 2026-12-19 (follow-up)
+
+- PR run [#50444145743](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50444145743) on SHA `1ee2cd6cc3a5d55632a514cd2d9725cf68cfd29d`: Analyze passed; shards 0, 1, 3 and 4 passed; shard 2 failed only in the cost-editor validation widget test. The uploaded test event confirms the invalid-cost message assertion failed at test line 95; no other test failure was reported.
+- Source review confirms the editor calls `CostInputValidator.validateCost` and sets the translated inline error when Save invokes `_save`. The earlier test used a broad text finder for the Save action and did not assert that the entered text reached the field or that the action was enabled. The test now asserts the exact controller value, locates the footer action by `AppButton.labelKey == CommonKeys.save`, and asserts the action is enabled before tapping it. This is a test-observability correction; validation rules and expected error remain unchanged.
+- Follow-up commit: `32e32069a6bae25eba29932015ee77c0f862b424`. CI must be evaluated on this exact new head; the prior run is not proof of success.
+- PR #253 remains open as Draft against `vscode`; no merge was performed.
+
 # CAT-05 — Costs implementation report
 
 ## Latest verification checkpoint — 2026-12-19
