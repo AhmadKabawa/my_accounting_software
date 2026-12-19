@@ -12,6 +12,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_confirm_di
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_action_bar.dart';
+
 part 'app_form_dialog_surface.part.dart';
 
 /// Shared responsive shell for create/edit forms.
@@ -43,6 +45,7 @@ class AppFormDialog extends StatefulWidget {
     this.requireDirtyToSave = true,
     this.errorKey,
     this.embedded = false,
+    this.useFormActionBar = false,
   });
 
   final AppKey titleKey;
@@ -66,6 +69,9 @@ class AppFormDialog extends StatefulWidget {
   final bool requireDirtyToSave;
   final AppKey? errorKey;
   final bool embedded;
+
+  /// New generic editors use the shared action policy; legacy dialogs opt out.
+  final bool useFormActionBar;
 
   @override
   State<AppFormDialog> createState() => _AppFormDialogState();

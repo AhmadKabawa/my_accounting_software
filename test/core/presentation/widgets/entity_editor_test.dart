@@ -1,0 +1,177 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_action_bar.dart';
+
+import '../../../helpers/localized_app.dart';
+
+Finder get _save => find.byWidgetPredicate(
+  (widget) => widget is AppButton && widget.labelKey == CommonKeys.save,
+);
+Finder get _cancel => find.byWidgetPredicate(
+  (widget) => widget is AppButton && widget.labelKey == CommonKeys.cancel,
+);
+
+void main() {
+  setUpAll(() => useTranslations(const Locale('en')));
+
+  for (final width in [360.0, 800.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      testWidgets('page editor states at $width $direction', (tester) async {
+        setScreenSize(tester, Size(width, 800));
+        Future<void> render(AppPageState state, {bool canSave = true}) async {
+          await tester.pumpWidget(
+            buildTestApp(
+              direction: direction,
+              home: Scaffold(
+                body: EntityEditor(
+                  config: EntityEditorConfig(
+                    titleKey: CommonKeys.save,
+                    presentation: EntityEditorPresentation.page,
+                    state: state,
+                    loadError: CommonKeys.unknownError,
+                    onRetry: () {},
+                    canSave: canSave,
+                    isDirty: () => false,
+                    onSave: () async => const EntityEditorSuccess(),
+                    builder: (_, scope) => FormFieldRow(
+                      children: [
+                        TextFormField(enabled: !scope.busy),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+        }
+
+        for (final state in [
+          AppPageState.loading,
+          AppPageState.error,
+          AppPageState.empty,
+        ]) {
+          await render(state);
+          expect(tester.widget<AppButton>(_save).onPressed, isNull);
+          expect(find.byType(TextFormField), findsNothing);
+          expect(tester.takeException(), isNull);
+        }
+        await render(AppPageState.content, canSave: false);
+        expect(tester.widget<AppButton>(_save).onPressed, isNull);
+        expect(tester.widget<TextFormField>(find.byType(TextFormField)).enabled,
+            isFalse);
+        await render(AppPageState.content);
+        expect(tester.widget<AppButton>(_save).onPressed, isNotNull);
+        expect(find.byType(FormActionBar), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  for (final presentation in EntityEditorPresentation.values) {
+    testWidgets('validation, dirty guard, busy and failure: $presentation', (
+      tester,
+    ) async {
+      setScreenSize(tester, const Size(900, 800));
+      var dirty = false;
+      var saves = 0;
+      var next = Completer<EntityEditorOutcome>();
+      Object? result;
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async {
+                  Widget editor() => EntityEditor(
+                    config: EntityEditorConfig(
+                      presentation: presentation,
+                      titleKey: CommonKeys.save,
+                      isDirty: () => dirty,
+                      onSave: () {
+                        saves++;
+                        return next.future;
+                      },
+                      builder: (_, scope) => TextFormField(
+                        enabled: !scope.busy,
+                        onChanged: (_) {
+                          dirty = true;
+                          scope.clearFailure();
+                          scope.changed();
+                        },
+                        validator: (value) => value == null || value.isEmpty
+                            ? 'Required'
+                            : scope.fieldErrorFor('name')?.en,
+                      ),
+                    ),
+                  );
+                  result = presentation == EntityEditorPresentation.dialog
+                      ? await showAppFormDialog<int>(context, (_) => editor())
+                      : await Navigator.of(context).push<int>(
+                          MaterialPageRoute(
+                            builder: (_) => Scaffold(body: editor()),
+                          ),
+                        );
+                },
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.tap(_save);
+      await tester.pumpAndSettle();
+      expect(saves, 0);
+      expect(find.text('Required'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), 'Draft');
+      await tester.tap(_cancel);
+      await tester.pumpAndSettle();
+      expect(find.text(TemplateKeys.unsavedChanges.en), findsOneWidget);
+      // Dismiss the confirmation, not the editor.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(EntityEditor), findsOneWidget);
+      await tester.tap(_save);
+      await tester.pump();
+      expect(saves, 1);
+      expect(tester.widget<AppButton>(_save).onPressed, isNull);
+      expect(tester.widget<AppButton>(_cancel).onPressed, isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byType(EntityEditor), findsOneWidget);
+      next.complete(
+        const EntityEditorFailure(
+          CommonKeys.unknownError,
+          fieldErrors: {'name': CommonKeys.unknownError},
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(CommonKeys.unknownError.en), findsWidgets);
+      expect(find.byType(EntityEditor), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'Draft',
+      );
+
+      await tester.enterText(find.byType(TextFormField), 'Corrected');
+      next = Completer<EntityEditorOutcome>();
+      await tester.tap(_save);
+      await tester.pump();
+      next.complete(const EntityEditorSuccess(42));
+      await tester.pumpAndSettle();
+      expect(result, 42);
+      expect(saves, 2);
+    });
+  }
+}

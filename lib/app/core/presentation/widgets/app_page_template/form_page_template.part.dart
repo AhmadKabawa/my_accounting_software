@@ -86,13 +86,14 @@ class _FormPageTemplateState extends State<FormPageTemplate> {
     guard.updateForm(
       key: this,
       branchIndex: branchIndex,
-      dirty: _isDirty,
+      dirty: _isDirty || widget.saving,
       confirm: _confirmLeave,
       discard: _discardForm,
     );
   }
 
   Future<bool> _confirmLeave() async {
+    if (widget.saving) return false;
     if (!_isDirty) return true;
     final confirmed = await showConfirmDialog(
       context,
@@ -104,7 +105,7 @@ class _FormPageTemplateState extends State<FormPageTemplate> {
   }
 
   void _discardForm() {
-    if (!_isDirty || !mounted) return;
+    if (!_isDirty || !mounted || widget.saving) return;
     setState(() => _discarded = true);
     _syncGuardRegistration();
     widget.onDiscard?.call();
@@ -119,12 +120,12 @@ class _FormPageTemplateState extends State<FormPageTemplate> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !_isDirty,
+      canPop: !_isDirty && !widget.saving,
       onPopInvokedWithResult: (didPop, result) async {
-        if (didPop || !_isDirty) return;
+        if (didPop || widget.saving || !_isDirty) return;
         final navigator = Navigator.of(context);
         final leave = await _confirmLeave();
-        if (leave && mounted && navigator.mounted) {
+        if (leave && mounted && navigator.mounted && !widget.saving) {
           // Navigator.pop bypasses this PopScope's canPop check.
           _discardForm();
           navigator.pop();
