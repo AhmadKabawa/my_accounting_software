@@ -97,7 +97,7 @@ void main() {
   testWidgets('costs screen fails closed without costs.view', (tester) async {
     final access = await _register({});
     addTearDown(() async { await access.close(); await sl.reset(); });
-    await tester.pumpWidget(MaterialApp(home: BlocProvider.value(value: access, child: const CostsScreen())));
+    await tester.pumpWidget(buildTestApp(home: BlocProvider.value(value: access, child: const CostsScreen())));
     await tester.pumpAndSettle();
     expect(find.text('You do not have permission to view cost data'), findsOneWidget);
     expect(find.text('Shirt'), findsNothing);
