@@ -69,5 +69,5 @@ enum SystemSettingsKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'systemSettings.$name';
+  String get key => 'systemsettings.$name';
 }
