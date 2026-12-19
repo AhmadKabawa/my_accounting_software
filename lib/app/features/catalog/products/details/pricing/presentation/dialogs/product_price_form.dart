@@ -38,7 +38,7 @@ class ProductPriceForm extends StatefulWidget {
   final int? baseCurrencyId;
 
   @override
-  State<ProductPriceForm> createState() => ProductPriceFormState();
+  State<ProductPriceForm> createState() => _ProductPriceFormState();
 }
 
 class ProductPriceFormState extends State<ProductPriceForm> {
