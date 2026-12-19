@@ -536,3 +536,109 @@
 - `test/routing/route_guards_test.dart`
 
 </details>
+
+## الدفعة الثانية — دمج #260 ثم #261 (2026-12-19)
+
+### الرأس والمعايير قبل الدمج
+
+- PR #259 (Draft إلى vscode) رأسه عند البدء `1e7a8c28d3c2c2dbd6243ab57edfb0ebd5b3a092`؛ بقي دون تعديل. أنشئ `integration/v2-intake-print-picker-combined-2` منه.
+- #260 `feat/print-p4-1-settings-images-templates`: رأس `bdce5e611812f7282696ae03dcbf665cd27f54ec` مطابق لتشغيل push [50543865222](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50543865222)، Analyze + shards 0–4 + CI gate كلها success على SHA نفسه.
+- #261 `feat/v2-intake-a5-a7-finance-reasons-balances-statements`: رأس `79ac3a266db9bc4f185c7c838168fd586dacb36b` مطابق لتشغيل push [50540969015](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50540969015)، Analyze + shards 0–4 + CI gate كلها success على SHA نفسه.
+- merge-base الحقيقي لكل مقارنة (رأس #259 مع #260، ثم رأس الدمج الأول مع #261) = `a1102228c81147c121d6473d231b204b2678b91f`، مؤكد من GitHub compare API؛ الأول 40 ملفاً متغيراً، الثاني 22. المجلد المحلي ليس clone مصادقاً؛ أُعيد بناء trial graph محدود إلى اتحاد 86 مساراً تغيرت بين الرؤوس الثلاثة والأساس، وتحققت SHA-1 لـ127 blob قبل git merge-base وgit merge على اللقطات المحلية المطابقة. اتحاد الأشجار الكاملة أكد عدم وجود أي مسار متغير آخر؛ SHA اللقطات المحلية ليست SHA المستودع. الرفع عبر GitHub tree/commit مع الوالدين الحقيقيين وبـref lease دون force.
+
+### 1. #260 — Print P4.1
+
+- merge-base: `a1102228c81147c121d6473d231b204b2678b91f`، 40 ملفاً متغيراً؛ تجربة git merge --no-ff نجحت دون تعارض. Merge commit الفعلي: `240ae2412f2d20eeef6dd3c327cbc39b1a330084` (الوالدان #259 ثم رأس #260).
+- حفظت جميع الـ40 blob من الفرع كما هي، بما فيها الاختبارات. لم ينتظر الدمج الثاني نتيجة CI لهذه المرحلة.
+- app_go_router يضيف PrinterSettingsCubit provider وPrintRoutes.templates/menu، وPrintRoutes.all يسجل المسارين. ترتيب sidebar لم يتغير عن #259. PrintTemplateKeys مسجل مسبقاً في key_registry؛ زاد من 68 إلى 93 قيمة (+25). فحص ساكن لمفاتيح المصدر المسجلة: 109 enums، من 3826 إلى 3851 مفتاحاً، بلا تكرار مكتشف. اختبار key_registry الحقيقي في CI؛ لا تغيير لتوقعاته.
+- المنفذ: validator/device catalog/PrintImageElement/codec v2، وكود PrinterSettingsCubit/أخطاء القراءة واختبار تغيير الجهاز وWeb Serial وشاشة القوالب وصلاحيتها موجودة بالفعل؛ تبقى بنود القبول البصري والمادي والمراجعة النهائية كما في INTEGRATION_REMAINING. لا تنفيذ جديد في هذه العملية.
+
+<details>
+<summary>ملفات #260 المتغيرة عن merge-base (40)</summary>
+
+- `docs/backend/BACKEND_REQUESTS.md`
+- `docs/backend/PRINT_TEMPLATES_BACKEND.md`
+- `docs/implementation/INTEGRATION_REMAINING.md`
+- `docs/reports/PRINT_P4_FINAL_REPORT.md`
+- `docs/reports/PRINT_P4_PROGRESS_REPORT.md`
+- `lib/app/core/localization/keys/print_template_keys.dart`
+- `lib/app/core/platform/print/device/printer_device_catalog.dart`
+- `lib/app/core/platform/print/device/printer_role_settings.dart`
+- `lib/app/core/platform/print/device/printer_settings_validator.dart`
+- `lib/app/core/platform/print/print.dart`
+- `lib/app/core/platform/print/print_di.dart`
+- `lib/app/core/platform/print/render/print_template_renderer.dart`
+- `lib/app/core/platform/print/template/print_image_asset_loader.dart`
+- `lib/app/core/platform/print/template/print_template.dart`
+- `lib/app/core/platform/print/template/print_template_codec.dart`
+- `lib/app/core/platform/print/template/print_template_limits.dart`
+- `lib/app/core/platform/print/transport/serial/serial_print_transport.dart`
+- `lib/app/features/catalog/products/details/print/domain/product_print_fields.dart`
+- `lib/app/features/print_templates/di/print_templates_di.dart`
+- `lib/app/features/print_templates/domain/print_template_query.dart`
+- `lib/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart`
+- `lib/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart`
+- `lib/app/features/print_templates/presentation/print_settings_screen.dart`
+- `lib/app/features/print_templates/presentation/print_template_editor_dialog.dart`
+- `lib/app/features/print_templates/presentation/print_templates_list_config.dart`
+- `lib/app/features/print_templates/presentation/print_templates_management_screen.dart`
+- `lib/app/features/print_templates/presentation/routing/print_templates_routes.dart`
+- `lib/app/routing/app_go_router.dart`
+- `test/core/platform/print/print_image_asset_loader_test.dart`
+- `test/core/platform/print/print_template_codec_test.dart`
+- `test/core/platform/print/print_template_renderer_test.dart`
+- `test/core/platform/print/print_test_fakes.dart`
+- `test/core/platform/print/printer_device_catalog_test.dart`
+- `test/core/platform/print/printer_role_settings_test.dart`
+- `test/features/catalog/products/details/print/print_tab_test.dart`
+- `test/features/catalog/products/details/print/product_print_fields_test.dart`
+- `test/features/print_templates/data/print_template_remote_data_source_test.dart`
+- `test/features/print_templates/print_templates_list_cubit_test.dart`
+- `test/features/print_templates/print_templates_screen_responsive_test.dart`
+- `test/features/print_templates/printer_settings_cubit_test.dart`
+
+</details>
+
+### 2. #261 — A5–A7
+
+- merge-base الحقيقي بعد الدمج الأول: `a1102228c81147c121d6473d231b204b2678b91f`؛ 22 ملفاً. تجربة git merge --no-commit --no-ff كشفت تعارضين محتوى فقط: `docs/backend/BACKEND_REQUESTS.md` و`docs/implementation/INTEGRATION_REMAINING.md`.
+- BACKEND_REQUESTS: أضيف نص B-76 (تنظيف أصول صور الطباعة) ثم نص A-76 (نطاق الفروع ودلالة أرصدة الأطراف والحسابات) كاملاً. تحقق تطابق كل قسم مع نص فرعه؛ كل عنوان مرة واحدة، دون تغيير الترقيم.
+- INTEGRATION_REMAINING: جمع طرفي التعارض، وحفظ تاريخ تقدّم A، وتحديث جداول A5/A6/A7 وPrint P4.1 وبنود القبول. B-1 خارج الدفعة الثانية؛ لم يُستورد فرع B-1 جديد، ومكونات B1 Core التاريخية من #259 محفوظة. لا تعديل على V2_INTAKE_A_STATUS.md بعد اختيار blob الفرع؛ V2_INTAKE_B_STATUS.md محفوظ من الأساس.
+- لا تعارض في app_di/key_registry/destinations/route_registry/finance_go_routes (تغييرات A وحده) ولا app_go_router (تغييرات الطباعة وحدها). لا حذف أو إعادة كتابة كود. initFinanceMasterDI مسجل، FinanceMasterRoutes.all مسجل، GoRoute لقسم categories-reasons مضاف، وFinanceMasterKeys.values مضافة مرة واحدة. PrintRoutes.all يحتفظ بالقوالب، وFinance route builder محفوظ.
+- ترتيب sidebar المالي: currencies ثم exchange-rates ثم categories-reasons؛ ترتيب الكتالوج وbranchIndex الأصلي لم يتغير. اختبار destinations_test لا يتطلب تعديلاً. فحص ساكن: 110 enums مسجلة، 3878 مفتاحاً، +27 FinanceMasterKeys، صفر تكرار مكتشف؛ تعداد القيم من enum declarations والـkey getters (بما فيها مفاتيح الاستثناء المسماة صراحة). لا إضعاف لـkey_registry_test أو ui_quality_gate_test أو crud_screens_use_engine_test.
+- A5 مدمجة بالكامل من الفرع (GL picker متعدد الصفحات)، A6/A7 مواصفات فقط ومحجوبتان بـA-76. B-1 غير مدموج ضمن الدفعة. لا تغيير مكون أو اختبارات غير القادمة من الفرعين، ولا migration أو SQL أو قاعدة حية.
+- لا تُعد هذه الفحوص الساكنة تشغيل Flutter محلياً. التحقق النهائي: تشغيل push مستقل وتشغيل PR مستقل على رأس الفرع النهائي؛ نتيجة كل تشغيل تُراجع من GitHub Actions. لا تُعدل التقرير مجدداً لمجرد إدراج رقم تشغيل الرأس ذاته حتى لا يتغير SHA بعد التحقق.
+
+<details>
+<summary>ملفات #261 المتغيرة عن merge-base (22)</summary>
+
+- `docs/backend/BACKEND_REQUESTS.md`
+- `docs/design/specs/V2_FINANCE_BALANCES.md`
+- `docs/design/specs/V2_FINANCE_CATEGORIES_REASONS.md`
+- `docs/implementation/INTEGRATION_REMAINING.md`
+- `docs/implementation/V2_INTAKE_A_STATUS.md`
+- `docs/implementation/v2_intake_a/finance_balances_coverage.md`
+- `docs/implementation/v2_intake_a/finance_balances_integration_impact.md`
+- `docs/implementation/v2_intake_a/finance_categories_reasons_coverage.md`
+- `docs/implementation/v2_intake_a/finance_categories_reasons_integration_impact.md`
+- `lib/app/app_di.dart`
+- `lib/app/features/finance/categories_reasons/di/finance_master_di.dart`
+- `lib/app/features/finance/categories_reasons/presentation/finance_master.dart`
+- `lib/app/features/finance/categories_reasons/presentation/finance_master_keys.dart`
+- `lib/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart`
+- `lib/app/features/finance/presentation/routing/finance_go_routes.dart`
+- `lib/app/localization/key_registry.dart`
+- `lib/app/routing/route_registry.dart`
+- `lib/app/shell/destinations.dart`
+- `test/features/finance/categories_reasons/finance_master_cubit_test.dart`
+- `test/features/finance/categories_reasons/finance_master_repository_test.dart`
+- `test/features/finance/categories_reasons/finance_master_screen_test.dart`
+- `test/features/finance/categories_reasons/finance_master_test.dart`
+
+</details>
+
+### قبول المالك المتبقي
+
+- شغّل التطبيق؛ افحص إعدادات الطابعة، صورة صالحة وأخرى مرفوضة، فتح قالب v1 وحفظه كـv2، مقارنة 50×30 و70×50، طباعة تجريبية على SENOR GTP-290B3 عبر COM.
+- افتح /settings/printing/templates مع print.templates.manage وبدونها. افتح /finance/categories-reasons بصلاحية وبدونها، JWT للأدوار السبعة وERP16؛ لا تدّعِ ذلك من اختبارات CI.
+- المصفوفة البصرية 360/600/900/1200 RTL/LTR وفاتح/داكن. لا إغلاق A6/A7 قبل إغلاق A-76 من Backend.

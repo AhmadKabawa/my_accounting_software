@@ -22,6 +22,7 @@ import 'package:accounting_software/app/features/catalog/collections/presentatio
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
@@ -207,6 +208,12 @@ const appDestinations = [
           label: ExchangeRatesKeys.title,
           icon: AppIcons.trendUp,
           path: '/finance/exchange-rates',
+        ),
+        NavBarChild(
+          group: FinanceKeys.group,
+          label: FinanceMasterKeys.title,
+          icon: AppIcons.cash,
+          path: '/finance/categories-reasons',
         ),
       ],
     ),
