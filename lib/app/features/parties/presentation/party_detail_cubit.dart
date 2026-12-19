@@ -1,0 +1,175 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/parties/domain/party_models.dart';
+import 'package:accounting_software/app/features/parties/domain/party_children.dart';
+import 'package:accounting_software/app/features/parties/domain/parties_repository.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_access.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_detail_state.dart';
+
+class PartyDetailCubit extends Cubit<PartyDetailState> {
+  PartyDetailCubit(this.repository, this.access, this.kind, {int? roleId})
+      : _roleId = roleId, super(const PartyDetailState());
+  final PartiesRepository repository;
+  final PartyAccess access;
+  final PartyKind kind;
+  int? _roleId;
+  int _readSequence = 0;
+  int _childSequence = 0;
+
+  Future<void> load() async {
+    final sequence = ++_readSequence;
+    _childSequence++;
+    if (!access.read(kind)) {
+      emit(const PartyDetailState(failure: PermissionFailure()));
+      return;
+    }
+    final id = _roleId;
+    if (id == null) return;
+    emit(const PartyDetailState(loading: true));
+    final result = await repository.role(kind, id);
+    if (isClosed || sequence != _readSequence) return;
+    result.fold(
+      (failure) => emit(PartyDetailState(failure: failure)),
+      (role) => emit(PartyDetailState(role: role)),
+    );
+    final row = state.role;
+    if (row == null || !access.read(kind)) return;
+    await Future.wait([_loadBalances(row, sequence), loadChildren()]);
+  }
+
+  Future<void> _loadBalances(PartyRole row, int sequence) async {
+    if (!access.balancesRead) return;
+    final response = await repository.balances([row.partyId]);
+    if (isClosed || sequence != _readSequence || !access.read(kind)) return;
+    response.fold(
+      (failure) => emit(state.copyWith(balanceFailure: failure)),
+      (items) => emit(state.copyWith(balances: items)),
+    );
+  }
+
+  Future<void> loadChildren({
+    int page = 1, SupplierNoteStatus? status, bool changeStatus = false,
+  }) async {
+    final role = state.role;
+    if (role == null || !access.read(kind)) return;
+    final sequence = ++_childSequence;
+    final nextStatus = changeStatus ? status : state.noteStatus;
+    emit(state.copyWith(
+      childrenLoading: true, clearChildren: true, childPage: page,
+      changeStatus: true, noteStatus: nextStatus,
+    ));
+    if (kind == PartyKind.customer) {
+      final response = await repository.addresses(role.id, page);
+      if (isClosed || sequence != _childSequence) return;
+      response.fold(
+        (failure) => emit(state.copyWith(
+          childrenLoading: false, childrenFailure: failure,
+        )),
+        (items) => emit(state.copyWith(childrenLoading: false, addresses: items)),
+      );
+    } else if (access.notesRead) {
+      final response = await repository.notes(role.id, nextStatus, page);
+      if (isClosed || sequence != _childSequence) return;
+      response.fold(
+        (failure) => emit(state.copyWith(
+          childrenLoading: false, childrenFailure: failure,
+        )),
+        (items) => emit(state.copyWith(childrenLoading: false, notes: items)),
+      );
+    } else {
+      emit(state.copyWith(
+        childrenLoading: false, childrenFailure: const PermissionFailure(),
+      ));
+    }
+  }
+
+  Future<T?> _write<T>(
+    bool allowed, Future<Either<Failure, T>> Function() action,
+  ) async {
+    if (isClosed || state.busy) return null;
+    if (!allowed) {
+      emit(state.copyWith(writeFailure: const PermissionFailure()));
+      return null;
+    }
+    emit(state.copyWith(busy: true, clearWriteFailure: true));
+    final result = await action();
+    if (isClosed) return null;
+    return result.fold(
+      (failure) {
+        emit(state.copyWith(busy: false, writeFailure: failure));
+        return null;
+      },
+      (value) {
+        emit(state.copyWith(busy: false));
+        return value;
+      },
+    );
+  }
+
+  void clearFailure() => emit(state.copyWith(clearWriteFailure: true));
+
+  Future<PartyRole?> save(PartySaveRequest request) async {
+    final saved = await _write(
+      request.role.kind == kind && access.write(kind) &&
+          (request.party == null || access.manage) &&
+          (request.partyId != null || access.manage) &&
+          (_roleId == null || request.roleId == _roleId),
+      () => repository.save(request),
+    );
+    if (saved != null && !isClosed) {
+      _roleId = saved.id;
+      emit(state.copyWith(role: saved));
+    }
+    return saved;
+  }
+
+  Future<void> toggleActive() async {
+    final row = state.role;
+    if (row == null) return;
+    final saved = await _write(
+      access.write(kind),
+      () => repository.setActive(kind, row.id, !row.active),
+    );
+    if (saved != null && !isClosed) emit(state.copyWith(role: saved));
+  }
+
+  Future<CustomerAddress?> saveAddress(
+    CustomerAddressDraft draft, {int? id}
+  ) async {
+    final role = state.role;
+    if (role == null) return null;
+    final saved = await _write(
+      kind == PartyKind.customer && access.manage,
+      () => repository.saveAddress(role.id, draft, addressId: id),
+    );
+    if (!isClosed) await loadChildren();
+    return saved;
+  }
+
+  Future<SupplierNote?> saveNote(
+    SupplierNoteDraft draft, {int? id}
+  ) async {
+    final role = state.role;
+    if (role == null) return null;
+    final saved = await _write(
+      kind == PartyKind.supplier && access.notesWrite,
+      () => repository.saveNote(role.id, draft, noteId: id),
+    );
+    if (!isClosed) await loadChildren();
+    return saved;
+  }
+
+  Future<void> noteStatus(SupplierNote note) async {
+    final role = state.role;
+    if (role == null || note.supplierId != role.id) return;
+    await _write(
+      kind == PartyKind.supplier && access.notesWrite,
+      () => repository.setNoteStatus(
+        role.id, note.id, note.status == SupplierNoteStatus.open
+            ? SupplierNoteStatus.resolved : SupplierNoteStatus.open,
+      ),
+    );
+    if (!isClosed) await loadChildren(page: state.childPage);
+  }
+}

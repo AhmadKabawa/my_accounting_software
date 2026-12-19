@@ -98,6 +98,18 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs_keys.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
+import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
+import 'package:accounting_software/app/features/org/domain/org_failure_keys.dart';
+import 'package:accounting_software/app/features/parties/domain/party_failure_keys.dart';
+import 'package:accounting_software/app/features/finance/banks/domain/banks_failure_keys.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/domain/cashboxes_failure_keys.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_accounts_failure_keys.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
+import 'package:accounting_software/app/features/system_settings/domain/failures/system_settings_failure_keys.dart';
 // [cat02:end]
 
 final List<AppKey> allKeys = <AppKey>[
@@ -198,7 +210,19 @@ final List<AppKey> allKeys = <AppKey>[
   ...PickersKeys.values,
   ...AppStepperKeys.values,
   ...AppTabsKeys.values,
+  ...SystemSettingsKeys.values,
+  ...SystemSettingsFailureKeys.values,
   // [cat02:end]
   ...HomeKeys.values,
   ...OnboardingKeys.values,
+  ...OrgKeys.values,
+  ...OrgFailureKeys.values,
+  ...PartyFailureKeys.values,
+  ...BanksFailureKeys.values,
+  ...BankKeys.values,
+  ...CashboxesFailureKeys.values,
+  ...CashboxKeys.values,
+  ...FinancialAccountsFailureKeys.values,
+  ...FinancialAccountKeys.values,
+  ...PartyKeys.values,
 ];

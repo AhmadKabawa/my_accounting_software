@@ -720,3 +720,22 @@
 - Privileged counter mutation and permission-checked rule serialization are isolated in private `erp` SECURITY DEFINER helpers with fixed empty search paths and explicit authenticated-user/permission checks.
 - Verified anon EXECUTE denied, authenticated EXECUTE granted, both public wrappers `prosecdef=false`, and SQL acceptance passed. Existing project-wide advisor findings are not represented as fixed by this change.
 - Migration: `private_security_definer_pricing_and_sku_helpers`.
+
+
+## B-74 — توثيق جاهزية الأرصدة وخيارات الإعدادات (مفتوح؛ A1)
+
+- **الاكتشاف:** DATA_MODEL يسجل `opening_readiness()` لكن لا يحدد بنية jsonb أو شروط اكتمالها، وSUPABASE_API_INTEGRATION لا يثبتها. لم تُفترض مفاتيح حالة. كما تسجل اللقطة قيمة COST_METHOD وTIMEZONE الحالية دون مجموعة بدائل مقيدة.
+- **العقد المطلوب (اقتراح للمراجعة):** تثبيت عقد RPC public.opening_readiness(): JSON object مع `is_ready: boolean` و`missing: [ { kind: string, branch_id: integer|null, entity_id: integer|null } ]`. is_ready=true فقط عندما تنجح جميع شروط S68؛ missing فارغة عندها. وثّق شروط الفحص والتفويض وتفسير الفروع. لا تفرض البنية المقترحة إن كان العقد الفعلي مختلفاً: وثق العقد الفعلي بدقة.
+- فرض جاهزية الافتتاح داخل الخادم عند أي انتقال REQUIRE_COST_ON_SALE إلى Y، ورفض الطلب غير المكتمل مع ERP22، وغير المخول ERP16. توثيق الخيارات المسموحة لـCOST_METHOD وTIMEZONE ومصدرها، مع التحقق الخادمي؛ NEGATIVE_STOCK_POLICY يبقى BLOCK وفق I-13 وI-01.
+- **واجهة A1 مؤقتاً:** قراءة القيم الفعلية فقط؛ تفعيل Y وتحرير القيم غير الموثقة معطلان بسبب ظاهر، وDISCOUNT_MAX_PERCENT خارج مسار التعديل. تعطيل اشتراط التكلفة إلى N مع تأكيد وصلاحية settings.manage.
+- **التحقق المطلوب:** قبول/رفض حسب شروط S68، تغيّر الجاهزية بين القراءة والحفظ، REST/JWT وERP16 وأدوار القراءة. لم تُطبق migrations أو SQL.
+
+
+## B-75 — الحفظ الذري للطرف ودوره والعناوين وعقد رصيد الطرف (مفتوح؛ A3)
+
+- **الدليل:** DATA_MODEL وSUPABASE_API_INTEGRATION يسجلان quick_add_customer(p_name,p_phone,p_whatsapp) للإضافة السريعة فقط، لا عقد RPC موثق للنموذج الكامل أو تحويل دور أو تحديث عنوان افتراضي ذَرِّي. RLS parties يتطلب parties.manage، بينما suppliers يسمح parties.manage أو purchasing.create. لا يجوز استخدام RPC الإضافة السريعة أو تجاوز سياسات parties لإنشاء المورد.
+- **العقد المقترح (للمراجعة، ليس RPC موجودة):** public.save_party_role(p_party_id bigint|null, p_party jsonb|null, p_role text, p_role_id bigint|null, p_role_data jsonb, p_addresses jsonb|null) → jsonb {party_id: bigint, role_id: bigint, addresses: array}. الدور SUPPLIER أو CUSTOMER فقط. Null party_id إنشاء جديد، existing id تحويل/تعديل بلا تكرار؛ null p_party يعني لا تعديل على party موجود. null p_role_id إنشاء الدور، وإلا تحقق الدور لنفس الطرف. p_addresses فقط CUSTOMER، قائمة حقول مسموحة id/label/city/address/phone/is_default، لا حذف ضمني بمجرد الغياب. Validate FK، unique، length، payment terms، credit currency/precision، at most one default. عناوين موجودة مرتبطة بالزبون نفسه فقط؛ تحديث الافتراضي ضمن transaction واحدة. لا تعديل طرف آخر أو تغيير actor أو إلغاء role آخر؛ إلغاء كل الأثر عند فشل أي خطوة.
+- **التفويض:** authenticated، fixed search path؛ parties.manage لإنشاء/تعديل party أو customer/addresses، parties.manage أو purchasing.create لكتابة supplier role وحده لطرف موجود ومسموح. لا توسيع RLS أو أي صلاحية ضمنية. ERP16 للرفض؛ 23505/ERP22 مع تفاصيل مرئية عند التعارض/التحقق. وثّق idempotency للإنشاء المتكرر وتعارض الكتابة/الطلب المتزامن قبل استخدام RPC.
+- **العرض:** وثّق expression ومعنى sign لـv_party_balances.balance مع total_debit/total_credit، بالأمثلة لمورد وزبون وطرف يحمل الدورين وسلفة وحركة عكس، وكيف تتأثر الرؤية عبر RLS. لا تجمع عملات مختلفة؛ الفراغ تحت RLS ليس دليلاً على صفر. لا تغيير حسابي مقترح قبل إثبات العقد الفعلي.
+- **المؤقت A3:** حفظ parties ثم role، عدم حذف سجل party غير مسودة بعد فشل role، إعادة التحميل والإشارة لحفظ جزئي واستعمال id نفسه في retry؛ PATCH العنوان الافتراضي وتحديثه مع إعادة القراءة عند الفشل. إظهار «—» عند غياب صلاحية الرصيد أو عدم إثبات دلالة الرصيد. لا مهاجرة/SQL أو REST/JWT مثبت.
+- **القبول:** عملية إنشاء/تحويل/تعديل كاملة؛ rollback عند فشل الدور/عنوان لاحق؛ تزامن default؛ منع duplicate role/party؛ ERP16 لكل actor غير مخول؛ RLS؛ أرصدة مدينة ودائنة ومتعددة العملة؛ عقد JSON واختبار JWT عبر REST.
