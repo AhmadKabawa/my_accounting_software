@@ -473,3 +473,5 @@
 - `presentation/widgets/balance_strip/balance_strip.dart`: `BalanceStrip` لعرض الرصيد قبل/بعد؛ القيم واتجاه التغير يحددهما Feature.
 - `presentation/widgets/allocation_table/allocation_table.dart`: `AllocationTable` يرتب الصفوف بالأقدم أولاً مع ID لكسر التعادل؛ محرر المبلغ والحسابات في Feature.
 - `presentation/widgets/variant_matrix_entry/variant_matrix_entry.dart`: مدخل رقيق إلى `AppMatrixEditor`؛ bulk fill all/row/column/cell والتنقل بلوحة المفاتيح من المحرر المشترك، وربط اللون/المقاس يبقى في Feature.
+
+- VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.

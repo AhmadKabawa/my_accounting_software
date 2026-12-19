@@ -18,6 +18,7 @@ class VariantMatrixEntry extends StatelessWidget {
   Widget build(BuildContext context) => AppMatrixEditor(
     controller: controller,
     layout: layout,
+    allowEnableDisabledCells: false,
     readOnly: readOnly,
     showToolbar: !readOnly,
     showAxisMenus: !readOnly,

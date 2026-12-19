@@ -294,3 +294,5 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 
 - `test/core/presentation/widgets/v2_intake_core_components_test.dart`: يغطي StatusStepper والتنقل إلى خطوة مكتملة، mismatch في StickySummaryBar، عرض قبل/بعد، ترتيب AllocationTable بالأقدم دون تعديل قائمة الإدخال، وتركيب VariantMatrixEntry فوق AppMatrixEditor.
 - أُضيفت الاختبارات في B1؛ لا تُسجل ناجحة حتى يؤكد GitHub Actions نجاح المرحلة.
+
+- VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.

@@ -785,3 +785,5 @@ final result = await sl<PrintService>().print(
 - `BalanceStrip`: مرّر عنواني وقيمتي قبل/بعد؛ `BalanceChange` للعرض فقط ولا يحسب الفرق.
 - `AllocationTable`: مرّر `AllocationTableRow` بتاريخ ومصدر وWidget للمتبقي ومحرر المبلغ. Core يرتب من الأقدم؛ تحقق العملة والحدود والتوزيع في Feature/Domain.
 - `VariantMatrixEntry`: مرّر `MatrixController` مبنياً من محاور اللون/المقاس وطبقات القيم. استخدم bulk fill في `AppMatrixEditor` لنطاق all ثم row/column/cell؛ لا تنشئ MatrixController موازياً في Feature.
+
+- VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.

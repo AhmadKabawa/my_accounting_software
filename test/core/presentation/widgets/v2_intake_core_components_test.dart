@@ -102,6 +102,8 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(host(VariantMatrixEntry(controller: controller)));
     expect(find.byType(AppMatrixEditor), findsOneWidget);
+    final editor = tester.widget<AppMatrixEditor>(find.byType(AppMatrixEditor));
+    expect(editor.allowEnableDisabledCells, isFalse);
     expect(find.text('Blue'), findsOneWidget);
     expect(find.text('Small'), findsOneWidget);
   });
