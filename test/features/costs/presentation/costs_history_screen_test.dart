@@ -38,7 +38,7 @@ class _CostsRepository implements CostsRepository {
   @override
   bool get searchWasTruncated => false;
   final entry = const CostEntry(variantId: 7, productId: 4, productName: 'Shirt',
-    sku: 'SKU-7', currencyId: 1, currencyCode: 'USD', averageCost: '12.34');
+    sku: 'SKU-7', currencyId: 1, currencyCode: 'USD', averageCost: '12.34', updatedAt: null);
   final history = CostAdjustment(id: 10, targetType: 'VARIANT', targetId: 7,
     targetName: 'Shirt · SKU-7', oldCostBase: '10.00', newCostBase: '12.50',
     inputCost: '12.50', inputCurrencyId: 1, inputCurrencyCode: 'USD',
