@@ -89,8 +89,42 @@ class FinanceMasterRemote {
     return api.getPaginated(endpoint(q.kind),fromJson:(j)=>decode(q.kind,j.cast<String,Object?>()),parser:PaginatedParserPresets.supabase,
       queryParameters:{'select':fields(q.kind),'order':'${o.isEmpty?'name.asc':o},id.asc',if(p.isNotEmpty)'or':'(name.ilike."*$p*",code.ilike."*$p*")'},page:q.page,limit:q.pageSize);
   }
-  Future<ApiResult<List<FinanceGlAccount>>> glAccounts()=>api.get(gl,queryParameters:{'select':'id,code,name','is_active':'eq.true','is_postable':'eq.true','order':'code.asc,id.asc','limit':'100'},
-    fromJsonList:(rows)=>rows.map((v){final j=(v as Map).cast<String,Object?>();return FinanceGlAccount(j['id'] as int,j['code'] as String,j['name'] as String);}).toList());
+  Future<ApiResult<List<FinanceGlAccount>>> glAccounts() async {
+    final all = <FinanceGlAccount>[];
+    var page = 1;
+    while (true) {
+      final response = await api.getPaginated<FinanceGlAccount>(
+        gl,
+        fromJson: (json) {
+          final row = Map<String, Object?>.from(json);
+          return FinanceGlAccount(
+            row['id'] as int,
+            row['code'] as String,
+            row['name'] as String,
+          );
+        },
+        parser: PaginatedParserPresets.supabase,
+        queryParameters: {
+          'select': 'id,code,name',
+          'is_active': 'eq.true',
+          'is_postable': 'eq.true',
+          'order': 'code.asc,id.asc',
+        },
+        page: page,
+        limit: 100,
+      );
+      if (response is ApiFailure<PaginatedResult<FinanceGlAccount>>) {
+        return ApiFailure<List<FinanceGlAccount>>(response.exception);
+      }
+      final rows =
+          (response as ApiSuccess<PaginatedResult<FinanceGlAccount>>).data;
+      all.addAll(rows.items);
+      if (!rows.hasNextPage) {
+        return ApiSuccess<List<FinanceGlAccount>>(List.unmodifiable(all));
+      }
+      page++;
+    }
+  }
   Future<ApiResult<FinanceMasterRow>> save(FinanceMasterDraft d,FinanceMasterRow? old){
     final options=Options(headers:{'Prefer':'return=representation'});final q={'select':fields(d.kind),if(old!=null)'id':'eq.${old.id}'};
     FinanceMasterRow single(List<Object?> rows)=>PostgrestValue.single(rows,(j)=>decode(d.kind,j),what:'finance master');
