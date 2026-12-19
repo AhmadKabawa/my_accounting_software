@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_settings_screen.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/print_templates_management_screen.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -107,6 +108,14 @@ class AppRouter {
           child: const PrintSettingsScreen(),
         ),
       ),
+      GoRoute(
+        path: PrintRoutes.templates.path,
+        name: PrintRoutes.templates.name,
+        builder: (_, _) => BlocProvider<AccessCubit>.value(
+          value: accessCubit,
+          child: const PrintTemplatesManagementScreen(),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShell(
@@ -125,6 +134,11 @@ class AppRouter {
                 label: PrintTemplateKeys.settings,
                 icon: AppIcons.attributes,
                 onSelected: () => context.push(PrintRoutes.settings.path),
+              ),
+              AppMenuEntry(
+                label: PrintTemplateKeys.manage,
+                icon: AppIcons.attributes,
+                onSelected: () => context.push(PrintRoutes.templates.path),
               ),
               buildSignOutMenuEntry(
                 signOut: sl<SessionCubit>().signOutWithResult,

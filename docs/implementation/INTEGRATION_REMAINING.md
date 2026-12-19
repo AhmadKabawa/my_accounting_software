@@ -81,7 +81,7 @@ A0–A4 فقط: توثيق/إعدادات النظام، الهيكل التنظ
 | المرحلة | الحالة الحالية | المتبقي |
 |---|---|---|
 | 0 — إعدادات/انحرافات P3 | **جزئي** | PrinterSettingsValidator وPrinterDeviceCatalog موجودان، شاشة الإعدادات تستخدمهما، وتوجد اختبارات validator/catalog/settings. ما زال PrintSettingsCubit غير موجود، وقراءة PrinterSettingsStore ما زالت تحوّل الفشل إلى null بعد التسجيل بدلاً من نتيجة فشل صريحة، واختبارات تبديل الجهاز/المنفذ وWeb Serial غير مكتملة. مقارنة السعر التاريخية من raster_label_renderer.dart وhtml_label_encoder.dart لم تُنجز. |
-| 1 — الصور وCodec v2 | **منفذ برمجياً؛ CI قيد التحقق** | أضيف PrintImageElement وخلفية القالب وresolver للرسم؛ محمّل يقيّد الحجم إلى 2 MiB ويتحقق من تواقيع PNG/JPEG/WebP والأبعاد (4096 لكل ضلع و16,777,216 بكسل) قبل فك الترميز؛ يرفض SVG والمسارات غير الآمنة. Codec v2 يقرأ v1 ويرقّي النموذج عند القراءة مع اختبارات ترحيل ورسم. لا رفع/حذف أصول ولا تغيير Storage policies. |
+| 1 — الصور وCodec v2 | **غير منفذ** | PrintImageElement، خلفية القالب، محمّل صور محدود ومتحقق (MIME/أبعاد/حجم)، رفض الصور الضخمة/الخبيثة، Codec v2 مع قراءة v1 واختبارات ترحيل. |
 | 2 — إدارة القوالب | **غير منفذ** | route وشاشة /settings/printing/templates، قائمة وإنشاء وتكرار وإعادة تسمية وتفعيل/أرشفة وبحث وفرز، صلاحية print.templates.manage من get_my_access مع fail-closed، وإعادة استخدام Core CrudListScreen/AppFormDialog. |
 | 3 — محرر القوالب | خارج P4.1 الحالي | محرر العناصر والمعاينة وحالة التعديلات غير المحفوظة. |
 | 4 — استيراد/تصدير JSON | خارج P4.1 الحالي | تدفقات آمنة وfixtures واختبارات. |
@@ -94,3 +94,8 @@ A0–A4 فقط: توثيق/إعدادات النظام، الهيكل التنظ
 ## 6. Picker / Costs
 
 المزايا الأساسية والاختبارات الحالية دُمجت. اختبارات `costs_screen_test` و`costs_history_screen_test` تغطي مصفوفة 360/600/900/1200 وRTL/LTR وفاتح/داكن، واختبار price-list responsive موجود. لم يظهر عمل وظيفي أكبر متبقٍ في هذا النطاق؛ قبول المالك البصري والطباعة اليدوية يبقيان مطلوبين.
+
+
+### Print P4.1 — 2026-12-19 checkpoint
+
+Stage 0 and Stage 1 are implemented in the current PR branch. Stage 2 management CRUD has now been added: /settings/printing/templates, shared CRUD/form components, and print.templates.manage fail-closed checks. Backend does not expose server-side search/sort/pagination, so the client loads up to 500 rows and filters/sorts/pages locally. Built-in templates are immutable but duplicable; archive maps to is_active=false, with no hard delete. Added query/cubit tests; responsive widget coverage and final CI on the PR SHA remain pending. PR #260 remains Draft/unmerged.

@@ -262,3 +262,11 @@ public.get_product_print_data(
 - [DATA_MODEL.md §23](DATA_MODEL.md#23-قوالب-الطباعة-وبيانات-الطباعة--2026-12-17)
 - [SUPABASE_API_INTEGRATION.md — قوالب الطباعة](SUPABASE_API_INTEGRATION.md)
 - [BACKEND_REQUESTS.md](BACKEND_REQUESTS.md)
+
+
+### P4.1 management-list client behavior
+
+- The current PostgREST contract exposes a full-list read (limit 500) and the save RPC; it does not expose server-side search, sort, or pagination parameters for this feature.
+- The management screen fetches the collection once, then performs debounced search, name/type sorting, and page slicing locally. It currently caps the remotely fetched collection at the data-source limit of 500 rows.
+- Writes always use save_print_template; archive is is_active=false, never DELETE. Rename uses id plus the last updated_at as optimistic concurrency token. ERP31 is shown as a conflict and is not retried over a newer version.
+- print.templates.manage is required from the get_my_access() snapshot before loading or mutating. Permission state is fail-closed. If the remote collection could not be refreshed, cached rows are marked stale and mutations are disabled.

@@ -87,3 +87,12 @@
 ## قرار الدمج
 
 يبقى PR #260 مفتوحاً كـ Draft وغير مدمج. المرحلة 0 اجتازت CI على SHA `f025bb1`، والمرحلة 1 نُفذت برمجياً على هذا الفرع وتنتظر نتيجة CI. المرحلة 2 غير منفذة؛ لذلك هذا تسليم مرحلي وليس إغلاقاً لـ P4.1. يجب إكمال cubit وعقد أخطاء التخزين واختبارات التغيير/الحفظ/الاستعادة ومقارنة السعر التاريخية، ثم تنفيذ المرحلتين 1 و2 في commits مستقلة، وتشغيل Analyze + shards 0–4 + CI gate أخضر على SHA واحد. لا تدمج إلى `vscode` ولا تعلن اكتمال P4.1 قبل ذلك.
+
+
+## P4.1 stage 2 checkpoint (not a final sign-off)
+
+A management screen is implemented at /settings/printing/templates using shared CrudListScreen and AppFormDialog. Supported actions are create (new blank 50x30 label template), duplicate (built-in or custom), rename, activate/archive, search and name/type sort. Built-in templates remain immutable and are only duplicable; hard delete is absent because the backend contract defines archival via is_active=false.
+
+The backend list API reads up to 500 rows without server-side search/sort/pagination. The client reuses that fetched collection and performs search/sort/page slicing locally. print.templates.manage is checked against get_my_access() before reads and writes; remote-stale cache state disables mutations. Tests cover query behavior, local sort/cache reuse, permission denial and stale read-only behavior.
+
+This remains a checkpoint, not a final sign-off: responsive widget coverage and CI on the final PR SHA are pending. Do not merge until Analyze, all five shards and CI gate are green on that same SHA.
