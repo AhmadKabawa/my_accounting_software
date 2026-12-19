@@ -242,3 +242,14 @@
 - قرار: استكمال B2 قبل إغلاق B3. رقم purchase_invoices.invoice_number هو رقم فاتورة المورد وفق S21 وDATA_MODEL؛ معرف النظام للعرض فقط. لا اختراع عمود إضافي. B-73 حجب خصم السطر، ولا migration.
 - الملفات الجديدة: docs/design/specs/V2_PURCHASE_INVOICES.md وV2_PAYMENTS.md، docs/implementation/v2_purchasing_invoices/{field-coverage,integration-impact}.md وv2_payments/{field-coverage,integration-impact}.md.
 - قبول المالك المتبقي: JWT للأدوار السبعة، ERP16 لكل RPC كتابة، الفترة المغلقة، العكس، المخزون والمتوسط والقيود؛ الروابط إلى A ما زالت معلقة. B4–B11 لم تبدأ.
+
+
+## 14. B2 — تصحيح عقد المسودة والقائمة قبل واجهة الإنتاج
+
+- تفريق البنود الجديدة والمتغيرة والمحذوفة بالمعرف؛ لا حذف جماعي لجميع البنود عند التعديل. رفض إدراج معرف بند موجود في فاتورة جديدة أو خارجة عن المسودة. الحفاظ على tax_rate_id.
+- INSERT رأس الفاتورة يعتمد default DRAFT الموثق؛ PATCH لا يرسل doc_status، ويحصر الرأس بـ DRAFT. تعديل البنود المتغيرة أولاً، إدراج الجديد دفعة واحدة ثم حذف المحذوف وحده. فشل أي خطوة بعد رأس التعديل أو فشل تعويض رأس جديد ينتج PurchaseInvoiceSaveFailure مع معرف المستند ونسخة خادمية معادة القراءة إذا توفرت؛ لا نجاح صامت. فشل قراءة الإجماليات بعد الحفظ يحتاج إعادة تحميل. UI لم تُربط بعد.
+- قائمة: مرشحا doc_status وpayment_status مستقلان، بحث رقم المورد ومعرف النظام الصحيح مع PostgrestValue، SortCriteria، فلترة تاريخ في الخادم. اختيار سعر معتمد يشمل كامل تاريخ المستند، ويستعيد مصدره. إضافة default currency + payment_terms_days للمورد بدلاً من الاقتصار على العملة.
+- اختبارات fake API لحماية المرحّل، التعويض، reload الجزئي ونتيجته typed، وعدم مسح البنود غير المتغيرة؛ اختبارات diff، query، defaults. يظل التحقق مرهوناً بـ CI للـSHA الجديد.
+- الملفات: purchasing/invoices/domain, data, presentation/cubit, localization؛ test/features/purchasing/{purchase_invoice_line_changes_test,purchase_invoice_query_parameters_test,purchase_invoice_save_test,purchase_supplier_defaults_test}.dart.
+- B2 **جزئي**: لا تزال شاشة القائمة والمحرر والتفاصيل، صلاحيات العرض/الترحيل، lookups، معاينة Money rounding، تأكيد واختبارات الدفع عند الاستلام، DI/router، روابط المخزون، اختبارات الواجهة وREST/JWT مفتوحة. لا يبدأ B4 حتى إغلاق المرحلتين B2/B3.
+- B3 فجوات الحفظ والتخصيص والتصفية والسبب من التدقيق السابق مفتوحة. لا migrations أو تعديل بيانات، لا تغيير workflow أو A.

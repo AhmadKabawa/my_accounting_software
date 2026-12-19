@@ -1,17 +1,99 @@
 import 'package:decimal/decimal.dart';
+
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
+
 class PurchaseInvoiceModel {
- const PurchaseInvoiceModel(this.invoice); final PurchaseInvoice invoice;
- factory PurchaseInvoiceModel.fromJson(Map<String,dynamic> json,{required int baseCurrencyId}) {
-  final id=_int(json['id']), supplierId=_int(json['supplier_id']), branchId=_int(json['branch_id']), currencyId=_int(json['currency_id']);
-  if(id==null||supplierId==null||branchId==null||currencyId==null) throw const FormatException('Invalid purchase invoice identity');
-  final supplier=_map(json['supplier']); final raw=json['purchase_invoice_items'];
-  final items=raw is List?raw.whereType<Map<String,dynamic>>().map((r)=>_item(r,currencyId)).toList(growable:false):const <PurchaseInvoiceItem>[];
-  return PurchaseInvoiceModel(PurchaseInvoice(id:id,supplierId:supplierId,branchId:branchId,currencyId:currencyId,baseCurrencyId:baseCurrencyId,exchangeRate:Decimal.parse('${json['exchange_rate']??'1'}'),invoiceDate:DateTime.parse('${json['invoice_date']}'),dueDate:DateTime.tryParse('${json['due_date']??''}'),invoiceNumber:json['invoice_number'] as String?,supplierName:supplier?['company_name'] as String?,notes:json['notes'] as String?,postedAt:DateTime.tryParse('${json['posted_at']??''}'),status:_status('${json['doc_status']??'DRAFT'}'),paymentStatus:_paymentStatus('${json['payment_status']??'UNPAID'}'),subtotal:Money.fromRaw(json['subtotal']??'0',currencyId),discount:Money.fromRaw(json['discount']??'0',currencyId),tax:Money.fromRaw(json['tax']??'0',currencyId),total:Money.fromRaw(json['total_amount']??'0',currencyId),totalBase:Money.fromRaw(json['total_base']??'0',baseCurrencyId),items:items));
- }
- static PurchaseInvoiceItem _item(Map<String,dynamic> j,int currencyId){final id=_int(j['id']),variantId=_int(j['variant_id']),warehouseId=_int(j['warehouse_id']);if(id==null||variantId==null||warehouseId==null)throw const FormatException('Invalid purchase invoice item identity');final v=_map(j['variant']);return PurchaseInvoiceItem(id:id,variantId:variantId,warehouseId:warehouseId,quantity:Decimal.parse('${j['quantity']}'),unitCost:Money.fromRaw(j['unit_cost'],currencyId),discount:Money.fromRaw(j['discount']??'0',currencyId),tax:Money.fromRaw(j['tax_amount']??'0',currencyId),totalCost:Money.fromRaw(j['total_cost'],currencyId),variantLabel:v?['variant_name'] as String?,sku:v?['sku'] as String?,notes:j['notes'] as String?);}
- static PurchaseInvoiceStatus _status(String v)=>switch(v){'DRAFT'=>PurchaseInvoiceStatus.draft,'POSTED'=>PurchaseInvoiceStatus.posted,'CANCELLED'=>PurchaseInvoiceStatus.cancelled,_=>throw FormatException('Unknown purchase invoice status: $v')};
- static PurchaseInvoicePaymentStatus _paymentStatus(String v)=>switch(v){'UNPAID'=>PurchaseInvoicePaymentStatus.unpaid,'PARTIAL'=>PurchaseInvoicePaymentStatus.partial,'PAID'=>PurchaseInvoicePaymentStatus.paid,_=>throw FormatException('Unknown payment status: $v')};
- static int? _int(Object? v)=>v is int?v:int.tryParse('$v'); static Map<String,dynamic>? _map(Object? v)=>v is Map<String,dynamic>?v:null;
+  const PurchaseInvoiceModel(this.invoice);
+
+  final PurchaseInvoice invoice;
+
+  factory PurchaseInvoiceModel.fromJson(
+    Map<String, Object?> json, {
+    required int baseCurrencyId,
+  }) {
+    final id = _requiredInt(json['id']);
+    final supplierId = _requiredInt(json['supplier_id']);
+    final branchId = _requiredInt(json['branch_id']);
+    final currencyId = _requiredInt(json['currency_id']);
+    final supplier = json['supplier'] as Map<String, Object?>?;
+    final raw = json['purchase_invoice_items'] as List<Object?>?;
+    final items = raw == null
+        ? const <PurchaseInvoiceItem>[]
+        : [
+            for (final item in raw)
+              _item(item as Map<String, Object?>, currencyId),
+          ];
+
+    return PurchaseInvoiceModel(
+      PurchaseInvoice(
+        id: id,
+        supplierId: supplierId,
+        branchId: branchId,
+        currencyId: currencyId,
+        baseCurrencyId: baseCurrencyId,
+        exchangeRate: Money.fromRaw(json['exchange_rate'], currencyId).amount,
+        invoiceDate: DateTime.parse('${json['invoice_date']}'),
+        dueDate: DateTime.tryParse('${json['due_date'] ?? ''}'),
+        invoiceNumber: json['invoice_number'] as String?,
+        supplierName: supplier?['company_name'] as String?,
+        notes: json['notes'] as String?,
+        postedAt: DateTime.tryParse('${json['posted_at'] ?? ''}'),
+        status: _status('${json['doc_status']}'),
+        paymentStatus: _paymentStatus('${json['payment_status']}'),
+        subtotal: Money.fromRaw(json['subtotal'], currencyId),
+        discount: Money.fromRaw(json['discount'], currencyId),
+        tax: Money.fromRaw(json['tax'], currencyId),
+        total: Money.fromRaw(json['total_amount'], currencyId),
+        totalBase: Money.fromRaw(json['total_base'], baseCurrencyId),
+        items: List.unmodifiable(items),
+      ),
+    );
+  }
+
+  static PurchaseInvoiceItem _item(
+    Map<String, Object?> row,
+    int currencyId,
+  ) {
+    final variant = row['variant'] as Map<String, Object?>?;
+    return PurchaseInvoiceItem(
+      id: _requiredInt(row['id']),
+      variantId: _requiredInt(row['variant_id']),
+      warehouseId: _requiredInt(row['warehouse_id']),
+      quantity: Decimal.parse('${row['quantity']}'),
+      unitCost: Money.fromRaw(row['unit_cost'], currencyId),
+      discount: Money.fromRaw(row['discount'], currencyId),
+      tax: Money.fromRaw(row['tax_amount'], currencyId),
+      taxRateId: row['tax_rate_id'] == null
+          ? null
+          : _requiredInt(row['tax_rate_id']),
+      totalCost: Money.fromRaw(row['total_cost'], currencyId),
+      variantLabel: variant?['variant_name'] as String?,
+      sku: variant?['sku'] as String?,
+      notes: row['notes'] as String?,
+    );
+  }
+
+  static PurchaseInvoiceStatus _status(String value) => switch (value) {
+    'DRAFT' => PurchaseInvoiceStatus.draft,
+    'POSTED' => PurchaseInvoiceStatus.posted,
+    'CANCELLED' => PurchaseInvoiceStatus.cancelled,
+    _ => throw const FormatException('Unknown purchase invoice status'),
+  };
+
+  static PurchaseInvoicePaymentStatus _paymentStatus(String value) =>
+      switch (value) {
+        'UNPAID' => PurchaseInvoicePaymentStatus.unpaid,
+        'PARTIAL' => PurchaseInvoicePaymentStatus.partial,
+        'PAID' => PurchaseInvoicePaymentStatus.paid,
+        _ => throw const FormatException('Unknown invoice payment status'),
+      };
+
+  static int _requiredInt(Object? value) {
+    final id = value is int ? value : int.tryParse('$value');
+    if (id == null || id <= 0) {
+      throw const FormatException('Invalid purchase invoice identity');
+    }
+    return id;
+  }
 }
