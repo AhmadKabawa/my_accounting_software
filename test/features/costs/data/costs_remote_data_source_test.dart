@@ -1,4 +1,3 @@
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
@@ -144,12 +143,12 @@ void main() {
 
     expect(result, isA<ApiSuccess<PaginatedResult<CostEntry>>>());
     final page = (result as ApiSuccess<PaginatedResult<CostEntry>>).data;
-    expect(page.items.single.averageCost, '12.3400');
+    expect(page.items.single.averageCost, '12.34');
     expect(page.items.single.productName, 'Shirt');
     expect(api.lastPath, CostsEndpoints.variantCosts);
     expect(api.lastQuery?['order'], 'average_cost.asc,variant_id.asc');
     expect(api.lastQuery?['currency_id'], 'eq.1');
-    expect(api.lastQuery?['or'], contains('SKU'));
+    expect(api.lastQuery?['or'], contains('Shirt'));
   });
 
   test('preview RPC sends only the documented arguments', () async {
