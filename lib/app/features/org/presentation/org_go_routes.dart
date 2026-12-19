@@ -5,7 +5,7 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/org/presentation/org_cubit.dart';
 import 'package:accounting_software/app/features/org/domain/org_repository.dart';
-import 'package:accounting_software/app/features/org/presentation/org_routes.dart';
+import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 import 'package:accounting_software/app/features/org/presentation/org_screen.dart';
 import 'package:accounting_software/app/routing/route_guards.dart';
 List<RouteBase> buildOrgGoRoutes({required AccessCubit accessCubit})=>[GoRoute(path:OrgRoutes.management.path,name:OrgRoutes.management.name,redirect:AccessRoutingLogic.require(Permissions.organization.manage,can:accessCubit.can),pageBuilder:(context,state)=>NoTransitionPage(child:BlocProvider(create:(_)=>OrgCubit(repository:sl<OrgRepository>(),includeCentral:accessCubit.can(Permissions.warehouse.centralAccess))..load(),child:const OrgScreen())))];
