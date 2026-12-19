@@ -1,7 +1,8 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart';
+import 'package:dio/dio.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 
 import 'print_template_limits.dart';
 
@@ -28,10 +29,19 @@ final class PrintImageLoadException implements Exception {
 /// Loads public print-assets objects and rejects unsafe or oversized images
 /// before asking the platform codec to decode them.
 final class PrintImageLoader {
-  PrintImageLoader({required this.baseUrl, PrintImageBytesReader? readBytes})
-    : _readBytes = readBytes ?? _readNetwork;
+  PrintImageLoader({
+    required this.baseUrl,
+    PrintImageBytesReader? readBytes,
+    Dio? dio,
+  }) : _dio = dio ?? Dio(BaseOptions(
+         headers: {'apikey': AppConfig.supabaseAnonKey},
+         connectTimeout: const Duration(seconds: 10),
+         receiveTimeout: const Duration(seconds: 15),
+       )),
+       _readBytes = readBytes ?? ((uri) => _readNetwork(uri, dio));
 
   final String baseUrl;
+  final Dio? _dio;
   final PrintImageBytesReader _readBytes;
 
   Future<ui.Image> load(String assetPath) async {
@@ -103,11 +113,38 @@ final class PrintImageLoader {
     );
   }
 
-  static Future<Uint8List> _readNetwork(Uri uri) async {
-    final data = await NetworkAssetBundle(uri).load('');
-    return Uint8List.fromList(
-      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-    );
+  static Future<Uint8List> _readNetwork(Uri uri, Dio? client) async {
+    final dio = client ?? Dio(BaseOptions(
+      headers: {'apikey': AppConfig.supabaseAnonKey},
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
+    ));
+    final token = CancelToken();
+    try {
+      final response = await dio.getUri<List<int>>(
+        uri,
+        options: Options(responseType: ResponseType.bytes),
+        cancelToken: token,
+        onReceiveProgress: (received, total) {
+          if (received > PrintTemplateLimits.maxImageBytes) {
+            token.cancel('Print image exceeds the byte limit.');
+          }
+        },
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const PrintImageLoadException(PrintImageLoadError.unavailable);
+      }
+      if (data.length > PrintTemplateLimits.maxImageBytes) {
+        throw const PrintImageLoadException(PrintImageLoadError.tooLarge);
+      }
+      return Uint8List.fromList(data);
+    } on DioException {
+      if (token.isCancelled) {
+        throw const PrintImageLoadException(PrintImageLoadError.tooLarge);
+      }
+      rethrow;
+    }
   }
 
   static _ImageDimensions _dimensions(Uint8List bytes) {

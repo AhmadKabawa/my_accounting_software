@@ -32,8 +32,21 @@ final class PrintTemplateDecodeFailure extends PrintTemplateDecodeResult {
 }
 
 abstract final class PrintTemplateCodec {
-  static String encode(PrintTemplate template) =>
-      jsonEncode(_templateToJson(template));
+  static String encode(PrintTemplate template) {
+    if (template.schemaVersion < 1 ||
+        template.schemaVersion > PrintTemplateLimits.maxSchemaVersion ||
+        ((template.background != null || _hasImageElement(template.elements)) &&
+            template.schemaVersion < 2)) {
+      throw const FormatException('Template requires a supported codec version.');
+    }
+    return jsonEncode(_templateToJson(template));
+  }
+
+  static bool _hasImageElement(Iterable<PrintTemplateElement> elements) =>
+      elements.any((element) =>
+          element is PrintImageElement ||
+          (element is PrintTwoColumnRowElement &&
+              _hasImageElement([element.left, element.right])));
 
   /// Explicitly migrates a valid v1 definition without changing its content.
   static PrintTemplateDecodeResult migrateToCurrent(String source) {

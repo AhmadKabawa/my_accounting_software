@@ -60,7 +60,7 @@ void main() {
       ),
     );
     final record = ComposedRecord([
-      const ComposedElement(templateElement: imageElement),
+      ComposedElement(templateElement: imageElement),
     ]);
     final rendered = await tester.runAsync(
       () => PrintTemplateRenderer(imageLoader: loader).render(
