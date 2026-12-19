@@ -21,7 +21,7 @@ class SystemSettingsRepositoryImpl implements SystemSettingsRepository {
       userId: query.userId,
     );
     return result.when(
-      success: (rows) => Right<List<SystemSetting>, Failure>(rows),
+      success: (rows) => Right<Failure, List<SystemSetting>>(rows),
       failure: (exception) => Left(ExceptionMapper.map(exception)),
     );
   }
@@ -30,7 +30,7 @@ class SystemSettingsRepositoryImpl implements SystemSettingsRepository {
   Future<Either<Failure, Map<String, dynamic>>> getOpeningReadiness() async {
     final result = await _remote.getOpeningReadiness();
     return result.when(
-      success: (data) => Right<Map<String, dynamic>, Failure>(data),
+      success: (data) => Right<Failure, Map<String, dynamic>>(data),
       failure: (exception) => Left(ExceptionMapper.map(exception)),
     );
   }
