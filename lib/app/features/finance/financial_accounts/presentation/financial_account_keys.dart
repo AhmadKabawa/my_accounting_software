@@ -48,6 +48,6 @@ enum FinancialAccountKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'financialAccounts.${toString().split('.').last}';
+  String get key => 'finance.financialAccounts.${toString().split('.').last}';
 }
 
