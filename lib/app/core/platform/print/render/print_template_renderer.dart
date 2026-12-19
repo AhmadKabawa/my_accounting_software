@@ -279,57 +279,60 @@ final class PrintTemplateRenderer {
         .clamp(1.0, width)
         .toDouble();
     final blocks = preparedRecords.putIfAbsent(record.sourceIndex, () {
-      final prepared = <_CellBlock>[];
+      final preparedBlocks = <_CellBlock>[];
       for (var index = 0; index < record.elements.length; index++) {
-      final composed = record.elements[index];
-      if (!composed.visible) continue;
-      final element = composed.templateElement;
-      if (element is PrintTwoColumnRowElement &&
-          composed.children.length == 2) {
-        final totalRatio = element.leftRatio + element.rightRatio;
-        final leftWidth = contentWidth * element.leftRatio / totalRatio;
-        final left = _prepare(
-          record.sourceIndex,
-          composed.children[0],
-          recordIndex: recordIndex,
-          elementIndex: index,
-          width: leftWidth,
-          order: index * 2,
-          dpi: dpi,
-          issues: issues,
-        );
-        final right = _prepare(
-          record.sourceIndex,
-          composed.children[1],
-          recordIndex: recordIndex,
-          elementIndex: index,
-          width: contentWidth - leftWidth,
-          order: index * 2 + 1,
-          dpi: dpi,
-          issues: issues,
-        );
-        blocks.add(
-          _CellBlock([
-            if (left != null) _PositionedContent(left, 0),
-            if (right != null) _PositionedContent(right, leftWidth),
-          ]),
-        );
-      } else {
-        final prepared = _prepare(
-          record.sourceIndex,
-          composed,
-          recordIndex: recordIndex,
-          elementIndex: index,
-          width: contentWidth,
-          order: index * 2,
-          dpi: dpi,
-          issues: issues,
-        );
-        if (prepared != null) {
-          prepared.add(_CellBlock([_PositionedContent(prepared, 0)]));
+        final composed = record.elements[index];
+        if (!composed.visible) continue;
+        final element = composed.templateElement;
+        if (element is PrintTwoColumnRowElement &&
+            composed.children.length == 2) {
+          final totalRatio = element.leftRatio + element.rightRatio;
+          final leftWidth = contentWidth * element.leftRatio / totalRatio;
+          final left = _prepare(
+            record.sourceIndex,
+            composed.children[0],
+            recordIndex: recordIndex,
+            elementIndex: index,
+            width: leftWidth,
+            order: index * 2,
+            dpi: dpi,
+            issues: issues,
+          );
+          final right = _prepare(
+            record.sourceIndex,
+            composed.children[1],
+            recordIndex: recordIndex,
+            elementIndex: index,
+            width: contentWidth - leftWidth,
+            order: index * 2 + 1,
+            dpi: dpi,
+            issues: issues,
+          );
+          preparedBlocks.add(
+            _CellBlock([
+              if (left != null) _PositionedContent(left, 0),
+              if (right != null) _PositionedContent(right, leftWidth),
+            ]),
+          );
+        } else {
+          final preparedContent = _prepare(
+            record.sourceIndex,
+            composed,
+            recordIndex: recordIndex,
+            elementIndex: index,
+            width: contentWidth,
+            order: index * 2,
+            dpi: dpi,
+            issues: issues,
+          );
+          if (preparedContent != null) {
+            preparedBlocks.add(
+              _CellBlock([_PositionedContent(preparedContent, 0)]),
+            );
+          }
         }
       }
-      return prepared;
+      return preparedBlocks;
     });
     // Dropped state is cell-specific. Reset it before reusing the immutable
     // prepared layout for another printed copy of the same source record.
