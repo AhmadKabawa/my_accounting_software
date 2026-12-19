@@ -18,7 +18,12 @@ class PurchaseInvoiceModel {
     final currencyId = _requiredInt(json['currency_id']);
     final supplier = json['supplier'] as Map<String, Object?>?;
     final party = supplier?['party'] as Map<String, Object?>?;
-    final supplierName = (supplier?['company_name'] as String?)?.trim();
+    final companyName = (supplier?['company_name'] as String?)?.trim();
+    final partyName = party?['name'] as String?;
+    final supplierCode = supplier?['supplier_code'] as String?;
+    final supplierName = companyName == null || companyName.isEmpty
+        ? partyName ?? supplierCode
+        : companyName;
     final raw = json['purchase_invoice_items'] as List<Object?>?;
     final items = raw == null
         ? const <PurchaseInvoiceItem>[]
@@ -38,9 +43,7 @@ class PurchaseInvoiceModel {
         invoiceDate: DateTime.parse('${json['invoice_date']}'),
         dueDate: DateTime.tryParse('${json['due_date'] ?? ''}'),
         invoiceNumber: json['invoice_number'] as String?,
-        supplierName: supplierName == null || supplierName.isEmpty
-            ? party?['name'] as String? ?? supplier?['supplier_code'] as String?
-            : supplierName,
+        supplierName: supplierName,
         notes: json['notes'] as String?,
         postedAt: DateTime.tryParse('${json['posted_at'] ?? ''}'),
         status: _status('${json['doc_status']}'),
