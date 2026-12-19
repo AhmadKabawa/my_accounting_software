@@ -13,5 +13,5 @@ enum SystemSettingsFailureKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'systemSettingsFailure.$name';
+  String get key => 'systemsettingsfailure.$name';
 }
