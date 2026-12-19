@@ -27,3 +27,4 @@ export 'encoding/pdf/pdf_print_document_encoder.dart';
 export 'encoding/escpos/escpos_image_encoder.dart';
 export 'transport/system_print_transport.dart';
 export 'application/print_document_service.dart';
+export 'device/printer_settings_validator.dart';
