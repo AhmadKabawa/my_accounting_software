@@ -141,6 +141,21 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     final variantIds = rows.where((row) => row.targetType == 'VARIANT').map((row) => row.targetId).toSet().toList();
     final productIds = rows.where((row) => row.targetType == 'PRODUCT').map((row) => row.targetId).toSet().toList();
     final names = <int, String>{};
+    var baseDecimalPlaces = 2;
+    var baseRoundingIncrement = '0';
+    var baseRoundingMethod = 'HALF_UP';
+    final baseCurrency = await _api.get<List<Map<String, dynamic>>>(
+      CostsEndpoints.currencies,
+      queryParameters: {'select': 'decimal_places,rounding_increment,rounding_method', 'is_base': 'eq.true', 'limit': '1'},
+      fromJsonList: (items) => items.map((item) => Map<String, dynamic>.from(item)).toList(),
+    );
+    if (baseCurrency is ApiSuccess<List<Map<String, dynamic>>> && baseCurrency.data.isNotEmpty) {
+      final currency = baseCurrency.data.first;
+      baseDecimalPlaces = int.tryParse((currency['decimal_places'] ?? 2).toString()) ?? 2;
+      baseRoundingIncrement = (currency['rounding_increment'] ?? '0').toString();
+      baseRoundingMethod = (currency['rounding_method'] ?? 'HALF_UP').toString();
+    }
+
     if (variantIds.isNotEmpty) {
       final lookup = await _api.get<List<Map<String, dynamic>>>(CostsEndpoints.productVariants, queryParameters: {'select': 'id,sku,variant_name,products(name)', 'id': 'in.(${variantIds.join(',')})'}, fromJsonList: (items) => items.map((item) => Map<String, dynamic>.from(item)).toList());
       if (lookup is ApiSuccess<List<Map<String, dynamic>>>) {
@@ -158,7 +173,7 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
         for (final item in lookup.data) { names[int.tryParse(item['id'].toString()) ?? 0] = (item['name'] ?? '').toString(); }
       }
     }
-    return ApiSuccess(PaginatedResult<CostAdjustment>(items: rows.map((row) => row.copyWith(targetName: names[row.targetId] ?? '#${row.targetId}')).toList(), totalCount: result.data.totalCount, currentPage: result.data.currentPage, totalPages: result.data.totalPages, isFromCache: result.data.isFromCache));
+    return ApiSuccess(PaginatedResult<CostAdjustment>(items: rows.map((row) => row.copyWith(targetName: names[row.targetId] ?? '#${row.targetId}', baseCurrencyDecimalPlaces: baseDecimalPlaces, baseCurrencyRoundingIncrement: baseRoundingIncrement, baseCurrencyRoundingMethod: baseRoundingMethod)).toList(), totalCount: result.data.totalCount, currentPage: result.data.currentPage, totalPages: result.data.totalPages, isFromCache: result.data.isFromCache));
   }
 
   @override
