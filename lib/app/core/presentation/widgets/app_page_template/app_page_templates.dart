@@ -20,7 +20,11 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_heade
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_action_bar.dart';
 
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
+
 part 'form_page_template.part.dart';
+part 'section_page_templates.part.dart';
 part 'dashboard_template.part.dart';
 part 'list_page_template.part.dart';
 part 'list_page_error.part.dart';

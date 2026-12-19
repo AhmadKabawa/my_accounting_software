@@ -22,6 +22,7 @@ class FormPageTemplate extends StatefulWidget {
     this.cancelLabelKey = CommonKeys.cancel,
     this.cancelIcon,
     this.saving = false,
+    this.contentWidth = AppComponentSize.formContentWidth,
   });
 
   final AppKey titleKey;
@@ -38,6 +39,7 @@ class FormPageTemplate extends StatefulWidget {
   final AppKey cancelLabelKey;
   final AppIconData? cancelIcon;
   final bool saving;
+  final AppComponentSize contentWidth;
 
   @override
   State<FormPageTemplate> createState() => _FormPageTemplateState();
@@ -143,7 +145,7 @@ class _FormPageTemplateState extends State<FormPageTemplate> {
           alignment: AlignmentDirectional.topCenter,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: AppComponentSize.formContentWidth.of(context),
+              maxWidth: widget.contentWidth.of(context),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

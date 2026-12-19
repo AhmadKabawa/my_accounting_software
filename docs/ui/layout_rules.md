@@ -32,9 +32,9 @@ Source: [app_spacing.dart](../../lib/app/core/presentation/design_system/respons
 | Documents / hierarchy / report | AppPageBody same caps, reduce narrow child form groups; no second scroll around it. Detail panel has AppComponentSize.detailsPanelWidth (360 all). |
 | Dialog form | showAppFormDialog uses AppComponentSize.formDialogWidth (480/600/720; phone sheet uses available width). |
 | Single-column full-page form / wizard | AppComponentSize.formContentWidth (720) — exact cap applied by FormPageTemplate (including header, state and fixed footer). |
-| Settings page | AppComponentSize.settingsContentWidth (840) — exact cap; template scheduled for step 5. |
-| Entity detail | AppComponentSize.detailContentWidth (1100) — exact cap; template scheduled for step 5. |
-| Dashboard | DashboardTemplate exists (cards grid). Require shared AppPageBody-equivalent cap in future Core; its current grid has own scrolling and no max-content wrapper. Do not nest a GridView with unbounded height. |
+| Settings page | AppComponentSize.settingsContentWidth (840) — exact cap applied by SettingsPageTemplate. |
+| Entity detail | AppComponentSize.detailContentWidth (1100) — exact cap applied by DetailPageTemplate. |
+| Dashboard | DashboardTemplate exists (cards grid). Uses AppPageBody-equivalent ScreenEngine cap; GridView retains its single scroll. Do not nest a GridView with unbounded height. |
 
 - Center horizontally with AlignmentDirectional.topCenter + constrained content, use AppPageBody for shell pages that fit its single scroll. Do not place vertical Expanded/Flexible or unconstrained scrollable directly inside its unbounded-height child. Do not nest AppPageBody twice.
 - FormPageTemplate uses the AppPageBody horizontal gutter and a centered 720 cap while preserving its bounded scroll body and fixed footer. AppPageHeader supplies vertical header padding; do not stack another page gutter. Pass ScrollView directly when needed (no nested scroll).

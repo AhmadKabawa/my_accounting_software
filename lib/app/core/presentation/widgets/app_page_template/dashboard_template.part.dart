@@ -19,7 +19,11 @@ class DashboardTemplate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Align(
+      alignment: AlignmentDirectional.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: ScreenEngine.maxContentWidth(context)),
+        child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppPageHeader(titleKey: titleKey),
@@ -38,6 +42,8 @@ class DashboardTemplate extends StatelessWidget {
           },
         ),
       ],
+        ),
+      ),
     );
   }
 
@@ -53,7 +59,7 @@ class DashboardTemplate extends StatelessWidget {
     padding: context.ui.padding.all(AppSpacing.md),
     gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
       maxCrossAxisExtent: context.ui.screen.isMobile
-          ? 400
+          ? AppComponentSize.dashboardMobileCardWidth.of(context)
           : context.ui.size.width(AppComponentSize.cardWidth),
       mainAxisExtent: context.ui.size.height(AppComponentSize.cardHeight),
       crossAxisSpacing: context.ui.spacing.md,

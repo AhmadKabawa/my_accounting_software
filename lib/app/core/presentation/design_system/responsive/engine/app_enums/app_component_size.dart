@@ -52,6 +52,7 @@ class AppComponentSize extends ResponsiveToken {
   /// Card width — standard card container width
   /// Mobile: 280px | Tablet: 320px | Desktop: 360px
   static const cardWidth = AppComponentSize(280, 320, 360);
+  static const dashboardMobileCardWidth = AppComponentSize(400, 400, 400);
 
   /// Card height — standard card container height
   /// Mobile: 200px | Tablet: 240px | Desktop: 280px

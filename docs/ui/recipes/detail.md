@@ -5,7 +5,7 @@
 ## Required
 
 - [ ] Navigate using stable ID and existing routes; read scoped entity and distinguish access denied, missing ID, loading, not found and failure. Preserve summary while lazily fetching secondary sections only when useful.
-- [ ] Compose AppPageBody + AppPageHeader + AppCard and appropriate AppText/AppBadge; use directional breadcrumb/back to the actual parent route.
+- [ ] Use DetailPageTemplate with AppPageSection cards, scoped summary, state/retry and permitted actions; use directional breadcrumb/back to the actual parent route.
 - [ ] Show entity identity/status if defined, then meaningful titled sections of properties, permitted actions and linked records. Show unknown values honestly.
 - [ ] Open the owning entity's shared editor (see [editor contract](../editors.md)); guard unsaved changes where inline editing is justified. Separate read/manage permissions.
 - [ ] Check width cap, responsive field/value layout, RTL/LTR, states, and deep-link navigation.
@@ -17,7 +17,7 @@
 
 ## Prohibited
 
-- Duplicating create/edit lifecycle, fetching unauthorized relations, inventing a detail-template class (none in Core), unbounded nested scroll or a tab with no purpose.
+- Duplicating create/edit lifecycle, fetching unauthorized relations, bypassing DetailPageTemplate without a documented reason, unbounded nested scroll or a tab with no purpose.
 
 ## Evidence
 
