@@ -49,10 +49,11 @@ final class PrinterSettingsState extends Equatable {
     bool clearFailure = false,
     bool clearActionFailure = false,
     bool clearSettings = false,
+    bool clearDevices = false,
   }) => PrinterSettingsState(
     status: status ?? this.status,
     role: role ?? this.role,
-    devices: devices ?? this.devices,
+    devices: clearDevices ? null : devices ?? this.devices,
     settings: clearSettings ? null : settings ?? this.settings,
     failure: clearFailure ? null : failure ?? this.failure,
     actionFailure: clearActionFailure
@@ -94,6 +95,8 @@ final class PrinterSettingsCubit extends Cubit<PrinterSettingsState> {
       status: PrinterSettingsLoadStatus.loading,
       clearFailure: true,
       clearActionFailure: true,
+      clearSettings: true,
+      clearDevices: true,
       action: PrinterSettingsAction.none,
     ));
 
@@ -168,7 +171,7 @@ final class PrinterSettingsCubit extends Cubit<PrinterSettingsState> {
   PrinterSettingsValidationError? validate(PrinterRoleSettings settings) {
     final devices = state.devices;
     if (devices == null) {
-      return PrinterSettingsValidationError.unsupportedSystemDialog;
+      return PrinterSettingsValidationError.deviceSnapshotUnavailable;
     }
     return PrinterSettingsValidator.validate(
       settings,
