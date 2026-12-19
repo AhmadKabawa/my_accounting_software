@@ -776,3 +776,12 @@ final result = await sl<PrintService>().print(
 - `PrintableLabel.caption` is an optional escaped, left-to-right human-readable caption rendered below the SVG barcode. Keep SVG barcode text disabled; the caption is the escaped text path.
 - The HTML browser adapter uses the pure `repeatHtmlBody` helper only for whole-document copies. Physical printer layout and barcode readability remain unverified until tested on the target printer.
 - Per-label counts are validated by `BarcodeLabelLimits`; the adapter must not multiply these counts again after the document has expanded them.
+
+
+## V2 Intake B — document and allocation widgets
+
+- `StatusStepper`: مرّر خطوات `StatusStep(label: AppKey, hasError: ...)` ومؤشر الحالة الحالي المشتق في Feature. لا تنفذ ترحيل المستند من الواجهة.
+- `StickySummaryBar`: مرّر `StickySummaryItem(label: AppKey, value: Widget)` بقيم محسوبة في Feature؛ ضعه في `Scaffold.bottomNavigationBar` أو pinned sliver ليبقى ثابتاً. مرّر mismatch بعد التحقق في Feature.
+- `BalanceStrip`: مرّر عنواني وقيمتي قبل/بعد؛ `BalanceChange` للعرض فقط ولا يحسب الفرق.
+- `AllocationTable`: مرّر `AllocationTableRow` بتاريخ ومصدر وWidget للمتبقي ومحرر المبلغ. Core يرتب من الأقدم؛ تحقق العملة والحدود والتوزيع في Feature/Domain.
+- `VariantMatrixEntry`: مرّر `MatrixController` مبنياً من محاور اللون/المقاس وطبقات القيم. استخدم bulk fill في `AppMatrixEditor` لنطاق all ثم row/column/cell؛ لا تنشئ MatrixController موازياً في Feature.

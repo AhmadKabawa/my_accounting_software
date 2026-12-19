@@ -464,3 +464,12 @@
 - `features/print_templates/data` uses the shared `IApiClient`: PostgREST read of `print_templates` and RPC-only writes through `save_print_template`. No direct table writes.
 - `features/catalog/products/details/print` calls `get_product_print_data` in batches of at most 500 variant IDs. Selection caps price lists at 5 and currencies at 4; the loader removes price selection unless access grants `catalog.manage` or `pricing.manage`. Product field IDs are centralized in `ProductPrintFields.registry`; no cost field exists.
 - Product records carry missing/inactive variant IDs and per-variant price status. Monetary values use `Money` and `AmountFormatter`; converted values retain the `approximate` flag and display `≈`.
+
+
+## V2 Intake B — Core presentation components
+
+- `presentation/widgets/status_stepper/status_stepper.dart`: `StatusStepper` / `StatusStep` يكيّف حالات المستند التي يملكها Feature إلى `AppStepper`؛ لا يغيّر حالة المستند ولا يملك انتقالاتها.
+- `presentation/widgets/sticky_summary_bar/sticky_summary_bar.dart`: `StickySummaryBar` / `StickySummaryItem` ملخص يوضع في footer أو pinned sliver؛ القيم وحساب المطابقة في Feature.
+- `presentation/widgets/balance_strip/balance_strip.dart`: `BalanceStrip` لعرض الرصيد قبل/بعد؛ القيم واتجاه التغير يحددهما Feature.
+- `presentation/widgets/allocation_table/allocation_table.dart`: `AllocationTable` يرتب الصفوف بالأقدم أولاً مع ID لكسر التعادل؛ محرر المبلغ والحسابات في Feature.
+- `presentation/widgets/variant_matrix_entry/variant_matrix_entry.dart`: مدخل رقيق إلى `AppMatrixEditor`؛ bulk fill all/row/column/cell والتنقل بلوحة المفاتيح من المحرر المشترك، وربط اللون/المقاس يبقى في Feature.
