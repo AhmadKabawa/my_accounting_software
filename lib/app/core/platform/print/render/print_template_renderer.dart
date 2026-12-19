@@ -125,17 +125,35 @@ final class PrintTemplateRenderer {
       if (template.background != null) template.background!.assetPath,
       for (final element in template.elements) ..._imagePaths(element),
     };
-    for (final path in imagePaths) {
-      final loader = imageLoader;
-      if (loader == null) continue;
-      try {
-        images[path] = await loader.load(path);
-      } on Object {
-        // The record receives a blocking issue when the missing image is used.
+    final failedImages = <String>{};
+    var decodedImagePixels = 0;
+    if (imagePaths.length > PrintTemplateLimits.maxImageAssetsPerTemplate) {
+      failedImages.addAll(imagePaths);
+    } else {
+      for (final path in imagePaths) {
+        final loader = imageLoader;
+        if (loader == null) {
+          failedImages.add(path);
+          continue;
+        }
+        try {
+          final image = await loader.load(path);
+          final nextPixels = decodedImagePixels + image.width * image.height;
+          if (nextPixels > PrintTemplateLimits.maxTemplateImagePixels) {
+            image.dispose();
+            failedImages.add(path);
+            continue;
+          }
+          decodedImagePixels = nextPixels;
+          images[path] = image;
+        } on Object {
+          failedImages.add(path);
+        }
       }
     }
     if (template.background != null &&
-        !images.containsKey(template.background!.assetPath)) {
+        (failedImages.contains(template.background!.assetPath) ||
+            !images.containsKey(template.background!.assetPath))) {
       issues.add(
         const PrintLayoutIssue(
           sourceRecordIndex: -1,

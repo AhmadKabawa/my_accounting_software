@@ -18,4 +18,6 @@ abstract final class PrintTemplateLimits {
   static const int maxImageBytes = 2 * 1024 * 1024;
   static const int maxImageDimensionPx = 4096;
   static const int maxImagePixels = 4 * 1024 * 1024;
+  static const int maxImageAssetsPerTemplate = 8;
+  static const int maxTemplateImagePixels = 8 * 1024 * 1024;
 }

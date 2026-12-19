@@ -485,6 +485,13 @@ abstract final class PrintTemplateCodec {
       throw const FormatException();
     }
 
+    final imagePaths = <String>{
+      if (template.background != null) template.background!.assetPath,
+      for (final element in template.elements) ..._imageAssetPaths(element),
+    };
+    if (imagePaths.length > PrintTemplateLimits.maxImageAssetsPerTemplate) {
+      throw const FormatException();
+    }
     if (template.background != null) {
       _validateAssetPath(template.background!.assetPath);
       if (template.schemaVersion < 2) throw const FormatException();
@@ -541,6 +548,15 @@ abstract final class PrintTemplateCodec {
       }
       _validateElement(element.left, depth: depth + 1);
       _validateElement(element.right, depth: depth + 1);
+    }
+  }
+
+  static Iterable<String> _imageAssetPaths(PrintTemplateElement element) sync* {
+    if (element is PrintImageElement) {
+      yield element.assetPath;
+    } else if (element is PrintTwoColumnRowElement) {
+      yield* _imageAssetPaths(element.left);
+      yield* _imageAssetPaths(element.right);
     }
   }
 

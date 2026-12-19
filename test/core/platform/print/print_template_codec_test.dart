@@ -258,6 +258,22 @@ void main() {
     );
   });
 
+  test('template image assets are bounded by a shared unique-path limit', () {
+    final elements = [
+      for (var i = 0; i <= PrintTemplateLimits.maxImageAssetsPerTemplate; i++)
+        PrintImageElement(
+          assetPath: 'templates/$i.png',
+          widthMm: 10,
+          heightMm: 10,
+        ),
+    ];
+    final value = sample(elements: elements).copyWith(schemaVersion: 2);
+    expect(
+      PrintTemplateCodec.decode(PrintTemplateCodec.encode(value)),
+      isA<PrintTemplateDecodeFailure>(),
+    );
+  });
+
   test('unsafe image paths and dimensions are rejected', () {
     final badPath = sample(elements: const [
       PrintImageElement(assetPath: '../outside.png', widthMm: 10, heightMm: 10),
