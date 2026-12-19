@@ -153,6 +153,48 @@ void main() {
       expect(source.calls, 1);
     },
   );
+  test('ready-only printing skips rows with blocking composition issues', () async {
+    final fixture = ProductPrintData(
+      generatedAt: null,
+      priceAt: null,
+      currencies: const [],
+      priceLists: const [],
+      missingVariantIds: const [],
+      items: const [
+        ProductPrintItem({
+          'variant_id': 1,
+          'sku': 'A1',
+          'barcodes': [
+            {
+              'barcode': '1234',
+              'barcode_type': 'CODE128',
+              'is_primary': true,
+            },
+          ],
+        }),
+        ProductPrintItem({'variant_id': 2, 'sku': 'A2'}),
+      ],
+    );
+    final cubit = PrintTabCubit(
+      ProductPrintLoader(
+        repository: FakeProductPrintRepository(fixture),
+        access: sl<AccessCubit>(),
+      ),
+      templates,
+      service,
+    );
+    addTearDown(cubit.close);
+    await cubit.start(PrintTemplateKind.label);
+    await cubit.refresh(ids: [1, 2]);
+    await cubit.stream.firstWhere((state) => !state.busy);
+    expect(cubit.state.readiness(1), K.ready);
+    expect(cubit.state.readiness(2), K.noBarcode);
+    expect(cubit.state.readyVariantIds, [1]);
+    expect(cubit.state.canPrintReady, isTrue);
+    await cubit.sendReadyOnly();
+    expect(cubit.state.outcome, isA<DialogOpened>());
+  });
+
   test(
     'content changes do not refetch or request prices without permissions',
     () async {
