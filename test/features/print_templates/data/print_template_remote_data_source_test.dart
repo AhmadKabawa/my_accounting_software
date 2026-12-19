@@ -104,6 +104,35 @@ void main() {
     },
   );
 
+  test('save keeps DB schema version separate from codec v2', () async {
+    final api = _Api(
+      postResult: ApiSuccess<Map<String, Object?>>(_row()),
+    );
+    final template = _template('new-template').copyWith(
+      schemaVersion: 2,
+      elements: const [
+        PrintImageElement(
+          assetPath: 'templates/logo.png',
+          widthMm: 18,
+          heightMm: 12,
+        ),
+      ],
+    );
+    await PrintTemplateRemoteDataSource(api).save(
+      template: template,
+      dbId: null,
+      expectedUpdatedAt: null,
+      isDefault: false,
+      isActive: true,
+    );
+    final payload = api.lastPostData!['p_payload'] as Map<String, Object?>;
+    expect(payload['schema_version'], 1);
+    expect(
+      (payload['definition'] as Map<String, Object?>)['schemaVersion'],
+      2,
+    );
+  });
+
   test('codec v2 definition is independent from DB schema_version', () async {
     final row = _row();
     final definition = Map<String, Object?>.from(row['definition']! as Map);

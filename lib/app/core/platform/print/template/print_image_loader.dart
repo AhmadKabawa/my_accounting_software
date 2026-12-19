@@ -108,7 +108,7 @@ final class PrintImageLoader {
       throw const PrintImageLoadException(PrintImageLoadError.invalidPath);
     }
     final base = Uri.parse(baseUrl);
-    final encodedPath = path.split('/').map(Uri.encodeComponent).join('/');
+    final encodedPath = path;
     return base.replace(
       path: '/storage/v1/object/public/print-assets/$encodedPath',
       query: null,
@@ -171,7 +171,8 @@ final class PrintImageLoader {
       bytes[7] == 0x0a;
 
   static _ImageDimensions _pngDimensions(Uint8List bytes) {
-    if (String.fromCharCodes(bytes.sublist(12, 16)) != 'IHDR') {
+    if (String.fromCharCodes(bytes.sublist(12, 16)) != 'IHDR' ||
+        ByteData.sublistView(bytes).getUint32(8, Endian.big) != 13) {
       throw const PrintImageLoadException(
         PrintImageLoadError.unsupportedFormat,
       );

@@ -39,6 +39,28 @@ void main() {
     );
   });
 
+  test('rejects image dimensions before decoding a pixel bomb', () async {
+    final bytes = Uint8List(24);
+    bytes.setRange(0, 8, [137, 80, 78, 71, 13, 10, 26, 10]);
+    final data = ByteData.sublistView(bytes);
+    data.setUint32(8, 13, Endian.big);
+    bytes.setRange(12, 16, 'IHDR'.codeUnits);
+    data.setUint32(16, 5000, Endian.big);
+    data.setUint32(20, 1, Endian.big);
+    final loader = PrintImageLoader(
+      baseUrl: 'https://example.supabase.co',
+      readBytes: (_) async => bytes,
+    );
+    await expectLater(
+      loader.load('templates/oversized-dimensions.png'),
+      throwsA(isA<PrintImageLoadException>().having(
+        (error) => error.error,
+        'error',
+        PrintImageLoadError.invalidDimensions,
+      )),
+    );
+  });
+
   test('rejects SVG content based on bytes rather than file extension', () async {
     final loader = PrintImageLoader(
       baseUrl: 'https://example.supabase.co',
