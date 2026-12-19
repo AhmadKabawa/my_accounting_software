@@ -2,7 +2,7 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../core/platform/print/print_test_fakes.dart';
+import '../../core/platform/print/print_test_fakes.dart';
 
 PrinterDeviceSnapshot _devices() => const PrinterDeviceSnapshot(
   supportsSystemDialog: true,
