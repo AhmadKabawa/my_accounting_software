@@ -421,9 +421,6 @@ final class PrintTemplateRenderer {
         recordIndex: recordIndex,
         elementIndex: elementIndex,
         order: order,
-        // Legacy label and price-card renderers used black text on white paper.
-        // Money values are not a special inverted style.
-        blackBox: false,
         mono:
             templateElement.fieldId == 'sku' ||
             templateElement.fieldId == 'barcode',
@@ -534,7 +531,6 @@ final class PrintTemplateRenderer {
     required int recordIndex,
     required int elementIndex,
     required int order,
-    bool blackBox = false,
     bool mono = false,
   }) {
     final painter = _makeTextPainter(
@@ -544,14 +540,12 @@ final class PrintTemplateRenderer {
       bold: bold,
       alignment: alignment,
       mono: mono,
-      color: blackBox ? const ui.Color(0xFFFFFFFF) : const ui.Color(0xFF000000),
     );
     return _PreparedText(
       painter: painter,
       priority: priority,
       recordIndex: recordIndex,
       elementIndex: elementIndex,
-      blackBox: blackBox,
       order: order,
     );
   }
@@ -645,7 +639,6 @@ final class _PreparedText extends _PreparedContent {
     required this.priority,
     required this.recordIndex,
     required this.elementIndex,
-    required this.blackBox,
     required this.order,
   });
 
@@ -653,24 +646,15 @@ final class _PreparedText extends _PreparedContent {
   final int priority;
   final int recordIndex;
   final int elementIndex;
-  final bool blackBox;
   final int order;
   bool dropped = false;
 
   @override
-  double get height => painter.height + (blackBox ? 8 : 2);
+  double get height => painter.height + 2;
 
   @override
   void paint(ui.Canvas canvas, ui.Offset offset) {
-    if (blackBox) {
-      canvas.drawRect(
-        ui.Rect.fromLTWH(offset.dx, offset.dy, painter.width, height),
-        ui.Paint()..color = const ui.Color(0xFF000000),
-      );
-      painter.paint(canvas, offset + const ui.Offset(0, 4));
-    } else {
-      painter.paint(canvas, offset);
-    }
+    painter.paint(canvas, offset);
   }
 }
 
