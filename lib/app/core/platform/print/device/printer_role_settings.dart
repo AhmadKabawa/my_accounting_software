@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
-
 import 'package:accounting_software/app/core/storage/storage_keys.dart';
 import 'package:accounting_software/app/core/storage/storage_service.dart';
 
@@ -115,19 +113,25 @@ final class PrinterSettingsStore {
 
   final StorageService _storage;
 
+  /// Returns null only when no settings have been saved for this role.
+  /// Corrupt persisted data and storage failures are deliberately propagated
+  /// so callers can distinguish an unavailable store from default settings.
   Future<PrinterRoleSettings?> read(PrinterRole role) async {
-    try {
-      final raw = await _storage.read<String>(StorageKeys.printRoleSettings);
-      if (raw == null) return null;
-      final decoded = jsonDecode(raw);
-      if (decoded is! Map) return null;
-      return PrinterRoleSettings.fromJson(decoded[role.name]);
-    } on Object catch (error, stackTrace) {
-      debugPrint(
-        'Printer settings read failed for ${role.name}: $error\\n$stackTrace',
-      );
-      return null;
+    final raw = await _storage.read<String>(StorageKeys.printRoleSettings);
+    if (raw == null) return null;
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map) {
+      throw const FormatException('Printer settings root must be an object.');
     }
+    final roleValue = decoded[role.name];
+    if (roleValue == null) return null;
+    final settings = PrinterRoleSettings.fromJson(roleValue);
+    if (settings == null) {
+      throw FormatException(
+        'Invalid persisted printer settings for role ${role.name}.',
+      );
+    }
+    return settings;
   }
 
   Future<void> write(PrinterRole role, PrinterRoleSettings settings) async {
