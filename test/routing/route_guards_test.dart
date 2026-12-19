@@ -21,7 +21,8 @@ Iterable<File> _featureRouteFiles() => Directory('lib/app/features')
     .where((f) {
       final path = f.path.replaceAll(r'\', '/');
       return path.contains('/presentation/routing/') &&
-          path.endsWith('_routes.dart');
+          (path.endsWith('_routes.dart') ||
+              path.endsWith('_route_items.dart'));
     });
 
 void main() {
