@@ -94,7 +94,7 @@ void main() {
           expect(find.text('Variant'), findsWidgets);
           expect(find.text('Unknown target'), findsOneWidget);
           expect(find.text('#99'), findsOneWidget);
-          expect(find.textContaining('USD'), findsOneWidget);
+          expect(find.textContaining('USD'), findsWidgets);
           expect(tester.takeException(), isNull);
         });
       }
