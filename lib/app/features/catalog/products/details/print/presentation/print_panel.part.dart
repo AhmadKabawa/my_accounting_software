@@ -207,7 +207,8 @@ extension _Panel on _PrintTabState {
             ],
             if (_selected.isNotEmpty) ...[
               AppText.raw(
-                '${K.readiness.tr(context: context)}: $readyCount / ${_selected.length}',
+                '${K.readiness.tr(context: context)}: '
+                '$readyCount / ${_selected.length}',
               ),
               const AppText(K.copies),
               _counter(
