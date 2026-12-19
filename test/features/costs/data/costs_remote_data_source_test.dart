@@ -230,9 +230,9 @@ void main() {
       to: endDate,
     );
 
-    expect(api.lastPath, CostsEndpoints.adjustments);
+    final historyRequest = api.requests.firstWhere((request) => request.path == CostsEndpoints.adjustments);
     expect(
-      api.lastQuery?['and'],
+      historyRequest.query?['and'],
       '(created_at.lt.2026-12-19T00:00:00.000Z)',
     );
   });
