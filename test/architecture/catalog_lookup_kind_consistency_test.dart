@@ -82,6 +82,7 @@ void main() {
         'catalog_lookup_remote_data_source.dart',
       ].join(Platform.pathSeparator),
     );
+    // Compare projection semantics, not formatter-dependent line wrapping.
     final source = sourceFile.readAsStringSync().replaceAll(RegExp(r'\s+'), ' ');
 
     expect(source, contains(r"AppEndpoint('/rest/v1/${kind.table}')"));
