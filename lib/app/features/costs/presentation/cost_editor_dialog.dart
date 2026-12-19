@@ -196,7 +196,13 @@ class _CostEditorState extends State<_CostEditor> {
               if (widget.model && cubit.modelLookupFailure != null)
                 const AppText(CostsKeys.previewUnavailable),
               if (widget.model && cubit.modelVariantIds.isNotEmpty)
-                AppText.raw(CostsKeys.affectedVariants.tr(context: context) + ': ' + cubit.modelVariantIds.length.toString()),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const AppText(CostsKeys.affectedVariants),
+                    AppText.raw(cubit.modelVariantIds.length.toString()),
+                  ],
+                ),
               if (_previewRequested && cubit.previewFailure != null)
                 const AppText(CostsKeys.previewUnavailable),
               if (cubit.preview.isNotEmpty) ...[
