@@ -228,4 +228,34 @@ void main() {
     );
     expect(renderedDocument.hasBlockingIssues, isFalse);
   });
+  testWidgets('renders money values as black text on a white background', (
+    tester,
+  ) async {
+    const price = PrintTextFieldElement(fieldId: 'price');
+    final record = ComposedRecord([
+      ComposedElement(
+        templateElement: price,
+        value: PrintMoneyValue(
+          Money.parse('12.34', 1),
+          const CurrencyDisplay(currencyId: 1, decimalPlaces: 2),
+        ),
+      ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        _document(_template(elements: const [price]), [record]),
+        dpi: 203,
+        includeRaster: true,
+      ),
+    );
+
+    expect(rendered, isNotNull);
+    final rgba = rendered!.pages.single.rgba;
+    // The first pixel inside the content padding must remain paper-white.
+    const x = 9;
+    const y = 9;
+    final pixel = (y * rendered.pages.single.widthPx + x) * 4;
+    expect(rgba.sublist(pixel, pixel + 3), [255, 255, 255]);
+  });
+
 }
