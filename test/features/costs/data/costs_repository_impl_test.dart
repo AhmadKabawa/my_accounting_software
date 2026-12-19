@@ -21,10 +21,10 @@ class _CostsRemoteFake implements CostsRemoteDataSource {
     ),
   );
   CostsQuery? lastQuery;
-  bool searchWasTruncated = false;
+  bool truncated = false;
 
   @override
-  bool get searchWasTruncated => this.searchWasTruncated;
+  bool get searchWasTruncated => truncated;
 
   @override
   Future<ApiResult<List<CostCurrency>>> getActiveCurrencies() async => currencies;
@@ -66,7 +66,7 @@ void main() {
     );
     expect(remote.lastQuery, query);
     expect(repository.searchWasTruncated, isFalse);
-    remote.searchWasTruncated = true;
+    remote.truncated = true;
     expect(repository.searchWasTruncated, isTrue);
   });
 
