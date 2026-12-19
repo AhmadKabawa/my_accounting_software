@@ -373,4 +373,13 @@ import 'package:accounting_software/app/features/b/presentation/pages/b_screen.d
       'lib/app/features/a/presentation/x.dart -> lib/app/features/c/data/c_endpoints.dart',
     });
   });
+  test('nested feature route files are accepted', () {
+    final found = crossFeatureViolations({
+      'lib/app/features/home/presentation/model/cards.dart': '''
+import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
+''',
+    });
+    expect(found, isEmpty);
+  });
+
 }
