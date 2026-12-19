@@ -3,51 +3,41 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test(
-    'legacy Basic* lookup wrappers have no consumers outside declarations',
-    () {
-      const symbols = [
-        'BasicLookupField',
-        'BasicBrandField',
-        'BasicProductTypeField',
-      ];
-      const declarationFiles = {
-        'basic_lookup_field.dart',
-        'basic_brand_field.dart',
-        'basic_product_type_field.dart',
-      };
-      const excludedDocs = {'ENTITY_PICKER_TEMPLATE_REPORT.md'};
-      const roots = ['lib', 'test', 'docs', 'exports'];
-      final references = <String>[];
-
-      for (final root in roots) {
-        final directory = Directory(
-          Directory.current.path + Platform.pathSeparator + root,
-        );
-        if (!directory.existsSync()) continue;
-
-        final files = directory.listSync(recursive: true).whereType<File>();
-        for (final file in files) {
-          final isDart = file.path.endsWith('.dart');
-          final isMarkdown = file.path.endsWith('.md');
-          if (!isDart && !isMarkdown) continue;
-
-          final name = file.uri.pathSegments.last;
-          if (declarationFiles.contains(name) || excludedDocs.contains(name)) {
-            continue;
-          }
-          if (name == 'legacy_lookup_wrapper_usage_test.dart') continue;
-
-          final source = file.readAsStringSync();
-          for (final symbol in symbols) {
-            if (source.contains(symbol)) {
-              references.add(file.path + ': ' + symbol);
-            }
-          }
+  test('removed picker APIs do not return to lib', () {
+    final symbolPatterns = [
+      RegExp(r'\bLookupMultiPicker\b'),
+      RegExp(r'\bLookupSinglePicker\b'),
+      RegExp(r'\bCategorySelectionPicker\b'),
+      RegExp(r'\bLookupFilterBar\b'),
+      RegExp(r'\bAppLookupPicker\b'),
+    ];
+    const importPaths = [
+      'app_lookup_picker/',
+      'lookup_multi_picker.dart',
+      'lookup_single_picker.dart',
+      'category_selection_picker.dart',
+      'lookup_filter_bar.dart',
+    ];
+    final references = <String>[];
+    for (final file
+        in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      final source = file.readAsStringSync();
+      for (final pattern in symbolPatterns) {
+        if (pattern.hasMatch(source)) {
+          references.add('${file.path}: ${pattern.pattern}');
         }
       }
-
-      expect(references, isEmpty);
-    },
-  );
+      for (final importPath in importPaths) {
+        if (source.contains(importPath)) {
+          references.add('${file.path}: $importPath');
+        }
+      }
+    }
+    expect(
+      references,
+      isEmpty,
+      reason: 'Removed picker APIs returned: $references',
+    );
+  });
 }

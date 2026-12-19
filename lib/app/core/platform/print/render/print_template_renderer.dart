@@ -7,6 +7,7 @@ import 'package:flutter/painting.dart';
 import '../compose/print_composer.dart';
 import '../fields/print_field.dart';
 import '../template/print_template.dart';
+import '../template/print_image_asset_loader.dart';
 
 enum PrintLayoutIssueReason {
   elementDropped,
@@ -16,6 +17,7 @@ enum PrintLayoutIssueReason {
   invalidBarcode,
   invalidSheetLayout,
   compositionIssue,
+  imageUnavailable,
 }
 
 final class PrintLayoutIssue {
@@ -39,18 +41,25 @@ final class RenderedPrintPage {
     required this.widthPx,
     required this.heightPx,
     required Uint8List rgba,
-    required Uint8List png,
+    Uint8List? png,
     required this.labelCount,
   }) : rgba = Uint8List.fromList(rgba),
-       _png = Uint8List.fromList(png);
+       _png = png == null ? null : Uint8List.fromList(png);
 
   final int widthPx;
   final int heightPx;
   final Uint8List rgba;
   final int labelCount;
-  final Uint8List _png;
+  final Uint8List? _png;
 
-  Future<Uint8List> toPng() async => Uint8List.fromList(_png);
+  /// Returns the encoded preview image when PNG output was requested.
+  Future<Uint8List> toPng() async {
+    final png = _png;
+    if (png == null) {
+      throw StateError('PNG output was not requested for this print page.');
+    }
+    return Uint8List.fromList(png);
+  }
 }
 
 final class RenderedPrintDocument {
@@ -60,7 +69,7 @@ final class RenderedPrintDocument {
     required Iterable<RenderedPrintPage> pages,
     required Iterable<PrintLayoutIssue> issues,
   }) : pages = List.unmodifiable(pages),
-       issues = List.unmodifiable(issues);
+       issues = _deduplicateIssues(issues);
 
   final PrintTemplate template;
   final int dpi;
@@ -70,8 +79,28 @@ final class RenderedPrintDocument {
   bool get hasBlockingIssues => issues.any((issue) => issue.blocking);
 }
 
+List<PrintLayoutIssue> _deduplicateIssues(
+  Iterable<PrintLayoutIssue> issues,
+) {
+  final seen = <(int, int, PrintLayoutIssueReason)>{};
+  return List.unmodifiable(
+    issues.where(
+      (issue) => seen.add((
+        issue.sourceRecordIndex,
+        issue.elementIndex,
+        issue.reason,
+      )),
+    ),
+  );
+}
+
 /// Flutter raster renderer shared by preview, PDF and printer transports.
+typedef PrintImageAssetResolver = Future<Uint8List?> Function(String assetPath);
+
 final class PrintTemplateRenderer {
+  PrintTemplateRenderer({this.imageResolver});
+
+  final PrintImageAssetResolver? imageResolver;
   Future<RenderedPrintDocument> render(
     ComposedDocument document, {
     bool includeRaster = true,
@@ -137,11 +166,55 @@ final class PrintTemplateRenderer {
       );
     }
     final pageHeight = _pixels(effectiveHeight, dpi);
+    final preparedRecords = <ComposedRecord, List<_CellBlock>>{};
+    final loadedImages = <String, ui.Image>{};
+    final imagePaths = <String>{
+      if (template.backgroundAssetPath != null) template.backgroundAssetPath!,
+    };
+    void collectImagePaths(PrintTemplateElement element) {
+      if (element is PrintImageElement) imagePaths.add(element.assetPath);
+      if (element is PrintTwoColumnRowElement) {
+        collectImagePaths(element.left);
+        collectImagePaths(element.right);
+      }
+    }
+    for (final element in template.elements) {
+      collectImagePaths(element);
+    }
+    for (final path in imagePaths) {
+      try {
+        if (!PrintImageAssetLoader.isSafeAssetPath(path)) {
+          throw const FormatException('Unsafe image asset path.');
+        }
+        final bytes = await imageResolver?.call(path);
+        if (bytes == null) throw const FormatException('Image asset unavailable.');
+        loadedImages[path] = await PrintImageAssetLoader.decode(bytes);
+      } on Object {
+        issues.add(const PrintLayoutIssue(
+          sourceRecordIndex: -1,
+          recordIndex: -1,
+          elementIndex: -1,
+          reason: PrintLayoutIssueReason.imageUnavailable,
+          blocking: true,
+        ));
+      }
+    }
 
     for (var pageIndex = 0; pageIndex < pageCount; pageIndex++) {
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder);
       canvas.drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
+      final background = template.backgroundAssetPath == null
+          ? null
+          : loadedImages[template.backgroundAssetPath];
+      if (background != null) {
+        canvas.drawImageRect(
+          background,
+          ui.Rect.fromLTWH(0, 0, background.width.toDouble(), background.height.toDouble()),
+          ui.Rect.fromLTWH(0, 0, pageWidth.toDouble(), pageHeight.toDouble()),
+          ui.Paint()..filterQuality = ui.FilterQuality.medium,
+        );
+      }
       final firstRecord = pageIndex * capacity;
       final endRecord = (firstRecord + capacity).clamp(
         0,
@@ -196,17 +269,23 @@ final class PrintTemplateRenderer {
           height: cellHeight,
           dpi: dpi,
           issues: issues,
+          preparedRecords: preparedRecords,
+          loadedImages: loadedImages,
         );
         labelsOnPage++;
       }
 
       final picture = recorder.endRecording();
       final image = await picture.toImage(pageWidth, pageHeight);
-      final rgbaData = !includeRaster
-          ? ByteData(0)
-          : await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      final pngData = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (rgbaData == null || pngData == null) {
+      // ESC/POS consumes RGBA directly. Only PNG encoding is optional and is
+      // needed by preview/PDF paths.
+      final rgbaData = await image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      );
+      final pngData = includeRaster
+          ? await image.toByteData(format: ui.ImageByteFormat.png)
+          : null;
+      if (rgbaData == null || (includeRaster && pngData == null)) {
         image.dispose();
         picture.dispose();
         throw StateError('Unable to encode rendered print page.');
@@ -216,12 +295,15 @@ final class PrintTemplateRenderer {
           widthPx: pageWidth,
           heightPx: pageHeight,
           rgba: rgbaData.buffer.asUint8List(),
-          png: pngData.buffer.asUint8List(),
+          png: pngData?.buffer.asUint8List(),
           labelCount: labelsOnPage,
         ),
       );
       image.dispose();
       picture.dispose();
+    }
+    for (final loadedImage in loadedImages.values) {
+      loadedImage.dispose();
     }
 
     return RenderedPrintDocument(
@@ -243,62 +325,79 @@ final class PrintTemplateRenderer {
     required double height,
     required int dpi,
     required List<PrintLayoutIssue> issues,
+    required Map<ComposedRecord, List<_CellBlock>> preparedRecords,
+    required Map<String, ui.Image> loadedImages,
   }) {
     final horizontalPadding = _pixels(paddingMm, dpi).toDouble();
     final verticalPadding = _pixels(paddingMm, dpi).toDouble();
     final contentWidth = (width - horizontalPadding * 2)
         .clamp(1.0, width)
         .toDouble();
-    final blocks = <_CellBlock>[];
-
-    for (var index = 0; index < record.elements.length; index++) {
-      final composed = record.elements[index];
-      if (!composed.visible) continue;
-      final element = composed.templateElement;
-      if (element is PrintTwoColumnRowElement &&
-          composed.children.length == 2) {
-        final totalRatio = element.leftRatio + element.rightRatio;
-        final leftWidth = contentWidth * element.leftRatio / totalRatio;
-        final left = _prepare(
-          record.sourceIndex,
-          composed.children[0],
-          recordIndex: recordIndex,
-          elementIndex: index,
-          width: leftWidth,
-          order: index * 2,
-          dpi: dpi,
-          issues: issues,
-        );
-        final right = _prepare(
-          record.sourceIndex,
-          composed.children[1],
-          recordIndex: recordIndex,
-          elementIndex: index,
-          width: contentWidth - leftWidth,
-          order: index * 2 + 1,
-          dpi: dpi,
-          issues: issues,
-        );
-        blocks.add(
-          _CellBlock([
-            if (left != null) _PositionedContent(left, 0),
-            if (right != null) _PositionedContent(right, leftWidth),
-          ]),
-        );
-      } else {
-        final prepared = _prepare(
-          record.sourceIndex,
-          composed,
-          recordIndex: recordIndex,
-          elementIndex: index,
-          width: contentWidth,
-          order: index * 2,
-          dpi: dpi,
-          issues: issues,
-        );
-        if (prepared != null) {
-          blocks.add(_CellBlock([_PositionedContent(prepared, 0)]));
+    final blocks = preparedRecords.putIfAbsent(record, () {
+      final preparedBlocks = <_CellBlock>[];
+      for (var index = 0; index < record.elements.length; index++) {
+        final composed = record.elements[index];
+        if (!composed.visible) continue;
+        final element = composed.templateElement;
+        if (element is PrintTwoColumnRowElement &&
+            composed.children.length == 2) {
+          final totalRatio = element.leftRatio + element.rightRatio;
+          final leftWidth = contentWidth * element.leftRatio / totalRatio;
+          final left = _prepare(
+            record.sourceIndex,
+            composed.children[0],
+            recordIndex: recordIndex,
+            elementIndex: index,
+            width: leftWidth,
+            order: index * 2,
+            dpi: dpi,
+            issues: issues,
+            loadedImages: loadedImages,
+          );
+          final right = _prepare(
+            record.sourceIndex,
+            composed.children[1],
+            recordIndex: recordIndex,
+            elementIndex: index,
+            width: contentWidth - leftWidth,
+            order: index * 2 + 1,
+            dpi: dpi,
+            issues: issues,
+            loadedImages: loadedImages,
+          );
+          preparedBlocks.add(
+            _CellBlock([
+              if (left != null) _PositionedContent(left, 0),
+              if (right != null) _PositionedContent(right, leftWidth),
+            ]),
+          );
+        } else {
+          final preparedContent = _prepare(
+            record.sourceIndex,
+            composed,
+            recordIndex: recordIndex,
+            elementIndex: index,
+            width: contentWidth,
+            order: index * 2,
+            dpi: dpi,
+            issues: issues,
+            loadedImages: loadedImages,
+          );
+          if (preparedContent != null) {
+            preparedBlocks.add(
+              _CellBlock([_PositionedContent(preparedContent, 0)]),
+            );
+          }
         }
+      }
+      return preparedBlocks;
+    });
+    // Dropped state is cell-specific. Reset it before reusing the immutable
+    // prepared layout for another printed copy of the same source record.
+    for (final block in blocks) {
+      for (final positioned in block.contents) {
+        final content = positioned.content;
+        if (content is _PreparedText) content.dropped = false;
       }
     }
 
@@ -387,9 +486,23 @@ final class PrintTemplateRenderer {
     required int order,
     required int dpi,
     required List<PrintLayoutIssue> issues,
+    required Map<String, ui.Image> loadedImages,
   }) {
     if (!element.visible) return null;
     final templateElement = element.templateElement;
+    if (templateElement is PrintImageElement) {
+      final image = loadedImages[templateElement.assetPath];
+      if (image == null) return null;
+      return _PreparedImage(
+        image: image,
+        availableWidth: width,
+        targetWidth: templateElement.widthMm == null
+            ? width
+            : _pixels(templateElement.widthMm!, dpi).toDouble().clamp(1.0, width).toDouble(),
+        targetHeight: _pixels(templateElement.heightMm, dpi).toDouble(),
+        fit: templateElement.fit,
+      );
+    }
     if (templateElement is PrintStaticTextElement) {
       return _text(
         templateElement.text,
@@ -421,7 +534,6 @@ final class PrintTemplateRenderer {
         recordIndex: recordIndex,
         elementIndex: elementIndex,
         order: order,
-        blackBox: value is PrintMoneyValue,
         mono:
             templateElement.fieldId == 'sku' ||
             templateElement.fieldId == 'barcode',
@@ -532,7 +644,6 @@ final class PrintTemplateRenderer {
     required int recordIndex,
     required int elementIndex,
     required int order,
-    bool blackBox = false,
     bool mono = false,
   }) {
     final painter = _makeTextPainter(
@@ -542,14 +653,12 @@ final class PrintTemplateRenderer {
       bold: bold,
       alignment: alignment,
       mono: mono,
-      color: blackBox ? const ui.Color(0xFFFFFFFF) : const ui.Color(0xFF000000),
     );
     return _PreparedText(
       painter: painter,
       priority: priority,
       recordIndex: recordIndex,
       elementIndex: elementIndex,
-      blackBox: blackBox,
       order: order,
     );
   }
@@ -632,6 +741,64 @@ final class PrintTemplateRenderer {
   int _pixels(double millimetres, int dpi) => (millimetres * dpi / 25.4).ceil();
 }
 
+final class _PreparedImage extends _PreparedContent {
+  _PreparedImage({
+    required this.image,
+    required this.availableWidth,
+    required this.targetWidth,
+    required this.targetHeight,
+    required this.fit,
+  });
+
+  final ui.Image image;
+  final double availableWidth;
+  final double targetWidth;
+  final double targetHeight;
+  final PrintImageFit fit;
+
+  @override
+  double get height => targetHeight;
+
+  @override
+  void paint(ui.Canvas canvas, ui.Offset offset) {
+    final sourceSize = ui.Size(image.width.toDouble(), image.height.toDouble());
+    final destinationSize = ui.Size(targetWidth, targetHeight);
+    final boxFit = switch (fit) {
+      PrintImageFit.contain => BoxFit.contain,
+      PrintImageFit.cover => BoxFit.cover,
+      PrintImageFit.fill => BoxFit.fill,
+    };
+    final fitted = applyBoxFit(boxFit, sourceSize, destinationSize);
+    final source = Alignment.center.inscribe(
+      fitted.source,
+      ui.Offset.zero & sourceSize,
+    );
+    final destination = Alignment.center.inscribe(
+      fitted.destination,
+      ui.Rect.fromLTWH(
+        offset.dx + (availableWidth - targetWidth) / 2,
+        offset.dy,
+        targetWidth,
+        targetHeight,
+      ),
+    );
+    canvas.save();
+    canvas.clipRect(ui.Rect.fromLTWH(
+      offset.dx,
+      offset.dy,
+      availableWidth,
+      targetHeight,
+    ));
+    canvas.drawImageRect(
+      image,
+      source,
+      destination,
+      ui.Paint()..filterQuality = ui.FilterQuality.medium,
+    );
+    canvas.restore();
+  }
+}
+
 sealed class _PreparedContent {
   double get height;
   void paint(ui.Canvas canvas, ui.Offset offset);
@@ -643,7 +810,6 @@ final class _PreparedText extends _PreparedContent {
     required this.priority,
     required this.recordIndex,
     required this.elementIndex,
-    required this.blackBox,
     required this.order,
   });
 
@@ -651,24 +817,15 @@ final class _PreparedText extends _PreparedContent {
   final int priority;
   final int recordIndex;
   final int elementIndex;
-  final bool blackBox;
   final int order;
   bool dropped = false;
 
   @override
-  double get height => painter.height + (blackBox ? 8 : 2);
+  double get height => painter.height + 2;
 
   @override
   void paint(ui.Canvas canvas, ui.Offset offset) {
-    if (blackBox) {
-      canvas.drawRect(
-        ui.Rect.fromLTWH(offset.dx, offset.dy, painter.width, height),
-        ui.Paint()..color = const ui.Color(0xFF000000),
-      );
-      painter.paint(canvas, offset + const ui.Offset(0, 4));
-    } else {
-      painter.paint(canvas, offset);
-    }
+    painter.paint(canvas, offset);
   }
 }
 

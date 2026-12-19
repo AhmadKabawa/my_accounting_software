@@ -10,11 +10,19 @@ import 'package:accounting_software/app/features/auth/di/auth_di.dart';
 import 'package:accounting_software/app/features/catalog/di/catalog_di.dart';
 import 'package:accounting_software/app/features/print_templates/di/print_templates_di.dart';
 import 'package:accounting_software/app/features/pricing/di/pricing_di.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/di/purchase_invoices_di.dart';
+import 'package:accounting_software/app/features/costs/di/costs_di.dart';
 import 'package:accounting_software/app/features/finance/currencies/di/currencies_di.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/di/exchange_rates_di.dart';
 import 'package:accounting_software/app/features/auth/presentation/cubit/session/session_cubit.dart';
 import 'package:accounting_software/app/features/on_boarding/di/on_boarding_di.dart';
 import 'package:accounting_software/app/features/splash/di/splash_di.dart';
+import 'package:accounting_software/app/features/system_settings/di/system_settings_di.dart';
+import 'package:accounting_software/app/features/org/di/org_di.dart';
+import 'package:accounting_software/app/features/parties/di/parties_di.dart';
+import 'package:accounting_software/app/features/finance/banks/di/banks_di.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/di/cashboxes_di.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/di/financial_accounts_di.dart';
 
 /// Composition root: infrastructure first, then core access and features.
 Future<void> initServiceLocator() async {
@@ -29,7 +37,15 @@ Future<void> initServiceLocator() async {
   initCatalogDI();
   initCurrenciesDI();
   initExchangeRatesDI();
+  initSystemSettingsDI();
+  initOrgDI();
+  initPartiesDI();
+  initBanksDI();
+  initCashboxesDI();
+  initFinancialAccountsDI();
+  initPurchaseInvoicesDI();
   initPricingDI();
+  initCostsDI();
   sl.registerLazySingleton<QuickCreateLauncher>(
     () => AppQuickCreateLauncher(
       contextProvider: () =>

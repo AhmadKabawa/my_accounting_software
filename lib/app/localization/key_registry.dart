@@ -31,8 +31,11 @@ import 'package:accounting_software/app/features/on_boarding/presentation/locali
 import 'package:accounting_software/app/features/profile/presentation/localization/profile_keys.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/failures/currency_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/failures/exchange_rate_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/failures/brand_failure_keys.dart';
@@ -99,6 +102,18 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
 import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs_keys.dart';
 // [cat02:end]
+import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
+import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
+import 'package:accounting_software/app/features/org/domain/org_failure_keys.dart';
+import 'package:accounting_software/app/features/parties/domain/party_failure_keys.dart';
+import 'package:accounting_software/app/features/finance/banks/domain/banks_failure_keys.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/domain/cashboxes_failure_keys.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_accounts_failure_keys.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
+import 'package:accounting_software/app/features/system_settings/domain/failures/system_settings_failure_keys.dart';
 
 final List<AppKey> allKeys = <AppKey>[
   ...CommonKeys.values,
@@ -157,8 +172,23 @@ final List<AppKey> allKeys = <AppKey>[
   // [catalogD:end]
   ...FinanceKeys.values,
   ...CurrenciesKeys.values,
+  ...PurchasingInvoiceKeys.values,
+  ...PaymentVoucherKeys.values,
   ...ExchangeRatesKeys.values,
   ...PricingKeys.values,
+  ...CostsKeys.values,
+  ...SystemSettingsKeys.values,
+  ...SystemSettingsFailureKeys.values,
+  ...OrgKeys.values,
+  ...OrgFailureKeys.values,
+  ...PartyFailureKeys.values,
+  ...BanksFailureKeys.values,
+  ...BankKeys.values,
+  ...CashboxesFailureKeys.values,
+  ...CashboxKeys.values,
+  ...FinancialAccountsFailureKeys.values,
+  ...FinancialAccountKeys.values,
+  ...PartyKeys.values,
   ...CurrencyFailureKeys.values,
   ...ExchangeRateFailureKeys.values,
   ...MaterialsKeys.values,

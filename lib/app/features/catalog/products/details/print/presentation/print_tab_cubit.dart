@@ -85,6 +85,13 @@ final class PrintTabState extends Equatable {
     return K.ready;
   }
 
+  List<int> get readyVariantIds => [
+    for (final record in data?.records ?? const <ProductPrintLoadedRecord>[])
+      if (readiness(record.variantId) == K.ready) record.variantId,
+  ];
+
+  bool get canPrintReady => !busy && !sending && readyVariantIds.isNotEmpty;
+
   bool get canPrint =>
       !busy &&
       !sending &&
@@ -292,6 +299,40 @@ final class PrintTabCubit extends Cubit<PrintTabState> {
       _outcome = await service.print(document, startPage: startPage);
     } finally {
       _finish();
+    }
+  }
+
+  Future<void> sendReadyOnly() async {
+    if (!state.canPrintReady || _sending) return;
+    final loaded = _data;
+    final template = _template?.template;
+    if (loaded == null || template == null) return;
+    final readyIds = state.readyVariantIds.toSet();
+    final document = PrintComposer.compose(
+      template: _forJob(template),
+      records: [
+        for (final row in loaded.records)
+          if (readyIds.contains(row.variantId))
+            PrintRecord(
+              row.record.values,
+              copies: _copies[row.variantId] ?? 1,
+            ),
+      ],
+      registry: ProductPrintFields.registry,
+    );
+    if (document.issues.isNotEmpty || document.records.isEmpty) {
+      _publish(message: K.blocked);
+      return;
+    }
+    _sending = true;
+    _publish();
+    AppKey? message;
+    try {
+      _outcome = await service.print(document);
+    } catch (_) {
+      message = K.failed;
+    } finally {
+      _finish(message: message);
     }
   }
 
