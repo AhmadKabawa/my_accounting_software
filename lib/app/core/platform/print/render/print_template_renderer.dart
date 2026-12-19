@@ -159,6 +159,7 @@ final class PrintTemplateRenderer {
       );
     }
     final pageHeight = _pixels(effectiveHeight, dpi);
+    final preparedRecords = <int, List<_CellBlock>>{};
 
     for (var pageIndex = 0; pageIndex < pageCount; pageIndex++) {
       final recorder = ui.PictureRecorder();
@@ -218,6 +219,7 @@ final class PrintTemplateRenderer {
           height: cellHeight,
           dpi: dpi,
           issues: issues,
+          preparedRecords: preparedRecords,
         );
         labelsOnPage++;
       }
@@ -269,15 +271,16 @@ final class PrintTemplateRenderer {
     required double height,
     required int dpi,
     required List<PrintLayoutIssue> issues,
+    required Map<int, List<_CellBlock>> preparedRecords,
   }) {
     final horizontalPadding = _pixels(paddingMm, dpi).toDouble();
     final verticalPadding = _pixels(paddingMm, dpi).toDouble();
     final contentWidth = (width - horizontalPadding * 2)
         .clamp(1.0, width)
         .toDouble();
-    final blocks = <_CellBlock>[];
-
-    for (var index = 0; index < record.elements.length; index++) {
+    final blocks = preparedRecords.putIfAbsent(record.sourceIndex, () {
+      final prepared = <_CellBlock>[];
+      for (var index = 0; index < record.elements.length; index++) {
       final composed = record.elements[index];
       if (!composed.visible) continue;
       final element = composed.templateElement;
@@ -323,8 +326,17 @@ final class PrintTemplateRenderer {
           issues: issues,
         );
         if (prepared != null) {
-          blocks.add(_CellBlock([_PositionedContent(prepared, 0)]));
+          prepared.add(_CellBlock([_PositionedContent(prepared, 0)]));
         }
+      }
+      return prepared;
+    });
+    // Dropped state is cell-specific. Reset it before reusing the immutable
+    // prepared layout for another printed copy of the same source record.
+    for (final block in blocks) {
+      for (final positioned in block.contents) {
+        final content = positioned.content;
+        if (content is _PreparedText) content.dropped = false;
       }
     }
 
