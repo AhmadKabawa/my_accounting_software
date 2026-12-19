@@ -44,7 +44,7 @@ class _PrintTemplateEditorDialogState extends State<PrintTemplateEditorDialog> {
           printerRole: PrinterRole.label,
           widthMm: 50,
           heightMm: 30,
-          schemaVersion: 2,
+          schemaVersion: 1,
           elements: const [],
         );
     _name = TextEditingController(
