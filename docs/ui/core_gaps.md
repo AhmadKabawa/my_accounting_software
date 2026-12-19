@@ -14,7 +14,7 @@ Baseline: integration/v2-intake-print-picker-combined @ a1102228c81147c121d6473d
 | P2 — implemented (step 5; `01c64ac49676`; CI verification required) | Original gap: no full detail/settings page composition | ProductDetailsPage, PartyDetailPage, OrgScreen, SystemSettingsScreen, PurchaseInvoiceDetailsScreen | **DetailPageTemplate / SettingsPageTemplate / AppPageSection**, semantic caps, states, cards; no existing migration. Financial-report-specific contract only if justified. |
 | P2 — implemented (step 5; `01c64ac49676`; CI verification required) | Original gap: dashboard lacked max content width | HomeScreen and dashboards | **DashboardTemplate** centered ScreenEngine cap, retains GridView scroll. |
 | P2 — implemented (step 5; `01c64ac49676`; CI verification required) | Original gap: no shared wizard shell | ProductWizardPage, PartyRoleEditor | **WizardScaffold**, controlled steps and validation, busy/dirty guard; feature owns draft, no migration. |
-| P2 — implemented (step 6; commit pending) | Original gap: unconditional search/refresh/header statistics | Bounded reference and flat read-only lists | **CrudCapabilities.showSearch/showRefresh/showStats** independent opt-outs, defaults unchanged; retries, other toolbar actions, counts and header extras preserved. |
+| P2 — implemented (step 6; `e6b3634c0367`; CI verification required) | Original gap: unconditional search/refresh/header statistics | Bounded reference and flat read-only lists | **CrudCapabilities.showSearch/showRefresh/showStats** independent opt-outs, defaults unchanged; retries, other toolbar actions, counts and header extras preserved. |
 
 ## Integration and picker gaps
 
