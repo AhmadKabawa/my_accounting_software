@@ -185,6 +185,7 @@ class _CostsContentState extends State<_CostsContent> {
                     ),
                     DataTableColumn<CostEntry>(
                       labelKey: CostsKeys.editCost,
+                      priority: DataTableColumnPriority.primary,
                       cellBuilder: (context, row) => sl<AccessCubit>().can(Permissions.costs.manage)
                           ? AppButton(
                               CostsKeys.editCost,
