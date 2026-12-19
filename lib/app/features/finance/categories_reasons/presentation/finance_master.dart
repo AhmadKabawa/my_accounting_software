@@ -1,4 +1,4 @@
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' hide State;
 import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
@@ -171,7 +171,7 @@ class _FinanceMasterEditorState extends State<FinanceMasterEditor>{
  DropdownButtonFormField<String>(value:applies,decoration:const InputDecoration(labelText:'Applies to'),items:[for(final v in av)DropdownMenuItem(value:v,child:Text(v))],onChanged:busy?null:(v){applies=v;changed();}),
  DropdownButtonFormField<String>(value:payment,decoration:const InputDecoration(labelText:'Payment type (optional)'),items:[const DropdownMenuItem<String>(value:null,child:Text('—')),for(final v in pv)DropdownMenuItem(value:v,child:Text(v))],onChanged:busy?null:(v){payment=v;changed();})],
  FutureBuilder<Either<Failure,List<FinanceGlAccount>>>(future:gl,builder:(ctx,s){final list=s.data?.fold((_)=>const <FinanceGlAccount>[],(v)=>v)??const <FinanceGlAccount>[];return DropdownButtonFormField<int?>(value:list.any((x)=>x.id==glId)?glId:null,decoration:const InputDecoration(labelText:'GL account — active & postable'),items:[const DropdownMenuItem<int?>(value:null,child:Text('—')),for(final x in list)DropdownMenuItem<int?>(value:x.id,child:Text('${x.code} — ${x.name}'))],onChanged:busy||!s.hasData?null:(v){glId=v;changed();});})
- ]))));
+ ])));
 }
 class PaymentReasonPicker{
  const PaymentReasonPicker(this.repository);final FinanceMasterRepository repository;
