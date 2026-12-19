@@ -26,7 +26,7 @@ class SystemSettingsScreen extends StatelessWidget {
           children: [
             AppText(state.failure!.messageKey),
             AppButton(
-              SystemSettingsKeys.save,
+              SystemSettingsKeys.retry,
               onPressed: context.read<SystemSettingsCubit>().load,
             ),
           ],
@@ -157,11 +157,6 @@ class _SettingValueRow extends StatelessWidget {
         children: [
           AppText(scopeLabel),
           AppText.raw(value),
-          if (settingKey == SystemSettingKey.requireCostOnSale && value == 'N')
-            AppButton(
-              SystemSettingsKeys.save,
-              onPressed: null,
-            ),
           if (canDisable)
             AppButton(
               SystemSettingsKeys.save,
