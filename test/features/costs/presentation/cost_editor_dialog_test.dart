@@ -10,6 +10,8 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
@@ -90,7 +92,14 @@ void main() {
     );
     expect(costField, findsOneWidget);
     await tester.enterText(costField, '1.12345');
-    await tester.tap(find.text('Save'));
+    await tester.pump();
+    expect(tester.widget<TextFormField>(costField).controller!.text, '1.12345');
+    final saveButton = find.byWidgetPredicate(
+      (widget) => widget is AppButton && widget.labelKey == CommonKeys.save,
+    );
+    expect(saveButton, findsOneWidget);
+    expect(tester.widget<AppButton>(saveButton).onPressed, isNotNull);
+    await tester.tap(saveButton);
     await tester.pumpAndSettle();
     expect(find.text('Enter a non-negative cost with up to 4 decimal places'), findsOneWidget);
 
