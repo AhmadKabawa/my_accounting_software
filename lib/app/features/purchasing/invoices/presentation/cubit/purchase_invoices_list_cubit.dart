@@ -22,6 +22,7 @@ class PurchaseInvoicesListCubit extends PagedListCubit<PurchaseInvoice,PurchaseI
  Future<void> setSupplier(int? v)=>applyQueryAndLoad(state.query.copyWith(supplierId:v,clearSupplier:v==null,page:1));
  Future<void> setBranch(int? v)=>applyQueryAndLoad(state.query.copyWith(branchId:v,clearBranch:v==null,page:1));
  Future<void> setDates({DateTime? from,DateTime? to})=>applyQueryAndLoad(state.query.copyWith(dateFrom:from,clearDateFrom:from==null,dateTo:to,clearDateTo:to==null,page:1));
+ Future<void> setSort(PurchaseInvoiceSortField f,bool ascending)=>applyQueryAndLoad(state.query.withSort(f,ascending));
  Future<Either<Failure,Unit>> postInvoice(PurchaseInvoice item)=>runMutation(() async {final r=await _repository.postInvoice(item.id);return r.fold((f)=>Left(f),(_)=>const Right(unit));},kind:PagedMutationKind.updated,successMessage:PurchasingInvoiceKeys.postedMessage,flashFailure:true,rowId:item.id);
  Future<void> onSaved({required bool isNew})=>reloadAfterMutation(isNew?PagedMutationKind.created:PagedMutationKind.updated);
 }
