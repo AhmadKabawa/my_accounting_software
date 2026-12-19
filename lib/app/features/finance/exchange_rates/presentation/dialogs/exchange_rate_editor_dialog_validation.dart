@@ -60,11 +60,11 @@ extension _ExchangeRateEditorDialogValidation on _ExchangeRateEditorDialogState 
     ],
   ];
 
-  Future<void> _save() async {
+  Future<void> _save(void Function(VoidCallback) updateState) async {
     final pairIssue = ExchangeRateDraftValidator.pair(_from, _to);
     if (pairIssue != null) {
       final message = _pairError(pairIssue);
-      setState(() {
+      updateState(() {
         _fromError =
             pairIssue == ExchangeRateValidationIssue.fromRequired ||
                 pairIssue == ExchangeRateValidationIssue.sameCurrencies
@@ -79,7 +79,7 @@ extension _ExchangeRateEditorDialogValidation on _ExchangeRateEditorDialogState 
       return;
     }
     if (_date == null) {
-      setState(
+      updateState(
         () => _dateError = ExchangeRatesKeys.dateInvalid.tr(context: context),
       );
       return;
@@ -87,7 +87,7 @@ extension _ExchangeRateEditorDialogValidation on _ExchangeRateEditorDialogState 
     final options = context.read<CurrencyOptionsCubit>().state;
     final from = options.byId(_from), to = options.byId(_to);
     if (from == null || to == null || !from.isActive || !to.isActive) {
-      setState(() {
+      updateState(() {
         _fromError = ExchangeRatesKeys.activeCurrencies.tr(context: context);
         _toError = ExchangeRatesKeys.activeCurrencies.tr(context: context);
       });
@@ -97,7 +97,7 @@ extension _ExchangeRateEditorDialogValidation on _ExchangeRateEditorDialogState 
         ? _canManual
         : _canManage;
     if (!canCreate || (_approved && !_canManage)) {
-      setState(
+      updateState(
         () => _permissionError =
             (_source == ExchangeRateSource.manual
                     ? ExchangeRatesKeys.manualPermission
