@@ -230,7 +230,7 @@ void main() {
       expect(files, isNotEmpty, reason: 'no *_routes.dart file was found');
 
       final declaration = RegExp(
-        r'^\s*static const \w+ = RouteItem\(',
+        r'^\s*static const \w+\s*=\s*RouteItem\(',
         multiLine: true,
       );
       final declared = files
