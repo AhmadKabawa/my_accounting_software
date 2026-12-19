@@ -179,3 +179,30 @@
 - **A1: توثيق التغطية والأثر منجز؛ كود الواجهة/البيانات والاختبارات لم يُسلَّم بعد.**
 - لا تعديل على ملفات B أو قاعدة البيانات أو migrations أو dependencies.
 - CI المستقل لإصلاح أساس vscode يعمل على PR #251؛ لا توجد نتيجة نهائية بعد.
+
+
+## 12. بوابة A1 الخضراء — 2026-12-19
+
+- **الحالة:** A1 (system_settings / ADM-06) اجتازت بوابة CI الرسمية على الرأس السابق.
+- **SHA المختبَر:** `9a7cdb501f59d7f7d9cf263ffbee27de4d5f039a`.
+- **Flutter CI run #13060:** https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50426827024 — SUCCESS.
+- Analyze: SUCCESS.
+- Full tests shard 0/5 و1/5 و2/5 و3/5 و4/5: SUCCESS.
+- CI gate: SUCCESS.
+- Targeted test: SKIPPED (متوقع؛ ليس بديلاً عن shards).
+- لا توجد تغييرات قاعدة أو migrations أو dependencies أو workflow. لم يُدمج PR #249 ولم يتغير `vscode`.
+- **حدود الإثبات:** نجاح CI يثبت التحليل والاختبارات الآلية فقط؛ لا يثبت REST/PostgREST أو JWT/RLS أو صحة الأدوار السبعة أو عقد `opening_readiness()` الحي. يبقى REQUIRE_COST_ON_SALE=Y محجوباً fail-closed.
+
+### مراجعة A1 بعد CI
+- تم فحص Repository وRemote Data Source وCubit وScreen وDraft model.
+- تحرير الإعدادات محصور بالمفتاح REQUIRE_COST_ON_SALE وبالقيم N/Y؛ المفاتيح الأخرى للعرض فقط لغياب مجموعات قيم بديلة موثقة.
+- `opening_readiness()` يُستدعى لكن لا يُفسّر؛ لا يجوز اعتباره إثبات جاهزية. يظل تفعيل Y مرفوضاً في Repository حتى توثيق العقد واختباره.
+- حفظ الإعداد عبر PostgREST يستخدم قراءة ثم PATCH/POST؛ القيد الفريد في قاعدة البيانات هو الحارس النهائي عند التزامن. لم يُجر اختبار تنافس REST فعلي.
+- لا يمكن إعلان قبول A1 تشغيلياً قبل اختبارات JWT/RLS وقبول المالك المدرجة في §7.
+
+### المرحلة التالية — A2 / org (S04)
+- **النطاق:** الفروع والمستودعات فقط (`branches`, `warehouses`) وفق S04 وI-11 وI-16.
+- **قبل الكود:** تغطية الحقول والأثر، جرد Core، مراجعة عقد RLS والصلاحيات `org.manage` و`warehouse.central.access` و`can_access_branch/can_access_warehouse`، وقواعد DAMAGED/RETURNS و`is_sellable=false`.
+- **القبول:** خادم الترقيم والبحث والفرز حيث ينطبق، فرع ومستودعاته، مستودع مركزي فقط مع الصلاحية، منع الكتابة من دون org.manage، وتلميح إنشاء DAMAGED عند إنشاء فرع.
+- لا تُنشأ POS terminals أو cashboxes ضمن A2؛ cashboxes تبقى مرحلة finance منفصلة. لا استيراد من purchasing/inventory.
+- لا تبدأ A3 قبل نجاح CI كامل على SHA A2؛ ولا يُدمج أي شيء في `vscode` دون موافقة صريحة.
