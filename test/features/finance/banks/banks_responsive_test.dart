@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -116,6 +117,88 @@ void main() {
     expect(find.text(ErrorKeys.notFound.en), findsOneWidget);
     verify(() => repository.byId(99)).called(1);
     verifyNever(() => repository.accounts(any(), any()));
+  });
+
+  testWidgets('direct bank account link denies access before parent lookup',
+      (tester) async {
+    final deniedRepository = _Access();
+    when(deniedRepository.getMyAccess).thenAnswer((_) async => Right(
+      AccessSnapshot(
+        userId: 'denied',
+        username: 'denied',
+        email: null,
+        isSuperAdmin: false,
+        roles: [],
+        permissions: {},
+        branches: [],
+        warehouses: [],
+        posTerminals: [],
+      ),
+    ));
+    final denied = AccessCubit(
+      getMyAccess: GetMyAccessUseCase(deniedRepository),
+    );
+    await denied.load();
+    await tester.pumpWidget(buildTestApp(
+      home: BlocProvider.value(
+        value: denied,
+        child: BankAccountsPage(
+          id: 1,
+          repository: repository,
+          createCubit: (_) => throw StateError('Must not create a child list'),
+        ),
+      ),
+      locale: const Locale('en'),
+      direction: TextDirection.ltr,
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FinanceAccessPage), findsOneWidget);
+    verifyNever(() => repository.byId(1));
+    await denied.close();
+  });
+
+  testWidgets('direct account link back breadcrumb returns to banks root',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: '/finance/banks/1/accounts',
+      routes: [
+        GoRoute(
+          path: '/finance/banks',
+          builder: (_, _) => const Scaffold(body: Text('Banks root')),
+        ),
+        GoRoute(
+          path: '/finance/banks/:id/accounts',
+          builder: (_, state) => BlocProvider.value(
+            value: access,
+            child: Scaffold(
+              body: BankAccountsPage(
+                id: int.parse(state.pathParameters['id']!),
+                repository: repository,
+                createCubit: (parent) => BankAccountsCubit(
+                  repository,
+                  BankAccess(access),
+                  FlashMessages(),
+                  parent,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    await tester.pumpWidget(buildTestApp(
+      router: router,
+      locale: const Locale('en'),
+      direction: TextDirection.ltr,
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(BankKeys.banks.en));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Banks root'), findsOneWidget);
+    await router.dispose();
   });
 
   testWidgets('bank editor validates and retains entered name on repository failure',
