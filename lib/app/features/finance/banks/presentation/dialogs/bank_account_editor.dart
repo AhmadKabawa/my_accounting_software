@@ -109,9 +109,7 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
         changes: _changes,
         isDirty: () => _snapshot != _initial,
         canSave: original == null
-            ? cubit.bank.active &&
-                (cubit.access.manageAccounts ||
-                    cubit.access.operatingBranchIds.isNotEmpty)
+            ? cubit.access.manageAccounts && cubit.bank.active
             : cubit.access.canWriteAccount(original.draft.branchId),
         onRestoreOriginal: original == null ? null : _restore,
         onSave: _save,
