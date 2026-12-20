@@ -12,6 +12,7 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
@@ -176,11 +177,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(FinanceMasterKeys.addCategory.en), findsOneWidget);
+    expect(find.text(FinanceMasterKeys.expenseCategories.en), findsWidgets);
     final searchField = find.byType(TextFormField).first;
     await tester.enterText(searchField, 'Office');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(FinanceMasterKeys.paymentReasons.en).first);
+    final reasonTab = find.descendant(
+      of: find.byType(AppTabs),
+      matching: find.text(FinanceMasterKeys.paymentReasons.en),
+    );
+    await tester.tap(reasonTab);
     await tester.pumpAndSettle();
 
     expect(
