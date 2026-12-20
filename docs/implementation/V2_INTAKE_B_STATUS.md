@@ -1,6 +1,6 @@
 # مسار إدخال البضاعة V2 — حالة التنفيذ B
 
-> **تحديث Backend 2026-12-19 (الحالة الحالية، والسجل أدناه تاريخي):** B-71 مطبّق + SQL مُحاكى 119/119: payments يبدأ DRAFT، الانتقال عبر RPC فقط. B-73 مُطبَّق توثيق + 5/5 SQL مُحاكى: subtotal صافي خصومات البنود؛ discount رأس فقط، لا تعديل الدالة المالية. على B2 تصحيح الحاسبة/الحمولة وإعادة تفعيل خصم البند بعد الاختبار. لا تغيير كود Flutter هنا؛ B-70/72 بقيا مفتوحين وREST/JWT غير متحقق. [سجل الدفعة](../backend/applied_migrations/2026-12-19/README.md).
+> **تحديث Backend/Flutter 2026-12-20 (الحالة الحالية، والسجل أدناه تاريخي):** B-70 مطبّق ذرياً لمسودات فواتير الشراء عبر `save_purchase_invoice_draft`؛ لا يغلق بقية أنواع مستندات B. B-71 حمايته مقوّاة على 9 جداول بنود بشرط postgres + sys_active؛ أُعيد اختبار فاتورة الشراء فقط. B-72 يرفض تكلفة الصفر في `post_opening_stock`. B-73: subtotal صافي خصومات البنود، وخصم الرأس منفصل؛ Flutter صار يرسل الحقول المدخلة فقط ويفعّل خصم السطر ويقرأ المجاميع الخادمية. REST/JWT الحقيقي والدفع بعد الترحيل لم يُختبرا. [سجل migrations المطبقة](../backend/applied_migrations/2026-12-20/README.md).
 
 > المسار: المشتريات، سندات الدفع/القبض، المخزون، والأرصدة الافتتاحية.
 > الملكية: B فقط. لا يشمل البيع وPOS، ولا يملك أي ملف من A.
@@ -64,16 +64,17 @@
 | `v_stock_movements_costs` | مكتوب | موجود | View موجود؛ بيانات التكلفة خلف قيد costs.view |
 | `v_open_documents` | مكتوب | موجود | View موجود |
 | `opening_readiness()` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
-| `post_opening_stock(p_warehouse bigint, p_date timestamptz, p_items jsonb)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `save_purchase_invoice_draft(p_invoice_id bigint, p_header jsonb, p_items jsonb)` | مضاف 2026-12-20 | موجود، SECURITY INVOKER، JSONB | حفظ ذري لمسودة فاتورة الشراء فقط؛ لا REST/JWT |
+| `post_opening_stock(p_warehouse bigint, p_date timestamptz, p_items jsonb)` | مكتوب | موجود، SECURITY DEFINER، JSONB | يرفض unit_cost <= 0 (B-72) |
 | `post_opening_cash(p_financial_account bigint, p_amount numeric, p_date timestamptz, p_notes text)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
 | `post_opening_party_balance(p_party bigint, p_kind text, p_currency bigint, p_amount numeric, p_date timestamptz)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
 
 ### تفاصيل بنيوية مؤثرة في التنفيذ
 
-- فاتورة الشراء: `purchase_invoices.doc_status` الافتراضي DRAFT، و`payment_status` الافتراضي UNPAID. البنود تتطلب `variant_id` و`warehouse_id` وكمية وتكلفة؛ قيد الكمية والتكلفة يسمح بالتكلفة صفر (>= 0)، لذا تحقق الواجهة من التكلفة الموجبة مطلوب كما نصت المهمة.
+- فاتورة الشراء: `purchase_invoices.doc_status` الافتراضي DRAFT، و`payment_status` الافتراضي UNPAID. `save_purchase_invoice_draft` يفرض كمية وتكلفة موجبتين؛ لكن قيد جدول `purchase_invoice_items` نفسه ما زال يسمح بـunit_cost=0، لذا لا تستخدم DML المباشر عبر REST للبنود.
 - المرتجع: `purchase_returns.status` الافتراضي DRAFT؛ `CASH_REFUND` عند POSTED يتطلب `refund_payment_id`، ومرجع بند المرتجع `purchase_invoice_item_id` إلزامي.
 - الدفع: القيم في DATA_MODEL هي `payment_type = SUPPLIER_PAYMENT | CUSTOMER_RECEIPT | EMPLOYEE_PAYMENT | OWNER_WITHDRAWAL | OWNER_CONTRIBUTION | REFUND`، و`payment_context = ON_PURCHASE_RECEIPT | REGULAR_PAYMENT | ADVANCE_PAYMENT | SALE_RECEIPT`. طرق الدفع: CASH وCARD وBANK_TRANSFER وCHEQUE وE_WALLET. أنواع B المسموحة في الواجهة فقط: SUPPLIER_PAYMENT وCUSTOMER_RECEIPT وREFUND؛ لا الموظفين/الملاك.
-- `payments.status` افتراضه الحالي في القاعدة POSTED، وليس DRAFT، ولا يوجد عليه trigger باسم `forbid_direct_post`. كما أن `purchase_invoices` و`purchase_returns` لا يملكان هذا الحارس؛ `purchase_return_guard` يتحقق من مرجع الفاتورة/العملة/المورد ولا يحصر انتقال الحالة بسياق RPC. و`stock_transfers.transfer_guard` يفرض تسلسلاً مسموحاً ويطلب صلاحية الاعتماد، لكنه لا يشترط `sys_active()` للانتقالات؛ لذلك يمكن تجاوز RPC بكتابة حالة مباشرة من مستخدم يملك صلاحية الجدول. بالمقابل `stock_adjustments` يملك `forbid_direct_post` فعلياً. هذه الفجوات موثقة في B-71.
+- `payments.status` يبدأ DRAFT بعد B-71، وانتقالات الحالة الفعلية محمية عبر `trg_b71_status_context`. حارس البنود المشترك `protect_posted_children` يشترط postgres + `sys_active()` على تسعة جداول فرعية. أُعيد اختبار مسار فاتورة الشراء فقط؛ بقية المسارات الثمانية تحتاج اختبارات مستقلة، وREST/JWT غير متحقق.
 - أنواع المستودعات من CHECK الحي: GENERAL وSHOP_FLOOR وCENTRAL وRETURNS وDAMAGED. الاستلام يرشّح المستودعات الفعالة والمسموحة، ويستبعد RETURNS وDAMAGED من مستودع الاستلام العادي؛ المركزي يتطلب `warehouse.central.access`.
 - أسباب الجرد من CHECK: COUNT_CORRECTION وDAMAGE وLOSS وFOUND وOTHER.
 - حالات التحويل: DRAFT وAPPROVED وIN_TRANSIT وRECEIVED وCANCELLED. بنود التحويل تقيد الكمية المستلمة + التالفة + المفقودة بألا تتجاوز المشحونة؛ التطبيق يفرض المساواة قبل الإرسال وفق عقد S27.
@@ -125,17 +126,20 @@
 
 الروابط إلى الموردين، الحسابات المالية، كشف الحساب، والإعدادات تبقى معلّقة كنصوص حتى توجد Routes الطرف A في `vscode`. لا نستورد Cubit أو Repository أو شاشة من A.
 
-## 6. طلبات Backend المفتوحة التي أضيفت في B0
+## 6. حالة Backend الحالية بعد فحص 2026-12-20
 
-- **B-70:** RPC ذرية لحفظ مسودات المستندات ذات الرأس والبنود/الأسطر. الطلب لا يحجب التنفيذ لأن سياسة المالك تسمح بحفظ الرأس ثم البنود في POST دفعة واحدة، وحذف المسودة عند فشل البنود؛ تبقى معالجة فشل التعديل الجزئي بإعادة تحميل المسودة وإظهار رسالة واضحة.
-- **B-71:** فرض انتقالات حالة المستند عبر RPC موثوقة فقط لفواتير الشراء والمرتجعات والسندات والتحويلات. `payments` افتراضه POSTED ولا يملك `forbid_direct_post`؛ و`purchase_invoices` و`purchase_returns` لا يملكانه أيضاً؛ و`stock_transfers.transfer_guard` لا يفرض سياق النظام. المطلوب default DRAFT للدفع، ومنع INSERT/UPDATE الذي يرحّل أو يعكس/يلغي خارج سياق الدوال الموثوقة (`post_purchase_invoice`, `post_purchase_return`, `post_payment`, `reverse_payment`, وRPC التحويلات). `stock_adjustments` مستثنى من الطلب لأن `forbid_direct_post` موجود عليه. لا نغيّر القاعدة في مسار B.
-- **B-72:** مطابقة تكلفة الرصيد الافتتاحي: `post_opening_stock` الحي يرفض NULL والسالب لكنه يقبل الصفر (`v_cost < 0` فقط)، بينما عقد المهمة يشترط تكلفة موجبة. المطلوب فرض `unit_cost > 0` داخل RPC/قيد قاعدة البيانات مع ERP22؛ لن أغيّر القاعدة ولا أضع نجاحاً وهمياً في الواجهة.
+- **B-70 — حفظ مسودة الشراء:** RPC ذرية `save_purchase_invoice_draft(p_invoice_id, p_header, p_items)` موجودة ومطبّقة على مشروع الاختبار. Flutter يرسل الرأس والبنود في طلب واحد؛ التعديل يرسل كل البنود، والخادم يحذف البنود المستبعدة ويحسب الإجماليات. التغطية الحالية لفواتير الشراء فقط؛ المرتجعات والسندات والتحويلات والجرد خارج التنفيذ الحالي.
+- **B-71 — انتقالات الحالة/حماية البنود:** حارس الانتقال المباشر موجود. حارس البنود المشترك صار يتطلب `current_user = 'postgres'` و`erp.sys_active()` معاً. الكتالوج يثبت 9 triggers على جداول البنود؛ أُعيد اختبار فاتورة الشراء، وتبقى بقية مسارات الترحيل غير مختبرة.
+- **B-72 — التكلفة الافتتاحية:** `post_opening_stock` يرفض NULL والصفر والسالب؛ اختبار الصفر أُعيد بعد الإصلاح ورفضه الخادم.
+- **B-73 — خصومات الشراء:** subtotal الخادمي بعد خصومات البنود؛ discount للرأس وحده؛ الضريبة مجموع tax_amount؛ الإجمالي = subtotal - discount + tax. Flutter لم يعد يرسل المجاميع أو total_cost، ويسمح بخصم السطر.
+- **حارس المستودع:** trigger على `purchase_invoice_items` يرفض المستودع غير الفعال بـERP22 والمستودع المرتبط بفرع مختلف عن فرع الفاتورة بـERP16. المستودع ذو branch_id فارغ يبقى عاماً ومسموحاً وفق العقد الحالي.
+- **حدود الاختبار:** الفحوص المذكورة SQL داخل معاملات rollback ومحاكاة أدوار/claims؛ لم يُنفذ HTTP/PostgREST مع JWT موقّع. الدفع بعد ترحيل الفاتورة ثم إعادة محاولة الدفع وحده لم يُختبر. `tax_amount` يظل مدخلاً من العميل ويحتاج حسم شمول الضريبة.
 
 ## 7. القرارات التنفيذية المسجلة
 
 - ألتزم حرفياً بقرارات I-01 إلى I-16 في التكليف، وبخاصة Money وعدم استعمال double، وعدم حساب المتوسط المرجّح في Flutter، وقراءة الصلاحيات من get_my_access، وعدم تعديل المستندات المرحلة، وعدم الكتابة في المخزون أو الأرصدة إلا عبر RPC.
 - لا أعيد فتح قرارات المنتج المعتمدة ولا أعدل `OPEN_DECISIONS.md`؛ تحريره في A0 من مسؤولية A.
-- اعتماد تسلسل حفظ المسودة المتدرج وفق سياسة المالك إلى أن ينفذ B-70.
+- اعتماد RPC `save_purchase_invoice_draft` للحفظ الذري لمسودات فواتير الشراء؛ لا يُستخدم تسلسل الرأس/البنود المنفصل لهذه الفواتير.
 - لا أستخدم بيانات اختبار/وهمية في الشاشات الإنتاجية.
 - B0 لا يتطلب قراراً جديداً من المالك؛ الفجوات أعلاه طلبات Backend موثقة وليست أسئلة توقف.
 
@@ -164,7 +168,7 @@
 |---|---|---|---|---|
 | B0 الاكتشاف والتوثيق | مكتمل توثيقياً؛ CI محجوب بفشلين سابقين في الأساس | `20d8dc9ba4bf1434c48bd8a0651b3c6abf7b223b` | [run #12874](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50412839371) — FAIL؛ لا يوجد run أخضر | الفشل نفسه مثبت على `vscode` SHA الأساسي؛ لا يمكن إصلاحه ضمن ملكية B. لا تبدأ B1 قبل إصلاح الأساس خارج هذا المسار.
 | B1 Core | محجوبة — لم تبدأ | — | — | تنتظر CI أخضر بعد معالجة فشل الأساس خارج ملكية B |
-| B2 فواتير الشراء | قيد التنفيذ — قواعد حساب دقيقة واختبارات أولية | `pending` | ينتظر CI للدفعة B2+B3 | ما زال يلزم API/Repository/Cubit/UI/Routes واختبارات التدفق والتكامل |
+| B2 فواتير الشراء | قيد التنفيذ — RPC ذرية متصلة، خصومات البنود مفعّلة، وإعادة قراءة المجاميع الخادمية | `pending` | ينتظر CI على فرع الإصلاح | ما زالت واجهات/تدفق الدفع واختبارات REST/JWT والقبول النهائي مفتوحة |
 | B3 السندات | قيد التنفيذ — تخطيط تخصيص الأقدم أولاً وFX صريح واختبارات أولية | `pending` | ينتظر CI للدفعة B2+B3 | ما زال يلزم API/Repository/Cubit/UI/Routes واختبارات التدفق والتكامل |
 | B4 الأرصدة والحركة | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
 | B5 المرتجعات | لم تبدأ | — | — | مواصفة وتغطية الحقول/التكامل قبل الكود |
