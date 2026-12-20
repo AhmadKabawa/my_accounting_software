@@ -62,4 +62,5 @@
 - Run Analyze, architecture/translation guards and all five test shards; verify narrow/desktop and RTL/LTR widget behavior; report actual device/RLS verification separately.
 
 ## بحاجة موافقة
-- Resolved: owner explicitly approved exceptional payment-reason card rows and deferred the financial-account filter. No additional filter will be invented.\n- Delete remains disabled until the backend exposes an authoritative usage/canDelete contract and a safe delete operation; do not infer safety from the absence of a local child.
+- Resolved: owner explicitly approved exceptional payment-reason card rows and deferred the financial-account filter. No additional filter will be invented.
+- Delete remains disabled until the backend exposes an authoritative usage/canDelete contract and a safe delete operation; do not infer safety from the absence of a local child.
