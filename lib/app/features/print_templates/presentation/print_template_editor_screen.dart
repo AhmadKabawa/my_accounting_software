@@ -17,10 +17,8 @@ import 'package:accounting_software/app/features/print_templates/presentation/cu
 
 import 'editor/print_template_editor_history.dart';
 import 'editor/print_template_editor_save_service.dart';
-import 'editor/print_template_editor_panels.dart';
-import 'editor/print_template_structure_panel.dart';
-import 'editor/print_template_preview.dart';
 import 'editor/print_template_settings_panel.dart';
+import 'print_template_editor_workspace.dart';
 import 'editor/print_template_editor_toolbar.dart';
 import 'localization/print_template_editor_keys.dart';
 class PrintTemplateEditorScreen extends StatefulWidget {
@@ -235,64 +233,18 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                   onChanged: _change,
                 ),
                 context.ui.spacing.gap(AppSpacing.md),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final wide = constraints.maxWidth >=
-                        AppComponentSize.detailContentWidth.of(context);
-                    final structure = PrintTemplateStructurePanel(
-                      elements: _template.elements,
-                      assetKeys: assetKeys,
-                      selectedIndex: _selectedIndex,
-                      onSelect: (index) => setState(() => _selectedIndex = index),
-                      onAdd: _add,
-                      onMove: _move,
-                      onDuplicate: _duplicate,
-                      onRemove: _remove,
-                      enabled: canEdit,
-                    );
-                    final preview = PrintTemplatePreview(
-                      template: _template,
-                      renderer: sl<PrintTemplateRenderer>(),
-                    );
-                    final properties = PrintTemplateEditorPanels(
-                      element: _selectedIndex == null
-                          ? null
-                          : _template.elements[_selectedIndex!],
-                      assetKeys: assetKeys,
-                      onChanged: _changeElement,
-                      enabled: canEdit,
-                    );
-                    if (wide) {
-                      return Row(
-                        key: const ValueKey('print-editor-wide-layout'),
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(flex: 3, child: structure),
-                          context.ui.spacing.gap(
-                            AppSpacing.md,
-                            axis: Axis.horizontal,
-                          ),
-                          Expanded(flex: 4, child: preview),
-                          context.ui.spacing.gap(
-                            AppSpacing.md,
-                            axis: Axis.horizontal,
-                          ),
-                          Expanded(flex: 3, child: properties),
-                        ],
-                      );
-                    }
-                    return Column(
-                      key: const ValueKey('print-editor-stacked-layout'),
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        preview,
-                        context.ui.spacing.gap(AppSpacing.md),
-                        structure,
-                        context.ui.spacing.gap(AppSpacing.md),
-                        properties,
-                      ],
-                    );
-                  },
+                PrintTemplateEditorWorkspace(
+                  template: _template,
+                  assetKeys: assetKeys,
+                  selectedIndex: _selectedIndex,
+                  enabled: canEdit,
+                  renderer: sl<PrintTemplateRenderer>(),
+                  onSelect: (index) => setState(() => _selectedIndex = index),
+                  onAdd: _add,
+                  onMove: _move,
+                  onDuplicate: _duplicate,
+                  onRemove: _remove,
+                  onChangeElement: _changeElement,
                 ),
               ],
             ),
