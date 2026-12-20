@@ -12,14 +12,12 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
-
 import 'editor/print_template_editor_history.dart';
 import 'editor/print_template_editor_panels.dart';
 import 'editor/print_template_structure_panel.dart';
 import 'editor/print_template_preview.dart';
 import 'editor/print_template_settings_panel.dart';
 import 'editor/print_template_editor_toolbar.dart';
-
 class PrintTemplateEditorScreen extends StatefulWidget {
   const PrintTemplateEditorScreen({
     super.key,
@@ -27,16 +25,13 @@ class PrintTemplateEditorScreen extends StatefulWidget {
     this.duplicate = false,
     required this.cubit,
   });
-
   final String templateId;
   final bool duplicate;
   final PrintTemplatesListCubit cubit;
-
   @override
   State<PrintTemplateEditorScreen> createState() =>
       _PrintTemplateEditorScreenState();
 }
-
 class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
   PrintTemplateEditorHistory? _history;
   PrintTemplate? _initialTemplate;
@@ -46,16 +41,13 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
   bool _saving = false;
   bool _readOnly = false;
   AppKey? _error;
-
   PrintTemplate get _template => _history!.value;
   bool get _dirty => _history?.isDirty ?? false;
-
   @override
   void initState() {
     super.initState();
     _load();
   }
-
   Future<void> _load() async {
     final result = await widget.cubit.loadForEditor(
       templateId: widget.templateId,
@@ -91,7 +83,6 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       },
     );
   }
-
   void _change(PrintTemplate next) {
     if (_saving || _readOnly || _history == null) return;
     setState(() {
@@ -99,14 +90,12 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       _error = null;
     });
   }
-
   void _changeElement(PrintTemplateElement element) {
     final index = _selectedIndex;
     if (index == null || index >= _template.elements.length) return;
     final elements = [..._template.elements]..[index] = element;
     _change(_template.copyWith(elements: elements));
   }
-
   void _add(PrintTemplateElement element) {
     if (_history == null) return;
     final before = _template.elements.length;
@@ -120,14 +109,12 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       setState(() => _error = PrintTemplateKeys.elementLimit);
     }
   }
-
   void _move(int from, int to) {
     setState(() {
       _history!.move(from, to);
       _selectedIndex = to;
     });
   }
-
   void _duplicate(int index) {
     setState(() {
       _history!.duplicate(index);
@@ -136,7 +123,6 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
           : index;
     });
   }
-
   void _remove(int index) {
     setState(() {
       _history!.remove(index);
@@ -145,7 +131,6 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
           : index.clamp(0, _history!.value.elements.length - 1).toInt();
     });
   }
-
   void _undo() {
     if (_history == null) return;
     setState(() {
@@ -156,12 +141,10 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
           : _selectedIndex;
     });
   }
-
   void _redo() {
     if (_history == null) return;
     setState(() => _history!.redo());
   }
-
   PrintTemplateDecodeError? _validationError() {
     if (_history == null) return PrintTemplateDecodeError.invalidShape;
     final decoded = PrintTemplateCodec.decode(
@@ -169,7 +152,6 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     );
     return decoded is PrintTemplateDecodeFailure ? decoded.error : null;
   }
-
   Future<void> _save() async {
     if (_saving ||
         !context.read<AccessCubit>().can(Permissions.printTemplates.manage) ||
@@ -201,7 +183,6 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       },
     );
   }
-
   @override
   Widget build(BuildContext context) {
     final access = context.watch<AccessCubit>();
@@ -302,5 +283,4 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       ),
     );
   }
-
 }
