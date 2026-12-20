@@ -10,6 +10,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_repository.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_cubit.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_list_config.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_list_actions.dart';
 
 class _AccessRepository implements AccessRepository {
   @override
@@ -94,9 +97,70 @@ void main() {
     expect(repository.saveCalls, 0);
   });
 
-  test('kind switch is applied to the server query and resets pagination', () async {
-    await cubit.setKind(FinanceMasterKind.paymentReason);
-    expect(repository.lastQuery?.kind, FinanceMasterKind.paymentReason);
+  test('kind switch clears incompatible filters and preserves search', () async {
+    await cubit.setQuery(const FinanceMasterQuery(
+      kind: FinanceMasterKind.paymentReason,
+      search: 'Supplier',
+      active: true,
+      appliesTo: 'PAYMENT',
+      paymentType: 'SUPPLIER_PAYMENT',
+    ));
+
+    await cubit.setKind(FinanceMasterKind.expenseCategory);
+
+    expect(repository.lastQuery?.kind, FinanceMasterKind.expenseCategory);
     expect(repository.lastQuery?.page, 1);
+    expect(repository.lastQuery?.search, 'Supplier');
+    expect(repository.lastQuery?.active, isNull);
+    expect(repository.lastQuery?.appliesTo, isNull);
+    expect(repository.lastQuery?.paymentType, isNull);
+    expect(repository.lastQuery?.paymentTypeUnset, isFalse);
+  });
+
+  test('kind selects the matching add/search labels and sort options', () {
+    final list = config(() => cubit, FinanceMasterKind.expenseCategory);
+    const category = FinanceMasterQuery();
+    const reason = FinanceMasterQuery(
+      kind: FinanceMasterKind.paymentReason,
+    );
+
+    expect(list.addLabelFor(category), FinanceMasterKeys.addCategory);
+    expect(list.searchHintFor(category), FinanceMasterKeys.searchCategories);
+    expect(list.addLabelFor(reason), FinanceMasterKeys.addReason);
+    expect(list.searchHintFor(reason), FinanceMasterKeys.searchReasons);
+    expect(
+      list.sort.optionsFor(category, cubit).map((option) => option.key),
+      [
+        FinanceMasterSort.name.name,
+        FinanceMasterSort.code.name,
+        FinanceMasterSort.status.name,
+      ],
+    );
+    expect(
+      list.sort.optionsFor(reason, cubit).map((option) => option.key),
+      [
+        FinanceMasterSort.name.name,
+        FinanceMasterSort.code.name,
+        FinanceMasterSort.status.name,
+        FinanceMasterSort.paymentType.name,
+      ],
+    );
+  });
+
+  test('summary-card selection clears other dimensions', () {
+    const current = FinanceMasterQuery(
+      kind: FinanceMasterKind.paymentReason,
+      active: true,
+      appliesTo: 'PAYMENT',
+      paymentType: 'SUPPLIER_PAYMENT',
+    );
+
+    final selected = financeMasterQueryForStat(current, 'applies:ADJUSTMENT');
+
+    expect(selected.active, isNull);
+    expect(selected.appliesTo, 'ADJUSTMENT');
+    expect(selected.paymentType, isNull);
+    expect(selected.paymentTypeUnset, isFalse);
+    expect(selected.page, 1);
   });
 }
