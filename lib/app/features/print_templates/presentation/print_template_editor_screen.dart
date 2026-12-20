@@ -49,6 +49,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     _load();
   }
   Future<void> _load() async {
+    if (mounted) setState(() { _loading = true; _error = null; });
     final result = await widget.cubit.loadForEditor(
       templateId: widget.templateId,
     );
@@ -166,22 +167,30 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       _saving = true;
       _error = null;
     });
+    final navigator = Navigator.of(context);
     final result = await widget.cubit.saveTemplate(
       template: decoded.template,
       original: _original,
       duplicate: widget.duplicate,
     );
     if (!mounted) return;
+    if (result.isLeft()) {
+      result.fold(
+        (failure) => setState(() {
+          _saving = false;
+          _error = failure.messageKey;
+        }),
+        (_) {},
+      );
+      return;
+    }
     result.fold(
-      (failure) => setState(() {
-        _saving = false;
-        _error = failure.messageKey;
-      }),
-      (_) {
-        _history!.markSaved(normalized);
-        context.pop(true);
-      },
+      (_) {},
+      (saved) => _history!.markSaved(saved.template),
     );
+    setState(() => _saving = false);
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted && navigator.mounted) navigator.pop(true);
   }
   @override
   Widget build(BuildContext context) {
@@ -212,7 +221,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
         });
       },
       child: _history == null
-          ? const SizedBox.shrink()
+          ? Column(children: [AppButton(PrintTemplateKeys.reload, onPressed: _load)])
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
