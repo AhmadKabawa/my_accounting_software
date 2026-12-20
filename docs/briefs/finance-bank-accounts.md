@@ -1,7 +1,7 @@
 # Screen Design Brief — Bank accounts
 
 - Route: `/finance/banks/:id/accounts`; type: flat CRUD list (nested child where applicable).
-- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation pending.
+- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation in progress in feat/finance-batch2-a.
 - References: [screen](../../lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart) and [config](../../lib/app/features/finance/banks/presentation/bank_accounts_list_config.dart); [data contract](../backend/DATA_MODEL.md), [filter study](../ui/screen_study_rules.md), [capabilities](../ui/screen_capabilities.md), [picker contract](../ui/entity_picker.md).
 - Contract: bank_accounts: id,bank_id,branch_id nullable,currency_id,account_name,account_number nullable,is_active; unique bank_id+account_number.
 - Access: BankAccess.readAccounts; finance.manage and global/operating branch for write; parent active to add; parent ID from route/RLS.
@@ -15,7 +15,7 @@
 | Header count | Yes | CrudCapabilities.showCount; authorized query total; sufficient by itself for cashbox currencies. |
 | Statistics/KPIs | Yes | statsBuilder + ListStatsBar/StatItem, separate count Cubit, onMutated; Exact status counts scoped to parent ID/RLS, search/currency selection; no balance aggregate. |
 | Search | Yes | PagedQuery.withSearch + PagedListCubit.searchChanged; Account name/number. |
-| Filters / clear chips | Yes | statsBuilder/selectedFilter and filterControls/activeFilters as applicable; Status count cards + currency CoreEntityPickerField.fromSource registered at currency owner; read scope, include historical currencies, activeFilters removal. |
+| Filters / clear chips | Yes | Status count cards + clearable currency CoreEntityPickerField.fromSource from the currency owner's registered source; AppFieldWidth.medium and activeFilters removal. |
 | Sort | Yes | CrudSortConfig and query mapping; account_name, currency code relation; stable ID; number remains searchable. |
 | Paging / page-size | Yes | PagedListCubit, stable server id tie-break; keep pagination even when commonly small. |
 | Table | Yes | CrudDataSection.columns, with status and relevant identity. |
@@ -26,7 +26,7 @@
 | Mode persistence | Yes | ViewModeCubit + screenId; table/cards on supported widths. |
 | Selection | No | No permitted bulk operation justifies row selection; bulkSelection false. |
 | Bulk actions | No | Status actions are individually scoped and confirmed. |
-| Add / quick create | Yes | showAddAction + existing EntityEditor; BankAccountEditor only if parent active and manage; no filter quick add. |
+| Add / quick create | Yes | Toolbar action uses BankAccountEditor only if parent is active and account write scope allows; no filter quick add. |
 | Edit | Yes | BankAccountEditor original parent/source and branch guards. |
 | Duplicate | No | Bank/account number uniqueness and branch/currency linkage make copying unsafe. |
 | Delete | No | No supported deletion. No unsupported action; canDelete only if backend supports deletion. |
@@ -45,7 +45,7 @@
 | Detail identity / status | No | No standalone detail screen; identity and status shown in list rows, parent name when nested. |
 | Detail sections / tabs | No | No detail-page section; use query-driven list view when applicable. |
 | Related records / usage | No | Parent bank context only. |
-| Breadcrumb / back | Yes | One finance AppBreadcrumb helper with NavKeys.finance, current label and real parent identity/navigation for nested route; central visibility/back deferred. |
+| Breadcrumb / back | Yes | Local list configuration renders AppBreadcrumb with NavKeys.finance, Banks, and the loaded bank name; Banks returns to the parent list. |
 | Confirmation + dirty | Yes | Shared confirmation and EntityEditor lifecycle; no unconfirmed status mutation. |
 | Entity selection | Yes | Bank account is financial source; retain existing picker; currency owner source in filter. |
 | Responsive phone/tablet/desktop | Yes | Core page/toolbar/card wrappers; test narrow and desktop widths, overflow-free wrap. |
