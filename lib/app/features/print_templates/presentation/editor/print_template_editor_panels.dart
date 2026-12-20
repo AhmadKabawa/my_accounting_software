@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_switch/app
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'print_template_editor_field_catalog.dart';
 
 class PrintTemplateElementPropertiesPanel extends StatefulWidget {
   const PrintTemplateElementPropertiesPanel({
@@ -34,11 +35,7 @@ class _PrintTemplateElementPropertiesPanelState
   late final TextEditingController _height;
   late final TextEditingController _width;
 
-  static const _fieldIds = [
-    'productName', 'sku', 'brand', 'modelCode', 'size', 'color',
-    'barcode', 'price', 'description', 'origin', 'materials', 'fabrics',
-    'care', 'priceAll', 'colorParts',
-  ];
+  static const _fieldIds = PrintTemplateEditorFieldCatalog.ids;
 
   @override
   void initState() {
