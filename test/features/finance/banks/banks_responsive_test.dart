@@ -165,6 +165,7 @@ void main() {
 
     expect(find.byType(FinanceAccessPage), findsOneWidget);
     verifyNever(() => repository.byId(1));
+    await tester.pumpWidget(const SizedBox.shrink());
     await denied.close();
   });
 
@@ -290,6 +291,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(BankKeys.delete.en), findsOneWidget);
     expect(find.text(BankKeys.deleteUnavailable.en), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
     await manager.close();
   });
 
