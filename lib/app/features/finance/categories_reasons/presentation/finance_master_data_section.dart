@@ -101,7 +101,7 @@ Widget financeMasterDataSection(
           icon: AppIcons.edit,
           labelKey: FinanceMasterKeys.edit,
           onPressed: canManage
-              ? () => edit(context, data.cubit, row)
+              ? () => editFinanceMaster(context, data.cubit, row)
               : null,
           disabledReasonKey: canManage ? null : FinanceMasterKeys.readOnly,
         ),
@@ -111,7 +111,7 @@ Widget financeMasterDataSection(
               ? FinanceMasterKeys.deactivate
               : FinanceMasterKeys.activate,
           onPressed: canManage
-              ? () => toggle(context, data.cubit, row)
+              ? () => toggleFinanceMaster(context, data.cubit, row)
               : null,
           disabledReasonKey: canManage ? null : FinanceMasterKeys.readOnly,
         ),
@@ -126,4 +126,3 @@ Widget financeMasterDataSection(
     },
   ),
 );
-;
