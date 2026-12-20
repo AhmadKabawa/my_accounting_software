@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbox_models.dart';
@@ -18,6 +19,7 @@ class CashboxReferencePicker extends StatefulWidget {
     required this.onChanged,
     required this.enabled,
     this.readOnlyScope = false,
+    this.fieldWidth = AppFieldWidth.small,
   });
   final CashboxesRepository repository;
   final CashboxAccess access;
@@ -26,6 +28,7 @@ class CashboxReferencePicker extends StatefulWidget {
   final ValueChanged<CashboxReference?> onChanged;
   final bool enabled;
   final bool readOnlyScope;
+  final AppFieldWidth? fieldWidth;
 
   @override
   State<CashboxReferencePicker> createState() => _CashboxReferencePickerState();
@@ -132,6 +135,7 @@ class _CashboxReferencePickerState extends State<CashboxReferencePicker> {
       label: (widget.kind == CashboxReferenceKind.branch
           ? CashboxKeys.branch : CashboxKeys.currency).tr(context: context),
       selected: [if (selected != null) selected.id],
+      fieldWidth: widget.fieldWidth,
       enabled: widget.enabled &&
           (widget.readOnlyScope ? widget.access.canRead : widget.access.canManage),
       source: EntityPickerSource<int>(
