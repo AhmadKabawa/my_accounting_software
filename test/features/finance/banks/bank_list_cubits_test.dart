@@ -59,6 +59,16 @@ void main() {
     await cubit.close();
   });
 
+  test('view-only access cannot manage or delete banks', () async {
+    await grant({Permissions.finance.view});
+    final grants = BankAccess(access);
+    expect(grants.readAccounts, isTrue);
+    expect(grants.manageBanks, isFalse);
+    final cubit = BanksListCubit(repository, grants, FlashMessages());
+    expect(cubit.canDelete(_bank), isFalse);
+    await cubit.close();
+  });
+
   test('master data management may maintain banks but not accounts', () async {
     await grant({Permissions.masterData.manage});
     final grants = BankAccess(access);
