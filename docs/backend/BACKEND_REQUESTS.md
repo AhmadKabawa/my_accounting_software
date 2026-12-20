@@ -763,7 +763,7 @@
 - **العقد:** CUSTOMER/SUPPLIER؛ إنشاء طرف عند party_id=null مع name/party_type؛ p_party=null يترك الطرف دون تعديل؛ role_id=null ينشئ (الدور المكرر ERP22 مع role_exists;role_id=N)، وإلا يجب أن يخص الطرف. التعديل جزئي، الحقول المجهولة ERP22، العناوين للزبون فقط وإضافة/تعديل دون حذف، أقصى 50، تبديل الافتراضي ذري. الناتج party_id, role, role_id, party_updated_at, role_updated_at, addresses. التفاصيل في [عقد API](SUPABASE_API_INTEGRATION.md).
 - **التفويض:** parties.manage لكل شيء؛ purchasing.create فقط لدور SUPPLIER لطرف موجود ومرئي دون تعديل الطرف أو العناوين. غير مخول ERP16؛ طرف غير مرئي ERP22؛ 23505 تكرار و23503 FK. `expected_updated_at` اختياري للطرف/الدور (بدقة ms)، تعارض **ERP33 PARTY_VERSION_CONFLICT**؛ advisory xact lock على الطرف. الإنشاء ليس idempotent (code فريد يمنع إنشاء مكرر ولا يعيد النتيجة الأصلية).
 - **الاختبار:** [23/23 SQL مُحاكى](applied_migrations/2026-12-19/tests/b75_save_party_role_test.sql)، rollback عند فشل العنوان/role، أدوار ونسخ وتكرار/default ورفض anon 42501. لم يُقَس تنافس جلستين ولا REST/JWT الحقيقي.
-- **المطلوب في A3:** ترحيل الحفظ المرحلي إلى RPC، حفظ/إرسال نسختَي updated_at، ترجمة ومعالجة ERP33 (إعادة تحميل)، لا retry أعمى ولا quick_add_customer للنموذج الكامل. الرصيد ودلالة الإشارة في A-76؛ كود Flutter لم يتغير.
+- **المطلوب في A3:** ترحيل الحفظ المرحلي إلى RPC، حفظ/إرسال نسختَي updated_at، ومعالجة تعارض ERP33 بإعادة تحميل بيانات الطرف/الدور قبل إعادة المحاولة؛ لا retry أعمى ولا quick_add_customer للنموذج الكامل. أُضيفت الآن ترجمة ERP33 إلى قاموس Flutter المشترك، لكن سلوك إعادة التحميل في شاشة A3 لم يُنفّذ بعد. الرصيد ودلالة الإشارة في A-76.
 
 ## B-76 — تنظيف أصول صور قوالب الطباعة اليتيمة (Print P4.1)
 
