@@ -29,6 +29,7 @@ enum FinanceMasterKeys implements AppKey {
   changed(ar: 'تم تحديث الحالة', en: 'Status updated'),
   delete(ar: 'حذف', en: 'Delete'),
   deleteUnavailable(ar: 'لا تتوفر آلية حذف آمنة لهذا السجل.', en: 'No safe delete operation is available for this record.'),
+  readOnly(ar: 'لا تملك صلاحية التعديل.', en: 'You do not have permission to change this record.'),
   search(ar: 'بحث بالاسم أو الرمز', en: 'Search by name or code'),
   empty(ar: 'لا توجد سجلات', en: 'No records'),
   emptyDescription(ar: 'أضف سجلاً أو غيّر البحث.', en: 'Add a record or change the search.'),
