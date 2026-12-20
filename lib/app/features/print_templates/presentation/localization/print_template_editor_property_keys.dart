@@ -27,6 +27,7 @@ enum PrintTemplateEditorPropertyKeys implements AppKey {
   assetKey(ar: 'مفتاح صورة مستخدم في قالب محمّل', en: 'Image asset key referenced by a loaded template'),
   imageWidth(ar: 'عرض الصورة (مم)', en: 'Image width (mm)'),
   imageHeight(ar: 'ارتفاع الصورة (مم)', en: 'Image height (mm)'),
+  uploadAsset(ar: 'رفع صورة', en: 'Upload image'),
   imageFit(ar: 'ملاءمة الصورة', en: 'Image fit'),
   contain(ar: 'احتواء', en: 'Contain'),
   cover(ar: 'تغطية', en: 'Cover'),
