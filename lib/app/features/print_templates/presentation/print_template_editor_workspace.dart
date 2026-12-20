@@ -23,7 +23,7 @@ class PrintTemplateEditorWorkspace extends StatelessWidget {
   });
 
   final PrintTemplate template;
-  final Set<String> assetKeys;
+  final List<String> assetKeys;
   final int? selectedIndex;
   final bool enabled;
   final PrintTemplateRenderer renderer;
@@ -56,7 +56,7 @@ class PrintTemplateEditorWorkspace extends StatelessWidget {
       );
       final properties = PrintTemplateEditorPanels(
         element: selectedIndex == null ? null : template.elements[selectedIndex!],
-        assetKeys: assetKeys,
+        assetKeys: assetKeys.toSet(),
         onChanged: onChangeElement,
         enabled: enabled,
       );
