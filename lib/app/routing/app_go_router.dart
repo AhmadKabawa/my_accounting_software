@@ -2,6 +2,8 @@ import 'package:accounting_software/app/core/localization/keys/print_template_ke
 import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_settings_screen.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_templates_management_screen.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/print_template_editor_screen.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -114,6 +116,25 @@ class AppRouter {
         builder: (_, _) => BlocProvider<AccessCubit>.value(
           value: accessCubit,
           child: const PrintTemplatesManagementScreen(),
+        ),
+      ),
+      GoRoute(
+        path: PrintRoutes.editor.path,
+        name: PrintRoutes.editor.name,
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider<AccessCubit>.value(value: accessCubit),
+            BlocProvider<PrintTemplatesListCubit>(
+              create: (_) => sl<PrintTemplatesListCubit>(),
+            ),
+          ],
+          child: Builder(
+            builder: (context) => PrintTemplateEditorScreen(
+              templateId: state.pathParameters['id']!,
+              duplicate: state.uri.queryParameters['duplicate'] == '1',
+              cubit: context.read<PrintTemplatesListCubit>(),
+            ),
+          ),
         ),
       ),
       StatefulShellRoute.indexedStack(
