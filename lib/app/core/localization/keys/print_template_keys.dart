@@ -167,6 +167,7 @@ enum PrintTemplateKeys implements AppKey {
   invalidTemplate(ar: 'راجع إعدادات القالب وعناصره', en: 'Review the template settings and elements'),
   builtInReadOnly(ar: 'القوالب المدمجة للقراءة فقط؛ انسخ القالب لإنشاء نسخة قابلة للتعديل.', en: 'Built-in templates are read-only. Duplicate this template to edit a copy.'),
   previewUnavailable(ar: 'المعاينة غير متاحة لهذا المحتوى؛ راجع العناصر أو مفاتيح الصور.', en: 'Preview is unavailable for this content. Review elements or image asset keys.'),
+  clearBackground(ar: 'إزالة صورة الخلفية', en: 'Clear background image'),
   backgroundAsset(ar: 'مفتاح صورة خلفية مستخدم في قالب محمّل', en: 'Background asset key referenced by a loaded template'),
   noExistingAssets(ar: 'لا توجد مفاتيح صور آمنة مستخدمة في القوالب المحمّلة.', en: 'No safe image keys are referenced by loaded templates.'),
   uploadDisabled(ar: 'رفع الصور غير متاح؛ استخدم مفتاح صورة موجوداً.', en: 'Image uploads are disabled; use an existing asset key.'),
