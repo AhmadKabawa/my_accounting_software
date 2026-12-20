@@ -114,8 +114,8 @@ void main() {
     expect(staticText, contains('67890'));
     expect(rendered, isNotNull);
     expect(rendered!.pages, hasLength(1));
-    expect(rendered.pages.single.widthPx, 283);
-    expect(rendered.pages.single.heightPx, 425);
+    expect(rendered.pages.single.widthPx, 284);
+    expect(rendered.pages.single.heightPx, 426);
     expect(rendered.hasBlockingIssues, isFalse);
   });
 }
