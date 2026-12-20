@@ -4,7 +4,7 @@
 - Export envelope: `formatName=vaude.print-template`, `formatVersion=1`, `codecVersion=2`, `name`, `kind`, and `definition`. The definition contains only the codec payload fields needed to reconstruct the template; identity, database metadata, credentials and absolute URLs are excluded.
 - Imports create a new template only. The existing `PrintTemplateCodec` is the sole definition decoder/validator; v1 is decoded by that codec and normalized to v2 on export.
 - Reject input over 256 KiB before JSON parsing; cap recursive JSON depth at 12 and visited values at 1,500. Reject unknown envelope fields, unknown codec fields/types, markup/script/URL strings and unsafe image paths.
-- Import geometry must be positive, width <= 1,000 mm and height <= 2,000 mm; the existing codec may impose stricter shared bounds. Missing safe asset keys are warnings only; no asset upload is attempted.
+- Import geometry must be positive, width <= 1,000 mm and physical page height <= 2,000 mm. `PrintTemplateLimits` and `PrintTemplateCodec` enforce these shared bounds; a sheet with omitted explicit height is checked by its resolved grid height. Missing safe asset keys are warnings only; no asset upload is attempted.
 - Names are compared case-insensitively. A collision requires a suggested alternative and explicit user confirmation before save.
 - Save uses the existing create-new RPC route. A failed save leaves the imported definition available as an unsaved draft.
 
