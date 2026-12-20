@@ -169,6 +169,14 @@ CrudListConfig<
     child: child,
   ),
   onMutated: (context) => context.read<FinanceMasterStatsCubit>().refresh(),
+  headerExtras: (slot) => [
+    AppText(
+      slot.state.query.kind == FinanceMasterKind.expenseCategory
+          ? FinanceMasterKeys.expenseCategories
+          : FinanceMasterKeys.paymentReasons,
+      type: AppTextType.titleMedium,
+    ),
+  ],
   statsBuilder: (slot) => BlocBuilder<
     FinanceMasterStatsCubit,
     FinanceMasterStatsState
@@ -205,8 +213,12 @@ CrudListConfig<
         final query = kind == FinanceMasterKind.expenseCategory
             ? ''
             : 'payment_reason';
+        final search = slot.state.query.search;
+        final searchParam = search.isEmpty
+            ? ''
+            : '&search=${Uri.encodeQueryComponent(search)}';
         slot.context.go(
-          '${FinanceMasterRoutes.categoriesReasons.path}?kind=$query',
+          '${FinanceMasterRoutes.categoriesReasons.path}?kind=$query$searchParam',
         );
       },
     ),
