@@ -261,7 +261,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final editFinder = find.byTooltip(BankKeys.edit.en);
+    final editFinder = find.ancestor(
+      of: find.byTooltip(BankKeys.edit.en),
+      matching: find.byType(AppIconButton),
+    );
     expect(editFinder, findsOneWidget);
     final edit = tester.widget<AppIconButton>(editFinder);
     expect(edit.onPressed, isNull);
