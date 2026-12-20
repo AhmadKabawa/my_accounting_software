@@ -74,17 +74,13 @@ void main() {
     final template = BuiltInPrintTemplates.all.singleWhere(
       (item) => item.id == 'builtin.calibration.print',
     );
-    final barcodes = <String, String>{
-      'calibrationBarcodeShort': '12345',
-      'calibrationBarcodeMedium': 'ABC1234567',
-      'calibrationBarcodeLong': '12345678901234567890',
-    };
+    const barcodeValue = 'ABC1234567';
     final record = ComposedRecord([
       for (final element in template.elements)
         ComposedElement(
           templateElement: element,
           value: element is PrintBarcodeElement
-              ? PrintBarcodeValue(barcodes[element.fieldId]!)
+              ? const PrintBarcodeValue(barcodeValue)
               : null,
         ),
     ]);
