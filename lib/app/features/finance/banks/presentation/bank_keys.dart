@@ -28,6 +28,14 @@ enum BankKeys implements AppKey {
     ar: 'لا تملك صلاحية هذا الإجراء.',
     en: 'You do not have permission for this action.',
   ),
+  bankCodeHint(
+    ar: 'استخدم رمزاً ثابتاً وفريداً للبنك.',
+    en: 'Use a stable, unique code for this bank.',
+  ),
+  accountReferenceHint(
+    ar: 'يُحدد الفرع والعملة وفق نطاق صلاحياتك.',
+    en: 'Branch and currency choices follow your access scope.',
+  ),
   searchBanks(ar: 'بحث بالاسم أو الرمز', en: 'Search by name or code'),
   searchAccounts(ar: 'بحث بالاسم أو رقم الحساب',
     en: 'Search by name or account number'),
