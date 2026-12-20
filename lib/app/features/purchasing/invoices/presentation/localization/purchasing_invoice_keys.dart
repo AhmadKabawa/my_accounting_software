@@ -169,10 +169,6 @@ enum PurchasingInvoiceKeys implements AppKey {
     ar: 'الخصم يتجاوز قيمة البند',
     en: 'Discount exceeds line value',
   ),
-  duplicateInvoiceNumber(
-    ar: 'رقم فاتورة المورد مستخدم مسبقاً لهذا المورد.',
-    en: 'This supplier invoice number is already in use for this supplier.',
-  ),
 
    partialSave(
     ar: 'حُفظ جزء من التعديل. راجع المسودة المعاد تحميلها قبل المتابعة.',
