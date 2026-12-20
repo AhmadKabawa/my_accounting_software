@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/data/datasources/exchange_rates_remote_data_source.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/data/datasources/exchange_rates_remote_data_source_impl.dart';
@@ -38,5 +39,5 @@ void initExchangeRatesDI() {
   sl.registerFactory(
     () => LatestRatesCubit(sl<GetLatestApprovedExchangeRatesUseCase>()),
   );
-  sl.registerFactory(() => CurrencyOptionsCubit(sl<GetCurrenciesUseCase>()));
+  sl.registerFactory(() => CurrencyOptionsCubit(sl<GetCurrenciesUseCase>(), sl<AccessCubit>()));
 }
