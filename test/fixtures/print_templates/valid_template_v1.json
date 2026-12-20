@@ -1,0 +1,17 @@
+{
+  "formatName": "vaude.print-template",
+  "formatVersion": 1,
+  "codecVersion": 2,
+  "name": "Fixture label",
+  "kind": "label",
+  "definition": {
+    "printerRole": "label",
+    "widthMm": 50,
+    "heightMm": 30,
+    "margins": {"topMm": 1, "rightMm": 1, "bottomMm": 1, "leftMm": 1},
+    "elements": [
+      {"type": "static", "text": "Calibration", "fontSizePt": 10, "bold": false, "alignment": "center"},
+      {"type": "image", "assetPath": "logos/missing.webp", "heightMm": 8, "fit": "contain"}
+    ]
+  }
+}
