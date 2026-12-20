@@ -39,5 +39,10 @@ void initExchangeRatesDI() {
   sl.registerFactory(
     () => LatestRatesCubit(sl<GetLatestApprovedExchangeRatesUseCase>()),
   );
-  sl.registerFactory(() => CurrencyOptionsCubit(sl<GetCurrenciesUseCase>(), sl<AccessCubit>()));
+  sl.registerFactory(
+    () => CurrencyOptionsCubit(
+      sl<GetCurrenciesUseCase>(),
+      sl<AccessCubit>(),
+    ),
+  );
 }
