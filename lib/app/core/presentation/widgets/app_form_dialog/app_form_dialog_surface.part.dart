@@ -176,7 +176,17 @@ extension _AppFormDialogSurface on _AppFormDialogState {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
-      child: ScreenEngine.isMobile(context)
+      child: widget.useFormActionBar
+          ? FormActionBar(
+              onCancel: _requestClose,
+              onSave: _save,
+              cancelLabelKey: widget.cancelLabelKey ?? CommonKeys.cancel,
+              saveLabelKey: widget.saveLabelKey ?? CommonKeys.save,
+              saving: widget.busy,
+              saveEnabled: widget.saveEnabled &&
+                  (!widget.isEditing || !widget.requireDirtyToSave || widget.dirty),
+            )
+          : ScreenEngine.isMobile(context)
           ? Row(
               children: [
                 Expanded(child: cancelButton),

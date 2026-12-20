@@ -50,7 +50,7 @@ Always distinguish feature-specific data/query/callback policy from engine UI. I
 
 ## Required Screen Design Brief template
 
-Store in the change description or `docs/briefs/<feature>.md`. Name route(s), screen type, data contract, permissions, reference files, chosen Core APIs, and reviewer. Attach an exception record if applicable. Split by screen if reaching 150 lines.
+Store in the change description or `docs/briefs/<feature>.md`. Name route(s), screen type, data contract, permissions, reference files, chosen Core APIs, and reviewer. Attach an exception record if applicable. Split by screen before reaching the documentation limit in [AGENTS.md](../../AGENTS.md).
 
 Copy the matrix's capability names into this exact three-column table. Replace every placeholder with Yes/No and one sentence. For each Yes, name the concrete enable point above in the reason and any missing dependency. For required capabilities explain how they are satisfied; do not use a generic “N/A” for every No.
 

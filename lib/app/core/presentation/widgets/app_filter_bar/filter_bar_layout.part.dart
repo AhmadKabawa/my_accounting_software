@@ -137,7 +137,7 @@ extension _FilterBarLayout on _FilterBarState {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          if (widget.showSearch) Row(
             children: [
               Expanded(child: _searchField()),
               if (widget.searchSuffix != null) ...[
@@ -149,14 +149,16 @@ extension _FilterBarLayout on _FilterBarState {
           if (widget.leading != null ||
               _hasSort ||
               _hasFilterEditor ||
-              widget.trailing != null) ...[
-            context.ui.spacing.gap(AppSpacing.sm),
+              widget.trailing != null ||
+              (!widget.showSearch && widget.searchSuffix != null)) ...[
+            if (widget.showSearch) context.ui.spacing.gap(AppSpacing.sm),
             Wrap(
               spacing: context.ui.spacing.sm,
               runSpacing: context.ui.spacing.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ?widget.leading,
+                if (!widget.showSearch) ?widget.searchSuffix,
                 if (_hasSort) _sortButton(compact: compact),
                 if (_hasFilterEditor) _filtersButton(compact: compact),
                 ?widget.trailing,
@@ -195,7 +197,7 @@ extension _FilterBarLayout on _FilterBarState {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ?widget.leading,
-        SizedBox(
+        if (widget.showSearch) SizedBox(
           width: searchGroupWidth,
           child: Row(
             children: [
@@ -207,6 +209,7 @@ extension _FilterBarLayout on _FilterBarState {
             ],
           ),
         ),
+        if (!widget.showSearch) ?widget.searchSuffix,
         if (_hasSort) _sortButton(compact: false),
         if (_hasFilterEditor) _filtersButton(compact: false),
         if (count != null)

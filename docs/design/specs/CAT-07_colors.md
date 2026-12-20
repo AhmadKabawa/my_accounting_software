@@ -3,7 +3,7 @@
 - **الرمز:** CAT-07 (تبويب الألوان)
 - **المسار:** `/catalog/colors` داخل فرع الكتالوج؛ يفتح من بطاقة في مركز الكتالوج `/catalog`.
 - **الحالة (محدَّثة 2026-11-26):** **منفذة** (مجلد `lib/app/features/catalog/colors` بـ13 ملف اختبار؛ بطاقة في المركز) وغير محققة حياً؛ كانت «مسودة للتنفيذ 2026-11-21». المرجع الأعلى للسلوك: الكود ثم الملحقان أدناه. المواصفة المكمّلة التقنية: [`CAT-COLORS.md`](CAT-COLORS.md).
-- **المراجع:** سيناريو S46 في `product/scenarios/03_catalog_pricing.md`، جدول `colors` في `backend/DATA_MODEL.md`، [مواصفة الماركات](CAT-07_brands.md) (الأصل)، [قالب CRUD](../architecture/FEATURE_TEMPLATE.md).
+- **المراجع:** سيناريو S46 في `product/scenarios/03_catalog_pricing.md`، جدول `colors` في `backend/DATA_MODEL.md`، [مواصفة الماركات](CAT-07_brands.md) (الأصل)، [قالب CRUD](../../architecture/FEATURE_TEMPLATE.md).
 - **خارج النطاق (S46 لاحقاً):** ألوان المنتج `product_colors`، الألوان المركّبة `product_color_components`، صور الألوان `color_images`. تُبنى مع CAT-02 (S08). عينة اللون المركّبة (دائرة مقسّمة من C26) تُضاف عندها.
 
 ## 1. بطاقة التحليل

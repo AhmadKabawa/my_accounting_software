@@ -20,6 +20,7 @@ import 'package:accounting_software/app/core/presentation/state_management/paged
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
@@ -455,6 +456,46 @@ void main() {
     expect(find.byKey(const ValueKey('stats-extra')), findsOneWidget);
     expect(filterSlotCalls, greaterThan(0));
   });
+
+  for (final size in const [Size(360, 800), Size(800, 900), Size(1440, 900)]) {
+    for (final direction in TextDirection.values) {
+      testWidgets('hidden optional toolbar controls at ${size.width} $direction', (
+        tester,
+      ) async {
+        var statsCalls = 0;
+        await _pump(
+          tester,
+          size: size,
+          direction: direction,
+          config: _config(
+            createCubit: _TestCubit.new,
+            capabilities: const CrudCapabilities(
+              showSearch: false,
+              showRefresh: false,
+              showStats: false,
+            ),
+            statsBuilder: (_) {
+              statsCalls++;
+              return const Text('Hidden stats');
+            },
+            headerExtras: (_) => const [Text('Header remains')],
+            extraToolbarActions: (_) => const [Text('Action remains')],
+          ),
+        );
+        final template = tester.widget<ListPageTemplate>(
+          find.byType(ListPageTemplate),
+        );
+        expect(template.toolbar!.showSearch, isFalse);
+        expect(template.toolbar!.onRefresh, isNull);
+        expect(template.onRetry, isNotNull);
+        expect(find.descendant(of: find.byType(FilterBar), matching: find.byType(TextField)), findsNothing);
+        expect(statsCalls, 0);
+        expect(find.text('Header remains'), findsOneWidget);
+        expect(find.text('Action remains'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   testWidgets('add flow receives the provider context and saved callback', (
     tester,

@@ -5,7 +5,7 @@
 ## Required
 
 - [ ] Justify multiple ordered steps by real dependencies; if a single form suffices, use the editor. Define step-specific input, validation, permission and transition in a single feature-owned Cubit/domain draft.
-- [ ] Reuse AppStepper (AppStep labels, currentIndex, onStepTap only where legal), existing form fields and section layout, AppPageBody or appropriate guarded frame; AppStepper is visual, not a ready-made wizard engine.
+- [ ] Use WizardScaffold with controlled currentIndex/onStepChanged, AppStep labels, stepBuilder, validateStep and onFinish. Supply translated back/next/finish keys, dirty/saving/canAdvance and state. The frame uses AppStepper and guarded FormPageTemplate. The feature owns draft and domain validation.
 - [ ] Show step title/content/progress and Back/Next/Finish; validate before advancing; retain previous values when returning. Guard exit/branch switching with UnsavedChangesGuard and explicit discard confirmation.
 - [ ] On final submit revalidate constraints and authorization, disable conflicting navigation/actions while busy, show localized field/banner errors and retain data for safe retry. Make one final durable create unless an explicitly approved partial-save contract exists.
 - [ ] Verify back/forward, missing prerequisites, error, permission changes, no duplicate submit, phone/desktop/RTL/LTR.

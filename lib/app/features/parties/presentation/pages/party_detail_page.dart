@@ -34,7 +34,7 @@ class PartyDetailPage extends StatelessWidget {
               ? PartyKeys.suppliers : PartyKeys.customers,
           child: BlocBuilder<PartyDetailCubit, PartyDetailState>(
             builder: (context, state) => Padding(
-              padding: context.ui.padding.all(AppSpacing.md),
+              padding: context.ui.padding.vertical(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

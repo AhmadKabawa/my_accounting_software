@@ -72,3 +72,5 @@ The actual [engine integration test fixture](../../../test/core/presentation/wid
 
 - Same row IDs in table/cards/grid, page selection and query reset; test allowed/denied mutation, partial bulk, refresh stats after success only.
 - When pumping stateful UI repeatedly in width-matrix tests use distinct ValueKey(width) or dispose between sizes. Test only enabled representations. Review actual visual states under text scale (e.g. existing matrix) without claiming a static test proves layout.
+
+- Set `CrudCapabilities(showSearch: false, showRefresh: false, showStats: false)` only when justified per Brief. Each defaults to true. Hiding search retains filters, sorts, view mode and toolbar actions; hiding toolbar refresh never disables retry or mutation refresh. Hiding stats does not evaluate statsBuilder and leaves headerExtras/count independent.

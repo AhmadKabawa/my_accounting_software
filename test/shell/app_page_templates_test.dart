@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -160,6 +161,50 @@ void main() {
     expect((emptyCenter.dy - viewportCenter.dy).abs(), lessThan(1));
     expect(tester.takeException(), isNull);
   });
+
+  for (final size in const [Size(360, 800), Size(800, 900), Size(1200, 900)]) {
+    for (final direction in TextDirection.values) {
+      testWidgets('form page cap and footer at ${size.width} ${direction.name}', (
+        tester,
+      ) async {
+        setScreenSize(tester, size);
+        const bodyKey = ValueKey('form-body');
+        await tester.pumpWidget(
+          buildTestApp(
+            direction: direction,
+            home: Scaffold(
+              body: FormPageTemplate(
+                titleKey: TemplateKeys.emptyTitle,
+                onCancel: () {},
+                onSave: () {},
+                child: const SizedBox(
+                  key: bodyKey,
+                  width: double.infinity,
+                  height: 80,
+                ),
+              ),
+            ),
+          ),
+        );
+        final body = tester.getRect(find.byKey(bodyKey));
+        final context = tester.element(find.byKey(bodyKey));
+        final cap = AppComponentSize.formContentWidth.of(context);
+        final paddedWidth = size.width - context.ui.spacing.md * 2;
+        expect(body.width, closeTo(paddedWidth < cap ? paddedWidth : cap, 0.01));
+        expect(body.center.dx, closeTo(size.width / 2, 0.01));
+        final save = tester.getRect(
+          find.widgetWithText(AppButton, TemplateKeys.save.en),
+        );
+        expect(save.top, greaterThan(body.top));
+        expect(
+          direction == TextDirection.ltr ? save.right : save.left,
+          closeTo(direction == TextDirection.ltr ? body.right : body.left, 0.01),
+        );
+        if (size.width != 360) expect(save.width, lessThan(body.width));
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   testWidgets('canceling discard keeps the form and does not discard', (
     tester,

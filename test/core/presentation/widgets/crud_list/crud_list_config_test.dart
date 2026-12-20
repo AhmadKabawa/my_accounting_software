@@ -9,6 +9,9 @@ void main() {
       const capabilities = CrudCapabilities();
 
       expect(capabilities.showCount, isTrue);
+      expect(capabilities.showSearch, isTrue);
+      expect(capabilities.showRefresh, isTrue);
+      expect(capabilities.showStats, isTrue);
       expect(capabilities.showAddAction, isTrue);
       expect(capabilities.showRowActions, isTrue);
       expect(capabilities.duplicate, isTrue);
@@ -18,6 +21,9 @@ void main() {
     test('allows features to opt out independently', () {
       const capabilities = CrudCapabilities(
         showCount: false,
+        showSearch: false,
+        showRefresh: false,
+        showStats: false,
         showAddAction: false,
         showRowActions: false,
         duplicate: false,
@@ -25,6 +31,9 @@ void main() {
       );
 
       expect(capabilities.showCount, isFalse);
+      expect(capabilities.showSearch, isFalse);
+      expect(capabilities.showRefresh, isFalse);
+      expect(capabilities.showStats, isFalse);
       expect(capabilities.showAddAction, isFalse);
       expect(capabilities.showRowActions, isFalse);
       expect(capabilities.duplicate, isFalse);

@@ -4,10 +4,10 @@ Mandatory for conventional flat entity lists; use the same engine for flat read-
 
 ## Preflight — before any Dart
 
-1. Follow [AGENTS](../../AGENTS.md), read [screen type decision](screen_type_decision.md), then write [Screen Design Brief](screen_capabilities.md): every capability Yes/No with reason. Include field coverage, integration impact and permissions. Disable unwanted engine defaults explicitly.
-2. Check the actual source and consumers of Core APIs in [CORE_MAP](../architecture/CORE_MAP.md). Check [enforcement](enforcement.md) before sizing files. Do not bypass the engine with AppDataView or ListPageTemplate directly.
-3. For any create/edit, follow the [central editor](editors.md); if duplicate Yes, complete [field duplication policy](duplicate_rules.md). Decide [EntityPicker registration](entity_picker.md) for every entity, even when No.
-4. Follow [layout rules](layout_rules.md); record missing shared capabilities in [core_gaps](core_gaps.md). Any Core API/behavior new/changed/removed/deprecated requires [CORE_CHANGELOG](../core/CORE_CHANGELOG.md) entry and affected documentation update in the same change, or the change is incomplete.
+1. Follow [AGENTS](../../AGENTS.md), read [screen type decision](screen_type_decision.md), then write the Screen Design Brief using the fields in AGENTS.md and the capabilities in this recipe: Yes/No with reason. Consult the capability matrix only if a needed capability is not covered. Include field coverage, integration impact and permissions. Disable unwanted engine defaults explicitly.
+2. Inspect the source and consumers of the chosen Core APIs; open Core map or enforcement only under the AGENTS.md reading triggers. Do not bypass the engine with AppDataView or ListPageTemplate directly.
+3. For any create/edit, follow the [central editor](editors.md); if duplicate Yes, complete [field duplication policy](duplicate_rules.md). Decide whether picker registration is needed; open the picker contract when the Brief needs a picker.
+4. Use the layout and Core-gap reading triggers in AGENTS.md if the Brief requires them. Any Core API/behavior new/changed/removed/deprecated requires [CORE_CHANGELOG](../core/CORE_CHANGELOG.md) entry and affected documentation update in the same change, or the change is incomplete.
 
 ## Recommended feature structure (only required files)
 
@@ -38,10 +38,10 @@ lib/app/features/<owner>/<feature>/
 - [ ] Wire typed CrudListConfig: identity, query and permissions, search hint, breadcrumb, sort, filterControls/activeFilters and dataSection. Set viewModes and CrudCapabilities based on Brief. Use CrudDataSection for column definitions, optional status, card/grid renderers and standard states/action composition. Same row ID across views.
 - [ ] Use thin page `CrudListScreen(config: featureListConfig)`. Engine owns ListPageTemplate, FilterBar, ListToolbarConfig, ViewModeCubit, states and selection wiring. Do not rebuild those in the feature.
 - [ ] Wire only supported operations in CrudFlowsConfig and CrudBulkConfig, localized labels + permission, row guards and callbacks. Keep one mechanism per purpose; [engine configuration](recipes/crud_engine_configuration.md) explains optional operations/extension slots.
-- [ ] Implement centralized feature editor only if required; invoke same launcher from list/detail/picker. Never show an action with no backend operation. Follow picker checklist first.
+- [ ] Implement centralized feature editor only if required; invoke same launcher from list/detail/picker. Never show an action with no backend operation. Follow the picker checklist if a picker is required.
 - [ ] For remote stats, image support or a special renderer, follow the Brief; see [image fields](recipes/crud_image_fields.md) only if required.
 - [ ] Register feature source/repository/use cases/list/form/stats Cubits in owning DI; call init from composition root. Add route descriptors to lib/app/routing/route_registry.dart and route/screen builder in app_go_router.dart (verify current registration), AppKey enum and values to key_registry.dart.
-- [ ] Test implemented query/filter/sort/page/select operations, permissions, mutation partial/failure, duplicate seeds and editor dirty. Review chosen views, narrow/desktop, RTL/LTR, light/dark, loading/error/empty and no permission. Use [visual checklist](layout_rules.md).
+- [ ] Test implemented query/filter/sort/page/select operations, permissions, mutation partial/failure, duplicate seeds and editor dirty. Review chosen views, narrow/desktop, RTL/LTR, light/dark, loading/error/empty and no permission. Use the visual checklist if the layout trigger applies.
 
 ## Actual references
 
@@ -54,6 +54,8 @@ Both reference configs disable duplicate currently; decide on the entity, not by
 
 ## Split before line limits
 
-Use [enforcement](enforcement.md): *_list_config.dart <=250; pages/widgets/sections/dialogs <=300 on current integration source, not the old 250 presentation gate. Prefer splitting responsibilities before hitting limits (cell/renderers to widgets, typed shared behavior to Core if justified). Never rename an oversized file to avoid the guard.
+Use the current limits in [AGENTS.md](../../AGENTS.md) and the tests linked from [enforcement](enforcement.md). Prefer splitting responsibilities before hitting limits (cell/renderers to widgets, typed shared behavior to Core if justified). Never rename an oversized file to avoid the guard.
 
 No direct ListPageTemplate construction for flat lists. No extra capabilities merely because a different screen uses them. Stop and resolve any missing shared API rather than creating an alternate engine.
+
+- In the Brief decide search, refresh and stats independently; set the corresponding `CrudCapabilities.showSearch/showRefresh/showStats` only when the decision is No. Keep the error retry path enabled. See [configuration](recipes/crud_engine_configuration.md).

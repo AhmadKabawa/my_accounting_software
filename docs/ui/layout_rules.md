@@ -1,6 +1,6 @@
 # Layout rules — Core tokens, content width and responsive fields
 
-Read [DESIGN_SYSTEM](../architecture/DESIGN_SYSTEM.md) and the actual [responsive engine](../../lib/app/core/presentation/design_system/responsive/engine/) before choosing layout. Do not create a local spacing or size system. All values below are existing token baselines (mobile/tablet/desktop), not literal values to paste into Features; resolve through context.ui or token.of(context), which may scale.
+Read [DESIGN_SYSTEM](../architecture/DESIGN_SYSTEM.md) and the actual [responsive engine](../../lib/app/core/presentation/design_system/responsive/engine/) before choosing layout. Do not create a local spacing or size system. All values below are token baselines (mobile/tablet/desktop), not literal values to paste into Features; resolve through context.ui or token.of(context), which may scale.
 
 ## Spacing: never glue unrelated UI together
 
@@ -29,37 +29,61 @@ Source: [app_spacing.dart](../../lib/app/core/presentation/design_system/respons
 | Screen | Enforce cap / frame |
 |---|---|
 | CRUD / flat history | CrudListScreen → ListPageTemplate → AppPageBody, actual 720/1200 caps (phone fills padded content). |
-| Entity details / documents / hierarchy / report | AppPageBody same caps, reduce narrow child form groups; no second scroll around it. Detail panel has AppComponentSize.detailsPanelWidth (360 all). |
+| Documents / hierarchy / report | AppPageBody same caps, reduce narrow child form groups; no second scroll around it. Detail panel has AppComponentSize.detailsPanelWidth (360 all). |
 | Dialog form | showAppFormDialog uses AppComponentSize.formDialogWidth (480/600/720; phone sheet uses available width). |
-| Single-column full-page form / settings / wizard | Use centered content within existing cap; adopt formDialogWidth (480/600/720) as the form content policy via existing token, constrained by available width. Not yet enforced by FormPageTemplate; shared frame change is a gap. |
-| Dashboard | DashboardTemplate exists (cards grid). Require shared AppPageBody-equivalent cap in future Core; its current grid has own scrolling and no max-content wrapper. Do not nest a GridView with unbounded height. |
+| Single-column full-page form / wizard | AppComponentSize.formContentWidth (720) — exact cap applied by FormPageTemplate (including header, state and fixed footer). |
+| Settings page | AppComponentSize.settingsContentWidth (840) — exact cap applied by SettingsPageTemplate. |
+| Entity detail | AppComponentSize.detailContentWidth (1100) — exact cap applied by DetailPageTemplate. |
+| Dashboard | DashboardTemplate exists (cards grid). Uses AppPageBody-equivalent ScreenEngine cap; GridView retains its single scroll. Do not nest a GridView with unbounded height. |
 
 - Center horizontally with AlignmentDirectional.topCenter + constrained content, use AppPageBody for shell pages that fit its single scroll. Do not place vertical Expanded/Flexible or unconstrained scrollable directly inside its unbounded-height child. Do not nest AppPageBody twice.
-- FormPageTemplate currently supplies separate header/body scroll and full-width Save; don't claim it applies AppPageBody caps. Do not implement an ad hoc competing frame in each screen; record gap or extend shared Core. For a justified narrow content group use the existing token constraints, not raw dimensions.
+- FormPageTemplate uses the AppPageBody horizontal gutter and a centered 720 cap while preserving its bounded scroll body and fixed footer. AppPageHeader supplies vertical header padding; do not stack another page gutter. Pass ScrollView directly when needed (no nested scroll).
 - List content scrolls as a whole; header/toolbar/stats/data in engine. Preserve fixed footer for dialog forms, avoid nested scroll for tables. Use actual width to switch views, not device class alone.
 
-## Fit field width to content (policy using existing sizes)
+## Fit field width to content (semantic width API)
 
-No semantic field-width set exists yet. Use existing AppComponentSize widths as interim caps (resolved through context.ui.size.width); these are recommendations reusing actual tokens, **not** a new field API. Clamp to available width and allow enough room for localized labels, validation and touch target. Where these widths cannot work, request semantic tokens in Core rather than a magic number or forced full width.
+Use [AppFieldWidth](../../lib/app/core/presentation/design_system/responsive/engine/app_enums/app_field_width.dart) and the fixed (not scaled) AppComponentSize tokens. Explicit widths clamp to the real available pane, and unknown/unspecified widths occupy the whole row inside FormFieldRow. Old field calls with no width retain their current layout outside the row.
 
-| Field content | Preferred max width token M/T/D baseline |
+| Field content | Type and cap |
 |---|---|
-| Percentage, small integer (with suffix if needed) | pageSizeControlWidth 88/96/104; move to compactContentMinWidth if label/error cannot fit |
-| Short numeric count / short code | compactContentMinWidth 180/180/180 |
-| Date / currency / amount / longer code | filterControlWidth 200/260/260; expand only if actual formatted value requires |
-| Name / ordinary text / entity picker label | searchFieldWidth 320/360/420 |
-| Long description / notes | available section width up to form content max (formDialogWidth); multiline |
-| Long address / compound reference | available remaining meaningful section width, capped as above |
+| Percentage, 2–3 digit number | AppFieldWidth.extraSmall (fieldExtraSmallWidth, 96) |
+| Code, date, amount, currency | AppFieldWidth.small (fieldSmallWidth, 160) |
+| Name, ordinary picker/text | AppFieldWidth.medium (fieldMediumWidth, 280) |
+| Long description, notes, long address | AppFieldWidth.full (available row) |
 
-- Keep numeric/code input direction semantically correct (often LTR inside RTL), no clipped decimal/currency sign. Use AppDatePickerField and Money formatting contracts; no hand-built fixed-size field.
-- AppTextFieldStyle owns height/padding/density; field width is different from height. No use of AppComponentSize.medium (height) as arbitrary text-field width. On phone accessible touch targets remain constrained by Core density rules.
+- AppTextField (including numeric/decimal input), AppDatePickerField and CoreEntityPickerField accept optional fieldWidth. Use FormFieldConstraint(fieldWidth: …, child: …) for other controls. Prefer medium/full if localized label, date clear button, currency formatting, validation or accessibility needs more space.
+- Keep numeric and code direction and Money parsing unchanged; AppTextFieldStyle still owns field padding/height. Do not use component height as field width.
 
 ## Form rows and sections
 
-- One column on phone/narrow pane; at wider actual widths group two or three short related controls (e.g., code + status, quantity + unit + percentage) into one responsive row. Never force two names/long fields into one narrow row.
-- Measure available width via LayoutBuilder, sum preferred bounded field widths + smMd per gap; place 2/3 in Wrap/Row only when all fit, otherwise wrap to next line. Use Wrap with runSpacing=smMd and directional alignment; no hard-coded column breakpoint in a feature. Respect error text wrapping and reading order. Use natural-width short fields even when one column; expand only long description or if mobile accessibility requires.
-- Each section has AppText/appropriate AppTextType title + children. Reuse AppCard only for grouping; avoid nested padding. Existing Core has no semantic responsive form-row or titled form-section component; standardize in future Core, not a new local layout engine.
-- Preserve focus order and RTL/LTR; never reverse the data order manually when directionality handles it.
+- [FormFieldRow](../../lib/app/core/presentation/widgets/form_layout/form_field_row.dart) accepts up to four children. On phones (including landscape) or panes below the Core tablet breakpoint, stack one per line. On wider panes Wrap preserves each child's semantic width; full fields span the row; overflow wraps to another run, with smMd between fields and runs.
+- [FormSection](../../lib/app/core/presentation/widgets/form_layout/form_section.dart) accepts optional AppKey title and description, plus children. Header uses AppText, gap sm; field rows use smMd. Parent separates sibling sections with mdLg, AppCard owns its own md padding; do not double either.
+- A field in a row can be explicitly short or full. Preserve focus order and RTL/LTR; do not reverse data order manually. No field-level width changes are imposed on existing screens.
+- Example (controller and translated labels belong to the feature):
+
+```dart
+FormSection(
+  title: sectionTitleKey,
+  children: [
+    FormFieldRow(
+      children: [
+        AppTextField(
+          controller: name,
+          labelKey: nameKey,
+          fieldWidth: AppFieldWidth.medium,
+        ),
+        AppTextField(
+          controller: code,
+          labelKey: codeKey,
+          fieldWidth: AppFieldWidth.small,
+        ),
+      ],
+    ),
+  ],
+)
+```
+
+For a group containing multiple FormSections, put a context.ui.spacing.gap(AppSpacing.mdLg) between them. Use a meaningful feature-owned translated title.
 
 ## Buttons
 
@@ -71,9 +95,11 @@ No semantic field-width set exists yet. Use existing AppComponentSize widths as 
 | Low emphasis | text |
 | Row controls | AppRowActions / AppIconButton tooltip, not large text buttons |
 
-- AppButton defaults expand:false and medium; default size maps to AppComponentSize.hitArea (44/48/52); small maps to small and large to large. Do not default everything to large or expand:true. Use small only if dense and accessible.
+- AppButton defaults expand:false and medium; default size maps to AppComponentSize.hitArea (44/48/52); small maps to small and large to large. The label has a one-line ellipsis and buttonLabelMaxWidth (280); keep copy short. Explicit tight parent constraints still work for legacy placements; for new content-width actions use AppButtonGroup (ignores expand, directionally end-aligned Wrap with sm space/run spacing).
+- [FormActionBar](../../lib/app/core/presentation/widgets/form_layout/form_action_bar.dart) uses CommonKeys.cancel/save (or supplied keys), cancel then save in logical order, min width formActionMinWidth (96), gap sm. On actual mobile + narrow pane only, Save occupies remaining width; at insufficient room even for two minimums, stack Cancel then full-row Save. Desktop/tablet use AppButtonGroup. Both disabled while saving; Save shows spinner; disabled by saveEnabled even when not saving.
+- FormPageTemplate exposes optional onCancel, onSave, saveEnabled, saving, saveLabelKey and cancelLabelKey/cancelIcon. It never invents a cancel navigation callback for forced workflows. Example: `FormPageTemplate(titleKey: title, child: fields, onCancel: cancel, onSave: save, saving: busy, saveEnabled: permitted)`.
 - Shared AppFormDialog footer has cancel then save in logical order, aligned at directional end on tablet/desktop; in RTL cancel appears to the right of save, LTR to the left. Phone uses two Expanded buttons with sm gap; allow only this or documented mobile need. Keep footer fixed while body scrolls; busy disables both.
-- Do not stretch a row/cart/card via CrossAxisAlignment.stretch around individual content-sized buttons. Use Wrap/Align/Row(mainAxisSize: min); FormPageTemplate currently sets expand:true for Save, record debt instead of inventing a new footer.
+- Do not stretch a row/card via CrossAxisAlignment.stretch around individual content-sized buttons. Use AppButtonGroup or FormActionBar; use deliberate explicit expansion only when required. The AppFormDialog existing equal-width phone footer is preserved until the editor-engine migration.
 - No raw Material buttons or old template slots for new work; use [AGENTS map](../../AGENTS.md).
 
 ## Common mistake → correct
@@ -82,8 +108,8 @@ No semantic field-width set exists yet. Use existing AppComponentSize widths as 
 |---|---|
 | SizedBox(height: 12), EdgeInsets.all(16), raw Colors | context.ui.spacing / padding / theme |
 | AppCard + identical surrounding inner padding | AppCard default padding.md once |
-| Every field expands across a 1200-wide desktop | cap form and field by type, wrap short fields |
-| Row with three Expanded fields on phone | one column, responsive wrap when widths fit |
+| Every field expands across a 1200-wide desktop | FormSection + FormFieldRow + fieldWidth |
+| Row with three Expanded fields on phone | FormFieldRow stacks on phone, wraps on wider panes |
 | Full-width Add/Save everywhere | content-width AppButton, fixed directional footer |
 | List with AppDataView in feature-owned Column + Expanded | CrudListScreen and engine single page scroll |
 | No gap between settings cards | md sibling gap; titled group mdLg |

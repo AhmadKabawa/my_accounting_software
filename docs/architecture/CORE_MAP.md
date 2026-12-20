@@ -335,7 +335,7 @@
 
 
 ### List page composition
-- `ListPageTemplate` is the shared T1 list-page frame. New screens use `toolbar: ListToolbarConfig`, `stats: ListStatsBar`, and `addAction: ListAddAction`; older slots remain for compatibility (see `docs/ui/list_page_template.md`).
+- `ListPageTemplate` is the shared T1 list-page frame. CrudListScreen composes it using `toolbar: ListToolbarConfig`, `stats: ListStatsBar`, and `addAction: ListAddAction`; older slots remain for compatibility (see `docs/ui/list_page_template.md`).
 - `ListStatsBar<F>` and `StatItem<F>` compose responsive, wrapping `AppStatCard` tiles.
 - `ListAddAction` / `ListAddButton` centralize the permission-gated list create action; the feature supplies the permission, label key, and callback.
 - `CrudEmptyState` composes `AppEmptyState` with the empty-vs-no-results distinction and optional create action.
@@ -379,7 +379,7 @@
 - CI بعد الدمج أخضر: [run 46522406731](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46522406731) على merge commit 6f9305060a837c8677e7af56d3131fd5a723259b. فحوصات PR السابقة تضمنت 1,881 اختبار Flutter ناجحاً وAnalyze ناجحاً.
 - لا يوجد مستهلك CAT-02 لهذه المكونات بعد؛ سيأتي الاستهلاك في الخطوات 3–4. لم توسّع StorageImageUploader في هذه الخطوة، وفق النطاق المحدد.
 - نجاح CI يثبت حالة الاختبارات على commit المشغّل، ولا يثبت سلوك PostgREST/RLS الحي أو الاختبار البصري اليدوي.
-- تحقق P1 الحي الجزئي وتسليم P2 موثقان في [تقرير إغلاق P1 وتسليم P2](../reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md). لا تعتبر V1/V10 مغلقتين؛ اختبار POST المصفوفي وRLS عبر JWT حقيقيين ما زالا مطلوبين.
+- تحقق P1 الحي الجزئي وتسليم P2 موثقان في [تقرير إغلاق P1 وتسليم P2](../archive/reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md). لا تعتبر V1/V10 مغلقتين؛ اختبار POST المصفوفي وRLS عبر JWT حقيقيين ما زالا مطلوبين.
 
 
 `CrudListConfig.onQueryChanged` is an optional callback invoked by `CrudListScreen` when its typed query changes, enabling deep-link query synchronization without feature-owned parallel list state.

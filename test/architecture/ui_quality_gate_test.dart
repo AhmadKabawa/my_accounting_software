@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'architecture_limits.dart';
+import 'crud_detection.dart';
+
 /// UI quality gate: mistakes that were already made once (see
 /// docs/architecture/KNOWN_PITFALLS.md) must fail CI instead of being
 /// found again by hand. Each rule names the pitfall id it protects.
@@ -12,7 +15,6 @@ const _legacy = {'on_boarding'};
 
 /// Presentation files (pages/widgets/sections) stay small enough to review.
 /// Split by responsibility into `widgets/` or `sections/` before exceeding it.
-const _maxPresentationLines = 300;
 
 bool _isPresentationFile(String path) {
   final normalized = path.replaceAll('\\', '/');
@@ -74,7 +76,7 @@ void main() {
       final path = file.path.replaceAll('\\', '/');
       if (!_isPresentationFile(path)) continue;
       final lines = file.readAsLinesSync().length;
-      if (lines > _maxPresentationLines) tooLong.add('$path ($lines lines)');
+      if (lines > maxPresentationLines) tooLong.add('$path ($lines lines)');
     }
     expect(tooLong, isEmpty, reason: 'Split into widgets/ or sections/');
   });
@@ -121,20 +123,8 @@ void main() {
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
 
-  test('P-10: list pages use ListPageTemplate (whole page scrolls)', () {
-    final violations = <String>[];
-    for (final file in _featureFiles(pathContains: '/pages/')) {
-      final path = file.path.replaceAll('\\', '/');
-      // Sections/widgets are parts of a page; the page itself owns the frame.
-      if (path.contains('/sections/') || path.contains('/widgets/')) continue;
-      final text = file.readAsStringSync();
-      if ((text.contains('AppDataTable<') || text.contains('AppDataView<')) &&
-          !text.contains('ListPageTemplate(')) {
-        violations.add(
-          '${file.path} uses AppDataTable/AppDataView without ListPageTemplate',
-        );
-      }
-    }
+  test('P-10: lists use the CRUD engine or reviewed exceptions', () {
+    final violations = crudScreenEngineViolations(readFeatureSources());
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
 }
