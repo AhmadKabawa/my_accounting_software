@@ -48,6 +48,7 @@ abstract final class PrintTemplateJsonTransfer {
     encoded.remove('id');
     encoded.remove('name');
     encoded.remove('kind');
+    encoded.remove('codecVersion');
     final envelope = <String, Object?>{
       'formatName': formatName,
       'formatVersion': formatVersion,
@@ -170,21 +171,7 @@ abstract final class PrintTemplateJsonTransfer {
         );
       }
 
-      final width = definitionMap['widthMm'];
-      final height = definitionMap['heightMm'];
-      if (width is! num ||
-          !width.isFinite ||
-          width <= 0 ||
-          width > 1000 ||
-          (height != null &&
-              (height is! num ||
-                  !height.isFinite ||
-                  height <= 0 ||
-                  height > 2000))) {
-        return const PrintTemplateImportRejected(
-          PrintTemplateTransferError.invalidDefinition,
-        );
-      }
+
 
       final codecPayload = <String, Object?>{
         ...definitionMap,
