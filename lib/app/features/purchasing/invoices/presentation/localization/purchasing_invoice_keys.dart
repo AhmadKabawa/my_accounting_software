@@ -66,6 +66,10 @@ enum PurchasingInvoiceKeys implements AppKey {
     en: 'Tax',
   ),
   subtotal(
+    ar: 'الإجمالي قبل خصم البنود',
+    en: 'Subtotal before line discounts',
+  ),
+  subtotalAfterLineDiscounts(
     ar: 'الإجمالي بعد خصم البنود',
     en: 'Subtotal after line discounts',
   ),
