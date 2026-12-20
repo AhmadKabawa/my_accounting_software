@@ -57,7 +57,7 @@ List<String> _brokenLinks(File file) {
     }
     if (uri.hasScheme || uri.hasAuthority || uri.path.isEmpty) continue;
     final target = FileSystemEntity.typeSync(
-      file.parent.uri.resolveUri(Uri(path: uri.path)).toFilePath(),
+      file.absolute.parent.uri.resolveUri(Uri(path: uri.path)).toFilePath(),
     );
     if (target == FileSystemEntityType.notFound) findings.add(raw);
   }

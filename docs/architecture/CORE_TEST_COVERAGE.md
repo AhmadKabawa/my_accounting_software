@@ -164,7 +164,7 @@
 لا يشمل اختبار Widget بديلاً عن الفحص اليدوي على هاتف ومتصفح فعلي. يجب فحص التحديد الجماعي، مسح التحديد عند تغيير الوضع، تحديث الإحصاءات بعد mutations، عروض 280–360 والحاسوب، وRTL بصرياً.
 
 
-| CRUD architecture gate | `test/architecture/crud_screens_use_engine_test.dart` | Scans all feature page Dart files; requires direct `ListPageTemplate(` pages to delegate through `CrudListScreen(` or use an explicit exception; empty exception set; includes direct-page and engine-page self-checks. | Passed in CI run `45329074594`; self-checks and the empty exception set were included in the 1,163-test suite. |
+| CRUD architecture gate | `test/architecture/crud_screens_use_engine_test.dart` | Current scope and typed exception policy: [enforcement](../ui/enforcement.md). | Historical CI run `45329074594` passed the narrower original ListPageTemplate gate; it is not evidence of the expanded guard. |
 
 
 **Final verification:** `45329074594` passed Auto-format, Analyze, 1,163 full-suite tests and 172 catalog UI widget tests. The documentation-only final revision `ee038c4` passed the same gates in run `45329255557`.
