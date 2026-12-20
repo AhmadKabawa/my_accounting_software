@@ -212,7 +212,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
             onPressed: widget.enabled && t.backgroundAssetPath != null
                 ? () => widget.onChanged(t.copyWith(clearBackgroundAsset: true))
                 : null),
-          AppButton(PrintTemplateEditorKeys.uploadDisabled,
+          AppButton(PrintTemplateEditorPropertyKeys.uploadAsset,
             size: AppButtonSize.small,
             variant: AppButtonVariant.outlined,
             onPressed: null),
