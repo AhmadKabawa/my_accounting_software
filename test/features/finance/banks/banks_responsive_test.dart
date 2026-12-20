@@ -209,6 +209,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Banks root'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
     await router.dispose();
   });
 
