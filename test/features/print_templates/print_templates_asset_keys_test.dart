@@ -4,7 +4,6 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
-import 'package:accounting_software/app/features/print_templates/domain/print_template_query.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
 
 class _Access extends Mock implements AccessCubit {}
