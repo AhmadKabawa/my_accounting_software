@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
@@ -41,6 +40,7 @@ cashboxesListConfig(
   sort: cashboxSort<Cashbox, CashboxesListCubit>(CashboxKeys.name, CashboxKeys.code),
   filterControls: cashboxFilters<Cashbox, CashboxesListCubit>,
   activeFilters: cashboxActiveFilters<Cashbox, CashboxesListCubit>,
+  breadcrumb: (_) => const SizedBox.shrink(),
   capabilities: CrudCapabilities(
     showAddAction: canCreate,
     duplicate: false, bulkSelection: false, showRowActions: false,

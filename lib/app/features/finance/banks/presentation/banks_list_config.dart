@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
@@ -40,6 +39,7 @@ banksListConfig(
   sort: bankSort<Bank, BanksListCubit>(BankKeys.name, BankKeys.code),
   filterControls: bankFilters<Bank, BanksListCubit>,
   activeFilters: bankActiveFilters<Bank, BanksListCubit>,
+  breadcrumb: (_) => const SizedBox.shrink(),
   capabilities: const CrudCapabilities(
     duplicate: false, bulkSelection: false, showRowActions: false,
   ),
