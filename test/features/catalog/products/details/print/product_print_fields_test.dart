@@ -38,4 +38,38 @@ void main() {
       ['productName'],
     );
   });
+  testWidgets('calibration template composes registered barcode field end to end', (
+    tester,
+  ) async {
+    final calibration = BuiltInPrintTemplates.all.singleWhere(
+      (item) => item.id == 'builtin.calibration.print',
+    );
+    expect(ProductPrintFields.selectedFields(calibration), {'barcode'});
+
+    final composed = PrintComposer.compose(
+      template: calibration,
+      records: [
+        PrintRecord({
+          'barcode': const PrintBarcodeValue('ABC1234567'),
+        }),
+      ],
+      registry: ProductPrintFields.registry,
+    );
+    expect(composed.issues, isEmpty);
+    expect(composed.records, hasLength(1));
+    expect(
+      composed.records.single.elements
+          .where((element) => element.templateElement is PrintBarcodeElement)
+          .map((element) => element.value),
+      everyElement(const PrintBarcodeValue('ABC1234567')),
+    );
+
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(composed, dpi: 203),
+    );
+    expect(rendered, isNotNull);
+    expect(rendered!.pages, hasLength(1));
+    expect(rendered.hasBlockingIssues, isFalse);
+  });
+
 }
