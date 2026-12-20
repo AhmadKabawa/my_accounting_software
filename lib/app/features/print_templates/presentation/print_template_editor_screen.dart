@@ -209,7 +209,6 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       dirty: _dirty,
       saving: _saving,
       saveEnabled: canEdit && _dirty && validation == null,
-      saveLabelKey: PrintTemplateKeys.save,
       onSave: _save,
       onCancel: () => context.pop(false),
       onDiscard: () {
