@@ -1,7 +1,7 @@
 # Screen Design Brief — Financial accounts
 
 - Route: `/finance/accounts`; type: flat CRUD list (nested child where applicable).
-- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation is in progress on PR #273.
+- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation completed on PR #273 (Draft).
 - References: [screen](../../lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart) and [config](../../lib/app/features/finance/financial_accounts/presentation/financial_accounts_list_config.dart); [data contract](../backend/DATA_MODEL.md), [filter study](../ui/screen_study_rules.md), [capabilities](../ui/screen_capabilities.md), [picker contract](../ui/entity_picker.md).
 - Contract: financial_accounts: id,name,type,currency_id,branch_id,cashbox_account_id/bank_account_id (exclusive and unique),gl_account_id,is_active; v_financial_account_balances per account.
 - Access: FinancialAccountAccess.read, manage finance.manage and canWrite(branch); seeBalances separate; backend RLS and guard.
@@ -61,3 +61,9 @@
 
 ## بحاجة موافقة
 - No pending approval for the selected capabilities. Any required deviation or unverified backend relation is deferred, not silently implemented.
+
+
+## Implementation verification
+- PR head: `d47d55b825d0c38387d80bb989edf291ab4f5d83`.
+- GitHub Actions run [50696501968](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50696501968) passed Analyze, all five full-test shards and the CI gate.
+- Flutter/Dart was not run locally; verification is from GitHub Actions only.

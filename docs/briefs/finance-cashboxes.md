@@ -1,7 +1,7 @@
 # Screen Design Brief — Cashboxes
 
 - Route: `/finance/cashboxes`; type: flat CRUD list (nested child where applicable).
-- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation is in progress on PR #273.
+- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation completed on PR #273 (Draft).
 - References: [screen](../../lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart) and [config](../../lib/app/features/finance/cashboxes/presentation/cashboxes_list_config.dart); [data contract](../backend/DATA_MODEL.md), [filter study](../ui/screen_study_rules.md), [capabilities](../ui/screen_capabilities.md), [picker contract](../ui/entity_picker.md).
 - Contract: cashboxes: id,branch_id,name,unique code,is_active; cashbox_accounts cashbox_id+currency_id unique, filter by reverse FK existence.
 - Access: CashboxAccess.canRead; finance.manage or pos.manage + operating branch write; branch filters only AccessSnapshot.canView; RLS.
@@ -61,3 +61,9 @@
 
 ## بحاجة موافقة
 - No pending approval for the selected capabilities. Any required deviation or unverified backend relation is deferred, not silently implemented.
+
+
+## Implementation verification
+- PR head: `d47d55b825d0c38387d80bb989edf291ab4f5d83`.
+- GitHub Actions run [50696501968](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50696501968) passed Analyze, all five full-test shards and the CI gate.
+- Flutter/Dart was not run locally; verification is from GitHub Actions only.
