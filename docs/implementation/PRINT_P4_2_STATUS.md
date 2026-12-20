@@ -22,7 +22,7 @@ Scope: phase 0 and phase 3 only. No merge to vscode or main.
 
 ## Phase 3 implementation
 - Route: /settings/printing/templates/:id; new creates, existing ID edits, duplicate query creates a custom copy.
-- Desktop three-panel workspace; tablet/mobile stacked layout. Uses FormPageTemplate, Core tokens and App widgets.
+- Three-panel workspace only when available content width reaches the Core detailContentWidth token; otherwise stacked layout. Uses FormPageTemplate, Core tokens and App widgets.
 - Settings: name, kind, printer role, physical dimensions, margins, sheet rows/columns/cell/gaps and optional background asset.
 - Structure: add field/static text/barcode/image/two-column row; select, move, duplicate and remove.
 - Inspector: field ID/type, caption, font, bold, visibility, alignment, barcode symbology/value/height, image key/size/fit and two-column child fields/ratios.
