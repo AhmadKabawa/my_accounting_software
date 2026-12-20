@@ -182,125 +182,12 @@ CrudListConfig<
       AppButton(
         BankKeys.newAccount,
         icon: AppIcons.add,
-        onPressed: () => _edit(slot.context, slot.cubit),
+        onPressed: () => _editBankAccount(slot.context, slot.cubit),
       ),
   ],
   headerExtras: (slot) => [
     if (!slot.canManage) const AppBadge(label: BankKeys.readOnly),
     if (!bank.active) const AppText(BankKeys.bankInactive),
   ],
-  dataSection: (data) => CrudDataSection<
-    BankAccount,
-    BankQuery,
-    BankAccountsCubit
-  >(
-    data: data,
-    labels: const CrudLabels(edit: BankKeys.edit),
-    icon: AppIcons.cash,
-    emptyTitleKey: BankKeys.noAccounts,
-    emptyDescriptionKey: BankKeys.emptyDescription,
-    noResultsTitleKey: BankKeys.noResults,
-    noResultsDescriptionKey: BankKeys.emptyDescription,
-    columns: [
-      DataTableColumn<BankAccount>(
-        labelKey: BankKeys.accountName,
-        sortKey: BankSort.name.name,
-        priority: DataTableColumnPriority.primary,
-        cellBuilder: (_, row) => AppText.raw(row.draft.name),
-      ),
-      DataTableColumn<BankAccount>(
-        labelKey: BankKeys.number,
-        cellBuilder: (_, row) => bankText(row.draft.number),
-      ),
-      DataTableColumn<BankAccount>(
-        labelKey: BankKeys.branch,
-        cellBuilder: (_, row) => _branch(row),
-      ),
-      DataTableColumn<BankAccount>(
-        labelKey: BankKeys.currency,
-        sortKey: BankSort.currency.name,
-        cellBuilder: (_, row) => bankText(row.currency?.code),
-      ),
-      DataTableColumn<BankAccount>(
-        labelKey: BankKeys.status,
-        cellBuilder: (_, row) => bankStatus(row.active),
-      ),
-    ],
-    cardBuilder: (_, row) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppText.raw(row.draft.name, type: AppTextType.titleMedium),
-        bankText(row.draft.number),
-        _branch(row),
-        bankText(row.currency?.code),
-        bankStatus(row.active),
-      ],
-    ),
-    extraRowActions: (context, row) {
-      final canWrite = data.cubit.access.canWriteAccount(row.draft.branchId);
-      return [
-        AppRowAction(
-          icon: AppIcons.edit,
-          labelKey: BankKeys.edit,
-          onPressed: canWrite
-              ? () => _edit(context, data.cubit, row)
-              : null,
-          disabledReasonKey: canWrite
-              ? null
-              : BankKeys.permissionRequired,
-        ),
-        AppRowAction(
-          icon: row.active ? AppIcons.close : AppIcons.check,
-          labelKey: row.active ? BankKeys.deactivate : BankKeys.activate,
-          onPressed: canWrite
-              ? () => _toggle(context, data.cubit, row)
-              : null,
-          disabledReasonKey: canWrite
-              ? null
-              : BankKeys.permissionRequired,
-        ),
-      ];
-    },
-  ),
+  dataSection: bankAccountsDataSection,
 );
-
-String contextCurrencyLabel(BuildContext context, int id) {
-  final currency = context.read<CurrencyOptionsCubit>().state.byId(id);
-  return currency?.code ?? id.toString();
-}
-
-Widget _branch(BankAccount row) => row.draft.branchId == null
-    ? const AppText(BankKeys.global)
-    : bankText(row.branch?.name);
-
-Future<void> _edit(
-  BuildContext context,
-  BankAccountsCubit cubit, [
-  BankAccount? original,
-]) async {
-  if (!cubit.access.canWriteAccount(original?.draft.branchId) ||
-      original == null && !cubit.bank.active) {
-    return;
-  }
-  await showAppFormDialog<BankAccount>(
-    context,
-    (_) => BankAccountEditor(cubit: cubit, original: original),
-  );
-}
-
-Future<void> _toggle(
-  BuildContext context,
-  BankAccountsCubit cubit,
-  BankAccount row,
-) async {
-  await showConfirmDialog(
-    context,
-    titleKey: row.active ? BankKeys.deactivate : BankKeys.activate,
-    messageKey: BankKeys.confirmStatus,
-    severity: ConfirmDialogSeverity.warning,
-    onConfirm: () async => (await cubit.toggle(row)).fold(
-      (failure) => failure.messageKey,
-      (_) => null,
-    ),
-  );
-}
