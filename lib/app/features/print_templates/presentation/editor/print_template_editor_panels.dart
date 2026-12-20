@@ -124,7 +124,7 @@ class _PrintTemplateElementPropertiesPanelState
               labelKey: PrintTemplateEditorPropertyKeys.fontSize,
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+$'))],
+              inputFormatters: [PrintTemplateInputFormatters.integer],
               onChanged: (value) { final font = int.tryParse(value); if (font != null) widget.onChanged(element.copyWith(fontSizePt: font)); }),
             AppSwitch(value: element.bold, labelKey: PrintTemplateEditorPropertyKeys.bold,
               onChanged: widget.enabled
@@ -148,7 +148,7 @@ class _PrintTemplateElementPropertiesPanelState
               labelKey: PrintTemplateEditorPropertyKeys.fontSize,
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+$'))],
+              inputFormatters: [PrintTemplateInputFormatters.integer],
               onChanged: (value) { final font = int.tryParse(value); if (font != null) widget.onChanged(PrintStaticTextElement(element.text, fontSizePt: font, bold: element.bold, alignment: element.alignment)); }),
             AppSwitch(value: element.bold, labelKey: PrintTemplateEditorPropertyKeys.bold,
               onChanged: widget.enabled ? (value) => widget.onChanged(
@@ -164,7 +164,7 @@ class _PrintTemplateElementPropertiesPanelState
                 heightMm: element.heightMm)), allowedIds: const ['barcode']),
             AppTextField(controller: _height, labelKey: PrintTemplateEditorPropertyKeys.height,
               enabled: widget.enabled, keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+(?:\.\d*)?$'))],
+              inputFormatters: [PrintTemplateInputFormatters.decimal],
               onChanged: (value) => widget.onChanged(PrintBarcodeElement(
                 fieldId: element.fieldId, symbology: element.symbology,
                 showValue: element.showValue, heightMm: double.tryParse(value) ?? element.heightMm))),
@@ -203,13 +203,13 @@ class _PrintTemplateElementPropertiesPanelState
               onPressed: null),
             AppTextField(controller: _height, labelKey: PrintTemplateEditorPropertyKeys.imageHeight,
               enabled: widget.enabled, keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+(?:\.\d*)?$'))],
+              inputFormatters: [PrintTemplateInputFormatters.decimal],
               onChanged: (value) => widget.onChanged(PrintImageElement(
                 assetPath: element.assetPath, widthMm: element.widthMm,
                 heightMm: double.tryParse(value) ?? element.heightMm, fit: element.fit))),
             AppTextField(controller: _width, labelKey: PrintTemplateEditorPropertyKeys.imageWidth,
               enabled: widget.enabled, keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^$|^\d+(?:\.\d*)?$'))],
+              inputFormatters: [PrintTemplateInputFormatters.optionalDecimal],
               onChanged: (value) => widget.onChanged(PrintImageElement(
                 assetPath: element.assetPath, widthMm: value.isEmpty ? null : double.tryParse(value),
                 heightMm: element.heightMm, fit: element.fit))),
@@ -244,7 +244,7 @@ class _PrintTemplateElementPropertiesPanelState
               Expanded(child: AppTextField(controller: _width,
                 labelKey: PrintTemplateEditorPropertyKeys.leftRatio,
                 enabled: widget.enabled, keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+$'))],
+                inputFormatters: [PrintTemplateInputFormatters.integer],
                 onChanged: (value) {
                   final ratio = int.tryParse(value);
                   if (ratio != null && ratio > 0) widget.onChanged(
