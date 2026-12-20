@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -30,7 +33,7 @@ final class _PrintTemplateJsonImportDialogState
   String? _chosenName;
   bool _nameConfirmed = false;
   bool _busy = false;
-  bool _invalid = false;
+  AppKey? _errorKey;
   bool _saveFailed = false;
 
   @override
@@ -42,20 +45,29 @@ final class _PrintTemplateJsonImportDialogState
   Future<void> _review() async {
     if (!context.read<AccessCubit>().can(Permissions.printTemplates.manage) ||
         !widget.cubit.canManage) {
-      setState(() => _invalid = true);
+      setState(() => _errorKey = ErrorKeys.permission);
       return;
     }
     final result = PrintTemplateJsonTransfer.importJson(_controller.text);
     if (result is! PrintTemplateImportReady) {
+      final rejected = result as PrintTemplateImportRejected;
+      final errorKey = switch (rejected.error) {
+        PrintTemplateTransferError.fileTooLarge =>
+          PrintTemplateTransferKeys.fileTooLarge,
+        PrintTemplateTransferError.unsupportedFormatVersion ||
+        PrintTemplateTransferError.unsupportedCodecVersion =>
+          PrintTemplateTransferKeys.unsupportedVersion,
+        _ => PrintTemplateTransferKeys.invalidImport,
+      };
       setState(() {
         _ready = null;
-        _invalid = true;
+        _errorKey = errorKey;
       });
       return;
     }
     setState(() {
       _busy = true;
-      _invalid = false;
+      _errorKey = null;
       _saveFailed = false;
     });
     final names = await widget.cubit.existingTemplateNames();
@@ -63,7 +75,7 @@ final class _PrintTemplateJsonImportDialogState
     if (names == null) {
       setState(() {
         _busy = false;
-        _invalid = true;
+        _errorKey = PrintTemplateKeys.remoteUnavailable;
       });
       return;
     }
@@ -146,8 +158,8 @@ final class _PrintTemplateJsonImportDialogState
               onPressed: _busy ? null : _review,
               isLoading: _busy && _ready == null,
             ),
-            if (_invalid)
-              const AppCard(child: AppText(PrintTemplateTransferKeys.invalidImport)),
+            if (_errorKey != null)
+              AppCard(child: AppText(_errorKey!)),
             if (_ready case final ready?) ...[
               context.ui.spacing.gap(AppSpacing.md),
               AppCard(
