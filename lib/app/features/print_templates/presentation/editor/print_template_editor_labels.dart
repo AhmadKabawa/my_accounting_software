@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
-import '../localization/print_template_editor_property_keys.dart';
-
-import '../localization/print_template_editor_keys.dart';
-
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
+import '../localization/print_template_editor_keys.dart';
+import '../localization/print_template_editor_property_keys.dart';
 abstract final class PrintTemplateEditorLabels {
   static String barcodeSymbology(BuildContext context, BarcodeSymbology value) =>
       switch (value) {
