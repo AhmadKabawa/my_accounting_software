@@ -149,7 +149,9 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
   Future<void> _save() async {
     if (_saving ||
         !context.read<AccessCubit>().can(Permissions.printTemplates.manage) ||
-        !widget.cubit.canManage || _readOnly || _history == null) return;
+        !widget.cubit.canManage || _readOnly || _history == null) {
+      return;
+    }
     setState(() { _saving = true; _error = null; });
     final navigator = Navigator.of(context);
     final result = await PrintTemplateEditorSaveService.save(
