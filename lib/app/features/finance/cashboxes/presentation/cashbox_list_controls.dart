@@ -141,7 +141,9 @@ Widget cashboxStatus(bool active) => AppBadge(
 
 
 
-String _cashboxBranchName(CashboxListSlot slot) {
+String _cashboxBranchName<T, C extends CashboxPagedCubit<T>>(
+  CrudSlotContext<T, CashboxQuery, C> slot,
+) {
   for (final branch in slot.cubit.access.access.state.snapshot?.branches ??
       const []) {
     if (branch.id == slot.state.query.branchId) return branch.name;
