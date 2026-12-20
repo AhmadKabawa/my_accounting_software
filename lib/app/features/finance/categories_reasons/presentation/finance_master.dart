@@ -6,8 +6,28 @@ import 'package:accounting_software/app/features/finance/categories_reasons/doma
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_cubit.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_list_config.dart';
 
-class FinanceMasterPage extends StatelessWidget{
-  const FinanceMasterPage({super.key,this.createCubit});
+class FinanceMasterPage extends StatelessWidget {
+  const FinanceMasterPage({
+    super.key,
+    this.createCubit,
+    this.initialKind = FinanceMasterKind.expenseCategory,
+  });
+
   final FinanceMasterCubit Function()? createCubit;
-  @override Widget build(BuildContext context)=>CrudListScreen<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind>(config:config(createCubit??()=>sl<FinanceMasterCubit>()));
+  final FinanceMasterKind initialKind;
+
+  @override
+  Widget build(BuildContext context) =>
+      CrudListScreen<
+        FinanceMasterRow,
+        FinanceMasterQuery,
+        FinanceMasterCubit,
+        PagedMutationKind
+      >(
+        config: config(
+          createCubit ??
+              () => sl<FinanceMasterCubit>(param1: initialKind),
+          initialKind,
+        ),
+      );
 }
