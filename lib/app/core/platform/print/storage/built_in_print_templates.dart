@@ -117,17 +117,17 @@ abstract final class BuiltInPrintTemplates {
           fontSizePt: 7,
         ),
         PrintBarcodeElement(
-          fieldId: 'calibrationBarcodeShort',
+          fieldId: 'barcode',
           symbology: BarcodeSymbology.code128,
           showValue: true,
-          heightMm: 7,
+          heightMm: 5,
         ),
         PrintStaticTextElement(
           'Code 128 — medium',
           fontSizePt: 7,
         ),
         PrintBarcodeElement(
-          fieldId: 'calibrationBarcodeMedium',
+          fieldId: 'barcode',
           symbology: BarcodeSymbology.code128,
           showValue: true,
           heightMm: 7,
@@ -137,10 +137,10 @@ abstract final class BuiltInPrintTemplates {
           fontSizePt: 7,
         ),
         PrintBarcodeElement(
-          fieldId: 'calibrationBarcodeLong',
+          fieldId: 'barcode',
           symbology: BarcodeSymbology.code128,
           showValue: true,
-          heightMm: 7,
+          heightMm: 9,
         ),
         PrintStaticTextElement(
           'Measure printed width / height and record X/Y offsets.',
