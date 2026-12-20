@@ -73,7 +73,7 @@ void main() {
         multiLine: true,
       ).allMatches(doc).map((m) => m.group(1)!).toSet();
 
-      expect(codes.length, 32);
+      expect(codes.length, 33);
       final known = ErpErrorKeys.values.map((k) => k.code).whereType<String>();
       expect(known.toSet(), codes);
       for (final k in ErpErrorKeys.values) {
@@ -92,6 +92,11 @@ void main() {
         ErpErrorKeys.productVersionConflict.key,
         'erp.productVersionConflict',
       );
+    });
+
+    test('ERP33 maps to the party version conflict message', () {
+      expect(ErpErrorKeys.fromCode('ERP33'), ErpErrorKeys.partyVersionConflict);
+      expect(ErpErrorKeys.partyVersionConflict.code, 'ERP33');
     });
 
     test('ERP31 and ERP32 map to print template errors', () {
@@ -206,6 +211,20 @@ void main() {
           locale.languageCode == 'ar'
               ? ErpErrorKeys.printTemplateInvalid.ar
               : ErpErrorKeys.printTemplateInvalid.en,
+        );
+      });
+
+      test('shows ERP33 in ${locale.languageCode}', () async {
+        await _useLocale(locale);
+        final failure = await _failureOf(
+          400,
+          '{"code":"ERP33","message":"raw server text"}',
+        );
+        expect(
+          FailureTranslator.translate(failure),
+          locale.languageCode == 'ar'
+              ? ErpErrorKeys.partyVersionConflict.ar
+              : ErpErrorKeys.partyVersionConflict.en,
         );
       });
 
