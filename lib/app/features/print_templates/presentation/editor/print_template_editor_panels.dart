@@ -119,7 +119,7 @@ class _PrintTemplateElementPropertiesPanelState
               labelKey: PrintTemplateEditorPropertyKeys.caption,
               enabled: widget.enabled,
               onChanged: (value) => widget.onChanged(
-                element.copyWith(caption: value.isEmpty ? null : value))),
+                element.copyWith(caption: value, clearCaption: value.isEmpty))),
             AppTextField(controller: _fontSize,
               labelKey: PrintTemplateEditorPropertyKeys.fontSize,
               enabled: widget.enabled,
