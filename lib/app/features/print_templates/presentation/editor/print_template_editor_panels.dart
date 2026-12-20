@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'print_template_editor_field_catalog.dart';
-
 class PrintTemplateElementPropertiesPanel extends StatefulWidget {
   const PrintTemplateElementPropertiesPanel({
     super.key,
@@ -18,26 +17,21 @@ class PrintTemplateElementPropertiesPanel extends StatefulWidget {
     required this.onChanged,
     required this.enabled,
   });
-
   final PrintTemplateElement? element;
   final int? selectedIndex;
   final ValueChanged<PrintTemplateElement> onChanged;
   final bool enabled;
-
   @override
   State<PrintTemplateElementPropertiesPanel> createState() =>
       _PrintTemplateElementPropertiesPanelState();
 }
-
 class _PrintTemplateElementPropertiesPanelState
     extends State<PrintTemplateElementPropertiesPanel> {
   late final TextEditingController _value;
   late final TextEditingController _fontSize;
   late final TextEditingController _height;
   late final TextEditingController _width;
-
   static const _fieldIds = PrintTemplateEditorFieldCatalog.ids;
-
   @override
   void initState() {
     super.initState();
@@ -47,7 +41,6 @@ class _PrintTemplateElementPropertiesPanelState
     _width = TextEditingController();
     _sync();
   }
-
   @override
   void didUpdateWidget(PrintTemplateElementPropertiesPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -56,11 +49,9 @@ class _PrintTemplateElementPropertiesPanelState
       _sync();
     }
   }
-
   void _set(TextEditingController controller, String value) {
     if (controller.text != value) controller.text = value;
   }
-
   void _sync() {
     final element = widget.element;
     switch (element) {
@@ -89,7 +80,6 @@ class _PrintTemplateElementPropertiesPanelState
         break;
     }
   }
-
   @override
   void dispose() {
     _value.dispose();
@@ -98,7 +88,6 @@ class _PrintTemplateElementPropertiesPanelState
     _width.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final element = widget.element;
@@ -227,7 +216,6 @@ class _PrintTemplateElementPropertiesPanelState
       ),
     );
   }
-
   Widget _fieldPicker(BuildContext context, String selected,
       ValueChanged<String> onChanged) => AppChipSelect<String>(
     multiple: false,
@@ -237,7 +225,6 @@ class _PrintTemplateElementPropertiesPanelState
     options: [for (final id in _fieldIds) AppChipOption(value: id, label: id)],
     onChanged: (values) { if (values.isNotEmpty) onChanged(values.first); },
   );
-
   Widget _alignmentPicker(PrintTextAlignment selected,
       ValueChanged<PrintTextAlignment> onChanged) => AppChipSelect<PrintTextAlignment>(
     multiple: false,
@@ -250,13 +237,11 @@ class _PrintTemplateElementPropertiesPanelState
     ],
     onChanged: (values) { if (values.isNotEmpty) onChanged(values.first); },
   );
-
   void _updateTextFont(PrintTextFieldElement element, String value) {
     final font = int.tryParse(value);
     if (font == null) return;
     widget.onChanged(element.copyWith(fontSizePt: font));
   }
-
   void _updateStaticFont(PrintStaticTextElement element, String value) {
     final font = int.tryParse(value);
     if (font == null) return;
@@ -264,7 +249,6 @@ class _PrintTemplateElementPropertiesPanelState
       bold: element.bold, alignment: element.alignment));
   }
 }
-
 extension on PrintTextFieldElement {
   PrintTextFieldElement copyWith({
     String? fieldId,
@@ -283,6 +267,5 @@ extension on PrintTextFieldElement {
     priority: priority ?? this.priority,
     visible: visible ?? this.visible,
   );
-
   PrintTextFieldElement copyWithField(String value) => copyWith(fieldId: value);
 }
