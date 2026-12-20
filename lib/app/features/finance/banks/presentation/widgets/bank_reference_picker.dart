@@ -119,23 +119,25 @@ class _BankReferencePickerState extends State<BankReferencePicker> {
       if (selected != null) selected.id: selected,
       ..._items,
     };
-    return CoreEntityPickerField<int>(
+    return CoreEntityPickerField<int>.fromSource(
       label: (widget.kind == BankReferenceKind.branch
           ? BankKeys.branch : BankKeys.currency).tr(context: context),
       selected: [if (selected != null) selected.id],
-      options: [
-        for (final row in rows.values)
-          AppEntityOption(value: row.id, label: row.name, subtitle: row.code),
-      ],
       enabled: widget.enabled && widget.access.manageAccounts,
-      canQuickAdd: false,
-      isLoading: _loading,
-      loadError: _failure?.messageKey.tr(context: context),
-      unknownItemLabel: BankKeys.unknown.tr(context: context),
-      hasMore: _more,
-      onLoadMore: () => _load(append: true),
-      onRetry: _load,
-      onSearchChanged: _searchChanged,
+      source: EntityPickerSource<int>(
+        options: [
+          for (final row in rows.values)
+            AppEntityOption(value: row.id, label: row.name, subtitle: row.code),
+        ],
+        canQuickAdd: false,
+        isLoading: _loading,
+        loadError: _failure?.messageKey.tr(context: context),
+        unknownItemLabel: BankKeys.unknown.tr(context: context),
+        hasMore: _more,
+        onLoadMore: () => _load(append: true),
+        onRetry: _load,
+        onSearchChanged: _searchChanged,
+      ),
       onChanged: (ids) => widget.onChanged(
         ids.isEmpty ? null : rows[ids.single],
       ),

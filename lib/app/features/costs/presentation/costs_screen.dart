@@ -97,12 +97,18 @@ class _CostsContentState extends State<_CostsContent> {
                   labelKey: CostsKeys.searchHint,
                   onChanged: cubit.searchChanged,
                 ),
-                CoreEntityPickerField<int>(
+                CoreEntityPickerField<int>.fromSource(
                   label: CostsKeys.currency.tr(context: context),
-                  options: [
-                    for (final currency in currencies)
-                      AppEntityOption<int>(value: currency.id, label: currency.label, code: currency.code),
-                  ],
+                  source: EntityPickerSource<int>(
+                    options: [
+                      for (final currency in currencies)
+                        AppEntityOption<int>(
+                          value: currency.id,
+                          label: currency.label,
+                          code: currency.code,
+                        ),
+                    ],
+                  ),
                   selected: state.query.currencyId == null ? const [] : [state.query.currencyId!],
                   onChanged: (values) => cubit.setCurrency(values.isEmpty ? null : values.first),
                 ),

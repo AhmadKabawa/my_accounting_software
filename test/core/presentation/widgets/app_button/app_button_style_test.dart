@@ -183,6 +183,33 @@ void main() {
       expect(large, 48);
     });
 
+    testWidgets('long labels are ellipsized and cannot grow without limit', (
+      tester,
+    ) async {
+      await _pumpButton(
+        tester,
+        AppButton.raw(List.filled(40, 'Long action label ').join(), onPressed: () {}),
+        size: desktop,
+      );
+      final context = tester.element(find.byType(AppButton));
+      final text = tester.widget<Text>(
+        find.descendant(
+          of: find.byType(AppButton),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(text.maxLines, 1);
+      expect(text.overflow, TextOverflow.ellipsis);
+      expect(
+        tester.getSize(find.byType(AppButton)).width,
+        lessThanOrEqualTo(
+          AppComponentSize.buttonLabelMaxWidth.of(context) +
+              AppSpacing.mdLg.of(context) * 2,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('variant changes the Material color', (tester) async {
       Color colorOf(WidgetTester t) => t
           .widget<Material>(

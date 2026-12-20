@@ -1,6 +1,6 @@
 # Screen type decision — mandatory preflight
 
-**What kind of screen is this?** Classify the route and each independently usable sub-screen before writing a widget. Complete the [Screen Design Brief](screen_capabilities.md) for each; study every capability, enable only useful ones. The source is authoritative for available APIs; a proposed component is not an implemented one.
+**What kind of screen is this?** Classify the route and each independently usable sub-screen before writing a widget. Complete a Screen Design Brief for each using the selected recipe and [AGENTS.md](../../AGENTS.md#preflight); study the capabilities relevant to the type and enable only useful ones. Open the capability matrix only when its trigger applies. The source is authoritative for available APIs; a proposed component is not an implemented one.
 
 ## Decision tree
 
@@ -19,12 +19,12 @@ If two types fit, classify the route by its purpose and its embedded sections se
 |---|---|---|---|---|
 | [CRUD list](new_crud_feature_recipe.md) | CrudListScreen + CrudListConfig + CrudDataSection | Header, results, state, access, query contract | Stats, views, bulk, duplicate, filters, detail links per Brief | AppDataView-only or feature-owned list engine |
 | [Read-only list](recipes/read_only_list.md) | Same engine with CrudCapabilities | Header, data, states, access | Date/actor filters, export, navigation | Mutation/duplicate of audit events |
-| [Entity detail](recipes/detail.md) | AppPageBody + AppPageHeader, AppCard; AppDetailsPanel when inline | Identity, scoped load, sections, allowed actions | Tabs, related counts, linked records | Fake data; repeated CRUD editor lifecycle |
+| [Entity detail](recipes/detail.md) | DetailPageTemplate + AppPageSection; AppDetailsPanel when inline | Identity, scoped load, sections, allowed actions | Tabs, related counts, linked records | Fake data; repeated CRUD editor lifecycle |
 | [Composite document](recipes/composite_document.md) | AppPageBody + AppPageHeader, AppCard, AppDataTable | Header, status, lines, totals (when financial), guarded operations | AllocationTable, summary/status components if contract fits, print | Generic CRUD mutations on posted records |
 | [Hierarchy](recipes/hierarchy.md) | Existing AppPageBody/FormPageTemplate + AppCard, AppRowActions | Parent/child context, scoped child load, states | Expand/search, deep links, counts | Treating unauthorized children as empty; flat CRUD workaround |
-| [Settings](recipes/settings.md) | FormPageTemplate, AppCard, AppTextField/AppSwitch | Scope, effective value, explanation, access, change state | Sections, overrides, confirmation, audit link | Editable unknown policy; uncontrolled switches |
+| [Settings](recipes/settings.md) | SettingsPageTemplate + AppPageSection, AppTextField/AppSwitch | Scope, effective value, explanation, access, change state | Sections, overrides, confirmation, audit link | Editable unknown policy; uncontrolled switches |
 | [Report/dashboard](recipes/report_dashboard.md) | DashboardTemplate for cards; AppPageBody for report | Scope, metric definitions, states, permission | Period/filter, totals, drill-down/export | Invented calculations/charts/data |
-| [Wizard](recipes/wizard.md) | AppStepper (presentation), form fields/UnsavedChangesGuard | Step state, validation, back/next, finish/guard | Optional steps, summary, resume if supported | Multiple side-effecting submits; bypass validation |
+| [Wizard](recipes/wizard.md) | WizardScaffold + AppStepper, form fields/UnsavedChangesGuard | Step state, validation, back/next, finish/guard | Optional steps, summary, resume if supported | Multiple side-effecting submits; bypass validation |
 
 ## Exception policy — do not bypass
 
@@ -45,4 +45,4 @@ If two types fit, classify the route by its purpose and its embedded sections se
 - Dashboard: [HomeScreen](../../lib/app/features/home/presentation/pages/home_screen.dart).
 - Wizard: [ProductWizardPage](../../lib/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart).
 
-Apply [layout](layout_rules.md), [editor rules](editors.md), [picker checklist](entity_picker.md), and [enforcement](enforcement.md) to every type.
+Use the conditional reading table in [AGENTS.md](../../AGENTS.md#preflight) for additional references; do not read all recipes.

@@ -164,7 +164,7 @@
 لا يشمل اختبار Widget بديلاً عن الفحص اليدوي على هاتف ومتصفح فعلي. يجب فحص التحديد الجماعي، مسح التحديد عند تغيير الوضع، تحديث الإحصاءات بعد mutations، عروض 280–360 والحاسوب، وRTL بصرياً.
 
 
-| CRUD architecture gate | `test/architecture/crud_screens_use_engine_test.dart` | Scans all feature page Dart files; requires direct `ListPageTemplate(` pages to delegate through `CrudListScreen(` or use an explicit exception; empty exception set; includes direct-page and engine-page self-checks. | Passed in CI run `45329074594`; self-checks and the empty exception set were included in the 1,163-test suite. |
+| CRUD architecture gate | `test/architecture/crud_screens_use_engine_test.dart` | Current scope and typed exception policy: [enforcement](../ui/enforcement.md). | Historical CI run `45329074594` passed the narrower original ListPageTemplate gate; it is not evidence of the expanded guard. |
 
 
 **Final verification:** `45329074594` passed Auto-format, Analyze, 1,163 full-suite tests and 172 catalog UI widget tests. The documentation-only final revision `ee038c4` passed the same gates in run `45329255557`.
@@ -199,7 +199,7 @@
 - `app_bulk_action_bar_test.dart`: delete summary and expandable reasons without changing `BulkResult`.
 - `app_toast_host_test.dart` and `message_view_widgets_test.dart`: three-visible-message limit, action dismissal for errors, and duplicate suppression while visible (including distinct record identities).
 - `app_image_test.dart`: image error fallback uses theme colors in light and dark modes. `app_color_swatch/app_color_swatch_test.dart` verifies selectable swatches require an accessible label.
-- **Run status:** these additions/updates were not executed locally because Flutter is unavailable. The PR CI result is recorded in `docs/reports/fix-ui-core-polish-2.md`; test presence alone is not a pass.
+- **Run status:** these additions/updates were not executed locally because Flutter is unavailable. The PR CI result is recorded in `docs/archive/reports/fix-ui-core-polish-2.md`; test presence alone is not a pass.
 
 
 `CrudListScreen` wraps its feature Cubit with an optional query-change listener; products route tests verify query serialization and restoration across search, filters, sorting and pagination.
@@ -268,7 +268,7 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - test/core/platform/print/printer_role_settings_test.dart: عزل إعدادات الأدوار، رفض البيانات التالفة، والتحقق من القيم.
 - test/core/platform/print/print_template_repository_test.dart: أولوية البعيد على الكاش، fallback عند فشل البعيد، تجاهل الكاش التالف، وحماية معرّفات القوالب المدمجة.
 - test/architecture/print_boundaries_test.dart: يمنع الميزات من استيراد تفاصيل template/ وstorage/ مباشرة؛ الاعتماد العام عبر print.dart.
-- لم تتوفر بيئة Flutter محلية؛ التحقق المعتمد هو GitHub Actions عبر `.github/workflows/flutter-ci.yml` (Flutter 3.38.1). حالة التشغيل النهائية للفرع ورقم commit موثقان في `docs/reports/PRINT_FOUNDATION_REPORT.md`.
+- لم تتوفر بيئة Flutter محلية؛ التحقق المعتمد هو GitHub Actions عبر `.github/workflows/flutter-ci.yml` (Flutter 3.38.1). حالة التشغيل النهائية للفرع ورقم commit موثقان في `docs/archive/reports/PRINT_FOUNDATION_REPORT.md`.
 
 
 ## طباعة القوالب والرسم — P2A

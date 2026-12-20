@@ -5,6 +5,7 @@ on:
     branches:
       - 'merge/**'
       - 'integration/**'
+      - 'core/foundation-fixes'
       - vscode
       - 'feat/**'
       - 'codex/**'

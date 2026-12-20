@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_gap.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/core/presentation/state_management/bloc_effect_listener.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_fields.dart';
 
 enum CrudEditorMode { add, edit, duplicate }
@@ -119,52 +117,13 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
 
 class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
     extends State<CrudEditorDialog<C, S, E>> {
-  GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  AppKey? _failure;
-  Map<String, AppKey> _fieldErrors = const {};
-
-  @override
-  void initState() {
-    super.initState();
-    widget.fields.addListener(_onFieldsChanged);
-  }
-
-  @override
-  void didUpdateWidget(covariant CrudEditorDialog<C, S, E> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.fields != widget.fields) {
-      oldWidget.fields.removeListener(_onFieldsChanged);
-      widget.fields.addListener(_onFieldsChanged);
-    }
-  }
-
-  void _onFieldsChanged() {
-    if (mounted) setState(() {});
-  }
-
-  void _clearFailure() {
-    if ((_failure == null && _fieldErrors.isEmpty) || !mounted) return;
-    setState(() {
-      _failure = null;
-      _fieldErrors = const {};
-    });
-  }
-
-  Future<void> _save() async {
-    if (_formKey.currentState?.validate() != true) return;
-    await widget.onSave();
-  }
+  final _editorKey = GlobalKey<EntityEditorState>();
 
   VoidCallback? _clearFields() {
     final snapshot = widget.fields.snapshot();
     widget.fields.clearAll();
     final undoFeature = widget.onClearAll?.call();
     if (widget.onClearAll == null) widget.onReset?.call();
-    if (!mounted) return null;
-    setState(() {
-      _failure = null;
-      _fieldErrors = const {};
-    });
     return () {
       widget.fields.restoreSnapshot(snapshot);
       undoFeature?.call();
@@ -173,111 +132,70 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
 
   VoidCallback? _restoreFields() {
     final snapshot = widget.fields.snapshot();
-    widget.fields.reset();
-    widget.onReset?.call();
-    if (!mounted) return null;
-    setState(() {
-      _failure = null;
-      _fieldErrors = const {};
-      _formKey = GlobalKey<FormState>();
-    });
+    _reset();
     return () => widget.fields.restoreSnapshot(snapshot);
   }
 
   void _reset() {
     widget.fields.reset();
     widget.onReset?.call();
-    if (!mounted) return;
-    setState(() {
-      _failure = null;
-      _fieldErrors = const {};
-      // Recreate FormFieldState to clear validation messages without
-      // overwriting externally owned controllers with empty initial values.
-      _formKey = GlobalKey<FormState>();
-    });
-  }
-
-  @override
-  void dispose() {
-    widget.fields.removeListener(_onFieldsChanged);
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => BlocBuilder<C, S>(
     bloc: widget.cubit,
-    builder: (context, state) {
-      final busy = widget.isSaving(state) || widget.extraBusy;
-      final scope = CrudEditorScope(
-        formKey: _formKey,
-        fields: widget.fields,
-        busy: busy,
-        clearFailure: _clearFailure,
-        changed: _onFieldsChanged,
-        fieldErrorFor: (field) => _fieldErrors[field],
-      );
-      return BlocEffectListener<E, C>(
-        cubit: widget.cubit,
-        onEffect: (context, effect) {
-          switch (widget.outcome(effect)) {
-            case CrudEditorSuccess(:final result):
-              widget.onSuccess?.call(effect);
-              Navigator.of(context).pop(result ?? true);
-            case CrudEditorFailure(:final messageKey, :final fieldErrors):
-              widget.onFailure?.call(effect);
-              if (mounted) {
-                setState(() {
-                  _failure = messageKey;
-                  _fieldErrors = fieldErrors;
-                });
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) _formKey.currentState?.validate();
-                });
-              }
-          }
-        },
-        child: AppFormDialog(
+    builder: (context, state) => BlocEffectListener<E, C>(
+      cubit: widget.cubit,
+      onEffect: (context, effect) {
+        final outcome = widget.outcome(effect);
+        switch (outcome) {
+          case CrudEditorSuccess(:final result):
+            widget.onSuccess?.call(effect);
+            _editorKey.currentState?.handleOutcome(
+              EntityEditorSuccess(result),
+            );
+          case CrudEditorFailure(:final messageKey, :final fieldErrors):
+            widget.onFailure?.call(effect);
+            _editorKey.currentState?.handleOutcome(
+              EntityEditorFailure(messageKey, fieldErrors: fieldErrors),
+            );
+        }
+      },
+      child: EntityEditor(
+        key: _editorKey,
+        config: EntityEditorConfig(
           titleKey: widget.labels.titleFor(widget.mode),
           subtitleKey: widget.labels.subtitle,
-          saveLabelKey: widget.saveLabelBuilder?.call() ?? widget.labels.save,
+          saveLabelKey: widget.labels.save,
+          saveLabelBuilder: widget.saveLabelBuilder,
           cancelLabelKey: widget.labels.cancel,
           isEditing: widget.mode == CrudEditorMode.edit,
-          requireDirtyToSave: false,
+          changes: widget.fields,
+          saving: widget.isSaving(state) || widget.extraBusy,
+          isDirty: () => widget.fields.dirty || widget.extraDirty,
+          legacyColumnSpacing: true,
           onClearAll: widget.mode == CrudEditorMode.add ? _clearFields : null,
           onRestoreOriginal: widget.mode == CrudEditorMode.edit
               ? _restoreFields
               : null,
           onReset: _reset,
-          busy: busy,
-          saveEnabled: !busy,
-          dirty: widget.fields.dirty || widget.extraDirty,
-          errorKey: _failure,
-          onSave: _save,
-          child: Form(
-            key: _formKey,
-            child: _spacedFields(context, widget.builder(context, scope)),
+          onSave: () async {
+            await widget.onSave();
+            return null;
+          },
+          builder: (context, scope) => widget.builder(
+            context,
+            CrudEditorScope(
+              formKey: scope.formKey,
+              fields: widget.fields,
+              busy: scope.busy,
+              clearFailure: scope.clearFailure,
+              changed: scope.changed,
+              fieldErrorFor: scope.fieldErrorFor,
+            ),
           ),
         ),
-      );
-    },
+      ),
+    ),
   );
-
-  Widget _spacedFields(BuildContext context, Widget fields) {
-    if (fields is! Column) return fields;
-    return Column(
-      key: fields.key,
-      mainAxisAlignment: fields.mainAxisAlignment,
-      mainAxisSize: fields.mainAxisSize,
-      crossAxisAlignment: fields.crossAxisAlignment,
-      textDirection: fields.textDirection,
-      verticalDirection: fields.verticalDirection,
-      textBaseline: fields.textBaseline,
-      spacing: context.ui.spacing.md,
-      children: [
-        for (final child in fields.children)
-          if (child is! Gap || child.expand || child.axis == Axis.horizontal)
-            child,
-      ],
-    );
-  }
 }

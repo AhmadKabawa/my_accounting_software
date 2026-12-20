@@ -34,7 +34,7 @@ class OrgScreen extends StatelessWidget {
             builder: (context, state) {
               final canManage = cubit.canManage();
               return Padding(
-                padding: context.ui.padding.all(AppSpacing.md),
+                padding: context.ui.padding.vertical(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

@@ -11,9 +11,10 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 /// unbounded-height scrollable directly inside it (use a shrink-wrapped list or
 /// a widget that supports unbounded height, such as `AppDataTable`).
 class AppPageBody extends StatelessWidget {
-  const AppPageBody({super.key, required this.child, this.controller});
+  const AppPageBody({super.key, required this.child, this.controller, this.contentWidth});
 
   final Widget child;
+  final AppComponentSize? contentWidth;
 
   /// Optional controller for the page scroll (e.g. to scroll to top).
   final ScrollController? controller;
@@ -30,7 +31,7 @@ class AppPageBody extends StatelessWidget {
         alignment: AlignmentDirectional.topCenter,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: ScreenEngine.maxContentWidth(context),
+            maxWidth: contentWidth?.of(context) ?? ScreenEngine.maxContentWidth(context),
           ),
           child: child,
         ),

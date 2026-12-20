@@ -18,6 +18,8 @@ export 'package:accounting_software/app/core/presentation/widgets/app_button/app
 export 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart'
     show AppIconData, AppIcons;
 
+part 'app_button_group.part.dart';
+
 class AppButton extends StatefulWidget {
   /// key للترجمة
   final AppKey? labelKey;
@@ -38,6 +40,9 @@ class AppButton extends StatefulWidget {
   /// يملأ عرض الأب (يتطلب أباً بعرض محدود)
   final bool expand;
 
+  /// Optional semantic minimum width; the parent can still clamp it.
+  final AppComponentSize? minWidth;
+
   /// Optional per-button override; null inherits AppDensityScope.
   final AppDensity? density;
 
@@ -55,6 +60,7 @@ class AppButton extends StatefulWidget {
     this.icon,
     this.isLoading = false,
     this.expand = false,
+    this.minWidth,
     this.density,
     this.autofocus = false,
   }) : rawLabel = null;
@@ -69,9 +75,42 @@ class AppButton extends StatefulWidget {
     this.icon,
     this.isLoading = false,
     this.expand = false,
+    this.minWidth,
     this.density,
     this.autofocus = false,
   }) : labelKey = null;
+
+  // Groups own their layout. Ignore an accidental expand flag without
+  // modifying the callback, semantics, label, key or visual variant.
+  AppButton _contentSized() {
+    if (!expand) return this;
+    final translated = labelKey;
+    return translated != null
+        ? AppButton(
+            translated,
+            key: key,
+            onPressed: onPressed,
+            variant: variant,
+            size: size,
+            icon: icon,
+            isLoading: isLoading,
+            minWidth: minWidth,
+            density: density,
+            autofocus: autofocus,
+          )
+        : AppButton.raw(
+            rawLabel!,
+            key: key,
+            onPressed: onPressed,
+            variant: variant,
+            size: size,
+            icon: icon,
+            isLoading: isLoading,
+            minWidth: minWidth,
+            density: density,
+            autofocus: autofocus,
+          );
+  }
 
   @override
   State<AppButton> createState() => _AppButtonState();
@@ -116,7 +155,10 @@ class _AppButtonState extends State<AppButton> {
             onHighlightChanged: (isPressed) =>
                 setState(() => _pressed = isPressed),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: visual.height),
+              constraints: BoxConstraints(
+                minHeight: visual.height,
+                minWidth: widget.minWidth?.of(context) ?? 0,
+              ),
               child: Padding(
                 padding: visual.padding,
                 child: Row(
@@ -127,7 +169,16 @@ class _AppButtonState extends State<AppButton> {
                       leading,
                       SizedBox(width: visual.iconGap),
                     ],
-                    Flexible(child: _buildLabel(visual)),
+                    Flexible(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: AppComponentSize.buttonLabelMaxWidth.of(
+                            context,
+                          ),
+                        ),
+                        child: _buildLabel(visual),
+                      ),
+                    ),
                   ],
                 ),
               ),

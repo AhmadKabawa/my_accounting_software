@@ -26,23 +26,25 @@ class CurrencyPickerField extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<CurrencyOptionsCubit, CurrencyOptionsState>(
-        builder: (context, state) => CoreEntityPickerField<int>(
+        builder: (context, state) => CoreEntityPickerField<int>.fromSource(
           label: labelKey.tr(context: context),
-          options: [
-            for (final currency in state.options)
-              if (!activeOnly || currency.isActive)
-                AppEntityOption(
-                  value: currency.id,
-                  label: currency.name,
-                  code: currency.code,
-                ),
-          ],
           selected: value == null ? const [] : [value!],
-          isLoading: state.loading,
-          loadError: state.error == null
-              ? null
-              : loadErrorKey.tr(context: context),
-          onRetry: () => context.read<CurrencyOptionsCubit>().load(),
+          source: EntityPickerSource<int>(
+            options: [
+              for (final currency in state.options)
+                if (!activeOnly || currency.isActive)
+                  AppEntityOption(
+                    value: currency.id,
+                    label: currency.name,
+                    code: currency.code,
+                  ),
+            ],
+            isLoading: state.loading,
+            loadError: state.error == null
+                ? null
+                : loadErrorKey.tr(context: context),
+            onRetry: () => context.read<CurrencyOptionsCubit>().load(),
+          ),
           errorText: errorText,
           onChanged: (values) =>
               onChanged(values.isEmpty ? null : values.first),

@@ -150,8 +150,11 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
           body: SafeArea(
             child: FormPageTemplate(
               titleKey: PartyKeys.addresses,
+              onSave: _back,
+              saveLabelKey: PartyKeys.finish,
+              saveEnabled: !state.busy,
               child: Padding(
-                padding: context.ui.padding.all(AppSpacing.md),
+                padding: context.ui.padding.vertical(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -161,8 +164,6 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
                     PartyChildrenSection(
                       cubit: widget.cubit, state: state, role: _created!,
                     ),
-                    AppButton(PartyKeys.finish,
-                        onPressed: state.busy ? null : _back),
                   ],
                 ),
               ),
@@ -192,22 +193,22 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
         body: SafeArea(
           child: FormPageTemplate(
             titleKey: title, dirty: _dirty || state.busy,
+            onSave: _save,
+            onCancel: _back,
+            cancelLabelKey: PartyKeys.goList,
+            cancelIcon: AppIcons.back,
+            saveLabelKey: CommonKeys.save,
+            saving: state.busy,
+            saveEnabled: canSave,
             child: Padding(
-              padding: context.ui.padding.all(AppSpacing.md),
+              padding: context.ui.padding.vertical(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AppButton(
-                    PartyKeys.goList, icon: AppIcons.back,
-                    variant: AppButtonVariant.outlined,
-                    onPressed: state.busy ? null : _back,
-                  ),
                   if (state.writeFailure != null)
                     InlineBanner(messageKey: state.writeFailure!.messageKey,
                         variant: InlineBannerVariant.error),
                   body,
-                  AppButton(CommonKeys.save, isLoading: state.busy,
-                    onPressed: canSave ? _save : null),
                 ],
               ),
             ),

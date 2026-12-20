@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_color_picker/app_color_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/entity/catalog_color.dart';
@@ -60,6 +61,7 @@ Future<void> _pumpEditor(
   );
   await tester.tap(find.text('Open editor'));
   await tester.pumpAndSettle();
+  expect(find.byType(EntityEditor), findsOneWidget);
 }
 
 TextEditingController _controller(WidgetTester tester, int index) => tester

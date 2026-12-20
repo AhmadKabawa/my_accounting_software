@@ -166,7 +166,7 @@
 - تبقى V1 وV10 واختبارات PostgREST/JWT الفعلية مفتوحة؛ أدوار MANAGER/AUDITOR/CASHIER موجودة ونشطة، لكن حساب Auth الفعلي الوحيد وقت الفحص هو SUPER_ADMIN.
 - لا يُستخدم الإنتاج لإنشاء حسابات أو سجلات اختبار. يُجرى التحقق المتبقي على Supabase branch/مشروع اختباري بهويات Auth حقيقية.
 - فحص Supabase Security Issues أظهر 4 critical SECURITY DEFINER cost views، و54 warning findings لدوال SECURITY DEFINER متاحة لـ authenticated، وتحذيراً لتعطيل leaked-password protection. لم تُغيّر هذه المهمة صلاحيات أو views؛ يلزم مسار معالجة أمني منفصل قبل توسيع الوصول إلى بيانات التكلفة.
-- التفاصيل والروابط والمصفوفة: docs/reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md.
+- التفاصيل والروابط والمصفوفة: docs/archive/reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md.
 
 
 ## CAT-02 / DEV-03 — متابعة التنفيذ والتكامل (2026-11-30)
