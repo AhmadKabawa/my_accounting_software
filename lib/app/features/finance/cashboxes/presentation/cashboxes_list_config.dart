@@ -55,33 +55,42 @@ cashboxesListConfig(
     context.read<CashboxesListCubit>().state.query,
   ),
   statsBuilder: (slot) => BlocBuilder<CashboxStatsCubit, CashboxStatsState>(
-    builder: (context, stats) => ListStatsBar<bool?>(
+    builder: (context, stats) => ListStatsBar<CashboxStatsFilter>(
       items: [
         StatItem(
           labelKey: CashboxKeys.all,
           value: stats.total?.toString(),
           icon: AppIcons.cash,
           tone: AppBadgeTone.info,
+          filter: CashboxStatsFilter.all,
         ),
         StatItem(
           labelKey: CashboxKeys.active,
           value: stats.active?.toString(),
           icon: AppIcons.success,
           tone: AppBadgeTone.success,
-          filter: true,
+          filter: CashboxStatsFilter.active,
         ),
         StatItem(
           labelKey: CashboxKeys.inactive,
           value: stats.inactive?.toString(),
           icon: AppIcons.block,
           tone: AppBadgeTone.neutral,
-          filter: false,
+          filter: CashboxStatsFilter.inactive,
         ),
       ],
-      selected: slot.state.query.active,
+      selected: slot.state.query.active == null
+          ? CashboxStatsFilter.all
+          : slot.state.query.active! ? CashboxStatsFilter.active
+              : CashboxStatsFilter.inactive,
       loading: stats.loading,
-      onSelected: (active) => slot.cubit.setQuery(
-        slot.state.query.copyWith(page: 1, active: active),
+      onSelected: (filter) => slot.cubit.setQuery(
+        slot.state.query.copyWith(
+          page: 1,
+          active: filter == CashboxStatsFilter.all
+              ? null : filter == CashboxStatsFilter.active,
+          clearActive: filter == CashboxStatsFilter.all,
+        ),
       ),
     ),
   ),
