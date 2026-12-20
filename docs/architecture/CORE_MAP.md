@@ -335,7 +335,7 @@
 
 
 ### List page composition
-- `ListPageTemplate` is the shared T1 list-page frame. New screens use `toolbar: ListToolbarConfig`, `stats: ListStatsBar`, and `addAction: ListAddAction`; older slots remain for compatibility (see `docs/ui/list_page_template.md`).
+- `ListPageTemplate` is the shared T1 list-page frame. CrudListScreen composes it using `toolbar: ListToolbarConfig`, `stats: ListStatsBar`, and `addAction: ListAddAction`; older slots remain for compatibility (see `docs/ui/list_page_template.md`).
 - `ListStatsBar<F>` and `StatItem<F>` compose responsive, wrapping `AppStatCard` tiles.
 - `ListAddAction` / `ListAddButton` centralize the permission-gated list create action; the feature supplies the permission, label key, and callback.
 - `CrudEmptyState` composes `AppEmptyState` with the empty-vs-no-results distinction and optional create action.

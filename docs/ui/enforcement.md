@@ -6,8 +6,8 @@ Baseline: integration/v2-intake-print-picker-combined @ a1102228c81147c121d6473d
 
 | Test | Actual protection and limit |
 |---|---|
-| [ui_quality_gate_test.dart](../../test/architecture/ui_quality_gate_test.dart) | P-06: <=300 lines for non-generated feature Dart under /presentation/ in /pages/, /widgets/, /sections/, /dialogs/; on_boarding excluded. P-07 raw SnackBar/ScaffoldMessenger; P-08 hardcoded dash and selected tr/colon concatenation; P-09 AppButton within 25 lines of rowActionsBuilder; P-10 AppDataTable< or AppDataView< in /pages/ outside widgets/sections without ListPageTemplate(. Regex/paths are not a full AST guard. |
-| [crud_screens_use_engine_test.dart](../../test/architecture/crud_screens_use_engine_test.dart) | <=250 lines for every feature *_list_config.dart; flag presentation file containing ListPageTemplate( but no CrudListScreen( (unchanged empty old exception set); self-checks. The registry gate below additionally detects direct AppDataView and named route files. |
+| [ui_quality_gate_test.dart](../../test/architecture/ui_quality_gate_test.dart) | P-06: AGENTS.md presentation limit for non-generated feature Dart under /presentation/ in /pages/, /widgets/, /sections/, /dialogs/; on_boarding excluded. P-07 raw SnackBar/ScaffoldMessenger; P-08 hardcoded dash and selected tr/colon concatenation; P-09 AppButton within 25 lines of rowActionsBuilder; P-10 AppDataTable< or AppDataView< in /pages/ outside widgets/sections without ListPageTemplate(. Regex/paths are not a full AST guard. |
+| [crud_screens_use_engine_test.dart](../../test/architecture/crud_screens_use_engine_test.dart) | AGENTS.md list config limit for every feature *_list_config.dart; flag presentation file containing ListPageTemplate( but no CrudListScreen( (unchanged empty old exception set); self-checks. The registry gate below additionally detects direct AppDataView and named route files. |
 | [no_magic_numbers_test.dart](../../test/architecture/no_magic_numbers_test.dart) | Features and core/presentation/widgets, excluding generated; visual size-like named args, Radius.circular, EdgeInsets and Size numeric literal regex. Zero permitted; design_system excluded; not every duration, color, positional or multiline expression. |
 | [no_raw_ui_in_features_test.dart](../../test/architecture/no_raw_ui_in_features_test.dart) | Raw Icon/IconButton/TextFormField/TextButton/ElevatedButton/AppBar/TextStyle/Icons./Colors. except transparent, numeric EdgeInsets; on_boarding only exclusion. Not exhaustive for raw controls, typography or layouts. |
 | [key_registry_test.dart](../../test/localization/key_registry_test.dart) | Unique keys; every enum implements AppKey registered; non-empty ar/en; matched {variables}; no @name; key regex section.name; MyDartLoader loads same values for ar/en. Does not statically reject all literal .tr or hardcoded UI text. |
@@ -51,7 +51,7 @@ Use AppKey directly for AppText/AppButton; when a String is required use `CostsK
 
 | Older source / claim | Actual baseline / action |
 |---|---|
-| KNOWN_PITFALLS P-06, SCREEN_BUILD_PLAYBOOK, crud_engine_analysis: 250 presentation lines | 300 including dialogs, while configs remain 250; active short guidance corrected, historical reports remain historical |
+| Older presentation size guidance | Actual limits from the guard tests and AGENTS.md; historical reports remain historical |
 | Playbook lists direct ListPageTemplate for lists | Engine now required, even read-only; use new decision tree |
 | Former CORE_USAGE list padding referred to AppGrid.margin | Corrected in step 8: AppPageBody uses AppSpacing.md; CORE_USAGE split into focused guides |
 | ListPageTemplate docs / old CRUD recipe describe AppFilterBar or legacy slots | Current class FilterBar; preferred engine slots; compatibility not default |

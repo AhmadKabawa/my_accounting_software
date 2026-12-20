@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'architecture_limits.dart';
+
 /// UI quality gate: mistakes that were already made once (see
 /// docs/architecture/KNOWN_PITFALLS.md) must fail CI instead of being
 /// found again by hand. Each rule names the pitfall id it protects.
@@ -12,7 +14,6 @@ const _legacy = {'on_boarding'};
 
 /// Presentation files (pages/widgets/sections) stay small enough to review.
 /// Split by responsibility into `widgets/` or `sections/` before exceeding it.
-const _maxPresentationLines = 300;
 
 bool _isPresentationFile(String path) {
   final normalized = path.replaceAll('\\', '/');
@@ -74,7 +75,7 @@ void main() {
       final path = file.path.replaceAll('\\', '/');
       if (!_isPresentationFile(path)) continue;
       final lines = file.readAsLinesSync().length;
-      if (lines > _maxPresentationLines) tooLong.add('$path ($lines lines)');
+      if (lines > maxPresentationLines) tooLong.add('$path ($lines lines)');
     }
     expect(tooLong, isEmpty, reason: 'Split into widgets/ or sections/');
   });

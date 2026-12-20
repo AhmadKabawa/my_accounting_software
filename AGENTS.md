@@ -2,7 +2,7 @@
 
 هذه القواعد ملزمة لكل أداة AI (Claude Code وCodex وCursor وغيرها). المشروع Flutter/Dart Feature-first + GetIt + Cubit/Bloc + Dio + Supabase.
 
-## Preflight إلزامي قبل أي عمل واجهة
+## Preflight
 
 افتح بالترتيب (لا تكتفِ بعناوين الملفات):
 1. [ARCHITECTURE_RULES](docs/architecture/ARCHITECTURE_RULES.md)، [KNOWN_PITFALLS](docs/architecture/KNOWN_PITFALLS.md)، [SCREEN_BUILD_PLAYBOOK](docs/design/SCREEN_BUILD_PLAYBOOK.md).
@@ -13,10 +13,13 @@
 6. [FEATURE_CHECKLIST](docs/architecture/FEATURE_CHECKLIST.md)، [FEATURE_TEMPLATE](docs/architecture/FEATURE_TEMPLATE.md)، مواصفة الشاشة في [docs/design/specs](docs/design/specs/) وعقود [الباك إند](docs/backend/).
 7. اكتب **Screen Design Brief** (قبل كتابة الكود) وفق المصفوفة: نوع الشاشة، كل خاصية نعم/لا + سبب سطر، وربط API فعلي، وأي استثناء. لا تنفّذ خاصية لا يحتاجها المستخدم؛ لا تتجاوز دراسة أي خاصية. عدّل الـ Brief عند تغيير القرار.
 
-## قواعد قاطعة (راجع الاختبارات الفعلية في enforcement)
+## عند تعارض مصدرين
+الترتيب الحاكم: الاختبارات الحارسة أولاً، ثم AGENTS.md، ثم وثائق docs/ui، ثم skills. أبلغ عن التعارض في وصف التغيير ولا تختر عشوائياً؛ الكود وعقد البيانات يحددان الإمكانات الفعلية.
 
-- حجم Dart: ≤300 سطر لملفات presentation في pages/widgets/sections/dialogs، و≤250 لكل *_list_config.dart؛ قسّم مبكراً بحسب المسؤولية (صح: section منفصل؛ خطأ: 301/251 أو نقل ملف للتحايل). الوثائق الجديدة/المعدلة <150 سطر؛ AGENTS <120.
-- الترجمة: enum implements AppKey في feature/presentation/localization أو core/localization/keys؛ اشتق `<section>.<name>` وسجّل ...XKeys.values في lib/app/localization/key_registry.dart؛ صح: BrandsKeys.brandName مع ar/en؛ خطأ: مفتاح مكرر/غير مسجّل، نص فارغ أو متغير @name/غير متطابق.
+## قواعد قاطعة (راجع [enforcement](docs/ui/enforcement.md))
+
+- حدود الأسطر من [ثوابت الاختبارات](test/architecture/architecture_limits.dart): presentation ≤300 سطر (pages/widgets/sections/dialogs)، list config ≤250 سطر (*_list_config.dart). الوثائق الإرشادية الجديدة/المعدلة <150 سطر؛ AGENTS <120 سطر. قسّم بحسب المسؤولية ولا تغيّر المسار للتحايل. المواصفات التاريخية الطويلة القائمة لا تُختصر لمجرد نقلها.
+- الترجمة: enum implements AppKey في feature/presentation/localization أو core/localization/keys؛ اشتق `<section>.<name>` وسجّل ...XKeys.values في [key_registry.dart](lib/app/localization/key_registry.dart). مثال BrandsKeys.brandName مع ar/en؛ متغيرات القيم المتطابقة مثل {count} تُمرر بـ namedArgs؛ لا مفتاح مكرر/غير مسجّل أو نص فارغ أو @name. [اختبار السجل](test/localization/key_registry_test.dart).
 - لا أبعاد/تباعد/ألوان/مدد واجهة ثابتة خارج توكنز Core (حتى widgets المشتركة تستخدمها)؛ صح: context.ui.spacing.md وAppComponentSize وcontext.ui.theme.colors؛ خطأ: SizedBox(width: 12)، Colors.red، Duration ثابتة لتأثير واجهة. المصادر: [app_enums](lib/app/core/presentation/design_system/responsive/engine/app_enums/)، [app_colors.dart](lib/app/core/presentation/design_system/theme/app_colors.dart)، [app_motion.dart](lib/app/core/presentation/design_system/tokens/app_motion.dart). القاعدة أوسع من regex الاختبار؛ لا تخلط أرقام الأعمال مع التوكنز.
 - tr: مرّر AppKey مباشرة عند قبول المكوّن له (صح: AppText(BrandsKeys.title)، AppButton(CommonKeys.save, onPressed: save))؛ عند حاجة String استخدم .tr(context: context) أو CatalogUiKeys.resultsCount.tr(context: context, namedArgs: {'count': count.toString()}) (من filter_bar_layout.part.dart؛ خطأ: 'brands.title'.tr() أو AppText.raw('Save') أو تركيب جملة مترجمة بالجمع).
 - كل قائمة CRUD تقليدية تمر بـ CrudListScreen + CrudListConfig؛ AppDataView وحده ليس محركاً. سجّل الشاشة في [screen registry](docs/ui/screen_registry.md)؛ الاستثناء فقط وفق [الشجرة](docs/ui/screen_type_decision.md) و[سجل الاستثناءات](docs/ui/screen_exceptions.md).
@@ -48,7 +51,7 @@
 - Supabase عبر Dio المشترك؛ لا service_role أو أسرار أو print أو تسجيل بيانات حساسة؛ RLS والتحقق الخادمي، الصلاحية بالفرع من AccessSnapshot، لا يكفي إخفاء الزر. اتبع قواعد Retry/idempotency وTokens.
 - v1 متصل؛ لا تفترض جاهزية المزامنة المحلية/outbox في v2؛ اتبع [OPEN_DECISIONS](docs/OPEN_DECISIONS.md) ونطاق المرحلة.
 - Web أولاً؛ اعزل API المنصة وdart:io ([PLATFORM_STRATEGY](docs/architecture/PLATFORM_STRATEGY.md))؛ راعِ CORS/HTTPS وRTL/LTR والثيم والاستجابة. لا تدّعِ تحقق منصة لم تُختبر.
-- اختبر السلوك المعدّل والحالات الحدية والفشل والإلغاء؛ اعزل الشبكة، نسّق Dart المعدّل، واذكر ما لم يُختبر. في مهمة توثيق فقط لا تعدّل كوداً أو اختبارات.
+- اختبر السلوك المعدّل والحالات الحدية والفشل والإلغاء؛ اعزل الشبكة، نسّق Dart المعدّل، واذكر ما لم يُختبر. في مهمة توثيق لا تعدّل كود التطبيق؛ حدّث الحراس المرتبطين بالتوجيه فقط عند الحاجة.
 - اعمل بفرع مستقل ولا تدمج تلقائياً إلا بطلب صريح. راجع diff ونطاق التغييرات والأمان؛ لخّص النتائج والقيود. اتبع [CODING_STANDARDS](docs/architecture/CODING_STANDARDS.md) و[فهرس المعمارية](docs/architecture/README.md).
 
 ## مراجع

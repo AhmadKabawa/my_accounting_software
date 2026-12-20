@@ -1,1 +1,3 @@
-اقرأ [AGENTS.md](AGENTS.md) والتزم بجميع تعليماته قبل أي عمل في المستودع.
+# Claude Code
+
+اقرأ [AGENTS.md](AGENTS.md) والتزم بجميع تعليماته.
