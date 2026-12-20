@@ -15,6 +15,7 @@ import 'package:accounting_software/app/features/print_templates/presentation/cu
 
 import 'editor/print_template_editor_history.dart';
 import 'editor/print_template_editor_panels.dart';
+import 'editor/print_template_structure_panel.dart';
 import 'editor/print_template_preview.dart';
 import 'editor/print_template_settings_panel.dart';
 
