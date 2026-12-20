@@ -113,10 +113,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       setState(() => _error = PrintTemplateEditorKeys.elementLimit);
     }
   }
-  void _move(int from, int to) => setState(() {
-    _history!.move(from, to);
-    _selectedIndex = to;
-  });
+  void _move(int from, int to) => setState(() { _history!.move(from, to); _selectedIndex = to; });
   void _duplicate(int index) {
     final before = _template.elements.length;
     setState(() {
@@ -129,24 +126,15 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       }
     });
   }
-  void _remove(int index) {
-    setState(() {
-      _history!.remove(index);
-      _selectedIndex = _history!.value.elements.isEmpty
-          ? null
-          : index.clamp(0, _history!.value.elements.length - 1).toInt();
-    });
-  }
-  void _undo() {
+  void _remove(int index) => setState(() {
+    _history!.remove(index);
+    _selectedIndex = _history!.value.elements.isEmpty ? null : index.clamp(0, _history!.value.elements.length - 1).toInt();
+  });
+  void _undo() => setState(() {
     if (_history == null) return;
-    setState(() {
-      _history!.undo();
-      _selectedIndex = _selectedIndex != null &&
-              _selectedIndex! >= _template.elements.length
-          ? null
-          : _selectedIndex;
-    });
-  }
+    _history!.undo();
+    if (_selectedIndex != null && _selectedIndex! >= _template.elements.length) _selectedIndex = null;
+  });
   void _redo() => setState(() => _history?.redo());
   PrintTemplateDecodeError? _validationError() {
     if (_history == null) return PrintTemplateDecodeError.invalidShape;
