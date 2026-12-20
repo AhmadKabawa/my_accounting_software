@@ -6,14 +6,16 @@ import 'architecture_limits.dart';
 
 const _agents = 'AGENTS.md';
 const _index = 'docs/README.md';
+const _skillsRoot = '.claude/skills';
+const _externalSkillsPolicy = 'docs/design/EXTERNAL_SKILLS_POLICY.md';
+const _externalSkillFolders = {'flutter-fix-layout-issues'};
 
 // Keep tool-specific procedures as pointers, not competing policies.
 final _forbiddenToolRules = <RegExp>[
   RegExp(r'\bListPageTemplate\b'),
   RegExp(r'\{name\}'),
   RegExp(r'\b\d+\s*(?:lines?|سطر)', caseSensitive: false),
-  RegExp(r'(?:line limit|حد الأسطر)\s*[:=≤<>]*\s*\d+',
-      caseSensitive: false),
+  RegExp(r'(?:line limit|حد الأسطر)\s*[:=≤<>]*\s*\d+', caseSensitive: false),
   RegExp(r'(?:≤|<=|<|>=|≥)\s*\d+'),
 ];
 
@@ -38,9 +40,15 @@ Iterable<File> _toolGuidance() sync* {
   ]) {
     final directory = Directory(name);
     if (!directory.existsSync()) continue;
-    yield* directory.listSync(recursive: true).whereType<File>().where(
-      (file) => file.path.endsWith('.md') || file.path.endsWith('.mdc'),
-    );
+    yield* directory.listSync(recursive: true).whereType<File>().where((file) {
+      final path = file.path.replaceAll('\\', '/');
+      // Vendored Markdown preserves upstream wording, size, and link targets.
+      // Its project override and license are checked separately below.
+      return (path.endsWith('.md') || path.endsWith('.mdc')) &&
+          !_externalSkillFolders.any(
+            (name) => path.startsWith('$_skillsRoot/$name/'),
+          );
+    });
   }
 }
 
@@ -71,8 +79,10 @@ void main() {
     expect(agents, contains('list config ≤$maxListConfigLines سطر'));
     expect(agents, contains('<$maxGuidanceLinesExclusive سطر'));
     expect(agents, contains('AGENTS <$maxAgentsLinesExclusive سطر'));
-    expect(File(_agents).readAsLinesSync().length,
-        lessThan(maxAgentsLinesExclusive));
+    expect(
+      File(_agents).readAsLinesSync().length,
+      lessThan(maxAgentsLinesExclusive),
+    );
   });
 
   test('tool guidance does not duplicate or contradict central rules', () {
@@ -82,11 +92,17 @@ void main() {
       final source = file.readAsStringSync();
       expect(source, contains('AGENTS.md'), reason: file.path);
       for (final rule in _forbiddenToolRules) {
-        expect(rule.hasMatch(source), isFalse,
-            reason: '${file.path}: duplicated rule ${rule.pattern}');
+        expect(
+          rule.hasMatch(source),
+          isFalse,
+          reason: '${file.path}: duplicated rule ${rule.pattern}',
+        );
       }
-      expect(file.readAsLinesSync().length,
-          lessThan(maxGuidanceLinesExclusive), reason: file.path);
+      expect(
+        file.readAsLinesSync().length,
+        lessThan(maxGuidanceLinesExclusive),
+        reason: file.path,
+      );
     }
   });
 
@@ -97,9 +113,9 @@ void main() {
         .last
         .split('## عند تعارض مصدرين')
         .first;
-    final rows = section.split('\n').where(
-      (line) => line.startsWith('|') && line.contains(']('),
-    );
+    final rows = section
+        .split('\n')
+        .where((line) => line.startsWith('|') && line.contains(']('));
     expect(rows, isNotEmpty, reason: 'Missing conditional reading table');
     for (final row in rows) {
       final match = _link.firstMatch(row);
@@ -119,7 +135,58 @@ void main() {
       expect(file.existsSync(), isTrue, reason: file.path);
       expect(_brokenLinks(file), isEmpty, reason: file.path);
     }
-    expect(File(_index).readAsLinesSync().length,
-        lessThan(maxGuidanceLinesExclusive));
+    expect(
+      File(_index).readAsLinesSync().length,
+      lessThan(maxGuidanceLinesExclusive),
+    );
+  });
+
+  test('vendored skills have a policy entry, license and project override', () {
+    final policy = File(_externalSkillsPolicy).readAsStringSync();
+    for (final name in _externalSkillFolders) {
+      final directory = '$_skillsRoot/$name';
+      expect(policy, contains('](../../$directory/SKILL.md)'), reason: name);
+      expect(File('$directory/LICENSE').existsSync(), isTrue, reason: name);
+      expect(
+        File('$directory/SKILL.md').readAsStringSync(),
+        contains(_agents),
+        reason: name,
+      );
+    }
+  });
+
+  test('every skill has matching frontmatter and an AGENTS project link', () {
+    const heading = '## مهارات المشروع';
+    final agents = File(_agents).readAsStringSync();
+    expect(agents, contains(heading));
+    final projectSkills = agents.split(heading).last.split('\n## ').first;
+    final frontmatter = RegExp(r'^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)');
+    final nameField = RegExp(r'^name:\s*([a-z0-9-]+)\s*$', multiLine: true);
+
+    final directories = Directory(
+      _skillsRoot,
+    ).listSync().whereType<Directory>();
+    expect(directories, isNotEmpty);
+    for (final directory in directories) {
+      final name = directory.uri.pathSegments.lastWhere(
+        (part) => part.isNotEmpty,
+      );
+      final path = '$_skillsRoot/$name/SKILL.md';
+      final source = File(path);
+      expect(source.existsSync(), isTrue, reason: path);
+      final header = frontmatter.firstMatch(source.readAsStringSync());
+      expect(header, isNotNull, reason: path);
+      expect(nameField.firstMatch(header![1]!)?[1], name, reason: path);
+      expect(projectSkills, contains(']($path)'), reason: path);
+    }
+  });
+
+  test('build-screen links to verification by capability', () {
+    final coordinator = File('$_skillsRoot/build-screen/SKILL.md');
+    final links = _link.allMatches(coordinator.readAsStringSync());
+    expect(
+      links.map((link) => link[1]),
+      contains('../../../docs/ui/verification_by_capability.md'),
+    );
   });
 }

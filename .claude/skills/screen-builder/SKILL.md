@@ -1,8 +1,14 @@
 ---
 name: screen-builder
-description: Use when creating or substantially changing Flutter feature screens.
+description: Use when implementing a Flutter screen based on the Screen Design Brief or specification selected by build-screen.
 ---
 
-# Screen builder
+# تنفيذ الشاشة
 
-Follow the reading policy in [AGENTS.md](../../../AGENTS.md#preflight). Classify the screen using the [screen type decision](../../../docs/ui/screen_type_decision.md), open only its recipe, then write the Screen Design Brief as specified by that policy. Use the selected recipe during implementation and the AGENTS.md delivery checklist before reporting validation.
+ابدأ من [build-screen](../build-screen/SKILL.md) لاختيار المسار. يكفي Screen Design Brief بصيغة [AGENTS.md](../../../AGENTS.md#preflight) لقوائم CRUD والقراءة والإعدادات البسيطة، وتستعين بقية الأنواع بـ[screen-spec](../screen-spec/SKILL.md).
+
+1. عند التشغيل عبر [build-screen](../build-screen/SKILL.md)، تابع من نتيجة Preflight والوصفة المحددة في المهمة. في الاستدعاء المباشر اتبع Preflight في [AGENTS.md](../../../AGENTS.md#preflight).
+2. راجع Screen Design Brief في وصف التغيير واربط المواصفة عند انطباقها. حدّث الـBrief إذا تغيّر قرار التنفيذ.
+3. نفّذ وفق الوصفة والعقد الفعلي. سلّم التغيير إلى المنسّق للتحقق والمراجعة.
+
+الحاكمية بالترتيب هي الحراس ثم [AGENTS.md](../../../AGENTS.md) ثم وثائق `docs/ui` ثم المهارات.
