@@ -23,7 +23,7 @@ void main() {
 
   test('cashbox list sorts by name and branch, not code', () {
     final filters = CashboxQueries.rows(
-      const CashboxQuery(
+      CashboxQuery(
         sort: SortCriteria.of([
           SortCriterion(CashboxSort.branch, SortDirection.ascending),
         ]),
