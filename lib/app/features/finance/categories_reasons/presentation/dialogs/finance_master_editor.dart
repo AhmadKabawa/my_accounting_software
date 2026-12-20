@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
@@ -114,6 +115,9 @@ class _FinanceMasterEditorState extends State<FinanceMasterEditor> {
           onSave: _save,
           builder: (context, scope) => FormSection(
             children: [
+              const InlineBanner(
+                messageKey: FinanceMasterKeys.glAccountActivePostable,
+              ),
               FormFieldRow(children: [
                 AppTextField(controller: _name, labelKey: FinanceMasterKeys.name,
                   enabled: !scope.busy, onChanged: (_) => scope.clearFailure()),
