@@ -14,6 +14,7 @@ import '../localization/print_template_editor_keys.dart';
 import '../localization/print_template_editor_property_keys.dart';
 import 'print_template_editor_labels.dart';
 import 'print_template_input_formatters.dart';
+import 'print_template_sheet_settings_panel.dart';
 
 class PrintTemplateSettingsPanel extends StatefulWidget {
   const PrintTemplateSettingsPanel({
@@ -39,12 +40,6 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
   late final TextEditingController _right;
   late final TextEditingController _bottom;
   late final TextEditingController _left;
-  late final TextEditingController _columns;
-  late final TextEditingController _rows;
-  late final TextEditingController _cellWidth;
-  late final TextEditingController _cellHeight;
-  late final TextEditingController _gapX;
-  late final TextEditingController _gapY;
   @override
   void initState() {
     super.initState();
@@ -55,12 +50,6 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     _right = TextEditingController();
     _bottom = TextEditingController();
     _left = TextEditingController();
-    _columns = TextEditingController();
-    _rows = TextEditingController();
-    _cellWidth = TextEditingController();
-    _cellHeight = TextEditingController();
-    _gapX = TextEditingController();
-    _gapY = TextEditingController();
     _sync();
   }
   @override
@@ -78,20 +67,12 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     _set(_right, _format(t.margins.rightMm));
     _set(_bottom, _format(t.margins.bottomMm));
     _set(_left, _format(t.margins.leftMm));
-    final sheet = t.sheet;
-    _set(_columns, '${sheet?.columns ?? 3}');
-    _set(_rows, '${sheet?.rows ?? 8}');
-    _set(_cellWidth, _format(sheet?.cellWidthMm ?? 70));
-    _set(_cellHeight, _format(sheet?.cellHeightMm ?? 37));
-    _set(_gapX, _format(sheet?.gapXMm ?? 0));
-    _set(_gapY, _format(sheet?.gapYMm ?? 0));
   }
   String _format(double v) => v % 1 == 0 ? '${v.toInt()}' : '$v';
   @override
   void dispose() {
     for (final controller in [
       _name, _width, _height, _top, _right, _bottom, _left,
-      _columns, _rows, _cellWidth, _cellHeight, _gapX, _gapY
     ]) {
       controller.dispose();
     }
@@ -234,30 +215,12 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
               PrintMargins(topMm: t.margins.topMm, rightMm: t.margins.rightMm,
                 bottomMm: t.margins.bottomMm, leftMm: v))),
           ]),
-          if (t.kind == PrintTemplateKind.sheet) ...[
-            AppText(PrintTemplateKeys.sheet),
-            Row(children: [
-              Expanded(child: _integerField(_columns, PrintTemplateEditorPropertyKeys.columns,
-                (v) => _sheet(t, columns: v))),
-              context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-              Expanded(child: _integerField(_rows, PrintTemplateEditorPropertyKeys.rows,
-                (v) => _sheet(t, rows: v))),
-            ]),
-            Row(children: [
-              Expanded(child: _numberField(_cellWidth, PrintTemplateEditorPropertyKeys.cellWidth,
-                (v) => _sheet(t, cellWidthMm: v))),
-              context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-              Expanded(child: _numberField(_cellHeight, PrintTemplateEditorPropertyKeys.cellHeight,
-                (v) => _sheet(t, cellHeightMm: v))),
-            ]),
-            Row(children: [
-              Expanded(child: _numberField(_gapX, PrintTemplateEditorPropertyKeys.gapX,
-                (v) => _sheet(t, gapXMm: v))),
-              context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-              Expanded(child: _numberField(_gapY, PrintTemplateEditorPropertyKeys.gapY,
-                (v) => _sheet(t, gapYMm: v))),
-            ]),
-          ],
+          if (t.kind == PrintTemplateKind.sheet)
+            PrintTemplateSheetSettingsPanel(
+              template: t,
+              enabled: widget.enabled,
+              onChanged: widget.onChanged,
+            ),
         ],
       ),
     );
@@ -272,27 +235,4 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
       if (number != null) widget.onChanged(t.copyWith(margins: build(number)));
     },
   );
-  Widget _integerField(TextEditingController controller, AppKey label,
-      ValueChanged<int> change) => AppTextField(
-    controller: controller, labelKey: label, enabled: widget.enabled,
-    keyboardType: TextInputType.number,
-    inputFormatters: [PrintTemplateInputFormatters.integer],
-    onChanged: (value) { final number = int.tryParse(value); if (number != null) change(number); });
-  Widget _numberField(TextEditingController controller, AppKey label,
-      ValueChanged<double> change) => AppTextField(
-    controller: controller, labelKey: label, enabled: widget.enabled,
-    keyboardType: TextInputType.number,
-    inputFormatters: [PrintTemplateInputFormatters.decimal],
-    onChanged: (value) { final number = double.tryParse(value); if (number != null) change(number); });
-  void _sheet(PrintTemplate t, {
-    int? columns, int? rows, double? cellWidthMm, double? cellHeightMm,
-    double? gapXMm, double? gapYMm,
-  }) {
-    final old = t.sheet ?? const PrintSheetLayout(columns: 3, rows: 8, cellWidthMm: 70, cellHeightMm: 37);
-    widget.onChanged(t.copyWith(sheet: PrintSheetLayout(
-      columns: columns ?? old.columns, rows: rows ?? old.rows,
-      cellWidthMm: cellWidthMm ?? old.cellWidthMm, cellHeightMm: cellHeightMm ?? old.cellHeightMm,
-      gapXMm: gapXMm ?? old.gapXMm, gapYMm: gapYMm ?? old.gapYMm, paddingMm: old.paddingMm,
-    )));
-  }
 }
