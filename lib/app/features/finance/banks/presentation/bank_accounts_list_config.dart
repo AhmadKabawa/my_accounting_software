@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
@@ -103,6 +104,7 @@ CrudListConfig<
       labelKey: BankKeys.currency,
       value: slot.state.query.currencyId,
       activeOnly: false,
+      fieldWidth: AppFieldWidth.medium,
       onChanged: (currencyId) => slot.cubit.setQuery(
         slot.state.query.copyWith(
           page: 1,
