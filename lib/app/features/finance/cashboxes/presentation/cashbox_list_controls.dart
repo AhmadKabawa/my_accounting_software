@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -51,29 +49,6 @@ CrudSortConfig<CashboxQuery, C> cashboxSort<T, C extends CashboxPagedCubit<T>>(
     ),
   )),
 );
-
-List<Widget> cashboxFilters<T, C extends CashboxPagedCubit<T>>(
-  CrudSlotContext<T, CashboxQuery, C> slot,
-) => [
-  Wrap(
-    spacing: slot.context.ui.spacing.xs,
-    runSpacing: slot.context.ui.spacing.xs,
-    children: [
-      for (final active in <bool?>[null, true, false])
-        AppButton(
-          active == null ? CashboxKeys.all :
-              active ? CashboxKeys.active : CashboxKeys.inactive,
-          variant: slot.state.query.active == active
-              ? AppButtonVariant.primary : AppButtonVariant.outlined,
-          onPressed: () => slot.cubit.setQuery(
-            slot.state.query.copyWith(
-              page: 1, active: active, clearActive: active == null,
-            ),
-          ),
-        ),
-    ],
-  ),
-];
 
 List<FilterBarFilter> cashboxActiveFilters<T, C extends CashboxPagedCubit<T>>(
   CrudSlotContext<T, CashboxQuery, C> slot,
