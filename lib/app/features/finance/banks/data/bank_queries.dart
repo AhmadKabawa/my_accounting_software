@@ -57,7 +57,7 @@ abstract final class BankQueries {
       'select': referenceFields,
       'is_active': 'eq.true',
       'order': 'name.asc,id.asc',
-      if (branchIds != null) 'id': 'in.()})',
+      if (branchIds != null) 'id': 'in.(${branchIds.join(',')})',
       if (pattern.isNotEmpty)
         'or': '(name.ilike."*$pattern*",code.ilike."*$pattern*")',
     };
