@@ -188,7 +188,8 @@ CrudListConfig<
       ),
   ],
   headerExtras: (slot) => [
-    if (!slot.canManage) const AppBadge(label: BankKeys.readOnly),
+    if (!slot.cubit.access.manageAccounts)
+      const AppBadge(label: BankKeys.readOnly),
     if (!bank.active) const AppText(BankKeys.bankInactive),
   ],
   dataSection: bankAccountsDataSection,
