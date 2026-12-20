@@ -21,6 +21,10 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/banks_repository.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency_list_query.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_access.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_list_cubits.dart';
@@ -31,6 +35,7 @@ import '../../../helpers/localized_app.dart';
 class _Repository extends Mock implements BanksRepository {}
 class _Access extends Mock implements AccessRepository {}
 class _Settings extends Mock implements AppSettingsManager {}
+class _GetCurrencies extends Mock implements GetCurrenciesUseCase {}
 
 const _bank = Bank(id: 1, draft: BankDraft(name: 'Test Bank'), active: true);
 const _account = BankAccount(
@@ -44,9 +49,22 @@ PaginatedResult<T> _page<T>(List<T> rows) => PaginatedResult(
 void main() {
   late _Repository repository;
   late AccessCubit access;
+  late _GetCurrencies getCurrencies;
   setUp(() async {
     registerFallbackValue(const BankQuery());
     repository = _Repository();
+    registerFallbackValue(const CurrencyListQuery());
+    getCurrencies = _GetCurrencies();
+    when(() => getCurrencies(any())).thenAnswer((_) async => Right(
+      PaginatedResult<Currency>(
+        items: const [],
+        totalCount: 0,
+        currentPage: 1,
+        totalPages: 0,
+      ),
+    ));
+    sl.registerSingleton<BanksRepository>(repository);
+    sl.registerSingleton<GetCurrenciesUseCase>(getCurrencies);
     when(() => repository.byId(1)).thenAnswer((_) async => const Right(_bank));
     when(() => repository.banks(any())).thenAnswer(
       (_) async => Right(_page([_bank])),
@@ -72,6 +90,8 @@ void main() {
   });
   tearDown(() async {
     await access.close();
+    await sl.unregister<BanksRepository>();
+    await sl.unregister<GetCurrenciesUseCase>();
     await sl.unregister<AppSettingsManager>();
   });
 
@@ -177,6 +197,9 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.text(accounts ? _account.draft.name : _bank.draft.name),
                 findsWidgets);
+            if (accounts) {
+              expect(find.byType(CoreEntityPickerField<int>), findsOneWidget);
+            }
             final key = accounts ? BankKeys.newAccount : BankKeys.newBank;
             expect(find.text(direction == TextDirection.rtl ? key.ar : key.en),
                 findsNothing);
