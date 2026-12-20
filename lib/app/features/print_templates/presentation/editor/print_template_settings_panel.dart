@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import '../localization/print_template_editor_property_keys.dart';
+
+import '../localization/print_template_editor_keys.dart';
+
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -103,7 +107,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(PrintTemplateKeys.templateSettings,
+          AppText(PrintTemplateEditorKeys.templateSettings,
             type: AppTextType.titleMedium),
           context.ui.spacing.gap(AppSpacing.sm),
           AppTextField(
@@ -169,7 +173,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
           Row(
             children: [
               Expanded(child: AppTextField(controller: _width,
-                labelKey: PrintTemplateKeys.width,
+                labelKey: PrintTemplateEditorPropertyKeys.width,
                 enabled: widget.enabled, keyboardType: TextInputType.number,
                 onChanged: (value) {
                   final number = double.tryParse(value);
@@ -177,7 +181,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                 })),
               context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
               Expanded(child: AppTextField(controller: _height,
-                labelKey: PrintTemplateKeys.height,
+                labelKey: PrintTemplateEditorPropertyKeys.height,
                 enabled: widget.enabled && t.kind != PrintTemplateKind.sheet,
                 keyboardType: TextInputType.number,
                 onChanged: (value) {
@@ -186,7 +190,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                 })),
             ],
           ),
-          AppText(PrintTemplateKeys.backgroundAsset),
+          AppText(PrintTemplateEditorKeys.backgroundAsset),
           AppChipSelect<String>(
             multiple: false,
             selected: t.backgroundAssetPath == null
@@ -199,57 +203,57 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                 ? t.copyWith(clearBackgroundAsset: true)
                 : t.copyWith(backgroundAssetPath: values.first)),
           ),
-          if (widget.assetKeys.isEmpty) AppText(PrintTemplateKeys.noExistingAssets),
-          AppButton(PrintTemplateKeys.clearBackground,
+          if (widget.assetKeys.isEmpty) AppText(PrintTemplateEditorKeys.noExistingAssets),
+          AppButton(PrintTemplateEditorKeys.clearBackground,
             size: AppButtonSize.small,
             variant: AppButtonVariant.outlined,
             onPressed: widget.enabled && t.backgroundAssetPath != null
                 ? () => widget.onChanged(t.copyWith(clearBackgroundAsset: true))
                 : null),
-          AppButton(PrintTemplateKeys.uploadDisabled,
+          AppButton(PrintTemplateEditorKeys.uploadDisabled,
             size: AppButtonSize.small,
             variant: AppButtonVariant.outlined,
             onPressed: null),
-          AppText(PrintTemplateKeys.margins),
+          AppText(PrintTemplateEditorPropertyKeys.margins),
           Row(children: [
-            Expanded(child: _marginField(_top, PrintTemplateKeys.top, t, (v) =>
+            Expanded(child: _marginField(_top, PrintTemplateEditorPropertyKeys.top, t, (v) =>
               PrintMargins(topMm: v, rightMm: t.margins.rightMm,
                 bottomMm: t.margins.bottomMm, leftMm: t.margins.leftMm))),
             context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-            Expanded(child: _marginField(_right, PrintTemplateKeys.right, t, (v) =>
+            Expanded(child: _marginField(_right, PrintTemplateEditorPropertyKeys.right, t, (v) =>
               PrintMargins(topMm: t.margins.topMm, rightMm: v,
                 bottomMm: t.margins.bottomMm, leftMm: t.margins.leftMm))),
           ]),
           Row(children: [
-            Expanded(child: _marginField(_bottom, PrintTemplateKeys.bottom, t, (v) =>
+            Expanded(child: _marginField(_bottom, PrintTemplateEditorPropertyKeys.bottom, t, (v) =>
               PrintMargins(topMm: t.margins.topMm, rightMm: t.margins.rightMm,
                 bottomMm: v, leftMm: t.margins.leftMm))),
             context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-            Expanded(child: _marginField(_left, PrintTemplateKeys.left, t, (v) =>
+            Expanded(child: _marginField(_left, PrintTemplateEditorPropertyKeys.left, t, (v) =>
               PrintMargins(topMm: t.margins.topMm, rightMm: t.margins.rightMm,
                 bottomMm: t.margins.bottomMm, leftMm: v))),
           ]),
           if (t.kind == PrintTemplateKind.sheet) ...[
             AppText(PrintTemplateKeys.sheet),
             Row(children: [
-              Expanded(child: _integerField(_columns, PrintTemplateKeys.columns,
+              Expanded(child: _integerField(_columns, PrintTemplateEditorPropertyKeys.columns,
                 (v) => _sheet(t, columns: v))),
               context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-              Expanded(child: _integerField(_rows, PrintTemplateKeys.rows,
+              Expanded(child: _integerField(_rows, PrintTemplateEditorPropertyKeys.rows,
                 (v) => _sheet(t, rows: v))),
             ]),
             Row(children: [
-              Expanded(child: _numberField(_cellWidth, PrintTemplateKeys.cellWidth,
+              Expanded(child: _numberField(_cellWidth, PrintTemplateEditorPropertyKeys.cellWidth,
                 (v) => _sheet(t, cellWidthMm: v))),
               context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-              Expanded(child: _numberField(_cellHeight, PrintTemplateKeys.cellHeight,
+              Expanded(child: _numberField(_cellHeight, PrintTemplateEditorPropertyKeys.cellHeight,
                 (v) => _sheet(t, cellHeightMm: v))),
             ]),
             Row(children: [
-              Expanded(child: _numberField(_gapX, PrintTemplateKeys.gapX,
+              Expanded(child: _numberField(_gapX, PrintTemplateEditorPropertyKeys.gapX,
                 (v) => _sheet(t, gapXMm: v))),
               context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-              Expanded(child: _numberField(_gapY, PrintTemplateKeys.gapY,
+              Expanded(child: _numberField(_gapY, PrintTemplateEditorPropertyKeys.gapY,
                 (v) => _sheet(t, gapYMm: v))),
             ]),
           ],
