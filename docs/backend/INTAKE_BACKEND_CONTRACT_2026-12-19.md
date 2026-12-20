@@ -1,5 +1,20 @@
 ## دفعة 2026-12-19 — عقود A-76/B-75/B-73/B-71
 
+> **ملحق متابعة 2026-12-20:** أضيفت RPC الذرية لمسودات فواتير الشراء `save_purchase_invoice_draft(p_invoice_id, p_header, p_items)`، وأُصلح شرط تكلفة الرصيد الافتتاحي إلى `unit_cost > 0`، وأضيف حارس فرع/نشاط مستودع بند الشراء. كما قُوّي `erp.protect_posted_children()` ليشترط دور postgres مع `erp.sys_active()`. تفاصيل الإصدارات وحدود التحقق في [سجل 2026-12-20](applied_migrations/2026-12-20/README.md). لا يوجد حتى الآن اختبار HTTP/PostgREST بـJWT حقيقي.
+
+## متابعة B2 — حفظ فاتورة الشراء والحقول المحسوبة (2026-12-20)
+
+`POST /rest/v1/rpc/save_purchase_invoice_draft`:
+
+- `p_invoice_id`: null للإنشاء، أو معرف مسودة قائمة للتعديل.
+- `p_header`: `supplier_id, branch_id, currency_id, exchange_rate, invoice_number, invoice_date, due_date, discount, notes`.
+- `p_items`: مصفوفة كاملة؛ لكل بند `id` اختياري، `variant_id, warehouse_id, quantity, unit_cost, discount, tax_rate_id, tax_amount, notes`.
+- لا ترسل `subtotal, tax, total_amount, total_base, doc_status, payment_status, posted_at` في الرأس، ولا `total_cost, purchase_invoice_id` في البند. هذه حقول يملكها الخادم.
+- في التعديل، أرسل جميع البنود التي تريد إبقاءها؛ البند القائم ذو id يُحدّث، والبند الجديد بلا id يُدرج، والبند القائم الذي لا يظهر في المصفوفة يُحذف. العملية كلها معاملة واحدة.
+- النتيجة JSON تشمل `invoice_id, subtotal, discount, tax, total_amount, items`. أعد قراءة المستند بعد نجاح الحفظ لعرض القيم المعتمدة من الخادم.
+- عند timeout الإنشاء فقط يمكن البحث عن المسودة باستخدام الزوج الفريد `(supplier_id, invoice_number)`. لا تعاود POST تلقائياً. عند timeout التعديل أعد تحميل المسودة قبل أي محاولة جديدة.
+
+
 **الحالة:** تأكد وجود migrations الأربعة والـschema الحالية على المشروع الاختباري؛ اختبارات SQL مُحاكى (JWT claims + SET LOCAL ROLE) فقط. ليست REST/PostgREST بـJWT موقّع. لا تنفيذ Flutter في هذه الدفعة.
 
 ### A-76 — قراءة أرصدة الطرف حسب نطاق المستخدم
