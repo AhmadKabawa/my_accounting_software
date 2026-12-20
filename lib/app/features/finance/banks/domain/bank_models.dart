@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
-enum BankSort { name, code }
+enum BankSort { name, code, currency }
 
 class BankQuery extends Equatable implements PagedQuery<BankQuery> {
   const BankQuery({
@@ -10,6 +10,7 @@ class BankQuery extends Equatable implements PagedQuery<BankQuery> {
     this.page = 1,
     this.pageSize = 25,
     this.active,
+    this.currencyId,
     this.sort = const SortCriteria.single(BankSort.name),
   });
   @override
@@ -19,6 +20,7 @@ class BankQuery extends Equatable implements PagedQuery<BankQuery> {
   @override
   final int pageSize;
   final bool? active;
+  final int? currencyId;
   final SortCriteria<BankSort> sort;
 
   BankQuery copyWith({
@@ -27,17 +29,21 @@ class BankQuery extends Equatable implements PagedQuery<BankQuery> {
     int? pageSize,
     bool? active,
     bool clearActive = false,
+    int? currencyId,
+    bool clearCurrency = false,
     SortCriteria<BankSort>? sort,
   }) => BankQuery(
     search: search ?? this.search,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
     active: clearActive ? null : active ?? this.active,
+    currencyId: clearCurrency ? null : currencyId ?? this.currencyId,
     sort: sort ?? this.sort,
   );
 
   @override
-  bool get hasActiveFilters => search.isNotEmpty || active != null;
+  bool get hasActiveFilters =>
+      search.isNotEmpty || active != null || currencyId != null;
 
   @override
   BankQuery withSearch(String value) => copyWith(search: value, page: 1);
@@ -46,10 +52,15 @@ class BankQuery extends Equatable implements PagedQuery<BankQuery> {
   BankQuery withPage(int value) => copyWith(page: value);
 
   @override
-  BankQuery cleared() => copyWith(search: '', page: 1, clearActive: true);
+  BankQuery cleared() => copyWith(
+    search: '',
+    page: 1,
+    clearActive: true,
+    clearCurrency: true,
+  );
 
   @override
-  List<Object?> get props => [search, page, pageSize, active, sort];
+  List<Object?> get props => [search, page, pageSize, active, currencyId, sort];
 }
 
 class BankDraft extends Equatable {
