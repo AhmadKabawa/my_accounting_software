@@ -4,11 +4,11 @@ import 'package:accounting_software/app/core/localization/keys/print_template_ke
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
-
 class PrintTemplateSettingsPanel extends StatefulWidget {
   const PrintTemplateSettingsPanel({
     super.key,
@@ -16,16 +16,13 @@ class PrintTemplateSettingsPanel extends StatefulWidget {
     required this.onChanged,
     required this.enabled,
   });
-
   final PrintTemplate template;
   final ValueChanged<PrintTemplate> onChanged;
   final bool enabled;
-
   @override
   State<PrintTemplateSettingsPanel> createState() =>
       _PrintTemplateSettingsPanelState();
 }
-
 class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel> {
   late final TextEditingController _name;
   late final TextEditingController _width;
@@ -40,7 +37,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
   late final TextEditingController _cellHeight;
   late final TextEditingController _gapX;
   late final TextEditingController _gapY;
-
+  late final TextEditingController _background;
   @override
   void initState() {
     super.initState();
@@ -57,19 +54,17 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     _cellHeight = TextEditingController();
     _gapX = TextEditingController();
     _gapY = TextEditingController();
+    _background = TextEditingController();
     _sync();
   }
-
   @override
   void didUpdateWidget(PrintTemplateSettingsPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.template != widget.template) _sync();
   }
-
   void _set(TextEditingController controller, String value) {
     if (controller.text != value) controller.text = value;
   }
-
   void _sync() {
     final t = widget.template;
     _set(_name, t.name);
@@ -86,23 +81,21 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     _set(_cellHeight, _format(sheet?.cellHeightMm ?? 37));
     _set(_gapX, _format(sheet?.gapXMm ?? 0));
     _set(_gapY, _format(sheet?.gapYMm ?? 0));
+    _set(_background, t.backgroundAssetPath ?? '');
   }
-
   String _format(double value) => value == value.roundToDouble()
       ? value.toInt().toString()
       : value.toString();
-
   @override
   void dispose() {
     for (final controller in [
       _name, _width, _height, _top, _right, _bottom, _left,
-      _columns, _rows, _cellWidth, _cellHeight, _gapX, _gapY,
+      _columns, _rows, _cellWidth, _cellHeight, _gapX, _gapY, _background,
     ]) {
       controller.dispose();
     }
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final t = widget.template;
@@ -189,6 +182,19 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                 })),
             ],
           ),
+          AppTextField(
+            controller: _background,
+            labelKey: PrintTemplateKeys.backgroundAsset,
+            enabled: widget.enabled,
+            textDirection: TextDirection.ltr,
+            onChanged: (value) => widget.onChanged(value.trim().isEmpty
+                ? t.copyWith(clearBackgroundAsset: true)
+                : t.copyWith(backgroundAssetPath: value)),
+          ),
+          AppButton(PrintTemplateKeys.uploadDisabled,
+            size: AppButtonSize.small,
+            variant: AppButtonVariant.outlined,
+            onPressed: null),
           AppText(PrintTemplateKeys.margins),
           Row(children: [
             Expanded(child: _marginField(_top, PrintTemplateKeys.top, t, (v) =>
@@ -236,7 +242,6 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
       ),
     );
   }
-
   Widget _marginField(TextEditingController controller, AppKey label,
       PrintTemplate t, PrintMargins Function(double) build) => AppTextField(
     controller: controller, labelKey: label, enabled: widget.enabled,
@@ -246,21 +251,18 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
       if (number != null) widget.onChanged(t.copyWith(margins: build(number)));
     },
   );
-
   Widget _integerField(TextEditingController controller, AppKey label,
       ValueChanged<int> change) => AppTextField(
     controller: controller, labelKey: label, enabled: widget.enabled,
     keyboardType: TextInputType.number,
     onChanged: (value) { final number = int.tryParse(value); if (number != null) change(number); },
   );
-
   Widget _numberField(TextEditingController controller, AppKey label,
       ValueChanged<double> change) => AppTextField(
     controller: controller, labelKey: label, enabled: widget.enabled,
     keyboardType: TextInputType.number,
     onChanged: (value) { final number = double.tryParse(value); if (number != null) change(number); },
   );
-
   void _sheet(PrintTemplate t, {
     int? columns, int? rows, double? cellWidthMm, double? cellHeightMm,
     double? gapXMm, double? gapYMm,
