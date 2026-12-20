@@ -94,7 +94,11 @@ class PurchaseInvoicesRepositoryImpl implements PurchaseInvoicesRepository {
           ),
         );
       }
-      if (exception is ApiException && exception.errorCode == '23505') {
+      if (exception is ApiException &&
+          exception.errorCode == '23505' &&
+          '${exception.message} ${exception.details}'.contains(
+            'ux_purchase_inv_supplier_number',
+          )) {
         return Left(
           ValidationFailure(
             messageKey: ServerErrorKeys.duplicateSupplierInvoiceNumber,
