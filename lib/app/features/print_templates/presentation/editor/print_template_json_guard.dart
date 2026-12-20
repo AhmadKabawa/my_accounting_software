@@ -53,7 +53,8 @@ abstract final class PrintTemplateJsonGuard {
   }
 
   static bool containsUnsafeString(Object? value) {
-    const scheme = r'\b[a-z][a-z0-9+.-]*:';
+    const scheme =
+        r'\b[a-z][a-z0-9+.-]*://|\b(?:javascript|data|file|mailto|tel|blob|intent):';
     final unsafe = RegExp(
       r'<\s*/?\s*(?:script|html|iframe|object|embed)\b|</?[a-z][^>]*>|' +
           scheme,
