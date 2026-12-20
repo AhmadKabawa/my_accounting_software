@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -13,22 +14,60 @@ import 'package:accounting_software/app/features/purchasing/invoices/data/models
 import 'package:accounting_software/app/features/purchasing/invoices/data/purchase_invoices_endpoint.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/data/repositories/purchase_invoices_repository_impl.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_draft.dart';
-import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_save_failure.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 
 class _Api extends Fake implements IApiClient {
   _Api({
-    this.failItem = false,
-    this.failCleanup = false,
-    this.posted = false,
+    this.saveException,
+    this.timeoutCreateFound = true,
   });
 
-  final bool failItem;
-  final bool failCleanup;
-  final bool posted;
+  final AppException? saveException;
+  final bool timeoutCreateFound;
   final calls = <String>[];
-  Map<String, Object?>? headerBody;
-  Map<String, Object?>? itemFilter;
-  Map<String, Object?>? deleteFilter;
+  Map<String, Object?>? saveBody;
+  Map<String, Object?>? saveHeader;
+  List<Map<String, Object?>>? saveItems;
+  Map<String, Object?>? lookupQuery;
+
+  static final _currency = <String, Object?>{
+    'id': 1,
+    'code': 'USD',
+    'name': 'US Dollar',
+    'is_base': true,
+    'decimal_places': 2,
+    'rounding_increment': '0.01',
+    'rounding_method': 'HALF_UP',
+  };
+
+  static final _invoice = <String, Object?>{
+    'id': 9,
+    'supplier_id': 1,
+    'branch_id': 2,
+    'currency_id': 1,
+    'exchange_rate': '1',
+    'invoice_number': 'SUP-77',
+    'invoice_date': '2026-12-19',
+    'subtotal': '8',
+    'discount': '1',
+    'tax': '0.5',
+    'total_amount': '7.5',
+    'total_base': '7.5',
+    'doc_status': 'DRAFT',
+    'payment_status': 'UNPAID',
+    'purchase_invoice_items': [
+      {
+        'id': 4,
+        'variant_id': 3,
+        'warehouse_id': 2,
+        'quantity': '1',
+        'unit_cost': '10',
+        'discount': '2',
+        'tax_amount': '0.5',
+        'total_cost': '8.5',
+      },
+    ],
+  };
 
   @override
   Future<ApiResult<T>> get<T>(
@@ -41,50 +80,18 @@ class _Api extends Fake implements IApiClient {
     bool requiresAuth = true,
   }) async {
     if (path == PurchaseInvoicesEndpoint.currencies) {
-      return ApiSuccess(fromJsonList!([
-        {
-          'id': 1,
-          'code': 'USD',
-          'name': 'US Dollar',
-          'is_base': true,
-          'decimal_places': 2,
-          'rounding_increment': '0.01',
-          'rounding_method': 'HALF_UP',
-        },
-      ]));
+      return ApiSuccess(fromJsonList!([_currency]));
     }
-    calls.add('read');
-    return ApiSuccess(
-      fromJsonList!([
-        {
-          'id': 9,
-          'supplier_id': 1,
-          'branch_id': 2,
-          'currency_id': 1,
-          'exchange_rate': '1',
-          'invoice_date': '2026-12-19',
-          'subtotal': '10',
-          'discount': '0',
-          'tax': '0',
-          'total_amount': '10',
-          'total_base': '10',
-          'doc_status': posted ? 'POSTED' : 'DRAFT',
-          'payment_status': 'UNPAID',
-          'purchase_invoice_items': [
-            {
-              'id': 4,
-              'variant_id': 3,
-              'warehouse_id': 2,
-              'quantity': '1',
-              'unit_cost': '10',
-              'discount': '0',
-              'tax_amount': '0',
-              'total_cost': '10',
-            },
-          ],
-        },
-      ]),
-    );
+    if (queryParameters?.containsKey('invoice_number') ?? false) {
+      calls.add('lookupBySupplierInvoiceNumber');
+      lookupQuery = queryParameters;
+      if (!timeoutCreateFound) {
+        return ApiFailure(ApiException.notFound());
+      }
+      return ApiSuccess(fromJsonList!([{'id': 9}]));
+    }
+    calls.add('readInvoice');
+    return ApiSuccess(fromJsonList!([_invoice]));
   }
 
   @override
@@ -98,131 +105,135 @@ class _Api extends Fake implements IApiClient {
     CancelToken? cancelToken,
     bool requiresAuth = true,
   }) async {
-    if (path == PurchaseInvoicesEndpoint.invoices) {
-      calls.add('insertHeader');
-      headerBody = data as Map<String, Object?>;
-      return ApiSuccess(fromJsonList!([{'id': 9}]));
-    }
-    calls.add('insertItems');
-    if (failItem) return ApiFailure(ApiException.server());
-    return ApiSuccess(unit as T);
-  }
-
-  @override
-  Future<ApiResult<T>> patch<T>(
-    AppEndpoint path, {
-    Object? data,
-    Map<String, Object?>? queryParameters,
-    Options? options,
-    JsonFactory<T>? fromJson,
-    JsonListFactory<T>? fromJsonList,
-    CancelToken? cancelToken,
-    bool requiresAuth = true,
-  }) async {
-    if (path == PurchaseInvoicesEndpoint.invoices) {
-      calls.add('patchHeader');
-      headerBody = data as Map<String, Object?>;
-      return ApiSuccess(fromJsonList!([{'id': 9}]));
-    }
-    calls.add('patchItem');
-    itemFilter = queryParameters;
-    if (failItem) return ApiFailure(ApiException.server());
-    return ApiSuccess(fromJsonList!([{'id': 4}]));
-  }
-
-  @override
-  Future<ApiResult<Unit>> delete(
-    AppEndpoint path, {
-    Object? data,
-    Map<String, Object?>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    bool requiresAuth = true,
-  }) async {
-    calls.add('delete');
-    deleteFilter = queryParameters;
-    return failCleanup
-        ? ApiFailure(ApiException.server())
-        : const ApiSuccess(unit);
+    expect(path, PurchaseInvoicesEndpoint.saveDraft);
+    calls.add('saveDraftRpc');
+    saveBody = data as Map<String, Object?>;
+    saveHeader = saveBody!['p_header'] as Map<String, Object?>;
+    saveItems = (saveBody!['p_items'] as List)
+        .cast<Map<String, Object?>>();
+    final failure = saveException;
+    if (failure != null) return ApiFailure(failure);
+    return ApiSuccess(fromJson!({'invoice_id': 9}));
   }
 }
 
-PurchaseInvoiceDraft _draft({int? id, String quantity = '1'}) =>
-    PurchaseInvoiceDraft(
-      supplierId: 1,
-      branchId: 2,
-      currencyId: 1,
-      exchangeRate: Decimal.one,
-      invoiceDate: DateTime(2026, 12, 19),
-      invoiceDiscount: Money.zero(1),
-      lines: [
-        PurchaseInvoiceLineDraft(
-          id: id,
-          variantId: 3,
-          warehouseId: 2,
-          quantity: Decimal.parse(quantity),
-          unitCost: Money.parse('10', 1),
-          discount: Money.zero(1),
-          tax: Money.zero(1),
-        ),
-      ],
-    );
+PurchaseInvoiceDraft _draft({
+  int? lineId,
+  String invoiceNumber = 'SUP-77',
+}) => PurchaseInvoiceDraft(
+  supplierId: 1,
+  branchId: 2,
+  currencyId: 1,
+  exchangeRate: Decimal.one,
+  invoiceDate: DateTime(2026, 12, 19),
+  invoiceNumber: invoiceNumber,
+  invoiceDiscount: Money.parse('1', 1),
+  lines: [
+    PurchaseInvoiceLineDraft(
+      id: lineId,
+      variantId: 3,
+      warehouseId: 2,
+      quantity: Decimal.one,
+      unitCost: Money.parse('10', 1),
+      discount: Money.parse('2', 1),
+      tax: Money.parse('0.5', 1),
+    ),
+  ],
+);
 
 void main() {
-  test('failed item batch compensates only by deleting the draft', () async {
-    final api = _Api(failItem: true);
-    final source = PurchaseInvoicesRemoteDataSourceImpl(api);
-    final result = await source.createDraft(_draft());
-    expect(result, isA<ApiFailure<Object?>>());
-    expect(api.calls, ['insertHeader', 'insertItems', 'delete']);
-    expect(api.headerBody, isNot(contains('doc_status')));
-    expect(api.deleteFilter, {'id': 'eq.9', 'doc_status': 'eq.DRAFT'});
-  });
-
-  test('failed cleanup re-reads and exposes incomplete draft', () async {
-    final api = _Api(failItem: true, failCleanup: true);
-    final source = PurchaseInvoicesRemoteDataSourceImpl(api);
-    final result = await source.createDraft(_draft());
-    final failure = (result as ApiFailure).exception;
-    expect(failure, isA<PurchaseInvoiceSaveException>());
-    final recovery = failure as PurchaseInvoiceSaveException;
-    expect(recovery.cleanupFailed, isTrue);
-    expect(recovery.current?.invoice.id, 9);
-    expect(api.calls.last, 'read');
-  });
-
-  test('edit does not resend or delete unchanged lines', () async {
+  test('create uses one atomic RPC and sends only client-owned fields', () async {
     final api = _Api();
     final source = PurchaseInvoicesRemoteDataSourceImpl(api);
-    final result = await source.updateDraft(9, _draft(id: 4));
+
+    final result = await source.createDraft(_draft());
+
     expect(result, isA<ApiSuccess<Object?>>());
-    expect(api.calls, ['read', 'patchHeader', 'read']);
-    expect(api.headerBody, isNot(contains('doc_status')));
+    expect(api.calls, ['saveDraftRpc', 'readInvoice']);
+    expect(api.saveBody, containsPair('p_invoice_id', null));
+    expect(
+      api.saveHeader!.keys.toSet(),
+      {
+        'supplier_id',
+        'branch_id',
+        'currency_id',
+        'exchange_rate',
+        'invoice_number',
+        'invoice_date',
+        'due_date',
+        'discount',
+        'notes',
+      },
+    );
+    expect(api.saveHeader, isNot(contains('subtotal')));
+    expect(api.saveHeader, isNot(contains('tax')));
+    expect(api.saveHeader, isNot(contains('total_amount')));
+    expect(api.saveItems!.single['discount'], '2');
+    expect(api.saveItems!.single['tax_amount'], '0.5');
+    expect(api.saveItems!.single, isNot(contains('total_cost')));
+    expect(api.saveItems!.single, isNot(contains('purchase_invoice_id')));
+    expect(api.saveItems!.single, isNot(contains('id')));
+    final invoice = (result as ApiSuccess).data;
+    expect(invoice.invoice.subtotalAfterLineDiscounts.toPlainString(), '8');
+    expect(invoice.invoice.discount.toPlainString(), '1');
+    expect(invoice.invoice.total.toPlainString(), '7.5');
   });
 
-  test('item failure reloads and maps recovery to a typed failure', () async {
-    final api = _Api(failItem: true);
+  test('update sends all lines in one RPC and preserves existing line ids', () async {
+    final api = _Api();
+    final source = PurchaseInvoicesRemoteDataSourceImpl(api);
+
+    final result = await source.updateDraft(9, _draft(lineId: 4));
+
+    expect(result, isA<ApiSuccess<Object?>>());
+    expect(api.calls, ['saveDraftRpc', 'readInvoice']);
+    expect(api.saveBody, containsPair('p_invoice_id', 9));
+    expect(api.saveItems!.single['id'], 4);
+  });
+
+  test('create timeout looks up the unique supplier invoice number', () async {
+    final api = _Api(saveException: ApiException.timeout());
+    final source = PurchaseInvoicesRemoteDataSourceImpl(api);
+
+    final result = await source.createDraft(_draft());
+
+    expect(result, isA<ApiSuccess<Object?>>());
+    expect(api.calls, [
+      'saveDraftRpc',
+      'lookupBySupplierInvoiceNumber',
+      'readInvoice',
+    ]);
+    expect(api.lookupQuery, containsPair('supplier_id', 'eq.1'));
+    expect(api.lookupQuery, containsPair('invoice_number', 'eq.SUP-77'));
+  });
+
+  test('update timeout requires reload and never retries the RPC', () async {
+    final api = _Api(saveException: ApiException.timeout());
+    final source = PurchaseInvoicesRemoteDataSourceImpl(api);
+
+    final result = await source.updateDraft(9, _draft(lineId: 4));
+
+    expect(result, isA<ApiFailure<Object?>>());
+    expect((result as ApiFailure).exception, isA<PurchaseInvoiceSaveException>());
+    expect(api.calls, ['saveDraftRpc']);
+  });
+
+  test('duplicate supplier invoice number maps to a translated validation failure',
+      () async {
+    final api = _Api(
+      saveException: ApiException.conflict(
+        errorCode: '23505',
+        serverMessage: 'duplicate key value violates unique constraint',
+      ),
+    );
     final repository = PurchaseInvoicesRepositoryImpl(
       PurchaseInvoicesRemoteDataSourceImpl(api),
     );
-    final result = await repository.updateDraft(9, _draft(id: 4, quantity: '2'));
-    final failure = result.fold(
-      (failure) => failure,
-      (_) => fail('Must not report successful save'),
-    );
-    expect(failure, isA<PurchaseInvoiceSaveFailure>());
-    final recovery = failure as PurchaseInvoiceSaveFailure;
-    expect(recovery.current?.id, 9);
-    expect(recovery.cleanupFailed, isFalse);
-    expect(api.calls, ['read', 'patchHeader', 'patchItem', 'read']);
-    expect(api.itemFilter, {'id': 'eq.4', 'purchase_invoice_id': 'eq.9'});
-  });
 
-  test('posted invoice is rejected before any mutation', () async {
-    final api = _Api(posted: true);
-    final source = PurchaseInvoicesRemoteDataSourceImpl(api);
-    final result = await source.updateDraft(9, _draft(id: 4));
-    expect(result, isA<ApiFailure<Object?>>());
-    expect(api.calls, ['read']);
+    final result = await repository.createDraft(_draft());
+    final failure = result.fold((value) => value, (_) => fail('Expected failure'));
+
+    expect(failure, isA<ValidationFailure>());
+    expect(failure.messageKey, PurchasingInvoiceKeys.duplicateInvoiceNumber);
   });
 }
