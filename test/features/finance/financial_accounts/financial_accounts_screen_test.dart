@@ -108,9 +108,11 @@ void main() {
           await tester.pumpWidget(buildTestApp(
             home: BlocProvider.value(
               value: access,
-              child: FinancialAccountsPage(
-                createCubit: () => FinancialAccountsCubit(
-                  repository, FinancialAccountAccess(access), FlashMessages(),
+              child: Scaffold(
+                body: FinancialAccountsPage(
+                  createCubit: () => FinancialAccountsCubit(
+                    repository, FinancialAccountAccess(access), FlashMessages(),
+                  ),
                 ),
               ),
             ),
@@ -124,6 +126,7 @@ void main() {
           final key = FinancialAccountKeys.add;
           expect(find.text(direction == TextDirection.rtl ? key.ar : key.en),
               findsNothing);
+          expect(find.byType(Scaffold), findsOneWidget);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
         });

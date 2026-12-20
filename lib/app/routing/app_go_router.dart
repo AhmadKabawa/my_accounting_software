@@ -1,4 +1,5 @@
-import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_go_routes.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_go_routes.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_settings_screen.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_templates_management_screen.dart';
@@ -96,27 +97,6 @@ class AppRouter {
       ...buildOnBoardingGoRoutes(),
       ...buildAuthGoRoutes(accessCubit: accessCubit),
       ...buildAccessGoRoutes(),
-      ...buildSystemSettingsGoRoutes(accessCubit: accessCubit),
-      ...buildPartiesGoRoutes(accessCubit: accessCubit),
-      ...buildBanksGoRoutes(accessCubit: accessCubit),
-      ...buildCashboxesGoRoutes(accessCubit: accessCubit),
-      ...buildFinancialAccountsGoRoutes(accessCubit: accessCubit),
-      GoRoute(
-        path: PrintRoutes.settings.path,
-        name: PrintRoutes.settings.name,
-        builder: (_, _) => BlocProvider<PrinterSettingsCubit>(
-          create: (_) => sl<PrinterSettingsCubit>()..load(),
-          child: const PrintSettingsScreen(),
-        ),
-      ),
-      GoRoute(
-        path: PrintRoutes.templates.path,
-        name: PrintRoutes.templates.name,
-        builder: (_, _) => BlocProvider<AccessCubit>.value(
-          value: accessCubit,
-          child: const PrintTemplatesManagementScreen(),
-        ),
-      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           if (OrgAccess(accessCubit).hasStandaloneDestination(state.uri.path)) {
@@ -136,16 +116,6 @@ class AppRouter {
                 icon: AppIcons.person,
                 onSelected: () => context.go(ProfileRoutes.profile.path),
               ),
-              AppMenuEntry(
-                label: PrintTemplateKeys.settings,
-                icon: AppIcons.attributes,
-                onSelected: () => context.push(PrintRoutes.settings.path),
-              ),
-              AppMenuEntry(
-                label: PrintTemplateKeys.manage,
-                icon: AppIcons.attributes,
-                onSelected: () => context.push(PrintRoutes.templates.path),
-              ),
               buildSignOutMenuEntry(
                 signOut: sl<SessionCubit>().signOutWithResult,
               ),
@@ -154,10 +124,7 @@ class AppRouter {
         },
         branches: [
           StatefulShellBranch(
-            routes: [
-              ...buildHomeGoRoutes(registeredRoutes: allRoutes),
-              ...buildOrgGoRoutes(accessCubit: accessCubit),
-            ],
+            routes: buildHomeGoRoutes(registeredRoutes: allRoutes),
           ),
           StatefulShellBranch(
             initialLocation: CatalogRoutes.hub.path,
@@ -167,12 +134,52 @@ class AppRouter {
             ),
           ),
           StatefulShellBranch(
-            initialLocation: '/finance/currencies',
-            routes: buildFinanceGoRoutes(),
-          ),
-          StatefulShellBranch(
             initialLocation: '/pricing/price-lists',
             routes: buildPricingGoRoutes(),
+          ),
+          StatefulShellBranch(
+            initialLocation: '/parties/customers',
+            routes: buildPartiesGoRoutes(accessCubit: accessCubit),
+          ),
+          StatefulShellBranch(routes: buildPurchaseInvoicesGoRoutes()),
+          StatefulShellBranch(
+            initialLocation: '/finance/banks',
+            routes: [
+              ...buildBanksGoRoutes(accessCubit: accessCubit),
+              ...buildCashboxesGoRoutes(accessCubit: accessCubit),
+              ...buildFinancialAccountsGoRoutes(accessCubit: accessCubit),
+              ...buildFinanceGoRoutes(),
+            ],
+          ),
+          StatefulShellBranch(
+            initialLocation: '/finance/currencies',
+            routes: [
+              ...buildOrgGoRoutes(accessCubit: accessCubit),
+              ...buildCurrenciesGoRoutes(),
+              ...buildExchangeRatesGoRoutes(),
+            ],
+          ),
+          StatefulShellBranch(
+            initialLocation: '/settings/system',
+            routes: [
+              ...buildSystemSettingsGoRoutes(accessCubit: accessCubit),
+              GoRoute(
+                path: PrintRoutes.settings.path,
+                name: PrintRoutes.settings.name,
+                builder: (_, _) => BlocProvider<PrinterSettingsCubit>(
+                  create: (_) => sl<PrinterSettingsCubit>()..load(),
+                  child: const PrintSettingsScreen(),
+                ),
+              ),
+              GoRoute(
+                path: PrintRoutes.templates.path,
+                name: PrintRoutes.templates.name,
+                builder: (_, _) => BlocProvider<AccessCubit>.value(
+                  value: accessCubit,
+                  child: const PrintTemplatesManagementScreen(),
+                ),
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: buildProfileGoRoutes(
@@ -185,7 +192,6 @@ class AppRouter {
               ),
             ),
           ),
-          StatefulShellBranch(routes: buildPurchaseInvoicesGoRoutes()),
         ],
       ),
     ];

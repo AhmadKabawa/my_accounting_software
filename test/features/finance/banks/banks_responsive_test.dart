@@ -100,9 +100,11 @@ void main() {
                           ),
                         ),
                       )
-                    : BanksPage(
-                        createBanks: () => BanksListCubit(
-                          repository, grants, messages,
+                    : Scaffold(
+                        body: BanksPage(
+                          createBanks: () => BanksListCubit(
+                            repository, grants, messages,
+                          ),
                         ),
                       ),
               ),
@@ -116,6 +118,7 @@ void main() {
             final key = accounts ? BankKeys.newAccount : BankKeys.newBank;
             expect(find.text(direction == TextDirection.rtl ? key.ar : key.en),
                 findsNothing);
+            expect(find.byType(Scaffold), findsOneWidget);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
           });

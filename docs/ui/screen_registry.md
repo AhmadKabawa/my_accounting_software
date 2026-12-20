@@ -23,7 +23,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/genders/presentation/pages/genders_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/materials/presentation/pages/materials_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/option_sets/presentation/pages/option_sets_screen.dart | crud | Conventional registered engine list |
-| lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart | report | Role-filtered navigation and summary, not CRUD |
+| lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart | report | Reserved for authorized indicators; navigation in shell, not CRUD |
 | lib/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart | detail | One scoped entity, dependent sections |
 | lib/app/features/catalog/product_types/presentation/pages/product_types_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart | embedded | Local parent-scoped relationship table, not a route |

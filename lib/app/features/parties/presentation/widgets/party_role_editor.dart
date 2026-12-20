@@ -146,27 +146,23 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
     bloc: widget.cubit,
     builder: (context, state) {
       if (_created != null) {
-        return Scaffold(
-          body: SafeArea(
-            child: FormPageTemplate(
-              titleKey: PartyKeys.addresses,
-              onSave: _back,
-              saveLabelKey: PartyKeys.finish,
-              saveEnabled: !state.busy,
-              child: Padding(
-                padding: context.ui.padding.vertical(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (state.writeFailure != null)
-                      InlineBanner(messageKey: state.writeFailure!.messageKey,
-                          variant: InlineBannerVariant.error),
-                    PartyChildrenSection(
-                      cubit: widget.cubit, state: state, role: _created!,
-                    ),
-                  ],
+        return FormPageTemplate(
+          titleKey: PartyKeys.addresses,
+          onSave: _back,
+          saveLabelKey: PartyKeys.finish,
+          saveEnabled: !state.busy,
+          child: Padding(
+            padding: context.ui.padding.vertical(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (state.writeFailure != null)
+                  InlineBanner(messageKey: state.writeFailure!.messageKey,
+                      variant: InlineBannerVariant.error),
+                PartyChildrenSection(
+                  cubit: widget.cubit, state: state, role: _created!,
                 ),
-              ),
+              ],
             ),
           ),
         );
@@ -189,29 +185,25 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
           onSave: _save, child: body,
         );
       }
-      return Scaffold(
-        body: SafeArea(
-          child: FormPageTemplate(
-            titleKey: title, dirty: _dirty || state.busy,
-            onSave: _save,
-            onCancel: _back,
-            cancelLabelKey: PartyKeys.goList,
-            cancelIcon: AppIcons.back,
-            saveLabelKey: CommonKeys.save,
-            saving: state.busy,
-            saveEnabled: canSave,
-            child: Padding(
-              padding: context.ui.padding.vertical(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (state.writeFailure != null)
-                    InlineBanner(messageKey: state.writeFailure!.messageKey,
-                        variant: InlineBannerVariant.error),
-                  body,
-                ],
-              ),
-            ),
+      return FormPageTemplate(
+        titleKey: title, dirty: _dirty || state.busy,
+        onSave: _save,
+        onCancel: _back,
+        cancelLabelKey: PartyKeys.goList,
+        cancelIcon: AppIcons.back,
+        saveLabelKey: CommonKeys.save,
+        saving: state.busy,
+        saveEnabled: canSave,
+        child: Padding(
+          padding: context.ui.padding.vertical(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (state.writeFailure != null)
+                InlineBanner(messageKey: state.writeFailure!.messageKey,
+                    variant: InlineBannerVariant.error),
+              body,
+            ],
           ),
         ),
       );

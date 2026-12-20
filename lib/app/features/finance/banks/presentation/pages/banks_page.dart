@@ -34,42 +34,38 @@ class _BanksPageState extends State<BanksPage> {
     final access = context.watch<AccessCubit>();
     final grants = BankAccess(access);
     final bank = _bank;
-    return Scaffold(
-      body: SafeArea(
-        child: !grants.ready
-          ? FormPageTemplate(
-              titleKey: BankKeys.banks,
-              state: access.state.status == AccessStatus.loading ||
-                  access.state.status == AccessStatus.initial
-                  ? AppPageState.loading : AppPageState.content,
-              child: Column(
-                children: [
-                  const AppText(ErrorKeys.permission),
-                  AppButton(CommonKeys.retry, onPressed: access.retry),
-                ],
+    return !grants.ready
+      ? FormPageTemplate(
+          titleKey: BankKeys.banks,
+          state: access.state.status == AccessStatus.loading ||
+              access.state.status == AccessStatus.initial
+              ? AppPageState.loading : AppPageState.content,
+          child: Column(
+            children: [
+              const AppText(ErrorKeys.permission),
+              AppButton(CommonKeys.retry, onPressed: access.retry),
+            ],
+          ),
+        )
+      : bank != null && grants.readAccounts
+          ? CrudListScreen<
+              BankAccount, BankQuery, BankAccountsCubit, PagedMutationKind
+            >(
+              config: bankAccountsListConfig(
+                bank,
+                () => widget.createAccounts?.call(bank) ??
+                    sl<BankAccountsCubit>(param1: bank),
+                () => setState(() => _bank = null),
               ),
             )
-          : bank != null && grants.readAccounts
-              ? CrudListScreen<
-                  BankAccount, BankQuery, BankAccountsCubit, PagedMutationKind
-                >(
-                  config: bankAccountsListConfig(
-                    bank,
-                    () => widget.createAccounts?.call(bank) ??
-                        sl<BankAccountsCubit>(param1: bank),
-                    () => setState(() => _bank = null),
-                  ),
-                )
-              : CrudListScreen<
-                  Bank, BankQuery, BanksListCubit, PagedMutationKind
-                >(
-                  config: banksListConfig(
-                    widget.createBanks ?? () => sl<BanksListCubit>(),
-                    (selected) => setState(() => _bank = selected),
-                  ),
-                ),
-      ),
-    );
+          : CrudListScreen<
+              Bank, BankQuery, BanksListCubit, PagedMutationKind
+            >(
+              config: banksListConfig(
+                widget.createBanks ?? () => sl<BanksListCubit>(),
+                (selected) => setState(() => _bank = selected),
+              ),
+            );
   }
 }
 

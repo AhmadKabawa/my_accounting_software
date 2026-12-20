@@ -22,31 +22,27 @@ class FinancialAccountsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final access = context.watch<AccessCubit>();
-    return Scaffold(
-      body: SafeArea(
-        child: FinancialAccountAccess(access).read
-            ? CrudListScreen<
-                FinancialAccountRow, FinancialAccountQuery,
-                FinancialAccountsCubit, PagedMutationKind
-              >(
-                config: financialAccountsListConfig(
-                  createCubit ?? () => sl<FinancialAccountsCubit>(),
-                ),
-              )
-            : FormPageTemplate(
-                titleKey: FinancialAccountKeys.accounts,
-                state: access.state.status == AccessStatus.initial ||
-                    access.state.status == AccessStatus.loading
-                    ? AppPageState.loading : AppPageState.content,
-                child: Column(
-                  children: [
-                    const AppText(ErrorKeys.permission),
-                    AppButton(CommonKeys.retry, onPressed: access.retry),
-                  ],
-                ),
-              ),
-      ),
-    );
+    return FinancialAccountAccess(access).read
+        ? CrudListScreen<
+            FinancialAccountRow, FinancialAccountQuery,
+            FinancialAccountsCubit, PagedMutationKind
+          >(
+            config: financialAccountsListConfig(
+              createCubit ?? () => sl<FinancialAccountsCubit>(),
+            ),
+          )
+        : FormPageTemplate(
+            titleKey: FinancialAccountKeys.accounts,
+            state: access.state.status == AccessStatus.initial ||
+                access.state.status == AccessStatus.loading
+                ? AppPageState.loading : AppPageState.content,
+            child: Column(
+              children: [
+                const AppText(ErrorKeys.permission),
+                AppButton(CommonKeys.retry, onPressed: access.retry),
+              ],
+            ),
+          );
   }
 }
 

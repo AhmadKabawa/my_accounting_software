@@ -208,11 +208,11 @@ void main() {
             await accessCubit.load();
             await tester.pumpWidget(buildTestApp(
               home: BlocProvider.value(value: accessCubit,
-                child: PartyListPage(kind: kind,
+                child: Scaffold(body: PartyListPage(kind: kind,
                   createCubit: () => PartyListCubit(
                     repository, access, kind, FlashMessages(),
                   ),
-                )),
+                ))),
 
               locale: locale, direction: direction,
               theme: brightness == Brightness.dark
@@ -224,6 +224,7 @@ void main() {
                 ? PartyKeys.newSupplier : PartyKeys.newCustomer;
             expect(find.text(direction == TextDirection.rtl ? add.ar : add.en),
                 findsNothing);
+            expect(find.byType(Scaffold), findsOneWidget);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
             await accessCubit.close();
@@ -238,7 +239,7 @@ void main() {
             await cubit.load();
             await tester.pumpWidget(buildTestApp(
               home: BlocProvider.value(value: cubit,
-                child: const PartyDetailPage()),
+                child: const Scaffold(body: PartyDetailPage())),
               locale: locale, direction: direction,
               theme: brightness == Brightness.dark
                   ? AppTheme.dark() : AppTheme.light(),
@@ -248,6 +249,7 @@ void main() {
             final edit = direction == TextDirection.rtl
                 ? PartyKeys.edit.ar : PartyKeys.edit.en;
             expect(find.text(edit), findsNothing);
+            expect(find.byType(Scaffold), findsOneWidget);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
             await cubit.close();

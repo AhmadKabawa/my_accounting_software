@@ -95,7 +95,7 @@ void main() {
             buildTestApp(
               home: BlocProvider<AccessCubit>.value(
                 value: access,
-                child: const PrintTemplatesManagementScreen(),
+                child: const Scaffold(body: PrintTemplatesManagementScreen()),
               ),
               locale: locale,
               direction: direction,
@@ -104,6 +104,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.text(_template.name), findsWidgets);
+          expect(find.byType(Scaffold), findsOneWidget);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();

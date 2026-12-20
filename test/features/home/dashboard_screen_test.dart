@@ -74,6 +74,10 @@ Future<AccessCubit> _createAccessCubit(Set<Permission> permissions) async {
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
+  test('production dashboard contains no module navigation cards', () {
+    expect(dashboardCardDefinitions, isEmpty);
+  });
+
   testWidgets('shows a destination only when its permission is granted', (
     tester,
   ) async {

@@ -34,50 +34,46 @@ class _CashboxesPageState extends State<CashboxesPage> {
     final access = context.watch<AccessCubit>();
     final grants = CashboxAccess(access);
     final selected = _selected;
-    return Scaffold(
-      body: SafeArea(
-        child: !grants.canRead
-          ? FormPageTemplate(
-              titleKey: CashboxKeys.cashboxes,
-              state: access.state.status == AccessStatus.loading ||
-                  access.state.status == AccessStatus.initial
-                  ? AppPageState.loading : AppPageState.content,
-              child: Column(
-                children: [
-                  const AppText(ErrorKeys.permission),
-                  AppButton(CommonKeys.retry, onPressed: access.retry),
-                ],
-              ),
-            )
-          : selected != null && grants.canReadBranch(selected.draft.branchId)
-            ? CrudListScreen<
-                CashboxCurrency, CashboxQuery, CashboxCurrenciesCubit,
-                PagedMutationKind
-              >(
-                config: cashboxCurrenciesListConfig(
-                  selected,
-                  () => widget.createCurrencies?.call(selected) ??
-                      sl<CashboxCurrenciesCubit>(param1: selected),
-                  () => setState(() => _selected = null),
-                  canWrite: grants.canWriteBranch(selected.draft.branchId),
-                ),
-              )
-            : CrudListScreen<
-                Cashbox, CashboxQuery, CashboxesListCubit, PagedMutationKind
-              >(
-                config: cashboxesListConfig(
-                  widget.createCashboxes ?? () => sl<CashboxesListCubit>(),
-                  (row) {
-                    if (grants.canReadBranch(row.draft.branchId)) {
-                      setState(() => _selected = row);
-                    }
-                  },
-                  canCreate: grants.canManage &&
-                      grants.operatingBranchIds.isNotEmpty,
-                ),
-              ),
-      ),
-    );
+    return !grants.canRead
+      ? FormPageTemplate(
+          titleKey: CashboxKeys.cashboxes,
+          state: access.state.status == AccessStatus.loading ||
+              access.state.status == AccessStatus.initial
+              ? AppPageState.loading : AppPageState.content,
+          child: Column(
+            children: [
+              const AppText(ErrorKeys.permission),
+              AppButton(CommonKeys.retry, onPressed: access.retry),
+            ],
+          ),
+        )
+      : selected != null && grants.canReadBranch(selected.draft.branchId)
+        ? CrudListScreen<
+            CashboxCurrency, CashboxQuery, CashboxCurrenciesCubit,
+            PagedMutationKind
+          >(
+            config: cashboxCurrenciesListConfig(
+              selected,
+              () => widget.createCurrencies?.call(selected) ??
+                  sl<CashboxCurrenciesCubit>(param1: selected),
+              () => setState(() => _selected = null),
+              canWrite: grants.canWriteBranch(selected.draft.branchId),
+            ),
+          )
+        : CrudListScreen<
+            Cashbox, CashboxQuery, CashboxesListCubit, PagedMutationKind
+          >(
+            config: cashboxesListConfig(
+              widget.createCashboxes ?? () => sl<CashboxesListCubit>(),
+              (row) {
+                if (grants.canReadBranch(row.draft.branchId)) {
+                  setState(() => _selected = row);
+                }
+              },
+              canCreate: grants.canManage &&
+                  grants.operatingBranchIds.isNotEmpty,
+            ),
+          );
   }
 }
 

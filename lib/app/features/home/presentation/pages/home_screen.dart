@@ -10,7 +10,7 @@ import 'package:accounting_software/app/features/home/presentation/localization/
 import 'package:accounting_software/app/features/home/presentation/model/dashboard_card_definition.dart';
 import 'package:accounting_software/app/features/home/presentation/widgets/dashboard_card.dart';
 
-/// AUTH-04: a permission-filtered list of implemented destinations.
+/// AUTH-04: dashboard reserved for permission-filtered indicators.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
