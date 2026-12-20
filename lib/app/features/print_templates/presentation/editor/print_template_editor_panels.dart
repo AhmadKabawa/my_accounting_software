@@ -59,26 +59,36 @@ class _PrintTemplateElementPropertiesPanelState
     }
   }
 
+  void _set(TextEditingController controller, String value) {
+    if (controller.text != value) controller.text = value;
+  }
+
   void _sync() {
     final element = widget.element;
     switch (element) {
       case PrintTextFieldElement(:final fieldId, :final fontSizePt):
-        _value.text = fieldId;
-        _fontSize.text = '$fontSizePt';
+        _set(_value, fieldId);
+        _set(_fontSize, '$fontSizePt');
+        break;
       case PrintStaticTextElement(:final text, :final fontSizePt):
-        _value.text = text;
-        _fontSize.text = '$fontSizePt';
+        _set(_value, text);
+        _set(_fontSize, '$fontSizePt');
+        break;
       case PrintBarcodeElement(:final fieldId, :final heightMm):
-        _value.text = fieldId;
-        _height.text = '$heightMm';
+        _set(_value, fieldId);
+        _set(_height, '$heightMm');
+        break;
       case PrintImageElement(:final assetPath, :final heightMm, :final widthMm):
-        _value.text = assetPath;
-        _height.text = '$heightMm';
-        _width.text = widthMm?.toString() ?? '';
+        _set(_value, assetPath);
+        _set(_height, '$heightMm');
+        _set(_width, widthMm?.toString() ?? '');
+        break;
       case PrintTwoColumnRowElement():
-        _value.text = '';
+        _set(_value, '');
+        break;
       case null:
-        _value.text = '';
+        _set(_value, '');
+        break;
     }
   }
 
@@ -190,6 +200,25 @@ class _PrintTemplateElementPropertiesPanelState
                 PrintImageElement(assetPath: element.assetPath, widthMm: element.widthMm,
                   heightMm: element.heightMm, fit: values.first)); },
             ),
+          ] else if (element is PrintTwoColumnRowElement) ...[
+            if (element.left is PrintTextFieldElement)
+              _fieldPicker(context, (element.left as PrintTextFieldElement).fieldId,
+                (id) => widget.onChanged(PrintTwoColumnRowElement(
+                  left: (element.left as PrintTextFieldElement).copyWithField(id),
+                  right: element.right,
+                  leftRatio: element.leftRatio,
+                  rightRatio: element.rightRatio,
+                ))),
+            if (element.right is PrintTextFieldElement)
+              _fieldPicker(context, (element.right as PrintTextFieldElement).fieldId,
+                (id) => widget.onChanged(PrintTwoColumnRowElement(
+                  left: element.left,
+                  right: (element.right as PrintTextFieldElement).copyWithField(id),
+                  leftRatio: element.leftRatio,
+                  rightRatio: element.rightRatio,
+                ))),
+            AppText(PrintTemplateKeys.left),
+            AppText(PrintTemplateKeys.right),
           ] else
             AppText(PrintTemplateKeys.selectElement),
         ],
