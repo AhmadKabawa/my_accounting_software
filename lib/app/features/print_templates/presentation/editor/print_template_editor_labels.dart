@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import '../localization/print_template_editor_property_keys.dart';
+
+import '../localization/print_template_editor_keys.dart';
+
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
 abstract final class PrintTemplateEditorLabels {
   static String barcodeSymbology(BuildContext context, BarcodeSymbology value) =>
       switch (value) {
-        BarcodeSymbology.code128 => PrintTemplateKeys.code128.tr(context: context),
-        BarcodeSymbology.code39 => PrintTemplateKeys.code39.tr(context: context),
-        BarcodeSymbology.ean13 => PrintTemplateKeys.ean13.tr(context: context),
-        BarcodeSymbology.ean8 => PrintTemplateKeys.ean8.tr(context: context),
-        BarcodeSymbology.upcA => PrintTemplateKeys.upcA.tr(context: context),
-        BarcodeSymbology.upcE => PrintTemplateKeys.upcE.tr(context: context),
-        BarcodeSymbology.itf14 => PrintTemplateKeys.itf14.tr(context: context),
+        BarcodeSymbology.code128 => PrintTemplateEditorPropertyKeys.code128.tr(context: context),
+        BarcodeSymbology.code39 => PrintTemplateEditorPropertyKeys.code39.tr(context: context),
+        BarcodeSymbology.ean13 => PrintTemplateEditorPropertyKeys.ean13.tr(context: context),
+        BarcodeSymbology.ean8 => PrintTemplateEditorPropertyKeys.ean8.tr(context: context),
+        BarcodeSymbology.upcA => PrintTemplateEditorPropertyKeys.upcA.tr(context: context),
+        BarcodeSymbology.upcE => PrintTemplateEditorPropertyKeys.upcE.tr(context: context),
+        BarcodeSymbology.itf14 => PrintTemplateEditorPropertyKeys.itf14.tr(context: context),
       };
 
   static String imageFit(BuildContext context, PrintImageFit value) =>
       switch (value) {
-        PrintImageFit.contain => PrintTemplateKeys.contain.tr(context: context),
-        PrintImageFit.cover => PrintTemplateKeys.cover.tr(context: context),
-        PrintImageFit.fill => PrintTemplateKeys.fill.tr(context: context),
+        PrintImageFit.contain => PrintTemplateEditorPropertyKeys.contain.tr(context: context),
+        PrintImageFit.cover => PrintTemplateEditorPropertyKeys.cover.tr(context: context),
+        PrintImageFit.fill => PrintTemplateEditorPropertyKeys.fill.tr(context: context),
       };
 
   static String printerRole(BuildContext context, PrinterRole value) =>
@@ -31,14 +35,14 @@ abstract final class PrintTemplateEditorLabels {
   static String element(BuildContext context, PrintTemplateElement element) =>
       switch (element) {
         PrintTextFieldElement(:final fieldId) =>
-          '${PrintTemplateKeys.field.tr(context: context)} · $fieldId',
+          '${PrintTemplateEditorPropertyKeys.field.tr(context: context)} · $fieldId',
         PrintStaticTextElement(:final text) =>
-          '${PrintTemplateKeys.staticText.tr(context: context)} · $text',
+          '${PrintTemplateEditorPropertyKeys.staticText.tr(context: context)} · $text',
         PrintBarcodeElement(:final fieldId, :final symbology) =>
-          '${PrintTemplateKeys.barcode.tr(context: context)} · $fieldId · ${barcodeSymbology(context, symbology)}',
+          '${PrintTemplateEditorPropertyKeys.barcode.tr(context: context)} · $fieldId · ${barcodeSymbology(context, symbology)}',
         PrintImageElement(:final assetPath) =>
-          '${PrintTemplateKeys.image.tr(context: context)} · $assetPath',
+          '${PrintTemplateEditorPropertyKeys.image.tr(context: context)} · $assetPath',
         PrintTwoColumnRowElement() =>
-          PrintTemplateKeys.twoColumnRow.tr(context: context),
+          PrintTemplateEditorKeys.twoColumnRow.tr(context: context),
       };
 }
