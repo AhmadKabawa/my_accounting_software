@@ -48,24 +48,23 @@
 | 2 — إدارة القوالب | **مدمجة برمجياً في فرع التكامل؛ CI P4.1 أخضر على SHA `bdce5e611812f7282696ae03dcbf665cd27f54ec`**: route `/settings/printing/templates`، وCrudListScreen/AppFormDialog، وإنشاء/نسخ/إعادة تسمية/تفعيل/أرشفة/بحث/فرز وترقيم محلي. built-ins للقراءة فقط وقابلة للنسخ؛ لا hard delete. صلاحية `print.templates.manage` fail-closed. أضيفت اختبارات Cubit وWidget على 360/600/900/1200 مع RTL/LTR وlight/dark. المصدر يعيد حتى 500 صف دون query pagination، لذلك البحث والفرز والترقيم محلي. |
 | 3 — محرر القوالب | **منفذ برمجياً في P4.2**: محرر متجاوب، معاينة عبر PrintComposer/PrintTemplateRenderer، undo/redo محدود، حارس التعديلات غير المحفوظة، built-ins للقراءة فقط مع مسار النسخ. CI على رأس P4.2 النهائي مطلوب. |
 | 4 — استيراد وتصدير JSON | **منفذ برمجياً في P4.2**: envelope مضبوط، استيراد آمن محدود الحجم/العمق، تحقق عبر PrintTemplateCodec فقط، ترحيل v1، فحص المسارات والأسماء والصلاحيات، وحفظ كقالب جديد فقط. Push وPR CI أخضران على SHA `748b401fb9cdb0ece63f972f75ff0ae8f66e2e22`. |
-| 5 — قالب المعايرة والتحقق | **قالب المعايرة واختبار الرسم مضافان؛ CI قيد التشغيل** على SHA `01a3d9fa0e2666d2033a378039cd9c17409ea28a`. الطباعة والقياس والمسح الفعلي ما زالت غير مختبرة وتحتاج تنفيذ المالك. |
+| 5 — قالب المعايرة والتحقق | **القالب واختبار الرسم والتكامل مع PrintComposer مضافة؛ CI بعد آخر الإصلاحات قيد الانتظار** على SHA `6ce88b6ded2a50058ad2efde02f5b8cf6f267968`. الطباعة والقياس والمسح الفعلي ما زالت غير مختبرة وتحتاج تنفيذ المالك. |
 
 ## التحقق الآلي
 
-آخر تشغيل كامل ناجح لـP4.1 هو [50543865222](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50543865222) على SHA `bdce5e611812f7282696ae03dcbf665cd27f54ec`. تحقق P4.2: [Push 50688877926](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50688877926) و[PR 50688884498](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50688884498) نجحا بالكامل على SHA المرحلة 4 `748b401fb9cdb0ece63f972f75ff0ae8f66e2e22` (Analyze + shards 0–4 + CI gate). تشغيل المرحلة 5 على SHA `01a3d9fa0e2666d2033a378039cd9c17409ea28a`: [Push 50690813622](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50690813622) و[PR 50690817372](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50690817372) قيد الانتظار عند تحديث التقرير؛ لا يُعد ذلك نجاحاً.
+آخر تشغيل كامل ناجح لـP4.1 هو [50543865222](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50543865222) على SHA `bdce5e611812f7282696ae03dcbf665cd27f54ec`. تحقق P4.2 للمرحلة الرابعة: [Push 50688877926](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50688877926) و[PR 50688884498](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50688884498) نجحا بالكامل على SHA `748b401fb9cdb0ece63f972f75ff0ae8f66e2e22` (Analyze + shards 0–4 + CI gate).
+
+فشل CI الأول لقالب المعايرة على SHA `4bc2902b8663d147a76a09c95563f4d7d91f1d23` في اختبار أبعاد الصورة فقط: الاختبار توقع 283×425 بينما دالة renderer تستخدم ceil فالناتج الصحيح 284×426 عند 72 DPI. تم تصحيح التوقعات. كما كشفت مراجعة تدفق الطباعة أن معرّفات الباركود التجريبية لم تكن في ProductPrintFields.registry؛ رُبطت العناصر الثلاثة بحقل `barcode` المسجل، وأضيف اختبار تكامل يمر عبر `ProductPrintFields.registry` و`PrintComposer` ثم renderer.
+
+التحقق بعد هذه الإصلاحات يجري على SHA `6ce88b6ded2a50058ad2efde02f5b8cf6f267968`: [Push 50692763717](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50692763717) و[PR 50692768603](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50692768603). كلا التشغيلين كان pending ولم تظهر وظائفهما عند آخر تحديث؛ لذلك لا توجد نتيجة نجاح نهائية للمرحلة الخامسة بعد.
 
 | الفحص | النتيجة |
 |---|---|
-| Analyze | نجاح |
-| Full tests shard 0/5 | نجاح |
-| Full tests shard 1/5 | نجاح |
-| Full tests shard 2/5 | نجاح |
-| Full tests shard 3/5 | نجاح |
-| Full tests shard 4/5 | نجاح |
-| CI gate | نجاح |
+| P4.2 Stage 4 — Analyze + shards 0–4 + CI gate | نجاح على SHA المرحلة 4 |
+| P4.2 Stage 5 — Analyze + shards 0–4 + CI gate | قيد الانتظار بعد الإصلاحات |
 | Targeted test | تخطّاه workflow؛ الاختبارات المستهدفة مضمنة ضمن الشظايا الكاملة |
 
-لم تُشغّل أوامر Flutter محلياً بناءً على توجيه المستخدم بالاعتماد على CI. نجاح CI لا يثبت اختبار الطباعة على ورق أو جهاز حقيقي.
+لم تُشغّل أوامر Flutter محلياً؛ التحقق الآلي المعتمد هنا هو CI. نجاح CI لا يثبت اختبار الطباعة على ورق أو جهاز حقيقي.
 
 ## التحقق المادي
 
@@ -86,7 +85,7 @@
 
 ## قرار الدمج
 
-PR #260 بقي Draft ولم يُدمج إلى `vscode`، لكن تغييرات رأسه موجودة في فرع التكامل الحالي، وCI الخاص برأس P4.1 أخضر على SHA `bdce5e611812f7282696ae03dcbf665cd27f54ec`. محرر التصميم واستيراد/تصدير JSON وقالب المعايرة منفذة برمجياً في P4.2؛ يبقى إغلاق المرحلة الخامسة معلقاً على CI الأخضر على SHA `01a3d9fa0e2666d2033a378039cd9c17409ea28a`، كما يبقى إغلاق P4 النهائي معلقاً على الطباعة الفعلية وقياس الأبعاد والإزاحات ومسح الباركود ومراجعة العربية على الورق.
+PR #260 بقي Draft ولم يُدمج إلى `vscode`، لكن تغييرات رأسه موجودة في فرع التكامل الحالي، وCI الخاص برأس P4.1 أخضر على SHA `bdce5e611812f7282696ae03dcbf665cd27f54ec`. محرر التصميم واستيراد/تصدير JSON وقالب المعايرة منفذة برمجياً في P4.2؛ يبقى إغلاق المرحلة الخامسة معلقاً على CI الأخضر على SHA `6ce88b6ded2a50058ad2efde02f5b8cf6f267968`، كما يبقى إغلاق P4 النهائي معلقاً على الطباعة الفعلية وقياس الأبعاد والإزاحات ومسح الباركود ومراجعة العربية على الورق.
 
 
 ## P4.1 stage 2 checkpoint (not a final sign-off)
@@ -104,6 +103,6 @@ This remains a checkpoint, not a final sign-off: responsive widget coverage and 
 - B-76: لا يضيف تطبيق Flutter رفعاً أو حذفاً للأصول. يقتصر اختيار الصور على مفاتيح أصول موجودة؛ يبقى زر/مسار الرفع معطلاً مع سبب مرئي حتى حسم B-76. لا Storage changes أو migrations.
 - المرحلة 3 (المحرر): منفذة برمجياً، ومشمولة في تحقق P4.2.
 - المرحلة 4 (JSON): منفذة برمجياً؛ Push وPR CI أخضران بالكامل على SHA `748b401fb9cdb0ece63f972f75ff0ae8f66e2e22`.
-- المرحلة 5 (المعايرة): أضيف القالب المدمج `builtin.calibration.print` واختبار الرسم وعدم قابلية تعديل مجموعة built-ins. تشغيل CI على SHA `01a3d9fa0e2666d2033a378039cd9c17409ea28a` قيد الانتظار عند آخر تحديث.
+- المرحلة 5 (المعايرة): أضيف القالب المدمج `builtin.calibration.print` واختبار الرسم، وعدم قابلية تعديل مجموعة built-ins، واختبار تكامل للباركود عبر سجل الحقول وPrintComposer. أُصلح توقع أبعاد الرسم الخاطئ (ceil: 284×426 عند 72 DPI)، وصُححت معرّفات الباركود لتستخدم حقل `barcode` المسجل. CI بعد الإصلاحات على SHA `6ce88b6ded2a50058ad2efde02f5b8cf6f267968` قيد الانتظار.
 - لا توجد نتائج طباعة/قياس/مسح فعلية مسجلة؛ تبقى قائمة التحقق اليدوية إلزامية.
 - القيود محفوظة: B-76 مفتوح، لا رفع/حذف أصول، لا Storage changes أو migrations أو DML أو pubspec changes، ولا دمج أو دفع إلى vscode/main.
