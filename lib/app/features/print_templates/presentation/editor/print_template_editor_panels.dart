@@ -253,7 +253,7 @@ class _PrintTemplateElementPropertiesPanelState
                   final ratio = int.tryParse(value);
                   if (ratio != null) widget.onChanged(
                     PrintTwoColumnRowElement(left: element.left, right: element.right,
-                      leftRatio: ratio, rightRatio: element.rightRatio)); }
+                      leftRatio: ratio, rightRatio: element.rightRatio)); } }
                 })),
               context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
               Expanded(child: AppTextField(controller: _height,
