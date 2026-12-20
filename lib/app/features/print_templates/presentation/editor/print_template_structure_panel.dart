@@ -3,10 +3,7 @@ import 'package:accounting_software/app/core/localization/keys/print_template_ke
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
 class PrintTemplateStructurePanel extends StatelessWidget {
@@ -20,6 +17,7 @@ class PrintTemplateStructurePanel extends StatelessWidget {
     required this.onDuplicate,
     required this.onRemove,
     required this.enabled,
+    required this.assetKeys,
   });
 
   final List<PrintTemplateElement> elements;
@@ -30,6 +28,7 @@ class PrintTemplateStructurePanel extends StatelessWidget {
   final ValueChanged<int> onDuplicate;
   final ValueChanged<int> onRemove;
   final bool enabled;
+  final List<String> assetKeys;
 
   @override
   Widget build(BuildContext context) => AppCard(
@@ -54,9 +53,9 @@ class PrintTemplateStructurePanel extends StatelessWidget {
                     symbology: BarcodeSymbology.code128,
                   ))
                 : null, size: AppButtonSize.small),
-            AppButton(PrintTemplateKeys.addImage, onPressed: enabled
-                ? () => onAdd(const PrintImageElement(
-                    assetPath: '',
+            AppButton(PrintTemplateKeys.addImage, onPressed: enabled && assetKeys.isNotEmpty
+                ? () => onAdd(PrintImageElement(
+                    assetPath: assetKeys.first,
                     heightMm: 10,
                   ))
                 : null, size: AppButtonSize.small),
@@ -68,6 +67,8 @@ class PrintTemplateStructurePanel extends StatelessWidget {
                 : null, size: AppButtonSize.small),
           ],
         ),
+        if (assetKeys.isEmpty)
+          AppText(PrintTemplateKeys.noExistingAssets),
         context.ui.spacing.gap(AppSpacing.md),
         if (elements.isEmpty)
           AppText(PrintTemplateKeys.noElements)
