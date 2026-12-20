@@ -72,7 +72,7 @@ Widget bankAccountsDataSection(
           icon: AppIcons.edit,
           labelKey: BankKeys.edit,
           onPressed: canWrite
-              ? () => _edit(context, data.cubit, row)
+              ? () => editBankAccount(context, data.cubit, row)
               : null,
           disabledReasonKey: canWrite
               ? null
@@ -82,7 +82,7 @@ Widget bankAccountsDataSection(
           icon: row.active ? AppIcons.close : AppIcons.check,
           labelKey: row.active ? BankKeys.deactivate : BankKeys.activate,
           onPressed: canWrite
-              ? () => _toggle(context, data.cubit, row)
+              ? () => toggleBankAccount(context, data.cubit, row)
               : null,
           disabledReasonKey: canWrite
               ? null
@@ -92,7 +92,6 @@ Widget bankAccountsDataSection(
     },
   ),
 );
-;
 
 String contextCurrencyLabel(BuildContext context, int id) {
   final currency = context.read<CurrencyOptionsCubit>().state.byId(id);
