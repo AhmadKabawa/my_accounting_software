@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/keys/server_error_keys.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -15,7 +16,6 @@ import 'package:accounting_software/app/features/purchasing/invoices/domain/purc
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_save_failure.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoices_repository.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_supplier_defaults.dart';
-import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 
 class PurchaseInvoicesRepositoryImpl implements PurchaseInvoicesRepository {
   const PurchaseInvoicesRepositoryImpl(this._remote);
@@ -97,7 +97,7 @@ class PurchaseInvoicesRepositoryImpl implements PurchaseInvoicesRepository {
       if (exception is ApiException && exception.errorCode == '23505') {
         return Left(
           ValidationFailure(
-            messageKey: PurchasingInvoiceKeys.duplicateInvoiceNumber,
+            messageKey: ServerErrorKeys.duplicateSupplierInvoiceNumber,
             statusCode: exception.statusCode,
           ),
         );
