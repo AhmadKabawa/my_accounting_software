@@ -242,7 +242,9 @@ class _CrudListBody<
   }
 
   Widget? _headerWidgets(CrudSlotContext<T, Q, C> slot) {
-    final stats = config.capabilities.showStats ? config.statsBuilder?.call(slot) : null;
+    final stats = config.capabilities.showStats
+        ? config.statsBuilder?.call(slot)
+        : null;
     final extras = config.headerExtras?.call(slot) ?? const <Widget>[];
     if (stats == null && extras.isEmpty) return null;
     return Column(
