@@ -4,14 +4,41 @@
 
 ## Preflight
 
-افتح بالترتيب (لا تكتفِ بعناوين الملفات):
-1. [ARCHITECTURE_RULES](docs/architecture/ARCHITECTURE_RULES.md)، [KNOWN_PITFALLS](docs/architecture/KNOWN_PITFALLS.md)، [SCREEN_BUILD_PLAYBOOK](docs/design/SCREEN_BUILD_PLAYBOOK.md).
-2. [CORE_MAP](docs/architecture/CORE_MAP.md)، ثم ملفات Core الفعلية وتوقيعاتها ومستهلكوها واختباراتها، ثم [CORE_USAGE](docs/architecture/CORE_USAGE.md).
-3. [شجرة نوع الشاشة](docs/ui/screen_type_decision.md)، ثم الوصفة التي تحددها الشجرة.
-4. [مصفوفة الخصائص](docs/ui/screen_capabilities.md)، [قواعد التخطيط](docs/ui/layout_rules.md)، [المحررات](docs/ui/editors.md)، [التكرار](docs/ui/duplicate_rules.md)، [EntityPicker](docs/ui/entity_picker.md).
-5. [LOCALIZATION](docs/architecture/LOCALIZATION.md)، [enforcement](docs/ui/enforcement.md)، [فجوات Core](docs/ui/core_gaps.md).
-6. [FEATURE_CHECKLIST](docs/architecture/FEATURE_CHECKLIST.md)، [FEATURE_TEMPLATE](docs/architecture/FEATURE_TEMPLATE.md)، مواصفة الشاشة في [docs/design/specs](docs/design/specs/) وعقود [الباك إند](docs/backend/).
-7. اكتب **Screen Design Brief** (قبل كتابة الكود) وفق المصفوفة: نوع الشاشة، كل خاصية نعم/لا + سبب سطر، وربط API فعلي، وأي استثناء. لا تنفّذ خاصية لا يحتاجها المستخدم؛ لا تتجاوز دراسة أي خاصية. عدّل الـ Brief عند تغيير القرار.
+القراءة الإلزامية لأي شاشة — بالترتيب، دون فتح مراجع أخرى مسبقاً:
+1. AGENTS.md (هذا الملف).
+2. [شجرة نوع الشاشة](docs/ui/screen_type_decision.md) لتصنيف المسار والأجزاء المستقلة.
+3. وصفة النوع المحدد في الشجرة فقط.
+
+قبل كتابة Dart اكتب **Screen Design Brief** في وصف التغيير: المسار والنوع، الحقول والعقد الفعلي للبيانات، الصلاحيات، كل خاصية في الوصفة نعم/لا مع سبب، Core APIs المستخدمة، حالات التحميل/الخطأ/الفراغ والإجراءات، الاستثناء المعتمد (إن وجد). حدّثه عند تغير القرار ولا تنفذ خصائص بلا حاجة.
+
+### اقرأ عند الحاجة
+
+| المحفز في Brief أو نطاق المهمة | الوثيقة |
+|---|---|
+| قائمة تحتاج إعداداً متقدماً | [إعداد المحرك](docs/ui/recipes/crud_engine_configuration.md) |
+| قائمة تحتاج حقول صور | [صور CRUD](docs/ui/recipes/crud_image_fields.md) |
+| محرر إضافة/تعديل كيان | [editors](docs/ui/editors.md) |
+| تكرار/نسخ سجل | [duplicate_rules](docs/ui/duplicate_rules.md) |
+| منتقي/إضافة سريعة لكيان | [entity_picker](docs/ui/entity_picker.md) |
+| عقد إضافة سريعة مباشر خارج المنتقي | [QUICK_CREATE_CONTRACT](docs/architecture/QUICK_CREATE_CONTRACT.md) |
+| نموذج أو أزرار أو تخطيط أو تفاصيل أو إعدادات تحتاج قراراً بصرياً | [layout_rules](docs/ui/layout_rules.md) |
+| خصائص عرض إضافية لم تُحسم في الوصفة | [screen_capabilities](docs/ui/screen_capabilities.md) |
+| إعداد Brief معقد أو رحلة متعددة الشاشات | [SCREEN_BUILD_PLAYBOOK](docs/design/SCREEN_BUILD_PLAYBOOK.md) |
+| تغيير حدود الطبقات / DI / إضافة Core جديد | [ARCHITECTURE_RULES](docs/architecture/ARCHITECTURE_RULES.md) |
+| اكتشاف Core API موجود | [CORE_MAP](docs/architecture/CORE_MAP.md) |
+| مثال استخدام API مختار لم يكفِ مصدره | [CORE_USAGE](docs/architecture/CORE_USAGE.md) |
+| خلل سبق حدوثه أو فشل حارس | [KNOWN_PITFALLS](docs/architecture/KNOWN_PITFALLS.md) |
+| فجوة أو إهمال Core | [core_gaps](docs/ui/core_gaps.md) |
+| إضافة أو تغيير مفاتيح/متغيرات ترجمة | [LOCALIZATION](docs/architecture/LOCALIZATION.md) |
+| تحديد حارس مطلوب أو استثناء | [enforcement](docs/ui/enforcement.md) |
+| ميزة جديدة تحتاج ملفات/DI/اختبارات | [FEATURE_TEMPLATE](docs/architecture/FEATURE_TEMPLATE.md) |
+| مراجعة اكتمال ميزة كاملة | [FEATURE_CHECKLIST](docs/architecture/FEATURE_CHECKLIST.md) |
+| سلوك شاشة محددة غير محسوم | [مواصفات التصميم](docs/design/specs/) |
+| عقد API أو قاعدة بيانات | [backend](docs/backend/) |
+| اختبار Core موجود أو فجوة تغطية | [CORE_TEST_COVERAGE](docs/architecture/CORE_TEST_COVERAGE.md) |
+| سؤال معايير كتابة Dart | [CODING_STANDARDS](docs/architecture/CODING_STANDARDS.md) |
+
+لا تقرأ أي وثيقة لا يطابقها محفز في Brief أو نطاق المهمة؛ **لا تقرأ [docs/archive](docs/archive/) إلا بطلب صريح**. اقرأ كود Core للمكونات التي ستستخدمها فعلاً (التوقيع والمستهلكون والاختبارات)، ولا تبنِ بديلاً موازياً. استخدم [فهرس الوثائق](docs/README.md) للاكتشاف فقط.
 
 ## عند تعارض مصدرين
 الترتيب الحاكم: الاختبارات الحارسة أولاً، ثم AGENTS.md، ثم وثائق docs/ui، ثم skills. أبلغ عن التعارض في وصف التغيير ولا تختر عشوائياً؛ الكود وعقد البيانات يحددان الإمكانات الفعلية.
@@ -52,11 +79,14 @@
 - v1 متصل؛ لا تفترض جاهزية المزامنة المحلية/outbox في v2؛ اتبع [OPEN_DECISIONS](docs/OPEN_DECISIONS.md) ونطاق المرحلة.
 - Web أولاً؛ اعزل API المنصة وdart:io ([PLATFORM_STRATEGY](docs/architecture/PLATFORM_STRATEGY.md))؛ راعِ CORS/HTTPS وRTL/LTR والثيم والاستجابة. لا تدّعِ تحقق منصة لم تُختبر.
 - اختبر السلوك المعدّل والحالات الحدية والفشل والإلغاء؛ اعزل الشبكة، نسّق Dart المعدّل، واذكر ما لم يُختبر. في مهمة توثيق لا تعدّل كود التطبيق؛ حدّث الحراس المرتبطين بالتوجيه فقط عند الحاجة.
-- اعمل بفرع مستقل ولا تدمج تلقائياً إلا بطلب صريح. راجع diff ونطاق التغييرات والأمان؛ لخّص النتائج والقيود. اتبع [CODING_STANDARDS](docs/architecture/CODING_STANDARDS.md) و[فهرس المعمارية](docs/architecture/README.md).
+- اعمل بفرع مستقل ولا تدمج تلقائياً إلا بطلب صريح. راجع diff ونطاق التغييرات والأمان؛ لخّص النتائج والقيود. راجع المعايير أو فهرس المعمارية عند مطابقة المحفز.
 
-## مراجع
+## قبل التسليم
 
-- [CORE_TEST_COVERAGE](docs/architecture/CORE_TEST_COVERAGE.md) — الاختبارات والفجوات.
-- [docs/ui](docs/ui/) — العقود العملية للواجهة، وليست بديلاً عن السياسة المعمارية أو المصدر.
-- [ADR-0001](docs/architecture/ADR/0001-core-boundaries-and-documentation-authority.md) — مرجع السلطة: المعمارية في ARCHITECTURE_RULES؛ خريطة Core للاكتشاف فقط.
-- [تصميم/مواصفات](docs/design/README.md) — قرارات الأعمال والواجهة الخاصة بكل شاشة.
+- [ ] راجع حدود الأسطر والتقسيم حسب المسؤولية: [الثوابت](test/architecture/architecture_limits.dart).
+- [ ] مفاتيح AppKey في السجل وar/en: [حارس الترجمة](test/localization/key_registry_test.dart).
+- [ ] أبعاد وألوان وتباعد ومدد من Core: [الحارس](test/architecture/no_magic_numbers_test.dart).
+- [ ] tr مطابق للقاعدة أعلاه؛ راجع [LOCALIZATION](docs/architecture/LOCALIZATION.md) عند استخدام namedArgs.
+- [ ] إن تغيّر Core فحدّث [CORE_CHANGELOG](docs/core/CORE_CHANGELOG.md) والعقد المتأثر.
+- [ ] Brief مكتوب ومحدث، والشاشة مسجلة: [screen registry](docs/ui/screen_registry.md).
+- [ ] نسّق Dart المعدّل وشغّل [CI](.github/workflows/flutter-ci.yml) والحراس؛ اذكر النتيجة الفعلية وما لم يُختبر.

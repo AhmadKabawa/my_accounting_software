@@ -1,6 +1,6 @@
 # Screen type decision — mandatory preflight
 
-**What kind of screen is this?** Classify the route and each independently usable sub-screen before writing a widget. Complete the [Screen Design Brief](screen_capabilities.md) for each; study every capability, enable only useful ones. The source is authoritative for available APIs; a proposed component is not an implemented one.
+**What kind of screen is this?** Classify the route and each independently usable sub-screen before writing a widget. Complete a Screen Design Brief for each using the selected recipe and [AGENTS.md](../../AGENTS.md#preflight); study the capabilities relevant to the type and enable only useful ones. Open the capability matrix only when its trigger applies. The source is authoritative for available APIs; a proposed component is not an implemented one.
 
 ## Decision tree
 
@@ -45,4 +45,4 @@ If two types fit, classify the route by its purpose and its embedded sections se
 - Dashboard: [HomeScreen](../../lib/app/features/home/presentation/pages/home_screen.dart).
 - Wizard: [ProductWizardPage](../../lib/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart).
 
-Apply [layout](layout_rules.md), [editor rules](editors.md), [picker checklist](entity_picker.md), and [enforcement](enforcement.md) to every type.
+Use the conditional reading table in [AGENTS.md](../../AGENTS.md#preflight) for additional references; do not read all recipes.

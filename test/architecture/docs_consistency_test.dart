@@ -90,6 +90,30 @@ void main() {
     }
   });
 
+  test('each conditional reading row links to an existing reference', () {
+    final source = File(_agents).readAsStringSync();
+    final section = source
+        .split('### اقرأ عند الحاجة')
+        .last
+        .split('## عند تعارض مصدرين')
+        .first;
+    final rows = section.split('\n').where(
+      (line) => line.startsWith('|') && line.contains(']('),
+    );
+    expect(rows, isNotEmpty, reason: 'Missing conditional reading table');
+    for (final row in rows) {
+      final match = _link.firstMatch(row);
+      expect(match, isNotNull, reason: row);
+      final uri = Uri.parse(match![1]!);
+      expect(uri.hasScheme, isFalse, reason: row);
+      expect(
+        FileSystemEntity.typeSync(uri.path),
+        isNot(FileSystemEntityType.notFound),
+        reason: row,
+      );
+    }
+  });
+
   test('guidance links point to existing paths', () {
     for (final file in [File(_agents), File(_index), ..._toolGuidance()]) {
       expect(file.existsSync(), isTrue, reason: file.path);
