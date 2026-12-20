@@ -197,10 +197,11 @@ class _PrintTemplateElementPropertiesPanelState
             ),
             if (!widget.assetKeys.contains(element.assetPath))
               AppText(PrintTemplateEditorKeys.assetKeyMissing),
-            AppButton(PrintTemplateEditorKeys.uploadDisabled,
+            AppButton(PrintTemplateEditorPropertyKeys.uploadAsset,
               size: AppButtonSize.small,
               variant: AppButtonVariant.outlined,
               onPressed: null),
+            AppText(PrintTemplateEditorKeys.uploadDisabled),
             AppTextField(controller: _height, labelKey: PrintTemplateEditorPropertyKeys.imageHeight,
               enabled: widget.enabled, keyboardType: TextInputType.number,
               inputFormatters: [PrintTemplateInputFormatters.decimal],
