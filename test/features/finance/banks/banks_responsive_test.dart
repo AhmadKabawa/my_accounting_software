@@ -19,6 +19,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/banks_repository.dart';
@@ -203,6 +204,36 @@ void main() {
 
     expect(find.text('Banks root'), findsOneWidget);
     await router.dispose();
+  });
+
+  testWidgets('view-only bank actions are visible and disabled with reason',
+      (tester) async {
+    useTranslations(const Locale('en'));
+    await tester.pumpWidget(buildTestApp(
+      home: BlocProvider.value(
+        value: access,
+        child: Scaffold(
+          body: BanksPage(
+            createBanks: () => BanksListCubit(
+              repository,
+              BankAccess(access),
+              FlashMessages(),
+            ),
+          ),
+        ),
+      ),
+      locale: const Locale('en'),
+      direction: TextDirection.ltr,
+      theme: AppTheme.light(),
+    ));
+    await tester.pumpAndSettle();
+
+    final editFinder = find.byTooltip(BankKeys.edit.en);
+    expect(editFinder, findsOneWidget);
+    final edit = tester.widget<AppIconButton>(editFinder);
+    expect(edit.onPressed, isNull);
+    expect(edit.disabledReasonKey, BankKeys.permissionRequired);
+    expect(find.text(BankKeys.newBank.en), findsNothing);
   });
 
   testWidgets('bank editor validates and retains entered name on repository failure',
