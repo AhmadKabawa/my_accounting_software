@@ -28,6 +28,7 @@ enum PrintTemplateEditorKeys implements AppKey {
   discardMessage(ar: 'ستفقد التعديلات التي لم تحفظها.', en: 'Your unsaved edits will be lost.'),
   elementLimit(ar: 'وصل القالب إلى الحد الأقصى للعناصر', en: 'The template has reached its element limit'),
   editorLoadFailed(ar: 'تعذر تحميل القالب من الخادم', en: 'Could not load the template from the server'),
+  nameRequired(ar: 'اسم القالب مطلوب.', en: 'A template name is required.'),
   invalidTemplate(ar: 'راجع إعدادات القالب وعناصره', en: 'Review the template settings and elements'),
   builtInReadOnly(ar: 'القوالب المدمجة للقراءة فقط؛ انسخ القالب لإنشاء نسخة قابلة للتعديل.', en: 'Built-in templates are read-only. Duplicate this template to edit a copy.'),
   previewUnavailable(ar: 'المعاينة غير متاحة لهذا المحتوى؛ راجع العناصر أو مفاتيح الصور.', en: 'Preview is unavailable for this content. Review elements or image asset keys.'),
