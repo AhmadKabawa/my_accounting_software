@@ -45,6 +45,8 @@ class FinanceMasterCubit extends PagedListCubit<
   ) => repository.page(query);
 
   @override
+  bool canDelete(FinanceMasterRow row) => false;
+
   Future<Either<Failure, Unit>> deleteItem(FinanceMasterRow row) async =>
       const Left(ValidationFailure());
 
