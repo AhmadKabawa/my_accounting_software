@@ -45,7 +45,7 @@ class PrintTemplateStructurePanel extends StatelessWidget {
                 ? () => onAdd(const PrintTextFieldElement(fieldId: 'productName'))
                 : null, size: AppButtonSize.small),
             AppButton(PrintTemplateKeys.addText, onPressed: enabled
-                ? () => onAdd(const PrintStaticTextElement('VAUDE'))
+                ? () => onAdd(PrintStaticTextElement(PrintTemplateKeys.staticText.tr(context: context)))
                 : null, size: AppButtonSize.small),
             AppButton(PrintTemplateKeys.addBarcode, onPressed: enabled
                 ? () => onAdd(const PrintBarcodeElement(
@@ -83,7 +83,7 @@ class PrintTemplateStructurePanel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    AppText.raw(_elementLabel(elements[index])),
+                    AppText.raw(_elementLabel(context, elements[index])),
                     if (selectedIndex == index)
                       Wrap(
                         spacing: context.ui.spacing.xs,
@@ -113,12 +113,28 @@ class PrintTemplateStructurePanel extends StatelessWidget {
     ),
   );
 
-  String _elementLabel(PrintTemplateElement element) => switch (element) {
-    PrintTextFieldElement(:final fieldId) => 'Field · $fieldId',
-    PrintStaticTextElement(:final text) => 'Text · $text',
-    PrintBarcodeElement(:final fieldId, :final symbology) =>
-      'Barcode · $fieldId · ${symbology.name}',
-    PrintImageElement(:final assetPath) => 'Image · $assetPath',
-    PrintTwoColumnRowElement() => 'Two-column row',
-  };
+  String _elementLabel(BuildContext context, PrintTemplateElement element) =>
+      switch (element) {
+        PrintTextFieldElement(:final fieldId) =>
+          '${PrintTemplateKeys.field.tr(context: context)} · $fieldId',
+        PrintStaticTextElement(:final text) =>
+          '${PrintTemplateKeys.staticText.tr(context: context)} · $text',
+        PrintBarcodeElement(:final fieldId, :final symbology) =>
+          '${PrintTemplateKeys.barcode.tr(context: context)} · $fieldId · ${_barcodeLabel(context, symbology)}',
+        PrintImageElement(:final assetPath) =>
+          '${PrintTemplateKeys.image.tr(context: context)} · $assetPath',
+        PrintTwoColumnRowElement() =>
+          PrintTemplateKeys.twoColumnRow.tr(context: context),
+      };
+
+  String _barcodeLabel(BuildContext context, BarcodeSymbology value) =>
+      switch (value) {
+        BarcodeSymbology.code128 => PrintTemplateKeys.code128.tr(context: context),
+        BarcodeSymbology.code39 => PrintTemplateKeys.code39.tr(context: context),
+        BarcodeSymbology.ean13 => PrintTemplateKeys.ean13.tr(context: context),
+        BarcodeSymbology.ean8 => PrintTemplateKeys.ean8.tr(context: context),
+        BarcodeSymbology.upcA => PrintTemplateKeys.upcA.tr(context: context),
+        BarcodeSymbology.upcE => PrintTemplateKeys.upcE.tr(context: context),
+        BarcodeSymbology.itf14 => PrintTemplateKeys.itf14.tr(context: context),
+      };
 }
