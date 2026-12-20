@@ -76,7 +76,7 @@ class _ParentListState extends State<_ParentList> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go(BanksRoutes.list.path);
+      context.go(BanksRoutes.banks.path);
     }
   }
 
