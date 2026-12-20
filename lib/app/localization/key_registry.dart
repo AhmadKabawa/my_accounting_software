@@ -31,6 +31,7 @@ import 'package:accounting_software/app/features/on_boarding/presentation/locali
 import 'package:accounting_software/app/features/profile/presentation/localization/profile_keys.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_editor_keys.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_editor_property_keys.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_transfer_keys.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
@@ -133,6 +134,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...PrintTemplateKeys.values,
   ...PrintTemplateEditorKeys.values,
   ...PrintTemplateEditorPropertyKeys.values,
+  ...PrintTemplateTransferKeys.values,
   ...FieldKeys.values,
   ...ImageKeys.values,
   ...ValidationKeys.values,
