@@ -95,7 +95,6 @@ class AppRouter {
       ...buildAuthGoRoutes(accessCubit: accessCubit),
       ...buildAccessGoRoutes(),
       ...buildSystemSettingsGoRoutes(accessCubit: accessCubit),
-      ...buildOrgGoRoutes(accessCubit: accessCubit),
       ...buildPartiesGoRoutes(accessCubit: accessCubit),
       ...buildBanksGoRoutes(accessCubit: accessCubit),
       ...buildCashboxesGoRoutes(accessCubit: accessCubit),
@@ -148,7 +147,10 @@ class AppRouter {
         },
         branches: [
           StatefulShellBranch(
-            routes: buildHomeGoRoutes(registeredRoutes: allRoutes),
+            routes: [
+              ...buildHomeGoRoutes(registeredRoutes: allRoutes),
+              ...buildOrgGoRoutes(accessCubit: accessCubit),
+            ],
           ),
           StatefulShellBranch(
             initialLocation: CatalogRoutes.hub.path,

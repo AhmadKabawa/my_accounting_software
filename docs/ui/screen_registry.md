@@ -54,7 +54,10 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/home/presentation/pages/home_screen.dart | report | Role-filtered navigation and summary, not CRUD |
 | lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart | utility | Non-CRUD access/authentication/navigation workflow |
-| lib/app/features/org/presentation/org_screen.dart | hierarchy | Branch/warehouse parent-child navigation and inline permissions |
+| lib/app/features/org/presentation/org_screen.dart | crud | Branch index and setup offer in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
+| lib/app/features/org/presentation/pages/branch_details_page.dart | detail | Scoped branch identity, actions and warehouse navigation in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
+| lib/app/features/org/presentation/pages/branch_warehouses_page.dart | crud | Branch-scoped warehouse list in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
+| lib/app/features/org/presentation/pages/central_warehouses_page.dart | crud | Permission-gated unassigned warehouse list in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
 | lib/app/features/parties/presentation/pages/party_detail_page.dart | detail | One scoped entity, dependent sections |
 | lib/app/features/parties/presentation/pages/party_list_page.dart | crud | Conventional registered engine list |
 | lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart | read-only | Paginated pricing alerts; existing feature-owned list |

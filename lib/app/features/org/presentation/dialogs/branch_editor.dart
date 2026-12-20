@@ -1,113 +1,132 @@
+import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/features/org/domain/org_models.dart';
-import 'package:accounting_software/app/features/org/presentation/org_cubit.dart';
+import 'package:accounting_software/app/features/org/presentation/org_access.dart';
 import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
+import 'org_editor_helpers.dart';
 
-import 'package:accounting_software/app/features/org/presentation/dialogs/org_editor_helpers.dart';
+Future<Branch?> showBranchEditor(
+  BuildContext context, {
+  Branch? original,
+  required Future<Either<Failure, Branch>> Function(BranchDraft) save,
+}) {
+  final access = context.read<AccessCubit>();
+  return showAppFormDialog<Branch>(
+    context,
+    (_) => BlocProvider.value(
+      value: access,
+      child: BranchEditor(original: original, save: save),
+    ),
+  );
+}
 
 class BranchEditor extends StatefulWidget {
-  const BranchEditor({super.key, required this.cubit, this.branch});
-
-  final OrgCubit cubit;
-  final Branch? branch;
+  const BranchEditor({super.key, this.original, required this.save});
+  final Branch? original;
+  final Future<Either<Failure, Branch>> Function(BranchDraft) save;
 
   @override
   State<BranchEditor> createState() => _BranchEditorState();
 }
 
 class _BranchEditorState extends State<BranchEditor> {
-  final _form = GlobalKey<FormState>();
-  late final TextEditingController _code;
-  late final TextEditingController _name;
-  late final TextEditingController _address;
-  late final TextEditingController _phone;
-  bool _busy = false;
+  late final _code = TextEditingController(text: widget.original?.code);
+  late final _name = TextEditingController(text: widget.original?.name);
+  late final _address = TextEditingController(text: widget.original?.address);
+  late final _phone = TextEditingController(text: widget.original?.phone);
+  late final _changes = Listenable.merge([_code, _name, _address, _phone]);
+  late final BranchDraft _initial;
 
   @override
   void initState() {
     super.initState();
-    final branch = widget.branch;
-    _code = TextEditingController(text: branch?.code);
-    _name = TextEditingController(text: branch?.name);
-    _address = TextEditingController(text: branch?.address);
-    _phone = TextEditingController(text: branch?.phone);
+    _initial = _draft;
   }
+
+  BranchDraft get _draft => BranchDraft(
+    code: _code.text.trim(),
+    name: _name.text.trim(),
+    address: _address.text.trim(),
+    phone: _phone.text.trim(),
+  );
 
   @override
   void dispose() {
-    _code.dispose();
-    _name.dispose();
-    _address.dispose();
-    _phone.dispose();
+    for (final controller in [_code, _name, _address, _phone]) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
-  bool get _dirty => _code.text != (widget.branch?.code ?? '') ||
-      _name.text != (widget.branch?.name ?? '') ||
-      _address.text != (widget.branch?.address ?? '') ||
-      _phone.text != (widget.branch?.phone ?? '');
-
-  Future<void> _save() async {
-    if (_busy || _form.currentState?.validate() != true) return;
-    setState(() => _busy = true);
-    final saved = await widget.cubit.saveBranch(
-      BranchDraft(
-        code: _code.text,
-        name: _name.text,
-        address: _address.text,
-        phone: _phone.text,
-      ),
-      id: widget.branch?.id,
-    );
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (saved != null) Navigator.of(context).pop(saved);
-  }
-
   @override
-  Widget build(BuildContext context) => BlocBuilder<OrgCubit, OrgState>(
-    bloc: widget.cubit,
-    builder: (context, state) => AppFormDialog(
-      titleKey: widget.branch == null ? OrgKeys.addBranch : OrgKeys.editBranch,
-      isEditing: widget.branch != null,
-      dirty: _dirty,
-      busy: _busy || state.saving,
-      saveEnabled: !_busy,
-      onSave: _save,
-      errorKey: state.writeFailure?.messageKey,
-      child: Form(
-        key: _form,
-        onChanged: () => setState(() {}),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) {
+    final access = OrgAccess(context.watch<AccessCubit>());
+    final original = widget.original;
+    return EntityEditor(
+      config: EntityEditorConfig(
+        titleKey: original == null ? OrgKeys.addBranch : OrgKeys.editBranch,
+        isEditing: original != null,
+        requireDirtyToSave: original != null,
+        changes: _changes,
+        canSave: original == null
+            ? access.manage
+            : access.canWrite(original.id),
+        isDirty: () => _draft != _initial,
+        onSave: () async => (await widget.save(
+          _draft,
+        )).fold(orgEditorFailure, EntityEditorSuccess.new),
+        builder: (context, scope) => FormSection(
+          title: OrgKeys.details,
           children: [
-            AppTextField(
-              controller: _code,
-              labelKey: OrgKeys.code,
-              readOnly: widget.branch != null,
-              validator: (value) => validateOrgText(context, value, 50),
+            FormFieldRow(
+              children: [
+                AppTextField(
+                  controller: _code,
+                  labelKey: OrgKeys.code,
+                  fieldWidth: AppFieldWidth.small,
+                  readOnly: original != null || scope.busy,
+                  onChanged: (_) => scope.clearFailure(),
+                  validator: (value) =>
+                      orgFieldValidation(context, scope, value, 50),
+                ),
+                AppTextField(
+                  controller: _name,
+                  labelKey: OrgKeys.name,
+                  readOnly: scope.busy,
+                  validator: (value) => validateOrgText(context, value, 150),
+                ),
+              ],
             ),
-            if (widget.branch != null) const AppText(OrgKeys.codeLocked),
-            AppTextField(
-              controller: _name,
-              labelKey: OrgKeys.name,
-              validator: (value) => validateOrgText(context, value, 150),
-            ),
-            AppTextField(controller: _address, labelKey: OrgKeys.address),
-            AppTextField(
-              controller: _phone,
-              labelKey: OrgKeys.phone,
-              validator: (value) =>
-                  validateOrgText(context, value, 50, mandatory: false),
+            if (original != null) const AppText(OrgKeys.codeLocked),
+            FormFieldRow(
+              children: [
+                AppTextField(
+                  controller: _phone,
+                  labelKey: OrgKeys.phone,
+                  readOnly: scope.busy,
+                  validator: (value) =>
+                      validateOrgText(context, value, 50, mandatory: false),
+                ),
+                AppTextField(
+                  controller: _address,
+                  labelKey: OrgKeys.address,
+                  readOnly: scope.busy,
+                ),
+              ],
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }
-

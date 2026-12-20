@@ -27,6 +27,8 @@ import 'package:accounting_software/app/features/pricing/shared/presentation/loc
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
+import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
+import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 
 /// One place the shell can go to: what to show ([item], the model shared by
 /// the bottom bar, the rail and the sidebar), which `StatefulShellBranch` it
@@ -57,6 +59,13 @@ const appDestinations = [
       icon: AppIcons.home,
       activeIcon: AppIcons.homeActive,
       label: NavKeys.home,
+      children: [
+        NavBarChild(
+          label: OrgKeys.title,
+          icon: AppIcons.warehouses,
+          path: OrgRoutes.managementPath,
+        ),
+      ],
     ),
     branchIndex: 0,
   ),

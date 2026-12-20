@@ -110,6 +110,8 @@ List<RouteItem> buildRegisteredRouteRegistry({
   SizeSystemsRoutes.groupsRoute,
   SizeSystemsRoutes.sizesRoute,
   OrgRoutes.details,
+  OrgRoutes.warehouses,
+  OrgRoutes.central,
   ...PartiesRoutes.forms,
   PurchaseInvoicesRoutes.detail,
 ];
