@@ -18,7 +18,6 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/banks_repository.dart';
-import 'package:accounting_software/app/features/finance/banks/presentation/bank_access.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_list_controls.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_list_cubits.dart';
