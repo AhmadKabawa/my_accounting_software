@@ -106,6 +106,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     final before = _template.elements.length;
     setState(() {
       _history!.insert(element);
+      _error = null;
       _selectedIndex = _history!.value.elements.isEmpty
           ? null
           : _history!.value.elements.length - 1;
@@ -114,7 +115,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       setState(() => _error = PrintTemplateEditorKeys.elementLimit);
     }
   }
-  void _move(int from, int to) => setState(() { _history!.move(from, to); _selectedIndex = to; });
+  void _move(int from, int to) => setState(() { _history!.move(from, to); _selectedIndex = to; _error = null; });
   void _duplicate(int index) {
     final before = _template.elements.length;
     setState(() {
@@ -122,21 +123,23 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       _selectedIndex = _history!.value.elements.length > index + 1
           ? index + 1
           : index;
-      if (_history!.value.elements.length == before) {
-        _error = PrintTemplateEditorKeys.elementLimit;
-      }
+      _error = _history!.value.elements.length == before
+          ? PrintTemplateEditorKeys.elementLimit
+          : null;
     });
   }
   void _remove(int index) => setState(() {
     _history!.remove(index);
     _selectedIndex = _history!.value.elements.isEmpty ? null : index.clamp(0, _history!.value.elements.length - 1).toInt();
+    _error = null;
   });
   void _undo() => setState(() {
     if (_history == null) return;
     _history!.undo();
+    _error = null;
     if (_selectedIndex != null && _selectedIndex! >= _template.elements.length) _selectedIndex = null;
   });
-  void _redo() => setState(() => _history?.redo());
+  void _redo() => setState(() { _history?.redo(); _error = null; });
   PrintTemplateDecodeError? _validationError() {
     if (_history == null) return PrintTemplateDecodeError.invalidShape;
     final decoded = PrintTemplateCodec.decode(
