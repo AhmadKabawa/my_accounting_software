@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'print_template_editor_field_catalog.dart';
 import 'print_text_field_element_extensions.dart';
+import 'print_template_editor_labels.dart';
 class PrintTemplateElementPropertiesPanel extends StatefulWidget {
   const PrintTemplateElementPropertiesPanel({
     super.key,
@@ -171,7 +172,7 @@ class _PrintTemplateElementPropertiesPanelState
               selected: {element.symbology},
               enabled: widget.enabled,
               options: [for (final value in BarcodeSymbology.values)
-                AppChipOption(value: value, label: _barcodeLabel(context, value))],
+                AppChipOption(value: value, label: PrintTemplateEditorLabels.barcodeSymbology(context, value))],
               onChanged: (values) { if (values.isNotEmpty) widget.onChanged(
                 PrintBarcodeElement(fieldId: element.fieldId, symbology: values.first,
                   showValue: element.showValue, heightMm: element.heightMm)); },
@@ -207,11 +208,7 @@ class _PrintTemplateElementPropertiesPanelState
             AppChipSelect<PrintImageFit>(
               multiple: false, selected: {element.fit}, enabled: widget.enabled,
               options: [for (final value in PrintImageFit.values)
-                AppChipOption(value: value, label: switch (value) {
-                  PrintImageFit.contain => PrintTemplateKeys.contain.tr(context: context),
-                  PrintImageFit.cover => PrintTemplateKeys.cover.tr(context: context),
-                  PrintImageFit.fill => PrintTemplateKeys.fill.tr(context: context),
-                })],
+                AppChipOption(value: value, label: PrintTemplateEditorLabels.imageFit(context, value))],
               onChanged: (values) { if (values.isNotEmpty) widget.onChanged(
                 PrintImageElement(assetPath: element.assetPath, widthMm: element.widthMm,
                   heightMm: element.heightMm, fit: values.first)); },
@@ -262,16 +259,6 @@ class _PrintTemplateElementPropertiesPanelState
       ),
     );
   }
-  String _barcodeLabel(BuildContext context, BarcodeSymbology value) =>
-      switch (value) {
-        BarcodeSymbology.code128 => PrintTemplateKeys.code128.tr(context: context),
-        BarcodeSymbology.code39 => PrintTemplateKeys.code39.tr(context: context),
-        BarcodeSymbology.ean13 => PrintTemplateKeys.ean13.tr(context: context),
-        BarcodeSymbology.ean8 => PrintTemplateKeys.ean8.tr(context: context),
-        BarcodeSymbology.upcA => PrintTemplateKeys.upcA.tr(context: context),
-        BarcodeSymbology.upcE => PrintTemplateKeys.upcE.tr(context: context),
-        BarcodeSymbology.itf14 => PrintTemplateKeys.itf14.tr(context: context),
-      };
   Widget _fieldPicker(BuildContext context, String selected,
       ValueChanged<String> onChanged, {List<String>? allowedIds}) => AppChipSelect<String>(
     multiple: false,
