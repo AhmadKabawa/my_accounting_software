@@ -1,44 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'architecture_limits.dart';
-
-/// Legacy CRUD list pages must be migrated deliberately, never added silently.
-const _exceptions = <String>{};
-
-/// A feature's list config stays reviewable. Move widgets to `widgets/` and
-/// shared behavior to the engine before exceeding it.
-
-final _listPageTemplate = RegExp(r'\bListPageTemplate(?:<[^>]+>)?\s*\(');
-final _crudListScreen = RegExp(r'\bCrudListScreen(?:<[^>]+>)?\s*\(');
-
-Map<String, String> _readFeaturePages() => {
-  for (final file
-      in Directory(
-        'lib/app/features',
-      ).listSync(recursive: true).whereType<File>().where((file) {
-        final path = file.path.replaceAll('\\', '/');
-        return path.contains('/presentation/') &&
-            path.endsWith('.dart') &&
-            !path.endsWith('.freezed.dart') &&
-            !path.endsWith('.g.dart');
-      }))
-    file.path.replaceAll('\\', '/'): file.readAsStringSync(),
-};
-
-Map<String, String> _readListConfigs() => {
-  for (final file
-      in Directory('lib/app/features')
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where(
-            (file) =>
-                file.path.replaceAll('\\', '/').endsWith('_list_config.dart'),
-          ))
-    file.path.replaceAll('\\', '/'): file.readAsStringSync(),
-};
+import 'crud_detection.dart';
+import 'crud_exceptions.dart';
 
 Set<String> listConfigSizeViolations(
   Map<String, String> sources, {
@@ -48,52 +14,108 @@ Set<String> listConfigSizeViolations(
     if (const LineSplitter().convert(entry.value).length > max) entry.key,
 };
 
-Set<String> crudScreenEngineViolations(Map<String, String> sources) {
-  final violations = <String>{};
-  sources.forEach((path, source) {
-    if (!_listPageTemplate.hasMatch(source) ||
-        _crudListScreen.hasMatch(source) ||
-        _exceptions.contains(path)) {
-      return;
+void _validateRecords(List<CrudException> records) {
+  final paths = <String>{};
+  for (final record in records) {
+    final key = '${record.path}:${record.detector ?? ''}';
+    expect(paths.add(key), isTrue, reason: 'Duplicate exception: $key');
+    expect(record.reason.trim(), isNotEmpty, reason: key);
+    expect(record.addedOn, matches(r'^\d{4}-\d{2}-\d{2}$'), reason: key);
+    expect(DateTime.tryParse(record.addedOn), isNotNull, reason: key);
+    if (record.type == CrudExceptionType.temporaryDebt) {
+      expect(record.plannedFix?.trim(), isNotEmpty, reason: key);
     }
-    violations.add(path);
-  });
-  return violations;
+  }
 }
 
 void main() {
-  test('CRUD pages use CrudListScreen or an explicit legacy exception', () {
-    final sources = _readFeaturePages();
-    expect(sources, isNotEmpty, reason: 'No feature page sources were found.');
+  late Map<String, String> sources;
+  setUpAll(() => sources = readFeatureSources());
 
+  test('CRUD screens use the engine or a reviewed exact-file exception', () {
+    expect(sources, isNotEmpty, reason: 'No feature sources found.');
+    _validateRecords(listExceptions);
     final violations = crudScreenEngineViolations(sources);
     expect(
       violations,
       isEmpty,
-      reason:
-          'شاشة CRUD جديدة تُبنى بـ CrudListScreen؛ انظر '
-              'docs/ui/new_crud_feature_recipe.md.\n' +
-          violations.join('\n'),
+      reason: 'Use CrudListScreen or register a reviewed exception with a '
+          'reason in test/architecture/crud_exceptions.dart.\n'
+          '${violations.join('\n')}',
+    );
+    for (final exception in listExceptions) {
+      final source = sources[exception.path];
+      expect(source, isNotNull, reason: 'Remove missing: ${exception.path}');
+      final current = source ?? '';
+      final matches = isStandaloneList(exception.path, current) ||
+          (exception.type == CrudExceptionType.compositeDocument &&
+              isCompositeDocument(exception.path, current));
+      expect(matches, isTrue, reason: 'Remove stale exception: ${exception.path}');
+    }
+    for (final entry in embeddedListContexts.entries) {
+      final source = sources[entry.key];
+      expect(entry.value.trim(), isNotEmpty, reason: entry.key);
+      expect(source, isNotNull, reason: 'Remove missing: ${entry.key}');
+      expect(
+        directListConstruction.hasMatch(source ?? '') &&
+            !engineConstruction.hasMatch(source ?? ''),
+        isTrue,
+        reason: 'Remove stale embedded context: ${entry.key}',
+      );
+      expect(screenName.hasMatch(entry.key), isFalse, reason: entry.key);
+    }
+  });
+
+  test('direct independent editors have current, typed exceptions', () {
+    _validateRecords(editorExceptions);
+    final actual = {
+      for (final entry in sources.entries)
+        if (hasDirectEditor(entry.value)) entry.key,
+    };
+    final expected = {for (final entry in editorExceptions) entry.path};
+    expect(
+      actual,
+      expected,
+      reason: 'Use EntityEditor or CrudEditorDialog; review direct '
+          'AppFormDialog and remove migrated/deleted exceptions.',
     );
   });
 
-  test('every *_list_config.dart stays within $maxListConfigLines lines', () {
-    final sources = _readListConfigs();
-    expect(sources, isNotEmpty, reason: 'No list config sources were found.');
+  test('deprecated imports and uses cannot expand silently', () {
+    _validateRecords(deprecatedExceptions);
+    final actual = {
+      for (final entry in sources.entries)
+        if (isPresentation(entry.key))
+          for (final detector in deprecatedUses(entry.key, entry.value))
+            '${entry.key}:$detector',
+    };
+    final expected = {
+      for (final entry in deprecatedExceptions)
+        '${entry.path}:${entry.detector}',
+    };
+    expect(
+      actual,
+      expected,
+      reason: 'Use the replacements in AGENTS.md; remove stale debt. '
+          'Do not add new deprecated component uses.',
+    );
+  });
 
-    final violations = listConfigSizeViolations(sources);
+  test('list configs stay within $maxListConfigLines lines', () {
+    final configs = Map.fromEntries(
+      sources.entries.where((entry) => entry.key.endsWith('_list_config.dart')),
+    );
+    expect(configs, isNotEmpty);
+    final violations = listConfigSizeViolations(configs);
     expect(
       violations,
       isEmpty,
-      reason:
-          'ملف إعداد قائمة CRUD تجاوز $maxListConfigLines سطراً؛ انقل '
-              'الودجتات إلى widgets/ والسلوك المشترك إلى الماكينة. انظر '
-              'docs/ui/new_crud_feature_recipe.md.\n' +
-          violations.join('\n'),
+      reason: 'Split widgets and shared behavior; see AGENTS.md.\n'
+          '${violations.join('\n')}',
     );
   });
 
-  test('the size gate flags an oversized config (self-check)', () {
+  test('size gate flags an oversized config (self-check)', () {
     final oversized = List.filled(maxListConfigLines + 1, 'x').join('\n');
     expect(
       listConfigSizeViolations({
@@ -104,26 +126,32 @@ void main() {
     );
   });
 
-  test(
-    'the gate rejects direct ListPageTemplate construction (self-check)',
-    () {
-      expect(
-        crudScreenEngineViolations({
-          'lib/app/features/demo/presentation/pages/demo_screen.dart':
-              'return ListPageTemplate(titleKey: DemoKeys.title);',
-        }),
-        {'lib/app/features/demo/presentation/pages/demo_screen.dart'},
-      );
-    },
-  );
-
-  test('the gate accepts a page delegated to CrudListScreen (self-check)', () {
+  test('direct standalone lists and manual paging fail; engine passes', () {
+    const path = 'lib/app/features/demo/presentation/demo_screen.dart';
+    for (final source in [
+      'return ListPageTemplate(titleKey: DemoKeys.title);',
+      'return AppDataView<int>(rows: rows);',
+      'return DataTable(columns: columns, rows: rows);',
+      'return AppDataTable<int>(rows: rows);',
+      'return Results(onSearch: search, onQuery: load);',
+      'return Results(onLoadMore: loadMore);',
+      'return Results(pageSize: 10, onPageChanged: setPage);',
+    ]) {
+      expect(crudScreenEngineViolations({path: source}), {path});
+    }
     expect(
-      crudScreenEngineViolations({
-        'lib/app/features/demo/presentation/pages/demo_screen.dart':
-            'return CrudListScreen(config: demoConfig);',
-      }),
+      crudScreenEngineViolations({path: 'return CrudListScreen(config: demo);'}),
       isEmpty,
+    );
+    expect(
+      crudScreenEngineViolations({path: 'return PageView(onPageChanged: next);'}),
+      isEmpty,
+    );
+    expect(hasDirectEditor('return AppFormDialog(onSave: save);'), isTrue);
+    expect(hasDirectEditor('return CrudEditorDialog(config: config);'), isFalse);
+    expect(
+      deprecatedUses(path, 'CrudFlowsConfig(hideDeleteWhenCannotDelete: true)'),
+      contains('hide_delete'),
     );
   });
 }

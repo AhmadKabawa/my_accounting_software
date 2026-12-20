@@ -2,29 +2,18 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'crud_detection.dart';
+import 'crud_exceptions.dart';
+
 const _registry = 'docs/ui/screen_registry.md';
-const _exceptions = 'docs/ui/screen_exceptions.md';
 const _supportedTypes = {
   'crud', 'read-only', 'hierarchy', 'document', 'detail',
   'settings', 'report', 'wizard', 'utility', 'embedded',
 };
 
-final _engine = RegExp(r'\bCrudListScreen\s*(?:<[^>]+>)?\s*\(');
-final _direct = RegExp(r'\b(?:ListPageTemplate|AppDataView)\s*(?:<[^>]+>)?\s*\(');
-final _dialog = RegExp(r'\bAppFormDialog\s*\(');
-final _screenName = RegExp(r'_(?:screen|page)\.dart$');
 final _spacing = RegExp(
   r'\b(spacing|runSpacing|rowSpacing|columnSpacing|gap)\s*:\s*(?!0\b)(\d+(?:\.\d+)?)',
 );
-
-Map<String, String> _featureSources() => {
-  for (final file in Directory('lib/app/features')
-      .listSync(recursive: true).whereType<File>())
-    if (file.path.endsWith('.dart') &&
-        !file.path.endsWith('.g.dart') &&
-        !file.path.endsWith('.freezed.dart'))
-      file.path.replaceAll('\\', '/'): file.readAsStringSync(),
-};
 
 List<List<String>> _rows(String path) => [
   for (final line in File(path).readAsLinesSync())
@@ -34,14 +23,14 @@ List<List<String>> _rows(String path) => [
 ];
 
 bool _requiresRegistration(String path, String source) =>
-    (path.contains('/presentation/') && _screenName.hasMatch(path)) ||
-    _engine.hasMatch(source) || _direct.hasMatch(source);
+    (path.contains('/presentation/') && screenName.hasMatch(path)) ||
+    engineConstruction.hasMatch(source) || directListConstruction.hasMatch(source);
 
 bool _requiresEngine(String type) => type == 'crud' || type == 'read-only';
 
 void main() {
   test('all screen and list roots have a valid registry classification', () {
-    final sources = _featureSources();
+    final sources = readFeatureSources();
     final records = _rows(_registry);
     final registry = <String, String>{
       for (final record in records) record[0]: record[1],
@@ -60,61 +49,38 @@ void main() {
     expect(registry.keys.toSet(), candidates);
   });
 
-  test('conventional lists use the engine; deviations are explicit and current', () {
-    final sources = _featureSources();
+  test('registry classifications agree with the typed exceptions', () {
+    final sources = readFeatureSources();
     final registry = {for (final row in _rows(_registry)) row[0]: row[1]};
-    final exceptions = <String, String>{};
-    for (final row in _rows(_exceptions).where((r) => r.length == 4)) {
-      expect(row[2], matches(r'^\d{4}-\d{2}-\d{2}$'));
-      expect(row[3], isNotEmpty);
-      expect(sources, contains(row[0]));
-      if (row[1] == 'editor-debt') continue;
-      expect(exceptions.containsKey(row[0]), isFalse);
-      exceptions[row[0]] = row[1];
-    }
+    final exceptions = {
+      for (final entry in listExceptions) entry.path: entry.type,
+    };
     for (final entry in registry.entries) {
       final source = sources[entry.key]!;
       final exception = exceptions[entry.key];
-      if (_requiresEngine(entry.value) && !_engine.hasMatch(source)) {
-        expect(exception, 'list-debt', reason: entry.key);
+      if (_requiresEngine(entry.value) && !engineConstruction.hasMatch(source)) {
+        expect(exception, CrudExceptionType.temporaryDebt, reason: entry.key);
       }
-      if (_direct.hasMatch(source) && !_engine.hasMatch(source)) {
-        expect(
-          ['list-debt', 'embedded', 'hierarchy', 'document'],
-          contains(exception),
-          reason: entry.key,
-        );
+      if (entry.value == 'hierarchy') {
+        expect(exception, CrudExceptionType.hierarchy, reason: entry.key);
       }
-      if (['hierarchy', 'document', 'embedded'].contains(entry.value)) {
-        expect(exception, entry.value, reason: entry.key);
+      if (entry.value == 'document') {
+        expect(exception, CrudExceptionType.compositeDocument, reason: entry.key);
       }
-      if (exception == 'list-debt') {
-        expect(_requiresEngine(entry.value), isTrue);
-        expect(_engine.hasMatch(source), isFalse, reason: 'Retire debt: ${entry.key}');
+      if (entry.value == 'embedded') {
+        expect(embeddedListContexts, contains(entry.key), reason: entry.key);
+      }
+      if (exception == CrudExceptionType.temporaryDebt) {
+        expect(_requiresEngine(entry.value), isTrue, reason: entry.key);
       }
     }
     expect(registry.keys.toSet(), containsAll(exceptions.keys));
-  });
-
-  test('direct dialog lifecycles are limited to documented existing debt', () {
-    final sources = _featureSources();
-    final debt = {
-      for (final row in _rows(_exceptions))
-        if (row.length == 4 && row[1] == 'editor-debt') row[0],
-    };
-    final actual = {
-      for (final entry in sources.entries)
-        if (_dialog.hasMatch(entry.value)) entry.key,
-    };
-    expect(actual, debt, reason: 'Use EntityEditor or CrudEditorDialog; retire migrated debt.');
+    expect(registry.keys.toSet(), containsAll(embeddedListContexts.keys));
   });
 
   test('registered screens cannot introduce numeric layout spacing', () {
-    final sources = _featureSources();
-    final existing = <String, int>{
-      for (final row in _rows(_exceptions))
-        if (row.length == 3) '${row[0]}:${row[1]}': int.parse(row[2]),
-    };
+    final sources = readFeatureSources();
+    const existing = spacingExceptions;
     final actual = <String, int>{};
     for (final row in _rows(_registry)) {
       final path = row[0];

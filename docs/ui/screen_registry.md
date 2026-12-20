@@ -1,6 +1,6 @@
 # Screen registry — foundation baseline
 
-Register every presentation `*_screen.dart` or `*_page.dart` and any other file constructing CrudListScreen/ListPageTemplate/AppDataView. Classify before implementation; link a new Brief in the reason. A file shared by multiple destinations names them in the reason. See [exceptions](screen_exceptions.md) for reviewed existing deviations; no new debt entries.
+Register every presentation `*_screen.dart` or `*_page.dart` and any other file constructing CrudListScreen/ListPageTemplate/AppDataView/AppDataTable/DataTable. Classify before implementation; link a new Brief in the reason. A file shared by multiple destinations names them in the reason. See [exceptions](screen_exceptions.md) for reviewed existing deviations; no new debt entries.
 
 | File | Type | Purpose / scope |
 |---|---|---|
@@ -26,6 +26,8 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart | report | Role-filtered navigation and summary, not CRUD |
 | lib/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart | detail | One scoped entity, dependent sections |
 | lib/app/features/catalog/product_types/presentation/pages/product_types_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart | embedded | Local parent-scoped relationship table, not a route |
+| lib/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_impact_preview.dart | embedded | Read-only impact preview within the product cost dialog |
 | lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section_content.part.dart | embedded | Pricing overview rows within product details, not route |
 | lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_body.part.dart | embedded | Assigned pricing rules within product details, not route |
 | lib/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab_content.part.dart | embedded | Quantity rows within product details, not route |
