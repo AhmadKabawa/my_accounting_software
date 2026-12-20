@@ -155,7 +155,6 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                 labelKey: PrintTemplateEditorPropertyKeys.width,
                 enabled: widget.enabled, keyboardType: TextInputType.number,
                 inputFormatters: [PrintTemplateInputFormatters.decimal],
-      textDirection: TextDirection.ltr,
                 textDirection: TextDirection.ltr,
                 onChanged: (value) {
                   final number = double.tryParse(value);
@@ -167,6 +166,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                 enabled: widget.enabled && t.kind != PrintTemplateKind.sheet,
                 keyboardType: TextInputType.number,
                 inputFormatters: [PrintTemplateInputFormatters.decimal],
+                textDirection: TextDirection.ltr,
                 onChanged: (value) {
                   final number = double.tryParse(value);
                   if (number != null) widget.onChanged(t.copyWith(heightMm: number));
@@ -236,6 +236,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     controller: controller, labelKey: label, enabled: widget.enabled,
     keyboardType: TextInputType.number,
     inputFormatters: [PrintTemplateInputFormatters.decimal],
+    textDirection: TextDirection.ltr,
     onChanged: (value) {
       final number = double.tryParse(value);
       if (number != null) widget.onChanged(t.copyWith(margins: build(number)));
