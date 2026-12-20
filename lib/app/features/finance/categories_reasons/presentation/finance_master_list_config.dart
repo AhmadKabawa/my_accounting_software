@@ -221,7 +221,8 @@ CrudListConfig<
             ? ''
             : '&search=${Uri.encodeQueryComponent(search)}';
         slot.context.go(
-          '${FinanceMasterRoutes.categoriesReasons.path}?kind=$query$searchParam',
+          '${FinanceMasterRoutes.categoriesReasons.path}'
+          '?kind=$query$searchParam',
         );
       },
     ),
