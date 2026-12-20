@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
-import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
-import 'localization/print_template_editor_keys.dart';
-
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -15,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
+
 import 'editor/print_template_editor_history.dart';
 import 'editor/print_template_editor_save_service.dart';
 import 'editor/print_template_editor_panels.dart';
@@ -22,6 +22,7 @@ import 'editor/print_template_structure_panel.dart';
 import 'editor/print_template_preview.dart';
 import 'editor/print_template_settings_panel.dart';
 import 'editor/print_template_editor_toolbar.dart';
+import 'localization/print_template_editor_keys.dart';
 class PrintTemplateEditorScreen extends StatefulWidget {
   const PrintTemplateEditorScreen({
     super.key,
