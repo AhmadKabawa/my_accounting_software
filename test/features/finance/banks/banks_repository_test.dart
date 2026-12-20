@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -67,6 +68,18 @@ void main() {
       'id': 'eq.9', 'bank_id': 'eq.1',
       'currency_id': 'eq.2', 'branch_id': 'eq.3',
     });
+  });
+
+  test('bank account currency filter and sort stay server-side', () {
+    final query = BankQuery(
+      currencyId: 12,
+      sort: const SortCriteria.single(BankSort.currency),
+    );
+    final filters = BankQueries.rows(query, bankId: 7);
+
+    expect(filters['bank_id'], 'eq.7');
+    expect(filters['currency_id'], 'eq.12');
+    expect(filters['order'], 'currency.code.asc.nullslast,id.asc');
   });
 
   test('account edit does not send source or status fields', () {
