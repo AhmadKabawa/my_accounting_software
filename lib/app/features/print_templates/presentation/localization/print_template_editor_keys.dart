@@ -1,0 +1,43 @@
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+
+enum PrintTemplateEditorKeys implements AppKey {
+  editor(ar: 'محرر القوالب', en: 'Template editor'),
+  structure(ar: 'بنية القالب', en: 'Template structure'),
+  properties(ar: 'خصائص العنصر', en: 'Element properties'),
+  templateSettings(ar: 'إعدادات القالب', en: 'Template settings'),
+  addField(ar: 'إضافة حقل', en: 'Add field'),
+  addText(ar: 'إضافة نص ثابت', en: 'Add static text'),
+  addBarcode(ar: 'إضافة باركود', en: 'Add barcode'),
+  addImage(ar: 'إضافة صورة', en: 'Add image'),
+  twoColumnRow(ar: 'صف بعمودين', en: 'Two-column row'),
+  addRow(ar: 'إضافة صف بعمودين', en: 'Add two-column row'),
+  element(ar: 'عنصر', en: 'Element'),
+  elements(ar: 'العناصر', en: 'Elements'),
+  noElements(ar: 'لا توجد عناصر بعد', en: 'No elements yet'),
+  selectElement(ar: 'اختر عنصراً لتحرير خصائصه', en: 'Select an element to edit its properties'),
+  moveUp(ar: 'نقل لأعلى', en: 'Move up'),
+  moveDown(ar: 'نقل لأسفل', en: 'Move down'),
+  duplicateElement(ar: 'تكرار العنصر', en: 'Duplicate element'),
+  removeElement(ar: 'حذف العنصر', en: 'Remove element'),
+  undo(ar: 'تراجع', en: 'Undo'),
+  redo(ar: 'إعادة', en: 'Redo'),
+  unsaved(ar: 'تغييرات غير محفوظة', en: 'Unsaved changes'),
+  savedState(ar: 'كل التغييرات محفوظة', en: 'All changes saved'),
+  discardChanges(ar: 'تجاهل التغييرات؟', en: 'Discard changes?'),
+  discardMessage(ar: 'ستفقد التعديلات التي لم تحفظها.', en: 'Your unsaved edits will be lost.'),
+  elementLimit(ar: 'وصل القالب إلى الحد الأقصى للعناصر', en: 'The template has reached its element limit'),
+  editorLoadFailed(ar: 'تعذر تحميل القالب من الخادم', en: 'Could not load the template from the server'),
+  invalidTemplate(ar: 'راجع إعدادات القالب وعناصره', en: 'Review the template settings and elements'),
+  builtInReadOnly(ar: 'القوالب المدمجة للقراءة فقط؛ انسخ القالب لإنشاء نسخة قابلة للتعديل.', en: 'Built-in templates are read-only. Duplicate this template to edit a copy.'),
+  previewUnavailable(ar: 'المعاينة غير متاحة لهذا المحتوى؛ راجع العناصر أو مفاتيح الصور.', en: 'Preview is unavailable for this content. Review elements or image asset keys.'),
+  clearBackground(ar: 'إزالة صورة الخلفية', en: 'Clear background image'),
+  backgroundAsset(ar: 'مفتاح صورة خلفية مستخدم في قالب محمّل', en: 'Background asset key referenced by a loaded template'),
+  noExistingAssets(ar: 'لا توجد مفاتيح صور آمنة مستخدمة في القوالب المحمّلة.', en: 'No safe image keys are referenced by loaded templates.'),
+  uploadDisabled(ar: 'رفع الصور غير متاح؛ استخدم مفتاح صورة موجوداً.', en: 'Image uploads are disabled; use an existing asset key.'),
+  assetKeyMissing(ar: 'المفتاح الحالي غير متاح ضمن القوالب المحمّلة.', en: 'The current key is not available in loaded templates.');
+
+  const PrintTemplateEditorKeys({required this.ar, required this.en});
+  @override final String ar;
+  @override final String en;
+  @override String get key => 'printTemplateEditor.$name';
+}
