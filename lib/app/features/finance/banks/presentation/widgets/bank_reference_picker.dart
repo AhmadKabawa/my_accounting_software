@@ -77,6 +77,16 @@ class _BankReferencePickerState extends State<BankReferencePicker> {
       });
       return;
     }
+    if (widget.kind == BankReferenceKind.branch &&
+        widget.access.operatingBranchIds.isEmpty) {
+      setState(() {
+        _items.clear();
+        _loading = false;
+        _more = false;
+        _failure = null;
+      });
+      return;
+    }
     final result = await widget.repository.references(
       widget.kind,
       _search,
