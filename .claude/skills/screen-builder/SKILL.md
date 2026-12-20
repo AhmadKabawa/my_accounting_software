@@ -1,14 +1,14 @@
 ---
 name: screen-builder
-description: Use when implementing an approved specification for a new or substantially redesigned Flutter screen.
+description: Use when implementing a Flutter screen based on the Screen Design Brief or specification selected by build-screen.
 ---
 
-# تنفيذ شاشة معتمدة
+# تنفيذ الشاشة
 
-استخدمها لتنفيذ المواصفة المعتمدة. عند غياب الاعتماد ابدأ بـ[screen-spec](../screen-spec/SKILL.md).
+ابدأ من [build-screen](../build-screen/SKILL.md) لاختيار المسار. يكفي Screen Design Brief بصيغة [AGENTS.md](../../../AGENTS.md#preflight) لقوائم CRUD والقراءة والإعدادات البسيطة، وتستعين بقية الأنواع بـ[screen-spec](../screen-spec/SKILL.md).
 
-1. اتبع Preflight في [AGENTS.md](../../../AGENTS.md#preflight) و[شجرة القرار](../../../docs/ui/screen_type_decision.md) والوصفة المحددة.
-2. اربط المواصفة المعتمدة من [screen-spec](../screen-spec/SKILL.md) واكتب Screen Design Brief في وصف التغيير وفق [AGENTS.md](../../../AGENTS.md#preflight). حدّثه إذا تغيّر قرار التنفيذ.
-3. نفّذ وفق الوصفة والعقد الفعلي، ثم سلّم الشاشة إلى [ui-review](../ui-review/SKILL.md) مع الأدلة المتاحة.
+1. عند التشغيل عبر [build-screen](../build-screen/SKILL.md)، تابع من نتيجة Preflight والوصفة المحددة في المهمة. في الاستدعاء المباشر اتبع Preflight في [AGENTS.md](../../../AGENTS.md#preflight).
+2. راجع Screen Design Brief في وصف التغيير واربط المواصفة عند انطباقها. حدّث الـBrief إذا تغيّر قرار التنفيذ.
+3. نفّذ وفق الوصفة والعقد الفعلي. سلّم التغيير إلى المنسّق للتحقق والمراجعة.
 
 الحاكمية بالترتيب هي الحراس ثم [AGENTS.md](../../../AGENTS.md) ثم وثائق `docs/ui` ثم المهارات.
