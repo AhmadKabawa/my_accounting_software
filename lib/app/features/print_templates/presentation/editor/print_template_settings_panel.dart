@@ -151,26 +151,39 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
           ),
           Row(
             children: [
-              Expanded(child: AppTextField(controller: _width,
-                labelKey: PrintTemplateEditorPropertyKeys.width,
-                enabled: widget.enabled, keyboardType: TextInputType.number,
-                inputFormatters: [PrintTemplateInputFormatters.decimal],
-                textDirection: TextDirection.ltr,
-                onChanged: (value) {
-                  final number = double.tryParse(value);
-                  if (number != null) widget.onChanged(t.copyWith(widthMm: number));
-                })),
+              Expanded(
+                child: AppTextField(
+                  controller: _width,
+                  labelKey: PrintTemplateEditorPropertyKeys.width,
+                  enabled: widget.enabled,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [PrintTemplateInputFormatters.decimal],
+                  textDirection: TextDirection.ltr,
+                  onChanged: (value) {
+                    final number = double.tryParse(value);
+                    if (number != null) {
+                      widget.onChanged(t.copyWith(widthMm: number));
+                    }
+                  },
+                ),
+              ),
               context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-              Expanded(child: AppTextField(controller: _height,
-                labelKey: PrintTemplateEditorPropertyKeys.height,
-                enabled: widget.enabled && t.kind != PrintTemplateKind.sheet,
-                keyboardType: TextInputType.number,
-                inputFormatters: [PrintTemplateInputFormatters.decimal],
-                textDirection: TextDirection.ltr,
-                onChanged: (value) {
-                  final number = double.tryParse(value);
-                  if (number != null) widget.onChanged(t.copyWith(heightMm: number));
-                })),
+              Expanded(
+                child: AppTextField(
+                  controller: _height,
+                  labelKey: PrintTemplateEditorPropertyKeys.height,
+                  enabled: widget.enabled && t.kind != PrintTemplateKind.sheet,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [PrintTemplateInputFormatters.decimal],
+                  textDirection: TextDirection.ltr,
+                  onChanged: (value) {
+                    final number = double.tryParse(value);
+                    if (number != null) {
+                      widget.onChanged(t.copyWith(heightMm: number));
+                    }
+                  },
+                ),
+              ),
             ],
           ),
           AppText(PrintTemplateEditorKeys.backgroundAsset),
@@ -179,12 +192,14 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
             child: AppChipSelect<String>(
               multiple: false,
               searchable: true,
-            selected: t.backgroundAssetPath == null
-                ? <String>{}
-                : {t.backgroundAssetPath!},
-            enabled: widget.enabled && widget.assetKeys.isNotEmpty,
-            options: [for (final key in widget.assetKeys)
-              AppChipOption(value: key, label: key)],
+              selected: t.backgroundAssetPath == null
+                  ? <String>{}
+                  : {t.backgroundAssetPath!},
+              enabled: widget.enabled && widget.assetKeys.isNotEmpty,
+              options: [
+                for (final key in widget.assetKeys)
+                  AppChipOption(value: key, label: key),
+              ],
               onChanged: (values) => widget.onChanged(values.isEmpty
                   ? t.copyWith(clearBackgroundAsset: true)
                   : t.copyWith(backgroundAssetPath: values.first)),
