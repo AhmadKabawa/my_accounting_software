@@ -8,7 +8,7 @@
 - Exceptions: no screen-engine exception. Central breadcrumb/back and field visibility remain deferred Core studies.
 - Owner decision: payment reasons may have three card rows and over five values in payment type (six legal strings plus unset); each needs exact server counts. No AppChipSelect/AppDropdownMenu filter.
 - Owner decision: financial-account picker deferred; gl_account_id is an accounting GL reference, not financial_account_id. No substitute without approval.
-- Per-view contract: category → add category, search categories, status only, name/code/status sort, name/code/GL/status columns; reason → add reason, search reasons, status/applies-to/payment-type, extra payment type sort and columns; same permitted edit/status actions specific to current kind. Clear incompatible reason filters/sort on kind change; retain one route and query kind. Dynamic label resolver optional Core change in independent commit; use existing sort.optionsForQuery.
+- Per-view contract: category → add category, search categories, status only, name/code/status sort, name/code/GL/status columns; reason → add reason, search reasons, status/applies-to/payment-type, extra payment type sort and columns; same permitted edit/status actions specific to current kind. Clear incompatible reason filters/sort on kind change; retain one route and query kind. Core now exposes nullable query-aware add/search label resolvers; null preserves all existing screens. Use existing sort.optionsForQuery.
 
 ## Capability matrix
 
