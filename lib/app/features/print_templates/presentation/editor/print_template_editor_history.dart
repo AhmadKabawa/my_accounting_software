@@ -19,6 +19,7 @@ final class PrintTemplateEditorHistory {
   void apply(PrintTemplate next) {
     if (next == _current) return;
     _undo.add(_current);
+    if (_undo.length > 100) _undo.removeAt(0);
     _current = next;
     _redo.clear();
   }
@@ -40,7 +41,7 @@ final class PrintTemplateEditorHistory {
   void insert(PrintTemplateElement element, {int? at}) {
     if (_current.elements.length >= PrintTemplateLimits.maxElements) return;
     final elements = [..._current.elements];
-    final index = (at ?? elements.length).clamp(0, elements.length);
+    final index = (at ?? elements.length).clamp(0, elements.length).toInt();
     elements.insert(index, element);
     apply(_current.copyWith(elements: elements));
   }
