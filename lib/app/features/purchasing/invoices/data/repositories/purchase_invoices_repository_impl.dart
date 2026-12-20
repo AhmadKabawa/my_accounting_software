@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
@@ -14,6 +15,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/domain/purc
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_save_failure.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoices_repository.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_supplier_defaults.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 
 class PurchaseInvoicesRepositoryImpl implements PurchaseInvoicesRepository {
   const PurchaseInvoicesRepositoryImpl(this._remote);
@@ -81,15 +83,26 @@ class PurchaseInvoicesRepositoryImpl implements PurchaseInvoicesRepository {
     ApiResult<PurchaseInvoiceModel> result,
   ) => result.when(
     success: (model) => Right(model.invoice),
-    failure: (exception) => Left(
-      exception is PurchaseInvoiceSaveException
-          ? PurchaseInvoiceSaveFailure(
-              invoiceId: exception.invoiceId,
-              cause: ExceptionMapper.map(exception.cause),
-              current: exception.current?.invoice,
-              cleanupFailed: exception.cleanupFailed,
-            )
-          : ExceptionMapper.map(exception),
-    ),
+    failure: (exception) {
+      if (exception is PurchaseInvoiceSaveException) {
+        return Left(
+          PurchaseInvoiceSaveFailure(
+            invoiceId: exception.invoiceId,
+            cause: ExceptionMapper.map(exception.cause),
+            current: exception.current?.invoice,
+            cleanupFailed: exception.cleanupFailed,
+          ),
+        );
+      }
+      if (exception is ApiException && exception.errorCode == '23505') {
+        return Left(
+          ValidationFailure(
+            messageKey: PurchasingInvoiceKeys.duplicateInvoiceNumber,
+            statusCode: exception.statusCode,
+          ),
+        );
+      }
+      return Left(ExceptionMapper.map(exception));
+    },
   );
 }
