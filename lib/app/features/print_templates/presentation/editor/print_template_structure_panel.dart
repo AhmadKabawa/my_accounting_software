@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import '../localization/print_template_editor_property_keys.dart';
+
+import '../localization/print_template_editor_keys.dart';
+
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -36,31 +40,31 @@ class PrintTemplateStructurePanel extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppText(PrintTemplateKeys.structure, type: AppTextType.titleMedium),
+        AppText(PrintTemplateEditorKeys.structure, type: AppTextType.titleMedium),
         context.ui.spacing.gap(AppSpacing.sm),
         Wrap(
           spacing: context.ui.spacing.xs,
           runSpacing: context.ui.spacing.xs,
           children: [
-            AppButton(PrintTemplateKeys.addField, onPressed: enabled
+            AppButton(PrintTemplateEditorKeys.addField, onPressed: enabled
                 ? () => onAdd(const PrintTextFieldElement(fieldId: 'productName'))
                 : null, size: AppButtonSize.small),
-            AppButton(PrintTemplateKeys.addText, onPressed: enabled
-                ? () => onAdd(PrintStaticTextElement(PrintTemplateKeys.staticText.tr(context: context)))
+            AppButton(PrintTemplateEditorKeys.addText, onPressed: enabled
+                ? () => onAdd(PrintStaticTextElement(PrintTemplateEditorPropertyKeys.staticText.tr(context: context)))
                 : null, size: AppButtonSize.small),
-            AppButton(PrintTemplateKeys.addBarcode, onPressed: enabled
+            AppButton(PrintTemplateEditorKeys.addBarcode, onPressed: enabled
                 ? () => onAdd(const PrintBarcodeElement(
                     fieldId: 'barcode',
                     symbology: BarcodeSymbology.code128,
                   ))
                 : null, size: AppButtonSize.small),
-            AppButton(PrintTemplateKeys.addImage, onPressed: enabled && assetKeys.isNotEmpty
+            AppButton(PrintTemplateEditorKeys.addImage, onPressed: enabled && assetKeys.isNotEmpty
                 ? () => onAdd(PrintImageElement(
                     assetPath: assetKeys.first,
                     heightMm: 10,
                   ))
                 : null, size: AppButtonSize.small),
-            AppButton(PrintTemplateKeys.addRow, onPressed: enabled
+            AppButton(PrintTemplateEditorKeys.addRow, onPressed: enabled
                 ? () => onAdd(const PrintTwoColumnRowElement(
                     left: PrintTextFieldElement(fieldId: 'color'),
                     right: PrintTextFieldElement(fieldId: 'size'),
@@ -69,10 +73,10 @@ class PrintTemplateStructurePanel extends StatelessWidget {
           ],
         ),
         if (assetKeys.isEmpty)
-          AppText(PrintTemplateKeys.noExistingAssets),
+          AppText(PrintTemplateEditorKeys.noExistingAssets),
         context.ui.spacing.gap(AppSpacing.md),
         if (elements.isEmpty)
-          AppText(PrintTemplateKeys.noElements)
+          AppText(PrintTemplateEditorKeys.noElements)
         else
           for (var index = 0; index < elements.length; index++)
             Padding(
@@ -89,18 +93,18 @@ class PrintTemplateStructurePanel extends StatelessWidget {
                       Wrap(
                         spacing: context.ui.spacing.xs,
                         children: [
-                          AppButton(PrintTemplateKeys.moveUp,
+                          AppButton(PrintTemplateEditorKeys.moveUp,
                             size: AppButtonSize.small,
                             onPressed: enabled && index > 0
                                 ? () => onMove(index, index - 1) : null),
-                          AppButton(PrintTemplateKeys.moveDown,
+                          AppButton(PrintTemplateEditorKeys.moveDown,
                             size: AppButtonSize.small,
                             onPressed: enabled && index < elements.length - 1
                                 ? () => onMove(index, index + 1) : null),
-                          AppButton(PrintTemplateKeys.duplicateElement,
+                          AppButton(PrintTemplateEditorKeys.duplicateElement,
                             size: AppButtonSize.small,
                             onPressed: enabled ? () => onDuplicate(index) : null),
-                          AppButton(PrintTemplateKeys.removeElement,
+                          AppButton(PrintTemplateEditorKeys.removeElement,
                             size: AppButtonSize.small,
                             variant: AppButtonVariant.outlined,
                             onPressed: enabled ? () => onRemove(index) : null),
