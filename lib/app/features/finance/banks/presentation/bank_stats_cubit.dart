@@ -61,16 +61,20 @@ class BankStatsCubit extends Cubit<BankStatsState> {
 
     final entries = await Future.wait(
       requests.entries.map((entry) async {
-        final result = bankId == null
-            ? await _repository.banks(entry.value)
-            : await _repository.accounts(bankId!, entry.value);
-        return MapEntry(
-          entry.key,
-          result.fold<int?>(
-            (_) => null,
-            (page) => page.totalCount,
-          ),
-        );
+        try {
+          final result = bankId == null
+              ? await _repository.banks(entry.value)
+              : await _repository.accounts(bankId!, entry.value);
+          return MapEntry(
+            entry.key,
+            result.fold<int?>(
+              (_) => null,
+              (page) => page.totalCount,
+            ),
+          );
+        } catch (_) {
+          return MapEntry(entry.key, null);
+        }
       }),
     );
 
