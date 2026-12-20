@@ -165,6 +165,12 @@ enum PrintTemplateKeys implements AppKey {
   invalidTemplate(ar: 'راجع إعدادات القالب وعناصره', en: 'Review the template settings and elements'),
   builtInReadOnly(ar: 'القوالب المدمجة للقراءة فقط؛ انسخ القالب لإنشاء نسخة قابلة للتعديل.', en: 'Built-in templates are read-only. Duplicate this template to edit a copy.'),
   previewUnavailable(ar: 'المعاينة غير متاحة لهذا المحتوى؛ راجع العناصر أو مفاتيح الصور.', en: 'Preview is unavailable for this content. Review elements or image asset keys.'),
+  columns(ar: 'الأعمدة', en: 'Columns'),
+  rows(ar: 'الصفوف', en: 'Rows'),
+  cellWidth(ar: 'عرض الخلية (مم)', en: 'Cell width (mm)'),
+  cellHeight(ar: 'ارتفاع الخلية (مم)', en: 'Cell height (mm)'),
+  gapX(ar: 'الفاصل الأفقي (مم)', en: 'Horizontal gap (mm)'),
+  gapY(ar: 'الفاصل العمودي (مم)', en: 'Vertical gap (mm)'),
   notSet(ar: 'غير محدد', en: 'Not set');
 
   const PrintTemplateKeys({required this.ar, required this.en});
