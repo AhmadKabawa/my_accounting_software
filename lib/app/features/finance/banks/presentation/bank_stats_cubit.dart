@@ -12,6 +12,14 @@ class BankStatsState extends Equatable {
   final Map<String, int?> counts;
   final bool loading;
 
+  BankStatsState copyWith({
+    Map<String, int?>? counts,
+    bool? loading,
+  }) => BankStatsState(
+    counts: counts ?? this.counts,
+    loading: loading ?? this.loading,
+  );
+
   @override
   List<Object?> get props => [counts, loading];
 }
