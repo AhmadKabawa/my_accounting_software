@@ -28,7 +28,8 @@ abstract final class CashboxQueries {
           (currencies
             ? (sort.field == CashboxSort.name
                 ? 'currency(name)' : 'currency(code)')
-            : sort.field.name) +
+            : (sort.field == CashboxSort.branch
+                ? 'branch(name)' : 'name')) +
           '.${sort.ascending ? 'asc' : 'desc'}.nullslast',
         'id.asc',
       ].join(','),

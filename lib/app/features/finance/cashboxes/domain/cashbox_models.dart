@@ -57,11 +57,24 @@ class CashboxQuery extends Equatable implements PagedQuery<CashboxQuery> {
   CashboxQuery withPage(int value) => copyWith(page: value);
 
   @override
-  CashboxQuery cleared() => copyWith(search: '', page: 1, clearActive: true,
-      clearBranch: true, clearCurrency: true);
+  CashboxQuery cleared() => copyWith(
+    search: '',
+    page: 1,
+    clearActive: true,
+    clearBranch: true,
+    clearCurrency: true,
+  );
 
   @override
-  List<Object?> get props => [search, page, pageSize, active, branchId, currencyId, sort];
+  List<Object?> get props => [
+    search,
+    page,
+    pageSize,
+    active,
+    branchId,
+    currencyId,
+    sort,
+  ];
 }
 
 class CashboxReference extends Equatable {

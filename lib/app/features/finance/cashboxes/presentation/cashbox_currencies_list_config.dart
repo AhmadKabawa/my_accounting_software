@@ -17,6 +17,7 @@ import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbo
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/dialogs/cashbox_currency_editor.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
 CrudListConfig<
   CashboxCurrency, CashboxQuery, CashboxCurrenciesCubit, PagedMutationKind
@@ -36,9 +37,9 @@ CrudListConfig<
   onAdd: (context) => _add(context, context.read<CashboxCurrenciesCubit>()),
   rowId: (row) => row.id,
   itemLabel: (row) => row.currency?.name ?? '',
-  breadcrumb: (_) => AppButton(
-    CashboxKeys.cashboxes, icon: AppIcons.back,
-    variant: AppButtonVariant.outlined, onPressed: back,
+  breadcrumb: (_) => FinanceBreadcrumb(
+    section: CashboxKeys.cashboxes,
+    parentName: cashbox.draft.name,
   ),
   capabilities: CrudCapabilities(
     showSearch: false,
@@ -68,12 +69,12 @@ CrudListConfig<
     noResultsDescriptionKey: CashboxKeys.emptyDescription,
     columns: [
       DataTableColumn<CashboxCurrency>(
-        labelKey: CashboxKeys.currencyName, sortKey: CashboxSort.name.name,
+        labelKey: CashboxKeys.currencyName,
         priority: DataTableColumnPriority.primary,
         cellBuilder: (_, row) => cashboxText(row.currency?.name),
       ),
       DataTableColumn<CashboxCurrency>(
-        labelKey: CashboxKeys.currencyCode, sortKey: CashboxSort.code.name,
+        labelKey: CashboxKeys.currencyCode,
         cellBuilder: (_, row) => cashboxText(row.currency?.code),
       ),
       DataTableColumn<CashboxCurrency>(
