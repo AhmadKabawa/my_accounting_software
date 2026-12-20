@@ -131,5 +131,4 @@ Widget financeMasterDataSection(
         ),
       ];
     },
-  ),
-);
+  );
