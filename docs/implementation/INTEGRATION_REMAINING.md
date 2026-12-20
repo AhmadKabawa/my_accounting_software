@@ -74,6 +74,20 @@ A0–A5: توثيق/إعدادات النظام، الهيكل التنظيمي 
 
 > استأنف B2 ثم B3 قبل بدء B4–B11، وفق [V2_INTAKE_B_STATUS.md](../archive/reports/V2_INTAKE_B_STATUS.md) وملفات `docs/design/specs/V2_*` و`docs/implementation/v2_*`. لا تعتبر القوائم/التفاصيل read-only دليلاً على اكتمال B2. أكمل المحررات وتدفقات الترحيل والدفع أولاً، ثم أكمل واجهات السندات والتخصيص والعكس. بعد إغلاق B2/B3 ابدأ B4 ثم B5 ثم B6 ثم B7 ثم B8 ثم B9 ثم B10 ثم B11. استخدم RPC فقط للترحيل والحركة، ولا تحسب المتوسط المرجح في Flutter، ولا تعرض التكلفة دون costs.view. عالج B-70/B-72/B-74 عبر طلبات Backend منفصلة وموافقات المالك، واستعمل العقود المطبقة B-71/B-73/B-75؛ لا تنشئ migrations أو تعدل قاعدة حية من هذا الفرع. أضف اختبارات Domain/Data/Widget/Responsive وREST/JWT للأدوار السبعة وERP16 والفترات المغلقة، ولا تنتقل للمرحلة التالية قبل CI أخضر كامل.
 
+## 5A. Print P4.2 — محرر القوالب والاستيراد/التصدير والمعايرة
+
+| المرحلة | الحالة على فرع P4.2 | شروط الإغلاق |
+|---|---|---|
+| 0 — بقايا P4.1 | توثيق CI P4.1 الأخضر على SHA واحد، قرار مقارنة السعر التاريخية، وتقييد B-76 دون رفع/حذف أصول؛ checkpoint 0 موثق. | CI كامل أخضر على SHA checkpoint 0. |
+| 3 — محرر القوالب | لم تبدأ قبل إغلاق المرحلة 0. | قائمة عناصر + خصائص + معاينة عبر PrintTemplateRenderer نفسه؛ dirty guard؛ undo/redo؛ RPC save_print_template فقط؛ ERP31/ERP32؛ صلاحية fail-closed؛ حدود codec/DB. |
+| 4 — JSON | لم تبدأ؛ تعتمد على إغلاق المرحلة 3 وCI أخضر. | استيراد دائماً كقالب جديد، تصدير بلا DB identifiers/timestamps/absolute URLs، رفض المحتوى والمسارات غير الآمنة، fixtures أمنية وصلاحية. |
+| 5 — المعايرة | لم تبدأ؛ لم تُجرَ طباعة فعلية. | قالب معايرة built-in read-only واختبار مادي مسجل على SENOR GTP-290B3 عبر COM وعلى A4 ومسح الباركود. |
+
+- فرع التنفيذ: `feat/print-p4-2-editor-import-export`، أساسه رأس `integration/v2-intake-print-picker-combined-2` بعد ثبوت أن P4.1 commit `bdce5e611812f7282696ae03dcbf665cd27f54ec` سلف فيه.
+- لا يُعاد تنفيذ validator أو PrintImageElement أو codec v2 أو شاشة إدارة القوالب. لا migrations أو تعديل قاعدة حية أو Storage policy.
+- B-76: الصور تختار من مفاتيح الأصول الموجودة فقط؛ رفع/حذف الأصول غير متاح في التطبيق حتى اعتماد عقد Backend.
+- CI P4.2: بانتظار أول تشغيل على SHA الفرع؛ نتيجة P4.1 [50543865222](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50543865222) تخص SHA `bdce5e611812f7282696ae03dcbf665cd27f54ec` فقط.
+
 ## 5. Print P4.1 — المدمج وما بقي من القبول
 
 | المرحلة | الحالة | التفاصيل / المتبقي |
