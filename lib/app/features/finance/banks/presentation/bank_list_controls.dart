@@ -1,10 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -28,7 +25,23 @@ CrudSortConfig<BankQuery, C> bankSort<T, C extends BankPagedCubit<T>>(
   tableAscending: (query) => query.sort.criteria.first.ascending,
   apply: (cubit, sorts) {
     if (sorts.isEmpty) return;
-    cubit.setQuery(cubit.state.query.copyWith(
+    cubit.setQuery(queryWithSort(cubit.state.query, sorts));
+  },
+  applyTable: (cubit, sort) => cubit.setQuery(
+    cubit.state.query.copyWith(
+      page: 1,
+      sort: SortCriteria.single(
+        BankSort.values.byName(sort.key),
+        direction: sort.ascending
+            ? SortDirection.ascending
+            : SortDirection.descending,
+      ),
+    ),
+  ),
+);
+
+BankQuery queryWithSort(BankQuery query, List<FilterBarSort> sorts) =>
+    query.copyWith(
       page: 1,
       sort: SortCriteria.of([
         for (final sort in sorts)
@@ -39,41 +52,7 @@ CrudSortConfig<BankQuery, C> bankSort<T, C extends BankPagedCubit<T>>(
                 : SortDirection.descending,
           ),
       ]),
-    ));
-  },
-  applyTable: (cubit, sort) => cubit.setQuery(cubit.state.query.copyWith(
-    page: 1,
-    sort: SortCriteria.single(
-      BankSort.values.byName(sort.key),
-      direction: sort.ascending
-          ? SortDirection.ascending
-          : SortDirection.descending,
-    ),
-  )),
-);
-
-List<Widget> bankFilters<T, C extends BankPagedCubit<T>>(
-  CrudSlotContext<T, BankQuery, C> slot,
-) => [
-  Wrap(
-    spacing: slot.context.ui.spacing.xs,
-    runSpacing: slot.context.ui.spacing.xs,
-    children: [
-      for (final active in <bool?>[null, true, false])
-        AppButton(
-          active == null ? BankKeys.all :
-              active ? BankKeys.active : BankKeys.inactive,
-          variant: slot.state.query.active == active
-              ? AppButtonVariant.primary : AppButtonVariant.outlined,
-          onPressed: () => slot.cubit.setQuery(
-            slot.state.query.copyWith(
-              page: 1, active: active, clearActive: active == null,
-            ),
-          ),
-        ),
-    ],
-  ),
-];
+    );
 
 List<FilterBarFilter> bankActiveFilters<T, C extends BankPagedCubit<T>>(
   CrudSlotContext<T, BankQuery, C> slot,
@@ -82,7 +61,9 @@ List<FilterBarFilter> bankActiveFilters<T, C extends BankPagedCubit<T>>(
     FilterBarFilter(
       id: 'active',
       label: BankKeys.status,
-      value: (slot.state.query.active! ? BankKeys.active : BankKeys.inactive)
+      value: (slot.state.query.active!
+              ? BankKeys.active
+              : BankKeys.inactive)
           .tr(context: slot.context),
       onRemove: () => slot.cubit.setQuery(
         slot.state.query.copyWith(page: 1, clearActive: true),
@@ -98,4 +79,3 @@ Widget bankStatus(bool active) => AppBadge(
   label: active ? BankKeys.active : BankKeys.inactive,
   tone: active ? AppBadgeTone.success : AppBadgeTone.neutral,
 );
-
