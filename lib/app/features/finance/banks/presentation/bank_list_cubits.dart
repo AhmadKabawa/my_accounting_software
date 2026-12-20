@@ -38,6 +38,7 @@ class BanksListCubit extends BankPagedCubit<Bank> {
     return repository.banks(query);
   }
 
+  /// No server usage/canDelete contract exists, so deletion fails closed.
   bool canDelete(Bank bank) => false;
 
   Future<Either<Failure, Bank>> save(BankDraft draft, {int? id}) async {
