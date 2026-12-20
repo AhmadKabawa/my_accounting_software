@@ -135,7 +135,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
           AppChipSelect<PrinterRole>(
             multiple: false,
             selected: {t.printerRole},
-            enabled: widget.enabled,
+            enabled: widget.enabled && t.kind != PrintTemplateKind.sheet,
             options: [
               for (final role in PrinterRole.values)
                 AppChipOption(value: role, label: switch (role) {
