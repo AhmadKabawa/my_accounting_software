@@ -116,7 +116,7 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppText(PrintTemplateKeys.preview, type: AppTextType.titleMedium),
+        AppText(PrintTemplateEditorKeys.samplePreview, type: AppTextType.titleMedium),
         context.ui.spacing.gap(AppSpacing.md),
         FutureBuilder<RenderedPrintDocument>(
           future: _render,
@@ -145,7 +145,9 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
                 if (image.hasError || !image.hasData) {
                   return AppText(PrintTemplateKeys.layout);
                 }
-                return Center(
+                return AspectRatio(
+                  aspectRatio: widget.template.widthMm /
+                      (widget.template.resolvedHeightMm ?? widget.template.widthMm),
                   child: Image.memory(
                     image.data!,
                     fit: BoxFit.contain,
