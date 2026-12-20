@@ -77,13 +77,23 @@ class _BankEditorState extends State<BankEditor> {
       builder: (context, scope) => FormSection(
         children: [
           const InlineBanner(messageKey: BankKeys.bankCodeHint),
-          FormFieldRow(children: [
-            AppTextField(controller: _code, labelKey: BankKeys.code,
-              fieldWidth: AppFieldWidth.small, enabled: !scope.busy,
-              onChanged: (_) => scope.clearFailure()),
-            AppTextField(controller: _name, labelKey: BankKeys.name,
-              enabled: !scope.busy, onChanged: (_) => scope.clearFailure()),
-          ]),
+          FormFieldRow(
+            children: [
+              AppTextField(
+                controller: _code,
+                labelKey: BankKeys.code,
+                fieldWidth: AppFieldWidth.small,
+                enabled: !scope.busy,
+                onChanged: (_) => scope.clearFailure(),
+              ),
+              AppTextField(
+                controller: _name,
+                labelKey: BankKeys.name,
+                enabled: !scope.busy,
+                onChanged: (_) => scope.clearFailure(),
+              ),
+            ],
+          ),
         ],
       ),
     ),
