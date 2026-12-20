@@ -94,7 +94,11 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
         requireDirtyToSave: original != null,
         changes: _changes,
         isDirty: () => _snapshot != _initial,
-        canSave: original == null ? cubit.access.manageAccounts && cubit.bank.active : cubit.access.canWriteAccount(original.draft.branchId),
+        canSave: original == null
+            ? cubit.bank.active &&
+                (cubit.access.manageAccounts ||
+                    cubit.access.operatingBranchIds.isNotEmpty)
+            : cubit.access.canWriteAccount(original.draft.branchId),
         onRestoreOriginal: original == null ? null : _restore,
         onSave: _save,
         builder: (context, scope) => FormSection(
@@ -121,8 +125,9 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
                   scope.changed();
                 },
               ),
-              AppButton(
-                BankKeys.global,
+              if (cubit.access.manageAccounts)
+                AppButton(
+                  BankKeys.global,
                 icon: _globalSelected ? AppIcons.check : AppIcons.add,
                 variant: _globalSelected
                     ? AppButtonVariant.primary : AppButtonVariant.outlined,
