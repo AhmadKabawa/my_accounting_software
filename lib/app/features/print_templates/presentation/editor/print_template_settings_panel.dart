@@ -190,24 +190,24 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
             ],
           ),
           AppText(PrintTemplateKeys.margins),
-          Wrap(
-            spacing: context.ui.spacing.sm,
-            runSpacing: context.ui.spacing.sm,
-            children: [
-              _marginField(_top, PrintTemplateKeys.top, t, (v) =>
-                PrintMargins(topMm: v, rightMm: t.margins.rightMm,
-                  bottomMm: t.margins.bottomMm, leftMm: t.margins.leftMm)),
-              _marginField(_right, PrintTemplateKeys.right, t, (v) =>
-                PrintMargins(topMm: t.margins.topMm, rightMm: v,
-                  bottomMm: t.margins.bottomMm, leftMm: t.margins.leftMm)),
-              _marginField(_bottom, PrintTemplateKeys.bottom, t, (v) =>
-                PrintMargins(topMm: t.margins.topMm, rightMm: t.margins.rightMm,
-                  bottomMm: v, leftMm: t.margins.leftMm)),
-              _marginField(_left, PrintTemplateKeys.left, t, (v) =>
-                PrintMargins(topMm: t.margins.topMm, rightMm: t.margins.rightMm,
-                  bottomMm: t.margins.bottomMm, leftMm: v)),
-            ],
-          ),
+          Row(children: [
+            Expanded(child: _marginField(_top, PrintTemplateKeys.top, t, (v) =>
+              PrintMargins(topMm: v, rightMm: t.margins.rightMm,
+                bottomMm: t.margins.bottomMm, leftMm: t.margins.leftMm))),
+            context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
+            Expanded(child: _marginField(_right, PrintTemplateKeys.right, t, (v) =>
+              PrintMargins(topMm: t.margins.topMm, rightMm: v,
+                bottomMm: t.margins.bottomMm, leftMm: t.margins.leftMm))),
+          ]),
+          Row(children: [
+            Expanded(child: _marginField(_bottom, PrintTemplateKeys.bottom, t, (v) =>
+              PrintMargins(topMm: t.margins.topMm, rightMm: t.margins.rightMm,
+                bottomMm: v, leftMm: t.margins.leftMm))),
+            context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
+            Expanded(child: _marginField(_left, PrintTemplateKeys.left, t, (v) =>
+              PrintMargins(topMm: t.margins.topMm, rightMm: t.margins.rightMm,
+                bottomMm: t.margins.bottomMm, leftMm: v))),
+          ]),
           if (t.kind == PrintTemplateKind.sheet) ...[
             AppText(PrintTemplateKeys.sheet),
             Row(children: [
@@ -238,15 +238,14 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
   }
 
   Widget _marginField(TextEditingController controller, AppKey label,
-      PrintTemplate t, PrintMargins Function(double) build) =>
-    SizedBox(width: 112, child: AppTextField(
-      controller: controller, labelKey: label, enabled: widget.enabled,
-      keyboardType: TextInputType.number,
-      onChanged: (value) {
-        final number = double.tryParse(value);
-        if (number != null) widget.onChanged(t.copyWith(margins: build(number)));
-      },
-    ));
+      PrintTemplate t, PrintMargins Function(double) build) => AppTextField(
+    controller: controller, labelKey: label, enabled: widget.enabled,
+    keyboardType: TextInputType.number,
+    onChanged: (value) {
+      final number = double.tryParse(value);
+      if (number != null) widget.onChanged(t.copyWith(margins: build(number)));
+    },
+  );
 
   Widget _integerField(TextEditingController controller, AppKey label,
       ValueChanged<int> change) => AppTextField(
