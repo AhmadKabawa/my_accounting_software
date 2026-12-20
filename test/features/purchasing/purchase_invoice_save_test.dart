@@ -207,6 +207,20 @@ void main() {
     expect(api.lookupQuery, containsPair('invoice_number', 'eq.SUP-77'));
   });
 
+  test('create timeout without a matching invoice returns the original failure',
+      () async {
+    final api = _Api(
+      saveException: ApiException.timeout(),
+      timeoutCreateFound: false,
+    );
+    final source = PurchaseInvoicesRemoteDataSourceImpl(api);
+
+    final result = await source.createDraft(_draft());
+
+    expect(result, isA<ApiFailure<Object?>>());
+    expect(api.calls, ['saveDraftRpc', 'lookupBySupplierInvoiceNumber']);
+  });
+
   test('update timeout requires reload and never retries the RPC', () async {
     final api = _Api(saveException: ApiException.timeout());
     final source = PurchaseInvoicesRemoteDataSourceImpl(api);
