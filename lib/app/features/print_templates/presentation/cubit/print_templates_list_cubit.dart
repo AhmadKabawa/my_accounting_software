@@ -39,6 +39,35 @@ class PrintTemplatesListCubit extends PagedListCubit<
 
   bool get isStale => _collection?.remoteFailed ?? false;
 
+  /// Existing asset keys referenced by the successfully loaded template set.
+  /// This intentionally does not enumerate Storage or permit arbitrary paths.
+  Set<String> get existingAssetKeys {
+    final keys = <String>{};
+    void collect(PrintTemplateElement element) {
+      switch (element) {
+        case PrintImageElement(:final assetPath):
+          if (PrintImageAssetLoader.isSafeAssetPath(assetPath)) keys.add(assetPath);
+          break;
+        case PrintTwoColumnRowElement(:final left, :final right):
+          collect(left);
+          collect(right);
+          break;
+        default:
+          break;
+      }
+    }
+    for (final stored in _collection?.templates ?? const <StoredPrintTemplate>[]) {
+      final background = stored.template.backgroundAssetPath;
+      if (background != null && PrintImageAssetLoader.isSafeAssetPath(background)) {
+        keys.add(background);
+      }
+      for (final element in stored.template.elements) {
+        collect(element);
+      }
+    }
+    return Set.unmodifiable(keys);
+  }
+
   @override
   AppKey get deletedMessageKey => CommonKeys.unknownError;
 
