@@ -94,6 +94,8 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    await tester.ensureVisible(find.text('Add field'));
+    await tester.pump();
     await tester.tap(find.text('Add field'));
     await tester.pump();
     expect(find.textContaining('productName'), findsWidgets);
