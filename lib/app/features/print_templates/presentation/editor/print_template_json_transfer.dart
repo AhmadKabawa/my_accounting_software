@@ -163,6 +163,8 @@ abstract final class PrintTemplateJsonTransfer {
       if (definitionMap.containsKey('id') ||
           definitionMap.containsKey('name') ||
           definitionMap.containsKey('kind') ||
+          definitionMap.containsKey('codecVersion') ||
+          definitionMap.containsKey('schemaVersion') ||
           definitionMap.containsKey('created_at') ||
           definitionMap.containsKey('updated_at') ||
           definitionMap.containsKey('created_by')) {
