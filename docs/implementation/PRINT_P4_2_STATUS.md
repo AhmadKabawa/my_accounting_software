@@ -44,3 +44,10 @@ Scope: phase 0 and phase 3 only. No merge to vscode or main.
 - Local Flutter/Dart execution is unavailable in this workflow; GitHub Actions is the executable authority. No local analyze/test result is claimed.
 - Latest phase 3 CI result: pending until the latest branch SHA is checked.
 - Browser screenshots/visual review and real printer output are not claimed. After CI, manually inspect long labels/focus/dirty-back behavior and test the physical printer separately using docs/testing/PRINT_PHYSICAL_CHECKLIST.md.
+
+## P5/P6 review
+- M1: 16 widget combinations cover 360/600/900/1200 widths, RTL/LTR and light/dark; assertions require stacked layout below the Core content-width token and wide layout when it fits.
+- M2: no real browser screenshot was captured in this workflow; pixel-level visual acceptance remains open.
+- M3: no physical printer output was run or claimed; owner acceptance remains in PRINT_PHYSICAL_CHECKLIST.md.
+- P6: read-only review against integration/v2-intake-print-picker-combined-2 found 48 changed files, limited to print editor/resolver, Core registration, localization, tests and related documentation. No pubspec, migration, database DML, Storage policy or unrelated feature-module changes.
+- Known limitation: two-column row text-field children are editable; nested non-field children show an explicit warning and must be removed/recreated to change their type.
