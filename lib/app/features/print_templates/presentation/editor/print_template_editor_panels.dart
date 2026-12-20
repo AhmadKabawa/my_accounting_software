@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -127,7 +128,7 @@ class _PrintTemplateElementPropertiesPanelState
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
               inputFormatters: [PrintTemplateInputFormatters.integer],
-              onChanged: (value) { final font = int.tryParse(value); if (font != null) widget.onChanged(element.copyWith(fontSizePt: font)); }),
+              onChanged: (value) { final font = int.tryParse(value); if (font != null) { widget.onChanged(element.copyWith(fontSizePt: font)); } }),
             AppSwitch(value: element.bold, labelKey: PrintTemplateEditorPropertyKeys.bold,
               onChanged: widget.enabled
                   ? (value) => widget.onChanged(element.copyWith(bold: value))
@@ -151,7 +152,7 @@ class _PrintTemplateElementPropertiesPanelState
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
               inputFormatters: [PrintTemplateInputFormatters.integer],
-              onChanged: (value) { final font = int.tryParse(value); if (font != null) widget.onChanged(PrintStaticTextElement(element.text, fontSizePt: font, bold: element.bold, alignment: element.alignment)); }),
+              onChanged: (value) { final font = int.tryParse(value); if (font != null) { widget.onChanged(PrintStaticTextElement(element.text, fontSizePt: font, bold: element.bold, alignment: element.alignment)); } }),
             AppSwitch(value: element.bold, labelKey: PrintTemplateEditorPropertyKeys.bold,
               onChanged: widget.enabled ? (value) => widget.onChanged(
                 PrintStaticTextElement(element.text, fontSizePt: element.fontSizePt,
@@ -252,7 +253,7 @@ class _PrintTemplateElementPropertiesPanelState
                   final ratio = int.tryParse(value);
                   if (ratio != null) widget.onChanged(
                     PrintTwoColumnRowElement(left: element.left, right: element.right,
-                      leftRatio: ratio, rightRatio: element.rightRatio));
+                      leftRatio: ratio, rightRatio: element.rightRatio)); }
                 })),
               context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
               Expanded(child: AppTextField(controller: _height,
