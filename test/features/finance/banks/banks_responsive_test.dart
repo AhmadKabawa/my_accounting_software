@@ -107,7 +107,9 @@ void main() {
     expect(BanksRoutes.accounts.path, '/finance/banks/:id/accounts');
   });
 
-  testWidgets('direct link missing parent does not construct a child list', (tester) async {
+  testWidgets(
+    'direct link missing parent does not construct a child list',
+    (tester) async {
     when(() => repository.byId(99)).thenAnswer((_) async => const Right(null));
     useTranslations(const Locale('en'));
     await tester.pumpWidget(buildTestApp(
@@ -117,7 +119,9 @@ void main() {
           createCubit: (_) => throw StateError('Child list must not load'),
         )),
       ),
-      locale: const Locale('en'), direction: TextDirection.ltr, theme: AppTheme.light(),
+      locale: const Locale('en'),
+      direction: TextDirection.ltr,
+      theme: AppTheme.light(),
     ));
     await tester.pumpAndSettle();
     expect(find.text(ErrorKeys.notFound.en), findsOneWidget);
@@ -294,12 +298,20 @@ void main() {
     final accessRepo = _Access();
     when(accessRepo.getMyAccess).thenAnswer((_) async => Right(
       AccessSnapshot(userId: 'editor', username: 'editor', email: null,
-        isSuperAdmin: false, roles: [], permissions: {Permissions.finance.manage},
+        isSuperAdmin: false,
+        roles: [],
+        permissions: {Permissions.finance.manage},
         branches: [], warehouses: [], posTerminals: []),
     ));
-    final writeAccess = AccessCubit(getMyAccess: GetMyAccessUseCase(accessRepo));
+    final writeAccess = AccessCubit(
+      getMyAccess: GetMyAccessUseCase(accessRepo),
+    );
     await writeAccess.load();
-    final cubit = BanksListCubit(repository, BankAccess(writeAccess), FlashMessages());
+    final cubit = BanksListCubit(
+      repository,
+      BankAccess(writeAccess),
+      FlashMessages(),
+    );
     addTearDown(cubit.close);
     addTearDown(writeAccess.close);
     registerFallbackValue(const BankDraft(name: ''));
