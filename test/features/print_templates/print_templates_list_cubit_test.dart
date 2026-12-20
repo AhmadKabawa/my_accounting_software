@@ -230,6 +230,41 @@ void main() {
       await cubit.close();
     });
 
+    test('loads an editor draft only after a successful remote snapshot', () async {
+      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
+      final cubit = PrintTemplatesListCubit(
+        repository: repository,
+        access: access,
+        messages: FlashMessages(),
+      );
+      final created = await cubit.loadForEditor(templateId: 'new');
+      expect(created.isRight(), isTrue);
+      expect(created.getOrElse(() => null), isNull);
+      final loaded = await cubit.loadForEditor(templateId: 'a');
+      expect(loaded.isRight(), isTrue);
+      expect(loaded.getOrElse(() => null)?.template.id, 'a');
+      expect(cubit.canManage, isTrue);
+      await cubit.close();
+    });
+
+    test('fails closed for editor load when only stale cached data exists', () async {
+      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
+      repository.collection = PrintTemplateCollection(
+        templates: [StoredPrintTemplate(template: _template('cached', 'Cached'))],
+        isStale: true,
+        remoteFailed: true,
+      );
+      final cubit = PrintTemplatesListCubit(
+        repository: repository,
+        access: access,
+        messages: FlashMessages(),
+      );
+      final result = await cubit.loadForEditor(templateId: 'cached');
+      expect(result.isLeft(), isTrue);
+      expect(cubit.canManage, isFalse);
+      await cubit.close();
+    });
+
     test('keeps stale data read-only after remote fetch failure', () async {
       when(() => access.can(Permissions.printTemplates.manage))
           .thenReturn(true);
