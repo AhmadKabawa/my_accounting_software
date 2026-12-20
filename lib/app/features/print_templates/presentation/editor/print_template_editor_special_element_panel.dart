@@ -123,7 +123,7 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
         enabled: enabled,
         keyboardType: TextInputType.number,
         inputFormatters: [PrintTemplateInputFormatters.decimal],
-        textDirection: TextDirection.ltr,
+          textDirection: TextDirection.ltr,
         onChanged: (value) => onChanged(PrintImageElement(
           assetPath: item.assetPath, widthMm: item.widthMm,
           heightMm: double.tryParse(value) ?? item.heightMm, fit: item.fit,
@@ -208,22 +208,29 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
     textDirection: TextDirection.ltr,
     onChanged: (value) {
       final ratio = int.tryParse(value);
-      if (ratio != null) onValue(ratio);
+      if (ratio != null) { onValue(ratio); }
     },
   );
 
-  Widget _fieldPicker(BuildContext context, String selected,
-      ValueChanged<String> onValue, {List<String>? allowedIds}) => Directionality(
+  Widget _fieldPicker(
+    BuildContext context,
+    String selected,
+    ValueChanged<String> onValue, {
+    List<String>? allowedIds,
+  }) => Directionality(
     textDirection: TextDirection.ltr,
     child: AppChipSelect<String>(
-    multiple: false,
-    searchable: true,
-    selected: {selected},
-    enabled: enabled,
-    options: [for (final id in allowedIds ?? PrintTemplateEditorFieldCatalog.ids) AppChipOption(value: id, label: id)],
-    onChanged: (values) {
-      if (values.isNotEmpty) onValue(values.first);
-    },
+      multiple: false,
+      searchable: true,
+      selected: {selected},
+      enabled: enabled,
+      options: [
+        for (final id in allowedIds ?? PrintTemplateEditorFieldCatalog.ids)
+          AppChipOption(value: id, label: id),
+      ],
+      onChanged: (values) {
+        if (values.isNotEmpty) { onValue(values.first); }
+      },
     ),
   );
 
