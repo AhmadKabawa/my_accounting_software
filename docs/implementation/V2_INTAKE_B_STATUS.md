@@ -17,6 +17,7 @@
 - عند أول فحص B0 لم يكن ملف حالة A موجوداً بعد. قبل تسليم B0 ظهر docs/implementation/V2_INTAKE_A_STATUS.md على feat/v2-intake-a، ويصف A0 توثيقاً فقط دون كود إنتاج؛ رأس A الحالي a4f683392d236eceb40650f8636bbae9067f8ee7. لا أعدّل فرع A، وسأعيد قراءة ملفه عند بدء كل مرحلة.
 
 ## 2. المراجع التي تمت مراجعتها
+- [تحليل الشاشات المتبقية في المسارين A وB]( https://github.com/AhmadKabawa/my_accounting_software/blob/feat/finance-module-foundation/docs/implementation/REMAINING_SCREENS_A_B.md ) — شرح الواجهات والتبويبات والمحررات والاعتماديات المتبقية.
 
 - `AGENTS.md` و`CLAUDE.md`.
 - المعمارية: `ARCHITECTURE_RULES.md`، `CORE_MAP.md`، `CORE_USAGE.md`، `FEATURE_CHECKLIST.md`، `FEATURE_TEMPLATE.md`، `KNOWN_PITFALLS.md`، `LOCALIZATION.md`، `SECURITY_DECISIONS.md`، ADR-0004 وADR-0007 وADR-0008.
