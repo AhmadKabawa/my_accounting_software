@@ -4,6 +4,8 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import 'localization/print_template_editor_keys.dart';
+
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -107,7 +109,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
           : _history!.value.elements.length - 1;
     });
     if (_history!.value.elements.length == before) {
-      setState(() => _error = PrintTemplateKeys.elementLimit);
+      setState(() => _error = PrintTemplateEditorKeys.elementLimit);
     }
   }
   void _move(int from, int to) => setState(() {
@@ -155,7 +157,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     final normalized = _template.copyWith(name: _template.name.trim());
     final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(normalized));
     if (decoded is! PrintTemplateDecoded) {
-      setState(() => _error = PrintTemplateKeys.invalidTemplate);
+      setState(() => _error = PrintTemplateEditorKeys.invalidTemplate);
       return;
     }
     setState(() {
@@ -199,11 +201,11 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     return Scaffold(
       body: SafeArea(
         child: FormPageTemplate(
-      titleKey: PrintTemplateKeys.editor,
+      titleKey: PrintTemplateEditorKeys.editor,
       contentWidth: AppComponentSize.detailContentWidth,
       state: _loading ? AppPageState.loading :
           _error != null && _history == null ? AppPageState.error : AppPageState.content,
-      errorKey: _error ?? PrintTemplateKeys.editorLoadFailed,
+      errorKey: _error ?? PrintTemplateEditorKeys.editorLoadFailed,
       dirty: _dirty,
       saving: _saving,
       saveEnabled: canEdit && _dirty && validation == null,
@@ -230,13 +232,13 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                   onRedo: _redo,
                 ),
                 if (_readOnly)
-                  AppCard(child: AppText(PrintTemplateKeys.builtInReadOnly)),
+                  AppCard(child: AppText(PrintTemplateEditorKeys.builtInReadOnly)),
                 if (!allowed)
                   AppCard(child: AppText(PrintTemplateKeys.remoteUnavailable)),
                 if (_error != null && _history != null)
                   AppCard(child: AppText(_error!)),
                 if (validation != null && _dirty)
-                  AppCard(child: AppText(PrintTemplateKeys.invalidTemplate)),
+                  AppCard(child: AppText(PrintTemplateEditorKeys.invalidTemplate)),
                 context.ui.spacing.gap(AppSpacing.md),
                 PrintTemplateSettingsPanel(
                   template: _template,
