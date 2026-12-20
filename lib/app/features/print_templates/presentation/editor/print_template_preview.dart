@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
@@ -102,6 +103,7 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
     PrintFieldType.list when id == 'materials' => PrintListValue(['Polyamide 80%', 'Elastane 20%']),
     PrintFieldType.list when id == 'fabrics' => PrintListValue(['Recycled polyester']),
     PrintFieldType.list when id == 'care' => PrintListValue(['Wash at 30°']),
+    PrintFieldType.list when id == 'priceAll' => PrintListValue(['129.00 USD']),
     PrintFieldType.list => PrintListValue([id]),
     PrintFieldType.barcode => const PrintBarcodeValue('5901234123457'),
     _ => PrintTextValue(id),
