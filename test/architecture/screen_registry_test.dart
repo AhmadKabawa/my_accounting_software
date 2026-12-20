@@ -46,7 +46,17 @@ void main() {
       for (final entry in sources.entries)
         if (_requiresRegistration(entry.key, entry.value)) entry.key,
     };
-    expect(registry.keys.toSet(), candidates);
+    final registered = registry.keys.toSet();
+    expect(
+      registered.difference(candidates),
+      isEmpty,
+      reason: 'Remove stale registry paths.',
+    );
+    expect(
+      candidates.difference(registered),
+      isEmpty,
+      reason: 'Register all detected screen and shared list roots.',
+    );
   });
 
   test('registry classifications agree with the typed exceptions', () {
@@ -66,6 +76,14 @@ void main() {
       }
       if (entry.value == 'document') {
         expect(exception, CrudExceptionType.compositeDocument, reason: entry.key);
+      }
+      if (directListConstruction.hasMatch(source) &&
+          !engineConstruction.hasMatch(source)) {
+        expect(
+          exception != null || embeddedListContexts.containsKey(entry.key),
+          isTrue,
+          reason: 'Review direct list root: ${entry.key}',
+        );
       }
       if (entry.value == 'embedded') {
         expect(embeddedListContexts, contains(entry.key), reason: entry.key);

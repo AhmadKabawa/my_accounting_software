@@ -31,6 +31,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section_content.part.dart | embedded | Pricing overview rows within product details, not route |
 | lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_body.part.dart | embedded | Assigned pricing rules within product details, not route |
 | lib/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab_content.part.dart | embedded | Quantity rows within product details, not route |
+| lib/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart | embedded | Shared sales-units table scoped to the product detail tabs and selection controller; not a route |
 | lib/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart | detail | One scoped entity, dependent sections |
 | lib/app/features/catalog/products/details/variants/presentation/sections/variant_sku_preview_sales_units_table.part.dart | embedded | Variant draft/saved rows within product details, not route |
 | lib/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart | wizard | Ordered product draft workflow |

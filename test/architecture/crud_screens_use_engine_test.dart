@@ -147,6 +147,13 @@ void main() {
       crudScreenEngineViolations({path: 'return PageView(onPageChanged: next);'}),
       isEmpty,
     );
+    const sharedRoot = 'lib/app/features/demo/shared/shared_table.dart';
+    expect(
+      crudScreenEngineViolations({
+        sharedRoot: 'return AppDataTable<int>(rows: rows);',
+      }),
+      {sharedRoot},
+    );
     expect(hasDirectEditor('return AppFormDialog(onSave: save);'), isTrue);
     expect(hasDirectEditor('return CrudEditorDialog(config: config);'), isFalse);
     expect(

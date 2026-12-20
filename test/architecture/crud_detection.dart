@@ -35,9 +35,9 @@ bool hasManualList(String path, String source) {
 }
 
 bool isStandaloneList(String path, String source) =>
-    isPresentation(path) &&
     !engineConstruction.hasMatch(source) &&
-    (directListConstruction.hasMatch(source) || hasManualList(path, source)) &&
+    (directListConstruction.hasMatch(source) ||
+        (isPresentation(path) && hasManualList(path, source))) &&
     !embeddedListContexts.containsKey(path);
 
 bool isCompositeDocument(String path, String source) =>

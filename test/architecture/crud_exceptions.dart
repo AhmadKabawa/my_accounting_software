@@ -51,6 +51,7 @@ const embeddedListContexts = <String, String>{
   'lib/app/features/catalog/products/details/variants/presentation/sections/variant_sku_preview_sales_units_table.part.dart': 'Variant draft/saved rows share parent product scope, selection and detail state; no independent paged route.',
   'lib/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_impact_preview.dart': 'Read-only impact preview within a product cost dialog; no independent route.',
   'lib/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart': 'Local child relationship table scoped to one product type; selection and search stay within its parent.',
+  'lib/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart': 'Shared sales-unit rows are scoped to product details and its tab/selection controller; no independent route.',
 };
 
 const editorExceptions = <CrudException>[
