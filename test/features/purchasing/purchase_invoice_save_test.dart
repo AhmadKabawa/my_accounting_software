@@ -15,7 +15,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/data/models
 import 'package:accounting_software/app/features/purchasing/invoices/data/purchase_invoices_endpoint.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/data/repositories/purchase_invoices_repository_impl.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_draft.dart';
-import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/server_error_keys.dart';
 
 class _Api extends Fake implements IApiClient {
   _Api({
@@ -235,6 +235,6 @@ void main() {
     final failure = result.fold((value) => value, (_) => fail('Expected failure'));
 
     expect(failure, isA<ValidationFailure>());
-    expect(failure.messageKey, PurchasingInvoiceKeys.duplicateInvoiceNumber);
+    expect(failure.messageKey, ServerErrorKeys.duplicateSupplierInvoiceNumber);
   });
 }
