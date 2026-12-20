@@ -125,7 +125,7 @@ class _PrintTemplateElementPropertiesPanelState
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+$'))],
-              onChanged: (value) => _updateTextFont(element, value)),
+              onChanged: (value) { final font = int.tryParse(value); if (font != null) widget.onChanged(element.copyWith(fontSizePt: font)); }),
             AppSwitch(value: element.bold, labelKey: PrintTemplateEditorPropertyKeys.bold,
               onChanged: widget.enabled
                   ? (value) => widget.onChanged(element.copyWith(bold: value))
@@ -149,7 +149,7 @@ class _PrintTemplateElementPropertiesPanelState
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+$'))],
-              onChanged: (value) => _updateStaticFont(element, value)),
+              onChanged: (value) { final font = int.tryParse(value); if (font != null) widget.onChanged(PrintStaticTextElement(element.text, fontSizePt: font, bold: element.bold, alignment: element.alignment)); }),
             AppSwitch(value: element.bold, labelKey: PrintTemplateEditorPropertyKeys.bold,
               onChanged: widget.enabled ? (value) => widget.onChanged(
                 PrintStaticTextElement(element.text, fontSizePt: element.fontSizePt,
@@ -289,15 +289,5 @@ class _PrintTemplateElementPropertiesPanelState
     ],
     onChanged: (values) { if (values.isNotEmpty) onChanged(values.first); },
   );
-  void _updateTextFont(PrintTextFieldElement element, String value) {
-    final font = int.tryParse(value);
-    if (font == null) return;
-    widget.onChanged(element.copyWith(fontSizePt: font));
-  }
-  void _updateStaticFont(PrintStaticTextElement element, String value) {
-    final font = int.tryParse(value);
-    if (font == null) return;
-    widget.onChanged(PrintStaticTextElement(element.text, fontSizePt: font,
-      bold: element.bold, alignment: element.alignment));
-  }
+
 }
