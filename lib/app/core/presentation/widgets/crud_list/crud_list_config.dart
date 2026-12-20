@@ -16,7 +16,8 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 part 'crud_list_contexts.part.dart';
 
 /// Switches shared by every CRUD list. Defaults preserve the existing CRUD
-/// behavior; read-only lists can explicitly hide create and row-action affordances.
+/// behavior. Read-only lists can explicitly hide create and row-action
+/// affordances.
 class CrudCapabilities {
   const CrudCapabilities({
     this.showCount = true,
