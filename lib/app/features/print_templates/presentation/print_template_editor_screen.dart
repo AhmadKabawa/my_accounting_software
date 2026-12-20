@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -36,6 +37,7 @@ class PrintTemplateEditorScreen extends StatefulWidget {
 
 class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
   PrintTemplateEditorHistory? _history;
+  PrintTemplate? _initialTemplate;
   StoredPrintTemplate? _original;
   int? _selectedIndex;
   bool _loading = true;
@@ -45,10 +47,6 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
 
   PrintTemplate get _template => _history!.value;
   bool get _dirty => _history?.isDirty ?? false;
-  bool get _canManage =>
-      context.watch<AccessCubit>().state.isReady &&
-      context.read<AccessCubit>().can(Permissions.printTemplates.manage) &&
-      widget.cubit.canManage;
 
   @override
   void initState() {
@@ -83,6 +81,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
             ? source.copyWith(id: 'draft', name: '')
             : source;
         setState(() {
+          _initialTemplate = draft;
           _history = PrintTemplateEditorHistory(draft);
           _loading = false;
           _error = null;
@@ -168,7 +167,9 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
   }
 
   Future<void> _save() async {
-    if (_saving || !_canManage || _readOnly || _history == null) return;
+    if (_saving ||
+        !context.read<AccessCubit>().can(Permissions.printTemplates.manage) ||
+        !widget.cubit.canManage || _readOnly || _history == null) return;
     final normalized = _template.copyWith(name: _template.name.trim());
     final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(normalized));
     if (decoded is! PrintTemplateDecoded) {
@@ -220,7 +221,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       onDiscard: () {
         if (_history == null) return;
         setState(() {
-          _history = PrintTemplateEditorHistory(_history!.value);
+          _history = PrintTemplateEditorHistory(_initialTemplate!);
         });
       },
       child: _history == null
