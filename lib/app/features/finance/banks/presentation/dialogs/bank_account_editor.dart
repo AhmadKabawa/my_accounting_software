@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -98,6 +99,7 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
         onSave: _save,
         builder: (context, scope) => FormSection(
           children: [
+            const InlineBanner(messageKey: BankKeys.accountReferenceHint),
             AppText.raw(cubit.bank.draft.name),
             FormFieldRow(children: [
               AppTextField(controller: _name, labelKey: BankKeys.accountName,
