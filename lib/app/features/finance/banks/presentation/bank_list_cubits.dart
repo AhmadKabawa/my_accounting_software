@@ -38,6 +38,8 @@ class BanksListCubit extends BankPagedCubit<Bank> {
     return repository.banks(query);
   }
 
+  bool canDelete(Bank bank) => false;
+
   Future<Either<Failure, Bank>> save(BankDraft draft, {int? id}) async {
     if (!access.manageBanks) return const Left(PermissionFailure());
     final response = await repository.saveBank(draft, id: id);
