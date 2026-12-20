@@ -7,6 +7,8 @@ import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbo
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashboxes_repository.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_access.dart';
 
+enum CashboxStatsFilter { all, active, inactive }
+
 class CashboxStatsState extends Equatable {
   const CashboxStatsState({
     this.total,
