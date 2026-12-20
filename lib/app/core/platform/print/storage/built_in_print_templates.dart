@@ -113,7 +113,7 @@ abstract final class BuiltInPrintTemplates {
           fontSizePt: 8,
         ),
         PrintStaticTextElement(
-          'Code 128 — short',
+          'Code 128 — bar height 5 mm',
           fontSizePt: 7,
         ),
         PrintBarcodeElement(
@@ -123,7 +123,7 @@ abstract final class BuiltInPrintTemplates {
           heightMm: 5,
         ),
         PrintStaticTextElement(
-          'Code 128 — medium',
+          'Code 128 — bar height 7 mm',
           fontSizePt: 7,
         ),
         PrintBarcodeElement(
@@ -133,7 +133,7 @@ abstract final class BuiltInPrintTemplates {
           heightMm: 7,
         ),
         PrintStaticTextElement(
-          'Code 128 — long',
+          'Code 128 — bar height 9 mm',
           fontSizePt: 7,
         ),
         PrintBarcodeElement(
