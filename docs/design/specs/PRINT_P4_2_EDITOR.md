@@ -69,7 +69,7 @@ Disabled/omitted: search, filters, sort, pagination, KPIs, table/cards/grid mode
 │ Selected element properties        │
 └────────────────────────────────────┘
 ```
-Recommendation: A at desktop for continuous spatial context; B on tablet/phone to avoid squeezed inspector panels. Use Core content-width and spacing tokens, not local breakpoints or pixel constants.
+Recommendation: A only when the actual available content width reaches AppComponentSize.detailContentWidth; B below it to avoid squeezed inspector panels. Use the Core token and LayoutBuilder constraints, not device class or local pixel breakpoints.
 
 ## 7. Component choices and rationale
 - `FormPageTemplate`: page action bar, loading/error states and dirty navigation guard. Direct `EntityEditor` is not used: this is a canvas/command-history designer, not a field-centric master-data form; feature owns immutable draft/history and codec validation.
@@ -83,7 +83,7 @@ Recommendation: A at desktop for continuous spatial context; B on tablet/phone t
 |---|---|---|
 | 360 phone | Stacked: preview, structure, inspector | Full-width fields; no three-column squeeze |
 | 600 / 900 tablet | Stacked sections | Preserve readable field widths and scroll |
-| 1200 desktop | Structure / canvas / inspector row | Simultaneous editing and preview |
+| 1200 viewport | Wide layout when constrained content reaches detailContentWidth; otherwise stacked | Simultaneous editing and preview only when space permits |
 RTL/LTR: all labels use AppKey; directional layout follows Flutter direction; asset identifiers are LTR. Light/dark: surfaces, text, borders and states use Core theme; verify both. Test matrix: 360/600/900/1200 × RTL/LTR × light/dark.
 
 ## 9. States, navigation and validation
@@ -99,7 +99,7 @@ RTL/LTR: all labels use AppKey; directional layout follows Flutter direction; as
 ## 10. Decisions and proposals
 | Decision | Options | Default / recommendation | Approval |
 |---|---|---|---|
-| Desktop composition | Three panels / stacked | Three panels; reversible and suited to a visual editor | No blocker |
+| Wide-content composition | Three panels / stacked | Three panels only at the Core detail-content width; reversible and suited to a visual editor | No blocker |
 | Tablet and phone | Side drawers / stacked | Stacked sections; avoids cramped canvas and panels | No blocker |
 | Image selection | Arbitrary key / loaded referenced keys / upload | Referenced safe keys only; upload unavailable under B-76 | No blocker |
 | Preview | Approximation / print renderer | Shared renderer; synthetic sample data clearly labelled | No blocker |
