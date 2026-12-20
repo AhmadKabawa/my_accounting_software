@@ -164,7 +164,7 @@
 لا يشمل اختبار Widget بديلاً عن الفحص اليدوي على هاتف ومتصفح فعلي. يجب فحص التحديد الجماعي، مسح التحديد عند تغيير الوضع، تحديث الإحصاءات بعد mutations، عروض 280–360 والحاسوب، وRTL بصرياً.
 
 
-| CRUD architecture gate | `test/architecture/crud_screens_use_engine_test.dart` | Scans all feature page Dart files; requires direct `ListPageTemplate(` pages to delegate through `CrudListScreen(` or use an explicit exception; empty exception set; includes direct-page and engine-page self-checks. | Passed in CI run `45329074594`; self-checks and the empty exception set were included in the 1,163-test suite. |
+| CRUD architecture gate | `test/architecture/crud_screens_use_engine_test.dart` | Current scope and typed exception policy: [enforcement](../ui/enforcement.md). | Historical CI run `45329074594` passed the narrower original ListPageTemplate gate; it is not evidence of the expanded guard. |
 
 
 **Final verification:** `45329074594` passed Auto-format, Analyze, 1,163 full-suite tests and 172 catalog UI widget tests. The documentation-only final revision `ee038c4` passed the same gates in run `45329255557`.
@@ -199,7 +199,7 @@
 - `app_bulk_action_bar_test.dart`: delete summary and expandable reasons without changing `BulkResult`.
 - `app_toast_host_test.dart` and `message_view_widgets_test.dart`: three-visible-message limit, action dismissal for errors, and duplicate suppression while visible (including distinct record identities).
 - `app_image_test.dart`: image error fallback uses theme colors in light and dark modes. `app_color_swatch/app_color_swatch_test.dart` verifies selectable swatches require an accessible label.
-- **Run status:** these additions/updates were not executed locally because Flutter is unavailable. The PR CI result is recorded in `docs/reports/fix-ui-core-polish-2.md`; test presence alone is not a pass.
+- **Run status:** these additions/updates were not executed locally because Flutter is unavailable. The PR CI result is recorded in `docs/archive/reports/fix-ui-core-polish-2.md`; test presence alone is not a pass.
 
 
 `CrudListScreen` wraps its feature Cubit with an optional query-change listener; products route tests verify query serialization and restoration across search, filters, sorting and pagination.
@@ -268,7 +268,7 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - test/core/platform/print/printer_role_settings_test.dart: عزل إعدادات الأدوار، رفض البيانات التالفة، والتحقق من القيم.
 - test/core/platform/print/print_template_repository_test.dart: أولوية البعيد على الكاش، fallback عند فشل البعيد، تجاهل الكاش التالف، وحماية معرّفات القوالب المدمجة.
 - test/architecture/print_boundaries_test.dart: يمنع الميزات من استيراد تفاصيل template/ وstorage/ مباشرة؛ الاعتماد العام عبر print.dart.
-- لم تتوفر بيئة Flutter محلية؛ التحقق المعتمد هو GitHub Actions عبر `.github/workflows/flutter-ci.yml` (Flutter 3.38.1). حالة التشغيل النهائية للفرع ورقم commit موثقان في `docs/reports/PRINT_FOUNDATION_REPORT.md`.
+- لم تتوفر بيئة Flutter محلية؛ التحقق المعتمد هو GitHub Actions عبر `.github/workflows/flutter-ci.yml` (Flutter 3.38.1). حالة التشغيل النهائية للفرع ورقم commit موثقان في `docs/archive/reports/PRINT_FOUNDATION_REPORT.md`.
 
 
 ## طباعة القوالب والرسم — P2A
@@ -288,3 +288,32 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `test/features/print_templates/data/print_template_remote_data_source_test.dart`: UUID/column override and `price_tag` mapping, malformed-row isolation, RPC payload, ERP31/ERP32/ERP16 and duplicate-name mapping.
 - `test/core/platform/print/print_composer_test.dart` and `print_money_value_test.dart`: optional/required fields, repeated copies, source record issue indexes and approximate money prefix.
 - `test/features/catalog/products/details/print/`: RPC fixture parsing, field IDs, color/component/size modes, price formatting, batching limits, access-gated prices and inactive variant handling.
+
+
+## Picker consolidation — 2026-12-18
+
+- `CoreEntityPickerField` لا يضيف قدرة جديدة؛ اختباراته المباشرة الحالية تبقى المرجع لسلوك `AppEntityPicker`.
+- أضيف اختبار ترجمة معادلة سعر الصرف في العربية والإنجليزية، RTL/LTR، العروض 360/600/900/1200 والثيمين.
+- اختبارات الترحيل الخاصة بالخصائص وتكافؤ البحث في التسعير واختبارات معاينة تقريب العملة لا تزال بحاجة إلى تأكيد CI؛ لا تسجل نجاحاً محلياً.
+
+
+## Currency rounding preview — 2026-12-18
+
+- `test/features/finance/currencies/presentation/dialogs/currency_editor_dialog_test.dart`: valid preview, invalid decimal places, invalid increment, and all three rounding modes (`halfUp`, `up`, `down`); asserts no swallowed exception.
+- The preview is extracted as `CurrencyRoundingPreview` so it can be verified without a synthetic currency identifier.
+- Test execution remains pending GitHub Actions.
+
+
+## Migrated picker responsive coverage — 2026-12-18
+
+- Attribute unit and option-set pickers are exercised at 360/600/900/1200, RTL/LTR, light/dark; inactive current values, clearability, and locked/required paths are asserted.
+- SizeSystem picker is exercised at the same responsive matrix and asserts active status, `GetSizeSystemsUseCase`, page size 100, and selected result.
+- Pricing filter asserts remote search forwarding and the same responsive matrix.
+
+
+## V2 Intake B — Core component coverage
+
+- `test/core/presentation/widgets/v2_intake_core_components_test.dart`: يغطي StatusStepper والتنقل إلى خطوة مكتملة، mismatch في StickySummaryBar، عرض قبل/بعد، ترتيب AllocationTable بالأقدم دون تعديل قائمة الإدخال، وتركيب VariantMatrixEntry فوق AppMatrixEditor.
+- أُضيفت الاختبارات في B1؛ لا تُسجل ناجحة حتى يؤكد GitHub Actions نجاح المرحلة.
+
+- VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.

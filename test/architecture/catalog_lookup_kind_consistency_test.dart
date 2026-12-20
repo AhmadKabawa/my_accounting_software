@@ -82,7 +82,8 @@ void main() {
         'catalog_lookup_remote_data_source.dart',
       ].join(Platform.pathSeparator),
     );
-    final source = sourceFile.readAsStringSync().replaceAll('\r\n', '\n');
+    // Compare projection semantics, not formatter-dependent line wrapping.
+    final source = sourceFile.readAsStringSync().replaceAll(RegExp(r'\s+'), ' ');
 
     expect(source, contains(r"AppEndpoint('/rest/v1/${kind.table}')"));
     expect(source, contains('String _selectFor(CatalogLookupKind kind)'));
@@ -105,7 +106,7 @@ void main() {
     expect(
       source,
       contains(
-        "CatalogLookupKind.sizes =>\n      'id,name,code,size_group_id,sort_order,is_active'",
+        "CatalogLookupKind.sizes => 'id,name,code,size_group_id,sort_order,is_active'",
       ),
     );
     expect(

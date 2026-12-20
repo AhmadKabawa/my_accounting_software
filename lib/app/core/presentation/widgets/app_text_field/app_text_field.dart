@@ -4,13 +4,14 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field_style.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_constraint.dart';
 
 /// The app's text input: a labelled `TextFormField` whose look comes from
 /// `AppTextFieldStyle` (tokens), with a translated label and `AppIconData`
 /// icons. Validation is supplied by the caller (`AppValidator`).
 ///
 /// A password toggle is an `AppIconButton` passed as [suffix].
-class AppTextField extends StatelessWidget {
+class AppTextField extends StatelessWidget implements FormWidthAware {
   const AppTextField({
     super.key,
     required this.controller,
@@ -37,11 +38,15 @@ class AppTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.pill = false,
     this.hideLabel = false,
+    this.fieldWidth,
   });
 
   /// Fully rounded (pill) shape, used by list toolbars.
   final bool pill;
   final bool hideLabel;
+
+  @override
+  final AppFieldWidth? fieldWidth;
 
   final TextEditingController controller;
   final AppKey labelKey;
@@ -80,7 +85,7 @@ class AppTextField extends StatelessWidget {
     final style = AppTextFieldStyle(context, density: density, pill: pill);
     final icon = prefixIcon;
 
-    return TextFormField(
+    final field = TextFormField(
       controller: controller,
       focusNode: focusNode,
       keyboardType: keyboardType,
@@ -109,5 +114,6 @@ class AppTextField extends StatelessWidget {
         suffix: suffix,
       ),
     );
+    return FormFieldConstraint.apply(fieldWidth, field);
   }
 }

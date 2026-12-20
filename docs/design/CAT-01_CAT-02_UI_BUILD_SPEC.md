@@ -26,7 +26,7 @@
 
 ### 0.1 ما قُرئ فعلاً
 
-**GitHub (فرع `vscode`):** `docs/design/specs/CAT-01_products_list.md`، `CAT-02_product_details.md` (بما فيه R1–R11 وقسم 11)، `docs/decisions/CAT-02_decisions_log.md`، `docs/implementation/CAT-02_product_details_analysis.md`، `docs/design/UI_UX_GUIDELINES.md`، `docs/architecture/DESIGN_SYSTEM.md`، `docs/architecture/CORE_MAP.md`، `docs/ui/categories_plan.md` (كنموذج لخطة تنفيذ سابقة)، و`lib/app/core/presentation/design_system/theme/app_colors.dart` و`responsive/engine/screen_engine.dart` و`app_spacing.dart` و`app_font_size.dart`.
+**GitHub (فرع `vscode`):** `docs/design/specs/CAT-01_products_list.md`، `CAT-02_product_details.md` (بما فيه R1–R11 وقسم 11)، `docs/decisions/CAT-02_decisions_log.md`، `docs/implementation/CAT-02_product_details_analysis.md`، `docs/design/UI_UX_GUIDELINES.md`، `docs/architecture/DESIGN_SYSTEM.md`، `docs/architecture/CORE_MAP.md`، `docs/design/specs/plans/categories_plan.md` (كنموذج لخطة تنفيذ سابقة)، و`lib/app/core/presentation/design_system/theme/app_colors.dart` و`responsive/engine/screen_engine.dart` و`app_spacing.dart` و`app_font_size.dart`.
 
 **Figma:** لقطة الشاشة وكود `App.tsx` و`index.css` للعقدة `1:3`. الصفحة 3 تحوي طبقة كود فارغة (`6:671`) والصفحة 2 فارغة.
 

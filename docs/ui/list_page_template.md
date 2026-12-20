@@ -11,7 +11,7 @@
 | Header item count | `count` | None | Rendered beside the page title |
 | Page content | `dataTable` (normally `AppDataView`) | None | Rendered inside the list surface |
 
-All legacy slots remain available for compatibility. Do not delete them or add `@Deprecated` annotations as part of a feature migration. New list screens must use the preferred slots.
+All legacy slots remain for compatibility. Do not remove them during feature migration; the five legacy slots now have targeted @Deprecated annotations; keep compatibility callers until migrated. Feature CRUD/read-only pages use [CrudListScreen](new_crud_feature_recipe.md); these slots are the internal frame contract.
 
 ## Statistics card behavior
 
@@ -34,7 +34,7 @@ A statistics card with a filter applies that filter to the list when selected. A
 
 No catalog CRUD list screen in the migration scope still uses the legacy slots. This does not imply that unrelated non-CRUD pages use `ListPageTemplate`.
 
-## Example
+## Example (Core frame only — do not copy into feature list pages)
 
 ```dart
 return ListPageTemplate(

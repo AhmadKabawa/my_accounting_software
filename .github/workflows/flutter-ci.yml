@@ -5,6 +5,7 @@ on:
     branches:
       - 'merge/**'
       - 'integration/**'
+      - 'core/foundation-fixes'
       - vscode
       - 'feat/**'
       - 'codex/**'
@@ -43,7 +44,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: flutter-ci-${{ github.head_ref || github.ref_name }}
+  group: flutter-ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

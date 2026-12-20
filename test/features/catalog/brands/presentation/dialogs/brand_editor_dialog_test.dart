@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/platform/image_picker/image_picker_port.dart';
 import 'package:accounting_software/app/core/platform/file_drop/file_drop_target.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_upload_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
@@ -102,6 +103,7 @@ Future<void> _pumpEditor(
   );
   await tester.tap(find.text('Open editor'));
   await tester.pumpAndSettle();
+  expect(find.byType(EntityEditor), findsOneWidget);
   await tester.tap(find.byKey(const ValueKey('brand-advanced')));
   await tester.pumpAndSettle();
 }

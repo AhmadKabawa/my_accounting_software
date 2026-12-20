@@ -1,0 +1,69 @@
+# Screen registry — foundation baseline
+
+Register every presentation `*_screen.dart` or `*_page.dart` and any other file constructing CrudListScreen/ListPageTemplate/AppDataView/AppDataTable/DataTable. Classify before implementation; link a new Brief in the reason. A file shared by multiple destinations names them in the reason. See [exceptions](screen_exceptions.md) for reviewed existing deviations; no new debt entries.
+
+| File | Type | Purpose / scope |
+|---|---|---|
+| lib/app/features/access/presentation/pages/access_denied_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/auth/presentation/pages/change_password/force_password_change_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/auth/presentation/pages/forgot_password/forgot_password_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/auth/presentation/pages/forgot_password/reset_password_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/auth/presentation/pages/login/login_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/auth/presentation/pages/select_branch/select_branch_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/auth/presentation/pages/signup/signup_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/catalog/age_groups/presentation/pages/age_groups_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/attributes/presentation/pages/attributes_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/brands/presentation/pages/brands_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/care_instructions/presentation/pages/care_instructions_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/categories/presentation/categories_list_page.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/collections/presentation/pages/collections_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/colors/presentation/pages/colors_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/countries/presentation/countries_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/fabric_types/presentation/pages/fabric_types_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/genders/presentation/pages/genders_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/materials/presentation/pages/materials_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/option_sets/presentation/pages/option_sets_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart | report | Role-filtered navigation and summary, not CRUD |
+| lib/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart | detail | One scoped entity, dependent sections |
+| lib/app/features/catalog/product_types/presentation/pages/product_types_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart | embedded | Local parent-scoped relationship table, not a route |
+| lib/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_impact_preview.dart | embedded | Read-only impact preview within the product cost dialog |
+| lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section_content.part.dart | embedded | Pricing overview rows within product details, not route |
+| lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_body.part.dart | embedded | Assigned pricing rules within product details, not route |
+| lib/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab_content.part.dart | embedded | Quantity rows within product details, not route |
+| lib/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart | embedded | Shared sales-units table scoped to the product detail tabs and selection controller; not a route |
+| lib/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart | detail | One scoped entity, dependent sections |
+| lib/app/features/catalog/products/details/variants/presentation/sections/variant_sku_preview_sales_units_table.part.dart | embedded | Variant draft/saved rows within product details, not route |
+| lib/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart | wizard | Ordered product draft workflow |
+| lib/app/features/catalog/products/presentation/pages/products_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/seasons/presentation/pages/seasons_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/size_systems/groups/presentation/pages/size_groups_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/size_systems/sizes/presentation/pages/sizes_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/size_systems/systems/presentation/pages/size_systems_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/sports/presentation/pages/sports_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/tags/presentation/pages/tags_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/units/presentation/pages/units_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/costs/presentation/costs_history_screen.dart | read-only | Existing standalone Costs list, migration required |
+| lib/app/features/costs/presentation/costs_screen.dart | crud | Existing standalone Costs list, migration required |
+| lib/app/features/finance/banks/presentation/pages/banks_page.dart | crud | Bank list and scoped account sublist |
+| lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart | crud | Cashbox and scoped currency sublist |
+| lib/app/features/finance/categories_reasons/presentation/finance_master.dart | crud | Expense categories and payment reasons share one list frame |
+| lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart | crud | Conventional registered engine list |
+| lib/app/features/home/presentation/pages/home_screen.dart | report | Role-filtered navigation and summary, not CRUD |
+| lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/org/presentation/org_screen.dart | hierarchy | Branch/warehouse parent-child navigation and inline permissions |
+| lib/app/features/parties/presentation/pages/party_detail_page.dart | detail | One scoped entity, dependent sections |
+| lib/app/features/parties/presentation/pages/party_list_page.dart | crud | Conventional registered engine list |
+| lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart | read-only | Paginated pricing alerts; existing feature-owned list |
+| lib/app/features/pricing/price_lists/presentation/price_lists_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/pricing/price_rules/presentation/price_rules_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/print_templates/presentation/print_settings_screen.dart | settings | Policy/settings scoped page |
+| lib/app/features/print_templates/presentation/print_templates_management_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/profile/presentation/pages/profile_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart | document | Invoice header, lines, totals and guarded document operations |
+| lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart | read-only | Conventional registered engine list |
+| lib/app/features/splash/presentation/pages/splash_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/system_settings/presentation/pages/system_settings_screen.dart | settings | Policy/settings scoped page |

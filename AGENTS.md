@@ -1,92 +1,92 @@
-# تعليمات العمل لمشروع Flutter المحاسبي
+# تعليمات العمل لمشروع VAUDE ERP
 
-أنت تعمل على تطبيق Flutter/Dart بنية Feature-first، يستخدم GetIt وCubit/Bloc وDio وSupabase. الأولوية لصحة البيانات والأمان وقابلية الصيانة، لا لمجرد جعل الكود يعمل.
+هذه القواعد ملزمة لكل أداة AI (Claude Code وCodex وCursor وغيرها). المشروع Flutter/Dart Feature-first + GetIt + Cubit/Bloc + Dio + Supabase.
 
-## 1. جودة التنفيذ
+## Preflight
 
-- اكتب أقل قدر من الكود يحقق المتطلب بوضوح وأمان؛ لا تختصر على حساب الفهم أو الاختبار.
-- لا تضف ملفات أو طبقات أو abstractions أو packages دون حاجة حقيقية ومبرر واضح.
-- قبل إنشاء خدمة أو Widget أو Helper، ابحث عن تنفيذ مناسب في Core وتحقق من توقيعه وسلوكه ومستخدميه واختباراته.
-- تجنب تكرار المنطق والثوابت ومعالجة الأخطاء وإعدادات الشبكة داخل الميزات.
-- استخدم أسماء واضحة، null safety سليمة، و`const` عندما يناسب. تجنب `dynamic` و`late` وforce unwraps بلا مبرر.
-- لا تبتلع الاستثناءات بصمت، ولا تستخدم `print` في كود الإنتاج. لا تسجل كلمات المرور أو Tokens أو البيانات المالية الحساسة.
-- لا تترك أزراراً أو مسارات شكلية توحي بأن ميزة مكتملة بينما تنفيذها غير موجود.
+القراءة الإلزامية لأي شاشة — بالترتيب، دون فتح مراجع أخرى مسبقاً:
+1. AGENTS.md (هذا الملف).
+2. [شجرة نوع الشاشة](docs/ui/screen_type_decision.md) لتصنيف المسار والأجزاء المستقلة.
+3. وصفة النوع المحدد في الشجرة فقط.
 
-## 2. بنية المشروع والاعتماديات
+قبل كتابة Dart اكتب **Screen Design Brief** في وصف التغيير: المسار والنوع، الحقول والعقد الفعلي للبيانات، الصلاحيات، كل خاصية في الوصفة نعم/لا مع سبب، Core APIs المستخدمة، حالات التحميل/الخطأ/الفراغ والإجراءات، الاستثناء المعتمد (إن وجد). حدّثه عند تغير القرار ولا تنفذ خصائص بلا حاجة.
 
-- التزم ببنية Feature-first والطبقات الفعلية `data` و`domain` و`presentation` عند وجود مسؤولية حقيقية لكل طبقة.
-- اتبع [قواعد المعمارية وحدود الطبقات](docs/architecture/ARCHITECTURE_RULES.md).
-- أعد استخدام Dio وGetIt وCubit وFailure وExceptionMapper الموجودة؛ لا تنشئ نظاماً موازياً.
-- لا تضف dependency قبل التحقق من توافقها مع Flutter وDart والمنصات المطلوبة، ولا تحدّث الحزم دفعة واحدة دون سبب.
-- دورة حياة DI وتسجيل الخدمات وCubit موضحة في [قواعد المعمارية §8](docs/architecture/ARCHITECTURE_RULES.md).
-- لا تسجل اعتماديات داخل Widgets أو Repositories، ولا تنشئ Service Locator ثانياً.
+### اقرأ عند الحاجة
 
-## 3. Dart وFlutter وواجهة المستخدم
+| المحفز في Brief أو نطاق المهمة | الوثيقة |
+|---|---|
+| قائمة تحتاج إعداداً متقدماً | [إعداد المحرك](docs/ui/recipes/crud_engine_configuration.md) |
+| قائمة تحتاج حقول صور | [صور CRUD](docs/ui/recipes/crud_image_fields.md) |
+| محرر إضافة/تعديل كيان | [editors](docs/ui/editors.md) |
+| تكرار/نسخ سجل | [duplicate_rules](docs/ui/duplicate_rules.md) |
+| منتقي/إضافة سريعة لكيان | [entity_picker](docs/ui/entity_picker.md) |
+| عقد إضافة سريعة مباشر خارج المنتقي | [QUICK_CREATE_CONTRACT](docs/architecture/QUICK_CREATE_CONTRACT.md) |
+| نموذج أو أزرار أو تخطيط أو تفاصيل أو إعدادات تحتاج قراراً بصرياً | [layout_rules](docs/ui/layout_rules.md) |
+| خصائص عرض إضافية لم تُحسم في الوصفة | [screen_capabilities](docs/ui/screen_capabilities.md) |
+| إعداد Brief معقد أو رحلة متعددة الشاشات | [SCREEN_BUILD_PLAYBOOK](docs/design/SCREEN_BUILD_PLAYBOOK.md) |
+| تغيير حدود الطبقات / DI / إضافة Core جديد | [ARCHITECTURE_RULES](docs/architecture/ARCHITECTURE_RULES.md) |
+| اكتشاف Core API موجود | [CORE_MAP](docs/architecture/CORE_MAP.md) |
+| مثال استخدام API مختار لم يكفِ مصدره | [CORE_USAGE](docs/architecture/CORE_USAGE.md) |
+| خلل سبق حدوثه أو فشل حارس | [KNOWN_PITFALLS](docs/architecture/KNOWN_PITFALLS.md) |
+| فجوة أو إهمال Core | [core_gaps](docs/ui/core_gaps.md) |
+| إضافة أو تغيير مفاتيح/متغيرات ترجمة | [LOCALIZATION](docs/architecture/LOCALIZATION.md) |
+| تحديد حارس مطلوب أو استثناء | [enforcement](docs/ui/enforcement.md) |
+| ميزة جديدة تحتاج ملفات/DI/اختبارات | [FEATURE_TEMPLATE](docs/architecture/FEATURE_TEMPLATE.md) |
+| مراجعة اكتمال ميزة كاملة | [FEATURE_CHECKLIST](docs/architecture/FEATURE_CHECKLIST.md) |
+| سلوك شاشة محددة غير محسوم | [مواصفات التصميم](docs/design/specs/) |
+| عقد API أو قاعدة بيانات | [backend](docs/backend/) |
+| اختبار Core موجود أو فجوة تغطية | [CORE_TEST_COVERAGE](docs/architecture/CORE_TEST_COVERAGE.md) |
+| سؤال معايير كتابة Dart | [CODING_STANDARDS](docs/architecture/CODING_STANDARDS.md) |
 
-- اجعل Widgets للعرض والتفاعل، ولا تضع قواعد الأعمال أو الحسابات المالية فيها.
-- استخدم نظام التصميم الحالي و`context.ui` بدلاً من إنشاء نظام Responsive أو Theme أو Typography موازٍ.
-- راعِ RTL/LTR والثيم الفاتح/الداكن والأحجام المتجاوبة.
-- لا تستخدم API خاصاً بمنصة في الكود المشترك دون عزل مناسب: v1 ويب لكن الكود جاهز للهاتف وWindows، والمبادئ في [استراتيجية المنصات](docs/architecture/PLATFORM_STRATEGY.md) (يفرضها `platform_isolation_test`).
-- لا تستخدم `dart:io` في كود يجب أن يعمل على Web دون معالجة مناسبة.
-- راعِ CORS وHTTPS وmixed content عند اتصال Flutter Web بخادم محلي.
-- لا تدّعِ دعم منصة ما دون بناء أو تحقق فعلي؛ اذكر ما لم يُختبر.
+لا تقرأ أي وثيقة لا يطابقها محفز في Brief أو نطاق المهمة؛ **لا تقرأ [docs/archive](docs/archive/) إلا بطلب صريح**. اقرأ كود Core للمكونات التي ستستخدمها فعلاً (التوقيع والمستهلكون والاختبارات)، ولا تبنِ بديلاً موازياً. استخدم [فهرس الوثائق](docs/README.md) للاكتشاف فقط.
 
-## 4. الشبكة والأمان
+## عند تعارض مصدرين
+الترتيب الحاكم: الاختبارات الحارسة أولاً، ثم AGENTS.md، ثم وثائق docs/ui، ثم skills. أبلغ عن التعارض في وصف التغيير ولا تختر عشوائياً؛ الكود وعقد البيانات يحددان الإمكانات الفعلية.
 
-- استخدم Supabase بوصفه الخلفية البعيدة الحالية وعميل Dio المشترك؛ لا تنشئ Dio داخل Feature.
-- لا تضع `service_role` أو أي سر خاص بالخادم في Flutter أو ملفات المستودع.
-- اعتمد على RLS والتحقق من جهة الخادم؛ إخفاء زر أو صفحة ليس حماية.
-- اتبع سياسة الشبكة وRetry وidempotency وتخزين Tokens في [قواعد المعمارية §6](docs/architecture/ARCHITECTURE_RULES.md).
+## قواعد قاطعة (راجع [enforcement](docs/ui/enforcement.md))
 
-## 5. الاتصال
+- حدود الأسطر من [ثوابت الاختبارات](test/architecture/architecture_limits.dart): presentation ≤300 سطر (pages/widgets/sections/dialogs)، list config ≤250 سطر (*_list_config.dart). الوثائق الإرشادية الجديدة/المعدلة <150 سطر؛ AGENTS <120 سطر. قسّم بحسب المسؤولية ولا تغيّر المسار للتحايل. المواصفات التاريخية الطويلة القائمة لا تُختصر لمجرد نقلها.
+- الترجمة: enum implements AppKey في feature/presentation/localization أو core/localization/keys؛ اشتق `<section>.<name>` وسجّل ...XKeys.values في [key_registry.dart](lib/app/localization/key_registry.dart). مثال BrandsKeys.brandName مع ar/en؛ متغيرات القيم المتطابقة مثل {count} تُمرر بـ namedArgs؛ لا مفتاح مكرر/غير مسجّل أو نص فارغ أو @name. [اختبار السجل](test/localization/key_registry_test.dart).
+- لا أبعاد/تباعد/ألوان/مدد واجهة ثابتة خارج توكنز Core (حتى widgets المشتركة تستخدمها)؛ صح: context.ui.spacing.md وAppComponentSize وcontext.ui.theme.colors؛ خطأ: SizedBox(width: 12)، Colors.red، Duration ثابتة لتأثير واجهة. المصادر: [app_enums](lib/app/core/presentation/design_system/responsive/engine/app_enums/)، [app_colors.dart](lib/app/core/presentation/design_system/theme/app_colors.dart)، [app_motion.dart](lib/app/core/presentation/design_system/tokens/app_motion.dart). القاعدة أوسع من regex الاختبار؛ لا تخلط أرقام الأعمال مع التوكنز.
+- tr: مرّر AppKey مباشرة عند قبول المكوّن له (صح: AppText(BrandsKeys.title)، AppButton(CommonKeys.save, onPressed: save))؛ عند حاجة String استخدم .tr(context: context) أو CatalogUiKeys.resultsCount.tr(context: context, namedArgs: {'count': count.toString()}) (من filter_bar_layout.part.dart؛ خطأ: 'brands.title'.tr() أو AppText.raw('Save') أو تركيب جملة مترجمة بالجمع).
+- كل قائمة CRUD تقليدية تمر بـ CrudListScreen + CrudListConfig؛ AppDataView وحده ليس محركاً. سجّل الشاشة في [screen registry](docs/ui/screen_registry.md)؛ الاستثناء فقط وفق [الشجرة](docs/ui/screen_type_decision.md) و[سجل الاستثناءات](docs/ui/screen_exceptions.md).
+- محرر كيان أساسي عبر EntityEditor أو محوّل CrudEditorDialog/نقطة التحرير المشتركة؛ لا تبنِ lifecycle مستقلاً أو تحايل تخطيطياً عند نقص Core؛ اتبع [editors](docs/ui/editors.md).
+- أي إضافة/تعديل/إزالة/إهمال في Core: سجّل [CORE_CHANGELOG](docs/core/CORE_CHANGELOG.md) وحدّث الوثيقة المعنية في التغيير نفسه؛ وإلا فالتغيير غير مكتمل.
 
-الإصدار الأول متصل بالإنترنت فقط (قرار-02): Dio على عنوان Supabase عبر `SUPABASE_URL`. تصميم الخادم المحلي والمزامنة والـ outbox مؤجل إلى v2، وتفاصيله في [OPEN_DECISIONS.md](docs/OPEN_DECISIONS.md) (قسم v2). لا تنفّذ منه شيئاً الآن.
+## Deprecated / بديل (لا تستخدم القديم في عمل جديد)
 
-## 6. سلامة النظام المحاسبي
+| قديم/محظور | البديل |
+|---|---|
+| AppLookupPicker, LookupMultiPicker, LookupSinglePicker, LookupFilterBar, CategorySelectionPicker (أزيلت) | LookupPickerField / LookupSinglePickerField للمنتج؛ CoreEntityPickerField.fromSource خارج الكتالوج |
+| AppQuickCreateDialog (LEGACY قائم) | AppQuickCreateLauncher → محرر الكيان نفسه عبر QuickCreateLauncher |
+| SearchableDropdown لاختيار كيان جديد | CoreEntityPickerField أو قالب المنتج؛ لا تستبدل فلاتر قائمة ثابتة بلا سبب |
+| ListPageTemplate (وسم @Deprecated للـslots): filterBar/activeFilters/viewModeSwitcher؛ actions؛ primaryAction | toolbar (ListToolbarConfig)؛ stats؛ addAction؛ استعمل CrudListConfig في صفحات CRUD |
+| AppFormDialog.onReset (deprecated) | onRestoreOriginal |
+| CrudFlowsConfig.hideDeleteWhenCannotDelete (deprecated) | canDelete + سبب منع محلي؛ الزر ظاهر ومعطل |
+| SnackBar/ScaffoldMessenger، TextButton/ElevatedButton/IconButton/TextFormField خام | MessageViewWidgets، AppButton/AppIconButton/AppTextField |
+| أزرار الصف النصية | AppRowActions + AppRowAction |
+| زر حفظ صفحة ممتد على الحاسوب أو Row من أزرار Expanded دون حاجة | FormActionBar في FormPageTemplate؛ AppButtonGroup لبقية الإجراءات |
 
-- الدقة المالية وصحة العمليات أهم من اختصار الكود.
-- اتبع قواعد الأموال والقيود والسجلات في [قواعد المعمارية §7](docs/architecture/ARCHITECTURE_RULES.md).
-- **Money:** نُفِّذ `Money(amount, currencyId)` فوق `decimal` في `lib/app/core/foundation/money/` مع `AmountFormatter` (C13)، [ADR-0005](docs/architecture/ADR/0005-money-type-and-amount-formatter.md). استعمله لكل مبلغ ولا `double` في أي حساب مالي؛ التقريب من بيانات العملة في القاعدة (`decimal_places` و`rounding_increment` و`rounding_method`) يُمرَّر إلى `MoneyRounding`. لا ميزة تستعمله بعد، ودلالات `rounding_increment` تحتاج مطابقة مع `erp.round_currency` قبل أي ترحيل يعتمد عليه.
-- لا تخترع قواعد محاسبية؛ اطلب توضيحاً عندما يؤثر الغموض في الأرصدة أو المخزون أو العملات.
+تم وسم slots القديمة في ListPageTemplate مع الإبقاء على التوافق. لا تُعِد APIs المحذوفة، ولا تُهمل SearchableDropdown أو ListPageTemplate نفسه ما دام لهما استخدام مشروع. راجع [فجوات Core](docs/ui/core_gaps.md) قبل أي deprecation إضافي.
 
-## 7. الحالة والتنقل ودورة الحياة
+## العمل الآمن والمعمارية
 
-- التزم بـ Cubit/Bloc المعتمد، واجعل كل Cubit مسؤولاً عن نطاق محدد. Cubit افتراضي وحالاته `sealed` + `Equatable` بلا freezed؛ Bloc فقط عند الحاجة لتحكم تزامن (انظر [ADR-0002](docs/architecture/ADR/0002-state-modeling-and-bloc-vs-cubit.md) و"متى أستخدم ماذا" في `FEATURE_TEMPLATE.md`).
-- لا تنشئ نسخاً متعارضة من Cubit أو Repository عندما يجب مشاركة الحالة نفسها.
-- ضع بيانات الشاشة المستمرة في State والأفعال أحادية الاستخدام في Effects.
-- استخدم GoRouter ومسارات موحدة؛ لا تجعل Domain أو Data ينفذان التنقل.
-- ألغِ الطلبات والاشتراكات وأغلق Controllers/Cubits عند انتهاء دورة حياتها.
-- لا تستخدم BuildContext بعد `await` دون التحقق من صلاحيته عند الحاجة.
+- احفظ Feature-first وحدود data/domain/presentation؛ لا تستورد ميزات أخرى إلا بالعقود والمسارات المعتمدة. لا تكرر Dio أو GetIt أو Failure/ExceptionMapper؛ سجّل DI في composition root فقط.
+- اكتب أقل كود صحيح وآمن؛ لا packages/abstractions أو TODO أو بيانات وهمية بلا حاجة. افحص الاستخدام والمصدر قبل إنشاء/حذف Core؛ لا تضع منطق أعمال/حسابات داخل Widgets.
+- استخدم Cubit افتراضياً، sealed + Equatable؛ Bloc عند الحاجة للتزامن ([ADR-0002](docs/architecture/ADR/0002-state-modeling-and-bloc-vs-cubit.md)). State للبيانات وEffects للأحداث؛ GoRouter للتنقل؛ أغلق Controllers/Cubits، ألغِ الطلبات، افحص mounted بعد await.
+- استخدم Money وAmountFormatter وMoneyRounding كما في [ADR-0005](docs/architecture/ADR/0005-money-type-and-amount-formatter.md)، لا double للحساب المالي. لا تخترع قواعد مالية أو مخزون أو ترحيل؛ تحقق من عقود ERP واطلب حسم الغموض المؤثر.
+- Supabase عبر Dio المشترك؛ لا service_role أو أسرار أو print أو تسجيل بيانات حساسة؛ RLS والتحقق الخادمي، الصلاحية بالفرع من AccessSnapshot، لا يكفي إخفاء الزر. اتبع قواعد Retry/idempotency وTokens.
+- v1 متصل؛ لا تفترض جاهزية المزامنة المحلية/outbox في v2؛ اتبع [OPEN_DECISIONS](docs/OPEN_DECISIONS.md) ونطاق المرحلة.
+- Web أولاً؛ اعزل API المنصة وdart:io ([PLATFORM_STRATEGY](docs/architecture/PLATFORM_STRATEGY.md))؛ راعِ CORS/HTTPS وRTL/LTR والثيم والاستجابة. لا تدّعِ تحقق منصة لم تُختبر.
+- اختبر السلوك المعدّل والحالات الحدية والفشل والإلغاء؛ اعزل الشبكة، نسّق Dart المعدّل، واذكر ما لم يُختبر. في مهمة توثيق لا تعدّل كود التطبيق؛ حدّث الحراس المرتبطين بالتوجيه فقط عند الحاجة.
+- اعمل بفرع مستقل ولا تدمج تلقائياً إلا بطلب صريح. راجع diff ونطاق التغييرات والأمان؛ لخّص النتائج والقيود. راجع المعايير أو فهرس المعمارية عند مطابقة المحفز.
 
-## 8. الاختبارات والتحقق
+## قبل التسليم
 
-- أضف اختبارات لقواعد الأعمال والحسابات ومسارات الشبكة والأخطاء عند إضافة سلوك أو إصلاح عطل.
-- اختبر الحالات الطبيعية والحدية والفشل والإلغاء، لا مسار النجاح فقط.
-- اعزل الشبكة والخدمات الخارجية باستخدام mocks أو fakes في اختبارات الوحدات.
-- شغّل dart format محلياً على ملفات Dart المعدّلة قبل commit. لا ينسّق CI الملفات ولا يفحص تنسيقها. يشغّل flutter pub get وflutter analyze --no-fatal-infos والاختبارات على خمس دفعات تشمل اختبارات الواجهة.
-- اتبع [قاعدة توثيق نتائج الفحوصات في قواعد المعمارية §9](docs/architecture/ARCHITECTURE_RULES.md).
-
-## 9. التعديل الآمن وسير العمل
-
-- اعمل على فرع Git مستقل؛ لا تدمج تلقائياً في الفرع الأساسي.
-- افحص الاستخدامات والمراجع قبل حذف أو إعادة تسمية ملف أو Class أو API.
-- لا تنفذ إعادة كتابة شاملة إذا كان إصلاح موضعي آمناً كافياً.
-- لا تغيّر سلوكاً أو عقد API أو قاعدة بيانات دون توضيح الأثر.
-- اجعل التغييرات صغيرة ومترابطة، وافصل التغييرات غير المرتبطة في Commits مستقلة متى أمكن.
-- لا تترك TODO أو UnimplementedError أو بيانات وهمية في مسار إنتاج مكتمل دون توثيق واضح.
-- قبل العمل افهم معايير القبول وتدفق البيانات والملفات المتأثرة وأي غموض يمس الأمان أو البيانات.
-- بعد العمل راجع diff والاعتماديات والأمان والاختبارات، ثم لخّص الملفات والنتائج والقيود والأعمال المتبقية.
-
-## 10. مراجع المشروع
-
-- [فهرس المعمارية](docs/architecture/README.md) نقطة البداية للوثائق الحالية.
-- [خريطة Core](docs/architecture/CORE_MAP.md) للاكتشاف؛ افحص المصدر قبل الاعتماد على API.
-- [تغطية اختبارات Core](docs/architecture/CORE_TEST_COVERAGE.md) لمعرفة الاختبارات والفجوات المعروفة.
-- [استخدام Core](docs/architecture/CORE_USAGE.md) للأمثلة.
-- [معايير التكويد](docs/architecture/CODING_STANDARDS.md) و[قائمة مراجعة الميزة](docs/architecture/FEATURE_CHECKLIST.md) للمراجعة العملية. تغطية الحقول وأثر التكامل إلزاميان وفق القسم الجديد في FEATURE_CHECKLIST.md.
-
-## قواعد حديثة
-
-قبل أي شاشة: [الأخطاء المعروفة](docs/architecture/KNOWN_PITFALLS.md) و[دليل بناء شاشة](docs/design/SCREEN_BUILD_PLAYBOOK.md). تفرضها `test/architecture/ui_quality_gate_test.dart`.
-
-سياسة الواجهة (فجوة الـ core، الممنوعات داخل `features/`، التوكنز) في [قواعد المعمارية §5 وقاعدة «فجوة الـ core»](docs/architecture/ARCHITECTURE_RULES.md)، والنصوص والترجمة في [LOCALIZATION.md](docs/architecture/LOCALIZATION.md). لا تنسخ قواعدها هنا (ADR-0001 بند 8).
+- [ ] راجع حدود الأسطر والتقسيم حسب المسؤولية: [الثوابت](test/architecture/architecture_limits.dart).
+- [ ] مفاتيح AppKey في السجل وar/en: [حارس الترجمة](test/localization/key_registry_test.dart).
+- [ ] أبعاد وألوان وتباعد ومدد من Core: [الحارس](test/architecture/no_magic_numbers_test.dart).
+- [ ] tr مطابق للقاعدة أعلاه؛ راجع [LOCALIZATION](docs/architecture/LOCALIZATION.md) عند استخدام namedArgs.
+- [ ] إن تغيّر Core فحدّث [CORE_CHANGELOG](docs/core/CORE_CHANGELOG.md) والعقد المتأثر.
+- [ ] Brief مكتوب ومحدث، والشاشة مسجلة: [screen registry](docs/ui/screen_registry.md).
+- [ ] نسّق Dart المعدّل وشغّل [CI](.github/workflows/flutter-ci.yml) والحراس؛ اذكر النتيجة الفعلية وما لم يُختبر.

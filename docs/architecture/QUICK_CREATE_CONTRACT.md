@@ -23,7 +23,7 @@ Picker-originated creation now uses:
 
 The application launcher has a default full-editor handler for every `QuickCreateKind`. The lookup-to-launcher mapping is exhaustive in `QuickAddCoordinator.quickCreateKindFor`. These handlers do not imply that every field must display the plus action: the owning feature still controls visibility through its manage permission, editable state, and `canQuickAdd`.
 
-All handlers open the feature's full editor. The editor returns the saved integer ID through `CrudEditorSuccess(id)`; cancellation returns `null`. No generic name/code dialog is used as a fallback. The picker hydrates the saved record by ID and fails closed if it cannot resolve it. See [ADR-quick-create-unified](../adr/ADR-quick-create-unified.md).
+All handlers open the feature's full editor. The editor returns the saved integer ID through `CrudEditorSuccess(id)`; cancellation returns `null`. No generic name/code dialog is used as a fallback. The picker hydrates the saved record by ID and fails closed if it cannot resolve it. See [ADR-quick-create-unified](ADR/0009-quick-create-unified.md).
 
 ## Dialog limitation
 

@@ -24,6 +24,15 @@ void registerPrintCore(GetIt locator) {
       () => PrinterSettingsStore(locator<PrefsStorageService>()),
     );
   }
+  if (!locator.isRegistered<PrinterDeviceCatalog>()) {
+    locator.registerLazySingleton<PrinterDeviceCatalog>(
+      () => PrinterDeviceCatalog(
+        systemTransport: locator<SystemPrintTransport>(),
+        serialTransport: locator<SerialPrintTransport>(),
+        webSerialTransport: locator<WebSerialPrintTransport>(),
+      ),
+    );
+  }
   if (!locator.isRegistered<SerialPrintTransport>()) {
     locator.registerLazySingleton<SerialPrintTransport>(
       () => const SerialPrintTransport(),

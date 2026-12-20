@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/cubit/catalog_entity_picker_cubit.dart';
 
 /// Feature-independent composition point for catalog entity selection.
@@ -77,8 +77,23 @@ class CatalogEntityPickerField<T> extends StatelessWidget {
   final AppKey? inactiveItemLabelKey;
 
   @override
-  Widget build(BuildContext context) => AppEntityPicker<T>(
-    options: options,
+  Widget build(BuildContext context) => CoreEntityPickerField<T>.fromSource(
+    source: EntityPickerSource<T>(
+      options: options,
+      filters: filters,
+      sorts: sorts,
+      quickAdd: quickAdd,
+      canQuickAdd: canQuickAdd,
+      isLoading: isLoading,
+      loadError: loadError,
+      onRetry: onRetry,
+      hasMore: hasMore,
+      onLoadMore: onLoadMore,
+      onSearchChanged: onSearchChanged,
+      onQueryChanged: onQueryChanged,
+      unknownItemLabel: unknownItemLabel,
+      inactiveItemLabelKey: inactiveItemLabelKey,
+    ),
     onChanged: onChanged,
     selectionMode: selectionMode,
     selected: selected,
@@ -93,19 +108,6 @@ class CatalogEntityPickerField<T> extends StatelessWidget {
     clearable: clearable,
     showSelectAll: showSelectAll,
     maxSelected: maxSelected,
-    filters: filters,
-    sorts: sorts,
-    quickAdd: quickAdd,
-    canQuickAdd: canQuickAdd,
-    isLoading: isLoading,
-    loadError: loadError,
-    onRetry: onRetry,
-    hasMore: hasMore,
-    onLoadMore: onLoadMore,
-    onSearchChanged: onSearchChanged,
-    onQueryChanged: onQueryChanged,
-    unknownItemLabel: unknownItemLabel,
-    inactiveItemLabelKey: inactiveItemLabelKey,
   );
 }
 

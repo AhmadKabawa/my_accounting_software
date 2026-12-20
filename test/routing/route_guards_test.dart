@@ -21,7 +21,8 @@ Iterable<File> _featureRouteFiles() => Directory('lib/app/features')
     .where((f) {
       final path = f.path.replaceAll(r'\', '/');
       return path.contains('/presentation/routing/') &&
-          path.endsWith('_routes.dart');
+          (path.endsWith('_routes.dart') ||
+              path.endsWith('_route_items.dart'));
     });
 
 void main() {
@@ -230,7 +231,7 @@ void main() {
       expect(files, isNotEmpty, reason: 'no *_routes.dart file was found');
 
       final declaration = RegExp(
-        r'^\s*static const \w+ = RouteItem\(',
+        r'^\s*static const \w+\s*=\s*RouteItem\(',
         multiLine: true,
       );
       final declared = files
