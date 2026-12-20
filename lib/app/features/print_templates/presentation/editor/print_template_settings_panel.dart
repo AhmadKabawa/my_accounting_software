@@ -145,8 +145,9 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                 }),
             ],
             onChanged: (values) {
-              if (values.isNotEmpty) widget.onChanged(
-                t.copyWith(printerRole: values.first));
+              if (values.isNotEmpty) {
+                widget.onChanged(t.copyWith(printerRole: values.first));
+              }
             },
           ),
           Row(
