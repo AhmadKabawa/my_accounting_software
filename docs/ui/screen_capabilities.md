@@ -9,13 +9,13 @@
 | Header count | Count helps judge scope; omit if misleading, unavailable or not a list | CrudCapabilities.showCount; query total |
 | Statistics/KPIs | Meaningful actionable aggregate; omit duplicate/no trustworthy aggregate | CrudCapabilities.showStats, CrudListConfig.statsBuilder, ListStatsBar, StatItem; providersWrapper/onMutated |
 | Search | Users locate records; omit only for bounded fixed values, document reason | CrudCapabilities.showSearch, PagedQuery, PagedListCubit.searchChanged, searchHintKey |
-| Filters / clear chips | Useful narrowing by status/branch/category/date/currency; omit irrelevant dimensions | filterControls, activeFilters, extraFilterControls; FilterBar |
+| Filters / clear chips | Approved types only: server-count cards (up to two rows, five values per dimension) and scoped entity picker; other filters require approval | statsBuilder, selectedFilter, CoreEntityPickerField.fromSource, filterControls/activeFilters; [study rules](screen_study_rules.md#6-طريقة-عرض-الفلاتر--نوعان-فقط) |
 | Sort | Different useful ordering; omit unsupported fields; stable server tie-break | CrudSortConfig, column sortKey, query; empty options if no selectable sort |
 | Paging / page-size | Large/remote dataset; omit for bounded children only | PagedQuery, PagedListCubit, CrudListConfig.onPageSizeChanged, AppDataView |
 | Table | Compare fields/amounts at width; omit when primarily visual or not feasible | viewModes, CrudDataSection.columns |
 | Cards | Small-screen readability/record identity; omit only if alternate readable representation | viewModes, cardBuilder |
 | Grid | Visual previews/color/images; omit for dense financial records | viewModes + gridBuilder; do not advertise grid without renderer |
-| View switching | Distinct data views; per-view toolbar/columns/actions; omit for single dataset | AppChipSelect/AppTabs, filterControls, CrudSortConfig.optionsForQuery/optionsForState; dynamic add/search labels gap |
+| View switching | Distinct data views; per-view toolbar/columns/actions; omit for single dataset | AppTabs/AppSwitch (view controls, not filters), filterControls, CrudSortConfig.optionsForQuery/optionsForState; dynamic add/search labels gap |
 | Central field visibility | Consistent approved setting across consumers; no local flag; omit if no supported policy | AppSettingsManager/SystemSettingKey do not yet provide a field policy; [gap](core_gaps.md) |
 | Mode persistence | Users switch meaningful modes; no switch for single mode | CrudListScreen/ViewModeCubit and screenId |
 | Selection | Multi-row action genuinely saves work; omit if none permitted | CrudCapabilities.bulkSelection, engine selection scope |
