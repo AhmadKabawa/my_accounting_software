@@ -110,12 +110,10 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       setState(() => _error = PrintTemplateKeys.elementLimit);
     }
   }
-  void _move(int from, int to) {
-    setState(() {
-      _history!.move(from, to);
-      _selectedIndex = to;
-    });
-  }
+  void _move(int from, int to) => setState(() {
+    _history!.move(from, to);
+    _selectedIndex = to;
+  });
   void _duplicate(int index) {
     setState(() {
       _history!.duplicate(index);
@@ -142,10 +140,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
           : _selectedIndex;
     });
   }
-  void _redo() {
-    if (_history == null) return;
-    setState(() => _history!.redo());
-  }
+  void _redo() => setState(() => _history?.redo());
   PrintTemplateDecodeError? _validationError() {
     if (_history == null) return PrintTemplateDecodeError.invalidShape;
     final decoded = PrintTemplateCodec.decode(
