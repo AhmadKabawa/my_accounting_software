@@ -73,7 +73,7 @@ void main() {
         multiLine: true,
       ).allMatches(doc).map((m) => m.group(1)!).toSet();
 
-      expect(codes.length, 32);
+      expect(codes.length, 33);
       final known = ErpErrorKeys.values.map((k) => k.code).whereType<String>();
       expect(known.toSet(), codes);
       for (final k in ErpErrorKeys.values) {
