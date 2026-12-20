@@ -57,11 +57,16 @@ void main() {
     );
     expect(composed.issues, isEmpty);
     expect(composed.records, hasLength(1));
+    final composedBarcodes = composed.records.single.elements
+        .where((element) => element.templateElement is PrintBarcodeElement)
+        .map((element) => element.value)
+        .toList();
+    expect(composedBarcodes, hasLength(3));
     expect(
-      composed.records.single.elements
-          .where((element) => element.templateElement is PrintBarcodeElement)
-          .map((element) => element.value),
-      everyElement(const PrintBarcodeValue('ABC1234567')),
+      composedBarcodes.every(
+        (value) => value is PrintBarcodeValue && value.value == 'ABC1234567',
+      ),
+      isTrue,
     );
 
     final rendered = await tester.runAsync(
@@ -71,5 +76,4 @@ void main() {
     expect(rendered!.pages, hasLength(1));
     expect(rendered.hasBlockingIssues, isFalse);
   });
-
 }
