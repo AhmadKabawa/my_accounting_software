@@ -323,6 +323,10 @@ void main() {
                 tester.widget<AppIconButton>(editFinder).onPressed,
                 isNull,
               );
+              expect(
+                tester.widget<AppIconButton>(editFinder).disabledReasonKey,
+                BankKeys.permissionRequired,
+              );
             }
             final key = accounts ? BankKeys.newAccount : BankKeys.newBank;
             expect(find.text(direction == TextDirection.rtl ? key.ar : key.en),
