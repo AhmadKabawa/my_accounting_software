@@ -184,6 +184,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                 labelKey: PrintTemplateEditorPropertyKeys.height,
                 enabled: widget.enabled && t.kind != PrintTemplateKind.sheet,
                 keyboardType: TextInputType.number,
+                inputFormatters: [PrintTemplateInputFormatters.decimal],
                 onChanged: (value) {
                   final number = double.tryParse(value);
                   if (number != null) widget.onChanged(t.copyWith(heightMm: number));
