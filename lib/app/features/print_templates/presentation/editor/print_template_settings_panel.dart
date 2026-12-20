@@ -66,9 +66,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.template != widget.template) _sync();
   }
-  void _set(TextEditingController controller, String value) {
-    if (controller.text != value) controller.text = value;
-  }
+  void _set(TextEditingController controller, String value) { if (controller.text != value) controller.text = value; }
   void _sync() {
     final t = widget.template;
     _set(_name, t.name);
