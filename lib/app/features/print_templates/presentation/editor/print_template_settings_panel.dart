@@ -275,14 +275,12 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
       ValueChanged<int> change) => AppTextField(
     controller: controller, labelKey: label, enabled: widget.enabled,
     keyboardType: TextInputType.number,
-    onChanged: (value) { final number = int.tryParse(value); if (number != null) change(number); },
-  );
+    onChanged: (value) { final number = int.tryParse(value); if (number != null) change(number); });
   Widget _numberField(TextEditingController controller, AppKey label,
       ValueChanged<double> change) => AppTextField(
     controller: controller, labelKey: label, enabled: widget.enabled,
     keyboardType: TextInputType.number,
-    onChanged: (value) { final number = double.tryParse(value); if (number != null) change(number); },
-  );
+    onChanged: (value) { final number = double.tryParse(value); if (number != null) change(number); });
   void _sheet(PrintTemplate t, {
     int? columns, int? rows, double? cellWidthMm, double? cellHeightMm,
     double? gapXMm, double? gapYMm,
