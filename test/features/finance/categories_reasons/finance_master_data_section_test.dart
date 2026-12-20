@@ -47,8 +47,9 @@ void main() {
             : null,
       );
       await tester.pumpWidget(buildTestApp(
-        home: Builder(
-          builder: (context) => financeMasterDataSection(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => financeMasterDataSection(
             CrudDataContext<
               FinanceMasterRow,
               FinanceMasterQuery,
