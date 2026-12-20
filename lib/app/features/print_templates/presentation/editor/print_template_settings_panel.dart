@@ -187,14 +187,14 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
             selected: t.backgroundAssetPath == null
                 ? <String>{}
                 : {t.backgroundAssetPath!},
-            enabled: widget.enabled && assetKeys.isNotEmpty,
-            options: [for (final key in assetKeys)
+            enabled: widget.enabled && widget.assetKeys.isNotEmpty,
+            options: [for (final key in widget.assetKeys)
               AppChipOption(value: key, label: key)],
             onChanged: (values) => widget.onChanged(values.isEmpty
                 ? t.copyWith(clearBackgroundAsset: true)
                 : t.copyWith(backgroundAssetPath: values.first)),
           ),
-          if (assetKeys.isEmpty) AppText(PrintTemplateKeys.noExistingAssets),
+          if (widget.assetKeys.isEmpty) AppText(PrintTemplateKeys.noExistingAssets),
           AppButton(PrintTemplateKeys.uploadDisabled,
             size: AppButtonSize.small,
             variant: AppButtonVariant.outlined,
