@@ -40,12 +40,26 @@ void main() {
     active: true,
   );
 
-  setUp(() {
+  setUp(() async {
     registerFallbackValue(const FinanceMasterQuery());
     repository = _Repository();
     sl.registerSingleton<FinanceMasterRepository>(repository);
     accessRepository = _AccessRepository();
+    when(accessRepository.getMyAccess).thenAnswer((_) async => Right(
+      AccessSnapshot(
+        userId: 'finance-viewer',
+        username: 'finance-viewer',
+        email: null,
+        isSuperAdmin: false,
+        roles: [],
+        permissions: {Permissions.finance.view},
+        branches: [],
+        warehouses: [],
+        posTerminals: [],
+      ),
+    ));
     access = AccessCubit(getMyAccess: GetMyAccessUseCase(accessRepository));
+    await access.load();
     when(() => repository.page(any())).thenAnswer((invocation) async {
       final query = invocation.positionalArguments.single as FinanceMasterQuery;
       return Right(PaginatedResult(
