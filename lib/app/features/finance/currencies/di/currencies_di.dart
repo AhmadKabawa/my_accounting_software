@@ -11,7 +11,6 @@ import 'package:accounting_software/app/features/finance/currencies/domain/useca
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/currencies_list_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/currency_form_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/country_picker_cubit.dart';
-import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 
 void initCurrenciesDI() {
   sl.registerLazySingleton<CurrenciesRemoteDataSource>(
@@ -39,5 +38,4 @@ void initCurrenciesDI() {
     ),
   );
   sl.registerFactory(() => CountryPickerCubit(sl<IApiClient>()));
-  sl.registerFactory(() => CurrencyOptionsCubit(sl<GetCurrenciesUseCase>()));
 }
