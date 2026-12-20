@@ -29,6 +29,7 @@ import 'package:accounting_software/app/features/org/domain/org_models.dart';
 import 'package:accounting_software/app/features/org/domain/org_repository.dart';
 import 'package:accounting_software/app/features/org/presentation/branch_detail_cubit.dart';
 import 'package:accounting_software/app/features/org/presentation/dialogs/branch_editor.dart';
+import 'package:accounting_software/app/features/org/presentation/org_access.dart';
 import 'package:accounting_software/app/features/org/presentation/org_go_routes.dart';
 import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
 import 'package:accounting_software/app/features/org/presentation/org_list_cubits.dart';
@@ -162,6 +163,7 @@ void main() {
     bool write = false,
     bool central = false,
     bool operate = true,
+    bool hasBranch = true,
   }) async {
     when(accessRepo.getMyAccess).thenAnswer(
       (_) async => Right(
@@ -176,13 +178,14 @@ void main() {
             if (central) Permissions.warehouse.centralAccess,
           },
           branches: [
-            AccessBranch(
-              id: 1,
-              code: 'B1',
-              name: 'Test branch',
-              canView: true,
-              canOperate: operate,
-            ),
+            if (hasBranch)
+              AccessBranch(
+                id: 1,
+                code: 'B1',
+                name: 'Test branch',
+                canView: true,
+                canOperate: operate,
+              ),
           ],
           warehouses: const [],
           posTerminals: const [],
@@ -380,6 +383,27 @@ void main() {
       expect(repository.scopes, isEmpty);
     },
   );
+
+  testWidgets('central is independent of any available branch', (tester) async {
+    useTranslations(const Locale('en'));
+    await grants(central: true, hasBranch: false);
+    final policy = OrgAccess(access);
+    expect(policy.hasStandaloneDestination('/org/warehouses/central'), isTrue);
+    expect(policy.hasStandaloneDestination('/home'), isFalse);
+    final routes = router('/org/warehouses/central');
+    await tester.pumpWidget(
+      buildTestApp(router: routes, locale: const Locale('en')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(_central.name), findsWidgets);
+    expect(repository.scopes, [null]);
+    await grants(hasBranch: false);
+    await tester.pumpAndSettle();
+    expect(policy.hasStandaloneDestination('/org/warehouses/central'), isFalse);
+    expect(policy.hasStandaloneDestination('/org/branches'), isFalse);
+    expect(find.text(_central.name), findsNothing);
+    expect(repository.scopes, [null]);
+  });
 
   testWidgets(
     'branch editor can be opened by touch and closed cleanly with Escape',

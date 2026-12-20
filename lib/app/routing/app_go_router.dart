@@ -37,6 +37,7 @@ import 'package:accounting_software/app/features/splash/presentation/routing/spl
 import 'package:accounting_software/app/shell/app_shell.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/auth/presentation/localization/auth_keys.dart';
 import 'package:accounting_software/app/features/profile/presentation/localization/profile_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
@@ -44,6 +45,7 @@ import 'package:accounting_software/app/features/catalog/presentation/routing/ca
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_go_routes.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_go_routes.dart';
 import 'package:accounting_software/app/features/org/presentation/org_go_routes.dart';
+import 'package:accounting_software/app/features/org/presentation/org_access.dart';
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_go_routes.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_go_routes.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_go_routes.dart';
@@ -117,6 +119,11 @@ class AppRouter {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
+          if (OrgAccess(accessCubit).hasStandaloneDestination(state.uri.path)) {
+            return FlashMessageListener(
+              child: Scaffold(body: SafeArea(child: navigationShell)),
+            );
+          }
           return AppShell(
             navigationShell: navigationShell,
             supportsCollapsibleSidebar:

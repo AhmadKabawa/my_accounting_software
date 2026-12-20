@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 
 class OrgAccess {
   const OrgAccess(this.cubit);
@@ -18,6 +19,11 @@ class OrgAccess {
       cubit.state.snapshot!.viewableBranches.any((branch) => branch.id == id);
 
   bool scope(int? branchId) => branchId == null ? central : branch(branchId);
+
+  bool hasStandaloneDestination(String path) =>
+      cubit.state.hasNoAvailableBranches &&
+      (path == OrgRoutes.management.path && canListBranches ||
+          path == OrgRoutes.central.path && central);
 
   bool canWrite(int? branchId) =>
       manage &&
