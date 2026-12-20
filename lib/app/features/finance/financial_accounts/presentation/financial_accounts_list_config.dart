@@ -7,7 +7,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_stats_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -41,7 +40,7 @@ CrudListConfig<
   rowId: (row) => row.account.id,
   itemLabel: (row) => row.account.draft.name,
   sort: financialAccountSort(),
-  filterControls: financialAccountFilters,
+  filterControls: (_) => const [],
   activeFilters: financialAccountActiveFilters,
   providersWrapper: (child) => BlocProvider<FinancialAccountStatsCubit>(
     create: (_) => sl<FinancialAccountStatsCubit>()
