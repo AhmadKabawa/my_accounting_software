@@ -87,7 +87,9 @@ class PurchaseInvoice extends Equatable {
   final PurchaseCurrencyOption? baseCurrency;
   final PurchaseInvoiceStatus status;
   final PurchaseInvoicePaymentStatus paymentStatus;
+  /// Server subtotal after per-line discounts, before invoice-level discount and tax.
   final Money subtotal;
+  Money get subtotalAfterLineDiscounts => subtotal;
   final Money discount;
   final Money tax;
   final Money total;
