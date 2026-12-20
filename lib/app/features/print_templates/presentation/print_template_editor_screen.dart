@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'localization/print_template_editor_keys.dart';
 
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -117,11 +118,15 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     _selectedIndex = to;
   });
   void _duplicate(int index) {
+    final before = _template.elements.length;
     setState(() {
       _history!.duplicate(index);
       _selectedIndex = _history!.value.elements.length > index + 1
           ? index + 1
           : index;
+      if (_history!.value.elements.length == before) {
+        _error = PrintTemplateEditorKeys.elementLimit;
+      }
     });
   }
   void _remove(int index) {
@@ -192,9 +197,9 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final access = context.watch<AccessCubit>();
-    final allowed = access.state.isReady &&
-        access.can(Permissions.printTemplates.manage) &&
-        widget.cubit.canManage;
+    final hasPermission = access.state.isReady &&
+        access.can(Permissions.printTemplates.manage);
+    final allowed = hasPermission && widget.cubit.canManage;
     final validation = _validationError();
     final assetKeys = widget.cubit.existingAssetKeys.toList()..sort();
     final canEdit = allowed && !_readOnly && !_saving && !_loading;
@@ -232,7 +237,9 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                 ),
                 if (_readOnly)
                   AppCard(child: AppText(PrintTemplateEditorKeys.builtInReadOnly)),
-                if (!allowed)
+                if (!hasPermission)
+                  AppCard(child: AppText(ErrorKeys.permission))
+                else if (!widget.cubit.canManage)
                   AppCard(child: AppText(PrintTemplateKeys.remoteUnavailable)),
                 if (_error != null && _history != null)
                   AppCard(child: AppText(_error!)),
