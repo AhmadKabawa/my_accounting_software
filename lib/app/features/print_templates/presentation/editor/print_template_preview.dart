@@ -41,26 +41,26 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
   }
 
   Future<RenderedPrintDocument> _buildPreview() {
-    final definitions = <PrintFieldDefinition>[];
+    final definitions = <String, PrintFieldDefinition>{};
     final values = <String, PrintValue>{};
     void collect(PrintTemplateElement element) {
       switch (element) {
         case PrintTextFieldElement(:final fieldId):
-          definitions.add(PrintFieldDefinition(
+          definitions.putIfAbsent(fieldId, () => PrintFieldDefinition(
             id: fieldId,
             group: 'preview',
             type: PrintFieldType.text,
             labelKey: PrintTemplateKeys.preview,
           ));
-          values[fieldId] = PrintTextValue(_sampleValue(fieldId));
+          values.putIfAbsent(fieldId, () => PrintTextValue(_sampleValue(fieldId)));
           break;
         case PrintBarcodeElement(:final fieldId):
-          definitions.add(PrintFieldDefinition(
+          definitions[fieldId] = PrintFieldDefinition(
             id: fieldId,
             group: 'preview',
             type: PrintFieldType.barcode,
             labelKey: PrintTemplateKeys.preview,
-          ));
+          );
           values[fieldId] = const PrintBarcodeValue('5901234123457');
           break;
         case PrintTwoColumnRowElement(:final left, :final right):
@@ -74,9 +74,7 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
     }
 
     widget.template.elements.forEach(collect);
-    final registry = PrintFieldRegistry({
-      for (final item in definitions) item.id: item,
-    }.values);
+    final registry = PrintFieldRegistry(definitions.values);
     final document = PrintComposer.compose(
       template: widget.template,
       records: [PrintRecord(values)],
@@ -123,7 +121,12 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
             if (document.pages.isEmpty) {
               return AppText(PrintTemplateKeys.layout);
             }
-            return FutureBuilder<Uint8List>(
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (document.hasBlockingIssues)
+                  AppText(PrintTemplateKeys.previewUnavailable),
+                FutureBuilder<Uint8List>(
               future: document.pages.first.toPng(),
               builder: (context, image) {
                 if (image.connectionState != ConnectionState.done) {
@@ -141,6 +144,8 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
                   ),
                 );
               },
+            ),
+              ],
             );
           },
         ),
