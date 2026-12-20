@@ -84,7 +84,11 @@ class _ParentListState extends State<_ParentList> {
             }
             
             return CrudListScreen<BankAccount, BankQuery, BankAccountsCubit, PagedMutationKind>(
-              config: bankAccountsListConfig(parent, () => widget.createCubit(parent), _back
+              config: bankAccountsListConfig(
+                parent,
+                () => widget.createCubit(parent),
+                _back,
+                widget.repository,
               ),
             );
           },
