@@ -25,7 +25,13 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
   late final TextEditingController _name, _number;
   BankReference? _branch, _currency;
   bool _globalSelected = false;
-  Object? get _snapshot => (_name.text.trim(), _number.text.trim(), _branch?.id, _currency?.id, _globalSelected);
+  Object? get _snapshot => (
+    _name.text.trim(),
+    _number.text.trim(),
+    _branch?.id,
+    _currency?.id,
+    _globalSelected,
+  );
   late final Object? _initial;
   late final _changes = Listenable.merge([_name, _number]);
 
@@ -47,7 +53,13 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
   }
 
   VoidCallback? _restore() {
-    final previous = (_name.text, _number.text, _branch, _currency, _globalSelected);
+    final previous = (
+      _name.text,
+      _number.text,
+      _branch,
+      _currency,
+      _globalSelected,
+    );
     setState(() {
       _name.text = widget.original?.draft.name ?? '';
       _number.text = widget.original?.draft.number ?? '';
@@ -73,7 +85,8 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
       name: _name.text,
       number: _number.text,
     );
-    if (!draft.isValid || original == null && !_globalSelected && _branch == null) {
+    if (!draft.isValid ||
+        original == null && !_globalSelected && _branch == null) {
       return const EntityEditorFailure(BankKeys.invalid);
     }
     final result = await widget.cubit.save(draft, original: original);
