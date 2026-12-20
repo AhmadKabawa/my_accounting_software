@@ -109,7 +109,10 @@ void main() {
     final pending = Completer<Either<Failure, PaginatedResult<Currency>>>();
     repository.enqueue(pending.future);
     final access = await _accessCubit();
-    final cubit = CurrencyOptionsCubit(GetCurrenciesUseCase(repository), access);
+    final cubit = CurrencyOptionsCubit(
+      GetCurrenciesUseCase(repository),
+      access,
+    );
 
     await tester.pumpWidget(
       buildTestApp(
