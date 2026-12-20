@@ -377,7 +377,6 @@ abstract final class PrintTemplateCodec {
 
     final dimensions = [
       template.widthMm,
-      if (template.heightMm != null) template.heightMm!,
       template.margins.topMm,
       template.margins.rightMm,
       template.margins.bottomMm,
@@ -390,12 +389,18 @@ abstract final class PrintTemplateCodec {
         throw const FormatException();
       }
     }
+    final explicitHeight = template.heightMm;
+    if (explicitHeight != null &&
+        (!explicitHeight.isFinite ||
+            explicitHeight > PrintTemplateLimits.maxPageHeightMm)) {
+      throw const FormatException();
+    }
     final effectiveHeight = template.resolvedHeightMm;
     if ((template.kind != PrintTemplateKind.sheet &&
             template.heightMm == null) ||
         (effectiveHeight != null &&
             (effectiveHeight < PrintTemplateLimits.minDimensionMm ||
-                effectiveHeight > PrintTemplateLimits.maxDimensionMm)) ||
+                effectiveHeight > PrintTemplateLimits.maxPageHeightMm)) ||
         template.widthMm < PrintTemplateLimits.minDimensionMm ||
         template.margins.leftMm + template.margins.rightMm >=
             template.widthMm ||
