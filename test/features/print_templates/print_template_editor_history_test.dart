@@ -87,4 +87,14 @@ void main() {
       ProductPrintFields.registry.definitions.map((field) => field.id).toSet(),
     );
   });
+
+  test('editor field types match the live product print registry', () {
+    expect(
+      PrintTemplateEditorFieldCatalog.types,
+      {
+        for (final field in ProductPrintFields.registry.definitions)
+          field.id: field.type,
+      },
+    );
+  });
 }
