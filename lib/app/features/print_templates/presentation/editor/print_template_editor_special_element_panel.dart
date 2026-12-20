@@ -10,7 +10,9 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 
 import '../localization/print_template_editor_keys.dart';
 import '../localization/print_template_editor_property_keys.dart';
+import 'print_template_editor_field_catalog.dart';
 import 'print_template_editor_labels.dart';
+import 'print_text_field_element_extensions.dart';
 import 'print_template_input_formatters.dart';
 
 class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
@@ -209,15 +211,10 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
     searchable: true,
     selected: {selected},
     enabled: enabled,
-    options: [for (final id in allowedIds ?? _fieldIds) AppChipOption(value: id, label: id)],
+    options: [for (final id in allowedIds ?? PrintTemplateEditorFieldCatalog.ids) AppChipOption(value: id, label: id)],
     onChanged: (values) {
       if (values.isNotEmpty) onValue(values.first);
     },
   );
 
-  static const _fieldIds = [
-    'productName', 'sku', 'barcode', 'brand', 'modelCode', 'color', 'size',
-    'colorParts', 'materials', 'fabrics', 'care', 'origin', 'description',
-    'price', 'priceAll',
-  ];
 }
