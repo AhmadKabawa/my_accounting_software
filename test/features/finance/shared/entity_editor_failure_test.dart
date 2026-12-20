@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
-import '../../helpers/localized_app.dart';
+import '../../../helpers/localized_app.dart';
 
 void main() {
   testWidgets('save failure keeps the user's unsaved field values',
