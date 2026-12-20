@@ -254,7 +254,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     textDirection: TextDirection.ltr,
     onChanged: (value) {
       final number = double.tryParse(value);
-      if (number != null) widget.onChanged(t.copyWith(margins: build(number)));
+      if (number != null) { widget.onChanged(t.copyWith(margins: build(number))); }
     },
   );
 }
