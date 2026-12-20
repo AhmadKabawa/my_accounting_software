@@ -155,6 +155,8 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                 labelKey: PrintTemplateEditorPropertyKeys.width,
                 enabled: widget.enabled, keyboardType: TextInputType.number,
                 inputFormatters: [PrintTemplateInputFormatters.decimal],
+      textDirection: TextDirection.ltr,
+                textDirection: TextDirection.ltr,
                 onChanged: (value) {
                   final number = double.tryParse(value);
                   if (number != null) widget.onChanged(t.copyWith(widthMm: number));
@@ -172,18 +174,21 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
             ],
           ),
           AppText(PrintTemplateEditorKeys.backgroundAsset),
-          AppChipSelect<String>(
-            multiple: false,
-            searchable: true,
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: AppChipSelect<String>(
+              multiple: false,
+              searchable: true,
             selected: t.backgroundAssetPath == null
                 ? <String>{}
                 : {t.backgroundAssetPath!},
             enabled: widget.enabled && widget.assetKeys.isNotEmpty,
             options: [for (final key in widget.assetKeys)
               AppChipOption(value: key, label: key)],
-            onChanged: (values) => widget.onChanged(values.isEmpty
-                ? t.copyWith(clearBackgroundAsset: true)
-                : t.copyWith(backgroundAssetPath: values.first)),
+              onChanged: (values) => widget.onChanged(values.isEmpty
+                  ? t.copyWith(clearBackgroundAsset: true)
+                  : t.copyWith(backgroundAssetPath: values.first)),
+            ),
           ),
           if (widget.assetKeys.isEmpty) AppText(PrintTemplateEditorKeys.noExistingAssets),
           AppButton(PrintTemplateEditorKeys.clearBackground,
