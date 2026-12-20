@@ -40,6 +40,10 @@ enum ServerErrorKeys implements AppKey {
   unverifiedEmail(
     ar: 'يرجى التحقق من بريدك الإلكتروني أولاً',
     en: 'Please verify your email first',
+  ),
+  duplicateSupplierInvoiceNumber(
+    ar: 'رقم فاتورة المورد مستخدم مسبقاً لهذا المورد.',
+    en: 'This supplier invoice number is already in use for this supplier.',
   );
 
   const ServerErrorKeys({required this.ar, required this.en});
