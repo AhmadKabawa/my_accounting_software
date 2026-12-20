@@ -56,8 +56,16 @@ class _ParentList extends StatefulWidget {
 }
 
 class _ParentListState extends State<_ParentList> {
-  late Future<Either<Failure, Bank?>> _parent =
-      widget.repository.byId(widget.id);
+  Future<Either<Failure, Bank?>>? _parent;
+
+  @override
+  void didUpdateWidget(covariant _ParentList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.id != widget.id ||
+        oldWidget.repository != widget.repository) {
+      _parent = null;
+    }
+  }
 
   Future<void> _retry() async {
     setState(() {
@@ -82,7 +90,7 @@ class _ParentListState extends State<_ParentList> {
     }
 
     return FutureBuilder<Either<Failure, Bank?>>(
-      future: _parent,
+      future: _parent ??= widget.repository.byId(widget.id),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const FinanceStatusPage(
