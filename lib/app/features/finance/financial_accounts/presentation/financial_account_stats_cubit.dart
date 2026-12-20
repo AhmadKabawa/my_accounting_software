@@ -57,6 +57,10 @@ class FinancialAccountStatsCubit extends Cubit<FinancialAccountStatsState> {
           type: FinancialAccountType.bank)),
     ]);
     if (isClosed || version != _version) return;
+    if (!access.read) {
+      emit(const FinancialAccountStatsState());
+      return;
+    }
     int? count(Either<Failure, PaginatedResult<FinancialAccount>> result) =>
         result.fold((_) => null, (page) => page.totalCount);
     emit(FinancialAccountStatsState(
