@@ -4,6 +4,7 @@ extension PrintTextFieldElementEditorCopyWith on PrintTextFieldElement {
   PrintTextFieldElement copyWith({
     String? fieldId,
     String? caption,
+    bool clearCaption = false,
     int? fontSizePt,
     bool? bold,
     PrintTextAlignment? alignment,
@@ -11,7 +12,7 @@ extension PrintTextFieldElementEditorCopyWith on PrintTextFieldElement {
     bool? visible,
   }) => PrintTextFieldElement(
     fieldId: fieldId ?? this.fieldId,
-    caption: caption ?? this.caption,
+    caption: clearCaption ? null : caption ?? this.caption,
     fontSizePt: fontSizePt ?? this.fontSizePt,
     bold: bold ?? this.bold,
     alignment: alignment ?? this.alignment,
