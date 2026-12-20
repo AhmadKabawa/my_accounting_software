@@ -184,6 +184,7 @@ class _PrintTemplateElementPropertiesPanelState
             AppText(PrintTemplateEditorPropertyKeys.assetKey),
             AppChipSelect<String>(
               multiple: false,
+              searchable: true,
               selected: {element.assetPath},
               enabled: widget.enabled && widget.assetKeys.contains(element.assetPath),
               options: [for (final key in widget.assetKeys)
