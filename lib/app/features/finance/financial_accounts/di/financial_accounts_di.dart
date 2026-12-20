@@ -7,12 +7,16 @@ import 'package:accounting_software/app/features/finance/financial_accounts/data
 import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_accounts_repository.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_access.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_accounts_cubit.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_stats_cubit.dart';
 
 void initFinancialAccountsDI() {
   sl.registerLazySingleton(() => FinancialAccountsRemote(sl<IApiClient>()));
   sl.registerLazySingleton<FinancialAccountsRepository>(
     () => FinancialAccountsRepositoryImpl(sl<FinancialAccountsRemote>()),
   );
+  sl.registerFactory(() => FinancialAccountStatsCubit(
+    sl<FinancialAccountsRepository>(), FinancialAccountAccess(sl<AccessCubit>()),
+  ));
   sl.registerFactory(() => FinancialAccountsCubit(
     sl<FinancialAccountsRepository>(), FinancialAccountAccess(sl<AccessCubit>()),
     sl<FlashMessages>(),
