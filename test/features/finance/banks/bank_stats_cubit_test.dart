@@ -87,7 +87,7 @@ void main() {
     final scoped = BankStatsCubit(repository, bankId: 7);
     addTearDown(scoped.close);
     final pending =
-        <Completer<Either<Failure, PaginatedResult<Bank>>>>[];
+        <Completer<Either<Failure, PaginatedResult<BankAccount>>>>[];
     when(() => repository.accounts(7, any())).thenAnswer((_) {
       final completer =
           Completer<Either<Failure, PaginatedResult<BankAccount>>>();
