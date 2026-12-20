@@ -22,7 +22,7 @@ Money فقط؛ الخادم مرجع الرصيد، معاينة غير ملزم
 - ListPageTemplate وFilterBar وAppDataView: النوع والطرف والفرع والحالة والتاريخ والحساب؛ بحث مرجع/معرف؛ ترقيم 25 (10/25/50/100)، debounce 300ms، SortCriteria من الخادم. لا جلب جزئي ثم فلترة محلية. لا أنواع الموظف/المالك في الاستعلام.
 - AppPageBody، AllocationTable، BalanceStrip، StickySummaryBar، StatusStepper. ترتيب افتراضي حسب due_date ثم doc_date/id؛ تخصيص قابل للتعديل مع حد الدين والصرف واتجاه IN/OUT الصحيح وسبب مطابق.
 - الحساب فعال وبعملة السطر، المبلغ موجب، تخصيص كامل للدين أو سلفة، لا ADVANCE_APPLICATION مباشرة (RPC فقط إن استخدمت). السبب/نوع الدفعة وفق ERP17، ERP22، ERP20، ERP10.
-- حفظ رأس DRAFT صريح عند INSERT فقط لأن default الحي POSTED (B-71)؛ دفعة أسطر ثم تخصيصاتها مع تعويض حذف رأس المسودة؛ تحديث المسودة لا يعدل الحالة، ولا يحذف أسطراً غير متغيرة، وأي فشل جزئي يعيد تحميل المسودة.
+- حفظ رأس DRAFT صريح عند INSERT (الافتراضي الحي صار DRAFT؛ B-71 مطبّق)؛ دفعة أسطر ثم تخصيصاتها مع تعويض حذف رأس المسودة؛ تحديث المسودة لا يعدل الحالة، ولا يحذف أسطراً غير متغيرة، وأي فشل جزئي يعيد تحميل المسودة.
 - تأكيد قبل post_payment وعكس reverse_payment مع سبب، ومنع العكس المكرر. ERP02/30 إعادة تحميل، ERP16 حجب.
 
 ## 13–18. الحالات وتجربة المستخدم
@@ -31,6 +31,6 @@ Money فقط؛ الخادم مرجع الرصيد، معاينة غير ملزم
 - الطرف والحساب المركبان من شاشاتهما عبر routes فقط عند توفرها؛ لا استيراد Feature آخر. حفظ السياق عند العودة.
 
 ## 19–21. الخلفية والاختبارات
-- GET /payments وdetail joins، v_open_documents، v_party_balances وlookups. POST/PATCH/DELETE DRAFT فقط. RPC post_payment(p_payment_id), reverse_payment(p_payment_id,p_reason); لا كتابة أرصدة أو قيود أو حالات. B-70/71 مفتوحان.
+- GET /payments وdetail joins، v_open_documents، v_party_balances وlookups. POST/PATCH/DELETE DRAFT فقط. RPC post_payment(p_payment_id), reverse_payment(p_payment_id,p_reason); لا كتابة أرصدة أو قيود أو حالات. B-70 مفتوح؛ B-71 مطبّق SQL مُحاكى، أي تغيير مباشر للحالة ERP02، REST/JWT غير متحقق.
 - fake API للـCRUD والرفض والفشل الجزئي؛ Unit للاتجاه والتخصيص والسلفة والعملات والتقريب؛ Cubit حالات الطلب والصلاحيات؛ widgets 16 حالة مستقلة لكل شاشة. REST/JWT وقبول الأدوار السبعة وERP16 والفترة والعكس والتوازن NOT_VERIFIED.
 - المواصفة تعيد ترتيب العمل السابق الذي سبق التوثيق؛ لا اعتماد حي أو بصري بعد.

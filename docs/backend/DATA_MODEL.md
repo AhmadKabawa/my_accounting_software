@@ -1,6 +1,7 @@
 # DATA_MODEL.md — نموذج بيانات النظام المحاسبي/ERP
 
 > **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-12-02**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 ودفعة CAT-02/Backend بتاريخ 2026-12-02. راجع «سجل التطويرات» و§16–§19 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`, `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft`, `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
+> **تحديث جزئي 2026-12-19:** تمت مطابقة A-76/B-75/B-73/B-71 مباشرةً من سجل migrations والكتالوج؛ بقية اللقطة ليست تصديراً جديداً. راجع §24 و[سجل الدفعة المطبقة](applied_migrations/2026-12-19/README.md). الاختبارات SQL مُحاكى فقط، REST/JWT غير متحقق.
 > التنسيق مضغوط عمداً (سطر لكل جدول). اقرأ **§1 الاصطلاحات** أولاً.
 
 ## الفهرس
@@ -24,6 +25,7 @@
 17. مطابقة CAT-02/Backend بتاريخ 2026-12-02
 18. CAT-02 — توضيحات دلالات الأعمدة وفروقات القرار — 2026-12-02
 19. B-57 الحفظ الكامل وB-60 حماية الألوان — 2026-12-02
+24. دفعة A-76/B-75/B-73/B-71 — 2026-12-19 (تحديث جزئي)
 
 ---
 
@@ -37,6 +39,7 @@
 | DEV-04 | 2026-12-02 | CAT-02/Backend: مصدر الباركود، usage views، مسارات الصور، ERP01، قرار Views التكلفة، وإنشاء مسودة W2 | `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft` | `barcodes.source`, `assign_internal_barcode`, `v_tag_usage`, `v_sport_usage`, `attach_product_image`, `attach_color_image`, `create_product_draft` | مطبَّق بنيوياً؛ اختبارات SQL لـcreate_product_draft؛ REST/JWT غير متحقق | §17 |
 | DEV-05 | 2026-12-02 | CAT-02: B-57 للحفظ الذري الكامل وB-60 لمنع ربط لون غير فعال | `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values` | `save_product_definition_full`, `guard_active_color_component`, `trg_guard_active_color_component` | مطبق + مختبر SQL؛ REST/JWT غير متحقق | §19 |
 | DEV-06 | 2026-12-12 | العملات والتسعير: country_id/created_at وأسعار الصرف والقوائم وتبويب التسعير والقواعد | migrations 08–12 | `currencies.country_id`, `currencies.created_at`, `finance_currency_update_guard`, `v_latest_approved_exchange_rates`, pricing RPCs | مطبّق على مشروع الاختبار فقط؛ REST/JWT والتطبيق غير متحققين | §21 |
+| INTAKE-2026-12-19 | 2026-12-19 | A-76 نطاق الأرصدة، B-75 حفظ الطرف، B-73 عقد الخصومات، B-71 حراسة الحالة | `a76_01_branch_scoped_party_ledger`, `b75_01_save_party_role`, `b73_01_document_purchase_invoice_totals_contract`, `b71_01_block_direct_status_transitions` | `party_ledger_entries.p_read`, `v_party_balances_by_branch`, `save_party_role`, `ERP33`, تعليقات purchase totals، `trg_b71_status_context` | مطبَّق + مختبَر SQL مُحاكى — غير متحقَّق REST/JWT | §24 |
 
 ---
 
@@ -93,7 +96,7 @@
 ## 3) قواعد النظام العابرة
 
 ### 3.1 دورة حياة المستند
-- **مسودة → مُرحَّل:** `DRAFT → POSTED` لا يتم إلا عبر دوال `post_*` (SECURITY DEFINER). trigger `forbid_direct_post` يمنع تغيير الحالة إلى POSTED أو تعديل `reversal_of_*` مباشرة، و`guard_status_permission` يشترط الصلاحية المناسبة (خارج سياق النظام).
+- **مسودة → مُرحَّل:** `DRAFT → POSTED` لا يتم إلا عبر دوال `post_*` (SECURITY DEFINER). trigger `forbid_direct_post` يمنع تغيير الحالة إلى POSTED أو تعديل `reversal_of_*` مباشرة، و`guard_status_permission` يشترط الصلاحية المناسبة (خارج سياق النظام). منذ B-71، payments/purchase_invoices/purchase_returns/stock_transfers تخضع أيضاً لحارس سياق الحالة لكل انتقال فعلي، لا POSTED فقط (انظر §24).
 - **الإلغاء:** `CANCELLED` **للمسودات فقط** (والتحويل المخزني قبل الشحن).
 - **العكس:** المستند المُرحَّل لا يُعدَّل ولا يُلغى؛ يُعكس **بمستند معاكس** يشير إلى الأصل (`reversal_of_id` أو `reversal_of_payment_id`)، وتصبح حالة **الأصل `REVERSED`** (موحَّد في s1 على: `payments`, `expenses`, `balance_adjustments`, `money_transfers`؛ و`stock_adjustments`, `cash_reconciliations`, `journal_entries` كانت كذلك). فهرس فريد جزئي `ux_<table>_reversal_of` يضمن عكساً واحداً فقط لكل أصل.
 - **الاستبعاد من الحسابات:** الدوال التي تقرأ الدفعات (`doc_due_paid`, `party_advance_rows`, `post_payment_core`, …) والـ View `v_open_documents` (بعد s6) تفلتر بـ `status = 'POSTED'`، فيُستبعد الأصل المعكوس تلقائياً؛ مستند `reverse_payment` العكسي نفسه `POSTED` لكنه لا ينسخ التخصيصات (فيتحرّر ما استهلكه الأصل).
@@ -104,7 +107,8 @@
 |---|---|---|
 | `protect_posted` | `protect_posted_doc(status_col [, free_cols_csv])` | يمنع UPDATE/DELETE لمستند غير DRAFT (ERP01). الأعمدة في `free_cols` يجوز تعديلها **على POSTED فقط** (مثل `payment_status`, `reviewed_*`, `receipt_image_path`). الدالة نفسها لم تُعدَّل في هذه الدفعة. |
 | `protect_items` | `protect_posted_children(parent, fk_col, parent_status_col [,'Y'])` | يمنع تعديل بنود/أسطر مستند أب غير DRAFT (ERP03)؛ `'Y'` يسمح بالإدراج. |
-| `forbid_direct_post` | `forbid_direct_post(status_col, reversal_col)` | (ERP02) يُلزم **إنشاء** المستند بحالة `DRAFT` وبلا `reversal_*`، ويمنع `UPDATE` مباشراً إلى `POSTED` أو تعديل عمود العكس؛ يتجاوزه `sys_active()`. غير موجود على `payments`. |
+| `forbid_direct_post` | `forbid_direct_post(status_col, reversal_col)` | (ERP02) يُلزم **إنشاء** المستند بحالة `DRAFT` وبلا `reversal_*`، ويمنع `UPDATE` مباشراً إلى `POSTED` أو تعديل عمود العكس؛ يتجاوزه `sys_active()`. يبقى كما هو على stock_adjustments؛ لا يُستخدم على payments. |
+| `trg_b71_status_context` | `erp.b71_guard_document_status()` (TG_ARGV: status_col، INVOKER) | ERP02: INSERT غير DRAFT أو تغيير فعلي للحالة خارج postgres + `erp.sys_active()`؛ على payments, purchase_invoices, purchase_returns, stock_transfers. لا تغيير لحراس الحماية الأخرى. |
 | `guard_perm` | `guard_status_permission(status_col, post_perms_csv [, cancel_perms_csv])` | (ERP16) الانتقال إلى `POSTED` يتطلب أيّاً من `post_perms`، والانتقال إلى `CANCELLED` أو `REVERSED` يتطلب أيّاً من `cancel_perms` (الافتراضي = `post_perms`). يُتجاوز عند `auth.uid()` فارغ أو `sys_active()`. |
 | `append_only` | `forbid_change()` | يمنع UPDATE/DELETE (ERP05): `audit_logs`, `financial_transactions`, `party_ledger_entries`, `stock_movements`. |
 | `audit` | `audit_row()` | يكتب `audit_logs` (CREATE/UPDATE/DELETE) لكل تغيير. |
@@ -114,7 +118,7 @@
 | `guard_ccy` | `account_currency_guard()` | عملة السطر = عملة الحساب المالي (ERP10/ERP20). |
 | `set_updated_at` | `set_updated_at()` | `updated_at = now()`. |
 
-**علَم النظام:** `erp.sys_begin()` = `set_config('erp.system_post','on', true)` (محلي بالمعاملة)، و`erp.sys_active()` = `current_setting('erp.system_post', true) = 'on'`. تستعمله دوال SECURITY DEFINER لتجاوز الحُرّاس، ويبقى فعّالاً حتى نهاية المعاملة (مهم عند الاختبار داخل معاملة واحدة).
+**علَم النظام:** `erp.sys_begin()` = `set_config('erp.system_post','on', true)` (محلي بالمعاملة)، و`erp.sys_active()` = `current_setting('erp.system_post', true) = 'on'`. تستعمله دوال SECURITY DEFINER لتجاوز الحُرّاس، ويبقى فعّالاً حتى نهاية المعاملة (مهم عند الاختبار داخل معاملة واحدة). بعد B-71 لا EXECUTE على `erp.sys_begin()` لـPUBLIC/anon/authenticated/service_role؛ حارس B-71 يشترط كذلك current_user=postgres، فلا تكفي GUC مزوّرة من authenticated.
 
 ### 3.3 الترقيم
 `erp.next_doc_number(doc_type, branch)` يخزّن العدّاد في `document_sequences (doc_type, branch_id, fiscal_year)` (UNIQUE NULLS NOT DISTINCT) ولا يصل إليه أحد مباشرة (سياسة `deny_direct_access`). الأنواع المستعملة عبر triggers: `SALE`, `RETURN`, `ADJUSTMENT`, `BALANCE_ADJUSTMENT`, `TRANSFER`, `JOURNAL`؛ ومن دوال: `PAYMENT` (لمستندات `apply_advance`، يُخزَّن في `payments.reference_number`). **لا يوجد عمود `payment_number`** في `payments`.
@@ -209,7 +213,7 @@
 | code | key | message |
 |---|---|---|
 | ERP01 | DOC_LOCKED | مستند مُرحَّل أو ملغى لا يُعدَّل ولا يُحذف |
-| ERP02 | DOC_BAD_TRANSITION | انتقال حالة غير مسموح للمستند — الإلغاء (CANCELLED) للمسودات فقط، والمستند المرحّل يُعكس بمستند معاكس فتصبح حالته REVERSED |
+| ERP02 | DOC_BAD_TRANSITION | انتقال حالة غير مسموح للمستند — الإلغاء (CANCELLED) للمسودات فقط، والمستند المرحّل يُعكس بمستند معاكس فتصبح حالته REVERSED |؛ يشمل بعد B-71 كل تغيير مباشر للحالات في المستندات الأربعة (التحويل يُلغى أيضاً من APPROVED عبر RPC).
 | ERP03 | DOC_ITEMS_LOCKED | لا يجوز تعديل بنود مستند ليس في حالة مسودة |
 | ERP04 | INSUFFICIENT_STOCK | الرصيد غير كافٍ والسياسة تمنع الرصيد السالب |
 | ERP05 | APPEND_ONLY | جدول للإضافة فقط، التصحيح بحركة معاكسة |
@@ -240,6 +244,7 @@
 | ERP30 | PRODUCT_VERSION_CONFLICT | عُدّل المنتج من جهة أخرى بعد تحميله؛ أعد التحميل قبل الحفظ |
 | ERP31 | PRINT_TEMPLATE_VERSION_CONFLICT | عُدّل قالب الطباعة من مستخدم آخر؛ أعد التحميل قبل الحفظ |
 | ERP32 | PRINT_TEMPLATE_INVALID | بيانات قالب الطباعة غير صالحة |
+| ERP33 | PARTY_VERSION_CONFLICT | عُدّل الطرف أو دوره من جهة أخرى بعد تحميله؛ أعد التحميل قبل الحفظ |
 
 ---
 
@@ -631,7 +636,7 @@ cols: id:i8*=ID, party_id:i8!, currency_id:i8!, entry_date:ts!, entry_type:v(30)
 fk: currency_id→currencies; party_id→parties
 ck: ck_ledger_amounts: debit >= 0 AND credit >= 0 AND ((debit = 0) <> (credit = 0))
 tg: append_only=forbid_change()@Bud, set_updated_at@Bu
-rls: on | read: perm[parties.view,accounting.view,finance.view,reports.view]
+rls: on | read: perm[parties.view,accounting.view,finance.view,reports.view] AND (erp.ledger_entry_branch_id(source_type,source_id) IS NULL OR erp.can_access_branch(erp.ledger_entry_branch_id(source_type,source_id))) [A-76؛ SELECT authenticated]. لا عمود branch_id جديد.
 
 #### payment_allocations
 cols: id:i8*=ID, payment_id:i8!, payment_line_id:i8, parent_allocation_id:i8, party_id:i8, sale_id:i8, purchase_invoice_id:i8, sales_return_id:i8, purchase_return_id:i8, debt_currency_id:i8!, source_currency_id:i8!, settled_amount:n(20,4)!, source_amount:n(20,4)!, exchange_rate:n(20,8), allocation_type:v(25)!, notes:t +std
@@ -656,12 +661,12 @@ tg: audit=audit_row()@Aiud, set_updated_at@Bu
 rls: on | read: true | write: perm[accounting.manage,finance.manage]
 
 #### payments
-note: لا يوجد trigger forbid_direct_post على payments، ولا عمود payment_number (الرقم = reference_number، ويولَّد لمستندات apply_advance بـ next_doc_number('PAYMENT')).
-cols: id:i8*=ID, party_id:i8, branch_id:i8!, pos_session_id:i8, payment_type:v(30)!, payment_context:v(30)!='REGULAR_PAYMENT', reason_id:i8, status:v(20)!='POSTED', payment_date:ts!, reference_number:v(100), reversal_of_payment_id:i8, notes:t, created_by:u, created_at:ts!=now +std
+note: لا يوجد trigger forbid_direct_post القديم على payments، بل trg_b71_status_context منذ B-71، ولا عمود payment_number (الرقم = reference_number، ويولَّد لمستندات apply_advance بـ next_doc_number('PAYMENT')).
+cols: id:i8*=ID, party_id:i8, branch_id:i8!, pos_session_id:i8, payment_type:v(30)!, payment_context:v(30)!='REGULAR_PAYMENT', reason_id:i8, status:v(20)!='DRAFT', payment_date:ts!, reference_number:v(100), reversal_of_payment_id:i8, notes:t, created_by:u, created_at:ts!=now +std
 fk: branch_id→branches; created_by→users; party_id→parties; pos_session_id→pos_sessions; reason_id→payment_reasons; reversal_of_payment_id→payments
 ux: ux_payments_reversal_of (reversal_of_payment_id) WHERE (reversal_of_payment_id IS NOT NULL)
 ck: ck_payments_reversal: (reversal_of_payment_id IS NULL) OR (reversal_of_payment_id <> id)
-tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, guard_perm=guard_status_permission('status', 'finance.payments', 'payment.cancel')@Biu, protect_posted=protect_posted_doc('status')@Bud, reason_guard('PAYMENT')@Biu, set_updated_at@Bu
+tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, guard_perm=guard_status_permission('status', 'finance.payments', 'payment.cancel')@Biu, protect_posted=protect_posted_doc('status')@Bud, reason_guard('PAYMENT')@Biu, set_updated_at@Bu, trg_b71_status_context=erp.b71_guard_document_status('status')@Bi/Bu(of status)
 rls: on | read: perm[finance.view,finance.payments,payment.cancel,accounting.view,sales.view,purchasing.view,reports.view] AND can_access_branch(branch_id) | write: perm[finance.payments,payment.cancel] AND can_access_branch(branch_id, operate)
 
 #### permissions
@@ -883,6 +888,7 @@ rls: on | read: true | write: perm[catalog.manage]
 
 #### purchase_invoice_items
 cols: id:i8*=ID, purchase_invoice_id:i8!, variant_id:i8!, warehouse_id:i8!, quantity:n(20,4)!, unit_cost:n(20,4)!, discount:n(20,4)!=0, tax_rate_id:i8, tax_amount:n(20,4)!=0, total_cost:n(20,4)!, notes:t +std
+note (B-73): discount مبلغ خصم البند؛ total_cost بعد الترحيل = round(quantity*unit_cost,4) − discount + tax_amount (دون حصة خصم الرأس). تكلفة المخزون الفعلية في stock_movements.unit_cost.
 fk: purchase_invoice_id→purchase_invoices/cascade; tax_rate_id→tax_rates; variant_id→product_variants; warehouse_id→warehouses
 ck: ck_purchase_items: quantity > 0 AND unit_cost >= 0 AND discount >= 0 AND tax_amount >= 0 AND total_cost >= 0
 tg: protect_items=protect_posted_children('purchase_invoices', 'purchase_invoice_id', 'doc_status')@Biud, set_updated_at@Bu
@@ -890,10 +896,11 @@ rls: on | read: EXISTS(purchase_invoices p WHERE p.id = purchase_invoice_id) | w
 
 #### purchase_invoices
 cols: id:i8*=ID, supplier_id:i8!, branch_id:i8!, currency_id:i8!, exchange_rate:n(20,8)!=1, invoice_number:v(100), invoice_date:d!, due_date:d, subtotal:n(20,4)!=0, discount:n(20,4)!=0, tax:n(20,4)!=0, total_amount:n(20,4)!, total_base:n(20,4)!=0, doc_status:v(20)!='DRAFT', payment_status:v(20)!='UNPAID', notes:t, created_by:u, created_at:ts!=now, posted_at:ts +std
+note (B-73): subtotal = مجموع صافي البنود بعد خصمها؛ discount خصم الرأس فقط؛ tax = مجموع tax_amount؛ total_amount = subtotal − discount + tax؛ total_base = round(total_amount*exchange_rate,4) عند الترحيل. ERP22 عند اختلاف مجاميع البنود خارج سماحية 0.01؛ فرق تكلفة الوحدة المقبول ≤ 0.0001 × quantity لكل بند.
 fk: branch_id→branches; created_by→users; currency_id→currencies; supplier_id→suppliers
 uq (supplier_id, invoice_number)
 ck: ck_purchase_inv_amounts: subtotal >= 0 AND discount >= 0 AND tax >= 0 AND total_amount >= 0 AND total_base >= 0; ck_purchase_inv_due: (due_date IS NULL) OR (due_date >= invoice_date); ck_purchase_inv_rate: exchange_rate > 0; ck_purchase_inv_total: total_amount = (subtotal - discount) + tax
-tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, guard_perm=guard_status_permission('doc_status', 'purchasing.post', 'purchasing.return')@Biu, protect_posted=protect_posted_doc('doc_status', 'payment_status')@Bud, set_updated_at@Bu
+tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, guard_perm=guard_status_permission('doc_status', 'purchasing.post', 'purchasing.return')@Biu, protect_posted=protect_posted_doc('doc_status', 'payment_status')@Bud, set_updated_at@Bu, trg_b71_status_context=erp.b71_guard_document_status('doc_status')@Bi/Bu(of doc_status)
 rls: on | read: perm[purchasing.view,purchasing.create,purchasing.post,accounting.view,reports.view,finance.view] AND can_access_branch(branch_id) | write: perm[purchasing.create,purchasing.post] AND can_access_branch(branch_id, operate)
 
 #### purchase_return_items
@@ -908,7 +915,7 @@ cols: id:i8*=ID, return_number:v(100)!, purchase_invoice_id:i8!, supplier_id:i8!
 fk: branch_id→branches; created_by→users; currency_id→currencies; purchase_invoice_id→purchase_invoices; refund_payment_id→payments; supplier_id→suppliers; warehouse_id→warehouses
 uq (return_number)
 ck: ck_purchase_ret_amounts: subtotal >= 0 AND total_base >= 0; ck_purchase_ret_refund: (status <> 'POSTED') OR (settlement_method <> 'CASH_REFUND') OR (refund_payment_id IS NOT NULL)
-tg: actor=set_created_by()@Bi, assign_number=assign_doc_number('return_number', 'RETURN')@Bi, audit=audit_row()@Aiud, guard=purchase_return_guard()@Bi, guard_perm=guard_status_permission('status', 'purchasing.return')@Biu, protect_posted=protect_posted_doc('status')@Bud, set_updated_at@Bu
+tg: actor=set_created_by()@Bi, assign_number=assign_doc_number('return_number', 'RETURN')@Bi, audit=audit_row()@Aiud, guard=purchase_return_guard()@Bi, guard_perm=guard_status_permission('status', 'purchasing.return')@Biu, protect_posted=protect_posted_doc('status')@Bud, set_updated_at@Bu, trg_b71_status_context=erp.b71_guard_document_status('status')@Bi/Bu(of status)
 rls: on | read: perm[purchasing.view,purchasing.return,accounting.view,reports.view,finance.view] AND can_access_branch(branch_id) | write: perm[purchasing.return] AND can_access_branch(branch_id, operate)
 
 #### role_permissions
@@ -1046,7 +1053,7 @@ cols: id:i8*=ID, transfer_number:v(100)!, from_warehouse_id:i8!, to_warehouse_id
 fk: approved_by→users; created_by→users; from_warehouse_id→warehouses; received_by→users; shipped_by→users; to_warehouse_id→warehouses
 uq (transfer_number)
 ck: ck_stock_transfers_wh: from_warehouse_id <> to_warehouse_id
-tg: actor=set_created_by()@Bi, assign_number=assign_doc_number('transfer_number', 'TRANSFER')@Bi, audit=audit_row()@Aiud, guard=transfer_guard()@Biu, set_updated_at@Bu
+tg: actor=set_created_by()@Bi, assign_number=assign_doc_number('transfer_number', 'TRANSFER')@Bi, audit=audit_row()@Aiud, guard=transfer_guard()@Biu, set_updated_at@Bu, trg_b71_status_context=erp.b71_guard_document_status('status')@Bi/Bu(of status)
 rls: on | read: perm[inventory.view,inventory.transfer,inventory.transfer.approve,reports.view] AND (can_access_warehouse(from_warehouse_id) OR can_access_warehouse(to_warehouse_id)) | write: perm[inventory.transfer,inventory.transfer.approve] AND (can_access_warehouse(from_warehouse_id, operate) OR can_access_warehouse(to_warehouse_id, operate))
 
 #### supplier_notes
@@ -1182,6 +1189,7 @@ from: gl_accounts, journal_entries, journal_entry_lines
 #### v_financial_account_balances  `[invoker, ALL]`
 cols: financial_account_id:i8, name:v(150), type:v(10), branch_id:i8, currency_id:i8, currency_code:v(10), balance:n, total_in:n, total_out:n, last_transaction_date:ts, is_active:b
 from: currencies, financial_accounts, financial_transactions
+note (A-76): balance = total_in − total_out؛ موجب متاح، سالب عجز؛ الحساب المرئي الموجود بلا حركات يظهر 0. لم تتغير View إلا COMMENT؛ نطاق RLS قائم.
 
 #### v_latest_approved_exchange_rates  [invoker, SELECT]
 cols: id:i8, from_currency_id:i8, to_currency_id:i8, rate:n(20,8), rate_date:ts, source:v(50), note:t, is_approved:b, created_by:u, created_at:ts
@@ -1200,6 +1208,12 @@ from: customers, parties, payment_allocations, purchase_invoices, sales, supplie
 #### v_party_balances  `[invoker, ALL]`
 cols: party_id:i8, party_name:v(200), party_type:v(20), is_customer:b, is_supplier:b, currency_id:i8, currency_code:v(10), total_debit:n, total_credit:n, balance:n, last_entry_date:ts
 from: currencies, customers, parties, party_ledger_entries, suppliers
+note (A-76): balance = total_debit − total_credit؛ موجب الطرف مدين لنا، سالب نحن مدينون له، صافٍ للطرف ذي الدورين في العملة نفسها. التجميع على قيود RLS المرئية فقط وليس إجمالي الشركة لمستخدم محدود الفروع. غياب صف ليس صفراً.
+
+#### v_party_balances_by_branch `[invoker, SELECT authenticated]` (A-76)
+cols: party_id:i8, party_name:v(200), party_type:v(20), currency_id:i8, currency_code:v(10), branch_id:i8?, total_debit:n, total_credit:n, balance:n, last_entry_date:ts, entries_count:i8
+from: party_ledger_entries, parties, currencies; group by party/currency/branch derived by erp.ledger_entry_branch_id.
+note: branch_id NULL = عام، -1 = مصدر معروف مفقود/بلا فرع (شذوذ ظاهر للمدير فقط). لا جمع عملات؛ لا تعتبر غياب الصف صفراً.
 
 #### v_pos_session_summary  `[invoker, ALL]`
 cols: pos_session_id:i8, pos_terminal_id:i8, terminal_code:v(50), branch_id:i8, cashier_user_id:u, cashier_username:v(100), status:v(20), opened_at:ts, closed_at:ts, invoices_count:i8
@@ -1319,6 +1333,7 @@ from: currencies, price_lists, product_variants, variant_prices
 - `attach_color_image(p_product_color_id i8, p_path text, p_image_type text = 'front', p_alt_text text = null, p_is_primary boolean = false, p_sort_order integer = null)` · `delete_color_image(p_image_id i8)`
 - `assign_internal_barcode(p_variant i8) → text` · `generate_internal_barcode() → text`
 - `product_missing_required(p_product i8) → TABLE(kind text, item_id i8, code text, name text)` [S، **INVOKER**] · `quick_add_customer(p_name text, p_phone text, p_whatsapp text = null)`
+- `save_party_role(p_party_id bigint, p_party jsonb, p_role text, p_role_id bigint, p_role_data jsonb, p_addresses jsonb = null) → jsonb` [INVOKER، search_path فارغ، EXECUTE authenticated/service_role، لا anon] (B-75). تعارض النسخة ERP33؛ العقد المفصل في SUPABASE_API_INTEGRATION.
 
 **المحاسبة**
 - `generate_fiscal_year(p_year integer)`
@@ -1337,7 +1352,9 @@ from: currencies, price_lists, product_variants, variant_prices
 | `can_access_branch(p_branch i8, p_operate boolean = false) → boolean` · `can_access_warehouse(p_warehouse i8, p_operate boolean = false) → boolean` | S |
 | `is_service_context() → boolean` (INVOKER) | S — `auth.uid()` فارغ ودور ليس anon/authenticated |
 | `raise_err(p_code text, p_key text, p_msg text, p_detail text = null) → void` (INVOKER) | V |
-| `sys_begin() → void` · `sys_active() → boolean` (INVOKER) | V / S |
+| `sys_begin() → void` · `sys_active() → boolean` (INVOKER) | V / S؛ sys_begin غير قابل لـEXECUTE من أدوار العميل منذ B-71 |
+| `ledger_entry_branch_id(p_source_type text,p_source_id bigint) → bigint` | S، DEFINER، search_path فارغ، authenticated دون anon، تفويض الذمم داخلياً (A-76) |
+| `pr_check_keys`, `pr_text`, `pr_num`, `pr_int`, `pr_bool`, `pr_ts` | INVOKER، تحقق حمولة B-75 دون لمس البيانات، لا anon |
 | `assert_period_open(p_date date) → void` · `period_for(p_date date) → i8` · `ensure_fiscal_year(p_year integer) → integer` | ERP08/ERP13 |
 | `assert_session_open(p_session i8) → void` · `assert_session_owner(p_session i8, p_branch i8 = null) → void` | S |
 | `local_date(p_ts ts = now()) → date` · `base_currency_id() → i8` · `get_setting(p_key text, p_branch i8 = null, p_user uuid = null) → text` | S |
@@ -1357,7 +1374,7 @@ from: currencies, price_lists, product_variants, variant_prices
 | **أدوات بناء المخطط (INVOKER):** `standard_table(p_table regclass)` · `add_sync_columns(p_table regclass)` · `attach_audit(p_table regclass)` · `make_append_only(p_table regclass)` · `apply_policies(p_table regclass, p_write_perm text, p_read_perm text = null)` · `set_policies(p_table regclass, p_read text, p_write text = null)` · `pol_perm(p_table regclass, p_read text[], p_write text[])` · `pol_branch(p_table regclass, p_col text, p_read text[], p_write text[], p_nullable boolean = false)` · `pol_child(p_table regclass, p_parent text, p_fk text, p_write text[], p_parent_branch text = null)` | V |
 
 ### 10.3 دوال erp — Triggers (`→ trigger`)
-`account_currency_guard` · `apply_stock_movement` (AFTER INSERT على `stock_movements`) · `assign_doc_number` · `assign_invoice_code` · `audit_rate_change` · `audit_row` · `cash_reconciliation_guard` · `check_materials_total` · `exchange_rate_guard` · `expense_receipt_guard` (جديد s3) · `expense_review_guard` · `financial_account_guard` · `fiscal_period_guard` · `forbid_change` · `forbid_direct_post` · `gl_account_guard` · `guard_status_permission` · `journal_guard` · `journal_reversal_flip` · `money_transfer_guard` · `payment_allocation_guard` · `payment_line_guard` · `pos_session_assignment_guard` · `pos_session_guard` · `product_attribute_value_guard` · `product_option_value_guard` · `product_publish_guard` · `protect_posted_children` · `protect_posted_doc` · `purchase_return_guard` · `purchase_return_item_guard` · `reason_guard` · `role_permissions_guard` · `roles_guard` · `sale_header_guard` · `sale_item_guard` · `sales_return_guard` · `sales_return_item_guard` · `self_access_guard` · `set_created_by` · `set_updated_at` · `set_updated_by` · `stock_adj_item_calc` · `transfer_guard` · `trg_check_color_components` · `trg_pv_variant_key` · `trg_vov_variant_key` · `user_roles_guard` · `users_guard`
+`account_currency_guard` · `apply_stock_movement` (AFTER INSERT على `stock_movements`) · `assign_doc_number` · `assign_invoice_code` · `audit_rate_change` · `audit_row` · `cash_reconciliation_guard` · `check_materials_total` · `exchange_rate_guard` · `expense_receipt_guard` (جديد s3) · `expense_review_guard` · `financial_account_guard` · `fiscal_period_guard` · `forbid_change` · `forbid_direct_post` · `gl_account_guard` · `guard_status_permission` · `journal_guard` · `journal_reversal_flip` · `money_transfer_guard` · `payment_allocation_guard` · `payment_line_guard` · `pos_session_assignment_guard` · `pos_session_guard` · `product_attribute_value_guard` · `product_option_value_guard` · `product_publish_guard` · `protect_posted_children` · `protect_posted_doc` · `purchase_return_guard` · `purchase_return_item_guard` · `reason_guard` · `role_permissions_guard` · `roles_guard` · `sale_header_guard` · `sale_item_guard` · `sales_return_guard` · `sales_return_item_guard` · `self_access_guard` · `set_created_by` · `set_updated_at` · `set_updated_by` · `stock_adj_item_calc` · `transfer_guard` · `trg_check_color_components` · `trg_pv_variant_key` · `trg_vov_variant_key` · `user_roles_guard` · `users_guard` · `b71_guard_document_status` (INVOKER، §24)
 
 ---
 
@@ -1432,7 +1449,7 @@ from: currencies, price_lists, product_variants, variant_prices
 4. نص **ERP01** ما زال يقول «مُرحَّل أو ملغى» (لا يذكر REVERSED).
 5. `quick-service` Edge Function قالب غير مستعمل.
 6. **`v_open_documents` لا تخصم المرتجعات** (`remaining_amount = total_amount − paid_amount`) بينما `erp.doc_due_paid` يخصم المرتجعات المرحّلة (`due = total − مرتجعات`)؛ قد يختلف رقماهما لفاتورة لها مرتجع مرحّل. لم يُغيَّر لأنه خارج نطاق REVERSED.
-7. القيم الافتراضية: `payments.status` و`expenses.status` و`money_transfers.status` الافتراضي `'POSTED'` (والبقية `'DRAFT'`)؛ على `payments` لا يوجد `forbid_direct_post`، فالإنشاء كمسودة يتطلب تمرير `status='DRAFT'` صراحةً.
+7. القيم الافتراضية: `payments.status` صار `'DRAFT'` في B-71؛ `expenses.status` و`money_transfers.status` بقيا `'POSTED'` بحسب اللقطة. لا انتقال مباشر للحالة في الجداول الأربعة المحمية بـB-71؛ حفظ DRAFT ثم RPC.
 
 ---
 
@@ -1911,3 +1928,20 @@ This section records the confirmed function behavior supplied after direct Supab
 ### 23.5 حدود التحقق
 
 اختبارات SQL المبلغ عنها نُفذت داخل معاملة/كتلة تراجعت في النهاية. تأكدت مباشرة من وجود migrations الخمس، والجدول والدالتين والصلاحية ورمزي الخطأ والـ bucket، ومن بقاء الجدول فارغاً. اختبارات HTTP/PostgREST الفعلية ومصفوفة أدوار JWT ليست ضمن إثبات هذا التوثيق. حالات `missing` و`rate_missing` موثقة من عقد الدالة؛ لم تتوفر بيانات حية لاختبارهما بحسب تقرير الاختبار.
+
+## 24) دفعة Intake backend — 2026-12-19 (A-76، B-75، B-73، B-71)
+
+هذه مطابقة جزئية للقاعدة الاختبارية `mgtkjmkaydqrugvhplci`، لا تصدير كل المخطط. أرقام versions كما هي في سجل migrations (UTC). سجل الملفات الأصلية والاختبارات في [applied_migrations/2026-12-19/README.md](applied_migrations/2026-12-19/README.md).
+
+| version | migration | الأثر |
+|---|---|---|
+| 20261219230022 | a76_01_branch_scoped_party_ledger | SELECT scope للقيود + helper + view بالفرع + comments |
+| 20261220004030 | b75_01_save_party_role | RPC حفظ طرف/دور/عناوين + مساعدات تحقق + ERP33 |
+| 20261220004325 | b73_01_document_purchase_invoice_totals_contract | COMMENT فقط؛ لا تعديل جسم post_purchase_invoice |
+| 20261220023838 | b71_01_block_direct_status_transitions | default DRAFT للدفع، 4 triggers، تقييد EXECUTE للمساعد |
+
+- A-76: المساعد يشتق SOURCE_TYPE من SALE/SALES_RETURN/PURCHASE/PURCHASE_RETURN/PAYMENT إلى فرع المستند؛ يتحقق من auth.uid وصلاحية قراءة الذمم. NULL للقيد العام، -1 عند مصدر معروف مفقود/بلا فرع أو عدم صلاحية. من قراءة SQL الحية: ELSE NULL أيضاً لأي source_type غير معروف، ولا CHECK مخصص لهذا الحقل؛ البيانات الحية الحالية تحتوي الأنواع المعروفة فقط. عند إضافة نوع مستقبلي يلزم اشتقاقه وفحص نطاقه قبل اعتماده. لا دعوى أن النوع المجهول محجوب.
+- B-75: RLS قائمة؛ parties.manage للحفظ الكامل، purchasing.create لدور SUPPLIER لطرف موجود ومرئي دون تعديل party أو عنوان. لا حذف العناوين؛ مفتاح متوقع اختياري للطرف/الدور (ms)، advisory lock لنفس الطرف؛ خطأ ERP33. لا EXECUTE لـanon، service_role يحتفظ بمنح default privileges.
+- B-73: صافي البنود قبل خصم الرأس هو subtotal. لا تغيير منطق مالي؛ قرار قبول فرق التقريب ≤0.0001 × الكمية لكل بند. بيانات الكلفة الفعلية من stock_movements لا total_cost وحده.
+- B-71: حماية كل تغيير حالة فعلي خارج سياق postgres + sys_active؛ لا تعديل أي RPC مالية أو stock_adjustments. لا دالة عكس مرتجع شراء مرحّل. حفظ مسودات B-70 لاحقاً متوافق.
+- فُحصت بنيوياً: السجل الأربعة، p_read، view INVOKER، توقيع/ACL save_party_role، ERP33 (عدد error_codes الحي 33)، تعليق subtotal، default payments وأربعة triggers. اختبارات الفريق: A-76 حالات الفروع؛ B-75 23/23؛ B-73 5/5؛ B-71 119/119، كلها SQL مُحاكى مع rollback. **غير متحقَّق REST/JWT** أو تنافس حقيقي لـB-75. لا تطبيق جديد لهذه SQL من فرع التوثيق.

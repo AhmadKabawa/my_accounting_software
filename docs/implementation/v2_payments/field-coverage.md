@@ -14,7 +14,7 @@ DATA_MODEL: vscode, snapshot 2026-12-02 + development log through CAT-02.
 | payment_type | varchar(30) | required | select | chip | filter | — | party | B types only |
 | payment_context | varchar(30) | REGULAR_PAYMENT | select/derived | detail | — | — | purchase | only B contexts |
 | reason_id | bigint | nullable/required by ERP17 | select | detail | — | — | payment_reasons | active matching type |
-| status | varchar(20) | POSTED (B-71) | DRAFT insert only | chip | filter | — | RPC | no transition via table |
+| status | varchar(20) | DRAFT (B-71 applied) | DRAFT insert only | chip | filter | — | RPC | no transition via table |
 | payment_date | timestamp | required | date | yes | range/sort | — | period | document date |
 | reference_number | varchar(100) | nullable | optional external ref | yes | search | — | — | not auto-number |
 | reversal_of_payment_id | bigint | nullable | no | detail | — | — | payment | RPC only |

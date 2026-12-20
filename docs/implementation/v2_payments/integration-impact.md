@@ -7,5 +7,5 @@
 6. Direction, reason applies_to/type, active account currency, positive amounts, complete allocation, no excess settlement, same-currency advance; N-14.
 7. Server filter/date/order/page; exclude employee/owner types at source; due-date allocation, not only current list page.
 8. Draft CRUD; post/reverse RPC; preserve returned reversal linkage; no direct balance writes. Refund only as declared by backend.
-9. B-70/71 open, N-04 no number, N-06 View does not subtract returns; no schema changes or direct advance applications.
+9. B-70 open; B-71 applied/SQL simulated, DRAFT default and ERP02 direct transition, REST/JWT pending; N-04 no number, N-06 View does not subtract returns; no schema changes or direct advance applications.
 10. Fake data/Cubit/rounding/reversal/Widget matrix; owner live JWT, ERP16, period and journal acceptance NOT_VERIFIED.
