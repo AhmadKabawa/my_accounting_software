@@ -21,6 +21,8 @@ import 'package:accounting_software/app/features/home/presentation/routing/home_
 import 'package:accounting_software/app/features/print_templates/domain/print_template_query.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/print_template_json_import_dialog.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_transfer_keys.dart';
 
 typedef _K = PrintTemplateKeys;
 
@@ -83,6 +85,23 @@ CrudListConfig<
       onPageSizeChanged: (cubit, size) => cubit.setQuery(
         cubit.state.query.copyWith(page: 1, pageSize: size),
       ),
+      extraToolbarActions: (slot) => [
+        AppButton(
+          PrintTemplateTransferKeys.importJson,
+          variant: AppButtonVariant.outlined,
+          onPressed: slot.canManage && slot.cubit.canManage
+              ? () async {
+                  final saved = await showDialog<bool>(
+                    context: slot.context,
+                    builder: (_) => PrintTemplateJsonImportDialog(
+                      cubit: slot.cubit,
+                    ),
+                  );
+                  if (saved == true) await slot.cubit.refresh();
+                }
+              : null,
+        ),
+      ],
       headerExtras: (slot) => [
         if (slot.cubit.isStale) const AppBadge(label: _K.stale),
       ],
