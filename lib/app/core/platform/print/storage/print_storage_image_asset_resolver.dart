@@ -62,7 +62,7 @@ final class PrintStorageImageAssetResolver {
     try {
       final encodedPath = assetPath
           .split('/')
-          .map(Uri.encodeComponent)
+          .map(encodePathSegment)
           .join('/');
       final result = await _apiClient.get<Uint8List>(
         AppEndpoint('/storage/v1/object/public/$_bucket/$encodedPath'),
