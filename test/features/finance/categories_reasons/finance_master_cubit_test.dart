@@ -87,6 +87,19 @@ void main() {
     expect(cubit.state.failure, isNull);
   });
 
+  test('manage and delete remain unavailable without write permission', () {
+    expect(cubit.canManage, isFalse);
+    expect(
+      cubit.canDelete(const FinanceMasterRow(
+        id: 1,
+        kind: FinanceMasterKind.expenseCategory,
+        name: 'Office',
+        active: true,
+      )),
+      isFalse,
+    );
+  });
+
   test('write fails closed until get_my_access is ready and grants manage', () async {
     const draft = FinanceMasterDraft(
       kind: FinanceMasterKind.expenseCategory,
