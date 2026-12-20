@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -21,6 +22,8 @@ import 'editor/print_template_settings_panel.dart';
 import 'print_template_editor_workspace.dart';
 import 'editor/print_template_editor_toolbar.dart';
 import 'localization/print_template_editor_keys.dart';
+import 'editor/print_template_json_transfer.dart';
+import 'localization/print_template_transfer_keys.dart';
 class PrintTemplateEditorScreen extends StatefulWidget {
   const PrintTemplateEditorScreen({
     super.key,
@@ -209,6 +212,21 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                AppButton(
+                  PrintTemplateTransferKeys.exportJson,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: _history == null
+                      ? null
+                      : () {
+                          Clipboard.setData(
+                            ClipboardData(
+                              text: PrintTemplateJsonTransfer.exportTemplate(
+                                _template,
+                              ),
+                            ),
+                          );
+                        },
+                ),
                 PrintTemplateEditorToolbar(
                   dirty: _dirty,
                   canUndo: _history!.canUndo,
