@@ -17,3 +17,10 @@
 - Dialog states: paste input, validation error, parsed summary (name/size/count/missing assets), collision suggestion/confirmation, saving, saved, save failure with draft retained.
 - Reuse: `PrintTemplateCodec`, `PrintTemplateLimits`, `PrintTemplatesListCubit.saveTemplate`, existing RPC. No parallel validator, DB writes, Storage mutation or new dependency.
 - Responsive: dialog constrained by available width, scrollable content, RTL/LTR and theme inherited from app.
+
+## Stage 5 — built-in calibration template
+- Add read-only built-in template id `builtin.calibration.print` (100 × 150 mm, label role) to the existing built-in collection; the existing repository marks built-ins read-only and the management flow duplicates them through the normal create-new path.
+- Use only existing `PrintStaticTextElement` and `PrintBarcodeElement`: horizontal/vertical 10 mm ruler labels, X/Y zero-offset reference, labelled 50 × 30 and 70 × 50 mm text-box guides, Arabic/RTL and Western-digit samples, and three Code 128 samples with short/medium/long values.
+- The box guides are printed text references, not vector rectangles or certified dimensional standards; actual dimensions, margins and offsets must be measured from paper and recorded in the physical checklist.
+- Automated widget test renders the built-in template at 72 DPI and asserts page dimensions, ruler/label content, three barcode elements and no blocking renderer issue. This is a software/render regression only, not a physical print or scan result.
+- No screen, route, asset, Storage operation, database change or dependency is added. Existing template management permission and duplicate flow remain authoritative.
