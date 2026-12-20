@@ -19,9 +19,15 @@ enum BankKeys implements AppKey {
   all(ar: 'الكل', en: 'All'),
   total(ar: 'الإجمالي', en: 'Total'),
   delete(ar: 'حذف', en: 'Delete'),
-  deleteUnavailable(ar: 'لا تتوفر آلية حذف آمنة لهذا البنك.', en: 'No safe delete operation is available for this bank.'),
+  deleteUnavailable(
+    ar: 'لا تتوفر آلية حذف آمنة لهذا البنك.',
+    en: 'No safe delete operation is available for this bank.',
+  ),
   readOnly(ar: 'قراءة فقط', en: 'Read only'),
-  permissionRequired(ar: 'لا تملك صلاحية هذا الإجراء.', en: 'You do not have permission for this action.'),
+  permissionRequired(
+    ar: 'لا تملك صلاحية هذا الإجراء.',
+    en: 'You do not have permission for this action.',
+  ),
   searchBanks(ar: 'بحث بالاسم أو الرمز', en: 'Search by name or code'),
   searchAccounts(ar: 'بحث بالاسم أو رقم الحساب',
     en: 'Search by name or account number'),
