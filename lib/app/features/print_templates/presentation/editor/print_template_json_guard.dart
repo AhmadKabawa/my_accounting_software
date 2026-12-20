@@ -1,6 +1,10 @@
 /// Lexical guard applied before jsonDecode on untrusted import text.
 abstract final class PrintTemplateJsonGuard {
-  static bool exceedsPreflightBounds(String source) {
+  static bool exceedsPreflightBounds(
+    String source, {
+    required int maxDepth,
+    required int maxValues,
+  }) {
     var depth = 0;
     var values = 0;
     var inString = false;
@@ -43,7 +47,7 @@ abstract final class PrintTemplateJsonGuard {
         inPrimitive = true;
       }
 
-      if (depth > 12 || values > 1500) return true;
+      if (depth > maxDepth || values > maxValues) return true;
     }
     return false;
   }
