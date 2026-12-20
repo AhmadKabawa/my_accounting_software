@@ -25,7 +25,7 @@ void main() {
   );
 
   test('accepts a complete positive-cost draft', () {
-    expect(valid().validate, returnsNormally);
+    expect(() => valid().validate(), returnsNormally);
   });
 
   test('requires lines and valid dates', () {
