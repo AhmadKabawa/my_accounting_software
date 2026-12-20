@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
@@ -199,6 +200,12 @@ void main() {
     expect(
       find.text(FinanceMasterKeys.paymentReasons.en),
       findsWidgets,
+    );
+    await tester.tap(find.byTooltip(CatalogUiKeys.moreActions.en));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(FinanceMasterKeys.deleteUnavailable.en),
+      findsOneWidget,
     );
 
     await tester.pumpWidget(const SizedBox.shrink());
