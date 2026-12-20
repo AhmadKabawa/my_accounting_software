@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -90,8 +89,7 @@ Widget bankAccountsDataSection(
         ),
       ];
     },
-  ),
-);
+  );
 
 String contextCurrencyLabel(BuildContext context, int id) {
   final currency = context.read<CurrencyOptionsCubit>().state.byId(id);
