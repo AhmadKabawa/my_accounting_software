@@ -166,20 +166,36 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
     children: [
       AppText(PrintTemplateEditorPropertyKeys.left),
       if (item.left is PrintTextFieldElement)
-        _fieldPicker(context, (item.left as PrintTextFieldElement).fieldId,
+        _fieldPicker(
+          context,
+          (item.left as PrintTextFieldElement).fieldId,
           (id) => onChanged(PrintTwoColumnRowElement(
             left: (item.left as PrintTextFieldElement).copyWithField(id),
-            right: item.right, leftRatio: item.leftRatio,
+            right: item.right,
+            leftRatio: item.leftRatio,
             rightRatio: item.rightRatio,
-          ))),
+          )),
+        )
+      else ...[
+        AppText.raw(PrintTemplateEditorLabels.element(context, item.left)),
+        AppText(PrintTemplateEditorKeys.nestedElementNotEditable),
+      ],
       AppText(PrintTemplateEditorPropertyKeys.right),
       if (item.right is PrintTextFieldElement)
-        _fieldPicker(context, (item.right as PrintTextFieldElement).fieldId,
+        _fieldPicker(
+          context,
+          (item.right as PrintTextFieldElement).fieldId,
           (id) => onChanged(PrintTwoColumnRowElement(
             left: item.left,
             right: (item.right as PrintTextFieldElement).copyWithField(id),
-            leftRatio: item.leftRatio, rightRatio: item.rightRatio,
-          ))),
+            leftRatio: item.leftRatio,
+            rightRatio: item.rightRatio,
+          )),
+        )
+      else ...[
+        AppText.raw(PrintTemplateEditorLabels.element(context, item.right)),
+        AppText(PrintTemplateEditorKeys.nestedElementNotEditable),
+      ],
       Row(children: [
         Expanded(child: _ratioField(heightController,
           PrintTemplateEditorPropertyKeys.leftRatio,
