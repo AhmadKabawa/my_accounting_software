@@ -13,6 +13,7 @@ enum PrintTemplateTransferKeys implements AppKey {
   invalidImport(ar: 'ملف JSON غير صالح أو غير مدعوم.', en: 'The JSON file is invalid or unsupported.'),
   importSaved(ar: 'تم حفظ القالب المستورد.', en: 'Imported template saved.'),
   importSaveFailed(ar: 'تعذر الحفظ؛ بقي القالب المستورد في المسودة.', en: 'Save failed; the imported template remains in the draft.'),
+  cancel(ar: 'إلغاء', en: 'Cancel'),
   fileImportUnavailable(ar: 'اختيار الملفات والتنزيل المباشر غير متاحين بعد؛ استخدم النسخ واللصق.', en: 'Native file selection and download are not available yet; use copy and paste.');
 
   const PrintTemplateTransferKeys({required this.ar, required this.en});
