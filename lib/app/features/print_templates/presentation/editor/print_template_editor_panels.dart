@@ -235,12 +235,14 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
         child: AppChipSelect<String>(
           multiple: false,
           searchable: true,
-        selected: {selected},
-        enabled: widget.enabled,
-        options: [for (final id in PrintTemplateEditorFieldCatalog.ids)
-          AppChipOption(value: id, label: id)],
+          selected: {selected},
+          enabled: widget.enabled,
+          options: [
+            for (final id in PrintTemplateEditorFieldCatalog.ids)
+              AppChipOption(value: id, label: id),
+          ],
           onChanged: (values) {
-            if (values.isNotEmpty) onChanged(values.first);
+            if (values.isNotEmpty) { onChanged(values.first); }
           },
         ),
       );
@@ -259,7 +261,7 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
         label: PrintTemplateEditorLabels.alignment(context, PrintTextAlignment.end)),
     ],
     onChanged: (values) {
-      if (values.isNotEmpty) onChanged(values.first);
+      if (values.isNotEmpty) { onChanged(values.first); }
     },
   );
 }
