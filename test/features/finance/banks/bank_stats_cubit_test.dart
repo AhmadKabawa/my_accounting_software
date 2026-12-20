@@ -50,6 +50,27 @@ void main() {
     expect(cubit.state.counts['inactive'], 64);
   });
 
+  test('account counts retain the bank and currency server scope', () async {
+    final scoped = BankStatsCubit(repository, bankId: 7);
+    addTearDown(scoped.close);
+    when(() => repository.accounts(7, any())).thenAnswer((invocation) async {
+      final query = invocation.positionalArguments[1] as BankQuery;
+      expect(query.currencyId, 5);
+      return Right(PaginatedResult(
+        items: const [],
+        totalCount: 19,
+        currentPage: query.page,
+        totalPages: 19,
+      ));
+    });
+
+    await scoped.load(const BankQuery(currencyId: 5));
+
+    expect(scoped.state.counts['all'], 19);
+    expect(scoped.state.counts['active'], 19);
+    expect(scoped.state.counts['inactive'], 19);
+  });
+
   test('failed bank count reads remain null rather than zero', () async {
     when(() => repository.banks(any())).thenAnswer(
       (_) async => const Left(UnexpectedFailure()),
