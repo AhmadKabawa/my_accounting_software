@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PrintTemplateEditorKeys implements AppKey {
+  samplePreview(ar: 'معاينة ببيانات تجريبية', en: 'Preview with sample data'),
   editor(ar: 'محرر القوالب', en: 'Template editor'),
   structure(ar: 'بنية القالب', en: 'Template structure'),
   properties(ar: 'خصائص العنصر', en: 'Element properties'),
