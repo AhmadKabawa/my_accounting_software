@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_chip_selec
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'print_template_editor_labels.dart';
 class PrintTemplateSettingsPanel extends StatefulWidget {
   const PrintTemplateSettingsPanel({
     super.key,
