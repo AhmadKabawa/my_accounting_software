@@ -22,6 +22,7 @@ import 'package:accounting_software/app/features/finance/cashboxes/presentation/
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_controls.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_stats_cubit.dart';
+import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/dialogs/cashbox_editor.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
@@ -43,10 +44,17 @@ cashboxesListConfig(
   rowId: (row) => row.id,
   itemLabel: (row) => row.draft.name,
   sort: cashboxSort<Cashbox, CashboxesListCubit>(CashboxKeys.name, CashboxKeys.branch),
-  filterControls: (_) => const [],
+  filterControls: cashboxFilters,
   activeFilters: cashboxActiveFilters<Cashbox, CashboxesListCubit>,
-  providersWrapper: (child) => BlocProvider<CashboxStatsCubit>(
-    create: (_) => sl<CashboxStatsCubit>()..load(const CashboxQuery()),
+  providersWrapper: (child) => MultiBlocProvider(
+    providers: [
+      BlocProvider<CashboxStatsCubit>(
+        create: (_) => sl<CashboxStatsCubit>()..load(const CashboxQuery()),
+      ),
+      BlocProvider<CurrencyOptionsCubit>(
+        create: (_) => sl<CurrencyOptionsCubit>()..load(),
+      ),
+    ],
     child: child,
   ),
   onQueryChanged: (context, query) =>
