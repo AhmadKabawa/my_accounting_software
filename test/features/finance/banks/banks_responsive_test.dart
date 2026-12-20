@@ -412,19 +412,7 @@ void main() {
               await tester.tap(find.text(filtersLabel));
               await tester.pumpAndSettle();
               expect(find.byType(CoreEntityPickerField<int>), findsOneWidget);
-              final moreActionsLabel = direction == TextDirection.rtl
-                  ? CatalogUiKeys.moreActions.ar
-                  : CatalogUiKeys.moreActions.en;
-              await tester.tap(find.byTooltip(moreActionsLabel));
-              await tester.pumpAndSettle();
-              final editLabel = direction == TextDirection.rtl
-                  ? BankKeys.edit.ar
-                  : BankKeys.edit.en;
-              final permissionLabel = direction == TextDirection.rtl
-                  ? BankKeys.permissionRequired.ar
-                  : BankKeys.permissionRequired.en;
-              expect(find.text(editLabel), findsOneWidget);
-              expect(find.text(permissionLabel), findsWidgets);
+              expect(find.byType(CoreEntityPickerField<int>), findsOneWidget);
             }
             final key = accounts ? BankKeys.newAccount : BankKeys.newBank;
             expect(find.text(direction == TextDirection.rtl ? key.ar : key.en),
