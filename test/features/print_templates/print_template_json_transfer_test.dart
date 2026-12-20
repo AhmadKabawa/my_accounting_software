@@ -23,7 +23,7 @@ void main() {
 
   test('input above 256 KiB is rejected before parsing', () {
     final result = PrintTemplateJsonTransfer.importJson(
-      '${' ' * (PrintTemplateJsonTransfer.maxFileBytes + 1)}',
+      List.filled(PrintTemplateJsonTransfer.maxFileBytes + 1, ' ').join(),
     );
     expect(result, isA<PrintTemplateImportRejected>());
     expect(
