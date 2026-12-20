@@ -250,7 +250,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                       Expanded(flex: 4, child: PrintTemplatePreview(
                         template: _template, renderer: sl<PrintTemplateRenderer>())),
                       context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
-                      Expanded(flex: 3, child: PrintTemplateElementPropertiesPanel(
+                      Expanded(flex: 3, child: PrintTemplateEditorPanels(
                         element: _selectedIndex == null ? null :
                           _template.elements[_selectedIndex!],
                         assetKeys: assetKeys,
@@ -270,7 +270,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                     onAdd: _add, onMove: _move, onDuplicate: _duplicate,
                     onRemove: _remove, enabled: canEdit),
                   context.ui.spacing.gap(AppSpacing.md),
-                  PrintTemplateElementPropertiesPanel(
+                  PrintTemplateEditorPanels(
                     element: _selectedIndex == null ? null :
                       _template.elements[_selectedIndex!],
                     assetKeys: assetKeys,
