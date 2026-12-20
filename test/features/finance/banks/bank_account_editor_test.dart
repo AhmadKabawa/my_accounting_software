@@ -43,6 +43,7 @@ const _original = BankAccount(
 
 void main() {
   testWidgets('failed account save preserves editor values', (tester) async {
+    useTranslations(const Locale('en'));
     final accessRepository = _Access();
     when(accessRepository.getMyAccess).thenAnswer((_) async => Right(
       AccessSnapshot(
