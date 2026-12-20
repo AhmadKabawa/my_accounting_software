@@ -334,12 +334,6 @@ class PurchaseInvoicesRemoteDataSourceImpl
     }
   }
 
-  static int _invoiceId(List<Object?> rows) => PostgrestValue.single(
-    rows,
-    (row) => _requiredInt(row['id']),
-    what: 'purchase invoice or item',
-  );
-
   static int _requiredInt(Object? value) {
     final id = _optionalInt(value);
     if (id == null || id <= 0) throw const FormatException('Missing identifier');
