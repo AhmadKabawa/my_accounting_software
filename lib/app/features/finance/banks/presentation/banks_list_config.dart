@@ -72,6 +72,10 @@ banksListConfig(
   onQueryChanged: (context, query) =>
       context.read<BankStatsCubit>().load(query),
   onMutated: (context) => context.read<BankStatsCubit>().refresh(),
+  headerExtras: (slot) => [
+    if (!slot.cubit.access.manageBanks)
+      const AppBadge(label: BankKeys.readOnly),
+  ],
   statsBuilder: (slot) => BlocBuilder<BankStatsCubit, BankStatsState>(
     builder: (context, stats) => BankStatsBar(
       query: slot.state.query,
