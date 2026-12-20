@@ -11,10 +11,12 @@ class FinanceMasterPage extends StatelessWidget {
     super.key,
     this.createCubit,
     this.initialKind = FinanceMasterKind.expenseCategory,
+    this.initialSearch = '',
   });
 
   final FinanceMasterCubit Function()? createCubit;
   final FinanceMasterKind initialKind;
+  final String initialSearch;
 
   @override
   Widget build(BuildContext context) =>
@@ -26,7 +28,9 @@ class FinanceMasterPage extends StatelessWidget {
       >(
         config: config(
           createCubit ??
-              () => sl<FinanceMasterCubit>(param1: initialKind),
+              () => sl<FinanceMasterCubit>(
+                param1: (kind: initialKind, search: initialSearch),
+              ),
           initialKind,
         ),
       );
