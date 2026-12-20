@@ -218,6 +218,28 @@ void main() {
     expect(api.calls, ['saveDraftRpc']);
   });
 
+  test('unrelated unique violations are not mislabeled as invoice duplicates',
+      () async {
+    final api = _Api(
+      saveException: ApiException.conflict(
+        errorCode: '23505',
+        serverMessage: 'duplicate key value violates another unique constraint',
+      ),
+    );
+    final repository = PurchaseInvoicesRepositoryImpl(
+      PurchaseInvoicesRemoteDataSourceImpl(api),
+    );
+
+    final result = await repository.createDraft(_draft());
+    final failure = result.fold((value) => value, (_) => fail('Expected failure'));
+
+    expect(failure, isA<ValidationFailure>());
+    expect(
+      failure.messageKey,
+      isNot(ServerErrorKeys.duplicateSupplierInvoiceNumber),
+    );
+  });
+
   test('duplicate supplier invoice number maps to a translated validation failure',
       () async {
     final api = _Api(
