@@ -149,6 +149,20 @@ void main() {
     );
   });
 
+  test('page heights use the 2000 mm page-specific upper bound', () {
+    final tall = sample().copyWith(heightMm: 1500);
+    expect(
+      PrintTemplateCodec.decode(PrintTemplateCodec.encode(tall)),
+      isA<PrintTemplateDecoded>(),
+    );
+
+    final tooTall = sample().copyWith(heightMm: 2001);
+    expect(
+      PrintTemplateCodec.decode(PrintTemplateCodec.encode(tooTall)),
+      isA<PrintTemplateDecodeFailure>(),
+    );
+  });
+
   test('static text above the central length bound is rejected', () {
     final value = sample(
       elements: [
