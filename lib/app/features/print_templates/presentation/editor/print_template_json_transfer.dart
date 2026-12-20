@@ -74,7 +74,11 @@ abstract final class PrintTemplateJsonTransfer {
       );
     }
 
-    if (PrintTemplateJsonGuard.exceedsPreflightBounds(source)) {
+    if (PrintTemplateJsonGuard.exceedsPreflightBounds(
+      source,
+      maxDepth: maxJsonDepth,
+      maxValues: maxJsonValues,
+    )) {
       return const PrintTemplateImportRejected(
         PrintTemplateTransferError.excessiveComplexity,
       );
@@ -199,10 +203,6 @@ abstract final class PrintTemplateJsonTransfer {
         template: result.template,
         codecVersion: codecVersion,
       );
-    } on _ComplexJson {
-      return const PrintTemplateImportRejected(
-        PrintTemplateTransferError.excessiveComplexity,
-      );
     } on Object {
       return const PrintTemplateImportRejected(
         PrintTemplateTransferError.invalidEnvelope,
@@ -251,6 +251,4 @@ abstract final class PrintTemplateJsonTransfer {
     if (background != null) referenced.add(background);
     return Set.unmodifiable(referenced.difference(existingKeys));
   }
-
-
 }
