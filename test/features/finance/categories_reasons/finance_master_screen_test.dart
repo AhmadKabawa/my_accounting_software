@@ -180,6 +180,7 @@ void main() {
     expect(find.text(FinanceMasterKeys.expenseCategories.en), findsWidgets);
     final searchField = find.byType(TextFormField).first;
     await tester.enterText(searchField, 'Office');
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
     final reasonTab = find.descendant(
