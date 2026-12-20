@@ -45,6 +45,7 @@ class FinanceMasterCubit extends PagedListCubit<
   ) => repository.page(query);
 
   @override
+  /// No server usage/canDelete contract exists, so deletion fails closed.
   bool canDelete(FinanceMasterRow row) => false;
 
   Future<Either<Failure, Unit>> deleteItem(FinanceMasterRow row) async =>
