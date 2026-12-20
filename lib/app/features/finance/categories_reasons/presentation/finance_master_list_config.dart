@@ -11,7 +11,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -24,7 +23,6 @@ import 'package:accounting_software/app/features/finance/categories_reasons/pres
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_list_actions.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_data_section.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 
 CrudListConfig<
   FinanceMasterRow,
@@ -172,29 +170,6 @@ CrudListConfig<
   ),
   onMutated: (context) => context.read<FinanceMasterStatsCubit>().refresh(),
   headerExtras: (slot) => [
-    AppText(
-      slot.state.query.kind == FinanceMasterKind.expenseCategory
-          ? FinanceMasterKeys.expenseCategories
-          : FinanceMasterKeys.paymentReasons,
-      type: AppTextType.titleMedium,
-    ),
-    if (!slot.cubit.canManage)
-      const AppBadge(label: FinanceMasterKeys.readOnly),
-  ],
-  statsBuilder: (slot) => BlocBuilder<
-    FinanceMasterStatsCubit,
-    FinanceMasterStatsState
-  >(
-    builder: (context, stats) => FinanceMasterStatsBar(
-      kind: slot.state.query.kind,
-      query: slot.state.query,
-      state: stats,
-      onSelected: (key) => slot.cubit.setQuery(
-        financeMasterQueryForStat(slot.state.query, key),
-      ),
-    ),
-  ),
-  extraToolbarActions: (slot) => [
     AppTabs(
       selectedIndex: slot.state.query.kind ==
               FinanceMasterKind.expenseCategory
@@ -227,6 +202,29 @@ CrudListConfig<
         );
       },
     ),
+    AppText(
+      slot.state.query.kind == FinanceMasterKind.expenseCategory
+          ? FinanceMasterKeys.expenseCategories
+          : FinanceMasterKeys.paymentReasons,
+      type: AppTextType.titleMedium,
+    ),
+    if (!slot.cubit.canManage)
+      const AppBadge(label: FinanceMasterKeys.readOnly),
+  ],
+  statsBuilder: (slot) => BlocBuilder<
+    FinanceMasterStatsCubit,
+    FinanceMasterStatsState
+  >(
+    builder: (context, stats) => FinanceMasterStatsBar(
+      kind: slot.state.query.kind,
+      query: slot.state.query,
+      state: stats,
+      onSelected: (key) => slot.cubit.setQuery(
+        financeMasterQueryForStat(slot.state.query, key),
+      ),
+    ),
+  ),
+  extraToolbarActions: (slot) => [
     if (slot.cubit.canManage)
       AppButton(
         slot.cubit.state.query.kind == FinanceMasterKind.expenseCategory
