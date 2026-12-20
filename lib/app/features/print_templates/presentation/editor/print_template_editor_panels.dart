@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
-import '../localization/print_template_editor_property_keys.dart';
-import '../localization/print_template_editor_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
+
+import '../localization/print_template_editor_keys.dart';
+import '../localization/print_template_editor_property_keys.dart';
 import 'print_template_editor_field_catalog.dart';
-import 'print_text_field_element_extensions.dart';
 import 'print_template_editor_labels.dart';
 import 'print_template_input_formatters.dart';
+import 'print_text_field_element_extensions.dart';
+
 class PrintTemplateElementPropertiesPanel extends StatefulWidget {
   const PrintTemplateElementPropertiesPanel({
     super.key,
