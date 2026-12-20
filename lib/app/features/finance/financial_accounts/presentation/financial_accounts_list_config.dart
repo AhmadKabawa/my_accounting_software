@@ -58,34 +58,41 @@ CrudListConfig<
     builder: (context, stats) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ListStatsBar<bool?>(
+        ListStatsBar<FinancialAccountStatsFilter>(
           items: [
             StatItem(
               labelKey: FinancialAccountKeys.all,
               value: stats.total?.toString(),
               icon: AppIcons.cash,
               tone: AppBadgeTone.info,
+              filter: FinancialAccountStatsFilter.all,
             ),
             StatItem(
               labelKey: FinancialAccountKeys.active,
               value: stats.active?.toString(),
               icon: AppIcons.success,
               tone: AppBadgeTone.success,
-              filter: true,
+              filter: FinancialAccountStatsFilter.active,
             ),
             StatItem(
               labelKey: FinancialAccountKeys.inactive,
               value: stats.inactive?.toString(),
               icon: AppIcons.block,
               tone: AppBadgeTone.neutral,
-              filter: false,
+              filter: FinancialAccountStatsFilter.inactive,
             ),
           ],
-          selected: slot.state.query.active,
+          selected: slot.state.query.active == null
+              ? FinancialAccountStatsFilter.all
+              : slot.state.query.active! ? FinancialAccountStatsFilter.active
+                  : FinancialAccountStatsFilter.inactive,
           loading: stats.loading,
-          onSelected: (active) => slot.cubit.setQuery(
+          onSelected: (filter) => slot.cubit.setQuery(
             slot.state.query.copyWith(
-              page: 1, active: active, clearActive: active == null,
+              page: 1,
+              active: filter == FinancialAccountStatsFilter.all
+                  ? null : filter == FinancialAccountStatsFilter.active,
+              clearActive: filter == FinancialAccountStatsFilter.all,
             ),
           ),
         ),
