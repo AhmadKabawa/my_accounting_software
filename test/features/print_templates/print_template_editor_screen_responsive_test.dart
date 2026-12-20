@@ -15,6 +15,8 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_template_editor_screen.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/editor/print_template_preview.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/editor/print_template_settings_panel.dart';
 
 import '../../helpers/localized_app.dart';
 
