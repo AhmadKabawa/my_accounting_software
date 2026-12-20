@@ -34,7 +34,7 @@ enum PrintTemplateEditorKeys implements AppKey {
   previewUnavailable(ar: 'المعاينة غير متاحة لهذا المحتوى؛ راجع العناصر أو مفاتيح الصور.', en: 'Preview is unavailable for this content. Review elements or image asset keys.'),
   clearBackground(ar: 'إزالة صورة الخلفية', en: 'Clear background image'),
   backgroundAsset(ar: 'مفتاح صورة خلفية مستخدم في قالب محمّل', en: 'Background asset key referenced by a loaded template'),
-  nestedElementNotEditable(ar: 'هذا العنصر الفرعي لا يدعم التحرير داخل الصف؛ احذف الصف وأعد إنشاءه بعناصر نصية.', en: 'This child element cannot be edited inside a row. Remove the row and recreate it with text fields.'),
+  nestedElementNotEditable(ar: 'هذا العنصر الفرعي لا يدعم التحرير داخل الصف؛ احذف الصف وأعد إنشاءه بحقول نصية.', en: 'This child type cannot be edited inside a row. Remove the row and recreate it with text-field children.'),
   noExistingAssets(ar: 'لا توجد مفاتيح صور آمنة مستخدمة في القوالب المحمّلة.', en: 'No safe image keys are referenced by loaded templates.'),
   uploadDisabled(ar: 'رفع الصور غير متاح؛ استخدم مفتاح صورة موجوداً.', en: 'Image uploads are disabled; use an existing asset key.'),
   assetKeyUnavailable(ar: 'تعذر قراءة الصورة؛ تحقق من المفتاح والاتصال.', en: 'The image could not be read; check the key and connection.'),
