@@ -154,7 +154,11 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
             enabled: widget.enabled,
             options: [
               for (final role in PrinterRole.values)
-                AppChipOption(value: role, label: role.name),
+                AppChipOption(value: role, label: switch (role) {
+                  PrinterRole.label => PrintTemplateKeys.label.tr(context: context),
+                  PrinterRole.receipt => PrintTemplateKeys.receipt.tr(context: context),
+                  PrinterRole.document => PrintTemplateKeys.document.tr(context: context),
+                }),
             ],
             onChanged: (values) {
               if (values.isNotEmpty) widget.onChanged(
