@@ -15,10 +15,12 @@ class PrintTemplateSettingsPanel extends StatefulWidget {
     required this.template,
     required this.onChanged,
     required this.enabled,
+    required this.assetKeys,
   });
   final PrintTemplate template;
   final ValueChanged<PrintTemplate> onChanged;
   final bool enabled;
+  final List<String> assetKeys;
   @override
   State<PrintTemplateSettingsPanel> createState() =>
       _PrintTemplateSettingsPanelState();
@@ -37,7 +39,6 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
   late final TextEditingController _cellHeight;
   late final TextEditingController _gapX;
   late final TextEditingController _gapY;
-  late final TextEditingController _background;
   @override
   void initState() {
     super.initState();
@@ -54,7 +55,6 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     _cellHeight = TextEditingController();
     _gapX = TextEditingController();
     _gapY = TextEditingController();
-    _background = TextEditingController();
     _sync();
   }
   @override
@@ -81,7 +81,6 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     _set(_cellHeight, _format(sheet?.cellHeightMm ?? 37));
     _set(_gapX, _format(sheet?.gapXMm ?? 0));
     _set(_gapY, _format(sheet?.gapYMm ?? 0));
-    _set(_background, t.backgroundAssetPath ?? '');
   }
   String _format(double value) => value == value.roundToDouble()
       ? value.toInt().toString()
@@ -90,7 +89,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
   void dispose() {
     for (final controller in [
       _name, _width, _height, _top, _right, _bottom, _left,
-      _columns, _rows, _cellWidth, _cellHeight, _gapX, _gapY, _background,
+      _columns, _rows, _cellWidth, _cellHeight, _gapX, _gapY
     ]) {
       controller.dispose();
     }
@@ -182,15 +181,20 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                 })),
             ],
           ),
-          AppTextField(
-            controller: _background,
-            labelKey: PrintTemplateKeys.backgroundAsset,
-            enabled: widget.enabled,
-            textDirection: TextDirection.ltr,
-            onChanged: (value) => widget.onChanged(value.trim().isEmpty
+          AppText(PrintTemplateKeys.backgroundAsset),
+          AppChipSelect<String>(
+            multiple: false,
+            selected: t.backgroundAssetPath == null
+                ? <String>{}
+                : {t.backgroundAssetPath!},
+            enabled: widget.enabled && assetKeys.isNotEmpty,
+            options: [for (final key in assetKeys)
+              AppChipOption(value: key, label: key)],
+            onChanged: (values) => widget.onChanged(values.isEmpty
                 ? t.copyWith(clearBackgroundAsset: true)
-                : t.copyWith(backgroundAssetPath: value)),
+                : t.copyWith(backgroundAssetPath: values.first)),
           ),
+          if (assetKeys.isEmpty) AppText(PrintTemplateKeys.noExistingAssets),
           AppButton(PrintTemplateKeys.uploadDisabled,
             size: AppButtonSize.small,
             variant: AppButtonVariant.outlined,
