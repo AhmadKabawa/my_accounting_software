@@ -2,19 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
+import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/banks_repository.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
@@ -22,12 +21,10 @@ import 'package:accounting_software/app/features/finance/banks/presentation/bank
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_stats_bar.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_stats_cubit.dart';
-import 'package:accounting_software/app/features/finance/banks/presentation/dialogs/bank_account_editor.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/bank_accounts_list_helpers.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/currency_picker_field.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 
 CrudListConfig<
   BankAccount,
@@ -121,13 +118,16 @@ CrudListConfig<
       FilterBarFilter(
         id: 'currency',
         label: BankKeys.currency,
-        value: contextCurrencyLabel(slot.context, slot.state.query.currencyId!),
+        value: contextCurrencyLabel(
+          slot.context,
+          slot.state.query.currencyId!,
+        ),
         onRemove: () => slot.cubit.setQuery(
           slot.state.query.copyWith(page: 1, clearCurrency: true),
         ),
       ),
   ],
-  breadcrumb: (context) => AppBreadcrumb(
+  breadcrumb: (_) => AppBreadcrumb(
     items: [
       const AppBreadcrumbItem(label: NavKeys.finance),
       AppBreadcrumbItem(label: BankKeys.banks, onTap: back),
@@ -182,7 +182,7 @@ CrudListConfig<
       AppButton(
         BankKeys.newAccount,
         icon: AppIcons.add,
-        onPressed: () => _editBankAccount(slot.context, slot.cubit),
+        onPressed: () => editBankAccount(slot.context, slot.cubit),
       ),
   ],
   headerExtras: (slot) => [
