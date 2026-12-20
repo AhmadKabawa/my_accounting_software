@@ -215,9 +215,11 @@ abstract final class PrintTemplateJsonTransfer {
       switch (element) {
         case PrintImageElement(:final assetPath):
           referenced.add(assetPath);
+          break;
         case PrintTwoColumnRowElement(:final left, :final right):
           collect(left);
           collect(right);
+          break;
         default:
           break;
       }
