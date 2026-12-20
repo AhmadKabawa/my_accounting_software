@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
@@ -118,17 +119,29 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
           children: [
             const InlineBanner(messageKey: BankKeys.accountReferenceHint),
             AppText.raw(cubit.bank.draft.name),
-            FormFieldRow(children: [
-              AppTextField(controller: _name, labelKey: BankKeys.accountName,
-                enabled: !scope.busy, onChanged: (_) => scope.clearFailure()),
-              AppTextField(controller: _number, labelKey: BankKeys.number,
-                fieldWidth: AppFieldWidth.small, enabled: !scope.busy,
-                onChanged: (_) => scope.clearFailure()),
-            ]),
+            FormFieldRow(
+              children: [
+                AppTextField(
+                  controller: _name,
+                  labelKey: BankKeys.accountName,
+                  enabled: !scope.busy,
+                  onChanged: (_) => scope.clearFailure(),
+                ),
+                AppTextField(
+                  controller: _number,
+                  labelKey: BankKeys.number,
+                  fieldWidth: AppFieldWidth.small,
+                  enabled: !scope.busy,
+                  onChanged: (_) => scope.clearFailure(),
+                ),
+              ],
+            ),
             if (original == null) ...[
               BankReferencePicker(
-                repository: cubit.repository, access: cubit.access,
-                kind: BankReferenceKind.branch, selected: _branch,
+                repository: cubit.repository,
+                access: cubit.access,
+                kind: BankReferenceKind.branch,
+                selected: _branch,
                 enabled: !scope.busy,
                 onChanged: (value) {
                   _branch = value;
@@ -141,20 +154,25 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
               if (cubit.access.manageAccounts)
                 AppButton(
                   BankKeys.global,
-                icon: _globalSelected ? AppIcons.check : AppIcons.add,
-                variant: _globalSelected
-                    ? AppButtonVariant.primary : AppButtonVariant.outlined,
-                onPressed: scope.busy ? null : () {
-                  _globalSelected = !_globalSelected;
-                  if (_globalSelected) _branch = null;
-                  setState(() {});
-                  scope.clearFailure();
-                  scope.changed();
-                },
+                  icon: _globalSelected ? AppIcons.check : AppIcons.add,
+                  variant: _globalSelected
+                      ? AppButtonVariant.primary
+                      : AppButtonVariant.outlined,
+                  onPressed: scope.busy
+                      ? null
+                      : () {
+                          _globalSelected = !_globalSelected;
+                          if (_globalSelected) _branch = null;
+                          setState(() {});
+                          scope.clearFailure();
+                          scope.changed();
+                        },
               ),
               BankReferencePicker(
-                repository: cubit.repository, access: cubit.access,
-                kind: BankReferenceKind.currency, selected: _currency,
+                repository: cubit.repository,
+                access: cubit.access,
+                kind: BankReferenceKind.currency,
+                selected: _currency,
                 enabled: !scope.busy,
                 onChanged: (value) {
                   _currency = value;
