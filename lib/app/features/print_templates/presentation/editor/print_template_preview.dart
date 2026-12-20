@@ -4,6 +4,8 @@ import 'package:accounting_software/app/core/foundation/money/amount_formatter.d
 
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import '../localization/print_template_editor_keys.dart';
+
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -133,7 +135,7 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (document.hasBlockingIssues)
-                  AppText(PrintTemplateKeys.previewUnavailable),
+                  AppText(PrintTemplateEditorKeys.previewUnavailable),
                 FutureBuilder<Uint8List>(
               future: document.pages.first.toPng(),
               builder: (context, image) {
