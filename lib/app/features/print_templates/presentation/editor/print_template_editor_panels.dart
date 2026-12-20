@@ -247,7 +247,7 @@ class _PrintTemplateElementPropertiesPanelState
                 inputFormatters: [PrintTemplateInputFormatters.integer],
                 onChanged: (value) {
                   final ratio = int.tryParse(value);
-                  if (ratio != null && ratio > 0) widget.onChanged(
+                  if (ratio != null) widget.onChanged(
                     PrintTwoColumnRowElement(left: element.left, right: element.right,
                       leftRatio: ratio, rightRatio: element.rightRatio));
                 })),
@@ -258,7 +258,7 @@ class _PrintTemplateElementPropertiesPanelState
                 inputFormatters: [PrintTemplateInputFormatters.integer],
                 onChanged: (value) {
                   final ratio = int.tryParse(value);
-                  if (ratio != null && ratio > 0) widget.onChanged(
+                  if (ratio != null) widget.onChanged(
                     PrintTwoColumnRowElement(left: element.left, right: element.right,
                       leftRatio: element.leftRatio, rightRatio: ratio));
                 })),
