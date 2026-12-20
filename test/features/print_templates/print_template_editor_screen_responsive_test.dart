@@ -17,6 +17,7 @@ import 'package:accounting_software/app/core/storage/shared_preferences/app_sett
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_template_editor_screen.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/editor/print_template_preview.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/editor/print_template_sheet_settings_panel.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/editor/print_template_settings_panel.dart';
 
 import '../../helpers/localized_app.dart';
@@ -104,6 +105,9 @@ void main() {
     await tester.tap(find.text('Redo'));
     await tester.pump();
     expect(find.textContaining('productName'), findsWidgets);
+    await tester.tap(find.text('Sheet'));
+    await tester.pump();
+    expect(find.byType(PrintTemplateSheetSettingsPanel), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
