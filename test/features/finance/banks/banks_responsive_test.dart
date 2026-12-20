@@ -15,6 +15,7 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
@@ -234,6 +235,58 @@ void main() {
     expect(edit.onPressed, isNull);
     expect(edit.disabledReasonKey, BankKeys.permissionRequired);
     expect(find.text(BankKeys.newBank.en), findsNothing);
+
+    await tester.tap(find.byTooltip(CatalogUiKeys.moreActions.en));
+    await tester.pumpAndSettle();
+    expect(find.text(BankKeys.deactivate.en), findsOneWidget);
+    expect(find.text(BankKeys.delete.en), findsOneWidget);
+    expect(find.text(BankKeys.permissionRequired.en), findsWidgets);
+  });
+
+  testWidgets('bank delete stays disabled with its usage-policy reason',
+      (tester) async {
+    final managerRepository = _Access();
+    when(managerRepository.getMyAccess).thenAnswer((_) async => Right(
+      AccessSnapshot(
+        userId: 'manager',
+        username: 'manager',
+        email: null,
+        isSuperAdmin: false,
+        roles: [],
+        permissions: {Permissions.finance.manage},
+        branches: [],
+        warehouses: [],
+        posTerminals: [],
+      ),
+    ));
+    final manager = AccessCubit(
+      getMyAccess: GetMyAccessUseCase(managerRepository),
+    );
+    await manager.load();
+    await tester.pumpWidget(buildTestApp(
+      home: BlocProvider.value(
+        value: manager,
+        child: Scaffold(
+          body: BanksPage(
+            createBanks: () => BanksListCubit(
+              repository,
+              BankAccess(manager),
+              FlashMessages(),
+            ),
+          ),
+        ),
+      ),
+      locale: const Locale('en'),
+      direction: TextDirection.ltr,
+      theme: AppTheme.light(),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(CatalogUiKeys.moreActions.en));
+    await tester.pumpAndSettle();
+    expect(find.text(BankKeys.delete.en), findsOneWidget);
+    expect(find.text(BankKeys.deleteUnavailable.en), findsOneWidget);
+    await manager.close();
   });
 
   testWidgets('bank editor validates and retains entered name on repository failure',
