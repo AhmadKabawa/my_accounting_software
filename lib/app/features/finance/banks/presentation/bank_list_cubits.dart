@@ -91,7 +91,9 @@ class BankAccountsCubit extends BankPagedCubit<BankAccount> {
     final response = await repository.saveAccount(draft, original: original);
     if (response.isRight() && !isClosed) {
       await reloadAfterMutation(
-        original == null ? PagedMutationKind.created : PagedMutationKind.updated,
+        original == null
+            ? PagedMutationKind.created
+            : PagedMutationKind.updated,
       );
     }
     return response;
