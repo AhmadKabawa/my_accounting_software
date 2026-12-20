@@ -100,10 +100,14 @@ void main() {
     await tester.pump();
     expect(find.textContaining('productName'), findsWidgets);
     expect(find.text('Unsaved changes'), findsOneWidget);
+    await tester.ensureVisible(find.text('Undo'));
+    await tester.pump();
     await tester.tap(find.text('Undo'));
     await tester.pump();
     expect(find.text('No elements yet'), findsOneWidget);
     expect(find.text('All changes saved'), findsOneWidget);
+    await tester.ensureVisible(find.text('Redo'));
+    await tester.pump();
     await tester.tap(find.text('Redo'));
     await tester.pump();
     expect(find.textContaining('productName'), findsWidgets);
