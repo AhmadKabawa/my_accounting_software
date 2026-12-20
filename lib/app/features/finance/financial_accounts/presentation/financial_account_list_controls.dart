@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_account_models.dart';
