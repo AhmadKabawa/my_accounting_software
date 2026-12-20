@@ -112,6 +112,7 @@ List<RouteItem> buildRegisteredRouteRegistry({
   OrgRoutes.details,
   ...PartiesRoutes.forms,
   PurchaseInvoicesRoutes.detail,
+  PrintRoutes.editor,
 ];
 
 /// Stable destinations offered by the home dashboard (dynamic detail routes
