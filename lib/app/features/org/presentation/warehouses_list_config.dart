@@ -120,6 +120,11 @@ warehousesListConfig(
             labelKey: OrgKeys.warehouseUsage,
             cellBuilder: (_, row) => _WarehouseUsage(row: row),
           ),
+          DataTableColumn<Warehouse>(
+            labelKey: OrgKeys.address,
+            priority: DataTableColumnPriority.hiddenOnMobile,
+            cellBuilder: (_, row) => orgText(row.address),
+          ),
         ],
         cardBuilder: (_, row) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,6 +134,7 @@ warehousesListConfig(
             AppText(warehouseTypeLabel(row.type)),
             orgStatus(row.isActive),
             _WarehouseUsage(row: row),
+            if (row.address?.isNotEmpty == true) orgText(row.address),
           ],
         ),
         extraRowActions: (context, row) => [

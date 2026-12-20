@@ -46,6 +46,7 @@ const _damaged = Warehouse(
   isSellable: false,
   isOnlineFulfillment: false,
   isActive: true,
+  address: 'Sample warehouse address',
 );
 const _central = Warehouse(
   id: 20,
@@ -352,6 +353,9 @@ void main() {
             routes.go(path);
             await tester.pumpAndSettle();
             expect(find.text(visible), findsWidgets);
+            if (path.endsWith('/warehouses')) {
+              expect(find.text(_damaged.address!), findsWidgets);
+            }
             expect(tester.takeException(), isNull);
           }
           expect(repository.scopes, [1, null]);
