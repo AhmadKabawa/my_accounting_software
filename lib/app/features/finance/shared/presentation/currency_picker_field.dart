@@ -33,6 +33,7 @@ class CurrencyPickerField extends StatelessWidget {
         builder: (context, state) => CoreEntityPickerField<int>.fromSource(
           label: labelKey.tr(context: context),
           selected: value == null ? const [] : [value!],
+          clearable: true,
           fieldWidth: fieldWidth,
           source: EntityPickerSource<int>(
             canRead: state.canRead,
