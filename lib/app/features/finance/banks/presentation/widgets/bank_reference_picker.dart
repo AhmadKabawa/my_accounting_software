@@ -54,8 +54,7 @@ class _BankReferencePickerState extends State<BankReferencePicker> {
   }
 
   bool get _canRead => widget.kind == BankReferenceKind.branch
-      ? widget.access.manageAccounts ||
-          widget.access.operatingBranchIds.isNotEmpty
+      ? widget.access.manageAccounts
       : widget.access.readAccounts;
 
   Future<void> _load({bool append = false}) async {
@@ -82,8 +81,7 @@ class _BankReferencePickerState extends State<BankReferencePicker> {
       widget.kind,
       _search,
       page,
-      branchIds: widget.kind == BankReferenceKind.branch &&
-              !widget.access.manageAccounts
+      branchIds: widget.kind == BankReferenceKind.branch
           ? widget.access.operatingBranchIds
           : null,
     );
