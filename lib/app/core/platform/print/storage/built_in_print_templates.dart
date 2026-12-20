@@ -70,6 +70,81 @@ abstract final class BuiltInPrintTemplates {
       ],
     ),
     PrintTemplate(
+      id: 'builtin.calibration.print',
+      name: PrintTemplateKeys.test.key,
+      kind: PrintTemplateKind.label,
+      printerRole: PrinterRole.document,
+      widthMm: 100,
+      heightMm: 150,
+      schemaVersion: 1,
+      margins: const PrintMargins(topMm: 3, rightMm: 3, bottomMm: 3, leftMm: 3),
+      elements: const [
+        PrintStaticTextElement(
+          'PRINT CALIBRATION — 100 × 150 mm',
+          fontSizePt: 10,
+          bold: true,
+        ),
+        PrintStaticTextElement(
+          'X ruler (mm): 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100',
+          fontSizePt: 7,
+        ),
+        PrintStaticTextElement(
+          'Offset reference: X = 0 mm   Y = 0 mm',
+          fontSizePt: 8,
+        ),
+        PrintStaticTextElement(
+          'Reference box: 50 × 30 mm  [+----------------+]',
+          fontSizePt: 8,
+        ),
+        PrintStaticTextElement(
+          'Reference box: 70 × 50 mm  [+----------------------+]',
+          fontSizePt: 8,
+        ),
+        PrintStaticTextElement(
+          'Arabic / RTL: اختبار الطباعة العربية ١٢٣٤٥',
+          fontSizePt: 9,
+        ),
+        PrintStaticTextElement(
+          'Latin / Western digits: ABC-12345 / 67890',
+          fontSizePt: 8,
+        ),
+        PrintStaticTextElement(
+          'Code 128 — short',
+          fontSizePt: 7,
+        ),
+        PrintBarcodeElement(
+          fieldId: 'calibrationBarcodeShort',
+          symbology: BarcodeSymbology.code128,
+          showValue: true,
+          heightMm: 7,
+        ),
+        PrintStaticTextElement(
+          'Code 128 — medium',
+          fontSizePt: 7,
+        ),
+        PrintBarcodeElement(
+          fieldId: 'calibrationBarcodeMedium',
+          symbology: BarcodeSymbology.code128,
+          showValue: true,
+          heightMm: 7,
+        ),
+        PrintStaticTextElement(
+          'Code 128 — long',
+          fontSizePt: 7,
+        ),
+        PrintBarcodeElement(
+          fieldId: 'calibrationBarcodeLong',
+          symbology: BarcodeSymbology.code128,
+          showValue: true,
+          heightMm: 7,
+        ),
+        PrintStaticTextElement(
+          'Measure printed width / height and record X/Y offsets.',
+          fontSizePt: 7,
+        ),
+      ],
+    ),
+    PrintTemplate(
       id: 'builtin.sheet.a4.twoColumns',
       name: PrintTemplateKeys.sheetA4TwoColumns.key,
       kind: PrintTemplateKind.sheet,
