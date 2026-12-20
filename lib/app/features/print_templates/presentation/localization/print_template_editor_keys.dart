@@ -35,6 +35,7 @@ enum PrintTemplateEditorKeys implements AppKey {
   backgroundAsset(ar: 'مفتاح صورة خلفية مستخدم في قالب محمّل', en: 'Background asset key referenced by a loaded template'),
   noExistingAssets(ar: 'لا توجد مفاتيح صور آمنة مستخدمة في القوالب المحمّلة.', en: 'No safe image keys are referenced by loaded templates.'),
   uploadDisabled(ar: 'رفع الصور غير متاح؛ استخدم مفتاح صورة موجوداً.', en: 'Image uploads are disabled; use an existing asset key.'),
+  assetKeyUnavailable(ar: 'تعذر قراءة الصورة؛ تحقق من المفتاح والاتصال.', en: 'The image could not be read; check the key and connection.'),
   assetKeyMissing(ar: 'المفتاح الحالي غير متاح ضمن القوالب المحمّلة.', en: 'The current key is not available in loaded templates.');
 
   const PrintTemplateEditorKeys({required this.ar, required this.en});
