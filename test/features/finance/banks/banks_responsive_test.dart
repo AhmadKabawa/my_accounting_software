@@ -236,7 +236,7 @@ void main() {
 
     expect(find.text('Banks root'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
-    await router.dispose();
+    router.dispose();
   });
 
   testWidgets('view-only bank actions are visible and disabled with reason',
