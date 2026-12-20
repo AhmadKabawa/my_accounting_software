@@ -167,7 +167,7 @@ banksListConfig(
               ? null
               : BankKeys.permissionRequired,
         ),
-        const AppRowAction(
+        AppRowAction(
           icon: AppIcons.delete,
           labelKey: BankKeys.delete,
           onPressed: null,
