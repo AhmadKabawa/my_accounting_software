@@ -119,6 +119,7 @@ void main() {
     ).called(1);
     expect(find.text('Updated current account'), findsOneWidget);
     expect(find.byType(EntityEditor), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
 
     await cubit.close();
     await access.close();
