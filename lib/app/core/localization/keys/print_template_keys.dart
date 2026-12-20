@@ -168,6 +168,7 @@ enum PrintTemplateKeys implements AppKey {
   builtInReadOnly(ar: 'القوالب المدمجة للقراءة فقط؛ انسخ القالب لإنشاء نسخة قابلة للتعديل.', en: 'Built-in templates are read-only. Duplicate this template to edit a copy.'),
   previewUnavailable(ar: 'المعاينة غير متاحة لهذا المحتوى؛ راجع العناصر أو مفاتيح الصور.', en: 'Preview is unavailable for this content. Review elements or image asset keys.'),
   backgroundAsset(ar: 'مفتاح صورة الخلفية الموجود', en: 'Existing background image asset key'),
+  noExistingAssets(ar: 'لا توجد مفاتيح صور مستخدمة في القوالب المحمّلة.', en: 'No image asset keys are referenced by the loaded templates.'),
   uploadDisabled(ar: 'رفع الصور غير متاح؛ استخدم مفتاح صورة موجوداً.', en: 'Image uploads are disabled; use an existing asset key.'),
   assetKeyMissing(ar: 'مفتاح الصورة غير موجود أو غير متاح للمعاينة.', en: 'The image asset key does not exist or is unavailable to preview.'),
   columns(ar: 'الأعمدة', en: 'Columns'),
