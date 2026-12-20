@@ -177,9 +177,7 @@ CrudListConfig<
     ),
   ),
   extraToolbarActions: (slot) => [
-    if ((slot.cubit.access.manageAccounts ||
-            slot.cubit.access.operatingBranchIds.isNotEmpty) &&
-        bank.active)
+    if (slot.cubit.access.canWriteAccount(null) && bank.active)
       AppButton(
         BankKeys.newAccount,
         icon: AppIcons.add,
@@ -187,8 +185,7 @@ CrudListConfig<
       ),
   ],
   headerExtras: (slot) => [
-    if (!slot.cubit.access.manageAccounts &&
-        slot.cubit.access.operatingBranchIds.isEmpty)
+    if (!slot.cubit.access.manageAccounts)
       const AppBadge(label: BankKeys.readOnly),
     if (!bank.active) const AppText(BankKeys.bankInactive),
   ],
