@@ -16,7 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
 import 'editor/print_template_editor_history.dart';
-import 'editor/print_template_editor_asset_validator.dart';
+import 'editor/print_template_editor_save_service.dart';
 import 'editor/print_template_editor_panels.dart';
 import 'editor/print_template_structure_panel.dart';
 import 'editor/print_template_preview.dart';
@@ -148,51 +148,26 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     if (_saving ||
         !context.read<AccessCubit>().can(Permissions.printTemplates.manage) ||
         !widget.cubit.canManage || _readOnly || _history == null) return;
-    final normalized = _template.copyWith(name: _template.name.trim());
-    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(normalized));
-    if (decoded is! PrintTemplateDecoded) {
-      setState(() => _error = PrintTemplateEditorKeys.invalidTemplate);
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
+    setState(() { _saving = true; _error = null; });
     final navigator = Navigator.of(context);
-    final assetsValid = await PrintTemplateEditorAssetValidator.validate(
-      decoded.template,
-      resolver: sl.isRegistered<PrintStorageImageAssetResolver>()
+    final result = await PrintTemplateEditorSaveService.save(
+      draft: _template,
+      cubit: widget.cubit,
+      original: _original,
+      duplicate: widget.duplicate,
+      assetResolver: sl.isRegistered<PrintStorageImageAssetResolver>()
           ? sl<PrintStorageImageAssetResolver>()
           : null,
     );
     if (!mounted) return;
-    if (!assetsValid) {
+    if (result.errorKey != null || result.saved == null) {
       setState(() {
         _saving = false;
-        _error = PrintTemplateEditorKeys.assetKeyUnavailable;
+        _error = result.errorKey ?? PrintTemplateEditorKeys.editorLoadFailed;
       });
       return;
     }
-    final result = await widget.cubit.saveTemplate(
-      template: decoded.template,
-      original: _original,
-      duplicate: widget.duplicate,
-    );
-    if (!mounted) return;
-    if (result.isLeft()) {
-      result.fold(
-        (failure) => setState(() {
-          _saving = false;
-          _error = failure.messageKey;
-        }),
-        (_) {},
-      );
-      return;
-    }
-    result.fold(
-      (_) {},
-      (saved) => _history!.markSaved(saved.template),
-    );
+    _history!.markSaved(result.saved!.template);
     setState(() => _saving = false);
     await WidgetsBinding.instance.endOfFrame;
     if (mounted && navigator.mounted) navigator.pop(true);
