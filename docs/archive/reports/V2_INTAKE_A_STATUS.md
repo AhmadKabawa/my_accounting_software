@@ -93,7 +93,7 @@
 ### A0 — الاكتشاف والتوثيق
 
 - **المنجز:** إنشاء الفرع؛ قراءة المراجع الأساسية المذكورة أعلاه؛ بناء المصفوفة الأولية؛ جرد Core؛ تحديد غياب ميزات A وroutes؛ تحديد الفجوات بين توثيق القاعدة والتحقق REST/JWT؛ إضافة قرارات I-01 إلى I-16 إلى OPEN_DECISIONS (مطلوب في نفس PR).
-- **الملفات:** `docs/implementation/V2_INTAKE_A_STATUS.md`، `docs/OPEN_DECISIONS.md`.
+- **الملفات:** `docs/archive/reports/V2_INTAKE_A_STATUS.md`، `docs/OPEN_DECISIONS.md`.
 - **الاختبارات:** لا اختبارات Dart؛ مرحلة توثيق فقط. CI الخاص بالـPR مطلوب بعد الدفع. لا Flutter/Dart/Supabase محلياً.
 - **SHA:** يُحدّث بعد إنشاء commit.
 - **CI:** FAIL في run #12871 المرتبط بـSHA `a4f683392d236eceb40650f8636bbae9067f8ee7`؛ Analyze وshards 0/2/4 ناجحة، وshards 1/3 وCI gate فاشلة. لا يوجد run أخضر.
@@ -124,7 +124,7 @@
 - Shards 0/5 و2/5 و4/5: SUCCESS.
 - Shards 1/5 و3/5: FAILURE.
 - CI gate: FAILURE.
-- لا توجد تغييرات Dart في PR؛ الملفات المعدّلة فقط `docs/OPEN_DECISIONS.md` و`docs/implementation/V2_INTAKE_A_STATUS.md`.
+- لا توجد تغييرات Dart في PR؛ الملفات المعدّلة فقط `docs/OPEN_DECISIONS.md` و`docs/archive/reports/V2_INTAKE_A_STATUS.md`.
 
 ### نص الفشل
 
@@ -147,7 +147,7 @@
 
 - الفرع: `feat/v2-intake-b`.
 - رأس الفرع عند الفحص: `45421befcbb7946032af42cfb889fdccb840dd8e`.
-- ملف الحالة: `docs/implementation/V2_INTAKE_B_STATUS.md`.
+- ملف الحالة: `docs/archive/reports/V2_INTAKE_B_STATUS.md`.
 - B0 يذكر فشل CI مماثلاً على الأساس نفسه، ويؤكد أن ملفات الفشل خارج ملكية B أيضاً. لم تُعدّل ملفات B ولم يُدفع أي commit إلى فرعه.
 
 ### القرار والقيود

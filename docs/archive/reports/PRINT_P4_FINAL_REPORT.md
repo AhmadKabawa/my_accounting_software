@@ -69,7 +69,7 @@
 
 ## التحقق المادي
 
-قائمة التحقق موجودة في [PRINT_PHYSICAL_CHECKLIST.md](../testing/PRINT_PHYSICAL_CHECKLIST.md). لم تُسجل نتائج فعلية حتى تاريخ هذا التقرير. لم يتم التحقق من:
+قائمة التحقق موجودة في [PRINT_PHYSICAL_CHECKLIST.md](../../testing/PRINT_PHYSICAL_CHECKLIST.md). لم تُسجل نتائج فعلية حتى تاريخ هذا التقرير. لم يتم التحقق من:
 
 - طابعة ملصقات عبر Serial أو طابعة نظام.
 - طابعة A4 أو حوار النظام.

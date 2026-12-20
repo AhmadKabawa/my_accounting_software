@@ -226,7 +226,7 @@ Until that follow-up is approved and deployed, the client performs local duplica
 
 ## Foundation contracts introduced
 
-See `docs/design/specs/CAT-02_progress/p1.md` for exact paths, extension points, tests and remaining integration work. The initial shared contract layer contains typed row identity, selection scope, control state, tab spec, column set, table controller, table host and side-panel host.
+See `docs/archive/reports/CAT-02_progress/p1.md` for exact paths, extension points, tests and remaining integration work. The initial shared contract layer contains typed row identity, selection scope, control state, tab spec, column set, table controller, table host and side-panel host.
 
 
 ## P1 implementation update

@@ -29,7 +29,7 @@
 - `adapters/web_print_service.dart`: استخدام دالة iframe المشتركة.
 - `renderers/label_sheet_html.dart`: إعادة استخدام HTML escape المشترك.
 - `pubspec.yaml`: إضافة اعتماد serial مع توثيق المنصات. لم يُعدَّل `pubspec.lock` لأنه خارج قائمة الملفات المصرّح بتعديلها في نطاق هذه المهمة؛ أثبت CI نجاح `flutter pub get`.
-- `docs/adr/ADR-print-pipeline.md`, `PLATFORM_STRATEGY.md`, `CORE_MAP.md`.
+- `docs/architecture/ADR/0010-print-pipeline.md`, `PLATFORM_STRATEGY.md`, `CORE_MAP.md`.
 
 ## نتائج CI النهائية
 

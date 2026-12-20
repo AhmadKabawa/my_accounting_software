@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-Historical implementation analysis. For current limits and rules see [enforcement](enforcement.md) and [CRUD recipe](new_crud_feature_recipe.md); this report describes its original branch, not the current configuration.
+Historical implementation analysis. For current limits and rules see [enforcement](../../ui/enforcement.md) and [CRUD recipe](../../ui/new_crud_feature_recipe.md); this report describes its original branch, not the current configuration.
 
 This analysis records the CRUD engine design and both catalog adoptions on `feat/crud-list-engine`. Brands and Colors now use the same engine with feature-specific configuration; their deliberate behavior differences remain in their adapters and Cubits. The source of truth is the code and CI configuration, not the names proposed in the task.
 

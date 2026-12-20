@@ -149,5 +149,5 @@
 - `docs/design/specs/CAT-07_product_types.md`
 - `docs/design/specs/CAT-07_master_data_common.md`
 - `docs/backend/BACKEND_REQUESTS.md`
-- `docs/reports/feat-cat08-units-attributes.md`
-- `docs/reports/feat-cat10-product-types.md`
+- `docs/archive/reports/feat-cat08-units-attributes.md`
+- `docs/archive/reports/feat-cat10-product-types.md`

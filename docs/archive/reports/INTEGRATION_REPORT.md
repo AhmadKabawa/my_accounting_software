@@ -136,9 +136,9 @@
 - `docs/architecture/CORE_USAGE.md`
 - `docs/design/specs/CAT-05_costs.md`
 - `docs/design/specs/CAT-07_master_data_common.md`
-- `docs/implementation/CAT-05_COSTS_REPORT.md`
-- `docs/implementation/ENTITY_PICKER_TEMPLATE_REPORT.md`
-- `docs/implementation/PICKER_CONSOLIDATION_REPORT.md`
+- `docs/archive/reports/CAT-05_COSTS_REPORT.md`
+- `docs/archive/reports/ENTITY_PICKER_TEMPLATE_REPORT.md`
+- `docs/archive/reports/PICKER_CONSOLIDATION_REPORT.md`
 - `docs/ui/selection-components.md`
 - `lib/app/app_di.dart`
 - `lib/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart`
@@ -232,7 +232,7 @@
 - `docs/backend/BACKEND_REQUESTS.md`
 - `docs/design/specs/V2_PAYMENTS.md`
 - `docs/design/specs/V2_PURCHASE_INVOICES.md`
-- `docs/implementation/V2_INTAKE_B_STATUS.md`
+- `docs/archive/reports/V2_INTAKE_B_STATUS.md`
 - `docs/implementation/v2_payments/field-coverage.md`
 - `docs/implementation/v2_payments/integration-impact.md`
 - `docs/implementation/v2_purchasing_invoices/field-coverage.md`
@@ -335,8 +335,8 @@
 
 <details><summary>قائمة الملفات المتغيرة</summary>
 
-- `docs/reports/PRINT_P4_FINAL_REPORT.md`
-- `docs/reports/PRINT_P4_PROGRESS_REPORT.md`
+- `docs/archive/reports/PRINT_P4_FINAL_REPORT.md`
+- `docs/archive/reports/PRINT_P4_PROGRESS_REPORT.md`
 - `docs/testing/PRINT_PHYSICAL_CHECKLIST.md`
 - `lib/app/core/localization/keys/print_template_keys.dart`
 - `lib/app/core/platform/print/application/print_document_service.dart`
@@ -369,7 +369,7 @@
 - `docs/design/specs/V2_ORG.md`
 - `docs/design/specs/V2_PARTIES.md`
 - `docs/design/specs/V2_SYSTEM_SETTINGS.md`
-- `docs/implementation/V2_INTAKE_A_STATUS.md`
+- `docs/archive/reports/V2_INTAKE_A_STATUS.md`
 - `docs/implementation/v2_intake_a/banks_field_coverage.md`
 - `docs/implementation/v2_intake_a/banks_integration_impact.md`
 - `docs/implementation/v2_intake_a/cashboxes_field_coverage.md`
@@ -559,8 +559,8 @@
 - `docs/backend/BACKEND_REQUESTS.md`
 - `docs/backend/PRINT_TEMPLATES_BACKEND.md`
 - `docs/implementation/INTEGRATION_REMAINING.md`
-- `docs/reports/PRINT_P4_FINAL_REPORT.md`
-- `docs/reports/PRINT_P4_PROGRESS_REPORT.md`
+- `docs/archive/reports/PRINT_P4_FINAL_REPORT.md`
+- `docs/archive/reports/PRINT_P4_PROGRESS_REPORT.md`
 - `lib/app/core/localization/keys/print_template_keys.dart`
 - `lib/app/core/platform/print/device/printer_device_catalog.dart`
 - `lib/app/core/platform/print/device/printer_role_settings.dart`
@@ -616,7 +616,7 @@
 - `docs/design/specs/V2_FINANCE_BALANCES.md`
 - `docs/design/specs/V2_FINANCE_CATEGORIES_REASONS.md`
 - `docs/implementation/INTEGRATION_REMAINING.md`
-- `docs/implementation/V2_INTAKE_A_STATUS.md`
+- `docs/archive/reports/V2_INTAKE_A_STATUS.md`
 - `docs/implementation/v2_intake_a/finance_balances_coverage.md`
 - `docs/implementation/v2_intake_a/finance_balances_integration_impact.md`
 - `docs/implementation/v2_intake_a/finance_categories_reasons_coverage.md`

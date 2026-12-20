@@ -267,7 +267,7 @@ This addendum supersedes the 01.4 placeholder status in the historical base-SHA 
 
 The historical inventory remains 14 entries at its recorded base SHA. The current registry adds 01.8 and therefore has 15 registered entries. Both 01.4 and 01.8 share one lazily-created `ProductSectionKey.descriptive` section and one B-57 payload; 01.3 remains its separate header description editor.
 
-See `docs/implementation/PRODUCT_CLASSIFICATION_MATERIALS_REPORT.md` for the relation-table audit, B-57 mapping, material-percentage decision, permission split, tests, CI status and the out-of-scope reference-color initial-name request. No migration was added or applied. No code in shared, barcode, SKU, variants, images, publish, preview, or lookup owners was changed.
+See `docs/archive/reports/PRODUCT_CLASSIFICATION_MATERIALS_REPORT.md` for the relation-table audit, B-57 mapping, material-percentage decision, permission split, tests, CI status and the out-of-scope reference-color initial-name request. No migration was added or applied. No code in shared, barcode, SKU, variants, images, publish, preview, or lookup owners was changed.
 
 
 ## P7 — product variants implementation hand-off

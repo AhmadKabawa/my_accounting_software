@@ -56,7 +56,7 @@
 ## 5. مراجعات ومراجع
 
 - لم أعثر في شجرة `docs/` على تقرير مستقل مؤرخ 2026-11-28 بعنوان مراجعة شاشات الكتالوج.
-- المرجع المتاح: `docs/reports/fix-scope-1-catalog-review_PROGRESS.md`، وفيه توثيق CAT-07/الأنواع/الاستجابة، مع CI سابق لا يشمل مجموعة Flutter كاملة.
+- المرجع المتاح: `docs/archive/reports/fix-scope-1-catalog-review_PROGRESS.md`، وفيه توثيق CAT-07/الأنواع/الاستجابة، مع CI سابق لا يشمل مجموعة Flutter كاملة.
 - `docs/design/specs/CAT-07_categories.md` يوثق صراحة قراءة مفتوحة وكتابة `masterdata.manage` للتصنيفات.
 
 ## 6. Pending migrations

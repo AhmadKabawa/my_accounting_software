@@ -27,7 +27,7 @@
 - `test/features/catalog/categories/support/fake_categories_repository.dart`
 - `docs/architecture/CORE_MAP.md`
 - `docs/architecture/CORE_USAGE.md`
-- `docs/ui/categories_plan.md`
+- `docs/design/specs/plans/categories_plan.md`
 
 ## افتراضات ثبت خطؤها أو تفاصيل تحققت
 

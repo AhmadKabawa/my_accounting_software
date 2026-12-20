@@ -7,7 +7,7 @@
 | يخدم المواصفات | `CAT-07_categories` (منفذة) · `CAT-07_colors` (منفذة) · `CAT-07_product_types` · `CAT-07_size_systems` · `CAT-07_units` · `CAT-07_descriptive_tables` · `CAT-07_attributes_options` (غير منفذة) |
 | المشتق منه | `CAT-07_brands.md` (الطيّار) · `SCREEN_UIUX_SPEC_TEMPLATE.md` · `V1_SCOPE.md` · `DATA_MODEL.md` · السيناريوهات S46–S53 |
 | قاعدة الاستخدام | مواصفة كل كيان تذكر **فقط** ما يخالف هذا الملف أو يضيف إليه. عند التعارض تغلب مواصفة الكيان. |
-| مصدر الحقيقة للتنفيذ | وصفة المحرك [`docs/ui/new_crud_feature_recipe.md`](../../ui/new_crud_feature_recipe.md) و[`crud_engine_analysis.md`](../../ui/crud_engine_analysis.md) والكود (`CrudListScreen`/`CrudListConfig`)؛ هذا الملف يحدد **ماذا تعرض الشاشة وقواعدها**، والوصفة تحدد **كيف تُبنى**. |
+| مصدر الحقيقة للتنفيذ | وصفة المحرك [`docs/ui/new_crud_feature_recipe.md`](../../ui/new_crud_feature_recipe.md) و[`crud_engine_analysis.md`](../../archive/reports/crud_engine_analysis.md) والكود (`CrudListScreen`/`CrudListConfig`)؛ هذا الملف يحدد **ماذا تعرض الشاشة وقواعدها**، والوصفة تحدد **كيف تُبنى**. |
 | تنبيه اعتماد | ثلاث شاشات (ماركات، ألوان، تصنيفات) بُنيت فعلاً على هذه القواعد. حيث خالف التنفيذ نصاً هنا، **التنفيذ هو المعتمد مؤقتاً** والنص مُصحَّح ومعلَّم بـ «صُحّح 2026-11-25»؛ والجدول في C12 يجمع كل تصحيح. |
 
 > لا ينشئ هذا الملف حقولاً أو قواعد أعمال جديدة. كل ما لا يسنده سيناريو أو DATA_MODEL موسوم بقرار معتمد من المالك (2026-11-26) برقمه.

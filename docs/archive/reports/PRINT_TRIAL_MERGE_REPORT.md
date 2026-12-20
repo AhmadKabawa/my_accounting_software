@@ -18,7 +18,7 @@
 2. دمج تحديث توثيق `feat/print-core-foundation`:
    - merge commit: `69f613eb3b84627ec7ea4ea501a8e2c71cd50b4b`
    - الوالدان بالترتيب: merge commit السابق `92be91300d3eadc461b1d78c07b847d081ff96c6` ثم core `eb2343c2f0a023906d40a4b1a2483f4791c79585`.
-   - المقارنة بين `ec0366a451991f450536ecd7fed0d230a1a969f7` و`eb2343c2f0a023906d40a4b1a2483f4791c79585` أثبتت وجود commit واحد فقط وتغيير ملف واحد: `docs/reports/PRINT_CORE_REPORT.md` (10 إضافات و8 حذف). تم تحديث هذا الملف وحده فوق شجرة migration، مع إبقاء بقية ملفات الهجرة كما هي.
+   - المقارنة بين `ec0366a451991f450536ecd7fed0d230a1a969f7` و`eb2343c2f0a023906d40a4b1a2483f4791c79585` أثبتت وجود commit واحد فقط وتغيير ملف واحد: `docs/archive/reports/PRINT_CORE_REPORT.md` (10 إضافات و8 حذف). تم تحديث هذا الملف وحده فوق شجرة migration، مع إبقاء بقية ملفات الهجرة كما هي.
 
 ## مراجعة انتقال الطباعة والقديم المتبقي
 
@@ -80,4 +80,4 @@ flutter build web --dart-define-from-file=config/dart_defines.json
 
 ## P5 consolidation addendum
 
-This report records the earlier print-pipeline trial as it stood when the report was written. Its historical statements about PR #218 and PR #219 being unmerged are not the current integration status; the authoritative final merge sequence and CI results are recorded in `docs/design/specs/CAT-02_progress/p5_consolidation.md`.
+This report records the earlier print-pipeline trial as it stood when the report was written. Its historical statements about PR #218 and PR #219 being unmerged are not the current integration status; the authoritative final merge sequence and CI results are recorded in `docs/archive/reports/CAT-02_progress/p5_consolidation.md`.

@@ -54,8 +54,8 @@ HEAD المراجع: `db970a05d7206c2875b7d035615dfa6777dbd5c4`
 | `lib/app/features/catalog/di/catalog_di.dart` | 6 | كتلة cat10؛ بعد Categories |
 | `test/shell/app_shell_test.dart` | 8 | اختبار وجهة بعد Categories |
 | `docs/design/specs/CAT-07_product_types.md` | 22 إضافة، 1 حذف | تصحيح المواصفة |
-| `docs/ui/product_types_plan.md` | 84 | خطة الوحدة |
-| `docs/reports/feat-cat10-product-types.md` | هذا التقرير | تقرير الفرع |
+| `docs/design/specs/plans/product_types_plan.md` | 84 | خطة الوحدة |
+| `docs/archive/reports/feat-cat10-product-types.md` | هذا التقرير | تقرير الفرع |
 
 لم تعدل ملفات Categories أو Brands أو Colors أو أي وحدة شقيقة. لم تعدل Core أو BACKEND_REQUESTS.md.
 

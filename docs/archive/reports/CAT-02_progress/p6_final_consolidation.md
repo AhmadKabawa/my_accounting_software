@@ -50,8 +50,8 @@ The diff includes trial Web Serial/print work and shared CAT-02/print paths. Imp
 | `linux/flutter/generated_plugin_registrant.cc`, `linux/flutter/generated_plugins.cmake` | Keep generated serial plugin registration consistent with the final lockfile. |
 | `macos/Flutter/GeneratedPluginRegistrant.swift` | Keep generated serial plugin registration consistent with the final lockfile. |
 | `windows/flutter/generated_plugin_registrant.cc`, `windows/flutter/generated_plugins.cmake` | Keep generated serial plugin registration consistent with the final lockfile. |
-| `docs/reports/PRINT_WEB_SERIAL_TRIAL.md` | Retain trial report. |
-| `docs/reports/PRINT_TRIAL_MERGE_REPORT.md` | Merge with the integration print report; retain both histories. |
+| `docs/archive/reports/PRINT_WEB_SERIAL_TRIAL.md` | Retain trial report. |
+| `docs/archive/reports/PRINT_TRIAL_MERGE_REPORT.md` | Merge with the integration print report; retain both histories. |
 | `docs/design/specs/CAT-02_parity_checklist/barcode.md`, `price.md`, `quantity.md`, `variants.md` | Integration's current CAT-02 checklist state wins; retain any genuinely new trial evidence without reverting integration's D2/D9 decisions or test status. |
 | `lib/app/features/catalog/products/details/**` and corresponding tests | Integration owns current CAT-02 sales-units/pricing/variants/barcode implementation. Where trial intentionally changed the same behavior, perform a three-way merge rather than taking either side wholesale. |
 
@@ -76,7 +76,7 @@ The full compare file list also includes the shared bulk-action bar, tabs, barco
 The compare reports `vscode` is diverged from integration with one commit ahead and 643 behind. The compare's unique vscode-side file changes are all backend/migration documentation or pending SQL migration artifacts, including:
 
 - `docs/backend/BACKEND_REQUESTS.md`
-- `docs/backend/CAT-02_BACKEND_REPAIR_REPORT.md`
+- `docs/archive/reports/CAT-02_BACKEND_REPAIR_REPORT.md`
 - `docs/backend/DATA_MODEL.md`
 - `docs/backend/pending_migrations/15_*` through `26_*` (including SQL acceptance tests and helper functions).
 
@@ -250,8 +250,8 @@ The prior hard-stop above applied to the earlier GitHub-only environment. In the
 
 | Conflict file | Resolution |
 |---|---|
-| `docs/design/specs/CAT-02_progress/p4_merge_and_finish.md` | Kept the trial revision, which supersedes stale pre-merge statements with the verified PR #222 merge and successful trial-branch CI record. |
-| `docs/reports/PRINT_TRIAL_MERGE_REPORT.md` | Kept integration's P5 consolidation addendum so the historical report points readers to the current P5 merge/CI record. |
+| `docs/archive/reports/CAT-02_progress/p4_merge_and_finish.md` | Kept the trial revision, which supersedes stale pre-merge statements with the verified PR #222 merge and successful trial-branch CI record. |
+| `docs/archive/reports/PRINT_TRIAL_MERGE_REPORT.md` | Kept integration's P5 consolidation addendum so the historical report points readers to the current P5 merge/CI record. |
 | `lib/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart` | Kept the integration version; `priceCardsRoll` is already present once, and the trial-side conflict was a duplicate declaration, not a distinct CAT-02 key. |
 | `test/features/catalog/products/details/variants/variants_color_rename_widget_test.dart` | Kept integration's CAT-02 version, including the hidden-selected-row regression and its view-controller fixture setup; trial had no distinct test behavior to add. |
 
@@ -277,7 +277,7 @@ The correct three-dot comparison from the integration baseline to `origin/vscode
 | vscode-only path | Decision |
 |---|---|
 | `docs/backend/BACKEND_REQUESTS.md` | Not imported; backend scope prohibited. |
-| `docs/backend/CAT-02_BACKEND_REPAIR_REPORT.md` | Not imported; backend scope prohibited. |
+| `docs/archive/reports/CAT-02_BACKEND_REPAIR_REPORT.md` | Not imported; backend scope prohibited. |
 | `docs/backend/DATA_MODEL.md` | Not imported; backend scope prohibited. |
 | `docs/backend/pending_migrations/15_cat02_variant_option_integrity_usage_status.sql` | Not imported; migrations prohibited. |
 | `docs/backend/pending_migrations/15_cat02_variant_option_integrity_usage_status_tests.sql` | Not imported; migrations prohibited. |
