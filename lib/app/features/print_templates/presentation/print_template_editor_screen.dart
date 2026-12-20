@@ -199,6 +199,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
         access.can(Permissions.printTemplates.manage) &&
         widget.cubit.canManage;
     final validation = _validationError();
+    final assetKeys = widget.cubit.existingAssetKeys.toList()..sort();
     final canEdit = allowed && !_readOnly && !_saving && !_loading;
     return Scaffold(
       body: SafeArea(
@@ -245,6 +246,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                 PrintTemplateSettingsPanel(
                   template: _template,
                   enabled: canEdit,
+                  assetKeys: assetKeys,
                   onChanged: _change,
                 ),
                 context.ui.spacing.gap(AppSpacing.md),
@@ -254,6 +256,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                     children: [
                       Expanded(flex: 3, child: PrintTemplateStructurePanel(
                         elements: _template.elements,
+                        assetKeys: assetKeys,
                         selectedIndex: _selectedIndex,
                         onSelect: (index) => setState(() => _selectedIndex = index),
                         onAdd: _add, onMove: _move, onDuplicate: _duplicate,
@@ -265,6 +268,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                       Expanded(flex: 3, child: PrintTemplateElementPropertiesPanel(
                         element: _selectedIndex == null ? null :
                           _template.elements[_selectedIndex!],
+                        assetKeys: assetKeys,
                         selectedIndex: _selectedIndex,
                         onChanged: _changeElement, enabled: canEdit)),
                     ],
@@ -275,6 +279,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                   context.ui.spacing.gap(AppSpacing.md),
                   PrintTemplateStructurePanel(
                     elements: _template.elements,
+                    assetKeys: assetKeys,
                     selectedIndex: _selectedIndex,
                     onSelect: (index) => setState(() => _selectedIndex = index),
                     onAdd: _add, onMove: _move, onDuplicate: _duplicate,
@@ -283,6 +288,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                   PrintTemplateElementPropertiesPanel(
                     element: _selectedIndex == null ? null :
                       _template.elements[_selectedIndex!],
+                    assetKeys: assetKeys,
                     selectedIndex: _selectedIndex,
                     onChanged: _changeElement, enabled: canEdit),
                 ],
