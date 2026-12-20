@@ -181,9 +181,16 @@ class _PrintTemplateElementPropertiesPanelState
               enabled: widget.enabled,
               options: [for (final value in BarcodeSymbology.values)
                 AppChipOption(value: value, label: PrintTemplateEditorLabels.barcodeSymbology(context, value))],
-              onChanged: (values) { if (values.isNotEmpty) widget.onChanged(
-                PrintBarcodeElement(fieldId: element.fieldId, symbology: values.first,
-                  showValue: element.showValue, heightMm: element.heightMm)); },
+              onChanged: (values) {
+                if (values.isNotEmpty) {
+                  widget.onChanged(PrintBarcodeElement(
+                    fieldId: element.fieldId,
+                    symbology: values.first,
+                    showValue: element.showValue,
+                    heightMm: element.heightMm,
+                  ));
+                }
+              },
             ),
           ] else if (element is PrintImageElement) ...[
             AppText(PrintTemplateEditorPropertyKeys.assetKey),
@@ -194,9 +201,16 @@ class _PrintTemplateElementPropertiesPanelState
               enabled: widget.enabled && widget.assetKeys.contains(element.assetPath),
               options: [for (final key in widget.assetKeys)
                 AppChipOption(value: key, label: key)],
-              onChanged: (values) { if (values.isNotEmpty) widget.onChanged(
-                PrintImageElement(assetPath: values.first, widthMm: element.widthMm,
-                  heightMm: element.heightMm, fit: element.fit)); },
+              onChanged: (values) {
+                if (values.isNotEmpty) {
+                  widget.onChanged(PrintImageElement(
+                    assetPath: values.first,
+                    widthMm: element.widthMm,
+                    heightMm: element.heightMm,
+                    fit: element.fit,
+                  ));
+                }
+              },
             ),
             if (!widget.assetKeys.contains(element.assetPath))
               AppText(PrintTemplateEditorKeys.assetKeyMissing),
@@ -221,9 +235,16 @@ class _PrintTemplateElementPropertiesPanelState
               multiple: false, selected: {element.fit}, enabled: widget.enabled,
               options: [for (final value in PrintImageFit.values)
                 AppChipOption(value: value, label: PrintTemplateEditorLabels.imageFit(context, value))],
-              onChanged: (values) { if (values.isNotEmpty) widget.onChanged(
-                PrintImageElement(assetPath: element.assetPath, widthMm: element.widthMm,
-                  heightMm: element.heightMm, fit: values.first)); },
+              onChanged: (values) {
+                if (values.isNotEmpty) {
+                  widget.onChanged(PrintImageElement(
+                    assetPath: element.assetPath,
+                    widthMm: element.widthMm,
+                    heightMm: element.heightMm,
+                    fit: values.first,
+                  ));
+                }
+              },
             ),
           ] else if (element is PrintTwoColumnRowElement) ...[
             AppText(PrintTemplateEditorPropertyKeys.left),
@@ -251,10 +272,16 @@ class _PrintTemplateElementPropertiesPanelState
                 inputFormatters: [PrintTemplateInputFormatters.integer],
                 onChanged: (value) {
                   final ratio = int.tryParse(value);
-                  if (ratio != null) widget.onChanged(
-                    PrintTwoColumnRowElement(left: element.left, right: element.right,
-                      leftRatio: ratio, rightRatio: element.rightRatio)); } }
-                })),
+                  if (ratio != null) {
+                    widget.onChanged(PrintTwoColumnRowElement(
+                      left: element.left,
+                      right: element.right,
+                      leftRatio: ratio,
+                      rightRatio: element.rightRatio,
+                    ));
+                  }
+                },
+              )),
               context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
               Expanded(child: AppTextField(controller: _height,
                 labelKey: PrintTemplateEditorPropertyKeys.rightRatio,
@@ -262,10 +289,16 @@ class _PrintTemplateElementPropertiesPanelState
                 inputFormatters: [PrintTemplateInputFormatters.integer],
                 onChanged: (value) {
                   final ratio = int.tryParse(value);
-                  if (ratio != null) widget.onChanged(
-                    PrintTwoColumnRowElement(left: element.left, right: element.right,
-                      leftRatio: element.leftRatio, rightRatio: ratio));
-                })),
+                  if (ratio != null) {
+                    widget.onChanged(PrintTwoColumnRowElement(
+                      left: element.left,
+                      right: element.right,
+                      leftRatio: element.leftRatio,
+                      rightRatio: ratio,
+                    ));
+                  }
+                },
+              )),
             ]),
           ] else
             AppText(PrintTemplateEditorKeys.selectElement),
@@ -280,7 +313,7 @@ class _PrintTemplateElementPropertiesPanelState
     selected: {selected},
     enabled: widget.enabled,
     options: [for (final id in allowedIds ?? _fieldIds) AppChipOption(value: id, label: id)],
-    onChanged: (values) { if (values.isNotEmpty) onChanged(values.first); },
+    onChanged: (values) { if (values.isNotEmpty) { onChanged(values.first); } },
   );
   Widget _alignmentPicker(PrintTextAlignment selected,
       ValueChanged<PrintTextAlignment> onChanged) => AppChipSelect<PrintTextAlignment>(
