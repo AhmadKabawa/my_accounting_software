@@ -73,7 +73,7 @@ abstract final class BuiltInPrintTemplates {
       id: 'builtin.calibration.print',
       name: PrintTemplateKeys.test.key,
       kind: PrintTemplateKind.label,
-      printerRole: PrinterRole.document,
+      printerRole: PrinterRole.label,
       widthMm: 100,
       heightMm: 150,
       schemaVersion: 1,
@@ -86,6 +86,10 @@ abstract final class BuiltInPrintTemplates {
         ),
         PrintStaticTextElement(
           'X ruler (mm): 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100',
+          fontSizePt: 7,
+        ),
+        PrintStaticTextElement(
+          'Y ruler (mm): 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 | 110 | 120 | 130 | 140 | 150',
           fontSizePt: 7,
         ),
         PrintStaticTextElement(
