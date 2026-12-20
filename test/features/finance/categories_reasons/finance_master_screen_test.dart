@@ -209,7 +209,7 @@ void main() {
     );
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await router.dispose();
+    router.dispose();
     await manager.close();
   });
 
