@@ -98,7 +98,9 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
         child: AppChipSelect<String>(
           multiple: false,
           searchable: true,
-        selected: {item.assetPath},
+        selected: assetKeys.contains(item.assetPath)
+              ? {item.assetPath}
+              : <String>{},
         enabled: enabled && assetKeys.contains(item.assetPath),
         options: [for (final key in assetKeys) AppChipOption(value: key, label: key)],
           onChanged: (values) {
