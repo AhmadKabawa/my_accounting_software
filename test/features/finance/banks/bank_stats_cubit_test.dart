@@ -83,7 +83,17 @@ void main() {
     expect(cubit.state.counts['inactive'], isNull);
   });
 
-  test('old bank count response cannot overwrite a newer query', () async {
+  test('thrown bank count requests remain unavailable', () async {
+    when(() => repository.banks(any())).thenThrow(StateError('offline'));
+
+    await cubit.load(const BankQuery());
+
+    expect(cubit.state.loading, isFalse);
+    expect(cubit.state.counts['all'], isNull);
+  });
+
+  test('old bank count response cannot overwrite a newer query',
+      () async {
     final scoped = BankStatsCubit(repository, bankId: 7);
     addTearDown(scoped.close);
     final pending =
