@@ -52,6 +52,11 @@ class _BankReferencePickerState extends State<BankReferencePicker> {
     super.dispose();
   }
 
+  bool get _canRead => widget.kind == BankReferenceKind.branch
+      ? widget.access.manageAccounts ||
+          widget.access.operatingBranchIds.isNotEmpty
+      : widget.access.readAccounts;
+
   Future<void> _load({bool append = false}) async {
     if (append && (_loading || !_more)) return;
     final version = ++_version;
@@ -64,7 +69,7 @@ class _BankReferencePickerState extends State<BankReferencePicker> {
         _more = false;
       }
     });
-    if (!widget.access.manageAccounts) {
+    if (!_canRead) {
       setState(() {
         _loading = false;
         _more = false;
@@ -83,7 +88,7 @@ class _BankReferencePickerState extends State<BankReferencePicker> {
     if (!mounted || version != _version) return;
     setState(() {
       _loading = false;
-      if (!widget.access.manageAccounts) {
+      if (!_canRead) {
         _failure = const PermissionFailure();
         _items.clear();
         _more = false;
@@ -123,7 +128,7 @@ class _BankReferencePickerState extends State<BankReferencePicker> {
       label: (widget.kind == BankReferenceKind.branch
           ? BankKeys.branch : BankKeys.currency).tr(context: context),
       selected: [if (selected != null) selected.id],
-      enabled: widget.enabled && widget.access.manageAccounts,
+      enabled: widget.enabled && _canRead,
       source: EntityPickerSource<int>(
         options: [
           for (final row in rows.values)
