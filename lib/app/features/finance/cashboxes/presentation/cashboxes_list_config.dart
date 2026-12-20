@@ -36,7 +36,7 @@ cashboxesListConfig(
   onAdd: (context) => _edit(context, context.read<CashboxesListCubit>()),
   rowId: (row) => row.id,
   itemLabel: (row) => row.draft.name,
-  sort: cashboxSort<Cashbox, CashboxesListCubit>(CashboxKeys.name, CashboxKeys.code),
+  sort: cashboxSort<Cashbox, CashboxesListCubit>(CashboxKeys.name, CashboxKeys.branch),
   filterControls: cashboxFilters<Cashbox, CashboxesListCubit>,
   activeFilters: cashboxActiveFilters<Cashbox, CashboxesListCubit>,
   breadcrumb: (_) => const SizedBox.shrink(),
@@ -66,7 +66,7 @@ cashboxesListConfig(
         cellBuilder: (_, row) => AppText.raw(row.draft.name),
       ),
       DataTableColumn<Cashbox>(
-        labelKey: CashboxKeys.code, sortKey: CashboxSort.code.name,
+        labelKey: CashboxKeys.code,
         cellBuilder: (_, row) => cashboxText(row.draft.code),
       ),
       DataTableColumn<Cashbox>(

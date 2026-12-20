@@ -18,7 +18,7 @@ CrudSortConfig<CashboxQuery, C> cashboxSort<T, C extends CashboxPagedCubit<T>>(
 ) => CrudSortConfig<CashboxQuery, C>(
   options: [
     FilterBarSortOption(key: CashboxSort.name.name, label: name),
-    FilterBarSortOption(key: CashboxSort.code.name, label: code),
+    FilterBarSortOption(key: CashboxSort.branch.name, label: CashboxKeys.branch),
   ],
   current: (query) => [
     for (final sort in query.sort.criteria)

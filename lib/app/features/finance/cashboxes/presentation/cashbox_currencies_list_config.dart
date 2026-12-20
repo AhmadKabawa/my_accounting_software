@@ -15,7 +15,6 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbox_models.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
-import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_controls.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/dialogs/cashbox_currency_editor.dart';
 
@@ -38,11 +37,6 @@ CrudListConfig<
   onAdd: (context) => _add(context, context.read<CashboxCurrenciesCubit>()),
   rowId: (row) => row.id,
   itemLabel: (row) => row.currency?.name ?? '',
-  sort: cashboxSort<CashboxCurrency, CashboxCurrenciesCubit>(
-    CashboxKeys.currencyName, CashboxKeys.currencyCode,
-  ),
-  filterControls: cashboxFilters<CashboxCurrency, CashboxCurrenciesCubit>,
-  activeFilters: cashboxActiveFilters<CashboxCurrency, CashboxCurrenciesCubit>,
   breadcrumb: (_) => AppButton(
     CashboxKeys.cashboxes, icon: AppIcons.back,
     variant: AppButtonVariant.outlined, onPressed: back,

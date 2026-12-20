@@ -5,6 +5,8 @@ abstract final class CashboxQueries {
   static const referenceFields = 'id,name,code';
   static const fields =
       'id,branch_id,name,code,is_active,branch:branches($referenceFields)';
+  static const currencyFilterFields =
+      '$fields,cashbox_accounts!inner(id)';
   static const currencyFields =
       'id,cashbox_id,currency_id,is_active,'
       'currency:currencies($referenceFields)';
@@ -20,7 +22,7 @@ abstract final class CashboxQueries {
           ? (pattern.isEmpty ? currencyFields
               : 'id,cashbox_id,currency_id,is_active,'
                 'currency:currencies!inner($referenceFields)')
-          : fields,
+          : query.currencyId == null ? fields : currencyFilterFields,
       'order': [
         for (final sort in query.sort.criteria)
           (currencies
@@ -32,6 +34,10 @@ abstract final class CashboxQueries {
       ].join(','),
       if (currencies) 'cashbox_id': 'eq.$cashboxId',
       if (query.active != null) 'is_active': 'eq.${query.active}',
+      if (!currencies && query.branchId != null)
+        'branch_id': 'eq.${query.branchId}',
+      if (!currencies && query.currencyId != null)
+        'cashbox_accounts.currency_id': 'eq.${query.currencyId}',
       if (pattern.isNotEmpty)
         (currencies ? 'currency.or' : 'or'):
             '(name.ilike."*$pattern*",code.ilike."*$pattern*")',
