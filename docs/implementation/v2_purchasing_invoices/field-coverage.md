@@ -15,8 +15,8 @@ DATA_MODEL: vscode, snapshot 2026-12-02 + development log through CAT-02.
 | invoice_number | varchar(100) | nullable, unique per supplier | external supplier number | yes | search/sort | — | supplier | not an internal editable number |
 | invoice_date | date | required | date picker | yes | range/sort | — | period | document date |
 | due_date | date | nullable | date picker | yes | sort | — | supplier terms | default from terms |
-| subtotal | numeric(20,4) | 0 | preview only | yes | — | — | currency | derived from lines |
-| discount | numeric(20,4) | 0 | editable | yes | — | — | currency | invoice discount |
+| subtotal | numeric(20,4) | 0 | preview only | yes | — | — | currency | net sum round(qty × unit_cost,4) − item.discount |
+| discount | numeric(20,4) | 0 | editable | yes | — | — | currency | header discount only (excludes line discounts) |
 | tax | numeric(20,4) | 0 | preview only | yes | — | — | currency | tax total |
 | total_amount | numeric(20,4) | required | preview only | yes | sort | — | currency | invoice total |
 | total_base | numeric(20,4) | 0 | preview only | yes | — | — | currency | base equivalent, authoritative server |
@@ -32,9 +32,9 @@ DATA_MODEL: vscode, snapshot 2026-12-02 + development log through CAT-02.
 | warehouse_id | bigint | required | selector | label | — | — | warehouse | I-11 |
 | quantity | numeric(20,4) | required >0 | matrix/editor | yes | — | — | stock | positive |
 | unit_cost | numeric(20,4) | required | matrix/editor | yes | — | — | currency | positive by I-04 |
-| discount | numeric(20,4) | 0 | disabled B-73 | yes | — | — | currency | not posted until backend fixed |
+| discount | numeric(20,4) | 0 | enable after Flutter fix/tests | yes | — | — | currency | B-73 contract confirmed; subtract once from line |
 | tax_rate_id | bigint | nullable | source-defined | detail | — | — | tax_rates | optional |
 | tax_amount | numeric(20,4) | 0 | preview | yes | — | — | currency | server definitive |
-| total_cost | numeric(20,4) | required | preview | yes | — | — | currency | server definitive |
+| total_cost | numeric(20,4) | required | preview | yes | — | — | currency | after post: net line + tax; inventory cost from stock_movements.unit_cost |
 | notes | text | nullable | yes | detail | — | — | — | optional |
 | created_at/updated_at | timestamp | server | no | no | — | — | — | technical |

@@ -1,6 +1,6 @@
 # ملاحظات وطلبات للباك إند
 
-ملف تتبّع طلبات الواجهة والباك إند. الحالات أدناه حُدّثت حتى مطابقة القاعدة بتاريخ 2026-12-02 (CAT-02/DEV-03/B-49) على مشروع الاختبار mgtkjmkaydqrugvhplci. حالة «مطبَّق + مختبَر SQL» لا تعني «متحقَّق»؛ لا يوجد دليل REST/JWT لـDEV-03. **منفَّذ** تعني أن التغيير موجود في القاعدة/المخطط؛ ولا تعني أن اختبارات الأدوار والتزامن والسلوك الحي اكتملت. الأولوية: عالية = تمنع ميزة، متوسطة = تحسّن الأداء/الجودة، منخفضة = تنظيف.
+ملف تتبّع طلبات الواجهة والباك إند. تحديث جزئي بتاريخ 2026-12-19 للبنود A-76 وB-75 وB-73 وB-71: [سجل الدفعة المطبقة](applied_migrations/2026-12-19/README.md)، SQL مُحاكى فقط دون إثبات REST/JWT. الحالات أدناه حُدّثت حتى مطابقة القاعدة بتاريخ 2026-12-02 (CAT-02/DEV-03/B-49) على مشروع الاختبار mgtkjmkaydqrugvhplci. حالة «مطبَّق + مختبَر SQL» لا تعني «متحقَّق»؛ لا يوجد دليل REST/JWT لـDEV-03. **منفَّذ** تعني أن التغيير موجود في القاعدة/المخطط؛ ولا تعني أن اختبارات الأدوار والتزامن والسلوك الحي اكتملت. الأولوية: عالية = تمنع ميزة، متوسطة = تحسّن الأداء/الجودة، منخفضة = تنظيف.
 
 حالة كل بند: `مفتوح` ← `قيد المراجعة` ← `منفَّذ` / `مرفوض (السبب)`. يحدّثها الباك إند.
 
@@ -731,12 +731,14 @@
 - **الأولوية:** تحسين سلامة الحفظ وليس حاجزاً أولياً؛ وفق سياسة المالك يبني Flutter حالياً الرأس ثم البنود في POST دفعة واحدة، ويحذف المسودة عند فشل البنود. عند فشل تعديل جزئي يعيد تحميل المسودة ويعرض «حُفظ جزء من التعديل».
 - **التحقق المطلوب:** SQL rollback عند فشل بند، واختبار REST/JWT بحسابات الأدوار السبعة، ERP16، تعارض تعديل متزامن، وعدم بقاء رؤوس/بنود يتيمة.
 
-## B-71 — منع الترحيل/انتقالات الحالة المباشرة في مستندات B (مفتوح — اكتشاف 2026-12-18)
+## B-71 — منع الترحيل/انتقالات الحالة المباشرة في مستندات B (مطبَّق + مختبَر SQL مُحاكى — غير متحقَّق REST/JWT)
 
-- **الاكتشاف الحي:** `payments.status` افتراضه `POSTED` ولا يملك `forbid_direct_post`. كذلك `purchase_invoices` و`purchase_returns` لا يملكان هذا الحارس؛ `purchase_return_guard` يتحقق من ربط الفاتورة والعملة والمورد ولا يحصر انتقال الحالة بسياق النظام. `stock_transfers.transfer_guard` يقيّد الانتقالات المسموحة ويفرض صلاحية اعتماد التحويل، لكنه لا يشترط `sys_active()` للانتقال؛ لذلك لا يثبت أن الانتقال لا يتم إلا عبر RPC. `stock_adjustments` يملك `forbid_direct_post` فعلياً ولا يدخل ضمن الفجوة المكتشفة.
-- **الطلب:** جعل إنشاء الدفع DRAFT افتراضياً ومنع INSERT/UPDATE الذي يضع `payments.status` أو `purchase_invoices.doc_status` أو `purchase_returns.status` في POSTED/REVERSED/CANCELLED خارج سياق الدوال الموثوقة. كذلك منع تغيير `stock_transfers.status` خارج سياق `approve_transfer` و`ship_transfer` و`receive_transfer` و`cancel_transfer`. يجب أن تستمر الدوال الموثوقة والعكس بمستند معاكس بالعمل، مع فحص الصلاحية ونطاق الفرع/المستودع داخل الخادم.
-- **سبب الأهمية:** قرار I-06 يحصر ترحيل/عكس المستندات في RPC، ولا يسمح بتغيير الحالة مباشرة من REST حتى لو كان المستخدم يملك صلاحية تشغيل الشاشة.
-- **التحقق المطلوب:** إنشاء payment بلا status ينتج DRAFT؛ محاولات INSERT/UPDATE المباشر إلى الحالات النهائية تُرفض؛ كل RPC موثوقة تعمل للمخول وتُرفض لغير المخول ERP16؛ اختبار إلغاء مسودة التحويل وعكس الدفعة؛ REST/JWT وليس SQL owner فقط.
+- **التنفيذ (2026-12-19؛ version `20261220023838`):** [b71_01_block_direct_status_transitions](applied_migrations/2026-12-19/migrations/b71_01_block_direct_status_transitions.sql). `payments.status` افتراضه DRAFT. أربعة triggers `trg_b71_status_context` على status/doc_status؛ INSERT DRAFT فقط خارج السياق الموثوق، وUPDATE لأي حالة مختلفة مرفوض ERP02 حتى SUPER_ADMIN. جميع حالات التحويل بما فيها APPROVED/IN_TRANSIT/RECEIVED محمية.
+- **السياق:** `erp.b71_guard_document_status()` INVOKER، search_path فارغ، يشترط postgres (المالك الفعلي للدوال الموثوقة) و`erp.sys_active()`؛ سُحب EXECUTE على `sys_begin()` من PUBLIC/anon/authenticated/service_role. لم تُعدَّل أجسام RPCs أو سياسات RLS أو حراسها، ولا stock_adjustments. تحديث نفس الحالة ليس انتقالاً، والحراس الحالية مستمرة.
+- **البدائل:** `post_payment` / `reverse_payment` / `post_purchase_invoice` / `post_purchase_return` / `approve_transfer` / `ship_transfer` / `receive_transfer` / `cancel_transfer`. لا RPC لعكس مرتجع شراء مرحّل؛ post_purchase_return يرجع أثر فاتورة الشراء. لا PATCH للحالة كبديل. B-70 يظل مفتوحاً لحفظ DRAFT.
+- **الاختبار:** [119/119](applied_migrations/2026-12-19/tests/b71_02_status_transitions_tests.sql) SQL مُحاكى مع SUPER_ADMIN/MANAGER/ACCOUNTANT/PURCHASER/AUDITOR؛ ERP02/16/01/03 و42501، DRAFT الافتراضي، عدم تزوير GUC، الترحيل/العكس/إلغاء DRAFT transfer، وعدم بقاء fixtures. فحص REST المجهول رفض sys_begin (406/404)، لا JWT حقيقي.
+- **المتبقي:** اختبار REST/JWT للأدوار ونطاق الفروع/المستودعات؛ مراجعة أي عميل يغيّر الحالة مباشرة (Flutter payment vouchers يرسل DRAFT ويستخدم RPC أصلاً). لا تغيير مالي خارج B-71.
+
 ## B-72 — فرض تكلفة موجبة في الرصيد الافتتاحي للمخزون (مفتوح — اكتشاف 2026-12-18)
 
 - **الاكتشاف الحي:** جسم `public.post_opening_stock` يرفض التكلفة NULL أو السالبة بشرط `v_cost < 0`، لكنه يقبل الصفر. عقد مسار B10 يشترط كمية وتكلفة موجبتين والتكلفة إلزامية.
@@ -744,13 +746,12 @@
 - **التحقق المطلوب:** قبول تكلفة موجبة، ورفض الصفر والسالب وNULL، وrollback كامل لكل عناصر الطلب عند فشل عنصر واحد، ثم REST/JWT بالأدوار السبعة. لا تغيّر Flutter المعنى المالي أو تحسب المتوسط؛ القاعدة تحسبه.
 
 
-## B-73 — خصم أسطر فاتورة الشراء يتكرر في الترحيل (مفتوح — اكتشاف 2026-12-18)
+## B-73 — عقد خصومات ومجاميع فاتورة الشراء (توثيق + اختبار انحدار مُطبَّق؛ العيب الموصوف لم يُعاد إنتاجه — غير متحقَّق REST/JWT)
 
-- **الاكتشاف الحي:** public.post_purchase_invoice يطرح خصم كل بند من قيمة البند (v_net := round(quantity * unit_cost, 4) - it.discount)، ثم يوزّع خصم رأس الفاتورة (p.discount) مرة أخرى على v_net. في الوقت نفسه، قيد ck_purchase_inv_total يفرض total_amount = subtotal - discount + tax، بينما subtotal الذي يتحقق منه RPC هو مجموع الإجمالي الخام قبل خصومات البنود. عند تضمين خصومات البنود في p.discount لتلبية قيد الرأس، يمكن أن يُخصم جزء منها مرة ثانية من تكلفة المخزون.
-- **الأثر على Flutter:** لا يجوز تمرير خصم بند ثم ترحيل الفاتورة اعتماداً على هذا العقد؛ قد تختلف قيمة المخزون/القيد عن الإجمالي المعروض. لذلك يمنع B2 حالياً خصم البند ويتيح خصم رأس الفاتورة فقط، مع إبقاء حاسبة المعاينة مستقلة. لا يجري أي التفاف بتغيير unit_cost أو إخفاء الخصم.
-- **الطلب:** فصل إجمالي خصومات البنود عن خصم رأس الفاتورة في عقد RPC، وتحديد صيغة واحدة موثقة لـsubtotal, discount, total_amount، ثم توزيع خصم رأس الفاتورة مرة واحدة فقط على صافي البنود، مع ضمان تطابق قيمة المخزون والذمم والقيود وtotal_base.
-- **التحقق المطلوب:** سيناريوهات خصم بند فقط، وخصم رأس فقط، والاثنين معاً؛ التحقق من إجمالي الفاتورة وتكلفة كل بند وقيمة المخزون والقيود والذمم بعد الترحيل، مع rollback كامل عند فشل أي خطوة.
-
+- **التصحيح (2026-12-19):** الكود الحي لـpost_purchase_invoice يتحقق من `subtotal = Σ(round(quantity × unit_cost,4) − item.discount)`، أي الصافي بعد خصومات البنود. `discount` للرأس فقط ويُوزَّع مرة واحدة بنسبة صافي البند. `tax = Σ(tax_amount)` و`total_amount = subtotal − discount + tax`. إرسال subtotal قبل خصم البنود يُرفض ERP22 عند عدم التطابق (فشل آمن).
+- **القرار المعتمد من المالك:** إبقاء العقد الحالي؛ لا تغيير على جسم الدالة. [migration التعليقات فقط](applied_migrations/2026-12-19/migrations/b73_01_document_purchase_invoice_totals_contract.sql) version `20261220004325`. `purchase_invoice_items.total_cost` بعد الترحيل = صافي البند + ضريبته، دون حصة خصم الرأس؛ تكلفة المخزون الفعلية في `stock_movements.unit_cost`. فرق التقريب المقبول حتى 0.0001 × الكمية لكل بند بين قيمة الحركة والقيد.
+- **الاختبار:** 4 سيناريوهات مالية ناجحة (خصم بند، رأس، كلاهما، كلاهما + ضريبة)، ورفض subtotal الإجمالي ERP22؛ [5/5 SQL مُحاكى](applied_migrations/2026-12-19/tests/b73_purchase_invoice_totals_test.sql) مع rollback. لا خصم مكرر عند العقد الصحيح.
+- **المطلوب في B2:** تصحيح الحاسبة والحمولة وفق العقد، إعادة تفعيل خصم البند بعد اختبار الحساب/الترحيل، واستخدام القيم النهائية من الخادم. الكود الحالي الذي يعطّل خصم البند لم يُعدَّل في هذه الدفعة؛ REST/JWT وقبول التوازن الكامل ما زالا مطلوبين.
 
 ## B-74 — توثيق جاهزية الأرصدة وخيارات الإعدادات (مفتوح؛ A1)
 
@@ -761,14 +762,13 @@
 - **التحقق المطلوب:** قبول/رفض حسب شروط S68، تغيّر الجاهزية بين القراءة والحفظ، REST/JWT وERP16 وأدوار القراءة. لم تُطبق migrations أو SQL.
 
 
-## B-75 — الحفظ الذري للطرف ودوره والعناوين وعقد رصيد الطرف (مفتوح؛ A3)
+## B-75 — الحفظ الذري للطرف ودوره والعناوين وعقد رصيد الطرف (مطبَّق + مختبَر SQL مُحاكى — غير متحقَّق REST/JWT)
 
-- **الدليل:** DATA_MODEL وSUPABASE_API_INTEGRATION يسجلان quick_add_customer(p_name,p_phone,p_whatsapp) للإضافة السريعة فقط، لا عقد RPC موثق للنموذج الكامل أو تحويل دور أو تحديث عنوان افتراضي ذَرِّي. RLS parties يتطلب parties.manage، بينما suppliers يسمح parties.manage أو purchasing.create. لا يجوز استخدام RPC الإضافة السريعة أو تجاوز سياسات parties لإنشاء المورد.
-- **العقد المقترح (للمراجعة، ليس RPC موجودة):** public.save_party_role(p_party_id bigint|null, p_party jsonb|null, p_role text, p_role_id bigint|null, p_role_data jsonb, p_addresses jsonb|null) → jsonb {party_id: bigint, role_id: bigint, addresses: array}. الدور SUPPLIER أو CUSTOMER فقط. Null party_id إنشاء جديد، existing id تحويل/تعديل بلا تكرار؛ null p_party يعني لا تعديل على party موجود. null p_role_id إنشاء الدور، وإلا تحقق الدور لنفس الطرف. p_addresses فقط CUSTOMER، قائمة حقول مسموحة id/label/city/address/phone/is_default، لا حذف ضمني بمجرد الغياب. Validate FK، unique، length، payment terms، credit currency/precision، at most one default. عناوين موجودة مرتبطة بالزبون نفسه فقط؛ تحديث الافتراضي ضمن transaction واحدة. لا تعديل طرف آخر أو تغيير actor أو إلغاء role آخر؛ إلغاء كل الأثر عند فشل أي خطوة.
-- **التفويض:** authenticated، fixed search path؛ parties.manage لإنشاء/تعديل party أو customer/addresses، parties.manage أو purchasing.create لكتابة supplier role وحده لطرف موجود ومسموح. لا توسيع RLS أو أي صلاحية ضمنية. ERP16 للرفض؛ 23505/ERP22 مع تفاصيل مرئية عند التعارض/التحقق. وثّق idempotency للإنشاء المتكرر وتعارض الكتابة/الطلب المتزامن قبل استخدام RPC.
-- **العرض:** وثّق expression ومعنى sign لـv_party_balances.balance مع total_debit/total_credit، بالأمثلة لمورد وزبون وطرف يحمل الدورين وسلفة وحركة عكس، وكيف تتأثر الرؤية عبر RLS. لا تجمع عملات مختلفة؛ الفراغ تحت RLS ليس دليلاً على صفر. لا تغيير حسابي مقترح قبل إثبات العقد الفعلي.
-- **المؤقت A3:** حفظ parties ثم role، عدم حذف سجل party غير مسودة بعد فشل role، إعادة التحميل والإشارة لحفظ جزئي واستعمال id نفسه في retry؛ PATCH العنوان الافتراضي وتحديثه مع إعادة القراءة عند الفشل. إظهار «—» عند غياب صلاحية الرصيد أو عدم إثبات دلالة الرصيد. لا مهاجرة/SQL أو REST/JWT مثبت.
-- **القبول:** عملية إنشاء/تحويل/تعديل كاملة؛ rollback عند فشل الدور/عنوان لاحق؛ تزامن default؛ منع duplicate role/party؛ ERP16 لكل actor غير مخول؛ RLS؛ أرصدة مدينة ودائنة ومتعددة العملة؛ عقد JSON واختبار JWT عبر REST.
+- **التنفيذ:** [b75_01_save_party_role](applied_migrations/2026-12-19/migrations/b75_01_save_party_role.sql) version `20261220004030`. `public.save_party_role(p_party_id bigint, p_party jsonb, p_role text, p_role_id bigint, p_role_data jsonb, p_addresses jsonb DEFAULT NULL) → jsonb`، SECURITY INVOKER وsearch_path فارغ، RLS قائمة، EXECUTE لـauthenticated وservice_role فقط (لا anon).
+- **العقد:** CUSTOMER/SUPPLIER؛ إنشاء طرف عند party_id=null مع name/party_type؛ p_party=null يترك الطرف دون تعديل؛ role_id=null ينشئ (الدور المكرر ERP22 مع role_exists;role_id=N)، وإلا يجب أن يخص الطرف. التعديل جزئي، الحقول المجهولة ERP22، العناوين للزبون فقط وإضافة/تعديل دون حذف، أقصى 50، تبديل الافتراضي ذري. الناتج party_id, role, role_id, party_updated_at, role_updated_at, addresses. التفاصيل في [عقد API](SUPABASE_API_INTEGRATION.md).
+- **التفويض:** parties.manage لكل شيء؛ purchasing.create فقط لدور SUPPLIER لطرف موجود ومرئي دون تعديل الطرف أو العناوين. غير مخول ERP16؛ طرف غير مرئي ERP22؛ 23505 تكرار و23503 FK. `expected_updated_at` اختياري للطرف/الدور (بدقة ms)، تعارض **ERP33 PARTY_VERSION_CONFLICT**؛ advisory xact lock على الطرف. الإنشاء ليس idempotent (code فريد يمنع إنشاء مكرر ولا يعيد النتيجة الأصلية).
+- **الاختبار:** [23/23 SQL مُحاكى](applied_migrations/2026-12-19/tests/b75_save_party_role_test.sql)، rollback عند فشل العنوان/role، أدوار ونسخ وتكرار/default ورفض anon 42501. لم يُقَس تنافس جلستين ولا REST/JWT الحقيقي.
+- **المطلوب في A3:** ترحيل الحفظ المرحلي إلى RPC، حفظ/إرسال نسختَي updated_at، ترجمة ومعالجة ERP33 (إعادة تحميل)، لا retry أعمى ولا quick_add_customer للنموذج الكامل. الرصيد ودلالة الإشارة في A-76؛ كود Flutter لم يتغير.
 
 ## B-76 — تنظيف أصول صور قوالب الطباعة اليتيمة (Print P4.1)
 
@@ -786,11 +786,11 @@
 
 **قيود هذا الفرع:** لا migrations ولا Storage policy changes ولا حذف/رفع إلى `print-assets`؛ لا يُفترض تنفيذ أي تنظيف قبل اعتماد العقد الخلفي.
 
-## A-76 — عقد آمن لنطاق الفروع ودلالات أرصدة A6 (مفتوح؛ A6)
+## A-76 — عقد آمن لنطاق الفروع ودلالات أرصدة A6 (مطبَّق + مختبَر SQL مُحاكى — غير متحقَّق REST/JWT)
 
-- **الاكتشاف:** `v_party_balances` يعرض تجميعاً حسب الطرف والعملة لكنه لا يعرض `branch_id`، كما أن `party_ledger_entries` الموثق لا يحتوي `branch_id`. لذلك لا يستطيع Flutter تقييد إجمالي الطرف على الفروع المسموحة، وأي عرض لهذا الإجمالي لمستخدم محدود الفروع قد يكشف بيانات خارج نطاقه. لا يعالج ذلك ترشيح client-side.
-- **المطلوب للطرف:** توفير View/RPC invoker آمن يعيد أرصدة الطرف مجمعة حسب الطرف + العملة + نطاق فرع قابل للتفويض، أو يثبت أن صلاحيات RLS الحالية تمنع فعلياً تسرب التجميع عبر الفروع مع اختبار JWT لمستخدم restricted-branch. وثّق السلوك عندما يكون الطرف مرتبطاً بحركات من عدة فروع.
-- **دلالة sign:** وثّق التعبير الدقيق لـ`v_party_balances.balance` مقارنةً بـ`total_debit` و`total_credit`، مع أمثلة customer/supplier/both/advance/reversal. وثّق أيضاً تعبير ودلالة `v_financial_account_balances.balance` بالنسبة إلى `total_in` و`total_out`.
-- **التحقق:** SQL acceptance + REST/PostgREST JWT بأدوار قراءة وصلاحيات فروع مختلفة، بما فيها مستخدم لا يملك أي فرع؛ إثبات عدم تسرب المجاميع، وعدم اعتبار غياب الصف صفراً، وعدم جمع العملات.
-- **قيد Flutter:** حتى إغلاق الطلب، تُخفى أرصدة الأطراف إذا تعذر إثبات نطاقها، ويظهر صافي الرصيد “—” لكلا العرضين. يجوز عرض total_debit/total_credit للطرف وtotal_in/total_out للحساب المالي فقط بعد ضمان نطاق الصف عبر الخادم.
-- **لا migrations أو SQL من مسار Flutter.**
+- **التنفيذ:** [a76_01_branch_scoped_party_ledger](applied_migrations/2026-12-19/migrations/a76_01_branch_scoped_party_ledger.sql) version `20261219230022`. تضييق SELECT policy `party_ledger_entries.p_read` بالصلاحية (parties.view/accounting.view/finance.view/reports.view) و(فرع مصدر مسموح أو قيد عام). الدالة `erp.ledger_entry_branch_id(text,bigint)` DEFINER مبرَّرة بقراءة المصدر مهما كانت رؤية المستخدم له، search_path فارغ، تفويض داخلي، لا EXECUTE لـanon؛ ترجع -1 عند غياب المصدر المعروف/فرعه أو عدم الصلاحية، NULL للمصادر العامة (OPENING/ADJUSTMENT). الفرع لا يضاف إلى جدول ledger.
+- **View:** `v_party_balances_by_branch` INVOKER، تُجمّع حسب طرف+عملة+فرع. `v_party_balances` وledger والـView الجديدة تعيد فقط القيود المرئية (فروع المستخدم + العام). `v_financial_account_balances` لم تتغير إلا COMMENT. `balance` للطرف = debit − credit (موجب الطرف مدين لنا، سالب نحن مدينون له)، للحساب = IN − OUT (موجب متاح، سالب عجز). لا جمع عملات، غياب صف الطرف ليس صفراً؛ حساب مالي موجود بلا حركة قد يعيد 0.
+- **الاختبار:** [SQL مُحاكى](applied_migrations/2026-12-19/tests/a76_branch_scoped_party_ledger_test.sql): فرعان مقيدان، عام، مصدر مفقود، بلا دور، مدير النظام وanon 42501؛ لا fixtures متبقية. REST/JWT لحساب restricted-branch وبلا فرع لم يثبت بعد.
+- **حد معروف من قراءة SQL:** helper تعيد NULL أيضاً لأي source_type غير مطابق للأنواع الخمسة المعروفة؛ لا CHECK على source_type، والبيانات الحالية تحوي أنواعاً معروفة فقط. قبول أي نوع مصدر جديد يحتاج اشتقاق نطاق وفحص fail-closed قبل اعتماده. لا تدّعِ أن مصدر غير معروف محجوب تلقائياً.
+- **المطلوب في A3/A6/A7:** لا تعرض الرصيد الجزئي كإجمالي الشركة. استخدم اسم «ضمن نطاق الوصول» أو View حسب الفرع (NULL عام، -1 شذوذ لمدير النظام)، وفق [عقد API](SUPABASE_API_INTEGRATION.md). يمكن إعداد الكود على العقد المثبت؛ لا ترفع قيد إظهار الأرصدة لمستخدم محدود الفروع قبل اختبار REST/JWT وRLS المطلوب. لا معالجة client-side لتسرب تجميع. لا تعديل Flutter في هذه الدفعة.
+
