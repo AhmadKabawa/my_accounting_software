@@ -225,7 +225,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                   AppCard(child: AppText(PrintTemplateKeys.remoteUnavailable)),
                 if (_error != null && _history != null)
                   AppCard(child: AppText(_error!)),
-                if (validation != null && _dirty)
+                if (validation != null && _dirty && _template.name.trim().isNotEmpty)
                   AppCard(child: AppText(PrintTemplateEditorKeys.invalidTemplate)),
                 context.ui.spacing.gap(AppSpacing.md),
                 PrintTemplateSettingsPanel(
