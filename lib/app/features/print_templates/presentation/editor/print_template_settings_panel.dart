@@ -192,9 +192,10 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
             child: AppChipSelect<String>(
               multiple: false,
               searchable: true,
-              selected: t.backgroundAssetPath == null
-                  ? <String>{}
-                  : {t.backgroundAssetPath!},
+              selected: t.backgroundAssetPath != null &&
+                      widget.assetKeys.contains(t.backgroundAssetPath)
+                  ? {t.backgroundAssetPath!}
+                  : <String>{},
               enabled: widget.enabled && widget.assetKeys.isNotEmpty,
               options: [
                 for (final key in widget.assetKeys)
@@ -205,6 +206,9 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
                   : t.copyWith(backgroundAssetPath: values.first)),
             ),
           ),
+          if (t.backgroundAssetPath != null &&
+              !widget.assetKeys.contains(t.backgroundAssetPath))
+            AppText(PrintTemplateEditorKeys.assetKeyMissing),
           if (widget.assetKeys.isEmpty) AppText(PrintTemplateEditorKeys.noExistingAssets),
           AppButton(PrintTemplateEditorKeys.clearBackground,
             size: AppButtonSize.small,
