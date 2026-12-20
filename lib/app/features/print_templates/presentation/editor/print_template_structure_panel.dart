@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'print_template_editor_labels.dart';
 
 class PrintTemplateStructurePanel extends StatelessWidget {
   const PrintTemplateStructurePanel({
@@ -83,7 +84,7 @@ class PrintTemplateStructurePanel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    AppText.raw(_elementLabel(context, elements[index])),
+                    AppText.raw(PrintTemplateEditorLabels.element(context, elements[index])),
                     if (selectedIndex == index)
                       Wrap(
                         spacing: context.ui.spacing.xs,
@@ -113,28 +114,4 @@ class PrintTemplateStructurePanel extends StatelessWidget {
     ),
   );
 
-  String _elementLabel(BuildContext context, PrintTemplateElement element) =>
-      switch (element) {
-        PrintTextFieldElement(:final fieldId) =>
-          '${PrintTemplateKeys.field.tr(context: context)} · $fieldId',
-        PrintStaticTextElement(:final text) =>
-          '${PrintTemplateKeys.staticText.tr(context: context)} · $text',
-        PrintBarcodeElement(:final fieldId, :final symbology) =>
-          '${PrintTemplateKeys.barcode.tr(context: context)} · $fieldId · ${_barcodeLabel(context, symbology)}',
-        PrintImageElement(:final assetPath) =>
-          '${PrintTemplateKeys.image.tr(context: context)} · $assetPath',
-        PrintTwoColumnRowElement() =>
-          PrintTemplateKeys.twoColumnRow.tr(context: context),
-      };
-
-  String _barcodeLabel(BuildContext context, BarcodeSymbology value) =>
-      switch (value) {
-        BarcodeSymbology.code128 => PrintTemplateKeys.code128.tr(context: context),
-        BarcodeSymbology.code39 => PrintTemplateKeys.code39.tr(context: context),
-        BarcodeSymbology.ean13 => PrintTemplateKeys.ean13.tr(context: context),
-        BarcodeSymbology.ean8 => PrintTemplateKeys.ean8.tr(context: context),
-        BarcodeSymbology.upcA => PrintTemplateKeys.upcA.tr(context: context),
-        BarcodeSymbology.upcE => PrintTemplateKeys.upcE.tr(context: context),
-        BarcodeSymbology.itf14 => PrintTemplateKeys.itf14.tr(context: context),
-      };
 }
