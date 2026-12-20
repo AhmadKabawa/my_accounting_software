@@ -58,7 +58,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     final result = await widget.cubit.loadForEditor(
       templateId: widget.templateId,
     );
-    if (!mounted) return;
+    if (!mounted) { return; }
     result.fold(
       (failure) => setState(() {
         _loading = false;
@@ -103,7 +103,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     _change(_template.copyWith(elements: elements));
   }
   void _add(PrintTemplateElement element) {
-    if (_history == null) return;
+    if (_history == null) { return; }
     final before = _template.elements.length;
     setState(() {
       _history!.insert(element);
@@ -174,7 +174,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     _history!.markSaved(result.saved!.template);
     setState(() => _saving = false);
     await WidgetsBinding.instance.endOfFrame;
-    if (mounted && navigator.mounted) navigator.pop(true);
+    if (mounted && navigator.mounted) { navigator.pop(true); }
   }
   @override
   Widget build(BuildContext context) {
