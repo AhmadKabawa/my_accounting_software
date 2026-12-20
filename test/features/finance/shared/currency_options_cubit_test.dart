@@ -26,6 +26,9 @@ import 'package:accounting_software/app/features/finance/shared/presentation/cur
 import '../../../helpers/localized_app.dart';
 
 class _AccessRepository implements AccessRepository {
+  _AccessRepository(this.permissions);
+
+  final Set<Permission> permissions;
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
     AccessSnapshot(
@@ -43,10 +46,12 @@ class _AccessRepository implements AccessRepository {
 }
 
 Future<AccessCubit> _accessCubit({
-  Set<Permission> permissions = const {Permissions.finance.view},
+  Set<Permission>? permissions,
 }) async {
   final access = AccessCubit(
-    getMyAccess: GetMyAccessUseCase(_AccessRepository()),
+    getMyAccess: GetMyAccessUseCase(_AccessRepository(
+      permissions ?? {Permissions.finance.view},
+    )),
   );
   await access.load();
   return access;
