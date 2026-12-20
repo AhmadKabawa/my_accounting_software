@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_row_action
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_cubit.dart';
