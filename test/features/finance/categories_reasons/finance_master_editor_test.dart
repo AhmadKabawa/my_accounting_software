@@ -30,6 +30,7 @@ const _original = FinanceMasterRow(
 void main() {
   testWidgets('failed finance master save preserves editor values',
       (tester) async {
+    useTranslations(const Locale('en'));
     final accessRepository = _Access();
     when(accessRepository.getMyAccess).thenAnswer((_) async => Right(
       AccessSnapshot(
