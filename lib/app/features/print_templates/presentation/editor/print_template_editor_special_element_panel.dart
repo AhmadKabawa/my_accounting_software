@@ -54,6 +54,7 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
         enabled: enabled,
         keyboardType: TextInputType.number,
         inputFormatters: [PrintTemplateInputFormatters.decimal],
+      textDirection: TextDirection.ltr,
         onChanged: (value) => onChanged(PrintBarcodeElement(
           fieldId: item.fieldId,
           symbology: item.symbology,
@@ -92,20 +93,23 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       AppText(PrintTemplateEditorPropertyKeys.assetKey),
-      AppChipSelect<String>(
-        multiple: false,
-        searchable: true,
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: AppChipSelect<String>(
+          multiple: false,
+          searchable: true,
         selected: {item.assetPath},
         enabled: enabled && assetKeys.contains(item.assetPath),
         options: [for (final key in assetKeys) AppChipOption(value: key, label: key)],
-        onChanged: (values) {
-          if (values.isNotEmpty) {
-            onChanged(PrintImageElement(
+          onChanged: (values) {
+            if (values.isNotEmpty) {
+              onChanged(PrintImageElement(
               assetPath: values.first, widthMm: item.widthMm,
-              heightMm: item.heightMm, fit: item.fit,
-            ));
-          }
-        },
+                heightMm: item.heightMm, fit: item.fit,
+              ));
+            }
+          },
+        ),
       ),
       if (!assetKeys.contains(item.assetPath))
         AppText(PrintTemplateEditorKeys.assetKeyMissing),
@@ -130,6 +134,7 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
         enabled: enabled,
         keyboardType: TextInputType.number,
         inputFormatters: [PrintTemplateInputFormatters.optionalDecimal],
+      textDirection: TextDirection.ltr,
         onChanged: (value) => onChanged(PrintImageElement(
           assetPath: item.assetPath,
           widthMm: value.isEmpty ? null : double.tryParse(value),
@@ -199,6 +204,7 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
     enabled: enabled,
     keyboardType: TextInputType.number,
     inputFormatters: [PrintTemplateInputFormatters.integer],
+    textDirection: TextDirection.ltr,
     onChanged: (value) {
       final ratio = int.tryParse(value);
       if (ratio != null) onValue(ratio);
