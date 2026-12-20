@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
-import 'package:dio/dio.dart';
 
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
@@ -18,7 +17,6 @@ import 'package:accounting_software/app/features/purchasing/invoices/data/purcha
 import 'package:accounting_software/app/features/purchasing/invoices/domain/approved_exchange_rate.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_amounts.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_draft.dart';
-import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_line_changes.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_list_query.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_supplier_defaults.dart';
 
@@ -174,106 +172,88 @@ class PurchaseInvoicesRemoteDataSourceImpl
   @override
   Future<ApiResult<PurchaseInvoiceModel>> createDraft(
     PurchaseInvoiceDraft draft,
-  ) async {
-    final validation = _validate(draft);
-    if (validation != null) return ApiFailure(validation);
-    if (draft.lines.any((line) => line.id != null)) {
-      return ApiFailure(ValidationException());
-    }
-
-    final header = await _api.post<int>(
-      PurchaseInvoicesEndpoint.invoices,
-      data: _header(draft),
-      options: _representation,
-      fromJsonList: _invoiceId,
-    );
-    if (header case ApiFailure<int>(:final exception)) {
-      return ApiFailure(exception);
-    }
-    final id = (header as ApiSuccess<int>).data;
-    final inserted = await _insertItems(id, draft.lines);
-    if (inserted case ApiFailure<Unit>(:final exception)) {
-      final cleanup = await deleteDraft(id);
-      if (cleanup is ApiFailure<Unit>) {
-        return _reconcile(id, exception, cleanupFailed: true);
-      }
-      return ApiFailure(exception);
-    }
-    return _readAfterWrite(id);
-  }
+  ) => _save(null, draft);
 
   @override
   Future<ApiResult<PurchaseInvoiceModel>> updateDraft(
     int id,
     PurchaseInvoiceDraft draft,
+  ) => _save(id, draft);
+
+  /// The RPC validates the complete payload and writes the header and every
+  /// line in one database transaction. The server owns all persisted totals.
+  Future<ApiResult<PurchaseInvoiceModel>> _save(
+    int? invoiceId,
+    PurchaseInvoiceDraft draft,
   ) async {
     final validation = _validate(draft);
     if (validation != null) return ApiFailure(validation);
-    final original = await getInvoice(id);
-    if (original case ApiFailure<PurchaseInvoiceModel>(:final exception)) {
-      return ApiFailure(exception);
+    if (invoiceId != null && invoiceId <= 0) {
+      return ApiFailure(ValidationException());
     }
-
-    final current = (original as ApiSuccess<PurchaseInvoiceModel>).data.invoice;
-    if (!current.isDraft) {
-      return ApiFailure(ApiException.erp(errorCode: 'ERP03'));
-    }
-    final PurchaseInvoiceLineChanges changes;
-    try {
-      changes = PurchaseInvoiceLineChanges.between(current, draft);
-    } on ArgumentError {
+    if (invoiceId == null && draft.lines.any((line) => line.id != null)) {
       return ApiFailure(ValidationException());
     }
 
-    final updated = await _api.patch<int>(
-      PurchaseInvoicesEndpoint.invoices,
-      queryParameters: {'id': 'eq.$id', 'doc_status': 'eq.DRAFT'},
-      data: _header(draft),
-      options: _representation,
-      fromJsonList: _invoiceId,
+    final saved = await _api.post<int>(
+      PurchaseInvoicesEndpoint.saveDraft,
+      data: {
+        'p_invoice_id': invoiceId,
+        'p_header': _header(draft),
+        'p_items': [for (final line in draft.lines) _item(line)],
+      },
+      fromJson: (row) => _requiredInt(row['invoice_id']),
     );
-    if (updated case ApiFailure<int>(:final exception)) {
-      // A timeout or lost response does not prove nothing was saved.
-      return _reconcile(id, exception);
+
+    if (saved case ApiFailure<int>(:final exception)) {
+      if (_isTimeout(exception)) {
+        if (invoiceId == null) {
+          final recoveredId = await _findCreatedInvoiceId(draft);
+          if (recoveredId != null) return _readAfterWrite(recoveredId);
+        } else {
+          // The transaction is atomic, but the response may have been lost.
+          // Do not issue a blind retry or a second write; require a reload.
+          return ApiFailure(
+            PurchaseInvoiceSaveException(
+              invoiceId: invoiceId,
+              cause: exception,
+              current: null,
+              cleanupFailed: false,
+            ),
+          );
+        }
+      }
+      return ApiFailure(exception);
     }
 
-    for (final line in changes.updated) {
-      final result = await _api.patch<int>(
-        PurchaseInvoicesEndpoint.items,
-        queryParameters: {
-          'id': 'eq.${line.id}',
-          'purchase_invoice_id': 'eq.$id',
-        },
-        data: _item(id, line),
-        options: _representation,
-        fromJsonList: _invoiceId,
-      );
-      if (result case ApiFailure<int>(:final exception)) {
-        return _reconcile(id, exception);
-      }
-    }
+    final savedId = (saved as ApiSuccess<int>).data;
+    return _readAfterWrite(savedId);
+  }
 
-    if (changes.added.isNotEmpty) {
-      final inserted = await _insertItems(id, changes.added);
-      if (inserted case ApiFailure<Unit>(:final exception)) {
-        return _reconcile(id, exception);
-      }
-    }
+  bool _isTimeout(AppException exception) =>
+      exception is ApiException && exception.type == ApiExceptionType.timeout;
 
-    // Remove only deleted rows, after new/updated lines have been persisted.
-    if (changes.removedIds.isNotEmpty) {
-      final removed = await _api.delete(
-        PurchaseInvoicesEndpoint.items,
-        queryParameters: {
-          'purchase_invoice_id': 'eq.$id',
-          'id': 'in.(${changes.removedIds.join(',')})',
-        },
-      );
-      if (removed case ApiFailure<Unit>(:final exception)) {
-        return _reconcile(id, exception);
-      }
-    }
-    return _readAfterWrite(id);
+  /// A create response can be lost after commit. The supplier invoice number
+  /// is unique per supplier, so it is the only safe lookup key available.
+  Future<int?> _findCreatedInvoiceId(PurchaseInvoiceDraft draft) async {
+    final invoiceNumber = PostgrestValue.nullableTrim(draft.invoiceNumber);
+    if (invoiceNumber == null) return null;
+
+    final result = await _api.get<int>(
+      PurchaseInvoicesEndpoint.invoices,
+      queryParameters: {
+        'select': 'id',
+        'supplier_id': 'eq.${draft.supplierId}',
+        'invoice_number': 'eq.$invoiceNumber',
+        'limit': '1',
+      },
+      fromJsonList: (rows) => PostgrestValue.single(
+        rows,
+        (row) => _requiredInt(row['id']),
+        what: 'created purchase invoice',
+      ),
+    );
+    return result is ApiSuccess<int> ? result.data : null;
   }
 
   Future<ApiResult<PurchaseInvoiceModel>> _readAfterWrite(int id) async {
@@ -289,24 +269,6 @@ class PurchaseInvoicesRemoteDataSourceImpl
       );
     }
     return latest;
-  }
-
-  Future<ApiResult<PurchaseInvoiceModel>> _reconcile(
-    int id,
-    AppException cause, {
-    bool cleanupFailed = false,
-  }) async {
-    final latest = await getInvoice(id);
-    return ApiFailure(
-      PurchaseInvoiceSaveException(
-        invoiceId: id,
-        cause: cause,
-        current: latest is ApiSuccess<PurchaseInvoiceModel>
-            ? latest.data
-            : null,
-        cleanupFailed: cleanupFailed,
-      ),
-    );
   }
 
   @override
@@ -336,59 +298,31 @@ class PurchaseInvoicesRemoteDataSourceImpl
     ),
   );
 
-  Future<ApiResult<Unit>> _insertItems(
-    int id,
-    List<PurchaseInvoiceLineDraft> lines,
-  ) => _api.post<Unit>(
-    PurchaseInvoicesEndpoint.items,
-    data: [for (final line in lines) _item(id, line)],
-    options: Options(headers: {'Prefer': 'return=minimal'}),
-    fromJson: (_) => unit,
-  );
+  Map<String, Object?> _header(PurchaseInvoiceDraft draft) => {
+    'supplier_id': draft.supplierId,
+    'branch_id': draft.branchId,
+    'currency_id': draft.currencyId,
+    'exchange_rate': draft.exchangeRate.toString(),
+    'invoice_number': PostgrestValue.nullableTrim(draft.invoiceNumber),
+    'invoice_date': PurchaseInvoiceQueryParameters.date(draft.invoiceDate),
+    'due_date': draft.dueDate == null
+        ? null
+        : PurchaseInvoiceQueryParameters.date(draft.dueDate!),
+    'discount': draft.invoiceDiscount.toPlainString(),
+    'notes': PostgrestValue.nullableTrim(draft.notes),
+  };
 
-  Map<String, Object?> _header(PurchaseInvoiceDraft draft) {
-    final totals = draft.calculateTotals();
-    return {
-      'supplier_id': draft.supplierId,
-      'branch_id': draft.branchId,
-      'currency_id': draft.currencyId,
-      'exchange_rate': draft.exchangeRate.toString(),
-      'invoice_number': PostgrestValue.nullableTrim(draft.invoiceNumber),
-      'invoice_date': PurchaseInvoiceQueryParameters.date(draft.invoiceDate),
-      'due_date': draft.dueDate == null
-          ? null
-          : PurchaseInvoiceQueryParameters.date(draft.dueDate!),
-      'subtotal': totals.subtotal.toPlainString(),
-      'discount': totals.invoiceDiscount.toPlainString(),
-      'tax': totals.tax.toPlainString(),
-      'total_amount': totals.total.toPlainString(),
-      'notes': PostgrestValue.nullableTrim(draft.notes),
-      // Both INSERT and PATCH omit status: INSERT defaults to DRAFT.
-    };
-  }
-
-  Map<String, Object?> _item(int id, PurchaseInvoiceLineDraft line) {
-    final amounts = PurchaseInvoiceAmounts.calculateLine(
-      PurchaseInvoiceLineInput(
-        quantity: line.quantity,
-        unitCost: line.unitCost,
-        discount: line.discount,
-        tax: line.tax,
-      ),
-    );
-    return {
-      'purchase_invoice_id': id,
-      'variant_id': line.variantId,
-      'warehouse_id': line.warehouseId,
-      'quantity': line.quantity.toString(),
-      'unit_cost': line.unitCost.toPlainString(),
-      'discount': line.discount.toPlainString(),
-      'tax_rate_id': line.taxRateId,
-      'tax_amount': line.tax.toPlainString(),
-      'total_cost': amounts.total.toPlainString(),
-      'notes': PostgrestValue.nullableTrim(line.notes),
-    };
-  }
+  Map<String, Object?> _item(PurchaseInvoiceLineDraft line) => {
+    if (line.id != null) 'id': line.id,
+    'variant_id': line.variantId,
+    'warehouse_id': line.warehouseId,
+    'quantity': line.quantity.toString(),
+    'unit_cost': line.unitCost.toPlainString(),
+    'discount': line.discount.toPlainString(),
+    'tax_rate_id': line.taxRateId,
+    'tax_amount': line.tax.toPlainString(),
+    'notes': PostgrestValue.nullableTrim(line.notes),
+  };
 
   static AppException? _validate(PurchaseInvoiceDraft draft) {
     try {
@@ -400,9 +334,6 @@ class PurchaseInvoicesRemoteDataSourceImpl
       return ApiException.erp(errorCode: 'ERP10');
     }
   }
-
-  static Options get _representation =>
-      Options(headers: {'Prefer': 'return=representation'});
 
   static int _invoiceId(List<Object?> rows) => PostgrestValue.single(
     rows,
