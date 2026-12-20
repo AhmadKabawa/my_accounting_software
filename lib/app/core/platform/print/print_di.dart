@@ -1,6 +1,6 @@
-import 'package:accounting_software/app/core/storage/shared_preferences/prefs_storage_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/storage/shared_preferences/prefs_storage_service.dart';
 
 import 'print.dart';
 
