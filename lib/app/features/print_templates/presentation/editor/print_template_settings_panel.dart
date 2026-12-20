@@ -94,6 +94,8 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
             inputFormatters: [LengthLimitingTextInputFormatter(100)],
             onChanged: (value) => widget.onChanged(t.copyWith(name: value)),
           ),
+          if (t.name.trim().isEmpty)
+            AppText(PrintTemplateEditorKeys.nameRequired),
           AppText(PrintTemplateKeys.kind),
           AppChipSelect<PrintTemplateKind>(
             multiple: false,
