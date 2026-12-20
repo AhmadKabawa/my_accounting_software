@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../localization/print_template_editor_property_keys.dart';
 import '../localization/print_template_editor_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -13,6 +12,7 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'print_template_editor_field_catalog.dart';
 import 'print_text_field_element_extensions.dart';
 import 'print_template_editor_labels.dart';
+import 'print_template_input_formatters.dart';
 class PrintTemplateElementPropertiesPanel extends StatefulWidget {
   const PrintTemplateElementPropertiesPanel({
     super.key,
