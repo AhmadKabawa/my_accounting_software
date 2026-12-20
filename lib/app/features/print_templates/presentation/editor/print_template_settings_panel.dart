@@ -287,14 +287,11 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     int? columns, int? rows, double? cellWidthMm, double? cellHeightMm,
     double? gapXMm, double? gapYMm,
   }) {
-    final old = t.sheet ?? const PrintSheetLayout(
-      columns: 3, rows: 8, cellWidthMm: 70, cellHeightMm: 37);
+    final old = t.sheet ?? const PrintSheetLayout(columns: 3, rows: 8, cellWidthMm: 70, cellHeightMm: 37);
     widget.onChanged(t.copyWith(sheet: PrintSheetLayout(
       columns: columns ?? old.columns, rows: rows ?? old.rows,
-      cellWidthMm: cellWidthMm ?? old.cellWidthMm,
-      cellHeightMm: cellHeightMm ?? old.cellHeightMm,
-      gapXMm: gapXMm ?? old.gapXMm, gapYMm: gapYMm ?? old.gapYMm,
-      paddingMm: old.paddingMm,
+      cellWidthMm: cellWidthMm ?? old.cellWidthMm, cellHeightMm: cellHeightMm ?? old.cellHeightMm,
+      gapXMm: gapXMm ?? old.gapXMm, gapYMm: gapYMm ?? old.gapYMm, paddingMm: old.paddingMm,
     )));
   }
 }
