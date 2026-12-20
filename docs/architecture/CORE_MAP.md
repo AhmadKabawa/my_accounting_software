@@ -432,7 +432,6 @@
 - The feature-level `AppSplitButton` menus navigate or invoke existing feature actions under the relevant permissions. Save timing remains unchanged: variants/barcodes wait for the global save; pricing and cost actions save immediately.
 
 
-
 #### Print foundation P1 — إضافات العقود
 
 - platform/print/template/: PrintTemplate وعناصره غير القابلة للتعديل وPrintTemplateCodec ذي schema version والتحقق من الحقول والحدود ورفض HTML-like content. الحدود المكانية/النصية في PrintTemplateLimits.
