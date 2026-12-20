@@ -17,7 +17,7 @@ Acceptance: one canonical codec validation pass; one RPC save; no duplicate subm
 - Data: remote `PrintTemplateRepository.getAllStored(includeInactive: true)`; save through its `save` path to `save_print_template` RPC. No direct table write.
 - Concurrency: existing remote row and `updated_at` travel through `StoredPrintTemplate`; ERP31 means reload/conflict, never overwrite silently. ERP32 is server validation.
 - Permission: UI requires `print.templates.manage`; server authorization/RLS remain authoritative. RLS has not been independently verified by this UI task.
-- Images: no upload/delete/cleanup. Select only safe asset keys already referenced by templates returned in the remote snapshot. The current renderer DI has no image resolver, so an image may show a preview warning; actual object existence is not independently established by the UI. Server remains final validator.
+- Images: no upload/delete/cleanup. Select only safe asset keys already referenced by templates returned in the remote snapshot. The shared renderer uses a read-only resolver for the public `print-assets` bucket; it validates fetched bytes and image dimensions before save. Unavailable/invalid assets block save and show a localized error.
 
 ## 4. Users, access and scenarios
 - Editor/manager: `print.templates.manage`; otherwise show denied/load failure and no editable controls.
@@ -76,7 +76,7 @@ Recommendation: A at desktop for continuous spatial context; B on tablet/phone t
 - `AppCard`, `AppText`, `AppTextField`, `AppChipSelect`, `AppSwitch`, `AppButton`, `AppSkeleton`, `context.ui`: existing design system; no raw color/spacing system.
 - `PrintTemplateEditorHistory`: immutable snapshots and bounded undo/redo; domain-specific and stays in feature.
 - `PrintTemplatePreview`: shared composer/renderer, never a parallel painter.
-- No new package, Core API, migration, RPC or Storage mutation.
+- One additive Core read-only asset resolver is wired into the shared renderer; no new package, migration, RPC, upload, delete or Storage policy mutation.
 
 ## 8. Responsive, direction and theme
 | Viewport | Layout | Behavior |
