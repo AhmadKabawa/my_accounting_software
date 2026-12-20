@@ -22,6 +22,21 @@ void main() {
     expect(find.text(FinanceBreadcrumbKeys.loadingParent.en), findsNothing);
   });
 
+  testWidgets('breadcrumb shows a resolved parent name', (tester) async {
+    useTranslations(const Locale('en'));
+    await tester.pumpWidget(buildTestApp(
+      home: const FinanceBreadcrumb(
+        section: CashboxKeys.cashboxes,
+        parentName: 'Main cashbox',
+      ),
+      locale: const Locale('en'),
+      direction: TextDirection.ltr,
+      theme: AppTheme.light(),
+    ));
+
+    expect(find.text('Main cashbox'), findsOneWidget);
+  });
+
   testWidgets('breadcrumb shows the parent while its identity is loading',
       (tester) async {
     useTranslations(const Locale('en'));

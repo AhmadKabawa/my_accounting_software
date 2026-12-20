@@ -30,6 +30,6 @@ void main() {
       ),
     );
 
-    expect(filters['order'], 'branch(name).asc,id.asc');
+    expect(filters['order'], 'branch(name).asc.nullslast,id.asc');
   });
 }
