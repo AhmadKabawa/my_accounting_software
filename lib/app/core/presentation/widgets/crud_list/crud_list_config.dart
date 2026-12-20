@@ -95,6 +95,8 @@ class CrudListConfig<
     this.emptyStateBuilder,
     this.flows,
     this.bulk,
+    this.addLabelKeyForQuery,
+    this.searchHintKeyForQuery,
   });
 
   final String screenId;
@@ -102,6 +104,18 @@ class CrudListConfig<
   final Permission manageAccess;
   final AppKey searchHintKey;
   final AppKey addLabelKey;
+
+  /// Optional query-aware label; null preserves every existing screen.
+  final AppKey Function(Q query)? addLabelKeyForQuery;
+
+  /// Optional query-aware search hint; null preserves every existing screen.
+  final AppKey Function(Q query)? searchHintKeyForQuery;
+
+  AppKey addLabelFor(Q query) =>
+      addLabelKeyForQuery?.call(query) ?? addLabelKey;
+
+  AppKey searchHintFor(Q query) =>
+      searchHintKeyForQuery?.call(query) ?? searchHintKey;
   final void Function(BuildContext context)? onAdd;
   final C Function() createCubit;
   final Object Function(T row) rowId;
