@@ -49,7 +49,11 @@ void main() {
   }
 
   test('banks reject reads and writes before an access snapshot', () async {
-    final cubit = BanksListCubit(repository, BankAccess(access), FlashMessages());
+    final cubit = BanksListCubit(
+      repository,
+      BankAccess(access),
+      FlashMessages(),
+    );
     await cubit.load();
     expect(cubit.state.failure, isA<PermissionFailure>());
     final save = await cubit.save(const BankDraft(name: 'Bank'));
