@@ -60,7 +60,7 @@ class CashboxesRemote {
     kind == CashboxReferenceKind.branch ? _branches : _currencies,
     CashboxMapping.reference,
     CashboxQueries.references(search, branchIds: branchIds),
-    CashboxQuery(search: search, page: page),
+    CashboxQuery(search: search, page: page, pageSize: 1000),
   );
 
   Future<ApiResult<T>> _write<T>(
