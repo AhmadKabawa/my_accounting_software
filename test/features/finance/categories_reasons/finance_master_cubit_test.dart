@@ -7,7 +7,9 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
-import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_repository.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_cubit.dart';
 
 class _AccessRepository implements AccessRepository {
   @override

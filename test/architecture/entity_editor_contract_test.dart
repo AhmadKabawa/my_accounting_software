@@ -22,4 +22,19 @@ void main() {
       expect(editor, isNot(contains('AppFormDialog(')));
     }
   });
+  test('all finance master-data editors use EntityEditor', () {
+    const root = 'lib/app/features/finance/';
+    for (final file in [
+      'banks/presentation/dialogs/bank_editor.dart',
+      'banks/presentation/dialogs/bank_account_editor.dart',
+      'cashboxes/presentation/dialogs/cashbox_editor.dart',
+      'cashboxes/presentation/dialogs/cashbox_currency_editor.dart',
+      'financial_accounts/presentation/dialogs/financial_account_editor.dart',
+      'categories_reasons/presentation/dialogs/finance_master_editor.dart',
+    ]) {
+      final source = File('$root$file').readAsStringSync();
+      expect(source, contains('EntityEditor('), reason: file);
+      expect(source, isNot(contains('AppFormDialog(')), reason: file);
+    }
+  });
 }

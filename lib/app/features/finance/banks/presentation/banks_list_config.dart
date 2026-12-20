@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -21,7 +19,6 @@ import 'package:accounting_software/app/features/finance/banks/presentation/bank
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_list_controls.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/dialogs/bank_editor.dart';
-import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
 
 CrudListConfig<Bank, BankQuery, BanksListCubit, PagedMutationKind>
 banksListConfig(
@@ -42,12 +39,7 @@ banksListConfig(
   sort: bankSort<Bank, BanksListCubit>(BankKeys.name, BankKeys.code),
   filterControls: bankFilters<Bank, BanksListCubit>,
   activeFilters: bankActiveFilters<Bank, BanksListCubit>,
-  breadcrumb: (context) => AppButton(
-    CommonKeys.goHome,
-    variant: AppButtonVariant.outlined,
-    icon: AppIcons.back,
-    onPressed: () => context.goNamed(HomeRoutes.home.name),
-  ),
+  breadcrumb: (_) => const SizedBox.shrink(),
   capabilities: const CrudCapabilities(
     duplicate: false, bulkSelection: false, showRowActions: false,
   ),

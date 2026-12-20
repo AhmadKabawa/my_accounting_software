@@ -2,6 +2,12 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/dialogs/bank_editor.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
@@ -11,17 +17,15 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
-import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/banks_repository.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_access.dart';
-import 'package:accounting_software/app/features/finance/banks/presentation/bank_accounts_list_config.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/pages/banks_page.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/pages/bank_accounts_page.dart';
 import '../../../helpers/localized_app.dart';
 
 class _Repository extends Mock implements BanksRepository {}
@@ -43,6 +47,7 @@ void main() {
   setUp(() async {
     registerFallbackValue(const BankQuery());
     repository = _Repository();
+    when(() => repository.byId(1)).thenAnswer((_) async => const Right(_bank));
     when(() => repository.banks(any())).thenAnswer(
       (_) async => Right(_page([_bank])),
     );
@@ -70,6 +75,68 @@ void main() {
     await sl.unregister<AppSettingsManager>();
   });
 
+  test('accounts is a registered stable ID route', () {
+    expect(BanksRoutes.all, contains(BanksRoutes.accounts));
+    expect(BanksRoutes.accounts.path, '/finance/banks/:id/accounts');
+  });
+
+  testWidgets('direct link missing parent does not construct a child list', (tester) async {
+    when(() => repository.byId(99)).thenAnswer((_) async => const Right(null));
+    useTranslations(const Locale('en'));
+    await tester.pumpWidget(buildTestApp(
+      home: BlocProvider.value(value: access,
+        child: Scaffold(body: BankAccountsPage(
+          id: 99, repository: repository,
+          createCubit: (_) => throw StateError('Child list must not load'),
+        )),
+      ),
+      locale: const Locale('en'), direction: TextDirection.ltr, theme: AppTheme.light(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text(ErrorKeys.notFound.en), findsOneWidget);
+    verify(() => repository.byId(99)).called(1);
+    verifyNever(() => repository.accounts(any(), any()));
+  });
+
+  testWidgets('bank editor validates and retains entered name on repository failure',
+      (tester) async {
+    final accessRepo = _Access();
+    when(accessRepo.getMyAccess).thenAnswer((_) async => Right(
+      AccessSnapshot(userId: 'editor', username: 'editor', email: null,
+        isSuperAdmin: false, roles: [], permissions: {Permissions.finance.manage},
+        branches: [], warehouses: [], posTerminals: []),
+    ));
+    final writeAccess = AccessCubit(getMyAccess: GetMyAccessUseCase(accessRepo));
+    await writeAccess.load();
+    final cubit = BanksListCubit(repository, BankAccess(writeAccess), FlashMessages());
+    addTearDown(cubit.close);
+    addTearDown(writeAccess.close);
+    registerFallbackValue(const BankDraft(name: ''));
+    when(() => repository.saveBank(any(), id: any(named: 'id')))
+        .thenAnswer((_) async => const Left(ValidationFailure()));
+    useTranslations(const Locale('en'));
+    await tester.pumpWidget(buildTestApp(
+      home: Scaffold(body: BankEditor(cubit: cubit)),
+      locale: const Locale('en'), direction: TextDirection.ltr, theme: AppTheme.light(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(EntityEditor), findsOneWidget);
+    final save = find.text(CommonKeys.save.en);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(find.text(BankKeys.invalid.en), findsOneWidget);
+    verifyNever(() => repository.saveBank(any(), id: any(named: 'id')));
+    await tester.enterText(find.byType(EditableText).last, 'New bank');
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    verify(() => repository.saveBank(
+      const BankDraft(name: 'New bank', code: ''), id: null,
+    )).called(1);
+    expect(find.text('New bank'), findsOneWidget);
+    expect(find.byType(EntityEditor), findsOneWidget);
+  });
+
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final brightness in Brightness.values) {
@@ -87,16 +154,11 @@ void main() {
                 value: access,
                 child: accounts
                     ? Scaffold(
-                        body: CrudListScreen<
-                          BankAccount, BankQuery, BankAccountsCubit,
-                          PagedMutationKind
-                        >(
-                          config: bankAccountsListConfig(
-                            _bank,
-                            () => BankAccountsCubit(
-                              repository, grants, messages, _bank,
-                            ),
-                            () {},
+                        body: BankAccountsPage(
+                          id: 1,
+                          repository: repository,
+                          createCubit: (parent) => BankAccountsCubit(
+                            repository, grants, messages, parent,
                           ),
                         ),
                       )

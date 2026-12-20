@@ -31,6 +31,12 @@ class BanksRemote {
     limit: query.pageSize,
   );
 
+  Future<ApiResult<PaginatedResult<Bank>>> byId(int id) => _page(
+    _banks, BankMapping.bank,
+    {'select': BankQueries.bankFields, 'id': 'eq.$id'},
+    const BankQuery(pageSize: 1),
+  );
+
   Future<ApiResult<PaginatedResult<Bank>>> banks(BankQuery query) =>
       _page(_banks, BankMapping.bank, BankQueries.rows(query), query);
 

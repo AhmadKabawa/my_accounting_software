@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -21,7 +19,6 @@ import 'package:accounting_software/app/features/finance/cashboxes/presentation/
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_controls.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/dialogs/cashbox_editor.dart';
-import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
 
 CrudListConfig<Cashbox, CashboxQuery, CashboxesListCubit, PagedMutationKind>
 cashboxesListConfig(
@@ -43,12 +40,7 @@ cashboxesListConfig(
   sort: cashboxSort<Cashbox, CashboxesListCubit>(CashboxKeys.name, CashboxKeys.code),
   filterControls: cashboxFilters<Cashbox, CashboxesListCubit>,
   activeFilters: cashboxActiveFilters<Cashbox, CashboxesListCubit>,
-  breadcrumb: (context) => AppButton(
-    CommonKeys.goHome,
-    variant: AppButtonVariant.outlined,
-    icon: AppIcons.back,
-    onPressed: () => context.goNamed(HomeRoutes.home.name),
-  ),
+  breadcrumb: (_) => const SizedBox.shrink(),
   capabilities: CrudCapabilities(
     showAddAction: canCreate,
     duplicate: false, bulkSelection: false, showRowActions: false,
