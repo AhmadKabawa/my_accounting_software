@@ -1,7 +1,17 @@
 import 'package:accounting_software/app/core/storage/shared_preferences/prefs_storage_service.dart';
 import 'package:get_it/get_it.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
 
 import 'print.dart';
+
+void registerPrintStorage(GetIt locator) {
+  if (!locator.isRegistered<PrintStorageImageAssetResolver>() &&
+      locator.isRegistered<IApiClient>()) {
+    locator.registerLazySingleton<PrintStorageImageAssetResolver>(
+      () => PrintStorageImageAssetResolver(locator<IApiClient>()),
+    );
+  }
+}
 
 void registerPrintCore(GetIt locator) {
   if (!locator.isRegistered<LocalPrintTemplateCache>()) {
@@ -45,7 +55,11 @@ void registerPrintCore(GetIt locator) {
   }
   if (!locator.isRegistered<PrintTemplateRenderer>()) {
     locator.registerLazySingleton<PrintTemplateRenderer>(
-      () => PrintTemplateRenderer(),
+      () => PrintTemplateRenderer(
+        imageResolver: locator.isRegistered<PrintStorageImageAssetResolver>()
+            ? locator<PrintStorageImageAssetResolver>().resolve
+            : null,
+      ),
     );
   }
   if (!locator.isRegistered<PdfPrintDocumentEncoder>()) {
