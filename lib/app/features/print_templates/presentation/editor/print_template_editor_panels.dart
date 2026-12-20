@@ -17,11 +17,13 @@ class PrintTemplateElementPropertiesPanel extends StatefulWidget {
     required this.selectedIndex,
     required this.onChanged,
     required this.enabled,
+    required this.assetKeys,
   });
   final PrintTemplateElement? element;
   final int? selectedIndex;
   final ValueChanged<PrintTemplateElement> onChanged;
   final bool enabled;
+  final List<String> assetKeys;
   @override
   State<PrintTemplateElementPropertiesPanel> createState() =>
       _PrintTemplateElementPropertiesPanelState();
@@ -175,12 +177,19 @@ class _PrintTemplateElementPropertiesPanelState
                   showValue: element.showValue, heightMm: element.heightMm)); },
             ),
           ] else if (element is PrintImageElement) ...[
-            AppTextField(controller: _value, labelKey: PrintTemplateKeys.assetKey,
-              enabled: widget.enabled,
-              textDirection: TextDirection.ltr,
-              onChanged: (value) => widget.onChanged(PrintImageElement(
-                assetPath: value, widthMm: element.widthMm,
-                heightMm: element.heightMm, fit: element.fit))),
+            AppText(PrintTemplateKeys.assetKey),
+            AppChipSelect<String>(
+              multiple: false,
+              selected: {element.assetPath},
+              enabled: widget.enabled && widget.assetKeys.contains(element.assetPath),
+              options: [for (final key in widget.assetKeys)
+                AppChipOption(value: key, label: key)],
+              onChanged: (values) { if (values.isNotEmpty) widget.onChanged(
+                PrintImageElement(assetPath: values.first, widthMm: element.widthMm,
+                  heightMm: element.heightMm, fit: element.fit)); },
+            ),
+            if (!widget.assetKeys.contains(element.assetPath))
+              AppText(PrintTemplateKeys.assetKeyMissing),
             AppButton(PrintTemplateKeys.uploadDisabled,
               size: AppButtonSize.small,
               variant: AppButtonVariant.outlined,
