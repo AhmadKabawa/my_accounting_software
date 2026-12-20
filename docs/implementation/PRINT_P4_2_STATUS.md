@@ -1,23 +1,46 @@
-# Print P4.2 — حالة التنفيذ والقبول
+# Print P4.2 implementation status
 
-- الفرع: `feat/print-p4-2-editor-import-export`، مبني على `integration/v2-intake-print-picker-combined-2` بعد إثبات أن P4.1 SHA `bdce5e611812f7282696ae03dcbf665cd27f54ec` سلف في أساس التكامل.
-- PR: [#271 Draft](https://github.com/AhmadKabawa/my_accounting_software/pull/271) إلى `vscode`؛ لا دمج ولا دفع إلى `vscode`/ `main`.
-- لا إعادة تنفيذ validator أو PrintImageElement أو codec v2 أو شاشة إدارة القوالب. لا migrations أو DML أو تعديل قاعدة حية أو Storage policy.
+Branch: feat/print-p4-2-editor-import-export
+Draft PR: [#271 → vscode](https://github.com/AhmadKabawa/my_accounting_software/pull/271)
+Scope: phase 0 and phase 3 only. No merge to vscode or main.
 
-## المراحل
+## Guardrails
+- No migrations, DML, direct table writes, schema changes or Storage policy changes.
+- Template reads use the existing remote repository; writes use save_print_template RPC only.
+- No asset upload, overwrite, delete, listing or cleanup. The editor selects safe keys already referenced by loaded templates.
+- Built-ins remain read-only; duplicate creates a custom draft. ERP31/ERP32 and remote-read failures retain the draft/fail closed.
+- No JSON import/export or calibration work was started.
 
-| المرحلة | الحالة | شرط الإغلاق |
+## Phase status
+
+| Phase | State | Evidence / remaining |
 |---|---|---|
-| 0 — توثيق P4.1/B-76 | توثيق P4.1 التاريخي وقرار مقارنة السعر وتقييد B-76 موجود. فحص CI P4.2 كشف فشل docs-size في هذا الملف؛ يجري إصلاحه بتقسيم سجل الحالة إلى هذا الملف. | CI كامل أخضر على SHA واحد بعد التقسيم. |
-| 3 — محرر القوالب | لم يبدأ؛ محجوب حتى إغلاق 0. | عناصر/خصائص/إعادة ترتيب/نسخ/حذف ومعاينة عبر renderer نفسه، undo/redo، dirty guard، حفظ RPC فقط، ERP31/ERP32، fail-closed. |
-| 4 — JSON | لم يبدأ؛ محجوب حتى إغلاق 3 وCI. | تصدير دون DB ids/timestamps/absolute URLs؛ استيراد كقالب جديد؛ رفض JSON/keys/HTML/Script/URLs والمسارات غير الآمنة؛ اختبارات أمنية. |
-| 5 — المعايرة | لم يبدأ؛ لا طباعة مادية مثبتة. | built-in read-only calibration template ونتائج فعلية مسجلة في checklist للطابعة التسلسلية وA4 والباركود. |
+| 0 — P4.1/B-76 documentation | Complete; CI checkpoint passed | [Run 50652534876](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50652534876) and [Run 50652539209](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50652539209), both green on SHA 2a4a69c48166ac78250bfeedf11b29e36aa5acfc. |
+| 3 — Visual template editor | Implementation and tests added; final CI pending | Full editor, renderer preview, immutable bounded history, save workflow, referenced-asset validation and responsive test matrix are on this branch. Do not mark closed until Analyze + all five shards + gate are green on one latest SHA. |
+| 4 — JSON import/export | Not started | Must wait for phase 3 CI green. |
+| 5 — Calibration | Not started | Built-in calibration template and physical checklist work remain. |
 
-## قيود B-76
+## Phase 3 implementation
+- Route: /settings/printing/templates/:id; new creates, existing ID edits, duplicate query creates a custom copy.
+- Desktop three-panel workspace; tablet/mobile stacked layout. Uses FormPageTemplate, Core tokens and App widgets.
+- Settings: name, kind, printer role, physical dimensions, margins, sheet rows/columns/cell/gaps and optional background asset.
+- Structure: add field/static text/barcode/image/two-column row; select, move, duplicate and remove.
+- Inspector: field ID/type, caption, font, bold, visibility, alignment, barcode symbology/value/height, image key/size/fit and two-column child fields/ratios.
+- Preview: shared PrintComposer + PrintTemplateRenderer; sample data is labelled. Renderer now receives a read-only print-assets resolver with safe-path/byte/image-dimension checks, in-flight coalescing and bounded memory cache.
+- Image upload remains visibly disabled. Only safe keys referenced by the loaded remote template set are selectable; before save, each reference must be fetched and decoded successfully. No Storage mutation is exposed.
+- Save validates with PrintTemplateCodec.decode(encode(draft)), verifies image assets, then delegates to the existing Cubit/repository RPC path. ERP31/ERP32/network failures retain the draft.
+- Dirty navigation guard, save-busy state, retry on read failure, and undo/redo (bounded history) are implemented.
 
-Flutter لا يرفع أو يحذف أو ينظف أصول `print-assets`. المحرر يختار مفاتيح أصول موجودة فقط، والرفع معطّل برسالة ظاهرة. الاستيراد لا يرفع أصولاً ويعلّم المفتاح المفقود. أي حذف/تنظيف/تعديل Storage ينتظر قرار Backend منفصلاً.
+## Tests added
+- Editor history, dirty baseline, undo/redo, reorder/duplicate/remove and element limits.
+- Product print field IDs and types match the editor field catalog.
+- Whole-value numeric input formatters and image-width clearing.
+- Widget matrix: 360/600/900/1200 × RTL/LTR × light/dark, plus add/undo/redo interaction.
+- Cubit: remote snapshot required, stale-only fail-closed behavior, safe referenced asset-key catalogue.
+- Read-only asset resolver: public GET, no auth, cache, unsafe path rejection and invalid image rejection.
+- Save validation: image references block save when they cannot be verified.
 
-## سجل CI
-
-- P4.1: [Run 50543865222](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50543865222) أخضر على SHA `bdce5e611812f7282696ae03dcbf665cd27f54ec` فقط.
-- P4.2: [Run 50650825131](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/50650825131) فشل على SHA `cd69c95346af02195d41e8f2f01d4feebf638605`: Analyze وshards 0,1,3,4 نجحت؛ shard 2 فشل لأن `docs/implementation/INTEGRATION_REMAINING.md` أصبح 157 سطراً، ولم يكن ضمن baseline الملفات الكبيرة. الإصلاح هو نقل سجل P4.2 إلى هذا الملف المستقل وإبقاء ملخص قصير في ملف التكامل. لا يُعتبر P4.2 أخضر حتى ينجح Analyze + shards 0–4 + CI gate على SHA واحد.
+## Verification and manual acceptance
+- Local Flutter/Dart execution is unavailable in this workflow; GitHub Actions is the executable authority. No local analyze/test result is claimed.
+- Latest phase 3 CI result: pending until the latest branch SHA is checked.
+- Browser screenshots/visual review and real printer output are not claimed. After CI, manually inspect long labels/focus/dirty-back behavior and test the physical printer separately using docs/testing/PRINT_PHYSICAL_CHECKLIST.md.
