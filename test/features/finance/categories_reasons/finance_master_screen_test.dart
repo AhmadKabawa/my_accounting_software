@@ -36,6 +36,7 @@ void main() {
   setUp(() {
     registerFallbackValue(const FinanceMasterQuery());
     repository = _Repository();
+    sl.registerSingleton<FinanceMasterRepository>(repository);
     accessRepository = _AccessRepository();
     access = AccessCubit(getMyAccess: GetMyAccessUseCase(accessRepository));
     when(() => repository.page(any())).thenAnswer((invocation) async {
@@ -51,6 +52,9 @@ void main() {
 
   tearDown(() async {
     await access.close();
+    if (sl.isRegistered<FinanceMasterRepository>()) {
+      await sl.unregister<FinanceMasterRepository>();
+    }
     if (sl.isRegistered<AppSettingsManager>()) {
       await sl.unregister<AppSettingsManager>();
     }
