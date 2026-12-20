@@ -85,10 +85,12 @@ CrudListConfig<
       onPageSizeChanged: (cubit, size) => cubit.setQuery(
         cubit.state.query.copyWith(page: 1, pageSize: size),
       ),
-      extraToolbarActions: (slot) => [
+      headerExtras: (slot) => [
+        if (slot.cubit.isStale) const AppBadge(label: _K.stale),
         AppButton(
           PrintTemplateTransferKeys.importJson,
           variant: AppButtonVariant.outlined,
+          icon: AppIcons.upload,
           onPressed: slot.canManage && slot.cubit.canManage
               ? () async {
                   final saved = await showDialog<bool>(
@@ -101,9 +103,6 @@ CrudListConfig<
                 }
               : null,
         ),
-      ],
-      headerExtras: (slot) => [
-        if (slot.cubit.isStale) const AppBadge(label: _K.stale),
       ],
       flows: CrudFlowsConfig<StoredPrintTemplate, PrintTemplatesListCubit>(
         showEditor: (context, {item, duplicate = false}) {
