@@ -84,35 +84,41 @@ void main() {
   });
 
   test('old bank count response cannot overwrite a newer query', () async {
+    final scoped = BankStatsCubit(repository, bankId: 7);
+    addTearDown(scoped.close);
     final pending =
         <Completer<Either<Failure, PaginatedResult<Bank>>>>[];
-    when(() => repository.banks(any())).thenAnswer((_) {
+    when(() => repository.accounts(7, any())).thenAnswer((_) {
       final completer =
-          Completer<Either<Failure, PaginatedResult<Bank>>>();
+          Completer<Either<Failure, PaginatedResult<BankAccount>>>();
       pending.add(completer);
       return completer.future;
     });
 
-    final oldRequest = cubit.load(const BankQuery(currencyId: 1));
-    final latestRequest = cubit.load(const BankQuery(currencyId: 2));
+    final oldRequest = scoped.load(const BankQuery(currencyId: 1));
+    final latestRequest = scoped.load(const BankQuery(currencyId: 2));
     expect(pending, hasLength(6));
 
     for (final completer in pending.skip(3)) {
-      completer.complete(Right(_banks(
-        const BankQuery(currencyId: 2),
-        28,
+      completer.complete(Right(PaginatedResult<BankAccount>(
+        items: const [],
+        totalCount: 28,
+        currentPage: 1,
+        totalPages: 28,
       )));
     }
     await latestRequest;
 
     for (final completer in pending.take(3)) {
-      completer.complete(Right(_banks(
-        const BankQuery(currencyId: 1),
-        5,
+      completer.complete(Right(PaginatedResult<BankAccount>(
+        items: const [],
+        totalCount: 5,
+        currentPage: 1,
+        totalPages: 5,
       )));
     }
     await oldRequest;
 
-    expect(cubit.state.counts['all'], 28);
+    expect(scoped.state.counts['all'], 28);
   });
 }
