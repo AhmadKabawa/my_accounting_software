@@ -95,6 +95,7 @@ void main() {
         .map((item) => item.text)
         .join(' ');
     expect(staticText, contains('X ruler'));
+    expect(staticText, contains('Y ruler'));
     expect(staticText, contains('50 × 30 mm'));
     expect(staticText, contains('70 × 50 mm'));
     expect(staticText, contains('اختبار الطباعة العربية'));
@@ -105,5 +106,4 @@ void main() {
     expect(rendered.pages.single.heightPx, 425);
     expect(rendered.hasBlockingIssues, isFalse);
   });
-
 }
