@@ -1302,7 +1302,7 @@ from: currencies, price_lists, product_variants, variant_prices
 - `admin_provision_user(p_user_id uuid, p_username text, p_full_name text, p_role_codes text[], p_branches jsonb, p_email text = null, p_phone text = null, p_job_title text = null, p_home_branch_id i8 = null, p_party_id i8 = null) → jsonb` *(overload)*
 
 **حفظ المسودات**
-- `save_purchase_invoice_draft(p_invoice_id bigint = null, p_header jsonb, p_items jsonb) → jsonb` [INVOKER؛ EXECUTE لـ authenticated وservice_role، لا anon؛ يحفظ رأس وبنود فاتورة الشراء ذرياً، ويحسب المجاميع على الخادم؛ انظر §25].
+- `save_purchase_invoice_draft(p_invoice_id bigint, p_header jsonb, p_items jsonb) → jsonb` [INVOKER؛ EXECUTE لـ authenticated وservice_role، لا anon؛ يحفظ رأس وبنود فاتورة الشراء ذرياً، ويحسب المجاميع على الخادم؛ انظر §25].
 
 **الترحيل (`DRAFT → POSTED`)**
 - `post_sale(p_sale_id i8)` · `post_sales_return(p_return_id i8)` · `post_purchase_invoice(p_invoice_id i8)` · `post_purchase_return(p_return_id i8)`
