@@ -46,15 +46,15 @@ class FinancialAccountStatsCubit extends Cubit<FinancialAccountStatsState> {
     emit(const FinancialAccountStatsState(loading: true));
     final results = await Future.wait([
       repository.accounts(query.copyWith(page: 1, pageSize: 1,
-          clearActive: true, clearType: true)),
+          clearActive: true)),
       repository.accounts(query.copyWith(page: 1, pageSize: 1,
-          active: true, clearType: true)),
+          active: true)),
       repository.accounts(query.copyWith(page: 1, pageSize: 1,
-          active: false, clearType: true)),
+          active: false)),
       repository.accounts(query.copyWith(page: 1, pageSize: 1,
-          clearActive: true, type: FinancialAccountType.cash)),
+          type: FinancialAccountType.cash)),
       repository.accounts(query.copyWith(page: 1, pageSize: 1,
-          clearActive: true, type: FinancialAccountType.bank)),
+          type: FinancialAccountType.bank)),
     ]);
     if (isClosed || version != _version) return;
     int? count(Either<Failure, PaginatedResult<FinancialAccount>> result) =>
