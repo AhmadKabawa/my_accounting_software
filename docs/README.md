@@ -5,11 +5,11 @@
 | المسار | الحالة والغرض |
 |---|---|
 | [architecture/](architecture/) | حي: الحدود والهندسة وCore والترجمة والأمان و[ADR](architecture/ADR/). |
-| [ui/](ui/) | حي: شجرة الأنواع، الوصفات، العقود والسجلات والبوابات و[التحقق البصري](ui/visual_verification.md). |
+| [ui/](ui/) | حي: شجرة الأنواع، الوصفات، العقود والسجلات والبوابات و[التحقق البصري](ui/visual_verification.md) و[التحقق بحسب القدرات](ui/verification_by_capability.md). |
 | [core/](core/) | حي: سجل تغييرات Core. |
 | [backend/](backend/) | حي: نموذج البيانات وعقود Supabase والطلبات والهجرات (لا تُطبّق دون إذن). |
 | [product/](product/) | حي: نطاق V1/V2 والسيناريوهات والشاشات والاعتماديات. |
-| [design/](design/) | حي: منهجية التصميم ومواصفات الشاشات وخططها و[قائمة اكتشاف تجربة الشاشة](design/SCREEN_UX_DISCOVERY_CHECKLIST.md). [CAT-02](design/specs/CAT-02_product_details.md) مرجع واجهة المنتج الوحيد. |
+| [design/](design/) | حي: منهجية التصميم ومواصفات الشاشات وخططها و[قائمة اكتشاف تجربة الشاشة](design/SCREEN_UX_DISCOVERY_CHECKLIST.md) و[سياسة المهارات الخارجية](design/EXTERNAL_SKILLS_POLICY.md). [CAT-02](design/specs/CAT-02_product_details.md) مرجع واجهة المنتج الوحيد. |
 | [decisions/](decisions/) | حي: سجلات القرارات الخاصة بالأعمال. |
 | [implementation/](implementation/) | مرجع عند الحاجة: عقود التنفيذ والمهام غير المحسومة. |
 | [pricing/](pricing/) | حي: قواعد تسعير V2. |
