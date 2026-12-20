@@ -18,9 +18,10 @@ class FinanceMasterCubit extends PagedListCubit<
   FinanceMasterCubit(
     this.repository,
     this.access,
-    FlashMessages messages,
-  ) : super(
-        initialQuery: const FinanceMasterQuery(),
+    FlashMessages messages, {
+    FinanceMasterKind initialKind = FinanceMasterKind.expenseCategory,
+  }) : super(
+        initialQuery: FinanceMasterQuery(kind: initialKind),
         flashMessages: messages,
       );
 
