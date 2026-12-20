@@ -161,7 +161,7 @@ class PurchaseInvoiceReadView extends StatelessWidget {
         StickySummaryBar(
           items: [
             StickySummaryItem(
-              label: PurchasingInvoiceKeys.subtotal,
+              label: PurchasingInvoiceKeys.subtotalAfterLineDiscounts,
               value: PurchaseAmountText(invoice.subtotalAfterLineDiscounts, invoice.currency),
             ),
             StickySummaryItem(
