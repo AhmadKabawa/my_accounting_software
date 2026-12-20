@@ -49,11 +49,15 @@ class _PrintTemplateSheetSettingsPanelState
   @override
   void didUpdateWidget(PrintTemplateSheetSettingsPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.template != widget.template) _sync();
+    if (oldWidget.template != widget.template) {
+      _sync();
+    }
   }
 
-  void _set(TextEditingController c, String v) {
-    if (c.text != v) c.text = v;
+  void _set(TextEditingController controller, String value) {
+    if (controller.text != value) {
+      controller.text = value;
+    }
   }
 
   String _format(double value) =>
@@ -79,7 +83,10 @@ class _PrintTemplateSheetSettingsPanelState
   }) {
     final old = widget.template.sheet ??
         const PrintSheetLayout(
-          columns: 3, rows: 8, cellWidthMm: 70, cellHeightMm: 37,
+          columns: 3,
+          rows: 8,
+          cellWidthMm: 70,
+          cellHeightMm: 37,
         );
     widget.onChanged(widget.template.copyWith(
       sheet: PrintSheetLayout(
@@ -97,7 +104,12 @@ class _PrintTemplateSheetSettingsPanelState
   @override
   void dispose() {
     for (final controller in [
-      _columns, _rows, _cellWidth, _cellHeight, _gapX, _gapY,
+      _columns,
+      _rows,
+      _cellWidth,
+      _cellHeight,
+      _gapX,
+      _gapY,
     ]) {
       controller.dispose();
     }
@@ -108,47 +120,105 @@ class _PrintTemplateSheetSettingsPanelState
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      AppText(PrintTemplateEditorPropertyKeys.sheetLayout,
-        type: AppTextType.titleSmall),
-      Row(children: [
-        Expanded(child: _integerField(_columns, PrintTemplateEditorPropertyKeys.columns,
-          (value) => _update(columns: value))),
-        context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-        Expanded(child: _integerField(_rows, PrintTemplateEditorPropertyKeys.rows,
-          (value) => _update(rows: value))),
-      ]),
-      Row(children: [
-        Expanded(child: _numberField(_cellWidth, PrintTemplateEditorPropertyKeys.cellWidth,
-          (value) => _update(cellWidthMm: value))),
-        context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-        Expanded(child: _numberField(_cellHeight, PrintTemplateEditorPropertyKeys.cellHeight,
-          (value) => _update(cellHeightMm: value))),
-      ]),
-      Row(children: [
-        Expanded(child: _numberField(_gapX, PrintTemplateEditorPropertyKeys.gapX,
-          (value) => _update(gapXMm: value))),
-        context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-        Expanded(child: _numberField(_gapY, PrintTemplateEditorPropertyKeys.gapY,
-          (value) => _update(gapYMm: value))),
-      ]),
+      AppText(
+        PrintTemplateEditorPropertyKeys.sheetLayout,
+        type: AppTextType.titleSmall,
+      ),
+      Row(
+        children: [
+          Expanded(
+            child: _integerField(
+              _columns,
+              PrintTemplateEditorPropertyKeys.columns,
+              (value) => _update(columns: value),
+            ),
+          ),
+          context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
+          Expanded(
+            child: _integerField(
+              _rows,
+              PrintTemplateEditorPropertyKeys.rows,
+              (value) => _update(rows: value),
+            ),
+          ),
+        ],
+      ),
+      Row(
+        children: [
+          Expanded(
+            child: _numberField(
+              _cellWidth,
+              PrintTemplateEditorPropertyKeys.cellWidth,
+              (value) => _update(cellWidthMm: value),
+            ),
+          ),
+          context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
+          Expanded(
+            child: _numberField(
+              _cellHeight,
+              PrintTemplateEditorPropertyKeys.cellHeight,
+              (value) => _update(cellHeightMm: value),
+            ),
+          ),
+        ],
+      ),
+      Row(
+        children: [
+          Expanded(
+            child: _numberField(
+              _gapX,
+              PrintTemplateEditorPropertyKeys.gapX,
+              (value) => _update(gapXMm: value),
+            ),
+          ),
+          context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
+          Expanded(
+            child: _numberField(
+              _gapY,
+              PrintTemplateEditorPropertyKeys.gapY,
+              (value) => _update(gapYMm: value),
+            ),
+          ),
+        ],
+      ),
     ],
   );
 
-  Widget _integerField(TextEditingController controller, AppKey label,
-      ValueChanged<int> change) => AppTextField(
-    controller: controller, labelKey: label, enabled: widget.enabled,
+  Widget _integerField(
+    TextEditingController controller,
+    AppKey label,
+    ValueChanged<int> change,
+  ) => AppTextField(
+    controller: controller,
+    labelKey: label,
+    enabled: widget.enabled,
     keyboardType: TextInputType.number,
     inputFormatters: [PrintTemplateInputFormatters.integer],
     textDirection: TextDirection.ltr,
-    onChanged: (value) { final number = int.tryParse(value); if (number != null) change(number); },
+    onChanged: (value) {
+      final number = int.tryParse(value);
+      if (number != null) {
+        change(number);
+      }
+    },
   );
 
-  Widget _numberField(TextEditingController controller, AppKey label,
-      ValueChanged<double> change) => AppTextField(
-    controller: controller, labelKey: label, enabled: widget.enabled,
+  Widget _numberField(
+    TextEditingController controller,
+    AppKey label,
+    ValueChanged<double> change,
+  ) => AppTextField(
+    controller: controller,
+    labelKey: label,
+    enabled: widget.enabled,
     keyboardType: TextInputType.number,
     inputFormatters: [PrintTemplateInputFormatters.decimal],
     textDirection: TextDirection.ltr,
-    onChanged: (value) { final number = double.tryParse(value); if (number != null) change(number); },
+    onChanged: (value) {
+      final number = double.tryParse(value);
+      if (number != null) {
+        change(number);
+      }
+    },
   );
 }
