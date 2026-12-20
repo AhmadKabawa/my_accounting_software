@@ -23,7 +23,6 @@ import 'package:accounting_software/app/features/finance/banks/presentation/bank
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_stats_bar.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_stats_cubit.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_accounts_list_helpers.dart';
-import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/currency_picker_field.dart';
 
@@ -152,9 +151,7 @@ CrudListConfig<
         )..load(const BankQuery()),
       ),
       BlocProvider(
-        create: (_) => CurrencyOptionsCubit(
-          sl<GetCurrenciesUseCase>(),
-        )..load(),
+        create: (_) => sl<CurrencyOptionsCubit>()..load(),
       ),
     ],
     child: child,
