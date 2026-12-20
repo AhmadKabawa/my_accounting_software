@@ -177,6 +177,20 @@ class PrintTemplatesListCubit extends PagedListCubit<
     return super.refresh();
   }
 
+  Future<Set<String>?> existingTemplateNames() async {
+    if (!_access.can(Permissions.printTemplates.manage)) return null;
+    try {
+      final collection = _collection ??=
+          await _repository.getAllStored(includeInactive: true);
+      if (collection.remoteFailed) return null;
+      return Set.unmodifiable(
+        collection.templates.map((item) => item.template.name),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
   Future<Either<Failure, StoredPrintTemplate>> saveTemplate({
     required PrintTemplate template,
     StoredPrintTemplate? original,
