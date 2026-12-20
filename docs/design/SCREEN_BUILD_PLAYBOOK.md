@@ -5,7 +5,7 @@
 ## خطوات إلزامية
 
 1. نفّذ Preflight في [AGENTS.md](../../AGENTS.md) قبل كتابة الكود، وافحص Core الفعلي.
-2. صنّف الشاشة وفق [شجرة القرار](../ui/screen_type_decision.md) واقرأ الوصفة الموافقة. حدّد المستخدم وتدفق البيانات والصلاحيات ومواصفة الشاشة في `docs/design/specs/` عبر [SCREEN_UIUX_SPEC_TEMPLATE](SCREEN_UIUX_SPEC_TEMPLATE.md) و[قائمة اكتشاف تجربة الشاشة](SCREEN_UX_DISCOVERY_CHECKLIST.md).
+2. استخدم تصنيف [شجرة القرار](../ui/screen_type_decision.md) والوصفة الموافقة. حدّد المستخدم وتدفق البيانات والصلاحيات. إذا تطلّب المسار في [build-screen](../../.claude/skills/build-screen/SKILL.md) مواصفة شاشة، فاستخدم [SCREEN_UIUX_SPEC_TEMPLATE](SCREEN_UIUX_SPEC_TEMPLATE.md) و[قائمة اكتشاف تجربة الشاشة](SCREEN_UX_DISCOVERY_CHECKLIST.md) لإعدادها في `docs/design/specs/`.
 3. اكتب [Screen Design Brief](../ui/screen_capabilities.md): كل خاصية نعم/لا + سبب؛ مصدر كل فلتر، القيمة الافتراضية، بحث خادم/عميل، وAPI الفعلي. لا تضف ميزة بلا فائدة.
 4. كل قائمة CRUD/سجل مسطحة تستخدم CrudListScreen/CrudListConfig. لمحرر كيان اتبع [editors](../ui/editors.md) و[duplicate](../ui/duplicate_rules.md). لكل كيان نفّذ [قرار منتقي الكيان](../ui/entity_picker.md).
 5. التزم بـ [layout_rules](../ui/layout_rules.md): لا أبعاد ثابتة أو تلاصق، عرض مناسب للمحتوى، RTL/LTR ومكوّنات Core. عند نقص مكوّن مشترك سجّله في [core_gaps](../ui/core_gaps.md) ووسّع Core في مهمة مناسبة؛ لا تتحايل داخل الشاشة.
