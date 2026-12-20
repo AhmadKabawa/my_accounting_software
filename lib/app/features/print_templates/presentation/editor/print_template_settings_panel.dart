@@ -193,6 +193,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
           AppText(PrintTemplateEditorKeys.backgroundAsset),
           AppChipSelect<String>(
             multiple: false,
+            searchable: true,
             selected: t.backgroundAssetPath == null
                 ? <String>{}
                 : {t.backgroundAssetPath!},
