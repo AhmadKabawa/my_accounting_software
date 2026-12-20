@@ -16,6 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
 import 'editor/print_template_editor_history.dart';
+import 'editor/print_template_editor_asset_validator.dart';
 import 'editor/print_template_editor_panels.dart';
 import 'editor/print_template_structure_panel.dart';
 import 'editor/print_template_preview.dart';
@@ -158,6 +159,20 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       _error = null;
     });
     final navigator = Navigator.of(context);
+    final assetsValid = await PrintTemplateEditorAssetValidator.validate(
+      decoded.template,
+      resolver: sl.isRegistered<PrintStorageImageAssetResolver>()
+          ? sl<PrintStorageImageAssetResolver>()
+          : null,
+    );
+    if (!mounted) return;
+    if (!assetsValid) {
+      setState(() {
+        _saving = false;
+        _error = PrintTemplateEditorKeys.assetKeyUnavailable;
+      });
+      return;
+    }
     final result = await widget.cubit.saveTemplate(
       template: decoded.template,
       original: _original,
