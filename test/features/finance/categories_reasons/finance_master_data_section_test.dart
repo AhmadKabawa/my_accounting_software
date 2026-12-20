@@ -46,46 +46,49 @@ void main() {
             ? 'SUPPLIER_PAYMENT'
             : null,
       );
-      await tester.pumpWidget(buildTestApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => financeMasterDataSection(
-            CrudDataContext<
-              FinanceMasterRow,
-              FinanceMasterQuery,
-              FinanceMasterCubit
-            >(
-              context: context,
-              mode: AppViewMode.table,
-              rows: [row],
-              total: 1,
-              query: FinanceMasterQuery(kind: kind),
-              sortKey: null,
-              sortAscending: true,
-              onSort: (_) {},
-              permission: Permission.all,
-              loading: false,
-              refreshing: false,
-              failure: null,
-              busyIds: const {},
-              selectedIds: const {},
-              onSelectionChanged: null,
-              onRetry: () {},
-              onPageChanged: (_) {},
-              addAction: ListAddAction(
-                labelKey: CommonKeys.save,
-                permission: Permission.all,
-                onPressed: () {},
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => financeMasterDataSection(
+                CrudDataContext<
+                  FinanceMasterRow,
+                  FinanceMasterQuery,
+                  FinanceMasterCubit
+                >(
+                  context: context,
+                  mode: AppViewMode.table,
+                  rows: [row],
+                  total: 1,
+                  query: FinanceMasterQuery(kind: kind),
+                  sortKey: null,
+                  sortAscending: true,
+                  onSort: (_) {},
+                  permission: Permission.all,
+                  loading: false,
+                  refreshing: false,
+                  failure: null,
+                  busyIds: const {},
+                  selectedIds: const {},
+                  onSelectionChanged: null,
+                  onRetry: () {},
+                  onPageChanged: (_) {},
+                  addAction: ListAddAction(
+                    labelKey: CommonKeys.save,
+                    permission: Permission.all,
+                    onPressed: () {},
+                  ),
+                  cubit: cubit,
+                  rowId: (value) => value.id,
+                  itemLabel: (value) => value.name,
+                  showAddAction: false,
+                  showRowActions: false,
+                ),
               ),
-              cubit: cubit,
-              rowId: (value) => value.id,
-              itemLabel: (value) => value.name,
-              showAddAction: false,
-              showRowActions: false,
             ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Office'), findsOneWidget);
