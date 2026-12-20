@@ -137,6 +137,7 @@ banksListConfig(
     onRowTap: data.cubit.access.readAccounts ? openAccounts : null,
     extraRowActions: (context, row) {
       final canManage = data.cubit.access.manageBanks;
+      final canDelete = data.cubit.canDelete(row);
       return [
         if (data.cubit.access.readAccounts)
           AppRowAction(
@@ -171,7 +172,11 @@ banksListConfig(
           labelKey: BankKeys.delete,
           onPressed: null,
           destructive: true,
-          disabledReasonKey: BankKeys.deleteUnavailable,
+          disabledReasonKey: !canManage
+              ? BankKeys.permissionRequired
+              : canDelete
+              ? null
+              : BankKeys.deleteUnavailable,
         ),
       ];
     },
