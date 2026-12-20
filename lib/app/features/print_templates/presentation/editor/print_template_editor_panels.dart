@@ -255,6 +255,7 @@ class _PrintTemplateElementPropertiesPanelState
               Expanded(child: AppTextField(controller: _height,
                 labelKey: PrintTemplateEditorPropertyKeys.rightRatio,
                 enabled: widget.enabled, keyboardType: TextInputType.number,
+                inputFormatters: [PrintTemplateInputFormatters.integer],
                 onChanged: (value) {
                   final ratio = int.tryParse(value);
                   if (ratio != null && ratio > 0) widget.onChanged(
