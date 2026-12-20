@@ -76,6 +76,37 @@ void main() {
     await sl.reset();
   });
 
+  testWidgets('element commands support undo and redo in the workspace', (tester) async {
+    setScreenSize(tester, const Size(1200, 900));
+    const locale = Locale('en');
+    useTranslations(locale);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: MultiBlocProvider(
+          providers: [BlocProvider<AccessCubit>.value(value: access)],
+          child: PrintTemplateEditorScreen(templateId: 'new', cubit: cubit),
+        ),
+        locale: locale,
+        direction: TextDirection.ltr,
+        theme: AppTheme.light(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Add field'));
+    await tester.pump();
+    expect(find.textContaining('productName'), findsWidgets);
+    expect(find.text('Unsaved changes'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(find.text('No elements yet'), findsOneWidget);
+    expect(find.text('All changes saved'), findsOneWidget);
+    await tester.tap(find.text('Redo'));
+    await tester.pump();
+    expect(find.textContaining('productName'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final brightness in Brightness.values) {
