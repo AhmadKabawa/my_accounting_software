@@ -167,7 +167,7 @@ class FinanceMasterCubit extends PagedListCubit<FinanceMasterRow,FinanceMasterQu
 class FinanceMasterPage extends StatelessWidget{
   const FinanceMasterPage({super.key,this.createCubit});
   final FinanceMasterCubit Function()? createCubit;
-  @override Widget build(BuildContext context)=>Scaffold(body:CrudListScreen<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind>(config:config(createCubit??()=>sl<FinanceMasterCubit>())));
+  @override Widget build(BuildContext context)=>CrudListScreen<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind>(config:config(createCubit??()=>sl<FinanceMasterCubit>()));
 }
 CrudListConfig<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind> config(FinanceMasterCubit Function() createCubit)=>CrudListConfig(
  screenId:'finance.categories-reasons',titleKey:FinanceMasterKeys.title,manageAccess:Permission.anyOf([Permissions.finance.manage,Permissions.accounting.manage]),

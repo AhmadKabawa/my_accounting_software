@@ -70,11 +70,11 @@ void main() {
           await tester.pumpWidget(buildTestApp(
             home: BlocProvider.value(
               value: access,
-              child: FinanceMasterPage(
+              child: Scaffold(body: FinanceMasterPage(
                 createCubit: () => FinanceMasterCubit(
                   repository, access, FlashMessages(),
                 ),
-              ),
+              )),
             ),
             locale: locale,
             direction: direction,
@@ -84,6 +84,7 @@ void main() {
           ));
           await tester.pumpAndSettle();
           expect(find.text('Office supplies'), findsWidgets);
+          expect(find.byType(Scaffold), findsOneWidget);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
         });

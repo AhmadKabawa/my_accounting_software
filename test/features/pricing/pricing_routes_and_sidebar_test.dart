@@ -23,12 +23,12 @@ void main() {
     );
   });
 
-  test('pricing sidebar exposes all screens on its own shell branch', () {
+  test('pricing sidebar exposes both screens on its own shell branch', () {
     final pricing = appDestinations.singleWhere(
       (destination) => destination.item.label == PricingKeys.title,
     );
 
-    expect(pricing.branchIndex, 2);
+    expect(pricing.branchIndex, 3);
     expect(pricing.item.children.map((child) => child.path), [
       '/pricing/price-lists',
       '/pricing/price-rules',

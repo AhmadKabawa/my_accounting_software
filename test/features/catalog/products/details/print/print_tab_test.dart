@@ -352,7 +352,7 @@ void main() {
           loadDevices: sl<PrinterDeviceCatalog>().load,
           service: service,
         )..load(),
-        child: const Scaffold(body: PrintSettingsScreen()),
+        child: const PrintSettingsScreen(),
       ),
     );
     await tester.pumpWidget(app);
