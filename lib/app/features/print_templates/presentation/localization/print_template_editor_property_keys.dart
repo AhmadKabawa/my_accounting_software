@@ -50,5 +50,5 @@ enum PrintTemplateEditorPropertyKeys implements AppKey {
   const PrintTemplateEditorPropertyKeys({required this.ar, required this.en});
   @override final String ar;
   @override final String en;
-  @override String get key => 'printTemplateEditorProperty.$name';
+  @override String get key => 'printtemplateeditorproperty.$name';
 }
