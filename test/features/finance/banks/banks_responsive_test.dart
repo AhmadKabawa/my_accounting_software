@@ -25,6 +25,7 @@ import 'package:accounting_software/app/features/finance/banks/domain/banks_repo
 import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency_list_query.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
+import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_access.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
@@ -65,7 +66,6 @@ void main() {
       ),
     ));
     sl.registerSingleton<BanksRepository>(repository);
-    sl.registerSingleton<GetCurrenciesUseCase>(getCurrencies);
     when(() => repository.byId(1)).thenAnswer((_) async => const Right(_bank));
     when(() => repository.banks(any())).thenAnswer(
       (_) async => Right(_page([_bank])),
@@ -88,11 +88,14 @@ void main() {
     ));
     access = AccessCubit(getMyAccess: GetMyAccessUseCase(accessRepo));
     await access.load();
+    sl.registerFactory<CurrencyOptionsCubit>(
+      () => CurrencyOptionsCubit(getCurrencies, access),
+    );
   });
   tearDown(() async {
     await access.close();
     await sl.unregister<BanksRepository>();
-    await sl.unregister<GetCurrenciesUseCase>();
+    await sl.unregister<CurrencyOptionsCubit>();
     await sl.unregister<AppSettingsManager>();
   });
 
