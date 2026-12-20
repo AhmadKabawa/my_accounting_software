@@ -26,19 +26,21 @@ class FinanceAccessPage extends StatelessWidget {
 class FinanceStatusPage extends StatelessWidget {
   const FinanceStatusPage({super.key, required this.titleKey,
     this.loading = false, this.messageKey = ErrorKeys.unknown,
-    this.onRetry, this.onBack, this.backLabel});
+    this.onRetry, this.onBack, this.backLabel, this.breadcrumb});
   final AppKey titleKey;
   final bool loading;
   final AppKey messageKey;
   final VoidCallback? onRetry;
   final VoidCallback? onBack;
   final AppKey? backLabel;
+  final Widget? breadcrumb;
 
   @override
   Widget build(BuildContext context) => FormPageTemplate(
     titleKey: titleKey,
     state: loading ? AppPageState.loading : AppPageState.content,
     child: FormSection(children: [
+      if (breadcrumb != null) breadcrumb!,
       AppEmptyState(
         icon: AppIcons.info,
         titleKey: titleKey,

@@ -18,6 +18,7 @@ import 'package:accounting_software/app/features/finance/cashboxes/presentation/
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_controls.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/dialogs/cashbox_editor.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
 CrudListConfig<Cashbox, CashboxQuery, CashboxesListCubit, PagedMutationKind>
 cashboxesListConfig(
@@ -39,7 +40,7 @@ cashboxesListConfig(
   sort: cashboxSort<Cashbox, CashboxesListCubit>(CashboxKeys.name, CashboxKeys.branch),
   filterControls: cashboxFilters<Cashbox, CashboxesListCubit>,
   activeFilters: cashboxActiveFilters<Cashbox, CashboxesListCubit>,
-  breadcrumb: (_) => const SizedBox.shrink(),
+  breadcrumb: (_) => const FinanceBreadcrumb(section: CashboxKeys.cashboxes),
   capabilities: CrudCapabilities(
     showAddAction: canCreate,
     duplicate: false, bulkSelection: false, showRowActions: false,

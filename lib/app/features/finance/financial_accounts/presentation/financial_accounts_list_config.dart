@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -19,7 +18,7 @@ import 'package:accounting_software/app/features/finance/financial_accounts/pres
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_accounts_cubit.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_list_controls.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/widgets/financial_account_row_view.dart';
-import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
 CrudListConfig<
   FinancialAccountRow, FinancialAccountQuery, FinancialAccountsCubit,
@@ -38,10 +37,8 @@ CrudListConfig<
   sort: financialAccountSort(),
   filterControls: financialAccountFilters,
   activeFilters: financialAccountActiveFilters,
-  breadcrumb: (context) => AppButton(
-    CommonKeys.goHome, icon: AppIcons.back,
-    variant: AppButtonVariant.outlined,
-    onPressed: () => context.goNamed(HomeRoutes.home.name),
+  breadcrumb: (_) => const FinanceBreadcrumb(
+    section: FinancialAccountKeys.accounts,
   ),
   capabilities: const CrudCapabilities(
     duplicate: false, bulkSelection: false, showRowActions: false,
