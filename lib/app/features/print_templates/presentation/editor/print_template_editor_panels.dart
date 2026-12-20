@@ -149,6 +149,7 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
               inputFormatters: [PrintTemplateInputFormatters.integer],
+              textDirection: TextDirection.ltr,
               onChanged: (value) {
                 final font = int.tryParse(value);
                 if (font != null) {
@@ -228,16 +229,19 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
   }
 
   Widget _fieldPicker(String selected, ValueChanged<String> onChanged) =>
-      AppChipSelect<String>(
-        multiple: false,
-        searchable: true,
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: AppChipSelect<String>(
+          multiple: false,
+          searchable: true,
         selected: {selected},
         enabled: widget.enabled,
         options: [for (final id in PrintTemplateEditorFieldCatalog.ids)
           AppChipOption(value: id, label: id)],
-        onChanged: (values) {
-          if (values.isNotEmpty) onChanged(values.first);
-        },
+          onChanged: (values) {
+            if (values.isNotEmpty) onChanged(values.first);
+          },
+        ),
       );
 
   Widget _alignmentPicker(BuildContext context, PrintTextAlignment selected,
