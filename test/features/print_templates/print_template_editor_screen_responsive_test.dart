@@ -13,6 +13,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_template_editor_screen.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/editor/print_template_preview.dart';
@@ -21,6 +22,7 @@ import 'package:accounting_software/app/features/print_templates/presentation/ed
 import '../../helpers/localized_app.dart';
 
 class _Repository extends Mock implements PrintTemplateRepository {}
+class _Settings extends Mock implements AppSettingsManager {}
 
 class _AccessRepository implements AccessRepository {
   @override
@@ -47,6 +49,10 @@ void main() {
   setUp(() async {
     await sl.reset();
     repository = _Repository();
+    final settings = _Settings();
+    when(() => settings.getViewMode(any(), deviceClass: any(named: 'deviceClass')))
+        .thenAnswer((_) async => null);
+    sl.registerSingleton<AppSettingsManager>(settings);
     when(() => repository.getAllStored(includeInactive: true)).thenAnswer(
       (_) async => const PrintTemplateCollection(
         templates: [],
