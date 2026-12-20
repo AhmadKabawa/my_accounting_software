@@ -1,7 +1,7 @@
 # Screen Design Brief — Cashboxes
 
 - Route: `/finance/cashboxes`; type: flat CRUD list (nested child where applicable).
-- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation pending.
+- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation is in progress on PR #273.
 - References: [screen](../../lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart) and [config](../../lib/app/features/finance/cashboxes/presentation/cashboxes_list_config.dart); [data contract](../backend/DATA_MODEL.md), [filter study](../ui/screen_study_rules.md), [capabilities](../ui/screen_capabilities.md), [picker contract](../ui/entity_picker.md).
 - Contract: cashboxes: id,branch_id,name,unique code,is_active; cashbox_accounts cashbox_id+currency_id unique, filter by reverse FK existence.
 - Access: CashboxAccess.canRead; finance.manage or pos.manage + operating branch write; branch filters only AccessSnapshot.canView; RLS.
@@ -13,9 +13,9 @@
 | Capability | Yes/No | Reason (one line) |
 |---|---|---|
 | Header count | Yes | CrudCapabilities.showCount; authorized query total; sufficient by itself for cashbox currencies. |
-| Statistics/KPIs | Yes | statsBuilder + ListStatsBar/StatItem, separate count Cubit, onMutated; Exact status counts in RLS scope respecting search, branch, currency relation; no sum. |
+| Statistics/KPIs | Yes | statsBuilder + ListStatsBar/StatItem, separate count Cubit, onMutated; Exact server totals from three scoped paginated queries; stale responses ignored and failed counts remain unavailable; no sum. |
 | Search | Yes | PagedQuery.withSearch + PagedListCubit.searchChanged; Name/code search. |
-| Filters / clear chips | Yes | statsBuilder/selectedFilter and filterControls/activeFilters as applicable; Status cards + branch and currency CoreEntityPickerField.fromSource owner-registered, clearable; branch scoped to readable snapshot, currency reverse relation. |
+| Filters / clear chips | Yes | statsBuilder/selectedFilter and filterControls/activeFilters as applicable; Status cards + clearable CoreEntityPickerField.fromSource controls; branch options come only from AccessSnapshot.viewableBranches, currency options are owner-loaded and filter the cashbox_accounts reverse relation. |
 | Sort | Yes | CrudSortConfig and query mapping; name, branch(name) relation; stable id; code displayed/searchable. |
 | Paging / page-size | Yes | PagedListCubit, stable server id tie-break; keep pagination even when commonly small. |
 | Table | Yes | CrudDataSection.columns, with status and relevant identity. |
