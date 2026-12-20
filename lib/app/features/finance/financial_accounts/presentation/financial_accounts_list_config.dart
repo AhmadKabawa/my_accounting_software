@@ -108,7 +108,7 @@ CrudListConfig<
             StatItem(
               labelKey: FinancialAccountKeys.bank,
               value: stats.bank?.toString(),
-              icon: AppIcons.bank,
+              icon: AppIcons.cash,
               tone: AppBadgeTone.info,
               filter: FinancialAccountType.bank,
             ),
