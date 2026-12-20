@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
@@ -100,9 +101,7 @@ List<FilterBarFilter> cashboxActiveFilters<T, C extends CashboxPagedCubit<T>>(
     FilterBarFilter(
       id: 'branch',
       label: CashboxKeys.branch,
-      value: slot.cubit.access.access.state.snapshot?.branches
-          .where((branch) => branch.id == slot.state.query.branchId)
-          .firstOrNull?.name ?? CashboxKeys.unknown.tr(context: slot.context),
+      value: _cashboxBranchName(slot),
       onRemove: () => slot.cubit.setQuery(
         slot.state.query.copyWith(page: 1, clearBranch: true),
       ),
@@ -140,3 +139,11 @@ Widget cashboxStatus(bool active) => AppBadge(
 );
 
 
+
+String _cashboxBranchName(CashboxListSlot slot) {
+  for (final branch in slot.cubit.access.access.state.snapshot?.branches ??
+      const []) {
+    if (branch.id == slot.state.query.branchId) return branch.name;
+  }
+  return CashboxKeys.unknown.tr(context: slot.context);
+}
