@@ -66,8 +66,8 @@ enum PurchasingInvoiceKeys implements AppKey {
     en: 'Tax',
   ),
   subtotal(
-    ar: 'الإجمالي قبل الخصم',
-    en: 'Subtotal',
+    ar: 'الإجمالي بعد خصم البنود',
+    en: 'Subtotal after line discounts',
   ),
   total(
     ar: 'الإجمالي',
@@ -134,8 +134,8 @@ enum PurchasingInvoiceKeys implements AppKey {
     en: 'Posted invoices cannot be deleted; use a purchase return.',
   ),
   lineDiscountBlocked(
-    ar: 'خصم السطر غير مدعوم حالياً من ترحيل فاتورة الشراء؛ استخدم خصم الفاتورة إلى أن يُصلح العقد الخلفي.',
-    en: 'Line discounts are not currently safe to post; use an invoice-level discount until the backend contract is fixed.',
+    ar: 'يُحتسب خصم البند ضمن صافي البنود قبل خصم الفاتورة.',
+    en: 'Line discounts are included in the net line subtotal before the invoice-level discount.',
   ),
   noResults(
     ar: 'لا توجد فواتير',
@@ -168,6 +168,10 @@ enum PurchasingInvoiceKeys implements AppKey {
   invalidDiscount(
     ar: 'الخصم يتجاوز قيمة البند',
     en: 'Discount exceeds line value',
+  ),
+  duplicateInvoiceNumber(
+    ar: 'رقم فاتورة المورد مستخدم مسبقاً لهذا المورد.',
+    en: 'This supplier invoice number is already in use for this supplier.',
   ),
 
    partialSave(
