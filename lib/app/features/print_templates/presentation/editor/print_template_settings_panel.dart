@@ -212,6 +212,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
             size: AppButtonSize.small,
             variant: AppButtonVariant.outlined,
             onPressed: null),
+          AppText(PrintTemplateEditorKeys.uploadDisabled),
           AppText(PrintTemplateEditorPropertyKeys.margins),
           Row(children: [
             Expanded(child: _marginField(_top, PrintTemplateEditorPropertyKeys.top, t, (v) =>
