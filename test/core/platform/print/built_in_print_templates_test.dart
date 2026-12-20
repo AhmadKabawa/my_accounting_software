@@ -56,6 +56,18 @@ void main() {
     expect(template.sheet?.columns, 3);
     expect(template.sheet?.rows, 8);
   });
+  test('calibration built-in remains read-only in the built-in collection', () {
+    final template = BuiltInPrintTemplates.all.singleWhere(
+      (item) => item.id == 'builtin.calibration.print',
+    );
+
+    expect(
+      () => BuiltInPrintTemplates.all.add(template),
+      throwsUnsupportedError,
+    );
+    expect(template.id, 'builtin.calibration.print');
+  });
+
   testWidgets('calibration built-in renders ruler, language and barcode samples', (
     tester,
   ) async {
