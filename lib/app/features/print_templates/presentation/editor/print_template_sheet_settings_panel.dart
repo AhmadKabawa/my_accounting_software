@@ -139,6 +139,7 @@ class _PrintTemplateSheetSettingsPanelState
     controller: controller, labelKey: label, enabled: widget.enabled,
     keyboardType: TextInputType.number,
     inputFormatters: [PrintTemplateInputFormatters.integer],
+    textDirection: TextDirection.ltr,
     onChanged: (value) { final number = int.tryParse(value); if (number != null) change(number); },
   );
 
@@ -147,6 +148,7 @@ class _PrintTemplateSheetSettingsPanelState
     controller: controller, labelKey: label, enabled: widget.enabled,
     keyboardType: TextInputType.number,
     inputFormatters: [PrintTemplateInputFormatters.decimal],
+    textDirection: TextDirection.ltr,
     onChanged: (value) { final number = double.tryParse(value); if (number != null) change(number); },
   );
 }
