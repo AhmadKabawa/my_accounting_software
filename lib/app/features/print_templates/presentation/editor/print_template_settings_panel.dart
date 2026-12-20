@@ -175,6 +175,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
               Expanded(child: AppTextField(controller: _width,
                 labelKey: PrintTemplateEditorPropertyKeys.width,
                 enabled: widget.enabled, keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+(?:\.\d*)?$'))],
                 onChanged: (value) {
                   final number = double.tryParse(value);
                   if (number != null) widget.onChanged(t.copyWith(widthMm: number));
@@ -266,6 +267,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
       PrintTemplate t, PrintMargins Function(double) build) => AppTextField(
     controller: controller, labelKey: label, enabled: widget.enabled,
     keyboardType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+(?:\.\d*)?$'))],
     onChanged: (value) {
       final number = double.tryParse(value);
       if (number != null) widget.onChanged(t.copyWith(margins: build(number)));
@@ -275,11 +277,13 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
       ValueChanged<int> change) => AppTextField(
     controller: controller, labelKey: label, enabled: widget.enabled,
     keyboardType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+$'))],
     onChanged: (value) { final number = int.tryParse(value); if (number != null) change(number); });
   Widget _numberField(TextEditingController controller, AppKey label,
       ValueChanged<double> change) => AppTextField(
     controller: controller, labelKey: label, enabled: widget.enabled,
     keyboardType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+(?:\.\d*)?$'))],
     onChanged: (value) { final number = double.tryParse(value); if (number != null) change(number); });
   void _sheet(PrintTemplate t, {
     int? columns, int? rows, double? cellWidthMm, double? cellHeightMm,
