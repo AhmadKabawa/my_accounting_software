@@ -110,6 +110,14 @@ void main() {
       );
     });
 
+    test('ERP33 maps to the party version conflict message', () {
+      expect(
+        ErpErrorKeys.fromCode('ERP33'),
+        ErpErrorKeys.partyVersionConflict,
+      );
+      expect(ErpErrorKeys.partyVersionConflict.key, 'erp.party_version_conflict');
+    });
+
     test('an unknown well-formed code gives the generic text', () {
       expect(ErpErrorKeys.fromCode('ERP99'), ErpErrorKeys.unknown);
       expect(ErpErrorKeys.fromCode(null), ErpErrorKeys.unknown);
@@ -206,6 +214,20 @@ void main() {
           locale.languageCode == 'ar'
               ? ErpErrorKeys.printTemplateInvalid.ar
               : ErpErrorKeys.printTemplateInvalid.en,
+        );
+      });
+
+      test('shows ERP33 in ${locale.languageCode}', () async {
+        await _useLocale(locale);
+        final failure = await _failureOf(
+          400,
+          '{"code":"ERP33","message":"raw server text"}',
+        );
+        expect(
+          FailureTranslator.translate(failure),
+          locale.languageCode == 'ar'
+              ? ErpErrorKeys.partyVersionConflict.ar
+              : ErpErrorKeys.partyVersionConflict.en,
         );
       });
 
