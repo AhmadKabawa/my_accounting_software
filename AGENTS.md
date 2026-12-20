@@ -15,6 +15,8 @@
 
 | المحفز في Brief أو نطاق المهمة | الوثيقة |
 |---|---|
+| تنفيذ أو إعادة تصميم أو ترحيل شاشة | [build-screen](.claude/skills/build-screen/SKILL.md) |
+| التحقق بحسب القدرات (البيئة وCI واللقطات) | [التحقق بحسب القدرات](docs/ui/verification_by_capability.md) |
 | قائمة تحتاج إعداداً متقدماً | [إعداد المحرك](docs/ui/recipes/crud_engine_configuration.md) |
 | قائمة تحتاج حقول صور | [صور CRUD](docs/ui/recipes/crud_image_fields.md) |
 | محرر إضافة/تعديل كيان | [editors](docs/ui/editors.md) |
@@ -40,8 +42,23 @@
 
 لا تقرأ أي وثيقة لا يطابقها محفز في Brief أو نطاق المهمة؛ **لا تقرأ [docs/archive](docs/archive/) إلا بطلب صريح**. اقرأ كود Core للمكونات التي ستستخدمها فعلاً (التوقيع والمستهلكون والاختبارات)، ولا تبنِ بديلاً موازياً. استخدم [فهرس الوثائق](docs/README.md) للاكتشاف فقط.
 
+## مهارات المشروع
+
+إذا كانت أداة AI لا تكتشف المهارات تلقائيًا، فاقرأ ملف `SKILL.md` مباشرة عبر رابط المهارة المطابقة للمهمة.
+
+- [build-screen](.claude/skills/build-screen/SKILL.md) ينسّق تنفيذ شاشة أو إعادة تصميمها أو ترحيلها.
+- [screen-spec](.claude/skills/screen-spec/SKILL.md) يضع مواصفة الشاشة عندما يتطلب النطاق دراسة تجربة المستخدم.
+- [screen-builder](.claude/skills/screen-builder/SKILL.md) ينفّذ الشاشة وفق الـBrief والمواصفة عند انطباقها.
+- [ui-review](.claude/skills/ui-review/SKILL.md) يراجع عرض الشاشة المنفّذة وتفاعلها.
+- [new-feature](.claude/skills/new-feature/SKILL.md) يوجّه تأسيس ميزة بطبقاتها واعتمادياتها واختباراتها.
+- [core-usage](.claude/skills/core-usage/SKILL.md) يحدّد قدرة Core القائمة ويتحقق من عقد استخدامها.
+- [core-change](.claude/skills/core-change/SKILL.md) يوجّه تغيير واجهة أو سلوك أو عقد مشترك.
+- [pre-pr-review](.claude/skills/pre-pr-review/SKILL.md) يراجع فرق التغيير قبل الـPR بالقراءة فقط.
+- [learn-from-mistake](.claude/skills/learn-from-mistake/SKILL.md) يحلّل خطأً مؤكدًا ويقترح منع تكراره.
+- [flutter-fix-layout-issues](.claude/skills/flutter-fix-layout-issues/SKILL.md) يُستدعى من build-screen لتشخيص overflow أو خطأ قيود مؤكد.
+
 ## عند تعارض مصدرين
-الترتيب الحاكم: الاختبارات الحارسة أولاً، ثم AGENTS.md، ثم وثائق docs/ui، ثم skills. أبلغ عن التعارض في وصف التغيير ولا تختر عشوائياً؛ الكود وعقد البيانات يحددان الإمكانات الفعلية.
+الترتيب الحاكم: الاختبارات الحارسة أولاً، ثم AGENTS.md، ثم وثائق docs/ui، ثم مهارات المشروع، ثم المهارات الخارجية. أبلغ عن التعارض في وصف التغيير ولا تختر عشوائياً؛ الكود وعقد البيانات يحددان الإمكانات الفعلية.
 
 ## قواعد قاطعة (راجع [enforcement](docs/ui/enforcement.md))
 
