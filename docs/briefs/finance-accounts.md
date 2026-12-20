@@ -1,7 +1,7 @@
 # Screen Design Brief — Financial accounts
 
 - Route: `/finance/accounts`; type: flat CRUD list (nested child where applicable).
-- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation pending.
+- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation is in progress on PR #273.
 - References: [screen](../../lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart) and [config](../../lib/app/features/finance/financial_accounts/presentation/financial_accounts_list_config.dart); [data contract](../backend/DATA_MODEL.md), [filter study](../ui/screen_study_rules.md), [capabilities](../ui/screen_capabilities.md), [picker contract](../ui/entity_picker.md).
 - Contract: financial_accounts: id,name,type,currency_id,branch_id,cashbox_account_id/bank_account_id (exclusive and unique),gl_account_id,is_active; v_financial_account_balances per account.
 - Access: FinancialAccountAccess.read, manage finance.manage and canWrite(branch); seeBalances separate; backend RLS and guard.
@@ -13,7 +13,7 @@
 | Capability | Yes/No | Reason (one line) |
 |---|---|---|
 | Header count | Yes | CrudCapabilities.showCount; authorized query total; sufficient by itself for cashbox currencies. |
-| Statistics/KPIs | Yes | statsBuilder + ListStatsBar/StatItem, separate count Cubit, onMutated; Exact status/type counts independent from balance requests, respecting read RLS; no cross-currency totals. |
+| Statistics/KPIs | Yes | statsBuilder + ListStatsBar/StatItem, separate count Cubit, onMutated; Exact status/type totals from independent server-paginated queries, stale responses ignored and failures shown unavailable; independent from balance requests; no cross-currency totals. |
 | Search | Yes | PagedQuery.withSearch + PagedListCubit.searchChanged; Name search. |
 | Filters / clear chips | Yes | statsBuilder/selectedFilter and filterControls/activeFilters as applicable; Status + type cards (CASH/BANK), real counts for both; no branch selector requested, do not duplicate filter chips. |
 | Sort | Yes | CrudSortConfig and query mapping; name and type only: financial_accounts has no account code; no fictitious code sort. |
