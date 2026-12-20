@@ -12,7 +12,6 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 
 import '../localization/print_template_editor_keys.dart';
 import '../localization/print_template_editor_property_keys.dart';
-import 'print_template_editor_labels.dart';
 import 'print_template_input_formatters.dart';
 import 'print_template_sheet_settings_panel.dart';
 
