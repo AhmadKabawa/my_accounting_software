@@ -46,6 +46,10 @@ class CashboxStatsCubit extends Cubit<CashboxStatsState> {
       repository.cashboxes(query.copyWith(page: 1, pageSize: 1, active: false)),
     ]);
     if (isClosed || version != _version) return;
+    if (!access.canRead) {
+      emit(const CashboxStatsState());
+      return;
+    }
     int? count(Either<Failure, PaginatedResult<Cashbox>> result) =>
         result.fold((_) => null, (page) => page.totalCount);
     emit(CashboxStatsState(
