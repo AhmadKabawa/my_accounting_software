@@ -100,6 +100,7 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
         _set(_fontSize, '');
         _set(_height, '$leftRatio');
         _set(_width, '$rightRatio');
+        break;
       case null:
         _set(_value, '');
         _set(_caption, '');
