@@ -1,8 +1,9 @@
-import 'package:dartz/dartz.dart' hide State;
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
@@ -16,77 +17,118 @@ import 'package:accounting_software/app/features/finance/banks/presentation/bank
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_status_page.dart';
 
 class BankAccountsPage extends StatelessWidget {
-  const BankAccountsPage({super.key, required this.id, this.repository, this.createCubit});
+  const BankAccountsPage({
+    super.key,
+    required this.id,
+    this.repository,
+    this.createCubit,
+  });
+
   final int id;
   final BanksRepository? repository;
-  final BankAccountsCubit Function(Bank)? createCubit;
+  final BankAccountsCubit Function(Bank bank)? createCubit;
 
   @override
-  Widget build(BuildContext context) {
-    final access = context.watch<AccessCubit>();
-    final grants = BankAccess(access);
-    if (!grants.readAccounts) {
-      return FinanceAccessPage(titleKey: BankKeys.accounts, access: access);
-    }
-    return _ParentList(
-      key: ValueKey((id, access.state.snapshot)),
-      id: id,
-      repository: repository ?? sl<BanksRepository>(),
-      createCubit: createCubit ?? (parent) => sl<BankAccountsCubit>(param1: parent),
-    );
-  }
+  Widget build(BuildContext context) => _ParentList(
+    id: id,
+    repository: repository ?? sl<BanksRepository>(),
+    createCubit: createCubit ??
+        (parent) => sl<BankAccountsCubit>(param1: parent),
+  );
 }
 
 class _ParentList extends StatefulWidget {
-  const _ParentList({super.key, required this.id, required this.repository,
-    required this.createCubit});
+  const _ParentList({
+    required this.id,
+    required this.repository,
+    required this.createCubit,
+  });
+
   final int id;
   final BanksRepository repository;
-  final BankAccountsCubit Function(Bank) createCubit;
+  final BankAccountsCubit Function(Bank bank) createCubit;
 
   @override
   State<_ParentList> createState() => _ParentListState();
 }
 
 class _ParentListState extends State<_ParentList> {
-  late Future<Either<Failure, Bank?>> _parent = widget.repository.byId(widget.id);
+  late Future<Either<Failure, Bank?>> _parent =
+      widget.repository.byId(widget.id);
+
+  Future<void> _retry() async {
+    setState(() {
+      _parent = widget.repository.byId(widget.id);
+    });
+  }
 
   void _back() {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go(BanksRoutes.banks.path);
+      context.go(BanksRoutes.list.path);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final access = context.watch<AccessCubit>();
+    final grants = BankAccess(access);
+    if (!grants.readAccounts) {
+      return const FinanceAccessPage();
+    }
+
     return FutureBuilder<Either<Failure, Bank?>>(
       future: _parent,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const FinanceStatusPage(titleKey: BankKeys.accounts, loading: true);
+          return const FinanceStatusPage(
+            titleKey: BankKeys.accounts,
+            loading: true,
+          );
         }
+
         final result = snapshot.data;
-        if (snapshot.hasError || result == null) {
-          return FinanceStatusPage(titleKey: BankKeys.accounts,
-            messageKey: ErrorKeys.unknown, onRetry: _retry, onBack: _back, backLabel: BankKeys.banks);
+        if (result == null) {
+          return FinanceStatusPage(
+            titleKey: BankKeys.accounts,
+            messageKey: ErrorKeys.unknown,
+            onRetry: _retry,
+            onBack: _back,
+            backLabel: BankKeys.banks,
+          );
         }
+
         return result.fold(
-          (failure) => FinanceStatusPage(titleKey: BankKeys.accounts,
-            messageKey: failure.messageKey, onRetry: _retry, onBack: _back, backLabel: BankKeys.banks),
-          (parent) {
-            if (parent == null) {
-              return FinanceStatusPage(titleKey: BankKeys.accounts,
-                messageKey: ErrorKeys.notFound, onBack: _back, backLabel: BankKeys.banks);
+          (failure) => FinanceStatusPage(
+            titleKey: BankKeys.accounts,
+            messageKey: failure.messageKey,
+            onRetry: _retry,
+            onBack: _back,
+            backLabel: BankKeys.banks,
+          ),
+          (bank) {
+            if (bank == null) {
+              return FinanceStatusPage(
+                titleKey: BankKeys.accounts,
+                messageKey: ErrorKeys.notFound,
+                onBack: _back,
+                backLabel: BankKeys.banks,
+              );
             }
-            
-            return CrudListScreen<BankAccount, BankQuery, BankAccountsCubit, PagedMutationKind>(
+
+            return CrudListScreen<
+              BankAccount,
+              BankQuery,
+              BankAccountsCubit,
+              PagedMutationKind
+            >(
               config: bankAccountsListConfig(
-                parent,
-                () => widget.createCubit(parent),
+                bank,
+                () => widget.createCubit(bank),
                 _back,
                 widget.repository,
               ),
@@ -96,6 +138,4 @@ class _ParentListState extends State<_ParentList> {
       },
     );
   }
-
-  void _retry() => setState(() => _parent = widget.repository.byId(widget.id));
 }
