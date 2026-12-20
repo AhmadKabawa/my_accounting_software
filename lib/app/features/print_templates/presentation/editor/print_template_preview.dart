@@ -53,6 +53,7 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
             labelKey: PrintTemplateKeys.preview,
           ));
           values[fieldId] = PrintTextValue(_sampleValue(fieldId));
+          break;
         case PrintBarcodeElement(:final fieldId):
           definitions.add(PrintFieldDefinition(
             id: fieldId,
@@ -61,9 +62,11 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
             labelKey: PrintTemplateKeys.preview,
           ));
           values[fieldId] = const PrintBarcodeValue('5901234123457');
+          break;
         case PrintTwoColumnRowElement(:final left, :final right):
           collect(left);
           collect(right);
+          break;
         case PrintStaticTextElement():
         case PrintImageElement():
           break;
