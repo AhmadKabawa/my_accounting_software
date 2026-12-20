@@ -7,6 +7,8 @@ import 'package:accounting_software/app/features/finance/financial_accounts/doma
 import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_accounts_repository.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_access.dart';
 
+enum FinancialAccountStatsFilter { all, active, inactive }
+
 class FinancialAccountStatsState extends Equatable {
   const FinancialAccountStatsState({
     this.total,
