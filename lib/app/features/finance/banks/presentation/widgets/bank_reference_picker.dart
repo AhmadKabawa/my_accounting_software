@@ -81,7 +81,8 @@ class _BankReferencePickerState extends State<BankReferencePicker> {
       widget.kind,
       _search,
       page,
-      branchIds: widget.kind == BankReferenceKind.branch
+      branchIds: widget.kind == BankReferenceKind.branch &&
+              !widget.access.manageAccounts
           ? widget.access.operatingBranchIds
           : null,
     );
