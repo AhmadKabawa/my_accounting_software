@@ -39,6 +39,7 @@ enum PrintTemplateEditorPropertyKeys implements AppKey {
   right(ar: 'يمين', en: 'Right'),
   bottom(ar: 'أسفل', en: 'Bottom'),
   left(ar: 'يسار', en: 'Left'),
+  sheetLayout(ar: 'تخطيط الورقة', en: 'Sheet layout'),
   columns(ar: 'الأعمدة', en: 'Columns'),
   rows(ar: 'الصفوف', en: 'Rows'),
   cellWidth(ar: 'عرض الخلية (مم)', en: 'Cell width (mm)'),
