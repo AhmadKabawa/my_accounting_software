@@ -16,7 +16,10 @@ List<RouteBase> buildFinanceGoRoutes() => [
           : FinanceMasterKind.expenseCategory;
       return BlocProvider.value(
         value: sl<AccessCubit>(),
-        child: FinanceMasterPage(initialKind: kind),
+        child: FinanceMasterPage(
+          initialKind: kind,
+          initialSearch: state.uri.queryParameters['search'] ?? '',
+        ),
       );
     },
   ),
