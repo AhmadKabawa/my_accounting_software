@@ -24,6 +24,13 @@ abstract final class PrintTemplateEditorLabels {
         PrintImageFit.fill => PrintTemplateEditorPropertyKeys.fill.tr(context: context),
       };
 
+  static String alignment(BuildContext context, PrintTextAlignment value) =>
+      switch (value) {
+        PrintTextAlignment.start => PrintTemplateEditorPropertyKeys.start.tr(context: context),
+        PrintTextAlignment.center => PrintTemplateEditorPropertyKeys.center.tr(context: context),
+        PrintTextAlignment.end => PrintTemplateEditorPropertyKeys.end.tr(context: context),
+      };
+
   static String printerRole(BuildContext context, PrinterRole value) =>
       switch (value) {
         PrinterRole.label => PrintTemplateKeys.label.tr(context: context),
