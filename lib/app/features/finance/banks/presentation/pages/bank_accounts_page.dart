@@ -17,7 +17,6 @@ import 'package:accounting_software/app/features/finance/banks/presentation/bank
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
-import 'package:accounting_software/app/features/finance/shared/presentation/finance_status_page.dart';
 
 class BankAccountsPage extends StatelessWidget {
   const BankAccountsPage({
@@ -86,7 +85,10 @@ class _ParentListState extends State<_ParentList> {
     final access = context.watch<AccessCubit>();
     final grants = BankAccess(access);
     if (!grants.readAccounts) {
-      return const FinanceAccessPage();
+      return FinanceAccessPage(
+        titleKey: BankKeys.accounts,
+        access: access,
+      );
     }
 
     return FutureBuilder<Either<Failure, Bank?>>(
