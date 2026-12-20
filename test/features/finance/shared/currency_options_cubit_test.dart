@@ -151,7 +151,8 @@ void main() {
     final repository = _QueuedCurrenciesRepository();
     repository.enqueue(Future.value(Left(NetworkFailure())));
     repository.enqueue(Future.value(Right(_page())));
-    final cubit = CurrencyOptionsCubit(GetCurrenciesUseCase(repository));
+    final access = await _accessCubit();
+    final cubit = CurrencyOptionsCubit(GetCurrenciesUseCase(repository), access);
 
     await tester.pumpWidget(
       buildTestApp(
@@ -186,6 +187,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await cubit.close();
+    await access.close();
   });
 }
 
