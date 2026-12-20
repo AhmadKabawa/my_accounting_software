@@ -38,6 +38,7 @@ Future<void> _openEditor(
   );
   final currencies = CurrencyOptionsCubit(
     GetCurrenciesUseCase(FakeCurrencyRepository()),
+    access,
   );
   final form = ExchangeRateFormCubit(
     createRate: CreateExchangeRateUseCase(FakeExchangeRatesRepository()),
