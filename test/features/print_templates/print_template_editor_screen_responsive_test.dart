@@ -140,6 +140,11 @@ void main() {
           await tester.pump(const Duration(milliseconds: 400));
           expect(find.byType(PrintTemplateSettingsPanel), findsOneWidget);
           expect(find.byType(PrintTemplatePreview), findsOneWidget);
+          if (width >= 1200) {
+            expect(find.byKey(const ValueKey('print-editor-wide-layout')), findsOneWidget);
+          } else {
+            expect(find.byKey(const ValueKey('print-editor-stacked-layout')), findsOneWidget);
+          }
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump();
