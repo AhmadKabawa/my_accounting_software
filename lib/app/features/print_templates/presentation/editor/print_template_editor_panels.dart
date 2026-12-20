@@ -72,24 +72,28 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
         _set(_fontSize, '$fontSizePt');
         _set(_height, '');
         _set(_width, '');
+        break;
       case PrintStaticTextElement(:final text, :final fontSizePt):
         _set(_value, text);
         _set(_caption, '');
         _set(_fontSize, '$fontSizePt');
         _set(_height, '');
         _set(_width, '');
+        break;
       case PrintBarcodeElement(:final fieldId, :final heightMm):
         _set(_value, fieldId);
         _set(_caption, '');
         _set(_fontSize, '');
         _set(_height, _format(heightMm));
         _set(_width, '');
+        break;
       case PrintImageElement(:final assetPath, :final heightMm, :final widthMm):
         _set(_value, assetPath);
         _set(_caption, '');
         _set(_fontSize, '');
         _set(_height, _format(heightMm));
         _set(_width, widthMm == null ? '' : _format(widthMm));
+        break;
       case PrintTwoColumnRowElement(:final leftRatio, :final rightRatio):
         _set(_value, '');
         _set(_caption, '');
@@ -102,6 +106,7 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
         _set(_fontSize, '');
         _set(_height, '');
         _set(_width, '');
+        break;
     }
   }
 
