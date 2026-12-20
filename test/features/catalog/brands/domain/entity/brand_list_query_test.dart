@@ -2,6 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand_list_query.dart';
 
 void main() {
+  test('only backend-supported sort fields can be parsed', () {
+    expect(BrandSortField.tryParse('name'), BrandSortField.name);
+    expect(BrandSortField.tryParse('status'), BrandSortField.status);
+    expect(BrandSortField.tryParse('updated'), BrandSortField.updated);
+    expect(BrandSortField.tryParse('newest'), isNull);
+  });
+
   test('withSort updates the primary field and direction', () {
     const base = BrandListQuery(page: 4);
     for (final field in BrandSortField.values) {
@@ -22,7 +29,6 @@ void main() {
   test('withSorts retains every distinct criterion in priority order', () {
     const expected = [
       BrandSort(BrandSortField.status, false),
-      BrandSort(BrandSortField.newest, true),
       BrandSort(BrandSortField.updated, false),
       BrandSort(BrandSortField.name, true),
     ];
@@ -48,3 +54,4 @@ void main() {
     },
   );
 }
+
