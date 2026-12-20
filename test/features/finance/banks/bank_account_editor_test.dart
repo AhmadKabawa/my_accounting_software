@@ -117,7 +117,11 @@ void main() {
         original: _original,
       ),
     ).called(1);
-    expect(find.text('Updated current account'), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText).first)
+          .controller.text,
+      'Updated current account',
+    );
     expect(find.byType(EntityEditor), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
 
