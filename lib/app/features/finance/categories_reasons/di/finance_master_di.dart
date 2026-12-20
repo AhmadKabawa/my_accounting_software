@@ -12,12 +12,17 @@ void initFinanceMasterDI() {
   sl.registerLazySingleton<FinanceMasterRepository>(
     () => FinanceMasterRepositoryImpl(sl<FinanceMasterRemote>()),
   );
-  sl.registerFactoryParam<FinanceMasterCubit, FinanceMasterKind, void>(
-    (kind, _) => FinanceMasterCubit(
+  sl.registerFactoryParam<
+    FinanceMasterCubit,
+    ({FinanceMasterKind kind, String search}),
+    void
+  >(
+    (params, _) => FinanceMasterCubit(
       sl<FinanceMasterRepository>(),
       sl<AccessCubit>(),
       sl<FlashMessages>(),
-      initialKind: kind,
+      initialKind: params.kind,
+      initialSearch: params.search,
     ),
   );
 }
