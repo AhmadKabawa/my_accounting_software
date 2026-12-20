@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import '../localization/print_template_editor_property_keys.dart';
+
+import '../localization/print_template_editor_keys.dart';
+
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -102,32 +106,32 @@ class _PrintTemplateElementPropertiesPanelState
   Widget build(BuildContext context) {
     final element = widget.element;
     if (element == null) {
-      return AppCard(child: AppText(PrintTemplateKeys.selectElement));
+      return AppCard(child: AppText(PrintTemplateEditorKeys.selectElement));
     }
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(PrintTemplateKeys.properties, type: AppTextType.titleMedium),
+          AppText(PrintTemplateEditorKeys.properties, type: AppTextType.titleMedium),
           context.ui.spacing.gap(AppSpacing.sm),
           if (element is PrintTextFieldElement) ...[
             _fieldPicker(context, element.fieldId,
               (id) => widget.onChanged(element.copyWithField(id))),
             AppTextField(controller: _caption,
-              labelKey: PrintTemplateKeys.caption,
+              labelKey: PrintTemplateEditorPropertyKeys.caption,
               enabled: widget.enabled,
               onChanged: (value) => widget.onChanged(
                 element.copyWith(caption: value.isEmpty ? null : value))),
             AppTextField(controller: _fontSize,
-              labelKey: PrintTemplateKeys.fontSize,
+              labelKey: PrintTemplateEditorPropertyKeys.fontSize,
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
               onChanged: (value) => _updateTextFont(element, value)),
-            AppSwitch(value: element.bold, labelKey: PrintTemplateKeys.bold,
+            AppSwitch(value: element.bold, labelKey: PrintTemplateEditorPropertyKeys.bold,
               onChanged: widget.enabled
                   ? (value) => widget.onChanged(element.copyWith(bold: value))
                   : null),
-            AppSwitch(value: element.visible, labelKey: PrintTemplateKeys.visible,
+            AppSwitch(value: element.visible, labelKey: PrintTemplateEditorPropertyKeys.visible,
               onChanged: widget.enabled
                   ? (value) => widget.onChanged(element.copyWith(visible: value))
                   : null),
@@ -135,18 +139,18 @@ class _PrintTemplateElementPropertiesPanelState
               (value) => widget.onChanged(element.copyWith(alignment: value))),
           ] else if (element is PrintStaticTextElement) ...[
             AppTextField(controller: _value,
-              labelKey: PrintTemplateKeys.staticText,
+              labelKey: PrintTemplateEditorPropertyKeys.staticText,
               enabled: widget.enabled,
               maxLines: 3,
               onChanged: (value) => widget.onChanged(
                 PrintStaticTextElement(value, fontSizePt: element.fontSizePt,
                   bold: element.bold, alignment: element.alignment))),
             AppTextField(controller: _fontSize,
-              labelKey: PrintTemplateKeys.fontSize,
+              labelKey: PrintTemplateEditorPropertyKeys.fontSize,
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
               onChanged: (value) => _updateStaticFont(element, value)),
-            AppSwitch(value: element.bold, labelKey: PrintTemplateKeys.bold,
+            AppSwitch(value: element.bold, labelKey: PrintTemplateEditorPropertyKeys.bold,
               onChanged: widget.enabled ? (value) => widget.onChanged(
                 PrintStaticTextElement(element.text, fontSizePt: element.fontSizePt,
                   bold: value, alignment: element.alignment)) : null),
@@ -158,12 +162,12 @@ class _PrintTemplateElementPropertiesPanelState
               widget.onChanged(PrintBarcodeElement(fieldId: id,
                 symbology: element.symbology, showValue: element.showValue,
                 heightMm: element.heightMm)), allowedIds: const ['barcode']),
-            AppTextField(controller: _height, labelKey: PrintTemplateKeys.height,
+            AppTextField(controller: _height, labelKey: PrintTemplateEditorPropertyKeys.height,
               enabled: widget.enabled, keyboardType: TextInputType.number,
               onChanged: (value) => widget.onChanged(PrintBarcodeElement(
                 fieldId: element.fieldId, symbology: element.symbology,
                 showValue: element.showValue, heightMm: double.tryParse(value) ?? element.heightMm))),
-            AppSwitch(value: element.showValue, labelKey: PrintTemplateKeys.showValue,
+            AppSwitch(value: element.showValue, labelKey: PrintTemplateEditorPropertyKeys.showValue,
               onChanged: widget.enabled ? (value) => widget.onChanged(
                 PrintBarcodeElement(fieldId: element.fieldId, symbology: element.symbology,
                   showValue: value, heightMm: element.heightMm)) : null),
@@ -178,7 +182,7 @@ class _PrintTemplateElementPropertiesPanelState
                   showValue: element.showValue, heightMm: element.heightMm)); },
             ),
           ] else if (element is PrintImageElement) ...[
-            AppText(PrintTemplateKeys.assetKey),
+            AppText(PrintTemplateEditorPropertyKeys.assetKey),
             AppChipSelect<String>(
               multiple: false,
               selected: {element.assetPath},
@@ -190,17 +194,17 @@ class _PrintTemplateElementPropertiesPanelState
                   heightMm: element.heightMm, fit: element.fit)); },
             ),
             if (!widget.assetKeys.contains(element.assetPath))
-              AppText(PrintTemplateKeys.assetKeyMissing),
-            AppButton(PrintTemplateKeys.uploadDisabled,
+              AppText(PrintTemplateEditorKeys.assetKeyMissing),
+            AppButton(PrintTemplateEditorKeys.uploadDisabled,
               size: AppButtonSize.small,
               variant: AppButtonVariant.outlined,
               onPressed: null),
-            AppTextField(controller: _height, labelKey: PrintTemplateKeys.imageHeight,
+            AppTextField(controller: _height, labelKey: PrintTemplateEditorPropertyKeys.imageHeight,
               enabled: widget.enabled, keyboardType: TextInputType.number,
               onChanged: (value) => widget.onChanged(PrintImageElement(
                 assetPath: element.assetPath, widthMm: element.widthMm,
                 heightMm: double.tryParse(value) ?? element.heightMm, fit: element.fit))),
-            AppTextField(controller: _width, labelKey: PrintTemplateKeys.imageWidth,
+            AppTextField(controller: _width, labelKey: PrintTemplateEditorPropertyKeys.imageWidth,
               enabled: widget.enabled, keyboardType: TextInputType.number,
               onChanged: (value) => widget.onChanged(PrintImageElement(
                 assetPath: element.assetPath, widthMm: double.tryParse(value),
@@ -214,7 +218,7 @@ class _PrintTemplateElementPropertiesPanelState
                   heightMm: element.heightMm, fit: values.first)); },
             ),
           ] else if (element is PrintTwoColumnRowElement) ...[
-            AppText(PrintTemplateKeys.left),
+            AppText(PrintTemplateEditorPropertyKeys.left),
             if (element.left is PrintTextFieldElement)
               _fieldPicker(context, (element.left as PrintTextFieldElement).fieldId,
                 (id) => widget.onChanged(PrintTwoColumnRowElement(
@@ -223,7 +227,7 @@ class _PrintTemplateElementPropertiesPanelState
                   leftRatio: element.leftRatio,
                   rightRatio: element.rightRatio,
                 ))),
-            AppText(PrintTemplateKeys.right),
+            AppText(PrintTemplateEditorPropertyKeys.right),
             if (element.right is PrintTextFieldElement)
               _fieldPicker(context, (element.right as PrintTextFieldElement).fieldId,
                 (id) => widget.onChanged(PrintTwoColumnRowElement(
@@ -234,7 +238,7 @@ class _PrintTemplateElementPropertiesPanelState
                 ))),
             Row(children: [
               Expanded(child: AppTextField(controller: _width,
-                labelKey: PrintTemplateKeys.leftRatio,
+                labelKey: PrintTemplateEditorPropertyKeys.leftRatio,
                 enabled: widget.enabled, keyboardType: TextInputType.number,
                 onChanged: (value) {
                   final ratio = int.tryParse(value);
@@ -244,7 +248,7 @@ class _PrintTemplateElementPropertiesPanelState
                 })),
               context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
               Expanded(child: AppTextField(controller: _height,
-                labelKey: PrintTemplateKeys.rightRatio,
+                labelKey: PrintTemplateEditorPropertyKeys.rightRatio,
                 enabled: widget.enabled, keyboardType: TextInputType.number,
                 onChanged: (value) {
                   final ratio = int.tryParse(value);
@@ -254,7 +258,7 @@ class _PrintTemplateElementPropertiesPanelState
                 })),
             ]),
           ] else
-            AppText(PrintTemplateKeys.selectElement),
+            AppText(PrintTemplateEditorKeys.selectElement),
         ],
       ),
     );
@@ -274,9 +278,9 @@ class _PrintTemplateElementPropertiesPanelState
     selected: {selected},
     enabled: widget.enabled,
     options: [
-      AppChipOption(value: PrintTextAlignment.start, label: PrintTemplateKeys.start.tr()),
-      AppChipOption(value: PrintTextAlignment.center, label: PrintTemplateKeys.center.tr()),
-      AppChipOption(value: PrintTextAlignment.end, label: PrintTemplateKeys.end.tr()),
+      AppChipOption(value: PrintTextAlignment.start, label: PrintTemplateEditorPropertyKeys.start.tr()),
+      AppChipOption(value: PrintTextAlignment.center, label: PrintTemplateEditorPropertyKeys.center.tr()),
+      AppChipOption(value: PrintTextAlignment.end, label: PrintTemplateEditorPropertyKeys.end.tr()),
     ],
     onChanged: (values) { if (values.isNotEmpty) onChanged(values.first); },
   );
