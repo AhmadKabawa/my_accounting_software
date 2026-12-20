@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'print_template_json_guard.dart';
 
 enum PrintTemplateTransferError {
   fileTooLarge,
@@ -73,6 +74,12 @@ abstract final class PrintTemplateJsonTransfer {
       );
     }
 
+    if (PrintTemplateJsonGuard.exceedsPreflightBounds(source)) {
+      return const PrintTemplateImportRejected(
+        PrintTemplateTransferError.excessiveComplexity,
+      );
+    }
+
     Object? decoded;
     try {
       decoded = jsonDecode(source);
@@ -83,8 +90,7 @@ abstract final class PrintTemplateJsonTransfer {
     }
 
     try {
-      _checkComplexity(decoded);
-      if (_containsUnsafeString(decoded)) {
+      if (PrintTemplateJsonGuard.containsUnsafeString(decoded)) {
         return const PrintTemplateImportRejected(
           PrintTemplateTransferError.unsafeContent,
         );
@@ -246,50 +252,5 @@ abstract final class PrintTemplateJsonTransfer {
     return Set.unmodifiable(referenced.difference(existingKeys));
   }
 
-  static void _checkComplexity(Object? value) {
-    var count = 0;
-    void visit(Object? node, int depth) {
-      count++;
-      if (depth > maxJsonDepth || count > maxJsonValues) {
-        throw const _ComplexJson();
-      }
-      if (node is Map) {
-        for (final entry in node.entries) {
-          visit(entry.key, depth + 1);
-          visit(entry.value, depth + 1);
-        }
-      } else if (node is List) {
-        for (final item in node) {
-          visit(item, depth + 1);
-        }
-      }
-    }
 
-    visit(value, 0);
-  }
-
-  static bool _containsUnsafeString(Object? value) {
-    const scheme = r'\b[a-z][a-z0-9+.-]*:';
-    final unsafe = RegExp(
-      r'<\s*/?\s*(?:script|html|iframe|object|embed)\b|</?[a-z][^>]*>|' +
-          scheme,
-      caseSensitive: false,
-    );
-    if (value is String) return unsafe.hasMatch(value);
-    if (value is Map) {
-      return value.entries.any(
-        (entry) =>
-            _containsUnsafeString(entry.key) ||
-            _containsUnsafeString(entry.value),
-      );
-    }
-    if (value is List) {
-      return value.any(_containsUnsafeString);
-    }
-    return false;
-  }
-}
-
-final class _ComplexJson implements Exception {
-  const _ComplexJson();
 }
