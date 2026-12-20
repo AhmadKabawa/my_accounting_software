@@ -1,7 +1,7 @@
 # Screen Design Brief — Cashbox currencies
 
 - Route: `/finance/cashboxes/:id/currencies`; type: flat CRUD list (nested child where applicable).
-- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation pending.
+- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation is covered by PR #273.
 - References: [screen](../../lib/app/features/finance/cashboxes/presentation/pages/cashbox_currencies_page.dart) and [config](../../lib/app/features/finance/cashboxes/presentation/cashbox_currencies_list_config.dart); [data contract](../backend/DATA_MODEL.md), [filter study](../ui/screen_study_rules.md), [capabilities](../ui/screen_capabilities.md), [picker contract](../ui/entity_picker.md).
 - Contract: cashbox_accounts: id,cashbox_id,currency_id,is_active; unique parent+currency; display currency name/code.
 - Access: Parent lookup, CashboxAccess.canReadBranch; manage and operating branch for add/status; parent active for add; RLS.
@@ -14,7 +14,7 @@
 |---|---|---|
 | Header count | Yes | CrudCapabilities.showCount; authorized query total; sufficient by itself for cashbox currencies. |
 | Statistics/KPIs | No | No stats cards; count in header sufficient; no balances. |
-| Search | No | CrudCapabilities.showSearch false; No search for bounded simple child collection; retain server pagination for correctness. |
+| Search | No | CrudCapabilities.showSearch false; no search for bounded simple child collection; retain server pagination for correctness. |
 | Filters / clear chips | No | No filters per owner, small collection; no cards or filter chips. |
 | Sort | No | No user sort; deterministic existing currency name/id backend order. Empty selectable options and no table sort keys. |
 | Paging / page-size | Yes | PagedListCubit, stable server id tie-break; keep pagination even when commonly small. |
@@ -38,7 +38,7 @@
 | No results | Yes | CrudEmptyState noResults and clearFilters when search or filters active. |
 | Loading | Yes | CrudListStateView, skeleton and editor busy state. |
 | Error / retry / stale | Yes | CrudListStateView, onRetry, refreshFailure; count absence does not fabricate numbers. |
-| Refresh | Yes | PagedListCubit.refresh, stats refresh after successful mutation where applicable. |
+| Refresh | Yes | PagedListCubit.refresh, no separate stats request on the child list. |
 | Branch/role access | Yes | Parent lookup, CashboxAccess.canReadBranch; manage and operating branch for add/status; parent active for add; RLS. |
 | Currency/units | Yes | Currency name/code required; no monetary amounts. |
 | Open detail | No | Nested list, no row detail. |

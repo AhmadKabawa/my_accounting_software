@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -76,5 +78,52 @@ void main() {
     expect(cubit.state.active, isNull);
     expect(cubit.state.inactive, isNull);
     await cubit.close();
+  });
+
+  test('a stale response cannot replace counts for the newest query', () async {
+    final pending = <Completer<Either<Failure, PaginatedResult<Cashbox>>>>[
+      for (var i = 0; i < 6; i++)
+        Completer<Either<Failure, PaginatedResult<Cashbox>>>(),
+    ];
+    var next = 0;
+    when(() => repository.cashboxes(any())).thenAnswer(
+      (_) => pending[next++].future,
+    );
+    final cubit = CashboxStatsCubit(repository, CashboxAccess(access));
+    final oldLoad = cubit.load(const CashboxQuery(branchId: 5));
+    final newLoad = cubit.load(const CashboxQuery(branchId: 6));
+
+    for (var i = 3; i < 6; i++) {
+      pending[i].complete(Right(PaginatedResult<Cashbox>(
+        items: const [], totalCount: 20 + i, currentPage: 1, totalPages: 1,
+      )));
+    }
+    await newLoad;
+    expect(cubit.state.total, 23);
+    expect(cubit.state.active, 24);
+    expect(cubit.state.inactive, 25);
+
+    for (var i = 0; i < 3; i++) {
+      pending[i].complete(Right(PaginatedResult<Cashbox>(
+        items: const [], totalCount: i + 1, currentPage: 1, totalPages: 1,
+      )));
+    }
+    await oldLoad;
+    expect(cubit.state.total, 23);
+    expect(cubit.state.active, 24);
+    expect(cubit.state.inactive, 25);
+    await cubit.close();
+  });
+
+  test('clearing branch, currency and status removes active filters', () {
+    const filtered = CashboxQuery(
+      branchId: 5, currencyId: 8, active: true, search: 'till',
+    );
+    final cleared = filtered.cleared();
+    expect(cleared.branchId, isNull);
+    expect(cleared.currencyId, isNull);
+    expect(cleared.active, isNull);
+    expect(cleared.search, isEmpty);
+    expect(cleared.hasActiveFilters, isFalse);
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -6,6 +8,7 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_account_models.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_accounts_repository.dart';
@@ -68,5 +71,58 @@ void main() {
     expect(queries, hasLength(5));
     expect(queries.every((query) => query.pageSize == 1), isTrue);
     await cubit.close();
+  });
+
+  test('a stale response cannot replace counts for the newest query', () async {
+    final pending =
+        <Completer<Either<Failure, PaginatedResult<FinancialAccount>>>>[
+      for (var i = 0; i < 10; i++)
+        Completer<Either<Failure, PaginatedResult<FinancialAccount>>>(),
+    ];
+    var next = 0;
+    when(() => repository.accounts(any())).thenAnswer(
+      (_) => pending[next++].future,
+    );
+    final cubit = FinancialAccountStatsCubit(
+      repository, FinancialAccountAccess(access),
+    );
+    final oldLoad = cubit.load(const FinancialAccountQuery(search: 'old'));
+    final newLoad = cubit.load(const FinancialAccountQuery(search: 'new'));
+
+    for (var i = 5; i < 10; i++) {
+      pending[i].complete(Right(PaginatedResult<FinancialAccount>(
+        items: const [], totalCount: 30 + i, currentPage: 1, totalPages: 1,
+      )));
+    }
+    await newLoad;
+    expect(cubit.state.total, 35);
+    expect(cubit.state.active, 36);
+    expect(cubit.state.inactive, 37);
+    expect(cubit.state.cash, 38);
+    expect(cubit.state.bank, 39);
+
+    for (var i = 0; i < 5; i++) {
+      pending[i].complete(Right(PaginatedResult<FinancialAccount>(
+        items: const [], totalCount: i + 1, currentPage: 1, totalPages: 1,
+      )));
+    }
+    await oldLoad;
+    expect(cubit.state.total, 35);
+    expect(cubit.state.active, 36);
+    expect(cubit.state.inactive, 37);
+    expect(cubit.state.cash, 38);
+    expect(cubit.state.bank, 39);
+    await cubit.close();
+  });
+
+  test('clearing status and type removes active filters', () {
+    const filtered = FinancialAccountQuery(
+      active: true, type: FinancialAccountType.bank, search: 'till',
+    );
+    final cleared = filtered.cleared();
+    expect(cleared.active, isNull);
+    expect(cleared.type, isNull);
+    expect(cleared.search, isEmpty);
+    expect(cleared.hasActiveFilters, isFalse);
   });
 }
