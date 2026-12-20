@@ -81,7 +81,9 @@ void main() {
     await access.close();
   });
 
-  test('public reference reads do not require a granted write permission', () async {
+  test(
+    'public reference reads do not require a granted write permission',
+    () async {
     await cubit.load();
     expect(repository.pageCalls, 1);
     expect(cubit.state.failure, isNull);
@@ -100,7 +102,9 @@ void main() {
     );
   });
 
-  test('write fails closed until get_my_access is ready and grants manage', () async {
+  test(
+    'write fails closed until get_my_access is ready and grants manage',
+    () async {
     const draft = FinanceMasterDraft(
       kind: FinanceMasterKind.expenseCategory,
       name: 'Office supplies',
@@ -110,7 +114,9 @@ void main() {
     expect(repository.saveCalls, 0);
   });
 
-  test('kind switch clears incompatible filters and preserves search', () async {
+  test(
+    'kind switch clears incompatible filters and preserves search',
+    () async {
     await cubit.setQuery(const FinanceMasterQuery(
       kind: FinanceMasterKind.paymentReason,
       search: 'Supplier',
