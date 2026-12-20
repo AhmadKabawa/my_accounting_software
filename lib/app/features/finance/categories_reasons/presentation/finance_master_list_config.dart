@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
@@ -84,7 +85,7 @@ CrudListConfig<
     apply: (cubit, sorts) {
       final values = sorts.isEmpty
           ? [
-              const FilterBarSort(FinanceMasterSort.name.name, true),
+              FilterBarSort(FinanceMasterSort.name.name, true),
             ]
           : sorts;
       cubit.setQuery(cubit.state.query.copyWith(
