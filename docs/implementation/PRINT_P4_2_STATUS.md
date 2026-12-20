@@ -25,7 +25,7 @@ Scope: phase 0 and phase 3 only. No merge to vscode or main.
 - Three-panel workspace only when available content width reaches the Core detailContentWidth token; otherwise stacked layout. Uses FormPageTemplate, Core tokens and App widgets.
 - Settings: name, kind, printer role, physical dimensions, margins, sheet rows/columns/cell/gaps and optional background asset.
 - Structure: add field/static text/barcode/image/two-column row; select, move, duplicate and remove.
-- Inspector: field ID/type, caption, font, bold, visibility, alignment, barcode symbology/value/height, image key/size/fit and two-column child fields/ratios.
+- Inspector: field ID/type, caption, font, bold, visibility, alignment, barcode symbology/value/height, image key/size/fit and two-column ratios. Text-field children in two-column rows are editable; unsupported nested non-text children are identified with a warning and can be removed/recreated, not edited inline.
 - Preview: shared PrintComposer + PrintTemplateRenderer; sample data is labelled. Renderer now receives a read-only print-assets resolver with safe-path/byte/image-dimension checks, in-flight coalescing and bounded memory cache.
 - Image upload remains visibly disabled. Only safe keys referenced by the loaded remote template set are selectable; before save, each reference must be fetched and decoded successfully. No Storage mutation is exposed.
 - Save validates with PrintTemplateCodec.decode(encode(draft)), verifies image assets, then delegates to the existing Cubit/repository RPC path. ERP31/ERP32/network failures retain the draft.
