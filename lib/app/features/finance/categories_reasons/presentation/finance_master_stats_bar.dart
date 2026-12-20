@@ -45,25 +45,90 @@ class FinanceMasterStatsBar extends StatelessWidget {
   );
 
   List<StatItem<String>> get _statusItems => [
-    _item('status:all', FinanceMasterKeys.total, AppIcons.cash, AppBadgeTone.info),
-    _item('status:active', FinanceMasterKeys.active, AppIcons.success, AppBadgeTone.success),
-    _item('status:inactive', FinanceMasterKeys.inactive, AppIcons.block, AppBadgeTone.neutral),
+    _item(
+      'status:all',
+      FinanceMasterKeys.total,
+      AppIcons.cash,
+      AppBadgeTone.info,
+    ),
+    _item(
+      'status:active',
+      FinanceMasterKeys.active,
+      AppIcons.success,
+      AppBadgeTone.success,
+    ),
+    _item(
+      'status:inactive',
+      FinanceMasterKeys.inactive,
+      AppIcons.block,
+      AppBadgeTone.neutral,
+    ),
   ];
 
   List<StatItem<String>> get _appliesItems => [
-    _item('applies:PAYMENT', FinanceMasterKeys.payment, AppIcons.cash, AppBadgeTone.info),
-    _item('applies:EXPENSE', FinanceMasterKeys.expense, AppIcons.cash, AppBadgeTone.info),
-    _item('applies:ADJUSTMENT', FinanceMasterKeys.adjustment, AppIcons.cash, AppBadgeTone.info),
+    _item(
+      'applies:PAYMENT',
+      FinanceMasterKeys.payment,
+      AppIcons.cash,
+      AppBadgeTone.info,
+    ),
+    _item(
+      'applies:EXPENSE',
+      FinanceMasterKeys.expense,
+      AppIcons.cash,
+      AppBadgeTone.info,
+    ),
+    _item(
+      'applies:ADJUSTMENT',
+      FinanceMasterKeys.adjustment,
+      AppIcons.cash,
+      AppBadgeTone.info,
+    ),
   ];
 
   List<StatItem<String>> get _paymentItems => [
-    _item('payment:SUPPLIER_PAYMENT', FinanceMasterKeys.supplierPayment, AppIcons.cash, AppBadgeTone.info),
-    _item('payment:CUSTOMER_RECEIPT', FinanceMasterKeys.customerReceipt, AppIcons.cash, AppBadgeTone.info),
-    _item('payment:EMPLOYEE_PAYMENT', FinanceMasterKeys.employeePayment, AppIcons.cash, AppBadgeTone.info),
-    _item('payment:OWNER_WITHDRAWAL', FinanceMasterKeys.ownerWithdrawal, AppIcons.cash, AppBadgeTone.info),
-    _item('payment:OWNER_CONTRIBUTION', FinanceMasterKeys.ownerContribution, AppIcons.cash, AppBadgeTone.info),
-    _item('payment:REFUND', FinanceMasterKeys.refund, AppIcons.cash, AppBadgeTone.info),
-    _item('payment:unset', FinanceMasterKeys.notSet, AppIcons.cash, AppBadgeTone.neutral),
+    _item(
+      'payment:SUPPLIER_PAYMENT',
+      FinanceMasterKeys.supplierPayment,
+      AppIcons.cash,
+      AppBadgeTone.info,
+    ),
+    _item(
+      'payment:CUSTOMER_RECEIPT',
+      FinanceMasterKeys.customerReceipt,
+      AppIcons.cash,
+      AppBadgeTone.info,
+    ),
+    _item(
+      'payment:EMPLOYEE_PAYMENT',
+      FinanceMasterKeys.employeePayment,
+      AppIcons.cash,
+      AppBadgeTone.info,
+    ),
+    _item(
+      'payment:OWNER_WITHDRAWAL',
+      FinanceMasterKeys.ownerWithdrawal,
+      AppIcons.cash,
+      AppBadgeTone.info,
+    ),
+    _item(
+      'payment:OWNER_CONTRIBUTION',
+      FinanceMasterKeys.ownerContribution,
+      AppIcons.cash,
+      AppBadgeTone.info,
+    ),
+    _item(
+      'payment:REFUND',
+      FinanceMasterKeys.refund,
+      AppIcons.cash,
+      AppBadgeTone.info,
+    ),
+    _item(
+      'payment:unset',
+      FinanceMasterKeys.notSet,
+      AppIcons.cash,
+      AppBadgeTone.neutral,
+    ),
   ];
 
   @override
