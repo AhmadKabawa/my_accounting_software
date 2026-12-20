@@ -90,12 +90,10 @@ void main() {
   });
 
   group('theme', () {
-    test('uses IBM Plex Sans Arabic', () {
-      expect(AppFontFamily.sans, 'IBM Plex Sans Arabic');
-      expect(
-        AppTheme.light().textTheme.bodyMedium!.fontFamily,
-        contains(AppFontFamily.sans),
-      );
+    test('both themes use the registered Arabic family', () {
+      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+        expect(theme.textTheme.bodyMedium!.fontFamily, AppFontFamily.sans);
+      }
     });
 
     testWidgets(

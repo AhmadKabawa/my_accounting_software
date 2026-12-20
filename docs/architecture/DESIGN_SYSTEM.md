@@ -32,7 +32,7 @@
 - `inverseSurface` للداكن مشتق (#ECECEC على #171717) لعدم ورود قيمته.
 
 ### الطباعة
-- الخط `IBM Plex Sans Arabic` في `ThemeData.fontFamily`؛ `IBM Plex Mono` للباركود/SKU فقط (`AppTextType.codeMono`).
+- الخط IBM Plex Sans Arabic مسجل باسم `IBMPlexSansArabic` في `pubspec.yaml` و`AppFontFamily.sans`/`ThemeData.fontFamily`؛ وIBM Plex Mono باسم `IBMPlexMono` في `AppFontFamily.mono` للباركود/SKU. استخدم معرف التسجيل حرفياً، لا اسم الخط الداخلي.
 - `AppFontSize.tiny` حُذف و`xs` صار 12/12/13 و`sm` 13/13/14.
 - أدوار جديدة في `AppTextStyles` و`AppTextType`: `amountKpi` و`amountLg` و`amountTable` و`docCode` (مع `tnum`+`lnum`) و`tableHeader` و`codeMono`. `AppTextStyle` صار يحمل `fontFamily` و`fontFeatures` ويحترمهما `resolve`.
 - ارتفاع السطر 1.5 للنصوص و1.2–1.4 للعناوين والمبالغ، و`letterSpacing` صفر.
@@ -68,7 +68,7 @@
 
 ## 3. المتبقي (لم يُنفَّذ أو يحتاج قراراً)
 
-1. **ملفات الخط:** لم يُضمَّن `IBM Plex Sans Arabic` ولا `IBM Plex Mono` (لا شبكة في بيئة التنفيذ). نزّل الملفات (ترخيص OFL) إلى `assets/fonts/` وصرّح بها في `pubspec.yaml` بأوزان 400/500/600/700 (والـ Mono 400). حتى ذلك يستخدم التطبيق خط النظام. تصريح الخط دون الملفات يكسر البناء، لذلك لم يُضف.
+1. **ملفات الخط — مكتمل:** ملفات TTF مضمّنة في `assets/fonts/` ومصرّح بها في `pubspec.yaml` بأوزان 400/500/600/700 (والـ Mono 400). حارس `font_family_declared_test.dart` يفحص مطابقة الأسماء. لا يلزم تنزيل خط خارجي لعرض الحروف العربية التي يغطيها الخط المضمّن.
 2. **التحقق الآلي:** يُتحقق بـ CI في `flutter-ci.yml` بالأوامر: `pub get`, `dart format --set-exit-if-changed .`, `analyze --no-fatal-infos`, `test`. بقي التحقق البصري اليدوي على Chrome عند 360 و1200، بالعربية والإنجليزية، والفاتح والداكن.
 3. **تباين قيم radius لـ tablet/desktop:** نص التصميم يذكر «xs 4/6/8 · sm 8/10/12 · md 12/14/16 …» وهذا يتعارض مع قيم الهاتف (sm=6, md=8). طُبّقت قيم الهاتف المنصوص عليها وقيم التابلت/المكتب بزيادة تدريجية (xs 4/6/8، sm 6/8/10، md 8/10/12، lg 12/14/16، xl 16/20/24). **يحتاج اعتماد صاحب التصميم.**
 4. **مكوّنات ذات أولوية لم تُبنَ:** جدول بيانات (3 تمثيلات)، حقل مبلغ مع عملة، قائمة منسدلة مع بحث، منتقي تاريخ/فترة، بطاقة KPI، نافذة تأكيد، شريط فلاتر، شاشة POS، اختيار فرع/مستودع/عملة. بُني AppBadge وDocStatusBadge (C02) ويُستخدمان في C12/C46؛ CAT-07 لم يُبنَ بعد، لذلك يظل C02 «مراجعة» وفق R12. نُفِّذ AppSkeleton (C09) وAppEmptyState (C08) في core/presentation/widgets/، لكنهما لم يُستخدما في شاشة طيّارة بعد. التوكنز اللازمة للبقية جاهزة (status*، amount*، AppDensity، AppGrid).

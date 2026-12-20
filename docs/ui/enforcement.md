@@ -17,6 +17,7 @@ Read the test source before relying on a gate. These are static checks, not a cl
 | [quick_create_initial_name_contract_test.dart](../../test/architecture/quick_create_initial_name_contract_test.dart) | Quick-create initialName contract. |
 | [icon_tone_test.dart](../../test/architecture/icon_tone_test.dart), [sales_units_typography_test.dart](../../test/architecture/sales_units_typography_test.dart) | Targeted visual/typography conventions, not a complete layout audit. |
 
+| [font_family_declared_test.dart](../../test/architecture/font_family_declared_test.dart) | Exact AppFontFamily identifiers in pubspec.yaml; rejects legacy IBM Plex display-name literals in fontFamily assignments. Not a browser glyph or network test. |
 | [docs_consistency_test.dart](../../test/architecture/docs_consistency_test.dart) | Guidance limits from shared test constants; forbidden duplicate tool rules; existing internal links and conditional-reading table. |
 
 ## Classification and the shared CRUD gate
