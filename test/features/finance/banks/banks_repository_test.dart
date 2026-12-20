@@ -82,6 +82,19 @@ void main() {
     expect(filters['order'], 'currency.code.asc.nullslast,id.asc');
   });
 
+  test('clearing account filters resets currency and status query', () {
+    final query = const BankQuery(
+      search: 'USD',
+      active: true,
+      currencyId: 12,
+    ).cleared();
+
+    expect(query.search, isEmpty);
+    expect(query.active, isNull);
+    expect(query.currencyId, isNull);
+    expect(query.hasActiveFilters, isFalse);
+  });
+
   test('account edit does not send source or status fields', () {
     expect(BankMapping.accountBody(_draft, create: false), {
       'account_name': 'Current', 'account_number': null,
