@@ -10,6 +10,8 @@ enum PrintTemplateTransferKeys implements AppKey {
   nameConflict(ar: 'يوجد قالب بالاسم نفسه؛ اختر الاسم البديل لتأكيد الاستيراد.', en: 'A template with this name exists. Choose the suggested name to confirm import.'),
   useSuggestedName(ar: 'استخدام الاسم البديل', en: 'Use suggested name'),
   confirmImport(ar: 'حفظ كقالب جديد', en: 'Save as new template'),
+  unsupportedVersion(ar: 'إصدار JSON أحدث من الإصدار المدعوم.', en: 'This JSON format or codec version is newer than the supported version.'),
+  fileTooLarge(ar: 'حجم الملف يتجاوز الحد الأقصى 256 KiB.', en: 'The file exceeds the 256 KiB size limit.'),
   invalidImport(ar: 'ملف JSON غير صالح أو غير مدعوم.', en: 'The JSON file is invalid or unsupported.'),
   importSaved(ar: 'تم حفظ القالب المستورد.', en: 'Imported template saved.'),
   importSaveFailed(ar: 'تعذر الحفظ؛ بقي القالب المستورد في المسودة.', en: 'Save failed; the imported template remains in the draft.'),
