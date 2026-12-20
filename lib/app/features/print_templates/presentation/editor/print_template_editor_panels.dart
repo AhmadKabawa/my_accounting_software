@@ -28,6 +28,7 @@ class PrintTemplateElementPropertiesPanel extends StatefulWidget {
 class _PrintTemplateElementPropertiesPanelState
     extends State<PrintTemplateElementPropertiesPanel> {
   late final TextEditingController _value;
+  late final TextEditingController _caption;
   late final TextEditingController _fontSize;
   late final TextEditingController _height;
   late final TextEditingController _width;
@@ -36,6 +37,7 @@ class _PrintTemplateElementPropertiesPanelState
   void initState() {
     super.initState();
     _value = TextEditingController();
+    _caption = TextEditingController();
     _fontSize = TextEditingController();
     _height = TextEditingController();
     _width = TextEditingController();
@@ -55,8 +57,9 @@ class _PrintTemplateElementPropertiesPanelState
   void _sync() {
     final element = widget.element;
     switch (element) {
-      case PrintTextFieldElement(:final fieldId, :final fontSizePt):
+      case PrintTextFieldElement(:final fieldId, :final fontSizePt, :final caption):
         _set(_value, fieldId);
+        _set(_caption, caption ?? '');
         _set(_fontSize, '$fontSizePt');
         break;
       case PrintStaticTextElement(:final text, :final fontSizePt):
@@ -72,8 +75,10 @@ class _PrintTemplateElementPropertiesPanelState
         _set(_height, '$heightMm');
         _set(_width, widthMm?.toString() ?? '');
         break;
-      case PrintTwoColumnRowElement():
+      case PrintTwoColumnRowElement(:final leftRatio, :final rightRatio):
         _set(_value, '');
+        _set(_width, '$leftRatio');
+        _set(_height, '$rightRatio');
         break;
       case null:
         _set(_value, '');
@@ -83,6 +88,7 @@ class _PrintTemplateElementPropertiesPanelState
   @override
   void dispose() {
     _value.dispose();
+    _caption.dispose();
     _fontSize.dispose();
     _height.dispose();
     _width.dispose();
@@ -103,6 +109,11 @@ class _PrintTemplateElementPropertiesPanelState
           if (element is PrintTextFieldElement) ...[
             _fieldPicker(context, element.fieldId,
               (id) => widget.onChanged(element.copyWithField(id))),
+            AppTextField(controller: _caption,
+              labelKey: PrintTemplateKeys.caption,
+              enabled: widget.enabled,
+              onChanged: (value) => widget.onChanged(
+                element.copyWith(caption: value.isEmpty ? null : value))),
             AppTextField(controller: _fontSize,
               labelKey: PrintTemplateKeys.fontSize,
               enabled: widget.enabled,
@@ -142,7 +153,7 @@ class _PrintTemplateElementPropertiesPanelState
             _fieldPicker(context, element.fieldId, (id) =>
               widget.onChanged(PrintBarcodeElement(fieldId: id,
                 symbology: element.symbology, showValue: element.showValue,
-                heightMm: element.heightMm))),
+                heightMm: element.heightMm)), allowedIds: const ['barcode']),
             AppTextField(controller: _height, labelKey: PrintTemplateKeys.height,
               enabled: widget.enabled, keyboardType: TextInputType.number,
               onChanged: (value) => widget.onChanged(PrintBarcodeElement(
@@ -208,8 +219,27 @@ class _PrintTemplateElementPropertiesPanelState
                   leftRatio: element.leftRatio,
                   rightRatio: element.rightRatio,
                 ))),
-            AppText(PrintTemplateKeys.left),
-            AppText(PrintTemplateKeys.right),
+            Row(children: [
+              Expanded(child: AppTextField(controller: _width,
+                labelKey: PrintTemplateKeys.leftRatio,
+                enabled: widget.enabled, keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  final ratio = int.tryParse(value);
+                  if (ratio != null && ratio > 0) widget.onChanged(
+                    PrintTwoColumnRowElement(left: element.left, right: element.right,
+                      leftRatio: ratio, rightRatio: element.rightRatio));
+                })),
+              context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
+              Expanded(child: AppTextField(controller: _height,
+                labelKey: PrintTemplateKeys.rightRatio,
+                enabled: widget.enabled, keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  final ratio = int.tryParse(value);
+                  if (ratio != null && ratio > 0) widget.onChanged(
+                    PrintTwoColumnRowElement(left: element.left, right: element.right,
+                      leftRatio: element.leftRatio, rightRatio: ratio));
+                })),
+            ]),
           ] else
             AppText(PrintTemplateKeys.selectElement),
         ],
@@ -217,12 +247,12 @@ class _PrintTemplateElementPropertiesPanelState
     );
   }
   Widget _fieldPicker(BuildContext context, String selected,
-      ValueChanged<String> onChanged) => AppChipSelect<String>(
+      ValueChanged<String> onChanged, {List<String>? allowedIds}) => AppChipSelect<String>(
     multiple: false,
     searchable: true,
     selected: {selected},
     enabled: widget.enabled,
-    options: [for (final id in _fieldIds) AppChipOption(value: id, label: id)],
+    options: [for (final id in allowedIds ?? _fieldIds) AppChipOption(value: id, label: id)],
     onChanged: (values) { if (values.isNotEmpty) onChanged(values.first); },
   );
   Widget _alignmentPicker(PrintTextAlignment selected,
