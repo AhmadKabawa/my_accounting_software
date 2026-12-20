@@ -45,15 +45,15 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/units/presentation/pages/units_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/costs/presentation/costs_history_screen.dart | read-only | Existing standalone Costs list, migration required |
 | lib/app/features/costs/presentation/costs_screen.dart | crud | Existing standalone Costs list, migration required |
-| lib/app/features/finance/banks/presentation/pages/banks_page.dart | crud | Bank list |
-| lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart | crud | Cashbox list |
-| lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart | crud | Bank accounts scoped to persisted bank ID |
-| lib/app/features/finance/cashboxes/presentation/pages/cashbox_currencies_page.dart | crud | Cashbox currencies scoped to persisted cashbox ID and readable branch |
-| lib/app/features/finance/categories_reasons/presentation/finance_master.dart | crud | Expense categories and payment reasons share one list frame |
+| lib/app/features/finance/banks/presentation/pages/banks_page.dart | crud | `/finance/banks`; Banks; [Brief](../briefs/finance-banks.md) |
+| lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart | crud | `/finance/cashboxes`; Cashboxes; [Brief](../briefs/finance-cashboxes.md) |
+| lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart | crud | `/finance/banks/:id/accounts`; Bank accounts; [Brief](../briefs/finance-bank-accounts.md) |
+| lib/app/features/finance/cashboxes/presentation/pages/cashbox_currencies_page.dart | crud | `/finance/cashboxes/:id/currencies`; Cashbox currencies; [Brief](../briefs/finance-cashbox-currencies.md) |
+| lib/app/features/finance/categories_reasons/presentation/finance_master.dart | crud | `/finance/categories-reasons`; Expense categories & payment reasons; [Brief](../briefs/finance-categories-reasons.md) |
 | lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/finance/shared/presentation/finance_access_page.dart | utility | Shared finance pending, denied and lookup error states |
-| lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart | crud | Conventional registered engine list |
+| lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart | crud | `/finance/accounts`; Financial accounts; [Brief](../briefs/finance-accounts.md) |
 | lib/app/features/home/presentation/pages/home_screen.dart | report | Dashboard only; navigation in shell, not CRUD |
 | lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart | utility | Non-CRUD access/authentication/navigation workflow |
