@@ -102,6 +102,37 @@ class PrintTemplatesListCubit extends PagedListCubit<
     }
   }
 
+  Future<Either<Failure, StoredPrintTemplate?>> loadForEditor({
+    String? templateId,
+  }) async {
+    if (!_access.can(Permissions.printTemplates.manage)) {
+      return const Left(PermissionFailure());
+    }
+    try {
+      final collection = await _repository.getAllStored(includeInactive: true);
+      _collection = collection;
+      if (collection.remoteFailed) {
+        return const Left(
+          NetworkFailure(messageKey: PrintTemplateKeys.remoteUnavailable),
+        );
+      }
+      if (templateId == null || templateId == 'new') {
+        return const Right(null);
+      }
+      for (final item in collection.templates) {
+        if (item.template.id == templateId) return Right(item);
+      }
+      return const Left(
+        UnexpectedFailure(messageKey: PrintTemplateKeys.loadFailed),
+      );
+    } on Object {
+      _collection = null;
+      return const Left(
+        UnexpectedFailure(messageKey: PrintTemplateKeys.loadFailed),
+      );
+    }
+  }
+
   Future<void> setQuery(PrintTemplateQuery query) =>
       applyQueryAndLoad(query);
 
