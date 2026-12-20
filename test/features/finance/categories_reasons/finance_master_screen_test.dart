@@ -163,20 +163,22 @@ void main() {
             final search = state.uri.queryParameters['search'] ?? '';
             return BlocProvider.value(
               value: manager,
-              child: FinanceMasterPage(
-                initialKind: kind,
-                initialSearch: search,
-                createCubit: () {
-                  final cubit = FinanceMasterCubit(
-                    repository,
-                    manager,
-                    FlashMessages(),
-                    initialKind: kind,
-                    initialSearch: search,
-                  );
-                  created.add(cubit);
-                  return cubit;
-                },
+              child: Scaffold(
+                body: FinanceMasterPage(
+                  initialKind: kind,
+                  initialSearch: search,
+                  createCubit: () {
+                    final cubit = FinanceMasterCubit(
+                      repository,
+                      manager,
+                      FlashMessages(),
+                      initialKind: kind,
+                      initialSearch: search,
+                    );
+                    created.add(cubit);
+                    return cubit;
+                  },
+                ),
               ),
             );
           },

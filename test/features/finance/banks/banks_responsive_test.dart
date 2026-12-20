@@ -261,18 +261,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final editFinder = find.ancestor(
-      of: find.byTooltip(BankKeys.edit.en),
-      matching: find.byType(AppIconButton),
-    );
-    expect(editFinder, findsOneWidget);
-    final edit = tester.widget<AppIconButton>(editFinder);
-    expect(edit.onPressed, isNull);
-    expect(edit.disabledReasonKey, BankKeys.permissionRequired);
     expect(find.text(BankKeys.newBank.en), findsNothing);
 
     await tester.tap(find.byTooltip(CatalogUiKeys.moreActions.en));
     await tester.pumpAndSettle();
+    expect(find.text(BankKeys.edit.en), findsOneWidget);
     expect(find.text(BankKeys.deactivate.en), findsOneWidget);
     expect(find.text(BankKeys.delete.en), findsOneWidget);
     expect(find.text(BankKeys.permissionRequired.en), findsWidgets);
@@ -419,22 +412,19 @@ void main() {
               await tester.tap(find.text(filtersLabel));
               await tester.pumpAndSettle();
               expect(find.byType(CoreEntityPickerField<int>), findsOneWidget);
+              final moreActionsLabel = direction == TextDirection.rtl
+                  ? CatalogUiKeys.moreActions.ar
+                  : CatalogUiKeys.moreActions.en;
+              await tester.tap(find.byTooltip(moreActionsLabel));
+              await tester.pumpAndSettle();
               final editLabel = direction == TextDirection.rtl
                   ? BankKeys.edit.ar
                   : BankKeys.edit.en;
-              final editFinder = find.ancestor(
-                of: find.byTooltip(editLabel),
-                matching: find.byType(AppIconButton),
-              );
-              expect(editFinder, findsOneWidget);
-              expect(
-                tester.widget<AppIconButton>(editFinder).onPressed,
-                isNull,
-              );
-              expect(
-                tester.widget<AppIconButton>(editFinder).disabledReasonKey,
-                BankKeys.permissionRequired,
-              );
+              final permissionLabel = direction == TextDirection.rtl
+                  ? BankKeys.permissionRequired.ar
+                  : BankKeys.permissionRequired.en;
+              expect(find.text(editLabel), findsOneWidget);
+              expect(find.text(permissionLabel), findsWidgets);
             }
             final key = accounts ? BankKeys.newAccount : BankKeys.newBank;
             expect(find.text(direction == TextDirection.rtl ? key.ar : key.en),

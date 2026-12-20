@@ -99,16 +99,22 @@ CrudListConfig<
     ),
   ),
   filterControls: (slot) => [
-    CurrencyPickerField(
-      labelKey: BankKeys.currency,
-      value: slot.state.query.currencyId,
-      activeOnly: false,
-      fieldWidth: AppFieldWidth.medium,
-      onChanged: (currencyId) => slot.cubit.setQuery(
-        slot.state.query.copyWith(
-          page: 1,
-          currencyId: currencyId,
-          clearCurrency: currencyId == null,
+    // The filter sheet may be hosted in the root Navigator overlay, outside
+    // this screen's provider subtree. Re-expose the existing cubit instance
+    // on the control so it remains available in either presentation context.
+    BlocProvider.value(
+      value: slot.context.read<CurrencyOptionsCubit>(),
+      child: CurrencyPickerField(
+        labelKey: BankKeys.currency,
+        value: slot.state.query.currencyId,
+        activeOnly: false,
+        fieldWidth: AppFieldWidth.medium,
+        onChanged: (currencyId) => slot.cubit.setQuery(
+          slot.state.query.copyWith(
+            page: 1,
+            currencyId: currencyId,
+            clearCurrency: currencyId == null,
+          ),
         ),
       ),
     ),
