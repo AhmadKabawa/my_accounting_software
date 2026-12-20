@@ -8,7 +8,7 @@
 > **مصدر المعلومات:** فحص مباشر لمشروع Supabase
 > `test vaude store with claude` (`mgtkjmkaydqrugvhplci`) وقراءة ملف
 > `DATA_MODEL.md` المرفق. تاريخ آخر مطابقة للقاعدة: 2026-12-02؛ DEV-03 وB-57/B-60 موثقة في DATA_MODEL §16–§19. عقد B-57 ونتائج SQL موثقة أدناه، دون اختبار REST/JWT.
-> تحديث جزئي 2026-12-19: A-76/B-75/B-73/B-71 مطبقة ومختبرة SQL مُحاكى، لا REST/JWT. راجع القسم الأخير و[سجل الدفعة المطبقة](applied_migrations/2026-12-19/README.md).
+> تحديث جزئي 2026-12-19: A-76/B-75/B-73/B-71 مطبقة ومختبرة SQL مُحاكى، لا REST/JWT. راجع [العقد المفصل](INTAKE_BACKEND_CONTRACT_2026-12-19.md) و[سجل الدفعة المطبقة](applied_migrations/2026-12-19/README.md).
 >
 > **قاعدة مهمة:** لا تعتبر أي شيء موسوم بـ **\[قرار مطلوب\]** أو
 > **\[تحقق مطلوب\]** عقداً نهائياً قبل إغلاقه.
@@ -1376,90 +1376,8 @@ final response = await dio.post(
 
 ## قوالب الطباعة — عقد Flutter (2026-12-17)
 
-التفاصيل الكاملة، حدود الأمان، migrations، وحالة الاختبارات: [PRINT_TEMPLATES_BACKEND.md](PRINT_TEMPLATES_BACKEND.md). هذا القسم هو ملخص نقاط التكامل العملية.
-
-### الصلاحية والأخطاء
-
-- أضف `print.templates.manage` إلى `KnownPermissionCodes` في Flutter؛ معرفها في القاعدة 47. تُمنح لمدير النظام وفق إعداد الصلاحيات.
-- أضف `ERP31` إلى مفاتيح أخطاء تعارض النسخة (`ErpErrorKeys` أو `ServerErrorKeys`) و`ERP32` إلى مفاتيح قالب غير صالح.
-- القراءة من `print_templates` متاحة للمستخدم المسجل؛ لا تنفذ INSERT/UPDATE/DELETE مباشرة. اكتب حصراً عبر RPC.
-
-### حفظ القالب
-
-- endpoint: `POST /rest/v1/rpc/save_print_template`.
-- body: `p_template_id` (null للإنشاء)، `p_expected_updated_at` (null للإنشاء، وقيمة `updated_at` التي قرأها Flutter عند التعديل)، و`p_payload` كائن JSON جزئي.
-- الحقول المعروفة: `name, kind, printer_role, width_mm, height_mm, schema_version, definition, is_default, is_active`. التعديل جزئي؛ الحقول غير المرسلة تبقى كما هي.
-- `kind` في قاعدة البيانات هو `price_tag` وليس `priceTag`. لا تخلط بين `schema_version` ونسخة codec داخل `definition`.
-- `definition` كائن JSON حتى 256 KiB؛ قاعدة البيانات تتحقق من نوعه وحجمه وتمنع HTML/السكربت، لكنها لا تفرض أسماء مفاتيح codec. مخطط Flutter/codec هو مرجع بنية عناصر القالب.
-- ERP31: تعارض optimistic concurrency؛ أعد تحميل القالب واعرض التغييرات قبل إعادة المحاولة. ERP32: بيانات أو نوع أو قياسات أو تعريف غير صالح.
-- لا يوجد delete RPC/حذف فعلي؛ استخدم `is_active=false`. قالب واحد افتراضي لكل `kind`؛ تعيين افتراضي جديد يزيل الصفة عن السابق.
-
-### بيانات الطباعة
-
-- endpoint: `POST /rest/v1/rpc/get_product_print_data`.
-- body: `p_variant_ids: bigint[]`, `p_price_list_ids: bigint[]` (اختياري)، `p_currency_ids: bigint[]` (اختياري)، `p_at: timestamptz` (اختياري؛ الافتراضي الآن).
-- الحدود: 500 متغير، 5 قوائم أسعار، 4 عملات. تكرار المعرفات يزال؛ المعرفات غير الموجودة تظهر في `missing_variant_ids`.
-- يعيد بيانات المنتج/المتغير واللون المركب ومكوناته والمقاس والخامات والأقمشة وتعليمات العناية والباركود النشط والأسعار. لا يعيد التكلفة مطلقاً.
-- الأسعار الأصلية والمحولة تسوى في الخادم عبر `resolve_price_detail`؛ القيمة المحولة تحمل `approximate: true`. السعر غير الموجود يعاد كحالة `missing`، ونقص سعر الصرف كـ`rate_missing`، دون إسقاط الاستجابة كلها.
-- **حد أمني مهم:** عند طلب الأسعار تتطلب الدالة `catalog.manage` أو `pricing.manage` وتتحقق من أن القوائم فعالة، لكنها لا تطبق `get_allowed_price_lists` أو نطاق قوائم المستخدم. لذلك لا تعرض هذا RPC كآلية تفويض لقائمة أسعار بعينها؛ أي مستخدم يحمل إحدى الصلاحيتين يستطيع طلب أي قائمة فعالة بمعرفها. يلزم تضييق هذا النطاق في backend قبل الاعتماد على قوائم الأسعار المخصصة للمستخدم.
-
-### صور القوالب
-
-- ارفع الصور إلى bucket `print-assets`. القراءة عامة؛ الرفع والتعديل والحذف يتطلب `print.templates.manage`.
-- الحد 2 MiB، والصيغ PNG/JPEG/WebP فقط؛ لا ترفع SVG. استخدم المسارات/الأسماء التي يعتمدها codec أو سياسة التطبيق، ولا تفترض أن bucket يحدد أسماء عناصر `definition`.
-
-### حالة الاختبار
-
-اختبارات SQL المذكورة في تقرير التنفيذ تمت داخل كتلة rollback، والجدول بقي فارغاً. المطابقة المباشرة للقاعدة أثبتت وجود الجدول وRPCs والصلاحية والأخطاء والـbucket. حالات السعر الناقص وسعر الصرف الناقص لم تتوفر في بيانات الاختبار الحية، واختبار PostgREST/JWT الفعلي غير مثبت هنا.
+[عقد API للطباعة والصلاحيات وحدود التحقق](PRINTING_CONTRACT_2026-12-17.md#قوالب-الطباعة--عقد-flutter-2026-12-17).
 
 ## دفعة 2026-12-19 — عقود A-76/B-75/B-73/B-71
 
-**الحالة:** تأكد وجود migrations الأربعة والـschema الحالية على المشروع الاختباري؛ اختبارات SQL مُحاكى (JWT claims + SET LOCAL ROLE) فقط. ليست REST/PostgREST بـJWT موقّع. لا تنفيذ Flutter في هذه الدفعة.
-
-### A-76 — قراءة أرصدة الطرف حسب نطاق المستخدم
-
-- `GET /rest/v1/v_party_balances` و`GET /rest/v1/party_ledger_entries` يُصفّيان في الخادم بالفرع + القيود العامة. لا تعرض `balance` للمستخدم المقيد كإجمالي الشركة.
-- `GET /rest/v1/v_party_balances_by_branch?select=party_id,party_name,party_type,currency_id,currency_code,branch_id,total_debit,total_credit,balance,last_entry_date,entries_count&party_id=eq.10`. INVOKER؛ يمكن تصفية الفروع في الخادم مع احترام RLS؛ `branch_id=is.null` يطلب القيود العامة؛ -1 شذوذ مصدر معروف مفقود/بلا فرع (مدير النظام فقط). لا تتعامل مع أي نوع مصدر مستقبلي كآمن دون تدقيق A-76.
-- الطرف: balance = total_debit − total_credit لكل عملة. مثلاً زبون عليه 100 → +100، مورد له علينا 100 → -100، طرف بالدورين صافي +100 − 70 = +30؛ سلفة زبون مقبوضة سالبة؛ المرتجعات/الدفعات تخفض أثر الأصل. الحساب المالي: balance = total_in − total_out؛ موجب متاح، سالب عجز؛ حساب موجود بلا حركة يعيد 0.
-- غياب صف الطرف لا يعني 0. لا جمع بين العملات أو إعادة حساب محاسبي في Flutter. ارفع إخفاء الأرصدة فقط بعد التحقق المناسب REST/JWT للنطاق، ولا تتجاوز RLS. تسجيل نوع القيد والفرع ضروري في A6/A7.
-
-### B-75 — الحفظ الذري للطرف والدور
-
-`POST /rest/v1/rpc/save_party_role`:
-
-```json
-{
-  "p_party_id": null,
-  "p_party": {"name": "زبون جديد", "party_type": "PERSON", "phone": "0911", "code": "CUST-100"},
-  "p_role": "CUSTOMER",
-  "p_role_id": null,
-  "p_role_data": {"credit_limit": 100, "credit_limit_currency_id": 1},
-  "p_addresses": [{"label": "المنزل", "address": "...", "is_default": true}]
-}
-```
-
-- p_party_id=null ينشئ طرفاً (name وparty_type إلزاميان)، وإلا يحدد طرفاً موجوداً. p_party=null لا تعديل له. p_role= CUSTOMER أو SUPPLIER؛ p_role_id=null ينشئ دوراً، وإلا تعديل دور يخص نفس الطرف. مفاتيح غائبة تبقى كما هي؛ مجهولة ERP22.
-- p_party: code, party_type (PERSON/COMPANY), name, phone, whatsapp, email, address, is_active, expected_updated_at.
-- CUSTOMER p_role_data: customer_code, credit_limit, credit_limit_currency_id, default_price_list_id, is_active, expected_updated_at. الحد ≥0 وعملته فعالة ومطلوبة معه ومنازله ≤ decimal_places.
-- SUPPLIER p_role_data: supplier_code, company_name, payment_terms_days (0..3650), default_currency_id (فعالة إن حددت), is_active, expected_updated_at.
-- p_addresses للزبون فقط، ≤50؛ id, label, city, address, phone, is_default. id لتعديل جزئي لنفس الزبون، بدونه إدراج ويلزم address. لا حذف صريح أو ضمني. أكثر من افتراضي في الحمولة ERP22؛ الافتراضي الجديد يلغي القديم في المعاملة نفسها.
-- النتيجة: `{party_id,role,role_id,party_updated_at,role_updated_at,addresses:[{id,label,city,address,phone,is_default}]}`؛ عناوين المورد []. احتفظ بنسختَي updated_at وأرسلهما خاماً في expected_updated_at داخل كائني الطرف والدور عند تعديل كل منهما. النسخة اختيارية خادمياً؛ Flutter يستخدمها في التعديل. التعارض ERP33 (مقارنة ms). قفل advisory لنفس الطرف؛ لم يُقَس تنافس جلستين.
-- parties.manage للحفظ الكامل؛ purchasing.create فقط لدور SUPPLIER لطرف موجود ومرئي (p_party=null وp_addresses=null، يحتاج parties.view أو ما يعادله)، بلا إنشاء طرف أو تعديل الطرف. الخطأ ERP16 لعدم الصلاحية، ERP22 بيانات/طرف غير مرئي أو تكرار دور (details=role_exists;role_id=N) أو عنوان غير تابع، 23505 تكرار code/customer_code/supplier_code، 23503 FK. RLS باقية، لا anon.
-- لا retry تلقائي لإنشاء طرف بعد timeout: حتى code فريد يمنع تكرار الصف لكنه لا يجعل الإرجاع idempotent. تحقق من وجود الطرف والدور وأعد تحميل النسخ. استبدل الحفظ المرحلي في A3 بالـRPC عند تنفيذ العميل؛ لا حذف يدوي عند فشل المعاملة. quick_add_customer للإضافة السريعة لا للنموذج الكامل.
-
-### B-73 — المجاميع في فاتورة الشراء
-
-`subtotal = Σ(round(quantity × unit_cost,4) − purchase_invoice_items.discount)` (صافي من خصومات البنود)، `discount` خصم رأس الفاتورة وحده، `tax = Σ(tax_amount)`، `total_amount = subtotal − discount + tax`. خصم الرأس يُوزَّع نسبةً إلى صافي البنود مرة واحدة. اختُبر خصم بند 100 من 1000 ورأس 50 → subtotal=900، total=850 (قبل الضريبة). الإجمالي قبل خصومات البنود في subtotal يرفض ERP22 عند عدم التطابق خارج سماحية 0.01؛ لا ترحيل.
-
-- total_cost بعد الترحيل = صافي البند + ضريبته؛ لا يتضمن حصة خصم الرأس. قيمة تكلفة المخزون الفعلية من stock_movements.unit_cost. فرق التقريب المقبول ≤0.0001 × quantity لكل بند.
-- قرار المالك: لا تغيير جسم post_purchase_invoice؛ صحح حاسبة B2 وpayload، ثم فعّل خصومات البنود بعد اختبارها، واعتمد القيم المعاد قراءتها من الخادم. 5/5 SQL مُحاكى، لا تحقق REST.
-
-### B-71 — حالات المستندات
-
-- عند POST /rest/v1/payments الافتراضي status=DRAFT (أرسل DRAFT صراحة أو Prefer: missing=default حسب الحاجة). لا ترسل null. حفظ رؤوس purchase_invoices (doc_status) وpurchase_returns وstock_transfers (status) DRAFT فقط خارج السياق الموثوق. كل تغيير فعلي مباشر للحالة يُرفض ERP02 (حتى ERP SUPER_ADMIN)، بما في ذلك APPROVED/IN_TRANSIT/RECEIVED؛ نفس القيمة لا تعد انتقالاً، الحراس القائمة وRLS تبقى فعالة.
-- للانتقال استخدم `POST /rest/v1/rpc/` مع `post_payment(p_payment_id)`، `reverse_payment(p_payment_id,p_reason)`، `post_purchase_invoice(p_invoice_id)`، `post_purchase_return(p_return_id)`، `approve_transfer(p_transfer_id)`، `ship_transfer(p_transfer_id,p_items)`، `receive_transfer(p_transfer_id,p_items)`، `cancel_transfer(p_transfer_id)` (DRAFT أو APPROVED). لا RPC لعكس مرتجع شراء مرحّل؛ لا PATCH كبديل.
-- ERP02 انتقال محظور؛ ERP16 تفويض RPC؛ ERP01 مستند مقفل؛ ERP03 بنود مقفلة؛ ERP22 حالة/مدخل غير صالح. لا إعادة ترحيل أعمى بعد timeout. لا كشف sys_begin، ولا DML للحركات. stock_adjustments لم يُعدل. B-70 حفظ المسودة الذري لاحقاً دون تغيير status من الحمولة.
-
-### حالة التحقق
-
-SQL مُحاكى: A-76 اختبارات الفروع والأدوار/anon، B-75 23/23، B-73 5/5، B-71 119/119؛ ROLLBACK وعدم بقاء fixtures بحسب التقارير. فحص الكتالوج أثبت العقود البنيوية. REST/JWT حقيقي لجميع الحالات غير متحقق؛ لا تختزل القبول إلى SQL owner أو CI. [الملفات والقرارات والحدود](applied_migrations/2026-12-19/README.md).
+[العقد الكامل للدفعة: قراءة الأرصدة، save_party_role، مجاميع فاتورة الشراء وحراسة الحالات](INTAKE_BACKEND_CONTRACT_2026-12-19.md).

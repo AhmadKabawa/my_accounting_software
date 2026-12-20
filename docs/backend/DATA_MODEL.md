@@ -213,7 +213,7 @@
 | code | key | message |
 |---|---|---|
 | ERP01 | DOC_LOCKED | مستند مُرحَّل أو ملغى لا يُعدَّل ولا يُحذف |
-| ERP02 | DOC_BAD_TRANSITION | انتقال حالة غير مسموح للمستند — الإلغاء (CANCELLED) للمسودات فقط، والمستند المرحّل يُعكس بمستند معاكس فتصبح حالته REVERSED |؛ يشمل بعد B-71 كل تغيير مباشر للحالات في المستندات الأربعة (التحويل يُلغى أيضاً من APPROVED عبر RPC).
+| ERP02 | DOC_BAD_TRANSITION | انتقال حالة غير مسموح للمستند — الإلغاء (CANCELLED) للمسودات فقط، والمستند المرحّل يُعكس بمستند معاكس فتصبح حالته REVERSED؛ يشمل بعد B-71 كل تغيير مباشر للحالات في المستندات الأربعة (التحويل يُلغى أيضاً من APPROVED عبر RPC). |
 | ERP03 | DOC_ITEMS_LOCKED | لا يجوز تعديل بنود مستند ليس في حالة مسودة |
 | ERP04 | INSUFFICIENT_STOCK | الرصيد غير كافٍ والسياسة تمنع الرصيد السالب |
 | ERP05 | APPEND_ONLY | جدول للإضافة فقط، التصحيح بحركة معاكسة |
@@ -1892,42 +1892,7 @@ This section records the confirmed function behavior supplied after direct Supab
 
 ## 23. قوالب الطباعة وبيانات الطباعة — 2026-12-17
 
-المصدر: فحص مباشر لمشروع Supabase `test vaude store with claude` (`mgtkjmkaydqrugvhplci`) بعد migrations الطباعة الخمس. تفاصيل عقد Flutter واختبارات القبول في [PRINT_TEMPLATES_BACKEND.md](PRINT_TEMPLATES_BACKEND.md).
-
-### 23.1 سجل migrations
-
-| version | migration | الأثر |
-|---|---|---|
-| `20261217025859` | `print_templates_table` | جدول القوالب، القيود والفهارس وRLS والتدقيق |
-| `20261217025913` | `print_templates_permission_and_error_codes` | `print.templates.manage` (id 47) وERP31/ERP32 |
-| `20261217025938` | `save_print_template_rpc` | الحفظ الجزئي والتزامن المتفائل والتحقق من القالب |
-| `20261217030034` | `get_product_print_data_rpc` | جلب بيانات المتغيرات والأسعار دفعة واحدة |
-| `20261217030121` | `print_assets_storage_bucket` | bucket الصور `print-assets` وسياسات التخزين |
-
-### 23.2 جدول `public.print_templates`
-
-- `id` هو المفتاح الأساسي identity؛ كما توجد `uuid` و`origin_node_id` و`created_at` و`updated_at` و`updated_by`.
-- حقول القالب: `name`, `kind`, `printer_role`, `width_mm`, `height_mm`, `schema_version`, `definition`, `is_default`, `is_active`.
-- الأنواع: `label`, `price_tag`, `sheet`. أدوار الطابعة: `label`, `receipt`, `document`.
-- فهارس فريدة للاسم (غير حساس لحالة الأحرف)، وUUID، وقالب افتراضي واحد لكل نوع؛ مع فهرس للنوع/التفعيل.
-- RLS مفعّل؛ `authenticated` يقرأ، ولا يملك أدوار API صلاحيات DML مباشرة. الحفظ يمر عبر RPC. لا يوجد حذف فعلي؛ التعطيل عبر `is_active=false`.
-- سجل التدقيق يلتقط عمليات الجدول وفق آلية `audit_logs` المعتمدة في المشروع.
-
-### 23.3 الدوال
-
-- `public.save_print_template(bigint, timestamptz, jsonb)`: SECURITY DEFINER مع `search_path='' `، وتتطلب `print.templates.manage`. راجع عقد الحفظ والتحقق والتعارض في المستند المرافق.
-- `public.get_product_print_data(bigint[], bigint[], bigint[], timestamptz)`: SECURITY DEFINER مع `search_path='' `. يشترط جلسة مصادقة (أو service context). عند طلب الأسعار يشترط `catalog.manage` أو `pricing.manage`، ويستخدم `resolve_price_detail` للتحويل والتقريب. لا يعيد التكلفة.
-- `public.resolve_price_detail(bigint, bigint, bigint, timestamptz)` مستخدمة داخلياً لتسوية السعر والتحويل.
-
-### 23.4 Storage والصلاحيات والأخطاء
-
-- `print-assets`: عام للقراءة، حد الملف 2 MiB، MIME: `image/png`, `image/jpeg`, `image/webp`. لا SVG. الكتابة/التعديل/الحذف تتطلب `print.templates.manage`.
-- `print.templates.manage` معرف الصلاحية 47. رموز الأخطاء: ERP31 = تعارض نسخة القالب، ERP32 = بيانات/تعريف قالب غير صالح.
-- لم تُنشأ بيانات قوالب أثناء اختبارات القبول؛ عدد صفوف الجدول عند المطابقة صفر.
-
-### 23.5 حدود التحقق
-
-اختبارات SQL المبلغ عنها نُفذت داخل معاملة/كتلة تراجعت في النهاية. تأكدت مباشرة من وجود migrations الخمس، والجدول والدالتين والصلاحية ورمزي الخطأ والـ bucket، ومن بقاء الجدول فارغاً. اختبارات HTTP/PostgREST الفعلية ومصفوفة أدوار JWT ليست ضمن إثبات هذا التوثيق. حالات `missing` و`rate_missing` موثقة من عقد الدالة؛ لم تتوفر بيانات حية لاختبارهما بحسب تقرير الاختبار.
+[تفاصيل نموذج بيانات الطباعة وسجل migrations والصلاحيات والتحقق](PRINTING_CONTRACT_2026-12-17.md).
 
 ## 24) دفعة Intake backend — 2026-12-19 (A-76، B-75، B-73، B-71)
 
