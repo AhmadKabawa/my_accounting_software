@@ -97,6 +97,7 @@ Widget financeMasterDataSection(
     ),
     extraRowActions: (context, row) {
       final canManage = data.cubit.canManage;
+      final canDelete = data.cubit.canDelete(row);
       return [
         AppRowAction(
           icon: AppIcons.edit,
@@ -121,7 +122,11 @@ Widget financeMasterDataSection(
           labelKey: FinanceMasterKeys.delete,
           onPressed: null,
           destructive: true,
-          disabledReasonKey: FinanceMasterKeys.deleteUnavailable,
+          disabledReasonKey: !canManage
+              ? FinanceMasterKeys.readOnly
+              : canDelete
+              ? null
+              : FinanceMasterKeys.deleteUnavailable,
         ),
       ];
     },
