@@ -207,6 +207,7 @@ class _FinanceMasterEditorState extends State<FinanceMasterEditor> {
                     selected: [if (_glId != null) _glId!],
                     enabled: !scope.busy,
                     source: EntityPickerSource<int>(
+                      canRead: widget.cubit.canManage,
                       options: [
                         if (_glId != null &&
                             !(accounts ?? const <FinanceGlAccount>[])
