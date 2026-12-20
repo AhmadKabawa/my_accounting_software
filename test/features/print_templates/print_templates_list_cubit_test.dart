@@ -226,6 +226,7 @@ void main() {
         template: _template('draft', 'Blocked'),
       );
       expect(result.isLeft(), isTrue);
+      expect(await cubit.existingTemplateNames(), isNull);
       expect(repository.reads, 0);
       await cubit.close();
     });
