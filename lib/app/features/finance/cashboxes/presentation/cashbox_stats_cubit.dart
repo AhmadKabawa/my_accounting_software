@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbox_models.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashboxes_repository.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_access.dart';
@@ -43,8 +44,8 @@ class CashboxStatsCubit extends Cubit<CashboxStatsState> {
       repository.cashboxes(query.copyWith(page: 1, pageSize: 1, active: false)),
     ]);
     if (isClosed || version != _version) return;
-    int? count(Either<Failure, dynamic> result) =>
-        result.fold((_) => null, (page) => page.totalCount as int);
+    int? count(Either<Failure, PaginatedResult<Cashbox>> result) =>
+        result.fold((_) => null, (page) => page.totalCount);
     emit(CashboxStatsState(
       total: count(results[0]),
       active: count(results[1]),
