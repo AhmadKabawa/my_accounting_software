@@ -176,7 +176,10 @@ void main() {
     repository.enqueue(Future.value(Left(NetworkFailure())));
     repository.enqueue(Future.value(Right(_page())));
     final access = await _accessCubit();
-    final cubit = CurrencyOptionsCubit(GetCurrenciesUseCase(repository), access);
+    final cubit = CurrencyOptionsCubit(
+      GetCurrenciesUseCase(repository),
+      access,
+    );
 
     await tester.pumpWidget(
       buildTestApp(
