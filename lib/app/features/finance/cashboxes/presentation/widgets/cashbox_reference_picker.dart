@@ -66,7 +66,9 @@ class _CashboxReferencePickerState extends State<CashboxReferencePicker> {
         _more = false;
       }
     });
-    if (!(widget.readOnlyScope ? widget.access.canRead : widget.access.canManage)) {
+    if (!(widget.readOnlyScope
+        ? widget.access.canRead
+        : widget.access.canManage)) {
       setState(() {
         _loading = false;
         _more = false;
@@ -88,7 +90,9 @@ class _CashboxReferencePickerState extends State<CashboxReferencePicker> {
     if (!mounted || version != _version) return;
     setState(() {
       _loading = false;
-      if (!(widget.readOnlyScope ? widget.access.canRead : widget.access.canManage)) {
+      if (!(widget.readOnlyScope
+          ? widget.access.canRead
+          : widget.access.canManage)) {
         _failure = const PermissionFailure();
         _items.clear();
         _more = false;
@@ -131,6 +135,9 @@ class _CashboxReferencePickerState extends State<CashboxReferencePicker> {
       enabled: widget.enabled &&
           (widget.readOnlyScope ? widget.access.canRead : widget.access.canManage),
       source: EntityPickerSource<int>(
+        canRead: widget.readOnlyScope
+            ? widget.access.canRead
+            : widget.access.canManage,
         options: [
           for (final row in rows.values)
             AppEntityOption(value: row.id, label: row.name, subtitle: row.code),
