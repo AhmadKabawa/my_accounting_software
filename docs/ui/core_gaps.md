@@ -36,7 +36,11 @@ Baseline: integration/v2-intake-print-picker-combined @ a1102228c81147c121d6473d
 | P2 | Toolbar view-switch integration is not a dedicated contract: AppTabs controls selectedIndex and mounts tab contents, AppSwitch handles a controlled boolean; AppChipSelect is not approved as a filter. | Categories/reasons and product sales units (SalesUnitsTabSpec already controls per-tab columns, control state and primary action label). Reuse existing view controls first; prove two consumers before proposing shared toolbar contract. View switching is not a filter. |
 | P2 — study before change | CoreEntityPickerField.fromSource has fieldWidth and clearable but no compact toolbar variant; FilterBar places filterControls in its responsive panel, not the always-visible search row. | Study actual entity filters for bank accounts/cashboxes and Costs. Use current slots and width tokens first, including activeFilters removal; if a verified layout issue remains, propose optional compact mode in separate Core task, no parallel picker or raw dropdown. |
 
-### Resolved in finance batch 2\n\n- CrudListConfig now has nullable query-aware add-label and search-hint resolvers. Null preserves existing static labels; dynamic sort remains provided by CrudSortConfig.\n\n### Deferred breadcrumb/back work
+### Resolved in finance batch 2
+
+- CrudListConfig now has nullable query-aware add-label and search-hint resolvers. Null preserves existing static labels; dynamic sort remains provided by CrudSortConfig.
+
+### Deferred breadcrumb/back work
 
 - Files: `app_breadcrumb.dart`, `crud_list_config.dart`, `crud_list_screen.dart`, `list_page_template.part.dart`, `app_page_header.dart`, `app_settings_manager.dart`, `storage_keys.dart`, feature configs and routes. Tests: `app_breadcrumb_test.dart`, `crud_list_config_test.dart`, `crud_list_screen_test.dart`, `list_page_template_test.dart` plus router and feature tests.
 - Risk: required breadcrumb slots have already been sensitive to navigation changes in CI; hiding a trail can remove the only way back from a direct link. Directionality, dirty editors, shell branch history and persistence defaults need regression tests. Estimate 2–3 working days, subject to consumer audit and preference-scope decision.
