@@ -66,7 +66,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.template != widget.template) _sync();
   }
-  void _set(TextEditingController controller, String value) { if (controller.text != value) controller.text = value; }
+  void _set(TextEditingController c, String v) { if (c.text != v) c.text = v; }
   void _sync() {
     final t = widget.template;
     _set(_name, t.name);
@@ -84,9 +84,7 @@ class _PrintTemplateSettingsPanelState extends State<PrintTemplateSettingsPanel>
     _set(_gapX, _format(sheet?.gapXMm ?? 0));
     _set(_gapY, _format(sheet?.gapYMm ?? 0));
   }
-  String _format(double value) => value == value.roundToDouble()
-      ? value.toInt().toString()
-      : value.toString();
+  String _format(double v) => v % 1 == 0 ? '${v.toInt()}' : '$v';
   @override
   void dispose() {
     for (final controller in [
