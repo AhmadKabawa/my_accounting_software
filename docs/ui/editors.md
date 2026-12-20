@@ -18,7 +18,7 @@
 | [FormPageTemplate](../../lib/app/core/presentation/widgets/app_page_template/app_page_templates.dart) | full-page form, centered 720 cap, dirty guard, states and optional shared FormActionBar with save/cancel; page presentation of unified entity editor, with busy and dirty route protection |
 | [Brands](../../lib/app/features/catalog/brands/presentation/dialogs/brand_editor_dialog.dart) / [Colors](../../lib/app/features/catalog/colors/presentation/dialogs/color_editor_dialog.dart) | reference feature-owned fields and common CrudEditorDialog lifecycle |
 
-**Debt:** BankEditor, BankAccountEditor, CashboxEditor, CashboxCurrencyEditor, FinancialAccountEditor, BranchEditor, WarehouseEditor, AddressEditor, SupplierNoteEditor and PartyRoleEditor currently instantiate AppFormDialog with feature-owned logic instead of one lifecycle. [Costs editor](../../lib/app/features/costs/presentation/cost_editor_dialog.dart) also instantiates AppFormDialog; compare its CAT-05 spec. Do not call those independent editors the new standard. AppFormDialog is a visual shell, not a central lifecycle by itself. Do not rewrite them in the Core foundation step; migrate separately using the plan below.
+**Debt:** BankEditor, BankAccountEditor, CashboxEditor, CashboxCurrencyEditor, FinancialAccountEditor, AddressEditor, SupplierNoteEditor and PartyRoleEditor currently instantiate AppFormDialog with feature-owned logic instead of one lifecycle. [Costs editor](../../lib/app/features/costs/presentation/cost_editor_dialog.dart) also instantiates AppFormDialog; compare its CAT-05 spec. Do not call those independent editors the new standard. AppFormDialog is a visual shell, not a central lifecycle by itself. Do not rewrite them in the Core foundation step; migrate separately using the plan below.
 
 ## Mandatory lifecycle checklist
 
@@ -55,8 +55,8 @@ Use paths relative to `lib/app/features/` and existing tests under `test/feature
 | finance/financial_accounts/presentation/dialogs/financial_account_editor.dart | Same engine; keep account-type dependent fields and access | finance/financial_accounts/financial_accounts_screen_test.dart; validation and server failure |
 | finance/currencies/presentation/dialogs/currency_editor_dialog.dart | Adopt generic lifecycle if independent; preserve country picker, quick create and status | currency editor tests; selection and save failures |
 | finance/exchange_rates/presentation/dialogs/exchange_rate_editor_dialog.dart | Adopt generic lifecycle; keep effective-date/rate validation | exchange rates tests; date/rate constraints |
-| org/presentation/dialogs/branch_editor.dart | Same engine; preserve parent/branch permission and non-text changes | org/org_cubit_test.dart plus editor widget regression |
-| org/presentation/dialogs/warehouse_editor.dart | Same engine; preserve branch and status validation | org/org_cubit_test.dart plus warehouse editor regression |
+| org/presentation/dialogs/branch_editor.dart | Already uses EntityEditor; verify parent/branch permission and non-text changes | org/org_cubit_test.dart plus editor widget regression |
+| org/presentation/dialogs/warehouse_editor.dart | Already uses EntityEditor; verify branch and status validation | org/org_cubit_test.dart plus warehouse editor regression |
 | costs/presentation/cost_editor_dialog.dart | Same engine; keep cost adjustment, precision, currency and target validation | costs/presentation/cost_editor_dialog_test.dart |
 | parties/presentation/dialogs/address_editor.dart | Same engine; keep role/location draft and privacy | parties/party_save_test.dart plus editor widget regression |
 | parties/presentation/dialogs/supplier_note_editor.dart | Same engine; keep supplier context and permission | parties/party_save_test.dart plus note widget regression |

@@ -107,9 +107,11 @@ void main() {
                           ),
                         ),
                       )
-                    : CashboxesPage(
-                        createCashboxes: () => CashboxesListCubit(
-                          repository, grants, messages,
+                    : Scaffold(
+                        body: CashboxesPage(
+                          createCashboxes: () => CashboxesListCubit(
+                            repository, grants, messages,
+                          ),
                         ),
                       ),
               ),
@@ -123,6 +125,7 @@ void main() {
             final key = accounts ? CashboxKeys.newCurrency : CashboxKeys.newCashbox;
             expect(find.text(direction == TextDirection.rtl ? key.ar : key.en),
                 findsNothing);
+            expect(find.byType(Scaffold), findsOneWidget);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
           });

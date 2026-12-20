@@ -14,15 +14,11 @@ class PartyListPage extends StatelessWidget {
   final PartyListCubit Function()? createCubit;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: CrudListScreen<
-        PartyListRow, PartyQuery, PartyListCubit, PagedMutationKind
-      >(
-        config: partyListConfig(
-          kind, createCubit ?? () => sl<PartyListCubit>(param1: kind),
-        ),
-      ),
+  Widget build(BuildContext context) => CrudListScreen<
+    PartyListRow, PartyQuery, PartyListCubit, PagedMutationKind
+  >(
+    config: partyListConfig(
+      kind, createCubit ?? () => sl<PartyListCubit>(param1: kind),
     ),
   );
 }

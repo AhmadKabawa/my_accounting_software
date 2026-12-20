@@ -27,50 +27,46 @@ class PartyDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PartyDetailCubit>();
-    return Scaffold(
-      body: SafeArea(
-        child: FormPageTemplate(
-          titleKey: cubit.kind == PartyKind.supplier
-              ? PartyKeys.suppliers : PartyKeys.customers,
-          child: BlocBuilder<PartyDetailCubit, PartyDetailState>(
-            builder: (context, state) => Padding(
-              padding: context.ui.padding.vertical(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppButton(
-                    PartyKeys.goList, icon: AppIcons.back,
-                    variant: AppButtonVariant.outlined,
-                    onPressed: state.busy ? null : () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.goNamed(cubit.kind == PartyKind.supplier
-                            ? PartiesRoutes.suppliers.name
-                            : PartiesRoutes.customers.name);
-                      }
-                    },
-                  ),
-                  if (state.writeFailure != null)
-                    InlineBanner(messageKey: state.writeFailure!.messageKey,
-                        variant: InlineBannerVariant.error,
-                        onDismiss: cubit.clearFailure),
-                  if (state.loading)
-                    const AppSkeleton.card()
-                  else if (state.failure != null) ...[
-                    InlineBanner(messageKey: state.failure!.messageKey,
-                        variant: InlineBannerVariant.error),
-                    AppButton(CommonKeys.retry, onPressed: cubit.load),
-                  ] else if (state.role != null) ...[
-                    _header(context, cubit, state, state.role!),
-                    context.ui.spacing.gap(AppSpacing.md),
-                    PartyChildrenSection(
-                      cubit: cubit, state: state, role: state.role!,
-                    ),
-                  ],
-                ],
+    return FormPageTemplate(
+      titleKey: cubit.kind == PartyKind.supplier
+          ? PartyKeys.suppliers : PartyKeys.customers,
+      child: BlocBuilder<PartyDetailCubit, PartyDetailState>(
+        builder: (context, state) => Padding(
+          padding: context.ui.padding.vertical(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppButton(
+                PartyKeys.goList, icon: AppIcons.back,
+                variant: AppButtonVariant.outlined,
+                onPressed: state.busy ? null : () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.goNamed(cubit.kind == PartyKind.supplier
+                        ? PartiesRoutes.suppliers.name
+                        : PartiesRoutes.customers.name);
+                  }
+                },
               ),
-            ),
+              if (state.writeFailure != null)
+                InlineBanner(messageKey: state.writeFailure!.messageKey,
+                    variant: InlineBannerVariant.error,
+                    onDismiss: cubit.clearFailure),
+              if (state.loading)
+                const AppSkeleton.card()
+              else if (state.failure != null) ...[
+                InlineBanner(messageKey: state.failure!.messageKey,
+                    variant: InlineBannerVariant.error),
+                AppButton(CommonKeys.retry, onPressed: cubit.load),
+              ] else if (state.role != null) ...[
+                _header(context, cubit, state, state.role!),
+                context.ui.spacing.gap(AppSpacing.md),
+                PartyChildrenSection(
+                  cubit: cubit, state: state, role: state.role!,
+                ),
+              ],
+            ],
           ),
         ),
       ),

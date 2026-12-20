@@ -6,7 +6,6 @@ import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
-import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/cubit/system_settings_cubit.dart';
@@ -24,17 +23,15 @@ List<RouteBase> buildSystemSettingsGoRoutes({
         bloc: accessCubit,
         builder: (context, access) {
           if (!access.isReady) {
-            return Scaffold(body: SafeArea(child: FormPageTemplate(
+            return FormPageTemplate(
               titleKey: SystemSettingsKeys.title,
               state: access.status == AccessStatus.failure
                   ? AppPageState.content : AppPageState.loading,
               child: Column(children: [
                 const AppText(ErrorKeys.permission),
                 AppButton(SystemSettingsKeys.retry, onPressed: accessCubit.retry),
-                AppButton(SystemSettingsKeys.home,
-                  onPressed: () => context.goNamed(HomeRoutes.home.name)),
               ]),
-            )));
+            );
           }
           return BlocProvider(
             create: (_) => sl<SystemSettingsCubit>()..load(),

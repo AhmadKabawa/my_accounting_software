@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -20,7 +18,7 @@ class SystemSettingsScreen extends StatelessWidget {
   const SystemSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(body: SafeArea(child: FormPageTemplate(
+  Widget build(BuildContext context) => FormPageTemplate(
     titleKey: SystemSettingsKeys.title,
     child: BlocBuilder<SystemSettingsCubit, SystemSettingsState>(
       builder: (context, state) => switch (state.status) {
@@ -39,7 +37,7 @@ class SystemSettingsScreen extends StatelessWidget {
         SystemSettingsStatus.ready => _SettingsContent(state: state),
       },
     ),
-  )));
+  );
 }
 
 class _SettingsContent extends StatelessWidget {
@@ -53,18 +51,8 @@ class _SettingsContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: spacing.sm,
-          children: [
-            AppButton(SystemSettingsKeys.home,
-              icon: AppIcons.back,
-              variant: AppButtonVariant.outlined,
-              onPressed: () => context.goNamed(HomeRoutes.home.name),
-            ),
-            if (!context.read<SystemSettingsCubit>().canManage())
-              const AppBadge(label: SystemSettingsKeys.readOnly),
-          ],
-        ),
+        if (!context.read<SystemSettingsCubit>().canManage())
+          const AppBadge(label: SystemSettingsKeys.readOnly),
         const AppText(SystemSettingsKeys.description),
         if (state.actionFailure != null)
           InlineBanner(messageKey: state.actionFailure!.messageKey,
