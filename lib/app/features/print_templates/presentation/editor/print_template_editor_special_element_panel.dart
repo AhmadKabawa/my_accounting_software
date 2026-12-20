@@ -35,9 +35,9 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (element) {
-    PrintBarcodeElement() => _barcode(context, element),
-    PrintImageElement() => _image(context, element),
-    PrintTwoColumnRowElement() => _row(context, element),
+    PrintBarcodeElement() => _barcode(context, element as PrintBarcodeElement),
+    PrintImageElement() => _image(context, element as PrintImageElement),
+    PrintTwoColumnRowElement() => _row(context, element as PrintTwoColumnRowElement),
     _ => AppText(PrintTemplateEditorKeys.selectElement),
   };
 
