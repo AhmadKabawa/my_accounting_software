@@ -10,7 +10,7 @@ enum BankKeys implements AppKey {
   branch(ar: 'الفرع', en: 'Branch'),
   currency(ar: 'العملة', en: 'Currency'),
   global(ar: 'بلا فرع', en: 'No branch'),
-  newBank(ar: 'بنك جديد', en: 'New bank'),
+  newBank(ar: 'إضافة بنك', en: 'Add bank'),
   newAccount(ar: 'حساب بنكي جديد', en: 'New bank account'),
   edit(ar: 'تعديل', en: 'Edit'),
   active(ar: 'فعّال', en: 'Active'),
