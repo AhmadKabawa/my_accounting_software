@@ -31,7 +31,6 @@ CrudListConfig<
   manageAccess: Permission.anyOf([
     Permissions.finance.manage, Permissions.pos.manage,
   ]),
-  searchHintKey: CashboxKeys.searchCurrencies,
   addLabelKey: CashboxKeys.newCurrency,
   createCubit: create,
   onAdd: (context) => _add(context, context.read<CashboxCurrenciesCubit>()),
@@ -42,8 +41,12 @@ CrudListConfig<
     variant: AppButtonVariant.outlined, onPressed: back,
   ),
   capabilities: CrudCapabilities(
+    showSearch: false,
+    showStats: false,
     showAddAction: cashbox.active && canWrite,
-    duplicate: false, bulkSelection: false, showRowActions: false,
+    duplicate: false,
+    bulkSelection: false,
+    showRowActions: false,
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   onPageSizeChanged: (cubit, size) => cubit.setQuery(
