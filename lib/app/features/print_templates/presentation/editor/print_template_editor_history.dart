@@ -6,7 +6,7 @@ final class PrintTemplateEditorHistory {
     : _initial = initial,
       _current = initial;
 
-  final PrintTemplate _initial;
+  PrintTemplate _initial;
   PrintTemplate _current;
   final List<PrintTemplate> _undo = [];
   final List<PrintTemplate> _redo = [];
@@ -84,6 +84,7 @@ final class PrintTemplateEditorHistory {
   }
 
   void markSaved(PrintTemplate saved) {
+    _initial = saved;
     _current = saved;
     _undo.clear();
     _redo.clear();
