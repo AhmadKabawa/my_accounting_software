@@ -45,10 +45,10 @@ final class PrintStorageImageAssetResolver {
 
   /// Confirms that the referenced object can be fetched and safely decoded.
   Future<bool> isValid(String assetPath) async {
-    final bytes = await resolve(assetPath);
-    if (bytes == null) return false;
     ui.Image? image;
     try {
+      final bytes = await resolve(assetPath);
+      if (bytes == null) return false;
       image = await PrintImageAssetLoader.decode(bytes);
       return true;
     } on Object {
@@ -59,28 +59,32 @@ final class PrintStorageImageAssetResolver {
   }
 
   Future<Uint8List?> _fetch(String assetPath) async {
-    final encodedPath = assetPath
-        .split('/')
-        .map(Uri.encodeComponent)
-        .join('/');
-    final result = await _apiClient.get<Uint8List>(
-      AppEndpoint('/storage/v1/object/public/$_bucket/$encodedPath'),
-      options: Options(responseType: ResponseType.bytes),
-      requiresAuth: false,
-    );
-    return result.when(
-      success: (bytes) {
-        if (bytes.isEmpty || bytes.length > PrintTemplateLimits.maxImageBytes) {
-          return null;
-        }
-        final stored = Uint8List.fromList(bytes);
-        _cache[assetPath] = stored;
-        while (_cache.length > _maxCachedAssets) {
-          _cache.remove(_cache.keys.first);
-        }
-        return Uint8List.fromList(stored);
-      },
-      failure: (_) => null,
-    );
+    try {
+      final encodedPath = assetPath
+          .split('/')
+          .map(Uri.encodeComponent)
+          .join('/');
+      final result = await _apiClient.get<Uint8List>(
+        AppEndpoint('/storage/v1/object/public/$_bucket/$encodedPath'),
+        options: Options(responseType: ResponseType.bytes),
+        requiresAuth: false,
+      );
+      return result.when(
+        success: (bytes) {
+          if (bytes.isEmpty || bytes.length > PrintTemplateLimits.maxImageBytes) {
+            return null;
+          }
+          final stored = Uint8List.fromList(bytes);
+          _cache[assetPath] = stored;
+          while (_cache.length > _maxCachedAssets) {
+            _cache.remove(_cache.keys.first);
+          }
+          return Uint8List.fromList(stored);
+        },
+        failure: (_) => null,
+      );
+    } on Object {
+      return null;
+    }
   }
 }
