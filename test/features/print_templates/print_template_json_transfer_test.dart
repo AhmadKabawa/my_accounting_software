@@ -164,8 +164,12 @@ void main() {
     });
     final definition = json['definition'] as Map<String, Object?>;
     expect(definition.containsKey('id'), isFalse);
+    expect(definition.containsKey('codecVersion'), isFalse);
+    expect(definition.containsKey('schemaVersion'), isFalse);
     expect(definition.containsKey('created_at'), isFalse);
     expect(definition.containsKey('updated_at'), isFalse);
+    expect(definition.containsKey('created_by'), isFalse);
+    expect(definition.containsKey('db_id'), isFalse);
     final second = PrintTemplateJsonTransfer.importJson(exported)
         as PrintTemplateImportReady;
     expect(second.template, imported.template);
