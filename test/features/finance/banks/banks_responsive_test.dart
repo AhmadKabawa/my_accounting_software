@@ -15,6 +15,7 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -35,6 +36,7 @@ import 'package:accounting_software/app/features/finance/banks/presentation/bank
 import 'package:accounting_software/app/features/finance/banks/presentation/pages/banks_page.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/pages/bank_accounts_page.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_status_page.dart';
 import '../../../helpers/localized_app.dart';
 
 class _Repository extends Mock implements BanksRepository {}
@@ -167,6 +169,32 @@ void main() {
     verifyNever(() => repository.byId(1));
     await tester.pumpWidget(const SizedBox.shrink());
     await denied.close();
+  });
+
+  testWidgets('bank-specific access denial stays inside the finance shell',
+      (tester) async {
+    when(() => repository.byId(1)).thenAnswer(
+      (_) async => const Left(PermissionFailure()),
+    );
+    await tester.pumpWidget(buildTestApp(
+      home: BlocProvider.value(
+        value: access,
+        child: Scaffold(
+          body: BankAccountsPage(
+            id: 1,
+            repository: repository,
+            createCubit: (_) => throw StateError('Must not create a child list'),
+          ),
+        ),
+      ),
+      locale: const Locale('en'),
+      direction: TextDirection.ltr,
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FinanceStatusPage), findsOneWidget);
+    expect(find.text(ErrorKeys.permission.en), findsOneWidget);
+    expect(find.byType(Scaffold), findsOneWidget);
   });
 
   testWidgets('direct account link back breadcrumb returns to banks root',
