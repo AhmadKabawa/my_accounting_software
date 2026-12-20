@@ -65,6 +65,7 @@ Future<void> initCoreDI({required AppEndpoint refreshEndpoint}) async {
     ),
   );
   sl.registerLazySingleton<IApiClient>(() => ApiClient(dioService: sl()));
+  registerPrintStorage(sl);
   sl.registerLazySingleton<StorageImageUploader>(
     () => StorageImageUploader(sl<IApiClient>()),
   );
