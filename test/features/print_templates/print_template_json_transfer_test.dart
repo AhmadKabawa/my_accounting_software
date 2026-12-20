@@ -81,6 +81,24 @@ void main() {
     }
   });
 
+  test('newer format versions and unknown definition keys are rejected', () {
+    final newer = jsonDecode(fixture) as Map<String, Object?>;
+    newer['formatVersion'] = 2;
+    final newerResult = PrintTemplateJsonTransfer.importJson(jsonEncode(newer));
+    expect(newerResult, isA<PrintTemplateImportRejected>());
+    expect(
+      (newerResult as PrintTemplateImportRejected).error,
+      PrintTemplateTransferError.unsupportedFormatVersion,
+    );
+
+    final unknown = jsonDecode(fixture) as Map<String, Object?>;
+    (unknown['definition'] as Map<String, Object?>)['database_id'] = 99;
+    expect(
+      PrintTemplateJsonTransfer.importJson(jsonEncode(unknown)),
+      isA<PrintTemplateImportRejected>(),
+    );
+  });
+
   test('newer codec versions are rejected explicitly', () {
     final json = jsonDecode(fixture) as Map<String, Object?>;
     json['codecVersion'] = PrintTemplateLimits.currentSchemaVersion + 1;
