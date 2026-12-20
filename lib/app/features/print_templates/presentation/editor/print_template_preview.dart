@@ -1,18 +1,17 @@
 import 'dart:typed_data';
-import 'package:accounting_software/app/core/foundation/money/money.dart';
-import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
-import '../localization/print_template_editor_keys.dart';
-
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'print_template_editor_field_catalog.dart';
 
+import '../localization/print_template_editor_keys.dart';
+import 'print_template_editor_field_catalog.dart';
 class PrintTemplatePreview extends StatefulWidget {
   const PrintTemplatePreview({
     super.key,
