@@ -235,48 +235,65 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                   onChanged: _change,
                 ),
                 context.ui.spacing.gap(AppSpacing.md),
-                if (context.ui.screen.isDesktop)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 3, child: PrintTemplateStructurePanel(
-                        elements: _template.elements,
-                        assetKeys: assetKeys,
-                        selectedIndex: _selectedIndex,
-                        onSelect: (index) => setState(() => _selectedIndex = index),
-                        onAdd: _add, onMove: _move, onDuplicate: _duplicate,
-                        onRemove: _remove, enabled: canEdit)),
-                      context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
-                      Expanded(flex: 4, child: PrintTemplatePreview(
-                        template: _template, renderer: sl<PrintTemplateRenderer>())),
-                      context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
-                      Expanded(flex: 3, child: PrintTemplateEditorPanels(
-                        element: _selectedIndex == null ? null :
-                          _template.elements[_selectedIndex!],
-                        assetKeys: assetKeys,
-                        selectedIndex: _selectedIndex,
-                        onChanged: _changeElement, enabled: canEdit)),
-                    ],
-                  )
-                else ...[
-                  PrintTemplatePreview(
-                    template: _template, renderer: sl<PrintTemplateRenderer>()),
-                  context.ui.spacing.gap(AppSpacing.md),
-                  PrintTemplateStructurePanel(
-                    elements: _template.elements,
-                    assetKeys: assetKeys,
-                    selectedIndex: _selectedIndex,
-                    onSelect: (index) => setState(() => _selectedIndex = index),
-                    onAdd: _add, onMove: _move, onDuplicate: _duplicate,
-                    onRemove: _remove, enabled: canEdit),
-                  context.ui.spacing.gap(AppSpacing.md),
-                  PrintTemplateEditorPanels(
-                    element: _selectedIndex == null ? null :
-                      _template.elements[_selectedIndex!],
-                    assetKeys: assetKeys,
-                    selectedIndex: _selectedIndex,
-                    onChanged: _changeElement, enabled: canEdit),
-                ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth >=
+                        AppComponentSize.detailContentWidth.of(context);
+                    final structure = PrintTemplateStructurePanel(
+                      elements: _template.elements,
+                      assetKeys: assetKeys,
+                      selectedIndex: _selectedIndex,
+                      onSelect: (index) => setState(() => _selectedIndex = index),
+                      onAdd: _add,
+                      onMove: _move,
+                      onDuplicate: _duplicate,
+                      onRemove: _remove,
+                      enabled: canEdit,
+                    );
+                    final preview = PrintTemplatePreview(
+                      template: _template,
+                      renderer: sl<PrintTemplateRenderer>(),
+                    );
+                    final properties = PrintTemplateEditorPanels(
+                      element: _selectedIndex == null
+                          ? null
+                          : _template.elements[_selectedIndex!],
+                      assetKeys: assetKeys,
+                      onChanged: _changeElement,
+                      enabled: canEdit,
+                    );
+                    if (wide) {
+                      return Row(
+                        key: const ValueKey('print-editor-wide-layout'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(flex: 3, child: structure),
+                          context.ui.spacing.gap(
+                            AppSpacing.md,
+                            axis: Axis.horizontal,
+                          ),
+                          Expanded(flex: 4, child: preview),
+                          context.ui.spacing.gap(
+                            AppSpacing.md,
+                            axis: Axis.horizontal,
+                          ),
+                          Expanded(flex: 3, child: properties),
+                        ],
+                      );
+                    }
+                    return Column(
+                      key: const ValueKey('print-editor-stacked-layout'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        preview,
+                        context.ui.spacing.gap(AppSpacing.md),
+                        structure,
+                        context.ui.spacing.gap(AppSpacing.md),
+                        properties,
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
         ),
