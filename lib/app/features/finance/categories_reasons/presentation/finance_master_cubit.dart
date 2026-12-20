@@ -20,8 +20,12 @@ class FinanceMasterCubit extends PagedListCubit<
     this.access,
     FlashMessages messages, {
     FinanceMasterKind initialKind = FinanceMasterKind.expenseCategory,
+    String initialSearch = '',
   }) : super(
-        initialQuery: FinanceMasterQuery(kind: initialKind),
+        initialQuery: FinanceMasterQuery(
+          kind: initialKind,
+          search: initialSearch,
+        ),
         flashMessages: messages,
       );
 
