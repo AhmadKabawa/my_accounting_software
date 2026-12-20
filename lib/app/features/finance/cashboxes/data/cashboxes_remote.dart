@@ -31,6 +31,12 @@ class CashboxesRemote {
     limit: query.pageSize,
   );
 
+  Future<ApiResult<PaginatedResult<Cashbox>>> byId(int id) => _page(
+    _cashboxes, CashboxMapping.cashbox,
+    {'select': CashboxQueries.fields, 'id': 'eq.$id'},
+    const CashboxQuery(pageSize: 1),
+  );
+
   Future<ApiResult<PaginatedResult<Cashbox>>> cashboxes(CashboxQuery query) =>
       _page(_cashboxes, CashboxMapping.cashbox,
         CashboxQueries.rows(query), query);

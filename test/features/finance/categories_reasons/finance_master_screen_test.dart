@@ -11,6 +11,9 @@ import 'package:accounting_software/app/core/foundation/types/paginated_result.d
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_repository.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_cubit.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master.dart';
 import '../../../helpers/localized_app.dart';
 

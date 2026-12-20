@@ -132,42 +132,6 @@ const editorExceptions = <CrudException>[
     plannedFix: 'CAT-05: migrate cost editor to EntityEditor.',
   ),
   CrudException(
-    'lib/app/features/finance/banks/presentation/dialogs/bank_account_editor.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'V2 finance editor migration to EntityEditor.',
-  ),
-  CrudException(
-    'lib/app/features/finance/banks/presentation/dialogs/bank_editor.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'V2 finance editor migration to EntityEditor.',
-  ),
-  CrudException(
-    'lib/app/features/finance/cashboxes/presentation/dialogs/cashbox_currency_editor.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'V2 finance editor migration to EntityEditor.',
-  ),
-  CrudException(
-    'lib/app/features/finance/cashboxes/presentation/dialogs/cashbox_editor.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'V2 finance editor migration to EntityEditor.',
-  ),
-  CrudException(
-    'lib/app/features/finance/categories_reasons/presentation/finance_master.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'V2 finance editor migration to EntityEditor.',
-  ),
-  CrudException(
-    'lib/app/features/finance/financial_accounts/presentation/dialogs/financial_account_editor.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'V2 finance editor migration to EntityEditor.',
-  ),
-  CrudException(
     'lib/app/features/parties/presentation/dialogs/address_editor.dart',
     _debt,
     'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
@@ -262,7 +226,5 @@ const spacingExceptions = <String, int>{
   'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart:spacing:8':
       1,
   'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart:runSpacing:2':
-      1,
-  'lib/app/features/finance/categories_reasons/presentation/finance_master.dart:spacing:8':
       1,
 };

@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/foundation/types/paginated_result.d
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbox_models.dart';
 
 abstract interface class CashboxesRepository {
+  Future<Either<Failure, Cashbox?>> byId(int id);
   Future<Either<Failure, PaginatedResult<Cashbox>>> cashboxes(
     CashboxQuery query,
   );

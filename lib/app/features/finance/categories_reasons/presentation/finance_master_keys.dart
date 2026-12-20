@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_failure_keys.dart';
 
 enum FinanceMasterKeys implements AppKey {
   title(ar: 'فئات المصروفات وأسباب الدفع', en: 'Expense categories & payment reasons'),
@@ -20,12 +21,6 @@ enum FinanceMasterKeys implements AppKey {
     en: 'This affects new selections only; records are not deleted.',
   ),
   changed(ar: 'تم تحديث الحالة', en: 'Status updated'),
-  duplicate(
-    ar: 'الرمز مستخدم مسبقاً. اختر رمزاً آخر.',
-    en: 'This code is already in use. Choose another.',
-  ),
-  invalid(ar: 'راجع الحقول المطلوبة والقيم المسموحة.', en: 'Check required fields and allowed values.'),
-  invalidGl(ar: 'اختر حساباً فعالاً وقابلاً للترحيل.', en: 'Choose an active, postable GL account.'),
   search(ar: 'بحث بالاسم أو الرمز', en: 'Search by name or code'),
   empty(ar: 'لا توجد سجلات', en: 'No records'),
   emptyDescription(ar: 'أضف سجلاً أو غيّر البحث.', en: 'Add a record or change the search.'),
@@ -33,7 +28,21 @@ enum FinanceMasterKeys implements AppKey {
   notSet(ar: 'غير محدد', en: 'Not set'),
   paymentTypeOptional(ar: 'نوع الدفع (اختياري)', en: 'Payment type (optional)'),
   glAccountActivePostable(ar: 'حساب أستاذ عام فعال وقابل للترحيل', en: 'Active, postable GL account'),
-  noGlAccount(ar: 'بدون حساب أستاذ عام', en: 'No GL account');
+  noGlAccount(ar: 'بدون حساب أستاذ عام', en: 'No GL account'),
+  payment(ar: 'دفع', en: 'Payment'),
+  expense(ar: 'مصروف', en: 'Expense'),
+  adjustment(ar: 'تسوية', en: 'Adjustment'),
+  supplierPayment(ar: 'دفع لمورد', en: 'Supplier payment'),
+  customerReceipt(ar: 'قبض من عميل', en: 'Customer receipt'),
+  employeePayment(ar: 'دفع لموظف', en: 'Employee payment'),
+  ownerWithdrawal(ar: 'سحب المالك', en: 'Owner withdrawal'),
+  ownerContribution(ar: 'مساهمة المالك', en: 'Owner contribution'),
+  refund(ar: 'استرداد', en: 'Refund'),
+  unknownValue(ar: 'قيمة غير معروفة', en: 'Unknown value');
+
+  static const duplicate = FinanceMasterFailureKeys.duplicate;
+  static const invalid = FinanceMasterFailureKeys.invalid;
+  static const invalidGl = FinanceMasterFailureKeys.invalidGl;
 
   const FinanceMasterKeys({required this.ar, required this.en});
 
@@ -46,3 +55,17 @@ enum FinanceMasterKeys implements AppKey {
   @override
   String get key => 'finance.categoriesReasons.${this.name}';
 }
+
+AppKey financeMasterValueKey(String? value) => switch (value) {
+  null => FinanceMasterKeys.notSet,
+  'PAYMENT' => FinanceMasterKeys.payment,
+  'EXPENSE' => FinanceMasterKeys.expense,
+  'ADJUSTMENT' => FinanceMasterKeys.adjustment,
+  'SUPPLIER_PAYMENT' => FinanceMasterKeys.supplierPayment,
+  'CUSTOMER_RECEIPT' => FinanceMasterKeys.customerReceipt,
+  'EMPLOYEE_PAYMENT' => FinanceMasterKeys.employeePayment,
+  'OWNER_WITHDRAWAL' => FinanceMasterKeys.ownerWithdrawal,
+  'OWNER_CONTRIBUTION' => FinanceMasterKeys.ownerContribution,
+  'REFUND' => FinanceMasterKeys.refund,
+  _ => FinanceMasterKeys.unknownValue,
+};
