@@ -229,7 +229,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                 PrintTemplateSettingsPanel(
                   template: _template,
                   enabled: canEdit,
-                  assetKeys: assetKeys.toSet(),
+                  assetKeys: assetKeys,
                   onChanged: _change,
                 ),
                 context.ui.spacing.gap(AppSpacing.md),
