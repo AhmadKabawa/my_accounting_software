@@ -12,6 +12,7 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency.dart';
@@ -33,7 +34,7 @@ class _AccessRepository implements AccessRepository {
       email: null,
       isSuperAdmin: false,
       roles: [],
-      permissions: {Permissions.finance.view},
+      permissions: permissions,
       branches: [],
       warehouses: [],
       posTerminals: [],
@@ -41,7 +42,9 @@ class _AccessRepository implements AccessRepository {
   );
 }
 
-Future<AccessCubit> _accessCubit() async {
+Future<AccessCubit> _accessCubit({
+  Set<Permission> permissions = const {Permissions.finance.view},
+}) async {
   final access = AccessCubit(
     getMyAccess: GetMyAccessUseCase(_AccessRepository()),
   );
@@ -141,6 +144,24 @@ void main() {
     expect(field.options.single.label, 'US Dollar');
 
     await tester.pumpWidget(const SizedBox.shrink());
+    await cubit.close();
+    await access.close();
+  });
+
+  test('currency lookup fails closed without finance read access', () async {
+    final access = await _accessCubit(permissions: const {});
+    final repository = _QueuedCurrenciesRepository();
+    final cubit = CurrencyOptionsCubit(
+      GetCurrenciesUseCase(repository),
+      access,
+    );
+
+    await cubit.load();
+
+    expect(cubit.state.canRead, isFalse);
+    expect(cubit.state.error, 'errors.permission');
+    expect(cubit.state.options, isEmpty);
+
     await cubit.close();
     await access.close();
   });
