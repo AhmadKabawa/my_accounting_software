@@ -131,6 +131,7 @@ class _BankReferencePickerState extends State<BankReferencePicker> {
       selected: [if (selected != null) selected.id],
       enabled: widget.enabled && _canRead,
       source: EntityPickerSource<int>(
+        canRead: _canRead,
         options: [
           for (final row in rows.values)
             AppEntityOption(value: row.id, label: row.name, subtitle: row.code),
