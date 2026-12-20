@@ -17,6 +17,7 @@ class CashboxReferencePicker extends StatefulWidget {
     required this.selected,
     required this.onChanged,
     required this.enabled,
+    this.readOnlyScope = false,
   });
   final CashboxesRepository repository;
   final CashboxAccess access;
@@ -24,6 +25,7 @@ class CashboxReferencePicker extends StatefulWidget {
   final CashboxReference? selected;
   final ValueChanged<CashboxReference?> onChanged;
   final bool enabled;
+  final bool readOnlyScope;
 
   @override
   State<CashboxReferencePicker> createState() => _CashboxReferencePickerState();
@@ -64,7 +66,7 @@ class _CashboxReferencePickerState extends State<CashboxReferencePicker> {
         _more = false;
       }
     });
-    if (!widget.access.canManage) {
+    if (!(widget.readOnlyScope ? widget.access.canRead : widget.access.canManage)) {
       setState(() {
         _loading = false;
         _more = false;
@@ -77,13 +79,16 @@ class _CashboxReferencePickerState extends State<CashboxReferencePicker> {
       _search,
       page,
       branchIds: widget.kind == CashboxReferenceKind.branch
-          ? widget.access.operatingBranchIds
+          ? (widget.readOnlyScope
+              ? widget.access.access.state.snapshot?.viewableBranches
+                  .map((branch) => branch.id).toList() ?? const []
+              : widget.access.operatingBranchIds)
           : null,
     );
     if (!mounted || version != _version) return;
     setState(() {
       _loading = false;
-      if (!widget.access.canManage) {
+      if (!(widget.readOnlyScope ? widget.access.canRead : widget.access.canManage)) {
         _failure = const PermissionFailure();
         _items.clear();
         _more = false;
@@ -123,7 +128,8 @@ class _CashboxReferencePickerState extends State<CashboxReferencePicker> {
       label: (widget.kind == CashboxReferenceKind.branch
           ? CashboxKeys.branch : CashboxKeys.currency).tr(context: context),
       selected: [if (selected != null) selected.id],
-      enabled: widget.enabled && widget.access.canManage,
+      enabled: widget.enabled &&
+          (widget.readOnlyScope ? widget.access.canRead : widget.access.canManage),
       source: EntityPickerSource<int>(
         options: [
           for (final row in rows.values)
