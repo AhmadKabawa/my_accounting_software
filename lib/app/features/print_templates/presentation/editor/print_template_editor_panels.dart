@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'print_template_editor_field_catalog.dart';
+import 'print_text_field_element_extensions.dart';
 class PrintTemplateElementPropertiesPanel extends StatefulWidget {
   const PrintTemplateElementPropertiesPanel({
     super.key,
@@ -278,24 +279,4 @@ class _PrintTemplateElementPropertiesPanelState
     widget.onChanged(PrintStaticTextElement(element.text, fontSizePt: font,
       bold: element.bold, alignment: element.alignment));
   }
-}
-extension on PrintTextFieldElement {
-  PrintTextFieldElement copyWith({
-    String? fieldId,
-    String? caption,
-    int? fontSizePt,
-    bool? bold,
-    PrintTextAlignment? alignment,
-    int? priority,
-    bool? visible,
-  }) => PrintTextFieldElement(
-    fieldId: fieldId ?? this.fieldId,
-    caption: caption ?? this.caption,
-    fontSizePt: fontSizePt ?? this.fontSizePt,
-    bold: bold ?? this.bold,
-    alignment: alignment ?? this.alignment,
-    priority: priority ?? this.priority,
-    visible: visible ?? this.visible,
-  );
-  PrintTextFieldElement copyWithField(String value) => copyWith(fieldId: value);
 }
