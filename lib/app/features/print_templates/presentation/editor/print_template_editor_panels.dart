@@ -204,6 +204,7 @@ class _PrintTemplateElementPropertiesPanelState
                   heightMm: element.heightMm, fit: values.first)); },
             ),
           ] else if (element is PrintTwoColumnRowElement) ...[
+            AppText(PrintTemplateKeys.left),
             if (element.left is PrintTextFieldElement)
               _fieldPicker(context, (element.left as PrintTextFieldElement).fieldId,
                 (id) => widget.onChanged(PrintTwoColumnRowElement(
@@ -212,6 +213,7 @@ class _PrintTemplateElementPropertiesPanelState
                   leftRatio: element.leftRatio,
                   rightRatio: element.rightRatio,
                 ))),
+            AppText(PrintTemplateKeys.right),
             if (element.right is PrintTextFieldElement)
               _fieldPicker(context, (element.right as PrintTextFieldElement).fieldId,
                 (id) => widget.onChanged(PrintTwoColumnRowElement(
