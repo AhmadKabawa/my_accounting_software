@@ -317,6 +317,12 @@ void main() {
                 findsWidgets);
             if (accounts) {
               expect(find.byType(CoreEntityPickerField<int>), findsOneWidget);
+              final editFinder = find.byTooltip(BankKeys.edit.en);
+              expect(editFinder, findsOneWidget);
+              expect(
+                tester.widget<AppIconButton>(editFinder).onPressed,
+                isNull,
+              );
             }
             final key = accounts ? BankKeys.newAccount : BankKeys.newBank;
             expect(find.text(direction == TextDirection.rtl ? key.ar : key.en),
