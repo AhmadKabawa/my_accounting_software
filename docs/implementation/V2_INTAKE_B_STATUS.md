@@ -64,16 +64,17 @@
 | `v_stock_movements_costs` | مكتوب | موجود | View موجود؛ بيانات التكلفة خلف قيد costs.view |
 | `v_open_documents` | مكتوب | موجود | View موجود |
 | `opening_readiness()` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
-| `post_opening_stock(p_warehouse bigint, p_date timestamptz, p_items jsonb)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
+| `save_purchase_invoice_draft(p_invoice_id bigint, p_header jsonb, p_items jsonb)` | مضاف 2026-12-20 | موجود، SECURITY INVOKER، JSONB | حفظ ذري لمسودة فاتورة الشراء فقط؛ لا REST/JWT |
+| `post_opening_stock(p_warehouse bigint, p_date timestamptz, p_items jsonb)` | مكتوب | موجود، SECURITY DEFINER، JSONB | يرفض unit_cost <= 0 (B-72) |
 | `post_opening_cash(p_financial_account bigint, p_amount numeric, p_date timestamptz, p_notes text)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
 | `post_opening_party_balance(p_party bigint, p_kind text, p_currency bigint, p_amount numeric, p_date timestamptz)` | مكتوب | موجود، SECURITY DEFINER، JSONB | التوقيع متحقق |
 
 ### تفاصيل بنيوية مؤثرة في التنفيذ
 
-- فاتورة الشراء: `purchase_invoices.doc_status` الافتراضي DRAFT، و`payment_status` الافتراضي UNPAID. البنود تتطلب `variant_id` و`warehouse_id` وكمية وتكلفة؛ قيد الكمية والتكلفة يسمح بالتكلفة صفر (>= 0)، لذا تحقق الواجهة من التكلفة الموجبة مطلوب كما نصت المهمة.
+- فاتورة الشراء: `purchase_invoices.doc_status` الافتراضي DRAFT، و`payment_status` الافتراضي UNPAID. `save_purchase_invoice_draft` يفرض كمية وتكلفة موجبتين؛ لكن قيد جدول `purchase_invoice_items` نفسه ما زال يسمح بـunit_cost=0، لذا لا تستخدم DML المباشر عبر REST للبنود.
 - المرتجع: `purchase_returns.status` الافتراضي DRAFT؛ `CASH_REFUND` عند POSTED يتطلب `refund_payment_id`، ومرجع بند المرتجع `purchase_invoice_item_id` إلزامي.
 - الدفع: القيم في DATA_MODEL هي `payment_type = SUPPLIER_PAYMENT | CUSTOMER_RECEIPT | EMPLOYEE_PAYMENT | OWNER_WITHDRAWAL | OWNER_CONTRIBUTION | REFUND`، و`payment_context = ON_PURCHASE_RECEIPT | REGULAR_PAYMENT | ADVANCE_PAYMENT | SALE_RECEIPT`. طرق الدفع: CASH وCARD وBANK_TRANSFER وCHEQUE وE_WALLET. أنواع B المسموحة في الواجهة فقط: SUPPLIER_PAYMENT وCUSTOMER_RECEIPT وREFUND؛ لا الموظفين/الملاك.
-- `payments.status` افتراضه الحالي في القاعدة POSTED، وليس DRAFT، ولا يوجد عليه trigger باسم `forbid_direct_post`. كما أن `purchase_invoices` و`purchase_returns` لا يملكان هذا الحارس؛ `purchase_return_guard` يتحقق من مرجع الفاتورة/العملة/المورد ولا يحصر انتقال الحالة بسياق RPC. و`stock_transfers.transfer_guard` يفرض تسلسلاً مسموحاً ويطلب صلاحية الاعتماد، لكنه لا يشترط `sys_active()` للانتقالات؛ لذلك يمكن تجاوز RPC بكتابة حالة مباشرة من مستخدم يملك صلاحية الجدول. بالمقابل `stock_adjustments` يملك `forbid_direct_post` فعلياً. هذه الفجوات موثقة في B-71.
+- `payments.status` يبدأ DRAFT بعد B-71، وانتقالات الحالة الفعلية محمية عبر `trg_b71_status_context`. حارس البنود المشترك `protect_posted_children` يشترط postgres + `sys_active()` على تسعة جداول فرعية. أُعيد اختبار مسار فاتورة الشراء فقط؛ بقية المسارات الثمانية تحتاج اختبارات مستقلة، وREST/JWT غير متحقق.
 - أنواع المستودعات من CHECK الحي: GENERAL وSHOP_FLOOR وCENTRAL وRETURNS وDAMAGED. الاستلام يرشّح المستودعات الفعالة والمسموحة، ويستبعد RETURNS وDAMAGED من مستودع الاستلام العادي؛ المركزي يتطلب `warehouse.central.access`.
 - أسباب الجرد من CHECK: COUNT_CORRECTION وDAMAGE وLOSS وFOUND وOTHER.
 - حالات التحويل: DRAFT وAPPROVED وIN_TRANSIT وRECEIVED وCANCELLED. بنود التحويل تقيد الكمية المستلمة + التالفة + المفقودة بألا تتجاوز المشحونة؛ التطبيق يفرض المساواة قبل الإرسال وفق عقد S27.
