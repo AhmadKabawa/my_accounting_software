@@ -18,6 +18,7 @@ import 'editor/print_template_editor_panels.dart';
 import 'editor/print_template_structure_panel.dart';
 import 'editor/print_template_preview.dart';
 import 'editor/print_template_settings_panel.dart';
+import 'editor/print_template_editor_toolbar.dart';
 
 class PrintTemplateEditorScreen extends StatefulWidget {
   const PrintTemplateEditorScreen({
@@ -234,7 +235,14 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _toolbar(canEdit),
+                PrintTemplateEditorToolbar(
+                  dirty: _dirty,
+                  canUndo: _history!.canUndo,
+                  canRedo: _history!.canRedo,
+                  enabled: canEdit,
+                  onUndo: _undo,
+                  onRedo: _redo,
+                ),
                 if (_readOnly)
                   AppCard(child: AppText(PrintTemplateKeys.builtInReadOnly)),
                 if (!allowed)
@@ -295,17 +303,4 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
     );
   }
 
-  Widget _toolbar(bool canEdit) => Row(
-    children: [
-      AppText(_dirty ? PrintTemplateKeys.unsaved : PrintTemplateKeys.savedState),
-      const Spacer(),
-      AppButton(PrintTemplateKeys.undo, size: AppButtonSize.small,
-        variant: AppButtonVariant.outlined,
-        onPressed: canEdit && _history!.canUndo ? _undo : null),
-      context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-      AppButton(PrintTemplateKeys.redo, size: AppButtonSize.small,
-        variant: AppButtonVariant.outlined,
-        onPressed: canEdit && _history!.canRedo ? _redo : null),
-    ],
-  );
 }
