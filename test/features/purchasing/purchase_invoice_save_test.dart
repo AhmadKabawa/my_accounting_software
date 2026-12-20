@@ -223,7 +223,7 @@ void main() {
     final api = _Api(
       saveException: ApiException.conflict(
         errorCode: '23505',
-        serverMessage: 'duplicate key value violates unique constraint',
+        serverMessage: 'duplicate key value violates unique constraint "ux_purchase_inv_supplier_number"',
       ),
     );
     final repository = PurchaseInvoicesRepositoryImpl(
