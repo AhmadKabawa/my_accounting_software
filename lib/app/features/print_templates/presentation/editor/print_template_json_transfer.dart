@@ -206,6 +206,19 @@ abstract final class PrintTemplateJsonTransfer {
 
   static const int formatVersionSupported = 1;
 
+  static String suggestedUniqueName(
+    String name,
+    Iterable<String> existingNames,
+  ) {
+    final existing = existingNames.map((value) => value.trim().toLowerCase()).toSet();
+    if (!existing.contains(name.trim().toLowerCase())) return name.trim();
+    var suffix = 2;
+    while (existing.contains('${name.trim()} ($suffix)'.toLowerCase())) {
+      suffix++;
+    }
+    return '${name.trim()} ($suffix)';
+  }
+
   static Set<String> missingAssetKeys(
     PrintTemplate template,
     Set<String> existingKeys,
