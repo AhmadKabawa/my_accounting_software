@@ -460,7 +460,7 @@ Authorization: Bearer <USER_ACCESS_TOKEN>
 - لا ترسل subtotal/tax/total_amount/total_base/doc_status/payment_status/posted_at في الرأس، ولا total_cost/purchase_invoice_id في البنود. يحسب الخادم الإجماليات.
 - النتيجة: JSON يحوي invoice_id والمجاميع وعدد البنود. أعد قراءة الفاتورة بعد النجاح.
 - timeout الإنشاء: ابحث بالزوج الفريد supplier_id + invoice_number فقط؛ لا إعادة POST عمياء. timeout التعديل: أعد تحميل المسودة قبل أي محاولة جديدة.
-- ACL الذي فُحص في pg_catalog: SECURITY INVOKER، EXECUTE لـauthenticated وservice_role، لا anon. هذا فحص كتالوج وليس طلب JWT حي.
+- تكرار رقم فاتورة المورد يخرج SQLSTATE 23505 من القيد `ux_purchase_inv_supplier_number`؛ Flutter يترجمه إلى رسالة رقم الفاتورة المكرر، ولا يخلط معه قيود UNIQUE الأخرى. ACL الذي فُحص في pg_catalog: SECURITY INVOKER، EXECUTE لـauthenticated وservice_role، لا anon. هذا فحص كتالوج وليس طلب JWT حي.
 - حارس المستودع على purchase_invoice_items يرفض المستودع غير الفعال ERP22 والمستودع المرتبط بفرع مختلف ERP16؛ branch_id NULL يعني مستودعاً عاماً.
 #### ترحيل المستندات
 
