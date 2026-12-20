@@ -413,11 +413,17 @@ void main() {
             expect(find.text(accounts ? _account.draft.name : _bank.draft.name),
                 findsWidgets);
             if (accounts) {
-              await tester.tap(find.text(CatalogUiKeys.filters.en));
+              final filtersLabel = direction == TextDirection.rtl
+                  ? CatalogUiKeys.filters.ar
+                  : CatalogUiKeys.filters.en;
+              await tester.tap(find.text(filtersLabel));
               await tester.pumpAndSettle();
               expect(find.byType(CoreEntityPickerField<int>), findsOneWidget);
+              final editLabel = direction == TextDirection.rtl
+                  ? BankKeys.edit.ar
+                  : BankKeys.edit.en;
               final editFinder = find.ancestor(
-                of: find.byTooltip(BankKeys.edit.en),
+                of: find.byTooltip(editLabel),
                 matching: find.byType(AppIconButton),
               );
               expect(editFinder, findsOneWidget);
