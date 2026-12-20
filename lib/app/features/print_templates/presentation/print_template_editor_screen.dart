@@ -129,7 +129,9 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
   void _duplicate(int index) {
     setState(() {
       _history!.duplicate(index);
-      _selectedIndex = index + 1;
+      _selectedIndex = _history!.value.elements.length > index + 1
+          ? index + 1
+          : index;
     });
   }
 
@@ -138,7 +140,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
       _history!.remove(index);
       _selectedIndex = _history!.value.elements.isEmpty
           ? null
-          : index.clamp(0, _history!.value.elements.length - 1);
+          : index.clamp(0, _history!.value.elements.length - 1).toInt();
     });
   }
 
@@ -206,7 +208,9 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
         widget.cubit.canManage;
     final validation = _validationError();
     final canEdit = allowed && !_readOnly && !_saving && !_loading;
-    return FormPageTemplate(
+    return Scaffold(
+      body: SafeArea(
+        child: FormPageTemplate(
       titleKey: PrintTemplateKeys.editor,
       contentWidth: AppComponentSize.detailContentWidth,
       state: _loading ? AppPageState.loading :
@@ -285,6 +289,8 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
                 ],
               ],
             ),
+        ),
+      ),
     );
   }
 
