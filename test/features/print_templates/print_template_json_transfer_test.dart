@@ -48,6 +48,25 @@ void main() {
     expect(result, isA<PrintTemplateImportRejected>());
   });
 
+  test('ordinary colon labels are accepted but URI schemes are rejected', () {
+    final json = jsonDecode(fixture) as Map<String, Object?>;
+    final definition = json['definition'] as Map<String, Object?>;
+    final elements = definition['elements'] as List<Object?>;
+    (elements.first as Map<String, Object?>)['text'] = 'SKU: 12345';
+    expect(
+      PrintTemplateJsonTransfer.importJson(jsonEncode(json)),
+      isA<PrintTemplateImportReady>(),
+    );
+
+    (elements.first as Map<String, Object?>)['text'] = 'mailto:help@example.test';
+    final rejected = PrintTemplateJsonTransfer.importJson(jsonEncode(json));
+    expect(rejected, isA<PrintTemplateImportRejected>());
+    expect(
+      (rejected as PrintTemplateImportRejected).error,
+      PrintTemplateTransferError.unsafeContent,
+    );
+  });
+
   test('HTML and script content are rejected before codec validation', () {
     final json = jsonDecode(fixture) as Map<String, Object?>;
     final definition = json['definition'] as Map<String, Object?>;
