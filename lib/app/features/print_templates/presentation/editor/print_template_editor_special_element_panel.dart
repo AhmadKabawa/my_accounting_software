@@ -123,6 +123,7 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
         enabled: enabled,
         keyboardType: TextInputType.number,
         inputFormatters: [PrintTemplateInputFormatters.decimal],
+        textDirection: TextDirection.ltr,
         onChanged: (value) => onChanged(PrintImageElement(
           assetPath: item.assetPath, widthMm: item.widthMm,
           heightMm: double.tryParse(value) ?? item.heightMm, fit: item.fit,
@@ -212,7 +213,9 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
   );
 
   Widget _fieldPicker(BuildContext context, String selected,
-      ValueChanged<String> onValue, {List<String>? allowedIds}) => AppChipSelect<String>(
+      ValueChanged<String> onValue, {List<String>? allowedIds}) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: AppChipSelect<String>(
     multiple: false,
     searchable: true,
     selected: {selected},
@@ -221,6 +224,7 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
     onChanged: (values) {
       if (values.isNotEmpty) onValue(values.first);
     },
+    ),
   );
 
 }
