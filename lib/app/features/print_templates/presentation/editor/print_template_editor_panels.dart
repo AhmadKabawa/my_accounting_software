@@ -190,6 +190,7 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
               inputFormatters: [PrintTemplateInputFormatters.integer],
+              textDirection: TextDirection.ltr,
               onChanged: (value) {
                 final font = int.tryParse(value);
                 if (font != null) {
