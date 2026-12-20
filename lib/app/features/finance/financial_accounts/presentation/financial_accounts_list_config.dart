@@ -117,7 +117,7 @@ CrudListConfig<
           loading: stats.loading,
           onSelected: (type) => slot.cubit.setQuery(
             slot.state.query.copyWith(
-              page: 1, type: type, clearType: type == null,
+              page: 1, type: type,
             ),
           ),
         ),
