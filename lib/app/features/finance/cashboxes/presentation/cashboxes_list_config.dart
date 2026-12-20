@@ -8,7 +8,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_stats_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
@@ -44,7 +43,7 @@ cashboxesListConfig(
   rowId: (row) => row.id,
   itemLabel: (row) => row.draft.name,
   sort: cashboxSort<Cashbox, CashboxesListCubit>(CashboxKeys.name, CashboxKeys.branch),
-  filterControls: cashboxFilters<Cashbox, CashboxesListCubit>,
+  filterControls: (_) => const [],
   activeFilters: cashboxActiveFilters<Cashbox, CashboxesListCubit>,
   providersWrapper: (child) => BlocProvider<CashboxStatsCubit>(
     create: (_) => sl<CashboxStatsCubit>()..load(const CashboxQuery()),
