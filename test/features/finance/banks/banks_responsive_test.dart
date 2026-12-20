@@ -35,7 +35,6 @@ import 'package:accounting_software/app/features/finance/banks/presentation/bank
 import 'package:accounting_software/app/features/finance/banks/presentation/pages/banks_page.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/pages/bank_accounts_page.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
-import 'package:accounting_software/app/features/finance/shared/presentation/finance_status_page.dart';
 import '../../../helpers/localized_app.dart';
 
 class _Repository extends Mock implements BanksRepository {}
