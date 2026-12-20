@@ -73,7 +73,7 @@ void main() {
         multiLine: true,
       ).allMatches(doc).map((m) => m.group(1)!).toSet();
 
-      expect(codes.length, 32);
+      expect(codes.length, 33);
       final known = ErpErrorKeys.values.map((k) => k.code).whereType<String>();
       expect(known.toSet(), codes);
       for (final k in ErpErrorKeys.values) {
@@ -108,6 +108,14 @@ void main() {
         ErpErrorKeys.printTemplateInvalid.key,
         'erp.print_template_invalid',
       );
+    });
+
+    test('ERP33 maps to the party version conflict message', () {
+      expect(
+        ErpErrorKeys.fromCode('ERP33'),
+        ErpErrorKeys.partyVersionConflict,
+      );
+      expect(ErpErrorKeys.partyVersionConflict.key, 'erp.partyVersionConflict');
     });
 
     test('an unknown well-formed code gives the generic text', () {
@@ -221,6 +229,20 @@ void main() {
           locale.languageCode == 'ar'
               ? ErpErrorKeys.productVersionConflict.ar
               : ErpErrorKeys.productVersionConflict.en,
+        );
+      });
+
+      test('shows ERP33 in ${locale.languageCode}', () async {
+        await _useLocale(locale);
+        final failure = await _failureOf(
+          400,
+          '{"code":"ERP33","message":"raw server text"}',
+        );
+        expect(
+          FailureTranslator.translate(failure),
+          locale.languageCode == 'ar'
+              ? ErpErrorKeys.partyVersionConflict.ar
+              : ErpErrorKeys.partyVersionConflict.en,
         );
       });
 
