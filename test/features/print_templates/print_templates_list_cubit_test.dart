@@ -230,6 +230,45 @@ void main() {
       await cubit.close();
     });
 
+    test('exposes only safe image keys referenced by the loaded templates', () async {
+      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
+      final referenced = _template('a', 'Alpha').copyWith(
+        backgroundAssetPath: 'logos/background.png',
+        elements: const [
+          PrintImageElement(assetPath: 'logos/brand.webp', heightMm: 8),
+          PrintTwoColumnRowElement(
+            left: PrintImageElement(assetPath: 'logos/mark.jpg', heightMm: 8),
+            right: PrintStaticTextElement('Text'),
+          ),
+        ],
+      );
+      final unsafe = _template('b', 'Beta').copyWith(
+        elements: const [
+          PrintImageElement(assetPath: '../private.png', heightMm: 8),
+        ],
+      );
+      repository.collection = PrintTemplateCollection(
+        templates: [
+          StoredPrintTemplate(template: referenced),
+          StoredPrintTemplate(template: unsafe),
+        ],
+        isStale: false,
+        remoteFailed: false,
+      );
+      final cubit = PrintTemplatesListCubit(
+        repository: repository,
+        access: access,
+        messages: FlashMessages(),
+      );
+      await cubit.loadForEditor(templateId: 'a');
+      expect(cubit.existingAssetKeys, {
+        'logos/background.png',
+        'logos/brand.webp',
+        'logos/mark.jpg',
+      });
+      await cubit.close();
+    });
+
     test('loads an editor draft only after a successful remote snapshot', () async {
       when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
       final cubit = PrintTemplatesListCubit(
