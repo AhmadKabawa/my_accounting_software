@@ -57,6 +57,8 @@ flutter run --dart-define-from-file=config/dart_defines.json
 
 عند إنشاء إصدار Release، مرّر الإعدادات نفسها عبر أمر البناء المناسب واحمِ قيمها ضمن بيئة البناء.
 
+لنشر نسخة ويب من فرع على Cloudflare Pages، اتبع [دليل النشر](docs/deployment/cloudflare-pages.md).
+
 ## فحوصات الجودة
 
 نفّذ الفحوصات المتاحة في بيئة Flutter المحلية قبل تسليم التعديلات:
