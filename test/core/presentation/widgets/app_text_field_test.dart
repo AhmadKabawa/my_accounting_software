@@ -35,6 +35,10 @@ void main() {
     final field = await pumpField(tester);
     expect(field.enabled, isTrue);
     expect(field.readOnly, isFalse);
+    expect(
+      tester.getSize(find.byType(TextField)).width,
+      tester.view.physicalSize.width / tester.view.devicePixelRatio,
+    );
   });
 
   testWidgets('read-only keeps the enabled look and reports taps', (

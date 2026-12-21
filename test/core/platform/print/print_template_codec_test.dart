@@ -32,6 +32,53 @@ void main() {
     expect((decoded as PrintTemplateDecoded).template, sample());
   });
 
+  test('version 1 templates migrate to version 2 on decode and encode', () {
+    final legacy =
+        jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
+    legacy.remove('codecVersion');
+    legacy['schemaVersion'] = 1;
+    legacy.remove('backgroundAssetPath');
+    final decoded = PrintTemplateCodec.decode(jsonEncode(legacy));
+    expect(decoded, isA<PrintTemplateDecoded>());
+    final migrated = (decoded as PrintTemplateDecoded).template;
+    expect(migrated.schemaVersion, 1);
+    expect(jsonDecode(PrintTemplateCodec.encode(migrated))['codecVersion'], 2);
+  });
+
+  test('image element and background round-trip in codec v2', () {
+    final value = sample(elements: const [
+      PrintImageElement(
+        assetPath: 'templates/labels/logo.webp',
+        widthMm: 12,
+        heightMm: 8,
+        fit: PrintImageFit.cover,
+      ),
+    ]).copyWith(backgroundAssetPath: 'templates/backgrounds/paper.png');
+    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(value));
+    expect(decoded, isA<PrintTemplateDecoded>());
+    final migrated = (decoded as PrintTemplateDecoded).template;
+    expect(migrated.backgroundAssetPath, 'templates/backgrounds/paper.png');
+    expect(migrated.elements.single, value.elements.single);
+  });
+
+  test('image asset paths reject traversal and remote URLs', () {
+    for (final path in [
+      '../secret.png',
+      '/absolute/logo.png',
+      'https://host/logo.png',
+      r'images\logo.png',
+    ]) {
+      final value = sample(
+        elements: [PrintImageElement(assetPath: path, heightMm: 8)],
+      );
+      expect(
+        PrintTemplateCodec.decode(PrintTemplateCodec.encode(value)),
+        isA<PrintTemplateDecodeFailure>(),
+        reason: path,
+      );
+    }
+  });
+
   test('malformed JSON is rejected with a typed result', () {
     final decoded = PrintTemplateCodec.decode('{broken');
     expect(decoded, isA<PrintTemplateDecodeFailure>());
@@ -44,7 +91,7 @@ void main() {
   test('unknown schema versions are rejected', () {
     final json =
         jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
-    json['schemaVersion'] = 999;
+    json['codecVersion'] = 999;
     final decoded = PrintTemplateCodec.decode(jsonEncode(json));
     expect(decoded, isA<PrintTemplateDecodeFailure>());
     expect(
@@ -98,6 +145,20 @@ void main() {
     json['widthMm'] = PrintTemplateLimits.maxDimensionMm + 1;
     expect(
       PrintTemplateCodec.decode(jsonEncode(json)),
+      isA<PrintTemplateDecodeFailure>(),
+    );
+  });
+
+  test('page heights use the 2000 mm page-specific upper bound', () {
+    final tall = sample().copyWith(heightMm: 1500);
+    expect(
+      PrintTemplateCodec.decode(PrintTemplateCodec.encode(tall)),
+      isA<PrintTemplateDecoded>(),
+    );
+
+    final tooTall = sample().copyWith(heightMm: 2001);
+    expect(
+      PrintTemplateCodec.decode(PrintTemplateCodec.encode(tooTall)),
       isA<PrintTemplateDecodeFailure>(),
     );
   });

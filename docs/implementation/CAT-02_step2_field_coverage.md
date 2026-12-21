@@ -81,4 +81,4 @@ Product editing is independently gated by `catalog.manage` through `ProductDetai
 
 Materials composition follows the explicit schema contract: `percentage numeric(8,4)`, `percentage > 0 AND percentage <= 100`, one optional primary material per product, and the deferred `check_materials_total()` trigger. The documented trigger permits a total of 0 or 100; with one or more selected materials, the editor validates complete positive percentages totalling 100. Empty materials remain valid. No primary material is required. Fabric primary is optional and follows the existing one-primary index. No migration or RPC change is introduced.
 
-Verification status for this branch is recorded in `docs/implementation/PRODUCT_CLASSIFICATION_MATERIALS_REPORT.md`; no item is marked DONE before the final PR-head CI is green.
+Verification status for this branch is recorded in `docs/archive/reports/PRODUCT_CLASSIFICATION_MATERIALS_REPORT.md`; no item is marked DONE before the final PR-head CI is green.

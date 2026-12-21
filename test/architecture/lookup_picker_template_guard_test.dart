@@ -3,38 +3,34 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('direct AppEntityPicker usage is owned only by the catalog template', () {
+  test('all features use the shared picker boundary', () {
     final root = Directory('${Directory.current.path}/lib/app/features');
     const templateImplementation =
         'catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
+    const coreImplementation =
+        'lib/app/core/presentation/widgets/core_entity_picker_field/'
+        'core_entity_picker_field.dart';
 
-    final dartFiles = root
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'));
-    final sources = <String, String>{};
-    for (final file in dartFiles) {
-      final relative = file.path
-          .replaceFirst('${root.path}${Platform.pathSeparator}', '')
-          .replaceAll(Platform.pathSeparator, '/');
-      sources[relative] = file.readAsStringSync();
-    }
-
-    expect(sources, contains(templateImplementation));
+    final catalog = File('${root.path}/$templateImplementation');
+    expect(catalog.existsSync(), isTrue);
     expect(
-      sources[templateImplementation],
-      contains('AppEntityPicker<'),
-      reason:
-          'The catalog-level template must own the direct Core picker call.',
+      catalog.readAsStringSync(),
+      contains('CoreEntityPickerField<T>.fromSource('),
+      reason: 'The catalog template must use the canonical source boundary.',
     );
-
-    for (final entry in sources.entries) {
-      if (!entry.value.contains('AppEntityPicker<')) continue;
+    expect(
+      File(coreImplementation).readAsStringSync(),
+      contains('AppEntityPicker<T>('),
+      reason: 'Only the Core façade owns the direct picker call for features.',
+    );
+    final directCall = RegExp(r'\bAppEntityPicker\s*(?:<[^>]+>)?\s*\(');
+    for (final file in root.listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
       expect(
-        entry.key,
-        templateImplementation,
-        reason:
-            '${entry.key} uses AppEntityPicker< outside the catalog-level template.',
+        directCall.hasMatch(file.readAsStringSync()) ||
+            file.readAsStringSync().contains('AppEntityPicker<'),
+        isFalse,
+        reason: '${file.path} bypasses the shared picker boundary.',
       );
     }
   });

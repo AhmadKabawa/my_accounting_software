@@ -161,6 +161,14 @@ void main() {
         await pumpScreen(tester, size: size, direction: direction);
         expect(tester.takeException(), isNull);
         expect(find.byType(ForcePasswordChangeScreen), findsOneWidget);
+        final save = tester.getSize(find.widgetWithText(AppButton, 'Save'));
+        final field = tester.getSize(find.byType(TextField).first);
+        if (size.width == 360) {
+          expect(save.width, closeTo(field.width, 0.01));
+        } else {
+          expect(save.width, lessThan(field.width));
+          expect(field.width, lessThan(size.width));
+        }
       }
     }
   });

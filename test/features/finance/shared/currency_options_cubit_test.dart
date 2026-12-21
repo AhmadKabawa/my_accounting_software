@@ -7,6 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency.dart';
@@ -18,6 +24,38 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/currency_picker_field.dart';
 import '../../../helpers/localized_app.dart';
+
+class _AccessRepository implements AccessRepository {
+  _AccessRepository(this.permissions);
+
+  final Set<Permission> permissions;
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
+    AccessSnapshot(
+      userId: 'currency-reader',
+      username: 'currency-reader',
+      email: null,
+      isSuperAdmin: false,
+      roles: [],
+      permissions: permissions,
+      branches: [],
+      warehouses: [],
+      posTerminals: [],
+    ),
+  );
+}
+
+Future<AccessCubit> _accessCubit({
+  Set<Permission>? permissions,
+}) async {
+  final access = AccessCubit(
+    getMyAccess: GetMyAccessUseCase(_AccessRepository(
+      permissions ?? {Permissions.finance.view},
+    )),
+  );
+  await access.load();
+  return access;
+}
 
 class _QueuedCurrenciesRepository implements CurrenciesRepository {
   final Queue<Future<Either<Failure, PaginatedResult<Currency>>>> _responses =
@@ -75,7 +113,11 @@ void main() {
     final repository = _QueuedCurrenciesRepository();
     final pending = Completer<Either<Failure, PaginatedResult<Currency>>>();
     repository.enqueue(pending.future);
-    final cubit = CurrencyOptionsCubit(GetCurrenciesUseCase(repository));
+    final access = await _accessCubit();
+    final cubit = CurrencyOptionsCubit(
+      GetCurrenciesUseCase(repository),
+      access,
+    );
 
     await tester.pumpWidget(
       buildTestApp(
@@ -111,6 +153,25 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await cubit.close();
+    await access.close();
+  });
+
+  test('currency lookup fails closed without finance read access', () async {
+    final access = await _accessCubit(permissions: const {});
+    final repository = _QueuedCurrenciesRepository();
+    final cubit = CurrencyOptionsCubit(
+      GetCurrenciesUseCase(repository),
+      access,
+    );
+
+    await cubit.load();
+
+    expect(cubit.state.canRead, isFalse);
+    expect(cubit.state.error, 'errors.permission');
+    expect(cubit.state.options, isEmpty);
+
+    await cubit.close();
+    await access.close();
   });
 
   testWidgets('currency picker retry clears a load error and reloads options', (
@@ -119,7 +180,11 @@ void main() {
     final repository = _QueuedCurrenciesRepository();
     repository.enqueue(Future.value(Left(NetworkFailure())));
     repository.enqueue(Future.value(Right(_page())));
-    final cubit = CurrencyOptionsCubit(GetCurrenciesUseCase(repository));
+    final access = await _accessCubit();
+    final cubit = CurrencyOptionsCubit(
+      GetCurrenciesUseCase(repository),
+      access,
+    );
 
     await tester.pumpWidget(
       buildTestApp(
@@ -154,6 +219,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await cubit.close();
+    await access.close();
   });
 }
 

@@ -190,7 +190,7 @@ Do not duplicate full explanations across these files. Link to the owning source
 
 ## P1 foundation hand-off
 
-The P1 implementation branch is `merge/cat02-ui-1-foundation`. Its shared hand-off contract is documented in [CAT-02_UI_CONTRACTS.md](CAT-02_UI_CONTRACTS.md). The implementation status, unverified items, and CI evidence are tracked in [CAT-02_P1_STATUS.md](CAT-02_P1_STATUS.md). P2 remains blocked until P1 is reviewed and merged into the base branch.
+The P1 implementation branch is `merge/cat02-ui-1-foundation`. Its shared hand-off contract is documented in [CAT-02_UI_CONTRACTS.md](CAT-02_UI_CONTRACTS.md). The implementation status, unverified items, and CI evidence are tracked in [CAT-02_P1_STATUS.md](../archive/reports/CAT-02_P1_STATUS.md). P2 remains blocked until P1 is reviewed and merged into the base branch.
 
 
 ## UI cleanup implementation delta — 2026-12-11

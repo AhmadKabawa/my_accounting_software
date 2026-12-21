@@ -137,7 +137,7 @@ AppEntityOption<String>(
 
 يوجد اختبار حراسة يفشل عند إضافة `QuickCreateKind` دون معالج افتراضي أو عند غياب ربط `CatalogLookupKind` بنوع Quick Create.
 
-القرار الكامل والبدائل المرفوضة في [ADR-quick-create-unified](../../../../../../docs/adr/ADR-quick-create-unified.md).
+القرار الكامل والبدائل المرفوضة في [ADR-quick-create-unified](../../../../../../docs/architecture/ADR/0009-quick-create-unified.md).
 
 ## خيارات الماركات في تفاصيل المنتج
 
@@ -200,7 +200,7 @@ CatalogEntityPickerCubitField<int>(
 
 ## مرجع قرارات Quick Create
 
-- مصدر القرار المعماري هو [ADR-quick-create-unified](../../../../../../docs/adr/ADR-quick-create-unified.md).
+- مصدر القرار المعماري هو [ADR-quick-create-unified](../../../../../../docs/architecture/ADR/0009-quick-create-unified.md).
 - جميع قيم `QuickCreateKind` لها معالج في `AppQuickCreateLauncher`، وتربط `QuickAddCoordinator` كل `CatalogLookupKind` بنوع Quick Create المقابل.
 - الإتاحة الفعلية لحقل معين تبقى قراراً للميزة المالكة، ولا تعني تغطية المعالج أن الزر يجب أن يظهر لكل مستخدم أو في كل شاشة.
 - Core لا يستورد أي Feature ولا يملك منطق حفظ أو صلاحيات؛ التطبيق يربط العقود بمحررات الميزات.

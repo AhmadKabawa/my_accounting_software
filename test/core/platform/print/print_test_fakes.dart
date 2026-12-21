@@ -83,6 +83,9 @@ final class FakeSerialGateway implements SerialPrintGateway {
   int? get configuredBaudRate => null;
 
   @override
+  Future<List<String>> listPorts() async => const [];
+
+  @override
   Future<PrintResult> sendConfigured(
     PrintPayload payload, {
     required String portName,

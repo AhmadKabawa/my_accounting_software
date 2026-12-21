@@ -4,7 +4,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -239,7 +239,7 @@ class _PricingRuleV2TargetsSectionState
       const AppText(PricingKeys.ruleTargets, type: AppTextType.titleMedium),
       const AppText(PricingKeys.ruleTargetsOr, type: AppTextType.bodySmall),
       for (final type in PricingRuleV2TargetsSection.types) ...[
-        AppEntityPickerAdapter<int>(
+        CoreEntityPickerField<int>(
           label: _label(type).tr(context: context),
           options: _targetOptions(type),
           selected: const [],

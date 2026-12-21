@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor.dart';
 import '../../../../helpers/localized_app.dart';
 import '../../../../helpers/test_key.dart';
@@ -106,6 +107,7 @@ Future<void> _open(
   await tester.tap(find.text('Open editor'));
   await tester.pump();
   if (!extraBusy) await tester.pumpAndSettle();
+  expect(find.byType(EntityEditor), findsOneWidget);
 }
 
 Finder _action(AppKey key) => find.byWidgetPredicate(

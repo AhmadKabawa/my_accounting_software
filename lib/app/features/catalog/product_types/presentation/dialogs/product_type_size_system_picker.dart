@@ -3,7 +3,8 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_status_filter.dart';
@@ -44,18 +45,26 @@ Future<SizeSystem?> pickProductTypeSizeSystem(BuildContext context) async {
                           ProductTypesKeys.noActiveSizeSystemsDescription,
                       compact: true,
                     )
-                  : SearchableDropdown<SizeSystem>(
-                      options: page.items,
-                      labelKey: ProductTypesKeys.chooseSizeSystem,
-                      optionLabel: (system) => system.name,
-                      optionSubtitle: (system) => system.code,
-                      value: null,
-                      mode: SearchableDropdownMode.panel,
+                  : CoreEntityPickerField<int>(
+                      options: [
+                        for (final system in page.items)
+                          AppEntityOption<int>(
+                            value: system.id,
+                            label: system.name,
+                            code: system.code,
+                          ),
+                      ],
+                      label: ProductTypesKeys.chooseSizeSystem.tr(
+                        context: context,
+                      ),
+                      selected: const [],
                       clearable: false,
-                      onChanged: (system) {
-                        if (system != null) {
-                          Navigator.of(dialogContext).pop(system);
-                        }
+                      onChanged: (values) {
+                        if (values.isEmpty) return;
+                        final selected = page.items.firstWhere(
+                          (system) => system.id == values.first,
+                        );
+                        Navigator.of(dialogContext).pop(selected);
                       },
                     ),
             );

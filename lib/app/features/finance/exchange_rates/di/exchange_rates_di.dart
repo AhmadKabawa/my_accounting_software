@@ -8,11 +8,9 @@ import 'package:accounting_software/app/features/finance/exchange_rates/domain/u
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/usecase/get_latest_approved_exchange_rates_use_case.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/usecase/create_exchange_rate_use_case.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/usecase/set_exchange_rate_approval_use_case.dart';
-import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rates_list_cubit.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rate_form_cubit.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/latest_rates_cubit.dart';
-import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 
 void initExchangeRatesDI() {
   sl.registerLazySingleton<ExchangeRatesRemoteDataSource>(
@@ -38,5 +36,4 @@ void initExchangeRatesDI() {
   sl.registerFactory(
     () => LatestRatesCubit(sl<GetLatestApprovedExchangeRatesUseCase>()),
   );
-  sl.registerFactory(() => CurrencyOptionsCubit(sl<GetCurrenciesUseCase>()));
 }

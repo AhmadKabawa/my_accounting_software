@@ -10,24 +10,27 @@ import 'package:accounting_software/app/features/home/presentation/localization/
 import 'package:accounting_software/app/features/home/presentation/model/dashboard_card_definition.dart';
 import 'package:accounting_software/app/features/home/presentation/widgets/dashboard_card.dart';
 
-/// AUTH-04: a permission-filtered list of implemented destinations.
+/// AUTH-04: dashboard reserved for permission-filtered indicators.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.registeredRoutes,
-    this.definitions = dashboardCardDefinitions,
+    this.definitions,
   });
 
   final List<RouteItem> registeredRoutes;
-  final List<DashboardCardDefinition> definitions;
+  final List<DashboardCardDefinition>? definitions;
 
   @override
   Widget build(BuildContext context) {
     final access = context.watch<AccessCubit>();
     final available = availableDashboardCards(
-      definitions: definitions,
+      definitions: definitions ?? dashboardCardDefinitions,
       registeredRoutes: registeredRoutes,
       can: access.can,
+      accessReady: access.state.isReady,
+      hasBranchRead: access.state.isReady &&
+          (access.state.snapshot?.viewableBranches.isNotEmpty ?? false),
     );
     final cards = [
       for (final definition in available)

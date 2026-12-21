@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_settings_screen.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/print/presentation/print_tab.dart';
 import 'package:accounting_software/app/features/catalog/products/details/print/presentation/print_tab_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/print/domain/product_print_loader.dart';
@@ -52,10 +53,21 @@ void main() {
     templates = CompositePrintTemplateRepository(
       cache: LocalPrintTemplateCache(storage),
     );
+    final system = FakeSystemPrintTransport();
+    final serial = FakeSerialGateway();
+    if (!sl.isRegistered<PrinterDeviceCatalog>()) {
+      sl.registerSingleton<PrinterDeviceCatalog>(
+        PrinterDeviceCatalog(
+          systemTransport: system,
+          serialTransport: serial,
+          webSerialTransport: const WebSerialPrintTransport(),
+        ),
+      );
+    }
     service = testPrintService(
       settingsStore: PrinterSettingsStore(storage),
-      system: FakeSystemPrintTransport(),
-      serial: FakeSerialGateway(),
+      system: system,
+      serial: serial,
     );
     sl.registerSingleton(loader);
     sl.registerSingleton(templates);
@@ -153,6 +165,50 @@ void main() {
       expect(source.calls, 1);
     },
   );
+  test(
+    'ready-only printing skips rows with blocking composition issues',
+    () async {
+    final fixture = ProductPrintData(
+      generatedAt: null,
+      priceAt: null,
+      currencies: const [],
+      priceLists: const [],
+      missingVariantIds: const [],
+      items: const [
+        ProductPrintItem({
+          'variant_id': 1,
+          'sku': 'A1',
+          'barcodes': [
+            {
+              'barcode': '1234',
+              'barcode_type': 'CODE128',
+              'is_primary': true,
+            },
+          ],
+        }),
+        ProductPrintItem({'variant_id': 2, 'sku': 'A2'}),
+      ],
+    );
+    final cubit = PrintTabCubit(
+      ProductPrintLoader(
+        repository: FakeProductPrintRepository(fixture),
+        access: sl<AccessCubit>(),
+      ),
+      templates,
+      service,
+    );
+    addTearDown(cubit.close);
+    await cubit.start(PrintTemplateKind.label);
+    await cubit.refresh(ids: [1, 2]);
+    await cubit.stream.firstWhere((state) => !state.busy);
+    expect(cubit.state.readiness(1), K.ready);
+    expect(cubit.state.readiness(2), K.noBarcode);
+    expect(cubit.state.readyVariantIds, [1]);
+    expect(cubit.state.canPrintReady, isTrue);
+    await cubit.sendReadyOnly();
+    expect(cubit.state.outcome, isA<DialogOpened>());
+  });
+
   test(
     'content changes do not refetch or request prices without permissions',
     () async {
@@ -289,12 +345,17 @@ void main() {
     tester,
   ) async {
     useTranslations(const Locale('en'));
-    await tester.pumpWidget(
-      buildTestApp(
-        locale: const Locale('en'),
-        home: const PrintSettingsScreen(),
+    final app = buildTestApp(
+      locale: const Locale('en'),
+      home: BlocProvider<PrinterSettingsCubit>(
+        create: (_) => PrinterSettingsCubit(
+          loadDevices: sl<PrinterDeviceCatalog>().load,
+          service: service,
+        )..load(),
+        child: const Scaffold(body: PrintSettingsScreen()),
       ),
     );
+    await tester.pumpWidget(app);
     await tester.pumpAndSettle();
     final save = find.text(K.apply.en);
     await tester.ensureVisible(save);

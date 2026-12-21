@@ -12,6 +12,7 @@ abstract interface class SerialPrintGateway {
   bool get isPlatformSupported;
   String? get configuredPortName;
   int? get configuredBaudRate;
+  Future<List<String>> listPorts();
 
   Future<PrintResult> sendConfigured(
     PrintPayload payload, {
@@ -41,6 +42,7 @@ final class SerialPrintTransport implements PrintTransport, SerialPrintGateway {
 
   List<String> get availablePorts => platform.availablePorts;
 
+  @override
   Future<List<String>> listPorts() async => platform.availablePorts;
 
   @override

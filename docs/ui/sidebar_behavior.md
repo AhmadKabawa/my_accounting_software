@@ -76,3 +76,15 @@ guard. Panel selection and folding are presentation-only actions.
 * A parent opens/closes its list on one tap; its own page is the Overview row.
 * A choice closes the drawer, then navigates (the guard still applies).
 * Reselecting the active bottom-bar tab resets the branch to its root.
+
+## Implemented module ownership
+
+Home has no child screens. Catalog and pricing retain their entries. Parties,
+purchasing, finance, organization and administration each have their own shell
+branch, followed by profile. Organization owns branch/warehouse navigation and
+currency/FX navigation; finance owns accounts, cashboxes, banks and categories.
+Administration owns system settings and both printing settings and templates.
+Existing route paths are preserved (including the currency paths under /finance).
+Sidebar filtering distinguishes branch read access from organization management.
+The module overview opens an existing readable page, not a fabricated dashboard.
+Org's authorized no-branch bootstrap remains standalone so branch creation is possible.

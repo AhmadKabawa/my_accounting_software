@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -24,8 +25,19 @@ import '../../../../../helpers/localized_app.dart';
 
 class _NoAccessRepository implements AccessRepository {
   @override
-  Future<Either<Failure, AccessSnapshot>> getMyAccess() async =>
-      throw UnimplementedError();
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
+    AccessSnapshot(
+      userId: 'finance-viewer',
+      username: 'finance-viewer',
+      email: null,
+      isSuperAdmin: false,
+      roles: [],
+      permissions: {Permissions.finance.view},
+      branches: [],
+      warehouses: [],
+      posTerminals: [],
+    ),
+  );
 }
 
 Future<void> _openEditor(
@@ -36,9 +48,12 @@ Future<void> _openEditor(
   final access = AccessCubit(
     getMyAccess: GetMyAccessUseCase(_NoAccessRepository()),
   );
+  await access.load();
   final currencies = CurrencyOptionsCubit(
     GetCurrenciesUseCase(FakeCurrencyRepository()),
+    access,
   );
+  await currencies.load();
   final form = ExchangeRateFormCubit(
     createRate: CreateExchangeRateUseCase(FakeExchangeRatesRepository()),
     flashMessages: FlashMessages(),

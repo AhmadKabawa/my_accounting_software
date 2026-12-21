@@ -7,7 +7,7 @@
 | المسار | `/catalog/categories` (مسجل في `CategoriesRoutes` و`route_registry` و`protectedRoutes`) |
 | المنصة | ويب متجاوب (V1_SCOPE) |
 | يرث من | `CAT-07_master_data_common.md` (يُشار إليه «المشتركة») |
-| المراجع | S49 (الخطوة 3) · S07 (الخطوة 3) · DATA_MODEL §8 (`categories`, `product_categories`, `price_rules`) · قرار D-02 في `CAT-07_brands.md` · خطة التنفيذ `docs/ui/categories_plan.md` |
+| المراجع | S49 (الخطوة 3) · S07 (الخطوة 3) · DATA_MODEL §8 (`categories`, `product_categories`, `price_rules`) · قرار D-02 في `CAT-07_brands.md` · خطة التنفيذ `docs/design/specs/plans/categories_plan.md` |
 | مصدر الحقيقة للسلوك | الكود في `lib/app/features/catalog/categories/` ثم الاختبارات في `test/features/catalog/categories/`؛ هذه الوثيقة تصف العقد وتُحدَّث معه |
 
 > **كيف تقرأ هذه الوثيقة:** كل بند منفّذ يحمل أحد الوسوم: **[منفذ + اختبار]** (يوجد اختبار آلي يثبت السلوك بمستودع مزيف)، **[منفذ]** (موجود في الكود دون اختبار مخصص)، **[غير مؤكد]** (تعارض أو نقص دليل، يحتاج تشغيلاً)، **[مطلوب]** (مخطط وغير منفذ). وسم «منفذ» لا يعني فحصاً بصرياً ولا اتصالاً بخدمة Supabase الحية.
@@ -219,7 +219,7 @@
 | DELETE | `?id=eq.<id>` |
 | Storage POST | `/storage/v1/object/product-images/categories/<file>` (ينتظر B-25) |
 - خريطة الأخطاء: المشتركة C9. نقل عقدة إلى أب آخر = `PATCH {parent_id}`.
-- طلب GET يدوي للتحقق من العدّ: `docs/ui/categories_plan.md` §7.4.
+- طلب GET يدوي للتحقق من العدّ: `docs/design/specs/plans/categories_plan.md` §7.4.
 
 ## 17. الاختبارات
 أُضيفت اختبارات لشجرة بعمق 7 وأبناء كثيرين، إسقاط الأبناء المباشرين، حد الستة مستويات، بقاء `parentId` عند مسح الفلاتر، التنقل المحلي، والجدول عند فتح اللوحة على tablet. **لم يُشغّل `flutter test` لهذه المهمة**؛ يلزم تشغيله في CI على الفرع.
@@ -286,7 +286,7 @@
 5. رفض RLS بحساب قراءة فقط؛ تمت قراءة سياسات RLS الحية لكنها لم تُختبر بعملية كتابة.
 
 ## 21. التنفيذ والاختبار
-- الطبقات: Domain/Data/DI ← UseCases ← Cubit ← Page ← Localization؛ التفاصيل في `docs/ui/categories_plan.md` §2 و§6.
+- الطبقات: Domain/Data/DI ← UseCases ← Cubit ← Page ← Localization؛ التفاصيل في `docs/design/specs/plans/categories_plan.md` §2 و§6.
 - أي تعديل على سلوك هنا يُحدَّث معه جدول تغطية الحقول (§7.1 في `categories_plan.md`) وأثر التكامل.
 
 ## 22. معايير القبول

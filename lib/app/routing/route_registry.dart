@@ -30,7 +30,16 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
 import 'package:accounting_software/app/features/splash/presentation/routing/splash_routes.dart';
 
-/// Build stable feature destinations for dashboard discovery. Disabled
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_routes.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_routes.dart';
+import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
+import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_routes.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_routes.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
+
+/// Build stable feature destinations for route discovery. Disabled
 /// features are absent from the registry, not merely hidden in the UI.
 List<RouteItem> buildRouteRegistry({
   bool signupEnabled = AppConfig.signupEnabled,
@@ -73,6 +82,14 @@ List<RouteItem> buildRouteRegistry({
   ...OptionSetsRoutes.all,
   ...AttributesRoutes.all,
   ...SizeSystemsRoutes.all,
+  ...SystemSettingsRoutes.all,
+  ...OrgRoutes.all,
+  ...PartiesRoutes.all,
+  ...BanksRoutes.all,
+  ...CashboxesRoutes.all,
+  ...FinancialAccountsRoutes.all,
+  ...FinanceMasterRoutes.all,
+  PurchaseInvoicesRoutes.list,
 ];
 
 /// Every GoRouter destination, including dynamic detail paths that are not
@@ -92,10 +109,15 @@ List<RouteItem> buildRegisteredRouteRegistry({
   ProductTypesRoutes.productTypeDetails,
   SizeSystemsRoutes.groupsRoute,
   SizeSystemsRoutes.sizesRoute,
+  OrgRoutes.details,
+  OrgRoutes.warehouses,
+  OrgRoutes.central,
+  ...PartiesRoutes.forms,
+  PurchaseInvoicesRoutes.detail,
+  PrintRoutes.editor,
 ];
 
-/// Stable destinations offered by the home dashboard (dynamic detail routes
-/// are intentionally excluded).
+/// Stable feature destinations (dynamic detail routes are excluded).
 final List<RouteItem> allRoutes = buildRouteRegistry();
 
 /// Complete route registry used by routing guards and classification.

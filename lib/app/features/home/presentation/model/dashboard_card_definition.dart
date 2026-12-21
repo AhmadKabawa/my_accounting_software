@@ -13,6 +13,8 @@ class DashboardCardDefinition {
     required this.icon,
     required this.permission,
     required this.destination,
+    this.allowBranchRead = false,
+    this.allowAuthenticatedRead = false,
   });
 
   final String id;
@@ -21,16 +23,20 @@ class DashboardCardDefinition {
   final AppIconData icon;
   final Permission permission;
   final RouteItem destination;
+  final bool allowBranchRead;
+  final bool allowAuthenticatedRead;
 }
 
-/// No AUTH-04 targets are registered yet. Add a definition alongside the
-/// feature route when its target screen is implemented.
+/// The dashboard is reserved for authorized indicators. Navigation lives in
+/// the sidebar; no accounting metric is invented before its data contract.
 const dashboardCardDefinitions = <DashboardCardDefinition>[];
 
 List<DashboardCardDefinition> availableDashboardCards({
   required Iterable<DashboardCardDefinition> definitions,
   required Iterable<RouteItem> registeredRoutes,
   required bool Function(Permission permission) can,
+  bool hasBranchRead = false,
+  bool accessReady = false,
 }) {
   final routes = {
     for (final route in registeredRoutes) '${route.name}|${route.path}',
@@ -41,7 +47,9 @@ List<DashboardCardDefinition> availableDashboardCards({
       if (routes.contains(
             '${definition.destination.name}|${definition.destination.path}',
           ) &&
-          can(definition.permission))
+          (can(definition.permission) ||
+              (definition.allowBranchRead && hasBranchRead) ||
+              (definition.allowAuthenticatedRead && accessReady)))
         definition,
   ];
 }

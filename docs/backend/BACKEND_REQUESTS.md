@@ -1,6 +1,6 @@
 # ملاحظات وطلبات للباك إند
 
-ملف تتبّع طلبات الواجهة والباك إند. الحالات أدناه حُدّثت حتى مطابقة القاعدة بتاريخ 2026-12-02 (CAT-02/DEV-03/B-49) على مشروع الاختبار mgtkjmkaydqrugvhplci. حالة «مطبَّق + مختبَر SQL» لا تعني «متحقَّق»؛ لا يوجد دليل REST/JWT لـDEV-03. **منفَّذ** تعني أن التغيير موجود في القاعدة/المخطط؛ ولا تعني أن اختبارات الأدوار والتزامن والسلوك الحي اكتملت. الأولوية: عالية = تمنع ميزة، متوسطة = تحسّن الأداء/الجودة، منخفضة = تنظيف.
+ملف تتبّع طلبات الواجهة والباك إند. آخر تحديث 2026-12-20: [دفعة Backend 2026-12-19](applied_migrations/2026-12-19/README.md) و[متابعة B2/B-71 المطبقة 2026-12-20](applied_migrations/2026-12-20/README.md). الحالات أدناه تجمع سجل الطلبات التاريخي مع حالة القاعدة الحية على مشروع الاختبار mgtkjmkaydqrugvhplci؛ لا تعني اختبارات SQL المحاكية تحقق REST/JWT. حالة «مطبَّق + مختبَر SQL» لا تعني «متحقَّق»؛ لا يوجد دليل REST/JWT لـDEV-03. **منفَّذ** تعني أن التغيير موجود في القاعدة/المخطط؛ ولا تعني أن اختبارات الأدوار والتزامن والسلوك الحي اكتملت. الأولوية: عالية = تمنع ميزة، متوسطة = تحسّن الأداء/الجودة، منخفضة = تنظيف.
 
 حالة كل بند: `مفتوح` ← `قيد المراجعة` ← `منفَّذ` / `مرفوض (السبب)`. يحدّثها الباك إند.
 
@@ -720,3 +720,69 @@
 - Privileged counter mutation and permission-checked rule serialization are isolated in private `erp` SECURITY DEFINER helpers with fixed empty search paths and explicit authenticated-user/permission checks.
 - Verified anon EXECUTE denied, authenticated EXECUTE granted, both public wrappers `prosecdef=false`, and SQL acceptance passed. Existing project-wide advisor findings are not represented as fixed by this change.
 - Migration: `private_security_definer_pricing_and_sku_helpers`.
+
+
+## B-70 — حفظ مسودة فاتورة الشراء ذرياً (مطبّق جزئياً — 2026-12-20)
+
+- **التنفيذ الحي:** أضيفت `public.save_purchase_invoice_draft(p_invoice_id bigint, p_header jsonb, p_items jsonb)` إلى مشروع الاختبار `test vaude store with claude` (ref `mgtkjmkaydqrugvhplci`). Migration versions: `20261220223606` و`20261220223616`؛ اسمَا التسليم `b2_purchase_invoice_atomic_save_and_guards` و`b2_fix_save_draft_keep_new_items`.
+- **العقد:** استدعاء RPC واحد يحفظ الرأس وكل البنود داخل معاملة واحدة. في التعديل تُرسل كل البنود؛ البنود ذات `id` تُحدّث، والجديدة بلا `id` تُدرج، والبنود الموجودة المحذوفة من الحمولة تُحذف. يعيد JSON يحوي `invoice_id` والمجاميع المحسوبة.
+- **ملكية الخادم:** لا يقبل `subtotal/tax/total_amount/total_base/doc_status/payment_status/posted_at` في الرأس، ولا `total_cost/purchase_invoice_id` في البند؛ الخادم يحسب المجاميع وإجمالي البند. التحقق من المورد والفرع والعملة والمتغير والمستودع والكمية والتكلفة والخصومات ومعدل الضريبة داخل RPC.
+- **ما بقي من B-70:** التنفيذ الحالي يغطي مسودات فواتير الشراء فقط، ولا يغلق النطاق العام للمرتجعات والسندات والتحويلات وتسويات الجرد. اختبار SQL على المشروع الحي أُعيد بعد تصحيح خطأ typing في سطر الاختبار، وكانت الاختبارات ضمن معاملات rollback. **لم يُرسل طلب HTTP/PostgREST فعلي ولم يُختبر JWT حقيقي.**
+- **تكامل Flutter:** أصبح الحفظ والإنشاء/التعديل يستعملان RPC نفسها، ولا توجد طلبات رأس/بنود متفرقة أو عملية تنظيف تعويضية. عند timeout في الإنشاء فقط يُبحث برقم فاتورة المورد الفريد؛ وفي timeout التعديل يُطلب reload قبل أي محاولة جديدة.
+
+## B-71 — حماية انتقال الحالة وبنود المستندات المرحلة (مطبّق + SQL مُحاكى؛ REST/JWT غير متحقق)
+
+- تبقى حماية الانتقال المباشر عبر `erp.b71_guard_document_status()` كما في migration `20261220023838`.
+- **تقوية إضافية مطبّقة:** migration `20261220223742` (`b71_harden_protect_posted_children_invoker`) حدّثت `erp.protect_posted_children()` لتشترط معاً `current_user = 'postgres'` و`erp.sys_active()`. لم يعد متغير الجلسة وحده كافياً لتجاوز قفل البنود. حُصر التغيير في دالة الحماية المشتركة؛ الكتالوج يثبت 9 triggers على بنود القيود والمدفوعات والشراء والمرتجعات والمبيعات والجرد والتحويلات.
+- **حد التحقق:** أُعيد اختبار فاتورة الشراء؛ بقية مسارات الترحيل الثمانية تحتاج اختباراً مستقلاً. لا يوجد طلب HTTP فعلي بـJWT موقّع حتى الآن.
+
+## B-72 — تكلفة موجبة في الرصيد الافتتاحي (مطبّق + اختبار رفض الصفر؛ REST/JWT غير متحقق)
+
+- عُدّل `public.post_opening_stock` ليرفض `v_cost IS NULL OR v_cost <= 0` مع ERP22؛ لا يقبل تكلفة صفرية.
+- أُعيد الاختبار بعد الإصلاح ورُفضت التكلفة الصفرية. اختبار الأدوار عبر REST/JWT والقبول التشغيلي الكامل ما زالا مطلوبين.
+
+## B-73 — عقد خصومات ومجاميع فاتورة الشراء (العقد مطبّق؛ تكامل Flutter قيد الإغلاق)
+
+- العقد الخادمي: `subtotal = Σ(round(quantity × unit_cost, 4) − item.discount)`؛ أي صافي البنود بعد خصم كل بند. `discount` خصم الرأس فقط، و`tax = Σ(tax_amount)`، و`total_amount = subtotal − discount + tax`. يوزّع خصم الرأس مرة واحدة على صافي البنود عند احتساب تكلفة المخزون.
+- **النتيجة:** خصم البند لا يُطبّق مرتين؛ في سيناريو الاختبار المبلغ عنه كانت قيمة المخزون 11، وهي الصحيحة. `purchase_invoice_items.total_cost` بعد الترحيل = صافي البند + ضريبته، ولا يحتوي حصة خصم الرأس؛ `stock_movements.unit_cost` هو تكلفة المخزون الفعلية.
+- Flutter الآن لا يرسل مجاميع محسوبة من العميل، ويرسل `discount` للرأس وخصم/ضريبة كل بند فقط؛ يسمح بخصم السطر، ويعيد قراءة المجاميع الخادمية بعد الحفظ.
+- **حد القرار المفتوح:** `tax_amount` ما زال مدخلاً من العميل؛ الخادم يتحقق من عدم سلبيته ومن نشاط `tax_rate_id` لكنه لا يحسبه من معدل الضريبة. لم يُحسم بعد هل الضريبة شاملة أم مضافة. اختبار REST/JWT والدفع بعد الترحيل وإعادة محاولة الدفع وحده لم تُنفّذ.
+
+## B-74 — توثيق جاهزية الأرصدة وخيارات الإعدادات (مفتوح؛ A1)
+
+- **الاكتشاف:** DATA_MODEL يسجل `opening_readiness()` لكن لا يحدد بنية jsonb أو شروط اكتمالها، وSUPABASE_API_INTEGRATION لا يثبتها. لم تُفترض مفاتيح حالة. كما تسجل اللقطة قيمة COST_METHOD وTIMEZONE الحالية دون مجموعة بدائل مقيدة.
+- **العقد المطلوب (اقتراح للمراجعة):** تثبيت عقد RPC public.opening_readiness(): JSON object مع `is_ready: boolean` و`missing: [ { kind: string, branch_id: integer|null, entity_id: integer|null } ]`. is_ready=true فقط عندما تنجح جميع شروط S68؛ missing فارغة عندها. وثّق شروط الفحص والتفويض وتفسير الفروع. لا تفرض البنية المقترحة إن كان العقد الفعلي مختلفاً: وثق العقد الفعلي بدقة.
+- فرض جاهزية الافتتاح داخل الخادم عند أي انتقال REQUIRE_COST_ON_SALE إلى Y، ورفض الطلب غير المكتمل مع ERP22، وغير المخول ERP16. توثيق الخيارات المسموحة لـCOST_METHOD وTIMEZONE ومصدرها، مع التحقق الخادمي؛ NEGATIVE_STOCK_POLICY يبقى BLOCK وفق I-13 وI-01.
+- **واجهة A1 مؤقتاً:** قراءة القيم الفعلية فقط؛ تفعيل Y وتحرير القيم غير الموثقة معطلان بسبب ظاهر، وDISCOUNT_MAX_PERCENT خارج مسار التعديل. تعطيل اشتراط التكلفة إلى N مع تأكيد وصلاحية settings.manage.
+- **التحقق المطلوب:** قبول/رفض حسب شروط S68، تغيّر الجاهزية بين القراءة والحفظ، REST/JWT وERP16 وأدوار القراءة. لم تُطبق migrations أو SQL.
+
+
+## B-75 — الحفظ الذري للطرف ودوره والعناوين وعقد رصيد الطرف (مطبَّق + مختبَر SQL مُحاكى — غير متحقَّق REST/JWT)
+
+- **التنفيذ:** [b75_01_save_party_role](applied_migrations/2026-12-19/migrations/b75_01_save_party_role.sql) version `20261220004030`. `public.save_party_role(p_party_id bigint, p_party jsonb, p_role text, p_role_id bigint, p_role_data jsonb, p_addresses jsonb DEFAULT NULL) → jsonb`، SECURITY INVOKER وsearch_path فارغ، RLS قائمة، EXECUTE لـauthenticated وservice_role فقط (لا anon).
+- **العقد:** CUSTOMER/SUPPLIER؛ إنشاء طرف عند party_id=null مع name/party_type؛ p_party=null يترك الطرف دون تعديل؛ role_id=null ينشئ (الدور المكرر ERP22 مع role_exists;role_id=N)، وإلا يجب أن يخص الطرف. التعديل جزئي، الحقول المجهولة ERP22، العناوين للزبون فقط وإضافة/تعديل دون حذف، أقصى 50، تبديل الافتراضي ذري. الناتج party_id, role, role_id, party_updated_at, role_updated_at, addresses. التفاصيل في [عقد API](SUPABASE_API_INTEGRATION.md).
+- **التفويض:** parties.manage لكل شيء؛ purchasing.create فقط لدور SUPPLIER لطرف موجود ومرئي دون تعديل الطرف أو العناوين. غير مخول ERP16؛ طرف غير مرئي ERP22؛ 23505 تكرار و23503 FK. `expected_updated_at` اختياري للطرف/الدور (بدقة ms)، تعارض **ERP33 PARTY_VERSION_CONFLICT**؛ advisory xact lock على الطرف. الإنشاء ليس idempotent (code فريد يمنع إنشاء مكرر ولا يعيد النتيجة الأصلية).
+- **الاختبار:** [23/23 SQL مُحاكى](applied_migrations/2026-12-19/tests/b75_save_party_role_test.sql)، rollback عند فشل العنوان/role، أدوار ونسخ وتكرار/default ورفض anon 42501. لم يُقَس تنافس جلستين ولا REST/JWT الحقيقي.
+- **المطلوب في A3:** ترحيل الحفظ المرحلي إلى RPC، حفظ/إرسال نسختَي updated_at، ومعالجة تعارض ERP33 بإعادة تحميل بيانات الطرف/الدور قبل إعادة المحاولة؛ لا retry أعمى ولا quick_add_customer للنموذج الكامل. أُضيفت الآن ترجمة ERP33 إلى قاموس Flutter المشترك، لكن سلوك إعادة التحميل في شاشة A3 لم يُنفّذ بعد. الرصيد ودلالة الإشارة في A-76.
+
+## B-76 — تنظيف أصول صور قوالب الطباعة اليتيمة (Print P4.1)
+
+**مفتوح — قرار Backend مطلوب للتنظيف فقط.** عقد Storage القائم: bucket `print-assets` عام القراءة، حد الرفع 2 MiB، PNG/JPEG/WebP فقط (SVG مرفوض)، والكتابة تتطلب `print.templates.manage` (راجع `PRINT_TEMPLATES_BACKEND.md` §6).
+
+يلزم قرار خلفي لسياسة حذف الأصول المشتركة، والتنظيف الدوري بعد التحقق من غياب المراجع الحية، والتعويض عند نجاح الرفع وفشل حفظ القالب.
+
+**قيد P4.2:** لا migrations أو Storage policy changes أو رفع/حذف/تنظيف من Flutter؛ المحرر يختار مفاتيح موجودة فقط والرفع معطّل برسالة ظاهرة، والاستيراد يعلّم المفاتيح المفقودة دون رفع. أي تغيير Storage ينتظر قرار Backend.
+
+## A-76 — عقد آمن لنطاق الفروع ودلالات أرصدة A6 (مطبَّق + مختبَر SQL مُحاكى — غير متحقَّق REST/JWT)
+
+- **التنفيذ:** [a76_01_branch_scoped_party_ledger](applied_migrations/2026-12-19/migrations/a76_01_branch_scoped_party_ledger.sql) version `20261219230022`. تضييق SELECT policy `party_ledger_entries.p_read` بالصلاحية (parties.view/accounting.view/finance.view/reports.view) و(فرع مصدر مسموح أو قيد عام). الدالة `erp.ledger_entry_branch_id(text,bigint)` DEFINER مبرَّرة بقراءة المصدر مهما كانت رؤية المستخدم له، search_path فارغ، تفويض داخلي، لا EXECUTE لـanon؛ ترجع -1 عند غياب المصدر المعروف/فرعه أو عدم الصلاحية، NULL للمصادر العامة (OPENING/ADJUSTMENT). الفرع لا يضاف إلى جدول ledger.
+- **View:** `v_party_balances_by_branch` INVOKER، تُجمّع حسب طرف+عملة+فرع. `v_party_balances` وledger والـView الجديدة تعيد فقط القيود المرئية (فروع المستخدم + العام). `v_financial_account_balances` لم تتغير إلا COMMENT. `balance` للطرف = debit − credit (موجب الطرف مدين لنا، سالب نحن مدينون له)، للحساب = IN − OUT (موجب متاح، سالب عجز). لا جمع عملات، غياب صف الطرف ليس صفراً؛ حساب مالي موجود بلا حركة قد يعيد 0.
+- **الاختبار:** [SQL مُحاكى](applied_migrations/2026-12-19/tests/a76_branch_scoped_party_ledger_test.sql): فرعان مقيدان، عام، مصدر مفقود، بلا دور، مدير النظام وanon 42501؛ لا fixtures متبقية. REST/JWT لحساب restricted-branch وبلا فرع لم يثبت بعد.
+- **حد معروف من قراءة SQL:** helper تعيد NULL أيضاً لأي source_type غير مطابق للأنواع الخمسة المعروفة؛ لا CHECK على source_type، والبيانات الحالية تحوي أنواعاً معروفة فقط. قبول أي نوع مصدر جديد يحتاج اشتقاق نطاق وفحص fail-closed قبل اعتماده. لا تدّعِ أن مصدر غير معروف محجوب تلقائياً.
+- **المطلوب في A3/A6/A7:** لا تعرض الرصيد الجزئي كإجمالي الشركة. استخدم اسم «ضمن نطاق الوصول» أو View حسب الفرع (NULL عام، -1 شذوذ لمدير النظام)، وفق [عقد API](SUPABASE_API_INTEGRATION.md). يمكن إعداد الكود على العقد المثبت؛ لا ترفع قيد إظهار الأرصدة لمستخدم محدود الفروع قبل اختبار REST/JWT وRLS المطلوب. لا معالجة client-side لتسرب تجميع. لا تعديل Flutter في هذه الدفعة.
+
+
+
+### P4.2 application-side restriction (2026-12-20)
+
+Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تعويضاً/تنظيفاً. المحرر يختار مفاتيح موجودة فقط، ويعطّل الرفع برسالة «رفع الصور غير متاح حتى حسم B-76». الاستيراد لا يرفع أصولاً؛ والمفتاح غير الموجود يظهر كأصل مفقود. أي حذف أو تنظيف أو تعديل Storage يتطلب قرار Backend منفصلاً.

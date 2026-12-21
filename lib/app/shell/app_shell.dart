@@ -180,12 +180,17 @@ class AppShell extends StatelessWidget {
     );
 
     final access = context.watch<AccessCubit>();
-    final visible = filterDestinations(destinations, access.can);
+    final visible = filterDestinations(
+      destinations,
+      access.can,
+      hasBranchRead: access.state.isReady &&
+          (access.state.snapshot?.viewableBranches.isNotEmpty ?? false),
+    );
     final current = visible.indexWhere(
       (destination) => destination.branchIndex == navigationShell.currentIndex,
     );
 
-    if (current == -1 && visible.isNotEmpty) {
+    if (access.state.isReady && current == -1 && visible.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
         navigationShell.goBranch(visible.first.branchIndex);
