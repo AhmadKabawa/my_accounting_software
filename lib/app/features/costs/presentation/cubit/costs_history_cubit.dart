@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_history_query.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
@@ -32,8 +33,8 @@ class CostsHistoryCubit
     page: query.page,
     pageSize: query.pageSize,
     targetType: query.targetType,
-    from: query.from,
-    to: query.to,
+    from: _startOfBusinessDay(query.from),
+    to: _startOfBusinessDay(query.to),
   );
 
   @override
@@ -47,22 +48,44 @@ class CostsHistoryCubit
   CostsListEffect buildMutationEffect(PagedMutationKind kind) =>
       CostsListEffect(kind);
 
-  Future<void> setTargetType(String? value) => applyQueryAndLoad(
+  Future<void> setPageSize(int size) => applyQueryAndLoad(
     state.query.copyWith(
-      targetType: value,
-      clearTargetType: value == null,
-      page: 1,
+      page: AppConfig.defaultPage,
+      pageSize: AppConfig.resolvePageSize(size),
     ),
   );
 
-  Future<void> setDateRange({DateTime? from, DateTime? to}) =>
-      applyQueryAndLoad(
-        state.query.copyWith(
-          from: from,
-          to: to,
-          clearFrom: from == null,
-          clearTo: to == null,
-          page: 1,
-        ),
-      );
+  Future<void> setTargetType(String? value) {
+    if (isClosed) return Future.value();
+    return applyQueryAndLoad(
+      state.query.copyWith(
+        targetType: value,
+        clearTargetType: value == null,
+        page: 1,
+      ),
+    );
+  }
+
+  Future<void> setDateRange({DateTime? from, DateTime? to}) {
+    if (isClosed || (from != null && to != null && from.isAfter(to))) {
+      return Future.value();
+    }
+    return applyQueryAndLoad(
+      state.query.copyWith(
+        from: from,
+        to: to,
+        clearFrom: from == null,
+        clearTo: to == null,
+        page: 1,
+      ),
+    );
+  }
+
+  DateTime? _startOfBusinessDay(DateTime? date) => date == null
+      ? null
+      : DateTime.utc(
+          date.year,
+          date.month,
+          date.day,
+        ).subtract(AppDateFormatter.syriaOffset);
 }

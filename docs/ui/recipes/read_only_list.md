@@ -22,4 +22,4 @@
 
 ## Evidence
 
-[PurchaseInvoicesScreen](../../../lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart) and its config provide a read-only list engine example with navigation. [CostsHistoryScreen](../../../lib/app/features/costs/presentation/costs_history_screen.dart) uses AppPageBody + AppDataView independently: migrate in a separate task; do not copy the standalone implementation.
+[PurchaseInvoicesScreen](../../../lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart) provides a read-only list engine example with navigation. [Cost history configuration](../../../lib/app/features/costs/presentation/costs_history_list_config.dart) shows target and date filters for an immutable audit list.

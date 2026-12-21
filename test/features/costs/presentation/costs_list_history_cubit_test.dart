@@ -20,15 +20,19 @@ class _CostsRepositoryFake implements CostsRepository {
   bool failHistory = false;
 
   @override
-  Future<Either<Failure, PagedResult<CostEntry>>> getCosts(CostsQuery query) async {
+  Future<Either<Failure, PagedResult<CostEntry>>> getCosts(
+    CostsQuery query,
+  ) async {
     costQueries.add(query);
     if (failCosts) return const Left(NetworkFailure());
-    return const Right(PagedResult(
-      items: <CostEntry>[],
-      totalCount: 0,
-      currentPage: 1,
-      totalPages: 1,
-    ));
+    return const Right(
+      PagedResult(
+        items: <CostEntry>[],
+        totalCount: 0,
+        currentPage: 1,
+        totalPages: 1,
+      ),
+    );
   }
 
   @override
@@ -39,20 +43,24 @@ class _CostsRepositoryFake implements CostsRepository {
     DateTime? from,
     DateTime? to,
   }) async {
-    historyQueries.add(CostsHistoryQuery(
-      page: page,
-      pageSize: pageSize,
-      targetType: targetType,
-      from: from,
-      to: to,
-    ));
+    historyQueries.add(
+      CostsHistoryQuery(
+        page: page,
+        pageSize: pageSize,
+        targetType: targetType,
+        from: from,
+        to: to,
+      ),
+    );
     if (failHistory) return const Left(NetworkFailure());
-    return const Right(PagedResult(
-      items: <CostAdjustment>[],
-      totalCount: 0,
-      currentPage: 1,
-      totalPages: 1,
-    ));
+    return const Right(
+      PagedResult(
+        items: <CostAdjustment>[],
+        totalCount: 0,
+        currentPage: 1,
+        totalPages: 1,
+      ),
+    );
   }
 
   @override
@@ -105,32 +113,42 @@ void main() {
     await cubit.close();
   });
 
-  test('history target and date filters reset pagination and are retained', () async {
-    final repository = _CostsRepositoryFake();
-    final cubit = CostsHistoryCubit(
-      repository: repository,
-      flashMessages: FlashMessages(),
-    );
-    final from = DateTime.utc(2026, 1, 1);
-    final to = DateTime.utc(2026, 1, 31);
+  test(
+    'history target and date filters reset pagination and are retained',
+    () async {
+      final repository = _CostsRepositoryFake();
+      final cubit = CostsHistoryCubit(
+        repository: repository,
+        flashMessages: FlashMessages(),
+      );
+      final from = DateTime.utc(2026, 1, 1);
+      final to = DateTime.utc(2026, 1, 31);
 
-    await cubit.load();
-    await cubit.setPage(4);
-    await cubit.setTargetType('PRODUCT');
-    expect(cubit.state.query.page, 1);
-    expect(cubit.state.query.targetType, 'PRODUCT');
+      await cubit.load();
+      await cubit.setPage(4);
+      await cubit.setTargetType('PRODUCT');
+      expect(cubit.state.query.page, 1);
+      expect(cubit.state.query.targetType, 'PRODUCT');
 
-    await cubit.setDateRange(from: from, to: to);
-    expect(cubit.state.query.from, from);
-    expect(cubit.state.query.to, to);
-    expect(repository.historyQueries.last.targetType, 'PRODUCT');
-    expect(repository.historyQueries.last.from, from);
-    expect(repository.historyQueries.last.to, to);
+      await cubit.setDateRange(from: from, to: to);
+      expect(cubit.state.query.from, from);
+      expect(cubit.state.query.to, to);
+      expect(repository.historyQueries.last.targetType, 'PRODUCT');
+      expect(
+        repository.historyQueries.last.from,
+        DateTime.utc(2025, 12, 31, 21),
+      );
+      expect(repository.historyQueries.last.to, DateTime.utc(2026, 1, 30, 21));
 
-    await cubit.setTargetType(null);
-    expect(cubit.state.query.targetType, isNull);
-    await cubit.close();
-  });
+      final requestCount = repository.historyQueries.length;
+      await cubit.setDateRange(from: to, to: from);
+      expect(repository.historyQueries, hasLength(requestCount));
+
+      await cubit.setTargetType(null);
+      expect(cubit.state.query.targetType, isNull);
+      await cubit.close();
+    },
+  );
 
   test('history retry preserves the selected target filter', () async {
     final repository = _CostsRepositoryFake()..failHistory = true;

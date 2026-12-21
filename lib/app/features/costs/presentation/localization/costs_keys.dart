@@ -14,8 +14,8 @@ enum CostsKeys implements AppKey {
   editCost(ar: 'تعديل التكلفة', en: 'Edit cost'),
   editModelCost(ar: 'تعديل تكلفة الموديل', en: 'Edit model cost'),
   reason(ar: 'السبب', en: 'Reason'),
-  oldCost(ar: 'التكلفة السابقة', en: 'Previous cost'),
-  newCost(ar: 'التكلفة الجديدة', en: 'New cost'),
+  oldCost(ar: 'التكلفة السابقة بالعملة الأساسية', en: 'Previous base cost'),
+  newCost(ar: 'التكلفة الجديدة بالعملة الأساسية', en: 'New base cost'),
   inputCost(ar: 'التكلفة المدخلة', en: 'Entered cost'),
   dateFrom(ar: 'من تاريخ', en: 'From date'),
   dateTo(ar: 'إلى تاريخ', en: 'To date'),
@@ -31,16 +31,52 @@ enum CostsKeys implements AppKey {
   quantityOnHand(ar: 'الكمية المتاحة', en: 'Quantity on hand'),
   valuationDelta(ar: 'فرق قيمة المخزون', en: 'Inventory valuation delta'),
   save(ar: 'حفظ التكلفة', en: 'Save cost'),
-  invalidCost(ar: 'أدخل تكلفة صحيحة لا تقل عن صفر وبحد أقصى 4 منازل عشرية', en: 'Enter a non-negative cost with up to 4 decimal places'),
+  invalidCost(
+    ar: 'أدخل تكلفة صحيحة لا تقل عن صفر وبحد أقصى 4 منازل عشرية',
+    en: 'Enter a non-negative cost with up to 4 decimal places',
+  ),
   reasonRequired(ar: 'سبب التعديل مطلوب', en: 'A reason is required'),
-  reasonTooLong(ar: 'يجب ألا يتجاوز السبب 500 حرف', en: 'Reason must be 500 characters or fewer'),
+  reasonTooLong(
+    ar: 'يجب ألا يتجاوز السبب 500 حرف',
+    en: 'Reason must be 500 characters or fewer',
+  ),
+  empty(ar: 'لا توجد تكاليف', en: 'No costs'),
+  emptyDescription(
+    ar: 'ستظهر تكاليف متغيرات المنتجات هنا عند تسجيلها.',
+    en: 'Product variant costs appear here once they are recorded.',
+  ),
   noResults(ar: 'لا توجد تكاليف مطابقة', en: 'No matching costs'),
+  historyEmpty(ar: 'لا توجد تعديلات تكلفة', en: 'No cost changes'),
+  historyEmptyDescription(
+    ar: 'ستظهر التعديلات المسجلة على تكاليف المنتجات هنا.',
+    en: 'Recorded product cost changes appear here.',
+  ),
+  historyNoResults(
+    ar: 'لا توجد تعديلات تكلفة مطابقة',
+    en: 'No matching cost changes',
+  ),
+  clearFiltersHint(
+    ar: 'امسح الفلاتر لتوسيع النتائج.',
+    en: 'Clear the filters to see more results.',
+  ),
   searchNarrow(ar: 'حدّد البحث أكثر', en: 'Narrow your search'),
-  readOnly(ar: 'العرض فقط؛ لا تملك صلاحية تعديل التكلفة', en: 'Read only; you do not have permission to change costs'),
+  readOnly(
+    ar: 'العرض فقط؛ لا تملك صلاحية تعديل التكلفة',
+    en: 'Read only; you do not have permission to change costs',
+  ),
   currencyRequired(ar: 'اختر عملة نشطة', en: 'Choose an active currency'),
-  previewBaseOnly(ar: 'معاينة الأثر متاحة عند اختيار العملة الأساسية فقط', en: 'Impact preview is available only in the base currency'),
-  viewDenied(ar: 'لا تملك صلاحية عرض بيانات التكلفة', en: 'You do not have permission to view cost data'),
-  previewUnavailable(ar: 'تعذرت معاينة الأثر؛ يمكنك إعادة المحاولة قبل الحفظ', en: 'Impact preview is unavailable; retry before saving'),
+  previewBaseOnly(
+    ar: 'معاينة الأثر متاحة عند اختيار العملة الأساسية فقط',
+    en: 'Impact preview is available only in the base currency',
+  ),
+  viewDenied(
+    ar: 'لا تملك صلاحية عرض بيانات التكلفة',
+    en: 'You do not have permission to view cost data',
+  ),
+  previewUnavailable(
+    ar: 'تعذرت معاينة الأثر؛ يمكنك إعادة المحاولة قبل الحفظ',
+    en: 'Impact preview is unavailable; retry before saving',
+  ),
   unsavedChanges(ar: 'لديك تغييرات غير محفوظة', en: 'You have unsaved changes');
 
   const CostsKeys({required this.ar, required this.en});

@@ -42,16 +42,30 @@ class CostsListCubit
   CostsListEffect buildMutationEffect(PagedMutationKind kind) =>
       CostsListEffect(kind);
 
-  Future<void> setCurrency(int? currencyId) => applyQueryAndLoad(
+  Future<void> setPageSize(int size) => applyQueryAndLoad(
     state.query.copyWith(
-      currencyId: currencyId,
-      clearCurrency: currencyId == null,
-      page: 1,
+      page: AppConfig.defaultPage,
+      pageSize: AppConfig.resolvePageSize(size),
     ),
   );
 
+  Future<void> setCurrency(int? currencyId) {
+    if (isClosed) return Future.value();
+    return applyQueryAndLoad(
+      state.query.copyWith(
+        currencyId: currencyId,
+        clearCurrency: currencyId == null,
+        page: 1,
+      ),
+    );
+  }
+
   Future<void> setSort(String field, bool ascending) {
-    if (!const {'updated_at', 'average_cost', 'last_purchase_cost'}.contains(field)) {
+    if (!const {
+      'updated_at',
+      'average_cost',
+      'last_purchase_cost',
+    }.contains(field)) {
       return Future.value();
     }
     return applyQueryAndLoad(

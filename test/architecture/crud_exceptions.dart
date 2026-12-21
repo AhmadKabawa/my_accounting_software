@@ -28,18 +28,6 @@ const _debt = CrudExceptionType.temporaryDebt;
 
 const listExceptions = <CrudException>[
   CrudException(
-    'lib/app/features/costs/presentation/costs_history_screen.dart',
-    _debt,
-    'Flat audit list bypasses engine; migrate to read-only CrudListScreen.',
-    plannedFix: 'CAT-05: migrate Costs and CostsHistory to CrudListScreen.',
-  ),
-  CrudException(
-    'lib/app/features/costs/presentation/costs_screen.dart',
-    _debt,
-    'Flat cost list bypasses engine; migrate to shared CRUD/read-only policy.',
-    plannedFix: 'CAT-05: migrate Costs and CostsHistory to CrudListScreen.',
-  ),
-  CrudException(
     'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart',
     _debt,
     'Existing flat alerts list owns fetch, pagination and retry; migrate to read-only engine.',

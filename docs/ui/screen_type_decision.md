@@ -37,7 +37,7 @@ If two types fit, classify the route by its purpose and its embedded sections se
 ## Reference code (current integration branch)
 
 - CRUD: [Brands](../../lib/app/features/catalog/brands/presentation/pages/brands_screen.dart), [Colors](../../lib/app/features/catalog/colors/presentation/pages/colors_screen.dart).
-- Read-only: [PurchaseInvoicesScreen](../../lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart) uses engine; [CostsHistoryScreen](../../lib/app/features/costs/presentation/costs_history_screen.dart) is a counterexample.
+- Read-only: [PurchaseInvoicesScreen](../../lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart) and [CostsHistoryScreen](../../lib/app/features/costs/presentation/costs_history_screen.dart) use the engine.
 - Detail: [ProductDetailsPage](../../lib/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart), [PartyDetailPage](../../lib/app/features/parties/presentation/pages/party_detail_page.dart).
 - Document: [PurchaseInvoiceDetailsScreen](../../lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart).
 - Hierarchy: [hierarchy recipe](recipes/hierarchy.md). [OrgScreen](../../lib/app/features/org/presentation/org_screen.dart) is now a CRUD index with separately scoped details and warehouse lists.

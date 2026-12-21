@@ -49,22 +49,26 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
   bool get searchWasTruncated => _searchWasTruncated;
 
   DateTime _dayAfter(DateTime value) => value.isUtc
-      ? DateTime.utc(value.year, value.month, value.day + 1)
+      ? value.add(const Duration(days: 1))
       : DateTime(value.year, value.month, value.day + 1);
 
   @override
   Future<ApiResult<List<CostCurrency>>> getActiveCurrencies() async {
     final result = await _api.get<List<CostCurrency>>(
-    CostsEndpoints.currencies,
-    queryParameters: {
-      'select': 'id,code,name,decimal_places,is_base,rounding_increment,rounding_method',
-      'is_active': 'eq.true',
-      'order': 'is_base.desc,code.asc',
-      'limit': '100',
-    },
-    fromJsonList: (rows) => rows
-        .map((row) => CostCurrency.fromJson(Map<String, dynamic>.from(row as Map)))
-        .toList(),
+      CostsEndpoints.currencies,
+      queryParameters: {
+        'select':
+            'id,code,name,decimal_places,is_base,rounding_increment,rounding_method',
+        'is_active': 'eq.true',
+        'order': 'is_base.desc,code.asc',
+        'limit': '100',
+      },
+      fromJsonList: (rows) => rows
+          .map(
+            (row) =>
+                CostCurrency.fromJson(Map<String, dynamic>.from(row as Map)),
+          )
+          .toList(),
     );
     if (result is ApiSuccess<List<CostCurrency>>) {
       for (final currency in result.data) {
@@ -87,23 +91,40 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     if (q.isEmpty) return const ApiSuccess(<int>[]);
     final variants = await _api.get<List<int>>(
       CostsEndpoints.productVariants,
-      queryParameters: {'select': 'id', 'or': '(sku.ilike.*$q*,variant_name.ilike.*$q*)', 'limit': '500'},
-      fromJsonList: (rows) => rows.map((row) => int.tryParse((row['id'] ?? '').toString()) ?? 0).where((id) => id > 0).toList(),
+      queryParameters: {
+        'select': 'id',
+        'or': '(sku.ilike.*$q*,variant_name.ilike.*$q*)',
+        'limit': '500',
+      },
+      fromJsonList: (rows) => rows
+          .map((row) => int.tryParse((row['id'] ?? '').toString()) ?? 0)
+          .where((id) => id > 0)
+          .toList(),
     );
     if (variants is ApiFailure<List<int>>) return variants;
     final ids = <int>{...(variants as ApiSuccess<List<int>>).data};
     final products = await _api.get<List<int>>(
       CostsEndpoints.products,
       queryParameters: {'select': 'id', 'name': 'ilike.*$q*', 'limit': '200'},
-      fromJsonList: (rows) => rows.map((row) => int.tryParse((row['id'] ?? '').toString()) ?? 0).where((id) => id > 0).toList(),
+      fromJsonList: (rows) => rows
+          .map((row) => int.tryParse((row['id'] ?? '').toString()) ?? 0)
+          .where((id) => id > 0)
+          .toList(),
     );
     if (products is ApiFailure<List<int>>) return products;
     final productIds = (products as ApiSuccess<List<int>>).data;
     if (productIds.isNotEmpty) {
       final productVariants = await _api.get<List<int>>(
         CostsEndpoints.productVariants,
-        queryParameters: {'select': 'id', 'product_id': 'in.(${productIds.join(',')})', 'limit': '500'},
-        fromJsonList: (rows) => rows.map((row) => int.tryParse((row['id'] ?? '').toString()) ?? 0).where((id) => id > 0).toList(),
+        queryParameters: {
+          'select': 'id',
+          'product_id': 'in.(${productIds.join(',')})',
+          'limit': '500',
+        },
+        fromJsonList: (rows) => rows
+            .map((row) => int.tryParse((row['id'] ?? '').toString()) ?? 0)
+            .where((id) => id > 0)
+            .toList(),
       );
       if (productVariants is ApiFailure<List<int>>) return productVariants;
       ids.addAll((productVariants as ApiSuccess<List<int>>).data);
@@ -115,25 +136,52 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
 
   @override
   Future<ApiResult<PaginatedResult<CostEntry>>> getCosts(CostsQuery q) async {
-    const select = 'variant_id,currency_id,average_cost,last_purchase_cost,updated_at,currencies(code,decimal_places,rounding_increment,rounding_method),product_variants(sku,variant_name,products(id,name))';
+    const select =
+        'variant_id,currency_id,average_cost,last_purchase_cost,updated_at,currencies(code,decimal_places,rounding_increment,rounding_method),product_variants(sku,variant_name,products(id,name))';
     final search = _cleanSearch(q.search);
     if (search.isEmpty) {
       _searchWasTruncated = false;
-      return _api.getPaginated<CostEntry>(CostsEndpoints.variantCosts, fromJson: CostEntry.fromJson, page: q.page, limit: q.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
-        'select': select, 'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},variant_id.asc',
-        if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
-      });
+      return _api.getPaginated<CostEntry>(
+        CostsEndpoints.variantCosts,
+        fromJson: CostEntry.fromJson,
+        page: q.page,
+        limit: q.pageSize,
+        parser: PaginatedParserPresets.supabase,
+        queryParameters: {
+          'select': select,
+          'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},variant_id.asc',
+          if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
+        },
+      );
     }
     final matches = await _searchVariantIds(search);
     if (matches is ApiFailure<List<int>>) return ApiFailure(matches.exception);
     final ids = (matches as ApiSuccess<List<int>>).data;
-    if (ids.isEmpty) return ApiSuccess(PaginatedResult<CostEntry>(items: const [], totalCount: 0, currentPage: q.page, totalPages: 0));
-    return _api.getPaginated<CostEntry>(CostsEndpoints.variantCosts, fromJson: CostEntry.fromJson, page: q.page, limit: q.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
-      'select': select, 'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},variant_id.asc',
-      'variant_id': 'in.(${ids.join(',')})',
-      if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
-    });
+    if (ids.isEmpty) {
+      return ApiSuccess(
+        PaginatedResult<CostEntry>(
+          items: const [],
+          totalCount: 0,
+          currentPage: q.page,
+          totalPages: 0,
+        ),
+      );
+    }
+    return _api.getPaginated<CostEntry>(
+      CostsEndpoints.variantCosts,
+      fromJson: CostEntry.fromJson,
+      page: q.page,
+      limit: q.pageSize,
+      parser: PaginatedParserPresets.supabase,
+      queryParameters: {
+        'select': select,
+        'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},variant_id.asc',
+        'variant_id': 'in.(${ids.join(',')})',
+        if (q.currencyId != null) 'currency_id': 'eq.${q.currencyId}',
+      },
+    );
   }
+
   @override
   Future<ApiResult<PaginatedResult<CostAdjustment>>> getHistory({
     required int page,
@@ -143,26 +191,35 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     DateTime? to,
   }) async {
     final result = await _api.getPaginated<CostAdjustment>(
-    CostsEndpoints.adjustments,
-    fromJson: CostAdjustment.fromJson,
-    page: page,
-    limit: pageSize,
-    parser: PaginatedParserPresets.supabase,
-    queryParameters: {
-      'select': 'id,target_type,target_id,old_cost_base,new_cost_base,'
-          'input_cost,input_currency_id,currencies(code,decimal_places,rounding_increment,rounding_method),reason,created_at',
-      'order': 'created_at.desc,id.desc',
-      if (targetType != null && targetType.isNotEmpty)
-        'target_type': 'eq.$targetType',
-      if (from != null) 'created_at': 'gte.${from.toUtc().toIso8601String()}',
-      if (to != null)
-        'and': '(created_at.lt.${_dayAfter(to).toUtc().toIso8601String()})',
-    },
+      CostsEndpoints.adjustments,
+      fromJson: CostAdjustment.fromJson,
+      page: page,
+      limit: pageSize,
+      parser: PaginatedParserPresets.supabase,
+      queryParameters: {
+        'select':
+            'id,target_type,target_id,old_cost_base,new_cost_base,'
+            'input_cost,input_currency_id,currencies(code,decimal_places,rounding_increment,rounding_method),reason,created_at',
+        'order': 'created_at.desc,id.desc',
+        if (targetType != null && targetType.isNotEmpty)
+          'target_type': 'eq.$targetType',
+        if (from != null) 'created_at': 'gte.${from.toUtc().toIso8601String()}',
+        if (to != null)
+          'and': '(created_at.lt.${_dayAfter(to).toUtc().toIso8601String()})',
+      },
     );
     if (result is! ApiSuccess<PaginatedResult<CostAdjustment>>) return result;
     final rows = result.data.items;
-    final variantIds = rows.where((row) => row.targetType == 'VARIANT').map((row) => row.targetId).toSet().toList();
-    final productIds = rows.where((row) => row.targetType == 'PRODUCT').map((row) => row.targetId).toSet().toList();
+    final variantIds = rows
+        .where((row) => row.targetType == 'VARIANT')
+        .map((row) => row.targetId)
+        .toSet()
+        .toList();
+    final productIds = rows
+        .where((row) => row.targetType == 'PRODUCT')
+        .map((row) => row.targetId)
+        .toSet()
+        .toList();
     final names = <String, String>{};
     if (_baseCurrency == null) {
       await getActiveCurrencies();
@@ -172,20 +229,38 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     final baseRoundingMethod = _baseCurrency?.roundingMethod ?? 'HALF_UP';
 
     if (variantIds.isNotEmpty) {
-      final lookup = await _api.get<List<Map<String, dynamic>>>(CostsEndpoints.productVariants, queryParameters: {'select': 'id,sku,variant_name,products(name)', 'id': 'in.(${variantIds.join(',')})'}, fromJsonList: (items) => items.map((item) => Map<String, dynamic>.from(item)).toList());
+      final lookup = await _api.get<List<Map<String, dynamic>>>(
+        CostsEndpoints.productVariants,
+        queryParameters: {
+          'select': 'id,sku,variant_name,products(name)',
+          'id': 'in.(${variantIds.join(',')})',
+        },
+        fromJsonList: (items) =>
+            items.map((item) => Map<String, dynamic>.from(item)).toList(),
+      );
       if (lookup is ApiSuccess<List<Map<String, dynamic>>>) {
         for (final item in lookup.data) {
           final product = item['products'] as Map<String, dynamic>? ?? const {};
           final productName = (product['name'] ?? '').toString();
           final sku = (item['sku'] ?? '').toString();
           if (productName.isNotEmpty || sku.isNotEmpty) {
-            names['VARIANT:${item['id']}'] = productName.isEmpty ? sku : (sku.isEmpty ? productName : '$productName · $sku');
+            names['VARIANT:${item['id']}'] = productName.isEmpty
+                ? sku
+                : (sku.isEmpty ? productName : '$productName · $sku');
           }
         }
       }
     }
     if (productIds.isNotEmpty) {
-      final lookup = await _api.get<List<Map<String, dynamic>>>(CostsEndpoints.products, queryParameters: {'select': 'id,name', 'id': 'in.(${productIds.join(',')})'}, fromJsonList: (items) => items.map((item) => Map<String, dynamic>.from(item)).toList());
+      final lookup = await _api.get<List<Map<String, dynamic>>>(
+        CostsEndpoints.products,
+        queryParameters: {
+          'select': 'id,name',
+          'id': 'in.(${productIds.join(',')})',
+        },
+        fromJsonList: (items) =>
+            items.map((item) => Map<String, dynamic>.from(item)).toList(),
+      );
       if (lookup is ApiSuccess<List<Map<String, dynamic>>>) {
         for (final item in lookup.data) {
           final name = (item['name'] ?? '').toString();
@@ -193,7 +268,26 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
         }
       }
     }
-    return ApiSuccess(PaginatedResult<CostAdjustment>(items: rows.map((row) => row.copyWith(targetName: names['${row.targetType}:${row.targetId}'] ?? '#${row.targetId}', baseCurrencyDecimalPlaces: baseDecimalPlaces, baseCurrencyRoundingIncrement: baseRoundingIncrement, baseCurrencyRoundingMethod: baseRoundingMethod)).toList(), totalCount: result.data.totalCount, currentPage: result.data.currentPage, totalPages: result.data.totalPages, isFromCache: result.data.isFromCache));
+    return ApiSuccess(
+      PaginatedResult<CostAdjustment>(
+        items: rows
+            .map(
+              (row) => row.copyWith(
+                targetName:
+                    names['${row.targetType}:${row.targetId}'] ??
+                    '#${row.targetId}',
+                baseCurrencyDecimalPlaces: baseDecimalPlaces,
+                baseCurrencyRoundingIncrement: baseRoundingIncrement,
+                baseCurrencyRoundingMethod: baseRoundingMethod,
+              ),
+            )
+            .toList(),
+        totalCount: result.data.totalCount,
+        currentPage: result.data.currentPage,
+        totalPages: result.data.totalPages,
+        isFromCache: result.data.isFromCache,
+      ),
+    );
   }
 
   @override

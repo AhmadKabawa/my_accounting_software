@@ -38,8 +38,12 @@ class _ApiClientFake implements IApiClient {
     lastPath = path;
     lastQuery = queryParameters;
     requests.add((path: path, query: queryParameters));
-    if (failingPaths.contains(path)) return ApiFailure<T>(PermissionException());
-    final response = queuedListResponses.isEmpty ? listResponse : queuedListResponses.removeAt(0);
+    if (failingPaths.contains(path)) {
+      return ApiFailure<T>(PermissionException());
+    }
+    final response = queuedListResponses.isEmpty
+        ? listResponse
+        : queuedListResponses.removeAt(0);
     final value = fromJsonList == null ? null : fromJsonList(response);
     return ApiSuccess<T>(value as T);
   }
@@ -62,8 +66,8 @@ class _ApiClientFake implements IApiClient {
     final value = fromJsonList != null
         ? fromJsonList(listResponse)
         : fromJson != null
-            ? fromJson(objectResponse)
-            : null;
+        ? fromJson(objectResponse)
+        : null;
     return ApiSuccess<T>(value as T);
   }
 
@@ -109,139 +113,244 @@ void main() {
     source = CostsRemoteDataSourceImpl(api);
   });
 
-  test('active currencies use active filter and parse exact currency metadata', () async {
-    api.listResponse = [
-      {'id': 1, 'code': 'USD', 'name': 'US Dollar', 'decimal_places': 2, 'is_base': true},
-    ];
-
-    final result = await source.getActiveCurrencies();
-
-    expect(result, isA<ApiSuccess<List<CostCurrency>>>());
-    final rows = (result as ApiSuccess<List<CostCurrency>>).data;
-    expect(rows.single.isBase, isTrue);
-    expect(api.lastPath, CostsEndpoints.currencies);
-    expect(api.lastQuery?['is_active'], 'eq.true');
-    expect(api.lastQuery?['order'], 'is_base.desc,code.asc');
-  });
-
-  test('cost list sends server page sort search and currency filters', () async {
-    api.queuedListResponses.addAll([[{'id': 7}], [{'id': 4}], [{'id': 7}]]);
-    api.listResponse = [
-      {
-        'variant_id': 7,
-        'currency_id': 1,
-        'average_cost': '12.3400',
-        'last_purchase_cost': null,
-        'currencies': {'code': 'USD'},
-        'product_variants': {
-          'sku': 'SKU-7',
-          'variant_name': 'Blue / M',
-          'products': {'id': 4, 'name': 'Shirt'},
+  test(
+    'active currencies use active filter and parse exact currency metadata',
+    () async {
+      api.listResponse = [
+        {
+          'id': 1,
+          'code': 'USD',
+          'name': 'US Dollar',
+          'decimal_places': 2,
+          'is_base': true,
         },
-      },
-    ];
+      ];
 
-    final result = await source.getCosts(
-      const CostsQuery(
-        page: 2,
-        pageSize: 25,
-        sort: 'average_cost',
-        ascending: true,
-        search: 'Shirt',
-        currencyId: 1,
-      ),
-    );
+      final result = await source.getActiveCurrencies();
 
-    expect(result, isA<ApiSuccess<PaginatedResult<CostEntry>>>());
-    final page = (result as ApiSuccess<PaginatedResult<CostEntry>>).data;
-    expect(page.items.single.averageCost, '12.34');
-    expect(page.items.single.productName, 'Shirt');
-    expect(api.lastPath, CostsEndpoints.variantCosts);
-    expect(api.lastQuery?['order'], 'average_cost.asc,variant_id.asc');
-    expect(api.lastQuery?['currency_id'], 'eq.1');
-    expect(api.lastQuery?['variant_id'], 'in.(7)');
-    expect(api.lastQuery?['select'], contains('variant_name'));
-    expect(api.lastQuery?['select'], isNot(contains('colors')));
-    expect(api.lastQuery?['select'], isNot(contains('sizes')));
-    expect(api.requests.map((request) => request.path), [
-      CostsEndpoints.productVariants,
-      CostsEndpoints.products,
-      CostsEndpoints.productVariants,
-      CostsEndpoints.variantCosts,
-    ]);
-  });
+      expect(result, isA<ApiSuccess<List<CostCurrency>>>());
+      final rows = (result as ApiSuccess<List<CostCurrency>>).data;
+      expect(rows.single.isBase, isTrue);
+      expect(api.lastPath, CostsEndpoints.currencies);
+      expect(api.lastQuery?['is_active'], 'eq.true');
+      expect(api.lastQuery?['order'], 'is_base.desc,code.asc');
+    },
+  );
 
+  test(
+    'cost list sends server page sort search and currency filters',
+    () async {
+      api.queuedListResponses.addAll([
+        [
+          {'id': 7},
+        ],
+        [
+          {'id': 4},
+        ],
+        [
+          {'id': 7},
+        ],
+      ]);
+      api.listResponse = [
+        {
+          'variant_id': 7,
+          'currency_id': 1,
+          'average_cost': '12.3400',
+          'last_purchase_cost': null,
+          'currencies': {'code': 'USD'},
+          'product_variants': {
+            'sku': 'SKU-7',
+            'variant_name': 'Blue / M',
+            'products': {'id': 4, 'name': 'Shirt'},
+          },
+        },
+      ];
+
+      final result = await source.getCosts(
+        const CostsQuery(
+          page: 2,
+          pageSize: 25,
+          sort: 'average_cost',
+          ascending: true,
+          search: 'Shirt',
+          currencyId: 1,
+        ),
+      );
+
+      expect(result, isA<ApiSuccess<PaginatedResult<CostEntry>>>());
+      final page = (result as ApiSuccess<PaginatedResult<CostEntry>>).data;
+      expect(page.items.single.averageCost, '12.34');
+      expect(page.items.single.productName, 'Shirt');
+      expect(api.lastPath, CostsEndpoints.variantCosts);
+      expect(api.lastQuery?['order'], 'average_cost.asc,variant_id.asc');
+      expect(api.lastQuery?['currency_id'], 'eq.1');
+      expect(api.lastQuery?['variant_id'], 'in.(7)');
+      expect(api.lastQuery?['select'], contains('variant_name'));
+      expect(api.lastQuery?['select'], isNot(contains('colors')));
+      expect(api.lastQuery?['select'], isNot(contains('sizes')));
+      expect(api.requests.map((request) => request.path), [
+        CostsEndpoints.productVariants,
+        CostsEndpoints.products,
+        CostsEndpoints.productVariants,
+        CostsEndpoints.variantCosts,
+      ]);
+    },
+  );
 
   test('sanitizes search text and limits it to sixty characters', () async {
-    api.queuedListResponses.addAll([[{'id': 7}], [], []]);
+    api.queuedListResponses.addAll([
+      [
+        {'id': 7},
+      ],
+      [],
+      [],
+    ]);
     api.listResponse = [];
     await source.getCosts(const CostsQuery(search: r'a,b(c)*%\\d'));
-    expect(api.requests.first.query?['or'], '(sku.ilike.*abcd*,variant_name.ilike.*abcd*)');
+    expect(
+      api.requests.first.query?['or'],
+      '(sku.ilike.*abcd*,variant_name.ilike.*abcd*)',
+    );
     expect(api.requests[1].query?['name'], 'ilike.*abcd*');
   });
 
-  test('sanitized empty search returns an empty page without querying costs', () async {
-    final result = await source.getCosts(const CostsQuery(search: r',()*%\\'));
-    expect((result as ApiSuccess<PaginatedResult<CostEntry>>).data.items, isEmpty);
-    expect(api.requests.map((request) => request.path), [CostsEndpoints.variantCosts]);
-    expect(api.lastPath, CostsEndpoints.variantCosts);
-    expect(api.lastQuery?['variant_id'], isNull);
-  });
+  test(
+    'sanitized empty search returns an empty page without querying costs',
+    () async {
+      final result = await source.getCosts(
+        const CostsQuery(search: r',()*%\\'),
+      );
+      expect(
+        (result as ApiSuccess<PaginatedResult<CostEntry>>).data.items,
+        isEmpty,
+      );
+      expect(api.requests.map((request) => request.path), [
+        CostsEndpoints.variantCosts,
+      ]);
+      expect(api.lastPath, CostsEndpoints.variantCosts);
+      expect(api.lastQuery?['variant_id'], isNull);
+    },
+  );
 
-  test('caps combined variant ids at five hundred and exposes the hint', () async {
-    api.queuedListResponses.addAll([
-      List.generate(500, (index) => {'id': index + 1}),
-      [{'id': 99}],
-      [{'id': 501}],
-    ]);
-    api.listResponse = [];
-    await source.getCosts(const CostsQuery(search: 'shirt'));
-    expect(source.searchWasTruncated, isTrue);
-    expect((api.lastQuery?['variant_id'] as String).split(',').length, 500);
-  });
+  test(
+    'caps combined variant ids at five hundred and exposes the hint',
+    () async {
+      api.queuedListResponses.addAll([
+        List.generate(500, (index) => {'id': index + 1}),
+        [
+          {'id': 99},
+        ],
+        [
+          {'id': 501},
+        ],
+      ]);
+      api.listResponse = [];
+      await source.getCosts(const CostsQuery(search: 'shirt'));
+      expect(source.searchWasTruncated, isTrue);
+      expect((api.lastQuery?['variant_id'] as String).split(',').length, 500);
+    },
+  );
 
+  test(
+    'history enriches visible variant names and selects currency rounding fields',
+    () async {
+      api.listResponse = [
+        {
+          'id': 1,
+          'target_type': 'VARIANT',
+          'target_id': 7,
+          'old_cost_base': '10.00',
+          'new_cost_base': '12.50',
+          'input_cost': '12.50',
+          'input_currency_id': 1,
+          'currencies': {
+            'code': 'USD',
+            'decimal_places': 2,
+            'rounding_increment': '0',
+            'rounding_method': 'HALF_UP',
+          },
+          'reason': 'Correction',
+          'created_at': '2026-12-01T10:00:00Z',
+        },
+      ];
+      api.queuedListResponses.addAll([
+        [
+          {
+            'id': 1,
+            'code': 'USD',
+            'name': 'US Dollar',
+            'is_base': true,
+            'decimal_places': 2,
+            'rounding_increment': '0.01',
+            'rounding_method': 'HALF_UP',
+          },
+        ],
+        [
+          {
+            'id': 7,
+            'sku': 'SKU-7',
+            'products': {'name': 'Shirt'},
+          },
+        ],
+      ]);
 
-  test('history enriches visible variant names and selects currency rounding fields', () async {
-    api.listResponse = [{
-      'id': 1, 'target_type': 'VARIANT', 'target_id': 7,
-      'old_cost_base': '10.00', 'new_cost_base': '12.50',
-      'input_cost': '12.50', 'input_currency_id': 1,
-      'currencies': {'code': 'USD', 'decimal_places': 2, 'rounding_increment': '0', 'rounding_method': 'HALF_UP'},
-      'reason': 'Correction', 'created_at': '2026-12-01T10:00:00Z',
-    }];
-    api.queuedListResponses.addAll([
-      [{'id': 1, 'code': 'USD', 'name': 'US Dollar', 'is_base': true, 'decimal_places': 2, 'rounding_increment': '0.01', 'rounding_method': 'HALF_UP'}],
-      [{'id': 7, 'sku': 'SKU-7', 'products': {'name': 'Shirt'}}],
-    ]);
+      final result = await source.getHistory(page: 1, pageSize: 20);
+      final item = (result as ApiSuccess<PaginatedResult<CostAdjustment>>)
+          .data
+          .items
+          .single;
 
-    final result = await source.getHistory(page: 1, pageSize: 20);
-    final item = (result as ApiSuccess<PaginatedResult<CostAdjustment>>).data.items.single;
+      expect(item.targetName, 'Shirt · SKU-7');
+      final historyRequest = api.requests.firstWhere(
+        (request) => request.path == CostsEndpoints.adjustments,
+      );
+      expect(historyRequest.query?['select'], contains('rounding_increment'));
+      expect(historyRequest.query?['select'], isNot(contains('created_by')));
+      expect(item.baseCurrencyRoundingIncrement, '0.01');
+    },
+  );
 
-    expect(item.targetName, 'Shirt · SKU-7');
-    final historyRequest = api.requests.firstWhere((request) => request.path == CostsEndpoints.adjustments);
-    expect(historyRequest.query?['select'], contains('rounding_increment'));
-    expect(historyRequest.query?['select'], isNot(contains('created_by')));
-    expect(item.baseCurrencyRoundingIncrement, '0.01');
-  });
+  test(
+    'history name lookup failure falls back to target id without failing page',
+    () async {
+      api.listResponse = [
+        {
+          'id': 2,
+          'target_type': 'VARIANT',
+          'target_id': 88,
+          'old_cost_base': null,
+          'new_cost_base': '2.00',
+          'input_cost': '2.00',
+          'input_currency_id': 1,
+          'currencies': {'code': 'USD'},
+          'reason': 'Correction',
+          'created_at': '2026-12-01T10:00:00Z',
+        },
+      ];
+      api.queuedListResponses.addAll([
+        [
+          {
+            'id': 1,
+            'code': 'USD',
+            'name': 'US Dollar',
+            'is_base': true,
+            'decimal_places': 2,
+            'rounding_increment': '0',
+            'rounding_method': 'HALF_UP',
+          },
+        ],
+      ]);
+      api.failingPaths.add(CostsEndpoints.productVariants);
 
-  test('history name lookup failure falls back to target id without failing page', () async {
-    api.listResponse = [{
-      'id': 2, 'target_type': 'VARIANT', 'target_id': 88,
-      'old_cost_base': null, 'new_cost_base': '2.00',
-      'input_cost': '2.00', 'input_currency_id': 1,
-      'currencies': {'code': 'USD'}, 'reason': 'Correction',
-      'created_at': '2026-12-01T10:00:00Z',
-    }];
-    api.queuedListResponses.addAll([
-      [{'id': 1, 'code': 'USD', 'name': 'US Dollar', 'is_base': true, 'decimal_places': 2, 'rounding_increment': '0', 'rounding_method': 'HALF_UP'}],
-    ]);
-    api.failingPaths.add(CostsEndpoints.productVariants);
+      final result = await source.getHistory(page: 1, pageSize: 20);
+      final item = (result as ApiSuccess<PaginatedResult<CostAdjustment>>)
+          .data
+          .items
+          .single;
 
-    final result = await source.getHistory(page: 1, pageSize: 20);
-    final item = (result as ApiSuccess<PaginatedResult<CostAdjustment>>).data.items.single;
-
-    expect(item.targetName, '#88');
-  });
+      expect(item.targetName, '#88');
+    },
+  );
 
   test('preview RPC sends only the documented arguments', () async {
     api.listResponse = [
@@ -294,35 +403,43 @@ void main() {
     });
   });
 
-  test('history end date includes the complete selected calendar day', () async {
-    final endDate = DateTime.utc(2026, 12, 18);
+  test(
+    'history end date includes the complete selected calendar day',
+    () async {
+      final endDate = DateTime.utc(2026, 12, 17, 21);
 
-    await source.getHistory(
-      page: 1,
-      pageSize: 20,
-      from: DateTime.utc(2026, 12, 1),
-      to: endDate,
-    );
+      await source.getHistory(
+        page: 1,
+        pageSize: 20,
+        from: DateTime.utc(2026, 12, 1),
+        to: endDate,
+      );
 
-    final historyRequest = api.requests.firstWhere((request) => request.path == CostsEndpoints.adjustments);
-    expect(
-      historyRequest.query?['and'],
-      '(created_at.lt.2026-12-19T00:00:00.000Z)',
-    );
-  });
+      final historyRequest = api.requests.firstWhere(
+        (request) => request.path == CostsEndpoints.adjustments,
+      );
+      expect(
+        historyRequest.query?['and'],
+        '(created_at.lt.2026-12-18T21:00:00.000Z)',
+      );
+    },
+  );
 
-  test('model variant lookup includes all product variants independent of cost rows', () async {
-    api.listResponse = [
-      {'id': 7},
-      {'id': '8'},
-      {'id': null},
-    ];
+  test(
+    'model variant lookup includes all product variants independent of cost rows',
+    () async {
+      api.listResponse = [
+        {'id': 7},
+        {'id': '8'},
+        {'id': null},
+      ];
 
-    final result = await source.getProductVariantIds(4);
+      final result = await source.getProductVariantIds(4);
 
-    expect((result as ApiSuccess<List<int>>).data, [7, 8]);
-    expect(api.lastPath, CostsEndpoints.productVariants);
-    expect(api.lastQuery?['product_id'], 'eq.4');
-    expect(api.lastQuery?['select'], 'id');
-  });
+      expect((result as ApiSuccess<List<int>>).data, [7, 8]);
+      expect(api.lastPath, CostsEndpoints.productVariants);
+      expect(api.lastQuery?['product_id'], 'eq.4');
+      expect(api.lastQuery?['select'], 'id');
+    },
+  );
 }
