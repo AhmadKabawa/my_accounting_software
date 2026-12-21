@@ -1,40 +1,40 @@
 # نشر Flutter Web على Cloudflare Pages
 
-استخدم الفرع `feat/costs-crud-screens` من مستودع GitHub. يثبت [أمر البناء](../../scripts/build-cloudflare-pages.sh) إصدار Flutter المطابق لـCI، ويُخرج ملفات الموقع إلى `build/web`. يبدأ النشر عندما يصل commit إعداد النشر إلى GitHub.
+فرع الإنتاج المعتمد لهذا المشروع هو `main`. اربط مشروع Cloudflare Pages بمستودع GitHub واجعل **Production branch** هو `main`. كل تحديث يصل إلى `main` سيؤدي إلى بناء نسخة الإنتاج ونشرها تلقائياً وفق إعدادات Pages.
 
-## رابط معاينة من المشروع الحالي
+يُثبت [أمر البناء](../../scripts/build-cloudflare-pages.sh) إصدار Flutter المطابق لـCI، ويُخرج ملفات الموقع إلى `build/web`.
 
-إذا كانت نسخة `main` مستخدمة، افتح مشروع Pages الحالي ثم **Settings → Build → Branch control**. اترك `main` في **Production branch**، واختر **Custom branches** ضمن إعداد المعاينات وأضف `feat/costs-crud-screens` إلى الفروع المسموح بها. استخدم رابط الفرع الذي يظهر في **Deployments** لفتح آخر نسخة من هذا الفرع.
+## إعداد Cloudflare Pages
 
-إعدادات أمر البناء ومجلد المخرجات تطبق على المشروع كله. إذا كانت نسخة `main` تعتمد أمر بناء مختلفًا، أنشئ مشروع Pages مستقلًا للفرع كي يحتفظ كل مشروع بإعداداته.
-
-## مشروع Pages مستقل برابط ثابت
-
-من **Workers & Pages** اختر إنشاء تطبيق من نوع **Pages** ثم **Connect to Git**. اختر المستودع نفسه من حساب Cloudflare الذي يحتوي مشروع `main`، واستخدم اسمًا مثل `vaude-erp-staging`. اربط المشروع الجديد مباشرة بالفرع الحالي.
+من **Workers & Pages** افتح مشروع Pages المرتبط بالمستودع، ثم اضبط:
 
 | الحقل | القيمة |
 |---|---|
-| Production branch | `feat/costs-crud-screens` |
+| Production branch | `main` |
 | Framework preset | None |
 | Root directory | جذر المستودع |
 | Build command | `bash scripts/build-cloudflare-pages.sh` |
 | Build output directory | `build/web` |
 
-في المشروع المستقل، يشير **Production branch** إلى ما يُعرض على رابط هذا المشروع فقط. اختر **None** للمعاينات في **Branch control** إذا أردت حصر البناء في الفرع المختار. إذا أردت لاحقًا فصل توقيت النشر عن كل push، أنشئ فرعًا مثل `deploy/cloudflare-staging` من الفرع الحالي، وادفعه إلى GitHub واختره كفرع النشر. ستنشر تحديثات ذلك الفرع حسب وقت دفعها إليه.
+فعّل معاينات الفروع غير الإنتاجية عند الحاجة لمراجعة Pull Requests. لا تستخدم فرع ميزات قديم كفرع إنتاج بديل؛ تُدمج التغييرات أولاً في `main` بعد اجتياز الفحوصات.
 
 ## متغيرات البناء
 
-أضف المتغيرات في إعدادات Pages الخاصة بالبيئة المعنية. اختر **Preview** للمشروع الحالي و**Production** للمشروع المستقل.
+أضف المتغيرات في إعدادات Pages لبيئة **Production**، وأضف قيماً منفصلة لبيئة **Preview** إذا كانت المعاينات مفعّلة.
 
 | المتغير | القيمة |
 |---|---|
 | `SUPABASE_URL` | رابط مشروع Supabase للبيئة المطلوبة |
 | `SUPABASE_ANON_KEY` | مفتاح Supabase العام `anon` |
-| `GOOGLE_CLIENT_ID` | معرف OAuth من نوع Web application |
+| `GOOGLE_CLIENT_ID` | معرف OAuth من نوع Web application عند تفعيل Google Sign-In |
 | `LOGIN_EMAIL_DOMAIN` | اختياري، الافتراضي `store.local` |
 
-تظهر هذه القيم في تطبيق المتصفح بعد البناء. استخدم مفتاح `anon` العام فقط، وأبقِ مفاتيح `service_role` ومفاتيح الخادم خارج بناء الويب. اضبط **Authorized JavaScript origins** لعميل Google على أصل رابط Pages المستخدم، شاملاً `https://` ومن دون مسار. للمعاينة استخدم رابط الفرع الثابت الذي يظهر في Pages.
+تظهر هذه القيم المخصصة للعميل في تطبيق المتصفح بعد البناء؛ لا تضع أسرار الخادم فيها. استخدم مفتاح `anon` العام فقط، وأبقِ مفاتيح `service_role` ومفاتيح الخادم خارج بناء الويب. اضبط **Authorized JavaScript origins** لعميل Google على أصل رابط Pages المستخدم، شاملاً `https://` ومن دون مسار.
 
-بعد أول نشر، تحقّق من أن **Deployments** يعرض الفرع ومعرّف commit المتوقعين، وأن الموقع وتسجيل الدخول يعملان من رابط Pages المقصود.
+## التحقق بعد النشر
 
-المراجع الرسمية [ربط Pages بـGit](https://developers.cloudflare.com/pages/get-started/git-integration/) و[التحكم بفروع النشر](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) و[روابط المعاينة](https://developers.cloudflare.com/pages/configuration/preview-deployments/) و[إعداد عميل Google Web](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid).
+بعد كل نشر إنتاجي، تحقق من أن **Deployments** يعرض الفرع `main` ومعرّف commit المتوقعين، ثم اختبر فتح الموقع وتسجيل الدخول والاتصال بـSupabase والتنقل بين الصفحات. لا تعتبر النشر ناجحاً لمجرد اكتمال البناء؛ يجب التأكد من عمل النسخة المنشورة فعلياً.
+
+قبل اعتماد إصدار إنتاجي، يجب أن تنجح فحوصات GitHub Actions على `main`. احتفظ بإمكانية الرجوع إلى نشر سابق من سجل **Deployments** في Cloudflare Pages.
+
+المراجع الرسمية: [ربط Pages بـGit](https://developers.cloudflare.com/pages/get-started/git-integration/)، [التحكم بفروع النشر](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)، [روابط المعاينة](https://developers.cloudflare.com/pages/configuration/preview-deployments/)، [إعداد عميل Google Web](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid).
