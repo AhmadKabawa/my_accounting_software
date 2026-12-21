@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -10,6 +11,7 @@ import 'package:accounting_software/app/features/parties/domain/party_models.dar
 import 'package:accounting_software/app/features/parties/domain/party_children.dart';
 import 'package:accounting_software/app/features/parties/domain/parties_repository.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_access.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_stats_cubit.dart';
 
 class PartyListRow extends Equatable {
   const PartyListRow(this.role, this.balances, this.balanceFailure);
@@ -28,6 +30,7 @@ class PartyListCubit
   final PartiesRepository repository;
   final PartyAccess access;
   final PartyKind kind;
+  late final stats = PartyStatsCubit(repository, access, kind);
 
   @override
   Future<Either<Failure, PaginatedResult<PartyListRow>>> fetch(
@@ -36,7 +39,9 @@ class PartyListCubit
     if (!access.read(kind)) {
       return const Left(PermissionFailure());
     }
-    final response = await repository.roles(kind, query);
+    final request = repository.roles(kind, query);
+    unawaited(stats.load(query));
+    final response = await request;
     return response.fold<Future<Either<Failure, PaginatedResult<PartyListRow>>>>(
       (failure) async => Left(failure), (rows) async {
       if (!access.read(kind) || isClosed) {
@@ -67,6 +72,7 @@ class PartyListCubit
                 balanceFailure),
         ],
         totalCount: rows.totalCount,
+        totalIsExact: rows.totalIsExact,
         currentPage: rows.currentPage,
         totalPages: rows.totalPages,
       ));
@@ -74,6 +80,12 @@ class PartyListCubit
   }
 
   Future<void> setQuery(PartyQuery query) => applyQueryAndLoad(query);
+
+  @override
+  Future<void> close() async {
+    await super.close();
+    await stats.close();
+  }
 
   @override
   Future<Either<Failure, Unit>> deleteItem(PartyListRow item) async =>

@@ -28,6 +28,7 @@ abstract final class PartyQueries {
     PartyKind kind, PartyQuery query, {int? id, int? partyId}
   ) {
     final pattern = PostgrestValue.escapeLike(query.search.trim());
+    final selectedPartyId = partyId ?? query.partyFilter?.id;
     final code = kind == PartyKind.supplier
         ? 'supplier_code' : 'customer_code';
     final order = [
@@ -48,7 +49,8 @@ abstract final class PartyQueries {
       },
       if (query.active != null) 'is_active': 'eq.${query.active}',
       if (id != null) 'id': 'eq.$id',
-      if (partyId != null) 'party_id': 'eq.$partyId',
+      if (selectedPartyId != null)
+        'party_id': 'eq.$selectedPartyId',
     };
   }
 

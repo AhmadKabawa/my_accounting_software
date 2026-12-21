@@ -1,11 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -35,8 +36,9 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
   late final PartyEditorFields _fields;
   PartyReference? _selectedParty;
   bool _existing = false;
-  bool _dirty = false;
-  bool _invalid = false;
+  late final Object _initial;
+  late final Listenable _changes;
+  Object get _snapshot => (_fields.snapshot, _existing, _selectedParty?.id);
   bool _reviewed = false;
   PartyPartialFailure? _partial;
   PartyRole? _created;
@@ -46,6 +48,8 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
     super.initState();
     _fields = PartyEditorFields(widget.cubit.kind, widget.original);
     _existing = widget.original == null && !widget.cubit.access.manage;
+    _initial = _snapshot;
+    _changes = Listenable.merge(_fields.controllers);
   }
 
   @override
@@ -54,13 +58,10 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
     super.dispose();
   }
 
-  void _changed() => setState(() {
-    _dirty = true;
-    _invalid = false;
-  });
-
-  Future<void> _save() async {
-    if (widget.cubit.state.busy || _partial != null && !_reviewed) return;
+  Future<EntityEditorOutcome> _save() async {
+    if (widget.cubit.state.busy || _partial != null && (!_reviewed || _partial?.serverParty == null)) {
+      return const EntityEditorFailure(PartyKeys.invalid);
+    }
     final cubit = widget.cubit;
     final role = _fields.role(cubit.kind);
     final knownPartyId = _partial?.partyId ?? widget.original?.partyId ??
@@ -71,34 +72,30 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
     if (role == null || !role.isValid ||
         knownPartyId == null && party == null ||
         !(party?.isValid ?? true)) {
-      setState(() => _invalid = true);
-      return;
+      return const EntityEditorFailure(PartyKeys.invalid);
     }
     final saved = await cubit.save(PartySaveRequest(
       role: role, party: party, partyId: knownPartyId,
       roleId: _partial?.serverRole?.id ?? widget.original?.id,
     ));
-    if (!mounted) return;
-    if (saved != null) {
-      if (!widget.newPage) {
-        Navigator.of(context).pop(saved);
-      } else if (cubit.kind == PartyKind.customer) {
-        setState(() {
-          _created = saved;
-          _dirty = false;
-        });
-        await cubit.loadChildren();
-      } else {
-        _finish(saved);
-      }
-      return;
-    }
+    if (saved != null) return EntityEditorSuccess(saved);
     final failure = cubit.state.writeFailure;
-    if (failure is PartyPartialFailure) {
+    if (mounted && failure is PartyPartialFailure) {
       setState(() {
         _partial = failure;
         _reviewed = false;
       });
+    }
+    return EntityEditorFailure(failure?.messageKey ?? CommonKeys.unknownError);
+  }
+
+  void _continue(Object? result) {
+    final saved = result as PartyRole;
+    if (widget.cubit.kind == PartyKind.customer) {
+      setState(() => _created = saved);
+      unawaited(widget.cubit.loadChildren());
+    } else {
+      _finish(saved);
     }
   }
 
@@ -116,27 +113,15 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
     }
   }
 
-  Future<void> _back() async {
+  void _back() {
     if (widget.cubit.state.busy) return;
     if (_created != null) {
       _finish(_created!);
-      return;
-    }
-    if (_dirty) {
-      final leave = await showConfirmDialog(
-        context, titleKey: PartyKeys.goList, messageKey: PartyKeys.dirty,
-        severity: ConfirmDialogSeverity.warning,
-      );
-      if (!leave || !mounted) return;
-    }
-    if (context.canPop()) {
-      // FormPageTemplate blocks unconfirmed system back, not this confirmed pop.
-      Navigator.of(context).pop();
+    } else if (context.canPop()) {
+      context.pop();
     } else {
-      context.goNamed(
-        widget.cubit.kind == PartyKind.supplier
-            ? PartiesRoutes.suppliers.name : PartiesRoutes.customers.name,
-      );
+      context.goNamed(widget.cubit.kind == PartyKind.supplier
+          ? PartiesRoutes.suppliers.name : PartiesRoutes.customers.name);
     }
   }
 
@@ -151,6 +136,7 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
           onSave: _back,
           saveLabelKey: PartyKeys.finish,
           saveEnabled: !state.busy,
+          saving: state.busy,
           child: Padding(
             padding: context.ui.padding.vertical(AppSpacing.md),
             child: Column(
@@ -172,52 +158,33 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
           ? widget.cubit.kind == PartyKind.supplier
               ? PartyKeys.newSupplier : PartyKeys.newCustomer
           : PartyKeys.edit;
-      final allowed = widget.cubit.access.write(widget.cubit.kind);
-      final enabled = allowed && !state.busy;
-      final canSave = enabled &&
-          (_partial == null || _reviewed && _partial?.serverParty != null);
-      final body = _body(state, enabled);
-      if (!widget.newPage) {
-        return AppFormDialog(
-          titleKey: title, isEditing: !newRole, dirty: _dirty,
-          busy: state.busy, saveEnabled: canSave,
-          errorKey: state.writeFailure?.messageKey,
-          onSave: _save, child: body,
-        );
-      }
-      return FormPageTemplate(
-        titleKey: title, dirty: _dirty || state.busy,
-        onSave: _save,
-        onCancel: _back,
-        cancelLabelKey: PartyKeys.goList,
-        cancelIcon: AppIcons.back,
-        saveLabelKey: CommonKeys.save,
+      return EntityEditor(config: EntityEditorConfig(
+        titleKey: title,
+        presentation: widget.newPage ? EntityEditorPresentation.page
+            : EntityEditorPresentation.dialog,
+        isEditing: !newRole,
+        isDirty: () => _snapshot != _initial || _partial != null,
+        changes: _changes,
         saving: state.busy,
-        saveEnabled: canSave,
-        child: Padding(
-          padding: context.ui.padding.vertical(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (state.writeFailure != null)
-                InlineBanner(messageKey: state.writeFailure!.messageKey,
-                    variant: InlineBannerVariant.error),
-              body,
-            ],
-          ),
-        ),
-      );
+        canSave: widget.cubit.access.write(widget.cubit.kind) &&
+          (_partial == null || _reviewed && _partial!.serverParty != null),
+        onSave: _save,
+        onSuccess: widget.newPage ? _continue : null,
+        onPageCancel: widget.newPage ? _back : null,
+        cancelLabelKey: widget.newPage ? PartyKeys.goList : CommonKeys.cancel,
+        builder: (context, scope) => _body(state, scope),
+      ));
     },
   );
 
-  Widget _body(PartyDetailState state, bool enabled) => Form(
-    onChanged: _changed,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_invalid)
-          const InlineBanner(messageKey: PartyKeys.invalid,
-              variant: InlineBannerVariant.error),
+  Widget _body(PartyDetailState state, EntityEditorScope scope) {
+    final enabled = !scope.busy;
+    void changed() {
+      setState(() {});
+      scope.changed();
+      scope.clearFailure();
+    }
+    return FormSection(children: [
         if (_partial != null) ...[
           const InlineBanner(messageKey: PartyKeys.partialReview,
               variant: InlineBannerVariant.warning),
@@ -227,7 +194,7 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
               AppText.raw(_partial!.serverRole!.draft.code!),
             AppButton(PartyKeys.acknowledge,
               onPressed: state.busy ? null :
-                  () => setState(() => _reviewed = true)),
+                  () { setState(() => _reviewed = true); scope.changed(); }),
           ] else
             const AppText(PartyKeys.missingReload),
         ],
@@ -241,14 +208,14 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
                       AppButtonVariant.outlined,
                   onPressed: enabled ? () => setState(() {
                     _existing = false;
-                    _dirty = true;
+                    scope.changed();
                   }) : null),
                 AppButton(PartyKeys.existingParty,
                   variant: _existing ? AppButtonVariant.primary :
                       AppButtonVariant.outlined,
                   onPressed: enabled ? () => setState(() {
                     _existing = true;
-                    _dirty = true;
+                    scope.changed();
                   }) : null),
               ],
             ),
@@ -258,7 +225,7 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
               enabled: enabled,
               onChanged: (value) {
                 _selectedParty = value;
-                _changed();
+                changed();
               },
             ),
         ],
@@ -267,16 +234,16 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
             fields: _fields,
             enabled: enabled && widget.cubit.access.manage &&
                 (widget.original == null || widget.original!.party != null),
-            onChanged: _changed,
+            onChanged: changed,
           ),
         context.ui.spacing.gap(AppSpacing.sm),
         PartyRoleFields(
           fields: _fields, kind: widget.cubit.kind, enabled: enabled,
-          onChanged: _changed,
+          onChanged: changed,
         ),
         if (widget.newPage && widget.cubit.kind == PartyKind.customer)
           const AppText(PartyKeys.addressAfterSave),
       ],
-    ),
-  );
+    );
+  }
 }

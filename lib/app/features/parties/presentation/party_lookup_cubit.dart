@@ -43,7 +43,7 @@ class PartyLookupCubit extends Cubit<PartyLookupState> {
   Timer? _timer;
   int _sequence = 0;
 
-  bool get _allowed => access.partiesRead &&
+  bool get canRead => access.partiesRead &&
       (args.kind != PartyReferenceKind.invoice || access.invoicesRead);
 
   Future<void> load({bool append = false}) async {
@@ -56,7 +56,7 @@ class PartyLookupCubit extends Cubit<PartyLookupState> {
     emit(PartyLookupState(
       search: query, items: previous, page: page, loading: true,
     ));
-    if (!_allowed) {
+    if (!canRead) {
       emit(PartyLookupState(
         search: query, failure: const PermissionFailure(),
       ));
@@ -64,6 +64,10 @@ class PartyLookupCubit extends Cubit<PartyLookupState> {
     }
     final result = await _request(query, page);
     if (isClosed || sequence != _sequence) return;
+    if (!canRead) {
+      emit(PartyLookupState(search: query, failure: const PermissionFailure()));
+      return;
+    }
     result.fold(
       (failure) => emit(PartyLookupState(
         search: query, items: previous, failure: failure,

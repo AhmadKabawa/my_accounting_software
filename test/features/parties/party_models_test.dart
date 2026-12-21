@@ -6,6 +6,17 @@ import 'package:accounting_software/app/features/parties/domain/party_models.dar
 import 'package:accounting_software/app/features/parties/domain/party_children.dart';
 
 void main() {
+  test('linked party filter uses stable ID and preserves search/status/page size', () {
+    const party = PartyReference(id: 5, label: 'Example');
+    final query = const PartyQuery(search: 'co', active: true, pageSize: 50)
+        .copyWith(partyFilter: party, page: 1);
+    expect(PartyQueries.roles(PartyKind.customer, query)['party_id'], 'eq.5');
+    expect(query.copyWith(clearParty: true).active, isTrue);
+    expect(query.copyWith(clearParty: true).search, 'co');
+    expect(query.cleared().partyFilter, isNull);
+    expect(query.cleared().pageSize, 50);
+  });
+
   test('party must have bounded nonempty name', () {
     expect(const PartyDraft(type: PartyType.person, name: ' ').isValid,
         isFalse);

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/parties/domain/party_children.dart';
@@ -34,8 +35,8 @@ class _SupplierNoteEditorState extends State<SupplierNoteEditor> {
   late final TextEditingController _note;
   late SupplierNoteType _type;
   PartyReference? _invoice;
-  bool _dirty = false;
-  bool _invalid = false;
+  late final Object _initial;
+  Object get _snapshot => (_note.text.trim(), _type, _invoice?.id);
 
   @override
   void initState() {
@@ -45,6 +46,7 @@ class _SupplierNoteEditorState extends State<SupplierNoteEditor> {
     final invoiceId = widget.row?.draft.invoiceId;
     _invoice = widget.row?.invoice ??
         (invoiceId == null ? null : PartyReference(id: invoiceId, label: ''));
+    _initial = _snapshot;
   }
 
   @override
@@ -53,35 +55,29 @@ class _SupplierNoteEditorState extends State<SupplierNoteEditor> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<EntityEditorOutcome> _save() async {
     final draft = SupplierNoteDraft(
       type: _type, note: _note.text, invoiceId: _invoice?.id,
     );
-    if (!draft.isValid) {
-      setState(() => _invalid = true);
-      return;
-    }
+    if (!draft.isValid) return const EntityEditorFailure(PartyKeys.invalid);
     final saved = await widget.cubit.saveNote(draft, id: widget.row?.id);
-    if (saved != null && mounted) Navigator.of(context).pop(saved);
+    return saved != null ? EntityEditorSuccess(saved) : EntityEditorFailure(
+      widget.cubit.state.writeFailure?.messageKey ?? CommonKeys.unknownError);
   }
 
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<PartyDetailCubit, PartyDetailState>(
     bloc: widget.cubit,
-    builder: (context, state) => AppFormDialog(
+    builder: (context, state) => EntityEditor(config: EntityEditorConfig(
       titleKey: widget.row == null ? PartyKeys.addNote : PartyKeys.edit,
-      dirty: _dirty, busy: state.busy, isEditing: widget.row != null,
-      saveEnabled: widget.cubit.access.notesWrite && !state.busy &&
+      isDirty: () => _snapshot != _initial, changes: _note,
+      saving: state.busy, isEditing: widget.row != null,
+      canSave: widget.cubit.access.notesWrite &&
           (_invoice == null || widget.cubit.access.invoicesRead),
-      errorKey: state.writeFailure?.messageKey,
       onSave: _save,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      builder: (context, scope) => FormSection(
         children: [
-          if (_invalid)
-            const InlineBanner(messageKey: PartyKeys.invalid,
-                variant: InlineBannerVariant.error),
           Wrap(
             spacing: context.ui.spacing.xs, runSpacing: context.ui.spacing.xs,
             children: [
@@ -90,20 +86,17 @@ class _SupplierNoteEditorState extends State<SupplierNoteEditor> {
                   noteTypeKey(type),
                   variant: _type == type
                       ? AppButtonVariant.primary : AppButtonVariant.outlined,
-                  onPressed: state.busy ? null : () => setState(() {
+                  onPressed: scope.busy ? null : () => setState(() {
                     _type = type;
-                    _dirty = true;
+                    scope.changed();
                   }),
                 ),
             ],
           ),
           AppTextField(
             controller: _note, labelKey: PartyKeys.note, maxLines: 4,
-            enabled: !state.busy,
-            onChanged: (_) => setState(() {
-              _dirty = true;
-              _invalid = false;
-            }),
+            enabled: !scope.busy,
+            onChanged: (_) => scope.clearFailure(),
           ),
           if (_invoice != null && !widget.cubit.access.invoicesRead)
             const AppText(PartyKeys.hiddenInvoice),
@@ -111,14 +104,14 @@ class _SupplierNoteEditorState extends State<SupplierNoteEditor> {
             PartyLookupField(
               label: PartyKeys.invoice, kind: PartyReferenceKind.invoice,
               supplierId: widget.supplierId, selected: _invoice,
-              enabled: !state.busy,
+              enabled: !scope.busy,
               onChanged: (value) => setState(() {
                 _invoice = value;
-                _dirty = true;
+                scope.changed();
               }),
             ),
         ],
       ),
-    ),
+    )),
   );
 }

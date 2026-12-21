@@ -21,12 +21,14 @@ class PartyQuery extends Equatable implements PagedQuery<PartyQuery> {
   const PartyQuery({
     this.search = '',
     this.active,
+    this.partyFilter,
     this.page = 1,
     this.pageSize = 25,
     this.sort = const SortCriteria.single(PartySort.partyName),
   });
   final String search;
   final bool? active;
+  final PartyReference? partyFilter;
   final int page;
   final int pageSize;
   final SortCriteria<PartySort> sort;
@@ -35,27 +37,30 @@ class PartyQuery extends Equatable implements PagedQuery<PartyQuery> {
     String? search,
     bool? active,
     bool clearActive = false,
+    PartyReference? partyFilter,
+    bool clearParty = false,
     int? page,
     int? pageSize,
     SortCriteria<PartySort>? sort,
   }) => PartyQuery(
     search: search ?? this.search,
     active: clearActive ? null : active ?? this.active,
+    partyFilter: clearParty ? null : partyFilter ?? this.partyFilter,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
     sort: sort ?? this.sort,
   );
 
   @override
-  bool get hasActiveFilters => search.isNotEmpty || active != null;
+  bool get hasActiveFilters => search.isNotEmpty || active != null || partyFilter != null;
   @override
   PartyQuery withSearch(String value) => copyWith(search: value, page: 1);
   @override
   PartyQuery withPage(int value) => copyWith(page: value);
   @override
-  PartyQuery cleared() => copyWith(search: '', page: 1, clearActive: true);
+  PartyQuery cleared() => copyWith(search: '', page: 1, clearActive: true, clearParty: true);
   @override
-  List<Object?> get props => [search, active, page, pageSize, sort];
+  List<Object?> get props => [search, active, partyFilter, page, pageSize, sort];
 }
 
 class PartyDraft extends Equatable {

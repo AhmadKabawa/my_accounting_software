@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -19,12 +18,16 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
-import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_list_cubit.dart';
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 import 'package:accounting_software/app/features/parties/presentation/widgets/party_balance_view.dart';
+import 'package:accounting_software/app/features/parties/presentation/widgets/party_breadcrumb.dart';
+import 'package:accounting_software/app/features/parties/presentation/widgets/party_stats_bar.dart';
+import 'package:accounting_software/app/features/parties/presentation/widgets/party_lookup_field.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_lookup_cubit.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 
 CrudListConfig<PartyListRow, PartyQuery, PartyListCubit, PagedMutationKind>
 partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
@@ -81,26 +84,28 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
       )),
     ),
     filterControls: (slot) => [
-      Wrap(
-        spacing: slot.context.ui.spacing.xs,
-        runSpacing: slot.context.ui.spacing.xs,
-        children: [
-          for (final active in <bool?>[null, true, false])
-            AppButton(
-              active == null ? PartyKeys.all :
-                  active ? PartyKeys.active : PartyKeys.inactive,
-              variant: slot.state.query.active == active
-                  ? AppButtonVariant.primary : AppButtonVariant.outlined,
-              onPressed: () => slot.cubit.setQuery(
-                slot.state.query.copyWith(
-                  page: 1, active: active, clearActive: active == null,
-                ),
-              ),
-            ),
-        ],
+      PartyLookupField(
+        label: PartyKeys.chooseParty,
+        selected: slot.state.query.partyFilter,
+        fieldWidth: AppFieldWidth.medium,
+        enabled: slot.cubit.access.read(kind),
+        createCubit: () => PartyLookupCubit(
+          slot.cubit.repository, slot.cubit.access, const PartyLookupArgs(),
+        ),
+        onChanged: (party) => slot.cubit.setQuery(slot.cubit.state.query.copyWith(
+          page: 1, partyFilter: party, clearParty: party == null,
+        )),
       ),
     ],
+    statsBuilder: (slot) => PartyStatsBar(cubit: slot.cubit),
     activeFilters: (slot) => [
+      if (slot.state.query.partyFilter case final party?)
+        FilterBarFilter(
+          id: 'party', label: PartyKeys.chooseParty, value: party.label,
+          onRemove: () => slot.cubit.setQuery(slot.cubit.state.query.copyWith(
+            page: 1, clearParty: true,
+          )),
+        ),
       if (slot.state.query.active != null)
         FilterBarFilter(
           id: 'active',
@@ -108,15 +113,11 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
           value: (slot.state.query.active! ? PartyKeys.active :
               PartyKeys.inactive).tr(context: slot.context),
           onRemove: () => slot.cubit.setQuery(
-            slot.state.query.copyWith(page: 1, clearActive: true),
+            slot.cubit.state.query.copyWith(page: 1, clearActive: true),
           ),
         ),
     ],
-    breadcrumb: (context) => AppButton(
-      CommonKeys.goHome, icon: AppIcons.back,
-      variant: AppButtonVariant.outlined,
-      onPressed: () => context.goNamed(HomeRoutes.home.name),
-    ),
+    breadcrumb: (_) => PartyBreadcrumb(kind: kind),
     capabilities: const CrudCapabilities(
       duplicate: false, bulkSelection: false, showRowActions: false,
     ),

@@ -20,20 +20,20 @@ import 'package:accounting_software/app/features/parties/presentation/party_keys
 
 class PartyChildrenSection extends StatelessWidget {
   const PartyChildrenSection({
-    super.key, required this.cubit, required this.state, required this.role,
+    super.key, required this.cubit, required this.state, required this.role, this.embedded = false,
   });
   final PartyDetailCubit cubit;
   final PartyDetailState state;
   final PartyRole role;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     final customer = cubit.kind == PartyKind.customer;
-    return AppCard(
-      child: Column(
+    final content = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(customer ? PartyKeys.addresses : PartyKeys.notes,
+          if (!embedded) AppText(customer ? PartyKeys.addresses : PartyKeys.notes,
               type: AppTextType.titleMedium),
           if (customer ? cubit.access.manage : cubit.access.notesWrite)
             AppButton(
@@ -84,8 +84,8 @@ class PartyChildrenSection extends StatelessWidget {
             if (state.notes != null) _pagination(state.notes!),
           ],
         ],
-      ),
-    );
+      );
+    return embedded ? content : AppCard(child: content);
   }
 
   Widget _pagination<T>(PaginatedResult<T> rows) => Wrap(

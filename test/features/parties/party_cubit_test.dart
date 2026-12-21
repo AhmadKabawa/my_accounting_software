@@ -16,6 +16,10 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_pagination_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_stats_cubit.dart';
 import 'package:accounting_software/app/features/parties/domain/party_children.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 import 'package:accounting_software/app/features/parties/domain/parties_repository.dart';
@@ -41,6 +45,8 @@ PaginatedResult<T> _page<T>(List<T> items) => PaginatedResult(
 class _FakeRepository implements PartiesRepository {
   int reads = 0;
   int writes = 0;
+  final queries = <PartyQuery>[];
+  bool exact = true;
   Completer<Either<Failure, PaginatedResult<PartyRole>>>? pending;
 
   @override
@@ -48,9 +54,14 @@ class _FakeRepository implements PartiesRepository {
     PartyKind kind, PartyQuery query,
   ) async {
     reads++;
+    queries.add(query);
     final next = pending;
     pending = null;
-    return next != null ? await next.future : Right(_page([_row(kind)]));
+    return next != null ? await next.future : Right(PaginatedResult(
+      items: [_row(kind)], totalCount: query.active == true ? 8 :
+          query.active == false ? 2 : 10, currentPage: query.page,
+      totalPages: 1, totalIsExact: exact,
+    ));
   }
   @override
   Future<Either<Failure, PartyRole>> role(PartyKind kind, int id) async {
@@ -186,6 +197,58 @@ void main() {
     expect(cubit.state.items, isEmpty);
     await cubit.close();
   });
+  test('summary cards use independent exact counts and never page length', () async {
+    final stats = PartyStatsCubit(repository, access, PartyKind.customer);
+    const party = PartyReference(id: 5, label: 'Example');
+    await stats.load(const PartyQuery(search: 'Example', partyFilter: party,
+      active: false, page: 3, pageSize: 50));
+    expect(stats.state.counts, {'all': 10, 'active': 8, 'inactive': 2});
+    expect(repository.queries, hasLength(3));
+    expect(repository.queries.every((query) => query.page == 1 &&
+      query.pageSize == 1 && query.partyFilter == party &&
+      query.search == 'Example'), isTrue);
+    repository.exact = false;
+    await stats.load(const PartyQuery());
+    expect(stats.state.counts.values.every((value) => value == null), isTrue);
+    await stats.close();
+  });
+
+  testWidgets('filter button exposes owner picker and page-size resets page', (tester) async {
+    setScreenSize(tester, const Size(1200, 900));
+    useTranslations(const Locale('en'));
+    final settings = _Settings();
+    when(() => settings.getViewMode(any(), deviceClass: any(named: 'deviceClass')))
+        .thenAnswer((_) async => null);
+    sl.registerSingleton<AppSettingsManager>(settings);
+    addTearDown(() => sl.unregister<AppSettingsManager>());
+    final accessCubit = AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()));
+    await accessCubit.load();
+    final cubit = PartyListCubit(repository, access, PartyKind.customer, FlashMessages());
+    await tester.pumpWidget(buildTestApp(home: BlocProvider.value(value: accessCubit,
+      child: Scaffold(body: PartyListPage(kind: PartyKind.customer,
+        createCubit: () => cubit)))));
+    await tester.pumpAndSettle();
+    expect(find.text(CatalogUiKeys.filters.en), findsOneWidget);
+    await tester.tap(find.text(CatalogUiKeys.filters.en));
+    await tester.pumpAndSettle();
+    final picker = tester.widget<CoreEntityPickerField<int>>(
+      find.byType(CoreEntityPickerField<int>));
+    expect(picker.options.single.value, 5);
+    picker.onChanged([5]);
+    await tester.pumpAndSettle();
+    expect(cubit.state.query.partyFilter?.id, 5);
+    await cubit.setQuery(cubit.state.query.copyWith(page: 2));
+    await tester.pumpAndSettle();
+    final pagination = tester.widget<AppPaginationBar>(find.byType(AppPaginationBar));
+    pagination.onPageSizeChanged!(50);
+    await tester.pumpAndSettle();
+    expect(cubit.state.query.page, 1);
+    expect(cubit.state.query.pageSize, 50);
+    expect(cubit.state.query.partyFilter?.id, 5);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await accessCubit.close();
+  });
+
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final brightness in Brightness.values) {
