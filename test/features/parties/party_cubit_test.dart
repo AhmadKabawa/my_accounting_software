@@ -18,6 +18,11 @@ import 'package:accounting_software/app/core/foundation/types/paginated_result.d
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_pagination_bar.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/parties/presentation/dialogs/address_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_stats_cubit.dart';
 import 'package:accounting_software/app/features/parties/domain/party_children.dart';
@@ -47,6 +52,8 @@ class _FakeRepository implements PartiesRepository {
   int writes = 0;
   final queries = <PartyQuery>[];
   bool exact = true;
+  final noteQueries = <(int, SupplierNoteStatus?, int, int)>[];
+  final addressQueries = <(int, int, int)>[];
   Completer<Either<Failure, PaginatedResult<PartyRole>>>? pending;
 
   @override
@@ -95,7 +102,10 @@ class _FakeRepository implements PartiesRepository {
   @override
   Future<Either<Failure, PaginatedResult<CustomerAddress>>> addresses(
     int customerId, int page, {int pageSize = 25}
-  ) async => Right(_page(<CustomerAddress>[]));
+  ) async {
+    addressQueries.add((customerId, page, pageSize));
+    return Right(_page(<CustomerAddress>[]));
+  }
   @override
   Future<Either<Failure, CustomerAddress>> saveAddress(
     int customerId, CustomerAddressDraft draft, {int? addressId}
@@ -106,7 +116,10 @@ class _FakeRepository implements PartiesRepository {
   @override
   Future<Either<Failure, PaginatedResult<SupplierNote>>> notes(
     int supplierId, SupplierNoteStatus? status, int page, {int pageSize = 25}
-  ) async => Right(_page(<SupplierNote>[]));
+  ) async {
+    noteQueries.add((supplierId, status, page, pageSize));
+    return Right(_page(<SupplierNote>[]));
+  }
   @override
   Future<Either<Failure, SupplierNote>> saveNote(
     int supplierId, SupplierNoteDraft draft, {int? noteId}
@@ -211,6 +224,54 @@ void main() {
     await stats.load(const PartyQuery());
     expect(stats.state.counts.values.every((value) => value == null), isTrue);
     await stats.close();
+  });
+
+  test('child pagination retains scope and resets page when size changes', () async {
+    final customer = PartyDetailCubit(repository, access, PartyKind.customer, roleId: 7);
+    await customer.load();
+    await customer.loadChildren(page: 2);
+    await customer.loadChildren(pageSize: 50);
+    expect(repository.addressQueries.last, (7, 1, 50));
+    expect(customer.state.childPageSize, 50);
+    await customer.close();
+    final supplier = PartyDetailCubit(repository, access, PartyKind.supplier, roleId: 7);
+    await supplier.load();
+    await supplier.loadChildren(status: SupplierNoteStatus.open, changeStatus: true);
+    await supplier.loadChildren(pageSize: 10);
+    expect(repository.noteQueries, contains((7, SupplierNoteStatus.open, 1, 10)));
+    expect(repository.noteQueries, contains((7, SupplierNoteStatus.resolved, 1, 1)));
+    expect(supplier.state.noteStatus, SupplierNoteStatus.open);
+    await supplier.close();
+  });
+
+  testWidgets('address editor uses shared validation and returns persisted row', (tester) async {
+    useTranslations(const Locale('en'));
+    setScreenSize(tester, const Size(900, 900));
+    grants.add(Permissions.parties.manage);
+    final cubit = PartyDetailCubit(repository, access, PartyKind.customer, roleId: 7);
+    await cubit.load();
+    CustomerAddress? result;
+    await tester.pumpWidget(buildTestApp(home: Scaffold(body: Builder(builder: (context) =>
+      TextButton(onPressed: () async {
+        result = await showAppFormDialog<CustomerAddress>(context,
+          (_) => AddressEditor(cubit: cubit));
+      }, child: const Text('Open address'))))));
+    await tester.tap(find.text('Open address'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EntityEditor), findsOneWidget);
+    await tester.tap(find.text(CommonKeys.save.en));
+    await tester.pumpAndSettle();
+    expect(repository.writes, 0);
+    final address = find.byWidgetPredicate((widget) =>
+      widget is AppTextField && widget.labelKey == PartyKeys.address);
+    await tester.enterText(find.descendant(of: address,
+      matching: find.byType(EditableText)), 'Example street');
+    await tester.tap(find.text(CommonKeys.save.en));
+    await tester.pumpAndSettle();
+    expect(repository.writes, 1);
+    expect(result?.draft.address, 'Example street');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await cubit.close();
   });
 
   testWidgets('filter button exposes owner picker and page-size resets page', (tester) async {
