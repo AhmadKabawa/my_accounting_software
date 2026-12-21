@@ -91,6 +91,7 @@ class CrudListConfig<
     this.statsBuilder,
     this.headerExtras,
     this.extraToolbarActions,
+    this.toolbarViewSelector,
     this.extraFilterControls,
     this.extraBulkActions,
     this.emptyStateBuilder,
@@ -149,6 +150,7 @@ class CrudListConfig<
   )?
   extraBulkActions;
   final Widget Function(BuildContext context)? emptyStateBuilder;
+  final Widget Function(CrudSlotContext<T, Q, C> slot)? toolbarViewSelector;
   final CrudFlowsConfig<T, C>? flows;
   final CrudBulkConfig<T, C>? bulk;
 }

@@ -142,6 +142,7 @@ class _CrudListBody<
                 config.capabilities.bulkSelection && canManage
                 ? cubit.toggleSelectionMode
                 : null,
+            viewSelector: config.toolbarViewSelector?.call(slot),
             extraActions: config.extraToolbarActions?.call(slot) ?? const [],
           ),
           addAction: config.capabilities.showAddAction && canManage

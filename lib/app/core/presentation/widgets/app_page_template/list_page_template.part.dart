@@ -164,7 +164,7 @@ class ListPageTemplate extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final hasModes = config.viewModes.length > 1;
-        return FilterBar(
+        final filterBar = FilterBar(
           searchHintKey: config.searchHintKey,
           showSearch: config.showSearch,
           debounce: config.searchDebounce,
@@ -223,6 +223,11 @@ class ListPageTemplate extends StatelessWidget {
                     ...config.extraActions,
                   ],
                 ),
+        );
+        if (config.viewSelector == null) return filterBar;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [config.viewSelector!, filterBar],
         );
       },
     );

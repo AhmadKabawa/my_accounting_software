@@ -23,6 +23,7 @@ class CrudFlowsConfig<T, C> {
     this.isActive,
     this.canDelete,
     this.canEdit,
+    this.canToggleStatus,
     this.messageArgs,
     this.deactivateMessage,
     this.deleteDisabledReason,
@@ -44,6 +45,7 @@ class CrudFlowsConfig<T, C> {
   /// Per-row policy: false keeps the Delete menu item visible but disabled.
   final bool Function(T item)? canDelete;
   final bool Function(T item)? canEdit;
+  final bool Function(T item)? canToggleStatus;
   final Map<String, String> Function(T item)? messageArgs;
 
   /// A deactivation message specific to [item] (key and arguments), for records
@@ -121,6 +123,7 @@ class CrudFlowsConfig<T, C> {
   }
 
   Future<void> toggleStatus(BuildContext context, T item) {
+    if (canToggleStatus?.call(item) == false) return Future<void>.value();
     final active = isActive;
     final enable = activate;
     final disable = deactivate;

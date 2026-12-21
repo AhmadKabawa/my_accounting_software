@@ -8,14 +8,14 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 class AppTab {
   const AppTab({
     required this.label,
-    required this.child,
+    this.child,
     this.count,
     this.dirty = false,
     this.statusLabel,
   });
 
   final AppKey label;
-  final Widget child;
+  final Widget? child;
   final int? count;
 
   /// Shows a small marker (and a screen-reader label) on a tab whose content
@@ -128,7 +128,7 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
   Widget _tabContent(int index) => _KeepAliveTab(
     key: ValueKey(index),
     active: index == _index,
-    child: widget.tabs[index].child,
+    child: widget.tabs[index].child ?? const SizedBox.shrink(),
   );
 
   @override
@@ -173,7 +173,9 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
         ),
         // Both slots are always present so the content below keeps its state.
         widget.header ?? const SizedBox.shrink(),
-        if (widget.sizeToActiveTab)
+        if (widget.tabs.every((tab) => tab.child == null))
+          const SizedBox.shrink()
+        else if (widget.sizeToActiveTab)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
