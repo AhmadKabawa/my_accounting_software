@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -27,9 +27,9 @@ class _FinancialAccountEditorState extends State<FinancialAccountEditor> {
   FinancialSource? _source;
   FinancialReference? _gl;
   int? _glId;
-  bool _busy = false;
-  bool _dirty = false;
-  AppKey? _error;
+  Object? get _snapshot => (_name.text.trim(), _type, _source?.id, _glId);
+  late final Object? _initial;
+  late final _changes = Listenable.merge([_name]);
 
   @override
   void initState() {
@@ -39,6 +39,7 @@ class _FinancialAccountEditorState extends State<FinancialAccountEditor> {
     _type = _source?.type ?? FinancialAccountType.cash;
     _gl = widget.original?.glAccount;
     _glId = widget.original?.draft.glAccountId;
+    _initial = _snapshot;
   }
 
   @override
@@ -47,34 +48,37 @@ class _FinancialAccountEditorState extends State<FinancialAccountEditor> {
     super.dispose();
   }
 
-  void _changed() => setState(() {
-    _dirty = true;
-    _error = null;
-  });
+  VoidCallback? _restore() {
+    final previous = (_name.text, _type, _source, _gl, _glId);
+    setState(() {
+      _name.text = widget.original?.draft.name ?? '';
+      _type = widget.original!.draft.source.type;
+      _source = widget.original?.draft.source;
+      _gl = widget.original?.glAccount;
+      _glId = widget.original?.draft.glAccountId;
+    });
+    return () => setState(() {
+      _name.text = previous.$1;
+      _type = previous.$2;
+      _source = previous.$3;
+      _gl = previous.$4;
+      _glId = previous.$5;
+    });
+  }
 
-  Future<void> _save() async {
-    if (_busy) return;
+  Future<EntityEditorOutcome> _save() async {
     final source = _source;
-    if (source == null) return;
+    if (source == null) return const EntityEditorFailure(FinancialAccountKeys.invalid);
     final draft = FinancialAccountDraft(
       name: _name.text, source: source, glAccountId: _glId,
     );
     if (!draft.isValid) {
-      setState(() => _error = FinancialAccountKeys.invalid);
-      return;
+      return const EntityEditorFailure(FinancialAccountKeys.invalid);
     }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
     final result = await widget.cubit.save(draft, original: widget.original);
-    if (!mounted) return;
-    result.fold(
-      (failure) => setState(() {
-        _busy = false;
-        _error = failure.messageKey;
-      }),
-      (row) => Navigator.of(context).pop(row),
+    return result.fold(
+      (failure) => EntityEditorFailure(failure.messageKey),
+      EntityEditorSuccess.new,
     );
   }
 
@@ -83,22 +87,21 @@ class _FinancialAccountEditorState extends State<FinancialAccountEditor> {
     final cubit = widget.cubit;
     final original = widget.original;
     final source = _source;
-    return AppFormDialog(
-      titleKey: original == null ? FinancialAccountKeys.add
-          : FinancialAccountKeys.edit,
-      isEditing: original != null,
-      dirty: _dirty,
-      busy: _busy,
-      saveEnabled: source != null && cubit.access.canWrite(source.branchId),
-      errorKey: _error,
-      onSave: _save,
-      child: Form(
-        onChanged: _changed,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return EntityEditor(
+      config: EntityEditorConfig(
+        titleKey: original == null ? FinancialAccountKeys.add : FinancialAccountKeys.edit,
+        isEditing: original != null,
+        requireDirtyToSave: original != null,
+        changes: _changes,
+        isDirty: () => _snapshot != _initial,
+        canSave: original == null ? cubit.access.manage : cubit.access.canWrite(original.draft.source.branchId),
+        onRestoreOriginal: original == null ? null : _restore,
+        onSave: _save,
+        builder: (context, scope) => FormSection(
           children: [
             AppTextField(controller: _name,
-              labelKey: FinancialAccountKeys.name, enabled: !_busy),
+              labelKey: FinancialAccountKeys.name, enabled: !scope.busy,
+              onChanged: (_) => scope.clearFailure()),
             if (original == null) ...[
               Wrap(
                 spacing: context.ui.spacing.xs,
@@ -110,11 +113,13 @@ class _FinancialAccountEditorState extends State<FinancialAccountEditor> {
                           ? FinancialAccountKeys.cash : FinancialAccountKeys.bank,
                       variant: type == _type
                           ? AppButtonVariant.primary : AppButtonVariant.outlined,
-                      onPressed: _busy ? null : () {
+                      onPressed: scope.busy ? null : () {
                         if (_type == type) return;
                         _type = type;
                         _source = null;
-                        _changed();
+                        setState(() {});
+                  scope.clearFailure();
+                  scope.changed();
                       },
                     ),
                 ],
@@ -132,10 +137,12 @@ class _FinancialAccountEditorState extends State<FinancialAccountEditor> {
                 id: (row) => row.id,
                 name: (row) => row.name,
                 subtitle: (row) => row.currency?.code,
-                enabled: !_busy,
+                enabled: !scope.busy,
                 onChanged: (row) {
                   _source = row;
-                  _changed();
+                  setState(() {});
+                  scope.clearFailure();
+                  scope.changed();
                 },
               ),
             ] else ...[
@@ -167,21 +174,25 @@ class _FinancialAccountEditorState extends State<FinancialAccountEditor> {
               id: (row) => row.id,
               name: (row) => row.name,
               subtitle: (row) => row.code,
-              enabled: !_busy,
+              enabled: !scope.busy,
               onChanged: (row) {
                 _gl = row;
                 _glId = row?.id;
-                _changed();
+                setState(() {});
+                  scope.clearFailure();
+                  scope.changed();
               },
             ),
             if (_glId != null)
               AppButton(
                 FinancialAccountKeys.clearMapping,
                 variant: AppButtonVariant.outlined,
-                onPressed: _busy ? null : () {
+                onPressed: scope.busy ? null : () {
                   _gl = null;
                   _glId = null;
-                  _changed();
+                  setState(() {});
+                  scope.clearFailure();
+                  scope.changed();
                 },
               ),
             if (_glId == null)

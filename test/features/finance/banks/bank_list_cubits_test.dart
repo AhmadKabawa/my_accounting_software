@@ -49,13 +49,27 @@ void main() {
   }
 
   test('banks reject reads and writes before an access snapshot', () async {
-    final cubit = BanksListCubit(repository, BankAccess(access), FlashMessages());
+    final cubit = BanksListCubit(
+      repository,
+      BankAccess(access),
+      FlashMessages(),
+    );
     await cubit.load();
     expect(cubit.state.failure, isA<PermissionFailure>());
     final save = await cubit.save(const BankDraft(name: 'Bank'));
     expect(save.fold((failure) => failure, (_) => null),
         isA<PermissionFailure>());
     verifyZeroInteractions(repository);
+    await cubit.close();
+  });
+
+  test('view-only access cannot manage or delete banks', () async {
+    await grant({Permissions.finance.view});
+    final grants = BankAccess(access);
+    expect(grants.readAccounts, isTrue);
+    expect(grants.manageBanks, isFalse);
+    final cubit = BanksListCubit(repository, grants, FlashMessages());
+    expect(cubit.canDelete(_bank), isFalse);
     await cubit.close();
   });
 

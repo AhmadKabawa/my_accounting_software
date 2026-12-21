@@ -8,6 +8,7 @@ abstract final class PurchaseInvoicesEndpoint {
   static const currencies = AppEndpoint('/rest/v1/currencies');
   static const suppliers = AppEndpoint('/rest/v1/suppliers');
   static const exchangeRates = AppEndpoint('/rest/v1/exchange_rates');
+  static const saveDraft = AppEndpoint('/rest/v1/rpc/save_purchase_invoice_draft');
   static const postInvoice = AppEndpoint('/rest/v1/rpc/post_purchase_invoice');
 
   static const listSelect =

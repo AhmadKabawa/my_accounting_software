@@ -39,6 +39,35 @@ class PrintTemplatesListCubit extends PagedListCubit<
 
   bool get isStale => _collection?.remoteFailed ?? false;
 
+  /// Existing asset keys referenced by the successfully loaded template set.
+  /// This intentionally does not enumerate Storage or permit arbitrary paths.
+  Set<String> get existingAssetKeys {
+    final keys = <String>{};
+    void collect(PrintTemplateElement element) {
+      switch (element) {
+        case PrintImageElement(:final assetPath):
+          if (PrintImageAssetLoader.isSafeAssetPath(assetPath)) keys.add(assetPath);
+          break;
+        case PrintTwoColumnRowElement(:final left, :final right):
+          collect(left);
+          collect(right);
+          break;
+        default:
+          break;
+      }
+    }
+    for (final stored in _collection?.templates ?? const <StoredPrintTemplate>[]) {
+      final background = stored.template.backgroundAssetPath;
+      if (background != null && PrintImageAssetLoader.isSafeAssetPath(background)) {
+        keys.add(background);
+      }
+      for (final element in stored.template.elements) {
+        collect(element);
+      }
+    }
+    return Set.unmodifiable(keys);
+  }
+
   @override
   AppKey get deletedMessageKey => CommonKeys.unknownError;
 
@@ -102,6 +131,37 @@ class PrintTemplatesListCubit extends PagedListCubit<
     }
   }
 
+  Future<Either<Failure, StoredPrintTemplate?>> loadForEditor({
+    String? templateId,
+  }) async {
+    if (!_access.can(Permissions.printTemplates.manage)) {
+      return const Left(PermissionFailure());
+    }
+    try {
+      final collection = await _repository.getAllStored(includeInactive: true);
+      _collection = collection;
+      if (collection.remoteFailed) {
+        return const Left(
+          NetworkFailure(messageKey: PrintTemplateKeys.remoteUnavailable),
+        );
+      }
+      if (templateId == null || templateId == 'new') {
+        return const Right(null);
+      }
+      for (final item in collection.templates) {
+        if (item.template.id == templateId) return Right(item);
+      }
+      return const Left(
+        UnexpectedFailure(messageKey: PrintTemplateKeys.loadFailed),
+      );
+    } on Object {
+      _collection = null;
+      return const Left(
+        UnexpectedFailure(messageKey: PrintTemplateKeys.loadFailed),
+      );
+    }
+  }
+
   Future<void> setQuery(PrintTemplateQuery query) =>
       applyQueryAndLoad(query);
 
@@ -115,6 +175,20 @@ class PrintTemplatesListCubit extends PagedListCubit<
   Future<void> refresh() {
     _collection = null;
     return super.refresh();
+  }
+
+  Future<Set<String>?> existingTemplateNames() async {
+    if (!_access.can(Permissions.printTemplates.manage)) return null;
+    try {
+      final collection = _collection ??=
+          await _repository.getAllStored(includeInactive: true);
+      if (collection.remoteFailed) return null;
+      return Set.unmodifiable(
+        collection.templates.map((item) => item.template.name),
+      );
+    } on Object {
+      return null;
+    }
   }
 
   Future<Either<Failure, StoredPrintTemplate>> saveTemplate({

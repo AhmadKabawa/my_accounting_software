@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
 enum WarehouseType {
@@ -19,20 +20,25 @@ enum WarehouseType {
 
 enum OrgSortField { name, code }
 
-class OrgQuery extends Equatable {
+class OrgQuery extends Equatable implements PagedQuery<OrgQuery> {
   const OrgQuery({
     this.search = '',
     this.page = 1,
     this.pageSize = 25,
     this.sort = const SortCriteria.single(OrgSortField.name),
     this.active,
+    this.warehouseType,
   });
 
+  @override
   final String search;
+  @override
   final int page;
+  @override
   final int pageSize;
   final SortCriteria<OrgSortField> sort;
   final bool? active;
+  final WarehouseType? warehouseType;
 
   OrgQuery copyWith({
     String? search,
@@ -41,16 +47,46 @@ class OrgQuery extends Equatable {
     SortCriteria<OrgSortField>? sort,
     bool? active,
     bool clearActive = false,
+    WarehouseType? warehouseType,
+    bool clearWarehouseType = false,
   }) => OrgQuery(
     search: search ?? this.search,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
     sort: sort ?? this.sort,
     active: clearActive ? null : active ?? this.active,
+    warehouseType: clearWarehouseType
+        ? null
+        : warehouseType ?? this.warehouseType,
   );
 
   @override
-  List<Object?> get props => [search, page, pageSize, sort, active];
+  OrgQuery withSearch(String value) => copyWith(search: value, page: 1);
+
+  @override
+  OrgQuery withPage(int value) => copyWith(page: value);
+
+  @override
+  OrgQuery cleared() => copyWith(
+    search: '',
+    page: 1,
+    clearActive: true,
+    clearWarehouseType: true,
+  );
+
+  @override
+  bool get hasActiveFilters =>
+      search.isNotEmpty || active != null || warehouseType != null;
+
+  @override
+  List<Object?> get props => [
+    search,
+    page,
+    pageSize,
+    sort,
+    active,
+    warehouseType,
+  ];
 }
 
 class Branch extends Equatable {
@@ -99,8 +135,15 @@ class Warehouse extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, branchId, code, name, type, isSellable,
-    isOnlineFulfillment, isActive, address,
+    id,
+    branchId,
+    code,
+    name,
+    type,
+    isSellable,
+    isOnlineFulfillment,
+    isActive,
+    address,
   ];
 }
 
@@ -154,7 +197,13 @@ class WarehouseDraft extends Equatable {
 
   @override
   List<Object?> get props => [
-    branchId, code, name, type, isSellable, isOnlineFulfillment, address,
+    branchId,
+    code,
+    name,
+    type,
+    isSellable,
+    isOnlineFulfillment,
+    address,
   ];
 }
 

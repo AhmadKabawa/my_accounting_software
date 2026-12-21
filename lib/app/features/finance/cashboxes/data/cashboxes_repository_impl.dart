@@ -25,6 +25,13 @@ class CashboxesRepositoryImpl implements CashboxesRepository {
   );
 
   @override
+  Future<Either<Failure, Cashbox?>> byId(int id) async {
+    if (id <= 0) return const Left(ValidationFailure());
+    final result = await _read(remote.byId(id));
+    return result.map((page) => page.items.isEmpty ? null : page.items.first);
+  }
+
+  @override
   Future<Either<Failure, PaginatedResult<Cashbox>>> cashboxes(
     CashboxQuery query,
   ) => _read(remote.cashboxes(query));

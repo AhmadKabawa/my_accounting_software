@@ -56,6 +56,7 @@
 - `template/` provides immutable JSON-schema-versioned `PrintTemplate` models and strict `PrintTemplateCodec` validation; bounds live in `PrintTemplateLimits`. `fields/` exposes typed field definitions/values and a registry without feature-specific product fields; money values use `Money` and `AmountFormatter.
 - `compose/PrintComposer` builds an immutable per-print `ComposedDocument`, reports typed omissions/invalid values, applies temporary visibility overrides, and reuses `LabelLimits` for copy/total bounds.
 - `storage/` provides built-in 50×30 label, 70×50 price-tag and A4 sheets (2×7 default, 3×8 alternate), `LocalPrintTemplateCache` over `StorageService`, and `CompositePrintTemplateRepository` with remote → cache → built-in precedence. `PrintTemplateRemoteSource` is implemented in features/print_templates. Built-in IDs are protected from remote/cache replacement.
+- `storage/PrintStorageImageAssetResolver` performs read-only GETs from the public `print-assets` bucket, rejects unsafe paths/oversized payloads, coalesces in-flight reads, and keeps a bounded in-memory byte cache. It exposes no upload/delete/cleanup API; the renderer uses it when Core network DI is available.
 - `PrinterRole` separates label, receipt and document settings. `PrinterSettingsStore` persists role settings locally and tolerates missing/unknown JSON keys while type-checking present values. `PrinterProfileResolver.resolveForRole` honors saved port/baud/name settings without comparing them to build-time values; unset roles use the system dialog, with the build-time serial fallback limited to receipts.
 - Feature consumers import the public `print.dart` barrel; `test/architecture/print_boundaries_test.dart` blocks direct feature imports from `template/`, `storage/`, `render/` and `transport/`. P1 coverage is listed in `docs/architecture/CORE_TEST_COVERAGE.md` and the implementation report.
 
@@ -429,7 +430,6 @@
 - `ProductPricingListPriceCell` formats each list using that list's currency metadata; it is a feature consumer, not a Core pricing abstraction.
 - The quantity matrix is read-only; all inventory values are display-only and do not introduce a stock mutation API.
 - The feature-level `AppSplitButton` menus navigate or invoke existing feature actions under the relevant permissions. Save timing remains unchanged: variants/barcodes wait for the global save; pricing and cost actions save immediately.
-
 
 
 #### Print foundation P1 — إضافات العقود

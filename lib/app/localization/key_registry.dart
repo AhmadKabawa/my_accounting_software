@@ -29,6 +29,9 @@ import 'package:accounting_software/app/features/auth/presentation/localization/
 import 'package:accounting_software/app/features/home/presentation/localization/home_keys.dart';
 import 'package:accounting_software/app/features/on_boarding/presentation/localization/onboarding_keys.dart';
 import 'package:accounting_software/app/features/profile/presentation/localization/profile_keys.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_editor_keys.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_editor_property_keys.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_transfer_keys.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
@@ -110,9 +113,11 @@ import 'package:accounting_software/app/features/finance/banks/domain/banks_fail
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashboxes_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb_keys.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_accounts_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_failure_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/system_settings/domain/failures/system_settings_failure_keys.dart';
 
@@ -129,6 +134,9 @@ final List<AppKey> allKeys = <AppKey>[
   ...ShellKeys.values,
   ...TemplateKeys.values,
   ...PrintTemplateKeys.values,
+  ...PrintTemplateEditorKeys.values,
+  ...PrintTemplateEditorPropertyKeys.values,
+  ...PrintTemplateTransferKeys.values,
   ...FieldKeys.values,
   ...ImageKeys.values,
   ...ValidationKeys.values,
@@ -187,9 +195,11 @@ final List<AppKey> allKeys = <AppKey>[
   ...BankKeys.values,
   ...CashboxesFailureKeys.values,
   ...CashboxKeys.values,
+  ...FinanceBreadcrumbKeys.values,
   ...FinancialAccountsFailureKeys.values,
   ...FinancialAccountKeys.values,
   ...FinanceMasterKeys.values,
+  ...FinanceMasterFailureKeys.values,
   ...PartyKeys.values,
   ...CurrencyFailureKeys.values,
   ...ExchangeRateFailureKeys.values,

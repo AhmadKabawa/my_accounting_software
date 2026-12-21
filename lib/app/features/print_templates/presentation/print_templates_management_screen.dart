@@ -25,44 +25,32 @@ class PrintTemplatesManagementScreen extends StatelessWidget {
     if (!access.state.isReady) {
       final loading = access.state.status == AccessStatus.loading ||
           access.state.status == AccessStatus.initial;
-      return Scaffold(
-        body: SafeArea(
-          child: FormPageTemplate(
-            titleKey: PrintTemplateKeys.templates,
-            state: loading ? AppPageState.loading : AppPageState.content,
-            child: Column(
-              children: [
-                const AppText(ErrorKeys.permission),
-                AppButton(CommonKeys.retry, onPressed: access.retry),
-              ],
-            ),
-          ),
+      return FormPageTemplate(
+        titleKey: PrintTemplateKeys.templates,
+        state: loading ? AppPageState.loading : AppPageState.content,
+        child: Column(
+          children: [
+            const AppText(ErrorKeys.permission),
+            AppButton(CommonKeys.retry, onPressed: access.retry),
+          ],
         ),
       );
     }
     if (!access.can(Permissions.printTemplates.manage)) {
-      return Scaffold(
-        body: SafeArea(
-          child: FormPageTemplate(
-            titleKey: PrintTemplateKeys.templates,
-            state: AppPageState.content,
-            child: const AppText(ErrorKeys.permission),
-          ),
-        ),
+      return FormPageTemplate(
+        titleKey: PrintTemplateKeys.templates,
+        state: AppPageState.content,
+        child: const AppText(ErrorKeys.permission),
       );
     }
-    return Scaffold(
-      body: SafeArea(
-        child: CrudListScreen<
-          StoredPrintTemplate,
-          PrintTemplateQuery,
-          PrintTemplatesListCubit,
-          PagedMutationKind
-        >(
-          config: printTemplatesListConfig(
-            () => sl<PrintTemplatesListCubit>(),
-          ),
-        ),
+    return CrudListScreen<
+      StoredPrintTemplate,
+      PrintTemplateQuery,
+      PrintTemplatesListCubit,
+      PagedMutationKind
+    >(
+      config: printTemplatesListConfig(
+        () => sl<PrintTemplatesListCubit>(),
       ),
     );
   }

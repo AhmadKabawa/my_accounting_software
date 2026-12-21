@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_stats_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -19,9 +20,10 @@ import 'package:accounting_software/app/features/finance/financial_accounts/doma
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/dialogs/financial_account_editor.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_accounts_cubit.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_stats_cubit.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_list_controls.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/widgets/financial_account_row_view.dart';
-import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
 CrudListConfig<
   FinancialAccountRow, FinancialAccountQuery, FinancialAccountsCubit,
@@ -38,12 +40,92 @@ CrudListConfig<
   rowId: (row) => row.account.id,
   itemLabel: (row) => row.account.draft.name,
   sort: financialAccountSort(),
-  filterControls: financialAccountFilters,
+  filterControls: (_) => const [],
   activeFilters: financialAccountActiveFilters,
-  breadcrumb: (context) => AppButton(
-    CommonKeys.goHome, icon: AppIcons.back,
-    variant: AppButtonVariant.outlined,
-    onPressed: () => context.goNamed(HomeRoutes.home.name),
+  providersWrapper: (child) => BlocProvider<FinancialAccountStatsCubit>(
+    create: (_) => sl<FinancialAccountStatsCubit>()
+      ..load(const FinancialAccountQuery()),
+    child: child,
+  ),
+  onQueryChanged: (context, query) =>
+      context.read<FinancialAccountStatsCubit>().load(query),
+  onMutated: (context) => context.read<FinancialAccountStatsCubit>().load(
+    context.read<FinancialAccountsCubit>().state.query,
+  ),
+  statsBuilder: (slot) => BlocBuilder<
+    FinancialAccountStatsCubit, FinancialAccountStatsState
+  >(
+    builder: (context, stats) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListStatsBar<FinancialAccountStatsFilter>(
+          items: [
+            StatItem(
+              labelKey: FinancialAccountKeys.all,
+              value: stats.total?.toString(),
+              icon: AppIcons.cash,
+              tone: AppBadgeTone.info,
+              filter: FinancialAccountStatsFilter.all,
+            ),
+            StatItem(
+              labelKey: FinancialAccountKeys.active,
+              value: stats.active?.toString(),
+              icon: AppIcons.success,
+              tone: AppBadgeTone.success,
+              filter: FinancialAccountStatsFilter.active,
+            ),
+            StatItem(
+              labelKey: FinancialAccountKeys.inactive,
+              value: stats.inactive?.toString(),
+              icon: AppIcons.block,
+              tone: AppBadgeTone.neutral,
+              filter: FinancialAccountStatsFilter.inactive,
+            ),
+          ],
+          selected: slot.state.query.active == null
+              ? FinancialAccountStatsFilter.all
+              : slot.state.query.active! ? FinancialAccountStatsFilter.active
+                  : FinancialAccountStatsFilter.inactive,
+          loading: stats.loading,
+          onSelected: (filter) => slot.cubit.setQuery(
+            slot.state.query.copyWith(
+              page: 1,
+              active: filter == FinancialAccountStatsFilter.all
+                  ? null : filter == FinancialAccountStatsFilter.active,
+              clearActive: filter == FinancialAccountStatsFilter.all,
+            ),
+          ),
+        ),
+        ListStatsBar<FinancialAccountType>(
+          items: [
+            StatItem(
+              labelKey: FinancialAccountKeys.cash,
+              value: stats.cash?.toString(),
+              icon: AppIcons.cash,
+              tone: AppBadgeTone.info,
+              filter: FinancialAccountType.cash,
+            ),
+            StatItem(
+              labelKey: FinancialAccountKeys.bank,
+              value: stats.bank?.toString(),
+              icon: AppIcons.cash,
+              tone: AppBadgeTone.info,
+              filter: FinancialAccountType.bank,
+            ),
+          ],
+          selected: slot.state.query.type,
+          loading: stats.loading,
+          onSelected: (type) => slot.cubit.setQuery(
+            slot.state.query.copyWith(
+              page: 1, type: type,
+            ),
+          ),
+        ),
+      ],
+    ),
+  ),
+  breadcrumb: (_) => const FinanceBreadcrumb(
+    section: FinancialAccountKeys.accounts,
   ),
   capabilities: const CrudCapabilities(
     duplicate: false, bulkSelection: false, showRowActions: false,

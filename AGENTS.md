@@ -24,6 +24,7 @@
 | منتقي/إضافة سريعة لكيان | [entity_picker](docs/ui/entity_picker.md) |
 | عقد إضافة سريعة مباشر خارج المنتقي | [QUICK_CREATE_CONTRACT](docs/architecture/QUICK_CREATE_CONTRACT.md) |
 | نموذج أو أزرار أو تخطيط أو تفاصيل أو إعدادات تحتاج قراراً بصرياً | [layout_rules](docs/ui/layout_rules.md) |
+| مسار متداخل أو تعدد عروض أو بطاقات ملخص أو نسخ | [screen_study_rules](docs/ui/screen_study_rules.md) |
 | خصائص عرض إضافية لم تُحسم في الوصفة | [screen_capabilities](docs/ui/screen_capabilities.md) |
 | إعداد Brief معقد أو رحلة متعددة الشاشات | [SCREEN_BUILD_PLAYBOOK](docs/design/SCREEN_BUILD_PLAYBOOK.md) |
 | تغيير حدود الطبقات / DI / إضافة Core جديد | [ARCHITECTURE_RULES](docs/architecture/ARCHITECTURE_RULES.md) |

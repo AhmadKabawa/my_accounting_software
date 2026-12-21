@@ -16,6 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_templates_management_screen.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/print_template_json_import_dialog.dart';
 
 import '../../helpers/localized_app.dart';
 
@@ -95,7 +96,7 @@ void main() {
             buildTestApp(
               home: BlocProvider<AccessCubit>.value(
                 value: access,
-                child: const PrintTemplatesManagementScreen(),
+                child: const Scaffold(body: PrintTemplatesManagementScreen()),
               ),
               locale: locale,
               direction: direction,
@@ -104,7 +105,19 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.text(_template.name), findsWidgets);
+          expect(find.byType(Scaffold), findsOneWidget);
+          final importLabel = direction == TextDirection.rtl
+              ? 'استيراد JSON من الحافظة'
+              : 'Import JSON from clipboard';
+          expect(find.text(importLabel), findsOneWidget);
+          await tester.tap(find.text(importLabel));
+          await tester.pumpAndSettle();
+          expect(find.byType(PrintTemplateJsonImportDialog), findsOneWidget);
           expect(tester.takeException(), isNull);
+          Navigator.of(
+            tester.element(find.byType(PrintTemplateJsonImportDialog)),
+          ).pop();
+          await tester.pumpAndSettle();
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();
         });

@@ -25,6 +25,13 @@ class BanksRepositoryImpl implements BanksRepository {
   );
 
   @override
+  Future<Either<Failure, Bank?>> byId(int id) async {
+    if (id <= 0) return const Left(ValidationFailure());
+    final result = await _read(remote.byId(id));
+    return result.map((page) => page.items.isEmpty ? null : page.items.first);
+  }
+
+  @override
   Future<Either<Failure, PaginatedResult<Bank>>> banks(BankQuery query) =>
       _read(remote.banks(query));
 

@@ -75,22 +75,18 @@ class _PartyAccessPage extends StatelessWidget {
         final loading = !invalid &&
             (state.status == AccessStatus.initial ||
                 state.status == AccessStatus.loading);
-        return Scaffold(
-          body: SafeArea(
-            child: FormPageTemplate(
-              titleKey: kind == PartyKind.supplier
-                  ? PartyKeys.suppliers : PartyKeys.customers,
-              state: loading ? AppPageState.loading : AppPageState.content,
-              child: Column(
-                children: [
-                  AppText(invalid ? ErrorKeys.notFound : ErrorKeys.permission),
-                  if (!invalid)
-                    AppButton(CommonKeys.retry, onPressed: access.retry),
-                  AppButton(CommonKeys.goHome,
-                    onPressed: () => context.goNamed(HomeRoutes.home.name)),
-                ],
-              ),
-            ),
+        return FormPageTemplate(
+          titleKey: kind == PartyKind.supplier
+              ? PartyKeys.suppliers : PartyKeys.customers,
+          state: loading ? AppPageState.loading : AppPageState.content,
+          child: Column(
+            children: [
+              AppText(invalid ? ErrorKeys.notFound : ErrorKeys.permission),
+              if (!invalid)
+                AppButton(CommonKeys.retry, onPressed: access.retry),
+              AppButton(CommonKeys.goHome,
+                onPressed: () => context.goNamed(HomeRoutes.home.name)),
+            ],
           ),
         );
       }

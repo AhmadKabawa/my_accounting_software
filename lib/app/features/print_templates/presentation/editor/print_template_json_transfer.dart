@@ -1,0 +1,243 @@
+import 'dart:convert';
+
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'print_template_json_guard.dart';
+
+enum PrintTemplateTransferError {
+  fileTooLarge,
+  malformedJson,
+  invalidEnvelope,
+  unsupportedFormatVersion,
+  unsupportedCodecVersion,
+  excessiveComplexity,
+  unsafeContent,
+  invalidDefinition,
+}
+
+sealed class PrintTemplateImportResult {
+  const PrintTemplateImportResult();
+}
+
+final class PrintTemplateImportReady extends PrintTemplateImportResult {
+  const PrintTemplateImportReady({
+    required this.template,
+    required this.codecVersion,
+  });
+
+  final PrintTemplate template;
+  final int codecVersion;
+}
+
+final class PrintTemplateImportRejected extends PrintTemplateImportResult {
+  const PrintTemplateImportRejected(this.error);
+
+  final PrintTemplateTransferError error;
+}
+
+/// Portable JSON transfer. The codec remains the only template validator.
+abstract final class PrintTemplateJsonTransfer {
+  static const formatName = 'vaude.print-template';
+  static const formatVersion = 1;
+  static const maxFileBytes = 256 * 1024;
+  static const maxJsonDepth = 12;
+  static const maxJsonValues = 1500;
+
+  static String exportTemplate(PrintTemplate template) {
+    final encoded = jsonDecode(PrintTemplateCodec.encode(template))
+        as Map<String, Object?>;
+    encoded.remove('id');
+    encoded.remove('name');
+    encoded.remove('kind');
+    encoded.remove('codecVersion');
+    final envelope = <String, Object?>{
+      'formatName': formatName,
+      'formatVersion': formatVersion,
+      'codecVersion': PrintTemplateLimits.currentSchemaVersion,
+      'name': template.name,
+      'kind': template.kind.name,
+      'definition': encoded,
+    };
+    return const JsonEncoder.withIndent('  ').convert(envelope);
+  }
+
+  static String fileName(String name) {
+    final safe = name
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    return '${safe.isEmpty ? 'print-template' : safe}.json';
+  }
+
+  static PrintTemplateImportResult importJson(String source) {
+    if (utf8.encode(source).length > maxFileBytes) {
+      return const PrintTemplateImportRejected(
+        PrintTemplateTransferError.fileTooLarge,
+      );
+    }
+
+    if (PrintTemplateJsonGuard.exceedsPreflightBounds(
+      source,
+      maxDepth: maxJsonDepth,
+      maxValues: maxJsonValues,
+    )) {
+      return const PrintTemplateImportRejected(
+        PrintTemplateTransferError.excessiveComplexity,
+      );
+    }
+
+    Object? decoded;
+    try {
+      decoded = jsonDecode(source);
+    } on FormatException {
+      return const PrintTemplateImportRejected(
+        PrintTemplateTransferError.malformedJson,
+      );
+    }
+
+    try {
+      if (PrintTemplateJsonGuard.containsUnsafeString(decoded)) {
+        return const PrintTemplateImportRejected(
+          PrintTemplateTransferError.unsafeContent,
+        );
+      }
+      if (decoded is! Map) {
+        return const PrintTemplateImportRejected(
+          PrintTemplateTransferError.invalidEnvelope,
+        );
+      }
+      final envelope = Map<String, Object?>.from(decoded);
+      const envelopeKeys = {
+        'formatName',
+        'formatVersion',
+        'codecVersion',
+        'name',
+        'kind',
+        'definition',
+      };
+      if (envelope.keys.any((key) => !envelopeKeys.contains(key)) ||
+          envelopeKeys.any((key) => !envelope.containsKey(key)) ||
+          envelope['formatName'] != formatName ||
+          envelope['formatVersion'] is! int) {
+        return const PrintTemplateImportRejected(
+          PrintTemplateTransferError.invalidEnvelope,
+        );
+      }
+      final formatVersion = envelope['formatVersion'] as int;
+      if (formatVersion > formatVersionSupported) {
+        return const PrintTemplateImportRejected(
+          PrintTemplateTransferError.unsupportedFormatVersion,
+        );
+      }
+      if (formatVersion < 1) {
+        return const PrintTemplateImportRejected(
+          PrintTemplateTransferError.invalidEnvelope,
+        );
+      }
+
+      final codecVersion = envelope['codecVersion'];
+      if (codecVersion is! int || codecVersion < 1) {
+        return const PrintTemplateImportRejected(
+          PrintTemplateTransferError.invalidEnvelope,
+        );
+      }
+      if (codecVersion > PrintTemplateLimits.currentSchemaVersion) {
+        return const PrintTemplateImportRejected(
+          PrintTemplateTransferError.unsupportedCodecVersion,
+        );
+      }
+
+      final name = envelope['name'];
+      final kind = envelope['kind'];
+      final definition = envelope['definition'];
+      if (name is! String ||
+          name.trim().isEmpty ||
+          name.length > PrintTemplateLimits.maxNameLength ||
+          kind is! String ||
+          !PrintTemplateKind.values.any((value) => value.name == kind) ||
+          definition is! Map) {
+        return const PrintTemplateImportRejected(
+          PrintTemplateTransferError.invalidEnvelope,
+        );
+      }
+      final definitionMap = Map<String, Object?>.from(definition);
+      if (definitionMap.containsKey('id') ||
+          definitionMap.containsKey('name') ||
+          definitionMap.containsKey('kind') ||
+          definitionMap.containsKey('codecVersion') ||
+          definitionMap.containsKey('schemaVersion') ||
+          definitionMap.containsKey('created_at') ||
+          definitionMap.containsKey('updated_at') ||
+          definitionMap.containsKey('created_by')) {
+        return const PrintTemplateImportRejected(
+          PrintTemplateTransferError.invalidEnvelope,
+        );
+      }
+
+
+
+      final codecPayload = <String, Object?>{
+        ...definitionMap,
+        'codecVersion': codecVersion,
+        'id': 'import-draft',
+        'name': name.trim(),
+        'kind': kind,
+      };
+      final result = PrintTemplateCodec.decode(jsonEncode(codecPayload));
+      if (result is! PrintTemplateDecoded) {
+        return const PrintTemplateImportRejected(
+          PrintTemplateTransferError.invalidDefinition,
+        );
+      }
+      return PrintTemplateImportReady(
+        template: result.template,
+        codecVersion: codecVersion,
+      );
+    } on Object {
+      return const PrintTemplateImportRejected(
+        PrintTemplateTransferError.invalidEnvelope,
+      );
+    }
+  }
+
+  static const int formatVersionSupported = 1;
+
+  static String suggestedUniqueName(
+    String name,
+    Iterable<String> existingNames,
+  ) {
+    final existing = existingNames.map((value) => value.trim().toLowerCase()).toSet();
+    if (!existing.contains(name.trim().toLowerCase())) return name.trim();
+    var suffix = 2;
+    while (existing.contains('${name.trim()} ($suffix)'.toLowerCase())) {
+      suffix++;
+    }
+    return '${name.trim()} ($suffix)';
+  }
+
+  static Set<String> missingAssetKeys(
+    PrintTemplate template,
+    Set<String> existingKeys,
+  ) {
+    final referenced = <String>{};
+    void collect(PrintTemplateElement element) {
+      switch (element) {
+        case PrintImageElement(:final assetPath):
+          referenced.add(assetPath);
+          break;
+        case PrintTwoColumnRowElement(:final left, :final right):
+          collect(left);
+          collect(right);
+          break;
+        default:
+          break;
+      }
+    }
+
+    for (final element in template.elements) {
+      collect(element);
+    }
+    final background = template.backgroundAssetPath;
+    if (background != null) referenced.add(background);
+    return Set.unmodifiable(referenced.difference(existingKeys));
+  }
+}

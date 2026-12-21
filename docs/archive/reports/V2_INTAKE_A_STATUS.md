@@ -15,6 +15,7 @@
 لا تعديل لأي مسار مملوك لـB: `purchasing` و`inventory` و`finance/payments` و`finance/opening_balances`. لا تعديل للكتالوج أو التسعير أو العملات أو أسعار الصرف. تم العثور لاحقاً على فرع `feat/v2-intake-b` وملف حالته؛ تمت قراءة حالته قبل أي انتقال إلى مرحلة لاحقة. B1 اجتاز CI وB2/B3 قيد عمل الطرف الآخر بحسب آخر قراءة؛ تبقى ملكية ملفات B منفصلة.
 
 ## 2. مراجع مقروءة على vscode
+- [تحليل الشاشات المتبقية في المسارين A وB]( https://github.com/AhmadKabawa/my_accounting_software/blob/feat/finance-module-foundation/docs/implementation/REMAINING_SCREENS_A_B.md ) — شرح الواجهات والتبويبات والمحررات والاعتماديات المتبقية.
 
 - `AGENTS.md` و`CLAUDE.md`.
 - `docs/architecture/ARCHITECTURE_RULES.md` و`CORE_MAP.md` و`CORE_USAGE.md` و`FEATURE_CHECKLIST.md` و`FEATURE_TEMPLATE.md` و`KNOWN_PITFALLS.md` و`LOCALIZATION.md` و`QUICK_CREATE_CONTRACT.md` و`SECURITY_DECISIONS.md`.

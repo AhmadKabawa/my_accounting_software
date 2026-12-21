@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_stats_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
@@ -20,8 +21,9 @@ import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbo
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_controls.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_stats_cubit.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/dialogs/cashbox_editor.dart';
-import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
 CrudListConfig<Cashbox, CashboxQuery, CashboxesListCubit, PagedMutationKind>
 cashboxesListConfig(
@@ -40,15 +42,59 @@ cashboxesListConfig(
   onAdd: (context) => _edit(context, context.read<CashboxesListCubit>()),
   rowId: (row) => row.id,
   itemLabel: (row) => row.draft.name,
-  sort: cashboxSort<Cashbox, CashboxesListCubit>(CashboxKeys.name, CashboxKeys.code),
-  filterControls: cashboxFilters<Cashbox, CashboxesListCubit>,
+  sort: cashboxSort<Cashbox, CashboxesListCubit>(CashboxKeys.name, CashboxKeys.branch),
+  filterControls: cashboxFilters,
   activeFilters: cashboxActiveFilters<Cashbox, CashboxesListCubit>,
-  breadcrumb: (context) => AppButton(
-    CommonKeys.goHome,
-    variant: AppButtonVariant.outlined,
-    icon: AppIcons.back,
-    onPressed: () => context.goNamed(HomeRoutes.home.name),
+  providersWrapper: (child) => BlocProvider<CashboxStatsCubit>(
+    create: (_) => sl<CashboxStatsCubit>()..load(const CashboxQuery()),
+    child: child,
   ),
+  onQueryChanged: (context, query) =>
+      context.read<CashboxStatsCubit>().load(query),
+  onMutated: (context) => context.read<CashboxStatsCubit>().load(
+    context.read<CashboxesListCubit>().state.query,
+  ),
+  statsBuilder: (slot) => BlocBuilder<CashboxStatsCubit, CashboxStatsState>(
+    builder: (context, stats) => ListStatsBar<CashboxStatsFilter>(
+      items: [
+        StatItem(
+          labelKey: CashboxKeys.all,
+          value: stats.total?.toString(),
+          icon: AppIcons.cash,
+          tone: AppBadgeTone.info,
+          filter: CashboxStatsFilter.all,
+        ),
+        StatItem(
+          labelKey: CashboxKeys.active,
+          value: stats.active?.toString(),
+          icon: AppIcons.success,
+          tone: AppBadgeTone.success,
+          filter: CashboxStatsFilter.active,
+        ),
+        StatItem(
+          labelKey: CashboxKeys.inactive,
+          value: stats.inactive?.toString(),
+          icon: AppIcons.block,
+          tone: AppBadgeTone.neutral,
+          filter: CashboxStatsFilter.inactive,
+        ),
+      ],
+      selected: slot.state.query.active == null
+          ? CashboxStatsFilter.all
+          : slot.state.query.active! ? CashboxStatsFilter.active
+              : CashboxStatsFilter.inactive,
+      loading: stats.loading,
+      onSelected: (filter) => slot.cubit.setQuery(
+        slot.state.query.copyWith(
+          page: 1,
+          active: filter == CashboxStatsFilter.all
+              ? null : filter == CashboxStatsFilter.active,
+          clearActive: filter == CashboxStatsFilter.all,
+        ),
+      ),
+    ),
+  ),
+  breadcrumb: (_) => const FinanceBreadcrumb(section: CashboxKeys.cashboxes),
   capabilities: CrudCapabilities(
     showAddAction: canCreate,
     duplicate: false, bulkSelection: false, showRowActions: false,
@@ -75,7 +121,7 @@ cashboxesListConfig(
         cellBuilder: (_, row) => AppText.raw(row.draft.name),
       ),
       DataTableColumn<Cashbox>(
-        labelKey: CashboxKeys.code, sortKey: CashboxSort.code.name,
+        labelKey: CashboxKeys.code,
         cellBuilder: (_, row) => cashboxText(row.draft.code),
       ),
       DataTableColumn<Cashbox>(

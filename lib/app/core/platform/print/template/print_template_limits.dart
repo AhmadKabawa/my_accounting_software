@@ -11,6 +11,7 @@ abstract final class PrintTemplateLimits {
   static const int minFontSizePt = 1;
   static const int maxFontSizePt = 200;
   static const double maxDimensionMm = 1000;
+  static const double maxPageHeightMm = 2000;
   static const double minDimensionMm = 1;
   static const int maxSchemaVersion = 2;
   static const int currentSchemaVersion = 2;

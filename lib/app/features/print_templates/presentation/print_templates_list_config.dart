@@ -11,7 +11,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
@@ -21,7 +20,9 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
 import 'package:accounting_software/app/features/print_templates/domain/print_template_query.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
-import 'package:accounting_software/app/features/print_templates/presentation/print_template_editor_dialog.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/print_template_json_import_dialog.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_transfer_keys.dart';
 
 typedef _K = PrintTemplateKeys;
 
@@ -86,6 +87,22 @@ CrudListConfig<
       ),
       headerExtras: (slot) => [
         if (slot.cubit.isStale) const AppBadge(label: _K.stale),
+        AppButton(
+          PrintTemplateTransferKeys.importJson,
+          variant: AppButtonVariant.outlined,
+          icon: AppIcons.upload,
+          onPressed: slot.canManage && slot.cubit.canManage
+              ? () async {
+                  final saved = await showDialog<bool>(
+                    context: slot.context,
+                    builder: (_) => PrintTemplateJsonImportDialog(
+                      cubit: slot.cubit,
+                    ),
+                  );
+                  if (saved == true) await slot.cubit.refresh();
+                }
+              : null,
+        ),
       ],
       flows: CrudFlowsConfig<StoredPrintTemplate, PrintTemplatesListCubit>(
         showEditor: (context, {item, duplicate = false}) {
@@ -93,14 +110,11 @@ CrudListConfig<
           if (!cubit.canManage || (item?.isBuiltIn == true && !duplicate)) {
             return Future.value(false);
           }
-          return showAppFormDialog<bool>(
-            context,
-            (_) => PrintTemplateEditorDialog(
-              cubit: cubit,
-              original: item,
-              duplicate: duplicate,
-            ),
-          );
+          final id = item?.template.id ?? 'new';
+          final suffix = duplicate ? '?duplicate=1' : '';
+          return context
+              .push<bool>('${PrintRoutes.templates.path}/$id$suffix')
+              .then((saved) => saved == true);
         },
         onSaved: (cubit, {required isNew}) => cubit.refreshAfterMutation(
           isNew ? PagedMutationKind.created : PagedMutationKind.updated,

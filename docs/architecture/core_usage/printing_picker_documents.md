@@ -84,3 +84,10 @@ CoreEntityPickerField<int>.fromSource(
 - VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.
 
 اتبع [عقد مصادر المنتقي](../../ui/entity_picker.md) لتسجيل مصدر مشترك وصلاحياته؛ لا تنشئ مصدر بيانات آخر داخل Core.
+
+## Read-only print image assets
+
+- PrintStorageImageAssetResolver is registered after IApiClient in Core DI and is injected into the shared PrintTemplateRenderer when available.
+- It performs GET-only reads from the public print-assets bucket. Safe path validation, encoded path segments, byte limits, image decoding/dimension checks, in-flight request coalescing and a bounded memory cache are enforced.
+- The resolver deliberately exposes no upload, overwrite, delete, list or cleanup operation. A feature may validate a referenced image with isValid; it must not turn this read service into an asset-management API.
+- If the network client is unavailable, renderer construction remains possible without a resolver; image-bearing documents then report unavailable assets instead of silently treating them as rendered.

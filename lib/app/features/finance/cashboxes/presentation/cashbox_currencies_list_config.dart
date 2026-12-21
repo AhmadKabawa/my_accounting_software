@@ -19,6 +19,7 @@ import 'package:accounting_software/app/features/finance/cashboxes/presentation/
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_controls.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/dialogs/cashbox_currency_editor.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
 CrudListConfig<
   CashboxCurrency, CashboxQuery, CashboxCurrenciesCubit, PagedMutationKind
@@ -33,24 +34,32 @@ CrudListConfig<
   manageAccess: Permission.anyOf([
     Permissions.finance.manage, Permissions.pos.manage,
   ]),
-  searchHintKey: CashboxKeys.searchCurrencies,
   addLabelKey: CashboxKeys.newCurrency,
+  searchHintKey: CashboxKeys.searchCurrencies,
+  sort: CrudSortConfig<CashboxQuery, CashboxCurrenciesCubit>(
+    current: (_) => const [],
+    tableKey: (_) => null,
+    tableAscending: (_) => true,
+    apply: (_, __) {},
+    applyTable: (_, __) {},
+  ),
+  filterControls: (_) => const [],
+  activeFilters: (_) => const [],
   createCubit: create,
   onAdd: (context) => _add(context, context.read<CashboxCurrenciesCubit>()),
   rowId: (row) => row.id,
   itemLabel: (row) => row.currency?.name ?? '',
-  sort: cashboxSort<CashboxCurrency, CashboxCurrenciesCubit>(
-    CashboxKeys.currencyName, CashboxKeys.currencyCode,
-  ),
-  filterControls: cashboxFilters<CashboxCurrency, CashboxCurrenciesCubit>,
-  activeFilters: cashboxActiveFilters<CashboxCurrency, CashboxCurrenciesCubit>,
-  breadcrumb: (_) => AppButton(
-    CashboxKeys.cashboxes, icon: AppIcons.back,
-    variant: AppButtonVariant.outlined, onPressed: back,
+  breadcrumb: (_) => FinanceBreadcrumb(
+    section: CashboxKeys.cashboxes,
+    parentName: cashbox.draft.name,
   ),
   capabilities: CrudCapabilities(
+    showSearch: false,
+    showStats: false,
     showAddAction: cashbox.active && canWrite,
-    duplicate: false, bulkSelection: false, showRowActions: false,
+    duplicate: false,
+    bulkSelection: false,
+    showRowActions: false,
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   onPageSizeChanged: (cubit, size) => cubit.setQuery(
@@ -72,12 +81,12 @@ CrudListConfig<
     noResultsDescriptionKey: CashboxKeys.emptyDescription,
     columns: [
       DataTableColumn<CashboxCurrency>(
-        labelKey: CashboxKeys.currencyName, sortKey: CashboxSort.name.name,
+        labelKey: CashboxKeys.currencyName,
         priority: DataTableColumnPriority.primary,
         cellBuilder: (_, row) => cashboxText(row.currency?.name),
       ),
       DataTableColumn<CashboxCurrency>(
-        labelKey: CashboxKeys.currencyCode, sortKey: CashboxSort.code.name,
+        labelKey: CashboxKeys.currencyCode,
         cellBuilder: (_, row) => cashboxText(row.currency?.code),
       ),
       DataTableColumn<CashboxCurrency>(

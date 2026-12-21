@@ -43,12 +43,13 @@ class OrgRepositoryImpl implements OrgRepository {
   @override
   Future<Either<Failure, Branch>> createBranch(BranchDraft draft) async =>
       draft.isValid
-          ? _result(remote.createBranch(draft))
-          : const Left(ValidationFailure());
+      ? _result(remote.createBranch(draft))
+      : const Left(ValidationFailure());
 
   @override
   Future<Either<Failure, Branch>> updateBranch(
-    int id, BranchDraft draft,
+    int id,
+    BranchDraft draft,
   ) async => draft.isValid
       ? _result(remote.updateBranch(id, draft))
       : const Left(ValidationFailure());
@@ -62,7 +63,8 @@ class OrgRepositoryImpl implements OrgRepository {
 
   @override
   Future<Either<Failure, Warehouse>> updateWarehouse(
-    int id, WarehouseDraft draft,
+    int id,
+    WarehouseDraft draft,
   ) async => draft.isValid
       ? _result(remote.updateWarehouse(id, draft))
       : const Left(ValidationFailure());
@@ -76,9 +78,19 @@ class OrgRepositoryImpl implements OrgRepository {
       _result(remote.warehouseActive(id, active));
 
   @override
-  Future<Either<Failure, int>> activeDamagedCount(int branchId) async =>
-      (await remote.activeDamaged(branchId)).when(
-        success: (value) => Right<Failure, int>(value.totalCount),
-        failure: (error) => Left<Failure, int>(_map(error)),
+  Future<Either<Failure, int>> activeDamagedCount(int branchId) =>
+      warehouseCount(
+        branchId: branchId,
+        type: WarehouseType.damaged,
+        active: true,
       );
+
+  @override
+  Future<Either<Failure, int>> warehouseCount({
+    required int? branchId,
+    WarehouseType? type,
+    bool? active,
+  }) async => (await _result(
+    remote.warehouseCount(branchId: branchId, type: type, active: active),
+  )).map((result) => result.totalCount);
 }
