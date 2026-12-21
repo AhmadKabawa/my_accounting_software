@@ -1,7 +1,7 @@
 # DATA_MODEL.md — نموذج بيانات النظام المحاسبي/ERP
 
 > **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-12-02**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 ودفعة CAT-02/Backend بتاريخ 2026-12-02. راجع «سجل التطويرات» و§16–§19 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`, `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft`, `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
-> **تحديث جزئي 2026-12-19:** تمت مطابقة A-76/B-75/B-73/B-71 مباشرةً من سجل migrations والكتالوج؛ بقية اللقطة ليست تصديراً جديداً. راجع §24 و[سجل الدفعة المطبقة](applied_migrations/2026-12-19/README.md). الاختبارات SQL مُحاكى فقط، REST/JWT غير متحقق.
+> **تحديث جزئي 2026-12-20:** أضيفت مطابقة B2/B-71 من سجل migrations وتعريفات الدوال/المشغلات الحية؛ بقية اللقطة ليست تصديراً كاملاً جديداً. راجع §24–§25 وسجلي [2026-12-19](applied_migrations/2026-12-19/README.md) و[2026-12-20](applied_migrations/2026-12-20/README.md). SQL مُحاكى/rollback فقط؛ REST/JWT غير متحقق.
 > التنسيق مضغوط عمداً (سطر لكل جدول). اقرأ **§1 الاصطلاحات** أولاً.
 
 ## الفهرس
@@ -26,6 +26,7 @@
 18. CAT-02 — توضيحات دلالات الأعمدة وفروقات القرار — 2026-12-02
 19. B-57 الحفظ الكامل وB-60 حماية الألوان — 2026-12-02
 24. دفعة A-76/B-75/B-73/B-71 — 2026-12-19 (تحديث جزئي)
+25. متابعة B2/B-71 — 2026-12-20 (تحديث جزئي)
 
 ---
 
@@ -40,6 +41,7 @@
 | DEV-05 | 2026-12-02 | CAT-02: B-57 للحفظ الذري الكامل وB-60 لمنع ربط لون غير فعال | `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values` | `save_product_definition_full`, `guard_active_color_component`, `trg_guard_active_color_component` | مطبق + مختبر SQL؛ REST/JWT غير متحقق | §19 |
 | DEV-06 | 2026-12-12 | العملات والتسعير: country_id/created_at وأسعار الصرف والقوائم وتبويب التسعير والقواعد | migrations 08–12 | `currencies.country_id`, `currencies.created_at`, `finance_currency_update_guard`, `v_latest_approved_exchange_rates`, pricing RPCs | مطبّق على مشروع الاختبار فقط؛ REST/JWT والتطبيق غير متحققين | §21 |
 | INTAKE-2026-12-19 | 2026-12-19 | A-76 نطاق الأرصدة، B-75 حفظ الطرف، B-73 عقد الخصومات، B-71 حراسة الحالة | `a76_01_branch_scoped_party_ledger`, `b75_01_save_party_role`, `b73_01_document_purchase_invoice_totals_contract`, `b71_01_block_direct_status_transitions` | `party_ledger_entries.p_read`, `v_party_balances_by_branch`, `save_party_role`, `ERP33`, تعليقات purchase totals، `trg_b71_status_context` | مطبَّق + مختبَر SQL مُحاكى — غير متحقَّق REST/JWT | §24 |
+| INTAKE-B2-2026-12-20 | 2026-12-20 | حفظ فاتورة الشراء ذرياً، تكلفة افتتاح موجبة، حارس مستودع البند، تقوية حماية البنود المرحلة | `b2_purchase_invoice_atomic_save_and_guards`, `b2_fix_save_draft_keep_new_items`, `b71_harden_protect_posted_children_invoker` | `save_purchase_invoice_draft`, `post_opening_stock`, `guard_purchase_item_warehouse`, `protect_posted_children` | مطبّق على مشروع الاختبار؛ SQL rollback/فحص كتالوج؛ REST/JWT غير متحقق | §25 |
 
 ---
 
@@ -888,17 +890,17 @@ rls: on | read: true | write: perm[catalog.manage]
 
 #### purchase_invoice_items
 cols: id:i8*=ID, purchase_invoice_id:i8!, variant_id:i8!, warehouse_id:i8!, quantity:n(20,4)!, unit_cost:n(20,4)!, discount:n(20,4)!=0, tax_rate_id:i8, tax_amount:n(20,4)!=0, total_cost:n(20,4)!, notes:t +std
-note (B-73): discount مبلغ خصم البند؛ total_cost بعد الترحيل = round(quantity*unit_cost,4) − discount + tax_amount (دون حصة خصم الرأس). تكلفة المخزون الفعلية في stock_movements.unit_cost.
+note (B-73/B-70): discount مبلغ خصم البند؛ total_cost بعد الترحيل = round(quantity*unit_cost,4) − discount + tax_amount (دون حصة خصم الرأس). تكلفة المخزون الفعلية في stock_movements.unit_cost. RPC save_purchase_invoice_draft ترفض unit_cost <= 0؛ قيد الجدول نفسه ما زال يسمح بـ0 (>= 0)، لذا لا تستخدم INSERT/UPDATE المباشر عبر REST لحفظ البنود.
 fk: purchase_invoice_id→purchase_invoices/cascade; tax_rate_id→tax_rates; variant_id→product_variants; warehouse_id→warehouses
 ck: ck_purchase_items: quantity > 0 AND unit_cost >= 0 AND discount >= 0 AND tax_amount >= 0 AND total_cost >= 0
-tg: protect_items=protect_posted_children('purchase_invoices', 'purchase_invoice_id', 'doc_status')@Biud, set_updated_at@Bu
+tg: protect_items=protect_posted_children('purchase_invoices', 'purchase_invoice_id', 'doc_status')@Biud, trg_guard_item_warehouse=guard_purchase_item_warehouse@Bi(of warehouse_id,purchase_invoice_id), set_updated_at@Bu
 rls: on | read: EXISTS(purchase_invoices p WHERE p.id = purchase_invoice_id) | write: perm[purchasing.create,purchasing.post] AND EXISTS(purchase_invoices p WHERE p.id = purchase_invoice_id AND can_access_branch(p.branch_id, operate))
 
 #### purchase_invoices
 cols: id:i8*=ID, supplier_id:i8!, branch_id:i8!, currency_id:i8!, exchange_rate:n(20,8)!=1, invoice_number:v(100), invoice_date:d!, due_date:d, subtotal:n(20,4)!=0, discount:n(20,4)!=0, tax:n(20,4)!=0, total_amount:n(20,4)!, total_base:n(20,4)!=0, doc_status:v(20)!='DRAFT', payment_status:v(20)!='UNPAID', notes:t, created_by:u, created_at:ts!=now, posted_at:ts +std
-note (B-73): subtotal = مجموع صافي البنود بعد خصمها؛ discount خصم الرأس فقط؛ tax = مجموع tax_amount؛ total_amount = subtotal − discount + tax؛ total_base = round(total_amount*exchange_rate,4) عند الترحيل. ERP22 عند اختلاف مجاميع البنود خارج سماحية 0.01؛ فرق تكلفة الوحدة المقبول ≤ 0.0001 × quantity لكل بند.
+note (B-70/B-73): save_purchase_invoice_draft يحسب subtotal كصافي البنود بعد خصمها؛ discount خصم الرأس فقط؛ tax = مجموع tax_amount؛ total_amount = subtotal − discount + tax؛ total_base = round(total_amount*exchange_rate,4) عند الترحيل. لا ترسل المجاميع من Flutter. ERP22 عند اختلاف مجاميع البنود خارج سماحية 0.01؛ فرق تكلفة الوحدة المقبول ≤ 0.0001 × quantity لكل بند.
 fk: branch_id→branches; created_by→users; currency_id→currencies; supplier_id→suppliers
-uq (supplier_id, invoice_number)
+uq ux_purchase_inv_supplier_number (supplier_id, invoice_number)
 ck: ck_purchase_inv_amounts: subtotal >= 0 AND discount >= 0 AND tax >= 0 AND total_amount >= 0 AND total_base >= 0; ck_purchase_inv_due: (due_date IS NULL) OR (due_date >= invoice_date); ck_purchase_inv_rate: exchange_rate > 0; ck_purchase_inv_total: total_amount = (subtotal - discount) + tax
 tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, guard_perm=guard_status_permission('doc_status', 'purchasing.post', 'purchasing.return')@Biu, protect_posted=protect_posted_doc('doc_status', 'payment_status')@Bud, set_updated_at@Bu, trg_b71_status_context=erp.b71_guard_document_status('doc_status')@Bi/Bu(of doc_status)
 rls: on | read: perm[purchasing.view,purchasing.create,purchasing.post,accounting.view,reports.view,finance.view] AND can_access_branch(branch_id) | write: perm[purchasing.create,purchasing.post] AND can_access_branch(branch_id, operate)
@@ -1283,7 +1285,7 @@ from: currencies, price_lists, product_variants, variant_prices
 
 الأسماء بلا بادئة = schema `public` (واجهة RPC للتطبيق). كلها `[DEFINER]` و`auth` (EXECUTE لـ authenticated وليس anon) ما لم يُذكر خلاف ذلك. `S` = stable، وغير ذلك volatile. الجميع يعيدون `jsonb` ما لم يُذكر.
 
-### 10.1 دوال public (58)
+### 10.1 دوال public (92 — count from pg_catalog, 2026-12-20)
 
 جميعها EXECUTE لـ `authenticated` فقط؛ الدوال الموسومة `[INVOKER]` تعمل بصلاحيات المستدعي وتحترم RLS، والبقية SECURITY DEFINER ما لم يُذكر خلاف ذلك.
 
@@ -1298,6 +1300,9 @@ from: currencies, price_lists, product_variants, variant_prices
 - `get_my_access() → jsonb` [S] · `my_has_permission(p_code text) → boolean` [S] · `complete_password_change() → void`
 - `admin_provision_user(p_user_id uuid, p_username text, p_full_name text, p_role_codes text[], p_branch_ids i8[], p_can_operate boolean = true, p_email text = null, p_phone text = null, p_job_title text = null, p_home_branch_id i8 = null, p_party_id i8 = null) → jsonb`
 - `admin_provision_user(p_user_id uuid, p_username text, p_full_name text, p_role_codes text[], p_branches jsonb, p_email text = null, p_phone text = null, p_job_title text = null, p_home_branch_id i8 = null, p_party_id i8 = null) → jsonb` *(overload)*
+
+**حفظ المسودات**
+- `save_purchase_invoice_draft(p_invoice_id bigint, p_header jsonb, p_items jsonb) → jsonb` [INVOKER؛ EXECUTE لـ authenticated وservice_role، لا anon؛ يحفظ رأس وبنود فاتورة الشراء ذرياً، ويحسب المجاميع على الخادم؛ انظر §25].
 
 **الترحيل (`DRAFT → POSTED`)**
 - `post_sale(p_sale_id i8)` · `post_sales_return(p_return_id i8)` · `post_purchase_invoice(p_invoice_id i8)` · `post_purchase_return(p_return_id i8)`
@@ -1896,17 +1901,8 @@ This section records the confirmed function behavior supplied after direct Supab
 
 ## 24) دفعة Intake backend — 2026-12-19 (A-76، B-75، B-73، B-71)
 
-هذه مطابقة جزئية للقاعدة الاختبارية `mgtkjmkaydqrugvhplci`، لا تصدير كل المخطط. أرقام versions كما هي في سجل migrations (UTC). سجل الملفات الأصلية والاختبارات في [applied_migrations/2026-12-19/README.md](applied_migrations/2026-12-19/README.md).
+[تفاصيل الدفعة والتحقق وحدوده](INTAKE_DATA_MODEL_UPDATES.md).
 
-| version | migration | الأثر |
-|---|---|---|
-| 20261219230022 | a76_01_branch_scoped_party_ledger | SELECT scope للقيود + helper + view بالفرع + comments |
-| 20261220004030 | b75_01_save_party_role | RPC حفظ طرف/دور/عناوين + مساعدات تحقق + ERP33 |
-| 20261220004325 | b73_01_document_purchase_invoice_totals_contract | COMMENT فقط؛ لا تعديل جسم post_purchase_invoice |
-| 20261220023838 | b71_01_block_direct_status_transitions | default DRAFT للدفع، 4 triggers، تقييد EXECUTE للمساعد |
+## 25) متابعة B2/B-71 — 2026-12-20
 
-- A-76: المساعد يشتق SOURCE_TYPE من SALE/SALES_RETURN/PURCHASE/PURCHASE_RETURN/PAYMENT إلى فرع المستند؛ يتحقق من auth.uid وصلاحية قراءة الذمم. NULL للقيد العام، -1 عند مصدر معروف مفقود/بلا فرع أو عدم صلاحية. من قراءة SQL الحية: ELSE NULL أيضاً لأي source_type غير معروف، ولا CHECK مخصص لهذا الحقل؛ البيانات الحية الحالية تحتوي الأنواع المعروفة فقط. عند إضافة نوع مستقبلي يلزم اشتقاقه وفحص نطاقه قبل اعتماده. لا دعوى أن النوع المجهول محجوب.
-- B-75: RLS قائمة؛ parties.manage للحفظ الكامل، purchasing.create لدور SUPPLIER لطرف موجود ومرئي دون تعديل party أو عنوان. لا حذف العناوين؛ مفتاح متوقع اختياري للطرف/الدور (ms)، advisory lock لنفس الطرف؛ خطأ ERP33. لا EXECUTE لـanon، service_role يحتفظ بمنح default privileges.
-- B-73: صافي البنود قبل خصم الرأس هو subtotal. لا تغيير منطق مالي؛ قرار قبول فرق التقريب ≤0.0001 × الكمية لكل بند. بيانات الكلفة الفعلية من stock_movements لا total_cost وحده.
-- B-71: حماية كل تغيير حالة فعلي خارج سياق postgres + sys_active؛ لا تعديل أي RPC مالية أو stock_adjustments. لا دالة عكس مرتجع شراء مرحّل. حفظ مسودات B-70 لاحقاً متوافق.
-- فُحصت بنيوياً: السجل الأربعة، p_read، view INVOKER، توقيع/ACL save_party_role، ERP33 (عدد error_codes الحي 33)، تعليق subtotal، default payments وأربعة triggers. اختبارات الفريق: A-76 حالات الفروع؛ B-75 23/23؛ B-73 5/5؛ B-71 119/119، كلها SQL مُحاكى مع rollback. **غير متحقَّق REST/JWT** أو تنافس حقيقي لـB-75. لا تطبيق جديد لهذه SQL من فرع التوثيق.
+[تفاصيل متابعة B2 والبنود المحمية والتحقق وحدوده](INTAKE_DATA_MODEL_UPDATES.md#25-متابعة-b2b-71--2026-12-20).

@@ -87,10 +87,6 @@ class PurchaseInvoiceDraft extends Equatable {
       if (line.variantId <= 0 || line.warehouseId <= 0) {
         throw ArgumentError('Variant and warehouse are required');
       }
-      // B-73: posting can apply item discounts twice to inventory value.
-      if (!line.discount.isZero) {
-        throw ArgumentError('Line discounts are blocked by B-73');
-      }
     }
     calculateTotals();
   }

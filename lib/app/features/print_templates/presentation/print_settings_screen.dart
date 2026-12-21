@@ -165,114 +165,106 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
         },
       );
 
-      return Scaffold(
-        body: SafeArea(
-          child: FormPageTemplate(
-            titleKey: _K.settings,
-            child: AbsorbPointer(
-              absorbing: busy,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: context.ui.spacing.md,
-                children: [
-                  AppButton(
-                    _K.close,
-                    onPressed: () => Navigator.of(context).maybePop(),
+      return FormPageTemplate(
+        titleKey: _K.settings,
+        child: AbsorbPointer(
+          absorbing: busy,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: context.ui.spacing.md,
+            children: [
+              if (state.status == PrinterSettingsLoadStatus.failed) ...[
+                const AppText(_K.failed),
+                AppButton(
+                  _K.reload,
+                  onPressed: () =>
+                      context.read<PrinterSettingsCubit>().load(),
+                ),
+              ],
+              pick(
+                {
+                  PrinterRole.label: _K.label.tr(context: context),
+                  PrinterRole.receipt: _K.receipt.tr(context: context),
+                  PrinterRole.document: _K.document.tr(context: context),
+                },
+                state.role,
+                (value) => context.read<PrinterSettingsCubit>().selectRole(value),
+              ),
+              if (!busy && !methods.containsKey(method))
+                const AppText(_K.unsupported),
+              if (dialog && methods.length == 1) const AppText(_K.dialogOnly),
+              pick(
+                {
+                  for (final entry in methods.entries)
+                    entry.key: entry.value.tr(context: context),
+                },
+                method,
+                (value) => setState(() {
+                  method = value;
+                  message = null;
+                }),
+              ),
+              if (method == PrinterSendMethod.systemPrinter)
+                pick(
+                  {for (final value in printers) value: value},
+                  printer,
+                  (value) => setState(() => printer = value),
+                ),
+              if (method == PrinterSendMethod.serial && !web)
+                pick(
+                  {for (final value in ports) value: value},
+                  port,
+                  (value) => setState(() => port = value),
+                ),
+              for (final entry in fields.entries)
+                if (entry.key != _K.baud ||
+                    method == PrinterSendMethod.serial)
+                  AppTextField(
+                    controller: entry.value,
+                    labelKey: entry.key,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
                   ),
-                  if (state.status == PrinterSettingsLoadStatus.failed) ...[
-                    const AppText(_K.failed),
-                    AppButton(
-                      _K.reload,
-                      onPressed: () =>
-                          context.read<PrinterSettingsCubit>().load(),
+              if (method == PrinterSendMethod.serial)
+                AppChipSelect<bool>(
+                  options: [
+                    AppChipOption(
+                      value: true,
+                      label: _K.cut.tr(context: context),
                     ),
                   ],
-                  pick(
-                    {
-                      PrinterRole.label: _K.label.tr(context: context),
-                      PrinterRole.receipt: _K.receipt.tr(context: context),
-                      PrinterRole.document: _K.document.tr(context: context),
-                    },
-                    state.role,
-                    (value) => context.read<PrinterSettingsCubit>().selectRole(value),
+                  selected: {if (cut) true},
+                  onChanged: (value) =>
+                      setState(() => cut = value.isNotEmpty),
+                ),
+              if (message case final current?) AppText(current),
+              Wrap(
+                spacing: context.ui.spacing.sm,
+                children: [
+                  AppButton(
+                    _K.apply,
+                    onPressed: () => _save(context, state),
                   ),
-                  if (!busy && !methods.containsKey(method))
-                    const AppText(_K.unsupported),
-                  if (dialog && methods.length == 1) const AppText(_K.dialogOnly),
-                  pick(
-                    {
-                      for (final entry in methods.entries)
-                        entry.key: entry.value.tr(context: context),
-                    },
-                    method,
-                    (value) => setState(() {
-                      method = value;
-                      message = null;
-                    }),
+                  AppButton(
+                    _K.test,
+                    onPressed: () => _save(context, state, test: true),
                   ),
-                  if (method == PrinterSendMethod.systemPrinter)
-                    pick(
-                      {for (final value in printers) value: value},
-                      printer,
-                      (value) => setState(() => printer = value),
-                    ),
-                  if (method == PrinterSendMethod.serial && !web)
-                    pick(
-                      {for (final value in ports) value: value},
-                      port,
-                      (value) => setState(() => port = value),
-                    ),
-                  for (final entry in fields.entries)
-                    if (entry.key != _K.baud ||
-                        method == PrinterSendMethod.serial)
-                      AppTextField(
-                        controller: entry.value,
-                        labelKey: entry.key,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                          signed: true,
-                        ),
-                      ),
-                  if (method == PrinterSendMethod.serial)
-                    AppChipSelect<bool>(
-                      options: [
-                        AppChipOption(
-                          value: true,
-                          label: _K.cut.tr(context: context),
-                        ),
-                      ],
-                      selected: {if (cut) true},
-                      onChanged: (value) =>
-                          setState(() => cut = value.isNotEmpty),
-                    ),
-                  if (message case final current?) AppText(current),
-                  Wrap(
-                    spacing: context.ui.spacing.sm,
-                    children: [
-                      AppButton(
-                        _K.apply,
-                        onPressed: () => _save(context, state),
-                      ),
-                      AppButton(
-                        _K.test,
-                        onPressed: () => _save(context, state, test: true),
-                      ),
-                      AppButton(
-                        _K.reset,
-                        onPressed: () async {
-                          final reset = await context
-                              .read<PrinterSettingsCubit>()
-                              .reset();
-                          if (reset && mounted) {
-                            setState(() => message = null);
-                          }
-                        },
-                      ),
-                    ],
+                  AppButton(
+                    _K.reset,
+                    onPressed: () async {
+                      final reset = await context
+                          .read<PrinterSettingsCubit>()
+                          .reset();
+                      if (reset && mounted) {
+                        setState(() => message = null);
+                      }
+                    },
                   ),
                 ],
               ),
-            ),
+            ],
           ),
         ),
       );

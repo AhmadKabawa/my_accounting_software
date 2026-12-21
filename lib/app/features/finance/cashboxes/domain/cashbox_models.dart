@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
-enum CashboxSort { name, code }
+enum CashboxSort { name, branch }
 
 class CashboxQuery extends Equatable implements PagedQuery<CashboxQuery> {
   const CashboxQuery({
@@ -10,6 +10,8 @@ class CashboxQuery extends Equatable implements PagedQuery<CashboxQuery> {
     this.page = 1,
     this.pageSize = 25,
     this.active,
+    this.branchId,
+    this.currencyId,
     this.sort = const SortCriteria.single(CashboxSort.name),
   });
   @override
@@ -19,6 +21,8 @@ class CashboxQuery extends Equatable implements PagedQuery<CashboxQuery> {
   @override
   final int pageSize;
   final bool? active;
+  final int? branchId;
+  final int? currencyId;
   final SortCriteria<CashboxSort> sort;
 
   CashboxQuery copyWith({
@@ -27,17 +31,24 @@ class CashboxQuery extends Equatable implements PagedQuery<CashboxQuery> {
     int? pageSize,
     bool? active,
     bool clearActive = false,
+    int? branchId,
+    bool clearBranch = false,
+    int? currencyId,
+    bool clearCurrency = false,
     SortCriteria<CashboxSort>? sort,
   }) => CashboxQuery(
     search: search ?? this.search,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
     active: clearActive ? null : active ?? this.active,
+    branchId: clearBranch ? null : branchId ?? this.branchId,
+    currencyId: clearCurrency ? null : currencyId ?? this.currencyId,
     sort: sort ?? this.sort,
   );
 
   @override
-  bool get hasActiveFilters => search.isNotEmpty || active != null;
+  bool get hasActiveFilters => search.isNotEmpty || active != null ||
+      branchId != null || currencyId != null;
 
   @override
   CashboxQuery withSearch(String value) => copyWith(search: value, page: 1);
@@ -46,10 +57,24 @@ class CashboxQuery extends Equatable implements PagedQuery<CashboxQuery> {
   CashboxQuery withPage(int value) => copyWith(page: value);
 
   @override
-  CashboxQuery cleared() => copyWith(search: '', page: 1, clearActive: true);
+  CashboxQuery cleared() => copyWith(
+    search: '',
+    page: 1,
+    clearActive: true,
+    clearBranch: true,
+    clearCurrency: true,
+  );
 
   @override
-  List<Object?> get props => [search, page, pageSize, active, sort];
+  List<Object?> get props => [
+    search,
+    page,
+    pageSize,
+    active,
+    branchId,
+    currencyId,
+    sort,
+  ];
 }
 
 class CashboxReference extends Equatable {

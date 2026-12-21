@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbox_models.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/widgets/cashbox_reference_picker.dart';
 
 CrudSortConfig<CashboxQuery, C> cashboxSort<T, C extends CashboxPagedCubit<T>>(
   AppKey name,
@@ -18,7 +19,7 @@ CrudSortConfig<CashboxQuery, C> cashboxSort<T, C extends CashboxPagedCubit<T>>(
 ) => CrudSortConfig<CashboxQuery, C>(
   options: [
     FilterBarSortOption(key: CashboxSort.name.name, label: name),
-    FilterBarSortOption(key: CashboxSort.code.name, label: code),
+    FilterBarSortOption(key: CashboxSort.branch.name, label: CashboxKeys.branch),
   ],
   current: (query) => [
     for (final sort in query.sort.criteria)
@@ -52,32 +53,71 @@ CrudSortConfig<CashboxQuery, C> cashboxSort<T, C extends CashboxPagedCubit<T>>(
   )),
 );
 
-List<Widget> cashboxFilters<T, C extends CashboxPagedCubit<T>>(
-  CrudSlotContext<T, CashboxQuery, C> slot,
-) => [
-  Wrap(
-    spacing: slot.context.ui.spacing.xs,
-    runSpacing: slot.context.ui.spacing.xs,
-    children: [
-      for (final active in <bool?>[null, true, false])
-        AppButton(
-          active == null ? CashboxKeys.all :
-              active ? CashboxKeys.active : CashboxKeys.inactive,
-          variant: slot.state.query.active == active
-              ? AppButtonVariant.primary : AppButtonVariant.outlined,
-          onPressed: () => slot.cubit.setQuery(
-            slot.state.query.copyWith(
-              page: 1, active: active, clearActive: active == null,
+typedef CashboxListSlot = CrudSlotContext<
+  Cashbox, CashboxQuery, CashboxesListCubit
+>;
+
+List<Widget> cashboxFilters(CashboxListSlot slot) {
+  final branches = slot.cubit.access.access.state.snapshot?.viewableBranches ??
+      const [];
+  final query = slot.state.query;
+  return [
+    CoreEntityPickerField<int>.fromSource(
+      label: CashboxKeys.branch.tr(context: slot.context),
+      fieldWidth: AppFieldWidth.small,
+      selected: query.branchId == null ? const [] : [query.branchId!],
+      source: EntityPickerSource<int>(
+        canRead: slot.cubit.access.canRead,
+        options: [
+          for (final branch in branches)
+            AppEntityOption(
+              value: branch.id, label: branch.name, code: branch.code,
             ),
-          ),
-        ),
-    ],
-  ),
-];
+        ],
+      ),
+      onChanged: (ids) => slot.cubit.setQuery(query.copyWith(
+        page: 1,
+        branchId: ids.isEmpty ? null : ids.single,
+        clearBranch: ids.isEmpty,
+      )),
+    ),
+    CashboxReferencePicker(
+      repository: slot.cubit.repository,
+      access: slot.cubit.access,
+      kind: CashboxReferenceKind.currency,
+      selected: query.currencyId == null ? null : CashboxReference(
+        id: query.currencyId!, name: query.currencyId.toString(),
+      ),
+      enabled: slot.cubit.access.canRead,
+      readOnlyScope: true,
+      onChanged: (value) => slot.cubit.setQuery(query.copyWith(
+        page: 1, currencyId: value?.id, clearCurrency: value == null,
+      )),
+    ),
+  ];
+}
 
 List<FilterBarFilter> cashboxActiveFilters<T, C extends CashboxPagedCubit<T>>(
   CrudSlotContext<T, CashboxQuery, C> slot,
 ) => [
+  if (slot.state.query.branchId != null)
+    FilterBarFilter(
+      id: 'branch',
+      label: CashboxKeys.branch,
+      value: _cashboxBranchName(slot),
+      onRemove: () => slot.cubit.setQuery(
+        slot.state.query.copyWith(page: 1, clearBranch: true),
+      ),
+    ),
+  if (slot.state.query.currencyId != null)
+    FilterBarFilter(
+      id: 'currency',
+      label: CashboxKeys.currency,
+      value: slot.state.query.currencyId.toString(),
+      onRemove: () => slot.cubit.setQuery(
+        slot.state.query.copyWith(page: 1, clearCurrency: true),
+      ),
+    ),
   if (slot.state.query.active != null)
     FilterBarFilter(
       id: 'active',
@@ -100,3 +140,13 @@ Widget cashboxStatus(bool active) => AppBadge(
 );
 
 
+
+String _cashboxBranchName<T, C extends CashboxPagedCubit<T>>(
+  CrudSlotContext<T, CashboxQuery, C> slot,
+) {
+  for (final branch in slot.cubit.access.access.state.snapshot?.viewableBranches ??
+      const []) {
+    if (branch.id == slot.state.query.branchId) return branch.name;
+  }
+  return CashboxKeys.unknown.tr(context: slot.context);
+}

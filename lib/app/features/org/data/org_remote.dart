@@ -46,22 +46,26 @@ class OrgRemote {
       'select': _warehouseFields,
       ..._filters(query),
       'branch_id': branchId == null ? 'is.null' : 'eq.$branchId',
+      if (query.warehouseType case final type?)
+        'warehouse_type': 'eq.${type.code}',
     },
   );
 
-  Future<ApiResult<PaginatedResult<Warehouse>>> activeDamaged(
-    int branchId,
-  ) => api.getPaginated<Warehouse>(
+  Future<ApiResult<PaginatedResult<int>>> warehouseCount({
+    required int? branchId,
+    WarehouseType? type,
+    bool? active,
+  }) => api.getPaginated<int>(
     OrgEndpoints.warehouses,
-    fromJson: _warehouse,
+    fromJson: (row) => row['id'] as int,
     page: 1,
     limit: 1,
-    parser: PaginatedParserPresets.supabase,
+    parser: const _ExactCountParser(),
     queryParameters: {
-      'select': _warehouseFields,
-      'branch_id': 'eq.$branchId',
-      'warehouse_type': 'eq.DAMAGED',
-      'is_active': 'eq.true',
+      'select': 'id',
+      'branch_id': branchId == null ? 'is.null' : 'eq.$branchId',
+      if (type != null) 'warehouse_type': 'eq.${type.code}',
+      if (active != null) 'is_active': 'eq.$active',
       'order': 'id.asc',
     },
   );
@@ -81,14 +85,13 @@ class OrgRemote {
     };
   }
 
-  Future<ApiResult<Branch>> createBranch(BranchDraft draft) =>
-      api.post<Branch>(
-        OrgEndpoints.branches,
-        data: branchJson(draft),
-        options: _representation(),
-        fromJsonList: (rows) =>
-            PostgrestValue.single(rows, _branch, what: 'branch'),
-      );
+  Future<ApiResult<Branch>> createBranch(BranchDraft draft) => api.post<Branch>(
+    OrgEndpoints.branches,
+    data: branchJson(draft),
+    options: _representation(),
+    fromJsonList: (rows) =>
+        PostgrestValue.single(rows, _branch, what: 'branch'),
+  );
 
   Future<ApiResult<Branch>> updateBranch(int id, BranchDraft draft) =>
       api.patch<Branch>(
@@ -109,29 +112,26 @@ class OrgRemote {
             PostgrestValue.single(rows, _warehouse, what: 'warehouse'),
       );
 
-  Future<ApiResult<Warehouse>> updateWarehouse(
-    int id,
-    WarehouseDraft draft,
-  ) => api.patch<Warehouse>(
-    OrgEndpoints.warehouses,
-    queryParameters: {'id': 'eq.$id'},
-    data: warehouseJson(draft),
-    options: _representation(),
-    fromJsonList: (rows) =>
-        PostgrestValue.single(rows, _warehouse, what: 'warehouse'),
-  );
-
-  Future<ApiResult<Unit>> branchActive(int id, bool active) =>
-      api.patch<Unit>(
-        OrgEndpoints.branches,
+  Future<ApiResult<Warehouse>> updateWarehouse(int id, WarehouseDraft draft) =>
+      api.patch<Warehouse>(
+        OrgEndpoints.warehouses,
         queryParameters: {'id': 'eq.$id'},
-        data: {'is_active': active},
+        data: warehouseJson(draft),
         options: _representation(),
-        fromJsonList: (rows) {
-          PostgrestValue.single(rows, _branch, what: 'branch');
-          return unit;
-        },
+        fromJsonList: (rows) =>
+            PostgrestValue.single(rows, _warehouse, what: 'warehouse'),
       );
+
+  Future<ApiResult<Unit>> branchActive(int id, bool active) => api.patch<Unit>(
+    OrgEndpoints.branches,
+    queryParameters: {'id': 'eq.$id'},
+    data: {'is_active': active},
+    options: _representation(),
+    fromJsonList: (rows) {
+      PostgrestValue.single(rows, _branch, what: 'branch');
+      return unit;
+    },
+  );
 
   Future<ApiResult<Unit>> warehouseActive(int id, bool active) =>
       api.patch<Unit>(
@@ -188,4 +188,28 @@ class OrgRemote {
     isActive: json['is_active'] as bool,
     address: json['address'] as String?,
   );
+}
+
+class _ExactCountParser extends PaginatedParser {
+  const _ExactCountParser() : super(isSupabase: true);
+
+  @override
+  PaginatedResult<T> parse<T>(
+    dynamic data,
+    T Function(dynamic) fromJson, {
+    int page = 1,
+    int limit = 20,
+    int? totalFromHeader,
+  }) {
+    if (totalFromHeader == null) {
+      throw const FormatException('Missing warehouse count in Content-Range');
+    }
+    return super.parse(
+      data,
+      fromJson,
+      page: page,
+      limit: limit,
+      totalFromHeader: totalFromHeader,
+    );
+  }
 }

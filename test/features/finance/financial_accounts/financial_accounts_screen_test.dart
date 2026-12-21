@@ -21,6 +21,7 @@ import 'package:accounting_software/app/features/finance/financial_accounts/doma
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_access.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_accounts_cubit.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_stats_cubit.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart';
 import '../../../helpers/localized_app.dart';
 
@@ -45,6 +46,11 @@ void main() {
     repository = _Repository();
     accessRepo = _Access();
     access = AccessCubit(getMyAccess: GetMyAccessUseCase(accessRepo));
+    sl.registerFactory<FinancialAccountStatsCubit>(
+      () => FinancialAccountStatsCubit(
+        repository, FinancialAccountAccess(access),
+      ),
+    );
     when(() => repository.accounts(any())).thenAnswer((_) async => Right(
       PaginatedResult(
         items: [_row], totalCount: 1, currentPage: 1, totalPages: 1,
@@ -57,7 +63,10 @@ void main() {
       ),
     ]));
   });
-  tearDown(() => access.close());
+  tearDown(() async {
+    await sl.unregister<FinancialAccountStatsCubit>();
+    await access.close();
+  });
 
   Future<void> grant(Set<Permission> permissions) async {
     when(accessRepo.getMyAccess).thenAnswer((_) async => Right(
@@ -108,9 +117,11 @@ void main() {
           await tester.pumpWidget(buildTestApp(
             home: BlocProvider.value(
               value: access,
-              child: FinancialAccountsPage(
-                createCubit: () => FinancialAccountsCubit(
-                  repository, FinancialAccountAccess(access), FlashMessages(),
+              child: Scaffold(
+                body: FinancialAccountsPage(
+                  createCubit: () => FinancialAccountsCubit(
+                    repository, FinancialAccountAccess(access), FlashMessages(),
+                  ),
                 ),
               ),
             ),
@@ -124,6 +135,7 @@ void main() {
           final key = FinancialAccountKeys.add;
           expect(find.text(direction == TextDirection.rtl ? key.ar : key.en),
               findsNothing);
+          expect(find.byType(Scaffold), findsOneWidget);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
         });

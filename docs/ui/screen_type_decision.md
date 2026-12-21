@@ -40,7 +40,7 @@ If two types fit, classify the route by its purpose and its embedded sections se
 - Read-only: [PurchaseInvoicesScreen](../../lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart) uses engine; [CostsHistoryScreen](../../lib/app/features/costs/presentation/costs_history_screen.dart) is a counterexample.
 - Detail: [ProductDetailsPage](../../lib/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart), [PartyDetailPage](../../lib/app/features/parties/presentation/pages/party_detail_page.dart).
 - Document: [PurchaseInvoiceDetailsScreen](../../lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart).
-- Hierarchy: [OrgScreen](../../lib/app/features/org/presentation/org_screen.dart) (existing independent composition).
+- Hierarchy: [hierarchy recipe](recipes/hierarchy.md). [OrgScreen](../../lib/app/features/org/presentation/org_screen.dart) is now a CRUD index with separately scoped details and warehouse lists.
 - Settings: [SystemSettingsScreen](../../lib/app/features/system_settings/presentation/pages/system_settings_screen.dart) (existing composition, not a complete layout model).
 - Dashboard: [HomeScreen](../../lib/app/features/home/presentation/pages/home_screen.dart).
 - Wizard: [ProductWizardPage](../../lib/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart).

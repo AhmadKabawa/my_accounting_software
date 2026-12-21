@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_routes.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
@@ -11,17 +13,16 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
-import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbox_models.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashboxes_repository.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_access.dart';
-import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_currencies_list_config.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_stats_cubit.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/pages/cashbox_currencies_page.dart';
 import '../../../helpers/localized_app.dart';
 
 class _Repository extends Mock implements CashboxesRepository {}
@@ -46,6 +47,7 @@ void main() {
   setUp(() async {
     registerFallbackValue(const CashboxQuery());
     repository = _Repository();
+    when(() => repository.byId(1)).thenAnswer((_) async => const Right(_cashbox));
     when(() => repository.cashboxes(any())).thenAnswer(
       (_) async => Right(_page([_cashbox])),
     );
@@ -70,10 +72,58 @@ void main() {
     ));
     access = AccessCubit(getMyAccess: GetMyAccessUseCase(accessRepo));
     await access.load();
+    sl.registerFactory<CashboxStatsCubit>(
+      () => CashboxStatsCubit(repository, CashboxAccess(access)),
+    );
   });
   tearDown(() async {
+    await sl.unregister<CashboxStatsCubit>();
     await access.close();
     await sl.unregister<AppSettingsManager>();
+  });
+
+  test('currencies is a registered stable ID route', () {
+    expect(CashboxesRoutes.all, contains(CashboxesRoutes.currencies));
+    expect(CashboxesRoutes.currencies.path, '/finance/cashboxes/:id/currencies');
+  });
+
+  testWidgets('direct link missing parent does not construct a child list', (tester) async {
+    when(() => repository.byId(99)).thenAnswer((_) async => const Right(null));
+    useTranslations(const Locale('en'));
+    await tester.pumpWidget(buildTestApp(
+      home: BlocProvider.value(value: access,
+        child: Scaffold(body: CashboxCurrenciesPage(
+          id: 99, repository: repository,
+          createCubit: (_) => throw StateError('Child list must not load'),
+        )),
+      ),
+      locale: const Locale('en'), direction: TextDirection.ltr, theme: AppTheme.light(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text(ErrorKeys.notFound.en), findsOneWidget);
+    verify(() => repository.byId(99)).called(1);
+    verifyNever(() => repository.currencies(any(), any()));
+  });
+
+  testWidgets('direct link refuses a cashbox outside readable branches', (tester) async {
+    when(() => repository.byId(2)).thenAnswer((_) async => const Right(
+      Cashbox(id: 2, active: true,
+        draft: CashboxDraft(branchId: 99, name: 'Hidden', code: 'H')),
+    ));
+    useTranslations(const Locale('en'));
+    await tester.pumpWidget(buildTestApp(
+      home: BlocProvider.value(value: access,
+        child: Scaffold(body: CashboxCurrenciesPage(
+          id: 2, repository: repository,
+          createCubit: (_) => throw StateError('Denied child list must not load'),
+        )),
+      ),
+      locale: const Locale('en'), direction: TextDirection.ltr, theme: AppTheme.light(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text(ErrorKeys.permission.en), findsOneWidget);
+    expect(find.text('Hidden'), findsNothing);
+    verifyNever(() => repository.currencies(any(), any()));
   });
 
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
@@ -93,23 +143,19 @@ void main() {
                 value: access,
                 child: accounts
                     ? Scaffold(
-                        body: CrudListScreen<
-                          CashboxCurrency, CashboxQuery, CashboxCurrenciesCubit,
-                          PagedMutationKind
-                        >(
-                          config: cashboxCurrenciesListConfig(
-                            _cashbox,
-                            () => CashboxCurrenciesCubit(
-                              repository, grants, messages, _cashbox,
-                            ),
-                            () {},
-                            canWrite: false,
+                        body: CashboxCurrenciesPage(
+                          id: 1,
+                          repository: repository,
+                          createCubit: (parent) => CashboxCurrenciesCubit(
+                            repository, grants, messages, parent,
                           ),
                         ),
                       )
-                    : CashboxesPage(
-                        createCashboxes: () => CashboxesListCubit(
-                          repository, grants, messages,
+                    : Scaffold(
+                        body: CashboxesPage(
+                          createCashboxes: () => CashboxesListCubit(
+                            repository, grants, messages,
+                          ),
                         ),
                       ),
               ),
@@ -123,6 +169,7 @@ void main() {
             final key = accounts ? CashboxKeys.newCurrency : CashboxKeys.newCashbox;
             expect(find.text(direction == TextDirection.rtl ? key.ar : key.en),
                 findsNothing);
+            expect(find.byType(Scaffold), findsOneWidget);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
           });

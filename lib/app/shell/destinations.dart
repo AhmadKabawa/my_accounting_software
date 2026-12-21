@@ -1,3 +1,9 @@
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -19,7 +25,6 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
-import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
@@ -27,6 +32,8 @@ import 'package:accounting_software/app/features/pricing/shared/presentation/loc
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
+import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
+import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 
 /// One place the shell can go to: what to show ([item], the model shared by
 /// the bottom bar, the rail and the sidebar), which `StatefulShellBranch` it
@@ -41,16 +48,28 @@ class AppDestination {
   /// null = visible to everyone.
   final Permission? permission;
 
+  /// Child visibility follows the existing read contracts, independently of
+  /// whether the user can perform mutations on the page.
+  final Map<String, Permission> childPermissions;
+  final Set<String> branchReadablePaths;
+
   const AppDestination({
     required this.item,
     required this.branchIndex,
     this.permission,
+    this.childPermissions = const {},
+    this.branchReadablePaths = const {},
   });
 }
 
 /// The shell's destinations, defined once. Keep it equal to the branches of
 /// the shell route (`AppShell` asserts this in debug). A new module is one
 /// line here plus its branch in the router.
+const _financialRead = Permission(
+  'finance.view|finance.manage|finance.payments|accounting.view|'
+  'pos.session|pos.manage|reconcile.cash|sales.post',
+);
+
 const appDestinations = [
   AppDestination(
     item: NavBarItem.icons(
@@ -193,34 +212,6 @@ const appDestinations = [
   ),
   AppDestination(
     item: NavBarItem.icons(
-      icon: AppIcons.cash,
-      activeIcon: AppIcons.cash,
-      label: FinanceKeys.title,
-      children: [
-        NavBarChild(
-          group: FinanceKeys.group,
-          label: CurrenciesKeys.title,
-          icon: AppIcons.cash,
-          path: '/finance/currencies',
-        ),
-        NavBarChild(
-          group: FinanceKeys.group,
-          label: ExchangeRatesKeys.title,
-          icon: AppIcons.trendUp,
-          path: '/finance/exchange-rates',
-        ),
-        NavBarChild(
-          group: FinanceKeys.group,
-          label: FinanceMasterKeys.title,
-          icon: AppIcons.cash,
-          path: '/finance/categories-reasons',
-        ),
-      ],
-    ),
-    branchIndex: 2,
-  ),
-  AppDestination(
-    item: NavBarItem.icons(
       icon: AppIcons.sale,
       activeIcon: AppIcons.sale,
       label: PricingKeys.title,
@@ -257,7 +248,132 @@ const appDestinations = [
         ),
       ],
     ),
+    branchIndex: 2,
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.customers,
+      label: NavKeys.parties,
+      children: [
+        NavBarChild(
+          label: PartyKeys.customers,
+          icon: AppIcons.customers,
+          path: '/parties/customers',
+        ),
+        NavBarChild(
+          label: PartyKeys.suppliers,
+          icon: AppIcons.person,
+          path: '/parties/suppliers',
+        ),
+      ],
+    ),
     branchIndex: 3,
+    permission: Permission('parties.view'),
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.purchase,
+      label: NavKeys.purchasing,
+      children: [
+        NavBarChild(
+          label: PurchasingInvoiceKeys.title,
+          icon: AppIcons.purchase,
+          path: '/purchasing/invoices',
+        ),
+      ],
+    ),
+    branchIndex: 4,
+    permission: PurchaseInvoiceAccess.viewPermission,
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.cash,
+      label: NavKeys.finance,
+      children: [
+        NavBarChild(
+          label: FinancialAccountKeys.accounts,
+          icon: AppIcons.payment,
+          path: '/finance/accounts',
+        ),
+        NavBarChild(
+          label: CashboxKeys.cashboxes,
+          icon: AppIcons.cash,
+          path: '/finance/cashboxes',
+        ),
+        NavBarChild(
+          label: BankKeys.banks,
+          icon: AppIcons.cash,
+          path: '/finance/banks',
+        ),
+        NavBarChild(
+          label: FinanceMasterKeys.title,
+          icon: AppIcons.attributes,
+          path: '/finance/categories-reasons',
+        ),
+      ],
+    ),
+    branchIndex: 5,
+    childPermissions: {
+      '/finance/accounts': _financialRead,
+      '/finance/cashboxes': _financialRead,
+    },
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.warehouses,
+      label: NavKeys.organization,
+      children: [
+        NavBarChild(
+          label: OrgKeys.title,
+          icon: AppIcons.warehouses,
+          path: OrgRoutes.managementPath,
+        ),
+        NavBarChild(
+          label: CurrenciesKeys.title,
+          icon: AppIcons.cash,
+          path: '/finance/currencies',
+        ),
+        NavBarChild(
+          label: ExchangeRatesKeys.title,
+          icon: AppIcons.trendUp,
+          path: '/finance/exchange-rates',
+        ),
+      ],
+    ),
+    branchIndex: 6,
+    childPermissions: {
+      OrgRoutes.managementPath: Permission(
+        'org.manage|warehouse.central.access',
+      ),
+    },
+    branchReadablePaths: {OrgRoutes.managementPath},
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.attributes,
+      label: NavKeys.administration,
+      children: [
+        NavBarChild(
+          label: SystemSettingsKeys.title,
+          icon: AppIcons.attributes,
+          path: '/settings/system',
+        ),
+        NavBarChild(
+          label: PrintTemplateKeys.templates,
+          icon: AppIcons.attributes,
+          path: '/settings/printing/templates',
+        ),
+        NavBarChild(
+          label: PrintTemplateKeys.settings,
+          icon: AppIcons.attributes,
+          path: '/settings/printing',
+        ),
+      ],
+    ),
+    branchIndex: 7,
+    childPermissions: {
+      '/settings/printing/templates': Permission('print.templates.manage'),
+    },
   ),
   AppDestination(
     item: NavBarItem.icons(
@@ -265,25 +381,47 @@ const appDestinations = [
       activeIcon: AppIcons.profileActive,
       label: NavKeys.person,
     ),
-    branchIndex: 4,
-  ),
-  AppDestination(
-    item: NavBarItem.icons(
-      icon: AppIcons.purchase,
-      activeIcon: AppIcons.purchase,
-      label: PurchasingInvoiceKeys.title,
-    ),
-    branchIndex: 5,
-    permission: PurchaseInvoiceAccess.viewPermission,
+    branchIndex: 8,
   ),
 ];
 
-/// Filters shell destinations using the server-authoritative permission check.
+/// Filters shell destinations and their restricted children. Branch visibility
+/// comes from AccessSnapshot, not a fabricated permission code.
 List<AppDestination> filterDestinations(
   List<AppDestination> destinations,
-  bool Function(Permission permission) can,
-) => [
+  bool Function(Permission permission) can, {
+  bool hasBranchRead = false,
+}) => [
   for (final destination in destinations)
     if (destination.permission == null || can(destination.permission!))
-      destination,
+      _filterChildren(destination, can, hasBranchRead),
 ];
+
+AppDestination _filterChildren(
+  AppDestination destination,
+  bool Function(Permission) can,
+  bool hasBranchRead,
+) {
+  if (destination.childPermissions.isEmpty) return destination;
+  final item = destination.item;
+  return AppDestination(
+    branchIndex: destination.branchIndex,
+    permission: destination.permission,
+    childPermissions: destination.childPermissions,
+    branchReadablePaths: destination.branchReadablePaths,
+    item: NavBarItem.icons(
+      icon: item.icon,
+      activeIcon: item.activeIcon,
+      label: item.label,
+      onTap: item.onTap,
+      children: [
+        for (final child in item.children)
+          if (destination.childPermissions[child.path] == null ||
+              can(destination.childPermissions[child.path]!) ||
+              (hasBranchRead &&
+                  destination.branchReadablePaths.contains(child.path)))
+            child,
+      ],
+    ),
+  );
+}

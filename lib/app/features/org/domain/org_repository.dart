@@ -16,10 +16,7 @@ abstract interface class OrgRepository {
   });
 
   Future<Either<Failure, Branch>> createBranch(BranchDraft draft);
-  Future<Either<Failure, Branch>> updateBranch(
-    int id,
-    BranchDraft draft,
-  );
+  Future<Either<Failure, Branch>> updateBranch(int id, BranchDraft draft);
   Future<Either<Failure, Warehouse>> createWarehouse(WarehouseDraft draft);
   Future<Either<Failure, Warehouse>> updateWarehouse(
     int id,
@@ -30,4 +27,10 @@ abstract interface class OrgRepository {
 
   /// Server-side count, never inferred from the visible page.
   Future<Either<Failure, int>> activeDamagedCount(int branchId);
+
+  Future<Either<Failure, int>> warehouseCount({
+    required int? branchId,
+    WarehouseType? type,
+    bool? active,
+  });
 }

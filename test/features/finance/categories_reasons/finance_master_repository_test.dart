@@ -6,8 +6,10 @@ import 'package:accounting_software/app/core/foundation/types/paginated_parser.d
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master.dart';
-import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/data/finance_master_remote.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/data/finance_master_repository_impl.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_failure_keys.dart';
 
 class _UnusedApi implements IApiClient {
   @override
@@ -88,7 +90,7 @@ void main() {
 
     expect(
       result.fold((failure) => failure.messageKey, (_) => null),
-      FinanceMasterKeys.duplicate,
+      FinanceMasterFailureKeys.duplicate,
     );
   });
 }

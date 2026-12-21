@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/routing/route_registry.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
@@ -126,6 +127,71 @@ void main() {
   test('catalog sidebar exposes Attributes route', () {
     final children = appDestinations[1].item.children;
     expect(children.any((item) => item.path == '/catalog/attributes'), isTrue);
+  });
+
+  test('ERP modules and routes have one sidebar owner each', () {
+    expect(appDestinations.map((d) => d.branchIndex), List.generate(9, (i) => i));
+    expect(appDestinations.first.item.children, isEmpty);
+    final children = {
+      for (final d in appDestinations)
+        d.item.label.key: d.item.children.map((c) => c.path).toList(),
+    };
+    expect(children['nav.parties'], ['/parties/customers', '/parties/suppliers']);
+    expect(children['nav.purchasing'], ['/purchasing/invoices']);
+    expect(children['nav.finance'], [
+      '/finance/accounts',
+      '/finance/cashboxes',
+      '/finance/banks',
+      '/finance/categories-reasons',
+    ]);
+    expect(children['nav.organization'], [
+      '/org/branches',
+      '/finance/currencies',
+      '/finance/exchange-rates',
+    ]);
+    expect(children['nav.administration'], [
+      '/settings/system',
+      '/settings/printing/templates',
+      '/settings/printing',
+    ]);
+    final paths = children.values.expand((paths) => paths).toList();
+    expect(paths.toSet().length, paths.length);
+    expect(registeredRoutes.map((r) => r.path), containsAll(paths));
+  });
+
+  test('branch read grants Org visibility without org.manage', () {
+    List<String> orgPaths(Set<Permission> grants, {bool branchRead = false}) =>
+        filterDestinations(
+          appDestinations,
+          (required) => grants.any((grant) => grant.covers(required)),
+          hasBranchRead: branchRead,
+        )
+            .singleWhere((d) => d.item.label == NavKeys.organization)
+            .item
+            .children
+            .map((child) => child.path)
+            .toList();
+    expect(orgPaths({}), isNot(contains('/org/branches')));
+    expect(orgPaths({}, branchRead: true), contains('/org/branches'));
+    expect(orgPaths({const Permission('org.manage')}), contains('/org/branches'));
+    expect(
+      orgPaths({const Permission('warehouse.central.access')}),
+      contains('/org/branches'),
+    );
+  });
+
+  test('restricted children follow read permissions, not manage-only rights', () {
+    final visible = filterDestinations(
+      appDestinations,
+      (required) => const Permission('finance.view').covers(required),
+    );
+    final finance = visible.singleWhere((d) => d.item.label == NavKeys.finance);
+    expect(finance.item.children.map((c) => c.path), contains('/finance/accounts'));
+    expect(finance.item.children.map((c) => c.path), contains('/finance/cashboxes'));
+    final admin = visible.singleWhere((d) => d.item.label == NavKeys.administration);
+    expect(admin.item.children.map((c) => c.path),
+        isNot(contains('/settings/printing/templates')));
+    expect(visible.map((d) => d.item.label), isNot(contains(NavKeys.parties)));
   });
 
   test('filters destinations for each documented system role', () {

@@ -20,4 +20,4 @@
 
 ## Evidence
 
-[HomeScreen](../../../lib/app/features/home/presentation/pages/home_screen.dart) supplies permission-filtered cards and state to DashboardTemplate. This is navigation/dashboard evidence, not a complete accounting report implementation.
+[HomeScreen](../../../lib/app/features/home/presentation/pages/home_screen.dart) uses DashboardTemplate with an empty production indicator set until authoritative metric data exists. Module navigation is owned by the shell, not the dashboard.

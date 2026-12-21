@@ -56,4 +56,62 @@ void main() {
     expect(template.sheet?.columns, 3);
     expect(template.sheet?.rows, 8);
   });
+  test('calibration built-in remains read-only in the built-in collection', () {
+    final template = BuiltInPrintTemplates.all.singleWhere(
+      (item) => item.id == 'builtin.calibration.print',
+    );
+
+    expect(
+      () => BuiltInPrintTemplates.all.add(template),
+      throwsUnsupportedError,
+    );
+    expect(template.id, 'builtin.calibration.print');
+  });
+
+  testWidgets('calibration built-in renders ruler, language and barcode samples', (
+    tester,
+  ) async {
+    final template = BuiltInPrintTemplates.all.singleWhere(
+      (item) => item.id == 'builtin.calibration.print',
+    );
+    const barcodeValue = 'ABC1234567';
+    final record = ComposedRecord([
+      for (final element in template.elements)
+        ComposedElement(
+          templateElement: element,
+          value: element is PrintBarcodeElement
+              ? const PrintBarcodeValue(barcodeValue)
+              : null,
+        ),
+    ]);
+    final rendered = await tester.runAsync(
+      () => PrintTemplateRenderer().render(
+        ComposedDocument(
+          template: template,
+          records: [record],
+          issues: const [],
+        ),
+        dpi: 72,
+      ),
+    );
+
+    expect(template.widthMm, 100);
+    expect(template.heightMm, 150);
+    expect(template.elements.whereType<PrintBarcodeElement>(), hasLength(3));
+    final staticText = template.elements
+        .whereType<PrintStaticTextElement>()
+        .map((item) => item.text)
+        .join(' ');
+    expect(staticText, contains('X ruler'));
+    expect(staticText, contains('Y ruler'));
+    expect(staticText, contains('50 × 30 mm'));
+    expect(staticText, contains('70 × 50 mm'));
+    expect(staticText, contains('اختبار الطباعة العربية'));
+    expect(staticText, contains('67890'));
+    expect(rendered, isNotNull);
+    expect(rendered!.pages, hasLength(1));
+    expect(rendered.pages.single.widthPx, 284);
+    expect(rendered.pages.single.heightPx, 426);
+    expect(rendered.hasBlockingIssues, isFalse);
+  });
 }

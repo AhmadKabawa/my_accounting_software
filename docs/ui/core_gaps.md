@@ -26,6 +26,28 @@ Baseline: integration/v2-intake-print-picker-combined @ a1102228c81147c121d6473d
 | P1 | CrudListScreen has appropriate standard flows but finance/parties use extraRowActions with showRowActions:false and some custom add/editor flows to model different permissions | Banks, Cashboxes, FinancialAccounts, Parties | Study whether existing CrudFlowsConfig can express each policy; extend only genuine missing permission/flow contract, migrate repeated logic rather than forcing one manage permission |
 
 
+## Screen study gaps (verified on finance foundation)
+
+| Priority | Verified gap | Consumers and proposed next work (not implementation) |
+|---|---|---|
+| P1 — deferred | AppBreadcrumb accepts items only; no back button or visibility policy. CrudListConfig.breadcrumb is required and each feature builds its own trail. | Finance, catalog, Org; separate shared breadcrumb/navigation settings task, preserve existing defaults and direct-link behavior. |
+| P2 — deferred | No central field visibility contract. SystemSettingKey whitelists negative stock, cost method, require cost on sale, discount max, timezone; BasicInfoBlock mounts brand picker unconditionally. AppSettingsManager persists sidebar labels and view mode but not fields. | Product wizard/details, brand-related consumers; study persisted preference scope and required fields, data preservation and permissions; no local conditions or invented setting. |
+
+| P2 | Toolbar view-switch integration is not a dedicated contract: AppTabs controls selectedIndex and mounts tab contents, AppSwitch handles a controlled boolean; AppChipSelect is not approved as a filter. | Categories/reasons and product sales units (SalesUnitsTabSpec already controls per-tab columns, control state and primary action label). Reuse existing view controls first; prove two consumers before proposing shared toolbar contract. View switching is not a filter. |
+| P2 — study before change | CoreEntityPickerField.fromSource has fieldWidth and clearable but no compact toolbar variant; FilterBar places filterControls in its responsive panel, not the always-visible search row. | Study actual entity filters for bank accounts/cashboxes and Costs. Use current slots and width tokens first, including activeFilters removal; if a verified layout issue remains, propose optional compact mode in separate Core task, no parallel picker or raw dropdown. |
+
+### Resolved in finance batch 2
+
+- CrudListConfig now has nullable query-aware add-label and search-hint resolvers. Null preserves existing static labels; dynamic sort remains provided by CrudSortConfig.
+
+### Deferred breadcrumb/back work
+
+- Files: `app_breadcrumb.dart`, `crud_list_config.dart`, `crud_list_screen.dart`, `list_page_template.part.dart`, `app_page_header.dart`, `app_settings_manager.dart`, `storage_keys.dart`, feature configs and routes. Tests: `app_breadcrumb_test.dart`, `crud_list_config_test.dart`, `crud_list_screen_test.dart`, `list_page_template_test.dart` plus router and feature tests.
+- Risk: required breadcrumb slots have already been sensitive to navigation changes in CI; hiding a trail can remove the only way back from a direct link. Directionality, dirty editors, shell branch history and persistence defaults need regression tests. Estimate 2–3 working days, subject to consumer audit and preference-scope decision.
+- Separate Core task: inventory consumers and decide stored preference scope, define optional back/visibility contract preserving defaults and dirty guards, test RTL/LTR and deep-link fallback, migrate consumers incrementally, then run full CI and update CORE_CHANGELOG. Do not implement during finance foundation.
+- Field visibility is separate: verify current settings and decide which settings are user/device/system scoped, which fields are required, and how existing values are retained. This phase is inventory only.
+- Financial balance cards are deferred unless authoritative server aggregation exists per currency and access scope; never infer totals from paginated rows.
+
 ### Existing implementation debt — not a missing Core component
 
 - CostsScreen/CostsHistoryScreen bypass the existing engine despite PagedListCubit; migrate to CrudListScreen (history is flat). No new renderer is required.

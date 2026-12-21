@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/foundation/types/paginated_result.d
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
 
 abstract interface class BanksRepository {
+  Future<Either<Failure, Bank?>> byId(int id);
   Future<Either<Failure, PaginatedResult<Bank>>> banks(BankQuery query);
   Future<Either<Failure, PaginatedResult<BankAccount>>> accounts(
     int bankId,

@@ -23,7 +23,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/genders/presentation/pages/genders_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/materials/presentation/pages/materials_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/option_sets/presentation/pages/option_sets_screen.dart | crud | Conventional registered engine list |
-| lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart | report | Role-filtered navigation and summary, not CRUD |
+| lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart | report | Catalog navigation hub, not CRUD |
 | lib/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart | detail | One scoped entity, dependent sections |
 | lib/app/features/catalog/product_types/presentation/pages/product_types_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart | embedded | Local parent-scoped relationship table, not a route |
@@ -45,16 +45,22 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/units/presentation/pages/units_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/costs/presentation/costs_history_screen.dart | read-only | Existing standalone Costs list, migration required |
 | lib/app/features/costs/presentation/costs_screen.dart | crud | Existing standalone Costs list, migration required |
-| lib/app/features/finance/banks/presentation/pages/banks_page.dart | crud | Bank list and scoped account sublist |
-| lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart | crud | Cashbox and scoped currency sublist |
-| lib/app/features/finance/categories_reasons/presentation/finance_master.dart | crud | Expense categories and payment reasons share one list frame |
+| lib/app/features/finance/banks/presentation/pages/banks_page.dart | crud | `/finance/banks`; server-count status cards, permission-aware actions and nested accounts; [Brief](../briefs/finance-banks.md) |
+| lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart | crud | `/finance/cashboxes`; Cashboxes; [Brief](../briefs/finance-cashboxes.md) |
+| lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart | crud | `/finance/banks/:id/accounts`; parent-scoped accounts, currency picker and local finance › banks › bank breadcrumb; [Brief](../briefs/finance-bank-accounts.md) |
+| lib/app/features/finance/cashboxes/presentation/pages/cashbox_currencies_page.dart | crud | `/finance/cashboxes/:id/currencies`; Cashbox currencies; [Brief](../briefs/finance-cashbox-currencies.md) |
+| lib/app/features/finance/categories_reasons/presentation/finance_master.dart | crud | `/finance/categories-reasons?kind=payment_reason`; query-driven categories/reasons with server-count cards and per-kind columns; [Brief](../briefs/finance-categories-reasons.md) |
 | lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart | crud | Conventional registered engine list |
-| lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart | crud | Conventional registered engine list |
-| lib/app/features/home/presentation/pages/home_screen.dart | report | Role-filtered navigation and summary, not CRUD |
+| lib/app/features/finance/shared/presentation/finance_access_page.dart | utility | Shared finance pending, denied and lookup error states |
+| lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart | crud | `/finance/accounts`; Financial accounts; [Brief](../briefs/finance-accounts.md) |
+| lib/app/features/home/presentation/pages/home_screen.dart | report | Dashboard only; navigation in shell, not CRUD |
 | lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart | utility | Non-CRUD access/authentication/navigation workflow |
-| lib/app/features/org/presentation/org_screen.dart | hierarchy | Branch/warehouse parent-child navigation and inline permissions |
+| lib/app/features/org/presentation/org_screen.dart | crud | Branch index and setup offer in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
+| lib/app/features/org/presentation/pages/branch_details_page.dart | detail | Scoped branch identity, actions and warehouse navigation in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
+| lib/app/features/org/presentation/pages/branch_warehouses_page.dart | crud | Branch-scoped warehouse list in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
+| lib/app/features/org/presentation/pages/central_warehouses_page.dart | crud | Permission-gated unassigned warehouse list in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
 | lib/app/features/parties/presentation/pages/party_detail_page.dart | detail | One scoped entity, dependent sections |
 | lib/app/features/parties/presentation/pages/party_list_page.dart | crud | Conventional registered engine list |
 | lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart | read-only | Paginated pricing alerts; existing feature-owned list |
@@ -62,6 +68,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/pricing/price_rules/presentation/price_rules_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/print_templates/presentation/print_settings_screen.dart | settings | Policy/settings scoped page |
 | lib/app/features/print_templates/presentation/print_templates_management_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/print_templates/presentation/print_template_editor_screen.dart | utility | Full-page visual designer with renderer preview and guarded template save; see PRINT_P4_2_EDITOR.md |
 | lib/app/features/profile/presentation/pages/profile_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart | document | Invoice header, lines, totals and guarded document operations |
 | lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart | read-only | Conventional registered engine list |

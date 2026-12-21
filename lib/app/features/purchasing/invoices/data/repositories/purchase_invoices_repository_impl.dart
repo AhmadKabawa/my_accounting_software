@@ -1,7 +1,9 @@
 import 'package:dartz/dartz.dart';
 
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
+import 'package:accounting_software/app/core/localization/keys/server_error_keys.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/data/datasources/purchase_invoices_remote_data_source.dart';
@@ -81,15 +83,30 @@ class PurchaseInvoicesRepositoryImpl implements PurchaseInvoicesRepository {
     ApiResult<PurchaseInvoiceModel> result,
   ) => result.when(
     success: (model) => Right(model.invoice),
-    failure: (exception) => Left(
-      exception is PurchaseInvoiceSaveException
-          ? PurchaseInvoiceSaveFailure(
-              invoiceId: exception.invoiceId,
-              cause: ExceptionMapper.map(exception.cause),
-              current: exception.current?.invoice,
-              cleanupFailed: exception.cleanupFailed,
-            )
-          : ExceptionMapper.map(exception),
-    ),
+    failure: (exception) {
+      if (exception is PurchaseInvoiceSaveException) {
+        return Left(
+          PurchaseInvoiceSaveFailure(
+            invoiceId: exception.invoiceId,
+            cause: ExceptionMapper.map(exception.cause),
+            current: exception.current?.invoice,
+            cleanupFailed: exception.cleanupFailed,
+          ),
+        );
+      }
+      if (exception is ApiException &&
+          exception.errorCode == '23505' &&
+          '${exception.message} ${exception.details}'.contains(
+            'ux_purchase_inv_supplier_number',
+          )) {
+        return Left(
+          ValidationFailure(
+            messageKey: ServerErrorKeys.duplicateSupplierInvoiceNumber,
+            statusCode: exception.statusCode,
+          ),
+        );
+      }
+      return Left(ExceptionMapper.map(exception));
+    },
   );
 }

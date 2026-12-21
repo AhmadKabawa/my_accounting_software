@@ -1,8 +1,20 @@
 import 'package:accounting_software/app/core/routing/route_item.dart';
 
 abstract final class OrgRoutes {
-  static const management = RouteItem('/org/branches', 'organization.management');
+  static const managementPath = '/org/branches';
+  static const management = RouteItem(
+    managementPath,
+    'organization.management',
+  );
   static const details = RouteItem('/org/branches/:id', 'organization.details');
+  static const warehouses = RouteItem(
+    '/org/branches/:id/warehouses',
+    'organization.warehouses',
+  );
+  static const central = RouteItem(
+    '/org/warehouses/central',
+    'organization.central',
+  );
   static const legacy = RouteItem(
     '/organization/branches-warehouses',
     'organization.legacy',

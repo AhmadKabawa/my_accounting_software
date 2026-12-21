@@ -45,18 +45,17 @@ enum OrgKeys implements AppKey {
   showWarehouses(ar: 'عرض المستودعات', en: 'Show warehouses'),
   hideWarehouses(ar: 'طي المستودعات', en: 'Hide warehouses'),
   readOnly(ar: 'قراءة فقط', en: 'Read only'),
-  createDamagedTitle(
-    ar: 'إنشاء مستودع تالف للفرع',
-    en: 'Create a DAMAGED warehouse for this branch',
-  ),
+  createDamagedTitle(ar: 'إعداد مستودع تالف', en: 'Set up DAMAGED warehouse'),
   createDamagedMessage(
     ar: 'تم إنشاء الفرع. هل تريد إعداد مستودع تالف له الآن؟',
     en: 'The branch was created. Set up its DAMAGED warehouse now?',
   ),
   lastDamaged(
-    ar: 'قد يكون هذا آخر مستودع تالف فعّال للفرع. '
+    ar:
+        'قد يكون هذا آخر مستودع تالف فعّال للفرع. '
         'سيؤدي غيابه إلى فشل استلام تحويل فيه تالف.',
-    en: 'This may be the last active damaged warehouse in the branch. '
+    en:
+        'This may be the last active damaged warehouse in the branch. '
         'Without one, receiving damaged transfer quantities will fail.',
   ),
   confirmChange(
@@ -74,7 +73,30 @@ enum OrgKeys implements AppKey {
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
   error(ar: 'تعذر تنفيذ العملية', en: 'Could not complete the operation'),
   required(ar: 'هذا الحقل مطلوب', en: 'This field is required'),
-  invalidLength(ar: 'طول النص غير صالح', en: 'Invalid text length');
+  invalidLength(ar: 'طول النص غير صالح', en: 'Invalid text length'),
+  branchOverview(ar: 'بيانات الفرع', en: 'Branch overview'),
+  warehouseUsage(ar: 'استخدام المستودع', en: 'Warehouse usage'),
+  status(ar: 'الحالة', en: 'Status'),
+  statusSaved(ar: 'تم تحديث الحالة', en: 'Status updated'),
+  noResults(ar: 'لا توجد نتائج مطابقة', en: 'No matching results'),
+  clearFiltersHint(
+    ar: 'عدّل الفلاتر أو عبارة البحث.',
+    en: 'Adjust the filters or search terms.',
+  ),
+  branchesHint(
+    ar: 'تظهر هنا الفروع التي يمكنك الوصول إليها.',
+    en: 'Branches you can access appear here.',
+  ),
+  warehousesHint(
+    ar: 'تظهر هنا المستودعات ضمن هذا النطاق.',
+    en: 'Warehouses within this scope appear here.',
+  ),
+  later(ar: 'لاحقاً', en: 'Later'),
+  damagedHint(
+    ar: 'يمكنك إعداد مستودع تالف لاستلام التحويلات التي تتضمن تالفاً.',
+    en: 'Set up a DAMAGED warehouse to receive damaged quantities in transfers.',
+  ),
+  countsUnavailable(ar: 'العدّ غير متاح', en: 'Count unavailable');
 
   const OrgKeys({required this.ar, required this.en});
   @override

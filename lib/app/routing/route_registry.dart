@@ -39,7 +39,7 @@ import 'package:accounting_software/app/features/finance/cashboxes/presentation/
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_routes.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
 
-/// Build stable feature destinations for dashboard discovery. Disabled
+/// Build stable feature destinations for route discovery. Disabled
 /// features are absent from the registry, not merely hidden in the UI.
 List<RouteItem> buildRouteRegistry({
   bool signupEnabled = AppConfig.signupEnabled,
@@ -110,12 +110,14 @@ List<RouteItem> buildRegisteredRouteRegistry({
   SizeSystemsRoutes.groupsRoute,
   SizeSystemsRoutes.sizesRoute,
   OrgRoutes.details,
+  OrgRoutes.warehouses,
+  OrgRoutes.central,
   ...PartiesRoutes.forms,
   PurchaseInvoicesRoutes.detail,
+  PrintRoutes.editor,
 ];
 
-/// Stable destinations offered by the home dashboard (dynamic detail routes
-/// are intentionally excluded).
+/// Stable feature destinations (dynamic detail routes are excluded).
 final List<RouteItem> allRoutes = buildRouteRegistry();
 
 /// Complete route registry used by routing guards and classification.

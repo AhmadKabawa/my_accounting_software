@@ -7,7 +7,12 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum NavKeys implements AppKey {
   home(ar: 'الرئيسية', en: 'home'),
   person(ar: 'ملف شخصي', en: 'person'),
-  catalog(ar: 'الكتالوج', en: 'Catalog');
+  catalog(ar: 'الكتالوج', en: 'Catalog'),
+  parties(ar: 'الأطراف', en: 'Parties'),
+  purchasing(ar: 'المشتريات', en: 'Purchasing'),
+  finance(ar: 'المالية', en: 'Finance'),
+  organization(ar: 'الهيكل', en: 'Organization'),
+  administration(ar: 'الإدارة', en: 'Administration');
 
   const NavKeys({required this.ar, required this.en});
 

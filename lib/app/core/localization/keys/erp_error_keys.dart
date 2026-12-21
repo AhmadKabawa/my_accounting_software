@@ -170,6 +170,11 @@ enum ErpErrorKeys implements AppKey {
     ar: 'بيانات قالب الطباعة غير صالحة',
     en: 'The print template definition is invalid',
   ),
+  partyVersionConflict(
+    code: 'ERP33',
+    ar: 'عُدّل الطرف أو دوره من جهة أخرى بعد تحميله؛ أعد التحميل قبل الحفظ',
+    en: 'This party or its role was changed elsewhere after loading; reload it before saving',
+  ),
   unknown(
     code: null,
     ar: 'تعذر تنفيذ العملية، يرجى المحاولة مرة أخرى أو التواصل مع الدعم',

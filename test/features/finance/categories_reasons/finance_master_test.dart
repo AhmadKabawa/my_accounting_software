@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
 
 void main() {
   group('FinanceMasterDraft', () {

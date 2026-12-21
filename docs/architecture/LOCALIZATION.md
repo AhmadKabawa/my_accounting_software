@@ -52,7 +52,7 @@ const AppText(AuthKeys.signIn)   // const يعمل، ويُترجم عند تغ�
 
 ## أخطاء القاعدة (ERPnn)
 
-أخطاء الأعمال من القاعدة (`SQLSTATE = ERPnn`، قرار-76) لها قسم `ErpErrorKeys` في `core/localization/keys/`: لكل رمز مفتاح بنصين عربي وإنجليزي، والعربي مأخوذ من `docs/backend/DATA_MODEL.md §5`. المسار: استجابة PostgREST `{code, message, details}` ← `ApiClient` يقرأ `code` فإن كان `ERPnn` أنشأ `ApiException.erp` (نوع `businessRule`) ← `ExceptionMapper` يربطه بـ `ErpErrorKeys.fromCode` ← `FailureTranslator`. نص الخادم والرمز والتفاصيل تُسجَّل للتشخيص ولا تُعرض. رمز غير معروف يعرض النص العام `ErpErrorKeys.unknown`. عند إضافة رمز في القاعدة أضف مدخلاً هنا؛ اختبار `test/core/error/erp_error_test.dart` يفشل إن اختلفت أكواد الوثيقة عن الـ enum.
+أخطاء الأعمال من القاعدة (`SQLSTATE = ERPnn`، قرار-76) لها قسم `ErpErrorKeys` في `core/localization/keys/`: لكل رمز مفتاح بنصين عربي وإنجليزي، والعربي مأخوذ من `docs/backend/DATA_MODEL.md §5`. المسار: استجابة PostgREST `{code, message, details}` ← `ApiClient` يقرأ `code` فإن كان `ERPnn` أنشأ `ApiException.erp` (نوع `businessRule`) ← `ExceptionMapper` يربطه بـ `ErpErrorKeys.fromCode` ← `FailureTranslator`. نص الخادم والرمز والتفاصيل تُسجَّل للتشخيص ولا تُعرض. رمز غير معروف يعرض النص العام `ErpErrorKeys.unknown`. `ERP33` (`partyVersionConflict`) يترجم تعارض نسخة الطرف/الدور؛ إعادة التحميل والحفظ تبقى مسؤولية تدفق الطرف. عند إضافة رمز في القاعدة أضف مدخلاً هنا؛ اختبار `test/core/error/erp_error_test.dart` يفشل إن اختلفت أكواد الوثيقة عن الـ enum.
 
 الأخطاء ذات المتغيرات (اسم الصنف، النسبة، الرصيد المتاح...) غير مدعومة بعد: تُحسم عند أول شاشة تحتاجها (انظر `docs/OPEN_DECISIONS.md`).
 

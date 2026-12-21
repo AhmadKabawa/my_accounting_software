@@ -5,10 +5,7 @@
 > **الغرض:** هذا الملف هو عقد التكامل بين تطبيق Flutter وقاعدة Supabase.
 > يُرفق مع `DATA_MODEL.md` ولا يستبدله.
 >
-> **مصدر المعلومات:** فحص مباشر لمشروع Supabase
-> `test vaude store with claude` (`mgtkjmkaydqrugvhplci`) وقراءة ملف
-> `DATA_MODEL.md` المرفق. تاريخ آخر مطابقة للقاعدة: 2026-12-02؛ DEV-03 وB-57/B-60 موثقة في DATA_MODEL §16–§19. عقد B-57 ونتائج SQL موثقة أدناه، دون اختبار REST/JWT.
-> تحديث جزئي 2026-12-19: A-76/B-75/B-73/B-71 مطبقة ومختبرة SQL مُحاكى، لا REST/JWT. راجع [العقد المفصل](INTAKE_BACKEND_CONTRACT_2026-12-19.md) و[سجل الدفعة المطبقة](applied_migrations/2026-12-19/README.md).
+> **مصدر المعلومات:** فحص مباشر لمشروع Supabase `test vaude store with claude` (`mgtkjmkaydqrugvhplci`) وقراءة `DATA_MODEL.md`. آخر مطابقة جزئية: 2026-12-20؛ بقية الملف ليست تصديراً جديداً كاملاً. تحديثات 2026-12-19 و2026-12-20 موثقة في العقود والسجلات المرتبطة؛ SQL rollback لا يثبت REST/JWT.
 >
 > **قاعدة مهمة:** لا تعتبر أي شيء موسوم بـ **\[قرار مطلوب\]** أو
 > **\[تحقق مطلوب\]** عقداً نهائياً قبل إغلاقه.
@@ -448,6 +445,23 @@ Authorization: Bearer <USER_ACCESS_TOKEN>
 هذه مباشرة من Flutter في مسار إنشاء المستخدم؛ استخدم Edge Function
 `provision-user` الموثقة في §6.
 
+#### حفظ مسودات الشراء — B-70 (2026-12-20)
+
+`POST /rest/v1/rpc/save_purchase_invoice_draft`
+
+| المعامل | النوع | المعنى |
+|---|---|---|
+| `p_invoice_id` | `bigint` nullable | null للإنشاء؛ id لمسودة قائمة للتعديل |
+| `p_header` | `jsonb` object | supplier_id, branch_id, currency_id, exchange_rate, invoice_number, invoice_date, due_date, discount, notes |
+| `p_items` | `jsonb` array | كل البنود؛ id اختياري، variant_id, warehouse_id, quantity, unit_cost, discount, tax_rate_id, tax_amount, notes |
+
+- طلب واحد ذري؛ فشل أي تحقق أو كتابة يلغي المعاملة كلها.
+- أرسل جميع البنود عند التعديل. id الموجود يُحدّث، الجديد بلا id يُدرج، والموجود المحذوف من المصفوفة يُحذف.
+- لا ترسل subtotal/tax/total_amount/total_base/doc_status/payment_status/posted_at في الرأس، ولا total_cost/purchase_invoice_id في البنود. يحسب الخادم الإجماليات.
+- النتيجة: JSON يحوي invoice_id والمجاميع وعدد البنود. أعد قراءة الفاتورة بعد النجاح.
+- timeout الإنشاء: ابحث بالزوج الفريد supplier_id + invoice_number فقط؛ لا إعادة POST عمياء. timeout التعديل: أعد تحميل المسودة قبل أي محاولة جديدة.
+- تكرار رقم فاتورة المورد يخرج SQLSTATE 23505 من القيد `ux_purchase_inv_supplier_number`؛ Flutter يترجمه إلى رسالة رقم الفاتورة المكرر، ولا يخلط معه قيود UNIQUE الأخرى. ACL الذي فُحص في pg_catalog: SECURITY INVOKER، EXECUTE لـauthenticated وservice_role، لا anon. هذا فحص كتالوج وليس طلب JWT حي.
+- حارس المستودع على purchase_invoice_items يرفض المستودع غير الفعال ERP22 والمستودع المرتبط بفرع مختلف ERP16؛ branch_id NULL يعني مستودعاً عاماً.
 #### ترحيل المستندات
 
   -----------------------------------------------------------------------------------------------------------------------------------------------
@@ -1381,3 +1395,8 @@ final response = await dio.post(
 ## دفعة 2026-12-19 — عقود A-76/B-75/B-73/B-71
 
 [العقد الكامل للدفعة: قراءة الأرصدة، save_party_role، مجاميع فاتورة الشراء وحراسة الحالات](INTAKE_BACKEND_CONTRACT_2026-12-19.md).
+
+
+## متابعة Backend — B-70/B-71/B-72/B-73 (2026-12-20)
+
+[العقد المفصل وسجل التطبيق وحدود التحقق](INTAKE_BACKEND_CONTRACT_2026-12-19.md) و[أرشيف التعريفات المنشورة](applied_migrations/2026-12-20/README.md). لم يُختبر REST/JWT الحقيقي أو الدفع بعد الترحيل.

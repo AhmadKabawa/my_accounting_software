@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
@@ -17,15 +20,16 @@ class BankEditor extends StatefulWidget {
 
 class _BankEditorState extends State<BankEditor> {
   late final TextEditingController _name, _code;
-  bool _busy = false;
-  bool _dirty = false;
-  AppKey? _error;
+  Object? get _snapshot => (_name.text.trim(), _code.text.trim());
+  late final Object? _initial;
+  late final _changes = Listenable.merge([_name, _code]);
 
   @override
   void initState() {
     super.initState();
     _name = TextEditingController(text: widget.original?.draft.name);
     _code = TextEditingController(text: widget.original?.draft.code);
+    _initial = _snapshot;
   }
 
   @override
@@ -35,52 +39,63 @@ class _BankEditorState extends State<BankEditor> {
     super.dispose();
   }
 
-  Future<void> _save() async {
-    if (_busy) return;
+  VoidCallback? _restore() {
+    final previous = (_name.text, _code.text);
+    setState(() {
+      _name.text = widget.original?.draft.name ?? '';
+      _code.text = widget.original?.draft.code ?? '';
+    });
+    return () => setState(() {
+      _name.text = previous.$1;
+      _code.text = previous.$2;
+    });
+  }
+
+  Future<EntityEditorOutcome> _save() async {
     final draft = BankDraft(name: _name.text, code: _code.text);
     if (!draft.isValid) {
-      setState(() => _error = BankKeys.invalid);
-      return;
+      return const EntityEditorFailure(BankKeys.invalid);
     }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
     final result = await widget.cubit.save(draft, id: widget.original?.id);
-    if (!mounted) return;
-    result.fold(
-      (failure) => setState(() {
-        _busy = false;
-        _error = failure.messageKey;
-      }),
-      (row) => Navigator.of(context).pop(row),
+    return result.fold(
+      (failure) => EntityEditorFailure(failure.messageKey),
+      EntityEditorSuccess.new,
     );
   }
 
   @override
-  Widget build(BuildContext context) => AppFormDialog(
-    titleKey: widget.original == null ? BankKeys.newBank : BankKeys.edit,
-    isEditing: widget.original != null,
-    dirty: _dirty,
-    busy: _busy,
-    saveEnabled: widget.cubit.access.manageBanks,
-    errorKey: _error,
-    onSave: _save,
-    child: Form(
-      onChanged: () => setState(() {
-        _dirty = true;
-        _error = null;
-      }),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => EntityEditor(
+    config: EntityEditorConfig(
+      titleKey: widget.original == null ? BankKeys.newBank : BankKeys.edit,
+      isEditing: widget.original != null,
+      requireDirtyToSave: widget.original != null,
+      isDirty: () => _snapshot != _initial,
+      changes: _changes,
+      canSave: widget.cubit.access.manageBanks,
+      onRestoreOriginal: widget.original == null ? null : _restore,
+      onSave: _save,
+      builder: (context, scope) => FormSection(
         children: [
-          AppTextField(controller: _name, labelKey: BankKeys.name,
-            enabled: !_busy),
-          AppTextField(controller: _code, labelKey: BankKeys.code,
-            enabled: !_busy),
+          const InlineBanner(messageKey: BankKeys.bankCodeHint),
+          FormFieldRow(
+            children: [
+              AppTextField(
+                controller: _code,
+                labelKey: BankKeys.code,
+                fieldWidth: AppFieldWidth.small,
+                enabled: !scope.busy,
+                onChanged: (_) => scope.clearFailure(),
+              ),
+              AppTextField(
+                controller: _name,
+                labelKey: BankKeys.name,
+                enabled: !scope.busy,
+                onChanged: (_) => scope.clearFailure(),
+              ),
+            ],
+          ),
         ],
       ),
     ),
   );
 }
-

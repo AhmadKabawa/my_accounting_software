@@ -3,12 +3,13 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 
 /// Font families of the design system. The font files are bundled in the
 /// project and declared in `pubspec.yaml` (see docs/architecture/DESIGN_SYSTEM.md).
+/// These identifiers must match the registered family names exactly.
 abstract final class AppFontFamily {
   /// Arabic and Latin text, with tabular lining numerals.
-  static const sans = 'IBM Plex Sans Arabic';
+  static const sans = 'IBMPlexSansArabic';
 
   /// Barcodes and SKUs only.
-  static const mono = 'IBM Plex Mono';
+  static const mono = 'IBMPlexMono';
 }
 
 /// Tabular + lining figures: every amount aligns in a column.

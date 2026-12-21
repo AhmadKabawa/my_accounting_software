@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbo
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashboxes_repository.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_access.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_stats_cubit.dart';
 
 void initCashboxesDI() {
   sl.registerLazySingleton(() => CashboxesRemote(sl<IApiClient>()));
@@ -17,6 +18,9 @@ void initCashboxesDI() {
   sl.registerFactory(() => CashboxesListCubit(
     sl<CashboxesRepository>(), CashboxAccess(sl<AccessCubit>()),
     sl<FlashMessages>(),
+  ));
+  sl.registerFactory(() => CashboxStatsCubit(
+    sl<CashboxesRepository>(), CashboxAccess(sl<AccessCubit>()),
   ));
   sl.registerFactoryParam<CashboxCurrenciesCubit, Cashbox, void>(
     (row, _) => CashboxCurrenciesCubit(

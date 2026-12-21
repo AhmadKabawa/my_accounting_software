@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbox_models.dart';
@@ -17,6 +18,8 @@ class CashboxReferencePicker extends StatefulWidget {
     required this.selected,
     required this.onChanged,
     required this.enabled,
+    this.readOnlyScope = false,
+    this.fieldWidth = AppFieldWidth.small,
   });
   final CashboxesRepository repository;
   final CashboxAccess access;
@@ -24,6 +27,8 @@ class CashboxReferencePicker extends StatefulWidget {
   final CashboxReference? selected;
   final ValueChanged<CashboxReference?> onChanged;
   final bool enabled;
+  final bool readOnlyScope;
+  final AppFieldWidth? fieldWidth;
 
   @override
   State<CashboxReferencePicker> createState() => _CashboxReferencePickerState();
@@ -64,7 +69,9 @@ class _CashboxReferencePickerState extends State<CashboxReferencePicker> {
         _more = false;
       }
     });
-    if (!widget.access.canManage) {
+    if (!(widget.readOnlyScope
+        ? widget.access.canRead
+        : widget.access.canManage)) {
       setState(() {
         _loading = false;
         _more = false;
@@ -77,13 +84,18 @@ class _CashboxReferencePickerState extends State<CashboxReferencePicker> {
       _search,
       page,
       branchIds: widget.kind == CashboxReferenceKind.branch
-          ? widget.access.operatingBranchIds
+          ? (widget.readOnlyScope
+              ? widget.access.access.state.snapshot?.viewableBranches
+                  .map((branch) => branch.id).toList() ?? const []
+              : widget.access.operatingBranchIds)
           : null,
     );
     if (!mounted || version != _version) return;
     setState(() {
       _loading = false;
-      if (!widget.access.canManage) {
+      if (!(widget.readOnlyScope
+          ? widget.access.canRead
+          : widget.access.canManage)) {
         _failure = const PermissionFailure();
         _items.clear();
         _more = false;
@@ -123,8 +135,13 @@ class _CashboxReferencePickerState extends State<CashboxReferencePicker> {
       label: (widget.kind == CashboxReferenceKind.branch
           ? CashboxKeys.branch : CashboxKeys.currency).tr(context: context),
       selected: [if (selected != null) selected.id],
-      enabled: widget.enabled && widget.access.canManage,
+      fieldWidth: widget.fieldWidth,
+      enabled: widget.enabled &&
+          (widget.readOnlyScope ? widget.access.canRead : widget.access.canManage),
       source: EntityPickerSource<int>(
+        canRead: widget.readOnlyScope
+            ? widget.access.canRead
+            : widget.access.canManage,
         options: [
           for (final row in rows.values)
             AppEntityOption(value: row.id, label: row.name, subtitle: row.code),
