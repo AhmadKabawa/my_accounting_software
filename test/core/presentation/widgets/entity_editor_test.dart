@@ -23,6 +23,41 @@ Finder get _cancel => find.byWidgetPredicate(
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
+  testWidgets('page success continuation receives the saved result once', (tester) async {
+    final results = <Object?>[];
+    await tester.pumpWidget(buildTestApp(home: Scaffold(body: EntityEditor(
+      config: EntityEditorConfig(
+        titleKey: CommonKeys.save,
+        presentation: EntityEditorPresentation.page,
+        isDirty: () => true,
+        onSave: () async => const EntityEditorSuccess(7),
+        onSuccess: results.add,
+        builder: (_, _) => const SizedBox.shrink(),
+      ),
+    ))));
+    await tester.tap(_save);
+    await tester.pumpAndSettle();
+    expect(results, [7]);
+    expect(tester.widget<AppButton>(_save).onPressed, isNull);
+  });
+
+  testWidgets('page cancel destination works without a previous route', (tester) async {
+    var cancelled = 0;
+    await tester.pumpWidget(buildTestApp(home: Scaffold(body: EntityEditor(
+      config: EntityEditorConfig(
+        titleKey: CommonKeys.save,
+        presentation: EntityEditorPresentation.page,
+        isDirty: () => false,
+        onSave: () async => const EntityEditorSuccess(),
+        onPageCancel: () => cancelled++,
+        builder: (_, _) => const SizedBox.shrink(),
+      ),
+    ))));
+    await tester.tap(_cancel);
+    await tester.pumpAndSettle();
+    expect(cancelled, 1);
+  });
+
   for (final width in [360.0, 800.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       testWidgets('page editor states at $width $direction', (tester) async {

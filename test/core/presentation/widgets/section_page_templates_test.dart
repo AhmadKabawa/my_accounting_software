@@ -30,7 +30,9 @@ void main() {
         for (final state in AppPageState.values) {
           await render(DetailPageTemplate(
             titleKey: TemplateKeys.save, sections: sections, state: state,
+            breadcrumb: const Text('Trail'),
           ));
+          expect(find.text('Trail'), findsOneWidget);
           if (state == AppPageState.content) {
             final card = find.byType(AppCard);
             expect(tester.getSize(card).width, lessThanOrEqualTo(

@@ -63,3 +63,5 @@ Use paths relative to `lib/app/features/` and existing tests under `test/feature
 | parties/presentation/widgets/party_role_editor.dart | Page presentation; keep role steps and their validation; evaluate WizardScaffold separately | parties/party_save_test.dart plus page/wizard regression |
 
 Finance bank, bank account, cashbox, cashbox currency, financial account and categories/reasons editors now use EntityEditor. Retain Brands/Colors as compatibility references. New direct editors group related fields in FormSection / FormFieldRow; the compatibility adapter keeps the historical direct Column spacing and footer. Do not apply the new footer to existing CRUD dialogs by default.
+
+Page editors with a dependent saved-record step or direct-link destination can supply `EntityEditorConfig.onSuccess` (called once after durable success) and `onPageCancel` (called after shared dirty confirmation). Defaults retain the existing Navigator behavior.
