@@ -15,6 +15,9 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/features/parties/presentation/routing/parties_go_routes.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_pagination_bar.dart';
@@ -34,6 +37,7 @@ import 'package:accounting_software/app/features/parties/presentation/party_list
 import 'package:accounting_software/app/features/parties/presentation/party_list_config.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_lookup_cubit.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
+import 'package:accounting_software/app/features/parties/presentation/widgets/party_stats_bar.dart';
 import 'package:accounting_software/app/features/parties/presentation/pages/party_list_page.dart';
 import 'package:accounting_software/app/features/parties/presentation/pages/party_detail_page.dart';
 import '../../helpers/localized_app.dart';
@@ -54,6 +58,7 @@ class _FakeRepository implements PartiesRepository {
   final queries = <PartyQuery>[];
   bool exact = true;
   bool pagedAddresses = false;
+  bool balanceFixtures = false;
   final noteQueries = <(int, SupplierNoteStatus?, int, int)>[];
   final addressQueries = <(int, int, int)>[];
   Completer<Either<Failure, PaginatedResult<PartyRole>>>? pending;
@@ -64,6 +69,15 @@ class _FakeRepository implements PartiesRepository {
   ) async {
     reads++;
     queries.add(query);
+    if (balanceFixtures) {
+      final rows = [
+        for (final id in (query.page == 1 ? [1, 2] : [3, 4]))
+          PartyRole(id: id, partyId: id, draft: PartyRoleDraft(kind: kind),
+            active: id != 3),
+      ];
+      return Right(PaginatedResult(items: rows, totalCount: 4,
+        currentPage: query.page, totalPages: 2));
+    }
     final next = pending;
     pending = null;
     return next != null ? await next.future : Right(PaginatedResult(
@@ -100,7 +114,20 @@ class _FakeRepository implements PartiesRepository {
   @override
   Future<Either<Failure, List<PartyBalance>>> balances(
     List<int> partyIds,
-  ) async => const Right([]);
+  ) async {
+    if (!balanceFixtures) return const Right([]);
+    PartyBalance sample(int id, int currency, String value) => PartyBalance(
+      partyId: id, currencyCode: currency == 1 ? 'USD' : 'EUR',
+      balance: Money.parse(value, currency),
+      debit: Money.parse('0', currency), credit: Money.parse('0', currency),
+    );
+    // Test-only fixtures: positive, negative, mixed currencies, missing row.
+    return Right([
+      if (partyIds.contains(1)) sample(1, 1, '100'),
+      if (partyIds.contains(2)) sample(2, 1, '-100'),
+      if (partyIds.contains(3)) ...[sample(3, 1, '-10'), sample(3, 2, '10')],
+    ]);
+  }
   @override
   Future<Either<Failure, PaginatedResult<CustomerAddress>>> addresses(
     int customerId, int page, {int pageSize = 25}
@@ -151,11 +178,13 @@ class _FakeRepository implements PartiesRepository {
 class _Settings extends Mock implements AppSettingsManager {}
 
 class _AccessRepository implements AccessRepository {
+  _AccessRepository({this.manage = false});
+  final bool manage;
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async =>
       Right(AccessSnapshot(
         userId: 'test', username: 'test', email: null, isSuperAdmin: false,
-        roles: [], permissions: {Permissions.parties.view},
+        roles: [], permissions: {Permissions.parties.view, if (manage) Permissions.parties.manage},
         branches: [], warehouses: [], posTerminals: [],
       ));
 }
@@ -221,18 +250,29 @@ void main() {
   });
   test('summary cards use independent exact counts and never page length', () async {
     final stats = PartyStatsCubit(repository, access, PartyKind.customer);
-    const party = PartyReference(id: 5, label: 'Example');
-    await stats.load(const PartyQuery(search: 'Example', partyFilter: party,
+    await stats.load(const PartyQuery(search: 'Example',
       active: false, page: 3, pageSize: 50));
     expect(stats.state.counts, {'all': 10, 'active': 8, 'inactive': 2});
     expect(repository.queries, hasLength(3));
     expect(repository.queries.every((query) => query.page == 1 &&
-      query.pageSize == 1 && query.partyFilter == party &&
+      query.pageSize == 1 && query.balanceFilter == PartyBalanceFilter.all &&
       query.search == 'Example'), isTrue);
     repository.exact = false;
     await stats.load(const PartyQuery());
     expect(stats.state.counts.values.every((value) => value == null), isTrue);
     await stats.close();
+  });
+
+  test('balance direction spans server pages without summing currencies or inventing missing balances', () async {
+    repository.balanceFixtures = true;
+    final cubit = PartyListCubit(repository, access, PartyKind.customer, FlashMessages());
+    final owes = await cubit.fetch(const PartyQuery(balanceFilter: PartyBalanceFilter.owes));
+    expect(owes.fold((_) => null, (p) => p.items.map((r) => r.role.id)), [1, 3]);
+    expect(cubit.stats.state.counts, {'all': 2, 'active': 1, 'inactive': 1});
+    final owed = await cubit.fetch(const PartyQuery(balanceFilter: PartyBalanceFilter.owed, active: true));
+    expect(owed.fold((_) => null, (p) => p.items.map((r) => r.role.id)), [2]);
+    expect(owed.fold((_) => 0, (p) => p.totalCount), 1);
+    await cubit.close();
   });
 
   test('both role lists use shared status and bulk flows without deletion', () {
@@ -308,7 +348,7 @@ void main() {
     await cubit.close();
   });
 
-  testWidgets('filter button exposes owner picker and page-size resets page', (tester) async {
+  testWidgets('filter button exposes status and balance selectors and page-size resets page', (tester) async {
     setScreenSize(tester, const Size(1200, 900));
     useTranslations(const Locale('en'));
     final settings = _Settings();
@@ -326,12 +366,13 @@ void main() {
     expect(find.text(CatalogUiKeys.filters.en), findsOneWidget);
     await tester.tap(find.text(CatalogUiKeys.filters.en));
     await tester.pumpAndSettle();
-    final picker = tester.widget<CoreEntityPickerField<int>>(
-      find.byType(CoreEntityPickerField<int>));
-    expect(picker.options.single.value, 5);
-    picker.onChanged([5]);
+    final picker = tester.widget<CoreEntityPickerField<PartyStatusFilter>>(
+      find.byType(CoreEntityPickerField<PartyStatusFilter>));
+    expect(picker.options.map((o) => o.value), PartyStatusFilter.values);
+    expect(find.byType(CoreEntityPickerField<PartyBalanceFilter>), findsOneWidget);
+    picker.onChanged([PartyStatusFilter.active]);
     await tester.pumpAndSettle();
-    expect(cubit.state.query.partyFilter?.id, 5);
+    expect(cubit.state.query.active, isTrue);
     await cubit.setQuery(cubit.state.query.copyWith(page: 2));
     await tester.pumpAndSettle();
     final pagination = tester.widget<AppPaginationBar>(find.byType(AppPaginationBar));
@@ -339,9 +380,67 @@ void main() {
     await tester.pumpAndSettle();
     expect(cubit.state.query.page, 1);
     expect(cubit.state.query.pageSize, 50);
-    expect(cubit.state.query.partyFilter?.id, 5);
+    expect(cubit.state.query.active, isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
     await accessCubit.close();
+  });
+
+  testWidgets('customer and supplier routes isolate list cubits and role detail', (tester) async {
+    setScreenSize(tester, const Size(1200, 900));
+    useTranslations(const Locale('en'));
+    final settings = _Settings();
+    when(() => settings.getViewMode(any(), deviceClass: any(named: 'deviceClass')))
+        .thenAnswer((_) async => null);
+    grants.add(Permissions.parties.manage);
+    final accessCubit = AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository(manage: true)));
+    await accessCubit.load();
+    sl.registerSingleton<AppSettingsManager>(settings);
+    sl.registerSingleton<AccessCubit>(accessCubit);
+    sl.registerFactoryParam<PartyListCubit, PartyKind, void>((kind, _) =>
+      PartyListCubit(repository, access, kind, FlashMessages()));
+    sl.registerFactoryParam<PartyDetailCubit, PartyKind, int?>((kind, id) =>
+      PartyDetailCubit(repository, access, kind, roleId: id));
+    sl.registerFactoryParam<PartyLookupCubit, PartyLookupArgs, void>((args, _) =>
+      PartyLookupCubit(repository, access, args));
+    addTearDown(() async {
+      await sl.unregister<AppSettingsManager>();
+      await sl.unregister<AccessCubit>();
+      await sl.unregister<PartyListCubit>();
+      await sl.unregister<PartyDetailCubit>();
+      await sl.unregister<PartyLookupCubit>();
+      await accessCubit.close();
+    });
+    final router = GoRouter(initialLocation: '/parties/customers',
+      routes: buildPartiesGoRoutes(accessCubit: accessCubit));
+    addTearDown(router.dispose);
+    await tester.pumpWidget(buildTestApp(router: router));
+    await tester.pumpAndSettle();
+    final customer = tester.widget<PartyListPage>(find.byType(PartyListPage));
+    expect(customer.kind, PartyKind.customer);
+    expect(tester.element(find.byType(PartyStatsBar)).read<PartyListCubit>().kind, PartyKind.customer);
+    router.go('/parties/suppliers');
+    await tester.pumpAndSettle();
+    final supplier = tester.widget<PartyListPage>(find.byType(PartyListPage));
+    expect(supplier.kind, PartyKind.supplier);
+    expect(tester.element(find.byType(PartyStatsBar)).read<PartyListCubit>().kind, PartyKind.supplier);
+    final ctx = tester.element(find.byType(PartyListPage));
+    expect(ctx.widget.key, const ValueKey(PartyKind.supplier));
+    expect(find.text(PartyKeys.company.en), findsWidgets);
+    await tester.tap(find.text(PartyKeys.newSupplier.en).first);
+    await tester.pumpAndSettle();
+    final editor = tester.widget<EntityEditor>(find.byType(EntityEditor));
+    expect(editor.config.titleKey, PartyKeys.newSupplier);
+    expect(find.byKey(const ValueKey('priceList')), findsNothing);
+    Navigator.of(tester.element(find.byType(EntityEditor))).pop();
+    await tester.pumpAndSettle();
+    router.go('/parties/suppliers/7');
+    await tester.pumpAndSettle();
+    final detail = tester.element(find.byType(PartyDetailPage));
+    expect(detail.read<PartyDetailCubit>().kind, PartyKind.supplier);
+    router.go('/parties/customers/7');
+    await tester.pumpAndSettle();
+    expect(tester.element(find.byType(PartyDetailPage)).read<PartyDetailCubit>().kind, PartyKind.customer);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {

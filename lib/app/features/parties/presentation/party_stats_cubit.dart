@@ -21,6 +21,19 @@ class PartyStatsCubit extends Cubit<PartyStatsState> {
   final PartyKind kind;
   int _version = 0;
 
+  int beginFilteredLoad() {
+    final version = ++_version;
+    emit(const PartyStatsState(loading: true));
+    return version;
+  }
+
+  void finishFilteredLoad(int version, Map<String, int?> counts) {
+    if (isClosed || version != _version) return;
+    emit(access.read(kind) && access.balancesRead
+        ? PartyStatsState(counts: Map.unmodifiable(counts))
+        : const PartyStatsState());
+  }
+
   Future<void> load(PartyQuery query) async {
     final version = ++_version;
     if (!access.read(kind)) {

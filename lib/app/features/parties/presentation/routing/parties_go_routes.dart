@@ -33,13 +33,15 @@ List<RouteBase> _routes(
 ) => [
   GoRoute(
     path: list.path, name: list.name,
-    pageBuilder: (_, _) => NoTransitionPage(
+    pageBuilder: (_, state) => NoTransitionPage(
+      key: state.pageKey,
       child: _PartyAccessPage(access: access, kind: kind),
     ),
   ),
   GoRoute(
     path: newRole.path, name: newRole.name,
-    pageBuilder: (_, _) => NoTransitionPage(
+    pageBuilder: (_, state) => NoTransitionPage(
+      key: state.pageKey,
       child: _PartyAccessPage(access: access, kind: kind, create: true),
     ),
   ),
@@ -47,7 +49,7 @@ List<RouteBase> _routes(
     path: details.path, name: details.name,
     pageBuilder: (_, state) {
       final id = int.tryParse(state.pathParameters['id'] ?? '');
-      return NoTransitionPage(child: _PartyAccessPage(
+      return NoTransitionPage(key: state.pageKey, child: _PartyAccessPage(
         access: access, kind: kind, id: id,
         invalid: id == null || id <= 0,
       ));
@@ -94,11 +96,11 @@ class _PartyAccessPage extends StatelessWidget {
       if (!create && id == null) {
         return BlocProvider.value(
           value: access,
-          child: PartyListPage(kind: kind),
+          child: PartyListPage(key: ValueKey(kind), kind: kind),
         );
       }
       return BlocProvider(
-        key: ValueKey(id ?? kind),
+        key: ValueKey((kind, id, create)),
         create: (_) => sl<PartyDetailCubit>(param1: kind, param2: id)..load(),
         child: create
             ? _PartyCreateDialog(kind: kind, access: access)
@@ -140,6 +142,6 @@ class _PartyCreateDialogState extends State<_PartyCreateDialog> {
   @override
   Widget build(BuildContext context) => BlocProvider.value(
     value: widget.access,
-    child: PartyListPage(kind: widget.kind),
+    child: PartyListPage(key: ValueKey(widget.kind), kind: widget.kind),
   );
 }

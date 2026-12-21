@@ -107,7 +107,9 @@ class PartiesRepositoryImpl implements PartiesRepository {
       final data =
           (response as ApiSuccess<PaginatedResult<PartyBalance>>).data;
       result.addAll(data.items);
-      if (!data.hasNextPage) return Right(List.unmodifiable(result));
+      if (!data.hasNextPage && (data.totalIsExact || data.items.length < 100)) {
+        return Right(List.unmodifiable(result));
+      }
       if (data.items.isEmpty) return const Left(UnexpectedFailure());
       page++;
     }

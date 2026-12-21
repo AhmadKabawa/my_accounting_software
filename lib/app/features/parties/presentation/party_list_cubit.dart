@@ -41,6 +41,9 @@ class PartyListCubit
     if (!access.read(kind)) {
       return const Left(PermissionFailure());
     }
+    if (query.balanceFilter != PartyBalanceFilter.all) {
+      return _fetchByBalance(query);
+    }
     final request = repository.roles(kind, query);
     unawaited(stats.load(query));
     final response = await request;
@@ -48,6 +51,9 @@ class PartyListCubit
       (failure) async => Left(failure), (rows) async {
       if (!access.read(kind) || isClosed) {
         return const Left(PermissionFailure());
+      }
+      if (rows.items.any((row) => row.draft.kind != kind)) {
+        return const Left(UnexpectedFailure());
       }
       final balances = access.balancesRead
           ? await repository.balances(
@@ -81,8 +87,80 @@ class PartyListCubit
     });
   }
 
+  /// No server join contract is available for filtering roles by signed
+  /// balances. Walk all matching server pages (not just the visible page)
+  /// and keep exact count/paging; never sum currencies or treat absence as zero.
+  Future<Either<Failure, PaginatedResult<PartyListRow>>> _fetchByBalance(
+    PartyQuery query,
+  ) async {
+    if (!access.balancesRead) return const Left(PermissionFailure());
+    final version = stats.beginFilteredLoad();
+    final selected = <PartyListRow>[];
+    final seen = <int>{};
+    var all = 0, active = 0, inactive = 0, page = 1;
+    final start = (query.page - 1) * query.pageSize;
+    var eligible = 0;
+    Either<Failure, PaginatedResult<PartyListRow>> fail(Failure failure) {
+      stats.finishFilteredLoad(version, const {});
+      return Left(failure);
+    }
+    while (true) {
+      if (isClosed || !access.read(kind) || !access.balancesRead) {
+        return fail(const PermissionFailure());
+      }
+      final response = await repository.roles(kind, query.copyWith(
+        clearActive: true, balanceFilter: PartyBalanceFilter.all,
+        page: page, pageSize: 100,
+      ));
+      final roles = response.fold<PaginatedResult<PartyRole>?>(
+        (_) => null, (value) => value,
+      );
+      if (roles == null) return response.fold(fail, (_) => fail(const UnexpectedFailure()));
+      if (roles.items.any((row) => row.draft.kind != kind)) {
+        return fail(const UnexpectedFailure());
+      }
+      if (isClosed || !access.read(kind) || !access.balancesRead) {
+        return fail(const PermissionFailure());
+      }
+      final result = await repository.balances(
+        roles.items.map((row) => row.partyId).toSet().toList(),
+      );
+      if (isClosed || !access.read(kind) || !access.balancesRead) {
+        return fail(const PermissionFailure());
+      }
+      final balances = result.fold<List<PartyBalance>?>((_) => null, (items) => items);
+      if (balances == null) return result.fold(fail, (_) => fail(const UnexpectedFailure()));
+      final byParty = <int, List<PartyBalance>>{};
+      for (final item in balances) {
+        (byParty[item.partyId] ??= []).add(item);
+      }
+      for (final role in roles.items) {
+        if (!seen.add(role.id)) continue;
+        final rows = byParty[role.partyId] ?? const <PartyBalance>[];
+        final matches = rows.any((row) => query.balanceFilter == PartyBalanceFilter.owes
+            ? row.balance.isPositive : row.balance.isNegative);
+        if (!matches) continue;
+        all++;
+        if (role.active) { active++; } else { inactive++; }
+        if (query.active != null && role.active != query.active) continue;
+        if (eligible >= start && selected.length < query.pageSize) {
+          selected.add(PartyListRow(role, List.unmodifiable(rows), null));
+        }
+        eligible++;
+      }
+      if (!roles.hasNextPage && (roles.totalIsExact || roles.items.length < 100)) break;
+      if (roles.items.isEmpty) return fail(const UnexpectedFailure());
+      page++;
+    }
+    stats.finishFilteredLoad(version, {'all': all, 'active': active, 'inactive': inactive});
+    return Right(PaginatedResult(
+      items: selected, totalCount: eligible, currentPage: query.page,
+      totalPages: eligible == 0 ? 1 : (eligible / query.pageSize).ceil(),
+    ));
+  }
+
   Future<Either<Failure, Unit>> _status(PartyListRow row, bool active) async {
-    if (!access.write(kind)) return const Left(PermissionFailure());
+    if (row.role.draft.kind != kind || !access.write(kind)) return const Left(PermissionFailure());
     return (await repository.setActive(kind, row.role.id, active))
         .map((_) => unit);
   }

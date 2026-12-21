@@ -34,7 +34,9 @@ class PartyDetailCubit extends Cubit<PartyDetailState> {
     if (isClosed || sequence != _readSequence) return;
     result.fold(
       (failure) => emit(PartyDetailState(failure: failure)),
-      (role) => emit(PartyDetailState(role: role)),
+      (role) => emit(role.draft.kind != kind || role.id != id
+          ? const PartyDetailState(failure: UnexpectedFailure())
+          : PartyDetailState(role: role)),
     );
     final row = state.role;
     if (row == null || !access.read(kind)) return;

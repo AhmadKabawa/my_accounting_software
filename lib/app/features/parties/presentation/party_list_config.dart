@@ -8,7 +8,6 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -23,8 +22,8 @@ import 'package:accounting_software/app/features/parties/presentation/party_list
 import 'package:accounting_software/app/features/parties/presentation/party_list_data_section.dart';
 import 'package:accounting_software/app/features/parties/presentation/widgets/party_breadcrumb.dart';
 import 'package:accounting_software/app/features/parties/presentation/widgets/party_stats_bar.dart';
-import 'package:accounting_software/app/features/parties/presentation/widgets/party_lookup_field.dart';
-import 'package:accounting_software/app/features/parties/presentation/party_lookup_cubit.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 
 CrudListConfig<PartyListRow, PartyQuery, PartyListCubit, PagedMutationKind>
 partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
@@ -80,32 +79,58 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
       )),
     ),
     filterControls: (slot) => [
-      PartyLookupField(
-        label: PartyKeys.chooseParty,
-        selected: slot.state.query.partyFilter,
-        fieldWidth: AppFieldWidth.medium,
-        enabled: slot.cubit.access.read(kind),
-        createCubit: () => PartyLookupCubit(
-          slot.cubit.repository, slot.cubit.access, PartyLookupArgs(filterRoleKind: kind),
-        ),
-        onChanged: (party) => slot.cubit.setQuery(slot.cubit.state.query.copyWith(
-          page: 1, partyFilter: party, clearParty: party == null,
-        )),
+      CoreEntityPickerField<PartyStatusFilter>(
+        label: PartyKeys.status.tr(context: slot.context),
+        clearable: false,
+        options: [
+          for (final value in PartyStatusFilter.values)
+            AppEntityOption(value: value, label: _statusLabel(value).tr(context: slot.context)),
+        ],
+        selected: [
+          switch (slot.state.query.active) {
+            true => PartyStatusFilter.active,
+            false => PartyStatusFilter.inactive,
+            null => PartyStatusFilter.all,
+          },
+        ],
+        onChanged: (values) {
+          if (values.isEmpty) return;
+          final value = values.first;
+          slot.cubit.setQuery(slot.state.query.copyWith(
+            page: 1, active: value == PartyStatusFilter.active,
+            clearActive: value == PartyStatusFilter.all,
+          ));
+        },
       ),
+      if (slot.cubit.access.balancesRead)
+        CoreEntityPickerField<PartyBalanceFilter>(
+          label: PartyKeys.balanceFilter.tr(context: slot.context),
+          clearable: false,
+          options: [
+            for (final value in PartyBalanceFilter.values)
+              AppEntityOption(value: value, label: _balanceLabel(value).tr(context: slot.context)),
+          ],
+          selected: [slot.state.query.balanceFilter],
+          onChanged: (values) {
+            if (values.isNotEmpty) slot.cubit.setQuery(slot.state.query.copyWith(
+              page: 1, balanceFilter: values.first,
+            ));
+          },
+        ),
     ],
     statsBuilder: (slot) => PartyStatsBar(cubit: slot.cubit),
     activeFilters: (slot) => [
-      if (slot.state.query.partyFilter case final party?)
+      if (slot.state.query.balanceFilter != PartyBalanceFilter.all)
         FilterBarFilter(
-          id: 'party', label: PartyKeys.chooseParty, value: party.label,
-          onRemove: () => slot.cubit.setQuery(slot.cubit.state.query.copyWith(
-            page: 1, clearParty: true,
+          id: 'balance', label: PartyKeys.balanceFilter,
+          value: _balanceLabel(slot.state.query.balanceFilter).tr(context: slot.context),
+          onRemove: () => slot.cubit.setQuery(slot.state.query.copyWith(
+            page: 1, balanceFilter: PartyBalanceFilter.all,
           )),
         ),
       if (slot.state.query.active != null)
         FilterBarFilter(
-          id: 'active',
-          label: PartyKeys.active,
+          id: 'active', label: PartyKeys.status,
           value: (slot.state.query.active! ? PartyKeys.active :
               PartyKeys.inactive).tr(context: slot.context),
           onRemove: () => slot.cubit.setQuery(
@@ -124,7 +149,7 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
     headerExtras: (slot) => [
       if (!slot.canManage) const AppBadge(label: PartyKeys.readOnly),
       if (slot.cubit.access.balancesRead)
-        const AppText(PartyKeys.balanceUnavailable),
+        const AppText(PartyKeys.balanceFilterScope),
       if (slot.state.result?.items.isNotEmpty == true &&
           slot.state.result?.items.first.balanceFailure != null)
         InlineBanner(
@@ -134,7 +159,7 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
     ],
     flows: CrudFlowsConfig<PartyListRow, PartyListCubit>(
       showEditor: (context, {item, duplicate = false}) =>
-          _showEditor(context, context.read<PartyListCubit>(), item?.role),
+          _showEditor(context, context.read<PartyListCubit>(), kind, item?.role),
       onSaved: (cubit, {required isNew}) => cubit.refresh(),
       itemLabel: (row) => row.role.party?.draft.name ?? '',
       labels: partyCrudLabels,
@@ -155,8 +180,9 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
 }
 
 Future<bool> _showEditor(BuildContext context, PartyListCubit cubit,
-    PartyRole? role) async {
-  if (!cubit.access.write(cubit.kind)) return false;
+    PartyKind kind, PartyRole? role) async {
+  if (cubit.kind != kind || (role != null && role.draft.kind != kind) ||
+      !cubit.access.write(kind)) return false;
   final editor = PartyDetailCubit(cubit.repository, cubit.access, cubit.kind,
       roleId: role?.id);
   try {
@@ -170,3 +196,15 @@ Future<bool> _showEditor(BuildContext context, PartyListCubit cubit,
     await editor.close();
   }
 }
+
+AppKey _statusLabel(PartyStatusFilter value) => switch (value) {
+  PartyStatusFilter.all => PartyKeys.all,
+  PartyStatusFilter.active => PartyKeys.active,
+  PartyStatusFilter.inactive => PartyKeys.inactive,
+};
+
+AppKey _balanceLabel(PartyBalanceFilter value) => switch (value) {
+  PartyBalanceFilter.all => PartyKeys.all,
+  PartyBalanceFilter.owes => PartyKeys.owes,
+  PartyBalanceFilter.owed => PartyKeys.owed,
+};
