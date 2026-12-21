@@ -9,9 +9,9 @@ Route `/parties/customers`, CRUD list (`PartyKind.customer`). Role ID is the row
 | Filters | Status cards + exact linked party picker (distinguishes shared/similar names); removable values | filterControls, activeFilters, owner PartyLookupCubit via CoreEntityPickerField.fromSource |
 | Sort/pagination | Name/code stable ID tie-break, table sort and selectable page size reset page 1 | CrudSortConfig/onPageSizeChanged |
 | Views | Table/cards, retained saved mode, no grid | CrudDataSection |
-| Add/details | Standard add route + details via ID, details own edit/status; no separate duplicate editor | onAdd, extraRowActions (read permitted) |
+| Add/details | Same standard EntityEditor dialog for add/edit via flows; details by role ID; legacy new route opens same dialog | CrudFlowsConfig, CrudDataSection |
 | Access | Existing parties.view and parties.manage rules; no grants added | PartyAccess, route guard, Cubit, RLS |
-| Duplicate/delete/bulk/export/print | No; shared identity/unique code/relations and no delete or bulk contract | explicit capabilities |
+| Duplicate/delete/bulk/export/print | Bulk activate/deactivate only via shared selection; no duplicate/delete/export/print contract | CrudBulkConfig, CrudStatusColumnConfig |
 | States | Shared loading/error/retry/empty, read-only view, balance failure warning | CrudListScreen |
 
 No new financial aggregate, branch or price-list filter; no owner-scoped historical price-list source contract is established. Picker selects linked parties from the current role kind using the existing owner source, no quick create; selecting does not alter identity. Inactive roles and historical linked parties remain selectable when read-permitted. Test RTL/LTR, narrow/wide, read-only, exact counts, selection, clear, page size and direct details navigation. No schema/RLS change.

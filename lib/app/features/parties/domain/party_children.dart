@@ -16,7 +16,7 @@ class CustomerAddressDraft extends Equatable {
   final String? phone;
   final bool isDefault;
   bool get isValid =>
-      address.trim().isNotEmpty &&
+      address.trim().isNotEmpty && address.trim().length <= 1000 &&
       validPartyText(label, 50) &&
       validPartyText(city, 100) &&
       validPartyText(phone, 50);

@@ -15,10 +15,23 @@ import 'package:accounting_software/app/features/parties/presentation/routing/pa
 import 'package:accounting_software/app/features/parties/presentation/widgets/party_balance_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 
+const partyCrudLabels = CrudLabels(
+  edit: PartyKeys.edit,
+  activate: PartyKeys.activate,
+  deactivate: PartyKeys.deactivate,
+  deactivateConfirmationTitle: PartyKeys.deactivate,
+  deactivateConfirmationMessage: PartyKeys.confirmActive,
+);
+
 Widget partyListDataSection(CrudDataContext<PartyListRow, PartyQuery, PartyListCubit> data) =>
     CrudDataSection<PartyListRow, PartyQuery, PartyListCubit>(
       data: data,
-      labels: const CrudLabels(edit: PartyKeys.details),
+      labels: partyCrudLabels,
+      statusColumn: CrudStatusColumnConfig<PartyListRow>(
+        labelKey: PartyKeys.active,
+        isActive: (row) => row.role.active,
+        badgeBuilder: (_, row) => _status(row.role),
+      ),
       icon: AppIcons.customers,
       emptyTitleKey: data.cubit.kind == PartyKind.supplier ? PartyKeys.emptySuppliers : PartyKeys.emptyCustomers,
       emptyDescriptionKey: PartyKeys.emptyDescription,
@@ -64,9 +77,6 @@ List<DataTableColumn<PartyListRow>> _columns(PartyListCubit cubit) => [
       labelKey: PartyKeys.credit,
       cellBuilder: (_, row) => _credit(row.role),
     ),
-  DataTableColumn<PartyListRow>(
-    labelKey: PartyKeys.active, cellBuilder: (_, row) => _status(row.role),
-  ),
 ];
 
 Widget _card(PartyListCubit cubit, PartyListRow row) => Column(

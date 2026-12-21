@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -78,6 +80,26 @@ class PartyListCubit
       ));
     });
   }
+
+  Future<Either<Failure, Unit>> _status(PartyListRow row, bool active) async {
+    if (!access.write(kind)) return const Left(PermissionFailure());
+    return (await repository.setActive(kind, row.role.id, active))
+        .map((_) => unit);
+  }
+
+  Future<Either<Failure, Unit>> setActive(PartyListRow row, bool active) =>
+      runMutation(
+        () => _status(row, active), kind: PagedMutationKind.statusChanged,
+        successMessage: PartyKeys.statusUpdated, flashFailure: true,
+        rowId: row.role.id,
+      );
+
+  Future<BulkResult<PartyListRow>> bulkStatus(
+    Iterable<PartyListRow> rows, bool active,
+  ) => runBulk(
+    items: rows, action: (row) => _status(row, active),
+    kind: PagedMutationKind.statusChanged, successMessage: PartyKeys.statusUpdated,
+  );
 
   Future<void> setQuery(PartyQuery query) => applyQueryAndLoad(query);
 

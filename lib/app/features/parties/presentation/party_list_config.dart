@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_detail_cubit.dart';
+import 'package:accounting_software/app/features/parties/presentation/widgets/party_role_editor.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
@@ -13,11 +15,12 @@ import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_list_cubit.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_list_data_section.dart';
-import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 import 'package:accounting_software/app/features/parties/presentation/widgets/party_breadcrumb.dart';
 import 'package:accounting_software/app/features/parties/presentation/widgets/party_stats_bar.dart';
 import 'package:accounting_software/app/features/parties/presentation/widgets/party_lookup_field.dart';
@@ -37,7 +40,6 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
     searchHintKey: supplier ? PartyKeys.supplierSearch : PartyKeys.phoneSearch,
     addLabelKey: supplier ? PartyKeys.newSupplier : PartyKeys.newCustomer,
     createCubit: createCubit,
-    onAdd: (context) => _new(context, context.read<PartyListCubit>()),
     rowId: (row) => row.role.id,
     itemLabel: (row) => row.role.party?.draft.name ?? '',
     sort: CrudSortConfig<PartyQuery, PartyListCubit>(
@@ -113,7 +115,7 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
     ],
     breadcrumb: (_) => PartyBreadcrumb(kind: kind),
     capabilities: const CrudCapabilities(
-      duplicate: false, bulkSelection: false, showRowActions: false,
+      duplicate: false,
     ),
     viewModes: const [AppViewMode.table, AppViewMode.cards],
     onPageSizeChanged: (cubit, size) => cubit.setQuery(
@@ -130,20 +132,41 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
           variant: InlineBannerVariant.warning,
         ),
     ],
+    flows: CrudFlowsConfig<PartyListRow, PartyListCubit>(
+      showEditor: (context, {item, duplicate = false}) =>
+          _showEditor(context, context.read<PartyListCubit>(), item?.role),
+      onSaved: (cubit, {required isNew}) => cubit.refresh(),
+      itemLabel: (row) => row.role.party?.draft.name ?? '',
+      labels: partyCrudLabels,
+      isActive: (row) => row.role.active,
+      activate: (cubit, row) => cubit.setActive(row, true),
+      deactivate: (cubit, row) => cubit.setActive(row, false),
+    ),
+    bulk: CrudBulkConfig<PartyListRow, PartyListCubit>(
+      activateLabelKey: PartyKeys.bulkActivate,
+      deactivateLabelKey: PartyKeys.bulkDeactivate,
+      deactivateTitleKey: PartyKeys.bulkDeactivateTitle,
+      deactivateMessageKey: PartyKeys.bulkDeactivateMessage,
+      activate: (cubit, rows) => cubit.bulkStatus(rows, true),
+      deactivate: (cubit, rows) => cubit.bulkStatus(rows, false),
+    ),
     dataSection: partyListDataSection,
   );
 }
 
-Future<void> _new(BuildContext context, PartyListCubit cubit) async {
-  if (!cubit.access.write(cubit.kind)) return;
-  final id = await context.pushNamed<int>(
-    cubit.kind == PartyKind.supplier
-        ? PartiesRoutes.newSupplier.name : PartiesRoutes.newCustomer.name,
-  );
-  if (cubit.isClosed || !context.mounted) return;
-  if (id == null) {
-    await cubit.refresh();
-    return;
+Future<bool> _showEditor(BuildContext context, PartyListCubit cubit,
+    PartyRole? role) async {
+  if (!cubit.access.write(cubit.kind)) return false;
+  final editor = PartyDetailCubit(cubit.repository, cubit.access, cubit.kind,
+      roleId: role?.id);
+  try {
+    final saved = await showAppFormDialog<PartyRole>(
+      context, (_) => PartyRoleEditor(cubit: editor, original: role),
+    );
+    // Refresh even after an uncertain result/cancel: a commit may have occurred.
+    if (!cubit.isClosed && saved == null) await cubit.refresh();
+    return saved != null;
+  } finally {
+    await editor.close();
   }
-  await showPartyDetails(context, cubit, id);
 }

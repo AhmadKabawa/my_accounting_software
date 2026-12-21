@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 
 abstract final class PartiesEndpoints {
+  static const savePartyRole = AppEndpoint('/rest/v1/rpc/save_party_role');
   static const parties = AppEndpoint('/rest/v1/parties');
   static const suppliers = AppEndpoint('/rest/v1/suppliers');
   static const customers = AppEndpoint('/rest/v1/customers');

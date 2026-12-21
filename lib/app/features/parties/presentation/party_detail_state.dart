@@ -52,6 +52,7 @@ class PartyDetailState extends Equatable {
     bool? childrenLoading,
     Failure? childrenFailure,
     bool clearChildren = false,
+    bool clearChildrenFailure = false,
     SupplierNoteStatus? noteStatus,
     bool changeStatus = false,
     int? childPage,
@@ -69,7 +70,7 @@ class PartyDetailState extends Equatable {
     addresses: clearChildren ? addresses : addresses ?? this.addresses,
     notes: clearChildren ? notes : notes ?? this.notes,
     childrenLoading: childrenLoading ?? this.childrenLoading,
-    childrenFailure: clearChildren ? childrenFailure :
+    childrenFailure: clearChildren || clearChildrenFailure ? childrenFailure :
         childrenFailure ?? this.childrenFailure,
     noteStatus: changeStatus ? noteStatus : this.noteStatus,
     childPage: childPage ?? this.childPage,

@@ -56,7 +56,7 @@ class PartyDetailPage extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       if (role.party case final party?)
-        AppText.raw(party.draft.name, type: AppTextType.titleLarge)
+        AppText.raw(party.draft.name, type: AppTextType.titleMedium)
       else
         const AppText(PartyKeys.unavailableParty),
       AppBadge(label: role.active ? PartyKeys.active : PartyKeys.inactive,
@@ -137,10 +137,10 @@ class PartyDetailPage extends StatelessWidget {
 
   Future<void> _edit(BuildContext context, PartyDetailCubit cubit, PartyRole role) async {
     cubit.clearFailure();
-    final saved = await showAppFormDialog<PartyRole>(
+    await showAppFormDialog<PartyRole>(
       context, (_) => PartyRoleEditor(cubit: cubit, original: role),
     );
-    if (saved != null && !cubit.isClosed) await cubit.load();
+    if (!cubit.isClosed) await cubit.load();
   }
 
   Future<void> _toggle(BuildContext context, PartyDetailCubit cubit, PartyRole role) async {

@@ -7,6 +7,7 @@ abstract final class PartyMapping {
   static PartyIdentity party(Map<String, Object?> json) => PartyIdentity(
     id: json['id'] as int,
     code: json['code'] as String?,
+    updatedAt: json['updated_at'] as String?,
     active: json['is_active'] as bool,
     draft: PartyDraft(
       type: PartyType.parse(json['party_type'] as String),
@@ -26,10 +27,11 @@ abstract final class PartyMapping {
     return PartyRole(
       id: json['id'] as int,
       partyId: json['party_id'] as int,
+      updatedAt: json['updated_at'] as String?,
       active: json['is_active'] as bool,
       party: identity is Map<String, Object?> ? party(identity) : null,
       currency: embeddedReference(json['currency']),
-      priceList: embeddedReference(json['price_list']),
+      priceList: supplier ? null : embeddedReference(json['price_list']),
       draft: PartyRoleDraft(
         kind: kind,
         code: json[supplier ? 'supplier_code' : 'customer_code'] as String?,
@@ -37,7 +39,7 @@ abstract final class PartyMapping {
         terms: json['payment_terms_days'] as int?,
         defaultCurrencyId: json['default_currency_id'] as int?,
         creditLimit: raw == null ? null : Money.fromRaw(raw, creditCurrency!),
-        defaultPriceListId: json['default_price_list_id'] as int?,
+        defaultPriceListId: supplier ? null : json['default_price_list_id'] as int?,
       ),
     );
   }
@@ -115,7 +117,7 @@ abstract final class PartyMapping {
       ? {
           'supplier_code': PostgrestValue.nullableTrim(draft.code),
           'company_name': PostgrestValue.nullableTrim(draft.company),
-          'payment_terms_days': draft.terms,
+          'payment_terms_days': draft.terms ?? 0,
           'default_currency_id': draft.defaultCurrencyId,
         }
       : {

@@ -23,7 +23,8 @@ class PartyEditorFields {
         currency = row?.currency ?? _unknown(
           row?.draft.defaultCurrencyId ?? row?.draft.creditLimit?.currencyId,
         ),
-        priceList = row?.priceList ?? _unknown(row?.draft.defaultPriceListId);
+        priceList = kind == PartyKind.customer
+            ? row?.priceList ?? _unknown(row?.draft.defaultPriceListId) : null;
 
   PartyType type;
   final TextEditingController name, phone, whatsapp, email, address;

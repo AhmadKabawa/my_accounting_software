@@ -31,6 +31,7 @@ import 'package:accounting_software/app/features/parties/domain/parties_reposito
 import 'package:accounting_software/app/features/parties/presentation/party_access.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_detail_cubit.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_list_cubit.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_list_config.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_lookup_cubit.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/pages/party_list_page.dart';
@@ -52,6 +53,7 @@ class _FakeRepository implements PartiesRepository {
   int writes = 0;
   final queries = <PartyQuery>[];
   bool exact = true;
+  bool pagedAddresses = false;
   final noteQueries = <(int, SupplierNoteStatus?, int, int)>[];
   final addressQueries = <(int, int, int)>[];
   Completer<Either<Failure, PaginatedResult<PartyRole>>>? pending;
@@ -104,6 +106,13 @@ class _FakeRepository implements PartiesRepository {
     int customerId, int page, {int pageSize = 25}
   ) async {
     addressQueries.add((customerId, page, pageSize));
+    if (pagedAddresses) {
+      return Right(PaginatedResult(
+        items: [CustomerAddress(id: page, customerId: customerId,
+          draft: CustomerAddressDraft(address: 'Address $page'))],
+        totalCount: 2, totalPages: 2, currentPage: page,
+      ));
+    }
     return Right(_page(<CustomerAddress>[]));
   }
   @override
@@ -224,6 +233,31 @@ void main() {
     await stats.load(const PartyQuery());
     expect(stats.state.counts.values.every((value) => value == null), isTrue);
     await stats.close();
+  });
+
+  test('both role lists use shared status and bulk flows without deletion', () {
+    for (final kind in PartyKind.values) {
+      final config = partyListConfig(kind, () => throw UnimplementedError());
+      expect(config.flows?.hasStatus, isTrue);
+      expect(config.flows?.hasDelete, isFalse);
+      expect(config.bulk?.activate, isNotNull);
+      expect(config.bulk?.deactivate, isNotNull);
+      expect(config.bulk?.delete, isNull);
+      expect(config.capabilities.bulkSelection, isTrue);
+      expect(config.capabilities.showRowActions, isTrue);
+      expect(config.capabilities.showAddAction, isTrue);
+      expect(config.onAdd, isNull);
+    }
+  });
+
+  test('customer load more appends without dropping earlier addresses', () async {
+    final repository = _FakeRepository()..pagedAddresses = true;
+    final cubit = PartyDetailCubit(repository, access, PartyKind.customer, roleId: 7);
+    await cubit.load();
+    await cubit.loadMoreAddresses();
+    expect(cubit.state.addresses!.items.map((a) => a.id), [1, 2]);
+    expect(cubit.state.addresses!.hasNextPage, isFalse);
+    await cubit.close();
   });
 
   test('child pagination retains scope and resets page when size changes', () async {

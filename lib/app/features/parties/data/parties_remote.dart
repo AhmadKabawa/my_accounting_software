@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
@@ -114,28 +115,60 @@ class PartiesRemote {
           );
   }
 
-  Future<ApiResult<PartyIdentity>> saveParty(PartyDraft draft, int? id) =>
-      _write(
-        PartiesEndpoints.parties, PartyMapping.partyBody(draft),
-        PartyMapping.party,
-        where: id == null ? null : {'id': 'eq.$id'},
-        select: PartyQueries.partyFields,
+  Future<ApiResult<PartySaveReceipt>> savePartyRole(PartySaveRequest request) =>
+      _saveAtomic(
+        kind: request.role.kind,
+        partyId: request.partyId,
+        roleId: request.roleId,
+        party: request.party == null ? null : {
+          ...PartyMapping.partyBody(request.party!),
+          if (request.expectedPartyUpdatedAt != null)
+            'expected_updated_at': request.expectedPartyUpdatedAt,
+        },
+        roleData: {
+          ...PartyMapping.roleBody(request.role),
+          if (request.expectedRoleUpdatedAt != null)
+            'expected_updated_at': request.expectedRoleUpdatedAt,
+        },
+        exactCredit: request.role.creditLimit?.toPlainString(),
+        addresses: request.addresses.isEmpty ? null : [
+          for (final address in request.addresses) PartyMapping.addressBody(address),
+        ],
       );
 
-  Future<ApiResult<PartyRole>> saveRole(
-    PartyRoleDraft draft, int partyId, int? id,
-  ) => _write(
-    PartiesEndpoints.role(draft.kind),
-    {
-      ...PartyMapping.roleBody(draft),
-      if (id == null) 'party_id': partyId,
+  Future<ApiResult<PartySaveReceipt>> saveAddressAtomic(
+    PartyRole role, CustomerAddressDraft draft, int? id,
+  ) => _saveAtomic(
+    kind: PartyKind.customer, partyId: role.partyId, roleId: role.id,
+    roleData: {
+      if (role.updatedAt != null) 'expected_updated_at': role.updatedAt,
     },
-    (json) => PartyMapping.role(draft.kind, json),
-    where: id == null ? null : {
-      'id': 'eq.$id', 'party_id': 'eq.$partyId',
-    },
-    select: PartyQueries.roleFields(draft.kind),
+    addresses: [{...PartyMapping.addressBody(draft), if (id != null) 'id': id}],
   );
+
+  Future<ApiResult<PartySaveReceipt>> _saveAtomic({
+    required PartyKind kind, int? partyId, int? roleId,
+    Map<String, Object?>? party, required Map<String, Object?> roleData,
+    String? exactCredit, List<Map<String, Object?>>? addresses,
+  }) {
+    // The RPC requires a JSON NUMBER. Keep the exact decimal, never a double.
+    final fields = Map<String, Object?>.of(roleData);
+    if (exactCredit != null) fields.remove('credit_limit');
+    final encoded = jsonEncode(fields);
+    final roleJson = exactCredit == null ? encoded :
+        '${encoded.substring(0, encoded.length - 1)},"credit_limit":$exactCredit}';
+    final envelope = jsonEncode({
+      'p_party_id': partyId, 'p_party': party,
+      'p_role': kind.name.toUpperCase(), 'p_role_id': roleId,
+      'p_addresses': addresses,
+    });
+    final body = '${envelope.substring(0, envelope.length - 1)},"p_role_data":$roleJson}';
+    return api.post<PartySaveReceipt>(
+      PartiesEndpoints.savePartyRole, data: body,
+      options: Options(contentType: Headers.jsonContentType),
+      fromJson: PartySaveReceipt.fromJson,
+    );
+  }
 
   Future<ApiResult<PartyRole>> setActive(
     PartyKind kind, int id, bool active,
@@ -171,39 +204,6 @@ class PartiesRemote {
     1, 1,
   );
 
-  Future<ApiResult<List<CustomerAddress>>> clearOtherDefaults(
-    int customerId, int? keepId,
-  ) => api.patch<List<CustomerAddress>>(
-    PartiesEndpoints.addresses,
-    data: {'is_default': false},
-    queryParameters: {
-      'customer_id': 'eq.$customerId',
-      'is_default': 'eq.true',
-      if (keepId != null) 'id': 'neq.$keepId',
-      'select': PartyQueries.addressFields,
-    },
-    options: Options(headers: {'Prefer': 'return=representation'}),
-    fromJsonList: (rows) => [
-      for (final row in rows)
-        PartyMapping.address(row as Map<String, Object?>),
-    ],
-  );
-
-  Future<ApiResult<CustomerAddress>> saveAddress(
-    int customerId, CustomerAddressDraft draft, int? id,
-  ) => _write(
-    PartiesEndpoints.addresses,
-    {
-      ...PartyMapping.addressBody(draft),
-      if (id == null) 'customer_id': customerId,
-    },
-    PartyMapping.address,
-    where: id == null ? null : {
-      'id': 'eq.$id', 'customer_id': 'eq.$customerId',
-    },
-    select: PartyQueries.addressFields,
-  );
-
   Future<ApiResult<SupplierNote>> saveNote(
     int supplierId, SupplierNoteDraft draft, int? id,
   ) => _write(
@@ -228,4 +228,18 @@ class PartiesRemote {
     where: {'id': 'eq.$id', 'supplier_id': 'eq.$supplierId'},
     select: PartyQueries.noteFields,
   );
+}
+
+class PartySaveReceipt {
+  const PartySaveReceipt(this.roleId, this.addresses);
+  final int roleId;
+  final List<CustomerAddress> addresses;
+
+  factory PartySaveReceipt.fromJson(Map<String, Object?> json) {
+    final id = json['role_id'] as int;
+    return PartySaveReceipt(id, [
+      for (final row in (json['addresses'] as List<Object?>? ?? []))
+        PartyMapping.address({...row as Map<String, Object?>, 'customer_id': id}),
+    ]);
+  }
 }

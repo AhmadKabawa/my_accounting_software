@@ -8,14 +8,17 @@ import 'package:accounting_software/app/core/presentation/widgets/form_layout/fo
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/parties/domain/party_children.dart';
+import 'package:accounting_software/app/features/parties/domain/parties_repository.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_detail_cubit.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_detail_state.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 
 class AddressEditor extends StatefulWidget {
-  const AddressEditor({super.key, required this.cubit, this.row});
+  const AddressEditor({super.key, required this.cubit, this.row, this.draftOnly = false, this.initialDraft});
   final PartyDetailCubit cubit;
   final CustomerAddress? row;
+  final bool draftOnly;
+  final CustomerAddressDraft? initialDraft;
   @override
   State<AddressEditor> createState() => _AddressEditorState();
 }
@@ -23,6 +26,7 @@ class AddressEditor extends StatefulWidget {
 class _AddressEditorState extends State<AddressEditor> {
   late final TextEditingController _address, _label, _city, _phone;
   late bool _default;
+  bool _blocked = false;
   late final Object _initial;
   late final _changes = Listenable.merge([_address, _label, _city, _phone]);
   Object get _snapshot => (_address.text.trim(), _label.text.trim(),
@@ -31,7 +35,7 @@ class _AddressEditorState extends State<AddressEditor> {
   @override
   void initState() {
     super.initState();
-    final draft = widget.row?.draft;
+    final draft = widget.initialDraft ?? widget.row?.draft;
     _address = TextEditingController(text: draft?.address);
     _label = TextEditingController(text: draft?.label);
     _city = TextEditingController(text: draft?.city);
@@ -54,7 +58,12 @@ class _AddressEditorState extends State<AddressEditor> {
       phone: _phone.text, isDefault: _default,
     );
     if (!draft.isValid) return const EntityEditorFailure(PartyKeys.invalid);
+    if (widget.draftOnly) return EntityEditorSuccess(draft);
+    if (_blocked) return const EntityEditorFailure(PartyKeys.invalid);
     final saved = await widget.cubit.saveAddress(draft, id: widget.row?.id);
+    if (mounted && widget.cubit.state.writeFailure is PartySaveVerificationFailure) {
+      setState(() => _blocked = true);
+    }
     return saved != null ? EntityEditorSuccess(saved) : EntityEditorFailure(
       widget.cubit.state.writeFailure?.messageKey ?? CommonKeys.unknownError);
   }
@@ -64,11 +73,11 @@ class _AddressEditorState extends State<AddressEditor> {
     bloc: widget.cubit,
     builder: (context, state) => EntityEditor(config: EntityEditorConfig(
       titleKey: widget.row == null ? PartyKeys.addAddress : PartyKeys.edit,
-      isEditing: widget.row != null,
+      isEditing: widget.row != null || widget.initialDraft != null,
       isDirty: () => _snapshot != _initial,
       changes: _changes,
       saving: state.busy,
-      canSave: widget.cubit.access.manage,
+      canSave: widget.cubit.access.manage && !_blocked,
       onSave: _save,
       builder: (context, scope) => FormSection(children: [
         FormFieldRow(children: [

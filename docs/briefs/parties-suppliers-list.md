@@ -9,9 +9,9 @@ Route `/parties/suppliers`, CRUD list (`PartyKind.supplier`). Role ID is row/dee
 | Filters | Status cards + exact linked party picker to disambiguate records; removable chips | PartyLookupCubit owner source, CoreEntityPickerField.fromSource, filterControls |
 | Sort/paging | Name/code with stable ID tie-break, selectable page size | CrudSortConfig/onPageSizeChanged |
 | Views | Table/cards and stored mode; no grid | CrudDataSection |
-| Add/details | Standard add opens existing create route; details edit/status, notes | onAdd / extraRowActions |
+| Add/details | Same standard EntityEditor dialog for add/edit via flows; details by role ID; legacy new route opens same dialog | CrudFlowsConfig, CrudDataSection |
 | Access | parties.view with existing parties.manage or purchasing.create conversion path; no expansion | PartyAccess, route, Cubit, RLS |
-| Duplicate/delete/bulk/export/print | No, unique/shared identity, referenced invoices; unsupported operations | explicit capabilities |
+| Duplicate/delete/bulk/export/print | Bulk activate/deactivate only via shared selection; no duplicate/delete/export/print contract | CrudBulkConfig, CrudStatusColumnConfig |
 | States | Shared loading/error/retry/empty, read-only and balance failure | CrudListScreen |
 
 Currency default is a role property, not transaction currency; defer additional filter until owner source permission and historical selection contract is verified. Exact party selector uses existing role-scoped party lookup, not a local replacement, no quick create. Test narrow/wide, RTL/LTR, read-only, purchase conversion path, counts, filters, page size and direct navigation. No DB changes.
