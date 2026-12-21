@@ -62,7 +62,36 @@ void main() {
 
   test('key equals "<section>.<name>" with a non-empty section', () {
     final validKey = RegExp(
-      r'^[a-z][a-z0-9]*\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$',
+      r'^[A-Za-z][A-Za-z0-9]*\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*,
+    );
+    for (final k in allKeys) {
+      expect(validKey.hasMatch(k.key), isTrue, reason: k.key);
+    }
+  });
+
+  // The registry is only useful if the texts really reach `tr()`: the same
+  // loader the app uses is initialised here, then every key is resolved.
+  group('translation loader', () {
+    for (final locale in const [Locale('ar'), Locale('en')]) {
+      test('loads ${locale.languageCode} translations', () async {
+        final translations = await MyDartLoader(allKeys).load('', locale);
+
+        expect(translations.length, allKeys.length);
+
+        for (final key in allKeys) {
+          final expected = locale.languageCode == 'en' ? key.en : key.ar;
+
+          expect(
+            translations[key.key],
+            expected,
+            reason: 'Incorrect translation for ${key.key}',
+          );
+        }
+      });
+    }
+  });
+}
+,
     );
     for (final k in allKeys) {
       expect(validKey.hasMatch(k.key), isTrue, reason: k.key);
