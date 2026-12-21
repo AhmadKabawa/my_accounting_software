@@ -1,14 +1,14 @@
 # Screen Design Brief — Expense categories & payment reasons
 
 - Route: `/finance/categories-reasons` (kind in FinanceMasterQuery and optional URL query parameter); type: flat CRUD list (nested child where applicable).
-- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation pending.
+- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation in progress in feat/finance-batch2-a.
 - References: [screen](../../lib/app/features/finance/categories_reasons/presentation/finance_master.dart) and [config](../../lib/app/features/finance/categories_reasons/presentation/finance_master_list_config.dart); [data contract](../backend/DATA_MODEL.md), [filter study](../ui/screen_study_rules.md), [capabilities](../ui/screen_capabilities.md), [picker contract](../ui/entity_picker.md).
 - Contract: expense_categories: id,name,nullable code,gl_account_id,is_active; payment_reasons: id,name,required code,applies_to,nullable payment_type/gl_account_id,is_active.
 - Access: Read authenticated through RLS; accounting.manage or finance.manage to write. FinanceMasterCubit.canManage; no branch.
 - Exceptions: no screen-engine exception. Central breadcrumb/back and field visibility remain deferred Core studies.
 - Owner decision: payment reasons may have three card rows and over five values in payment type (six legal strings plus unset); each needs exact server counts. No AppChipSelect/AppDropdownMenu filter.
 - Owner decision: financial-account picker deferred; gl_account_id is an accounting GL reference, not financial_account_id. No substitute without approval.
-- Per-view contract: category → add category, search categories, status only, name/code/status sort, name/code/GL/status columns; reason → add reason, search reasons, status/applies-to/payment-type, extra payment type sort and columns; same permitted edit/status actions specific to current kind. Clear incompatible reason filters/sort on kind change; retain one route and query kind. Dynamic label resolver optional Core change in independent commit; use existing sort.optionsForQuery.
+- Per-view contract: category → add category, search categories, status only, name/code/status sort, name/code/GL/status columns; reason → add reason, search reasons, status/applies-to/payment-type, extra payment type sort and columns; same permitted edit/status actions specific to current kind. Clear incompatible reason filters/sort on kind change; retain one route and query kind. Core now exposes nullable query-aware add/search label resolvers; null preserves all existing screens. Use existing sort.optionsForQuery.
 
 ## Capability matrix
 
@@ -23,17 +23,17 @@
 | Table | Yes | CrudDataSection.columns, with status and relevant identity. |
 | Cards | Yes | CrudDataSection.cardBuilder for mobile, with matching permitted actions. |
 | Grid | No | Dense reference data; no visual grid renderer. |
-| View switching | Yes | AppSwitch in first filterControls controls kind, not a filter; dynamic per-kind toolbar/columns/actions and reset incompatible state. |
+| View switching | Yes | AppTabs in toolbar controls the kind query parameter; dynamic per-kind toolbar/columns/actions and reset incompatible filters. |
 | Central field visibility | No | No approved global field contract; [Core gap](../ui/core_gaps.md). |
 | Mode persistence | Yes | ViewModeCubit + screenId; table/cards on supported widths. |
 | Selection | No | No permitted bulk operation justifies row selection; bulkSelection false. |
 | Bulk actions | No | Status actions are individually scoped and confirmed. |
-| Add / quick create | Yes | showAddAction + existing EntityEditor; Current kind EntityEditor, dynamic title in toolbar/editor; no filter quick add. |
+| Add / quick create | Yes | Query-aware toolbar add label and existing EntityEditor; no filter quick add. |
 | Edit | Yes | Current FinanceMasterEditor with immutable kind. |
 | Duplicate | No | No repeated insertion benefit with unique codes and accounting linkage. |
-| Delete | No | Repository has no delete. No unsupported action; canDelete only if backend supports deletion. |
+| Delete | Conditional | Visible but disabled with localized reason; no safe delete endpoint or server canDelete usage contract exists. |
 | Archive / activate / deactivate | Yes | Existing row active state and confirmed toggle; no separate archive transition. |
-| Per-row actions | Yes | AppRowActions; Edit + activate/deactivate under canManage; CrudFlowsConfig when policy expressible. |
+| Per-row actions | Yes | AppRowActions; edit/status disabled without manage permission; delete remains visible but disabled because no safe usage policy is available. |
 | Export | No | No list export contract requested. |
 | Printing | No | Reference list, not a printable business document. |
 | Empty without filters | Yes | CrudEmptyState with permitted create only. |
@@ -63,3 +63,4 @@
 
 ## بحاجة موافقة
 - Resolved: owner explicitly approved exceptional payment-reason card rows and deferred the financial-account filter. No additional filter will be invented.
+- Delete remains disabled until the backend exposes an authoritative usage/canDelete contract and a safe delete operation; do not infer safety from the absence of a local child.

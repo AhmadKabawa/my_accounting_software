@@ -38,6 +38,9 @@ class BanksListCubit extends BankPagedCubit<Bank> {
     return repository.banks(query);
   }
 
+  /// No server usage/canDelete contract exists, so deletion fails closed.
+  bool canDelete(Bank bank) => false;
+
   Future<Either<Failure, Bank>> save(BankDraft draft, {int? id}) async {
     if (!access.manageBanks) return const Left(PermissionFailure());
     final response = await repository.saveBank(draft, id: id);
@@ -88,7 +91,9 @@ class BankAccountsCubit extends BankPagedCubit<BankAccount> {
     final response = await repository.saveAccount(draft, original: original);
     if (response.isRight() && !isClosed) {
       await reloadAfterMutation(
-        original == null ? PagedMutationKind.created : PagedMutationKind.updated,
+        original == null
+            ? PagedMutationKind.created
+            : PagedMutationKind.updated,
       );
     }
     return response;

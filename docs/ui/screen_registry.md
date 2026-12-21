@@ -45,11 +45,11 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/units/presentation/pages/units_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/costs/presentation/costs_history_screen.dart | read-only | Existing standalone Costs list, migration required |
 | lib/app/features/costs/presentation/costs_screen.dart | crud | Existing standalone Costs list, migration required |
-| lib/app/features/finance/banks/presentation/pages/banks_page.dart | crud | `/finance/banks`; Banks; [Brief](../briefs/finance-banks.md) |
+| lib/app/features/finance/banks/presentation/pages/banks_page.dart | crud | `/finance/banks`; server-count status cards, permission-aware actions and nested accounts; [Brief](../briefs/finance-banks.md) |
 | lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart | crud | `/finance/cashboxes`; Cashboxes; [Brief](../briefs/finance-cashboxes.md) |
-| lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart | crud | `/finance/banks/:id/accounts`; Bank accounts; [Brief](../briefs/finance-bank-accounts.md) |
+| lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart | crud | `/finance/banks/:id/accounts`; parent-scoped accounts, currency picker and local finance › banks › bank breadcrumb; [Brief](../briefs/finance-bank-accounts.md) |
 | lib/app/features/finance/cashboxes/presentation/pages/cashbox_currencies_page.dart | crud | `/finance/cashboxes/:id/currencies`; Cashbox currencies; [Brief](../briefs/finance-cashbox-currencies.md) |
-| lib/app/features/finance/categories_reasons/presentation/finance_master.dart | crud | `/finance/categories-reasons`; Expense categories & payment reasons; [Brief](../briefs/finance-categories-reasons.md) |
+| lib/app/features/finance/categories_reasons/presentation/finance_master.dart | crud | `/finance/categories-reasons?kind=payment_reason`; query-driven categories/reasons with server-count cards and per-kind columns; [Brief](../briefs/finance-categories-reasons.md) |
 | lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/finance/shared/presentation/finance_access_page.dart | utility | Shared finance pending, denied and lookup error states |

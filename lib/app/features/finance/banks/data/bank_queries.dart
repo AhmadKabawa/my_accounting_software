@@ -22,13 +22,18 @@ abstract final class BankQueries {
       'select': account ? accountFields : bankFields,
       'order': [
         for (final sort in query.sort.criteria)
-          '${sort.field == BankSort.name ? name : code}.'
-          '${sort.ascending ? 'asc' : 'desc'}.nullslast',
+          '${switch (sort.field) {
+            BankSort.name => name,
+            BankSort.code => code,
+            BankSort.currency => 'currency.code',
+          }}.${sort.ascending ? 'asc' : 'desc'}.nullslast',
         'id.asc',
       ].join(','),
       if (account) 'bank_id': 'eq.$bankId',
       if (id != null) 'id': 'eq.$id',
       if (query.active != null) 'is_active': 'eq.${query.active}',
+      if (account && query.currencyId != null)
+        'currency_id': 'eq.${query.currencyId}',
       if (pattern.isNotEmpty)
         'or': '($name.ilike."*$pattern*",$code.ilike."*$pattern*")',
     };
@@ -58,4 +63,3 @@ abstract final class BankQueries {
     };
   }
 }
-

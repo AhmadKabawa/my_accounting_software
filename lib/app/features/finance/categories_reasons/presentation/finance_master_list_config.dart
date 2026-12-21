@@ -1,47 +1,239 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
-import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_repository.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_cubit.dart';
-import 'package:accounting_software/app/features/finance/categories_reasons/presentation/dialogs/finance_master_editor.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_stats_bar.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_stats_cubit.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_list_actions.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_data_section.dart';
 
-CrudListConfig<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit,PagedMutationKind> config(FinanceMasterCubit Function() createCubit)=>CrudListConfig(
- screenId:'finance.categories-reasons',titleKey:FinanceMasterKeys.title,manageAccess:Permission.anyOf([Permissions.finance.manage,Permissions.accounting.manage]),
- searchHintKey:FinanceMasterKeys.search,addLabelKey:FinanceMasterKeys.add,createCubit:createCubit,rowId:(r)=>r.id,itemLabel:(r)=>r.name,
- sort:CrudSortConfig(options:[FilterBarSortOption(key:'name',label:FinanceMasterKeys.name),FilterBarSortOption(key:'code',label:FinanceMasterKeys.code)],
- current:(q)=>[for(final s in q.sort.criteria)FilterBarSort(s.field.name,s.ascending)],tableKey:(q)=>q.sort.criteria.first.field.name,tableAscending:(q)=>q.sort.criteria.first.ascending,
- apply:(c,s)=>c.setQuery(c.state.query.copyWith(page:1,sort:SortCriteria.of([for(final x in s)SortCriterion(FinanceMasterSort.values.byName(x.key),x.ascending?SortDirection.ascending:SortDirection.descending)]))),
- applyTable:(c,s)=>c.setQuery(c.state.query.copyWith(page:1,sort:SortCriteria.single(FinanceMasterSort.values.byName(s.key),direction:s.ascending?SortDirection.ascending:SortDirection.descending)))),
- filterControls:(s)=>[Builder(builder:(context)=>Wrap(spacing:context.ui.spacing.sm, runSpacing:context.ui.spacing.sm, children:[
- AppButton(FinanceMasterKeys.expenseCategories,variant:s.state.query.kind==FinanceMasterKind.expenseCategory?AppButtonVariant.primary:AppButtonVariant.outlined,onPressed:()=>s.cubit.setKind(FinanceMasterKind.expenseCategory)),
- AppButton(FinanceMasterKeys.paymentReasons,variant:s.state.query.kind==FinanceMasterKind.paymentReason?AppButtonVariant.primary:AppButtonVariant.outlined,onPressed:()=>s.cubit.setKind(FinanceMasterKind.paymentReason))]))],
- activeFilters:(_)=>const [],breadcrumb:(_)=>const SizedBox.shrink(),onAdd:(ctx)=>edit(ctx,ctx.read<FinanceMasterCubit>()),
- capabilities:const CrudCapabilities(duplicate:false,bulkSelection:false,showRowActions:false),viewModes:const [AppViewMode.cards,AppViewMode.table],onPageSizeChanged:(c,n)=>c.setQuery(c.state.query.copyWith(page:1,pageSize:n)),
- dataSection:(d)=>CrudDataSection<FinanceMasterRow,FinanceMasterQuery,FinanceMasterCubit>(data:d,labels:const CrudLabels(edit:FinanceMasterKeys.edit),icon:AppIcons.cash,emptyTitleKey:FinanceMasterKeys.empty,emptyDescriptionKey:FinanceMasterKeys.emptyDescription,noResultsTitleKey:FinanceMasterKeys.noResults,noResultsDescriptionKey:FinanceMasterKeys.emptyDescription,
- columns:[DataTableColumn<FinanceMasterRow>(labelKey:FinanceMasterKeys.name,sortKey:'name',priority:DataTableColumnPriority.primary,cellBuilder:(_,r)=>AppText.raw(r.name)),
- DataTableColumn<FinanceMasterRow>(labelKey:FinanceMasterKeys.code,sortKey:'code',cellBuilder:(_,r)=>AppText.raw(r.code??FinanceMasterKeys.notSet.tr())),
- if(d.query.kind==FinanceMasterKind.paymentReason)DataTableColumn<FinanceMasterRow>(labelKey:FinanceMasterKeys.appliesTo,cellBuilder:(_,r)=>AppText(financeMasterValueKey(r.appliesTo))),
- if(d.query.kind==FinanceMasterKind.paymentReason)DataTableColumn<FinanceMasterRow>(labelKey:FinanceMasterKeys.paymentType,cellBuilder:(_,r)=>AppText(financeMasterValueKey(r.paymentType))),
- DataTableColumn<FinanceMasterRow>(labelKey:FinanceMasterKeys.glAccount,cellBuilder:(_,r)=>AppText.raw(r.glCode??FinanceMasterKeys.notSet.tr()))],
- cardBuilder:(_,r)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[AppText.raw(r.name),AppText.raw(r.code??FinanceMasterKeys.notSet.tr()),if(r.appliesTo!=null)AppText(financeMasterValueKey(r.appliesTo)),if(r.paymentType!=null)AppText(financeMasterValueKey(r.paymentType)),AppText.raw(r.glCode??FinanceMasterKeys.notSet.tr()),AppBadge(label:r.active?FinanceMasterKeys.active:FinanceMasterKeys.inactive)]),
- extraRowActions:(ctx,r)=>d.cubit.canManage?[AppRowAction(icon:AppIcons.edit,labelKey:FinanceMasterKeys.edit,onPressed:()=>edit(ctx,d.cubit,r)),AppRowAction(icon:r.active?AppIcons.close:AppIcons.check,labelKey:r.active?FinanceMasterKeys.deactivate:FinanceMasterKeys.activate,onPressed:()=>toggle(ctx,d.cubit,r))]:[]));
-Future<void> edit(BuildContext ctx,FinanceMasterCubit c,[FinanceMasterRow? r])async{if(!c.canManage)return;await showAppFormDialog<FinanceMasterRow>(ctx,(_)=>FinanceMasterEditor(cubit:c,original:r));}
-Future<void> toggle(BuildContext ctx,FinanceMasterCubit c,FinanceMasterRow r) async { await showConfirmDialog(ctx,titleKey:r.active?FinanceMasterKeys.deactivate:FinanceMasterKeys.activate,messageKey:FinanceMasterKeys.confirmStatus,severity:ConfirmDialogSeverity.warning,onConfirm:()async=>(await c.toggle(r)).fold((f)=>f.messageKey,(_)=>null)); }
+CrudListConfig<
+  FinanceMasterRow,
+  FinanceMasterQuery,
+  FinanceMasterCubit,
+  PagedMutationKind
+> config(
+  FinanceMasterCubit Function() createCubit,
+  FinanceMasterKind initialKind,
+) => CrudListConfig(
+  screenId: 'finance.categories-reasons',
+  titleKey: FinanceMasterKeys.title,
+  manageAccess: Permission.anyOf([
+    Permissions.finance.view,
+    Permissions.accounting.view,
+    Permissions.finance.manage,
+    Permissions.accounting.manage,
+  ]),
+  searchHintKey: FinanceMasterKeys.search,
+  addLabelKey: FinanceMasterKeys.add,
+  addLabelKeyForQuery: (query) => query.kind ==
+          FinanceMasterKind.expenseCategory
+      ? FinanceMasterKeys.addCategory
+      : FinanceMasterKeys.addReason,
+  searchHintKeyForQuery: (query) => query.kind ==
+          FinanceMasterKind.expenseCategory
+      ? FinanceMasterKeys.searchCategories
+      : FinanceMasterKeys.searchReasons,
+  createCubit: createCubit,
+  rowId: (row) => row.id,
+  itemLabel: (row) => row.name,
+  sort: CrudSortConfig(
+    optionsForQuery: (query) => [
+      FilterBarSortOption(
+        key: FinanceMasterSort.name.name,
+        label: FinanceMasterKeys.name,
+      ),
+      FilterBarSortOption(
+        key: FinanceMasterSort.code.name,
+        label: FinanceMasterKeys.code,
+      ),
+      FilterBarSortOption(
+        key: FinanceMasterSort.status.name,
+        label: FinanceMasterKeys.status,
+      ),
+      if (query.kind == FinanceMasterKind.paymentReason)
+        FilterBarSortOption(
+          key: FinanceMasterSort.paymentType.name,
+          label: FinanceMasterKeys.paymentType,
+        ),
+    ],
+    current: (query) => [
+      for (final sort in query.sort.criteria)
+        FilterBarSort(sort.field.name, sort.ascending),
+    ],
+    tableKey: (query) => query.sort.criteria.first.field.name,
+    tableAscending: (query) => query.sort.criteria.first.ascending,
+    apply: (cubit, sorts) {
+      final values = sorts.isEmpty
+          ? [
+              FilterBarSort(FinanceMasterSort.name.name, true),
+            ]
+          : sorts;
+      cubit.setQuery(cubit.state.query.copyWith(
+        page: 1,
+        sort: SortCriteria.of([
+          for (final sort in values)
+            SortCriterion(
+              FinanceMasterSort.values.byName(sort.key),
+              sort.ascending
+                  ? SortDirection.ascending
+                  : SortDirection.descending,
+            ),
+        ]),
+      ));
+    },
+    applyTable: (cubit, sort) => cubit.setQuery(
+      cubit.state.query.copyWith(
+        page: 1,
+        sort: SortCriteria.single(
+          FinanceMasterSort.values.byName(sort.key),
+          direction: sort.ascending
+              ? SortDirection.ascending
+              : SortDirection.descending,
+        ),
+      ),
+    ),
+  ),
+  filterControls: (_) => const [],
+  activeFilters: (slot) {
+    final query = slot.state.query;
+    return [
+      if (query.active != null)
+        FilterBarFilter(
+          id: 'active',
+          label: FinanceMasterKeys.status,
+          value: (query.active!
+                  ? FinanceMasterKeys.active
+                  : FinanceMasterKeys.inactive)
+              .tr(context: slot.context),
+          onRemove: () => slot.cubit.setQuery(
+            query.copyWith(page: 1, clearActive: true),
+          ),
+        ),
+      if (query.appliesTo != null)
+        FilterBarFilter(
+          id: 'appliesTo',
+          label: FinanceMasterKeys.appliesTo,
+          value: financeMasterValueKey(query.appliesTo)
+              .tr(context: slot.context),
+          onRemove: () => slot.cubit.setQuery(
+            query.copyWith(page: 1, clearAppliesTo: true),
+          ),
+        ),
+      if (query.paymentType != null || query.paymentTypeUnset)
+        FilterBarFilter(
+          id: 'paymentType',
+          label: FinanceMasterKeys.paymentType,
+          value: financeMasterValueKey(
+            query.paymentTypeUnset ? null : query.paymentType,
+          ).tr(context: slot.context),
+          onRemove: () => slot.cubit.setQuery(
+            query.copyWith(page: 1, clearPaymentType: true),
+          ),
+        ),
+    ];
+  },
+  breadcrumb: (_) => const SizedBox.shrink(),
+  capabilities: const CrudCapabilities(
+    showAddAction: false,
+    duplicate: false,
+    bulkSelection: false,
+    showRowActions: true,
+  ),
+  viewModes: const [AppViewMode.cards, AppViewMode.table],
+  providersWrapper: (child) => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) => FinanceMasterStatsCubit(
+          sl<FinanceMasterRepository>(),
+        )..load(initialKind),
+      ),
+    ],
+    child: child,
+  ),
+  onMutated: (context) => context.read<FinanceMasterStatsCubit>().refresh(),
+  headerExtras: (slot) => [
+    AppTabs(
+      selectedIndex: slot.state.query.kind ==
+              FinanceMasterKind.expenseCategory
+          ? 0
+          : 1,
+      tabs: const [
+        AppTab(
+          label: FinanceMasterKeys.expenseCategories,
+          child: SizedBox.shrink(),
+        ),
+        AppTab(
+          label: FinanceMasterKeys.paymentReasons,
+          child: SizedBox.shrink(),
+        ),
+      ],
+      onChanged: (index) {
+        final kind = index == 0
+            ? FinanceMasterKind.expenseCategory
+            : FinanceMasterKind.paymentReason;
+        final query = kind == FinanceMasterKind.expenseCategory
+            ? ''
+            : 'payment_reason';
+        final search = slot.state.query.search;
+        final searchParam = search.isEmpty
+            ? ''
+            : '&search=${Uri.encodeQueryComponent(search)}';
+        slot.context.go(
+          '${FinanceMasterRoutes.categoriesReasons.path}'
+          '?kind=$query$searchParam',
+        );
+      },
+    ),
+    AppText(
+      slot.state.query.kind == FinanceMasterKind.expenseCategory
+          ? FinanceMasterKeys.expenseCategories
+          : FinanceMasterKeys.paymentReasons,
+      type: AppTextType.titleMedium,
+    ),
+    if (!slot.cubit.canManage)
+      const AppBadge(label: FinanceMasterKeys.readOnly),
+  ],
+  statsBuilder: (slot) => BlocBuilder<
+    FinanceMasterStatsCubit,
+    FinanceMasterStatsState
+  >(
+    builder: (context, stats) => FinanceMasterStatsBar(
+      kind: slot.state.query.kind,
+      query: slot.state.query,
+      state: stats,
+      onSelected: (key) => slot.cubit.setQuery(
+        financeMasterQueryForStat(slot.state.query, key),
+      ),
+    ),
+  ),
+  extraToolbarActions: (slot) => [
+    if (slot.cubit.canManage)
+      AppButton(
+        slot.state.query.kind == FinanceMasterKind.expenseCategory
+            ? FinanceMasterKeys.addCategory
+            : FinanceMasterKeys.addReason,
+        key: ValueKey(slot.state.query.kind),
+        icon: AppIcons.add,
+        onPressed: () => editFinanceMaster(slot.context, slot.cubit),
+      ),
+  ],
+  dataSection: financeMasterDataSection,
+);

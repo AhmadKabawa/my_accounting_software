@@ -1,7 +1,7 @@
 # Screen Design Brief — Banks
 
 - Route: `/finance/banks`; type: flat CRUD list (nested child where applicable).
-- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation pending.
+- Reviewer: project owner; explicit decisions in PR #272, including amended filter rule. Implementation in progress in feat/finance-batch2-a.
 - References: [screen](../../lib/app/features/finance/banks/presentation/pages/banks_page.dart) and [config](../../lib/app/features/finance/banks/presentation/banks_list_config.dart); [data contract](../backend/DATA_MODEL.md), [filter study](../ui/screen_study_rules.md), [capabilities](../ui/screen_capabilities.md), [picker contract](../ui/entity_picker.md).
 - Contract: banks: id,name required, unique nullable code,is_active; no branch or currency on bank.
 - Access: BankAccess.ready read; RLS read true; finance.manage or masterdata.manage writes; separate readAccounts grant.
@@ -26,12 +26,12 @@
 | Mode persistence | Yes | ViewModeCubit + screenId; table/cards on supported widths. |
 | Selection | No | No permitted bulk operation justifies row selection; bulkSelection false. |
 | Bulk actions | No | Status actions are individually scoped and confirmed. |
-| Add / quick create | Yes | showAddAction + existing EntityEditor; BankEditor; manageBanks; no quick create in filters. |
+| Add / quick create | Yes | Toolbar action uses BankEditor and is shown only with manageBanks; no quick create in filters. |
 | Edit | Yes | BankEditor retains validation. |
 | Duplicate | No | Unique bank code and short name form; copying creates ambiguity. |
-| Delete | No | BanksRepository no delete. No unsupported action; canDelete only if backend supports deletion. |
+| Delete | Conditional | Visible but disabled with localized reason; BanksRepository has no safe delete or authoritative usage/canDelete contract. |
 | Archive / activate / deactivate | Yes | Existing row active state and confirmed toggle; no separate archive transition. |
-| Per-row actions | Yes | AppRowActions; Edit/status with manageBanks; open accounts using separate readAccounts even read-only. |
+| Per-row actions | Yes | AppRowActions; edit/status disabled without manageBanks; delete visible but disabled; open accounts uses separate readAccounts even read-only. |
 | Export | No | No list export contract requested. |
 | Printing | No | Reference list, not a printable business document. |
 | Empty without filters | Yes | CrudEmptyState with permitted create only. |

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -24,7 +26,13 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
   late final TextEditingController _name, _number;
   BankReference? _branch, _currency;
   bool _globalSelected = false;
-  Object? get _snapshot => (_name.text.trim(), _number.text.trim(), _branch?.id, _currency?.id, _globalSelected);
+  Object? get _snapshot => (
+    _name.text.trim(),
+    _number.text.trim(),
+    _branch?.id,
+    _currency?.id,
+    _globalSelected,
+  );
   late final Object? _initial;
   late final _changes = Listenable.merge([_name, _number]);
 
@@ -46,7 +54,13 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
   }
 
   VoidCallback? _restore() {
-    final previous = (_name.text, _number.text, _branch, _currency, _globalSelected);
+    final previous = (
+      _name.text,
+      _number.text,
+      _branch,
+      _currency,
+      _globalSelected,
+    );
     setState(() {
       _name.text = widget.original?.draft.name ?? '';
       _number.text = widget.original?.draft.number ?? '';
@@ -72,7 +86,8 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
       name: _name.text,
       number: _number.text,
     );
-    if (!draft.isValid || original == null && !_globalSelected && _branch == null) {
+    if (!draft.isValid ||
+        original == null && !_globalSelected && _branch == null) {
       return const EntityEditorFailure(BankKeys.invalid);
     }
     final result = await widget.cubit.save(draft, original: original);
@@ -93,23 +108,38 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
         requireDirtyToSave: original != null,
         changes: _changes,
         isDirty: () => _snapshot != _initial,
-        canSave: original == null ? cubit.access.manageAccounts && cubit.bank.active : cubit.access.canWriteAccount(original.draft.branchId),
+        canSave: original == null
+            ? cubit.access.manageAccounts && cubit.bank.active
+            : cubit.access.canWriteAccount(original.draft.branchId),
         onRestoreOriginal: original == null ? null : _restore,
         onSave: _save,
         builder: (context, scope) => FormSection(
           children: [
+            const InlineBanner(messageKey: BankKeys.accountReferenceHint),
             AppText.raw(cubit.bank.draft.name),
-            FormFieldRow(children: [
-              AppTextField(controller: _name, labelKey: BankKeys.accountName,
-                enabled: !scope.busy, onChanged: (_) => scope.clearFailure()),
-              AppTextField(controller: _number, labelKey: BankKeys.number,
-                fieldWidth: AppFieldWidth.small, enabled: !scope.busy,
-                onChanged: (_) => scope.clearFailure()),
-            ]),
+            FormFieldRow(
+              children: [
+                AppTextField(
+                  controller: _name,
+                  labelKey: BankKeys.accountName,
+                  enabled: !scope.busy,
+                  onChanged: (_) => scope.clearFailure(),
+                ),
+                AppTextField(
+                  controller: _number,
+                  labelKey: BankKeys.number,
+                  fieldWidth: AppFieldWidth.small,
+                  enabled: !scope.busy,
+                  onChanged: (_) => scope.clearFailure(),
+                ),
+              ],
+            ),
             if (original == null) ...[
               BankReferencePicker(
-                repository: cubit.repository, access: cubit.access,
-                kind: BankReferenceKind.branch, selected: _branch,
+                repository: cubit.repository,
+                access: cubit.access,
+                kind: BankReferenceKind.branch,
+                selected: _branch,
                 enabled: !scope.busy,
                 onChanged: (value) {
                   _branch = value;
@@ -119,22 +149,28 @@ class _BankAccountEditorState extends State<BankAccountEditor> {
                   scope.changed();
                 },
               ),
-              AppButton(
-                BankKeys.global,
-                icon: _globalSelected ? AppIcons.check : AppIcons.add,
-                variant: _globalSelected
-                    ? AppButtonVariant.primary : AppButtonVariant.outlined,
-                onPressed: scope.busy ? null : () {
-                  _globalSelected = !_globalSelected;
-                  if (_globalSelected) _branch = null;
-                  setState(() {});
-                  scope.clearFailure();
-                  scope.changed();
-                },
+              if (cubit.access.manageAccounts)
+                AppButton(
+                  BankKeys.global,
+                  icon: _globalSelected ? AppIcons.check : AppIcons.add,
+                  variant: _globalSelected
+                      ? AppButtonVariant.primary
+                      : AppButtonVariant.outlined,
+                  onPressed: scope.busy
+                      ? null
+                      : () {
+                          _globalSelected = !_globalSelected;
+                          if (_globalSelected) _branch = null;
+                          setState(() {});
+                          scope.clearFailure();
+                          scope.changed();
+                        },
               ),
               BankReferencePicker(
-                repository: cubit.repository, access: cubit.access,
-                kind: BankReferenceKind.currency, selected: _currency,
+                repository: cubit.repository,
+                access: cubit.access,
+                kind: BankReferenceKind.currency,
+                selected: _currency,
                 enabled: !scope.busy,
                 onChanged: (value) {
                   _currency = value;

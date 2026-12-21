@@ -89,7 +89,7 @@ class _CrudListBody<
         final refreshFailure = view.refreshFailure;
         final loading = view.loading;
         final addAction = ListAddAction(
-          labelKey: config.addLabelKey,
+          labelKey: config.addLabelFor(state.query),
           permission: config.manageAccess,
           onPressed: () {
             final flows = config.flows;
@@ -110,7 +110,7 @@ class _CrudListBody<
           stats: _headerWidgets(slot),
           count: config.capabilities.showCount ? view.total : null,
           toolbar: ListToolbarConfig(
-            searchHintKey: config.searchHintKey,
+            searchHintKey: config.searchHintFor(state.query),
             showSearch: config.capabilities.showSearch,
             onSearchChanged: cubit.searchChanged,
             onClearAll: cubit.clearFilters,
@@ -242,7 +242,9 @@ class _CrudListBody<
   }
 
   Widget? _headerWidgets(CrudSlotContext<T, Q, C> slot) {
-    final stats = config.capabilities.showStats ? config.statsBuilder?.call(slot) : null;
+    final stats = config.capabilities.showStats
+        ? config.statsBuilder?.call(slot)
+        : null;
     final extras = config.headerExtras?.call(slot) ?? const <Widget>[];
     if (stats == null && extras.isEmpty) return null;
     return Column(

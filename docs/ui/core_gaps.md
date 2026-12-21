@@ -32,9 +32,13 @@ Baseline: integration/v2-intake-print-picker-combined @ a1102228c81147c121d6473d
 |---|---|---|
 | P1 — deferred | AppBreadcrumb accepts items only; no back button or visibility policy. CrudListConfig.breadcrumb is required and each feature builds its own trail. | Finance, catalog, Org; separate shared breadcrumb/navigation settings task, preserve existing defaults and direct-link behavior. |
 | P2 — deferred | No central field visibility contract. SystemSettingKey whitelists negative stock, cost method, require cost on sale, discount max, timezone; BasicInfoBlock mounts brand picker unconditionally. AppSettingsManager persists sidebar labels and view mode but not fields. | Product wizard/details, brand-related consumers; study persisted preference scope and required fields, data preservation and permissions; no local conditions or invented setting. |
-| P2 | CrudListConfig.addLabelKey and searchHintKey are static. Sort is **already dynamic** via CrudSortConfig.optionsForQuery/optionsForState, and filterControls is state-dependent. | Categories/reasons; use existing dynamic options. If needed propose optional query-aware label resolvers with unchanged defaults, or neutral labels with documented trade-off. |
+
 | P2 | Toolbar view-switch integration is not a dedicated contract: AppTabs controls selectedIndex and mounts tab contents, AppSwitch handles a controlled boolean; AppChipSelect is not approved as a filter. | Categories/reasons and product sales units (SalesUnitsTabSpec already controls per-tab columns, control state and primary action label). Reuse existing view controls first; prove two consumers before proposing shared toolbar contract. View switching is not a filter. |
 | P2 — study before change | CoreEntityPickerField.fromSource has fieldWidth and clearable but no compact toolbar variant; FilterBar places filterControls in its responsive panel, not the always-visible search row. | Study actual entity filters for bank accounts/cashboxes and Costs. Use current slots and width tokens first, including activeFilters removal; if a verified layout issue remains, propose optional compact mode in separate Core task, no parallel picker or raw dropdown. |
+
+### Resolved in finance batch 2
+
+- CrudListConfig now has nullable query-aware add-label and search-hint resolvers. Null preserves existing static labels; dynamic sort remains provided by CrudSortConfig.
 
 ### Deferred breadcrumb/back work
 

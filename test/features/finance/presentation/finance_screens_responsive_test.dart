@@ -57,8 +57,8 @@ class _StaticCountryPickerCubit extends CountryPickerCubit {
 }
 
 class _StaticCurrencyOptionsCubit extends CurrencyOptionsCubit {
-  _StaticCurrencyOptionsCubit()
-    : super(GetCurrenciesUseCase(FakeCurrencyRepository()));
+  _StaticCurrencyOptionsCubit(AccessCubit access)
+    : super(GetCurrenciesUseCase(FakeCurrencyRepository()), access);
   @override
   Future<void> load() async {}
 }
@@ -111,8 +111,11 @@ void main() {
             sl.registerSingleton<AppSettingsManager>(
               AppSettingsManager(storage: MemoryStorage()),
             );
+            sl.registerFactory<AccessCubit>(() => AccessCubit(
+              getMyAccess: GetMyAccessUseCase(_NoopAccessRepository()),
+            )..load());
             sl.registerFactory<CurrencyOptionsCubit>(
-              _StaticCurrencyOptionsCubit.new,
+              () => _StaticCurrencyOptionsCubit(sl<AccessCubit>()),
             );
             sl.registerFactory<LatestRatesCubit>(
               () =>

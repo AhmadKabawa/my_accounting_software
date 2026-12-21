@@ -2,10 +2,19 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_failure_keys.dart';
 
 enum FinanceMasterKeys implements AppKey {
-  title(ar: 'فئات المصروفات وأسباب الدفع', en: 'Expense categories & payment reasons'),
+  title(
+    ar: 'فئات المصروفات وأسباب الدفع',
+    en: 'Expense categories & payment reasons',
+  ),
   expenseCategories(ar: 'فئات المصروفات', en: 'Expense categories'),
   paymentReasons(ar: 'أسباب الدفع', en: 'Payment reasons'),
   add(ar: 'إضافة', en: 'Add'),
+  addCategory(ar: 'إضافة فئة', en: 'Add category'),
+  addReason(ar: 'إضافة سبب', en: 'Add reason'),
+  searchCategories(ar: 'بحث في الفئات', en: 'Search categories'),
+  searchReasons(ar: 'بحث في الأسباب', en: 'Search reasons'),
+  total(ar: 'الإجمالي', en: 'Total'),
+  status(ar: 'الحالة', en: 'Status'),
   edit(ar: 'تعديل', en: 'Edit'),
   name(ar: 'الاسم', en: 'Name'),
   code(ar: 'الرمز', en: 'Code'),
@@ -21,13 +30,28 @@ enum FinanceMasterKeys implements AppKey {
     en: 'This affects new selections only; records are not deleted.',
   ),
   changed(ar: 'تم تحديث الحالة', en: 'Status updated'),
+  delete(ar: 'حذف', en: 'Delete'),
+  deleteUnavailable(
+    ar: 'لا تتوفر آلية حذف آمنة لهذا السجل.',
+    en: 'No safe delete operation is available for this record.',
+  ),
+  readOnly(
+    ar: 'لا تملك صلاحية التعديل.',
+    en: 'You do not have permission to change this record.',
+  ),
   search(ar: 'بحث بالاسم أو الرمز', en: 'Search by name or code'),
   empty(ar: 'لا توجد سجلات', en: 'No records'),
-  emptyDescription(ar: 'أضف سجلاً أو غيّر البحث.', en: 'Add a record or change the search.'),
+  emptyDescription(
+    ar: 'أضف سجلاً أو غيّر البحث.',
+    en: 'Add a record or change the search.',
+  ),
   noResults(ar: 'لا توجد نتائج', en: 'No results'),
   notSet(ar: 'غير محدد', en: 'Not set'),
   paymentTypeOptional(ar: 'نوع الدفع (اختياري)', en: 'Payment type (optional)'),
-  glAccountActivePostable(ar: 'حساب أستاذ عام فعال وقابل للترحيل', en: 'Active, postable GL account'),
+  glAccountActivePostable(
+    ar: 'حساب أستاذ عام فعال وقابل للترحيل',
+    en: 'Active, postable GL account',
+  ),
   noGlAccount(ar: 'بدون حساب أستاذ عام', en: 'No GL account'),
   payment(ar: 'دفع', en: 'Payment'),
   expense(ar: 'مصروف', en: 'Expense'),
