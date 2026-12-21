@@ -412,7 +412,8 @@ void main() {
       await tester.tap(railIcon(1));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(railIcon(1));
-      await settle(tester);
+      await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 1));
+      await tester.pumpAndSettle();
 
       expect(find.text('Second'), findsOneWidget);
       expect(find.text('First'), findsNothing);
