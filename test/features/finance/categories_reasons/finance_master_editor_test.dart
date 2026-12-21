@@ -86,21 +86,21 @@ void main() {
       find.byType(EditableText).first,
       'Updated supplies',
     );
+    await tester.pump();
     final saveButton = tester.widget<AppButton>(find.byType(AppButton).last);
     expect(saveButton.onPressed, isNotNull);
     await tester.tap(find.byType(AppButton).last);
     await tester.pumpAndSettle();
 
-    verify(
-      () => repository.save(
-        const FinanceMasterDraft(
-          kind: FinanceMasterKind.expenseCategory,
-          name: 'Updated supplies',
-          code: 'OFFICE',
-        ),
-        original: _original,
-      ),
-    ).called(1);
+    final savedDraft = verify(
+      () => repository.save(captureAny(), original: _original),
+    ).captured.single as FinanceMasterDraft;
+    expect(savedDraft.kind, FinanceMasterKind.expenseCategory);
+    expect(savedDraft.name, 'Updated supplies');
+    expect(savedDraft.code, 'OFFICE');
+    expect(savedDraft.glAccountId, isNull);
+    expect(savedDraft.appliesTo, isNull);
+    expect(savedDraft.paymentType, isNull);
     expect(
       tester.widget<EditableText>(find.byType(EditableText).first)
           .controller.text,

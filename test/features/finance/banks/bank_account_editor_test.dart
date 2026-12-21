@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
@@ -104,6 +103,7 @@ void main() {
       find.byType(EditableText).first,
       'Updated current account',
     );
+    await tester.pump();
     final saveButton = tester.widget<AppButton>(find.byType(AppButton).last);
     expect(saveButton.onPressed, isNotNull);
     await tester.tap(find.byType(AppButton).last);
