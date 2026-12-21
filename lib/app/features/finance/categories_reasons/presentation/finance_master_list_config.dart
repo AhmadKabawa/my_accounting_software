@@ -227,9 +227,10 @@ CrudListConfig<
   extraToolbarActions: (slot) => [
     if (slot.cubit.canManage)
       AppButton(
-        slot.cubit.state.query.kind == FinanceMasterKind.expenseCategory
+        slot.state.query.kind == FinanceMasterKind.expenseCategory
             ? FinanceMasterKeys.addCategory
             : FinanceMasterKeys.addReason,
+        key: ValueKey(slot.state.query.kind),
         icon: AppIcons.add,
         onPressed: () => editFinanceMaster(slot.context, slot.cubit),
       ),

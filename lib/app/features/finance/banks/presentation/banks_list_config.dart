@@ -102,8 +102,8 @@ banksListConfig(
   ],
   dataSection: (data) => CrudDataSection<Bank, BankQuery, BanksListCubit>(
     data: data,
-    // The screen provides its permission-aware edit action in extraRowActions.
-    labels: const CrudLabels(),
+    // Editing is feature-owned below; the shared CRUD flow is not configured.
+    labels: const CrudLabels(edit: BankKeys.edit),
     icon: AppIcons.cash,
     emptyTitleKey: BankKeys.noBanks,
     emptyDescriptionKey: BankKeys.emptyDescription,

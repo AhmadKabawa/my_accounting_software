@@ -211,6 +211,7 @@ void main() {
       router.routeInformationProvider.value.uri.queryParameters['kind'],
       'payment_reason',
     );
+    expect(created.last.state.query.kind, FinanceMasterKind.paymentReason);
     expect(created.last.state.query.search, 'Office');
     expect(find.text(FinanceMasterKeys.addReason.en), findsOneWidget);
     expect(
