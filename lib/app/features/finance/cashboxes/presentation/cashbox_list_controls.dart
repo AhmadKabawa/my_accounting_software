@@ -11,7 +11,9 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbox_models.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
-import 'package:accounting_software/app/features/finance/cashboxes/presentation/widgets/cashbox_reference_picker.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/currency_picker_field.dart';
 
 CrudSortConfig<CashboxQuery, C> cashboxSort<T, C extends CashboxPagedCubit<T>>(
   AppKey name,
@@ -81,18 +83,17 @@ List<Widget> cashboxFilters(CashboxListSlot slot) {
         clearBranch: ids.isEmpty,
       )),
     ),
-    CashboxReferencePicker(
-      repository: slot.cubit.repository,
-      access: slot.cubit.access,
-      kind: CashboxReferenceKind.currency,
-      selected: query.currencyId == null ? null : CashboxReference(
-        id: query.currencyId!, name: query.currencyId.toString(),
+    BlocProvider.value(
+      value: slot.context.read<CurrencyOptionsCubit>(),
+      child: CurrencyPickerField(
+        labelKey: CashboxKeys.currency,
+        value: query.currencyId,
+        activeOnly: false,
+        fieldWidth: AppFieldWidth.medium,
+        onChanged: (id) => slot.cubit.setQuery(slot.cubit.state.query.copyWith(
+          page: 1, currencyId: id, clearCurrency: id == null,
+        )),
       ),
-      enabled: slot.cubit.access.canRead,
-      readOnlyScope: true,
-      onChanged: (value) => slot.cubit.setQuery(query.copyWith(
-        page: 1, currencyId: value?.id, clearCurrency: value == null,
-      )),
     ),
   ];
 }
@@ -113,7 +114,9 @@ List<FilterBarFilter> cashboxActiveFilters<T, C extends CashboxPagedCubit<T>>(
     FilterBarFilter(
       id: 'currency',
       label: CashboxKeys.currency,
-      value: slot.state.query.currencyId.toString(),
+      value: slot.context.watch<CurrencyOptionsCubit>().state
+          .byId(slot.state.query.currencyId)?.code ??
+          CashboxKeys.unknown.tr(context: slot.context),
       onRemove: () => slot.cubit.setQuery(
         slot.state.query.copyWith(page: 1, clearCurrency: true),
       ),

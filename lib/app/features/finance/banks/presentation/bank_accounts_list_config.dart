@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/bank_access.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
-import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/banks_repository.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
@@ -36,19 +34,11 @@ CrudListConfig<
   BankAccountsCubit Function() create,
   VoidCallback back,
   BanksRepository repository,
+  BankAccess access,
 ) => CrudListConfig(
   screenId: 'finance.bank_accounts',
   titleKey: BankKeys.accounts,
-  manageAccess: Permission.anyOf([
-    Permissions.finance.view,
-    Permissions.finance.manage,
-    Permissions.finance.payments,
-    Permissions.accounting.view,
-    Permissions.pos.session,
-    Permissions.pos.manage,
-    Permissions.reconcile.cash,
-    Permissions.sales.post,
-  ]),
+  manageAccess: Permissions.finance.manage,
   searchHintKey: BankKeys.searchAccounts,
   addLabelKey: BankKeys.newAccount,
   createCubit: create,
@@ -134,18 +124,28 @@ CrudListConfig<
         ),
       ),
   ],
-  breadcrumb: (_) => AppBreadcrumb(
-    items: [
-      const AppBreadcrumbItem(label: NavKeys.finance),
-      AppBreadcrumbItem(label: BankKeys.banks, onTap: back),
-      AppBreadcrumbItem.text(label: bank.draft.name),
-    ],
+  breadcrumb: (_) => FinanceBreadcrumb(
+    section: BankKeys.banks,
+    parentName: bank.draft.name,
+    onSectionTap: back,
   ),
-  capabilities: const CrudCapabilities(
-    showAddAction: false,
+  capabilities: CrudCapabilities(
+    showAddAction: bank.active,
     duplicate: false,
     bulkSelection: false,
     showRowActions: true,
+  ),
+  flows: CrudFlowsConfig<BankAccount, BankAccountsCubit>(
+    showEditor: (context, {item, duplicate = false}) async =>
+        await editBankAccount(context, context.read<BankAccountsCubit>(), item) != null,
+    onSaved: (cubit, {required isNew}) async {},
+    itemLabel: (row) => row.draft.name,
+    labels: bankCrudLabels,
+    isActive: (row) => row.active,
+    canEdit: (row) => access.canWriteAccount(row.draft.branchId),
+    canToggleStatus: (row) => access.canWriteAccount(row.draft.branchId),
+    activate: (cubit, row) => cubit.setActive(row, true),
+    deactivate: (cubit, row) => cubit.setActive(row, false),
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   providersWrapper: (child) => MultiBlocProvider(
@@ -182,14 +182,6 @@ CrudListConfig<
       ),
     ),
   ),
-  extraToolbarActions: (slot) => [
-    if (slot.cubit.access.canWriteAccount(null) && bank.active)
-      AppButton(
-        BankKeys.newAccount,
-        icon: AppIcons.add,
-        onPressed: () => editBankAccount(slot.context, slot.cubit),
-      ),
-  ],
   headerExtras: (slot) => [
     if (!slot.cubit.access.manageAccounts)
       const AppBadge(label: BankKeys.readOnly),

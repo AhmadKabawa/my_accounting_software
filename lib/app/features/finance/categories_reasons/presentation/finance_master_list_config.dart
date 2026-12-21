@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_repository.dart';
@@ -20,7 +19,6 @@ import 'package:accounting_software/app/features/finance/categories_reasons/pres
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_stats_bar.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_stats_cubit.dart';
-import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_list_actions.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_data_section.dart';
 
@@ -36,8 +34,6 @@ CrudListConfig<
   screenId: 'finance.categories-reasons',
   titleKey: FinanceMasterKeys.title,
   manageAccess: Permission.anyOf([
-    Permissions.finance.view,
-    Permissions.accounting.view,
     Permissions.finance.manage,
     Permissions.accounting.manage,
   ]),
@@ -150,9 +146,8 @@ CrudListConfig<
         ),
     ];
   },
-  breadcrumb: (_) => const SizedBox.shrink(),
+  breadcrumb: (_) => const FinanceBreadcrumb(section: FinanceMasterKeys.title),
   capabilities: const CrudCapabilities(
-    showAddAction: false,
     duplicate: false,
     bulkSelection: false,
     showRowActions: true,
@@ -169,48 +164,23 @@ CrudListConfig<
     child: child,
   ),
   onMutated: (context) => context.read<FinanceMasterStatsCubit>().refresh(),
+  onQueryChanged: (context, query) {
+    final stats = context.read<FinanceMasterStatsCubit>();
+    if (stats.state.kind != query.kind) stats.load(query.kind);
+  },
   headerExtras: (slot) => [
-    AppTabs(
-      selectedIndex: slot.state.query.kind ==
-              FinanceMasterKind.expenseCategory
-          ? 0
-          : 1,
-      tabs: const [
-        AppTab(
-          label: FinanceMasterKeys.expenseCategories,
-          child: SizedBox.shrink(),
-        ),
-        AppTab(
-          label: FinanceMasterKeys.paymentReasons,
-          child: SizedBox.shrink(),
-        ),
-      ],
-      onChanged: (index) {
-        final kind = index == 0
-            ? FinanceMasterKind.expenseCategory
-            : FinanceMasterKind.paymentReason;
-        final query = kind == FinanceMasterKind.expenseCategory
-            ? ''
-            : 'payment_reason';
-        final search = slot.state.query.search;
-        final searchParam = search.isEmpty
-            ? ''
-            : '&search=${Uri.encodeQueryComponent(search)}';
-        slot.context.go(
-          '${FinanceMasterRoutes.categoriesReasons.path}'
-          '?kind=$query$searchParam',
-        );
-      },
-    ),
-    AppText(
-      slot.state.query.kind == FinanceMasterKind.expenseCategory
-          ? FinanceMasterKeys.expenseCategories
-          : FinanceMasterKeys.paymentReasons,
-      type: AppTextType.titleMedium,
-    ),
-    if (!slot.cubit.canManage)
-      const AppBadge(label: FinanceMasterKeys.readOnly),
+    if (!slot.cubit.canManage) const AppBadge(label: FinanceMasterKeys.readOnly),
   ],
+  toolbarViewSelector: (slot) => AppTabs(
+    selectedIndex: slot.state.query.kind == FinanceMasterKind.expenseCategory ? 0 : 1,
+    tabs: const [
+      AppTab(label: FinanceMasterKeys.expenseCategories),
+      AppTab(label: FinanceMasterKeys.paymentReasons),
+    ],
+    onChanged: (index) => slot.cubit.setKind(
+      index == 0 ? FinanceMasterKind.expenseCategory : FinanceMasterKind.paymentReason,
+    ),
+  ),
   statsBuilder: (slot) => BlocBuilder<
     FinanceMasterStatsCubit,
     FinanceMasterStatsState
@@ -224,16 +194,15 @@ CrudListConfig<
       ),
     ),
   ),
-  extraToolbarActions: (slot) => [
-    if (slot.cubit.canManage)
-      AppButton(
-        slot.state.query.kind == FinanceMasterKind.expenseCategory
-            ? FinanceMasterKeys.addCategory
-            : FinanceMasterKeys.addReason,
-        key: ValueKey(slot.state.query.kind),
-        icon: AppIcons.add,
-        onPressed: () => editFinanceMaster(slot.context, slot.cubit),
-      ),
-  ],
+  flows: CrudFlowsConfig<FinanceMasterRow, FinanceMasterCubit>(
+    showEditor: (context, {item, duplicate = false}) async =>
+        await editFinanceMaster(context, context.read<FinanceMasterCubit>(), item) != null,
+    onSaved: (cubit, {required isNew}) async { }, // save already reloads
+    itemLabel: (row) => row.name,
+    labels: financeMasterCrudLabels,
+    isActive: (row) => row.active,
+    activate: (cubit, row) => cubit.setActive(row, true),
+    deactivate: (cubit, row) => cubit.setActive(row, false),
+  ),
   dataSection: financeMasterDataSection,
 );

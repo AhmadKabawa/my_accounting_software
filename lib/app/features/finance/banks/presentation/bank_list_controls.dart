@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
@@ -79,4 +80,12 @@ Widget bankText(String? value) => value == null || value.isEmpty
 Widget bankStatus(bool active) => AppBadge(
   label: active ? BankKeys.active : BankKeys.inactive,
   tone: active ? AppBadgeTone.success : AppBadgeTone.neutral,
+);
+
+const bankCrudLabels = CrudLabels(
+  edit: BankKeys.edit,
+  activate: BankKeys.activate,
+  deactivate: BankKeys.deactivate,
+  deactivateConfirmationTitle: BankKeys.deactivate,
+  deactivateConfirmationMessage: BankKeys.confirmStatus,
 );

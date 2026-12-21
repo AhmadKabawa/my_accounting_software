@@ -61,3 +61,5 @@
 
 ## بحاجة موافقة
 - No pending approval for the selected capabilities. Any required deviation or unverified backend relation is deferred, not silently implemented.
+
+- Correction: see [finance template corrections](finance-template-corrections.md) for updated toolbar, row flow, breadcrumb and filter policy.

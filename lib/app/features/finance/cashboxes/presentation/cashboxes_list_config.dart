@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
@@ -45,8 +46,11 @@ cashboxesListConfig(
   sort: cashboxSort<Cashbox, CashboxesListCubit>(CashboxKeys.name, CashboxKeys.branch),
   filterControls: cashboxFilters,
   activeFilters: cashboxActiveFilters<Cashbox, CashboxesListCubit>,
-  providersWrapper: (child) => BlocProvider<CashboxStatsCubit>(
-    create: (_) => sl<CashboxStatsCubit>()..load(const CashboxQuery()),
+  providersWrapper: (child) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => sl<CashboxStatsCubit>()..load(const CashboxQuery())),
+      BlocProvider(create: (_) => sl<CurrencyOptionsCubit>()..load()),
+    ],
     child: child,
   ),
   onQueryChanged: (context, query) =>

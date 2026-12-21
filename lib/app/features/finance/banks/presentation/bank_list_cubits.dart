@@ -52,10 +52,12 @@ class BanksListCubit extends BankPagedCubit<Bank> {
     return response;
   }
 
-  Future<Either<Failure, Unit>> toggle(Bank bank) async {
+  Future<Either<Failure, Unit>> toggle(Bank bank) => setActive(bank, !bank.active);
+
+  Future<Either<Failure, Unit>> setActive(Bank bank, bool active) async {
     if (!access.manageBanks) return const Left(PermissionFailure());
     return runMutation(
-      () async => (await repository.setBankActive(bank, !bank.active))
+      () async => (await repository.setBankActive(bank, active))
           .map((_) => unit),
       kind: PagedMutationKind.statusChanged,
       successMessage: BankKeys.statusSaved,
@@ -99,13 +101,15 @@ class BankAccountsCubit extends BankPagedCubit<BankAccount> {
     return response;
   }
 
-  Future<Either<Failure, Unit>> toggle(BankAccount row) async {
+  Future<Either<Failure, Unit>> toggle(BankAccount row) => setActive(row, !row.active);
+
+  Future<Either<Failure, Unit>> setActive(BankAccount row, bool active) async {
     if (!access.canWriteAccount(row.draft.branchId) ||
         row.draft.bankId != bank.id) {
       return const Left(PermissionFailure());
     }
     return runMutation(
-      () async => (await repository.setAccountActive(row, !row.active))
+      () async => (await repository.setAccountActive(row, active))
           .map((_) => unit),
       kind: PagedMutationKind.statusChanged,
       successMessage: BankKeys.statusSaved,

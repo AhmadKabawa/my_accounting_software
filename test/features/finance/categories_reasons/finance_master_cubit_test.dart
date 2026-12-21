@@ -166,7 +166,7 @@ void main() {
     );
   });
 
-  test('summary-card selection clears other dimensions', () {
+  test('summary-card selection preserves other dimensions', () {
     const current = FinanceMasterQuery(
       kind: FinanceMasterKind.paymentReason,
       active: true,
@@ -176,9 +176,9 @@ void main() {
 
     final selected = financeMasterQueryForStat(current, 'applies:ADJUSTMENT');
 
-    expect(selected.active, isNull);
+    expect(selected.active, isTrue);
     expect(selected.appliesTo, 'ADJUSTMENT');
-    expect(selected.paymentType, isNull);
+    expect(selected.paymentType, 'SUPPLIER_PAYMENT');
     expect(selected.paymentTypeUnset, isFalse);
     expect(selected.page, 1);
   });

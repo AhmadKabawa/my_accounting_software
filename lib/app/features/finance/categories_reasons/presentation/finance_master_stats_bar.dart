@@ -22,15 +22,6 @@ class FinanceMasterStatsBar extends StatelessWidget {
   final FinanceMasterStatsState state;
   final ValueChanged<String> onSelected;
 
-  String get _selected {
-    if (query.paymentTypeUnset) return 'payment:unset';
-    if (query.paymentType != null) return 'payment:${query.paymentType}';
-    if (query.appliesTo != null) return 'applies:${query.appliesTo}';
-    if (query.active == true) return 'status:active';
-    if (query.active == false) return 'status:inactive';
-    return 'status:all';
-  }
-
   StatItem<String> _item(
     String key,
     AppKey label,
@@ -135,7 +126,7 @@ class FinanceMasterStatsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = ListStatsBar<String>(
       items: _statusItems,
-      selected: _selected,
+      selected: query.active == null ? 'status:all' : query.active! ? 'status:active' : 'status:inactive',
       loading: state.loading,
       onSelected: onSelected,
     );
@@ -147,13 +138,13 @@ class FinanceMasterStatsBar extends StatelessWidget {
         status,
         ListStatsBar<String>(
           items: _appliesItems,
-          selected: _selected,
+          selected: query.appliesTo == null ? null : 'applies:${query.appliesTo}',
           loading: state.loading,
           onSelected: onSelected,
         ),
         ListStatsBar<String>(
           items: _paymentItems,
-          selected: _selected,
+          selected: query.paymentTypeUnset ? 'payment:unset' : query.paymentType == null ? null : 'payment:${query.paymentType}',
           loading: state.loading,
           onSelected: onSelected,
         ),

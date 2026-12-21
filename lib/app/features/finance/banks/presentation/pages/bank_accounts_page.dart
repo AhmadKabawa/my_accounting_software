@@ -140,6 +140,7 @@ class _ParentListState extends State<_ParentList> {
                 () => widget.createCubit(bank),
                 _back,
                 widget.repository,
+                grants,
               ),
             );
           },

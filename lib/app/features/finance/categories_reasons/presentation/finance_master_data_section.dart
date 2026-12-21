@@ -11,7 +11,6 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_models.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_cubit.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
-import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_list_actions.dart';
 
 Widget financeMasterDataSection(
   CrudDataContext<
@@ -25,7 +24,13 @@ Widget financeMasterDataSection(
     FinanceMasterCubit
   >(
     data: data,
-    labels: const CrudLabels(edit: FinanceMasterKeys.edit),
+    labels: financeMasterCrudLabels,
+    statusColumn: CrudStatusColumnConfig<FinanceMasterRow>(
+      labelKey: FinanceMasterKeys.status,
+      sortKey: FinanceMasterSort.status.name,
+      isActive: (row) => row.active,
+      badgeBuilder: (_, row) => AppBadge(label: row.active ? FinanceMasterKeys.active : FinanceMasterKeys.inactive),
+    ),
     icon: AppIcons.cash,
     emptyTitleKey: FinanceMasterKeys.empty,
     emptyDescriptionKey: FinanceMasterKeys.emptyDescription,
@@ -61,18 +66,6 @@ Widget financeMasterDataSection(
           ),
         ),
       DataTableColumn<FinanceMasterRow>(
-        labelKey: FinanceMasterKeys.status,
-        sortKey: FinanceMasterSort.status.name,
-        cellBuilder: (_, row) => AppBadge(
-          label: row.active
-              ? FinanceMasterKeys.active
-              : FinanceMasterKeys.inactive,
-          tone: row.active
-              ? AppBadgeTone.success
-              : AppBadgeTone.neutral,
-        ),
-      ),
-      DataTableColumn<FinanceMasterRow>(
         labelKey: FinanceMasterKeys.glAccount,
         cellBuilder: (_, row) => AppText.raw(
           row.glCode ?? FinanceMasterKeys.notSet.tr(),
@@ -98,26 +91,21 @@ Widget financeMasterDataSection(
     ),
     extraRowActions: (context, row) {
       final canManage = data.cubit.canManage;
-      final canDelete = data.cubit.canDelete(row);
       return [
-        AppRowAction(
-          icon: AppIcons.edit,
-          labelKey: FinanceMasterKeys.edit,
-          onPressed: canManage
-              ? () => editFinanceMaster(context, data.cubit, row)
-              : null,
-          disabledReasonKey: canManage ? null : FinanceMasterKeys.readOnly,
-        ),
-        AppRowAction(
-          icon: row.active ? AppIcons.close : AppIcons.check,
-          labelKey: row.active
-              ? FinanceMasterKeys.deactivate
-              : FinanceMasterKeys.activate,
-          onPressed: canManage
-              ? () => toggleFinanceMaster(context, data.cubit, row)
-              : null,
-          disabledReasonKey: canManage ? null : FinanceMasterKeys.readOnly,
-        ),
+        if (!canManage) ...[
+          AppRowAction(
+            icon: AppIcons.edit,
+            labelKey: FinanceMasterKeys.edit,
+            onPressed: null,
+            disabledReasonKey: FinanceMasterKeys.readOnly,
+          ),
+          AppRowAction(
+            icon: row.active ? AppIcons.close : AppIcons.check,
+            labelKey: row.active ? FinanceMasterKeys.deactivate : FinanceMasterKeys.activate,
+            onPressed: null,
+            disabledReasonKey: FinanceMasterKeys.readOnly,
+          ),
+        ],
         AppRowAction(
           icon: AppIcons.delete,
           labelKey: FinanceMasterKeys.delete,
@@ -125,10 +113,16 @@ Widget financeMasterDataSection(
           destructive: true,
           disabledReasonKey: !canManage
               ? FinanceMasterKeys.readOnly
-              : canDelete
-              ? null
               : FinanceMasterKeys.deleteUnavailable,
         ),
       ];
     },
   );
+
+const financeMasterCrudLabels = CrudLabels(
+  edit: FinanceMasterKeys.edit,
+  activate: FinanceMasterKeys.activate,
+  deactivate: FinanceMasterKeys.deactivate,
+  deactivateConfirmationTitle: FinanceMasterKeys.deactivate,
+  deactivateConfirmationMessage: FinanceMasterKeys.confirmStatus,
+);

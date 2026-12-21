@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -8,7 +8,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_row_action
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_list_controls.dart';
@@ -24,7 +23,13 @@ Widget bankAccountsDataSection(
     BankAccountsCubit
   >(
     data: data,
-    labels: const CrudLabels(edit: BankKeys.edit),
+    labels: bankCrudLabels,
+    statusColumn: CrudStatusColumnConfig<BankAccount>(
+      labelKey: BankKeys.status,
+      isActive: (row) => row.active,
+      badgeBuilder: (_, row) => bankStatus(row.active),
+      canToggleStatus: (row) => data.cubit.access.canWriteAccount(row.draft.branchId),
+    ),
     icon: AppIcons.cash,
     emptyTitleKey: BankKeys.noAccounts,
     emptyDescriptionKey: BankKeys.emptyDescription,
@@ -50,10 +55,6 @@ Widget bankAccountsDataSection(
         sortKey: BankSort.currency.name,
         cellBuilder: (_, row) => bankText(row.currency?.code),
       ),
-      DataTableColumn<BankAccount>(
-        labelKey: BankKeys.status,
-        cellBuilder: (_, row) => bankStatus(row.active),
-      ),
     ],
     cardBuilder: (_, row) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,68 +68,44 @@ Widget bankAccountsDataSection(
     ),
     extraRowActions: (context, row) {
       final canWrite = data.cubit.access.canWriteAccount(row.draft.branchId);
+      if (canWrite) return const [];
       return [
         AppRowAction(
           icon: AppIcons.edit,
           labelKey: BankKeys.edit,
-          onPressed: canWrite
-              ? () => editBankAccount(context, data.cubit, row)
-              : null,
-          disabledReasonKey: canWrite
-              ? null
-              : BankKeys.permissionRequired,
+          onPressed: null,
+          disabledReasonKey: BankKeys.permissionRequired,
         ),
         AppRowAction(
           icon: row.active ? AppIcons.close : AppIcons.check,
           labelKey: row.active ? BankKeys.deactivate : BankKeys.activate,
-          onPressed: canWrite
-              ? () => toggleBankAccount(context, data.cubit, row)
-              : null,
-          disabledReasonKey: canWrite
-              ? null
-              : BankKeys.permissionRequired,
+          onPressed: null,
+          disabledReasonKey: BankKeys.permissionRequired,
         ),
       ];
     },
   );
 
 String contextCurrencyLabel(BuildContext context, int id) {
-  final currency = context.read<CurrencyOptionsCubit>().state.byId(id);
-  return currency?.code ?? id.toString();
+  final currency = context.watch<CurrencyOptionsCubit>().state.byId(id);
+  return currency?.code ?? BankKeys.unknown.tr(context: context);
 }
 
 Widget _branch(BankAccount row) => row.draft.branchId == null
     ? const AppText(BankKeys.global)
     : bankText(row.branch?.name);
 
-Future<void> editBankAccount(
+Future<BankAccount?> editBankAccount(
   BuildContext context,
   BankAccountsCubit cubit, [
   BankAccount? original,
 ]) async {
   if (!cubit.access.canWriteAccount(original?.draft.branchId) ||
       original == null && !cubit.bank.active) {
-    return;
+    return null;
   }
-  await showAppFormDialog<BankAccount>(
+  return showAppFormDialog<BankAccount>(
     context,
     (_) => BankAccountEditor(cubit: cubit, original: original),
-  );
-}
-
-Future<void> toggleBankAccount(
-  BuildContext context,
-  BankAccountsCubit cubit,
-  BankAccount row,
-) async {
-  await showConfirmDialog(
-    context,
-    titleKey: row.active ? BankKeys.deactivate : BankKeys.activate,
-    messageKey: BankKeys.confirmStatus,
-    severity: ConfirmDialogSeverity.warning,
-    onConfirm: () async => (await cubit.toggle(row)).fold(
-      (failure) => failure.messageKey,
-      (_) => null,
-    ),
   );
 }

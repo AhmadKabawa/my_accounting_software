@@ -10,17 +10,19 @@ class FinanceBreadcrumb extends StatelessWidget {
     required this.section,
     this.parentName,
     this.parentLoading = false,
+    this.onSectionTap,
   });
 
   final AppKey section;
   final String? parentName;
   final bool parentLoading;
+  final VoidCallback? onSectionTap;
 
   @override
   Widget build(BuildContext context) => AppBreadcrumb(
     items: [
       const AppBreadcrumbItem(label: NavKeys.finance),
-      AppBreadcrumbItem(label: section),
+      AppBreadcrumbItem(label: section, onTap: onSectionTap),
       if (parentLoading)
         AppBreadcrumbItem.text(
           label: FinanceBreadcrumbKeys.loadingParent.tr(context: context),

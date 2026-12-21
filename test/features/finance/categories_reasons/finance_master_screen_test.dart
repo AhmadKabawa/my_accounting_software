@@ -207,10 +207,9 @@ void main() {
     await tester.tap(reasonTab);
     await tester.pumpAndSettle();
 
-    expect(
-      router.routeInformationProvider.value.uri.queryParameters['kind'],
-      'payment_reason',
-    );
+    expect(created, hasLength(1));
+    expect(router.routeInformationProvider.value.uri.path,
+        FinanceMasterRoutes.categoriesReasons.path);
     expect(created.last.state.query.kind, FinanceMasterKind.paymentReason);
     expect(created.last.state.query.search, 'Office');
     expect(find.text(FinanceMasterKeys.addReason.en), findsOneWidget);

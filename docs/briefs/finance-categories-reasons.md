@@ -64,3 +64,5 @@
 ## بحاجة موافقة
 - Resolved: owner explicitly approved exceptional payment-reason card rows and deferred the financial-account filter. No additional filter will be invented.
 - Delete remains disabled until the backend exposes an authoritative usage/canDelete contract and a safe delete operation; do not infer safety from the absence of a local child.
+
+- Correction: see [finance template corrections](finance-template-corrections.md) for updated toolbar, row flow, breadcrumb and filter policy.
