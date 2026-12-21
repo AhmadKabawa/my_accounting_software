@@ -35,6 +35,7 @@ class ListToolbarConfig {
     this.selectionModeActive = false,
     this.onSelectionModeToggle,
     this.extraActions = const [],
+    this.viewSelector,
   });
 
   final ValueChanged<String> onSearchChanged;
@@ -74,4 +75,5 @@ class ListToolbarConfig {
 
   /// Additional actions shown after the selection control in the search suffix.
   final List<Widget> extraActions;
+  final Widget? viewSelector;
 }

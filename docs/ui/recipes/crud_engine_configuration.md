@@ -74,3 +74,7 @@ The actual [engine integration test fixture](../../../test/core/presentation/wid
 - When pumping stateful UI repeatedly in width-matrix tests use distinct ValueKey(width) or dispose between sizes. Test only enabled representations. Review actual visual states under text scale (e.g. existing matrix) without claiming a static test proves layout.
 
 - Set `CrudCapabilities(showSearch: false, showRefresh: false, showStats: false)` only when justified per Brief. Each defaults to true. Hiding search retains filters, sorts, view mode and toolbar actions; hiding toolbar refresh never disables retry or mutation refresh. Hiding stats does not evaluate statsBuilder and leaves headerExtras/count independent.
+
+- Use optional `toolbarViewSelector` for a query-owned record-kind selector above the search controls within the toolbar. `AppTabs` supports `AppTab.selector` label-only tabs; no empty content widgets are required. Use optional `CrudFlowsConfig.canToggleStatus` for a row scope guard applying in both directions. Null preserves existing behavior.
+
+- Set `confirmActivation: true` only if the feature requires confirmation of both status transitions; the standard immediate activation with undo remains the default.

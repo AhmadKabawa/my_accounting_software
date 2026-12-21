@@ -87,11 +87,13 @@ class FinanceMasterCubit extends PagedListCubit<
     return result;
   }
 
-  Future<Either<Failure, Unit>> toggle(FinanceMasterRow row) async {
+  Future<Either<Failure, Unit>> toggle(FinanceMasterRow row) => setActive(row, !row.active);
+
+  Future<Either<Failure, Unit>> setActive(FinanceMasterRow row, bool active) async {
     if (!canManage) return const Left(PermissionFailure());
     return runMutation(
       () => repository
-          .setActive(row, !row.active)
+          .setActive(row, active)
           .then((result) => result.map((_) => unit)),
       kind: PagedMutationKind.statusChanged,
       successMessage: FinanceMasterKeys.changed,

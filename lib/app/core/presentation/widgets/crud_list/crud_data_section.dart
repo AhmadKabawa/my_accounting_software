@@ -93,7 +93,9 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
             activateLabelKey: activate,
             deactivateLabelKey: deactivate,
             isBusy: (row) => data.busyIds.contains(data.rowId(row)),
-            canToggleStatus: status.canToggleStatus,
+            canToggleStatus: (row) =>
+                (status.canToggleStatus?.call(row) ?? true) &&
+                (data.flows?.canToggleStatus?.call(row) ?? true),
           ),
       ],
       rows: data.rows,
@@ -157,6 +159,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
     if (status != null &&
         flows != null &&
         flows.hasStatus &&
+        (flows.canToggleStatus?.call(row) ?? true) &&
         (!status.isActive(row) ||
             (status.canToggleStatus?.call(row) ?? true))) {
       isActive = status.isActive(row);

@@ -12,10 +12,19 @@ class AppTab {
     this.count,
     this.dirty = false,
     this.statusLabel,
-  });
+  }) : labelOnly = false;
+
+  /// A query selector has no separate tab content to mount.
+  const AppTab.selector({required this.label})
+    : child = const SizedBox.shrink(),
+      count = null,
+      dirty = false,
+      statusLabel = null,
+      labelOnly = true;
 
   final AppKey label;
   final Widget child;
+  final bool labelOnly;
   final int? count;
 
   /// Shows a small marker (and a screen-reader label) on a tab whose content
@@ -173,7 +182,9 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
         ),
         // Both slots are always present so the content below keeps its state.
         widget.header ?? const SizedBox.shrink(),
-        if (widget.sizeToActiveTab)
+        if (widget.tabs.every((tab) => tab.labelOnly))
+          const SizedBox.shrink()
+        else if (widget.sizeToActiveTab)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

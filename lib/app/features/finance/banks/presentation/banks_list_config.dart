@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -14,7 +14,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_form_dialo
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/bank_models.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/banks_repository.dart';
@@ -33,15 +32,8 @@ banksListConfig(
   screenId: 'finance.banks',
   titleKey: BankKeys.banks,
   manageAccess: Permission.anyOf([
-    Permissions.finance.view,
     Permissions.finance.manage,
     Permissions.masterData.manage,
-    Permissions.finance.payments,
-    Permissions.accounting.view,
-    Permissions.pos.session,
-    Permissions.pos.manage,
-    Permissions.reconcile.cash,
-    Permissions.sales.post,
   ]),
   searchHintKey: BankKeys.searchBanks,
   addLabelKey: BankKeys.newBank,
@@ -54,9 +46,8 @@ banksListConfig(
   ),
   filterControls: (_) => const [],
   activeFilters: bankActiveFilters<Bank, BanksListCubit>,
-  breadcrumb: (_) => const SizedBox.shrink(),
+  breadcrumb: (_) => const FinanceBreadcrumb(section: BankKeys.banks),
   capabilities: const CrudCapabilities(
-    showAddAction: false,
     duplicate: false,
     bulkSelection: false,
     showRowActions: true,
@@ -92,18 +83,25 @@ banksListConfig(
       ),
     ),
   ),
-  extraToolbarActions: (slot) => [
-    if (slot.cubit.access.manageBanks)
-      AppButton(
-        BankKeys.newBank,
-        icon: AppIcons.add,
-        onPressed: () => _edit(slot.context, slot.cubit),
-      ),
-  ],
+  flows: CrudFlowsConfig<Bank, BanksListCubit>(
+    showEditor: (context, {item, duplicate = false}) async =>
+        await _edit(context, context.read<BanksListCubit>(), item) != null,
+    onSaved: (cubit, {required isNew}) async { }, // save already reloads
+    itemLabel: (row) => row.draft.name,
+    labels: bankCrudLabels,
+    isActive: (row) => row.active,
+    confirmActivation: true,
+    activate: (cubit, row) => cubit.setActive(row, true),
+    deactivate: (cubit, row) => cubit.setActive(row, false),
+  ),
   dataSection: (data) => CrudDataSection<Bank, BankQuery, BanksListCubit>(
     data: data,
-    // Editing is feature-owned below; the shared CRUD flow is not configured.
-    labels: const CrudLabels(edit: BankKeys.edit),
+    labels: bankCrudLabels,
+    statusColumn: CrudStatusColumnConfig<Bank>(
+      labelKey: BankKeys.status,
+      isActive: (row) => row.active,
+      badgeBuilder: (_, row) => bankStatus(row.active),
+    ),
     icon: AppIcons.cash,
     emptyTitleKey: BankKeys.noBanks,
     emptyDescriptionKey: BankKeys.emptyDescription,
@@ -121,10 +119,6 @@ banksListConfig(
         sortKey: BankSort.code.name,
         cellBuilder: (_, row) => bankText(row.draft.code),
       ),
-      DataTableColumn<Bank>(
-        labelKey: BankKeys.status,
-        cellBuilder: (_, row) => bankStatus(row.active),
-      ),
     ],
     cardBuilder: (_, row) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,7 +131,6 @@ banksListConfig(
     onRowTap: data.cubit.access.readAccounts ? openAccounts : null,
     extraRowActions: (context, row) {
       final canManage = data.cubit.access.manageBanks;
-      final canDelete = data.cubit.canDelete(row);
       return [
         if (data.cubit.access.readAccounts)
           AppRowAction(
@@ -145,28 +138,20 @@ banksListConfig(
             labelKey: BankKeys.accounts,
             onPressed: () => openAccounts(row),
           ),
-        AppRowAction(
-          icon: AppIcons.edit,
-          labelKey: BankKeys.edit,
-          onPressed: canManage
-              ? () => _edit(context, data.cubit, row)
-              : null,
-          disabledReasonKey: canManage
-              ? null
-              : BankKeys.permissionRequired,
-        ),
-        AppRowAction(
-          icon: row.active ? AppIcons.close : AppIcons.check,
-          labelKey: row.active
-              ? BankKeys.deactivate
-              : BankKeys.activate,
-          onPressed: canManage
-              ? () => _toggle(context, data.cubit, row)
-              : null,
-          disabledReasonKey: canManage
-              ? null
-              : BankKeys.permissionRequired,
-        ),
+        if (!canManage) ...[
+          AppRowAction(
+            icon: AppIcons.edit,
+            labelKey: BankKeys.edit,
+            onPressed: null,
+            disabledReasonKey: BankKeys.permissionRequired,
+          ),
+          AppRowAction(
+            icon: row.active ? AppIcons.close : AppIcons.check,
+            labelKey: row.active ? BankKeys.deactivate : BankKeys.activate,
+            onPressed: null,
+            disabledReasonKey: BankKeys.permissionRequired,
+          ),
+        ],
         AppRowAction(
           icon: AppIcons.delete,
           labelKey: BankKeys.delete,
@@ -174,8 +159,6 @@ banksListConfig(
           destructive: true,
           disabledReasonKey: !canManage
               ? BankKeys.permissionRequired
-              : canDelete
-              ? null
               : BankKeys.deleteUnavailable,
         ),
       ];
@@ -183,31 +166,14 @@ banksListConfig(
   ),
 );
 
-Future<void> _edit(
+Future<Bank?> _edit(
   BuildContext context,
   BanksListCubit cubit, [
   Bank? original,
 ]) async {
-  if (!cubit.access.manageBanks) return;
-  await showAppFormDialog<Bank>(
+  if (!cubit.access.manageBanks) return null;
+  return showAppFormDialog<Bank>(
     context,
     (_) => BankEditor(cubit: cubit, original: original),
-  );
-}
-
-Future<void> _toggle(
-  BuildContext context,
-  BanksListCubit cubit,
-  Bank row,
-) async {
-  await showConfirmDialog(
-    context,
-    titleKey: row.active ? BankKeys.deactivate : BankKeys.activate,
-    messageKey: BankKeys.confirmStatus,
-    severity: ConfirmDialogSeverity.warning,
-    onConfirm: () async => (await cubit.toggle(row)).fold(
-      (failure) => failure.messageKey,
-      (_) => null,
-    ),
   );
 }

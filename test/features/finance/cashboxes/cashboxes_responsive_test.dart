@@ -1,5 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
@@ -28,6 +30,12 @@ import '../../../helpers/localized_app.dart';
 class _Repository extends Mock implements CashboxesRepository {}
 class _Access extends Mock implements AccessRepository {}
 class _Settings extends Mock implements AppSettingsManager {}
+class _GetCurrencies extends Mock implements GetCurrenciesUseCase {}
+class _CurrencyOptions extends CurrencyOptionsCubit {
+  _CurrencyOptions(AccessCubit access) : super(_GetCurrencies(), access);
+  @override
+  Future<void> load() async => emit(const CurrencyOptionsState(canRead: true));
+}
 
 const _cashbox = Cashbox(
   id: 1, active: true,
@@ -72,12 +80,14 @@ void main() {
     ));
     access = AccessCubit(getMyAccess: GetMyAccessUseCase(accessRepo));
     await access.load();
+    sl.registerFactory<CurrencyOptionsCubit>(() => _CurrencyOptions(access));
     sl.registerFactory<CashboxStatsCubit>(
       () => CashboxStatsCubit(repository, CashboxAccess(access)),
     );
   });
   tearDown(() async {
     await sl.unregister<CashboxStatsCubit>();
+    await sl.unregister<CurrencyOptionsCubit>();
     await access.close();
     await sl.unregister<AppSettingsManager>();
   });

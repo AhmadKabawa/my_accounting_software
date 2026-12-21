@@ -52,6 +52,7 @@ CrudListConfig<
   breadcrumb: (_) => FinanceBreadcrumb(
     section: CashboxKeys.cashboxes,
     parentName: cashbox.draft.name,
+    onSectionTap: back,
   ),
   capabilities: CrudCapabilities(
     showSearch: false,

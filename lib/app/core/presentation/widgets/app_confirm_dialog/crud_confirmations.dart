@@ -65,6 +65,7 @@ abstract final class CrudConfirmations {
   static Future<void> status(
     BuildContext context, {
     required bool isActive,
+    bool confirmActivation = false,
     required String targetName,
     Object? dedupeKey,
     required AppKey titleKey,
@@ -73,7 +74,7 @@ abstract final class CrudConfirmations {
     required Future<Either<Failure, Unit>> Function() onActivate,
     required Future<Either<Failure, Unit>> Function() onDeactivate,
   }) async {
-    if (!isActive) {
+    if (!isActive && !confirmActivation) {
       final result = await onActivate();
       if (!context.mounted) return;
       result.fold(
@@ -99,13 +100,13 @@ abstract final class CrudConfirmations {
       targetName: targetName,
       severity: ConfirmDialogSeverity.warning,
       onConfirm: () async {
-        final result = await onDeactivate();
+        final result = await (isActive ? onDeactivate() : onActivate());
         return result.fold((failure) => failure.messageKey, (_) {
           _showStatusUndo(
             context,
             targetName: targetName,
             dedupeKey: dedupeKey,
-            undo: onActivate,
+            undo: isActive ? onActivate : onDeactivate,
           );
           return null;
         });
