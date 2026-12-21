@@ -9,6 +9,7 @@ class PaginatedResult<T> extends Equatable {
     required this.currentPage,
     required this.totalPages,
     this.isFromCache = false,
+    this.totalIsExact = true,
   });
 
   final List<T> items;
@@ -16,6 +17,8 @@ class PaginatedResult<T> extends Equatable {
   final int currentPage;
   final int totalPages;
   final bool isFromCache;
+  /// False when the transport could only count the returned page.
+  final bool totalIsExact;
 
   bool get hasNextPage => currentPage < totalPages;
   bool get hasPreviousPage => currentPage > 1;
@@ -28,6 +31,7 @@ class PaginatedResult<T> extends Equatable {
     currentPage: currentPage + 1, // ✅ منطق داخلي ثابت
     totalPages: totalPages,
     isFromCache: isFromCache,
+    totalIsExact: totalIsExact,
   );
   PaginatedResult<T> copyWith({bool? isFromCache, List<T>? items}) =>
       PaginatedResult(
@@ -36,6 +40,7 @@ class PaginatedResult<T> extends Equatable {
         currentPage: currentPage,
         totalPages: totalPages,
         isFromCache: isFromCache ?? this.isFromCache,
+        totalIsExact: totalIsExact,
       );
 
   @override

@@ -79,7 +79,10 @@ class EntityEditorState extends State<EntityEditor> {
     if (!mounted || _finished) return;
     switch (outcome) {
       case EntityEditorSuccess(:final result):
-        setState(() => _finished = true);
+        setState(() {
+          _finished = true;
+          _saving = false;
+        });
         final continuation = _config.onSuccess;
         if (continuation != null) {
           continuation(result);
