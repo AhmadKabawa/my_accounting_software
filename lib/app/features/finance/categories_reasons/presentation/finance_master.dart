@@ -26,6 +26,7 @@ class FinanceMasterPage extends StatelessWidget {
         FinanceMasterCubit,
         PagedMutationKind
       >(
+        key: ValueKey((initialKind, initialSearch)),
         config: config(
           createCubit ??
               () => sl<FinanceMasterCubit>(

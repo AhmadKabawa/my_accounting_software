@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -85,7 +86,9 @@ void main() {
       find.byType(EditableText).first,
       'Updated supplies',
     );
-    await tester.tap(find.text('Save'));
+    final saveButton = tester.widget<AppButton>(find.byType(AppButton).last);
+    expect(saveButton.onPressed, isNotNull);
+    await tester.tap(find.byType(AppButton).last);
     await tester.pumpAndSettle();
 
     verify(

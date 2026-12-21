@@ -164,9 +164,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
     }
     return CrudRowActions(
       permission: data.permission,
-      editLabelKey: flows == null || flows.canEdit?.call(row) == false
-          ? null
-          : labels.edit,
+      editLabelKey: flows?.canEdit?.call(row) == false ? null : labels.edit,
       onEdit: flows == null || flows.canEdit?.call(row) == false
           ? null
           : () => flows.edit(context, item: row),
