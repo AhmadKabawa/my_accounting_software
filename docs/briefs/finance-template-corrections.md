@@ -13,3 +13,5 @@ Scope: `/finance/banks`, `/finance/banks/:id/accounts`, `/finance/categories-rea
 Backend decision required: BanksRepository and FinanceMasterRepository provide no delete operation or authoritative usage/canDelete policy. Retain the disabled option and localized reason until an atomic server delete with dependency checks and RLS is specified and verified. Do not infer safety from a page of visible records.
 
 Status confirmation is retained in both directions. Counts remain exact server totals per kind and dimension (not page counts); selecting a card affects only its dimension.
+
+Top-level finance breadcrumbs include a Home link to the registered Home route; nested bank and cashbox lists retain their direct parent link. The Finance segment is descriptive because no finance hub route exists.
