@@ -40,5 +40,5 @@ enum BalanceKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'financeBalances.$name';
+  String get key => 'financeBalances.${this.name}';
 }
