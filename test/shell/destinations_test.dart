@@ -143,6 +143,7 @@ void main() {
       '/finance/cashboxes',
       '/finance/banks',
       '/finance/categories-reasons',
+      '/finance/balances',
     ]);
     expect(children['nav.organization'], [
       '/org/branches',
