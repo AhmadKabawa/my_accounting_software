@@ -11,3 +11,5 @@ Scope: `/finance/banks`, `/finance/banks/:id/accounts`, `/finance/categories-rea
 - Verification: existing responsive/access/editor tests plus targeted query, permission and toolbar regression coverage; CI full suite. Live RLS and real-device visual review remain separate.
 
 Backend decision required: BanksRepository and FinanceMasterRepository provide no delete operation or authoritative usage/canDelete policy. Retain the disabled option and localized reason until an atomic server delete with dependency checks and RLS is specified and verified. Do not infer safety from a page of visible records.
+
+Status confirmation is retained in both directions. Counts remain exact server totals per kind and dimension (not page counts); selecting a card affects only its dimension.

@@ -174,8 +174,8 @@ CrudListConfig<
   toolbarViewSelector: (slot) => AppTabs(
     selectedIndex: slot.state.query.kind == FinanceMasterKind.expenseCategory ? 0 : 1,
     tabs: const [
-      AppTab(label: FinanceMasterKeys.expenseCategories),
-      AppTab(label: FinanceMasterKeys.paymentReasons),
+      AppTab.selector(label: FinanceMasterKeys.expenseCategories),
+      AppTab.selector(label: FinanceMasterKeys.paymentReasons),
     ],
     onChanged: (index) => slot.cubit.setKind(
       index == 0 ? FinanceMasterKind.expenseCategory : FinanceMasterKind.paymentReason,
@@ -201,6 +201,7 @@ CrudListConfig<
     itemLabel: (row) => row.name,
     labels: financeMasterCrudLabels,
     isActive: (row) => row.active,
+    confirmActivation: true,
     activate: (cubit, row) => cubit.setActive(row, true),
     deactivate: (cubit, row) => cubit.setActive(row, false),
   ),

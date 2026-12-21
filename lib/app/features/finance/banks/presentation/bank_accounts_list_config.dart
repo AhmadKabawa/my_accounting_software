@@ -142,6 +142,7 @@ CrudListConfig<
     itemLabel: (row) => row.draft.name,
     labels: bankCrudLabels,
     isActive: (row) => row.active,
+    confirmActivation: true,
     canEdit: (row) => access.canWriteAccount(row.draft.branchId),
     canToggleStatus: (row) => access.canWriteAccount(row.draft.branchId),
     activate: (cubit, row) => cubit.setActive(row, true),

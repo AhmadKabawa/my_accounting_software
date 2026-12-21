@@ -24,6 +24,7 @@ class CrudFlowsConfig<T, C> {
     this.canDelete,
     this.canEdit,
     this.canToggleStatus,
+    this.confirmActivation = false,
     this.messageArgs,
     this.deactivateMessage,
     this.deleteDisabledReason,
@@ -46,6 +47,7 @@ class CrudFlowsConfig<T, C> {
   final bool Function(T item)? canDelete;
   final bool Function(T item)? canEdit;
   final bool Function(T item)? canToggleStatus;
+  final bool confirmActivation;
   final Map<String, String> Function(T item)? messageArgs;
 
   /// A deactivation message specific to [item] (key and arguments), for records
@@ -143,7 +145,8 @@ class CrudFlowsConfig<T, C> {
       isActive: active(item),
       targetName: itemLabel(item),
       dedupeKey: identityHashCode(item),
-      titleKey: title,
+      titleKey: !active(item) && confirmActivation ? labels.activate! : title,
+      confirmActivation: confirmActivation,
       messageKey: specific?.key ?? message,
       messageArgs: specific == null || specific.args.isEmpty
           ? _messageArgsFor(item)

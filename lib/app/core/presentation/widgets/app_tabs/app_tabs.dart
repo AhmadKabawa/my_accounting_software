@@ -8,14 +8,23 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 class AppTab {
   const AppTab({
     required this.label,
-    this.child,
+    required this.child,
     this.count,
     this.dirty = false,
     this.statusLabel,
-  });
+  }) : labelOnly = false;
+
+  /// A query selector has no separate tab content to mount.
+  const AppTab.selector({required this.label})
+    : child = const SizedBox.shrink(),
+      count = null,
+      dirty = false,
+      statusLabel = null,
+      labelOnly = true;
 
   final AppKey label;
-  final Widget? child;
+  final Widget child;
+  final bool labelOnly;
   final int? count;
 
   /// Shows a small marker (and a screen-reader label) on a tab whose content
@@ -128,7 +137,7 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
   Widget _tabContent(int index) => _KeepAliveTab(
     key: ValueKey(index),
     active: index == _index,
-    child: widget.tabs[index].child ?? const SizedBox.shrink(),
+    child: widget.tabs[index].child,
   );
 
   @override
@@ -173,7 +182,7 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
         ),
         // Both slots are always present so the content below keeps its state.
         widget.header ?? const SizedBox.shrink(),
-        if (widget.tabs.every((tab) => tab.child == null))
+        if (widget.tabs.every((tab) => tab.labelOnly))
           const SizedBox.shrink()
         else if (widget.sizeToActiveTab)
           Column(

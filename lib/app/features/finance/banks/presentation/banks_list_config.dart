@@ -90,6 +90,7 @@ banksListConfig(
     itemLabel: (row) => row.draft.name,
     labels: bankCrudLabels,
     isActive: (row) => row.active,
+    confirmActivation: true,
     activate: (cubit, row) => cubit.setActive(row, true),
     deactivate: (cubit, row) => cubit.setActive(row, false),
   ),
