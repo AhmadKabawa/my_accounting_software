@@ -1,4 +1,6 @@
 import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/features/finance/balances/presentation/balances_page.dart';
+import 'package:accounting_software/app/features/finance/balances/presentation/routing/balances_routes.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +9,14 @@ import 'package:accounting_software/app/features/finance/categories_reasons/pres
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
 
 List<RouteBase> buildFinanceGoRoutes() => [
+  GoRoute(
+    path: BalancesRoutes.balances.path,
+    name: BalancesRoutes.balances.name,
+    pageBuilder: (_, state) => NoTransitionPage(
+      key: state.pageKey,
+      child: BalancesPage(access: sl<AccessCubit>()),
+    ),
+  ),
   GoRoute(
     path: FinanceMasterRoutes.categoriesReasons.path,
     name: FinanceMasterRoutes.categoriesReasons.name,

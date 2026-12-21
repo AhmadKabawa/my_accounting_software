@@ -38,6 +38,7 @@ import 'package:accounting_software/app/features/finance/banks/presentation/rout
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_routes.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_routes.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
+import 'package:accounting_software/app/features/finance/balances/presentation/routing/balances_routes.dart';
 
 /// Build stable feature destinations for route discovery. Disabled
 /// features are absent from the registry, not merely hidden in the UI.
@@ -89,6 +90,7 @@ List<RouteItem> buildRouteRegistry({
   ...CashboxesRoutes.all,
   ...FinancialAccountsRoutes.all,
   ...FinanceMasterRoutes.all,
+  BalancesRoutes.balances,
   PurchaseInvoicesRoutes.list,
 ];
 
