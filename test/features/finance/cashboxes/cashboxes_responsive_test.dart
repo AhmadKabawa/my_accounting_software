@@ -20,6 +20,7 @@ import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbo
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_access.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_stats_cubit.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/pages/cashbox_currencies_page.dart';
 import '../../../helpers/localized_app.dart';
@@ -71,8 +72,12 @@ void main() {
     ));
     access = AccessCubit(getMyAccess: GetMyAccessUseCase(accessRepo));
     await access.load();
+    sl.registerFactory<CashboxStatsCubit>(
+      () => CashboxStatsCubit(repository, CashboxAccess(access)),
+    );
   });
   tearDown(() async {
+    await sl.unregister<CashboxStatsCubit>();
     await access.close();
     await sl.unregister<AppSettingsManager>();
   });

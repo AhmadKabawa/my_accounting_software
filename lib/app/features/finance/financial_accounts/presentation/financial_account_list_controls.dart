@@ -1,8 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_account_models.dart';
@@ -55,42 +52,6 @@ financialAccountSort() => CrudSortConfig(
 typedef AccountListSlot = CrudSlotContext<
   FinancialAccountRow, FinancialAccountQuery, FinancialAccountsCubit
 >;
-
-List<Widget> financialAccountFilters(AccountListSlot slot) => [
-  Wrap(
-    spacing: slot.context.ui.spacing.xs,
-    runSpacing: slot.context.ui.spacing.xs,
-    children: [
-      for (final active in <bool?>[null, true, false])
-        AppButton(
-          active == null ? FinancialAccountKeys.all :
-              active ? FinancialAccountKeys.active : FinancialAccountKeys.inactive,
-          variant: slot.state.query.active == active
-              ? AppButtonVariant.primary : AppButtonVariant.outlined,
-          onPressed: () => slot.cubit.setQuery(slot.state.query.copyWith(
-            page: 1, active: active, clearActive: active == null,
-          )),
-        ),
-    ],
-  ),
-  Wrap(
-    spacing: slot.context.ui.spacing.xs,
-    runSpacing: slot.context.ui.spacing.xs,
-    children: [
-      for (final type in <FinancialAccountType?>[
-        null, ...FinancialAccountType.values,
-      ])
-        AppButton(
-          type == null ? FinancialAccountKeys.all : accountTypeKey(type),
-          variant: slot.state.query.type == type
-              ? AppButtonVariant.primary : AppButtonVariant.outlined,
-          onPressed: () => slot.cubit.setQuery(slot.state.query.copyWith(
-            page: 1, type: type, clearType: type == null,
-          )),
-        ),
-    ],
-  ),
-];
 
 List<FilterBarFilter> financialAccountActiveFilters(AccountListSlot slot) => [
   if (slot.state.query.active != null)

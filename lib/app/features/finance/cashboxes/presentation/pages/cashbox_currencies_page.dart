@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/finance/cashboxes/presentation/
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_list_cubits.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_routes.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
 class CashboxCurrenciesPage extends StatelessWidget {
   const CashboxCurrenciesPage({super.key, required this.id, this.repository, this.createCubit});
@@ -69,7 +70,14 @@ class _ParentListState extends State<_ParentList> {
       future: _parent,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const FinanceStatusPage(titleKey: CashboxKeys.currencies, loading: true);
+          return const FinanceStatusPage(
+            titleKey: CashboxKeys.currencies,
+            loading: true,
+            breadcrumb: FinanceBreadcrumb(
+              section: CashboxKeys.cashboxes,
+              parentLoading: true,
+            ),
+          );
         }
         final result = snapshot.data;
         if (snapshot.hasError || result == null) {

@@ -110,6 +110,7 @@ import 'package:accounting_software/app/features/finance/banks/domain/banks_fail
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/domain/cashboxes_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb_keys.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_accounts_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
@@ -188,6 +189,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...BankKeys.values,
   ...CashboxesFailureKeys.values,
   ...CashboxKeys.values,
+  ...FinanceBreadcrumbKeys.values,
   ...FinancialAccountsFailureKeys.values,
   ...FinancialAccountKeys.values,
   ...FinanceMasterKeys.values,
