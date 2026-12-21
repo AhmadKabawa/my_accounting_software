@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -48,41 +49,44 @@ void main() {
       );
       await tester.pumpWidget(
         buildTestApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => financeMasterDataSection(
-                CrudDataContext<
-                  FinanceMasterRow,
-                  FinanceMasterQuery,
-                  FinanceMasterCubit
-                >(
-                  context: context,
-                  mode: AppViewMode.table,
-                  rows: [row],
-                  total: 1,
-                  query: FinanceMasterQuery(kind: kind),
-                  sortKey: null,
-                  sortAscending: true,
-                  onSort: (_) {},
-                  permission: Permission.all,
-                  loading: false,
-                  refreshing: false,
-                  failure: null,
-                  busyIds: const {},
-                  selectedIds: const {},
-                  onSelectionChanged: null,
-                  onRetry: () {},
-                  onPageChanged: (_) {},
-                  addAction: ListAddAction(
-                    labelKey: CommonKeys.save,
+          home: BlocProvider.value(
+            value: access,
+            child: Scaffold(
+              body: Builder(
+                builder: (context) => financeMasterDataSection(
+                  CrudDataContext<
+                    FinanceMasterRow,
+                    FinanceMasterQuery,
+                    FinanceMasterCubit
+                  >(
+                    context: context,
+                    mode: AppViewMode.table,
+                    rows: [row],
+                    total: 1,
+                    query: FinanceMasterQuery(kind: kind),
+                    sortKey: null,
+                    sortAscending: true,
+                    onSort: (_) {},
                     permission: Permission.all,
-                    onPressed: () {},
+                    loading: false,
+                    refreshing: false,
+                    failure: null,
+                    busyIds: const {},
+                    selectedIds: const {},
+                    onSelectionChanged: null,
+                    onRetry: () {},
+                    onPageChanged: (_) {},
+                    addAction: ListAddAction(
+                      labelKey: CommonKeys.save,
+                      permission: Permission.all,
+                      onPressed: () {},
+                    ),
+                    cubit: cubit,
+                    rowId: (value) => value.id,
+                    itemLabel: (value) => value.name,
+                    showAddAction: false,
+                    showRowActions: false,
                   ),
-                  cubit: cubit,
-                  rowId: (value) => value.id,
-                  itemLabel: (value) => value.name,
-                  showAddAction: false,
-                  showRowActions: false,
                 ),
               ),
             ),
