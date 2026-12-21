@@ -7,11 +7,13 @@ void main() {
     String key = 'anon',
     String google = '',
     bool web = false,
+    bool googleEnabled = false,
   }) => EnvConfig.validate(
     supabaseUrl: url,
     supabaseAnonKey: key,
     googleClientId: google,
     isWeb: web,
+    googleSignInEnabled: googleEnabled,
   );
 
   test('missing Supabase settings are rejected on every platform', () {
@@ -27,7 +29,7 @@ void main() {
     'an empty Google client ID is rejected on the web with a clear message',
     () {
       expect(
-        () => validate(web: true),
+        () => validate(web: true, googleEnabled: true),
         throwsA(
           isA<StateError>().having(
             (e) => e.message,
@@ -39,9 +41,17 @@ void main() {
     },
   );
 
+  test('the web needs no Google client ID while Google Sign-In is off', () {
+    expect(() => validate(web: true), returnsNormally);
+  });
+
   test('a Google client ID satisfies the web check', () {
     expect(
-      () => validate(web: true, google: 'id.apps.googleusercontent.com'),
+      () => validate(
+        web: true,
+        googleEnabled: true,
+        google: 'id.apps.googleusercontent.com',
+      ),
       returnsNormally,
     );
   });

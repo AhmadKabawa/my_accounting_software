@@ -33,7 +33,8 @@ class AppConfig {
   static String? get googleClientId => EnvConfig.googleClientId;
 
   /// يفشل مبكراً برسالة واضحة إن كانت إعدادات البيئة ناقصة (يُستدعى من main).
-  static void ensureConfigured() => EnvConfig.ensureConfigured();
+  static void ensureConfigured() =>
+      EnvConfig.ensureConfigured(googleSignInEnabled: googleSignInEnabled);
 
   // ── Timeouts ──────────────────────────────────────
   // Short on purpose: a network that is "connected" but has no internet

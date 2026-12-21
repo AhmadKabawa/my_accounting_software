@@ -34,11 +34,12 @@ class EnvConfig {
 
   /// Fails fast with a clear message instead of failing later and silently:
   /// requests to an empty URL, or a Google button that does nothing on Web.
-  static void ensureConfigured() => validate(
+  static void ensureConfigured({bool googleSignInEnabled = false}) => validate(
     supabaseUrl: supabaseUrl,
     supabaseAnonKey: supabaseAnonKey,
     googleClientId: _googleClientId,
     isWeb: kIsWeb,
+    googleSignInEnabled: googleSignInEnabled,
   );
 
   @visibleForTesting
@@ -47,6 +48,7 @@ class EnvConfig {
     required String supabaseAnonKey,
     required String googleClientId,
     required bool isWeb,
+    bool googleSignInEnabled = false,
   }) {
     if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
       throw StateError(
@@ -56,7 +58,7 @@ class EnvConfig {
       );
     }
     // google_sign_in on Web cannot work without an OAuth client ID.
-    if (isWeb && googleClientId.isEmpty) {
+    if (isWeb && googleSignInEnabled && googleClientId.isEmpty) {
       throw StateError(
         'Missing GOOGLE_CLIENT_ID. Google Sign-In on Web requires an OAuth '
         'client ID: set it in config/dart_defines.json '
