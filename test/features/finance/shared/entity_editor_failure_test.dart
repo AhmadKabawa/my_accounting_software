@@ -5,7 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/entity_editor/
 import '../../../helpers/localized_app.dart';
 
 void main() {
-  testWidgets('save failure keeps the user's unsaved field values',
+  testWidgets("save failure keeps the user's unsaved field values",
       (tester) async {
     useTranslations(const Locale('en'));
     final name = TextEditingController(text: 'Original');
