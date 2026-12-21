@@ -86,6 +86,7 @@ void main() {
       find.byType(EditableText).first,
       'Updated supplies',
     );
+    await tester.pump();
     final saveButton = tester.widget<AppButton>(find.byType(AppButton).last);
     expect(saveButton.onPressed, isNotNull);
     await tester.tap(find.byType(AppButton).last);

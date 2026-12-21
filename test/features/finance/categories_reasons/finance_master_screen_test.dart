@@ -218,6 +218,8 @@ void main() {
       find.text(FinanceMasterKeys.paymentReasons.en),
       findsWidgets,
     );
+    await tester.ensureVisible(find.byTooltip(CatalogUiKeys.moreActions.en));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(CatalogUiKeys.moreActions.en));
     await tester.pumpAndSettle();
     expect(
