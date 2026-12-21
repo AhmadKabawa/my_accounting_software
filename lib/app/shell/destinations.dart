@@ -28,6 +28,8 @@ import 'package:accounting_software/app/features/catalog/collections/presentatio
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
+import 'package:accounting_software/app/features/finance/balances/presentation/balance_keys.dart';
+import 'package:accounting_software/app/features/finance/balances/domain/balance_scope.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
@@ -310,12 +312,18 @@ const appDestinations = [
           icon: AppIcons.attributes,
           path: '/finance/categories-reasons',
         ),
+        NavBarChild(
+          label: BalanceKeys.title,
+          icon: AppIcons.payment,
+          path: '/finance/balances',
+        ),
       ],
     ),
     branchIndex: 5,
     childPermissions: {
       '/finance/accounts': _financialRead,
       '/finance/cashboxes': _financialRead,
+      '/finance/balances': BalanceScope.readPermission,
     },
   ),
   AppDestination(

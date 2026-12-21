@@ -45,6 +45,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/units/presentation/pages/units_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/costs/presentation/costs_history_screen.dart | read-only | Existing standalone Costs list, migration required |
 | lib/app/features/costs/presentation/costs_screen.dart | crud | Existing standalone Costs list, migration required |
+| lib/app/features/finance/balances/presentation/balances_page.dart | read-only | `/finance/balances`; A6 scoped balances, in-place tabs; [Brief](../briefs/finance-balances-a6.md) |
 | lib/app/features/finance/banks/presentation/pages/banks_page.dart | crud | `/finance/banks`; server-count status cards, permission-aware actions and nested accounts; [Brief](../briefs/finance-banks.md) |
 | lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart | crud | `/finance/cashboxes`; Cashboxes; [Brief](../briefs/finance-cashboxes.md) |
 | lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart | crud | `/finance/banks/:id/accounts`; parent-scoped accounts, currency picker and local finance › banks › bank breadcrumb; [Brief](../briefs/finance-bank-accounts.md) |
