@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
