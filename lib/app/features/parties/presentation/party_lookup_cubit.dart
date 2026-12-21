@@ -9,10 +9,11 @@ import 'package:accounting_software/app/features/parties/domain/parties_reposito
 import 'package:accounting_software/app/features/parties/presentation/party_access.dart';
 
 class PartyLookupArgs {
-  const PartyLookupArgs({this.kind, this.supplierId});
+  const PartyLookupArgs({this.kind, this.supplierId, this.filterRoleKind});
   /// Null is the unified-party selector.
   final PartyReferenceKind? kind;
   final int? supplierId;
+  final PartyKind? filterRoleKind;
 }
 
 class PartyLookupState extends Equatable {
@@ -44,6 +45,7 @@ class PartyLookupCubit extends Cubit<PartyLookupState> {
   int _sequence = 0;
 
   bool get canRead => access.partiesRead &&
+      (args.filterRoleKind == null || access.read(args.filterRoleKind!)) &&
       (args.kind != PartyReferenceKind.invoice || access.invoicesRead);
 
   Future<void> load({bool append = false}) async {
@@ -83,6 +85,24 @@ class PartyLookupCubit extends Cubit<PartyLookupState> {
   Future<Either<Failure, PaginatedResult<PartyReference>>> _request(
     String query, int page,
   ) async {
+    final filterRoleKind = args.filterRoleKind;
+    if (filterRoleKind != null) {
+      final roles = await repository.roles(filterRoleKind, PartyQuery(
+        search: query, page: page,
+      ));
+      return roles.map((data) => PaginatedResult(
+        items: [
+          for (final row in data.items)
+            if (row.party case final party?)
+              PartyReference(id: row.partyId, label: party.draft.name,
+                code: row.draft.code ?? party.draft.phone),
+        ],
+        totalCount: data.totalCount,
+        totalIsExact: data.totalIsExact,
+        currentPage: data.currentPage,
+        totalPages: data.totalPages,
+      ));
+    }
     final kind = args.kind;
     if (kind != null) {
       return repository.references(

@@ -39,13 +39,13 @@ abstract interface class PartiesRepository {
   );
   Future<Either<Failure, List<PartyBalance>>> balances(List<int> partyIds);
   Future<Either<Failure, PaginatedResult<CustomerAddress>>> addresses(
-    int customerId, int page,
+    int customerId, int page, {int pageSize = 25}
   );
   Future<Either<Failure, CustomerAddress>> saveAddress(
     int customerId, CustomerAddressDraft draft, {int? addressId}
   );
   Future<Either<Failure, PaginatedResult<SupplierNote>>> notes(
-    int supplierId, SupplierNoteStatus? status, int page,
+    int supplierId, SupplierNoteStatus? status, int page, {int pageSize = 25}
   );
   Future<Either<Failure, SupplierNote>> saveNote(
     int supplierId, SupplierNoteDraft draft, {int? noteId}

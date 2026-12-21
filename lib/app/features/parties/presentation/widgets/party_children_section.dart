@@ -3,6 +3,9 @@ import 'package:accounting_software/app/core/localization/keys/common_keys.dart'
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_pagination_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_stats_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -42,24 +45,21 @@ class PartyChildrenSection extends StatelessWidget {
               onPressed: state.busy ? null : () => customer
                   ? _address(context) : _note(context),
             ),
-          if (!customer)
-            Wrap(
-              spacing: context.ui.spacing.xs,
-              runSpacing: context.ui.spacing.xs,
-              children: [
-                for (final status in <SupplierNoteStatus?>[
-                  null, ...SupplierNoteStatus.values,
-                ])
-                  AppButton(
-                    status == null ? PartyKeys.all :
-                        status == SupplierNoteStatus.open ? PartyKeys.open :
-                            PartyKeys.resolved,
-                    variant: state.noteStatus == status
-                        ? AppButtonVariant.primary : AppButtonVariant.outlined,
-                    onPressed: () => cubit.loadChildren(
-                      status: status, changeStatus: true,
-                    ),
-                  ),
+          if (!customer && cubit.access.notesRead)
+            ListStatsBar<String>(
+              selected: state.noteStatus == null ? 'all' : state.noteStatus!.name,
+              loading: state.noteCountsLoading,
+              onSelected: (key) => cubit.loadChildren(
+                status: key == 'all' ? null : SupplierNoteStatus.values.byName(key),
+                changeStatus: true,
+              ),
+              items: [
+                StatItem(labelKey: PartyKeys.all, value: state.noteCounts['all']?.toString(),
+                  icon: AppIcons.info, tone: AppBadgeTone.info, filter: 'all'),
+                StatItem(labelKey: PartyKeys.open, value: state.noteCounts['open']?.toString(),
+                  icon: AppIcons.info, tone: AppBadgeTone.neutral, filter: 'open'),
+                StatItem(labelKey: PartyKeys.resolved, value: state.noteCounts['resolved']?.toString(),
+                  icon: AppIcons.success, tone: AppBadgeTone.success, filter: 'resolved'),
               ],
             ),
           context.ui.spacing.gap(AppSpacing.md),
@@ -88,22 +88,13 @@ class PartyChildrenSection extends StatelessWidget {
     return embedded ? content : AppCard(child: content);
   }
 
-  Widget _pagination<T>(PaginatedResult<T> rows) => Wrap(
-    children: [
-      AppButton(
-        PartyKeys.previous,
-        variant: AppButtonVariant.outlined,
-        onPressed: rows.hasPreviousPage
-            ? () => cubit.loadChildren(page: rows.currentPage - 1) : null,
-      ),
-      AppText.raw('${rows.currentPage} / ${rows.totalPages}'),
-      AppButton(
-        PartyKeys.next,
-        variant: AppButtonVariant.outlined,
-        onPressed: rows.hasNextPage
-            ? () => cubit.loadChildren(page: rows.currentPage + 1) : null,
-      ),
-    ],
+  Widget _pagination<T>(PaginatedResult<T> rows) => AppPaginationBar(
+    page: rows.currentPage,
+    pageSize: state.childPageSize,
+    totalCount: rows.totalCount,
+    shownCount: rows.items.length,
+    onPageChanged: state.busy ? null : (page) => cubit.loadChildren(page: page),
+    onPageSizeChanged: state.busy ? null : (size) => cubit.loadChildren(pageSize: size),
   );
 
   Widget _addressCard(BuildContext context, CustomerAddress row) => AppCard(

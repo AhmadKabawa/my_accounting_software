@@ -153,8 +153,8 @@ class PartiesRepositoryImpl implements PartiesRepository {
 
   @override
   Future<Either<Failure, PaginatedResult<CustomerAddress>>> addresses(
-    int customerId, int page,
-  ) => _read(remote.addresses(customerId, page));
+    int customerId, int page, {int pageSize = 25}
+  ) => _read(remote.addresses(customerId, page, pageSize: pageSize));
 
   @override
   Future<Either<Failure, CustomerAddress>> saveAddress(
@@ -193,8 +193,8 @@ class PartiesRepositoryImpl implements PartiesRepository {
 
   @override
   Future<Either<Failure, PaginatedResult<SupplierNote>>> notes(
-    int supplierId, SupplierNoteStatus? status, int page,
-  ) => _read(remote.notes(supplierId, status, page));
+    int supplierId, SupplierNoteStatus? status, int page, {int pageSize = 25}
+  ) => _read(remote.notes(supplierId, status, page, pageSize: pageSize));
 
   @override
   Future<Either<Failure, SupplierNote>> saveNote(

@@ -14,4 +14,4 @@ Route `/parties/suppliers`, CRUD list (`PartyKind.supplier`). Role ID is row/dee
 | Duplicate/delete/bulk/export/print | No, unique/shared identity, referenced invoices; unsupported operations | explicit capabilities |
 | States | Shared loading/error/retry/empty, read-only and balance failure | CrudListScreen |
 
-Currency default is a role property, not transaction currency; defer additional filter until owner source permission and historical selection contract is verified. Exact party selector uses existing active party lookup, not a local replacement, no quick create. Test narrow/wide, RTL/LTR, read-only, purchase conversion path, counts, filters, page size and direct navigation. No DB changes.
+Currency default is a role property, not transaction currency; defer additional filter until owner source permission and historical selection contract is verified. Exact party selector uses existing role-scoped party lookup, not a local replacement, no quick create. Test narrow/wide, RTL/LTR, read-only, purchase conversion path, counts, filters, page size and direct navigation. No DB changes.

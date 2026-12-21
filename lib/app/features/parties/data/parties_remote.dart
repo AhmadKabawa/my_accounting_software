@@ -70,7 +70,7 @@ class PartiesRemote {
   );
 
   Future<ApiResult<PaginatedResult<CustomerAddress>>> addresses(
-    int customerId, int page,
+    int customerId, int page, {int pageSize = 25}
   ) => _page(
     PartiesEndpoints.addresses, PartyMapping.address,
     {
@@ -78,11 +78,11 @@ class PartiesRemote {
       'customer_id': 'eq.$customerId',
       'order': 'is_default.desc,id.asc',
     },
-    page, 25,
+    page, pageSize,
   );
 
   Future<ApiResult<PaginatedResult<SupplierNote>>> notes(
-    int supplierId, SupplierNoteStatus? status, int page,
+    int supplierId, SupplierNoteStatus? status, int page, {int pageSize = 25}
   ) => _page(
     PartiesEndpoints.notes, PartyMapping.note,
     {
@@ -91,7 +91,7 @@ class PartiesRemote {
       if (status != null) 'status': 'eq.${status.code}',
       'order': 'created_at.desc,id.desc',
     },
-    page, 25,
+    page, pageSize,
   );
 
   Future<ApiResult<T>> _write<T>(

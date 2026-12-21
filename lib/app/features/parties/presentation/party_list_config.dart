@@ -90,7 +90,7 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
         fieldWidth: AppFieldWidth.medium,
         enabled: slot.cubit.access.read(kind),
         createCubit: () => PartyLookupCubit(
-          slot.cubit.repository, slot.cubit.access, const PartyLookupArgs(),
+          slot.cubit.repository, slot.cubit.access, PartyLookupArgs(filterRoleKind: kind),
         ),
         onChanged: (party) => slot.cubit.setQuery(slot.cubit.state.query.copyWith(
           page: 1, partyFilter: party, clearParty: party == null,

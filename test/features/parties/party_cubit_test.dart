@@ -94,7 +94,7 @@ class _FakeRepository implements PartiesRepository {
   ) async => const Right([]);
   @override
   Future<Either<Failure, PaginatedResult<CustomerAddress>>> addresses(
-    int customerId, int page,
+    int customerId, int page, {int pageSize = 25}
   ) async => Right(_page(<CustomerAddress>[]));
   @override
   Future<Either<Failure, CustomerAddress>> saveAddress(
@@ -105,7 +105,7 @@ class _FakeRepository implements PartiesRepository {
   }
   @override
   Future<Either<Failure, PaginatedResult<SupplierNote>>> notes(
-    int supplierId, SupplierNoteStatus? status, int page,
+    int supplierId, SupplierNoteStatus? status, int page, {int pageSize = 25}
   ) async => Right(_page(<SupplierNote>[]));
   @override
   Future<Either<Failure, SupplierNote>> saveNote(
