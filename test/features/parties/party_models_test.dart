@@ -6,6 +6,16 @@ import 'package:accounting_software/app/features/parties/domain/party_models.dar
 import 'package:accounting_software/app/features/parties/domain/party_children.dart';
 
 void main() {
+  test('balance filter combines with active, search and page size; clear resets it', () {
+    final query = const PartyQuery(search: 'co', active: true, pageSize: 50)
+        .copyWith(balanceFilter: PartyBalanceFilter.owes, page: 1);
+    expect(query.copyWith(balanceFilter: PartyBalanceFilter.owed).active, isTrue);
+    expect(query.copyWith(balanceFilter: PartyBalanceFilter.owed).search, 'co');
+    expect(query.cleared().balanceFilter, PartyBalanceFilter.all);
+    expect(query.cleared().pageSize, 50);
+    expect(PartyQueries.roles(PartyKind.customer, query, partyId: 5)['party_id'], 'eq.5');
+  });
+
   test('party must have bounded nonempty name', () {
     expect(const PartyDraft(type: PartyType.person, name: ' ').isValid,
         isFalse);

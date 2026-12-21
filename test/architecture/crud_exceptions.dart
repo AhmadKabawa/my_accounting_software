@@ -132,24 +132,6 @@ const editorExceptions = <CrudException>[
     plannedFix: 'CAT-05: migrate cost editor to EntityEditor.',
   ),
   CrudException(
-    'lib/app/features/parties/presentation/dialogs/address_editor.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'V2 parties editor migration to EntityEditor.',
-  ),
-  CrudException(
-    'lib/app/features/parties/presentation/dialogs/supplier_note_editor.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'V2 parties editor migration to EntityEditor.',
-  ),
-  CrudException(
-    'lib/app/features/parties/presentation/widgets/party_role_editor.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'V2 parties editor migration to EntityEditor.',
-  ),
-  CrudException(
     'lib/app/features/pricing/price_lists/presentation/price_list_editor_loader.dart',
     _debt,
     'Existing initial load/error dialog wrapper; preserve load context, then delegate editor lifecycle.',

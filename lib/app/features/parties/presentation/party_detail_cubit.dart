@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 import 'package:accounting_software/app/features/parties/domain/party_children.dart';
 import 'package:accounting_software/app/features/parties/domain/parties_repository.dart';
@@ -31,7 +34,9 @@ class PartyDetailCubit extends Cubit<PartyDetailState> {
     if (isClosed || sequence != _readSequence) return;
     result.fold(
       (failure) => emit(PartyDetailState(failure: failure)),
-      (role) => emit(PartyDetailState(role: role)),
+      (role) => emit(role.draft.kind != kind || role.id != id
+          ? const PartyDetailState(failure: UnexpectedFailure())
+          : PartyDetailState(role: role)),
     );
     final row = state.role;
     if (row == null || !access.read(kind)) return;
@@ -49,28 +54,42 @@ class PartyDetailCubit extends Cubit<PartyDetailState> {
   }
 
   Future<void> loadChildren({
-    int page = 1, SupplierNoteStatus? status, bool changeStatus = false,
+    int page = 1, int? pageSize, SupplierNoteStatus? status, bool changeStatus = false,
+    bool append = false,
   }) async {
     final role = state.role;
     if (role == null || !access.read(kind)) return;
+    if (append && state.childrenLoading) return;
+    final oldAddresses = append ? state.addresses : null;
     final sequence = ++_childSequence;
     final nextStatus = changeStatus ? status : state.noteStatus;
+    final size = AppConfig.resolvePageSize(pageSize ?? state.childPageSize);
     emit(state.copyWith(
-      childrenLoading: true, clearChildren: true, childPage: page,
+      childrenLoading: true, clearChildren: !append, clearChildrenFailure: true, childPage: page,
+      childPageSize: size,
       changeStatus: true, noteStatus: nextStatus,
     ));
     if (kind == PartyKind.customer) {
-      final response = await repository.addresses(role.id, page);
-      if (isClosed || sequence != _childSequence) return;
+      final response = await repository.addresses(role.id, page, pageSize: size);
+      if (isClosed || sequence != _childSequence || !access.read(kind)) return;
       response.fold(
         (failure) => emit(state.copyWith(
           childrenLoading: false, childrenFailure: failure,
         )),
-        (items) => emit(state.copyWith(childrenLoading: false, addresses: items)),
+        (items) => emit(state.copyWith(childrenLoading: false,
+          addresses: oldAddresses == null ? items : PaginatedResult(
+            items: [...oldAddresses.items, ...items.items.where(
+              (a) => !oldAddresses.items.any((old) => old.id == a.id))],
+            totalCount: items.totalCount, currentPage: items.currentPage,
+            totalPages: items.totalPages, totalIsExact: items.totalIsExact,
+          ))),
       );
     } else if (access.notesRead) {
-      final response = await repository.notes(role.id, nextStatus, page);
-      if (isClosed || sequence != _childSequence) return;
+      final request = repository.notes(role.id, nextStatus, page, pageSize: size);
+      unawaited(_loadNoteCounts(role.id, sequence));
+      final response = await request;
+      if (isClosed || sequence != _childSequence || !access.read(kind) ||
+          !access.notesRead) return;
       response.fold(
         (failure) => emit(state.copyWith(
           childrenLoading: false, childrenFailure: failure,
@@ -82,6 +101,34 @@ class PartyDetailCubit extends Cubit<PartyDetailState> {
         childrenLoading: false, childrenFailure: const PermissionFailure(),
       ));
     }
+  }
+
+  Future<void> loadMoreAddresses() async {
+    final rows = state.addresses;
+    if (rows == null || !rows.hasNextPage) return;
+    await loadChildren(page: rows.currentPage + 1, append: true);
+  }
+
+  Future<void> _loadNoteCounts(int supplierId, int sequence) async {
+    emit(state.copyWith(noteCountsLoading: true, noteCounts: const {}));
+    final entries = await Future.wait({
+      'all': null,
+      'open': SupplierNoteStatus.open,
+      'resolved': SupplierNoteStatus.resolved,
+    }.entries.map((entry) async {
+      try {
+        final result = await repository.notes(supplierId, entry.value, 1, pageSize: 1);
+        return MapEntry(entry.key, result.fold<int?>(
+          (_) => null, (rows) => rows.totalIsExact ? rows.totalCount : null,
+        ));
+      } catch (_) {
+        return MapEntry<String, int?>(entry.key, null);
+      }
+    }));
+    if (isClosed || sequence != _childSequence || !access.read(kind) ||
+        !access.notesRead) return;
+    emit(state.copyWith(noteCountsLoading: false,
+      noteCounts: Map.unmodifiable(Map.fromEntries(entries))));
   }
 
   Future<T?> _write<T>(

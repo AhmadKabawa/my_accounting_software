@@ -51,6 +51,8 @@ class EntityEditorConfig {
     this.cancelLabelKey = CommonKeys.cancel,
     this.saveLabelBuilder,
     this.presentation = EntityEditorPresentation.dialog,
+    this.onSuccess,
+    this.onPageCancel,
     this.state = AppPageState.content,
     this.loadError,
     this.onRetry,
@@ -71,6 +73,10 @@ class EntityEditorConfig {
   final AppKey cancelLabelKey;
   final AppKey Function()? saveLabelBuilder;
   final EntityEditorPresentation presentation;
+  /// Optional continuation after durable save (for example a dependent step).
+  final ValueChanged<Object?>? onSuccess;
+  /// Optional page destination after the shared dirty confirmation.
+  final VoidCallback? onPageCancel;
   final AppPageState state;
   final AppKey? loadError;
   final VoidCallback? onRetry;

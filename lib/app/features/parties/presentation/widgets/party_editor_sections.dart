@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
@@ -19,11 +19,9 @@ class PartyIdentityFields extends StatelessWidget {
   final VoidCallback onChanged;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => FormSection(
+      title: PartyKeys.baseInfo,
       children: [
-        const AppText(PartyKeys.baseInfo, type: AppTextType.titleMedium),
         Wrap(
           spacing: context.ui.spacing.sm,
           children: [
@@ -41,17 +39,21 @@ class PartyIdentityFields extends StatelessWidget {
           ],
         ),
         AppTextField(controller: fields.name, labelKey: PartyKeys.partyName,
-            enabled: enabled),
-        AppTextField(controller: fields.phone, labelKey: PartyKeys.phone,
-            enabled: enabled, keyboardType: TextInputType.phone),
-        AppTextField(controller: fields.whatsapp, labelKey: PartyKeys.whatsapp,
-            enabled: enabled, keyboardType: TextInputType.phone),
+            enabled: enabled, onChanged: (_) => onChanged()),
+        FormFieldRow(children: [
+          AppTextField(controller: fields.phone, labelKey: PartyKeys.phone,
+              fieldWidth: AppFieldWidth.medium, enabled: enabled,
+              keyboardType: TextInputType.phone, onChanged: (_) => onChanged()),
+          AppTextField(controller: fields.whatsapp, labelKey: PartyKeys.whatsapp,
+              fieldWidth: AppFieldWidth.medium, enabled: enabled,
+              keyboardType: TextInputType.phone, onChanged: (_) => onChanged()),
+        ]),
         AppTextField(controller: fields.email, labelKey: PartyKeys.email,
-            enabled: enabled, keyboardType: TextInputType.emailAddress),
+            enabled: enabled, keyboardType: TextInputType.emailAddress,
+            onChanged: (_) => onChanged()),
         AppTextField(controller: fields.address, labelKey: PartyKeys.address,
-            enabled: enabled, maxLines: 2),
+            enabled: enabled, maxLines: 2, onChanged: (_) => onChanged()),
       ],
-    ),
   );
 }
 
@@ -66,24 +68,24 @@ class PartyRoleFields extends StatelessWidget {
   final VoidCallback onChanged;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => FormSection(
+      title: PartyKeys.roleInfo,
       children: [
-        const AppText(PartyKeys.roleInfo, type: AppTextType.titleMedium),
         AppTextField(controller: fields.code, labelKey: PartyKeys.code,
-            enabled: enabled),
+            enabled: enabled, onChanged: (_) => onChanged()),
         if (kind == PartyKind.supplier) ...[
           AppTextField(controller: fields.company, labelKey: PartyKeys.company,
-              enabled: enabled),
+              enabled: enabled, onChanged: (_) => onChanged()),
           AppTextField(controller: fields.terms, labelKey: PartyKeys.terms,
-              enabled: enabled, keyboardType: TextInputType.number),
+              enabled: enabled, fieldWidth: AppFieldWidth.small,
+              keyboardType: TextInputType.number, onChanged: (_) => onChanged()),
         ] else
           AppTextField(
             controller: fields.credit, labelKey: PartyKeys.credit,
             enabled: enabled,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textDirection: TextDirection.ltr,
+            fieldWidth: AppFieldWidth.medium, onChanged: (_) => onChanged(),
           ),
         context.ui.spacing.gap(AppSpacing.sm),
         PartyLookupField(
@@ -110,6 +112,5 @@ class PartyRoleFields extends StatelessWidget {
           ),
         ],
       ],
-    ),
   );
 }

@@ -21,4 +21,6 @@
 
 ## Evidence
 
-[ProductDetailsPage](../../../lib/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart) demonstrates complex detail composition. [PartyDetailPage](../../../lib/app/features/parties/presentation/pages/party_detail_page.dart) uses FormPageTemplate and independent dialogs; that is existing debt, not the desired shared detail frame.
+[ProductDetailsPage](../../../lib/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart) demonstrates complex detail composition. [PartyDetailPage](../../../lib/app/features/parties/presentation/pages/party_detail_page.dart) uses DetailPageTemplate with breadcrumb, separated role/balance/child sections and EntityEditor dialogs.
+
+Use the optional `DetailPageTemplate.breadcrumb` to keep the same navigable trail in loading, error and content states.

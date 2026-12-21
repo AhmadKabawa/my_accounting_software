@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_gap.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -78,8 +79,16 @@ class EntityEditorState extends State<EntityEditor> {
     if (!mounted || _finished) return;
     switch (outcome) {
       case EntityEditorSuccess(:final result):
-        _finished = true;
-        Navigator.of(context).pop(result ?? true);
+        setState(() {
+          _finished = true;
+          _saving = false;
+        });
+        final continuation = _config.onSuccess;
+        if (continuation != null) {
+          continuation(result);
+        } else {
+          Navigator.of(context).pop(result ?? true);
+        }
       case EntityEditorFailure(:final messageKey, :final fieldErrors):
         setState(() {
           _failure = messageKey;
@@ -132,6 +141,25 @@ class EntityEditorState extends State<EntityEditor> {
     });
   }
 
+  Future<void> _cancelPage() async {
+    if (_busy) return;
+    final cancel = _config.onPageCancel;
+    if (cancel == null) {
+      await Navigator.of(context).maybePop();
+      return;
+    }
+    if (_config.isDirty() && !_finished) {
+      final leave = await showConfirmDialog(
+        context,
+        titleKey: _config.titleKey,
+        messageKey: TemplateKeys.unsavedChanges,
+        severity: ConfirmDialogSeverity.warning,
+      );
+      if (!leave || !mounted || _busy) return;
+    }
+    cancel();
+  }
+
   Widget _content(BuildContext context) {
     final scope = EntityEditorScope(
       formKey: _formKey,
@@ -180,7 +208,7 @@ class EntityEditorState extends State<EntityEditor> {
         saving: _busy,
         saveEnabled: _enabled && (!_config.requireDirtyToSave || dirty),
         onSave: _save,
-        onCancel: () => Navigator.of(context).maybePop(),
+        onCancel: _cancelPage,
         saveLabelKey: _config.saveLabelBuilder?.call() ?? _config.saveLabelKey,
         cancelLabelKey: _config.cancelLabelKey,
         child: FormSection(

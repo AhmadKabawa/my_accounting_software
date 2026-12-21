@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/routing/route_item.dart';
@@ -32,13 +33,15 @@ List<RouteBase> _routes(
 ) => [
   GoRoute(
     path: list.path, name: list.name,
-    pageBuilder: (_, _) => NoTransitionPage(
+    pageBuilder: (_, state) => NoTransitionPage(
+      key: state.pageKey,
       child: _PartyAccessPage(access: access, kind: kind),
     ),
   ),
   GoRoute(
     path: newRole.path, name: newRole.name,
-    pageBuilder: (_, _) => NoTransitionPage(
+    pageBuilder: (_, state) => NoTransitionPage(
+      key: state.pageKey,
       child: _PartyAccessPage(access: access, kind: kind, create: true),
     ),
   ),
@@ -46,7 +49,7 @@ List<RouteBase> _routes(
     path: details.path, name: details.name,
     pageBuilder: (_, state) {
       final id = int.tryParse(state.pathParameters['id'] ?? '');
-      return NoTransitionPage(child: _PartyAccessPage(
+      return NoTransitionPage(key: state.pageKey, child: _PartyAccessPage(
         access: access, kind: kind, id: id,
         invalid: id == null || id <= 0,
       ));
@@ -93,18 +96,52 @@ class _PartyAccessPage extends StatelessWidget {
       if (!create && id == null) {
         return BlocProvider.value(
           value: access,
-          child: PartyListPage(kind: kind),
+          child: PartyListPage(key: ValueKey(kind), kind: kind),
         );
       }
       return BlocProvider(
-        key: ValueKey(id ?? kind),
+        key: ValueKey((kind, id, create)),
         create: (_) => sl<PartyDetailCubit>(param1: kind, param2: id)..load(),
         child: create
-            ? Builder(builder: (context) => PartyRoleEditor(
-                cubit: context.read<PartyDetailCubit>(), newPage: true,
-              ))
+            ? _PartyCreateDialog(kind: kind, access: access)
             : const PartyDetailPage(),
       );
     },
+  );
+}
+
+/// Preserve old bookmarked /new routes without a second editor layout.
+class _PartyCreateDialog extends StatefulWidget {
+  const _PartyCreateDialog({required this.kind, required this.access});
+  final PartyKind kind;
+  final AccessCubit access;
+  @override
+  State<_PartyCreateDialog> createState() => _PartyCreateDialogState();
+}
+
+class _PartyCreateDialogState extends State<_PartyCreateDialog> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final cubit = context.read<PartyDetailCubit>();
+      final saved = await showAppFormDialog<PartyRole>(
+        context, (_) => PartyRoleEditor(cubit: cubit),
+      );
+      if (!mounted) return;
+      if (context.canPop()) {
+        context.pop(saved?.id);
+      } else {
+        context.goNamed(widget.kind == PartyKind.supplier
+            ? PartiesRoutes.suppliers.name : PartiesRoutes.customers.name);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocProvider.value(
+    value: widget.access,
+    child: PartyListPage(key: ValueKey(widget.kind), kind: widget.kind),
   );
 }

@@ -26,6 +26,7 @@ class DetailPageTemplate extends StatelessWidget {
     required this.titleKey,
     required this.sections,
     this.summary,
+    this.breadcrumb,
     this.actions = const [],
     this.state = AppPageState.content,
     this.errorKey,
@@ -35,6 +36,7 @@ class DetailPageTemplate extends StatelessWidget {
   final AppKey titleKey;
   final List<AppPageSection> sections;
   final Widget? summary;
+  final Widget? breadcrumb;
   final List<AppButton> actions;
   final AppPageState state;
   final AppKey? errorKey;
@@ -48,6 +50,7 @@ class DetailPageTemplate extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.mdLg,
       children: [
+        if (breadcrumb != null) breadcrumb!,
         AppPageHeader(titleKey: titleKey),
         if (state == AppPageState.content) ...[
           if (summary != null) summary!,

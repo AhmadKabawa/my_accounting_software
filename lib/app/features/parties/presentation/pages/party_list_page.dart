@@ -17,6 +17,7 @@ class PartyListPage extends StatelessWidget {
   Widget build(BuildContext context) => CrudListScreen<
     PartyListRow, PartyQuery, PartyListCubit, PagedMutationKind
   >(
+    key: ValueKey(kind),
     config: partyListConfig(
       kind, createCubit ?? () => sl<PartyListCubit>(param1: kind),
     ),

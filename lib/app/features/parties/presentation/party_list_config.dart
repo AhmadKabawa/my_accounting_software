@@ -1,30 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_detail_cubit.dart';
+import 'package:accounting_software/app/features/parties/presentation/widgets/party_role_editor.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
-import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_list_cubit.dart';
-import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
-import 'package:accounting_software/app/features/parties/presentation/widgets/party_balance_view.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_list_data_section.dart';
+import 'package:accounting_software/app/features/parties/presentation/widgets/party_breadcrumb.dart';
+import 'package:accounting_software/app/features/parties/presentation/widgets/party_stats_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 
 CrudListConfig<PartyListRow, PartyQuery, PartyListCubit, PagedMutationKind>
 partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
@@ -40,7 +39,6 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
     searchHintKey: supplier ? PartyKeys.supplierSearch : PartyKeys.phoneSearch,
     addLabelKey: supplier ? PartyKeys.newSupplier : PartyKeys.newCustomer,
     createCubit: createCubit,
-    onAdd: (context) => _new(context, context.read<PartyListCubit>()),
     rowId: (row) => row.role.id,
     itemLabel: (row) => row.role.party?.draft.name ?? '',
     sort: CrudSortConfig<PartyQuery, PartyListCubit>(
@@ -81,44 +79,68 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
       )),
     ),
     filterControls: (slot) => [
-      Wrap(
-        spacing: slot.context.ui.spacing.xs,
-        runSpacing: slot.context.ui.spacing.xs,
-        children: [
-          for (final active in <bool?>[null, true, false])
-            AppButton(
-              active == null ? PartyKeys.all :
-                  active ? PartyKeys.active : PartyKeys.inactive,
-              variant: slot.state.query.active == active
-                  ? AppButtonVariant.primary : AppButtonVariant.outlined,
-              onPressed: () => slot.cubit.setQuery(
-                slot.state.query.copyWith(
-                  page: 1, active: active, clearActive: active == null,
-                ),
-              ),
-            ),
+      CoreEntityPickerField<PartyStatusFilter>(
+        label: PartyKeys.status.tr(context: slot.context),
+        clearable: false,
+        options: [
+          for (final value in PartyStatusFilter.values)
+            AppEntityOption(value: value, label: _statusLabel(value).tr(context: slot.context)),
         ],
+        selected: [
+          switch (slot.state.query.active) {
+            true => PartyStatusFilter.active,
+            false => PartyStatusFilter.inactive,
+            null => PartyStatusFilter.all,
+          },
+        ],
+        onChanged: (values) {
+          if (values.isEmpty) return;
+          final value = values.first;
+          slot.cubit.setQuery(slot.state.query.copyWith(
+            page: 1, active: value == PartyStatusFilter.active,
+            clearActive: value == PartyStatusFilter.all,
+          ));
+        },
       ),
+      if (slot.cubit.access.balancesRead)
+        CoreEntityPickerField<PartyBalanceFilter>(
+          label: PartyKeys.balanceFilter.tr(context: slot.context),
+          clearable: false,
+          options: [
+            for (final value in PartyBalanceFilter.values)
+              AppEntityOption(value: value, label: _balanceLabel(value).tr(context: slot.context)),
+          ],
+          selected: [slot.state.query.balanceFilter],
+          onChanged: (values) {
+            if (values.isNotEmpty) slot.cubit.setQuery(slot.state.query.copyWith(
+              page: 1, balanceFilter: values.first,
+            ));
+          },
+        ),
     ],
+    statsBuilder: (slot) => PartyStatsBar(cubit: slot.cubit),
     activeFilters: (slot) => [
+      if (slot.state.query.balanceFilter != PartyBalanceFilter.all)
+        FilterBarFilter(
+          id: 'balance', label: PartyKeys.balanceFilter,
+          value: _balanceLabel(slot.state.query.balanceFilter).tr(context: slot.context),
+          onRemove: () => slot.cubit.setQuery(slot.state.query.copyWith(
+            page: 1, balanceFilter: PartyBalanceFilter.all,
+          )),
+        ),
       if (slot.state.query.active != null)
         FilterBarFilter(
-          id: 'active',
-          label: PartyKeys.active,
+          id: 'active', label: PartyKeys.status,
           value: (slot.state.query.active! ? PartyKeys.active :
               PartyKeys.inactive).tr(context: slot.context),
           onRemove: () => slot.cubit.setQuery(
-            slot.state.query.copyWith(page: 1, clearActive: true),
+            slot.cubit.state.query.copyWith(page: 1, clearActive: true),
           ),
         ),
     ],
-    breadcrumb: (context) => AppButton(
-      CommonKeys.goHome, icon: AppIcons.back,
-      variant: AppButtonVariant.outlined,
-      onPressed: () => context.goNamed(HomeRoutes.home.name),
-    ),
+    breadcrumb: (_) => PartyBreadcrumb(kind: kind),
     capabilities: const CrudCapabilities(
-      duplicate: false, bulkSelection: false, showRowActions: false,
+      duplicate: false,
     ),
     viewModes: const [AppViewMode.table, AppViewMode.cards],
     onPageSizeChanged: (cubit, size) => cubit.setQuery(
@@ -127,7 +149,7 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
     headerExtras: (slot) => [
       if (!slot.canManage) const AppBadge(label: PartyKeys.readOnly),
       if (slot.cubit.access.balancesRead)
-        const AppText(PartyKeys.balanceUnavailable),
+        const AppText(PartyKeys.balanceFilterScope),
       if (slot.state.result?.items.isNotEmpty == true &&
           slot.state.result?.items.first.balanceFailure != null)
         InlineBanner(
@@ -135,113 +157,54 @@ partyListConfig(PartyKind kind, PartyListCubit Function() createCubit) {
           variant: InlineBannerVariant.warning,
         ),
     ],
-    dataSection: (data) =>
-        CrudDataSection<PartyListRow, PartyQuery, PartyListCubit>(
-      data: data,
-      labels: const CrudLabels(edit: PartyKeys.details),
-      icon: AppIcons.customers,
-      emptyTitleKey: supplier ? PartyKeys.emptySuppliers : PartyKeys.emptyCustomers,
-      emptyDescriptionKey: PartyKeys.emptyDescription,
-      noResultsTitleKey: PartyKeys.noResults,
-      noResultsDescriptionKey: PartyKeys.emptyDescription,
-      columns: _columns(data.cubit),
-      cardBuilder: (_, row) => _card(data.cubit, row),
-      onRowTap: (row) {
-        final context = data.context;
-        if (context != null) _detail(context, data.cubit, row.role.id);
-      },
-      extraRowActions: (context, row) => [
-        AppRowAction(icon: AppIcons.info, labelKey: PartyKeys.details,
-          onPressed: () => _detail(context, data.cubit, row.role.id)),
-      ],
+    flows: CrudFlowsConfig<PartyListRow, PartyListCubit>(
+      showEditor: (context, {item, duplicate = false}) =>
+          _showEditor(context, context.read<PartyListCubit>(), kind, item?.role),
+      onSaved: (cubit, {required isNew}) => cubit.refresh(),
+      itemLabel: (row) => row.role.party?.draft.name ?? '',
+      labels: partyCrudLabels,
+      isActive: (row) => row.role.active,
+      activate: (cubit, row) => cubit.setActive(row, true),
+      deactivate: (cubit, row) => cubit.setActive(row, false),
     ),
+    bulk: CrudBulkConfig<PartyListRow, PartyListCubit>(
+      activateLabelKey: PartyKeys.bulkActivate,
+      deactivateLabelKey: PartyKeys.bulkDeactivate,
+      deactivateTitleKey: PartyKeys.bulkDeactivateTitle,
+      deactivateMessageKey: PartyKeys.bulkDeactivateMessage,
+      activate: (cubit, rows) => cubit.bulkStatus(rows, true),
+      deactivate: (cubit, rows) => cubit.bulkStatus(rows, false),
+    ),
+    dataSection: partyListDataSection,
   );
 }
 
-List<DataTableColumn<PartyListRow>> _columns(PartyListCubit cubit) => [
-  DataTableColumn<PartyListRow>(
-    labelKey: PartyKeys.partyName, sortKey: PartySort.partyName.name,
-    priority: DataTableColumnPriority.primary,
-    cellBuilder: (_, row) => _name(row.role),
-  ),
-  if (cubit.kind == PartyKind.supplier)
-    DataTableColumn<PartyListRow>(
-      labelKey: PartyKeys.company,
-      cellBuilder: (_, row) => _text(row.role.draft.company),
-    ),
-  DataTableColumn<PartyListRow>(
-    labelKey: PartyKeys.phone,
-    cellBuilder: (_, row) => _text(row.role.party?.draft.phone),
-  ),
-  DataTableColumn<PartyListRow>(
-    labelKey: PartyKeys.code, sortKey: PartySort.roleCode.name,
-    cellBuilder: (_, row) => _text(row.role.draft.code),
-  ),
-  DataTableColumn<PartyListRow>(
-    labelKey: PartyKeys.balance,
-    cellBuilder: (_, row) => _balance(cubit, row),
-  ),
-  if (cubit.kind == PartyKind.customer && cubit.access.manage)
-    DataTableColumn<PartyListRow>(
-      labelKey: PartyKeys.credit,
-      cellBuilder: (_, row) => _credit(row.role),
-    ),
-  DataTableColumn<PartyListRow>(
-    labelKey: PartyKeys.active, cellBuilder: (_, row) => _status(row.role),
-  ),
-];
-
-Widget _card(PartyListCubit cubit, PartyListRow row) => Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    _name(row.role),
-    if (row.role.draft.company != null) _text(row.role.draft.company),
-    _text(row.role.party?.draft.phone),
-    if (cubit.kind == PartyKind.customer && cubit.access.manage)
-      _credit(row.role),
-    _balance(cubit, row),
-    _status(row.role),
-  ],
-);
-
-Widget _name(PartyRole row) => row.party == null
-    ? const AppText(PartyKeys.unavailableParty)
-    : AppText.raw(row.party!.draft.name, type: AppTextType.titleMedium);
-
-Widget _text(String? text) => text == null || text.isEmpty
-    ? const AppText(CommonKeys.noValue) : AppText.raw(text);
-Widget _credit(PartyRole row) => _text(row.draft.creditLimit == null
-    ? null : '${row.draft.creditLimit!.toPlainString()} '
-        '${row.currency?.code ?? ''}');
-Widget _status(PartyRole row) => AppBadge(
-  label: row.active ? PartyKeys.active : PartyKeys.inactive,
-  tone: row.active ? AppBadgeTone.success : AppBadgeTone.neutral,
-);
-Widget _balance(PartyListCubit cubit, PartyListRow row) => PartyBalanceView(
-  rows: row.balances, allowed: cubit.access.balancesRead,
-);
-
-Future<void> _detail(
-  BuildContext context, PartyListCubit cubit, int id,
-) async {
-  await context.pushNamed(
-    cubit.kind == PartyKind.supplier
-        ? PartiesRoutes.supplierDetails.name : PartiesRoutes.customerDetails.name,
-    pathParameters: {'id': id.toString()},
-  );
-  if (!cubit.isClosed) await cubit.refresh();
-}
-
-Future<void> _new(BuildContext context, PartyListCubit cubit) async {
-  if (!cubit.access.write(cubit.kind)) return;
-  final id = await context.pushNamed<int>(
-    cubit.kind == PartyKind.supplier
-        ? PartiesRoutes.newSupplier.name : PartiesRoutes.newCustomer.name,
-  );
-  if (cubit.isClosed || !context.mounted) return;
-  if (id == null) {
-    await cubit.refresh();
-    return;
+Future<bool> _showEditor(BuildContext context, PartyListCubit cubit,
+    PartyKind kind, PartyRole? role) async {
+  if (cubit.kind != kind || (role != null && role.draft.kind != kind) ||
+      !cubit.access.write(kind)) return false;
+  final editor = PartyDetailCubit(cubit.repository, cubit.access, cubit.kind,
+      roleId: role?.id);
+  try {
+    final saved = await showAppFormDialog<PartyRole>(
+      context, (_) => PartyRoleEditor(cubit: editor, original: role),
+    );
+    // Refresh even after an uncertain result/cancel: a commit may have occurred.
+    if (!cubit.isClosed && saved == null) await cubit.refresh();
+    return saved != null;
+  } finally {
+    await editor.close();
   }
-  await _detail(context, cubit, id);
 }
+
+AppKey _statusLabel(PartyStatusFilter value) => switch (value) {
+  PartyStatusFilter.all => PartyKeys.all,
+  PartyStatusFilter.active => PartyKeys.active,
+  PartyStatusFilter.inactive => PartyKeys.inactive,
+};
+
+AppKey _balanceLabel(PartyBalanceFilter value) => switch (value) {
+  PartyBalanceFilter.all => PartyKeys.all,
+  PartyBalanceFilter.owes => PartyKeys.owes,
+  PartyBalanceFilter.owed => PartyKeys.owed,
+};

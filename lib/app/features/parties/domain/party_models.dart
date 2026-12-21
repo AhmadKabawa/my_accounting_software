@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/parties/domain/party_children.dart';
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
@@ -17,16 +18,23 @@ enum PartyType {
 
 enum PartySort { partyName, roleCode }
 
+/// Relative to the company, independently per currency (A-76).
+enum PartyBalanceFilter { all, owes, owed }
+
+enum PartyStatusFilter { all, active, inactive }
+
 class PartyQuery extends Equatable implements PagedQuery<PartyQuery> {
   const PartyQuery({
     this.search = '',
     this.active,
+    this.balanceFilter = PartyBalanceFilter.all,
     this.page = 1,
     this.pageSize = 25,
     this.sort = const SortCriteria.single(PartySort.partyName),
   });
   final String search;
   final bool? active;
+  final PartyBalanceFilter balanceFilter;
   final int page;
   final int pageSize;
   final SortCriteria<PartySort> sort;
@@ -35,27 +43,29 @@ class PartyQuery extends Equatable implements PagedQuery<PartyQuery> {
     String? search,
     bool? active,
     bool clearActive = false,
+    PartyBalanceFilter? balanceFilter,
     int? page,
     int? pageSize,
     SortCriteria<PartySort>? sort,
   }) => PartyQuery(
     search: search ?? this.search,
     active: clearActive ? null : active ?? this.active,
+    balanceFilter: balanceFilter ?? this.balanceFilter,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
     sort: sort ?? this.sort,
   );
 
   @override
-  bool get hasActiveFilters => search.isNotEmpty || active != null;
+  bool get hasActiveFilters => search.isNotEmpty || active != null || balanceFilter != PartyBalanceFilter.all;
   @override
   PartyQuery withSearch(String value) => copyWith(search: value, page: 1);
   @override
   PartyQuery withPage(int value) => copyWith(page: value);
   @override
-  PartyQuery cleared() => copyWith(search: '', page: 1, clearActive: true);
+  PartyQuery cleared() => copyWith(search: '', page: 1, clearActive: true, balanceFilter: PartyBalanceFilter.all);
   @override
-  List<Object?> get props => [search, active, page, pageSize, sort];
+  List<Object?> get props => [search, active, balanceFilter, page, pageSize, sort];
 }
 
 class PartyDraft extends Equatable {
@@ -79,7 +89,8 @@ class PartyDraft extends Equatable {
       name.trim().length <= 200 &&
       validPartyText(phone, 50) &&
       validPartyText(whatsapp, 50) &&
-      validPartyText(email, 150);
+      validPartyText(email, 150) &&
+      validPartyText(address, 1000);
 
   @override
   List<Object?> get props => [type, name, phone, whatsapp, email, address];
@@ -91,14 +102,16 @@ class PartyIdentity extends Equatable {
     required this.draft,
     required this.active,
     this.code,
+    this.updatedAt,
   });
+  final String? updatedAt;
   final int id;
   final PartyDraft draft;
   final bool active;
   final String? code;
 
   @override
-  List<Object?> get props => [id, draft, active, code];
+  List<Object?> get props => [id, draft, active, code, updatedAt];
 }
 
 class PartyRoleDraft extends Equatable {
@@ -123,7 +136,7 @@ class PartyRoleDraft extends Equatable {
     if (!validPartyText(code, 50)) return false;
     if (kind == PartyKind.supplier) {
       return validPartyText(company, 200) &&
-          (terms == null || terms! >= 0 && terms! <= 2147483647) &&
+          (terms == null || terms! >= 0 && terms! <= 3650) &&
           (defaultCurrencyId == null || defaultCurrencyId! > 0) &&
           creditLimit == null && defaultPriceListId == null;
     }
@@ -151,7 +164,9 @@ class PartyRole extends Equatable {
     this.party,
     this.currency,
     this.priceList,
+    this.updatedAt,
   });
+  final String? updatedAt;
   final int id;
   final int partyId;
   final PartyRoleDraft draft;
@@ -162,7 +177,7 @@ class PartyRole extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, partyId, draft, active, party, currency, priceList,
+    id, partyId, draft, active, party, currency, priceList, updatedAt,
   ];
 }
 
@@ -172,7 +187,12 @@ class PartySaveRequest extends Equatable {
     this.partyId,
     this.roleId,
     this.party,
+    this.expectedPartyUpdatedAt,
+    this.expectedRoleUpdatedAt,
+    this.addresses = const [],
   });
+  final String? expectedPartyUpdatedAt, expectedRoleUpdatedAt;
+  final List<CustomerAddressDraft> addresses;
   final PartyRoleDraft role;
   final int? partyId;
   final int? roleId;
@@ -183,10 +203,13 @@ class PartySaveRequest extends Equatable {
       role.isValid &&
       (partyId == null ? party != null && roleId == null : partyId! > 0) &&
       (roleId == null || roleId! > 0) &&
-      (party?.isValid ?? true);
+      (party?.isValid ?? true) &&
+      (addresses.isEmpty || role.kind == PartyKind.customer) &&
+      addresses.length <= 50 && addresses.every((a) => a.isValid) &&
+      addresses.where((a) => a.isDefault).length <= 1;
 
   @override
-  List<Object?> get props => [role, partyId, roleId, party];
+  List<Object?> get props => [role, partyId, roleId, party, expectedPartyUpdatedAt, expectedRoleUpdatedAt, addresses];
 }
 
 enum PartyReferenceKind { currency, priceList, invoice }

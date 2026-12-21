@@ -23,7 +23,8 @@ class PartyEditorFields {
         currency = row?.currency ?? _unknown(
           row?.draft.defaultCurrencyId ?? row?.draft.creditLimit?.currencyId,
         ),
-        priceList = row?.priceList ?? _unknown(row?.draft.defaultPriceListId);
+        priceList = kind == PartyKind.customer
+            ? row?.priceList ?? _unknown(row?.draft.defaultPriceListId) : null;
 
   PartyType type;
   final TextEditingController name, phone, whatsapp, email, address;
@@ -67,6 +68,16 @@ class PartyEditorFields {
       defaultPriceListId: priceList?.id,
     );
   }
+
+  List<TextEditingController> get controllers => [
+    name, phone, whatsapp, email, address, code, company, terms, credit,
+  ];
+
+  Object get snapshot => (
+    type, name.text.trim(), phone.text.trim(), whatsapp.text.trim(),
+    email.text.trim(), address.text.trim(), code.text.trim(), company.text.trim(),
+    terms.text.trim(), credit.text.trim(), currency?.id, priceList?.id,
+  );
 
   void dispose() {
     for (final controller in [

@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_pagination_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_stats_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -20,52 +25,51 @@ import 'package:accounting_software/app/features/parties/presentation/party_keys
 
 class PartyChildrenSection extends StatelessWidget {
   const PartyChildrenSection({
-    super.key, required this.cubit, required this.state, required this.role,
+    super.key, required this.cubit, required this.state, required this.role, this.embedded = false,
   });
   final PartyDetailCubit cubit;
   final PartyDetailState state;
   final PartyRole role;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     final customer = cubit.kind == PartyKind.customer;
-    return AppCard(
-      child: Column(
+    final content = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(customer ? PartyKeys.addresses : PartyKeys.notes,
+          if (!embedded) AppText(customer ? PartyKeys.addresses : PartyKeys.notes,
               type: AppTextType.titleMedium),
           if (customer ? cubit.access.manage : cubit.access.notesWrite)
-            AppButton(
-              customer ? PartyKeys.addAddress : PartyKeys.addNote,
-              icon: AppIcons.add,
-              onPressed: state.busy ? null : () => customer
-                  ? _address(context) : _note(context),
+            Align(alignment: AlignmentDirectional.centerEnd,
+              child: AppIconButton(
+                AppIcons.add,
+                tooltipKey: customer ? PartyKeys.addAddress : PartyKeys.addNote,
+                onPressed: state.busy ? null : () => customer
+                    ? _address(context) : _note(context),
+              ),
             ),
-          if (!customer)
-            Wrap(
-              spacing: context.ui.spacing.xs,
-              runSpacing: context.ui.spacing.xs,
-              children: [
-                for (final status in <SupplierNoteStatus?>[
-                  null, ...SupplierNoteStatus.values,
-                ])
-                  AppButton(
-                    status == null ? PartyKeys.all :
-                        status == SupplierNoteStatus.open ? PartyKeys.open :
-                            PartyKeys.resolved,
-                    variant: state.noteStatus == status
-                        ? AppButtonVariant.primary : AppButtonVariant.outlined,
-                    onPressed: () => cubit.loadChildren(
-                      status: status, changeStatus: true,
-                    ),
-                  ),
+          if (!customer && cubit.access.notesRead)
+            ListStatsBar<String>(
+              selected: state.noteStatus == null ? 'all' : state.noteStatus!.name,
+              loading: state.noteCountsLoading,
+              onSelected: (key) => cubit.loadChildren(
+                status: key == 'all' ? null : SupplierNoteStatus.values.byName(key),
+                changeStatus: true,
+              ),
+              items: [
+                StatItem(labelKey: PartyKeys.all, value: state.noteCounts['all']?.toString(),
+                  icon: AppIcons.info, tone: AppBadgeTone.info, filter: 'all'),
+                StatItem(labelKey: PartyKeys.open, value: state.noteCounts['open']?.toString(),
+                  icon: AppIcons.info, tone: AppBadgeTone.neutral, filter: 'open'),
+                StatItem(labelKey: PartyKeys.resolved, value: state.noteCounts['resolved']?.toString(),
+                  icon: AppIcons.success, tone: AppBadgeTone.success, filter: 'resolved'),
               ],
             ),
           context.ui.spacing.gap(AppSpacing.md),
-          if (state.childrenLoading)
+          if (state.childrenLoading && state.addresses == null)
             const AppSkeleton.card()
-          else if (state.childrenFailure != null) ...[
+          else if (state.childrenFailure != null && state.addresses == null) ...[
             InlineBanner(messageKey: state.childrenFailure!.messageKey,
                 variant: InlineBannerVariant.error),
             AppButton(CommonKeys.retry,
@@ -75,7 +79,17 @@ class PartyChildrenSection extends StatelessWidget {
               const AppText(PartyKeys.noAddresses),
             for (final row in state.addresses?.items ?? <CustomerAddress>[])
               _addressCard(context, row),
-            if (state.addresses != null) _pagination(state.addresses!),
+            if (state.childrenFailure != null)
+              InlineBanner(messageKey: state.childrenFailure!.messageKey,
+                  variant: InlineBannerVariant.error),
+            if (state.addresses?.hasNextPage == true)
+              Align(alignment: AlignmentDirectional.center,
+                child: AppButton(CatalogUiKeys.loadMore,
+                  variant: AppButtonVariant.text,
+                  isLoading: state.childrenLoading,
+                  onPressed: state.busy || state.childrenLoading ? null
+                      : cubit.loadMoreAddresses)),
+
           ] else ...[
             if (state.notes?.items.isNotEmpty != true)
               const AppText(PartyKeys.noNotes),
@@ -84,50 +98,39 @@ class PartyChildrenSection extends StatelessWidget {
             if (state.notes != null) _pagination(state.notes!),
           ],
         ],
-      ),
-    );
+      );
+    return embedded ? content : AppCard(child: content);
   }
 
-  Widget _pagination<T>(PaginatedResult<T> rows) => Wrap(
-    children: [
-      AppButton(
-        PartyKeys.previous,
-        variant: AppButtonVariant.outlined,
-        onPressed: rows.hasPreviousPage
-            ? () => cubit.loadChildren(page: rows.currentPage - 1) : null,
-      ),
-      AppText.raw('${rows.currentPage} / ${rows.totalPages}'),
-      AppButton(
-        PartyKeys.next,
-        variant: AppButtonVariant.outlined,
-        onPressed: rows.hasNextPage
-            ? () => cubit.loadChildren(page: rows.currentPage + 1) : null,
-      ),
-    ],
+  Widget _pagination<T>(PaginatedResult<T> rows) => AppPaginationBar(
+    page: rows.currentPage,
+    pageSize: state.childPageSize,
+    totalCount: rows.totalCount,
+    shownCount: rows.items.length,
+    onPageChanged: state.busy ? null : (page) => cubit.loadChildren(page: page),
+    onPageSizeChanged: state.busy ? null : (size) => cubit.loadChildren(pageSize: size),
   );
 
-  Widget _addressCard(BuildContext context, CustomerAddress row) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+  Widget _addressCard(BuildContext context, CustomerAddress row) => Padding(
+    padding: context.ui.padding.vertical(AppSpacing.xs),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(
           spacing: context.ui.spacing.xs,
           children: [
             if (row.draft.label != null) AppText.raw(row.draft.label!),
             if (row.draft.isDefault)
               const AppBadge(label: PartyKeys.defaultAddress),
-            if (cubit.access.manage)
-              AppRowActions(primary: [
-                AppRowAction(icon: AppIcons.edit, labelKey: PartyKeys.edit,
-                  onPressed: state.busy ? null : () => _address(context, row)),
-              ]),
           ],
         ),
-        AppText.raw(row.draft.address, type: AppTextType.titleMedium),
+        AppText.raw(row.draft.address),
         if (row.draft.city != null) AppText.raw(row.draft.city!),
         if (row.draft.phone != null) AppText.raw(row.draft.phone!),
-      ],
-    ),
+      ])),
+      if (cubit.access.manage)
+        AppIconButton(AppIcons.edit, tooltipKey: PartyKeys.edit,
+          onPressed: state.busy ? null : () => _address(context, row)),
+    ]),
   );
 
   Widget _noteCard(BuildContext context, SupplierNote row) => AppCard(

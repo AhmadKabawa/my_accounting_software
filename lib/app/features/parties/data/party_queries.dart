@@ -3,7 +3,7 @@ import 'package:accounting_software/app/features/parties/domain/party_models.dar
 
 abstract final class PartyQueries {
   static const partyFields =
-      'id,code,party_type,name,phone,whatsapp,email,address,is_active';
+      'id,code,party_type,name,phone,whatsapp,email,address,is_active,updated_at';
   static const referenceFields = 'id,name,code';
   static const invoiceFields = 'id,invoice_number,invoice_date';
   static const addressFields =
@@ -21,13 +21,14 @@ abstract final class PartyQueries {
         : 'customer_code,credit_limit,credit_limit_currency_id,'
           'default_price_list_id,currency:currencies($referenceFields),'
           'price_list:price_lists($referenceFields)';
-    return 'id,party_id,is_active,$specific,party:parties($partyFields)';
+    return 'id,party_id,is_active,updated_at,$specific,party:parties($partyFields)';
   }
 
   static Map<String, Object?> roles(
     PartyKind kind, PartyQuery query, {int? id, int? partyId}
   ) {
     final pattern = PostgrestValue.escapeLike(query.search.trim());
+    final selectedPartyId = partyId;
     final code = kind == PartyKind.supplier
         ? 'supplier_code' : 'customer_code';
     final order = [
@@ -48,7 +49,8 @@ abstract final class PartyQueries {
       },
       if (query.active != null) 'is_active': 'eq.${query.active}',
       if (id != null) 'id': 'eq.$id',
-      if (partyId != null) 'party_id': 'eq.$partyId',
+      if (selectedPartyId != null)
+        'party_id': 'eq.$selectedPartyId',
     };
   }
 

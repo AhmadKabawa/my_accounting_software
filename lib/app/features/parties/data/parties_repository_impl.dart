@@ -64,65 +64,27 @@ class PartiesRepositoryImpl implements PartiesRepository {
   @override
   Future<Either<Failure, PartyRole>> save(PartySaveRequest request) async {
     if (!request.isValid) return const Left(ValidationFailure());
-    var partyId = request.partyId;
-    final kind = request.role.kind;
-    if (partyId != null) {
-      final existing = await remote.roles(
-        kind, const PartyQuery(pageSize: 1), partyId: partyId,
-      );
-      if (existing is ApiFailure<PaginatedResult<PartyRole>>) {
-        return Left(_map(existing.exception));
-      }
-      final rows = (existing as ApiSuccess<PaginatedResult<PartyRole>>).data;
-      if (rows.items.isNotEmpty && rows.items.single.id != request.roleId) {
-        return const Left(ValidationFailure(
-          messageKey: PartyFailureKeys.existingRole,
-        ));
-      }
-      if (rows.items.isEmpty && request.roleId != null) {
-        return const Left(NotFoundFailure());
-      }
+    final saved = await remote.savePartyRole(request);
+    if (saved is ApiFailure<PartySaveReceipt>) {
+      return Left(_saveFailure(saved.exception));
     }
-
-    final draft = request.party;
-    if (draft != null) {
-      final saved = await remote.saveParty(draft, partyId);
-      if (saved is ApiFailure<PartyIdentity>) {
-        return Left(_map(saved.exception));
-      }
-      partyId = (saved as ApiSuccess<PartyIdentity>).data.id;
-    }
-    if (partyId == null) return const Left(ValidationFailure());
-    final savedRole = await remote.saveRole(
-      request.role, partyId, request.roleId,
+    final receipt = (saved as ApiSuccess<PartySaveReceipt>).data;
+    final result = await role(request.role.kind, receipt.roleId);
+    return result.fold(
+      (_) => Left(PartySaveVerificationFailure(committedRoleId: receipt.roleId)),
+      Right.new,
     );
-    if (savedRole is ApiSuccess<PartyRole>) return Right(savedRole.data);
-
-    final error = (savedRole as ApiFailure<PartyRole>).exception;
-    // A party is not a draft document. Never delete it to compensate.
-    // Even a failed role response could hide a committed role insert.
-    return Left(await _partial(kind, partyId, _map(error)));
   }
 
-  Future<PartyPartialFailure> _partial(
-    PartyKind kind, int partyId, Failure cause,
-  ) async {
-    final party = await remote.parties('', 1, id: partyId);
-    final role = await remote.roles(
-      kind, const PartyQuery(pageSize: 1), partyId: partyId,
-    );
-    return PartyPartialFailure(
-      partyId: partyId,
-      cause: cause,
-      serverParty: party.when(
-        success: (rows) => rows.items.length == 1 ? rows.items.single : null,
-        failure: (_) => null,
-      ),
-      serverRole: role.when(
-        success: (rows) => rows.items.length == 1 ? rows.items.single : null,
-        failure: (_) => null,
-      ),
-    );
+  Failure _saveFailure(AppException error) {
+    if (error is! ApiException || {
+      ApiExceptionType.timeout, ApiExceptionType.noInternet,
+      ApiExceptionType.cancelled, ApiExceptionType.serverError,
+      ApiExceptionType.unknown,
+    }.contains(error.type)) {
+      return const PartySaveVerificationFailure();
+    }
+    return _map(error);
   }
 
   @override
@@ -145,7 +107,9 @@ class PartiesRepositoryImpl implements PartiesRepository {
       final data =
           (response as ApiSuccess<PaginatedResult<PartyBalance>>).data;
       result.addAll(data.items);
-      if (!data.hasNextPage) return Right(List.unmodifiable(result));
+      if (!data.hasNextPage && (data.totalIsExact || data.items.length < 100)) {
+        return Right(List.unmodifiable(result));
+      }
       if (data.items.isEmpty) return const Left(UnexpectedFailure());
       page++;
     }
@@ -153,8 +117,8 @@ class PartiesRepositoryImpl implements PartiesRepository {
 
   @override
   Future<Either<Failure, PaginatedResult<CustomerAddress>>> addresses(
-    int customerId, int page,
-  ) => _read(remote.addresses(customerId, page));
+    int customerId, int page, {int pageSize = 25}
+  ) => _read(remote.addresses(customerId, page, pageSize: pageSize));
 
   @override
   Future<Either<Failure, CustomerAddress>> saveAddress(
@@ -163,38 +127,42 @@ class PartiesRepositoryImpl implements PartiesRepository {
     if (customerId <= 0 || !draft.isValid) {
       return const Left(ValidationFailure());
     }
-    if (addressId != null) {
-      final existing = await remote.addressById(customerId, addressId);
-      if (existing is ApiFailure<PaginatedResult<CustomerAddress>>) {
-        return Left(_map(existing.exception));
+    final current = await role(PartyKind.customer, customerId);
+    final row = current.fold<PartyRole?>((_) => null, (value) => value);
+    if (row == null) return current.fold(Left.new, (_) => const Left(NotFoundFailure()));
+    // The receipt contains every address, not just the changed row. Read
+    // existing IDs before insertion; never guess when the result is ambiguous.
+    final existingIds = <int>{};
+    if (addressId == null) {
+      var page = 1;
+      while (true) {
+        final response = await _read(remote.addresses(customerId, page));
+        final rows = response.fold<PaginatedResult<CustomerAddress>?>(
+          (_) => null, (value) => value,
+        );
+        if (rows == null) return response.fold(Left.new, (_) => const Left(UnexpectedFailure()));
+        existingIds.addAll(rows.items.map((a) => a.id));
+        if (!rows.hasNextPage) break;
+        if (rows.items.isEmpty) return const Left(UnexpectedFailure());
+        page++;
       }
-      final rows =
-          (existing as ApiSuccess<PaginatedResult<CustomerAddress>>).data;
-      if (rows.items.length != 1) return const Left(NotFoundFailure());
     }
-    if (draft.isDefault) {
-      final cleared = await remote.clearOtherDefaults(customerId, addressId);
-      if (cleared is ApiFailure<List<CustomerAddress>>) {
-        return Left(_map(cleared.exception));
-      }
+    final result = await remote.saveAddressAtomic(row, draft, addressId);
+    if (result is ApiFailure<PartySaveReceipt>) {
+      return Left(_saveFailure(result.exception));
     }
-    final saved = await _read(
-      remote.saveAddress(customerId, draft, addressId),
-    );
-    return saved.fold(
-      (failure) => Left(draft.isDefault
-          ? const ValidationFailure(
-              messageKey: PartyFailureKeys.partialAddress,
-            )
-          : failure),
-      Right.new,
-    );
+    final receipt = (result as ApiSuccess<PartySaveReceipt>).data;
+    final matches = receipt.addresses.where((a) => addressId != null
+        ? a.id == addressId
+        : !existingIds.contains(a.id)).toList();
+    return matches.length == 1 ? Right(matches.single) :
+        Left(PartySaveVerificationFailure(committedRoleId: customerId));
   }
 
   @override
   Future<Either<Failure, PaginatedResult<SupplierNote>>> notes(
-    int supplierId, SupplierNoteStatus? status, int page,
-  ) => _read(remote.notes(supplierId, status, page));
+    int supplierId, SupplierNoteStatus? status, int page, {int pageSize = 25}
+  ) => _read(remote.notes(supplierId, status, page, pageSize: pageSize));
 
   @override
   Future<Either<Failure, SupplierNote>> saveNote(

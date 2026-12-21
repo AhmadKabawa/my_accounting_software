@@ -31,6 +31,7 @@ class PaginatedParser {
       return PaginatedResult<T>(
         items: list.map((e) => fromJson(e)).toList(),
         totalCount: total,
+        totalIsExact: totalFromHeader != null,
         currentPage: page,
         totalPages: totalPages == 0 ? 1 : totalPages,
       );

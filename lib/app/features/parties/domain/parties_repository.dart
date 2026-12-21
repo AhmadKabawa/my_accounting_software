@@ -5,21 +5,14 @@ import 'package:accounting_software/app/features/parties/domain/party_models.dar
 import 'package:accounting_software/app/features/parties/domain/party_children.dart';
 import 'package:accounting_software/app/features/parties/domain/party_failure_keys.dart';
 
-class PartyPartialFailure extends Failure {
-  const PartyPartialFailure({
-    required this.partyId,
-    required this.cause,
-    this.serverParty,
-    this.serverRole,
-  }) : super(messageKey: PartyFailureKeys.partialSave);
-  final int partyId;
-  final Failure cause;
-  final PartyIdentity? serverParty;
-  final PartyRole? serverRole;
+/// A write may have committed; never resubmit without reviewing server data.
+class PartySaveVerificationFailure extends Failure {
+  const PartySaveVerificationFailure({this.committedRoleId})
+      : super(messageKey: committedRoleId == null
+            ? PartyFailureKeys.saveUncertain : PartyFailureKeys.savedReloadFailed);
+  final int? committedRoleId;
   @override
-  List<Object?> get props => [
-    ...super.props, partyId, cause, serverParty, serverRole,
-  ];
+  List<Object?> get props => [...super.props, committedRoleId];
 }
 
 abstract interface class PartiesRepository {
@@ -39,13 +32,13 @@ abstract interface class PartiesRepository {
   );
   Future<Either<Failure, List<PartyBalance>>> balances(List<int> partyIds);
   Future<Either<Failure, PaginatedResult<CustomerAddress>>> addresses(
-    int customerId, int page,
+    int customerId, int page, {int pageSize = 25}
   );
   Future<Either<Failure, CustomerAddress>> saveAddress(
     int customerId, CustomerAddressDraft draft, {int? addressId}
   );
   Future<Either<Failure, PaginatedResult<SupplierNote>>> notes(
-    int supplierId, SupplierNoteStatus? status, int page,
+    int supplierId, SupplierNoteStatus? status, int page, {int pageSize = 25}
   );
   Future<Either<Failure, SupplierNote>> saveNote(
     int supplierId, SupplierNoteDraft draft, {int? noteId}
