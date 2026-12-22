@@ -7,7 +7,7 @@ typedef PickedPrintImage = ({String name, Uint8List bytes});
 Future<PickedPrintImage?> pickPrintImage({required int maxBytes}) async {
   final result = await FilePicker.platform.pickFiles(
     type: FileType.custom,
-    allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp'],
+    allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp', 'svg', 'heic', 'gif'],
     withData: false,
     withReadStream: true,
   );
