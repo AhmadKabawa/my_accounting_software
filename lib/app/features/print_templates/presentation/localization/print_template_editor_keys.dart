@@ -67,6 +67,30 @@ enum PrintTemplateEditorKeys implements AppKey {
     ar: 'لا توجد مفاتيح صور آمنة مستخدمة في القوالب المحمّلة.',
     en: 'No safe image keys are referenced by loaded templates.',
   ),
+  uploadTooLarge(
+    ar: 'تعذر ضغط الصورة إلى 2 ميغابايت أو أقل.',
+    en: 'The image could not be compressed to 2 MiB or less.',
+  ),
+  uploadUnsupportedFormat(
+    ar: 'صيغة الصورة غير مدعومة. الصيغ المدعومة PNG وJPEG وWebP؛ لا يدعم SVG أو HEIC أو GIF.',
+    en: 'Unsupported image format. PNG, JPEG and WebP are supported; SVG, HEIC and GIF are not.',
+  ),
+  uploadDimensions(
+    ar: 'تعذر تحجيم أبعاد الصورة إلى الحدود المسموحة.',
+    en: 'The image dimensions could not be resized to the permitted limits.',
+  ),
+  uploadCorrupt(
+    ar: 'ملف الصورة تالف أو يتعذر قراءته.',
+    en: 'The image file is corrupted or cannot be read.',
+  ),
+  uploadPermissionDenied(
+    ar: 'ليست لديك صلاحية رفع صور القوالب.',
+    en: 'You do not have permission to upload template images.',
+  ),
+  uploadNetworkFailed(
+    ar: 'فشل رفع الصورة بسبب مشكلة في الشبكة. تحقق من الاتصال وحاول مجدداً.',
+    en: 'The image upload failed due to a network problem. Check your connection and try again.',
+  ),
   invalidUpload(
     ar: 'الصورة غير صالحة أو تتجاوز الحد المسموح',
     en: 'Invalid image or image exceeds the permitted limits',
