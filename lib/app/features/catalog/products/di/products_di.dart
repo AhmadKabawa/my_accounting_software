@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quantity_module.dart';
 import 'package:accounting_software/app/features/catalog/shared/data/allowed_price_lists_remote.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_module.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
@@ -76,6 +77,7 @@ void initProductsDI() {
       lists: AllowedPriceListsRemote(sl<IApiClient>()),
       branch: () => sl<AccessCubit>().state.selectedBranchId,
     );
+    registerProductQuantityModule(registry);
     return registry;
   });
   sl.registerLazySingleton<ProductContextRepository>(

@@ -21,12 +21,14 @@ class PurchaseInvoiceItem extends Equatable {
     required this.totalCost,
     this.taxRateId,
     this.variantLabel,
+    this.productId,
     this.sku,
     this.notes,
   });
 
   final int id;
   final int variantId;
+  final int? productId;
   final int warehouseId;
   final Decimal quantity;
   final Money unitCost;
@@ -40,8 +42,19 @@ class PurchaseInvoiceItem extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, variantId, warehouseId, quantity, unitCost, discount, tax,
-    totalCost, taxRateId, variantLabel, sku, notes,
+    id,
+    variantId,
+    productId,
+    warehouseId,
+    quantity,
+    unitCost,
+    discount,
+    tax,
+    totalCost,
+    taxRateId,
+    variantLabel,
+    sku,
+    notes,
   ];
 }
 
@@ -87,6 +100,7 @@ class PurchaseInvoice extends Equatable {
   final PurchaseCurrencyOption? baseCurrency;
   final PurchaseInvoiceStatus status;
   final PurchaseInvoicePaymentStatus paymentStatus;
+
   /// Server subtotal after per-line discounts, before invoice-level discount and tax.
   final Money subtotal;
   Money get subtotalAfterLineDiscounts => subtotal;
@@ -101,8 +115,27 @@ class PurchaseInvoice extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, supplierId, branchId, currencyId, baseCurrencyId, exchangeRate,
-    invoiceDate, dueDate, invoiceNumber, supplierName, notes, postedAt,
-    currency, baseCurrency, status, paymentStatus, subtotal, discount, tax, total, totalBase, items,
+    id,
+    supplierId,
+    branchId,
+    currencyId,
+    baseCurrencyId,
+    exchangeRate,
+    invoiceDate,
+    dueDate,
+    invoiceNumber,
+    supplierName,
+    notes,
+    postedAt,
+    currency,
+    baseCurrency,
+    status,
+    paymentStatus,
+    subtotal,
+    discount,
+    tax,
+    total,
+    totalBase,
+    items,
   ];
 }

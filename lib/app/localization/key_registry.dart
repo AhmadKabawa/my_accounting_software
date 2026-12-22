@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quantity_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_cost_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
@@ -249,6 +250,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...ProductTaskKeys.values,
   ...ProductCostKeys.values,
   ...ProductPriceKeys.values,
+  ...ProductQuantityKeys.values,
   ...PickersKeys.values,
   ...AppStepperKeys.values,
   ...AppTabsKeys.values,

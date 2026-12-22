@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
+import 'package:accounting_software/app/product_task_launcher_impl.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_cost_module.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
 import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
@@ -56,6 +60,13 @@ Future<void> initServiceLocator() async {
   initCostsDI();
   sl.registerLazySingleton<AccountingCostOperations>(
     () => sl<CostsRepository>(),
+  );
+  sl.registerLazySingleton<ProductTaskLauncher>(
+    () => ProductTaskLauncherImpl(
+      access: sl<AccessCubit>(),
+      registry: sl<ProductModuleRegistry>(),
+      contextRepository: sl<ProductContextRepository>(),
+    ),
   );
   registerProductCostModule(
     sl<ProductModuleRegistry>(),

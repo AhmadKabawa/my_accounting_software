@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:flutter/material.dart';
 
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
@@ -153,6 +156,20 @@ class PurchaseInvoiceReadView extends StatelessWidget {
                   PurchasingInvoiceKeys.total,
                   PurchaseAmountText(item.totalCost, invoice.currency),
                 ),
+                if (item.productId != null &&
+                    item.productId! > 0 &&
+                    sl.isRegistered<ProductTaskLauncher>() &&
+                    sl<ProductTaskLauncher>().canOpenCost)
+                  AppButton(
+                    PurchasingInvoiceKeys.productCost,
+                    variant: AppButtonVariant.outlined,
+                    size: AppButtonSize.small,
+                    onPressed: () => sl<ProductTaskLauncher>().openCost(
+                      context,
+                      productId: item.productId!,
+                      variantId: item.variantId,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -162,7 +179,10 @@ class PurchaseInvoiceReadView extends StatelessWidget {
           items: [
             StickySummaryItem(
               label: PurchasingInvoiceKeys.subtotalAfterLineDiscounts,
-              value: PurchaseAmountText(invoice.subtotalAfterLineDiscounts, invoice.currency),
+              value: PurchaseAmountText(
+                invoice.subtotalAfterLineDiscounts,
+                invoice.currency,
+              ),
             ),
             StickySummaryItem(
               label: PurchasingInvoiceKeys.discount,
@@ -179,7 +199,8 @@ class PurchaseInvoiceReadView extends StatelessWidget {
             StickySummaryItem(
               label: PurchasingInvoiceKeys.totalBase,
               value: PurchaseAmountText(
-                invoice.totalBase, invoice.baseCurrency,
+                invoice.totalBase,
+                invoice.baseCurrency,
               ),
             ),
           ],

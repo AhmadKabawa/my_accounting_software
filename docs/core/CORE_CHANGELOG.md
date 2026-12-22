@@ -54,3 +54,5 @@ The documentation policy update itself changed no Core code. The following entri
 - CAT-09: narrow AccountingCostOperations port with preview, currency and atomic batch result contracts; composition root supplies the existing CostsRepository. No RPC in Core.
 
 - CAT-09: WorkPanelShell.executionEnabled separates a visible disabled execute action from a read-only panel.
+
+- CAT-09: ProductTaskLauncher composition port for a permitted cost task overlay from invoice lines without importing the catalog feature.

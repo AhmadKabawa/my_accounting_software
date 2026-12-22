@@ -48,8 +48,8 @@ class PurchaseInvoiceModel {
         currencyId: currencyId,
         baseCurrencyId: baseCurrencyId,
         currency: currency,
-        baseCurrency: baseCurrency ??
-            (currencyId == baseCurrencyId ? currency : null),
+        baseCurrency:
+            baseCurrency ?? (currencyId == baseCurrencyId ? currency : null),
         exchangeRate: Money.fromRaw(json['exchange_rate'], currencyId).amount,
         invoiceDate: DateTime.parse('${json['invoice_date']}'),
         dueDate: DateTime.tryParse('${json['due_date'] ?? ''}'),
@@ -69,10 +69,7 @@ class PurchaseInvoiceModel {
     );
   }
 
-  static PurchaseInvoiceItem _item(
-    Map<String, Object?> row,
-    int currencyId,
-  ) {
+  static PurchaseInvoiceItem _item(Map<String, Object?> row, int currencyId) {
     final variant = row['variant'] as Map<String, Object?>?;
     return PurchaseInvoiceItem(
       id: _requiredInt(row['id']),
@@ -87,6 +84,9 @@ class PurchaseInvoiceModel {
           : _requiredInt(row['tax_rate_id']),
       totalCost: Money.fromRaw(row['total_cost'], currencyId),
       variantLabel: variant?['variant_name'] as String?,
+      productId: variant?['product_id'] == null
+          ? null
+          : _requiredInt(variant!['product_id']),
       sku: variant?['sku'] as String?,
       notes: row['notes'] as String?,
     );

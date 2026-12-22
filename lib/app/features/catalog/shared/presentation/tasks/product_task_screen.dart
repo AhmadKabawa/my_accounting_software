@@ -27,12 +27,14 @@ class ProductTaskScreen extends StatefulWidget {
     required this.access,
     required this.repository,
     required this.initialScope,
+    this.onClose,
   });
   final int productId;
   final ProductModule module;
   final AccessCubit access;
   final ProductContextRepository repository;
   final VariantScope<int> initialScope;
+  final VoidCallback? onClose;
   @override
   State<ProductTaskScreen> createState() => _ProductTaskScreenState();
 }
@@ -149,7 +151,10 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
                 controller: _controller,
                 invalidate: _reload,
                 onClose: () {
-                  if (context.canPop()) context.pop();
+                  if (widget.onClose case final close?) {
+                    close();
+                  } else if (context.canPop())
+                    context.pop();
                 },
               ),
               data,

@@ -112,6 +112,7 @@ enum PurchasingInvoiceKeys implements AppKey {
   ),
 
   variantId(ar: 'معرّف المتغير', en: 'Variant ID'),
+  productCost(ar: 'تكلفة المنتج', en: 'Product cost'),
 
   warehouseId(ar: 'معرّف المستودع', en: 'Warehouse ID'),
 
