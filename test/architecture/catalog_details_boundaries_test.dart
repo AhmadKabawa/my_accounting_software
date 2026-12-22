@@ -65,6 +65,10 @@ bool _isAllowedCatalogEntityPickerImport(String importer, String target) =>
 // boundaries and forbid all other catalog feature imports.
 bool _isWorkPanelContract(String importer, String target) =>
     const <String, Set<String>>{
+      'lib/app/features/catalog/products/details/shared/sales_units/sales_units_summary_calculator.dart': {
+        'lib/app/features/catalog/shared/domain/variant_rollup_calculator.dart',
+        'lib/app/features/catalog/shared/domain/variant_scope.dart',
+      },
       'lib/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart': {
         'lib/app/features/catalog/shared/domain/variant_scope.dart',
         'lib/app/features/catalog/shared/presentation/widgets/scope_picker.dart',

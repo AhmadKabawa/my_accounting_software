@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/catalog/shared/domain/variant_rollup_calculator.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/variant_scope.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
@@ -608,25 +610,22 @@ abstract final class SalesUnitsSummaryCalculator {
         })
         .toList(growable: false);
 
-    final groupsByMoney = <Money, List<ProductVariantPricing>>{};
     final sources = <String, int>{};
-    for (final row in valuedRows) {
-      final amount = Decimal.tryParse(row.effectivePrice!);
-      if (amount == null) continue;
-      final currencyId = row.effectiveCurrencyId ?? list.currencyId;
-      final money = Money(amount, currencyId);
-      groupsByMoney.putIfAbsent(money, () => []).add(row);
-      final sourceKey = row.priceSource.toUpperCase();
-      sources[sourceKey] = (sources[sourceKey] ?? 0) + 1;
-    }
-
-    final entries = groupsByMoney.entries.toList()
-      ..sort((a, b) {
-        final count = b.value.length.compareTo(a.value.length);
-        if (count != 0) return count;
-        final currency = a.key.currencyId.compareTo(b.key.currencyId);
-        return currency != 0 ? currency : a.key.amount.compareTo(b.key.amount);
-      });
+    final entries =
+        VariantRollupCalculator.groupValues<ProductVariantPricing, Money>(
+          valuedRows,
+          (row) {
+            final amount = Decimal.tryParse(row.effectivePrice!);
+            if (amount == null) return null;
+            final sourceKey = row.priceSource.toUpperCase();
+            sources[sourceKey] = (sources[sourceKey] ?? 0) + 1;
+            return Money(amount, row.effectiveCurrencyId ?? list.currencyId);
+          },
+          (a, b) {
+            final currency = a.currencyId.compareTo(b.currencyId);
+            return currency != 0 ? currency : a.amount.compareTo(b.amount);
+          },
+        );
     final groups = [
       for (final entry in entries) _priceGroup(entry.key, entry.value),
     ];
@@ -666,19 +665,16 @@ abstract final class SalesUnitsSummaryCalculator {
     String? Function(ProductVariantPricing) amountOf,
     int currencyId,
   ) {
-    final grouped = <Money, List<ProductVariantPricing>>{};
-    for (final row in rows) {
-      final raw = amountOf(row);
-      final amount = raw == null ? null : Decimal.tryParse(raw);
-      if (amount == null) continue;
-      final money = Money(amount, currencyId);
-      grouped.putIfAbsent(money, () => []).add(row);
-    }
-    final entries = grouped.entries.toList()
-      ..sort((a, b) {
-        final count = b.value.length.compareTo(a.value.length);
-        return count != 0 ? count : a.key.amount.compareTo(b.key.amount);
-      });
+    final entries =
+        VariantRollupCalculator.groupValues<ProductVariantPricing, Money>(
+          rows,
+          (row) {
+            final raw = amountOf(row);
+            final amount = raw == null ? null : Decimal.tryParse(raw);
+            return amount == null ? null : Money(amount, currencyId);
+          },
+          (a, b) => a.amount.compareTo(b.amount),
+        );
     return [for (final entry in entries) _priceGroup(entry.key, entry.value)];
   }
 
@@ -702,18 +698,12 @@ abstract final class SalesUnitsSummaryCalculator {
   static List<SalesUnitsDecimalGroup> _marginGroups(
     List<ProductVariantPricing> rows,
   ) {
-    final grouped = <Decimal, List<ProductVariantPricing>>{};
-    for (final row in rows) {
-      final raw = row.profitMargin;
-      final value = raw == null ? null : Decimal.tryParse(raw);
-      if (value == null) continue;
-      grouped.putIfAbsent(value, () => []).add(row);
-    }
-    final entries = grouped.entries.toList()
-      ..sort((a, b) {
-        final count = b.value.length.compareTo(a.value.length);
-        return count != 0 ? count : a.key.compareTo(b.key);
-      });
+    final entries =
+        VariantRollupCalculator.groupValues<ProductVariantPricing, Decimal>(
+          rows,
+          (row) => Decimal.tryParse(row.profitMargin ?? ''),
+          (a, b) => a.compareTo(b),
+        );
     return [
       for (final entry in entries)
         SalesUnitsDecimalGroup(
@@ -753,15 +743,10 @@ abstract final class SalesUnitsSummaryCalculator {
     int missingCount,
     int noRateCount,
   ) {
-    if (groups.isEmpty || missingCount + noRateCount > 3) return false;
-    final dominant = groups.first.variantCount;
-    final exceptions = groups
-        .skip(1)
-        .fold<int>(
-          missingCount + noRateCount,
-          (total, group) => total + group.variantCount,
-        );
-    return dominant > exceptions && exceptions <= 3;
+    return VariantRollupCalculator.dominantWithFewExceptions(
+      groups.map((group) => group.variantCount),
+      missingCount + noRateCount,
+    );
   }
 
   static List<SalesUnitsQuantitySummary> _summarizeQuantities(
@@ -839,31 +824,32 @@ abstract final class SalesUnitsSummaryCalculator {
     List<(ProductVariantPricing?, SalesUnitsVariantRead)> rows,
     SalesUnitsSummaryRead source,
   ) {
-    var total = Decimal.zero;
-    Decimal? minimum;
-    Decimal? maximum;
-    String? minimumVariant;
-    var outOfStock = 0;
-    var complete = true;
-    for (final entry in rows) {
-      final row = entry.$1;
-      if (row == null) {
-        complete = false;
-        continue;
-      }
-      final quantity = Decimal.tryParse(row.quantityOnHand ?? '');
-      if (quantity == null) {
-        complete = false;
-        continue;
-      }
-      total += quantity;
-      if (quantity <= Decimal.zero) outOfStock++;
-      if (minimum == null || quantity < minimum) {
-        minimum = quantity;
-        minimumVariant = _labelForVariant(row);
-      }
-      if (maximum == null || quantity > maximum) maximum = quantity;
-    }
+    final rollup = VariantRollupCalculator.calculate([
+      for (final entry in rows)
+        VariantFact(
+          variant: ScopedVariant(id: entry.$2.id!),
+          amount: Decimal.tryParse(entry.$1?.quantityOnHand ?? ''),
+          unitId: unitId,
+        ),
+    ], kind: RollupMeasureKind.additive);
+    final partition = rollup.partitions.firstOrNull;
+    final total = partition?.sum ?? Decimal.zero;
+    final minimum = partition?.minimum;
+    final maximum = partition?.maximum;
+    final outOfStock = partition?.outOfStockCount ?? 0;
+    final complete = rollup.missingCount == 0;
+    final minimumRow = minimum == null
+        ? null
+        : rows
+              .map((entry) => entry.$1)
+              .whereType<ProductVariantPricing>()
+              .where(
+                (row) => Decimal.tryParse(row.quantityOnHand ?? '') == minimum,
+              )
+              .firstOrNull;
+    final minimumVariant = minimumRow == null
+        ? null
+        : _labelForVariant(minimumRow);
     final unitLabel = unitId == null ? '' : _unitLabel(unitId, source);
     return SalesUnitsQuantitySummary(
       unitId: unitId,
