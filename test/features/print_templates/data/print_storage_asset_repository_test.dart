@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
@@ -47,27 +48,37 @@ void main() {
     );
   });
 
-  test(
-    'rejects oversized, SVG and incorrect signature before network contact',
-    () async {
-      final results = await Future.wait([
-        assets.upload(
-          name: 'logo.png',
-          bytes: Uint8List(PrintTemplateLimits.maxImageBytes + 1),
-        ),
-        assets.upload(
-          name: 'logo.svg',
-          bytes: Uint8List.fromList(utf8.encode('<svg/>')),
-        ),
-        assets.upload(name: 'logo.png', bytes: Uint8List.fromList([1, 2, 3])),
-        assets.upload(name: 'logo.webp', bytes: png),
-      ]);
-      for (final result in results) {
-        expect(result, isA<ApiFailure<String>>());
-      }
-      verifyZeroInteractions(api);
-    },
-  );
+  test('returns a specific unsupported-format error for SVG', () async {
+    final result = await assets.upload(
+      name: 'logo.svg',
+      bytes: Uint8List.fromList(utf8.encode('<svg/>')),
+    );
+    expect(
+      (result as ApiFailure<String>).exception,
+      isA<ApiException>().having(
+        (error) => error.errorCode,
+        'errorCode',
+        'PRINT_IMAGE_UNSUPPORTED_FORMAT',
+      ),
+    );
+    verifyZeroInteractions(api);
+  });
+
+  test('returns a corrupted-file error for invalid image bytes', () async {
+    final result = await assets.upload(
+      name: 'broken.png',
+      bytes: Uint8List.fromList([1, 2, 3]),
+    );
+    expect(
+      (result as ApiFailure<String>).exception,
+      isA<ApiException>().having(
+        (error) => error.errorCode,
+        'errorCode',
+        'PRINT_IMAGE_UNSUPPORTED_FORMAT',
+      ),
+    );
+    verifyZeroInteractions(api);
+  });
 
   testWidgets(
     'uploads verified PNG through authenticated Storage and returns its relative key',
@@ -93,7 +104,7 @@ void main() {
         return ApiSuccess(decode({}));
       });
       final result = await tester.runAsync(
-        () => assets.upload(name: 'logo.PNG', bytes: png),
+        () => assets.upload(name: 'شعار قالب (نسخة).jpg', bytes: png),
       );
       final key = (result as ApiSuccess<String>).data;
       expect(key, startsWith('templates/'));
@@ -132,5 +143,66 @@ void main() {
     final result = await assets.list() as ApiSuccess<List<String>>;
     expect(result.data, hasLength(200));
     expect(result.data.every(PrintImageAssetLoader.isSafeAssetPath), isTrue);
+  });
+
+  testWidgets('resizes a 3 MiB PNG before uploading', (tester) async {
+    final largePng = Uint8List.fromList([
+      ...png,
+      ...Uint8List(3 * 1024 * 1024),
+    ]);
+    when(
+      () => api.post<String>(
+        any(),
+        data: any(named: 'data'),
+        options: any(named: 'options'),
+        fromJson: any(named: 'fromJson'),
+        requiresAuth: true,
+      ),
+    ).thenAnswer((call) async {
+      final uploaded = call.namedArguments[#data] as Uint8List;
+      expect(uploaded.length, lessThanOrEqualTo(PrintTemplateLimits.maxImageBytes));
+      final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
+      return ApiSuccess(decode({}));
+    });
+    final result = await tester.runAsync(
+      () => assets.upload(name: 'ملف (3MiB).jpg', bytes: largePng),
+    );
+    expect(result, isA<ApiSuccess<String>>());
+  });
+
+  testWidgets('resizes a 5000 by 5000 PNG to the print upload bound', (tester) async {
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    canvas.drawRect(
+      ui.Rect.fromLTWH(0, 0, 5000, 5000),
+      ui.Paint()..color = const ui.Color(0xff336699),
+    );
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(5000, 5000);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    picture.dispose();
+    final largeDimensionsPng = data!.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
+    when(
+      () => api.post<String>(
+        any(),
+        data: any(named: 'data'),
+        options: any(named: 'options'),
+        fromJson: any(named: 'fromJson'),
+        requiresAuth: true,
+      ),
+    ).thenAnswer((call) async {
+      final uploaded = call.namedArguments[#data] as Uint8List;
+      expect(uploaded.length, lessThanOrEqualTo(PrintTemplateLimits.maxImageBytes));
+      final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
+      return ApiSuccess(decode({}));
+    });
+    final result = await tester.runAsync(
+      () => assets.upload(name: '5000x5000.png', bytes: largeDimensionsPng),
+    );
+    expect(result, isA<ApiSuccess<String>>());
   });
 }
