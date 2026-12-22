@@ -44,11 +44,26 @@ extension _PrintTemplateEditorAssets on _PrintTemplateEditorScreenState {
           _editPage(() => _uploadedKeys.add(data));
           return data;
         case ApiFailure(:final exception):
-          failure =
-              exception is ApiException &&
-                  exception.type == ApiExceptionType.validation
-              ? PrintTemplateEditorKeys.invalidUpload
-              : PrintTemplateEditorKeys.uploadFailed;
+          if (exception is ApiException) {
+            failure = switch (exception.errorCode) {
+              'PRINT_IMAGE_TOO_LARGE' => PrintTemplateEditorKeys.uploadTooLarge,
+              'PRINT_IMAGE_UNSUPPORTED_FORMAT' =>
+                PrintTemplateEditorKeys.uploadUnsupportedFormat,
+              'PRINT_IMAGE_DIMENSIONS' => PrintTemplateEditorKeys.uploadDimensions,
+              'PRINT_IMAGE_CORRUPT' => PrintTemplateEditorKeys.uploadCorrupt,
+              _ => switch (exception.type) {
+                ApiExceptionType.forbidden =>
+                  PrintTemplateEditorKeys.uploadPermissionDenied,
+                ApiExceptionType.noInternet ||
+                ApiExceptionType.timeout ||
+                ApiExceptionType.cancelled =>
+                  PrintTemplateEditorKeys.uploadNetworkFailed,
+                _ => PrintTemplateEditorKeys.uploadFailed,
+              },
+            };
+          } else {
+            failure = PrintTemplateEditorKeys.uploadFailed;
+          }
       }
     } on FormatException {
       failure = PrintTemplateEditorKeys.invalidUpload;
