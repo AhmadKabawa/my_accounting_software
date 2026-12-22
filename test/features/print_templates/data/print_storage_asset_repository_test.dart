@@ -176,39 +176,42 @@ void main() {
   testWidgets(
     'resizes a 5000 by 5000 PNG to the print upload bound',
     (tester) async {
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder);
-    canvas.drawRect(
-      ui.Rect.fromLTWH(0, 0, 5000, 5000),
-      ui.Paint()..color = const ui.Color(0xff336699),
-    );
-    final picture = recorder.endRecording();
-    final image = await picture.toImage(5000, 5000);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    picture.dispose();
-    final largeDimensionsPng = data!.buffer.asUint8List(
-      data.offsetInBytes,
-      data.lengthInBytes,
-    );
-    when(
-      () => api.post<String>(
-        any(),
-        data: any(named: 'data'),
-        options: any(named: 'options'),
-        fromJson: any(named: 'fromJson'),
-        requiresAuth: true,
-      ),
-    ).thenAnswer((call) async {
-      final uploaded = call.namedArguments[#data] as Uint8List;
-      expect(uploaded.length, lessThanOrEqualTo(PrintTemplateLimits.maxImageBytes));
-      final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
-      return ApiSuccess(decode({}));
-    });
-    final result = await tester.runAsync(
-      () => assets.upload(name: '5000x5000.png', bytes: largeDimensionsPng),
-    );
-    expect(result, isA<ApiSuccess<String>>());
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      canvas.drawRect(
+        ui.Rect.fromLTWH(0, 0, 5000, 5000),
+        ui.Paint()..color = const ui.Color(0xff336699),
+      );
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(5000, 5000);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      picture.dispose();
+      final largeDimensionsPng = data!.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
+      when(
+        () => api.post<String>(
+          any(),
+          data: any(named: 'data'),
+          options: any(named: 'options'),
+          fromJson: any(named: 'fromJson'),
+          requiresAuth: true,
+        ),
+      ).thenAnswer((call) async {
+        final uploaded = call.namedArguments[#data] as Uint8List;
+        expect(
+          uploaded.length,
+          lessThanOrEqualTo(PrintTemplateLimits.maxImageBytes),
+        );
+        final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
+        return ApiSuccess(decode({}));
+      });
+      final result = await tester.runAsync(
+        () => assets.upload(name: '5000x5000.png', bytes: largeDimensionsPng),
+      );
+      expect(result, isA<ApiSuccess<String>>());
     },
   );
 }
