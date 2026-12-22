@@ -11,3 +11,5 @@ Use for contextual tasks, read-only views and history. The feature owns permissi
 - A task is not considered visually verified until the four widths, both directions, and both themes are checked.
 
 See the [design brief](../briefs/product-work-panel.md).
+
+- B9 product-list measurement loading is separately capability-gated by `AppConfig.productRollups` (`PRODUCT_ROLLUPS`, default false). A successful aggregate response does not imply the task-panel rollout is enabled. No variant fetch is required for closed list rows.

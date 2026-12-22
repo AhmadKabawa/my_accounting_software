@@ -63,3 +63,5 @@ The documentation policy update itself changed no Core code. The following entri
 - CAT-09: WorkPanelShell.executionEnabled separates a visible disabled execute action from a read-only panel.
 
 - CAT-09: ProductTaskLauncher composition port for a permitted cost task overlay from invoice lines without importing the catalog feature.
+
+- 2026-12-22 — `AppConfig.productRollups`: additive default-off B9 capability (`PRODUCT_ROLLUPS` build define), catalog list aggregate requests only. [Backend B9](../backend/pending_migrations/39_product_line_rollups.sql); [request budget test](../../test/features/catalog/shared/data/product_rollup_repository_test.dart).

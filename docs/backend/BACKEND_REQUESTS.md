@@ -794,3 +794,8 @@ Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تع
 - **WorkPanel B6** — market-cost 13/14 not published; replace retired pricing logic safely before enabling capability.
 - **WorkPanel B7** — `catalog.view` identity read permission; existing operational roles, no manage grant.
 - **WorkPanel B8** — `get_allowed_price_lists` exists in test; integrate remote scope per ADR-0010.
+
+## WorkPanel B9 — product-first rollups (CAT-10 Q31–33)
+- One read-only invoker RPC `get_product_rollups(p_product_ids bigint[], p_measures text[], p_branch bigint default null)`, max 50 product IDs; active variants only. Returns partitioned min/max/distinct/sum/missing/count. No variant IDs or per-variant values returned.
+- Price: canonical effective price in the default allowed list for selected branch; omit without branch/list or permission (`sales.view` / `pricing.manage`). Cost needs `costs.view`; separate currencies. Quantity needs `inventory.view`, selected readable branch and accessible active warehouses; separate units, absent balance is unknown not zero.
+- SQL: `39_product_line_rollups.sql` and rollback-only contract test. Keep client capability off until deployed/tested; no production action.

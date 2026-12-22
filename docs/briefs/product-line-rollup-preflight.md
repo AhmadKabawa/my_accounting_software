@@ -31,3 +31,7 @@ Named project **test vaude store with claude** (mgtkjmkaydqrugvhplci), not produ
 - B5 access rules and branch scope, B2 report/pricing regression, B6 market source.
 - CI only at initial and final stage per owner; no CI gate between changes.
 - UI screenshots and live role checks not established.
+
+## Stage 11 test-project deployment
+- B9 `39_product_line_rollups.sql` applied only to named test project after rollback-only SQL contract passed; re-ran the rollback-only test against deployed function successfully.
+- Client flag remains off, since live Flutter request budget, actual JWT roles and visual verification remain pending. Existing product list page-size option 100 is split into two aggregate calls; stage 12 must cap the page option at 50 without changing other screens.

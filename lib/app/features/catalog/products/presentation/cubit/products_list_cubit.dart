@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/domain/product_rollup_repository.dart';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
@@ -16,13 +17,56 @@ class ProductsListCubit
     required GetProductsUseCase getProducts,
     required super.flashMessages,
     required ProductListQuery initialQuery,
+    this.loadRollups,
   }) : _getProducts = getProducts,
        super(initialQuery: initialQuery);
   final GetProductsUseCase _getProducts;
+  final Future<Either<Failure, List<ProductRollup>>> Function(List<int> ids)?
+  loadRollups;
   @override
   Future<Either<Failure, PagedResult<Product>>> fetch(
     ProductListQuery query,
-  ) async => (await _getProducts(query)).map((page) => page);
+  ) async {
+    final result = await _getProducts(query);
+    final loader = loadRollups;
+    if (loader == null) return result;
+    return result.fold<Future<Either<Failure, PagedResult<Product>>>>(
+      (failure) async => Left(failure),
+      (page) async {
+        if (page.items.isEmpty) return Right(page);
+        final aggregates = await loader(
+          page.items.map((row) => row.id).toList(),
+        );
+        return aggregates.fold<Either<Failure, PagedResult<Product>>>(
+          (_) => Right(
+            page.copyWith(
+              items: [
+                for (final row in page.items)
+                  row.withRollups(const [], unavailable: true),
+              ],
+            ),
+          ),
+          (rollups) {
+            final byProduct = <int, List<ProductRollup>>{};
+            for (final aggregate in rollups) {
+              byProduct
+                  .putIfAbsent(aggregate.productId, () => [])
+                  .add(aggregate);
+            }
+            return Right(
+              page.copyWith(
+                items: [
+                  for (final row in page.items)
+                    row.withRollups(byProduct[row.id] ?? const []),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Future<Either<Failure, Unit>> deleteItem(Product item) async =>
       const Left(PermissionFailure());
