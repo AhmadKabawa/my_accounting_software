@@ -64,7 +64,8 @@ class AppShell extends StatelessWidget {
   static const _compactDesktopWidth = 1440.0;
 
   final StatefulNavigationShell navigationShell;
-  final List<AppDestination> destinations;
+  final List<AppDestination>? _destinations;
+  List<AppDestination> get destinations => _destinations ?? appDestinations;
   final List<AppMenuEntry> userMenuEntries;
   final List<AppBreadcrumbItem> breadcrumbs;
   final List<AppBreadcrumbItem> Function(GoRouterState state)?
@@ -79,7 +80,7 @@ class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
     required this.navigationShell,
-    this.destinations = appDestinations,
+    List<AppDestination>? destinations,
     this.userMenuEntries = const [],
     this.breadcrumbs = const [],
     this.breadcrumbBuilder,
@@ -89,7 +90,7 @@ class AppShell extends StatelessWidget {
     this.settingsManager,
     this.unsavedChangesGuard,
     this.beforeDestinationChange,
-  });
+  }) : _destinations = destinations;
 
   /// "More" on a phone: the overflow destinations as a main/sub tree (each
   /// destination followed by its children), not a flat list.
@@ -183,7 +184,8 @@ class AppShell extends StatelessWidget {
     final visible = filterDestinations(
       destinations,
       access.can,
-      hasBranchRead: access.state.isReady &&
+      hasBranchRead:
+          access.state.isReady &&
           (access.state.snapshot?.viewableBranches.isNotEmpty ?? false),
     );
     final current = visible.indexWhere(

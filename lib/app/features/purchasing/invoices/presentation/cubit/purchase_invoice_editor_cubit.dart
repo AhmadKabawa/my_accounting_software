@@ -43,7 +43,8 @@ class PurchaseInvoiceEditorCubit
     if (_isBusy) return;
     final request = ++_request;
     if (!PurchaseInvoiceAccess.can(
-      _readAccess(), PurchaseInvoiceAccess.viewPermission,
+      _readAccess(),
+      PurchaseInvoiceAccess.viewPermission,
     )) {
       emit(const PurchaseInvoiceEditorDenied());
       return;
@@ -94,7 +95,9 @@ class PurchaseInvoiceEditorCubit
       emit(const PurchaseInvoiceEditorDenied());
       return;
     }
-    final warehouses = PurchaseInvoiceAccess.receivingWarehouseIds(_readAccess());
+    final warehouses = PurchaseInvoiceAccess.receivingWarehouseIds(
+      _readAccess(),
+    );
     if (draft.lines.any((line) => !warehouses.contains(line.warehouseId))) {
       _showFailure(current, const PermissionFailure());
       return;
@@ -113,7 +116,10 @@ class PurchaseInvoiceEditorCubit
         if (failure is PurchaseInvoiceSaveFailure) {
           final persisted = failure.current;
           if (persisted != null &&
-              !PurchaseInvoiceAccess.canView(_readAccess(), persisted.branchId)) {
+              !PurchaseInvoiceAccess.canView(
+                _readAccess(),
+                persisted.branchId,
+              )) {
             emit(const PurchaseInvoiceEditorDenied());
             return;
           }
@@ -133,7 +139,8 @@ class PurchaseInvoiceEditorCubit
         }
       },
       (invoice) {
-        if (_showInvoice(invoice)) emitEffect(PurchaseInvoiceEditorEffect.saved);
+        if (_showInvoice(invoice))
+          emitEffect(PurchaseInvoiceEditorEffect.saved);
       },
     );
   }
@@ -190,9 +197,13 @@ class PurchaseInvoiceEditorCubit
       (updated) {
         final accepted = _showInvoice(
           updated,
-          failure: failure ?? (updated.isPosted
-              ? null
-              : const ValidationFailure(messageKey: ErpErrorKeys.docBadTransition)),
+          failure:
+              failure ??
+              (updated.isPosted
+                  ? null
+                  : const ValidationFailure(
+                      messageKey: ErpErrorKeys.docBadTransition,
+                    )),
         );
         if (accepted && failure == null && updated.isPosted) {
           emitEffect(PurchaseInvoiceEditorEffect.posted);
@@ -202,8 +213,16 @@ class PurchaseInvoiceEditorCubit
   }
 
   bool _showInvoice(PurchaseInvoice invoice, {Failure? failure}) {
-    if (!PurchaseInvoiceAccess.canView(_readAccess(), invoice.branchId)) {
-      emit(const PurchaseInvoiceEditorDenied());
+    final access = _readAccess();
+    if (!PurchaseInvoiceAccess.canView(access, invoice.branchId)) {
+      emit(
+        PurchaseInvoiceEditorDenied(
+          branchDenied: PurchaseInvoiceAccess.can(
+            access,
+            PurchaseInvoiceAccess.viewPermission,
+          ),
+        ),
+      );
       return false;
     }
     emit(
@@ -248,11 +267,15 @@ class PurchaseInvoiceEditorCubit
   }
 
   bool _canEdit(int branchId) => PurchaseInvoiceAccess.canOperate(
-    _readAccess(), branchId, PurchaseInvoiceAccess.createPermission,
+    _readAccess(),
+    branchId,
+    PurchaseInvoiceAccess.createPermission,
   );
 
   bool _canPost(int branchId) => PurchaseInvoiceAccess.canOperate(
-    _readAccess(), branchId, PurchaseInvoiceAccess.postPermission,
+    _readAccess(),
+    branchId,
+    PurchaseInvoiceAccess.postPermission,
   );
 
   bool get _isBusy {

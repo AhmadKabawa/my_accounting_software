@@ -5,12 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
-import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_header/app_page_header.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
@@ -29,18 +30,35 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final access = context.watch<AccessCubit>().state;
+    if (access.status == AccessStatus.loading ||
+        access.status == AccessStatus.initial) {
+      return const AppPageBody(child: Center(child: AppLoadingIndicator()));
+    }
+    if (access.status == AccessStatus.failure) {
+      return const AppPageBody(
+        child: _DetailMessage(PurchasingInvoiceKeys.detailLoadFailed),
+      );
+    }
     final snapshot = access.isReady ? access.snapshot : null;
-    if (!PurchaseInvoiceAccess.can(
-      snapshot,
-      PurchaseInvoiceAccess.viewPermission,
-    )) {
-      return const AppPageBody(child: _Denied());
+    if (snapshot == null ||
+        !PurchaseInvoiceAccess.can(
+          snapshot,
+          PurchaseInvoiceAccess.viewPermission,
+        )) {
+      return const AppPageBody(
+        child: _DetailMessage(PurchasingInvoiceKeys.detailPermissionDenied),
+      );
+    }
+    if (snapshot.viewableBranches.isEmpty) {
+      return const AppPageBody(
+        child: _DetailMessage(PurchasingInvoiceKeys.detailBranchDenied),
+      );
     }
     final invoiceId = id;
     if (invoiceId == null || invoiceId <= 0) {
       return const AppPageBody(
         child: InlineBanner(
-          messageKey: ErrorKeys.notFound,
+          messageKey: PurchasingInvoiceKeys.detailNotFound,
           variant: InlineBannerVariant.error,
         ),
       );
@@ -48,66 +66,85 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
     return BlocProvider(
       key: ValueKey((invoiceId, snapshot)),
       create: (_) => sl<PurchaseInvoiceEditorCubit>()..load(invoiceId),
-      child: BlocBuilder<PurchaseInvoiceEditorCubit,
-          PurchaseInvoiceEditorState>(
-        builder: (context, state) {
-          final cubit = context.read<PurchaseInvoiceEditorCubit>();
-          return AppPageBody(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppPageHeader(
-                  titleKey: PurchasingInvoiceKeys.details,
-                  breadcrumb: AppBreadcrumb(
-                    items: [
-                      AppBreadcrumbItem(
-                        label: PurchasingInvoiceKeys.title,
-                        onTap: () => context.go(PurchaseInvoicesRoutes.list.path),
-                      ),
-                      const AppBreadcrumbItem(
-                        label: PurchasingInvoiceKeys.details,
-                      ),
-                    ],
-                  ),
-                  primaryAction: AppButton(
-                    CommonKeys.retry,
-                    onPressed: () => cubit.load(invoiceId),
-                  ),
-                ),
-                switch (state) {
-                  PurchaseInvoiceEditorInitial() ||
-                  PurchaseInvoiceEditorLoading() =>
-                    const Center(child: AppLoadingIndicator()),
-                  PurchaseInvoiceEditorDenied() => const _Denied(),
-                  PurchaseInvoiceEditorLoadFailed(:final failure) =>
-                    MessageViewWidgets.failureBanner(failure),
-                  PurchaseInvoiceEditorReady(:final invoice) =>
-                    invoice == null ||
-                            !PurchaseInvoiceAccess.canView(
-                              snapshot, invoice.branchId,
-                            )
-                        ? const _Denied()
-                        : PurchaseInvoiceReadView(
-                            invoice: invoice,
-                            access: snapshot!,
+      child:
+          BlocBuilder<PurchaseInvoiceEditorCubit, PurchaseInvoiceEditorState>(
+            builder: (context, state) {
+              final cubit = context.read<PurchaseInvoiceEditorCubit>();
+              return AppPageBody(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppPageHeader(
+                      titleKey: PurchasingInvoiceKeys.details,
+                      breadcrumb: AppBreadcrumb(
+                        items: [
+                          AppBreadcrumbItem(
+                            label: PurchasingInvoiceKeys.title,
+                            onTap: () =>
+                                context.go(PurchaseInvoicesRoutes.list.path),
                           ),
-                },
-              ],
-            ),
-          );
-        },
-      ),
+                          const AppBreadcrumbItem(
+                            label: PurchasingInvoiceKeys.details,
+                          ),
+                        ],
+                      ),
+                      primaryAction: AppButton(
+                        CommonKeys.retry,
+                        onPressed: () => cubit.load(invoiceId),
+                      ),
+                    ),
+                    context.ui.spacing.gap(AppSpacing.md),
+                    switch (state) {
+                      PurchaseInvoiceEditorInitial() ||
+                      PurchaseInvoiceEditorLoading() => const Center(
+                        child: AppLoadingIndicator(),
+                      ),
+                      PurchaseInvoiceEditorDenied(:final branchDenied) =>
+                        _DetailMessage(
+                          branchDenied
+                              ? PurchasingInvoiceKeys.detailBranchDenied
+                              : PurchasingInvoiceKeys.detailPermissionDenied,
+                        ),
+                      PurchaseInvoiceEditorLoadFailed(:final failure) =>
+                        _DetailMessage(switch (failure) {
+                          NotFoundFailure() =>
+                            PurchasingInvoiceKeys.detailNotFound,
+                          PermissionFailure() || UnauthorizedFailure() =>
+                            PurchasingInvoiceKeys.detailPermissionDenied,
+                          _ => PurchasingInvoiceKeys.detailLoadFailed,
+                        }),
+                      PurchaseInvoiceEditorReady(:final invoice) =>
+                        invoice == null
+                            ? const _DetailMessage(
+                                PurchasingInvoiceKeys.detailNotFound,
+                              )
+                            : !PurchaseInvoiceAccess.canView(
+                                snapshot,
+                                invoice.branchId,
+                              )
+                            ? const _DetailMessage(
+                                PurchasingInvoiceKeys.detailBranchDenied,
+                              )
+                            : PurchaseInvoiceReadView(
+                                invoice: invoice,
+                                access: snapshot,
+                              ),
+                    },
+                  ],
+                ),
+              );
+            },
+          ),
     );
   }
 }
 
-class _Denied extends StatelessWidget {
-  const _Denied();
+class _DetailMessage extends StatelessWidget {
+  const _DetailMessage(this.messageKey);
+
+  final AppKey messageKey;
 
   @override
-  Widget build(BuildContext context) => const InlineBanner(
-    messageKey: ErrorKeys.permission,
-    variant: InlineBannerVariant.error,
-  );
+  Widget build(BuildContext context) =>
+      InlineBanner(messageKey: messageKey, variant: InlineBannerVariant.error);
 }
-

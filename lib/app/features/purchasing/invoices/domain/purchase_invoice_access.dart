@@ -4,7 +4,14 @@ import 'package:accounting_software/app/core/access/permission.dart';
 /// UI-only policy derived from the successful get_my_access snapshot.
 /// The database remains the final authority for every operation.
 abstract final class PurchaseInvoiceAccess {
-  static const viewPermission = Permission('purchasing.view');
+  static final viewPermission = Permission.anyOf(const [
+    Permission('purchasing.view'),
+    Permission('purchasing.create'),
+    Permission('purchasing.post'),
+    Permission('accounting.view'),
+    Permission('reports.view'),
+    Permission('finance.view'),
+  ]);
   static const createPermission = Permission('purchasing.create');
   static const postPermission = Permission('purchasing.post');
   static const centralPermission = Permission('warehouse.central.access');

@@ -1,134 +1,47 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PurchasingInvoiceKeys implements AppKey {
-  title(
-    ar: 'فواتير الشراء',
-    en: 'Purchase invoices',
-  ),
+  title(ar: 'فواتير الشراء', en: 'Purchase invoices'),
   search(
     ar: 'ابحث بالمعرّف أو رقم فاتورة المورد',
     en: 'Search ID or supplier invoice number',
   ),
-  add(
-    ar: 'فاتورة شراء جديدة',
-    en: 'New purchase invoice',
-  ),
-  invoiceNumber(
-    ar: 'رقم فاتورة المورد',
-    en: 'Supplier invoice number',
-  ),
-  supplier(
-    ar: 'المورد',
-    en: 'Supplier',
-  ),
-  branch(
-    ar: 'الفرع',
-    en: 'Branch',
-  ),
-  invoiceDate(
-    ar: 'تاريخ الفاتورة',
-    en: 'Invoice date',
-  ),
-  dueDate(
-    ar: 'تاريخ الاستحقاق',
-    en: 'Due date',
-  ),
-  currency(
-    ar: 'العملة',
-    en: 'Currency',
-  ),
-  exchangeRate(
-    ar: 'سعر الصرف',
-    en: 'Exchange rate',
-  ),
-  warehouse(
-    ar: 'المستودع',
-    en: 'Warehouse',
-  ),
-  variant(
-    ar: 'المتغير',
-    en: 'Variant',
-  ),
-  quantity(
-    ar: 'الكمية',
-    en: 'Quantity',
-  ),
-  unitCost(
-    ar: 'تكلفة الوحدة',
-    en: 'Unit cost',
-  ),
-  discount(
-    ar: 'الخصم',
-    en: 'Discount',
-  ),
-  tax(
-    ar: 'الضريبة',
-    en: 'Tax',
-  ),
-  subtotal(
-    ar: 'الإجمالي قبل خصم البنود',
-    en: 'Subtotal before line discounts',
-  ),
+  add(ar: 'فاتورة شراء جديدة', en: 'New purchase invoice'),
+  invoiceNumber(ar: 'رقم فاتورة المورد', en: 'Supplier invoice number'),
+  supplier(ar: 'المورد', en: 'Supplier'),
+  branch(ar: 'الفرع', en: 'Branch'),
+  invoiceDate(ar: 'تاريخ الفاتورة', en: 'Invoice date'),
+  dueDate(ar: 'تاريخ الاستحقاق', en: 'Due date'),
+  currency(ar: 'العملة', en: 'Currency'),
+  exchangeRate(ar: 'سعر الصرف', en: 'Exchange rate'),
+  warehouse(ar: 'المستودع', en: 'Warehouse'),
+  variant(ar: 'المتغير', en: 'Variant'),
+  quantity(ar: 'الكمية', en: 'Quantity'),
+  unitCost(ar: 'تكلفة الوحدة', en: 'Unit cost'),
+  discount(ar: 'الخصم', en: 'Discount'),
+  tax(ar: 'الضريبة', en: 'Tax'),
+  subtotal(ar: 'الإجمالي قبل خصم البنود', en: 'Subtotal before line discounts'),
   subtotalAfterLineDiscounts(
     ar: 'الإجمالي بعد خصم البنود',
     en: 'Subtotal after line discounts',
   ),
-  total(
-    ar: 'الإجمالي',
-    en: 'Total',
-  ),
-  status(
-    ar: 'الحالة',
-    en: 'Status',
-  ),
-  draft(
-    ar: 'مسودة',
-    en: 'Draft',
-  ),
-  posted(
-    ar: 'مرحّلة',
-    en: 'Posted',
-  ),
-  unpaid(
-    ar: 'غير مدفوعة',
-    en: 'Unpaid',
-  ),
-  partial(
-    ar: 'مدفوعة جزئياً',
-    en: 'Partially paid',
-  ),
-  paid(
-    ar: 'مدفوعة',
-    en: 'Paid',
-  ),
-  saveDraft(
-    ar: 'حفظ المسودة',
-    en: 'Save draft',
-  ),
-  deleteDraft(
-    ar: 'حذف المسودة',
-    en: 'Delete draft',
-  ),
-  post(
-    ar: 'ترحيل الفاتورة',
-    en: 'Post invoice',
-  ),
-  postConfirmTitle(
-    ar: 'تأكيد ترحيل الفاتورة',
-    en: 'Confirm invoice posting',
-  ),
+  total(ar: 'الإجمالي', en: 'Total'),
+  status(ar: 'الحالة', en: 'Status'),
+  draft(ar: 'مسودة', en: 'Draft'),
+  posted(ar: 'مرحّلة', en: 'Posted'),
+  unpaid(ar: 'غير مدفوعة', en: 'Unpaid'),
+  partial(ar: 'مدفوعة جزئياً', en: 'Partially paid'),
+  paid(ar: 'مدفوعة', en: 'Paid'),
+  saveDraft(ar: 'حفظ المسودة', en: 'Save draft'),
+  deleteDraft(ar: 'حذف المسودة', en: 'Delete draft'),
+  post(ar: 'ترحيل الفاتورة', en: 'Post invoice'),
+  postConfirmTitle(ar: 'تأكيد ترحيل الفاتورة', en: 'Confirm invoice posting'),
   postConfirmMessage(
     ar: 'سيُحدّث الترحيل المخزون ورصيد المورد ولا يمكن تعديل الفاتورة بعده.',
     en: 'Posting updates stock and supplier balance; the invoice cannot be edited afterwards.',
   ),
-  payNow(
-    ar: 'الدفع عند الاستلام',
-    en: 'Pay on receipt',
-  ),
-  onCredit(
-    ar: 'على الحساب',
-    en: 'On credit',
-  ),
+  payNow(ar: 'الدفع عند الاستلام', en: 'Pay on receipt'),
+  onCredit(ar: 'على الحساب', en: 'On credit'),
   paymentRetry(
     ar: 'الفاتورة رُحّلت لكن الدفع لم يكتمل. أعد محاولة الدفع فقط.',
     en: 'The invoice posted but payment did not complete. Retry payment only.',
@@ -141,26 +54,11 @@ enum PurchasingInvoiceKeys implements AppKey {
     ar: 'يُحتسب خصم البند ضمن صافي البنود قبل خصم الفاتورة.',
     en: 'Line discounts are included in the net line subtotal before the invoice-level discount.',
   ),
-  noResults(
-    ar: 'لا توجد فواتير',
-    en: 'No invoices found',
-  ),
-  saved(
-    ar: 'تم حفظ المسودة',
-    en: 'Draft saved',
-  ),
-  deleted(
-    ar: 'تم حذف المسودة',
-    en: 'Draft deleted',
-  ),
-  postedMessage(
-    ar: 'تم ترحيل الفاتورة',
-    en: 'Invoice posted',
-  ),
-  required(
-    ar: 'هذا الحقل مطلوب',
-    en: 'This field is required',
-  ),
+  noResults(ar: 'لا توجد فواتير', en: 'No invoices found'),
+  saved(ar: 'تم حفظ المسودة', en: 'Draft saved'),
+  deleted(ar: 'تم حذف المسودة', en: 'Draft deleted'),
+  postedMessage(ar: 'تم ترحيل الفاتورة', en: 'Invoice posted'),
+  required(ar: 'هذا الحقل مطلوب', en: 'This field is required'),
   invalidQuantity(
     ar: 'يجب أن تكون الكمية أكبر من صفر',
     en: 'Quantity must be greater than zero',
@@ -174,97 +72,68 @@ enum PurchasingInvoiceKeys implements AppKey {
     en: 'Discount exceeds line value',
   ),
 
-   partialSave(
+  partialSave(
     ar: 'حُفظ جزء من التعديل. راجع المسودة المعاد تحميلها قبل المتابعة.',
     en: 'Part of the edit was saved. Review the reloaded draft before continuing.',
   ),
 
-   saveNeedsReload(
+  saveNeedsReload(
     ar: 'تعذّر التحقق من حالة الحفظ. أعد تحميل المسودة قبل المحاولة مجدداً.',
     en: 'The saved state could not be verified. Reload the draft before retrying.',
   ),
 
-   systemId(
-    ar: 'المعرّف',
-    en: 'ID',
-  ),
+  systemId(ar: 'المعرّف', en: 'ID'),
 
-   paymentState(
-    ar: 'حالة الدفع',
-    en: 'Payment status',
-  ),
+  paymentState(ar: 'حالة الدفع', en: 'Payment status'),
 
-   documentState(
-    ar: 'حالة المستند',
-    en: 'Document status',
-  ),
+  documentState(ar: 'حالة المستند', en: 'Document status'),
 
-   readDetails(
-    ar: 'عرض التفاصيل',
-    en: 'View details',
-  ),
+  readDetails(ar: 'عرض التفاصيل', en: 'View details'),
 
-   cancelled(
-    ar: 'ملغاة',
-    en: 'Cancelled',
-  ),
+  cancelled(ar: 'ملغاة', en: 'Cancelled'),
 
-   dateFrom(
-    ar: 'من تاريخ',
-    en: 'From date',
-  ),
+  dateFrom(ar: 'من تاريخ', en: 'From date'),
 
-   dateTo(
-    ar: 'إلى تاريخ',
-    en: 'To date',
-  ),
+  dateTo(ar: 'إلى تاريخ', en: 'To date'),
 
-   totalBase(
-    ar: 'الإجمالي بالعملة الأساسية',
-    en: 'Total in base currency',
-  ),
+  totalBase(ar: 'الإجمالي بالعملة الأساسية', en: 'Total in base currency'),
 
-   details(
-    ar: 'تفاصيل الفاتورة',
-    en: 'Invoice details',
-  ),
+  details(ar: 'تفاصيل الفاتورة', en: 'Invoice details'),
 
-   notes(
-    ar: 'ملاحظات',
-    en: 'Notes',
-  ),
+  notes(ar: 'ملاحظات', en: 'Notes'),
 
-   readOnly(
-    ar: 'عرض المستند للقراءة فقط',
-    en: 'Read-only document view',
-  ),
+  readOnly(ar: 'عرض المستند للقراءة فقط', en: 'Read-only document view'),
 
-   noLines(
-    ar: 'لا توجد بنود',
-    en: 'No invoice items',
-  ),
+  noLines(ar: 'لا توجد بنود', en: 'No invoice items'),
 
-   emptyDescription(
+  emptyDescription(
     ar: 'لم يُعثر على فواتير ضمن الاختيار الحالي.',
     en: 'No invoices match the current selection.',
   ),
 
-   variantId(
-    ar: 'معرّف المتغير',
-    en: 'Variant ID',
-  ),
+  variantId(ar: 'معرّف المتغير', en: 'Variant ID'),
 
-   warehouseId(
-    ar: 'معرّف المستودع',
-    en: 'Warehouse ID',
-  ),
+  warehouseId(ar: 'معرّف المستودع', en: 'Warehouse ID'),
 
-   branchId(
-    ar: 'معرّف الفرع',
-    en: 'Branch ID',
-  ),
+  branchId(ar: 'معرّف الفرع', en: 'Branch ID'),
 
-   cleanupFailed(
+  detailPermissionDenied(
+    ar: 'ليس لديك صلاحية لقراءة فواتير الشراء.',
+    en: 'You do not have permission to read purchase invoices.',
+  ),
+  detailBranchDenied(
+    ar: 'لا يُسمح لك بعرض فاتورة هذا الفرع.',
+    en: 'You cannot view invoices for this branch.',
+  ),
+  detailNotFound(
+    ar: 'الفاتورة غير موجودة أو غير متاحة للعرض.',
+    en: 'Invoice not found or unavailable to view.',
+  ),
+  detailLoadFailed(
+    ar: 'تعذّر تحميل تفاصيل الفاتورة. أعد المحاولة.',
+    en: 'Could not load invoice details. Please retry.',
+  ),
+  cleanupFailed(
     ar: 'تعذّر حذف المسودة غير المكتملة. راجعها قبل إنشاء مسودة جديدة.',
     en: 'The incomplete draft could not be deleted. Review it before creating another draft.',
   );

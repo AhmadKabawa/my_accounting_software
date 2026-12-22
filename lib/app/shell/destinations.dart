@@ -72,7 +72,7 @@ const _financialRead = Permission(
   'pos.session|pos.manage|reconcile.cash|sales.post',
 );
 
-const appDestinations = [
+final appDestinations = List<AppDestination>.unmodifiable([
   AppDestination(
     item: NavBarItem.icons(
       icon: AppIcons.home,
@@ -391,7 +391,7 @@ const appDestinations = [
     ),
     branchIndex: 8,
   ),
-];
+]);
 
 /// Filters shell destinations and their restricted children. Branch visibility
 /// comes from AccessSnapshot, not a fabricated permission code.

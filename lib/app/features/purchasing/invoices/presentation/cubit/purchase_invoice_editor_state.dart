@@ -20,7 +20,12 @@ class PurchaseInvoiceEditorLoading extends PurchaseInvoiceEditorState {
 }
 
 class PurchaseInvoiceEditorDenied extends PurchaseInvoiceEditorState {
-  const PurchaseInvoiceEditorDenied();
+  const PurchaseInvoiceEditorDenied({this.branchDenied = false});
+
+  final bool branchDenied;
+
+  @override
+  List<Object?> get props => [branchDenied];
 }
 
 class PurchaseInvoiceEditorLoadFailed extends PurchaseInvoiceEditorState {
@@ -64,8 +69,15 @@ class PurchaseInvoiceEditorReady extends PurchaseInvoiceEditorState {
 
   @override
   List<Object?> get props => [
-    branchId, canEdit, canPost, invoice, draft, operation, failure,
-    requiresReview, recoveryId,
+    branchId,
+    canEdit,
+    canPost,
+    invoice,
+    draft,
+    operation,
+    failure,
+    requiresReview,
+    recoveryId,
   ];
 }
 

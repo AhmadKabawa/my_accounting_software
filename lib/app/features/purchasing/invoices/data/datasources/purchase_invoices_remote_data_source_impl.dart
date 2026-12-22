@@ -40,12 +40,11 @@ class PurchaseInvoicesRemoteDataSourceImpl
     final baseCurrency = (base as ApiSuccess<PurchaseCurrencyOption>).data;
     return _api.getPaginated(
       PurchaseInvoicesEndpoint.invoices,
-      fromJson: (row) =>
-          PurchaseInvoiceModel.fromJson(
-            row,
-            baseCurrencyId: baseCurrency.id,
-            baseCurrency: baseCurrency,
-          ),
+      fromJson: (row) => PurchaseInvoiceModel.fromJson(
+        row,
+        baseCurrencyId: baseCurrency.id,
+        baseCurrency: baseCurrency,
+      ),
       page: query.page,
       limit: query.pageSize,
       parser: PaginatedParserPresets.supabase,
@@ -60,51 +59,55 @@ class PurchaseInvoicesRemoteDataSourceImpl
       return ApiFailure(exception);
     }
     final baseCurrency = (base as ApiSuccess<PurchaseCurrencyOption>).data;
-    return _api.get(
+    final result = await _api.get<PurchaseInvoiceModel?>(
       PurchaseInvoicesEndpoint.invoices,
       queryParameters: {
         'select': PurchaseInvoicesEndpoint.detailSelect,
         'id': 'eq.$id',
         'limit': '1',
       },
-      fromJsonList: (rows) => PostgrestValue.single(
-        rows,
-        (row) => PurchaseInvoiceModel.fromJson(
-            row,
-            baseCurrencyId: baseCurrency.id,
-            baseCurrency: baseCurrency,
-          ),
-        what: 'purchase invoice',
-      ),
+      fromJsonList: (rows) => rows.isEmpty
+          ? null
+          : PostgrestValue.single(
+              rows,
+              (row) => PurchaseInvoiceModel.fromJson(
+                row,
+                baseCurrencyId: baseCurrency.id,
+                baseCurrency: baseCurrency,
+              ),
+              what: 'purchase invoice',
+            ),
+    );
+    return result.when(
+      success: (model) => model == null
+          ? ApiFailure(ApiException.notFound())
+          : ApiSuccess(model),
+      failure: ApiFailure.new,
     );
   }
 
   @override
   Future<ApiResult<PurchaseSupplierDefaults>> getSupplierDefaults(int id) =>
       _api.get(
-    PurchaseInvoicesEndpoint.suppliers,
-    queryParameters: {
-      'select': 'id,default_currency_id,payment_terms_days',
-      'id': 'eq.$id',
-      'is_active': 'eq.true',
-      'limit': '1',
-    },
-    fromJsonList: (rows) => PostgrestValue.single(
-      rows,
-      (row) {
-        final terms = _optionalInt(row['payment_terms_days']);
-        if (terms != null && terms < 0) {
-          throw const FormatException('Invalid supplier payment terms');
-        }
-        return PurchaseSupplierDefaults(
-          supplierId: _requiredInt(row['id']),
-          currencyId: _optionalInt(row['default_currency_id']),
-          paymentTermsDays: terms,
-        );
-      },
-      what: 'supplier',
-    ),
-  );
+        PurchaseInvoicesEndpoint.suppliers,
+        queryParameters: {
+          'select': 'id,default_currency_id,payment_terms_days',
+          'id': 'eq.$id',
+          'is_active': 'eq.true',
+          'limit': '1',
+        },
+        fromJsonList: (rows) => PostgrestValue.single(rows, (row) {
+          final terms = _optionalInt(row['payment_terms_days']);
+          if (terms != null && terms < 0) {
+            throw const FormatException('Invalid supplier payment terms');
+          }
+          return PurchaseSupplierDefaults(
+            supplierId: _requiredInt(row['id']),
+            currencyId: _optionalInt(row['default_currency_id']),
+            paymentTermsDays: terms,
+          );
+        }, what: 'supplier'),
+      );
 
   @override
   Future<ApiResult<ApprovedExchangeRate>> getLatestApprovedRate({
@@ -131,7 +134,8 @@ class PurchaseInvoicesRemoteDataSourceImpl
       PurchaseInvoicesEndpoint.exchangeRates,
       queryParameters: {
         'select': 'from_currency_id,to_currency_id,rate,source,rate_date',
-        'or': '(and(from_currency_id.eq.$fromCurrencyId,'
+        'or':
+            '(and(from_currency_id.eq.$fromCurrencyId,'
             'to_currency_id.eq.$toCurrencyId),'
             'and(from_currency_id.eq.$toCurrencyId,'
             'to_currency_id.eq.$fromCurrencyId))',
@@ -140,31 +144,27 @@ class PurchaseInvoicesRemoteDataSourceImpl
         'order': 'rate_date.desc,id.desc',
         'limit': '1',
       },
-      fromJsonList: (rows) => PostgrestValue.single(
-        rows,
-        (row) {
-          final from = _requiredInt(row['from_currency_id']);
-          final to = _requiredInt(row['to_currency_id']);
-          final rate = Decimal.parse('${row['rate']}');
-          if (rate <= Decimal.zero) {
-            throw const FormatException('Invalid exchange rate');
-          }
-          if (!(from == fromCurrencyId && to == toCurrencyId) &&
-              !(from == toCurrencyId && to == fromCurrencyId)) {
-            throw const FormatException('Unexpected currency pair');
-          }
-          return ApprovedExchangeRate(
-            fromCurrencyId: fromCurrencyId,
-            toCurrencyId: toCurrencyId,
-            rate: from == fromCurrencyId
-                ? rate
-                : (Decimal.one / rate).toDecimal(scaleOnInfinitePrecision: 8),
-            source: row['source'] as String? ?? 'unknown',
-            rateDate: DateTime.parse('${row['rate_date']}'),
-          );
-        },
-        what: 'approved exchange rate',
-      ),
+      fromJsonList: (rows) => PostgrestValue.single(rows, (row) {
+        final from = _requiredInt(row['from_currency_id']);
+        final to = _requiredInt(row['to_currency_id']);
+        final rate = Decimal.parse('${row['rate']}');
+        if (rate <= Decimal.zero) {
+          throw const FormatException('Invalid exchange rate');
+        }
+        if (!(from == fromCurrencyId && to == toCurrencyId) &&
+            !(from == toCurrencyId && to == fromCurrencyId)) {
+          throw const FormatException('Unexpected currency pair');
+        }
+        return ApprovedExchangeRate(
+          fromCurrencyId: fromCurrencyId,
+          toCurrencyId: toCurrencyId,
+          rate: from == fromCurrencyId
+              ? rate
+              : (Decimal.one / rate).toDecimal(scaleOnInfinitePrecision: 8),
+          source: row['source'] as String? ?? 'unknown',
+          rateDate: DateTime.parse('${row['rate_date']}'),
+        );
+      }, what: 'approved exchange rate'),
     );
   }
 
@@ -336,7 +336,8 @@ class PurchaseInvoicesRemoteDataSourceImpl
 
   static int _requiredInt(Object? value) {
     final id = _optionalInt(value);
-    if (id == null || id <= 0) throw const FormatException('Missing identifier');
+    if (id == null || id <= 0)
+      throw const FormatException('Missing identifier');
     return id;
   }
 

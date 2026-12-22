@@ -64,26 +64,40 @@ PurchaseInvoiceDraft _draft({int warehouseId = 2, int? lineId}) =>
       ],
     );
 
-AccessSnapshot _access({bool post = true}) => AccessSnapshot(
+AccessSnapshot _access({
+  bool post = true,
+  Set<Permission>? permissions,
+  int branchId = 1,
+}) => AccessSnapshot(
   userId: 'buyer',
   username: 'buyer',
   email: null,
   isSuperAdmin: false,
   roles: const [],
-  permissions: {
-    const Permission('purchasing.view'),
-    const Permission('purchasing.create'),
-    if (post) const Permission('purchasing.post'),
-  },
-  branches: const [
+  permissions:
+      permissions ??
+      {
+        const Permission('purchasing.view'),
+        const Permission('purchasing.create'),
+        if (post) const Permission('purchasing.post'),
+      },
+  branches: [
     AccessBranch(
-      id: 1, code: 'B', name: 'Branch', canView: true, canOperate: true,
+      id: branchId,
+      code: 'B',
+      name: 'Branch',
+      canView: true,
+      canOperate: true,
     ),
   ],
   warehouses: const [
     AccessWarehouse(
-      id: 2, code: 'G', name: 'General',
-      type: 'GENERAL', branchId: 1, isSellable: false,
+      id: 2,
+      code: 'G',
+      name: 'General',
+      type: 'GENERAL',
+      branchId: 1,
+      isSellable: false,
     ),
   ],
   posTerminals: const [],
@@ -96,14 +110,18 @@ class _Repository extends Fake implements PurchaseInvoicesRepository {
   bool partial = false;
   bool postError = false;
   bool readFails = false;
+  bool missing = false;
   bool posted = false;
 
   @override
   Future<Either<Failure, PurchaseInvoice>> getInvoice(int id) async {
     reads++;
     if (readFails) return const Left(NetworkFailure());
+    if (missing) return const Left(NotFoundFailure());
     return Right(
-      _invoice(posted ? PurchaseInvoiceStatus.posted : PurchaseInvoiceStatus.draft),
+      _invoice(
+        posted ? PurchaseInvoiceStatus.posted : PurchaseInvoiceStatus.draft,
+      ),
     );
   }
 
@@ -168,6 +186,45 @@ void main() {
     await cubit.load(9);
     expect(cubit.state, isA<PurchaseInvoiceEditorDenied>());
     expect(repository.reads, 0);
+  });
+
+  test('accounting only can read, not mutate', () async {
+    access = _access(permissions: {const Permission('accounting.view')});
+    await cubit.load(9);
+    final ready = cubit.state as PurchaseInvoiceEditorReady;
+    expect(ready.invoice?.id, 9);
+    expect(ready.readOnly, isTrue);
+    expect(ready.canPost, isFalse);
+  });
+
+  test(
+    'known disallowed branch is distinguished from permission denial',
+    () async {
+      access = _access(branchId: 2);
+      await cubit.load(9);
+      expect(
+        cubit.state,
+        const PurchaseInvoiceEditorDenied(branchDenied: true),
+      );
+    },
+  );
+
+  test('missing invoice stays a not-found failure', () async {
+    repository.missing = true;
+    await cubit.load(9);
+    expect(
+      cubit.state,
+      const PurchaseInvoiceEditorLoadFailed(NotFoundFailure()),
+    );
+  });
+
+  test('network failure remains a load failure', () async {
+    repository.readFails = true;
+    await cubit.load(9);
+    expect(
+      cubit.state,
+      const PurchaseInvoiceEditorLoadFailed(NetworkFailure()),
+    );
   });
 
   test('new invoice cannot save a warehouse outside selected access', () async {
