@@ -191,7 +191,7 @@ abstract final class ProductSalesUnitsToolbarSupport {
         break;
     }
     for (final tab in controller.inactiveFilterTabs) {
-      final label = switch (tab) {
+      final AppKey label = switch (tab) {
         SalesUnitsTab.summary => SalesUnitsKeys.tabSummary,
         SalesUnitsTab.variants => SalesUnitsKeys.tabVariants,
         SalesUnitsTab.price => SalesUnitsKeys.tabPrice,

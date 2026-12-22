@@ -1,4 +1,4 @@
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums/app_component_size.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 
 /// Shared column categories; rendered at token-resolved pixel widths.
 abstract final class SalesUnitsColumnWidths {

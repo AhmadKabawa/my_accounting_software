@@ -50,8 +50,6 @@ const embeddedListContexts = <String, String>{
       'Assigned pricing rules share parent product scope, selection and detail state; no independent paged route.',
   'lib/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab_content.part.dart':
       'Quantity rows share parent product scope, selection and detail state; no independent paged route.',
-  'lib/app/features/catalog/products/details/variants/presentation/sections/variant_sku_preview_sales_units_table.part.dart':
-      'Variant draft/saved rows share parent product scope, selection and detail state; no independent paged route.',
   'lib/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_impact_preview.dart':
       'Read-only impact preview within a product cost dialog; no independent route.',
   'lib/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart':
