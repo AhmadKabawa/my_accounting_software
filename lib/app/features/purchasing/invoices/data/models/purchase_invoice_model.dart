@@ -76,13 +76,13 @@ class PurchaseInvoiceModel {
       variantId: _requiredInt(row['variant_id']),
       warehouseId: _requiredInt(row['warehouse_id']),
       quantity: Decimal.parse('${row['quantity']}'),
-      unitCost: Money.fromRaw(row['unit_cost'], currencyId),
+      unitCost: _optionalMoney(row['unit_cost'], currencyId),
       discount: Money.fromRaw(row['discount'], currencyId),
       tax: Money.fromRaw(row['tax_amount'], currencyId),
       taxRateId: row['tax_rate_id'] == null
           ? null
           : _requiredInt(row['tax_rate_id']),
-      totalCost: Money.fromRaw(row['total_cost'], currencyId),
+      totalCost: _optionalMoney(row['total_cost'], currencyId),
       variantLabel: variant?['variant_name'] as String?,
       productId: variant?['product_id'] == null
           ? null
@@ -91,6 +91,10 @@ class PurchaseInvoiceModel {
       notes: row['notes'] as String?,
     );
   }
+
+  /// A hidden cost stays unknown; it is never shown as zero.
+  static Money? _optionalMoney(Object? value, int currencyId) =>
+      value == null ? null : Money.fromRaw(value, currencyId);
 
   static PurchaseInvoiceStatus _status(String value) => switch (value) {
     'DRAFT' => PurchaseInvoiceStatus.draft,

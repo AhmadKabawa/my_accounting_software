@@ -21,11 +21,13 @@ class _Api extends Fake implements IApiClient {
     this.saveException,
     this.timeoutCreateFound = true,
     this.invoiceMissing = false,
+    this.costsHidden = false,
   });
 
   final AppException? saveException;
   final bool timeoutCreateFound;
   final bool invoiceMissing;
+  final bool costsHidden;
   final calls = <String>[];
   Map<String, Object?>? saveBody;
   Map<String, Object?>? saveHeader;
@@ -83,6 +85,14 @@ class _Api extends Fake implements IApiClient {
   }) async {
     if (path == PurchaseInvoicesEndpoint.currencies) {
       return ApiSuccess(fromJsonList!([_currency]));
+    }
+    if (path == PurchaseInvoicesEndpoint.itemCosts) {
+      return ApiSuccess(
+        fromJsonList!([
+          if (!costsHidden)
+            <String, dynamic>{'id': 4, 'unit_cost': '10', 'total_cost': '8.5'},
+        ]),
+      );
     }
     if (queryParameters?.containsKey('invoice_number') ?? false) {
       calls.add('lookupBySupplierInvoiceNumber');
@@ -155,6 +165,29 @@ void main() {
       isA<NotFoundFailure>(),
     );
   });
+
+  test('detail select never requests column-revoked line costs', () {
+    expect(
+      PurchaseInvoicesEndpoint.detailSelect,
+      isNot(contains('unit_cost')),
+    );
+    expect(
+      PurchaseInvoicesEndpoint.detailSelect,
+      isNot(contains('total_cost')),
+    );
+  });
+
+  for (final hidden in [false, true]) {
+    test('line costs come from the view, hidden=$hidden', () async {
+      final source = PurchaseInvoicesRemoteDataSourceImpl(
+        _Api(costsHidden: hidden),
+      );
+      final result = await source.getInvoice(9);
+      final item = (result as ApiSuccess).data.invoice.items.single;
+      expect(item.unitCost?.toPlainString(), hidden ? null : '10');
+      expect(item.totalCost?.toPlainString(), hidden ? null : '8.5');
+    });
+  }
 
   test(
     'create uses one atomic RPC and sends only client-owned fields',

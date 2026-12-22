@@ -59,6 +59,14 @@ class PurchaseInvoicesRemoteDataSourceImpl
       return ApiFailure(exception);
     }
     final baseCurrency = (base as ApiSuccess<PurchaseCurrencyOption>).data;
+    final costs = await _getItemCosts(id);
+    if (costs case ApiFailure<Map<int, Map<String, Object?>>>(
+      :final exception,
+    )) {
+      return ApiFailure(exception);
+    }
+    final itemCosts =
+        (costs as ApiSuccess<Map<int, Map<String, Object?>>>).data;
     final result = await _api.get<PurchaseInvoiceModel?>(
       PurchaseInvoicesEndpoint.invoices,
       queryParameters: {
@@ -71,7 +79,7 @@ class PurchaseInvoicesRemoteDataSourceImpl
           : PostgrestValue.single(
               rows,
               (row) => PurchaseInvoiceModel.fromJson(
-                row,
+                _withItemCosts(row, itemCosts),
                 baseCurrencyId: baseCurrency.id,
                 baseCurrency: baseCurrency,
               ),
@@ -84,6 +92,39 @@ class PurchaseInvoicesRemoteDataSourceImpl
           : ApiSuccess(model),
       failure: ApiFailure.new,
     );
+  }
+
+  /// Empty when the caller may not see costs; the invoice itself still loads.
+  Future<ApiResult<Map<int, Map<String, Object?>>>> _getItemCosts(int id) =>
+      _api.get<Map<int, Map<String, Object?>>>(
+        PurchaseInvoicesEndpoint.itemCosts,
+        queryParameters: {
+          'select': 'id,unit_cost,total_cost',
+          'purchase_invoice_id': 'eq.$id',
+        },
+        fromJsonList: (rows) => {
+          for (final row in rows.cast<Map<String, dynamic>>())
+            _requiredInt(row['id']): row,
+        },
+      );
+
+  static Map<String, Object?> _withItemCosts(
+    Map<String, Object?> invoice,
+    Map<int, Map<String, Object?>> costs,
+  ) {
+    final items = invoice['purchase_invoice_items'] as List<Object?>?;
+    if (items == null) return invoice;
+    return {
+      ...invoice,
+      'purchase_invoice_items': <Object?>[
+        for (final item in items.cast<Map<String, Object?>>())
+          <String, Object?>{
+            ...item,
+            'unit_cost': costs[_requiredInt(item['id'])]?['unit_cost'],
+            'total_cost': costs[_requiredInt(item['id'])]?['total_cost'],
+          },
+      ],
+    };
   }
 
   @override

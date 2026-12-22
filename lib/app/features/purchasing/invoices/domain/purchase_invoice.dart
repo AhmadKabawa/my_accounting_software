@@ -31,10 +31,12 @@ class PurchaseInvoiceItem extends Equatable {
   final int? productId;
   final int warehouseId;
   final Decimal quantity;
-  final Money unitCost;
+
+  /// Null when the caller may not view costs.
+  final Money? unitCost;
   final Money discount;
   final Money tax;
-  final Money totalCost;
+  final Money? totalCost;
   final int? taxRateId;
   final String? variantLabel;
   final String? sku;

@@ -27,6 +27,7 @@ class AppConfig {
   );
   static const bool workPanelCostBatch = bool.fromEnvironment(
     'WORK_PANEL_COST_BATCH',
+    defaultValue: true,
   );
   static const bool workPanelPriceBatch = bool.fromEnvironment(
     'WORK_PANEL_PRICE_BATCH',

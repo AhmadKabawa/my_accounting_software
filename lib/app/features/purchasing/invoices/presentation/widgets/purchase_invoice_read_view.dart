@@ -140,10 +140,11 @@ class PurchaseInvoiceReadView extends StatelessWidget {
                   PurchasingInvoiceKeys.quantity,
                   AppText.raw(item.quantity.toString()),
                 ),
-                _Field(
-                  PurchasingInvoiceKeys.unitCost,
-                  PurchaseAmountText(item.unitCost, invoice.currency),
-                ),
+                if (item.unitCost case final unitCost?)
+                  _Field(
+                    PurchasingInvoiceKeys.unitCost,
+                    PurchaseAmountText(unitCost, invoice.currency),
+                  ),
                 _Field(
                   PurchasingInvoiceKeys.discount,
                   PurchaseAmountText(item.discount, invoice.currency),
@@ -152,10 +153,11 @@ class PurchaseInvoiceReadView extends StatelessWidget {
                   PurchasingInvoiceKeys.tax,
                   PurchaseAmountText(item.tax, invoice.currency),
                 ),
-                _Field(
-                  PurchasingInvoiceKeys.total,
-                  PurchaseAmountText(item.totalCost, invoice.currency),
-                ),
+                if (item.totalCost case final totalCost?)
+                  _Field(
+                    PurchasingInvoiceKeys.total,
+                    PurchaseAmountText(totalCost, invoice.currency),
+                  ),
                 if (item.productId != null &&
                     item.productId! > 0 &&
                     sl.isRegistered<ProductTaskLauncher>() &&

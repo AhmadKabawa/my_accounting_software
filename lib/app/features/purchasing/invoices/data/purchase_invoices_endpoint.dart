@@ -5,6 +5,10 @@ import 'purchase_invoice_reference_endpoints.dart';
 abstract final class PurchaseInvoicesEndpoint {
   static const invoices = AppEndpoint('/rest/v1/purchase_invoices');
   static const items = AppEndpoint('/rest/v1/purchase_invoice_items');
+
+  /// Line costs are column-revoked on the table; this view returns them only
+  /// to costs.view holders on an accessible branch.
+  static const itemCosts = AppEndpoint('/rest/v1/v_purchase_items_costs');
   static const currencies = AppEndpoint('/rest/v1/currencies');
   static const suppliers = AppEndpoint('/rest/v1/suppliers');
   static const exchangeRates = AppEndpoint('/rest/v1/exchange_rates');
@@ -22,6 +26,6 @@ abstract final class PurchaseInvoicesEndpoint {
 
   static const detailSelect =
       '$listSelect,purchase_invoice_items(id,purchase_invoice_id,variant_id,'
-      'warehouse_id,quantity,unit_cost,discount,tax_rate_id,tax_amount,'
-      'total_cost,notes,variant:product_variants(variant_name,sku,product_id))';
+      'warehouse_id,quantity,discount,tax_rate_id,tax_amount,'
+      'notes,variant:product_variants(variant_name,sku,product_id))';
 }
