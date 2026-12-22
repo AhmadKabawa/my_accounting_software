@@ -60,7 +60,12 @@ void main() {
         ),
       ),
     );
-    final menu = tester.widget<AppMenu>(find.byType(AppMenu));
+    final menu = tester.widget<AppMenu>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AppMenu && widget.tooltipKey == SalesUnitsKeys.panelTask,
+      ),
+    );
     final toolbar = tester.widget<AppSplitButton>(find.byType(AppSplitButton));
     expect(
       menu.entries.map((entry) => entry.label),
@@ -167,19 +172,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Variant 8'), findsOneWidget);
-        final chipViewport = tester.widget<SingleChildScrollView>(
-          find
-              .ancestor(
-                of: find.text('Variant 8'),
-                matching: find.byType(SingleChildScrollView),
-              )
-              .first,
-        );
-        expect(
-          tester.getSize(find.byWidget(chipViewport)).height,
-          lessThan(80),
-        );
+        expect(find.text('8 of 8 variants affected'), findsOneWidget);
+        await tester.tap(find.text('Show selection'));
+        await tester.pumpAndSettle();
+        expect(find.text('Variant 8'), findsWidgets);
+        await tester.tap(find.text('Hide selection'));
+        await tester.pumpAndSettle();
         expect(opened, 0);
         expect(find.text('8 selected'), findsOneWidget);
         await tester.tap(find.text('Actions').last);

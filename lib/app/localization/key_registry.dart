@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/presentation/localization/variant_scope_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/work_panel_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 // [catalogD:begin]
@@ -241,6 +242,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...SalesUnitsReportKeys.values,
   ...SalesUnitsShellKeys.values,
   ...SalesUnitsPanelKeys.values,
+  ...VariantScopeKeys.values,
   ...PickersKeys.values,
   ...AppStepperKeys.values,
   ...AppTabsKeys.values,

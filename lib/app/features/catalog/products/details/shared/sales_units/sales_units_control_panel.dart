@@ -3,7 +3,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:flutter/foundation.dart' show setEquals;
+import 'package:accounting_software/app/features/catalog/shared/domain/variant_scope.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/scope_picker.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/scope_lookup_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 
@@ -18,6 +21,7 @@ import 'sales_units_query.dart';
 
 part 'sales_units_selection_bar.part.dart';
 part 'sales_units_panel_form.part.dart';
+part 'sales_units_scope_selection.part.dart';
 
 enum SalesUnitsPanelMode { tasks, add }
 
@@ -27,6 +31,7 @@ class SalesUnitsPanelItem {
     required this.label,
     this.color,
     this.size,
+    this.swatchHex,
     this.isVisible = true,
     this.isMissing = false,
   });
@@ -35,6 +40,7 @@ class SalesUnitsPanelItem {
   final String label;
   final String? color;
   final String? size;
+  final String? swatchHex;
   final bool isVisible;
   final bool isMissing;
 }
@@ -80,7 +86,6 @@ class SalesUnitsControlPanel extends StatefulWidget {
 class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
   SalesUnitsAction? _action;
   late Map<String, SalesUnitsPanelItem> _items;
-
   @override
   void initState() {
     super.initState();
@@ -103,91 +108,6 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
   }
 
   Set<String> get _selected => widget.controller.state.selectedRowKeys;
-
-  void _toggleGroup(bool Function(SalesUnitsPanelItem) inGroup) {
-    final keys = {for (final item in widget.items.where(inGroup)) item.row.key};
-    widget.controller.setSelectedRowKeys(
-      toggleSalesUnitsGroup(
-        _selected,
-        widget.items.map((item) => item.row),
-        (row) => keys.contains(row.key),
-      ),
-    );
-  }
-
-  Widget _shortcut(String label, bool Function(SalesUnitsPanelItem) inGroup) =>
-      AppButton.raw(
-        label,
-        variant: AppButtonVariant.outlined,
-        size: AppButtonSize.small,
-        onPressed: () => _toggleGroup(inGroup),
-      );
-
-  Widget _selection(BuildContext context) {
-    final gap = context.ui.spacing.sm;
-    final colors = widget.items.map((item) => item.color).nonNulls.toSet();
-    final sizes = widget.items.map((item) => item.size).nonNulls.toSet();
-    final selected = _selected.where(_items.containsKey).toSet();
-    final shortcuts = [
-      _shortcut(SalesUnitsKeys.panelAll.tr(context: context), (_) => true),
-      for (final color in colors)
-        _shortcut(color, (item) => item.color == color),
-      for (final size in sizes) _shortcut(size, (item) => item.size == size),
-      _shortcut(
-        SalesUnitsPanelKeys.shortcutVisible.tr(context: context),
-        (item) => item.isVisible,
-      ),
-      _shortcut(
-        SalesUnitsPanelKeys.shortcutMissing.tr(context: context),
-        (item) => item.isMissing,
-      ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: gap,
-      children: [
-        const AppText(
-          SalesUnitsKeys.panelSelected,
-          type: SalesUnitsTextStyles.sectionTitle,
-        ),
-        if (selected.isNotEmpty)
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight:
-                  2 * context.ui.size.height(AppComponentSize.chipHeight) + gap,
-            ),
-            child: SingleChildScrollView(
-              primary: false,
-              child: AppChipSelect<String>(
-                small: true,
-                options: [
-                  for (final key in selected)
-                    AppChipOption(value: key, label: _items[key]!.label),
-                ],
-                selected: selected,
-                onChanged: (next) => widget.controller.setSelectedRowKeys({
-                  ..._selected.difference(selected),
-                  ...next,
-                }),
-              ),
-            ),
-          ),
-        LayoutBuilder(
-          builder: (context, constraints) => Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (final shortcut in shortcuts)
-                SizedBox(
-                  width: (constraints.maxWidth - gap) / 2,
-                  child: shortcut,
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -235,14 +155,16 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.ui.spacing.sm,
         children: [
-          _selection(context),
+          _SalesUnitsScopeSelection(
+            controller: widget.controller,
+            items: widget.items,
+          ),
           if (widget.header case final header?) header,
-          AppText.raw(
-            SalesUnitsPanelKeys.impactCount.tr(
-              context: context,
-              namedArgs: {'count': plan.targets.length.toString()},
-            ),
-            type: SalesUnitsTextStyles.description,
+          ScopeSummary(
+            total: widget.items.length,
+            selectedLabels: [
+              for (final row in plan.targets) _items[row.key.value]!.label,
+            ],
           ),
           if (plan.excludedCount > 0)
             AppText.raw(
