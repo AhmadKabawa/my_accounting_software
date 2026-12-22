@@ -12,6 +12,14 @@ abstract final class ProductsRoutes {
     '/catalog/products/:id',
     'catalog.products.details',
   );
+  static const productTask = RouteItem(
+    '/catalog/products/:id/tasks/:module',
+    'catalog.products.task',
+  );
+  static String productTaskPath(int id, String module, {int? variantId}) => Uri(
+    path: '/catalog/products/$id/tasks/${Uri.encodeComponent(module)}',
+    queryParameters: variantId == null ? null : {'scope': 'variant:$variantId'},
+  ).toString();
   static const List<RouteItem> all = [products];
 
   static String productDetailsPath(int id) => '/catalog/products/$id';

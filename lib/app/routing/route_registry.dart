@@ -108,6 +108,7 @@ List<RouteItem> buildRegisteredRouteRegistry({
   ),
   ProductsRoutes.newProduct,
   ProductsRoutes.productDetails,
+  ProductsRoutes.productTask,
   ProductTypesRoutes.productTypeDetails,
   SizeSystemsRoutes.groupsRoute,
   SizeSystemsRoutes.sizesRoute,

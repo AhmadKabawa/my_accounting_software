@@ -12,7 +12,9 @@ import 'package:accounting_software/app/features/catalog/products/domain/reposit
 class ProductDefinitionRepositoryImpl
     with RepositoryExecutor
     implements ProductDefinitionRepository {
-  const ProductDefinitionRepositoryImpl(this._remote);
+  const ProductDefinitionRepositoryImpl(this._remote, {this.onSaved});
+
+  final void Function(int productId)? onSaved;
 
   final ProductDefinitionRemoteDataSource _remote;
 
@@ -33,6 +35,9 @@ class ProductDefinitionRepositoryImpl
     ProductDefinitionSaveCommand command,
   ) => execute(() async {
     final result = await _remote.save(command);
+    if (result case ApiSuccess<ProductDefinitionSaveResultModel>(:final data)) {
+      onSaved?.call(data.toEntity().productId);
+    }
     return switch (result) {
       ApiSuccess<ProductDefinitionSaveResultModel>(:final data) =>
         Right<Failure, ProductDefinitionSaveResult>(data.toEntity()),

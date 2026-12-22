@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:dartz/dartz.dart' show Either, Left;
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_controller.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_host.dart';
+import '../../domain/product_context.dart';
+import '../../domain/product_context_repository.dart';
+import '../../domain/variant_scope.dart';
+import 'product_module.dart';
+import 'product_identity_strip.dart';
+import 'product_task_keys.dart';
+
+class ProductTaskScreen extends StatefulWidget {
+  const ProductTaskScreen({
+    super.key,
+    required this.productId,
+    required this.module,
+    required this.access,
+    required this.repository,
+    required this.initialScope,
+  });
+  final int productId;
+  final ProductModule module;
+  final AccessCubit access;
+  final ProductContextRepository repository;
+  final VariantScope<int> initialScope;
+  @override
+  State<ProductTaskScreen> createState() => _ProductTaskScreenState();
+}
+
+class _ProductTaskScreenState extends State<ProductTaskScreen> {
+  late final WorkPanelController<VariantScope<int>> _controller;
+  late Future<Either<Failure, ProductContext>> _context;
+  Future<Either<Failure, Object?>>? _moduleData;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WorkPanelController<VariantScope<int>>();
+    _controller.open(
+      widget.module.id,
+      widget.productId,
+      widget.initialScope,
+      widget.access.can(widget.module.act)
+          ? WorkPanelMode.action
+          : WorkPanelMode.readOnly,
+    );
+    _controller.toggleMaximized();
+    _context = _loadContext();
+  }
+
+  Future<Either<Failure, ProductContext>> _loadContext() async {
+    if (!widget.module.available || !widget.access.can(widget.module.view)) {
+      return const Left(PermissionFailure());
+    }
+    return widget.repository.get(widget.productId);
+  }
+
+  Future<Either<Failure, Object?>> _loadModule() {
+    if (!widget.module.available || !widget.access.can(widget.module.view)) {
+      return Future.value(const Left(PermissionFailure()));
+    }
+    return widget.module.load(widget.productId);
+  }
+
+  void _reload() => setState(() {
+    widget.repository.invalidate(widget.productId);
+    _context = _loadContext();
+    _moduleData = null;
+  });
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocConsumer<AccessCubit, AccessState>(
+    bloc: widget.access,
+    listenWhen: (previous, current) =>
+        !identical(previous.snapshot, current.snapshot),
+    listener: (context, state) {
+      if (state.isReady && widget.access.can(widget.module.view)) _reload();
+    },
+    builder: (context, _) => AppPageBody(
+      child: !widget.module.available || !widget.access.can(widget.module.view)
+          ? const AppText(ProductTaskKeys.unavailable)
+          : FutureBuilder<Either<Failure, ProductContext>>(
+              future: _context,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: AppLoadingIndicator());
+                }
+                if (!snapshot.hasData)
+                  return _retry(const UnexpectedFailure(), _reload);
+                return snapshot.data!.fold(
+                  (failure) => _retry(failure, _reload),
+                  (product) => _buildModule(product),
+                );
+              },
+            ),
+    ),
+  );
+
+  Widget _buildModule(ProductContext product) {
+    _moduleData ??= _loadModule();
+    return FutureBuilder<Either<Failure, Object?>>(
+      future: _moduleData,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: context.ui.spacing.md,
+            children: [
+              ProductIdentityStrip(product: product),
+              const Center(child: AppLoadingIndicator()),
+            ],
+          );
+        }
+        Widget failed(Failure failure) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.ui.spacing.md,
+          children: [
+            ProductIdentityStrip(product: product),
+            _retry(failure, () => setState(() => _moduleData = null)),
+          ],
+        );
+        if (!snapshot.hasData) return failed(const UnexpectedFailure());
+        return snapshot.data!.fold(
+          failed,
+          (data) => WorkPanelHost(
+            content: ProductIdentityStrip(product: product),
+            controller: _controller,
+            panel: widget.module.buildPanel(
+              ProductModuleRequest(
+                product: product,
+                initialScope: widget.initialScope,
+                readOnly: !widget.access.can(widget.module.act),
+                controller: _controller,
+                invalidate: _reload,
+                onClose: () {
+                  if (context.canPop()) context.pop();
+                },
+              ),
+              data,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _retry(Failure failure, VoidCallback retry) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: context.ui.spacing.sm,
+    children: [
+      AppText(failure.messageKey),
+      AppButton(CommonKeys.retry, onPressed: retry),
+    ],
+  );
+}

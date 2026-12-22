@@ -1,3 +1,11 @@
+import 'package:flutter/widgets.dart' show ValueKey;
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/variant_scope.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -31,6 +39,52 @@ List<RouteBase> buildProductsGoRoutes({
         productCreateRedirect(accessCubit, isAuthenticated, context, state),
     pageBuilder: (context, state) =>
         const NoTransitionPage(child: ProductWizardPage()),
+  ),
+  GoRoute(
+    path: ProductsRoutes.productTask.path,
+    name: ProductsRoutes.productTask.name,
+    redirect: (context, state) async {
+      final id = int.tryParse(state.pathParameters['id'] ?? '');
+      if (id == null || id <= 0 || !AppConfig.productWorkPanel)
+        return AccessRoutes.denied.path;
+      final accessRedirect = await productDetailsReadRedirect(
+        accessCubit,
+        isAuthenticated,
+        context,
+        state,
+      );
+      if (accessRedirect != null || !isAuthenticated()) return accessRedirect;
+      return sl<ProductModuleRegistry>().resolve(
+                state.pathParameters['module'] ?? '',
+                accessCubit.can,
+              ) ==
+              null
+          ? AccessRoutes.denied.path
+          : null;
+    },
+    pageBuilder: (context, state) {
+      final rawScope = state.uri.queryParameters['scope'] ?? '';
+      final variant = rawScope.startsWith('variant:')
+          ? int.tryParse(rawScope.substring(8))
+          : null;
+      return NoTransitionPage(
+        child: ProductTaskScreen(
+          key: ValueKey(state.uri.toString()),
+          productId: int.parse(state.pathParameters['id']!),
+          module: sl<ProductModuleRegistry>().resolve(
+            state.pathParameters['module']!,
+            accessCubit.can,
+          )!,
+          access: accessCubit,
+          repository: sl<ProductContextRepository>(),
+          initialScope: variant != null && variant > 0
+              ? SingleVariant<int>(variant)
+              : rawScope.isEmpty
+              ? const WholeProduct<int>()
+              : Variants<int>({}),
+        ),
+      );
+    },
   ),
   GoRoute(
     path: ProductsRoutes.productDetails.path,

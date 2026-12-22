@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quick_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -75,6 +76,7 @@ class ProductDetailsHeaderSummary extends StatelessWidget {
                 tone: status.tone,
                 icon: status.icon,
               ),
+              ProductQuickActions(productId: summary.id),
             ],
           ),
           context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),

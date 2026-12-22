@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/features/catalog/shared/data/product_context_repository_impl.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/print/data/product_print_remote_data_source.dart';
@@ -60,6 +63,19 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
 import 'package:accounting_software/app/features/catalog/products/di/product_details_blocks_di.dart';
 
 void initProductsDI() {
+  sl.registerLazySingleton<ProductModuleRegistry>(ProductModuleRegistry.new);
+  sl.registerLazySingleton<ProductContextRepository>(
+    () {
+      final access = sl<AccessCubit>();
+      return ProductContextRepositoryImpl(
+        sl<IApiClient>(),
+        session: () => access.state.isReady ? access.state.snapshot : null,
+        sessionChanges: access.stream,
+      );
+    },
+    dispose: (repository) =>
+        (repository as ProductContextRepositoryImpl).dispose(),
+  );
   sl.registerLazySingleton<ProductPrintRemoteDataSource>(
     () => ProductPrintRemoteDataSourceImpl(sl<IApiClient>()),
   );
@@ -148,6 +164,7 @@ void initProductsDI() {
   sl.registerLazySingleton<ProductDefinitionRepository>(
     () => ProductDefinitionRepositoryImpl(
       sl<ProductDefinitionRemoteDataSource>(),
+      onSaved: (id) => sl<ProductContextRepository>().invalidate(id),
     ),
   );
   sl.registerLazySingleton(

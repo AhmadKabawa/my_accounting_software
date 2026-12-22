@@ -118,6 +118,7 @@ final class OrganizationPermissions {
 
 final class CatalogPermissions {
   const CatalogPermissions();
+  Permission get view => const Permission('catalog.view');
   Permission get manage => const Permission('catalog.manage');
   Permission get all => Permission.module('catalog');
 }

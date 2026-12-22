@@ -15,6 +15,9 @@ class AppConfig {
   static const String appVersion = '1.0.0';
 
   // Features deferred from v1 (decision 65).
+  static const bool productWorkPanel = bool.fromEnvironment(
+    'PRODUCT_WORK_PANEL',
+  );
   static const bool signupEnabled = false;
   static const bool googleSignInEnabled = false;
   static const bool forgotPasswordEnabled = false;

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quick_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -171,6 +172,15 @@ class ProductsScreen extends StatelessWidget {
               cardBuilder: (_, item) => ProductCard(item),
               gridBuilder: (_, item) => ProductCard.tile(item),
               extraRowActions: (context, product) => [
+                for (final module in visibleProductModules())
+                  AppRowAction(
+                    icon: AppIcons.more,
+                    labelKey: module.title,
+                    onPressed: () => context.push(
+                      ProductsRoutes.productTaskPath(product.id, module.id),
+                    ),
+                  ),
+
                 AppRowAction(
                   icon: AppIcons.visibility,
                   labelKey: ProductsKeys.viewDetails,
