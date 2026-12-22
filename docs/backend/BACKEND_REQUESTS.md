@@ -786,3 +786,11 @@
 ### P4.2 application-side restriction (2026-12-20)
 
 Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تعويضاً/تنظيفاً. المحرر يختار مفاتيح موجودة فقط، ويعطّل الرفع برسالة «رفع الصور غير متاح حتى حسم B-76». الاستيراد لا يرفع أصولاً؛ والمفتاح غير الموجود يظهر كأصل مفقود. أي حذف أو تنظيف أو تعديل Storage يتطلب قرار Backend منفصلاً.
+- **WorkPanel B1** — atomic `set_variants_cost` (ids, cost, currency, reason → batch and count); [contract/status](work-panel-contracts.md).
+- **WorkPanel B2** — separate `last_purchase_cost`; read-only [impact report](work-panel-last-purchase-impact.md); blocked for regression verification.
+- **WorkPanel B3** — batch_id/scope_json for cost, price and stock; metadata on insert; legacy events unchanged.
+- **WorkPanel B4** — `get_product_context` (product → permission-filtered lightweight identity and summaries).
+- **WorkPanel B5** — `get_product_activity` (product/module/variant/date → grouped authorized events).
+- **WorkPanel B6** — market-cost 13/14 not published; replace retired pricing logic safely before enabling capability.
+- **WorkPanel B7** — `catalog.view` identity read permission; existing operational roles, no manage grant.
+- **WorkPanel B8** — `get_allowed_price_lists` exists in test; integrate remote scope per ADR-0010.

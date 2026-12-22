@@ -18,6 +18,7 @@ The documentation policy update itself changed no Core code. The following entri
 
 | Date (YYYY-MM-DD) | Component/path | Type | Reason | Affected screens/consumers | Doc update required? |
 |---|---|---|---|---|---|
+| 2026-12-21 | KnownPermissionCodes | additive | Recognize catalog.view without granting it client-side | AccessSnapshot and product identity | Yes — [WorkPanel contracts](../backend/work-panel-contracts.md) |
 | 2026-12-21 | PrintDocumentService, ESC/POS encoder, printer settings and Web Serial | change | Report excess page width before sending, feed per page, recover corrupt settings and disambiguate granted ports | Print settings and product printing | Yes — [printing contract](../backend/PRINTING_CONTRACT_2026-12-17.md) |
 | 2026-12-21 | SwitchThemeData | change | Distinguish all four selected and disabled combinations in light and dark themes | AppSwitch and Material Switch consumers | Yes — [settings recipe](../ui/recipes/settings.md) |
 | 2026-12-21 | CrudListConfig and ListAddAction | additive | Allow a split create action and size header extras to content | Template list and existing CRUD headers | Yes — [engine configuration](../ui/recipes/crud_engine_configuration.md) |

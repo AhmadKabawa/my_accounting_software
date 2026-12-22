@@ -8,6 +8,7 @@ abstract final class KnownPermissionCodes {
     'audit.view',
     'balance.adjust',
     'catalog.manage',
+    'catalog.view',
     'costs.manage',
     'costs.view',
     'discount.exceptional',
