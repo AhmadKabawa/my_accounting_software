@@ -74,7 +74,7 @@ void main() {
       isA<ApiException>().having(
         (error) => error.errorCode,
         'errorCode',
-        'PRINT_IMAGE_UNSUPPORTED_FORMAT',
+        'PRINT_IMAGE_CORRUPT',
       ),
     );
     verifyZeroInteractions(api);
