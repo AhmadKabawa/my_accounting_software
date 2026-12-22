@@ -67,3 +67,5 @@ The documentation policy update itself changed no Core code. The following entri
 - 2026-12-22 — `AppConfig.productRollups`: additive default-off B9 capability (`PRODUCT_ROLLUPS` build define), catalog list aggregate requests only. [Backend B9](../backend/pending_migrations/39_product_line_rollups.sql); [request budget test](../../test/features/catalog/shared/data/product_rollup_repository_test.dart).
 
 - CAT-10 — `DataRowExpansion<T>` controlled lazy disclosure in AppDataTable, AppDataView and CrudDataSection (table/pinned, cards and grid). Parent record selection and pagination are unchanged; null preserves the prior behavior. [Core map](../architecture/CORE_MAP.md) · [responsive test](../../test/core/presentation/widgets/data_row_expansion_test.dart).
+
+- CAT-10 — ProductTaskLauncher.open accepts module ID, product ID and explicit variant IDs (null = whole product; empty is rejected). WorkPanelHost.showSheet allows independently disabling drag; task screens guard dirty route pops. Existing openCost remains as a compatibility adapter. [WorkPanel contract](../ui/work_panel.md).

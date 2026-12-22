@@ -1,0 +1,58 @@
+import 'package:flutter/widgets.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import '../../domain/product_rollup_repository.dart';
+import '../tasks/product_task_keys.dart';
+import 'product_line_profile.dart';
+import 'rollup_chips.dart';
+
+/// Shared closed line. Identity is supplied by the existing surface adapter;
+/// expansion is controlled by its parent list, never a request in build().
+class ProductLine extends StatelessWidget {
+  const ProductLine({
+    super.key,
+    required this.profile,
+    required this.identity,
+    required this.rollups,
+    this.unavailable = false,
+    this.expanded = false,
+    this.onToggle,
+  });
+  final ProductLineProfile profile;
+  final Widget identity;
+  final List<ProductRollup> rollups;
+  final bool unavailable;
+  final bool expanded;
+  final VoidCallback? onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = rollups
+        .where((row) => profile.measures.contains(row.measure))
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.ui.spacing.sm,
+      children: [
+        identity,
+        if (visible.isNotEmpty || unavailable || onToggle != null)
+          Row(
+            children: [
+              Expanded(
+                child: RollupChips(rollups: visible, unavailable: unavailable),
+              ),
+              if (onToggle != null)
+                AppIconButton(
+                  expanded ? AppIcons.collapse : AppIcons.expand,
+                  tooltipKey: expanded
+                      ? ProductTaskKeys.collapseVariants
+                      : ProductTaskKeys.expandVariants,
+                  onPressed: onToggle,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}

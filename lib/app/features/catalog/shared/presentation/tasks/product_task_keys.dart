@@ -15,6 +15,16 @@ enum ProductTaskKeys implements AppKey {
   status(ar: 'الحالة', en: 'Status'),
   barcode(ar: 'الباركود', en: 'Barcode'),
   unit(ar: 'الوحدة', en: 'Unit'),
+  expandVariants(ar: 'عرض المتغيرات', en: 'Show variants'),
+  collapseVariants(ar: 'إخفاء المتغيرات', en: 'Hide variants'),
+  uniformValue(ar: '{value} · للكل', en: '{value} · all'),
+  unknownValue(ar: 'غير معروف', en: 'Unknown'),
+  missingValues(ar: '{count} ناقصة', en: '{count} missing'),
+  extraMeasures(ar: '+{count}', en: '+{count}'),
+  currencyReference(ar: 'عملة {id}', en: 'Currency {id}'),
+  unitReference(ar: 'وحدة {id}', en: 'Unit {id}'),
+  outOfStock(ar: '{count} نافدة', en: '{count} out of stock'),
+  lastPurchase(ar: 'آخر شراء', en: 'Last purchase'),
   print(ar: 'طباعة', en: 'Print');
 
   const ProductTaskKeys({required this.ar, required this.en});

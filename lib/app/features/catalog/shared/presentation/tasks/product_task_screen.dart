@@ -88,7 +88,18 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocConsumer<AccessCubit, AccessState>(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _controller,
+    builder: (context, _) => PopScope(
+      canPop: !_controller.dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _controller.dirty) _controller.requestClose();
+      },
+      child: _body(),
+    ),
+  );
+
+  Widget _body() => BlocConsumer<AccessCubit, AccessState>(
     bloc: widget.access,
     listenWhen: (previous, current) =>
         !identical(previous.snapshot, current.snapshot),

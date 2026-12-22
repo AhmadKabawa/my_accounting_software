@@ -17,26 +17,46 @@ class ProductTaskLauncherImpl implements ProductTaskLauncher {
   final ProductModuleRegistry registry;
   final ProductContextRepository contextRepository;
   @override
-  bool get canOpenCost => registry.resolve('cost', access.can) != null;
+  bool canOpen(String moduleId) =>
+      registry.resolve(moduleId, access.can) != null;
+
+  @override
+  bool get canOpenCost => canOpen('cost');
 
   @override
   Future<void> openCost(
     BuildContext context, {
     required int productId,
     required int variantId,
+  }) =>
+      open(context, moduleId: 'cost', productId: productId, scope: {variantId});
+
+  @override
+  Future<void> open(
+    BuildContext context, {
+    required String moduleId,
+    required int productId,
+    Set<int>? scope,
   }) async {
-    if (!canOpenCost || productId <= 0 || variantId <= 0) return;
-    final module = registry.resolve('cost', access.can);
-    if (module == null) return;
+    if (productId <= 0 ||
+        (scope != null && (scope.isEmpty || scope.any((id) => id <= 0))))
+      return;
+    final module = registry.resolve(moduleId, access.can);
+    final target = scope == null
+        ? const WholeProduct<int>()
+        : scope.length == 1
+        ? SingleVariant<int>(scope.single)
+        : Variants<int>(scope);
+    if (module == null || !module.scopes.contains(target.kind)) return;
     await WorkPanelHost.showSheet<void>(
       context,
-      allowDismiss: false,
+      allowDrag: false,
       builder: (sheetContext) => ProductTaskScreen(
         productId: productId,
         module: module,
         access: access,
         repository: contextRepository,
-        initialScope: SingleVariant<int>(variantId),
+        initialScope: target,
         onClose: () => Navigator.of(sheetContext).pop(),
       ),
     );
