@@ -144,7 +144,7 @@ final class PrintStorageAssetRepository implements PrintAssetRepository {
       // Downsample during decode so a 5000px source is never fully expanded
       // into a large uncompressed bitmap by this upload path.
       final scale = _resizeDimension / (width > height ? width : height);
-      final targetWidth = (width * (scale < 1 ? scale : 1)).round().clamp(1, _resizeDimension);
+      final targetWidth = (width * (scale < 1 ? scale : 1)).round().clamp(1, _resizeDimension).toInt();
       final targetHeight = (height * (scale < 1 ? scale : 1)).round().clamp(1, _resizeDimension);
       codec = await descriptor.instantiateCodec(
         targetWidth: targetWidth,
