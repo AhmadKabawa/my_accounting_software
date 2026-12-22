@@ -210,14 +210,17 @@ void main() {
 
               await tester.tap(find.text('TS01-C7-S').first);
               await tester.pumpAndSettle();
-              if (width < 1200) {
+              // Tablet has a docked panel when the content width permits it.
+              if (width == 390) {
                 expect(find.byType(BottomSheet), findsOneWidget);
               } else {
-                expect(
-                  find.text(ProductVariantsKeys.editVariant.en),
-                  findsOneWidget,
-                );
+                expect(find.byType(BottomSheet), findsNothing);
               }
+              expect(find.byType(AppDetailsPanel), findsOneWidget);
+              expect(
+                find.text(ProductVariantsKeys.editVariant.en),
+                findsOneWidget,
+              );
               expect(find.byType(Dialog), findsNothing);
               expect(tester.takeException(), isNull);
 
