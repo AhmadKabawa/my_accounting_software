@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/keys/product_print_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
@@ -78,6 +79,15 @@ abstract final class PrintTemplateEditorLabels {
       '${PrintTemplateEditorPropertyKeys.staticText.tr(context: context)} · $text',
     PrintBarcodeElement(:final fieldId, :final symbology) =>
       '${PrintTemplateEditorPropertyKeys.barcode.tr(context: context)} · ${PrintTemplateEditorFieldCatalog.label(fieldId).tr(context: context)} · ${barcodeSymbology(context, symbology)}',
+    PrintImageElement(source: PrintImageSource.brandLogo) =>
+      ProductPrintKeys.brandLogo.tr(context: context),
+    PrintDividerElement() => PrintTemplateEditorKeys.divider.tr(
+      context: context,
+    ),
+    PrintSectionElement(:final title) =>
+      title.trim().isEmpty
+          ? PrintTemplateEditorKeys.section.tr(context: context)
+          : title,
     PrintImageElement(:final assetPath) =>
       '${PrintTemplateEditorPropertyKeys.image.tr(context: context)} · $assetPath',
     PrintTwoColumnRowElement() => PrintTemplateEditorKeys.twoColumnRow.tr(

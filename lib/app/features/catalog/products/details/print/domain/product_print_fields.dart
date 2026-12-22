@@ -14,7 +14,12 @@ abstract final class ProductPrintFields {
         case PrintTwoColumnRowElement(:final left, :final right):
           collect(left);
           collect(right);
+        case PrintSectionElement(:final children):
+          children.forEach(collect);
+        case PrintImageElement(source: PrintImageSource.brandLogo):
+          result.add(printBrandLogoFieldId);
         case PrintStaticTextElement():
+        case PrintDividerElement():
         case PrintImageElement():
           break;
       }
@@ -40,7 +45,20 @@ abstract final class ProductPrintFields {
     var addedCombinedPrice = false;
     PrintTemplateElement? filter(PrintTemplateElement element) {
       switch (element) {
+        case PrintImageElement(source: PrintImageSource.brandLogo):
+          if (!enabled.contains(printBrandLogoFieldId)) return null;
+          remaining.remove(printBrandLogoFieldId);
+          return element;
+        case PrintSectionElement(:final title, :final children):
+          final selected = children
+              .map(filter)
+              .whereType<PrintTemplateElement>()
+              .toList();
+          return selected.isEmpty
+              ? null
+              : PrintSectionElement(title: title, children: selected);
         case PrintStaticTextElement():
+        case PrintDividerElement():
         case PrintImageElement():
           return element;
         case PrintTwoColumnRowElement():
@@ -88,7 +106,9 @@ abstract final class ProductPrintFields {
     for (final id in remaining) {
       if (registry[id] == null) continue;
       elements.add(
-        id == 'barcode'
+        id == printBrandLogoFieldId
+            ? const PrintImageElement.brandLogo(heightMm: 10)
+            : id == 'barcode'
             ? PrintBarcodeElement(
                 fieldId: id,
                 symbology: BarcodeSymbology.code128,
@@ -104,6 +124,12 @@ abstract final class ProductPrintFields {
   }
 
   static final registry = PrintFieldRegistry([
+    const PrintFieldDefinition(
+      id: printBrandLogoFieldId,
+      group: 'definition',
+      type: PrintFieldType.image,
+      labelKey: ProductPrintKeys.brandLogo,
+    ),
     PrintFieldDefinition(
       id: 'sku',
       group: 'definition',

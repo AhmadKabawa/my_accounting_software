@@ -7,6 +7,10 @@ enum PrintTemplateKind { label, priceTag, sheet }
 
 enum PrintTextAlignment { start, center, end }
 
+enum PrintImageSource { asset, brandLogo }
+
+const printBrandLogoFieldId = 'brandLogo';
+
 enum PrintImageFit { contain, cover, fill }
 
 final class PrintMargins extends Equatable {
@@ -133,15 +137,62 @@ final class PrintImageElement extends PrintTemplateElement {
     required this.heightMm,
     this.widthMm,
     this.fit = PrintImageFit.contain,
-  });
+  }) : source = PrintImageSource.asset;
 
+  const PrintImageElement.brandLogo({
+    required this.heightMm,
+    this.widthMm,
+    this.fit = PrintImageFit.contain,
+  }) : source = PrintImageSource.brandLogo,
+       assetPath = '';
+
+  final PrintImageSource source;
   final String assetPath;
   final double? widthMm;
   final double heightMm;
   final PrintImageFit fit;
 
   @override
-  List<Object?> get props => [assetPath, widthMm, heightMm, fit];
+  List<Object?> get props => [source, assetPath, widthMm, heightMm, fit];
+}
+
+final class PrintDividerElement extends PrintTemplateElement {
+  const PrintDividerElement({this.thicknessMm = 0.3});
+
+  final double thicknessMm;
+
+  @override
+  List<Object?> get props => [thicknessMm];
+}
+
+final class PrintSectionElement extends PrintTemplateElement {
+  PrintSectionElement({
+    required this.title,
+    required Iterable<PrintTemplateElement> children,
+  }) : children = List.unmodifiable(children);
+
+  final String title;
+  final List<PrintTemplateElement> children;
+
+  @override
+  List<Object?> get props => [title, children];
+}
+
+extension PrintTemplateElementTree on PrintTemplateElement {
+  Iterable<PrintTemplateElement> get descendants sync* {
+    yield this;
+    switch (this) {
+      case PrintTwoColumnRowElement(:final left, :final right):
+        yield* left.descendants;
+        yield* right.descendants;
+      case PrintSectionElement(:final children):
+        for (final child in children) {
+          yield* child.descendants;
+        }
+      default:
+        break;
+    }
+  }
 }
 
 final class PrintTwoColumnRowElement extends PrintTemplateElement {
@@ -183,6 +234,7 @@ final class PrintTemplate extends Equatable {
   final double widthMm;
   final double? heightMm;
   final PrintMargins margins;
+
   /// Database `print_templates.schema_version`; independent of codecVersion.
   final int schemaVersion;
   final List<PrintTemplateElement> elements;
@@ -216,8 +268,19 @@ final class PrintTemplate extends Equatable {
       schemaVersion: schemaVersion ?? this.schemaVersion,
       elements: elements ?? this.elements,
       sheet: clearSheet ? null : sheet ?? this.sheet,
-      backgroundAssetPath: clearBackgroundAsset ? null : backgroundAssetPath ?? this.backgroundAssetPath,
+      backgroundAssetPath: clearBackgroundAsset
+          ? null
+          : backgroundAssetPath ?? this.backgroundAssetPath,
     );
+  }
+
+  Iterable<String> get assetPaths sync* {
+    if (backgroundAssetPath case final background?) yield background;
+    for (final root in elements) {
+      for (final element in root.descendants.whereType<PrintImageElement>()) {
+        if (element.source == PrintImageSource.asset) yield element.assetPath;
+      }
+    }
   }
 
   /// Physical page height. Sheet templates may omit an explicit height;

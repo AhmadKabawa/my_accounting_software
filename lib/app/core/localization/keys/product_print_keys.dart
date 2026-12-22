@@ -9,6 +9,7 @@ enum ProductPrintKeys implements AppKey {
     en: 'Product name',
   ),
   price('productprint.price', ar: 'السعر', en: 'Price'),
+  brandLogo('productprint.brand_logo', ar: 'لوغو الماركة', en: 'Brand logo'),
   brand('productprint.brand', ar: 'الماركة', en: 'Brand'),
   modelCode('productprint.model_code', ar: 'رمز الموديل', en: 'Model code'),
   size('productprint.size', ar: 'المقاس', en: 'Size'),

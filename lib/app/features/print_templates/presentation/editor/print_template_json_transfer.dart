@@ -141,7 +141,7 @@ abstract final class PrintTemplateJsonTransfer {
           PrintTemplateTransferError.invalidEnvelope,
         );
       }
-      if (codecVersion > PrintTemplateLimits.currentSchemaVersion) {
+      if (codecVersion > PrintTemplateLimits.maxSchemaVersion) {
         return const PrintTemplateImportRejected(
           PrintTemplateTransferError.unsupportedCodecVersion,
         );
@@ -220,26 +220,7 @@ abstract final class PrintTemplateJsonTransfer {
     PrintTemplate template,
     Set<String> existingKeys,
   ) {
-    final referenced = <String>{};
-    void collect(PrintTemplateElement element) {
-      switch (element) {
-        case PrintImageElement(:final assetPath):
-          referenced.add(assetPath);
-          break;
-        case PrintTwoColumnRowElement(:final left, :final right):
-          collect(left);
-          collect(right);
-          break;
-        default:
-          break;
-      }
-    }
-
-    for (final element in template.elements) {
-      collect(element);
-    }
-    final background = template.backgroundAssetPath;
-    if (background != null) referenced.add(background);
+    final referenced = template.assetPaths.toSet();
     return Set.unmodifiable(referenced.difference(existingKeys));
   }
 }

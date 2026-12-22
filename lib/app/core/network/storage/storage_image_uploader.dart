@@ -24,6 +24,19 @@ class StorageImageUploader {
   Future<ApiResult<String>> upload({
     required StorageTarget target,
     required ImageUpload image,
+  }) async {
+    final result = await uploadObjectKey(target: target, image: image);
+    return result.when(
+      success: (path) => ApiSuccess(
+        '${AppConfig.baseUrl}/storage/v1/object/public/${target.bucket}/$path',
+      ),
+      failure: ApiFailure.new,
+    );
+  }
+
+  Future<ApiResult<String>> uploadObjectKey({
+    required StorageTarget target,
+    required ImageUpload image,
   }) {
     final stamp = _clock().microsecondsSinceEpoch;
     final extension = _fileExtension(image);
@@ -39,8 +52,8 @@ class StorageImageUploader {
           'x-upsert': 'false',
         },
       ),
-      fromJson: (_) =>
-          '${AppConfig.baseUrl}/storage/v1/object/public/${target.bucket}/$path',
+      fromJson: (_) => path,
+      requiresAuth: true,
     );
   }
 

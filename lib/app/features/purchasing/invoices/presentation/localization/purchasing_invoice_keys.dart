@@ -104,6 +104,7 @@ enum PurchasingInvoiceKeys implements AppKey {
 
   readOnly(ar: 'عرض المستند للقراءة فقط', en: 'Read-only document view'),
 
+  invoiceLines(ar: 'بنود الفاتورة', en: 'Invoice items'),
   noLines(ar: 'لا توجد بنود', en: 'No invoice items'),
 
   emptyDescription(

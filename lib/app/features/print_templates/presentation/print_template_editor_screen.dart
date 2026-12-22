@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/platform/file_picker/json_file_picker.dart';
+import 'package:accounting_software/app/core/platform/file_picker/print_image_file_picker.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import '../domain/print_asset_repository.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -28,6 +32,7 @@ import 'editor/print_template_json_transfer.dart';
 import 'localization/print_template_transfer_keys.dart';
 
 part 'print_template_editor_page.part.dart';
+part 'print_template_editor_assets.part.dart';
 
 class PrintTemplateEditorScreen extends StatefulWidget {
   const PrintTemplateEditorScreen({
@@ -53,6 +58,9 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
   bool _saving = false;
   bool _readOnly = false;
   bool _exporting = false;
+  bool _uploading = false;
+  List<String>? _bucketKeys;
+  final _uploadedKeys = <String>{};
   AppKey? _error;
   PrintTemplate get _template => _history!.value;
   bool get _dirty => _history?.isDirty ?? false;
@@ -113,6 +121,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
           _loading = false;
           _error = null;
         });
+        _loadAssetKeys();
       },
     );
   }

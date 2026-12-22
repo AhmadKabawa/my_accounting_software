@@ -12,7 +12,11 @@ void main() {
       r'/rest/v1/(?:rpc/[^\s\x27\x22]*cost[^\s\x27\x22]*|variant_costs|variant_market_costs|cost_adjustments)',
     );
     final violations = dartFiles('lib/app')
-        .where((file) => !file.path.startsWith('lib/app/features/costs/'))
+        .where(
+          (file) => !file.path
+              .replaceAll(r'\', '/')
+              .startsWith('lib/app/features/costs/'),
+        )
         .where((file) => costEndpoint.hasMatch(file.readAsStringSync()))
         .map((file) => file.path)
         .toList();

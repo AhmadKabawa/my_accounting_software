@@ -7,8 +7,10 @@ extension _PrintTemplateEditorPage on _PrintTemplateEditorScreenState {
         access.state.isReady && access.can(Permissions.printTemplates.manage);
     final allowed = hasPermission && widget.cubit.canManage;
     final validation = _validationError();
-    final assetKeys = widget.cubit.existingAssetKeys.toList()..sort();
-    final canEdit = allowed && !_readOnly && !_saving && !_loading;
+    final assetKeys = _assetKeys;
+    final canEdit =
+        allowed && !_readOnly && !_saving && !_loading && !_uploading;
+    final upload = canEdit && _canUpload ? _uploadAsset : null;
     return Scaffold(
       body: SafeArea(
         child: FormPageTemplate(
@@ -21,7 +23,7 @@ extension _PrintTemplateEditorPage on _PrintTemplateEditorScreenState {
               : AppPageState.content,
           errorKey: _error ?? PrintTemplateEditorKeys.editorLoadFailed,
           dirty: _dirty,
-          saving: _saving,
+          saving: _saving || _uploading,
           saveEnabled: canEdit && _dirty && validation == null,
           onSave: _save,
           onCancel: () => context.pop(false),
@@ -86,16 +88,10 @@ extension _PrintTemplateEditorPage on _PrintTemplateEditorScreenState {
                         child: AppText(PrintTemplateEditorKeys.invalidTemplate),
                       ),
                     context.ui.spacing.gap(AppSpacing.md),
-                    PrintTemplateSettingsPanel(
-                      template: _template,
-                      enabled: canEdit,
-                      assetKeys: assetKeys,
-                      onChanged: _change,
-                    ),
-                    context.ui.spacing.gap(AppSpacing.md),
                     PrintTemplateEditorWorkspace(
                       template: _template,
                       assetKeys: assetKeys,
+                      onUpload: upload,
                       selectedIndex: _selectedIndex,
                       enabled: canEdit,
                       renderer: sl<PrintTemplateRenderer>(),
@@ -106,6 +102,14 @@ extension _PrintTemplateEditorPage on _PrintTemplateEditorScreenState {
                       onDuplicate: _duplicate,
                       onRemove: _remove,
                       onChangeElement: _changeElement,
+                    ),
+                    context.ui.spacing.gap(AppSpacing.md),
+                    PrintTemplateSettingsPanel(
+                      template: _template,
+                      enabled: canEdit,
+                      assetKeys: assetKeys,
+                      onUpload: upload,
+                      onChanged: _change,
                     ),
                   ],
                 ),

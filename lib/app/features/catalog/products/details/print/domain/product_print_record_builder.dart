@@ -2,6 +2,8 @@ import 'package:accounting_software/app/core/foundation/money/amount_formatter.d
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+
 import 'product_print_data.dart';
 import 'product_print_selection.dart';
 
@@ -47,6 +49,13 @@ abstract final class ProductPrintRecordBuilder {
       product['name'] ?? item.json['variant_name'],
     );
     _putText(values, 'brand', brand['name']);
+    if (PrintImageReference.fromBrandLogo(
+          brand['logo']?.toString(),
+          projectUrl: AppConfig.baseUrl,
+        )
+        case final logo?) {
+      values[printBrandLogoFieldId] = PrintImageValue(logo);
+    }
     _putText(values, 'modelCode', product['model_code']);
     _putText(values, 'description', product['description']);
     _putText(values, 'origin', origin['name']);

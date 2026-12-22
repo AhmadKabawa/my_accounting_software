@@ -36,10 +36,10 @@ class PurchaseInvoiceReadView extends StatelessWidget {
         .where((branch) => branch.id == invoice.branchId)
         .firstOrNull;
     return Column(
+      spacing: context.ui.spacing.mdLg,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const InlineBanner(messageKey: PurchasingInvoiceKeys.readOnly),
-        context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
         StatusStepper(
           steps: [
             const StatusStep(label: PurchasingInvoiceKeys.draft),
@@ -53,7 +53,6 @@ class PurchaseInvoiceReadView extends StatelessWidget {
           ],
           currentIndex: invoice.isDraft ? 0 : 1,
         ),
-        context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,7 +114,11 @@ class PurchaseInvoiceReadView extends StatelessWidget {
             ],
           ),
         ),
-        context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
+        if (invoice.items.isNotEmpty)
+          const AppText(
+            PurchasingInvoiceKeys.invoiceLines,
+            type: AppTextType.titleMedium,
+          ),
         if (invoice.items.isEmpty)
           const InlineBanner(messageKey: PurchasingInvoiceKeys.noLines),
         for (final item in invoice.items) ...[
@@ -175,7 +178,6 @@ class PurchaseInvoiceReadView extends StatelessWidget {
               ],
             ),
           ),
-          context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
         ],
         StickySummaryBar(
           items: [

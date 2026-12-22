@@ -24,6 +24,61 @@ void main() {
         ],
   );
 
+  test('codec 3 round-trips image sources, divider and nested section', () {
+    final template = sample(
+      elements: [
+        const PrintImageElement(assetPath: 'templates/logo.png', heightMm: 4),
+        const PrintImageElement.brandLogo(heightMm: 5),
+        const PrintDividerElement(thicknessMm: 0.5),
+        PrintSectionElement(
+          title: 'Materials',
+          children: const [PrintTextFieldElement(fieldId: 'materials')],
+        ),
+      ],
+    );
+    final decoded = PrintTemplateCodec.decode(
+      PrintTemplateCodec.encode(template),
+    );
+    expect((decoded as PrintTemplateDecoded).template, template);
+    expect(template.assetPaths, ['templates/logo.png']);
+    final envelope =
+        jsonDecode(PrintTemplateCodec.encode(template)) as Map<String, Object?>;
+    final elements = envelope['elements'] as List;
+    for (final version in [1, 2]) {
+      for (final element in elements) {
+        final invalid = {
+          ...envelope,
+          'codecVersion': version,
+          'elements': [element],
+        };
+        expect(
+          PrintTemplateCodec.decode(jsonEncode(invalid)),
+          isA<PrintTemplateDecodeFailure>(),
+        );
+      }
+    }
+  });
+
+  test('rejects tag prefixes and too many nested elements', () {
+    for (final section in [
+      PrintSectionElement(title: '<SVG', children: const []),
+      PrintSectionElement(
+        title: 'Parts',
+        children: List.filled(
+          PrintTemplateLimits.maxElements,
+          const PrintDividerElement(),
+        ),
+      ),
+    ]) {
+      expect(
+        PrintTemplateCodec.decode(
+          PrintTemplateCodec.encode(sample(elements: [section])),
+        ),
+        isA<PrintTemplateDecodeFailure>(),
+      );
+    }
+  });
+
   test('template JSON round-trips', () {
     final decoded = PrintTemplateCodec.decode(
       PrintTemplateCodec.encode(sample()),
@@ -32,7 +87,7 @@ void main() {
     expect((decoded as PrintTemplateDecoded).template, sample());
   });
 
-  test('version 1 templates migrate to version 2 on decode and encode', () {
+  test('version 1 templates migrate to version 3 on decode and encode', () {
     final legacy =
         jsonDecode(PrintTemplateCodec.encode(sample())) as Map<String, Object?>;
     legacy.remove('codecVersion');
@@ -42,19 +97,25 @@ void main() {
     expect(decoded, isA<PrintTemplateDecoded>());
     final migrated = (decoded as PrintTemplateDecoded).template;
     expect(migrated.schemaVersion, 1);
-    expect(jsonDecode(PrintTemplateCodec.encode(migrated))['codecVersion'], 2);
+    expect(jsonDecode(PrintTemplateCodec.encode(migrated))['codecVersion'], 3);
   });
 
-  test('image element and background round-trip in codec v2', () {
-    final value = sample(elements: const [
-      PrintImageElement(
-        assetPath: 'templates/labels/logo.webp',
-        widthMm: 12,
-        heightMm: 8,
-        fit: PrintImageFit.cover,
-      ),
-    ]).copyWith(backgroundAssetPath: 'templates/backgrounds/paper.png');
-    final decoded = PrintTemplateCodec.decode(PrintTemplateCodec.encode(value));
+  test('reads codec 2 with an implicit asset image source', () {
+    final value = sample(
+      elements: const [
+        PrintImageElement(
+          assetPath: 'templates/labels/logo.webp',
+          widthMm: 12,
+          heightMm: 8,
+          fit: PrintImageFit.cover,
+        ),
+      ],
+    ).copyWith(backgroundAssetPath: 'templates/backgrounds/paper.png');
+    final v2 =
+        jsonDecode(PrintTemplateCodec.encode(value)) as Map<String, Object?>;
+    v2['codecVersion'] = 2;
+    ((v2['elements'] as List).single as Map).remove('source');
+    final decoded = PrintTemplateCodec.decode(jsonEncode(v2));
     expect(decoded, isA<PrintTemplateDecoded>());
     final migrated = (decoded as PrintTemplateDecoded).template;
     expect(migrated.backgroundAssetPath, 'templates/backgrounds/paper.png');

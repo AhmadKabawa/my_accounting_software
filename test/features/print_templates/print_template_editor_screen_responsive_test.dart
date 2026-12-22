@@ -115,6 +115,8 @@ void main() {
     await tester.tap(find.text('Redo'));
     await tester.pump();
     expect(find.textContaining('Product name'), findsWidgets);
+    await tester.ensureVisible(find.text('Sheet'));
+    await tester.pump();
     await tester.tap(find.text('Sheet'));
     await tester.pump();
     expect(find.byType(PrintTemplateSheetSettingsPanel), findsOneWidget);

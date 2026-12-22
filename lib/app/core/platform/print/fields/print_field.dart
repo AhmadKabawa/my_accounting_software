@@ -2,7 +2,9 @@ import 'package:accounting_software/app/core/foundation/money/amount_formatter.d
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
-enum PrintFieldType { text, money, barcode, list }
+import '../template/print_image_asset_loader.dart';
+
+enum PrintFieldType { text, money, barcode, list, image }
 
 final class PrintFieldDefinition {
   const PrintFieldDefinition({
@@ -22,6 +24,11 @@ final class PrintFieldDefinition {
 
 sealed class PrintValue {
   const PrintValue();
+}
+
+final class PrintImageValue extends PrintValue {
+  const PrintImageValue(this.reference);
+  final PrintImageReference reference;
 }
 
 final class PrintTextValue extends PrintValue {

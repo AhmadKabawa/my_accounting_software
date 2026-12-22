@@ -56,8 +56,9 @@ void registerPrintCore(GetIt locator) {
   if (!locator.isRegistered<PrintTemplateRenderer>()) {
     locator.registerLazySingleton<PrintTemplateRenderer>(
       () => PrintTemplateRenderer(
-        imageResolver: locator.isRegistered<PrintStorageImageAssetResolver>()
-            ? locator<PrintStorageImageAssetResolver>().resolve
+        referenceResolver:
+            locator.isRegistered<PrintStorageImageAssetResolver>()
+            ? locator<PrintStorageImageAssetResolver>().resolveReference
             : null,
       ),
     );

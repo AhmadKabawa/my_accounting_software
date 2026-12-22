@@ -85,7 +85,7 @@ final class PrintTemplateRemoteDataSource
           'printer_role': template.printerRole.name,
           'width_mm': template.widthMm,
           'height_mm': template.heightMm,
-          'schema_version': template.schemaVersion,
+          'schema_version': 1,
           'definition': jsonDecode(PrintTemplateCodec.encode(template)),
           'is_default': isDefault,
           'is_active': isActive,

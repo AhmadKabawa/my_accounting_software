@@ -20,8 +20,10 @@ class PrintTemplateEditorPanels extends StatefulWidget {
     required this.enabled,
     required this.assetKeys,
     required this.onChanged,
+    this.onUpload,
   });
 
+  final Future<String?> Function()? onUpload;
   final PrintTemplateElement? element;
   final bool enabled;
   final Set<String> assetKeys;
@@ -104,6 +106,10 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
         _set(_height, '$leftRatio');
         _set(_width, '$rightRatio');
         break;
+      case PrintDividerElement(:final thicknessMm):
+        _set(_height, _format(thicknessMm));
+      case PrintSectionElement(:final title):
+        _set(_value, title);
       case null:
         _set(_value, '');
         _set(_caption, '');
@@ -255,6 +261,8 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
               element: element,
               enabled: widget.enabled,
               assetKeys: widget.assetKeys,
+              onUpload: widget.onUpload,
+              valueController: _value,
               heightController: _height,
               widthController: _width,
               onChanged: widget.onChanged,

@@ -40,6 +40,10 @@ enum PrintTemplateKeys implements AppKey {
   ),
   failed(ar: 'تعذّر إكمال مهمة الطباعة', en: 'Print job failed'),
   retryPage(ar: 'إعادة من الصفحة {page}', en: 'Retry from page {page}'),
+  brandLogoUnavailable(
+    ar: 'لوغو الماركة غير متاح',
+    en: 'Brand logo unavailable',
+  ),
   warning(ar: 'تحذير', en: 'Warning'),
   settingsActions(ar: 'إجراءات الطابعة', en: 'Printer actions'),
   settings(ar: 'إعدادات الطباعة', en: 'Print settings'),

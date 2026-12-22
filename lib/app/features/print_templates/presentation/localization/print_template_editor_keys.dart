@@ -67,10 +67,15 @@ enum PrintTemplateEditorKeys implements AppKey {
     ar: 'لا توجد مفاتيح صور آمنة مستخدمة في القوالب المحمّلة.',
     en: 'No safe image keys are referenced by loaded templates.',
   ),
-  uploadDisabled(
-    ar: 'رفع الصور غير متاح؛ استخدم مفتاح صورة موجوداً.',
-    en: 'Image uploads are disabled; use an existing asset key.',
+  invalidUpload(
+    ar: 'الصورة غير صالحة أو تتجاوز الحد المسموح',
+    en: 'Invalid image or image exceeds the permitted limits',
   ),
+  uploadFailed(ar: 'تعذر رفع الصورة', en: 'Could not upload image'),
+  addDivider(ar: 'إضافة فاصل', en: 'Add divider'),
+  addSection(ar: 'إضافة قسم', en: 'Add section'),
+  divider(ar: 'فاصل', en: 'Divider'),
+  section(ar: 'قسم', en: 'Section'),
   assetKeyUnavailable(
     ar: 'تعذر قراءة الصورة؛ تحقق من المفتاح والاتصال.',
     en: 'The image could not be read; check the key and connection.',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/keys/product_print_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -11,7 +12,7 @@ import '../localization/print_template_editor_property_keys.dart';
 import 'print_template_editor_panels.dart';
 import 'print_template_input_formatters.dart';
 
-enum _CellKind { field, text, barcode, image }
+enum _CellKind { field, text, barcode, image, brandLogo }
 
 class PrintTemplateRowPanel extends StatelessWidget {
   const PrintTemplateRowPanel({
@@ -22,8 +23,10 @@ class PrintTemplateRowPanel extends StatelessWidget {
     required this.leftRatioController,
     required this.rightRatioController,
     required this.onChanged,
+    this.onUpload,
   });
 
+  final Future<String?> Function()? onUpload;
   final PrintTwoColumnRowElement row;
   final bool enabled;
   final Set<String> assetKeys;
@@ -95,16 +98,19 @@ class PrintTemplateRowPanel extends StatelessWidget {
     ValueChanged<PrintTemplateElement> change,
   ) {
     final current = switch (element) {
+      PrintImageElement(source: PrintImageSource.brandLogo) =>
+        _CellKind.brandLogo,
       PrintImageElement() => _CellKind.image,
       PrintBarcodeElement() => _CellKind.barcode,
       PrintStaticTextElement() => _CellKind.text,
       _ => _CellKind.field,
     };
-    const labels = {
+    const labels = <_CellKind, AppKey>{
       _CellKind.field: PrintTemplateEditorPropertyKeys.field,
       _CellKind.text: PrintTemplateEditorPropertyKeys.staticText,
       _CellKind.barcode: PrintTemplateEditorPropertyKeys.barcode,
       _CellKind.image: PrintTemplateEditorPropertyKeys.image,
+      _CellKind.brandLogo: ProductPrintKeys.brandLogo,
     };
     return AppCollapsible(
       header: AppText(label),
@@ -139,6 +145,9 @@ class PrintTemplateRowPanel extends StatelessWidget {
                   fieldId: 'barcode',
                   symbology: BarcodeSymbology.code128,
                 ),
+                _CellKind.brandLogo => const PrintImageElement.brandLogo(
+                  heightMm: 10,
+                ),
                 _CellKind.image => PrintImageElement(
                   assetPath: assetKeys.first,
                   heightMm: 10,
@@ -151,6 +160,7 @@ class PrintTemplateRowPanel extends StatelessWidget {
               element: element,
               enabled: enabled,
               assetKeys: assetKeys,
+              onUpload: onUpload,
               onChanged: change,
             ),
         ],

@@ -28,10 +28,13 @@ class PrintTemplateFieldPicker extends StatelessWidget {
     enabled: enabled,
     options: [
       for (final id in allowedIds ?? PrintTemplateEditorFieldCatalog.ids)
-        AppChipOption(
-          value: id,
-          label: PrintTemplateEditorFieldCatalog.label(id).tr(context: context),
-        ),
+        if (id != printBrandLogoFieldId)
+          AppChipOption(
+            value: id,
+            label: PrintTemplateEditorFieldCatalog.label(
+              id,
+            ).tr(context: context),
+          ),
     ],
     onChanged: (values) {
       if (values.isNotEmpty) onChanged(values.first);

@@ -71,7 +71,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/print_templates/presentation/print_templates_management_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/print_templates/presentation/print_template_editor_screen.dart | utility | Full-page visual designer with renderer preview and guarded template save; see PRINT_P4_2_EDITOR.md |
 | lib/app/features/profile/presentation/pages/profile_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
-| lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart | document | Invoice header, lines, totals and guarded document operations |
+| lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart | document | Invoice header, dedicated lines section, totals and guarded document operations |
 | lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart | read-only | Conventional registered engine list |
 | lib/app/features/splash/presentation/pages/splash_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/system_settings/presentation/pages/system_settings_screen.dart | settings | Policy/settings scoped page |

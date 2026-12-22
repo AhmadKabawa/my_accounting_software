@@ -1,6 +1,8 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PrintTemplateEditorPropertyKeys implements AppKey {
+  dividerThickness(ar: 'سماكة الفاصل', en: 'Divider thickness'),
+  sectionTitle(ar: 'عنوان القسم', en: 'Section title'),
   code128(ar: 'Code 128', en: 'Code 128'),
   code39(ar: 'Code 39', en: 'Code 39'),
   ean13(ar: 'EAN-13', en: 'EAN-13'),
@@ -24,7 +26,10 @@ enum PrintTemplateEditorPropertyKeys implements AppKey {
   visible(ar: 'ظاهر', en: 'Visible'),
   showValue(ar: 'إظهار قيمة الباركود', en: 'Show barcode value'),
   symbology(ar: 'نوع الباركود', en: 'Barcode symbology'),
-  assetKey(ar: 'مفتاح صورة مستخدم في قالب محمّل', en: 'Image asset key referenced by a loaded template'),
+  assetKey(
+    ar: 'مفتاح صورة مستخدم في قالب محمّل',
+    en: 'Image asset key referenced by a loaded template',
+  ),
   imageWidth(ar: 'عرض الصورة (مم)', en: 'Image width (mm)'),
   imageHeight(ar: 'ارتفاع الصورة (مم)', en: 'Image height (mm)'),
   uploadAsset(ar: 'رفع صورة', en: 'Upload image'),
@@ -48,7 +53,10 @@ enum PrintTemplateEditorPropertyKeys implements AppKey {
   gapY(ar: 'الفاصل العمودي (مم)', en: 'Vertical gap (mm)');
 
   const PrintTemplateEditorPropertyKeys({required this.ar, required this.en});
-  @override final String ar;
-  @override final String en;
-  @override String get key => 'printtemplateeditorproperty.$name';
+  @override
+  final String ar;
+  @override
+  final String en;
+  @override
+  String get key => 'printtemplateeditorproperty.$name';
 }

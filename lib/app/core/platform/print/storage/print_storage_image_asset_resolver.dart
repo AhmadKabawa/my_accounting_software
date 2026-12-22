@@ -14,15 +14,18 @@ import '../template/print_template_limits.dart';
 final class PrintStorageImageAssetResolver {
   PrintStorageImageAssetResolver(this._apiClient);
 
-  static const _bucket = 'print-assets';
   static const _maxCachedAssets = 12;
 
   final IApiClient _apiClient;
   final Map<String, Uint8List> _cache = {};
   final Map<String, Future<Uint8List?>> _inFlight = {};
 
-  Future<Uint8List?> resolve(String assetPath) async {
-    if (!PrintImageAssetLoader.isSafeAssetPath(assetPath)) return null;
+  Future<Uint8List?> resolve(String assetPath) =>
+      resolveReference(PrintImageReference.asset(assetPath));
+
+  Future<Uint8List?> resolveReference(PrintImageReference reference) async {
+    if (!reference.isSafe) return null;
+    final assetPath = reference.cacheKey;
     final cached = _cache.remove(assetPath);
     if (cached != null) {
       _cache[assetPath] = cached;
@@ -33,7 +36,7 @@ final class PrintStorageImageAssetResolver {
       final bytes = await pending;
       return bytes == null ? null : Uint8List.fromList(bytes);
     }
-    final request = _fetch(assetPath);
+    final request = _fetch(reference);
     _inFlight[assetPath] = request;
     try {
       final bytes = await request;
@@ -58,24 +61,27 @@ final class PrintStorageImageAssetResolver {
     }
   }
 
-  Future<Uint8List?> _fetch(String assetPath) async {
+  Future<Uint8List?> _fetch(PrintImageReference reference) async {
     try {
-      final encodedPath = assetPath
+      final encodedPath = reference.key
           .split('/')
           .map(encodePathSegment)
           .join('/');
       final result = await _apiClient.get<Uint8List>(
-        AppEndpoint('/storage/v1/object/public/$_bucket/$encodedPath'),
+        AppEndpoint(
+          '/storage/v1/object/public/${reference.bucket}/$encodedPath',
+        ),
         options: Options(responseType: ResponseType.bytes),
         requiresAuth: false,
       );
       return result.when(
         success: (bytes) {
-          if (bytes.isEmpty || bytes.length > PrintTemplateLimits.maxImageBytes) {
+          if (bytes.isEmpty ||
+              bytes.length > PrintTemplateLimits.maxImageBytes) {
             return null;
           }
           final stored = Uint8List.fromList(bytes);
-          _cache[assetPath] = stored;
+          _cache[reference.cacheKey] = stored;
           while (_cache.length > _maxCachedAssets) {
             _cache.remove(_cache.keys.first);
           }

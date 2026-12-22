@@ -18,6 +18,7 @@ enum PrintLayoutIssueReason {
   invalidSheetLayout,
   compositionIssue,
   imageUnavailable,
+  brandLogoUnavailable,
   printerHeadTooNarrow,
 }
 
@@ -98,7 +99,9 @@ List<PrintLayoutIssue> _deduplicateIssues(Iterable<PrintLayoutIssue> issues) {
 typedef PrintImageAssetResolver = Future<Uint8List?> Function(String assetPath);
 
 final class PrintTemplateRenderer {
-  PrintTemplateRenderer({this.imageResolver});
+  PrintTemplateRenderer({this.imageResolver, this.referenceResolver});
+
+  final Future<Uint8List?> Function(PrintImageReference)? referenceResolver;
 
   final PrintImageAssetResolver? imageResolver;
   Future<RenderedPrintDocument> render(
@@ -168,31 +171,50 @@ final class PrintTemplateRenderer {
     final pageHeight = _pixels(effectiveHeight, dpi);
     final preparedRecords = <ComposedRecord, List<_CellBlock>>{};
     final loadedImages = <String, ui.Image>{};
-    final imagePaths = <String>{
-      if (template.backgroundAssetPath != null) template.backgroundAssetPath!,
-    };
-    void collectImagePaths(PrintTemplateElement element) {
-      if (element is PrintImageElement) imagePaths.add(element.assetPath);
-      if (element is PrintTwoColumnRowElement) {
-        collectImagePaths(element.left);
-        collectImagePaths(element.right);
-      }
+    final references = <String, PrintImageReference>{};
+    void addReference(PrintImageReference reference) {
+      references[reference.cacheKey] = reference;
     }
 
-    for (final element in template.elements) {
-      collectImagePaths(element);
+    if (template.backgroundAssetPath case final background?) {
+      addReference(PrintImageReference.asset(background));
     }
-    for (final path in imagePaths) {
+    for (final root in template.elements) {
+      for (final element in root.descendants.whereType<PrintImageElement>()) {
+        if (element.source == PrintImageSource.asset) {
+          addReference(PrintImageReference.asset(element.assetPath));
+        }
+      }
+    }
+    void collectBrandLogos(ComposedElement element) {
+      if (!element.visible) return;
+      if (element.value case PrintImageValue(:final reference)) {
+        addReference(reference);
+      }
+      element.children.forEach(collectBrandLogos);
+    }
+
+    for (final record in document.records) {
+      record.elements.forEach(collectBrandLogos);
+    }
+    for (final reference in references.values) {
       try {
-        if (!PrintImageAssetLoader.isSafeAssetPath(path)) {
+        if (!reference.isSafe) {
           throw const FormatException('Unsafe image asset path.');
         }
-        final bytes = await imageResolver?.call(path);
+        final bytes = referenceResolver != null
+            ? await referenceResolver!(reference)
+            : reference.bucket == 'print-assets'
+            ? await imageResolver?.call(reference.key)
+            : null;
         if (bytes == null) {
           throw const FormatException('Image asset unavailable.');
         }
-        loadedImages[path] = await PrintImageAssetLoader.decode(bytes);
+        loadedImages[reference.cacheKey] = await PrintImageAssetLoader.decode(
+          bytes,
+        );
       } on Object {
+        if (reference.bucket != 'print-assets') continue;
         issues.add(
           const PrintLayoutIssue(
             sourceRecordIndex: -1,
@@ -211,7 +233,9 @@ final class PrintTemplateRenderer {
       canvas.drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
       final background = template.backgroundAssetPath == null
           ? null
-          : loadedImages[template.backgroundAssetPath];
+          : loadedImages[PrintImageReference.asset(
+              template.backgroundAssetPath!,
+            ).cacheKey];
       if (background != null) {
         canvas.drawImageRect(
           background,
@@ -501,7 +525,25 @@ final class PrintTemplateRenderer {
     if (!element.visible) return null;
     final templateElement = element.templateElement;
     if (templateElement is PrintImageElement) {
-      final image = loadedImages[templateElement.assetPath];
+      final reference = templateElement.source == PrintImageSource.asset
+          ? PrintImageReference.asset(templateElement.assetPath)
+          : switch (element.value) {
+              PrintImageValue(:final reference) => reference,
+              _ => null,
+            };
+      final image = loadedImages[reference?.cacheKey];
+      if (image == null &&
+          templateElement.source == PrintImageSource.brandLogo) {
+        issues.add(
+          PrintLayoutIssue(
+            sourceRecordIndex: sourceIndex,
+            recordIndex: recordIndex,
+            elementIndex: elementIndex,
+            reason: PrintLayoutIssueReason.brandLogoUnavailable,
+            blocking: false,
+          ),
+        );
+      }
       if (image == null) return null;
       return _PreparedImage(
         image: image,
@@ -515,6 +557,72 @@ final class PrintTemplateRenderer {
         targetHeight: _pixels(templateElement.heightMm, dpi).toDouble(),
         fit: templateElement.fit,
       );
+    }
+    if (templateElement is PrintDividerElement) {
+      return _PreparedDivider(
+        width,
+        _pixels(templateElement.thicknessMm, dpi).toDouble(),
+      );
+    }
+    if (templateElement is PrintSectionElement ||
+        templateElement is PrintTwoColumnRowElement) {
+      final prepared = <_CellBlock>[];
+      final row = templateElement is PrintTwoColumnRowElement
+          ? templateElement
+          : null;
+      final leftWidth = row == null
+          ? width
+          : width * row.leftRatio / (row.leftRatio + row.rightRatio);
+      final rowContents = <_PositionedContent>[];
+      for (final (index, child) in element.children.indexed) {
+        final childWidth = row == null || index == 0
+            ? leftWidth
+            : width - leftWidth;
+        final content = _prepare(
+          sourceIndex,
+          child,
+          recordIndex: recordIndex,
+          elementIndex: elementIndex,
+          width: childWidth,
+          order: order + index,
+          dpi: dpi,
+          issues: issues,
+          loadedImages: loadedImages,
+        );
+        if (content == null) continue;
+        if (row == null) {
+          prepared.add(_CellBlock([_PositionedContent(content, 0)]));
+        } else {
+          rowContents.add(
+            _PositionedContent(content, index == 0 ? 0 : leftWidth),
+          );
+        }
+      }
+      if (rowContents.isNotEmpty) prepared.add(_CellBlock(rowContents));
+      if (prepared.isEmpty) return null;
+      if (templateElement is PrintSectionElement &&
+          templateElement.title.trim().isNotEmpty) {
+        prepared.insert(
+          0,
+          _CellBlock([
+            _PositionedContent(
+              _text(
+                templateElement.title,
+                width: width,
+                fontSize: 10 * dpi / 72,
+                bold: true,
+                alignment: PrintTextAlignment.start,
+                priority: 0,
+                recordIndex: recordIndex,
+                elementIndex: elementIndex,
+                order: order,
+              ),
+              0,
+            ),
+          ]),
+        );
+      }
+      return _PreparedGroup(prepared, dpi / 72);
     }
     if (templateElement is PrintStaticTextElement) {
       return _text(
@@ -711,6 +819,7 @@ final class PrintTemplateRenderer {
     PrintMoneyValue() => value.formatForPrint(),
     PrintBarcodeValue() => value.value,
     PrintListValue() => value.values.join(' / '),
+    PrintImageValue() => '',
   };
 
   double _blocksHeight(List<_CellBlock> blocks, double gap) {
@@ -752,6 +861,41 @@ final class PrintTemplateRenderer {
   }
 
   int _pixels(double millimetres, int dpi) => (millimetres * dpi / 25.4).ceil();
+}
+
+final class _PreparedDivider extends _PreparedContent {
+  _PreparedDivider(this.width, this.height);
+
+  final double width;
+  @override
+  final double height;
+
+  @override
+  void paint(ui.Canvas canvas, ui.Offset offset) =>
+      canvas.drawRect(offset & ui.Size(width, height), ui.Paint());
+}
+
+final class _PreparedGroup extends _PreparedContent {
+  _PreparedGroup(this.blocks, this.gap);
+
+  final List<_CellBlock> blocks;
+  final double gap;
+
+  @override
+  double get height =>
+      blocks.fold(0.0, (sum, block) => sum + block.height) +
+      gap * (blocks.length - 1);
+
+  @override
+  void paint(ui.Canvas canvas, ui.Offset offset) {
+    var y = offset.dy;
+    for (final block in blocks) {
+      for (final item in block.contents) {
+        item.content.paint(canvas, ui.Offset(offset.dx + item.x, y));
+      }
+      y += block.height + gap;
+    }
+  }
 }
 
 final class _PreparedImage extends _PreparedContent {

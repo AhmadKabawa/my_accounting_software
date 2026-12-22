@@ -23,8 +23,10 @@ class PrintTemplateEditorWorkspace extends StatelessWidget {
     required this.onDuplicate,
     required this.onRemove,
     required this.onChangeElement,
+    this.onUpload,
   });
 
+  final Future<String?> Function()? onUpload;
   final PrintTemplate template;
   final List<String> assetKeys;
   final int? selectedIndex;
@@ -49,6 +51,7 @@ class PrintTemplateEditorWorkspace extends StatelessWidget {
         selectedIndex: selectedIndex,
         onSelect: onSelect,
         onAdd: onAdd,
+        onUpload: onUpload,
         onMove: onMove,
         onDuplicate: onDuplicate,
         onRemove: onRemove,
@@ -64,6 +67,7 @@ class PrintTemplateEditorWorkspace extends StatelessWidget {
             : template.elements[selectedIndex!],
         assetKeys: assetKeys.toSet(),
         onChanged: onChangeElement,
+        onUpload: onUpload,
         enabled: enabled,
       );
       if (wide) {

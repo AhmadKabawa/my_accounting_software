@@ -94,7 +94,7 @@ abstract final class PrintTemplateCodec {
         throw const FormatException();
       }
       final version = _int(root['codecVersion'] ?? root['schemaVersion']);
-      if (version < 1 || version > PrintTemplateLimits.currentSchemaVersion) {
+      if (version < 1 || version > PrintTemplateLimits.maxSchemaVersion) {
         return const PrintTemplateDecodeFailure(
           PrintTemplateDecodeError.unknownSchemaVersion,
         );
@@ -254,10 +254,24 @@ abstract final class PrintTemplateCodec {
     if (element is PrintImageElement) {
       return {
         'type': 'image',
-        'assetPath': element.assetPath,
+        'source': element.source.name,
+        if (element.source == PrintImageSource.asset)
+          'assetPath': element.assetPath,
         if (element.widthMm != null) 'widthMm': element.widthMm,
         'heightMm': element.heightMm,
         'fit': element.fit.name,
+      };
+    }
+    if (element is PrintDividerElement) {
+      return {'type': 'divider', 'thicknessMm': element.thicknessMm};
+    }
+    if (element is PrintSectionElement) {
+      return {
+        'type': 'section',
+        'title': element.title,
+        'children': element.children
+            .map(_elementToJson)
+            .toList(growable: false),
       };
     }
     if (element is PrintTwoColumnRowElement) {
@@ -380,21 +394,74 @@ abstract final class PrintTemplateCodec {
         if (version < 2) throw const FormatException();
         _keys(
           map,
-          {'type', 'assetPath', 'widthMm', 'heightMm', 'fit'},
-          required: {'type', 'assetPath', 'heightMm'},
+          {
+            'type',
+            'assetPath',
+            'widthMm',
+            'heightMm',
+            'fit',
+            if (version >= 3) 'source',
+          },
+          required: {
+            'type',
+            'heightMm',
+            if (version < 3) 'assetPath' else 'source',
+          },
         );
+        final source = version < 3
+            ? PrintImageSource.asset
+            : PrintImageSource.values.byName(
+                _string(map['source'], PrintTemplateLimits.maxEnumNameLength),
+              );
+        final width = _numberOrNull(map['widthMm']);
+        final height = _number(map['heightMm']);
+        final fit = PrintImageFit.values.byName(
+          map.containsKey('fit')
+              ? _string(map['fit'], PrintTemplateLimits.maxEnumNameLength)
+              : 'contain',
+        );
+        if (source == PrintImageSource.brandLogo) {
+          if (map.containsKey('assetPath')) throw const FormatException();
+          return PrintImageElement.brandLogo(
+            widthMm: width,
+            heightMm: height,
+            fit: fit,
+          );
+        }
         return PrintImageElement(
           assetPath: _string(
             map['assetPath'],
             PrintTemplateLimits.maxImageAssetPathLength,
           ),
-          widthMm: map['widthMm'] == null ? null : _number(map['widthMm']),
-          heightMm: _number(map['heightMm']),
-          fit: PrintImageFit.values.byName(
-            map.containsKey('fit')
-                ? _string(map['fit'], PrintTemplateLimits.maxEnumNameLength)
-                : 'contain',
-          ),
+          widthMm: width,
+          heightMm: height,
+          fit: fit,
+        );
+      case 'divider':
+        if (version < 3) throw const FormatException();
+        _keys(map, {'type', 'thicknessMm'}, required: {'type'});
+        return PrintDividerElement(
+          thicknessMm: _numberOrNull(map['thicknessMm']) ?? 0.3,
+        );
+      case 'section':
+        if (version < 3) throw const FormatException();
+        _keys(map, {'type', 'title', 'children'});
+        final children = map['children'];
+        if (children is! List ||
+            children.length > PrintTemplateLimits.maxElements) {
+          throw const FormatException();
+        }
+        return PrintSectionElement(
+          title: _string(map['title'], PrintTemplateLimits.maxTextLength),
+          children: [
+            for (final (index, child) in children.indexed)
+              _decodeElement(
+                child,
+                version: version,
+                depth: depth + 1,
+                path: '$path.children[$index]',
+              ),
+          ],
         );
       case 'row':
         _keys(map, {'type', 'left', 'right', 'leftRatio', 'rightRatio'});
@@ -429,7 +496,9 @@ abstract final class PrintTemplateCodec {
         template.name.length > PrintTemplateLimits.maxNameLength) {
       throw const FormatException();
     }
-    if (_unsafe(template.name)) throw const _UnsafeTemplate();
+    if (_unsafe(template.name) || _unsafe(template.id)) {
+      throw const _UnsafeTemplate();
+    }
 
     final dimensions = [
       template.widthMm,
@@ -509,8 +578,15 @@ abstract final class PrintTemplateCodec {
       throw const FormatException();
     }
 
-    for (final element in template.elements) {
-      _validateElement(element);
+    final nodeCount = template.elements
+        .expand((root) => root.descendants)
+        .take(PrintTemplateLimits.maxElements + 1)
+        .length;
+    if (nodeCount > PrintTemplateLimits.maxElements) {
+      throw const FormatException();
+    }
+    for (final root in template.elements) {
+      _validateElement(root);
     }
   }
 
@@ -519,6 +595,7 @@ abstract final class PrintTemplateCodec {
       throw const FormatException();
     }
     if (element is PrintTextFieldElement) {
+      if (_unsafe(element.fieldId)) throw const _UnsafeTemplate();
       if (element.fieldId.isEmpty ||
           element.fontSizePt < PrintTemplateLimits.minFontSizePt ||
           element.fontSizePt > PrintTemplateLimits.maxFontSizePt ||
@@ -538,6 +615,7 @@ abstract final class PrintTemplateCodec {
       }
       if (_unsafe(element.text)) throw const _UnsafeTemplate();
     } else if (element is PrintBarcodeElement) {
+      if (_unsafe(element.fieldId)) throw const _UnsafeTemplate();
       if (element.fieldId.isEmpty ||
           !element.heightMm.isFinite ||
           element.heightMm <= 0 ||
@@ -545,7 +623,8 @@ abstract final class PrintTemplateCodec {
         throw const FormatException();
       }
     } else if (element is PrintImageElement) {
-      if (!PrintImageAssetLoader.isSafeAssetPath(element.assetPath) ||
+      if ((element.source == PrintImageSource.asset &&
+              !PrintImageAssetLoader.isSafeAssetPath(element.assetPath)) ||
           !element.heightMm.isFinite ||
           element.heightMm <= 0 ||
           element.heightMm > PrintTemplateLimits.maxDimensionMm ||
@@ -554,6 +633,20 @@ abstract final class PrintTemplateCodec {
                   element.widthMm! <= 0 ||
                   element.widthMm! > PrintTemplateLimits.maxDimensionMm))) {
         throw const _UnsafeTemplate();
+      }
+    } else if (element is PrintDividerElement) {
+      if (!element.thicknessMm.isFinite ||
+          element.thicknessMm <= 0 ||
+          element.thicknessMm > PrintTemplateLimits.maxDimensionMm) {
+        throw const FormatException();
+      }
+    } else if (element is PrintSectionElement) {
+      if (element.title.length > PrintTemplateLimits.maxTextLength) {
+        throw const FormatException();
+      }
+      if (_unsafe(element.title)) throw const _UnsafeTemplate();
+      for (final child in element.children) {
+        _validateElement(child, depth: depth + 1);
       }
     } else if (element is PrintTwoColumnRowElement) {
       if (element.leftRatio < 1 || element.rightRatio < 1) {
@@ -564,8 +657,10 @@ abstract final class PrintTemplateCodec {
     }
   }
 
-  static bool _unsafe(String text) =>
-      RegExp(r'<[A-Za-z][^>]*>').hasMatch(text) || text.contains('</');
+  static bool _unsafe(String text) => RegExp(
+    r'<\s*/?\s*(?:[A-Za-z][^>]*>|(?:svg|img|style|script)\b)',
+    caseSensitive: false,
+  ).hasMatch(text);
 
   static Map<String, Object?> _map(Object? value) {
     if (value is! Map) throw const FormatException();

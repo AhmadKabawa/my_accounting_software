@@ -190,6 +190,26 @@ abstract final class PrintComposer {
     List<PrintCompositionIssue> issues, {
     required bool visible,
   }) {
+    if (element is PrintSectionElement) {
+      return ComposedElement(
+        templateElement: element,
+        visible: visible,
+        children: visible
+            ? [
+                for (final child in element.children)
+                  _composeElement(
+                    child,
+                    record,
+                    registry,
+                    recordIndex,
+                    elementIndex,
+                    issues,
+                    visible: _defaultVisible(child),
+                  ),
+              ]
+            : const [],
+      );
+    }
     if (element is PrintTwoColumnRowElement) {
       if (!visible) {
         return ComposedElement(templateElement: element, visible: false);
@@ -246,11 +266,19 @@ abstract final class PrintComposer {
     final fieldId = switch (element) {
       PrintTextFieldElement() => element.fieldId,
       PrintBarcodeElement() => element.fieldId,
+      PrintImageElement(source: PrintImageSource.brandLogo) =>
+        printBrandLogoFieldId,
       _ => null,
     };
     if (fieldId == null) return null;
     final definition = registry[fieldId];
     final value = record[fieldId];
+    if (element is PrintImageElement) {
+      return value is PrintImageValue &&
+              value.reference.bucket == 'product-images'
+          ? value
+          : null;
+    }
     if (value == null) {
       if (definition?.required != true) return null;
       final reason = element is PrintBarcodeElement
@@ -296,6 +324,7 @@ abstract final class PrintComposer {
         PrintFieldType.money => value is PrintMoneyValue,
         PrintFieldType.barcode => value is PrintBarcodeValue,
         PrintFieldType.list => value is PrintListValue,
+        PrintFieldType.image => false,
       };
       if (!matchesType) {
         final reason = definition.type == PrintFieldType.money

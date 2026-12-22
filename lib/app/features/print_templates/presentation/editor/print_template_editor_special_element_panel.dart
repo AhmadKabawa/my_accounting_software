@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'print_template_image_properties.dart';
+import 'print_template_section_panel.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -22,8 +24,12 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
     required this.heightController,
     required this.widthController,
     required this.onChanged,
+    this.onUpload,
+    required this.valueController,
   });
 
+  final Future<String?> Function()? onUpload;
+  final TextEditingController valueController;
   final PrintTemplateElement element;
   final bool enabled;
   final Set<String> assetKeys;
@@ -34,11 +40,41 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (element) {
     PrintBarcodeElement() => _barcode(context, element as PrintBarcodeElement),
-    PrintImageElement() => _image(context, element as PrintImageElement),
+    PrintImageElement() => PrintTemplateImageProperties(
+      item: element as PrintImageElement,
+      enabled: enabled,
+      assetKeys: assetKeys,
+      heightController: heightController,
+      widthController: widthController,
+      onUpload: onUpload,
+      onChanged: onChanged,
+    ),
+    PrintDividerElement() => AppTextField(
+      controller: heightController,
+      labelKey: PrintTemplateEditorPropertyKeys.dividerThickness,
+      enabled: enabled,
+      fieldWidth: AppFieldWidth.small,
+      keyboardType: TextInputType.number,
+      inputFormatters: [PrintTemplateInputFormatters.decimal],
+      onChanged: (text) {
+        if (double.tryParse(text) case final thickness?) {
+          onChanged(PrintDividerElement(thicknessMm: thickness));
+        }
+      },
+    ),
+    PrintSectionElement() => PrintTemplateSectionPanel(
+      section: element as PrintSectionElement,
+      enabled: enabled,
+      assetKeys: assetKeys,
+      titleController: valueController,
+      onUpload: onUpload,
+      onChanged: onChanged,
+    ),
     PrintTwoColumnRowElement() => PrintTemplateRowPanel(
       row: element as PrintTwoColumnRowElement,
       enabled: enabled,
       assetKeys: assetKeys,
+      onUpload: onUpload,
       leftRatioController: heightController,
       rightRatioController: widthController,
       onChanged: onChanged,
@@ -47,6 +83,7 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
   };
 
   Widget _barcode(BuildContext context, PrintBarcodeElement item) => Column(
+    spacing: context.ui.spacing.md,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       PrintTemplateFieldPicker(
@@ -111,104 +148,6 @@ class PrintTemplateEditorSpecialElementPanel extends StatelessWidget {
                 symbology: values.first,
                 showValue: item.showValue,
                 heightMm: item.heightMm,
-              ),
-            );
-          }
-        },
-      ),
-    ],
-  );
-
-  Widget _image(BuildContext context, PrintImageElement item) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      AppText(PrintTemplateEditorPropertyKeys.assetKey),
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: AppChipSelect<String>(
-          multiple: false,
-          searchable: true,
-          selected: assetKeys.contains(item.assetPath)
-              ? {item.assetPath}
-              : <String>{},
-          enabled: enabled && assetKeys.isNotEmpty,
-          options: [
-            for (final key in assetKeys) AppChipOption(value: key, label: key),
-          ],
-          onChanged: (values) {
-            if (values.isNotEmpty) {
-              onChanged(
-                PrintImageElement(
-                  assetPath: values.first,
-                  widthMm: item.widthMm,
-                  heightMm: item.heightMm,
-                  fit: item.fit,
-                ),
-              );
-            }
-          },
-        ),
-      ),
-      if (!assetKeys.contains(item.assetPath))
-        AppText(PrintTemplateEditorKeys.assetKeyMissing),
-      AppButton(
-        PrintTemplateEditorPropertyKeys.uploadAsset,
-        size: AppButtonSize.small,
-        variant: AppButtonVariant.outlined,
-        onPressed: null,
-      ),
-      AppText(PrintTemplateEditorKeys.uploadDisabled),
-      AppTextField(
-        controller: heightController,
-        labelKey: PrintTemplateEditorPropertyKeys.imageHeight,
-        enabled: enabled,
-        keyboardType: TextInputType.number,
-        inputFormatters: [PrintTemplateInputFormatters.decimal],
-        textDirection: TextDirection.ltr,
-        onChanged: (value) => onChanged(
-          PrintImageElement(
-            assetPath: item.assetPath,
-            widthMm: item.widthMm,
-            heightMm: double.tryParse(value) ?? item.heightMm,
-            fit: item.fit,
-          ),
-        ),
-      ),
-      AppTextField(
-        controller: widthController,
-        labelKey: PrintTemplateEditorPropertyKeys.imageWidth,
-        enabled: enabled,
-        keyboardType: TextInputType.number,
-        inputFormatters: [PrintTemplateInputFormatters.optionalDecimal],
-        textDirection: TextDirection.ltr,
-        onChanged: (value) => onChanged(
-          PrintImageElement(
-            assetPath: item.assetPath,
-            widthMm: value.isEmpty ? null : double.tryParse(value),
-            heightMm: item.heightMm,
-            fit: item.fit,
-          ),
-        ),
-      ),
-      AppChipSelect<PrintImageFit>(
-        multiple: false,
-        selected: {item.fit},
-        enabled: enabled,
-        options: [
-          for (final value in PrintImageFit.values)
-            AppChipOption(
-              value: value,
-              label: PrintTemplateEditorLabels.imageFit(context, value),
-            ),
-        ],
-        onChanged: (values) {
-          if (values.isNotEmpty) {
-            onChanged(
-              PrintImageElement(
-                assetPath: item.assetPath,
-                widthMm: item.widthMm,
-                heightMm: item.heightMm,
-                fit: values.first,
               ),
             );
           }

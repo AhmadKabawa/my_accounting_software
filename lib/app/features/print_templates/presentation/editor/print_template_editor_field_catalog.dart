@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/localization/keys/product_print_key
 /// Kept in sync with ProductPrintFields.registry by a focused contract test.
 abstract final class PrintTemplateEditorFieldCatalog {
   static AppKey label(String id) => switch (id) {
+    printBrandLogoFieldId => ProductPrintKeys.brandLogo,
     'sku' => ProductPrintKeys.sku,
     'barcode' => ProductPrintKeys.barcode,
     'productName' => ProductPrintKeys.productName,
@@ -25,6 +26,7 @@ abstract final class PrintTemplateEditorFieldCatalog {
   };
 
   static const ids = <String>[
+    printBrandLogoFieldId,
     'sku',
     'barcode',
     'productName',
@@ -58,5 +60,6 @@ abstract final class PrintTemplateEditorFieldCatalog {
     'origin': PrintFieldType.text,
     'description': PrintFieldType.text,
     'priceAll': PrintFieldType.list,
+    printBrandLogoFieldId: PrintFieldType.image,
   };
 }

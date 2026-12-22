@@ -83,7 +83,11 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
           collect(left);
           collect(right);
           break;
+        case PrintSectionElement(:final children):
+          children.forEach(collect);
+          break;
         case PrintStaticTextElement():
+        case PrintDividerElement():
         case PrintImageElement():
           break;
       }
@@ -186,6 +190,12 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (document.issues.any(
+                  (issue) =>
+                      issue.reason ==
+                      PrintLayoutIssueReason.brandLogoUnavailable,
+                ))
+                  const AppText(PrintTemplateKeys.brandLogoUnavailable),
                 if (document.hasBlockingIssues)
                   AppText(PrintTemplateEditorKeys.previewUnavailable),
                 FutureBuilder<Uint8List>(

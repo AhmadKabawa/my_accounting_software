@@ -140,6 +140,9 @@ extension _Panel on _PrintTabState {
                     },
                   ),
                 )
+              else if (issue.reason ==
+                  PrintLayoutIssueReason.brandLogoUnavailable)
+                const AppText(K.brandLogoUnavailable)
               else if (issue.reason != PrintLayoutIssueReason.compositionIssue)
                 _issue(
                   context,
