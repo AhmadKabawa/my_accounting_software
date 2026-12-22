@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_row_expansion.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/equal_height_row.dart';
 
 /// Records as tiles in a responsive grid. Tiles in one grid row share the
@@ -16,6 +17,7 @@ class AppDataGrid<T> extends StatelessWidget {
     this.selectedIds = const {},
     this.onSelectionChanged,
     this.rowActionsBuilder,
+    this.expansion,
     this.onRowActivated,
     this.onRowTap,
   });
@@ -26,6 +28,7 @@ class AppDataGrid<T> extends StatelessWidget {
   final Set<Object> selectedIds;
   final ValueChanged<Set<Object>>? onSelectionChanged;
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
+  final DataRowExpansion<T>? expansion;
   final ValueChanged<T>? onRowActivated;
   final ValueChanged<T>? onRowTap;
 
@@ -74,7 +77,7 @@ class AppDataGrid<T> extends StatelessWidget {
     final selected = selectedIds.contains(id);
     final hitArea = context.ui.size.height(AppComponentSize.hitArea);
     final hasHeader = onSelectionChanged != null || rowActionsBuilder != null;
-    return AppCard(
+    final parent = AppCard(
       padding: AppSpacing.sm,
       selected: selected,
       onTap: onRowTap != null
@@ -120,6 +123,10 @@ class AppDataGrid<T> extends StatelessWidget {
           gridItemBuilder(context, row),
         ],
       ),
+    );
+    return KeyedSubtree(
+      key: ValueKey(id),
+      child: expansion?.wrap(context, id, row, parent) ?? parent,
     );
   }
 }

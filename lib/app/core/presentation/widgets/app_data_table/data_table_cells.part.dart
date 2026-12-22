@@ -126,20 +126,21 @@ extension _AppDataTableCells<T> on AppDataTable<T> {
     Widget Function(T? row, {required bool header}) cells,
   ) {
     final id = rowId(row);
+    final parent = _observe(
+      () => (_selection.contains(id), highlightedRowId?.call() == id),
+      (state) => _row(
+        context,
+        style,
+        row,
+        index,
+        cells,
+        selected: state.$1,
+        highlighted: state.$2,
+      ),
+    );
     return KeyedSubtree(
       key: ValueKey(id),
-      child: _observe(
-        () => (_selection.contains(id), highlightedRowId?.call() == id),
-        (state) => _row(
-          context,
-          style,
-          row,
-          index,
-          cells,
-          selected: state.$1,
-          highlighted: state.$2,
-        ),
-      ),
+      child: expansion?.wrap(context, id, row, parent) ?? parent,
     );
   }
 
