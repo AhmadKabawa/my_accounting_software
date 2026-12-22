@@ -11,7 +11,7 @@ enum ProductVariantsKeys implements AppKey {
   ),
   variantsTitle(ar: 'متغيرات المنتج', en: 'Product variants'),
   editVariant(ar: 'تعديل المتغير', en: 'Edit variant'),
-  doneEditing(ar: 'تم', en: 'Done'),
+  doneEditing(ar: 'إغلاق', en: 'Close'),
   closeEditor(ar: 'إغلاق المحرر', en: 'Close editor'),
   unsavedEditsTitle(ar: 'تعديلات غير مطبقة', en: 'Unapplied changes'),
   unsavedEditsMessage(

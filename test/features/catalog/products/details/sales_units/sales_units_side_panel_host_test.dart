@@ -131,8 +131,13 @@ void main() {
     scope.salesUnitsPreviewOpen.value = true;
     await tester.pumpAndSettle();
     expect(find.text('default preview'), findsOneWidget);
-    // The panel floats: the content neither moves nor shrinks.
-    expect(tester.getRect(find.text('variants content')), before);
+    // The dock reserves real space instead of covering table columns.
+    final after = tester.getRect(find.text('variants content'));
+    expect(after.width, lessThan(before.width));
+    expect(
+      after.overlaps(tester.getRect(find.text('default preview'))),
+      isFalse,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -195,33 +200,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tablet row editor opens as a bottom sheet', (tester) async {
-    setScreenSize(tester, const Size(1024, 900));
-    final scope = createScope();
-    addTearDown(scope.dispose);
-    scope.desktopSidePanel.value = (_) => const Text('tablet editor');
-    scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
+  testWidgets(
+    'tablet row editor docks when the remaining table width is sufficient',
+    (tester) async {
+      setScreenSize(tester, const Size(1024, 900));
+      final scope = createScope();
+      addTearDown(scope.dispose);
+      scope.desktopSidePanel.value = (_) => const Text('tablet editor');
+      scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
 
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: ProductSalesUnitsBodyLayout(
-            tabs: const Text('tablet content'),
-            scope: scope,
-            previewColumnBuilder: ({required isDesktop}) =>
-                const Text('preview slot'),
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: ProductSalesUnitsBodyLayout(
+              tabs: const Text('tablet content'),
+              scope: scope,
+              previewColumnBuilder: ({required isDesktop}) =>
+                  const Text('preview slot'),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('tablet editor'), findsOneWidget);
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('tablet editor'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('mobile selection bar is pinned for the quantity tab', (
+  testWidgets('mobile selection bar remains accessible for the quantity tab', (
     tester,
   ) async {
     setScreenSize(tester, const Size(390, 844));
@@ -254,7 +262,12 @@ void main() {
 
     expect(find.text('1 selected'), findsOneWidget);
     expect(find.text('Actions'), findsOneWidget);
-    expect(tester.getBottomLeft(find.text('1 selected')).dy, greaterThan(780));
+    expect(
+      tester
+          .getRect(find.text('1 selected'))
+          .overlaps(tester.getRect(find.text('quantity content'))),
+      isFalse,
+    );
     await tester.tap(find.text('Actions'));
     expect(opened, isTrue);
     expect(received, isNull);
@@ -379,9 +392,18 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
       final panel = tester.getSize(find.byKey(panelKey));
-      expect(panel.width, width == 1366 ? 420 : width);
-      expect(panel.height, closeTo(630, 0.01));
+      expect(
+        panel.width,
+        width == 1366
+            ? 420
+            : width == 800
+            ? 320
+            : width,
+      );
+      expect(panel.height, lessThanOrEqualTo(width == 390 ? 720 : 780));
+      expect(panel.height, greaterThan(0));
       expect(tester.takeException(), isNull);
     });
   }

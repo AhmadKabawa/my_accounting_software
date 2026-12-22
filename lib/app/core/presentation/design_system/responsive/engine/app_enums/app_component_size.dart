@@ -93,6 +93,13 @@ class AppComponentSize extends ResponsiveToken {
   /// Mobile: 360px | Tablet: 360px | Desktop: 360px
   static const chipHeight = AppComponentSize(28, 28, 28);
   static const salesUnitsPanelWidth = AppComponentSize(420, 420, 420);
+  static const workPanelCompact = AppComponentSize(280, 280, 320);
+  static const workPanelNormal = AppComponentSize(360, 360, 420);
+  static const workPanelWide = AppComponentSize(420, 420, 600);
+  static const workPanelMinContent = AppComponentSize(280, 280, 320);
+  static const workPanelMaxHeight = AppComponentSize(720, 780, 780);
+  static const workPanelResizeHandle = AppComponentSize(16, 16, 16);
+  static const workPanelTabletFraction = 0.4;
   static const detailsPanelWidth = AppComponentSize(360, 360, 360);
 
   /// Minimum width used when sizing search fields and statistics cards.

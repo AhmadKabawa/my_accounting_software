@@ -29,6 +29,10 @@ class StorageKeys {
             : 'view_mode.$screenId.$deviceClass',
       );
 
+  /// Per-user, per-module width preference; never use an anonymous global key.
+  static StorageKey workPanelWidth(String userId, String module) =>
+      StorageKey('work_panel.width.$userId.$module');
+
   /// Open sidebar sections (comma-separated ids).
   static const StorageKey sidebarOpenSections = StorageKey(
     'sidebar_open_sections',

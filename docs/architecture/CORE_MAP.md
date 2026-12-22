@@ -420,7 +420,7 @@
 - Feature consumers use `AppSplitButton` for the variants, price and barcode tab primary actions; `BulkActionBar.hiddenSelectedCount` reports selected rows hidden by current filters. Bulk-action permissions and impact dialogs remain feature-owned.
 - The variants and pricing tables use `AppDataView` selection callbacks with stable variant keys. Barcode cards and the quantity table use the same controller keys so selection survives tab changes.
 - The quantity tab uses `AppMatrixEditor` in read-only mode inside `AppCollapsible`; the table/card/grid view remains available. The feature maps preview lookup labels to matrix axes; Core remains unaware of catalog colors, sizes, prices or stock.
-- `ProductSalesUnitsBodyLayout` places active tabs beside the preview on desktop and substitutes the scope's `AppDetailsPanel` while a variant editor is open; phone/tablet use the form sheet path.
+- `WorkPanelHost`, `WorkPanelShell`, `WorkPanelController` provide docked, non-overlapping task surfaces, scoped close protection and adaptive sheets; SalesUnits delegates its layout to the host. See [WorkPanel](../ui/work_panel.md).
 - `AppSplitButton`, `BulkActionBar`, `AppMatrixEditor`, `AppCollapsible` and `FilterBar` APIs were reused; no Core API or dependency direction was changed in this consumer pass.
 
 ### CAT-02 Sales Units filter adapters — 2026-12-14

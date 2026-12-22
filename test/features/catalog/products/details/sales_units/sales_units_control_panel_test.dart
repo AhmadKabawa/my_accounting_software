@@ -180,17 +180,12 @@ void main() {
           tester.getSize(find.byWidget(chipViewport)).height,
           lessThan(80),
         );
-        if (width < 1200) {
-          expect(find.text('8 selected'), findsOneWidget);
-          await tester.tap(find.text('Actions').last);
-          await tester.pump();
-          expect(opened, 1);
-          expect(controller.state.selectedRowKeys.length, 8);
-        } else {
-          expect(find.text('Actions'), findsNothing);
-          expect(opened, 1);
-          expect(controller.state.selectedRowKeys.length, 8);
-        }
+        expect(opened, 0);
+        expect(find.text('8 selected'), findsOneWidget);
+        await tester.tap(find.text('Actions').last);
+        await tester.pump();
+        expect(opened, 1);
+        expect(controller.state.selectedRowKeys.length, 8);
         await tester.pumpWidget(const SizedBox.shrink());
         controller.dispose();
       },

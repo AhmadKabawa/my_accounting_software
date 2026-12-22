@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/work_panel_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'work_panel_controller.dart';
+
+class WorkPanelSaveBadge extends StatelessWidget {
+  const WorkPanelSaveBadge({super.key, required this.mode});
+  final WorkPanelSaveMode mode;
+  @override
+  Widget build(BuildContext context) => AppBadge(
+    label: mode == WorkPanelSaveMode.immediate
+        ? WorkPanelKeys.immediate
+        : WorkPanelKeys.draft,
+    tone: mode == WorkPanelSaveMode.immediate
+        ? AppBadgeTone.success
+        : AppBadgeTone.neutral,
+  );
+}
+
+class WorkPanelCloseConfirmation extends StatelessWidget {
+  const WorkPanelCloseConfirmation({
+    super.key,
+    required this.onKeepEditing,
+    required this.onDiscard,
+  });
+  final VoidCallback onKeepEditing;
+  final VoidCallback onDiscard;
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const AppText(WorkPanelKeys.confirmClose),
+      context.ui.spacing.gap(AppSpacing.sm),
+      AppButtonGroup(
+        buttons: [
+          AppButton(
+            WorkPanelKeys.keepEditing,
+            variant: AppButtonVariant.outlined,
+            onPressed: onKeepEditing,
+          ),
+          AppButton(
+            WorkPanelKeys.discard,
+            variant: AppButtonVariant.danger,
+            onPressed: onDiscard,
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+/// Fixed header/footer around a scrollable module body. Builds on
+/// AppDetailsPanel's established close/Escape and bounded flexible body.
+class WorkPanelShell extends StatelessWidget {
+  const WorkPanelShell({
+    super.key,
+    required this.title,
+    required this.identity,
+    required this.scope,
+    required this.body,
+    required this.controller,
+    required this.saveMode,
+    required this.onClose,
+    this.impact,
+    this.onExecute,
+    this.onDiscard,
+    this.busy = false,
+  });
+
+  final AppKey title;
+  final Widget identity;
+  final Widget scope;
+  final Widget body;
+  final Widget? impact;
+  final WorkPanelController<Object?> controller;
+  final WorkPanelSaveMode saveMode;
+  final VoidCallback onClose;
+  final VoidCallback? onExecute;
+  final VoidCallback? onDiscard;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controller,
+    builder: (context, _) {
+      void close() {
+        if (!busy && controller.requestClose()) onClose();
+      }
+
+      return AppDetailsPanel(
+        width: double.infinity,
+        titleKey: title,
+        closeLabelKey: WorkPanelKeys.close,
+        onClose: close,
+        flexibleBody: true,
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: context.ui.spacing.sm,
+              runSpacing: context.ui.spacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                WorkPanelSaveBadge(mode: saveMode),
+                AppButton(
+                  controller.maximized
+                      ? WorkPanelKeys.restore
+                      : WorkPanelKeys.maximize,
+                  size: AppButtonSize.small,
+                  variant: AppButtonVariant.text,
+                  onPressed: controller.toggleMaximized,
+                ),
+                if (context.ui.screen.isDesktop)
+                  for (final preset in WorkPanelWidth.values)
+                    AppButton(
+                      switch (preset) {
+                        WorkPanelWidth.compact => WorkPanelKeys.compact,
+                        WorkPanelWidth.normal => WorkPanelKeys.normal,
+                        WorkPanelWidth.wide => WorkPanelKeys.wide,
+                      },
+                      size: AppButtonSize.small,
+                      variant: controller.width == preset
+                          ? AppButtonVariant.secondary
+                          : AppButtonVariant.text,
+                      onPressed: () => controller.setWidth(preset),
+                    ),
+              ],
+            ),
+            context.ui.spacing.gap(AppSpacing.sm),
+            identity,
+            context.ui.spacing.gap(AppSpacing.smMd),
+            scope,
+          ],
+        ),
+        child: SingleChildScrollView(
+          primary: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              body,
+              if (impact != null) ...[
+                context.ui.spacing.gap(AppSpacing.mdLg),
+                impact!,
+              ],
+            ],
+          ),
+        ),
+        footer: controller.confirmingClose
+            ? WorkPanelCloseConfirmation(
+                onKeepEditing: controller.keepEditing,
+                onDiscard: () {
+                  onDiscard?.call();
+                  controller.close();
+                  onClose();
+                },
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (saveMode == WorkPanelSaveMode.draft) ...[
+                    const AppText(WorkPanelKeys.draftNotice),
+                    context.ui.spacing.gap(AppSpacing.sm),
+                  ],
+                  AppButtonGroup(
+                    buttons: [
+                      AppButton(
+                        onExecute == null
+                            ? WorkPanelKeys.close
+                            : CommonKeys.cancel,
+                        variant: AppButtonVariant.outlined,
+                        onPressed: busy ? null : close,
+                      ),
+                      if (onExecute != null)
+                        AppButton(
+                          WorkPanelKeys.execute,
+                          onPressed: busy || impact == null ? null : onExecute,
+                          isLoading: busy,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+      );
+    },
+  );
+}

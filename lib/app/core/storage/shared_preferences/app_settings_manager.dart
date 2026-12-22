@@ -69,6 +69,12 @@ class AppSettingsManager {
     return value ?? await storage.read<String>(StorageKeys.viewMode(screenId));
   }
 
+  Future<void> setWorkPanelWidth(String userId, String module, String value) =>
+      storage.write<String>(StorageKeys.workPanelWidth(userId, module), value);
+
+  Future<String?> getWorkPanelWidth(String userId, String module) =>
+      storage.read<String>(StorageKeys.workPanelWidth(userId, module));
+
   // ─── Sidebar sections ──────────────────────────────────────────────────────
   Future<void> setSidebarOpenSections(Set<String> ids) async {
     await storage.write<String>(

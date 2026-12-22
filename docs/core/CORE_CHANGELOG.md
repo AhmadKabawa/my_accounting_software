@@ -48,3 +48,5 @@ The documentation policy update itself changed no Core code. The following entri
 | 2026-12-20 | CrudConfirmations / CrudFlowsConfig | additive | Optional confirmation of activation as well as deactivation | Finance lists retain their approved confirmation policy; existing screens unchanged | Yes — [CRUD engine](../ui/recipes/crud_engine_configuration.md) |
 | 2026-12-20 | DetailPageTemplate / EntityEditorConfig | additive | Optional breadcrumb across detail states, success continuation and guarded page cancel destination; default pop unchanged | Parties detail and role create routes | Yes — [detail recipe](../ui/recipes/detail.md), [editors](../ui/editors.md) |
 | 2026-12-20 | PaginatedResult / PaginatedParser | additive | Preserve whether a Supabase count came from the response header; consumers can reject page-length fallback for summary cards. | Parties stats; old paging behavior unchanged | Yes — exact-count regression |
+
+- CAT-09: added adaptive WorkPanel host/shell/controller, width tokens, user/module width preference and optional fixed header on AppDetailsPanel. See [contract](../ui/work_panel.md).

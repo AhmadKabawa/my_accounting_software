@@ -133,3 +133,5 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 ## V2 Intake B — document and allocation widgets
 [اقرأ القسم](core_usage/printing_picker_documents.md)
 
+
+- Task panels: compose `WorkPanelHost` and `WorkPanelShell` with a typed `WorkPanelController`; see [WorkPanel](../ui/work_panel.md).

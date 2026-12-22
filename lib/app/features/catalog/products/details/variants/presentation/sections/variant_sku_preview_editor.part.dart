@@ -84,10 +84,18 @@ extension _VariantsContentEditor on _VariantsContentState {
             flexibleBody: true,
             footer: confirmClose
                 ? null
-                : AppButton(
-                    ProductVariantsKeys.doneEditing,
-                    size: AppButtonSize.small,
-                    onPressed: () => finish(),
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const AppText(SalesUnitsKeys.draftSaveNotice),
+                      context.ui.spacing.gap(AppSpacing.sm),
+                      AppButton(
+                        ProductVariantsKeys.doneEditing,
+                        size: AppButtonSize.small,
+                        onPressed: () => finish(),
+                      ),
+                    ],
                   ),
           );
           return panel;

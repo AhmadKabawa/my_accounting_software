@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/work_panel_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 // [catalogD:begin]
 import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
@@ -124,6 +125,7 @@ import 'package:accounting_software/app/features/system_settings/domain/failures
 
 final List<AppKey> allKeys = <AppKey>[
   ...CommonKeys.values,
+  ...WorkPanelKeys.values,
   ...ScanKeys.values,
   ...QuickCreateDialogKeys.values,
   ...CatalogUiKeys.values,
