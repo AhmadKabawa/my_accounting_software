@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/catalog/shared/data/product_activity_remote.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_activity_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/data/product_rollup_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_rollup_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quantity_module.dart';
@@ -71,6 +73,9 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
 import 'package:accounting_software/app/features/catalog/products/di/product_details_blocks_di.dart';
 
 void initProductsDI() {
+  sl.registerLazySingleton<ProductActivityRepository>(
+    () => ProductActivityRemote(sl<IApiClient>()),
+  );
   sl.registerLazySingleton<ProductRollupRepository>(
     () => ProductRollupRepositoryImpl(
       sl<IApiClient>(),

@@ -18,6 +18,7 @@ class AppConfig {
   static const bool productWorkPanel = bool.fromEnvironment(
     'PRODUCT_WORK_PANEL',
   );
+  static const bool productActivity = bool.fromEnvironment('PRODUCT_ACTIVITY');
   static const bool productRollups = bool.fromEnvironment('PRODUCT_ROLLUPS');
   static const bool productWorkPanelAllRoles = bool.fromEnvironment(
     'PRODUCT_WORK_PANEL_ALL_ROLES',

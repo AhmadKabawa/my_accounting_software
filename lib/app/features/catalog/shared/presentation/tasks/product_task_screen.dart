@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dartz/dartz.dart' show Either, Left;
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -14,6 +16,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_controller.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_host.dart';
 import '../../domain/product_context.dart';
+import '../../domain/product_activity.dart';
+import '../../domain/product_activity_repository.dart';
+import 'product_recent_activity.dart';
 import '../../domain/product_context_repository.dart';
 import '../../domain/variant_scope.dart';
 import 'product_module.dart';
@@ -44,6 +49,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
   late final WorkPanelController<VariantScope<int>> _controller;
   late Future<Either<Failure, ProductContext>> _context;
   Future<Either<Failure, Object?>>? _moduleData;
+  Future<Either<Failure, List<ProductActivity>>>? _activity;
 
   @override
   void initState() {
@@ -79,6 +85,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
     widget.repository.invalidate(widget.productId);
     _context = _loadContext();
     _moduleData = null;
+    _activity = null;
   });
 
   @override
@@ -127,6 +134,21 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
   );
 
   Widget _buildModule(ProductContext product) {
+    if (AppConfig.productActivity &&
+        widget.module.activityModule == cost &&
+        widget.access.can(widget.module.view) &&
+        sl.isRegistered<ProductActivityRepository>()) {
+      _activity ??= sl<ProductActivityRepository>().load(
+        productId: product.id,
+        modules: {widget.module.activityModule},
+        variantIds: VariantScopeResolver.resolve(
+          widget.initialScope,
+          product.scopeRows,
+        ),
+        capabilityAvailable: true,
+        limit: 5,
+      );
+    }
     _moduleData ??= _loadModule();
     return FutureBuilder<Either<Failure, Object?>>(
       future: _moduleData,
@@ -180,6 +202,8 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
                   data,
                 ),
               ),
+              if (_activity case final activity?)
+                ProductRecentActivity(result: activity),
             ],
           ),
         );

@@ -5,11 +5,15 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import '../domain/product_activity.dart';
+import '../domain/product_activity_repository.dart';
 
-class ProductActivityRemote with RepositoryExecutor {
+class ProductActivityRemote
+    with RepositoryExecutor
+    implements ProductActivityRepository {
   const ProductActivityRemote(this._api);
   final IApiClient _api;
   static const _endpoint = AppEndpoint('/rest/v1/rpc/get_product_activity');
+  @override
   Future<Either<Failure, List<ProductActivity>>> load({
     required int productId,
     required Set<String> modules,
@@ -17,10 +21,12 @@ class ProductActivityRemote with RepositoryExecutor {
     DateTime? from,
     DateTime? to,
     required bool capabilityAvailable,
+    int? limit,
   }) => execute(() async {
     if (!capabilityAvailable) return const Left(PermissionFailure());
     return (await _api.post<List<ProductActivity>>(
       _endpoint,
+      queryParameters: {if (limit != null) 'limit': '$limit'},
       data: {
         'p_product': productId,
         'p_modules': modules.toList(),
