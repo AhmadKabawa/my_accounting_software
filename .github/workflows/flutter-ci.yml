@@ -85,6 +85,9 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
+      - name: Test print images in Chrome
+        run: flutter test --platform chrome test/browser/print_images_browser_test.dart
+
   full-tests:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_target != '') }}
     name: Full tests (shard ${{ matrix.shard }}/5)

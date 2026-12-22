@@ -9,6 +9,7 @@ Codec 3 adds `image.source`, `divider`, and `section`. Codec 1 and 2 still decod
 - An asset image uses `source: "asset"` and a relative `assetPath` in `print-assets`. A brand logo uses `source: "brandLogo"` and omits `assetPath`. Both accept `heightMm`, optional `widthMm`, and `fit`.
 - A divider uses `type: "divider"` and optional positive `thicknessMm` (default 0.3). A section uses `type: "section"`, a plain-text `title`, and a `children` array of template elements. Existing size, depth, and element-count limits apply.
 - Uploads accept verified PNG, JPEG and WebP under the print image limits. Brand logos come from the configured Supabase project, under `product-images/brands/`. An unavailable logo produces a warning and is omitted from the printed output.
+- The image loader checks dimensions from PNG, JPEG and WebP headers before decoding assets or brand logos. Upload preparation uses the same header reader and resizes images when they exceed storage limits.
 
 ```json
 {

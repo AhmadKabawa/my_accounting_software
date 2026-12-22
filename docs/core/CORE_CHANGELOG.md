@@ -15,6 +15,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 ## Log
 
 - Print assets use the shared `ImagePickerPort` and `ImageUploadCubit`. File picker imports for images and JSON live under `core/platform/image_picker`.
+- [`PrintImageAssetLoader.dimensionsOf`](../../lib/app/core/platform/print/template/print_image_asset_loader.dart) reads PNG, JPEG and WebP headers on web and native platforms. Asset decoding enforces image limits before creating a codec. [JSON contract](../printing/TEMPLATE_JSON.md) · [Chrome tests](../../test/browser/print_images_browser_test.dart)
 
 - 2026-12-22 — Print codec 3 adds image sources, dividers and sections. The public image resolver accepts validated brand-logo references alongside template assets. The platform image picker bounds file reads, and the shared storage uploader can return relative object keys. [JSON contract](../printing/TEMPLATE_JSON.md)
 

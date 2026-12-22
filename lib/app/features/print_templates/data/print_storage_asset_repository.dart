@@ -134,52 +134,48 @@ final class PrintStorageAssetRepository implements PrintAssetRepository {
       ApiFailure(ApiException.validationError(errorCode: code));
 
   Future<Uint8List> _prepareImage(Uint8List bytes) async {
-    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-    ui.ImageDescriptor? descriptor;
-    ui.Codec? codec;
-    ui.Image? image;
+    final dimensions = PrintImageAssetLoader.dimensionsOf(bytes);
+    if (dimensions == null) throw const _ImageDimensionsInvalid();
+    final (:width, :height) = dimensions;
+    final needsResize =
+        bytes.length > _maxUploadBytes ||
+        width > _maxUploadDimension ||
+        height > _maxUploadDimension;
+    final longestSide = width > height ? width : height;
+    final dimensionLimit = bytes.length > _maxUploadBytes
+        ? _resizeDimensionForByteLimit
+        : _resizeDimension;
+    final scale = longestSide > dimensionLimit
+        ? dimensionLimit / longestSide
+        : 1.0;
+    final targetWidth = needsResize
+        ? (width * scale).round().clamp(1, dimensionLimit)
+        : null;
+    final targetHeight = needsResize
+        ? (height * scale).round().clamp(1, dimensionLimit)
+        : null;
+    final codec = await _decode(
+      () => ui.instantiateImageCodec(
+        bytes,
+        targetWidth: targetWidth,
+        targetHeight: targetHeight,
+      ),
+    );
     try {
-      final source = await _decode(() => ui.ImageDescriptor.encoded(buffer));
-      descriptor = source;
-      final width = source.width;
-      final height = source.height;
-      if (width < 1 || height < 1) throw const _ImageDimensionsInvalid();
-
-      final needsResize =
-          bytes.length > _maxUploadBytes ||
-          width > _maxUploadDimension ||
-          height > _maxUploadDimension;
-      // Downsample during decode to avoid expanding a large source bitmap.
-      final longestSide = width > height ? width : height;
-      final dimensionLimit = bytes.length > _maxUploadBytes
-          ? _resizeDimensionForByteLimit
-          : _resizeDimension;
-      final scale = longestSide > dimensionLimit
-          ? dimensionLimit / longestSide
-          : 1.0;
-      final decoder = await _decode(
-        () => source.instantiateCodec(
-          targetWidth: needsResize
-              ? (width * scale).round().clamp(1, dimensionLimit)
-              : null,
-          targetHeight: needsResize
-              ? (height * scale).round().clamp(1, dimensionLimit)
-              : null,
-        ),
-      );
-      codec = decoder;
-      final decoded = (await _decode(decoder.getNextFrame)).image;
-      image = decoded;
-      if (!needsResize) return bytes;
-      final data = await decoded.toByteData(format: ui.ImageByteFormat.png);
-      if (data == null) throw StateError('Resized image could not be encoded.');
-      if (data.lengthInBytes > _maxUploadBytes) throw const _ImageTooLarge();
-      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final image = (await _decode(codec.getNextFrame)).image;
+      try {
+        if (!needsResize) return bytes;
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        if (data == null) {
+          throw StateError('Resized image could not be encoded.');
+        }
+        if (data.lengthInBytes > _maxUploadBytes) throw const _ImageTooLarge();
+        return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      } finally {
+        image.dispose();
+      }
     } finally {
-      image?.dispose();
-      codec?.dispose();
-      descriptor?.dispose();
-      buffer.dispose();
+      codec.dispose();
     }
   }
 

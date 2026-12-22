@@ -21,6 +21,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../fixtures/print_image_fixtures.dart';
+
 class _Api extends Mock implements IApiClient {}
 
 class _Access extends Mock implements AccessCubit {}
@@ -72,9 +74,16 @@ void main() {
     return cubit;
   }
 
-  ImageUploadCubit pickPng(Uint8List bytes) => createUpload(
-    () async =>
-        PickedImage(bytes: bytes, fileName: 'logo.png', mimeType: 'image/png'),
+  ImageUploadCubit pick(
+    Uint8List bytes, {
+    String extension = 'png',
+    String mimeType = 'image/png',
+  }) => createUpload(
+    () async => PickedImage(
+      bytes: bytes,
+      fileName: 'logo.$extension',
+      mimeType: mimeType,
+    ),
   );
 
   test(
@@ -84,7 +93,7 @@ void main() {
         Uint8List(0),
         Uint8List.fromList([1, 2, 3]),
       ]) {
-        final cubit = pickPng(bytes);
+        final cubit = pick(bytes);
         await cubit.pickAndUpload();
         expect(cubit.state, const ImageUploadFailed(ImageKeys.unsupportedType));
       }
@@ -117,10 +126,30 @@ void main() {
     verifyZeroInteractions(api);
   });
 
-  test('returns a corrupted-file error for invalid image bytes', () async {
+  test('returns a dimensions error for a truncated image header', () async {
     final result = await assets.upload(
       name: 'broken.png',
       bytes: Uint8List.fromList(png.sublist(0, 20)),
+    );
+    expect(
+      (result as ApiFailure<String>).exception,
+      isA<ApiException>().having(
+        (error) => error.errorCode,
+        'errorCode',
+        'PRINT_IMAGE_DIMENSIONS',
+      ),
+    );
+    verifyZeroInteractions(api);
+  });
+
+  testWidgets('returns a corrupted-file error when the codec fails', (
+    tester,
+  ) async {
+    final result = await tester.runAsync(
+      () => assets.upload(
+        name: 'broken.png',
+        bytes: Uint8List.sublistView(png, 0, 33),
+      ),
     );
     expect(
       (result as ApiFailure<String>).exception,
@@ -133,9 +162,16 @@ void main() {
     verifyZeroInteractions(api);
   });
 
-  testWidgets(
-    'uploads verified PNG through authenticated Storage and returns its relative key',
-    (tester) async {
+  final fixtures = printImageFixtures();
+  for (final (fixture, extension, mimeType) in [
+    ('PNG', 'png', 'image/png'),
+    ('JPEG baseline', 'jpg', 'image/jpeg'),
+    ('WebP lossy', 'webp', 'image/webp'),
+  ]) {
+    testWidgets('uploads $fixture through authenticated Storage', (
+      tester,
+    ) async {
+      final bytes = fixtures[fixture]!;
       when(
         () => api.post<String>(
           any(),
@@ -150,20 +186,21 @@ void main() {
           contains('/storage/v1/object/print-assets/templates/'),
         );
         expect((call.namedArguments[#options] as Options).headers, {
-          'Content-Type': 'image/png',
+          'Content-Type': mimeType,
           'x-upsert': 'false',
         });
+        expect(call.namedArguments[#data], bytes);
         final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
         return ApiSuccess(decode({}));
       });
-      final cubit = pickPng(png);
+      final cubit = pick(bytes, extension: extension, mimeType: mimeType);
       await tester.runAsync(cubit.pickAndUpload);
       final key = (cubit.state as ImageUploadUploaded).url;
       expect(key, startsWith('templates/'));
-      expect(key, endsWith('.png'));
+      expect(key, endsWith('.$extension'));
       expect(PrintImageAssetLoader.isSafeAssetPath(key), isTrue);
-    },
-  );
+    });
+  }
 
   test('denies upload and listing without the management permission', () async {
     when(() => access.can(Permissions.printTemplates.manage)).thenReturn(false);
@@ -243,7 +280,7 @@ void main() {
       );
       final image = await PrintImageAssetLoader.decode(uploaded);
       try {
-        expect(image.width, lessThan(5000));
+        expect(image.width, lessThan(side));
         expect(image.height, image.width);
       } finally {
         image.dispose();
@@ -251,7 +288,7 @@ void main() {
       final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
       return ApiSuccess(decode({}));
     });
-    final cubit = pickPng(largePng);
+    final cubit = pick(largePng);
     await tester.runAsync(cubit.pickAndUpload);
     expect(cubit.state, isA<ImageUploadUploaded>());
   });
@@ -301,7 +338,7 @@ void main() {
       final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
       return ApiSuccess(decode({}));
     });
-    final cubit = pickPng(largeDimensionsPng);
+    final cubit = pick(largeDimensionsPng);
     await tester.runAsync(cubit.pickAndUpload);
     expect(cubit.state, isA<ImageUploadUploaded>());
   });

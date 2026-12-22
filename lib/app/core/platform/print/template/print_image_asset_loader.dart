@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'print_template_limits.dart';
 
+part 'print_image_dimensions.dart';
+
 enum PrintImageFormat {
   png('image/png', {'png'}),
   jpeg('image/jpeg', {'jpg', 'jpeg'}),
@@ -89,34 +91,35 @@ abstract final class PrintImageAssetLoader {
     if (bytes.isEmpty || bytes.length > PrintTemplateLimits.maxImageBytes) {
       throw const FormatException('Image exceeds the encoded size limit.');
     }
-    if (formatOf(bytes) == null) {
-      throw const FormatException(
-        'Only PNG, JPEG and WebP images are allowed.',
-      );
+    final dimensions = dimensionsOf(bytes);
+    if (dimensions == null) {
+      throw const FormatException('Image dimensions could not be read.');
     }
-
-    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-    ui.ImageDescriptor? descriptor;
-    ui.Codec? codec;
+    final (:width, :height) = dimensions;
+    if (width > PrintTemplateLimits.maxImageDimensionPx ||
+        height > PrintTemplateLimits.maxImageDimensionPx ||
+        width * height > PrintTemplateLimits.maxImagePixels) {
+      throw const FormatException('Image dimensions exceed the safe limit.');
+    }
+    final codec = await ui.instantiateImageCodec(bytes);
     try {
-      descriptor = await ui.ImageDescriptor.encoded(buffer);
-      final width = descriptor.width;
-      final height = descriptor.height;
-      if (width < 1 ||
-          height < 1 ||
-          width > PrintTemplateLimits.maxImageDimensionPx ||
-          height > PrintTemplateLimits.maxImageDimensionPx ||
-          width * height > PrintTemplateLimits.maxImagePixels) {
-        throw const FormatException('Image dimensions exceed the safe limit.');
-      }
-      codec = await descriptor.instantiateCodec();
       final frame = await codec.getNextFrame();
       return frame.image;
     } finally {
-      codec?.dispose();
-      descriptor?.dispose();
-      buffer.dispose();
+      codec.dispose();
     }
+  }
+
+  /// Reads encoded dimensions without creating a platform image or codec.
+  /// A valid header alone does not establish that the pixels can be decoded.
+  static ({int width, int height})? dimensionsOf(Uint8List bytes) {
+    final data = ByteData.sublistView(bytes);
+    return switch (formatOf(bytes)) {
+      PrintImageFormat.png => _pngDimensions(data),
+      PrintImageFormat.jpeg => _jpegDimensions(data),
+      PrintImageFormat.webp => _webpDimensions(data),
+      null => null,
+    };
   }
 
   static PrintImageFormat? formatOf(Uint8List bytes) {

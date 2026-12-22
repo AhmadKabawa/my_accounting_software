@@ -90,6 +90,14 @@ void main() {
       );
       expect(result!.issues, isEmpty);
       expect(result.pages, hasLength(1));
+      final page = result.pages.single;
+      final preview = await page.toPng();
+      expect(PrintImageAssetLoader.dimensionsOf(preview), (
+        width: page.widthPx,
+        height: page.heightPx,
+      ));
+      final pdf = await PdfPrintDocumentEncoder().encode(result);
+      expect(ascii.decode(pdf.take(5).toList()), '%PDF-');
     },
   );
 }

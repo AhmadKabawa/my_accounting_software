@@ -39,8 +39,9 @@ void main() {
     }
     expect(sources, contains('escpos_raster_packer.dart'));
   });
-  test('only print Core and Core DI import internal print modules', () {
-    final sources = {
+  late Map<String, String> sources;
+  setUpAll(() {
+    sources = {
       for (final file
           in Directory('lib')
               .listSync(recursive: true)
@@ -49,6 +50,18 @@ void main() {
         file.path.replaceAll(String.fromCharCode(92), '/'): file
             .readAsStringSync(),
     };
+  });
+
+  test('lib avoids ImageDescriptor because its dimensions fail on web', () {
+    final descriptor = RegExp(r'\bImageDescriptor\b');
+    final violations = [
+      for (final MapEntry(key: path, value: source) in sources.entries)
+        if (descriptor.hasMatch(source)) path,
+    ];
+    expect(violations, isEmpty);
+  });
+
+  test('only print Core and Core DI import internal print modules', () {
     expect(
       printInternalImportViolations(sources),
       isEmpty,
