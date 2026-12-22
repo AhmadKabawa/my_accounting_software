@@ -19,7 +19,7 @@ Future<PickedPrintImage?> pickPrintImage({required int maxBytes}) async {
     throw const FormatException('Image exceeds the size limit.');
   }
   final stream = file.readStream;
-  if (stream == null) throw const FormatException('Image could not be read.');
+  if (stream == null) throw StateError('Image could not be read.');
   final bytes = BytesBuilder();
   await for (final chunk in stream) {
     if (bytes.length + chunk.length > maxBytes) {
