@@ -9,6 +9,7 @@ extension _PrintTemplateEditorAssets on _PrintTemplateEditorScreenState {
 
   bool get _canUpload =>
       sl.isRegistered<PrintAssetRepository>() &&
+      sl.isRegistered<ImagePickerPort>() &&
       widget.cubit.canManage &&
       !_readOnly;
 
@@ -27,57 +28,35 @@ extension _PrintTemplateEditorAssets on _PrintTemplateEditorScreenState {
 
   Future<String?> _uploadAsset() async {
     if (_uploading || !_canUpload) return null;
+    final upload = _assetUpload ??= createPrintAssetUpload(
+      picker: sl<ImagePickerPort>(),
+      repository: sl<PrintAssetRepository>(),
+    );
     _editPage(() => _uploading = true);
-    AppKey failure;
     try {
-      final selected = await pickPrintImage(
-        maxBytes: 20 * 1024 * 1024,
-      );
-      if (selected == null || !mounted || !_canUpload) return null;
-      final result = await sl<PrintAssetRepository>().upload(
-        name: selected.name,
-        bytes: selected.bytes,
-      );
+      await upload.pickAndUpload();
       if (!mounted || !_canUpload) return null;
-      switch (result) {
-        case ApiSuccess(:final data):
-          _editPage(() => _uploadedKeys.add(data));
-          return data;
-        case ApiFailure(:final exception):
-          if (exception is ApiException) {
-            failure = switch (exception.errorCode) {
-              'PRINT_IMAGE_TOO_LARGE' => PrintTemplateEditorKeys.uploadTooLarge,
-              'PRINT_IMAGE_UNSUPPORTED_FORMAT' =>
-                PrintTemplateEditorKeys.uploadUnsupportedFormat,
-              'PRINT_IMAGE_DIMENSIONS' => PrintTemplateEditorKeys.uploadDimensions,
-              'PRINT_IMAGE_CORRUPT' => PrintTemplateEditorKeys.uploadCorrupt,
-              _ => switch (exception.type) {
-                ApiExceptionType.forbidden =>
-                  PrintTemplateEditorKeys.uploadPermissionDenied,
-                ApiExceptionType.noInternet ||
-                ApiExceptionType.timeout ||
-                ApiExceptionType.cancelled =>
-                  PrintTemplateEditorKeys.uploadNetworkFailed,
-                _ => PrintTemplateEditorKeys.uploadFailed,
-              },
-            };
-          } else {
-            failure = PrintTemplateEditorKeys.uploadFailed;
-          }
+      switch (upload.state) {
+        case ImageUploadUploaded(:final url):
+          _editPage(() => _uploadedKeys.add(url));
+          return url;
+        case ImageUploadFailed(:final messageKey):
+          final key = switch (messageKey) {
+            ImageKeys.tooLarge => PrintTemplateEditorKeys.uploadPickTooLarge,
+            ImageKeys.unsupportedType =>
+              PrintTemplateEditorKeys.uploadUnsupportedFormat,
+            _ => messageKey,
+          };
+          MessageViewWidgets.showMessage(
+            context,
+            messageKey: key,
+            type: MessageType.error,
+          );
+        default:
+          break;
       }
-    } on FormatException {
-      failure = PrintTemplateEditorKeys.uploadTooLarge;
-    } on Object {
-      failure = PrintTemplateEditorKeys.uploadFailed;
     } finally {
       if (mounted) _editPage(() => _uploading = false);
-    }
-    if (mounted) {
-      MessageViewWidgets.showMessage(
-        context,
-        messageKey: failure,
-        type: MessageType.error,
-      );
     }
     return null;
   }

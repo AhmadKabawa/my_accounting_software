@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- Print assets use the shared `ImagePickerPort` and `ImageUploadCubit`. File picker imports for images and JSON live under `core/platform/image_picker`.
+
 - 2026-12-22 — Print codec 3 adds image sources, dividers and sections. The public image resolver accepts validated brand-logo references alongside template assets. The platform image picker bounds file reads, and the shared storage uploader can return relative object keys. [JSON contract](../printing/TEMPLATE_JSON.md)
 
 The documentation policy update itself changed no Core code. The following entries start the foundation fixes.

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/platform/file_picker/json_file_picker.dart';
-import 'package:accounting_software/app/core/platform/file_picker/print_image_file_picker.dart';
+import 'package:accounting_software/app/core/platform/image_picker/image_picker_port.dart';
+import 'package:accounting_software/app/core/foundation/image/image_upload_cubit.dart';
+import 'package:accounting_software/app/core/localization/keys/image_keys.dart';
+import 'cubit/print_asset_upload.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import '../domain/print_asset_repository.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -59,6 +63,7 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
   bool _readOnly = false;
   bool _exporting = false;
   bool _uploading = false;
+  ImageUploadCubit? _assetUpload;
   List<String>? _bucketKeys;
   final _uploadedKeys = <String>{};
   AppKey? _error;
@@ -68,6 +73,12 @@ class _PrintTemplateEditorScreenState extends State<PrintTemplateEditorScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_assetUpload?.close());
+    super.dispose();
   }
 
   Future<void> _load() async {

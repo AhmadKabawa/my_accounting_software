@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -6,6 +8,10 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/foundation/image/image_upload_cubit.dart';
+import 'package:accounting_software/app/core/localization/keys/image_keys.dart';
+import 'package:accounting_software/app/core/platform/image_picker/image_picker_port.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_asset_upload.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/network/storage/storage_image_uploader.dart';
@@ -20,6 +26,15 @@ class _Api extends Mock implements IApiClient {}
 class _Access extends Mock implements AccessCubit {}
 
 class _AccessState extends Mock implements AccessState {}
+
+class _Picker implements ImagePickerPort {
+  _Picker(this.read);
+
+  final Future<PickedImage?> Function() read;
+
+  @override
+  Future<PickedImage?> pickImage() => read();
+}
 
 void main() {
   final png = base64Decode(
@@ -46,6 +61,44 @@ void main() {
       StorageImageUploader(api),
       access,
     );
+  });
+
+  ImageUploadCubit createUpload(Future<PickedImage?> Function() read) {
+    final cubit = createPrintAssetUpload(
+      picker: _Picker(read),
+      repository: assets,
+    );
+    addTearDown(cubit.close);
+    return cubit;
+  }
+
+  ImageUploadCubit pickPng(Uint8List bytes) => createUpload(
+    () async =>
+        PickedImage(bytes: bytes, fileName: 'logo.png', mimeType: 'image/png'),
+  );
+
+  test(
+    'picker rejects empty bytes and non-image content without uploading',
+    () async {
+      for (final bytes in [
+        Uint8List(0),
+        Uint8List.fromList([1, 2, 3]),
+      ]) {
+        final cubit = pickPng(bytes);
+        await cubit.pickAndUpload();
+        expect(cubit.state, const ImageUploadFailed(ImageKeys.unsupportedType));
+      }
+      verifyZeroInteractions(api);
+    },
+  );
+
+  test('picker read failure has a separate message', () async {
+    final cubit = createUpload(
+      () async => throw StateError('File read failed'),
+    );
+    await cubit.pickAndUpload();
+    expect(cubit.state, const ImageUploadFailed(ImageKeys.readFailed));
+    verifyZeroInteractions(api);
   });
 
   test('returns a specific unsupported-format error for SVG', () async {
@@ -103,10 +156,9 @@ void main() {
         final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
         return ApiSuccess(decode({}));
       });
-      final result = await tester.runAsync(
-        () => assets.upload(name: 'شعار قالب (نسخة).jpg', bytes: png),
-      );
-      final key = (result as ApiSuccess<String>).data;
+      final cubit = pickPng(png);
+      await tester.runAsync(cubit.pickAndUpload);
+      final key = (cubit.state as ImageUploadUploaded).url;
       expect(key, startsWith('templates/'));
       expect(key, endsWith('.png'));
       expect(PrintImageAssetLoader.isSafeAssetPath(key), isTrue);
@@ -145,11 +197,93 @@ void main() {
     expect(result.data.every(PrintImageAssetLoader.isSafeAssetPath), isTrue);
   });
 
-  testWidgets('resizes a 3 MiB PNG before uploading', (tester) async {
-    final largePng = Uint8List.fromList([
-      ...png,
-      ...Uint8List(3 * 1024 * 1024),
-    ]);
+  testWidgets('resizes a PNG whose pixel data encodes above 2 MiB', (
+    tester,
+  ) async {
+    const side = 900;
+    final random = Random(42);
+    final pixels = Uint8List(side * side * 4);
+    for (var index = 0; index < pixels.length; index += 4) {
+      pixels[index] = random.nextInt(256);
+      pixels[index + 1] = random.nextInt(256);
+      pixels[index + 2] = random.nextInt(256);
+      pixels[index + 3] = 255;
+    }
+    final largePng = (await tester.runAsync(() async {
+      final imageReady = Completer<ui.Image>();
+      ui.decodeImageFromPixels(
+        pixels,
+        side,
+        side,
+        ui.PixelFormat.rgba8888,
+        imageReady.complete,
+      );
+      final image = await imageReady.future;
+      try {
+        final data = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+        return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      } finally {
+        image.dispose();
+      }
+    }))!;
+    expect(largePng.length, greaterThan(PrintTemplateLimits.maxImageBytes));
+    when(
+      () => api.post<String>(
+        any(),
+        data: any(named: 'data'),
+        options: any(named: 'options'),
+        fromJson: any(named: 'fromJson'),
+        requiresAuth: true,
+      ),
+    ).thenAnswer((call) async {
+      final uploaded = call.namedArguments[#data] as Uint8List;
+      expect(
+        uploaded.length,
+        lessThanOrEqualTo(PrintTemplateLimits.maxImageBytes),
+      );
+      final image = await PrintImageAssetLoader.decode(uploaded);
+      try {
+        expect(image.width, lessThan(5000));
+        expect(image.height, image.width);
+      } finally {
+        image.dispose();
+      }
+      final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
+      return ApiSuccess(decode({}));
+    });
+    final cubit = pickPng(largePng);
+    await tester.runAsync(cubit.pickAndUpload);
+    expect(cubit.state, isA<ImageUploadUploaded>());
+  });
+
+  testWidgets('resizes a 5000 by 5000 PNG to the print upload bound', (
+    tester,
+  ) async {
+    final largeDimensionsPng = (await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      canvas.drawRect(
+        ui.Rect.fromLTWH(0, 0, 5000, 5000),
+        ui.Paint()..color = const ui.Color(0xff336699),
+      );
+      final picture = recorder.endRecording();
+      try {
+        final image = await picture.toImage(5000, 5000);
+        try {
+          final data = (await image.toByteData(
+            format: ui.ImageByteFormat.png,
+          ))!;
+          return data.buffer.asUint8List(
+            data.offsetInBytes,
+            data.lengthInBytes,
+          );
+        } finally {
+          image.dispose();
+        }
+      } finally {
+        picture.dispose();
+      }
+    }))!;
     when(
       () => api.post<String>(
         any(),
@@ -167,51 +301,8 @@ void main() {
       final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
       return ApiSuccess(decode({}));
     });
-    final result = await tester.runAsync(
-      () => assets.upload(name: 'ملف (3MiB).jpg', bytes: largePng),
-    );
-    expect(result, isA<ApiSuccess<String>>());
+    final cubit = pickPng(largeDimensionsPng);
+    await tester.runAsync(cubit.pickAndUpload);
+    expect(cubit.state, isA<ImageUploadUploaded>());
   });
-
-  testWidgets(
-    'resizes a 5000 by 5000 PNG to the print upload bound',
-    (tester) async {
-      final recorder = ui.PictureRecorder();
-      final canvas = ui.Canvas(recorder);
-      canvas.drawRect(
-        ui.Rect.fromLTWH(0, 0, 5000, 5000),
-        ui.Paint()..color = const ui.Color(0xff336699),
-      );
-      final picture = recorder.endRecording();
-      final image = await picture.toImage(5000, 5000);
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      picture.dispose();
-      final largeDimensionsPng = data!.buffer.asUint8List(
-        data.offsetInBytes,
-        data.lengthInBytes,
-      );
-      when(
-        () => api.post<String>(
-          any(),
-          data: any(named: 'data'),
-          options: any(named: 'options'),
-          fromJson: any(named: 'fromJson'),
-          requiresAuth: true,
-        ),
-      ).thenAnswer((call) async {
-        final uploaded = call.namedArguments[#data] as Uint8List;
-        expect(
-          uploaded.length,
-          lessThanOrEqualTo(PrintTemplateLimits.maxImageBytes),
-        );
-        final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
-        return ApiSuccess(decode({}));
-      });
-      final result = await tester.runAsync(
-        () => assets.upload(name: '5000x5000.png', bytes: largeDimensionsPng),
-      );
-      expect(result, isA<ApiSuccess<String>>());
-    },
-  );
 }

@@ -67,6 +67,10 @@ enum PrintTemplateEditorKeys implements AppKey {
     ar: 'لا توجد مفاتيح صور آمنة مستخدمة في القوالب المحمّلة.',
     en: 'No safe image keys are referenced by loaded templates.',
   ),
+  uploadPickTooLarge(
+    ar: 'حجم الملف يتجاوز حد الاختيار البالغ 20 ميغابايت.',
+    en: 'The file exceeds the 20 MiB selection limit.',
+  ),
   uploadTooLarge(
     ar: 'تعذر ضغط الصورة إلى 2 ميغابايت أو أقل.',
     en: 'The image could not be compressed to 2 MiB or less.',
