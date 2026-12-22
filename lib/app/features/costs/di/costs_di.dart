@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/product_tasks/product_market_cost_remote_data_source.dart';
+import '../data/product_market_cost_remote_data_source_impl.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/costs/data/costs_remote_data_source.dart';
@@ -8,6 +10,9 @@ import 'package:accounting_software/app/features/costs/presentation/cubit/costs_
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_form_cubit.dart';
 
 void initCostsDI() {
+  sl.registerLazySingleton<ProductMarketCostRemoteDataSource>(
+    () => ProductMarketCostRemoteDataSourceImpl(sl<IApiClient>()),
+  );
   sl.registerLazySingleton<CostsRemoteDataSource>(
     () => CostsRemoteDataSourceImpl(sl<IApiClient>()),
   );
@@ -22,9 +27,7 @@ void initCostsDI() {
     ),
   );
   sl.registerFactory(
-    () => CostsListCubit(
-      repository: sl<CostsRepository>(),
-      flashMessages: sl(),
-    ),
+    () =>
+        CostsListCubit(repository: sl<CostsRepository>(), flashMessages: sl()),
   );
 }

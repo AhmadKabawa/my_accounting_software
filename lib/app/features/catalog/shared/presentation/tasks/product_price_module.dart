@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import '../../domain/allowed_price_list.dart';
@@ -15,6 +16,7 @@ void registerProductPriceModule(
   registry.register(
     ProductModule(
       id: 'price',
+      available: AppConfig.workPanelPriceBatch,
       title: ProductTaskKeys.price,
       view: const Permission('pricing.manage'),
       act: const Permission('pricing.manage'),

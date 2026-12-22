@@ -5,14 +5,9 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_product_name_model.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_lookup_model.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_model.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_remote_data_source.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_endpoints.dart';
 
 class ProductPricingRemoteDataSourceImpl
-    implements
-        ProductPricingRemoteDataSource,
-        ProductMarketCostRemoteDataSource {
+    implements ProductPricingRemoteDataSource {
   const ProductPricingRemoteDataSourceImpl(this._api);
   final IApiClient _api;
 
@@ -134,56 +129,6 @@ class ProductPricingRemoteDataSourceImpl
     data: {'p_variant_ids': ids, 'p_price_list_id': priceListId},
     fromJsonList: (rows) =>
         ProductPriceMutationModel(Map<String, dynamic>.from(rows.first as Map)),
-  );
-
-  @override
-  Future<ApiResult<List<ProductMarketCostModel>>> getProductMarketCosts(
-    int productId,
-  ) => _api.post(
-    ProductMarketCostEndpoints.getProductMarketCosts,
-    data: {'p_product_id': productId},
-    fromJsonList: (rows) => rows
-        .map(
-          (row) =>
-              ProductMarketCostModel(Map<String, dynamic>.from(row as Map)),
-        )
-        .toList(),
-  );
-
-  @override
-  Future<ApiResult<List<ProductMarketCostModel>>> getVariantMarketCostHistory(
-    int variantId,
-  ) => _api.post(
-    ProductMarketCostEndpoints.getVariantMarketCostHistory,
-    data: {'p_variant_id': variantId},
-    fromJsonList: (rows) => rows
-        .map(
-          (row) => ProductMarketCostModel({
-            ...Map<String, dynamic>.from(row as Map),
-            'variant_id': variantId,
-          }),
-        )
-        .toList(),
-  );
-
-  @override
-  Future<ApiResult<int>> setVariantsMarketCost(
-    List<int> variantIds,
-    String amount,
-    int currencyId,
-    String reason,
-  ) => _api.post(
-    ProductMarketCostEndpoints.setVariantsMarketCost,
-    data: {
-      'p_variant_ids': variantIds,
-      'p_amount': amount,
-      'p_currency': currencyId,
-      'p_reason': reason,
-    },
-    fromJsonList: (rows) => int.parse(
-      (Map<String, dynamic>.from(rows.first as Map)['inserted_count'] ?? 0)
-          .toString(),
-    ),
   );
 
   @override

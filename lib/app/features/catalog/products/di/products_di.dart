@@ -123,13 +123,12 @@ void initProductsDI() {
   sl.registerLazySingleton<ProductPricingRemoteDataSource>(
     () => sl<ProductPricingRemoteDataSourceImpl>(),
   );
-  sl.registerLazySingleton<ProductMarketCostRemoteDataSource>(
-    () => sl<ProductPricingRemoteDataSourceImpl>(),
-  );
   sl.registerLazySingleton<ProductPricingRepositoryImpl>(
     () => ProductPricingRepositoryImpl(
       sl<ProductPricingRemoteDataSource>(),
-      marketCostRemote: sl<ProductMarketCostRemoteDataSource>(),
+      marketCostRemote: sl.isRegistered<ProductMarketCostRemoteDataSource>()
+          ? sl<ProductMarketCostRemoteDataSource>()
+          : null,
     ),
   );
   sl.registerLazySingleton<ProductPricingRepository>(

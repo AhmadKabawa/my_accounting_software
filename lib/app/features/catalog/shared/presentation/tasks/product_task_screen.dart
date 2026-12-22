@@ -143,25 +143,33 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
         if (!snapshot.hasData) return failed(const UnexpectedFailure());
         return snapshot.data!.fold(
           failed,
-          (data) => WorkPanelHost(
-            content: ProductIdentityStrip(product: product),
-            controller: _controller,
-            panel: widget.module.buildPanel(
-              ProductModuleRequest(
-                product: product,
-                initialScope: widget.initialScope,
-                readOnly: !widget.access.can(widget.module.act),
+          (data) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: context.ui.spacing.md,
+            children: [
+              ProductIdentityStrip(product: product),
+              WorkPanelHost(
+                content: const SizedBox.shrink(),
                 controller: _controller,
-                invalidate: _reload,
-                onClose: () {
-                  if (widget.onClose case final close?) {
-                    close();
-                  } else if (context.canPop())
-                    context.pop();
-                },
+                panel: widget.module.buildPanel(
+                  ProductModuleRequest(
+                    product: product,
+                    initialScope: widget.initialScope,
+                    readOnly: !widget.access.can(widget.module.act),
+                    controller: _controller,
+                    invalidate: _reload,
+                    onClose: () {
+                      if (widget.onClose case final close?) {
+                        close();
+                      } else if (context.canPop())
+                        context.pop();
+                    },
+                  ),
+                  data,
+                ),
               ),
-              data,
-            ),
+            ],
           ),
         );
       },

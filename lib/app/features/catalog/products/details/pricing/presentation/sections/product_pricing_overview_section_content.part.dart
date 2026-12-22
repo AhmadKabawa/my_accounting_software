@@ -112,28 +112,18 @@ extension _OverviewContentPart on _OverviewState {
             onChanged: (_) => _updateState(() {}),
           ),
           gap,
-          AppChipSelect<String>(
-            multiple: false,
-            options: [
-              AppChipOption(
-                value: 'all',
-                label: ProductPricingKeys.filterAll.tr(context: context),
-              ),
-              AppChipOption(
-                value: 'missing',
-                label: ProductPricingKeys.missingPriceTitle.tr(
-                  context: context,
-                ),
-              ),
-              if (widget.canViewCosts)
-                AppChipOption(
-                  value: 'below',
-                  label: ProductPricingKeys.belowCostTitle.tr(context: context),
-                ),
-            ],
-            selected: {_filter},
-            onChanged: (values) =>
-                _updateState(() => _filter = values.firstOrNull ?? 'all'),
+          SearchableDropdown<String>(
+            options: ['all', 'missing', if (widget.canViewCosts) 'below'],
+            labelKey: ProductPricingKeys.overview,
+            optionLabel: (value) => (switch (value) {
+              'missing' => ProductPricingKeys.missingPriceTitle,
+              'below' => ProductPricingKeys.belowCostTitle,
+              _ => ProductPricingKeys.filterAll,
+            }).tr(context: context),
+            value: _filter,
+            clearable: false,
+            mode: SearchableDropdownMode.panel,
+            onChanged: (value) => _updateState(() => _filter = value ?? 'all'),
           ),
           gap,
         ],

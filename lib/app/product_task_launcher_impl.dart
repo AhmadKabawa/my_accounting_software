@@ -1,6 +1,7 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_work_panel_access.dart';
 import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
@@ -20,6 +21,7 @@ class ProductTaskLauncherImpl implements ProductTaskLauncher {
   @override
   bool get canOpenCost =>
       AppConfig.productWorkPanel &&
+      ProductWorkPanelAccess.enabledFor(access.state) &&
       registry.resolve('cost', access.can) != null;
 
   @override

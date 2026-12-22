@@ -18,6 +18,7 @@ The documentation policy update itself changed no Core code. The following entri
 
 | Date (YYYY-MM-DD) | Component/path | Type | Reason | Affected screens/consumers | Doc update required? |
 |---|---|---|---|---|---|
+| 2026-12-21 | ProductWorkPanelAccess / market cost integration DTO | additive | Pilot role eligibility and shared cost transport contract; costs owns API calls | Product tasks, invoice, cost list, pricing | Yes — [ADR 0011](../architecture/ADR/0011-product-work-panel.md) |
 | 2026-12-21 | DataTableColumn.pinnedWidth | additive | Token-resolved fixed width in pinned horizontal tables; existing flex behavior unchanged | Sales Units | Yes — [cleanup brief](../briefs/product-sales-units-cleanup.md) |
 | 2026-12-21 | KnownPermissionCodes | additive | Recognize catalog.view without granting it client-side | AccessSnapshot and product identity | Yes — [WorkPanel contracts](../backend/work-panel-contracts.md) |
 | 2026-12-21 | PrintDocumentService, ESC/POS encoder, printer settings and Web Serial | change | Report excess page width before sending, feed per page, recover corrupt settings and disambiguate granted ports | Print settings and product printing | Yes — [printing contract](../backend/PRINTING_CONTRACT_2026-12-17.md) |

@@ -25,3 +25,5 @@
 5. حدّث هذا الفهرس عند إضافة سجل جديد.
 
 الحالات: **مقترح**، **معتمد**، **مستبدل**، أو **ملغى**.
+
+- [ADR 0011 — Product WorkPanel and VariantScope](0011-product-work-panel.md)

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/product_tasks/product_work_panel_access.dart';
 import 'package:flutter/widgets.dart' show ValueKey;
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
@@ -54,6 +55,8 @@ List<RouteBase> buildProductsGoRoutes({
         state,
       );
       if (accessRedirect != null || !isAuthenticated()) return accessRedirect;
+      if (!ProductWorkPanelAccess.enabledFor(accessCubit.state))
+        return AccessRoutes.denied.path;
       return sl<ProductModuleRegistry>().resolve(
                 state.pathParameters['module'] ?? '',
                 accessCubit.can,

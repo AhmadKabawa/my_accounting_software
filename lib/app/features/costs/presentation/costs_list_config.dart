@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_work_panel_access.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -154,7 +156,10 @@ final costsListConfig =
             emptyDescriptionKey: CostsKeys.emptyDescription,
             noResultsTitleKey: CostsKeys.noResults,
             noResultsDescriptionKey: CostsKeys.clearFiltersHint,
-            onRowTap: AppConfig.productWorkPanel
+            onRowTap:
+                AppConfig.productWorkPanel &&
+                    sl.isRegistered<AccessCubit>() &&
+                    ProductWorkPanelAccess.enabledFor(sl<AccessCubit>().state)
                 ? (row) => data.context?.push(
                     ProductsRoutes.productTaskPath(
                       row.productId,

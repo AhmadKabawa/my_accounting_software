@@ -18,8 +18,18 @@ class AppConfig {
   static const bool productWorkPanel = bool.fromEnvironment(
     'PRODUCT_WORK_PANEL',
   );
+  static const bool productWorkPanelAllRoles = bool.fromEnvironment(
+    'PRODUCT_WORK_PANEL_ALL_ROLES',
+  );
+  static const String productWorkPanelPilotRole = String.fromEnvironment(
+    'PRODUCT_WORK_PANEL_PILOT_ROLE',
+    defaultValue: 'ACCOUNTANT',
+  );
   static const bool workPanelCostBatch = bool.fromEnvironment(
     'WORK_PANEL_COST_BATCH',
+  );
+  static const bool workPanelPriceBatch = bool.fromEnvironment(
+    'WORK_PANEL_PRICE_BATCH',
   );
   static const bool marketCost = bool.fromEnvironment('MARKET_COST_AVAILABLE');
   static const bool signupEnabled = false;

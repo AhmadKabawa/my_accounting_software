@@ -78,6 +78,7 @@ class _SalesUnitsTableState<T> extends State<SalesUnitsTable<T>> {
     }
     if (oldWidget.tab != widget.tab ||
         oldWidget.controller != widget.controller) {
+      _query = widget.controller.viewController.queryFor(widget.tab);
       _limit = _batchSize;
     }
     if (!identical(oldWidget.rows, widget.rows) ||

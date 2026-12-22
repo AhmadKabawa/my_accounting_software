@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/product_tasks/product_work_panel_access.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -10,8 +11,10 @@ import 'product_module.dart';
 import 'product_task_keys.dart';
 
 Iterable<ProductModule> visibleProductModules() {
-  if (!AppConfig.productWorkPanel) return const [];
+  if (!AppConfig.productWorkPanel || !sl.isRegistered<AccessCubit>())
+    return const [];
   final access = sl<AccessCubit>();
+  if (!ProductWorkPanelAccess.enabledFor(access.state)) return const [];
   return sl<ProductModuleRegistry>().visible(access.can);
 }
 
