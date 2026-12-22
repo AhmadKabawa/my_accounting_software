@@ -1,3 +1,4 @@
+import 'product_read_modules_di.dart';
 import 'package:accounting_software/app/features/catalog/shared/data/product_activity_remote.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_activity_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/data/product_rollup_repository_impl.dart';
@@ -94,6 +95,7 @@ void initProductsDI() {
       branch: () => sl<AccessCubit>().state.selectedBranchId,
     );
     registerProductQuantityModule(registry);
+    registerProductReadModulesDI(registry);
     return registry;
   });
   sl.registerLazySingleton<ProductContextRepository>(

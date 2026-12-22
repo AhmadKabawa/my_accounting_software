@@ -59,7 +59,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
       widget.module.id,
       widget.productId,
       widget.initialScope,
-      widget.access.can(widget.module.act)
+      !widget.module.readOnly && widget.access.can(widget.module.act)
           ? WorkPanelMode.action
           : WorkPanelMode.readOnly,
     );
@@ -189,7 +189,9 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
                   ProductModuleRequest(
                     product: product,
                     initialScope: widget.initialScope,
-                    readOnly: !widget.access.can(widget.module.act),
+                    readOnly:
+                        widget.module.readOnly ||
+                        !widget.access.can(widget.module.act),
                     controller: _controller,
                     invalidate: _reload,
                     onClose: () {

@@ -1,0 +1,5 @@
+# CAT-10 — stage 16 barcode/status/unit task modules
+
+Existing product task route and shared WorkPanel, not new independent CRUD screens. Barcode and unit data read through existing owning repositories with catalog.manage; status from permission-gated ProductContext with catalog.view or manage. All three are read-only until their scoped write contract is verified; do not imply a save capability or mutate variants. Exact initial scope limits displayed variant facts; no new query during closed product list. Barcode detail may remain variant-level as specified.
+
+Header identity then scope/read-only label then SKU/value detail, empty/missing state via localized no-value and error via existing task load error. No raw action, search/filter or duplicate save lifecycle. 360/600 lines wrap, 900/1200 same content inside adaptive WorkPanel; RTL/LTR and light/dark, token gap and explicit close. Responsive widget tests cover actual display. Existing print files untouched. No release flag changes; operational verification outstanding.

@@ -28,6 +28,8 @@ enum ProductTaskKeys implements AppKey {
   recentActivity(ar: 'آخر التعديلات', en: 'Recent activity'),
   noActivity(ar: 'لا توجد تعديلات', en: 'No activity'),
   affectedVariants(ar: '{count} متغيراً', en: '{count} variants'),
+  activeVariant(ar: 'فعال', en: 'Active'),
+  inactiveVariant(ar: 'موقوف', en: 'Inactive'),
   print(ar: 'طباعة', en: 'Print');
 
   const ProductTaskKeys({required this.ar, required this.en});

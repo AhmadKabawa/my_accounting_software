@@ -14,9 +14,11 @@ class WorkPanelSaveBadge extends StatelessWidget {
   final WorkPanelSaveMode mode;
   @override
   Widget build(BuildContext context) => AppBadge(
-    label: mode == WorkPanelSaveMode.immediate
-        ? WorkPanelKeys.immediate
-        : WorkPanelKeys.draft,
+    label: switch (mode) {
+      WorkPanelSaveMode.immediate => WorkPanelKeys.immediate,
+      WorkPanelSaveMode.draft => WorkPanelKeys.draft,
+      WorkPanelSaveMode.readOnly => WorkPanelKeys.readOnly,
+    },
     tone: mode == WorkPanelSaveMode.immediate
         ? AppBadgeTone.success
         : AppBadgeTone.neutral,

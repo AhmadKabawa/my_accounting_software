@@ -71,3 +71,5 @@ The documentation policy update itself changed no Core code. The following entri
 - CAT-10 — ProductTaskLauncher.open accepts module ID, product ID and explicit variant IDs (null = whole product; empty is rejected). WorkPanelHost.showSheet allows independently disabling drag; task screens guard dirty route pops. Existing openCost remains as a compatibility adapter. [WorkPanel contract](../ui/work_panel.md).
 
 - CAT-10 — `AppConfig.productActivity` additive default-off `PRODUCT_ACTIVITY` capability; no request before B5 is verified/deployed. [Stage 14 brief](../briefs/cost-product-history.md).
+
+- CAT-10 — WorkPanelSaveMode.readOnly labels non-mutating task panels accurately; no execute/dirty-save semantics are added. [Product read modules](../briefs/product-read-modules.md).

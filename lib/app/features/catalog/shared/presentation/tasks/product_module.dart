@@ -35,6 +35,7 @@ class ProductModule {
     required this.buildPanel,
     required this.activityModule,
     this.available = true,
+    this.readOnly = false,
   });
   final String id;
   final AppKey title;
@@ -45,6 +46,7 @@ class ProductModule {
   final Widget Function(ProductModuleRequest request, Object? data) buildPanel;
   final String activityModule;
   final bool available;
+  final bool readOnly;
 }
 
 class ProductModuleRegistry {
