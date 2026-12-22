@@ -73,3 +73,5 @@ The documentation policy update itself changed no Core code. The following entri
 - CAT-10 — `AppConfig.productActivity` additive default-off `PRODUCT_ACTIVITY` capability; no request before B5 is verified/deployed. [Stage 14 brief](../briefs/cost-product-history.md).
 
 - CAT-10 — WorkPanelSaveMode.readOnly labels non-mutating task panels accurately; no execute/dirty-save semantics are added. [Product read modules](../briefs/product-read-modules.md).
+
+- 2026-12-22 — AppDataView card/grid expansion preserves the original unkeyed tile behavior when expansion is absent; stable parent IDs are required only for expanded views. Regression: `app_data_view_responsive_test.dart`. [Core map](../architecture/CORE_MAP.md).

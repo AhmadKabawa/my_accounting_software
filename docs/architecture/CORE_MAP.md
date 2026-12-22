@@ -324,10 +324,9 @@
 
 ## ملحق: نظام عرض البيانات والـ SaaS UI (توحيد الواجهات)
 
-- `widgets/app_data_view/`: `AppDataView` (جدول/بطاقات/شبكة، حالات، ترقيم، تحديد)، `ViewModeSwitcher`، `ViewModeCubit`، `AppPaginationBar`، `AppRecordCard`، `AppDataGrid`. الجدول وحده في `app_data_table/`.
+- `widgets/app_data_view/`: `AppDataView` (جدول/بطاقات/شبكة، حالات، ترقيم، تحديد)، `ViewModeSwitcher`، `ViewModeCubit`، `AppPaginationBar`، `AppRecordCard`، `AppDataGrid`. الجدول وحده في `app_data_table/`. `DataRowExpansion<T>` (via `AppDataView.expansion` / `CrudDataSection.expansion`): controlled stable parent IDs, lazy detail builder, independent of selection and paging; the owner supplies the toggle. Without expansion, card/grid retain their original unkeyed behavior.
 - `widgets/app_details_panel/app_details_panel.dart`: `AppDetailsPanel` سطح تفاصيل عام داخل قوائم CRUD؛ يمكن وضعه كلوحة جانبية داخل `Row` أو داخل Bottom Sheet/حوار. لا يفرض ارتفاعاً مرناً رأسياً، ويغلق عبر callback مع اختصار Escape.
 - يقبل `AppDetailsPanel` خيار `flexibleBody` ضمن مساحة محددة الارتفاع وتذييلاً ثابتاً عبر `footer`. يوفّر `AppFormDialog.embedded` واجهة النموذج داخل مسار صفحة، مع تأكيد إغلاق التغييرات داخل الصفحة.
-- `DataRowExpansion<T>` (via `AppDataView.expansion` / `CrudDataSection.expansion`): controlled stable parent IDs, lazy detail builder, independent of selection and paging; the owner supplies the toggle.
 - `AppDataView.onRowTap` يمرر تفعيل الصف إلى الجدول والبطاقات؛ في الجدول يدعم صف Core Focus/Tab وArrow/Enter. استخدمه لفتح التفاصيل دون خلطه بالتحديد الجماعي.
 - `widgets/app_stat_card/`: `AppStatCard`.
 - `widgets/app_filter_bar/`: `FilterBar` بخانات `leading/trailing` وفرز وفلاتر ومربع بحث حبة.

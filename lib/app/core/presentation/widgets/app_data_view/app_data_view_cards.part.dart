@@ -45,9 +45,11 @@ extension _RecordCards<T> on AppDataView<T> {
             actions: rowActionsBuilder?.call(context, row),
           ),
         );
+        final rowExpansion = expansion;
+        if (rowExpansion == null) return parent;
         return KeyedSubtree(
           key: ValueKey(id),
-          child: expansion?.wrap(context, id, row, parent) ?? parent,
+          child: rowExpansion.wrap(context, id, row, parent),
         );
       },
     );

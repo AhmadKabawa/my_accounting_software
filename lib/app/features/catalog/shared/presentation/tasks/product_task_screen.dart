@@ -135,7 +135,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
 
   Widget _buildModule(ProductContext product) {
     if (AppConfig.productActivity &&
-        widget.module.activityModule == cost &&
+        widget.module.activityModule == 'cost' &&
         widget.access.can(widget.module.view) &&
         sl.isRegistered<ProductActivityRepository>()) {
       _activity ??= sl<ProductActivityRepository>().load(

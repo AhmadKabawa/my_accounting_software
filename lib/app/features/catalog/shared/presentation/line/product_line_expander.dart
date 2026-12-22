@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' show Either;
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
@@ -55,7 +55,7 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
     bloc: widget.access,
     listenWhen: (previous, current) =>
         !identical(previous.snapshot, current.snapshot),
-    listener: (_, __) => setState(() {
+    listener: (_, _) => setState(() {
       _result = widget.repository.get(widget.productId);
     }),
     builder: (context, state) {
@@ -88,10 +88,6 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
   Widget _details(ProductContext product) {
     final colors = {for (final color in product.colors) color.id: color.name};
     final launcher = widget.launcher;
-    final canCost =
-        launcher != null &&
-        ProductWorkPanelAccess.enabledFor(widget.access.state) &&
-        launcher.canOpenCost;
     final sizes = {for (final size in product.sizes) size.id: size.name};
     if (product.variants.isEmpty)
       return const AppText(ProductTaskKeys.unavailable);
@@ -99,7 +95,9 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.sm,
       children: [
-        if (canCost && launcher != null)
+        if (launcher != null &&
+            ProductWorkPanelAccess.enabledFor(widget.access.state) &&
+            launcher.canOpenCost)
           for (final color in product.colors)
             Row(
               children: [

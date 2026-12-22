@@ -257,7 +257,7 @@ abstract final class VariantRollupCalculator {
       minimum: sorted.first,
       maximum: sorted.last,
       sum: kind == RollupMeasureKind.additive
-          ? values.fold(Decimal.zero, (a, b) => a + b)
+          ? values.fold<Decimal>(Decimal.zero, (a, b) => a + b)
           : null,
       outOfStockCount: kind == RollupMeasureKind.additive
           ? values.where((value) => value <= Decimal.zero).length
