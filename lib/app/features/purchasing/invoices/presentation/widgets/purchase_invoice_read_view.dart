@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/value
 import 'package:accounting_software/app/core/presentation/widgets/status_stepper/status_stepper.dart';
 import 'package:accounting_software/app/core/presentation/widgets/sticky_summary_bar/sticky_summary_bar.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_values.dart';
 
@@ -31,6 +32,10 @@ class PurchaseInvoiceReadView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canReadCosts = PurchaseInvoiceAccess.can(
+      access,
+      PurchaseInvoiceAccess.costsPermission,
+    );
     final cancelled = invoice.status == PurchaseInvoiceStatus.cancelled;
     final branch = access.viewableBranches
         .where((branch) => branch.id == invoice.branchId)
@@ -143,11 +148,12 @@ class PurchaseInvoiceReadView extends StatelessWidget {
                   PurchasingInvoiceKeys.quantity,
                   AppText.raw(item.quantity.toString()),
                 ),
-                if (item.unitCost case final unitCost?)
-                  _Field(
-                    PurchasingInvoiceKeys.unitCost,
-                    PurchaseAmountText(unitCost, invoice.currency),
-                  ),
+                if (canReadCosts)
+                  if (item.unitCost case final unitCost?)
+                    _Field(
+                      PurchasingInvoiceKeys.unitCost,
+                      PurchaseAmountText(unitCost, invoice.currency),
+                    ),
                 _Field(
                   PurchasingInvoiceKeys.discount,
                   PurchaseAmountText(item.discount, invoice.currency),
@@ -156,12 +162,14 @@ class PurchaseInvoiceReadView extends StatelessWidget {
                   PurchasingInvoiceKeys.tax,
                   PurchaseAmountText(item.tax, invoice.currency),
                 ),
-                if (item.totalCost case final totalCost?)
-                  _Field(
-                    PurchasingInvoiceKeys.total,
-                    PurchaseAmountText(totalCost, invoice.currency),
-                  ),
-                if (item.productId != null &&
+                if (canReadCosts)
+                  if (item.totalCost case final totalCost?)
+                    _Field(
+                      PurchasingInvoiceKeys.total,
+                      PurchaseAmountText(totalCost, invoice.currency),
+                    ),
+                if (canReadCosts &&
+                    item.productId != null &&
                     item.productId! > 0 &&
                     sl.isRegistered<ProductTaskLauncher>() &&
                     sl<ProductTaskLauncher>().canOpenCost)

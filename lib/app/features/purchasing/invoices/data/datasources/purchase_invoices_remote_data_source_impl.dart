@@ -25,9 +25,13 @@ import '../../domain/purchase_invoice_reference_data.dart';
 
 class PurchaseInvoicesRemoteDataSourceImpl
     implements PurchaseInvoicesRemoteDataSource {
-  const PurchaseInvoicesRemoteDataSourceImpl(this._api);
+  const PurchaseInvoicesRemoteDataSourceImpl(
+    this._api, {
+    required this.canReadCosts,
+  });
 
   final IApiClient _api;
+  final bool Function() canReadCosts;
 
   @override
   Future<ApiResult<PaginatedResult<PurchaseInvoiceModel>>> getInvoices(
@@ -59,7 +63,9 @@ class PurchaseInvoicesRemoteDataSourceImpl
       return ApiFailure(exception);
     }
     final baseCurrency = (base as ApiSuccess<PurchaseCurrencyOption>).data;
-    final costs = await _getItemCosts(id);
+    final costs = canReadCosts()
+        ? await _getItemCosts(id)
+        : const ApiSuccess<Map<int, Map<String, Object?>>>({});
     if (costs case ApiFailure<Map<int, Map<String, Object?>>>(
       :final exception,
     )) {
@@ -79,7 +85,7 @@ class PurchaseInvoicesRemoteDataSourceImpl
           : PostgrestValue.single(
               rows,
               (row) => PurchaseInvoiceModel.fromJson(
-                _withItemCosts(row, itemCosts),
+                _withItemCosts(row, canReadCosts() ? itemCosts : const {}),
                 baseCurrencyId: baseCurrency.id,
                 baseCurrency: baseCurrency,
               ),

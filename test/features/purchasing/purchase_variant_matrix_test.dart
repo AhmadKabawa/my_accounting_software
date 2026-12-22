@@ -7,12 +7,22 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 
 const _variants = [
   PurchaseVariantOption(
-    id: 1, productId: 4, sku: 'A', colorId: 10, colorName: 'Blue',
-    sizeId: 20, sizeName: 'S',
+    id: 1,
+    productId: 4,
+    sku: 'A',
+    colorId: 10,
+    colorName: 'Blue',
+    sizeId: 20,
+    sizeName: 'S',
   ),
   PurchaseVariantOption(
-    id: 2, productId: 4, sku: 'B', colorId: 30, colorName: 'Red',
-    sizeId: 40, sizeName: 'M',
+    id: 2,
+    productId: 4,
+    sku: 'B',
+    colorId: 30,
+    colorName: 'Red',
+    sizeId: 40,
+    sizeName: 'M',
   ),
 ];
 
@@ -37,7 +47,9 @@ void main() {
     expect(matrix.controller.stateOf(absent), MatrixCellState.disabled);
     expect(
       matrix.controller.setCell(
-        PurchaseVariantMatrix.quantityLayer, absent, '3',
+        PurchaseVariantMatrix.quantityLayer,
+        absent,
+        '3',
       ),
       isFalse,
     );
@@ -59,6 +71,25 @@ void main() {
     expect(row.quantity, Decimal.parse('2'));
     expect(row.unitCost.toPlainString(), '12.5');
     expect(row.unitCost.currencyId, 2);
+  });
+
+  test('uniform cost and color quantities keep per-variant export', () {
+    expect(matrix.fillUnitCost(Decimal.parse('12.50')).changed, 2);
+    expect(matrix.fillQuantity(Decimal.parse('3'), colorId: 10).changed, 1);
+    expect(matrix.fillQuantity(Decimal.parse('4'), colorId: 30).changed, 1);
+    expect(matrix.fillQuantity(Decimal.one, colorId: 999).changed, 0);
+    final lines = matrix.exportLines();
+    expect(lines.map((line) => line.quantity.toString()), ['3', '4']);
+    expect(lines.map((line) => line.unitCost.toPlainString()), [
+      '12.5',
+      '12.5',
+    ]);
+    expect(
+      matrix.fillUnitCost(Decimal.zero).status,
+      MatrixApplyStatus.invalidInput,
+    );
+    matrix.fillQuantity(Decimal.zero, colorId: 10);
+    expect(matrix.exportLines().single.variantId, 2);
   });
 
   test('nonzero quantity requires positive cost before export', () {
