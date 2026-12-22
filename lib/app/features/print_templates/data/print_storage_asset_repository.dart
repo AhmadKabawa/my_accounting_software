@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
@@ -22,6 +23,9 @@ final class PrintStorageAssetRepository implements PrintAssetRepository {
     folder: 'templates',
   );
   static const _maxKeys = 200;
+  static const _maxUploadBytes = PrintTemplateLimits.maxImageBytes;
+  static const _maxUploadDimension = PrintTemplateLimits.maxImageDimensionPx;
+  static const _resizeDimension = 1200;
 
   final IApiClient _api;
   final StorageImageUploader _uploader;
@@ -81,30 +85,99 @@ final class PrintStorageAssetRepository implements PrintAssetRepository {
     required Uint8List bytes,
   }) async {
     if (!_authorized) return ApiFailure(ApiException.forbidden());
-    if (bytes.isEmpty || bytes.length > PrintTemplateLimits.maxImageBytes) {
-      return ApiFailure(ApiException.validationError());
+    if (bytes.isEmpty) return _validationFailure('PRINT_IMAGE_CORRUPT');
+
+    final source = Uint8List.fromList(bytes);
+    final format = PrintImageAssetLoader.formatOf(source);
+    if (format == null) {
+      return _validationFailure('PRINT_IMAGE_UNSUPPORTED_FORMAT');
     }
-    final validatedBytes = Uint8List.fromList(bytes);
-    final format = PrintImageAssetLoader.formatOf(validatedBytes);
-    if (format == null ||
-        !PrintImageAssetLoader.isSafeAssetPath(name) ||
-        name.contains('/') ||
-        !format.extensions.contains(name.split('.').last.toLowerCase())) {
-      return ApiFailure(ApiException.validationError());
-    }
+
+    Uint8List uploadBytes;
     try {
-      (await PrintImageAssetLoader.decode(validatedBytes)).dispose();
+      uploadBytes = await _prepareImage(source);
+    } on _ImageTooLarge {
+      return _validationFailure('PRINT_IMAGE_TOO_LARGE');
+    } on _ImageDimensionsInvalid {
+      return _validationFailure('PRINT_IMAGE_DIMENSIONS');
     } on Object {
-      return ApiFailure(ApiException.validationError());
+      return _validationFailure('PRINT_IMAGE_CORRUPT');
     }
+
     if (!_authorized) return ApiFailure(ApiException.forbidden());
     return _uploader.uploadObjectKey(
       target: _target,
       image: ImageUpload(
-        bytes: validatedBytes,
+        bytes: uploadBytes,
+        // The picker name is display metadata only. StorageImageUploader owns
+        // the object key and the MIME type is derived from the encoded bytes.
         fileName: name,
-        mimeType: format.mimeType,
+        mimeType: PrintImageAssetLoader.formatOf(uploadBytes)!.mimeType,
       ),
     );
   }
+
+  ApiFailure<String> _validationFailure(String code) =>
+      ApiFailure(ApiException.validationError(errorCode: code));
+
+  Future<Uint8List> _prepareImage(Uint8List bytes) async {
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    ui.ImageDescriptor? descriptor;
+    ui.Codec? codec;
+    ui.Image? image;
+    try {
+      descriptor = await ui.ImageDescriptor.encoded(buffer);
+      final width = descriptor.width;
+      final height = descriptor.height;
+      if (width < 1 || height < 1) throw const _ImageDimensionsInvalid();
+
+      final needsResize = bytes.length > _maxUploadBytes ||
+          width > _maxUploadDimension ||
+          height > _maxUploadDimension;
+      if (!needsResize) {
+        codec = await descriptor.instantiateCodec();
+        final frame = await codec.getNextFrame();
+        frame.image.dispose();
+        return bytes;
+      }
+
+      // Downsample during decode so a 5000px source is never fully expanded
+      // into a large uncompressed bitmap by this upload path.
+      final scale = _resizeDimension / (width > height ? width : height);
+      final targetWidth = (width * (scale < 1 ? scale : 1)).round().clamp(1, _resizeDimension);
+      final targetHeight = (height * (scale < 1 ? scale : 1)).round().clamp(1, _resizeDimension);
+      codec = await descriptor.instantiateCodec(
+        targetWidth: targetWidth,
+        targetHeight: targetHeight,
+      );
+      final frame = await codec.getNextFrame();
+      image = frame.image;
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (data == null) throw const _ImageTooLarge();
+      final encoded = Uint8List.fromList(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      );
+      if (encoded.length > _maxUploadBytes) throw const _ImageTooLarge();
+      return encoded;
+    } on _ImageTooLarge {
+      rethrow;
+    } on _ImageDimensionsInvalid {
+      rethrow;
+    } on Object {
+      rethrow;
+    } finally {
+      image?.dispose();
+      codec?.dispose();
+      descriptor?.dispose();
+      buffer.dispose();
+    }
+  }
+}
+
+final class _ImageTooLarge implements Exception {
+  const _ImageTooLarge();
+}
+
+final class _ImageDimensionsInvalid implements Exception {
+  const _ImageDimensionsInvalid();
 }
