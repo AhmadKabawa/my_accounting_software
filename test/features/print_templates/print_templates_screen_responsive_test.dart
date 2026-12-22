@@ -21,6 +21,7 @@ import 'package:accounting_software/app/features/print_templates/presentation/pr
 import '../../helpers/localized_app.dart';
 
 class _Repository extends Mock implements PrintTemplateRepository {}
+
 class _Settings extends Mock implements AppSettingsManager {}
 
 class _AccessRepository implements AccessRepository {
@@ -66,8 +67,9 @@ void main() {
       ),
     );
     final settings = _Settings();
-    when(() => settings.getViewMode(any(), deviceClass: any(named: 'deviceClass')))
-        .thenAnswer((_) async => null);
+    when(
+      () => settings.getViewMode(any(), deviceClass: any(named: 'deviceClass')),
+    ).thenAnswer((_) async => null);
     sl.registerSingleton<AppSettingsManager>(settings);
     access = AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()));
     await access.load();
@@ -85,12 +87,16 @@ void main() {
     await sl.reset();
   });
 
-  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+  for (final width in [360.0, 800.0, 1440.0]) {
     for (final direction in TextDirection.values) {
       for (final brightness in Brightness.values) {
-        testWidgets('template management $width $direction $brightness', (tester) async {
+        testWidgets('template management $width $direction $brightness', (
+          tester,
+        ) async {
           setScreenSize(tester, Size(width, 900));
-          final locale = direction == TextDirection.rtl ? const Locale('ar') : const Locale('en');
+          final locale = direction == TextDirection.rtl
+              ? const Locale('ar')
+              : const Locale('en');
           useTranslations(locale);
           await tester.pumpWidget(
             buildTestApp(
@@ -100,15 +106,22 @@ void main() {
               ),
               locale: locale,
               direction: direction,
-              theme: brightness == Brightness.dark ? AppTheme.dark() : AppTheme.light(),
+              theme: brightness == Brightness.dark
+                  ? AppTheme.dark()
+                  : AppTheme.light(),
             ),
           );
           await tester.pumpAndSettle();
           expect(find.text(_template.name), findsWidgets);
           expect(find.byType(Scaffold), findsOneWidget);
+          final menuLabel = direction == TextDirection.rtl
+              ? 'المزيد'
+              : 'More actions';
+          await tester.tap(find.byTooltip(menuLabel).first);
+          await tester.pumpAndSettle();
           final importLabel = direction == TextDirection.rtl
-              ? 'استيراد JSON من الحافظة'
-              : 'Import JSON from clipboard';
+              ? 'استيراد JSON'
+              : 'Import JSON';
           expect(find.text(importLabel), findsOneWidget);
           await tester.tap(find.text(importLabel));
           await tester.pumpAndSettle();

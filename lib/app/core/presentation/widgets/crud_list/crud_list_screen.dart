@@ -91,6 +91,11 @@ class _CrudListBody<
         final addAction = ListAddAction(
           labelKey: config.addLabelFor(state.query),
           permission: config.manageAccess,
+          enabled: config.addEnabled?.call(slot) ?? true,
+          menuEntries: canManage
+              ? config.addMenuEntries?.call(slot) ?? const []
+              : const [],
+          menuTooltipKey: config.addMenuTooltipKey,
           onPressed: () {
             final flows = config.flows;
             if (flows != null) {
@@ -249,8 +254,11 @@ class _CrudListBody<
     final extras = config.headerExtras?.call(slot) ?? const <Widget>[];
     if (stats == null && extras.isEmpty) return null;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [?stats, ...extras],
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (stats != null) SizedBox(width: double.infinity, child: stats),
+        ...extras,
+      ],
     );
   }
 }

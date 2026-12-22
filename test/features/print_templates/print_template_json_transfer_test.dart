@@ -10,15 +10,36 @@ void main() {
     'test/fixtures/print_templates/valid_template_v1.json',
   ).readAsStringSync();
 
+  test('the documented JSON example imports', () {
+    final docs = File('docs/printing/TEMPLATE_JSON.md').readAsStringSync();
+    final example = docs.split('```json').last.split('```').first;
+    expect(
+      PrintTemplateJsonTransfer.importJson(example),
+      isA<PrintTemplateImportReady>(),
+    );
+  });
+
+  test('import reports the path of a missing element property', () {
+    final json = jsonDecode(fixture) as Map<String, Object?>;
+    final definition = json['definition'] as Map<String, Object?>;
+    definition['elements'] = [
+      {'type': 'static', 'text': 'Test', 'bold': false, 'alignment': 'center'},
+    ];
+    final result =
+        PrintTemplateJsonTransfer.importJson(jsonEncode(json))
+            as PrintTemplateImportRejected;
+    expect(result.definitionError?.path, 'elements[0].fontSizePt');
+    expect(result.definitionError?.requiredField, isTrue);
+  });
+
   test('valid fixture imports and reports missing image keys', () {
     final result = PrintTemplateJsonTransfer.importJson(fixture);
     expect(result, isA<PrintTemplateImportReady>());
     final ready = result as PrintTemplateImportReady;
     expect(ready.template.name, 'Fixture label');
-    expect(
-      PrintTemplateJsonTransfer.missingAssetKeys(ready.template, {}),
-      {'logos/missing.webp'},
-    );
+    expect(PrintTemplateJsonTransfer.missingAssetKeys(ready.template, {}), {
+      'logos/missing.webp',
+    });
   });
 
   test('input above 256 KiB is rejected before parsing', () {
@@ -58,7 +79,8 @@ void main() {
       isA<PrintTemplateImportReady>(),
     );
 
-    (elements.first as Map<String, Object?>)['text'] = 'mailto:help@example.test';
+    (elements.first as Map<String, Object?>)['text'] =
+        'mailto:help@example.test';
     final rejected = PrintTemplateJsonTransfer.importJson(jsonEncode(json));
     expect(rejected, isA<PrintTemplateImportRejected>());
     expect(
@@ -148,8 +170,9 @@ void main() {
   });
 
   test('round trip is equivalent and export excludes identity metadata', () {
-    final imported = PrintTemplateJsonTransfer.importJson(fixture)
-        as PrintTemplateImportReady;
+    final imported =
+        PrintTemplateJsonTransfer.importJson(fixture)
+            as PrintTemplateImportReady;
     final exported = PrintTemplateJsonTransfer.exportTemplate(
       imported.template,
     );
@@ -170,21 +193,19 @@ void main() {
     expect(definition.containsKey('updated_at'), isFalse);
     expect(definition.containsKey('created_by'), isFalse);
     expect(definition.containsKey('db_id'), isFalse);
-    final second = PrintTemplateJsonTransfer.importJson(exported)
-        as PrintTemplateImportReady;
+    final second =
+        PrintTemplateJsonTransfer.importJson(exported)
+            as PrintTemplateImportReady;
     expect(second.template, imported.template);
   });
 
   test('filename is safe ASCII and collision suggestion is explicit', () {
+    expect(PrintTemplateJsonTransfer.fileName('قالب / 50×30'), '50-30.json');
     expect(
-      PrintTemplateJsonTransfer.fileName('قالب / 50×30'),
-      '50-30.json',
-    );
-    expect(
-      PrintTemplateJsonTransfer.suggestedUniqueName(
-        'Invoice',
-        ['invoice', 'Invoice (2)'],
-      ),
+      PrintTemplateJsonTransfer.suggestedUniqueName('Invoice', [
+        'invoice',
+        'Invoice (2)',
+      ]),
       'Invoice (3)',
     );
   });

@@ -37,7 +37,13 @@ import '../../shared/sales_units/sales_units_variant_labels.dart';
 import '../domain/product_print_loader.dart';
 import '../domain/product_print_selection.dart';
 import 'print_tab_cubit.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 part 'print_panel.part.dart';
+part 'print_panel_options.part.dart';
+part 'print_preview.part.dart';
+part 'print_table.part.dart';
 
 typedef _Row = SalesUnitsTableRow<int>;
 
@@ -113,8 +119,12 @@ class _PrintTabState extends State<PrintTab> {
       _pricingSubscription = source.stream.listen(_pricingChanged);
       _pricingChanged(source.state);
     }
-    _accessSubscription = sl<AccessCubit>().stream.listen((_) {
-      if (!cubit.loader.canReadPrices) {
+    final access = sl<AccessCubit>();
+    var branchId = access.state.selectedBranchId;
+    _accessSubscription = access.stream.listen((state) {
+      final scopeChanged = branchId != state.selectedBranchId;
+      branchId = state.selectedBranchId;
+      if (scopeChanged || !cubit.loader.canReadPrices) {
         unawaited(cubit.refresh(invalidate: true));
       }
     });
@@ -148,6 +158,14 @@ class _PrintTabState extends State<PrintTab> {
         );
         return;
       }
+    }
+    if (!value.loading && requested == null) {
+      final fallback = active.where((item) => item.isDefault).firstOrNull;
+      cubit.setDefaultPriceList(
+        fallback == null
+            ? null
+            : (id: fallback.id, currencyId: fallback.currencyId),
+      );
     }
     final allowed = active.map((item) => item.id).toSet();
     if (cubit.state.selection.priceListIds.any((id) => !allowed.contains(id))) {
@@ -272,7 +290,6 @@ class _PrintTabState extends State<PrintTab> {
                         ),
                   ],
                 ),
-                AppButton(K.tab, onPressed: () => _open(null)),
               ],
             );
           },
@@ -280,95 +297,4 @@ class _PrintTabState extends State<PrintTab> {
       ),
     );
   }
-
-  SalesUnitsTabSpec<_Row> _spec(PrintTabState state) {
-    final records = {
-      for (final row
-          in state.data?.records ?? const <ProductPrintLoadedRecord>[])
-        row.variantId: row.record,
-    };
-    SalesUnitsColumn<_Row> column(
-      String id,
-      AppKey title,
-      Widget Function(_Row) build,
-    ) => SalesUnitsColumn(
-      id: id,
-      titleKey: title,
-      width: SalesUnitsColumnWidths.standard,
-      controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
-      displayCellBuilder: (_, row) => build(row),
-    );
-    return SalesUnitsTabSpec(
-      tab: SalesUnitsTab.print,
-      titleKey: K.tab,
-      viewModeControl: const SalesUnitsControlState.disabled(
-        SalesUnitsKeys.controlUnavailable,
-      ),
-      generateControl: const SalesUnitsControlState.disabled(
-        SalesUnitsKeys.controlUnavailable,
-      ),
-      primaryActionControl: const SalesUnitsControlState.enabled(),
-      primaryActionLabelKey: K.tab,
-      columns: SalesUnitsColumnSet(
-        identityColumn: salesUnitsIdentityColumn<int>(),
-        columns: [
-          column(
-            'copies',
-            K.copies,
-            (r) => _counter(
-              state.copies[r.data] ?? 1,
-              (n) => cubit.setCopies([r.data!], n),
-            ),
-          ),
-          column(
-            'ready',
-            K.readiness,
-            (r) => AppText(
-              !r.isActive ? K.inactive : state.readiness(r.data!) ?? K.select,
-            ),
-          ),
-          column(
-            'barcode',
-            ProductPrintKeys.barcode,
-            (r) => AppText.raw(switch (records[r.data]?['barcode']) {
-              PrintBarcodeValue(:final value) => value,
-              _ => SalesUnitsKeys.valueUnavailable.tr(context: context),
-            }),
-          ),
-          column(
-            'price',
-            ProductPrintKeys.price,
-            (r) => AppText.raw(switch (records[r.data]?['price']) {
-              PrintMoneyValue value => value.formatForPrint(),
-              _ => SalesUnitsKeys.valueUnavailable.tr(context: context),
-            }),
-          ),
-          column(
-            'status',
-            K.status,
-            (r) => AppText(
-              r.isActive
-                  ? SalesUnitsKeys.activeVariant
-                  : SalesUnitsKeys.inactiveVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _counter(int n, ValueChanged<int> update) => FittedBox(
-    fit: BoxFit.scaleDown,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AppButton.raw('−', onPressed: n > 1 ? () => update(n - 1) : null),
-        AppText.raw(' $n '),
-        AppButton.raw(
-          '+',
-          onPressed: n < LabelLimits.maxCopies ? () => update(n + 1) : null,
-        ),
-      ],
-    ),
-  );
 }

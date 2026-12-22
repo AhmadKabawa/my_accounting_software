@@ -58,35 +58,42 @@ void main() {
     );
   });
 
-  test('invalid role payload is reported instead of treated as unset', () async {
-    final storage = _MemoryStorage();
-    storage.values['print.role_settings.v1'] =
-        '{"receipt":{"method":"serial","baudRate":"9600"}}';
-    await expectLater(
-      PrinterSettingsStore(storage).read(PrinterRole.receipt),
-      throwsFormatException,
-    );
-  });
+  test(
+    'invalid role payload is reported instead of treated as unset',
+    () async {
+      final storage = _MemoryStorage();
+      storage.values['print.role_settings.v1'] =
+          '{"receipt":{"method":"serial","baudRate":"9600"}}';
+      await expectLater(
+        PrinterSettingsStore(storage).read(PrinterRole.receipt),
+        throwsFormatException,
+      );
+    },
+  );
 
-  test('write does not replace a malformed settings root with an empty map', () async {
-    final storage = _MemoryStorage();
-    storage.values['print.role_settings.v1'] = '[]';
-    final store = PrinterSettingsStore(storage);
+  test(
+    'write does not replace a malformed settings root with an empty map',
+    () async {
+      final storage = _MemoryStorage();
+      storage.values['print.role_settings.v1'] = '[]';
+      final store = PrinterSettingsStore(storage);
 
-    await expectLater(
-      store.write(PrinterRole.label, const PrinterRoleSettings()),
-      throwsFormatException,
-    );
-    expect(storage.values['print.role_settings.v1'], '[]');
-  });
+      await expectLater(
+        store.write(PrinterRole.label, const PrinterRoleSettings()),
+        throwsFormatException,
+      );
+      expect(storage.values['print.role_settings.v1'], '[]');
+    },
+  );
 
-  test('delete does not erase a malformed settings root', () async {
+  test('reset removes the key when its root is malformed', () async {
     final storage = _MemoryStorage();
     storage.values['print.role_settings.v1'] = '"corrupt"';
     final store = PrinterSettingsStore(storage);
 
-    await expectLater(store.delete(PrinterRole.label), throwsFormatException);
-    expect(storage.values['print.role_settings.v1'], '"corrupt"');
+    await store.delete(PrinterRole.label);
+    expect(storage.values, isEmpty);
+    expect(await store.read(PrinterRole.label), isNull);
   });
 
   test(
@@ -152,6 +159,22 @@ void main() {
     expect(settings.baudRate, PrinterRoleSettings.defaultBaudRate);
     expect(settings.dpi, PrinterRoleSettings.defaultDpi);
     expect(settings.cutAfterPrint, isFalse);
+    expect(settings.mediaType, PrinterMediaType.continuous);
+    expect(settings.feedMm, 2);
+  });
+
+  test('serial media and USB identity round trip', () {
+    const settings = PrinterRoleSettings(
+      method: PrinterSendMethod.serial,
+      mediaType: PrinterMediaType.dieCut,
+      feedMm: 3.5,
+      usbVendorId: 123,
+      usbProductId: 456,
+    );
+    expect(
+      PrinterRoleSettings.fromJson(settings.toJson())?.toJson(),
+      settings.toJson(),
+    );
   });
 
   test('fromJson rejects present fields with invalid types', () {
@@ -226,60 +249,66 @@ void main() {
     expect(profile.calibrationOffsetXMm, 0.5);
     expect(profile.calibrationOffsetYMm, -1);
   });
-  test('printer settings validator rejects invalid transport configuration', () {
-    const serial = PrinterRoleSettings(
-      method: PrinterSendMethod.serial,
-      portName: 'COM8',
-      printableWidthDots: 576,
-    );
-    expect(
-      PrinterSettingsValidator.validate(
-        serial,
-        supportsSystemDialog: true,
-        availablePorts: const ['COM7'],
-        availablePrinters: const [],
-        webSerialAvailable: false,
-      ),
-      PrinterSettingsValidationError.unavailablePort,
-    );
-    expect(
-      PrinterSettingsValidator.validate(
-        serial,
-        supportsSystemDialog: true,
-        availablePorts: const [],
-        availablePrinters: const [],
-        webSerialAvailable: true,
-      ),
-      isNull,
-    );
-  });
+  test(
+    'printer settings validator rejects invalid transport configuration',
+    () {
+      const serial = PrinterRoleSettings(
+        method: PrinterSendMethod.serial,
+        portName: 'COM8',
+        printableWidthDots: 576,
+      );
+      expect(
+        PrinterSettingsValidator.validate(
+          serial,
+          supportsSystemDialog: true,
+          availablePorts: const ['COM7'],
+          availablePrinters: const [],
+          webSerialAvailable: false,
+        ),
+        PrinterSettingsValidationError.unavailablePort,
+      );
+      expect(
+        PrinterSettingsValidator.validate(
+          serial,
+          supportsSystemDialog: true,
+          availablePorts: const [],
+          availablePrinters: const [],
+          webSerialAvailable: true,
+        ),
+        isNull,
+      );
+    },
+  );
 
-  test('Web Serial validation leaves browser port selection to the browser', () {
-    const browserSerial = PrinterRoleSettings(
-      method: PrinterSendMethod.serial,
-      printableWidthDots: 480,
-    );
-    expect(
-      PrinterSettingsValidator.validate(
-        browserSerial,
-        supportsSystemDialog: true,
-        availablePorts: const [],
-        availablePrinters: const [],
-        webSerialAvailable: true,
-      ),
-      isNull,
-    );
-    expect(
-      PrinterSettingsValidator.validate(
-        browserSerial,
-        supportsSystemDialog: true,
-        availablePorts: const [],
-        availablePrinters: const [],
-        webSerialAvailable: false,
-      ),
-      PrinterSettingsValidationError.missingPort,
-    );
-  });
+  test(
+    'Web Serial validation leaves browser port selection to the browser',
+    () {
+      const browserSerial = PrinterRoleSettings(
+        method: PrinterSendMethod.serial,
+        printableWidthDots: 480,
+      );
+      expect(
+        PrinterSettingsValidator.validate(
+          browserSerial,
+          supportsSystemDialog: true,
+          availablePorts: const [],
+          availablePrinters: const [],
+          webSerialAvailable: true,
+        ),
+        isNull,
+      );
+      expect(
+        PrinterSettingsValidator.validate(
+          browserSerial,
+          supportsSystemDialog: true,
+          availablePorts: const [],
+          availablePrinters: const [],
+          webSerialAvailable: false,
+        ),
+        PrinterSettingsValidationError.missingPort,
+      );
+    },
+  );
 
   test('printer settings validator enforces physical bounds', () {
     const invalid = PrinterRoleSettings(
@@ -315,5 +344,4 @@ void main() {
       PrinterSettingsValidationError.invalidCalibrationOffset,
     );
   });
-
 }

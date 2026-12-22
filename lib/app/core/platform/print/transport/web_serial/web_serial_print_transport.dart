@@ -1,4 +1,5 @@
 import '../../device/printer_profile.dart';
+import '../../device/printer_role.dart';
 import '../../print_payload.dart';
 import '../../print_result.dart';
 import '../print_transport.dart';
@@ -20,10 +21,22 @@ final class WebSerialPrintTransport implements PrintTransport {
   @override
   bool get isAvailable => platform.isAvailable;
 
+  Future<({int? vendorId, int? productId})?> requestPort(PrinterRole role) =>
+      platform.requestPort(role);
+
   Future<PrintResult> sendConfigured(
     PrintPayload payload, {
     required int baudRate,
-  }) => platform.send(payload, baudRate: baudRate);
+    PrinterRole? role,
+    int? usbVendorId,
+    int? usbProductId,
+  }) => platform.send(
+    payload,
+    baudRate: baudRate,
+    role: role,
+    usbVendorId: usbVendorId,
+    usbProductId: usbProductId,
+  );
 
   @override
   Future<PrintResult> send(PrintPayload payload) => platform.send(payload);

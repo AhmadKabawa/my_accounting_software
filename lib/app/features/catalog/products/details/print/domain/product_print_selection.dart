@@ -2,6 +2,7 @@ final class ProductPrintSelection {
   ProductPrintSelection({
     Iterable<int> priceListIds = const [],
     Iterable<int> currencyIds = const [],
+    this.branchId,
     this.colorMode = ProductPrintColorMode.name,
     this.materialMode = ProductPrintComponentMode.names,
     this.sizeMode = ProductPrintSizeMode.name,
@@ -12,11 +13,21 @@ final class ProductPrintSelection {
          currencyIds.where((id) => id > 0).toSet().take(4),
        );
 
+  final int? branchId;
   final List<int> priceListIds;
   final List<int> currencyIds;
   final ProductPrintColorMode colorMode;
   final ProductPrintComponentMode materialMode;
   final ProductPrintSizeMode sizeMode;
+
+  ProductPrintSelection forBranch(int? id) => ProductPrintSelection(
+    branchId: id,
+    priceListIds: priceListIds,
+    currencyIds: currencyIds,
+    colorMode: colorMode,
+    materialMode: materialMode,
+    sizeMode: sizeMode,
+  );
 
   ProductPrintSelection withoutPrices() => ProductPrintSelection(
     colorMode: colorMode,

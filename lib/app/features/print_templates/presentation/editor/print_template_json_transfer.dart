@@ -29,9 +29,10 @@ final class PrintTemplateImportReady extends PrintTemplateImportResult {
 }
 
 final class PrintTemplateImportRejected extends PrintTemplateImportResult {
-  const PrintTemplateImportRejected(this.error);
+  const PrintTemplateImportRejected(this.error, {this.definitionError});
 
   final PrintTemplateTransferError error;
+  final PrintTemplateDecodeFailure? definitionError;
 }
 
 /// Portable JSON transfer. The codec remains the only template validator.
@@ -43,8 +44,8 @@ abstract final class PrintTemplateJsonTransfer {
   static const maxJsonValues = 1500;
 
   static String exportTemplate(PrintTemplate template) {
-    final encoded = jsonDecode(PrintTemplateCodec.encode(template))
-        as Map<String, Object?>;
+    final encoded =
+        jsonDecode(PrintTemplateCodec.encode(template)) as Map<String, Object?>;
     encoded.remove('id');
     encoded.remove('name');
     encoded.remove('kind');
@@ -173,8 +174,6 @@ abstract final class PrintTemplateJsonTransfer {
         );
       }
 
-
-
       final codecPayload = <String, Object?>{
         ...definitionMap,
         'codecVersion': codecVersion,
@@ -184,8 +183,9 @@ abstract final class PrintTemplateJsonTransfer {
       };
       final result = PrintTemplateCodec.decode(jsonEncode(codecPayload));
       if (result is! PrintTemplateDecoded) {
-        return const PrintTemplateImportRejected(
+        return PrintTemplateImportRejected(
           PrintTemplateTransferError.invalidDefinition,
+          definitionError: result as PrintTemplateDecodeFailure,
         );
       }
       return PrintTemplateImportReady(
@@ -205,7 +205,9 @@ abstract final class PrintTemplateJsonTransfer {
     String name,
     Iterable<String> existingNames,
   ) {
-    final existing = existingNames.map((value) => value.trim().toLowerCase()).toSet();
+    final existing = existingNames
+        .map((value) => value.trim().toLowerCase())
+        .toSet();
     if (!existing.contains(name.trim().toLowerCase())) return name.trim();
     var suffix = 2;
     while (existing.contains('${name.trim()} ($suffix)'.toLowerCase())) {

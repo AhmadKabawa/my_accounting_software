@@ -5,6 +5,19 @@ import '../label/barcode_symbology.dart';
 import '../template/print_template.dart';
 
 abstract final class BuiltInPrintTemplates {
+  static PrintTemplateKeys? nameKey(PrintTemplate template) =>
+      switch (template.id) {
+        'builtin.label.50x30' => PrintTemplateKeys.label50x30,
+        'builtin.price.70x50' => PrintTemplateKeys.priceTag70x50,
+        'builtin.calibration.print' => PrintTemplateKeys.test,
+        'builtin.sheet.a4.twoColumns' => PrintTemplateKeys.sheetA4TwoColumns,
+        'builtin.sheet.a4' => PrintTemplateKeys.sheetA4,
+        _ =>
+          PrintTemplateKeys.values
+              .where((key) => key.key == template.name)
+              .firstOrNull,
+      };
+
   static final List<PrintTemplate> all = List.unmodifiable([
     PrintTemplate(
       id: 'builtin.label.50x30',
@@ -112,30 +125,21 @@ abstract final class BuiltInPrintTemplates {
           'Latin / Western digits: ABC-12345 / 67890',
           fontSizePt: 8,
         ),
-        PrintStaticTextElement(
-          'Code 128 — bar height 5 mm',
-          fontSizePt: 7,
-        ),
+        PrintStaticTextElement('Code 128 — bar height 5 mm', fontSizePt: 7),
         PrintBarcodeElement(
           fieldId: 'barcode',
           symbology: BarcodeSymbology.code128,
           showValue: true,
           heightMm: 5,
         ),
-        PrintStaticTextElement(
-          'Code 128 — bar height 7 mm',
-          fontSizePt: 7,
-        ),
+        PrintStaticTextElement('Code 128 — bar height 7 mm', fontSizePt: 7),
         PrintBarcodeElement(
           fieldId: 'barcode',
           symbology: BarcodeSymbology.code128,
           showValue: true,
           heightMm: 7,
         ),
-        PrintStaticTextElement(
-          'Code 128 — bar height 9 mm',
-          fontSizePt: 7,
-        ),
+        PrintStaticTextElement('Code 128 — bar height 9 mm', fontSizePt: 7),
         PrintBarcodeElement(
           fieldId: 'barcode',
           symbology: BarcodeSymbology.code128,

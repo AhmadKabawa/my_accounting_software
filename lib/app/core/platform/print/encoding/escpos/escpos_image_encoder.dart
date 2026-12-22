@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../device/printer_role_settings.dart';
@@ -20,13 +21,22 @@ final class EscPosImageEncoder {
       );
     }
 
+    if (!settings.feedMm.isFinite ||
+        settings.feedMm < 0 ||
+        settings.feedMm > PrinterRoleSettings.maxFeedMm) {
+      throw ArgumentError.value(settings.feedMm, 'feedMm');
+    }
+    final feedDots = (settings.feedMm * document.dpi / 25.4).round();
     final output = BytesBuilder(copy: false)..add([0x1B, 0x40]);
     for (var index = startPage; index < document.pages.length; index++) {
       final page = document.pages[index];
       final width =
           settings.printableWidthDots ??
           PrinterRoleSettings.defaultPrintableWidthDots;
-      if (width <= 0 || width > 65535 || page.heightPx > 65535) {
+      if (width <= 0 ||
+          width > 65535 ||
+          page.widthPx > width ||
+          page.heightPx > 65535) {
         throw ArgumentError('ESC/POS raster dimensions are out of range.');
       }
       final pixels = _calibrate(
@@ -43,6 +53,9 @@ final class EscPosImageEncoder {
           height: page.heightPx,
         ),
       );
+      for (var remaining = feedDots; remaining > 0; remaining -= 255) {
+        output.add([0x1B, 0x4A, math.min(remaining, 255)]);
+      }
     }
     if (settings.cutAfterPrint) {
       output.add([0x1D, 0x56, 0x00]);

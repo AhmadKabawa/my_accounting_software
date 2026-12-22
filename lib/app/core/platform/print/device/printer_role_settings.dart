@@ -5,12 +5,17 @@ import 'package:accounting_software/app/core/storage/storage_service.dart';
 
 import 'printer_role.dart';
 
+enum PrinterMediaType { continuous, dieCut }
+
 enum PrinterSendMethod { systemDialog, systemPrinter, serial }
 
 final class PrinterRoleSettings {
   static const int defaultBaudRate = 9600;
   static const int defaultDpi = 203;
   static const int defaultPrintableWidthDots = 480;
+
+  static const double defaultFeedMm = 2;
+  static const double maxFeedMm = 100;
 
   const PrinterRoleSettings({
     this.method = PrinterSendMethod.systemDialog,
@@ -19,6 +24,10 @@ final class PrinterRoleSettings {
     this.baudRate = defaultBaudRate,
     this.printableWidthDots,
     this.dpi = defaultDpi,
+    this.mediaType = PrinterMediaType.continuous,
+    this.feedMm = defaultFeedMm,
+    this.usbVendorId,
+    this.usbProductId,
     this.cutAfterPrint = false,
     this.calibrationOffsetXMm = 0,
     this.calibrationOffsetYMm = 0,
@@ -30,6 +39,10 @@ final class PrinterRoleSettings {
   final int baudRate;
   final int? printableWidthDots;
   final int dpi;
+  final PrinterMediaType mediaType;
+  final double feedMm;
+  final int? usbVendorId;
+  final int? usbProductId;
   final bool cutAfterPrint;
   final double calibrationOffsetXMm;
   final double calibrationOffsetYMm;
@@ -41,6 +54,10 @@ final class PrinterRoleSettings {
     'baudRate': baudRate,
     'printableWidthDots': printableWidthDots,
     'dpi': dpi,
+    'mediaType': mediaType.name,
+    'feedMm': feedMm,
+    'usbVendorId': usbVendorId,
+    'usbProductId': usbProductId,
     'cutAfterPrint': cutAfterPrint,
     'calibrationOffsetXMm': calibrationOffsetXMm,
     'calibrationOffsetYMm': calibrationOffsetYMm,
@@ -58,6 +75,20 @@ final class PrinterRoleSettings {
           ? map['baudRate']
           : defaultBaudRate;
       final dpi = map.containsKey('dpi') ? map['dpi'] : defaultDpi;
+      final media = map.containsKey('mediaType')
+          ? PrinterMediaType.values.byName(map['mediaType'] as String)
+          : PrinterMediaType.continuous;
+      final feed = map.containsKey('feedMm') ? map['feedMm'] : defaultFeedMm;
+      final vendor = map['usbVendorId'] as int?;
+      final product = map['usbProductId'] as int?;
+      if (feed is! num ||
+          !feed.isFinite ||
+          feed < 0 ||
+          feed > maxFeedMm ||
+          vendor != null && (vendor < 0 || vendor > 0xFFFF) ||
+          product != null && (product < 0 || product > 0xFFFF)) {
+        return null;
+      }
       final cut = map.containsKey('cutAfterPrint')
           ? map['cutAfterPrint']
           : false;
@@ -92,6 +123,10 @@ final class PrinterRoleSettings {
         baudRate: baud,
         printableWidthDots: width as int?,
         dpi: dpi,
+        mediaType: media,
+        feedMm: feed.toDouble(),
+        usbVendorId: vendor,
+        usbProductId: product,
         cutAfterPrint: cut,
         calibrationOffsetXMm: x.toDouble(),
         calibrationOffsetYMm: y.toDouble(),
@@ -147,7 +182,14 @@ final class PrinterSettingsStore {
   Future<void> delete(PrinterRole role) async {
     final raw = await _storage.read<String>(StorageKeys.printRoleSettings);
     if (raw == null) return;
-    final decoded = _decodeMap(raw)..remove(role.name);
+    final Map<String, Object?> decoded;
+    try {
+      decoded = _decodeMap(raw);
+    } on FormatException {
+      await _storage.delete(StorageKeys.printRoleSettings);
+      return;
+    }
+    decoded.remove(role.name);
     await _storage.write<String>(
       StorageKeys.printRoleSettings,
       jsonEncode(decoded),

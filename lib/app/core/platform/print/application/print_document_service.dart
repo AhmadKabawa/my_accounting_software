@@ -74,11 +74,7 @@ final class PrintDocumentService {
     bool includeRaster = true,
   }) async {
     final settings = await settingsForRole(document.template.printerRole);
-    return renderer.render(
-      document,
-      dpi: settings.dpi,
-      includeRaster: includeRaster,
-    );
+    return _render(document, settings, includeRaster: includeRaster);
   }
 
   Future<PrintDocumentOutcome> print(
@@ -90,9 +86,9 @@ final class PrintDocumentService {
     final selectedRole = role ?? document.template.printerRole;
     try {
       final settings = settingsOverride ?? await settingsForRole(selectedRole);
-      final rendered = await renderer.render(
+      final rendered = await _render(
         document,
-        dpi: settings.dpi,
+        settings,
         includeRaster: settings.method != PrinterSendMethod.serial,
       );
       if (rendered.hasBlockingIssues) {
@@ -113,14 +109,17 @@ final class PrintDocumentService {
           selectedDocument,
           settings: settings,
           originalStartPage: startPage,
+          role: selectedRole,
         );
       }
 
       final pdfBytes = await pdfEncoder.encode(selectedDocument);
       if (settings.method == PrinterSendMethod.systemPrinter &&
           settings.systemPrinterName != null &&
-          settings.systemPrinterName!.isNotEmpty &&
-          await systemTransport.supportsDirectPrint) {
+          settings.systemPrinterName!.isNotEmpty) {
+        if (!await systemTransport.supportsDirectPrint) {
+          return const Unsupported('systemPrinterUnavailable');
+        }
         final printers = await systemTransport.listPrinters();
         if (!printers.contains(settings.systemPrinterName)) {
           return Unsupported('systemPrinterNotFound');
@@ -155,6 +154,44 @@ final class PrintDocumentService {
     }
   }
 
+  Future<RenderedPrintDocument> _render(
+    ComposedDocument document,
+    PrinterRoleSettings settings, {
+    required bool includeRaster,
+  }) async {
+    final rendered = await renderer.render(
+      document,
+      dpi: settings.dpi,
+      includeRaster: includeRaster,
+    );
+    if (settings.method != PrinterSendMethod.serial) return rendered;
+    final headWidth =
+        settings.printableWidthDots ??
+        PrinterRoleSettings.defaultPrintableWidthDots;
+    final pageWidth = rendered.pages.fold<int>(
+      0,
+      (width, page) => page.widthPx > width ? page.widthPx : width,
+    );
+    if (pageWidth <= headWidth) return rendered;
+    return RenderedPrintDocument(
+      template: rendered.template,
+      dpi: rendered.dpi,
+      pages: rendered.pages,
+      issues: [
+        ...rendered.issues,
+        PrintLayoutIssue(
+          sourceRecordIndex: -1,
+          recordIndex: -1,
+          elementIndex: -1,
+          reason: PrintLayoutIssueReason.printerHeadTooNarrow,
+          blocking: true,
+          pageWidthDots: pageWidth,
+          headWidthDots: headWidth,
+        ),
+      ],
+    );
+  }
+
   Future<PrinterRoleSettings> settingsForRole(PrinterRole role) async {
     final saved = await settingsStore.read(role);
     if (saved != null) return saved;
@@ -176,6 +213,7 @@ final class PrintDocumentService {
     RenderedPrintDocument document, {
     required PrinterRoleSettings settings,
     required int originalStartPage,
+    required PrinterRole role,
   }) async {
     final configuredPort = settings.portName;
     final configuredBaud = settings.baudRate;
@@ -193,6 +231,9 @@ final class PrintDocumentService {
               ? await webSerial.sendConfigured(
                   payload,
                   baudRate: configuredBaud,
+                  role: role,
+                  usbVendorId: settings.usbVendorId,
+                  usbProductId: settings.usbProductId,
                 )
               : await webSerial.send(payload);
           final outcome = _mapTransportResult(
@@ -274,6 +315,8 @@ PrintTemplateKeys printOutcomeMessage(PrintDocumentOutcome outcome) =>
       DialogOpened() => PrintTemplateKeys.dialog,
       Cancelled() => PrintTemplateKeys.cancelled,
       Blocked() => PrintTemplateKeys.blocked,
+      Unsupported(reason: 'webSerialPortSelection') =>
+        PrintTemplateKeys.choosePort,
       Unsupported() => PrintTemplateKeys.unsupported,
       Failed() => PrintTemplateKeys.failed,
     };

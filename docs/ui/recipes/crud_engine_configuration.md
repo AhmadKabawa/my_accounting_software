@@ -19,6 +19,8 @@ Use only after the [Brief](../screen_capabilities.md) and [CRUD recipe](../new_c
 | Empty/content/header extras | emptyStateBuilder, headerExtras; dataSection for genuinely unusual section |
 | Image | [image fields](crud_image_fields.md) |
 
+`addMenuEntries` and `addMenuTooltipKey` configure a split create action. `addEnabled` controls the primary action state. `headerExtras` size to their content within the available width. Statistics keep the full width.
+
 ## Optional operations
 
 - Set CrudCapabilities with explicit choices: defaults showCount/showAddAction/showRowActions/duplicate/bulkSelection true. Use showCount:false only when reason documented. Engine strips table from view modes on mobile; ensure at least one usable non-table representation, and grid only when renderer exists.

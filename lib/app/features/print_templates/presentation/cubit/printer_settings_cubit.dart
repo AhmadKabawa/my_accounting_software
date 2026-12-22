@@ -89,162 +89,175 @@ final class PrinterSettingsCubit extends Cubit<PrinterSettingsState> {
   final PrintDocumentService _service;
   int _requestSequence = 0;
 
-  Future<void> load() async {
-    final request = ++_requestSequence;
-    emit(state.copyWith(
-      status: PrinterSettingsLoadStatus.loading,
-      clearFailure: true,
-      clearActionFailure: true,
-      clearSettings: true,
-      clearDevices: true,
-      action: PrinterSettingsAction.none,
-    ));
+  Future<void> load() => _loadRole(state.role);
 
-    final PrinterDeviceSnapshot devices;
-    try {
-      devices = await _loadDevices();
-    } on Object catch (error, stackTrace) {
-      _logFailure('device discovery', error, stackTrace);
-      if (!isClosed && request == _requestSequence) {
-        emit(state.copyWith(
-          status: PrinterSettingsLoadStatus.failed,
-          failure: PrinterSettingsFailure.deviceDiscovery,
-        ));
-      }
-      return;
-    }
-    if (isClosed || request != _requestSequence) return;
+  Future<void> selectRole(PrinterRole role) async {
+    if (role != state.role) await _loadRole(role);
+  }
+
+  Future<void> _loadRole(PrinterRole role) async {
+    if (isClosed || state.saving) return;
+    final request = ++_requestSequence;
+    emit(
+      state.copyWith(
+        role: role,
+        status: PrinterSettingsLoadStatus.loading,
+        clearFailure: true,
+        clearActionFailure: true,
+        clearSettings: true,
+        clearDevices: true,
+        action: PrinterSettingsAction.none,
+      ),
+    );
 
     final PrinterRoleSettings settings;
     try {
-      settings = await _service.settingsForRole(state.role);
+      settings = await _service.settingsForRole(role);
     } on Object catch (error, stackTrace) {
       _logFailure('settings read', error, stackTrace);
       if (!isClosed && request == _requestSequence) {
-        emit(state.copyWith(
-          status: PrinterSettingsLoadStatus.failed,
-          devices: devices,
-          failure: PrinterSettingsFailure.settingsRead,
-        ));
+        emit(
+          state.copyWith(
+            status: PrinterSettingsLoadStatus.failed,
+            failure: PrinterSettingsFailure.settingsRead,
+          ),
+        );
       }
       return;
     }
     if (isClosed || request != _requestSequence) return;
-    emit(state.copyWith(
-      status: PrinterSettingsLoadStatus.ready,
-      devices: devices,
-      settings: settings,
-      clearFailure: true,
-      clearSettings: false,
-    ));
-  }
+    emit(state.copyWith(settings: settings));
 
-  Future<void> selectRole(PrinterRole role) async {
-    if (isClosed || state.devices == null || role == state.role) return;
-    final request = ++_requestSequence;
-    emit(state.copyWith(
-      role: role,
-      status: PrinterSettingsLoadStatus.loading,
-      clearFailure: true,
-      clearActionFailure: true,
-      action: PrinterSettingsAction.none,
-      clearSettings: true,
-    ));
     try {
-      final settings = await _service.settingsForRole(role);
+      final devices = await _loadDevices();
       if (isClosed || request != _requestSequence) return;
-      emit(state.copyWith(
-        status: PrinterSettingsLoadStatus.ready,
-        settings: settings,
-        clearFailure: true,
-      ));
+      emit(
+        state.copyWith(
+          status: PrinterSettingsLoadStatus.ready,
+          devices: devices,
+        ),
+      );
     } on Object catch (error, stackTrace) {
-      _logFailure('settings read for ${role.name}', error, stackTrace);
-      if (isClosed || request != _requestSequence) return;
-      emit(state.copyWith(
-        status: PrinterSettingsLoadStatus.failed,
-        failure: PrinterSettingsFailure.settingsRead,
-      ));
+      _logFailure('device discovery', error, stackTrace);
+      if (!isClosed && request == _requestSequence) {
+        emit(
+          state.copyWith(
+            status: PrinterSettingsLoadStatus.ready,
+            failure: PrinterSettingsFailure.deviceDiscovery,
+          ),
+        );
+      }
     }
   }
 
   PrinterSettingsValidationError? validate(PrinterRoleSettings settings) {
     final devices = state.devices;
-    if (devices == null) {
-      return PrinterSettingsValidationError.deviceSnapshotUnavailable;
-    }
+    final saved = state.settings;
+    final preservesDestination =
+        saved != null &&
+        saved.method == settings.method &&
+        saved.portName == settings.portName &&
+        saved.systemPrinterName == settings.systemPrinterName;
     return PrinterSettingsValidator.validate(
       settings,
-      supportsSystemDialog: devices.supportsSystemDialog,
-      availablePorts: devices.ports,
-      availablePrinters: devices.printers,
-      webSerialAvailable: devices.webSerialAvailable,
+      supportsSystemDialog: devices?.supportsSystemDialog ?? false,
+      availablePorts: devices?.ports ?? const [],
+      availablePrinters: devices?.printers ?? const [],
+      webSerialAvailable:
+          devices?.webSerialAvailable ??
+          _service.webSerialTransport?.isAvailable ??
+          false,
+      allowDisconnected: preservesDestination,
     );
   }
 
   Future<bool> save(PrinterRoleSettings settings) async {
-    if (isClosed || state.saving) return false;
-    if (validate(settings) != null) {
-      emit(state.copyWith(
-        actionFailure: PrinterSettingsFailure.invalidSettings,
-        action: PrinterSettingsAction.none,
-      ));
+    if (isClosed ||
+        state.saving ||
+        state.status != PrinterSettingsLoadStatus.ready) {
       return false;
     }
-    emit(state.copyWith(
-      saving: true,
-      clearActionFailure: true,
-      action: PrinterSettingsAction.none,
-    ));
+    if (validate(settings) != null) {
+      emit(
+        state.copyWith(
+          actionFailure: PrinterSettingsFailure.invalidSettings,
+          action: PrinterSettingsAction.none,
+        ),
+      );
+      return false;
+    }
+    emit(
+      state.copyWith(
+        saving: true,
+        clearActionFailure: true,
+        action: PrinterSettingsAction.none,
+      ),
+    );
     try {
       await _service.settingsStore.write(state.role, settings);
       if (isClosed) return false;
-      emit(state.copyWith(
-        settings: settings,
-        saving: false,
-        action: PrinterSettingsAction.saved,
-        clearActionFailure: true,
-      ));
+      emit(
+        state.copyWith(
+          settings: settings,
+          saving: false,
+          action: PrinterSettingsAction.saved,
+          clearActionFailure: true,
+        ),
+      );
       return true;
     } on Object catch (error, stackTrace) {
       _logFailure('settings write', error, stackTrace);
       if (!isClosed) {
-        emit(state.copyWith(
-          saving: false,
-          actionFailure: PrinterSettingsFailure.settingsWrite,
-          action: PrinterSettingsAction.none,
-        ));
+        emit(
+          state.copyWith(
+            saving: false,
+            actionFailure: PrinterSettingsFailure.settingsWrite,
+            action: PrinterSettingsAction.none,
+          ),
+        );
       }
       return false;
     }
   }
 
   Future<bool> reset() async {
-    if (isClosed || state.saving) return false;
-    emit(state.copyWith(
-      saving: true,
-      clearActionFailure: true,
-      action: PrinterSettingsAction.none,
-    ));
+    if (isClosed ||
+        state.saving ||
+        state.status == PrinterSettingsLoadStatus.loading) {
+      return false;
+    }
+    emit(
+      state.copyWith(
+        saving: true,
+        clearActionFailure: true,
+        action: PrinterSettingsAction.none,
+      ),
+    );
     try {
       await _service.settingsStore.delete(state.role);
-      final settings = await _service.settingsForRole(state.role);
       if (isClosed) return false;
-      emit(state.copyWith(
-        settings: settings,
-        saving: false,
-        action: PrinterSettingsAction.reset,
-        clearActionFailure: true,
-      ));
+      emit(state.copyWith(saving: false));
+      await load();
+      if (isClosed || state.status != PrinterSettingsLoadStatus.ready) {
+        return false;
+      }
+      emit(
+        state.copyWith(
+          action: PrinterSettingsAction.reset,
+          clearActionFailure: true,
+        ),
+      );
       return true;
     } on Object catch (error, stackTrace) {
       _logFailure('settings reset', error, stackTrace);
       if (!isClosed) {
-        emit(state.copyWith(
-          saving: false,
-          actionFailure: PrinterSettingsFailure.settingsReset,
-          action: PrinterSettingsAction.none,
-        ));
+        emit(
+          state.copyWith(
+            saving: false,
+            actionFailure: PrinterSettingsFailure.settingsReset,
+            action: PrinterSettingsAction.none,
+          ),
+        );
       }
       return false;
     }

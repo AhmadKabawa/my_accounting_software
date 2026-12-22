@@ -36,6 +36,7 @@ final class ProductPrintRepositoryImpl implements ProductPrintRepository {
         variantIds: batch,
         priceListIds: selection.priceListIds,
         currencyIds: selection.currencyIds,
+        branchId: selection.branchId,
       );
       switch (result) {
         case ApiFailure(:final exception):

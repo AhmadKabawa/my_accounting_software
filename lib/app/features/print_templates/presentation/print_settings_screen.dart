@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'routing/print_templates_routes.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
@@ -11,6 +15,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart';
+
+part 'print_settings_devices.part.dart';
 
 typedef _K = PrintTemplateKeys;
 
@@ -24,11 +30,24 @@ class PrintSettingsScreen extends StatefulWidget {
 class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
   final service = sl<PrintDocumentService>();
   final fields = {
-    for (final key in [_K.baud, _K.dpi, _K.dots, _K.offsetX, _K.offsetY])
+    for (final key in [
+      _K.baud,
+      _K.dpi,
+      _K.dots,
+      _K.offsetX,
+      _K.offsetY,
+      _K.feed,
+    ])
       key: TextEditingController(),
   };
   PrinterSendMethod method = PrinterSendMethod.systemDialog;
+  PrinterMediaType media = PrinterMediaType.continuous;
+  int? vendorId;
+  int? productId;
   bool cut = false;
+  bool testing = false;
+  bool choosingPort = false;
+  PrintLayoutIssue? widthIssue;
   String? printer;
   String? port;
   AppKey? message;
@@ -41,9 +60,15 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
     super.dispose();
   }
 
+  void _edit(VoidCallback change) => setState(change);
+
   void _populate(PrinterRoleSettings settings) {
     method = settings.method;
     cut = settings.cutAfterPrint;
+    media = settings.mediaType;
+    vendorId = settings.usbVendorId;
+    productId = settings.usbProductId;
+    fields[_K.feed]!.text = settings.feedMm.toString();
     printer = settings.systemPrinterName;
     port = settings.portName;
     fields[_K.dpi]!.text = settings.dpi.toString();
@@ -56,20 +81,23 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
     fields[_K.offsetY]!.text = settings.calibrationOffsetYMm.toString();
   }
 
-  PrinterRoleSettings? _formSettings() =>
-      PrinterRoleSettings.fromJson({
-        'method': method.name,
-        'portName': method == PrinterSendMethod.serial ? port : null,
-        'systemPrinterName': method == PrinterSendMethod.systemPrinter
-            ? printer
-            : null,
-        'baudRate': int.tryParse(fields[_K.baud]!.text),
-        'dpi': int.tryParse(fields[_K.dpi]!.text),
-        'printableWidthDots': int.tryParse(fields[_K.dots]!.text),
-        'cutAfterPrint': cut,
-        'calibrationOffsetXMm': double.tryParse(fields[_K.offsetX]!.text),
-        'calibrationOffsetYMm': double.tryParse(fields[_K.offsetY]!.text),
-      });
+  PrinterRoleSettings? _formSettings() => PrinterRoleSettings.fromJson({
+    'method': method.name,
+    'portName': method == PrinterSendMethod.serial ? port : null,
+    'systemPrinterName': method == PrinterSendMethod.systemPrinter
+        ? printer
+        : null,
+    'baudRate': int.tryParse(fields[_K.baud]!.text),
+    'dpi': int.tryParse(fields[_K.dpi]!.text),
+    'printableWidthDots': int.tryParse(fields[_K.dots]!.text),
+    'cutAfterPrint': cut,
+    'mediaType': media.name,
+    'feedMm': double.tryParse(fields[_K.feed]!.text),
+    'usbVendorId': vendorId,
+    'usbProductId': productId,
+    'calibrationOffsetXMm': double.tryParse(fields[_K.offsetX]!.text),
+    'calibrationOffsetYMm': double.tryParse(fields[_K.offsetY]!.text),
+  });
 
   Future<void> _save(
     BuildContext context,
@@ -79,194 +107,181 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
     final cubit = context.read<PrinterSettingsCubit>();
     final settings = _formSettings();
     if (settings == null || cubit.validate(settings) != null) {
-      setState(() => message = _K.invalid);
+      setState(() {
+        widthIssue = null;
+        message = _K.invalid;
+      });
       return;
     }
     if (!test) {
-      final saved = await cubit.save(settings);
-      if (saved && mounted) setState(() => message = _K.configured);
+      await cubit.save(settings);
       return;
     }
 
-    final template = PrintTemplate(
-      id: 'test.device',
-      name: _K.test.tr(context: context),
-      kind: PrintTemplateKind.label,
-      printerRole: state.role,
-      widthMm: 50,
-      heightMm: 30,
-      schemaVersion: 1,
-      elements: [
-        PrintStaticTextElement(_K.test.tr(context: context)),
-        const PrintStaticTextElement('1234567890'),
-      ],
-    );
-    final document = PrintComposer.compose(
-      template: template,
-      records: [PrintRecord(const {})],
-      registry: PrintFieldRegistry(const []),
-    );
+    setState(() {
+      testing = true;
+      widthIssue = null;
+      message = null;
+    });
+    final document = _testDocument(context, state.role, settings);
     final outcome = await service.print(document, settingsOverride: settings);
-    if (mounted) setState(() => message = printOutcomeMessage(outcome));
+    if (!mounted) return;
+    setState(() {
+      testing = false;
+      widthIssue = switch (outcome) {
+        Blocked(:final issues) =>
+          issues
+              .where(
+                (issue) =>
+                    issue.reason == PrintLayoutIssueReason.printerHeadTooNarrow,
+              )
+              .firstOrNull,
+        _ => null,
+      };
+      message = printOutcomeMessage(outcome);
+    });
+  }
+
+  Future<void> _choosePort(PrinterRole role) async {
+    final transport = service.webSerialTransport;
+    if (transport is! WebSerialPrintTransport) return;
+    setState(() => choosingPort = true);
+    try {
+      final result = await transport.requestPort(role);
+      if (!mounted || result == null) return;
+      setState(() {
+        vendorId = result.vendorId;
+        productId = result.productId;
+        message = _K.portChosen;
+      });
+    } catch (_) {
+      if (mounted) setState(() => message = _K.discoveryFailed);
+    } finally {
+      if (mounted) setState(() => choosingPort = false);
+    }
   }
 
   @override
-  Widget build(BuildContext context) => BlocConsumer<
-    PrinterSettingsCubit,
-    PrinterSettingsState
-  >(
+  Widget build(
+    BuildContext context,
+  ) => BlocConsumer<PrinterSettingsCubit, PrinterSettingsState>(
+    listenWhen: (previous, state) =>
+        previous.settings != state.settings ||
+        previous.action != state.action ||
+        previous.actionFailure != state.actionFailure,
     listener: (context, state) {
-      if (state.status == PrinterSettingsLoadStatus.ready &&
-          state.settings != null) {
-        setState(() {
+      if (state.saving) return;
+      setState(() {
+        widthIssue = null;
+        if (state.actionFailure == null && state.settings != null) {
           _populate(state.settings!);
-          message = null;
-        });
-      } else if (state.failure != null) {
-        setState(() => message = _K.failed);
-      } else if (state.actionFailure != null) {
-        setState(() {
-          message = state.actionFailure == PrinterSettingsFailure.invalidSettings
-              ? _K.invalid
-              : _K.failed;
-        });
-      } else if (state.action == PrinterSettingsAction.reset) {
-        setState(() => message = null);
-      }
+        }
+        message = switch (state.actionFailure) {
+          PrinterSettingsFailure.invalidSettings => _K.invalid,
+          PrinterSettingsFailure.settingsWrite => _K.settingsSaveFailed,
+          PrinterSettingsFailure.settingsReset => _K.settingsResetFailed,
+          _ => switch (state.action) {
+            PrinterSettingsAction.saved => _K.configured,
+            PrinterSettingsAction.reset => _K.settingsReset,
+            PrinterSettingsAction.none => null,
+          },
+        };
+      });
     },
     builder: (context, state) {
-      final devices = state.devices;
-      final busy = state.status == PrinterSettingsLoadStatus.loading ||
-          state.saving;
-      final dialog = devices?.supportsSystemDialog ?? false;
-      final printers = devices?.printers ?? const <String>[];
-      final ports = devices?.ports ?? const <String>[];
-      final web = devices?.webSerialAvailable ?? false;
-      final methods = {
-        if (dialog) PrinterSendMethod.systemDialog: _K.systemDialog,
-        if (printers.isNotEmpty) PrinterSendMethod.systemPrinter: _K.printer,
-        if (ports.isNotEmpty || web)
-          PrinterSendMethod.serial: web ? _K.webSerial : _K.serialPort,
-      };
-
-      Widget pick<T>(
-        Map<T, String> values,
-        T? current,
-        ValueChanged<T> change,
-      ) => AppChipSelect<T>(
-        multiple: false,
-        selected: {?current},
-        options: [
-          for (final entry in values.entries)
-            AppChipOption(value: entry.key, label: entry.value),
-        ],
-        onChanged: (value) {
-          if (value.isNotEmpty) change(value.first);
-        },
-      );
-
-      return FormPageTemplate(
+      final cubit = context.read<PrinterSettingsCubit>();
+      final loading = state.status == PrinterSettingsLoadStatus.loading;
+      final busy = loading || state.saving || testing || choosingPort;
+      final ready = state.status == PrinterSettingsLoadStatus.ready;
+      return SettingsPageTemplate(
         titleKey: _K.settings,
-        child: AbsorbPointer(
-          absorbing: busy,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: context.ui.spacing.md,
-            children: [
-              if (state.status == PrinterSettingsLoadStatus.failed) ...[
-                const AppText(_K.failed),
-                AppButton(
-                  _K.reload,
-                  onPressed: () =>
-                      context.read<PrinterSettingsCubit>().load(),
-                ),
-              ],
-              pick(
-                {
-                  PrinterRole.label: _K.label.tr(context: context),
-                  PrinterRole.receipt: _K.receipt.tr(context: context),
-                  PrinterRole.document: _K.document.tr(context: context),
-                },
-                state.role,
-                (value) => context.read<PrinterSettingsCubit>().selectRole(value),
-              ),
-              if (!busy && !methods.containsKey(method))
-                const AppText(_K.unsupported),
-              if (dialog && methods.length == 1) const AppText(_K.dialogOnly),
-              pick(
-                {
-                  for (final entry in methods.entries)
-                    entry.key: entry.value.tr(context: context),
-                },
-                method,
-                (value) => setState(() {
-                  method = value;
-                  message = null;
-                }),
-              ),
-              if (method == PrinterSendMethod.systemPrinter)
-                pick(
-                  {for (final value in printers) value: value},
-                  printer,
-                  (value) => setState(() => printer = value),
-                ),
-              if (method == PrinterSendMethod.serial && !web)
-                pick(
-                  {for (final value in ports) value: value},
-                  port,
-                  (value) => setState(() => port = value),
-                ),
-              for (final entry in fields.entries)
-                if (entry.key != _K.baud ||
-                    method == PrinterSendMethod.serial)
-                  AppTextField(
-                    controller: entry.value,
-                    labelKey: entry.key,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                      signed: true,
-                    ),
+        scope: _pickPrinterOption(
+          {
+            PrinterRole.label: _K.label.tr(context: context),
+            PrinterRole.receipt: _K.receipt.tr(context: context),
+            PrinterRole.document: _K.document.tr(context: context),
+          },
+          state.role,
+          cubit.selectRole,
+          busy: busy,
+        ),
+        sections: [
+          if (loading || state.failure != null)
+            AppPageSection(
+              titleKey: _K.status,
+              children: [
+                if (loading)
+                  const AppText(_K.loading)
+                else
+                  AppText(
+                    state.failure == PrinterSettingsFailure.deviceDiscovery
+                        ? _K.discoveryFailed
+                        : _K.settingsReadFailed,
                   ),
-              if (method == PrinterSendMethod.serial)
-                AppChipSelect<bool>(
-                  options: [
-                    AppChipOption(
-                      value: true,
-                      label: _K.cut.tr(context: context),
+                if (!loading)
+                  AppButtonGroup(
+                    buttons: [
+                      AppButton(_K.reload, onPressed: busy ? null : cubit.load),
+                    ],
+                  ),
+              ],
+            ),
+          if (ready) _devicesSection(context, state, busy: busy),
+          if (ready || state.status == PrinterSettingsLoadStatus.failed)
+            AppPageSection(
+              titleKey: _K.settingsActions,
+              children: [
+                if (widthIssue case final issue?)
+                  AppText.raw(
+                    _K.printerHeadTooNarrow.tr(
+                      context: context,
+                      namedArgs: {
+                        'page': issue.pageWidthDots.toString(),
+                        'head': issue.headWidthDots.toString(),
+                      },
+                    ),
+                  )
+                else if (message case final current?)
+                  AppText(current),
+                AppButtonGroup(
+                  buttons: [
+                    if (ready) ...[
+                      AppButton(
+                        _K.apply,
+                        onPressed: busy ? null : () => _save(context, state),
+                        isLoading: state.saving,
+                      ),
+                      AppButton(
+                        _K.test,
+                        onPressed: busy
+                            ? null
+                            : () => _save(context, state, test: true),
+                        variant: AppButtonVariant.outlined,
+                        isLoading: testing,
+                      ),
+                    ],
+                    if (context.watch<AccessCubit?>()?.can(
+                          Permissions.printTemplates.manage,
+                        ) ==
+                        true)
+                      AppButton(
+                        _K.manage,
+                        onPressed: busy
+                            ? null
+                            : () =>
+                                  context.pushNamed(PrintRoutes.templates.name),
+                        variant: AppButtonVariant.outlined,
+                      ),
+                    AppButton(
+                      _K.reset,
+                      onPressed: busy ? null : cubit.reset,
+                      variant: AppButtonVariant.outlined,
                     ),
                   ],
-                  selected: {if (cut) true},
-                  onChanged: (value) =>
-                      setState(() => cut = value.isNotEmpty),
                 ),
-              if (message case final current?) AppText(current),
-              Wrap(
-                spacing: context.ui.spacing.sm,
-                children: [
-                  AppButton(
-                    _K.apply,
-                    onPressed: () => _save(context, state),
-                  ),
-                  AppButton(
-                    _K.test,
-                    onPressed: () => _save(context, state, test: true),
-                  ),
-                  AppButton(
-                    _K.reset,
-                    onPressed: () async {
-                      final reset = await context
-                          .read<PrinterSettingsCubit>()
-                          .reset();
-                      if (reset && mounted) {
-                        setState(() => message = null);
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+        ],
       );
     },
   );

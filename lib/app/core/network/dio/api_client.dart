@@ -377,7 +377,7 @@ class ApiClient implements IApiClient {
         serverMessage: _extractMessage(e.response?.data),
       ),
       403 => ApiException.forbidden(),
-      404 => ApiException.notFound(),
+      404 => ApiException.notFound(errorCode: databaseError?.code),
       409 => ApiException.conflict(
         serverMessage:
             databaseError?.message ?? _extractMessage(e.response?.data),

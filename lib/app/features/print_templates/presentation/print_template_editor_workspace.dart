@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 
+import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
+import 'localization/print_template_editor_keys.dart';
 import 'editor/print_template_editor_panels.dart';
 import 'editor/print_template_preview.dart';
 import 'editor/print_template_structure_panel.dart';
@@ -37,7 +40,8 @@ class PrintTemplateEditorWorkspace extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final wide = constraints.maxWidth >=
+      final wide =
+          constraints.maxWidth >=
           AppComponentSize.detailContentWidth.of(context);
       final structure = PrintTemplateStructurePanel(
         elements: template.elements,
@@ -55,7 +59,9 @@ class PrintTemplateEditorWorkspace extends StatelessWidget {
         renderer: renderer,
       );
       final properties = PrintTemplateEditorPanels(
-        element: selectedIndex == null ? null : template.elements[selectedIndex!],
+        element: selectedIndex == null
+            ? null
+            : template.elements[selectedIndex!],
         assetKeys: assetKeys.toSet(),
         onChanged: onChangeElement,
         enabled: enabled,
@@ -73,15 +79,16 @@ class PrintTemplateEditorWorkspace extends StatelessWidget {
           ],
         );
       }
-      return Column(
+      return AppTabs(
         key: const ValueKey('print-editor-stacked-layout'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          preview,
-          context.ui.spacing.gap(AppSpacing.md),
-          structure,
-          context.ui.spacing.gap(AppSpacing.md),
-          properties,
+        sizeToActiveTab: true,
+        tabs: [
+          AppTab(label: PrintTemplateEditorKeys.elements, child: structure),
+          AppTab(label: PrintTemplateKeys.preview, child: preview),
+          AppTab(
+            label: PrintTemplateEditorKeys.propertiesTab,
+            child: properties,
+          ),
         ],
       );
     },

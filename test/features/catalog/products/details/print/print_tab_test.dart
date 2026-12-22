@@ -2,6 +2,7 @@ import 'package:accounting_software/app/features/catalog/products/details/print/
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -17,25 +18,27 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
 import '../../../../../helpers/localized_app.dart';
 import '../../../../../core/platform/print/print_test_fakes.dart';
 import 'product_print_fakes.dart';
 
 class _Pricing extends Cubit<ProductPricingState> {
-  _Pricing()
+  _Pricing([ProductPricingState? state])
     : super(
-        const ProductPricingState(
-          variants: [
-            ProductVariantPricing(
-              variantId: 1,
-              sku: 'SKU-1',
-              isActive: true,
-              quantityOnHand: null,
-              hasFuturePrice: false,
-              priceSource: 'none',
+        state ??
+            const ProductPricingState(
+              variants: [
+                ProductVariantPricing(
+                  variantId: 1,
+                  sku: 'SKU-1',
+                  isActive: true,
+                  quantityOnHand: null,
+                  hasFuturePrice: false,
+                  priceSource: 'none',
+                ),
+              ],
             ),
-          ],
-        ),
       );
 }
 
@@ -74,6 +77,160 @@ void main() {
     sl.registerSingleton(service);
   });
   tearDown(() => sl.reset());
+  testWidgets(
+    'price cards opens the panel with the chosen rows and price list, then sends',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      setScreenSize(tester, const Size(1440, 900));
+      final data = ProductPrintData.fromJson({
+        'currencies': [
+          {'id': 1, 'code': 'USD', 'decimal_places': 2},
+        ],
+        'items': [
+          {
+            'variant_id': 1,
+            'sku': 'SKU-1',
+            'product': {'name': 'Shirt'},
+            'barcodes': [
+              {
+                'barcode': '123456',
+                'barcode_type': 'CODE128',
+                'is_primary': true,
+              },
+            ],
+            'prices': [
+              {
+                'price_list_id': 20,
+                'status': 'ok',
+                'values': [
+                  {'currency_id': 1, 'status': 'ok', 'amount': '10.00'},
+                ],
+              },
+            ],
+          },
+        ],
+      });
+      final source = FakeProductPrintRepository(data);
+      await sl.unregister<ProductPrintLoader>();
+      sl.registerSingleton(
+        ProductPrintLoader(repository: source, access: sl<AccessCubit>()),
+      );
+      const official = ProductPricingPriceList(
+        id: 20,
+        name: 'Official',
+        currencyId: 1,
+        currencyCode: 'USD',
+        currencyName: 'US dollar',
+        priceType: 'retail',
+        isDefault: true,
+        isActive: true,
+      );
+      final pricing = _Pricing(
+        const ProductPricingState(
+          priceLists: [official],
+          selectedPriceList: official,
+          variants: [
+            ProductVariantPricing(
+              variantId: 1,
+              sku: 'SKU-1',
+              isActive: true,
+              quantityOnHand: null,
+              hasFuturePrice: false,
+              priceSource: 'manual',
+            ),
+          ],
+        ),
+      );
+      final controller = SalesUnitsViewController(
+        initialTab: SalesUnitsTab.price,
+      );
+      final scope = ProductDetailsScope(
+        productId: 42,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+        salesUnitsViewController: controller,
+      );
+      addTearDown(pricing.close);
+      addTearDown(scope.dispose);
+      final showPrint = ValueNotifier(false);
+      addTearDown(showPrint.dispose);
+      scope.onNavigate = (_) {
+        controller.setTab(SalesUnitsTab.print, canViewCosts: false);
+        showPrint.value = true;
+      };
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: Stack(
+              children: [
+                ValueListenableBuilder<bool>(
+                  valueListenable: showPrint,
+                  builder: (context, visible, _) => visible
+                      ? PrintTab(scope: scope, obtainPricing: () => pricing)
+                      : PricingPriceCardsPrintAction.inline(
+                          context,
+                          scope: scope,
+                          state: pricing.state,
+                        ),
+                ),
+                ValueListenableBuilder<WidgetBuilder?>(
+                  valueListenable: scope.desktopSidePanel,
+                  builder: (context, panel, _) => panel == null
+                      ? const SizedBox.shrink()
+                      : Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: SizedBox(
+                            width: 440,
+                            child: Builder(builder: panel),
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Print price cards'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(controller.state.selectedRowKeys, {'id:1'});
+      expect(source.requested, [1]);
+      expect(source.selection?.priceListIds, [20]);
+      expect(scope.desktopSidePanel.value, isNotNull);
+      final print = find.text('Print (1)');
+      await tester.runAsync(() async {
+        final deadline = DateTime.now().add(const Duration(seconds: 5));
+        while (DateTime.now().isBefore(deadline)) {
+          await tester.pump();
+          if (print.evaluate().isNotEmpty &&
+              tester
+                      .widget<AppButton>(
+                        find
+                            .ancestor(
+                              of: print,
+                              matching: find.byType(AppButton),
+                            )
+                            .first,
+                      )
+                      .onPressed !=
+                  null) {
+            break;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        await tester.tap(print);
+        final system = service.systemTransport as FakeSystemPrintTransport;
+        while (system.dialogCalls == 0 && DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        expect(system.dialogCalls, 1);
+      });
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets(
     'a valid saved SKU previews then opens the system dialog via fake transport',
     (tester) async {
@@ -168,46 +325,47 @@ void main() {
   test(
     'ready-only printing skips rows with blocking composition issues',
     () async {
-    final fixture = ProductPrintData(
-      generatedAt: null,
-      priceAt: null,
-      currencies: const [],
-      priceLists: const [],
-      missingVariantIds: const [],
-      items: const [
-        ProductPrintItem({
-          'variant_id': 1,
-          'sku': 'A1',
-          'barcodes': [
-            {
-              'barcode': '1234',
-              'barcode_type': 'CODE128',
-              'is_primary': true,
-            },
-          ],
-        }),
-        ProductPrintItem({'variant_id': 2, 'sku': 'A2'}),
-      ],
-    );
-    final cubit = PrintTabCubit(
-      ProductPrintLoader(
-        repository: FakeProductPrintRepository(fixture),
-        access: sl<AccessCubit>(),
-      ),
-      templates,
-      service,
-    );
-    addTearDown(cubit.close);
-    await cubit.start(PrintTemplateKind.label);
-    await cubit.refresh(ids: [1, 2]);
-    await cubit.stream.firstWhere((state) => !state.busy);
-    expect(cubit.state.readiness(1), K.ready);
-    expect(cubit.state.readiness(2), K.noBarcode);
-    expect(cubit.state.readyVariantIds, [1]);
-    expect(cubit.state.canPrintReady, isTrue);
-    await cubit.sendReadyOnly();
-    expect(cubit.state.outcome, isA<DialogOpened>());
-  });
+      final fixture = ProductPrintData(
+        generatedAt: null,
+        priceAt: null,
+        currencies: const [],
+        priceLists: const [],
+        missingVariantIds: const [],
+        items: const [
+          ProductPrintItem({
+            'variant_id': 1,
+            'sku': 'A1',
+            'barcodes': [
+              {
+                'barcode': '1234',
+                'barcode_type': 'CODE128',
+                'is_primary': true,
+              },
+            ],
+          }),
+          ProductPrintItem({'variant_id': 2, 'sku': 'A2'}),
+        ],
+      );
+      final cubit = PrintTabCubit(
+        ProductPrintLoader(
+          repository: FakeProductPrintRepository(fixture),
+          access: sl<AccessCubit>(),
+        ),
+        templates,
+        service,
+      );
+      addTearDown(cubit.close);
+      await cubit.start(PrintTemplateKind.label);
+      await cubit.refresh(ids: [1, 2]);
+      await cubit.stream.firstWhere((state) => !state.busy);
+      expect(cubit.state.readiness(1), K.ready);
+      expect(cubit.state.readiness(2), K.noBarcode);
+      expect(cubit.state.readyVariantIds, [1]);
+      expect(cubit.state.canPrintReady, isTrue);
+      await cubit.sendReadyOnly();
+      expect(cubit.state.outcome, isA<DialogOpened>());
+    },
+  );
 
   test(
     'content changes do not refetch or request prices without permissions',

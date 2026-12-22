@@ -31,6 +31,60 @@ ComposedDocument _document({
 }
 
 void main() {
+  testWidgets(
+    'wide media is blocked during preview and before serial dispatch',
+    (tester) async {
+      final store = PrinterSettingsStore(PrintTestStorage());
+      await store.write(
+        PrinterRole.label,
+        const PrinterRoleSettings(
+          method: PrinterSendMethod.serial,
+          portName: 'COM9',
+        ),
+      );
+      final serial = FakeSerialGateway();
+      final service = testPrintService(
+        settingsStore: store,
+        system: FakeSystemPrintTransport(),
+        serial: serial,
+      );
+      final source = _document();
+      final wide = ComposedDocument(
+        template: source.template.copyWith(widthMm: 70),
+        records: source.records,
+        issues: source.issues,
+      );
+      final preview = await tester.runAsync(() => service.preview(wide));
+      final issue = preview!.issues.single;
+      expect(issue.reason, PrintLayoutIssueReason.printerHeadTooNarrow);
+      expect(issue.pageWidthDots, 560);
+      expect(issue.headWidthDots, 480);
+
+      final outcome = await tester.runAsync(() => service.print(wide));
+      expect(outcome, isA<Blocked>());
+      expect(serial.calls, 0);
+    },
+  );
+
+  testWidgets('ESC/POS feeds after every page before cutting', (tester) async {
+    final renderer = PrintTemplateRenderer();
+    final rendered = await tester.runAsync(
+      () => renderer.render(_document(recordCount: 2), dpi: 203),
+    );
+    const settings = PrinterRoleSettings(
+      mediaType: PrinterMediaType.dieCut,
+      feedMm: 3,
+      cutAfterPrint: true,
+    );
+    final bytes = EscPosImageEncoder().encode(rendered!, settings: settings);
+    final feed = [
+      for (var index = 0; index < bytes.length - 2; index++)
+        if (bytes[index] == 0x1B && bytes[index + 1] == 0x4A) bytes[index + 2],
+    ];
+    expect(feed, [24, 24]);
+    expect(bytes.sublist(bytes.length - 6), [0x1B, 0x4A, 24, 0x1D, 0x56, 0]);
+  });
+
   testWidgets('system dialog outcome distinguishes opened and cancelled', (
     tester,
   ) async {

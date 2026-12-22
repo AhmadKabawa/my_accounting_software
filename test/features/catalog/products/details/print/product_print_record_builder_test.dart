@@ -249,6 +249,30 @@ void main() {
     expect(result.priceStatus, 'missing');
   });
 
+  test('legacy ok with an empty amount is classified as missing', () {
+    final item = ProductPrintItem({
+      'prices': [
+        {
+          'price_list_id': 20,
+          'status': 'ok',
+          'values': [
+            {'currency_id': 1, 'status': 'ok', 'amount': null},
+          ],
+        },
+      ],
+    });
+    final result = ProductPrintRecordBuilder.build(
+      item,
+      ProductPrintBuildOptions(
+        selection: ProductPrintSelection(priceListIds: [20], currencyIds: [1]),
+        currencies: const [],
+        priceLists: const [],
+      ),
+    );
+    expect(result.priceStatus, 'missing');
+    expect(result.record['price'], isNull);
+  });
+
   test('unavailable prices do not create price values', () {
     final unavailable = ProductPrintData.fromJson({
       'currencies': [

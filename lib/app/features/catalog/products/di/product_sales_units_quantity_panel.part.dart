@@ -71,13 +71,13 @@ extension _QuantityPanel on _ProductSalesUnitsPrimaryHeaderState {
                                     (row) => selected.contains(row.variantId),
                                   )
                                   .toList();
-                        if (rows.isEmpty)
+                        if (rows.isEmpty) {
                           return const SalesUnitsPanelForm(children: []);
+                        }
                         return PricingPriceCardsPrintAction.inline(
                           panelContext,
                           scope: owner,
                           priceCards: false,
-                          cubit: cubit,
                           state: state.copyWith(variants: rows),
                         );
                       },

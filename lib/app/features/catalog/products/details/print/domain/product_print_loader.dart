@@ -51,6 +51,8 @@ final class ProductPrintLoader {
     return result.map((data) => build(data, selection));
   }
 
+  int? get branchId => _access.state.selectedBranchId;
+
   bool get canReadPrices => _access.canAny(const [
     Permission('catalog.manage'),
     Permission('pricing.manage'),
@@ -60,7 +62,9 @@ final class ProductPrintLoader {
     ProductPrintSelection selection,
   ) => _repository.load(
     variantIds: variantIds,
-    selection: canReadPrices ? selection : selection.withoutPrices(),
+    selection: canReadPrices
+        ? selection.forBranch(branchId)
+        : selection.withoutPrices(),
   );
   ProductPrintLoadResult build(
     ProductPrintData data,

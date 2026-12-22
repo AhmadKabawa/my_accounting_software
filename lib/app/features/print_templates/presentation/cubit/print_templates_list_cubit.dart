@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -16,18 +17,20 @@ import '../../domain/print_template_query.dart';
 
 typedef PrintTemplatePage = PaginatedResult<StoredPrintTemplate>;
 
-class PrintTemplatesListCubit extends PagedListCubit<
-    StoredPrintTemplate, PrintTemplateQuery, PagedMutationKind> {
+class PrintTemplatesListCubit
+    extends
+        PagedListCubit<
+          StoredPrintTemplate,
+          PrintTemplateQuery,
+          PagedMutationKind
+        > {
   PrintTemplatesListCubit({
     required PrintTemplateRepository repository,
     required AccessCubit access,
     required FlashMessages messages,
   }) : _repository = repository,
        _access = access,
-       super(
-         initialQuery: const PrintTemplateQuery(),
-         flashMessages: messages,
-       );
+       super(initialQuery: const PrintTemplateQuery(), flashMessages: messages);
 
   final PrintTemplateRepository _repository;
   final AccessCubit _access;
@@ -46,7 +49,9 @@ class PrintTemplatesListCubit extends PagedListCubit<
     void collect(PrintTemplateElement element) {
       switch (element) {
         case PrintImageElement(:final assetPath):
-          if (PrintImageAssetLoader.isSafeAssetPath(assetPath)) keys.add(assetPath);
+          if (PrintImageAssetLoader.isSafeAssetPath(assetPath)) {
+            keys.add(assetPath);
+          }
           break;
         case PrintTwoColumnRowElement(:final left, :final right):
           collect(left);
@@ -56,9 +61,12 @@ class PrintTemplatesListCubit extends PagedListCubit<
           break;
       }
     }
-    for (final stored in _collection?.templates ?? const <StoredPrintTemplate>[]) {
+
+    for (final stored
+        in _collection?.templates ?? const <StoredPrintTemplate>[]) {
       final background = stored.template.backgroundAssetPath;
-      if (background != null && PrintImageAssetLoader.isSafeAssetPath(background)) {
+      if (background != null &&
+          PrintImageAssetLoader.isSafeAssetPath(background)) {
         keys.add(background);
       }
       for (final element in stored.template.elements) {
@@ -82,13 +90,25 @@ class PrintTemplatesListCubit extends PagedListCubit<
       return const Left(PermissionFailure());
     }
     try {
-      final collection = _collection ??=
-          await _repository.getAllStored(includeInactive: true);
+      final collection = _collection ??= await _repository.getAllStored(
+        includeInactive: true,
+      );
       final needle = query.search.trim().toLowerCase();
       final rows = collection.templates.where((stored) {
+        final active = stored.remote?.isActive ?? true;
+        if (query.kind != null && stored.template.kind != query.kind ||
+            query.status == PrintTemplateStatus.active && !active ||
+            query.status == PrintTemplateStatus.archived && active ||
+            query.source == PrintTemplateSource.builtIn && !stored.isBuiltIn ||
+            query.source == PrintTemplateSource.custom && stored.isBuiltIn) {
+          return false;
+        }
         if (needle.isEmpty) return true;
+        final nameKey = BuiltInPrintTemplates.nameKey(stored.template);
         final kindLabel = _kindKey(stored.template.kind);
-        return stored.template.name.toLowerCase().contains(needle) ||
+        return (nameKey?.ar.toLowerCase().contains(needle) ?? false) ||
+            (nameKey?.en.toLowerCase().contains(needle) ?? false) ||
+            stored.template.name.toLowerCase().contains(needle) ||
             stored.template.kind.name.toLowerCase().contains(needle) ||
             kindLabel.ar.toLowerCase().contains(needle) ||
             kindLabel.en.toLowerCase().contains(needle);
@@ -162,8 +182,7 @@ class PrintTemplatesListCubit extends PagedListCubit<
     }
   }
 
-  Future<void> setQuery(PrintTemplateQuery query) =>
-      applyQueryAndLoad(query);
+  Future<void> setQuery(PrintTemplateQuery query) => applyQueryAndLoad(query);
 
   Future<void> refreshAfterMutation(PagedMutationKind kind) async {
     _collection = null;
@@ -180,8 +199,9 @@ class PrintTemplatesListCubit extends PagedListCubit<
   Future<Set<String>?> existingTemplateNames() async {
     if (!_access.can(Permissions.printTemplates.manage)) return null;
     try {
-      final collection = _collection ??=
-          await _repository.getAllStored(includeInactive: true);
+      final collection = _collection ??= await _repository.getAllStored(
+        includeInactive: true,
+      );
       if (collection.remoteFailed) return null;
       return Set.unmodifiable(
         collection.templates.map((item) => item.template.name),
@@ -237,36 +257,78 @@ class PrintTemplatesListCubit extends PagedListCubit<
     if (!canManage || stored.isBuiltIn || stored.remote == null) {
       return const Left(PermissionFailure());
     }
+    return _runStatusMutation(stored, active: active);
+  }
+
+  Future<Either<Failure, Unit>> setDefault(StoredPrintTemplate stored) async {
+    if (!canManage || stored.isBuiltIn || stored.remote?.isActive != true) {
+      return const Left(PermissionFailure());
+    }
+    return _runStatusMutation(stored, active: true, isDefault: true);
+  }
+
+  Future<Either<Failure, Unit>> _runStatusMutation(
+    StoredPrintTemplate stored, {
+    required bool active,
+    bool? isDefault,
+  }) {
     applyQuery(state.query.withPage(1));
     return runMutation(
-      () async {
-        try {
-          final result = await _repository.save(
-            template: stored.template,
-            dbId: stored.remote!.dbId,
-            expectedUpdatedAt: stored.remote!.updatedAt,
-            isDefault: active && stored.remote!.isDefault,
-            isActive: active,
-          );
-          final mapped = _mapSaveResult(result);
-          return mapped.fold<Either<Failure, Unit>>(
-            (failure) => Left(failure),
-            (_) {
-              _collection = null;
-              return const Right(unit);
-            },
-          );
-        } on Object {
-          return const Left(
-            UnexpectedFailure(messageKey: PrintTemplateKeys.saveFailed),
-          );
-        }
-      },
+      () => _saveStatus(stored, active: active, isDefault: isDefault),
       kind: PagedMutationKind.statusChanged,
       successMessage: PrintTemplateKeys.saved,
       flashFailure: true,
       rowId: stored.template.id,
     );
+  }
+
+  Future<BulkResult<StoredPrintTemplate>> setActiveBulk(
+    List<StoredPrintTemplate> selected,
+    bool active,
+  ) => runBulk(
+    items: selected,
+    action: (stored) {
+      if (stored.isBuiltIn) {
+        return Future.value(
+          const Left(
+            PermissionFailure(messageKey: PrintTemplateKeys.builtInExcluded),
+          ),
+        );
+      }
+      if (!canManage || stored.remote == null) {
+        return Future.value(const Left(PermissionFailure()));
+      }
+      return _saveStatus(stored, active: active);
+    },
+    kind: PagedMutationKind.statusChanged,
+    successMessage: PrintTemplateKeys.saved,
+  );
+
+  Future<Either<Failure, Unit>> _saveStatus(
+    StoredPrintTemplate stored, {
+    required bool active,
+    bool? isDefault,
+  }) async {
+    try {
+      final result = await _repository.save(
+        template: stored.template,
+        dbId: stored.remote!.dbId,
+        expectedUpdatedAt: stored.remote!.updatedAt,
+        isDefault: isDefault ?? (active && stored.remote!.isDefault),
+        isActive: active,
+      );
+      final mapped = _mapSaveResult(result);
+      return mapped.fold<Either<Failure, Unit>>((failure) => Left(failure), (
+        _,
+      ) {
+        _collection = null;
+        return const Right(unit);
+      });
+    } on Object {
+      return const Left(
+        UnexpectedFailure(messageKey: PrintTemplateKeys.saveFailed),
+      );
+    }
   }
 
   Either<Failure, StoredPrintTemplate> _mapSaveResult(

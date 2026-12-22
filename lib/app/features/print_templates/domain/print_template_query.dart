@@ -1,6 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
+import 'package:accounting_software/app/core/platform/print/print.dart';
+
+enum PrintTemplateStatus { all, active, archived }
+
+enum PrintTemplateSource { all, builtIn, custom }
+
 enum PrintTemplateSort { name, kind }
 
 class PrintTemplateQuery extends Equatable
@@ -11,6 +17,9 @@ class PrintTemplateQuery extends Equatable
     this.pageSize = 25,
     this.sortBy = PrintTemplateSort.name,
     this.ascending = true,
+    this.kind,
+    this.status = PrintTemplateStatus.all,
+    this.source = PrintTemplateSource.all,
   });
 
   @override
@@ -21,6 +30,9 @@ class PrintTemplateQuery extends Equatable
   final int pageSize;
   final PrintTemplateSort sortBy;
   final bool ascending;
+  final PrintTemplateKind? kind;
+  final PrintTemplateStatus status;
+  final PrintTemplateSource source;
 
   PrintTemplateQuery copyWith({
     String? search,
@@ -28,16 +40,27 @@ class PrintTemplateQuery extends Equatable
     int? pageSize,
     PrintTemplateSort? sortBy,
     bool? ascending,
+    PrintTemplateKind? kind,
+    bool clearKind = false,
+    PrintTemplateStatus? status,
+    PrintTemplateSource? source,
   }) => PrintTemplateQuery(
     search: search ?? this.search,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
     sortBy: sortBy ?? this.sortBy,
     ascending: ascending ?? this.ascending,
+    kind: clearKind ? null : kind ?? this.kind,
+    status: status ?? this.status,
+    source: source ?? this.source,
   );
 
   @override
-  bool get hasActiveFilters => search.trim().isNotEmpty;
+  bool get hasActiveFilters =>
+      search.trim().isNotEmpty ||
+      kind != null ||
+      status != PrintTemplateStatus.all ||
+      source != PrintTemplateSource.all;
 
   @override
   PrintTemplateQuery withSearch(String value) =>
@@ -47,8 +70,23 @@ class PrintTemplateQuery extends Equatable
   PrintTemplateQuery withPage(int value) => copyWith(page: value);
 
   @override
-  PrintTemplateQuery cleared() => copyWith(search: '', page: 1);
+  PrintTemplateQuery cleared() => copyWith(
+    search: '',
+    page: 1,
+    clearKind: true,
+    status: PrintTemplateStatus.all,
+    source: PrintTemplateSource.all,
+  );
 
   @override
-  List<Object?> get props => [search, page, pageSize, sortBy, ascending];
+  List<Object?> get props => [
+    search,
+    page,
+    pageSize,
+    sortBy,
+    ascending,
+    kind,
+    status,
+    source,
+  ];
 }

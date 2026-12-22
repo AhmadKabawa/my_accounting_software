@@ -146,7 +146,10 @@ abstract final class ProductPrintRecordBuilder {
       }
 
       final rawValues = priceRow['values'];
-      if (rawValues is! List) continue;
+      if (rawValues is! List || rawValues.isEmpty) {
+        hasMissingPrice = true;
+        continue;
+      }
       final list = _priceList(priceLists, selectedListId);
       for (final raw in rawValues) {
         if (raw is! Map<String, Object?>) continue;
@@ -167,7 +170,11 @@ abstract final class ProductPrintRecordBuilder {
         if (valueStatus == 'unavailable') continue;
         final amount = row['amount'];
         final currency = _currency(currencies, currencyId);
-        if (amount == null || currency == null) continue;
+        if (amount == null || amount is String && amount.trim().isEmpty) {
+          hasMissingPrice = true;
+          continue;
+        }
+        if (currency == null) continue;
         final money = Money.fromRaw(amount, currencyId);
         final display = CurrencyDisplay(
           currencyId: currencyId,

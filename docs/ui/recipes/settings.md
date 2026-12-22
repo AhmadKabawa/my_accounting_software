@@ -10,6 +10,8 @@
 - [ ] Choose one safe commit pattern (immediate verified action or Save with accurate dirty guard). Confirm consequential changes, enforce permission and disable conflicting actions while saving. Do not offer unsupported policy edits.
 - [ ] Verify role/branch/user scope and value persistence; check spacing between groups and short field widths.
 
+AppSwitch uses the shared SwitchTheme in light and dark modes. Disabled switches retain a visual distinction between selected and unselected values.
+
 ## Optional
 
 - Group/category tabs, scope selector, restore default/override removal, policy preview or audit link only if contract supports it. Omit CRUD bulk, duplicate and stats if no value.

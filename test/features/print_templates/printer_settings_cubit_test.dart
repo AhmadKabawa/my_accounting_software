@@ -7,14 +7,14 @@ import 'package:accounting_software/app/core/storage/storage_service.dart';
 import '../../core/platform/print/print_test_fakes.dart';
 
 final class _FailingStorage implements StorageService {
+  String raw = '{}';
   @override
   Future<void> write<T>(StorageKey key, T value) async {
     throw StateError('storage write failed');
   }
 
   @override
-  Future<T?> read<T>(StorageKey key) async =>
-      T == String ? '{}' as T : null;
+  Future<T?> read<T>(StorageKey key) async => T == String ? raw as T : null;
 
   @override
   Future<void> delete(StorageKey key) async {
@@ -68,8 +68,7 @@ void main() {
     expect(cubit.state.failure, isNull);
   });
 
-  test('device discovery failure is classified and not shown as empty list',
-      () async {
+  test('device discovery failure preserves saved settings', () async {
     final cubit = PrinterSettingsCubit(
       loadDevices: () async => throw StateError('device API failed'),
       service: service,
@@ -78,28 +77,30 @@ void main() {
 
     await cubit.load();
 
-    expect(cubit.state.status, PrinterSettingsLoadStatus.failed);
+    expect(cubit.state.status, PrinterSettingsLoadStatus.ready);
     expect(cubit.state.failure, PrinterSettingsFailure.deviceDiscovery);
     expect(cubit.state.devices, isNull);
-    expect(cubit.state.settings, isNull);
+    expect(cubit.state.settings?.method, PrinterSendMethod.systemDialog);
   });
 
-  test('corrupt persisted settings produce a read failure, not defaults',
-      () async {
-    storage.values['print.role_settings.v1'] = '{"label":{"baudRate":"bad"}}';
-    final cubit = PrinterSettingsCubit(
-      loadDevices: () async => _devices(),
-      service: service,
-    );
-    addTearDown(cubit.close);
+  test(
+    'corrupt persisted settings produce a read failure, not defaults',
+    () async {
+      storage.values['print.role_settings.v1'] = '{"label":{"baudRate":"bad"}}';
+      final cubit = PrinterSettingsCubit(
+        loadDevices: () async => _devices(),
+        service: service,
+      );
+      addTearDown(cubit.close);
 
-    await cubit.load();
+      await cubit.load();
 
-    expect(cubit.state.status, PrinterSettingsLoadStatus.failed);
-    expect(cubit.state.failure, PrinterSettingsFailure.settingsRead);
-    expect(cubit.state.devices, isNotNull);
-    expect(cubit.state.settings, isNull);
-  });
+      expect(cubit.state.status, PrinterSettingsLoadStatus.failed);
+      expect(cubit.state.failure, PrinterSettingsFailure.settingsRead);
+      expect(cubit.state.devices, isNull);
+      expect(cubit.state.settings, isNull);
+    },
+  );
 
   test('role change loads that role settings independently', () async {
     await service.settingsStore.write(
@@ -141,10 +142,7 @@ void main() {
     );
 
     expect(saved, isFalse);
-    expect(
-      cubit.state.actionFailure,
-      PrinterSettingsFailure.invalidSettings,
-    );
+    expect(cubit.state.actionFailure, PrinterSettingsFailure.invalidSettings);
     expect(await service.settingsStore.read(PrinterRole.label), isNull);
   });
 
@@ -164,43 +162,62 @@ void main() {
 
     expect(await cubit.save(settings), isTrue);
     expect(cubit.state.action, PrinterSettingsAction.saved);
-    expect((await service.settingsStore.read(PrinterRole.label))?.baudRate, 19200);
+    expect(
+      (await service.settingsStore.read(PrinterRole.label))?.baudRate,
+      19200,
+    );
 
     expect(await cubit.reset(), isTrue);
     expect(cubit.state.action, PrinterSettingsAction.reset);
     expect(cubit.state.settings?.method, PrinterSendMethod.systemDialog);
     expect(await service.settingsStore.read(PrinterRole.label), isNull);
   });
-  test('changed device discovery invalidates a previously saved port', () async {
-    var availablePorts = const ['COM4'];
-    final cubit = PrinterSettingsCubit(
-      loadDevices: () async => PrinterDeviceSnapshot(
-        supportsSystemDialog: true,
-        supportsDirectPrint: false,
-        printers: const [],
-        ports: availablePorts,
-        webSerialAvailable: false,
-      ),
-      service: service,
-    );
-    addTearDown(cubit.close);
-    await cubit.load();
-    const settings = PrinterRoleSettings(
-      method: PrinterSendMethod.serial,
-      portName: 'COM4',
-      printableWidthDots: 480,
-    );
-    expect(await cubit.save(settings), isTrue);
+  test(
+    'a disconnected saved port can be kept when saving calibration',
+    () async {
+      var availablePorts = const ['COM4'];
+      final cubit = PrinterSettingsCubit(
+        loadDevices: () async => PrinterDeviceSnapshot(
+          supportsSystemDialog: true,
+          supportsDirectPrint: false,
+          printers: const [],
+          ports: availablePorts,
+          webSerialAvailable: false,
+        ),
+        service: service,
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+      const settings = PrinterRoleSettings(
+        method: PrinterSendMethod.serial,
+        portName: 'COM4',
+        printableWidthDots: 480,
+      );
+      expect(await cubit.save(settings), isTrue);
 
-    availablePorts = const ['COM5'];
-    await cubit.load();
+      availablePorts = const ['COM5'];
+      await cubit.load();
 
-    expect(cubit.state.settings?.portName, 'COM4');
-    expect(
-      cubit.validate(cubit.state.settings!),
-      PrinterSettingsValidationError.unavailablePort,
-    );
-  });
+      expect(cubit.state.settings?.portName, 'COM4');
+      expect(
+        await cubit.save(
+          const PrinterRoleSettings(
+            method: PrinterSendMethod.serial,
+            portName: 'COM4',
+            printableWidthDots: 480,
+            calibrationOffsetXMm: 1,
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        (await service.settingsStore.read(
+          PrinterRole.label,
+        ))?.calibrationOffsetXMm,
+        1,
+      );
+    },
+  );
 
   test('Web Serial can save without a native port name', () async {
     final cubit = PrinterSettingsCubit(
@@ -228,37 +245,31 @@ void main() {
     expect(cubit.state.action, PrinterSettingsAction.saved);
   });
 
-  test('storage write and reset failures remain visible in cubit state',
-      () async {
-    final failingService = testPrintService(
-      settingsStore: PrinterSettingsStore(_FailingStorage()),
-      system: system,
-      serial: serial,
-    );
-    final cubit = PrinterSettingsCubit(
-      loadDevices: () async => _devices(),
-      service: failingService,
-    );
-    addTearDown(cubit.close);
-    await cubit.load();
+  test(
+    'storage write and reset failures remain visible in cubit state',
+    () async {
+      final failingStorage = _FailingStorage();
+      final failingService = testPrintService(
+        settingsStore: PrinterSettingsStore(failingStorage),
+        system: system,
+        serial: serial,
+      );
+      final cubit = PrinterSettingsCubit(
+        loadDevices: () async => _devices(),
+        service: failingService,
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
 
-    expect(
-      await cubit.save(
-        const PrinterRoleSettings(printableWidthDots: 480),
-      ),
-      isFalse,
-    );
-    expect(
-      cubit.state.actionFailure,
-      PrinterSettingsFailure.settingsWrite,
-    );
+      expect(
+        await cubit.save(const PrinterRoleSettings(printableWidthDots: 480)),
+        isFalse,
+      );
+      expect(cubit.state.actionFailure, PrinterSettingsFailure.settingsWrite);
+      failingStorage.raw = '{bad';
 
-    expect(await cubit.reset(), isFalse);
-    expect(
-      cubit.state.actionFailure,
-      PrinterSettingsFailure.settingsReset,
-    );
-  });
-
-
+      expect(await cubit.reset(), isFalse);
+      expect(cubit.state.actionFailure, PrinterSettingsFailure.settingsReset);
+    },
+  );
 }

@@ -29,6 +29,7 @@ fi
 
 flutter --suppress-analytics pub get --enforce-lockfile
 flutter --suppress-analytics build web --release --no-pub \
+  --dart-define=PRINT_WEB_SERIAL=true \
   --dart-define="SUPABASE_URL=$SUPABASE_URL" \
   --dart-define="SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY" \
   --dart-define="GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID" \

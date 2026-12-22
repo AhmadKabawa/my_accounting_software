@@ -5,6 +5,7 @@ enum PrinterSettingsValidationError {
   invalidDpi,
   invalidPrintableWidth,
   invalidCalibrationOffset,
+  invalidFeed,
   missingPort,
   unavailablePort,
   missingSystemPrinter,
@@ -20,6 +21,7 @@ abstract final class PrinterSettingsValidator {
     required Iterable<String> availablePorts,
     required Iterable<String> availablePrinters,
     required bool webSerialAvailable,
+    bool allowDisconnected = false,
   }) {
     if (settings.baudRate < 300 || settings.baudRate > 921600) {
       return PrinterSettingsValidationError.invalidBaudRate;
@@ -33,13 +35,18 @@ abstract final class PrinterSettingsValidator {
         settings.calibrationOffsetYMm.abs() > 100) {
       return PrinterSettingsValidationError.invalidCalibrationOffset;
     }
+    if (!settings.feedMm.isFinite ||
+        settings.feedMm < 0 ||
+        settings.feedMm > PrinterRoleSettings.maxFeedMm) {
+      return PrinterSettingsValidationError.invalidFeed;
+    }
     final width = settings.printableWidthDots;
     if (width == null || width < 1 || width > 4096) {
       return PrinterSettingsValidationError.invalidPrintableWidth;
     }
     switch (settings.method) {
       case PrinterSendMethod.systemDialog:
-        return supportsSystemDialog
+        return allowDisconnected || supportsSystemDialog
             ? null
             : PrinterSettingsValidationError.unsupportedSystemDialog;
       case PrinterSendMethod.systemPrinter:
@@ -47,7 +54,7 @@ abstract final class PrinterSettingsValidator {
         if (name == null || name.trim().isEmpty) {
           return PrinterSettingsValidationError.missingSystemPrinter;
         }
-        return availablePrinters.contains(name)
+        return allowDisconnected || availablePrinters.contains(name)
             ? null
             : PrinterSettingsValidationError.unavailableSystemPrinter;
       case PrinterSendMethod.serial:
@@ -56,7 +63,7 @@ abstract final class PrinterSettingsValidator {
         if (name == null || name.trim().isEmpty) {
           return PrinterSettingsValidationError.missingPort;
         }
-        return availablePorts.contains(name)
+        return allowDisconnected || availablePorts.contains(name)
             ? null
             : PrinterSettingsValidationError.unavailablePort;
     }

@@ -12,7 +12,6 @@ abstract final class PricingPriceCardsPrintAction {
     BuildContext context, {
     required ProductDetailsScope scope,
     required ProductPricingState state,
-    required ProductPricingCubit cubit,
     bool priceCards = true,
   }) => AppButton(
     ProductPricingKeys.priceCards,

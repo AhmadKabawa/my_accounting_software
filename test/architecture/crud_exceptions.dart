@@ -4,6 +4,7 @@ enum CrudExceptionType {
   hierarchy,
   compositeDocument,
   readOnlyLog,
+  workflowDialog,
   temporaryDebt,
 }
 
@@ -146,6 +147,18 @@ const editorExceptions = <CrudException>[
     'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
     plannedFix:
         'Migrate the owning feature editor or loading wrapper to shared lifecycle.',
+  ),
+  CrudException(
+    'lib/app/features/print_templates/presentation/print_template_json_import_dialog.dart',
+    CrudExceptionType.workflowDialog,
+    'The approved import flow validates a transfer file, reviews it and creates a new template through the guarded save contract.',
+    addedOn: '2026-12-21',
+  ),
+  CrudException(
+    'lib/app/features/catalog/products/details/print/presentation/print_panel.part.dart',
+    CrudExceptionType.workflowDialog,
+    'The approved save-as dialog collects a name for the composed print job without editing a persisted entity.',
+    addedOn: '2026-12-21',
   ),
 ];
 

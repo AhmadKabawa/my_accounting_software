@@ -18,6 +18,7 @@ enum PrintLayoutIssueReason {
   invalidSheetLayout,
   compositionIssue,
   imageUnavailable,
+  printerHeadTooNarrow,
 }
 
 final class PrintLayoutIssue {
@@ -28,12 +29,16 @@ final class PrintLayoutIssue {
     required this.elementIndex,
     required this.reason,
     required this.blocking,
+    this.pageWidthDots,
+    this.headWidthDots,
   });
 
   final int recordIndex;
   final int elementIndex;
   final PrintLayoutIssueReason reason;
   final bool blocking;
+  final int? pageWidthDots;
+  final int? headWidthDots;
 }
 
 final class RenderedPrintPage {
@@ -79,17 +84,12 @@ final class RenderedPrintDocument {
   bool get hasBlockingIssues => issues.any((issue) => issue.blocking);
 }
 
-List<PrintLayoutIssue> _deduplicateIssues(
-  Iterable<PrintLayoutIssue> issues,
-) {
+List<PrintLayoutIssue> _deduplicateIssues(Iterable<PrintLayoutIssue> issues) {
   final seen = <(int, int, PrintLayoutIssueReason)>{};
   return List.unmodifiable(
     issues.where(
-      (issue) => seen.add((
-        issue.sourceRecordIndex,
-        issue.elementIndex,
-        issue.reason,
-      )),
+      (issue) =>
+          seen.add((issue.sourceRecordIndex, issue.elementIndex, issue.reason)),
     ),
   );
 }
@@ -178,6 +178,7 @@ final class PrintTemplateRenderer {
         collectImagePaths(element.right);
       }
     }
+
     for (final element in template.elements) {
       collectImagePaths(element);
     }
@@ -187,16 +188,20 @@ final class PrintTemplateRenderer {
           throw const FormatException('Unsafe image asset path.');
         }
         final bytes = await imageResolver?.call(path);
-        if (bytes == null) throw const FormatException('Image asset unavailable.');
+        if (bytes == null) {
+          throw const FormatException('Image asset unavailable.');
+        }
         loadedImages[path] = await PrintImageAssetLoader.decode(bytes);
       } on Object {
-        issues.add(const PrintLayoutIssue(
-          sourceRecordIndex: -1,
-          recordIndex: -1,
-          elementIndex: -1,
-          reason: PrintLayoutIssueReason.imageUnavailable,
-          blocking: true,
-        ));
+        issues.add(
+          const PrintLayoutIssue(
+            sourceRecordIndex: -1,
+            recordIndex: -1,
+            elementIndex: -1,
+            reason: PrintLayoutIssueReason.imageUnavailable,
+            blocking: true,
+          ),
+        );
       }
     }
 
@@ -210,7 +215,12 @@ final class PrintTemplateRenderer {
       if (background != null) {
         canvas.drawImageRect(
           background,
-          ui.Rect.fromLTWH(0, 0, background.width.toDouble(), background.height.toDouble()),
+          ui.Rect.fromLTWH(
+            0,
+            0,
+            background.width.toDouble(),
+            background.height.toDouble(),
+          ),
           ui.Rect.fromLTWH(0, 0, pageWidth.toDouble(), pageHeight.toDouble()),
           ui.Paint()..filterQuality = ui.FilterQuality.medium,
         );
@@ -498,7 +508,10 @@ final class PrintTemplateRenderer {
         availableWidth: width,
         targetWidth: templateElement.widthMm == null
             ? width
-            : _pixels(templateElement.widthMm!, dpi).toDouble().clamp(1.0, width).toDouble(),
+            : _pixels(
+                templateElement.widthMm!,
+                dpi,
+              ).toDouble().clamp(1.0, width).toDouble(),
         targetHeight: _pixels(templateElement.heightMm, dpi).toDouble(),
         fit: templateElement.fit,
       );
@@ -783,12 +796,9 @@ final class _PreparedImage extends _PreparedContent {
       ),
     );
     canvas.save();
-    canvas.clipRect(ui.Rect.fromLTWH(
-      offset.dx,
-      offset.dy,
-      availableWidth,
-      targetHeight,
-    ));
+    canvas.clipRect(
+      ui.Rect.fromLTWH(offset.dx, offset.dy, availableWidth, targetHeight),
+    );
     canvas.drawImageRect(
       image,
       source,

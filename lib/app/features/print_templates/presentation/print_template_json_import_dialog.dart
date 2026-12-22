@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/platform/file_picker/json_file_picker.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'editor/print_template_preview.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
@@ -15,7 +20,13 @@ import 'package:accounting_software/app/features/print_templates/presentation/ed
 import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_transfer_keys.dart';
 
 final class PrintTemplateJsonImportDialog extends StatefulWidget {
-  const PrintTemplateJsonImportDialog({super.key, required this.cubit});
+  const PrintTemplateJsonImportDialog({
+    super.key,
+    required this.cubit,
+    this.filePicker = const PlatformJsonFilePicker(),
+  });
+
+  final JsonFilePicker filePicker;
 
   final PrintTemplatesListCubit cubit;
 
@@ -35,6 +46,7 @@ final class _PrintTemplateJsonImportDialogState
   bool _busy = false;
   AppKey? _errorKey;
   bool _saveFailed = false;
+  PrintTemplateDecodeFailure? _definitionError;
 
   @override
   void dispose() {
@@ -62,12 +74,14 @@ final class _PrintTemplateJsonImportDialogState
       setState(() {
         _ready = null;
         _errorKey = errorKey;
+        _definitionError = rejected.definitionError;
       });
       return;
     }
     setState(() {
       _busy = true;
       _errorKey = null;
+      _definitionError = null;
       _saveFailed = false;
     });
     final names = await widget.cubit.existingTemplateNames();
@@ -131,87 +145,132 @@ final class _PrintTemplateJsonImportDialogState
     );
   }
 
+  void _edit([String? source]) {
+    if (source != null) _controller.text = source;
+    setState(() {
+      _ready = null;
+      _errorKey = null;
+      _definitionError = null;
+      _saveFailed = false;
+    });
+  }
+
+  Future<void> _pickFile() async {
+    setState(() => _busy = true);
+    try {
+      final source = await widget.filePicker.pick(
+        maxBytes: PrintTemplateJsonTransfer.maxFileBytes,
+      );
+      if (mounted && source != null) _edit(source);
+    } catch (error) {
+      if (!mounted) return;
+      _edit();
+      setState(
+        () => _errorKey = error is JsonFileTooLarge
+            ? PrintTemplateTransferKeys.fileTooLarge
+            : PrintTemplateTransferKeys.invalidImport,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => Dialog(
-    child: ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: AppComponentSize.detailContentWidth.of(context),
-        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
-      ),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(context.ui.spacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const AppText(PrintTemplateTransferKeys.importJson),
-            context.ui.spacing.gap(AppSpacing.md),
-            AppTextField(
-              controller: _controller,
-              labelKey: PrintTemplateTransferKeys.pasteJson,
-              maxLines: 8,
-              keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.newline,
+  Widget build(BuildContext context) => AppFormDialog(
+    titleKey: PrintTemplateTransferKeys.importJson,
+    saveLabelKey: PrintTemplateTransferKeys.confirmImport,
+    saveEnabled: _ready != null && _nameConfirmed,
+    useFormActionBar: true,
+    dirty: _controller.text.isNotEmpty,
+    busy: _busy,
+    errorKey: _saveFailed
+        ? PrintTemplateTransferKeys.importSaveFailed
+        : _errorKey,
+    onSave: _save,
+    child: Column(
+      spacing: context.ui.spacing.md,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppTextField(
+          controller: _controller,
+          labelKey: PrintTemplateTransferKeys.pasteJson,
+          maxLines: 8,
+          readOnly: _busy,
+          onChanged: (_) => _edit(),
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+        ),
+        AppButtonGroup(
+          buttons: [
+            AppButton(
+              PrintTemplateTransferKeys.chooseFile,
+              onPressed: _busy ? null : _pickFile,
+              variant: AppButtonVariant.outlined,
             ),
-            context.ui.spacing.gap(AppSpacing.md),
+            AppButton(
+              PrintTemplateTransferKeys.insertExample,
+              onPressed: _busy
+                  ? null
+                  : () {
+                      final template = BuiltInPrintTemplates.all.first;
+                      _edit(
+                        PrintTemplateJsonTransfer.exportTemplate(
+                          template.copyWith(
+                            name: BuiltInPrintTemplates.nameKey(
+                              template,
+                            )!.tr(context: context),
+                          ),
+                        ),
+                      );
+                    },
+              variant: AppButtonVariant.outlined,
+            ),
             AppButton(
               PrintTemplateTransferKeys.reviewImport,
-              onPressed: _busy ? null : _review,
-              isLoading: _busy && _ready == null,
-            ),
-            if (_errorKey != null)
-              AppCard(child: AppText(_errorKey!)),
-            if (_ready case final ready?) ...[
-              context.ui.spacing.gap(AppSpacing.md),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const AppText(PrintTemplateTransferKeys.importSummary),
-                    AppText.raw(ready.template.name),
-                    AppText.raw(
-                      '${ready.template.widthMm} × ${ready.template.resolvedHeightMm ?? 0} mm',
-                    ),
-                    AppText.raw('${ready.template.elements.length} elements'),
-                    if (_missingAssets.isNotEmpty) ...[
-                      const AppText(PrintTemplateTransferKeys.missingAssets),
-                      for (final key in _missingAssets) AppText.raw(key),
-                    ],
-                  ],
-                ),
-              ),
-              if (_suggestedName != null) ...[
-                context.ui.spacing.gap(AppSpacing.sm),
-                const AppCard(
-                  child: AppText(PrintTemplateTransferKeys.nameConflict),
-                ),
-                AppText.raw(_suggestedName!),
-                AppButton(
-                  PrintTemplateTransferKeys.useSuggestedName,
-                  onPressed: _busy ? null : _useSuggestedName,
-                  variant: AppButtonVariant.outlined,
-                ),
-              ],
-              if (_saveFailed)
-                const AppCard(
-                  child: AppText(PrintTemplateTransferKeys.importSaveFailed),
-                ),
-              context.ui.spacing.gap(AppSpacing.md),
-              AppButton(
-                PrintTemplateTransferKeys.confirmImport,
-                onPressed: _nameConfirmed && !_busy ? _save : null,
-                isLoading: _busy,
-              ),
-            ],
-            context.ui.spacing.gap(AppSpacing.sm),
-            const AppText(PrintTemplateTransferKeys.fileImportUnavailable),
-            AppButton(
-              PrintTemplateTransferKeys.cancel,
-              onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-              variant: AppButtonVariant.outlined,
+              onPressed: _busy || _controller.text.trim().isEmpty
+                  ? null
+                  : _review,
+              variant: AppButtonVariant.secondary,
             ),
           ],
         ),
-      ),
+        if (_definitionError case PrintTemplateDecodeFailure(
+          :final path?,
+          :final requiredField,
+        ))
+          AppText.raw(
+            (requiredField
+                    ? PrintTemplateTransferKeys.requiredPath
+                    : PrintTemplateTransferKeys.invalidPath)
+                .tr(context: context, namedArgs: {'path': path}),
+          ),
+        if (_ready case final ready?)
+          AppCard(
+            child: Column(
+              spacing: context.ui.spacing.sm,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const AppText(PrintTemplateTransferKeys.importSummary),
+                AppText.raw(_chosenName ?? ready.template.name),
+                if (_missingAssets.isNotEmpty)
+                  const AppText(PrintTemplateTransferKeys.missingAssets),
+                if (_suggestedName != null && !_nameConfirmed) ...[
+                  const AppText(PrintTemplateTransferKeys.nameConflict),
+                  AppText.raw(_suggestedName!),
+                  AppButton(
+                    PrintTemplateTransferKeys.useSuggestedName,
+                    onPressed: _busy ? null : _useSuggestedName,
+                    variant: AppButtonVariant.outlined,
+                  ),
+                ],
+                PrintTemplatePreview(
+                  template: ready.template,
+                  renderer: sl<PrintDocumentService>().renderer,
+                ),
+              ],
+            ),
+          ),
+      ],
     ),
   );
 }

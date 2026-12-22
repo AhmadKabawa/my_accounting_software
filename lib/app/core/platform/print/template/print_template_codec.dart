@@ -27,9 +27,15 @@ final class PrintTemplateDecoded extends PrintTemplateDecodeResult {
 }
 
 final class PrintTemplateDecodeFailure extends PrintTemplateDecodeResult {
-  const PrintTemplateDecodeFailure(this.error);
+  const PrintTemplateDecodeFailure(
+    this.error, {
+    this.path,
+    this.requiredField = false,
+  });
 
   final PrintTemplateDecodeError error;
+  final String? path;
+  final bool requiredField;
 }
 
 abstract final class PrintTemplateCodec {
@@ -83,7 +89,8 @@ abstract final class PrintTemplateCodec {
         },
       );
 
-      if (!root.containsKey('codecVersion') && !root.containsKey('schemaVersion')) {
+      if (!root.containsKey('codecVersion') &&
+          !root.containsKey('schemaVersion')) {
         throw const FormatException();
       }
       final version = _int(root['codecVersion'] ?? root['schemaVersion']);
@@ -123,19 +130,25 @@ abstract final class PrintTemplateCodec {
           bottomMm: _number(margins['bottomMm']),
           leftMm: _number(margins['leftMm']),
         ),
-        elements: elementsRaw
-            .map((element) => _element(_map(element), version: version))
-            .toList(growable: false),
+        elements: [
+          for (final (index, element) in elementsRaw.indexed)
+            _decodeElement(element, version: version, path: 'elements[$index]'),
+        ],
         sheet: root['sheet'] == null ? null : _sheet(_map(root['sheet'])),
         backgroundAssetPath: root['backgroundAssetPath'] == null
             ? null
-            : _string(root['backgroundAssetPath'], PrintTemplateLimits.maxImageAssetPathLength),
+            : _string(
+                root['backgroundAssetPath'],
+                PrintTemplateLimits.maxImageAssetPathLength,
+              ),
       );
       _validate(template);
       return PrintTemplateDecoded(template);
-    } on _UnknownField {
-      return const PrintTemplateDecodeFailure(
-        PrintTemplateDecodeError.unknownField,
+    } on _TemplateFieldError catch (error) {
+      return PrintTemplateDecodeFailure(
+        error.kind,
+        path: error.path,
+        requiredField: error.requiredField,
       );
     } on _UnsafeTemplate {
       return const PrintTemplateDecodeFailure(
@@ -168,7 +181,8 @@ abstract final class PrintTemplateCodec {
     },
     'elements': template.elements.map(_elementToJson).toList(growable: false),
     if (template.sheet != null) 'sheet': _sheetToJson(template.sheet!),
-    if (template.backgroundAssetPath != null) 'backgroundAssetPath': template.backgroundAssetPath,
+    if (template.backgroundAssetPath != null)
+      'backgroundAssetPath': template.backgroundAssetPath,
   };
 
   static Map<String, Object?> _sheetToJson(PrintSheetLayout sheet) => {
@@ -258,10 +272,39 @@ abstract final class PrintTemplateCodec {
     throw const FormatException('Unknown template element');
   }
 
+  static PrintTemplateElement _decodeElement(
+    Object? element, {
+    required int version,
+    required String path,
+    int depth = 0,
+  }) {
+    try {
+      return _element(
+        _map(element),
+        version: version,
+        depth: depth,
+        path: path,
+      );
+    } on _TemplateFieldError catch (error) {
+      // A child decoder has already prefixed the complete path.
+      if (error.path.startsWith('elements[')) rethrow;
+      throw _TemplateFieldError(
+        error.kind,
+        '$path.${error.path}',
+        requiredField: error.requiredField,
+      );
+    } on FormatException {
+      throw _TemplateFieldError(PrintTemplateDecodeError.invalidValue, path);
+    } on ArgumentError {
+      throw _TemplateFieldError(PrintTemplateDecodeError.invalidValue, path);
+    }
+  }
+
   static PrintTemplateElement _element(
     Map<String, Object?> map, {
     int depth = 0,
     required int version,
+    required String path,
   }) {
     if (depth > PrintTemplateLimits.maxElements) {
       throw const FormatException();
@@ -341,7 +384,10 @@ abstract final class PrintTemplateCodec {
           required: {'type', 'assetPath', 'heightMm'},
         );
         return PrintImageElement(
-          assetPath: _string(map['assetPath'], PrintTemplateLimits.maxImageAssetPathLength),
+          assetPath: _string(
+            map['assetPath'],
+            PrintTemplateLimits.maxImageAssetPathLength,
+          ),
           widthMm: map['widthMm'] == null ? null : _number(map['widthMm']),
           heightMm: _number(map['heightMm']),
           fit: PrintImageFit.values.byName(
@@ -353,8 +399,18 @@ abstract final class PrintTemplateCodec {
       case 'row':
         _keys(map, {'type', 'left', 'right', 'leftRatio', 'rightRatio'});
         return PrintTwoColumnRowElement(
-          left: _element(_map(map['left']), depth: depth + 1, version: version),
-          right: _element(_map(map['right']), depth: depth + 1, version: version),
+          left: _decodeElement(
+            map['left'],
+            depth: depth + 1,
+            version: version,
+            path: '$path.left',
+          ),
+          right: _decodeElement(
+            map['right'],
+            depth: depth + 1,
+            version: version,
+            path: '$path.right',
+          ),
           leftRatio: _int(map['leftRatio']),
           rightRatio: _int(map['rightRatio']),
         );
@@ -490,10 +546,12 @@ abstract final class PrintTemplateCodec {
       }
     } else if (element is PrintImageElement) {
       if (!PrintImageAssetLoader.isSafeAssetPath(element.assetPath) ||
-          !element.heightMm.isFinite || element.heightMm <= 0 ||
+          !element.heightMm.isFinite ||
+          element.heightMm <= 0 ||
           element.heightMm > PrintTemplateLimits.maxDimensionMm ||
           (element.widthMm != null &&
-              (!element.widthMm!.isFinite || element.widthMm! <= 0 ||
+              (!element.widthMm!.isFinite ||
+                  element.widthMm! <= 0 ||
                   element.widthMm! > PrintTemplateLimits.maxDimensionMm))) {
         throw const _UnsafeTemplate();
       }
@@ -519,12 +577,19 @@ abstract final class PrintTemplateCodec {
     Set<String> allowed, {
     Set<String>? required,
   }) {
-    if (map.keys.any((key) => !allowed.contains(key))) {
-      throw const _UnknownField();
+    final unknown = map.keys.where((key) => !allowed.contains(key)).firstOrNull;
+    if (unknown != null) {
+      throw _TemplateFieldError(PrintTemplateDecodeError.unknownField, unknown);
     }
-    final requiredKeys = required ?? allowed;
-    if (requiredKeys.any((key) => !map.containsKey(key))) {
-      throw const FormatException();
+    final missing = (required ?? allowed)
+        .where((key) => !map.containsKey(key))
+        .firstOrNull;
+    if (missing != null) {
+      throw _TemplateFieldError(
+        PrintTemplateDecodeError.invalidValue,
+        missing,
+        requiredField: true,
+      );
     }
   }
 
@@ -556,8 +621,12 @@ abstract final class PrintTemplateCodec {
   }
 }
 
-final class _UnknownField implements Exception {
-  const _UnknownField();
+final class _TemplateFieldError implements Exception {
+  const _TemplateFieldError(this.kind, this.path, {this.requiredField = false});
+
+  final PrintTemplateDecodeError kind;
+  final String path;
+  final bool requiredField;
 }
 
 final class _UnsafeTemplate implements Exception {

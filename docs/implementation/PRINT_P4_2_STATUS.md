@@ -1,5 +1,16 @@
 # Print P4.2 implementation status
 
+## Local completion branch
+
+`feat/printing-complete` starts from `16a0a48a0`. The previous P4.2 snapshot follows below.
+
+- The serial path now reports an oversized page in preview and blocks dispatch, feeds after every page, exposes the browser port chooser and persists USB identifiers. Settings remain editable with a saved disconnected device and support recovery from malformed JSON.
+- The templates list has filters, split creation, JSON import, bulk archive/activation and default selection. The editor uses tabs at narrow widths and offers copy and file export.
+- The product print panel removes the repeated table button, keeps print actions in the footer and links missing barcode or price rows to their tabs. The existing pricing view supplies an allowed default list.
+- Migrations 28 and 29 are pending local SQL artifacts. This branch has not applied them. The owner deferred CI to merge with main and publication of documentation to acceptance.
+- Local verification passed 343 tests covering the print engine, template UI, the price-card button, CRUD, localization and architecture. Dart analysis reported no issues in the changed files. Bash syntax validation passed for the Cloudflare build script.
+- The full codec 3 element model, image upload and brand logo, complete per-template options and grouped material persistence remain open. No physical printing or barcode scanning is recorded on this branch.
+
 Branch: feat/print-p4-2-editor-import-export
 Draft PR: [#271 → vscode](https://github.com/AhmadKabawa/my_accounting_software/pull/271)
 Scope: phase 0 and phase 3 only. No merge to vscode or main.

@@ -11,7 +11,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/auth/presentation/pages/login/login_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/auth/presentation/pages/select_branch/select_branch_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/auth/presentation/pages/signup/signup_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
-| lib/app/features/catalog/age_groups/presentation/pages/age_groups_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/catalog/age_groups/presentation/pages/age_groups_screen.dart | crud | Conventional engine list with filters, bulk status actions and JSON import |
 | lib/app/features/catalog/attributes/presentation/pages/attributes_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/brands/presentation/pages/brands_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/care_instructions/presentation/pages/care_instructions_screen.dart | crud | Conventional registered engine list |
@@ -67,7 +67,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart | read-only | Paginated pricing alerts; existing feature-owned list |
 | lib/app/features/pricing/price_lists/presentation/price_lists_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/pricing/price_rules/presentation/price_rules_screen.dart | crud | Conventional registered engine list |
-| lib/app/features/print_templates/presentation/print_settings_screen.dart | settings | Policy/settings scoped page |
+| lib/app/features/print_templates/presentation/print_settings_screen.dart | settings | Local printer role settings, device discovery and test print |
 | lib/app/features/print_templates/presentation/print_templates_management_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/print_templates/presentation/print_template_editor_screen.dart | utility | Full-page visual designer with renderer preview and guarded template save; see PRINT_P4_2_EDITOR.md |
 | lib/app/features/profile/presentation/pages/profile_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |

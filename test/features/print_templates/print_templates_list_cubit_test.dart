@@ -59,6 +59,7 @@ class _FakePrintTemplateRepository implements PrintTemplateRepository {
       ),
     );
   }
+
   @override
   Future<PrintTemplateSaveResult> saveBuiltInCopy({
     required String builtInId,
@@ -117,16 +118,19 @@ void main() {
     });
 
     test('loads and sorts the cached remote collection locally', () async {
-      when(() => access.can(Permissions.printTemplates.manage))
-          .thenReturn(true);
+      when(
+        () => access.can(Permissions.printTemplates.manage),
+      ).thenReturn(true);
       final cubit = PrintTemplatesListCubit(
         repository: repository,
         access: access,
         messages: FlashMessages(),
       );
       await cubit.load();
-      expect(cubit.state.result!.items.map((e) => e.template.name),
-          ['Alpha', 'Beta']);
+      expect(cubit.state.result!.items.map((e) => e.template.name), [
+        'Alpha',
+        'Beta',
+      ]);
       expect(repository.reads, 1);
       await cubit.setQuery(
         cubit.state.query.copyWith(
@@ -134,15 +138,103 @@ void main() {
           ascending: false,
         ),
       );
-      expect(cubit.state.result!.items.map((e) => e.template.name),
-          ['Beta', 'Alpha']);
+      expect(cubit.state.result!.items.map((e) => e.template.name), [
+        'Beta',
+        'Alpha',
+      ]);
       expect(repository.reads, 1);
       await cubit.close();
     });
 
+    test('combines kind, status and source filters and clears them', () async {
+      when(
+        () => access.can(Permissions.printTemplates.manage),
+      ).thenReturn(true);
+      final builtIn = StoredPrintTemplate(
+        template: BuiltInPrintTemplates.all.first,
+        isBuiltIn: true,
+      );
+      final remote = StoredPrintTemplate(
+        template: _template(
+          'custom',
+          'Archived price',
+        ).copyWith(kind: PrintTemplateKind.priceTag),
+        remote: PrintTemplateRemoteMeta(
+          dbId: 7,
+          updatedAt: DateTime.utc(2026),
+          isDefault: false,
+          isActive: false,
+        ),
+      );
+      repository.collection = PrintTemplateCollection(
+        templates: [builtIn, remote],
+        isStale: false,
+        remoteFailed: false,
+      );
+      final cubit = PrintTemplatesListCubit(
+        repository: repository,
+        access: access,
+        messages: FlashMessages(),
+      );
+      addTearDown(cubit.close);
+      await cubit.setQuery(
+        const PrintTemplateQuery(
+          kind: PrintTemplateKind.priceTag,
+          status: PrintTemplateStatus.archived,
+          source: PrintTemplateSource.custom,
+        ),
+      );
+      expect(cubit.state.result!.items, [remote]);
+      expect(cubit.state.query.hasActiveFilters, isTrue);
+      await cubit.setQuery(cubit.state.query.cleared());
+      expect(cubit.state.result!.items.toSet(), {builtIn, remote});
+      expect(cubit.state.query.hasActiveFilters, isFalse);
+    });
+
+    test('sets the default and excludes built-ins from bulk archive', () async {
+      when(
+        () => access.can(Permissions.printTemplates.manage),
+      ).thenReturn(true);
+      final builtIn = StoredPrintTemplate(
+        template: BuiltInPrintTemplates.all.first,
+        isBuiltIn: true,
+      );
+      final updated = DateTime.utc(2026);
+      final custom = StoredPrintTemplate(
+        template: _template('custom', 'Custom'),
+        remote: PrintTemplateRemoteMeta(
+          dbId: 7,
+          updatedAt: updated,
+          isDefault: false,
+          isActive: true,
+        ),
+      );
+      final cubit = PrintTemplatesListCubit(
+        repository: repository,
+        access: access,
+        messages: FlashMessages(),
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+      expect((await cubit.setDefault(custom)).isRight(), isTrue);
+      expect(repository.lastDbId, 7);
+      expect(repository.lastExpectedUpdatedAt, updated);
+      expect(repository.lastIsDefault, isTrue);
+      final result = await cubit.setActiveBulk([builtIn, custom], false);
+      expect(result.successCount, 1);
+      expect(result.failures.single.item, builtIn);
+      expect(repository.lastIsActive, isFalse);
+    });
+
     test('search and page slicing reuse the fetched collection', () async {
-      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
-      final cubit = PrintTemplatesListCubit(repository: repository, access: access, messages: FlashMessages());
+      when(
+        () => access.can(Permissions.printTemplates.manage),
+      ).thenReturn(true);
+      final cubit = PrintTemplatesListCubit(
+        repository: repository,
+        access: access,
+        messages: FlashMessages(),
+      );
       await cubit.load();
       await cubit.setQuery(cubit.state.query.copyWith(pageSize: 1, page: 2));
       expect(cubit.state.result!.items.single.template.name, 'Beta');
@@ -152,25 +244,49 @@ void main() {
       await cubit.close();
     });
 
-    test('creates a new template with a draft id and database schema v1', () async {
-      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
-      final cubit = PrintTemplatesListCubit(repository: repository, access: access, messages: FlashMessages());
-      final result = await cubit.saveTemplate(template: _template('draft', 'New label'));
-      expect(result.isRight(), isTrue);
-      expect(repository.lastTemplate!.id, startsWith('draft_'));
-      expect(repository.lastTemplate!.schemaVersion, 1);
-      expect(repository.lastDbId, isNull);
-      expect(repository.lastIsDefault, isFalse);
-      expect(repository.lastIsActive, isTrue);
-      await cubit.close();
-    });
+    test(
+      'creates a new template with a draft id and database schema v1',
+      () async {
+        when(
+          () => access.can(Permissions.printTemplates.manage),
+        ).thenReturn(true);
+        final cubit = PrintTemplatesListCubit(
+          repository: repository,
+          access: access,
+          messages: FlashMessages(),
+        );
+        final result = await cubit.saveTemplate(
+          template: _template('draft', 'New label'),
+        );
+        expect(result.isRight(), isTrue);
+        expect(repository.lastTemplate!.id, startsWith('draft_'));
+        expect(repository.lastTemplate!.schemaVersion, 1);
+        expect(repository.lastDbId, isNull);
+        expect(repository.lastIsDefault, isFalse);
+        expect(repository.lastIsActive, isTrue);
+        await cubit.close();
+      },
+    );
 
     test('duplicates a built-in template as a new active custom row', () async {
-      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
-      final cubit = PrintTemplatesListCubit(repository: repository, access: access, messages: FlashMessages());
+      when(
+        () => access.can(Permissions.printTemplates.manage),
+      ).thenReturn(true);
+      final cubit = PrintTemplatesListCubit(
+        repository: repository,
+        access: access,
+        messages: FlashMessages(),
+      );
       await cubit.load();
-      final builtIn = StoredPrintTemplate(template: _template('builtin.label', 'Built-in'), isBuiltIn: true);
-      final result = await cubit.saveTemplate(template: builtIn.template.copyWith(name: 'My copy'), original: builtIn, duplicate: true);
+      final builtIn = StoredPrintTemplate(
+        template: _template('builtin.label', 'Built-in'),
+        isBuiltIn: true,
+      );
+      final result = await cubit.saveTemplate(
+        template: builtIn.template.copyWith(name: 'My copy'),
+        original: builtIn,
+        duplicate: true,
+      );
       expect(result.isRight(), isTrue);
       expect(repository.lastTemplate!.id, isNot('builtin.label'));
       expect(repository.lastDbId, isNull);
@@ -179,100 +295,155 @@ void main() {
       await cubit.close();
     });
 
-    test('renames a custom template with its optimistic concurrency token', () async {
-      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
-      final cubit = PrintTemplatesListCubit(repository: repository, access: access, messages: FlashMessages());
-      await cubit.load();
-      final updatedAt = DateTime.utc(2026, 1, 2);
-      final original = StoredPrintTemplate(template: _template('server-id', 'Old name'), remote: PrintTemplateRemoteMeta(dbId: 42, updatedAt: updatedAt, isDefault: true, isActive: true));
-      final result = await cubit.saveTemplate(template: original.template.copyWith(name: 'Renamed'), original: original);
-      expect(result.isRight(), isTrue);
-      expect(repository.lastTemplate!.id, 'server-id');
-      expect(repository.lastTemplate!.name, 'Renamed');
-      expect(repository.lastDbId, 42);
-      expect(repository.lastExpectedUpdatedAt, updatedAt);
-      expect(repository.lastIsDefault, isTrue);
-      expect(repository.lastIsActive, isTrue);
-      await cubit.close();
-    });
+    test(
+      'renames a custom template with its optimistic concurrency token',
+      () async {
+        when(
+          () => access.can(Permissions.printTemplates.manage),
+        ).thenReturn(true);
+        final cubit = PrintTemplatesListCubit(
+          repository: repository,
+          access: access,
+          messages: FlashMessages(),
+        );
+        await cubit.load();
+        final updatedAt = DateTime.utc(2026, 1, 2);
+        final original = StoredPrintTemplate(
+          template: _template('server-id', 'Old name'),
+          remote: PrintTemplateRemoteMeta(
+            dbId: 42,
+            updatedAt: updatedAt,
+            isDefault: true,
+            isActive: true,
+          ),
+        );
+        final result = await cubit.saveTemplate(
+          template: original.template.copyWith(name: 'Renamed'),
+          original: original,
+        );
+        expect(result.isRight(), isTrue);
+        expect(repository.lastTemplate!.id, 'server-id');
+        expect(repository.lastTemplate!.name, 'Renamed');
+        expect(repository.lastDbId, 42);
+        expect(repository.lastExpectedUpdatedAt, updatedAt);
+        expect(repository.lastIsDefault, isTrue);
+        expect(repository.lastIsActive, isTrue);
+        await cubit.close();
+      },
+    );
 
-    test('archives via the managed save operation without hard delete', () async {
-      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
-      final updatedAt = DateTime.utc(2026, 1, 2);
-      final active = StoredPrintTemplate(template: _template('server-id', 'Active'), remote: PrintTemplateRemoteMeta(dbId: 42, updatedAt: updatedAt, isDefault: true, isActive: true));
-      repository.collection = PrintTemplateCollection(templates: [active], isStale: false, remoteFailed: false);
-      final cubit = PrintTemplatesListCubit(repository: repository, access: access, messages: FlashMessages());
-      await cubit.load();
-      final result = await cubit.setActive(active, false);
-      expect(result.isRight(), isTrue);
-      expect(repository.lastDbId, 42);
-      expect(repository.lastExpectedUpdatedAt, updatedAt);
-      expect(repository.lastIsActive, isFalse);
-      expect(repository.lastIsDefault, isFalse);
-      await cubit.close();
-    });
-    test('denies loading and saving until get_my_access grants permission',
-        () async {
-      when(() => access.can(Permissions.printTemplates.manage))
-          .thenReturn(false);
-      final cubit = PrintTemplatesListCubit(
-        repository: repository,
-        access: access,
-        messages: FlashMessages(),
-      );
-      await cubit.load();
-      expect(cubit.state.failure, isA<PermissionFailure>());
-      final result = await cubit.saveTemplate(
-        template: _template('draft', 'Blocked'),
-      );
-      expect(result.isLeft(), isTrue);
-      expect(await cubit.existingTemplateNames(), isNull);
-      expect(repository.reads, 0);
-      await cubit.close();
-    });
+    test(
+      'archives via the managed save operation without hard delete',
+      () async {
+        when(
+          () => access.can(Permissions.printTemplates.manage),
+        ).thenReturn(true);
+        final updatedAt = DateTime.utc(2026, 1, 2);
+        final active = StoredPrintTemplate(
+          template: _template('server-id', 'Active'),
+          remote: PrintTemplateRemoteMeta(
+            dbId: 42,
+            updatedAt: updatedAt,
+            isDefault: true,
+            isActive: true,
+          ),
+        );
+        repository.collection = PrintTemplateCollection(
+          templates: [active],
+          isStale: false,
+          remoteFailed: false,
+        );
+        final cubit = PrintTemplatesListCubit(
+          repository: repository,
+          access: access,
+          messages: FlashMessages(),
+        );
+        await cubit.load();
+        final result = await cubit.setActive(active, false);
+        expect(result.isRight(), isTrue);
+        expect(repository.lastDbId, 42);
+        expect(repository.lastExpectedUpdatedAt, updatedAt);
+        expect(repository.lastIsActive, isFalse);
+        expect(repository.lastIsDefault, isFalse);
+        await cubit.close();
+      },
+    );
+    test(
+      'denies loading and saving until get_my_access grants permission',
+      () async {
+        when(
+          () => access.can(Permissions.printTemplates.manage),
+        ).thenReturn(false);
+        final cubit = PrintTemplatesListCubit(
+          repository: repository,
+          access: access,
+          messages: FlashMessages(),
+        );
+        await cubit.load();
+        expect(cubit.state.failure, isA<PermissionFailure>());
+        final result = await cubit.saveTemplate(
+          template: _template('draft', 'Blocked'),
+        );
+        expect(result.isLeft(), isTrue);
+        expect(await cubit.existingTemplateNames(), isNull);
+        expect(repository.reads, 0);
+        await cubit.close();
+      },
+    );
 
-    test('loads an editor draft only after a successful remote snapshot', () async {
-      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
-      final cubit = PrintTemplatesListCubit(
-        repository: repository,
-        access: access,
-        messages: FlashMessages(),
-      );
-      final created = await cubit.loadForEditor(templateId: 'new');
-      expect(created.isRight(), isTrue);
-      expect(created.getOrElse(() => null), isNull);
-      final loaded = await cubit.loadForEditor(templateId: 'a');
-      expect(loaded.isRight(), isTrue);
-      expect(loaded.getOrElse(() => null)?.template.id, 'a');
-      expect(cubit.canManage, isTrue);
-      await cubit.close();
-    });
+    test(
+      'loads an editor draft only after a successful remote snapshot',
+      () async {
+        when(
+          () => access.can(Permissions.printTemplates.manage),
+        ).thenReturn(true);
+        final cubit = PrintTemplatesListCubit(
+          repository: repository,
+          access: access,
+          messages: FlashMessages(),
+        );
+        final created = await cubit.loadForEditor(templateId: 'new');
+        expect(created.isRight(), isTrue);
+        expect(created.getOrElse(() => null), isNull);
+        final loaded = await cubit.loadForEditor(templateId: 'a');
+        expect(loaded.isRight(), isTrue);
+        expect(loaded.getOrElse(() => null)?.template.id, 'a');
+        expect(cubit.canManage, isTrue);
+        await cubit.close();
+      },
+    );
 
-    test('fails closed for editor load when only stale cached data exists', () async {
-      when(() => access.can(Permissions.printTemplates.manage)).thenReturn(true);
-      repository.collection = PrintTemplateCollection(
-        templates: [StoredPrintTemplate(template: _template('cached', 'Cached'))],
-        isStale: true,
-        remoteFailed: true,
-      );
-      final cubit = PrintTemplatesListCubit(
-        repository: repository,
-        access: access,
-        messages: FlashMessages(),
-      );
-      final result = await cubit.loadForEditor(templateId: 'cached');
-      expect(result.isLeft(), isTrue);
-      expect(cubit.canManage, isFalse);
-      await cubit.close();
-    });
+    test(
+      'fails closed for editor load when only stale cached data exists',
+      () async {
+        when(
+          () => access.can(Permissions.printTemplates.manage),
+        ).thenReturn(true);
+        repository.collection = PrintTemplateCollection(
+          templates: [
+            StoredPrintTemplate(template: _template('cached', 'Cached')),
+          ],
+          isStale: true,
+          remoteFailed: true,
+        );
+        final cubit = PrintTemplatesListCubit(
+          repository: repository,
+          access: access,
+          messages: FlashMessages(),
+        );
+        final result = await cubit.loadForEditor(templateId: 'cached');
+        expect(result.isLeft(), isTrue);
+        expect(cubit.canManage, isFalse);
+        await cubit.close();
+      },
+    );
 
     test('keeps stale data read-only after remote fetch failure', () async {
-      when(() => access.can(Permissions.printTemplates.manage))
-          .thenReturn(true);
+      when(
+        () => access.can(Permissions.printTemplates.manage),
+      ).thenReturn(true);
       repository.collection = PrintTemplateCollection(
-        templates: [
-          StoredPrintTemplate(template: _template('a', 'Cached')),
-        ],
+        templates: [StoredPrintTemplate(template: _template('a', 'Cached'))],
         isStale: true,
         remoteFailed: true,
       );

@@ -33,10 +33,11 @@ abstract final class ProductPrintFields {
   }) {
     final remaining = {...fields};
     if (!prices) remaining.removeWhere((id) => registry[id]?.group == 'price');
-    if (multiplePrices && remaining.contains('price')) {
-      remaining.add('priceAll');
-    }
+    final replacePrice = multiplePrices && remaining.remove('price');
+    if (replacePrice) remaining.add('priceAll');
     final enabled = {...remaining};
+    final hasPriceElement = selectedFields(source).contains('price');
+    var addedCombinedPrice = false;
     PrintTemplateElement? filter(PrintTemplateElement element) {
       switch (element) {
         case PrintStaticTextElement():
@@ -55,8 +56,26 @@ abstract final class ProductPrintFields {
           );
         case PrintTextFieldElement(:final fieldId) ||
             PrintBarcodeElement(:final fieldId):
-          if (!enabled.contains(fieldId)) return null;
           if (element is PrintTextFieldElement && !element.visible) return null;
+          if (replacePrice &&
+              fieldId == 'price' &&
+              element is PrintTextFieldElement) {
+            if (addedCombinedPrice) return null;
+            addedCombinedPrice = true;
+            remaining.remove('priceAll');
+            return PrintTextFieldElement(
+              fieldId: 'priceAll',
+              caption: element.caption,
+              fontSizePt: element.fontSizePt,
+              bold: element.bold,
+              alignment: element.alignment,
+              priority: element.priority,
+            );
+          }
+          if (replacePrice && hasPriceElement && fieldId == 'priceAll') {
+            return null;
+          }
+          if (!enabled.contains(fieldId)) return null;
           remaining.remove(fieldId);
           return element;
       }
@@ -176,6 +195,7 @@ abstract final class ProductPrintFields {
       group: 'price',
       type: PrintFieldType.list,
       labelKey: ProductPrintKeys.priceAll,
+      required: true,
     ),
   ]);
 }

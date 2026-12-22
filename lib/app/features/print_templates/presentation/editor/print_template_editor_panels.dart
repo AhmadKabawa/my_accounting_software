@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -9,8 +8,7 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 
 import '../localization/print_template_editor_keys.dart';
 import '../localization/print_template_editor_property_keys.dart';
-import 'print_template_editor_field_catalog.dart';
-import 'print_template_editor_labels.dart';
+import 'print_template_property_fields.dart';
 import 'print_template_editor_special_element_panel.dart';
 import 'print_template_input_formatters.dart';
 import 'print_text_field_element_extensions.dart';
@@ -30,7 +28,8 @@ class PrintTemplateEditorPanels extends StatefulWidget {
   final ValueChanged<PrintTemplateElement> onChanged;
 
   @override
-  State<PrintTemplateEditorPanels> createState() => _PrintTemplateEditorPanelsState();
+  State<PrintTemplateEditorPanels> createState() =>
+      _PrintTemplateEditorPanelsState();
 }
 
 class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
@@ -66,7 +65,11 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
 
   void _sync() {
     switch (widget.element) {
-      case PrintTextFieldElement(:final fieldId, :final caption, :final fontSizePt):
+      case PrintTextFieldElement(
+        :final fieldId,
+        :final caption,
+        :final fontSizePt,
+      ):
         _set(_value, fieldId);
         _set(_caption, caption ?? '');
         _set(_fontSize, '$fontSizePt');
@@ -131,17 +134,24 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(PrintTemplateEditorKeys.properties, type: AppTextType.titleMedium),
+          AppText(
+            PrintTemplateEditorKeys.properties,
+            type: AppTextType.titleMedium,
+          ),
           context.ui.spacing.gap(AppSpacing.sm),
           if (element is PrintTextFieldElement) ...[
-            _fieldPicker(element.fieldId,
-              (id) => widget.onChanged(element.copyWithField(id))),
+            PrintTemplateFieldPicker(
+              selected: element.fieldId,
+              enabled: widget.enabled,
+              onChanged: (id) => widget.onChanged(element.copyWithField(id)),
+            ),
             AppTextField(
               controller: _caption,
               labelKey: PrintTemplateEditorPropertyKeys.caption,
               enabled: widget.enabled,
               onChanged: (value) => widget.onChanged(
-                element.copyWith(caption: value, clearCaption: value.isEmpty)),
+                element.copyWith(caption: value, clearCaption: value.isEmpty),
+              ),
             ),
             AppTextField(
               controller: _fontSize,
@@ -168,21 +178,30 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
               value: element.visible,
               labelKey: PrintTemplateEditorPropertyKeys.visible,
               onChanged: widget.enabled
-                  ? (value) => widget.onChanged(element.copyWith(visible: value))
+                  ? (value) =>
+                        widget.onChanged(element.copyWith(visible: value))
                   : null,
             ),
-            _alignmentPicker(context, element.alignment,
-              (value) => widget.onChanged(element.copyWith(alignment: value))),
+            PrintTemplateAlignmentPicker(
+              selected: element.alignment,
+              enabled: widget.enabled,
+              onChanged: (value) =>
+                  widget.onChanged(element.copyWith(alignment: value)),
+            ),
           ] else if (element is PrintStaticTextElement) ...[
             AppTextField(
               controller: _value,
               labelKey: PrintTemplateEditorPropertyKeys.staticText,
               enabled: widget.enabled,
               maxLines: 3,
-              onChanged: (value) => widget.onChanged(PrintStaticTextElement(
-                value, fontSizePt: element.fontSizePt,
-                bold: element.bold, alignment: element.alignment,
-              )),
+              onChanged: (value) => widget.onChanged(
+                PrintStaticTextElement(
+                  value,
+                  fontSizePt: element.fontSizePt,
+                  bold: element.bold,
+                  alignment: element.alignment,
+                ),
+              ),
             ),
             AppTextField(
               controller: _fontSize,
@@ -194,27 +213,43 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
               onChanged: (value) {
                 final font = int.tryParse(value);
                 if (font != null) {
-                  widget.onChanged(PrintStaticTextElement(
-                    element.text, fontSizePt: font,
-                    bold: element.bold, alignment: element.alignment,
-                  ));
+                  widget.onChanged(
+                    PrintStaticTextElement(
+                      element.text,
+                      fontSizePt: font,
+                      bold: element.bold,
+                      alignment: element.alignment,
+                    ),
+                  );
                 }
               },
             ),
             AppSwitch(
               value: element.bold,
               labelKey: PrintTemplateEditorPropertyKeys.bold,
-              onChanged: widget.enabled ? (value) => widget.onChanged(
-                PrintStaticTextElement(element.text,
-                  fontSizePt: element.fontSizePt, bold: value,
-                  alignment: element.alignment,
-                )) : null,
+              onChanged: widget.enabled
+                  ? (value) => widget.onChanged(
+                      PrintStaticTextElement(
+                        element.text,
+                        fontSizePt: element.fontSizePt,
+                        bold: value,
+                        alignment: element.alignment,
+                      ),
+                    )
+                  : null,
             ),
-            _alignmentPicker(context, element.alignment, (value) =>
-              widget.onChanged(PrintStaticTextElement(element.text,
-                fontSizePt: element.fontSizePt, bold: element.bold,
-                alignment: value,
-              ))),
+            PrintTemplateAlignmentPicker(
+              selected: element.alignment,
+              enabled: widget.enabled,
+              onChanged: (value) => widget.onChanged(
+                PrintStaticTextElement(
+                  element.text,
+                  fontSizePt: element.fontSizePt,
+                  bold: element.bold,
+                  alignment: value,
+                ),
+              ),
+            ),
           ] else
             PrintTemplateEditorSpecialElementPanel(
               element: element,
@@ -228,40 +263,4 @@ class _PrintTemplateEditorPanelsState extends State<PrintTemplateEditorPanels> {
       ),
     );
   }
-
-  Widget _fieldPicker(String selected, ValueChanged<String> onChanged) =>
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: AppChipSelect<String>(
-          multiple: false,
-          searchable: true,
-          selected: {selected},
-          enabled: widget.enabled,
-          options: [
-            for (final id in PrintTemplateEditorFieldCatalog.ids)
-              AppChipOption(value: id, label: id),
-          ],
-          onChanged: (values) {
-            if (values.isNotEmpty) { onChanged(values.first); }
-          },
-        ),
-      );
-
-  Widget _alignmentPicker(BuildContext context, PrintTextAlignment selected,
-      ValueChanged<PrintTextAlignment> onChanged) => AppChipSelect<PrintTextAlignment>(
-    multiple: false,
-    selected: {selected},
-    enabled: widget.enabled,
-    options: [
-      AppChipOption(value: PrintTextAlignment.start,
-        label: PrintTemplateEditorLabels.alignment(context, PrintTextAlignment.start)),
-      AppChipOption(value: PrintTextAlignment.center,
-        label: PrintTemplateEditorLabels.alignment(context, PrintTextAlignment.center)),
-      AppChipOption(value: PrintTextAlignment.end,
-        label: PrintTemplateEditorLabels.alignment(context, PrintTextAlignment.end)),
-    ],
-    onChanged: (values) {
-      if (values.isNotEmpty) { onChanged(values.first); }
-    },
-  );
 }

@@ -4,6 +4,7 @@ enum PrintTemplateEditorKeys implements AppKey {
   samplePreview(ar: 'معاينة ببيانات تجريبية', en: 'Preview with sample data'),
   editor(ar: 'محرر القوالب', en: 'Template editor'),
   structure(ar: 'بنية القالب', en: 'Template structure'),
+  propertiesTab(ar: 'الخصائص', en: 'Properties'),
   properties(ar: 'خصائص العنصر', en: 'Element properties'),
   templateSettings(ar: 'إعدادات القالب', en: 'Template settings'),
   addField(ar: 'إضافة حقل', en: 'Add field'),
@@ -15,7 +16,10 @@ enum PrintTemplateEditorKeys implements AppKey {
   element(ar: 'عنصر', en: 'Element'),
   elements(ar: 'العناصر', en: 'Elements'),
   noElements(ar: 'لا توجد عناصر بعد', en: 'No elements yet'),
-  selectElement(ar: 'اختر عنصراً لتحرير خصائصه', en: 'Select an element to edit its properties'),
+  selectElement(
+    ar: 'اختر عنصراً لتحرير خصائصه',
+    en: 'Select an element to edit its properties',
+  ),
   moveUp(ar: 'نقل لأعلى', en: 'Move up'),
   moveDown(ar: 'نقل لأسفل', en: 'Move down'),
   duplicateElement(ar: 'تكرار العنصر', en: 'Duplicate element'),
@@ -25,23 +29,62 @@ enum PrintTemplateEditorKeys implements AppKey {
   unsaved(ar: 'تغييرات غير محفوظة', en: 'Unsaved changes'),
   savedState(ar: 'كل التغييرات محفوظة', en: 'All changes saved'),
   discardChanges(ar: 'تجاهل التغييرات؟', en: 'Discard changes?'),
-  discardMessage(ar: 'ستفقد التعديلات التي لم تحفظها.', en: 'Your unsaved edits will be lost.'),
-  elementLimit(ar: 'وصل القالب إلى الحد الأقصى للعناصر', en: 'The template has reached its element limit'),
-  editorLoadFailed(ar: 'تعذر تحميل القالب من الخادم', en: 'Could not load the template from the server'),
+  discardMessage(
+    ar: 'ستفقد التعديلات التي لم تحفظها.',
+    en: 'Your unsaved edits will be lost.',
+  ),
+  elementLimit(
+    ar: 'وصل القالب إلى الحد الأقصى للعناصر',
+    en: 'The template has reached its element limit',
+  ),
+  editorLoadFailed(
+    ar: 'تعذر تحميل القالب من الخادم',
+    en: 'Could not load the template from the server',
+  ),
   nameRequired(ar: 'اسم القالب مطلوب.', en: 'A template name is required.'),
-  invalidTemplate(ar: 'راجع إعدادات القالب وعناصره', en: 'Review the template settings and elements'),
-  builtInReadOnly(ar: 'القوالب المدمجة للقراءة فقط؛ انسخ القالب لإنشاء نسخة قابلة للتعديل.', en: 'Built-in templates are read-only. Duplicate this template to edit a copy.'),
-  previewUnavailable(ar: 'المعاينة غير متاحة لهذا المحتوى؛ راجع العناصر أو مفاتيح الصور.', en: 'Preview is unavailable for this content. Review elements or image asset keys.'),
+  invalidTemplate(
+    ar: 'راجع إعدادات القالب وعناصره',
+    en: 'Review the template settings and elements',
+  ),
+  builtInReadOnly(
+    ar: 'القوالب المدمجة للقراءة فقط؛ انسخ القالب لإنشاء نسخة قابلة للتعديل.',
+    en: 'Built-in templates are read-only. Duplicate this template to edit a copy.',
+  ),
+  previewUnavailable(
+    ar: 'المعاينة غير متاحة لهذا المحتوى؛ راجع العناصر أو مفاتيح الصور.',
+    en: 'Preview is unavailable for this content. Review elements or image asset keys.',
+  ),
   clearBackground(ar: 'إزالة صورة الخلفية', en: 'Clear background image'),
-  backgroundAsset(ar: 'مفتاح صورة خلفية مستخدم في قالب محمّل', en: 'Background asset key referenced by a loaded template'),
-  nestedElementNotEditable(ar: 'هذا العنصر الفرعي لا يدعم التحرير داخل الصف؛ احذف الصف وأعد إنشاءه بحقول نصية.', en: 'This child type cannot be edited inside a row. Remove the row and recreate it with text-field children.'),
-  noExistingAssets(ar: 'لا توجد مفاتيح صور آمنة مستخدمة في القوالب المحمّلة.', en: 'No safe image keys are referenced by loaded templates.'),
-  uploadDisabled(ar: 'رفع الصور غير متاح؛ استخدم مفتاح صورة موجوداً.', en: 'Image uploads are disabled; use an existing asset key.'),
-  assetKeyUnavailable(ar: 'تعذر قراءة الصورة؛ تحقق من المفتاح والاتصال.', en: 'The image could not be read; check the key and connection.'),
-  assetKeyMissing(ar: 'المفتاح الحالي غير متاح ضمن القوالب المحمّلة.', en: 'The current key is not available in loaded templates.');
+  backgroundAsset(
+    ar: 'مفتاح صورة خلفية مستخدم في قالب محمّل',
+    en: 'Background asset key referenced by a loaded template',
+  ),
+  nestedElementNotEditable(
+    ar: 'هذا العنصر الفرعي لا يدعم التحرير داخل الصف؛ احذف الصف وأعد إنشاءه بحقول نصية.',
+    en: 'This child type cannot be edited inside a row. Remove the row and recreate it with text-field children.',
+  ),
+  noExistingAssets(
+    ar: 'لا توجد مفاتيح صور آمنة مستخدمة في القوالب المحمّلة.',
+    en: 'No safe image keys are referenced by loaded templates.',
+  ),
+  uploadDisabled(
+    ar: 'رفع الصور غير متاح؛ استخدم مفتاح صورة موجوداً.',
+    en: 'Image uploads are disabled; use an existing asset key.',
+  ),
+  assetKeyUnavailable(
+    ar: 'تعذر قراءة الصورة؛ تحقق من المفتاح والاتصال.',
+    en: 'The image could not be read; check the key and connection.',
+  ),
+  assetKeyMissing(
+    ar: 'المفتاح الحالي غير متاح ضمن القوالب المحمّلة.',
+    en: 'The current key is not available in loaded templates.',
+  );
 
   const PrintTemplateEditorKeys({required this.ar, required this.en});
-  @override final String ar;
-  @override final String en;
-  @override String get key => 'printtemplateeditor.$name';
+  @override
+  final String ar;
+  @override
+  final String en;
+  @override
+  String get key => 'printtemplateeditor.$name';
 }

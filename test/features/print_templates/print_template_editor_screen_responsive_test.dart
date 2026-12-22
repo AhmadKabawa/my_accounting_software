@@ -23,6 +23,7 @@ import 'package:accounting_software/app/features/print_templates/presentation/ed
 import '../../helpers/localized_app.dart';
 
 class _Repository extends Mock implements PrintTemplateRepository {}
+
 class _Settings extends Mock implements AppSettingsManager {}
 
 class _AccessRepository implements AccessRepository {
@@ -51,8 +52,9 @@ void main() {
     await sl.reset();
     repository = _Repository();
     final settings = _Settings();
-    when(() => settings.getViewMode(any(), deviceClass: any(named: 'deviceClass')))
-        .thenAnswer((_) async => null);
+    when(
+      () => settings.getViewMode(any(), deviceClass: any(named: 'deviceClass')),
+    ).thenAnswer((_) async => null);
     sl.registerSingleton<AppSettingsManager>(settings);
     when(() => repository.getAllStored(includeInactive: true)).thenAnswer(
       (_) async => const PrintTemplateCollection(
@@ -77,7 +79,9 @@ void main() {
     await sl.reset();
   });
 
-  testWidgets('element commands support undo and redo in the workspace', (tester) async {
+  testWidgets('element commands support undo and redo in the workspace', (
+    tester,
+  ) async {
     setScreenSize(tester, const Size(1200, 900));
     const locale = Locale('en');
     useTranslations(locale);
@@ -98,7 +102,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Add field'));
     await tester.pump();
-    expect(find.textContaining('productName'), findsWidgets);
+    expect(find.textContaining('Product name'), findsWidgets);
     expect(find.text('Unsaved changes'), findsOneWidget);
     await tester.ensureVisible(find.text('Undo'));
     await tester.pump();
@@ -110,14 +114,14 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Redo'));
     await tester.pump();
-    expect(find.textContaining('productName'), findsWidgets);
+    expect(find.textContaining('Product name'), findsWidgets);
     await tester.tap(find.text('Sheet'));
     await tester.pump();
     expect(find.byType(PrintTemplateSheetSettingsPanel), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+  for (final width in [360.0, 800.0, 1440.0]) {
     for (final direction in TextDirection.values) {
       for (final brightness in Brightness.values) {
         testWidgets('editor $width $direction $brightness', (tester) async {
@@ -145,11 +149,31 @@ void main() {
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
           expect(find.byType(PrintTemplateSettingsPanel), findsOneWidget);
-          expect(find.byType(PrintTemplatePreview), findsOneWidget);
           if (width >= 1200) {
-            expect(find.byKey(const ValueKey('print-editor-wide-layout')), findsOneWidget);
+            expect(find.byType(PrintTemplatePreview), findsOneWidget);
+            expect(
+              find.byKey(const ValueKey('print-editor-wide-layout')),
+              findsOneWidget,
+            );
           } else {
-            expect(find.byKey(const ValueKey('print-editor-stacked-layout')), findsOneWidget);
+            final tabs = find.byKey(
+              const ValueKey('print-editor-stacked-layout'),
+            );
+            expect(tabs, findsOneWidget);
+            final previewTab = find
+                .descendant(
+                  of: tabs,
+                  matching: find.text(
+                    direction == TextDirection.rtl ? 'معاينة' : 'Preview',
+                  ),
+                )
+                .first;
+            await tester.ensureVisible(previewTab);
+            await tester.pump();
+            await tester.tap(previewTab);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 400));
+            expect(find.byType(PrintTemplatePreview), findsOneWidget);
           }
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());

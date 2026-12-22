@@ -78,10 +78,11 @@ class ApiException extends AppException {
     );
   }
 
-  factory ApiException.notFound({String? serverMessage}) {
+  factory ApiException.notFound({String? serverMessage, String? errorCode}) {
     return ApiException._(
       message: serverMessage ?? ErrorKeys.notFound.key,
       statusCode: 404,
+      errorCode: errorCode,
       type: ApiExceptionType.notFound,
     );
   }

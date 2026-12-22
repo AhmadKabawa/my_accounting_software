@@ -176,7 +176,6 @@ List<SalesUnitsPanelTask> _priceTasks(
           ? PricingPriceCardsPrintAction.inline(
               context,
               scope: scope,
-              cubit: cubit,
               state: cubit.state.copyWith(
                 selectedPriceList: target,
                 variants: rows

@@ -127,6 +127,34 @@ final class PrintTabCubit extends Cubit<PrintTabState> {
   List<int> _ids = const [];
   Map<int, int> _copies = const {};
   ProductPrintSelection _selection = ProductPrintSelection();
+  ({int id, int currencyId})? _defaultPriceList;
+
+  void setDefaultPriceList(({int id, int currencyId})? value) {
+    final changed = _defaultPriceList != value;
+    _defaultPriceList = value;
+    if (changed && _applyDefaultPriceList()) unawaited(refresh());
+  }
+
+  bool _applyDefaultPriceList() {
+    final list = _defaultPriceList;
+    if (list == null ||
+        !loader.canReadPrices ||
+        _selection.priceListIds.isNotEmpty ||
+        !_fields.any(
+          (id) => ProductPrintFields.registry[id]?.group == 'price',
+        )) {
+      return false;
+    }
+    _selection = ProductPrintSelection(
+      priceListIds: [list.id],
+      currencyIds: [list.currencyId],
+      colorMode: _selection.colorMode,
+      materialMode: _selection.materialMode,
+      sizeMode: _selection.sizeMode,
+    );
+    return true;
+  }
+
   final _cache = <String, ProductPrintData>{};
   Timer? _timer;
   int _revision = 0;
@@ -177,6 +205,7 @@ final class PrintTabCubit extends Cubit<PrintTabState> {
       _template = _templates?.defaultFor(kind);
       if (_template case final item?) {
         _fields = ProductPrintFields.selectedFields(item.template);
+        _applyDefaultPriceList();
       }
       await refresh();
     } catch (_) {
@@ -188,6 +217,7 @@ final class PrintTabCubit extends Cubit<PrintTabState> {
     if (_sending) return;
     _template = item;
     _fields = ProductPrintFields.selectedFields(item.template);
+    _applyDefaultPriceList();
     unawaited(refresh());
   }
 
@@ -233,6 +263,7 @@ final class PrintTabCubit extends Cubit<PrintTabState> {
     _publish(busy: true);
     final key = [
       _ids,
+      loader.branchId,
       _selection.priceListIds,
       _selection.currencyIds,
     ].join('|');
@@ -313,10 +344,7 @@ final class PrintTabCubit extends Cubit<PrintTabState> {
       records: [
         for (final row in loaded.records)
           if (readyIds.contains(row.variantId))
-            PrintRecord(
-              row.record.values,
-              copies: _copies[row.variantId] ?? 1,
-            ),
+            PrintRecord(row.record.values, copies: _copies[row.variantId] ?? 1),
       ],
       registry: ProductPrintFields.registry,
     );

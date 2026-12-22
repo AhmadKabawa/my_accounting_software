@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
@@ -90,6 +92,9 @@ class CrudListConfig<
     this.onPageSizeChanged,
     this.statsBuilder,
     this.headerExtras,
+    this.addMenuEntries,
+    this.addEnabled,
+    this.addMenuTooltipKey,
     this.extraToolbarActions,
     this.toolbarViewSelector,
     this.extraFilterControls,
@@ -140,6 +145,10 @@ class CrudListConfig<
 
   final Widget Function(CrudSlotContext<T, Q, C> slot)? statsBuilder;
   final List<Widget> Function(CrudSlotContext<T, Q, C> slot)? headerExtras;
+  final List<AppMenuEntry> Function(CrudSlotContext<T, Q, C> slot)?
+  addMenuEntries;
+  final bool Function(CrudSlotContext<T, Q, C> slot)? addEnabled;
+  final AppKey? addMenuTooltipKey;
   final List<Widget> Function(CrudSlotContext<T, Q, C> slot)?
   extraToolbarActions;
   final List<Widget> Function(CrudSlotContext<T, Q, C> slot)?

@@ -18,6 +18,11 @@ The documentation policy update itself changed no Core code. The following entri
 
 | Date (YYYY-MM-DD) | Component/path | Type | Reason | Affected screens/consumers | Doc update required? |
 |---|---|---|---|---|---|
+| 2026-12-21 | PrintDocumentService, ESC/POS encoder, printer settings and Web Serial | change | Report excess page width before sending, feed per page, recover corrupt settings and disambiguate granted ports | Print settings and product printing | Yes — [printing contract](../backend/PRINTING_CONTRACT_2026-12-17.md) |
+| 2026-12-21 | SwitchThemeData | change | Distinguish all four selected and disabled combinations in light and dark themes | AppSwitch and Material Switch consumers | Yes — [settings recipe](../ui/recipes/settings.md) |
+| 2026-12-21 | CrudListConfig and ListAddAction | additive | Allow a split create action and size header extras to content | Template list and existing CRUD headers | Yes — [engine configuration](../ui/recipes/crud_engine_configuration.md) |
+| 2026-12-21 | PrintTemplateCodec and JSON file port | additive | Report missing and unknown field paths and provide platform JSON file selection and saving | Template import and export | Yes — [JSON format](../printing/TEMPLATE_JSON.md) |
+| 2026-12-21 | ApiException and ApiClient | additive | Preserve database error codes for HTTP 404 responses | Product printing RPC signature fallback | Yes — [printing contract](../backend/PRINTING_CONTRACT_2026-12-17.md) |
 | 2026-12-20 | NavKeys | change | Localized ERP module labels | AppShell destinations | Yes — [sidebar behavior](../ui/sidebar_behavior.md) |
 | 2026-12-20 | [CrudListConfig](../../lib/app/core/presentation/widgets/crud_list/crud_list_config.dart), CrudListScreen | change | Allow list labels to follow active query; null retains static defaults | Finance categories/reasons; [Brief](../briefs/finance-categories-reasons.md) | Yes — [compatibility test](../../test/core/presentation/widgets/crud_list/crud_list_config_test.dart) |
 | 2026-12-19 | AppComponentSize, AppFieldWidth | change/new | Exact semantic field and page-content caps; reuse existing spacing tokens | New form rows; future FormPageTemplate/settings/detail templates | Yes — [layout rules](../ui/layout_rules.md), [gaps](../ui/core_gaps.md) |
