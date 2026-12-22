@@ -66,7 +66,7 @@ extension _PrintTemplateEditorAssets on _PrintTemplateEditorScreenState {
           }
       }
     } on FormatException {
-      failure = PrintTemplateEditorKeys.invalidUpload;
+      failure = PrintTemplateEditorKeys.uploadTooLarge;
     } on Object {
       failure = PrintTemplateEditorKeys.uploadFailed;
     } finally {
