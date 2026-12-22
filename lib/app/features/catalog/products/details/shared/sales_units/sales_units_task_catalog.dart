@@ -112,13 +112,13 @@ abstract final class SalesUnitsTaskCatalog {
       ),
       (action: SalesUnitsAction.labels, label: SalesUnitsPanelKeys.printLabels),
     ],
-    SalesUnitsTab.print || SalesUnitsTab.quantity => const [
+    SalesUnitsTab.print => const [
       (
         action: SalesUnitsAction.labels,
         label: SalesUnitsShellKeys.primaryLabels,
       ),
     ],
-    SalesUnitsTab.summary => const [],
+    SalesUnitsTab.summary || SalesUnitsTab.quantity => const [],
   };
 
   static SalesUnitsAction? resolve(

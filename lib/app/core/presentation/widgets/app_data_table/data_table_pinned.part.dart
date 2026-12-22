@@ -7,9 +7,9 @@ extension _PinnedDataTable<T> on AppDataTable<T> {
     double width,
   ) {
     final hit = context.ui.size.width(AppComponentSize.hitArea);
-    final identityWidth = context.ui.size.width(
-      AppComponentSize.tableColumnPrimaryMin,
-    );
+    final identityWidth =
+        columns.first.pinnedWidth ??
+        context.ui.size.width(AppComponentSize.tableColumnPrimaryMin);
     final minColumn = context.ui.size.width(AppComponentSize.tableColumnMin);
     final selectionWidth = showSelection ?? onSelectionChanged != null
         ? hit
@@ -20,7 +20,12 @@ extension _PinnedDataTable<T> on AppDataTable<T> {
     final leadingWidth = identityWidth + selectionWidth;
     final visible = columns.skip(1).toList();
     double minimumWidth() =>
-        leadingWidth + actionsWidth + visible.length * minColumn;
+        leadingWidth +
+        actionsWidth +
+        visible.fold<double>(
+          0,
+          (sum, column) => sum + (column.pinnedWidth ?? minColumn),
+        );
     if (context.ui.screen.isMobile && minimumWidth() > width) {
       visible.removeWhere(
         (column) => column.priority == DataTableColumnPriority.hiddenOnMobile,
@@ -71,16 +76,28 @@ extension _PinnedDataTable<T> on AppDataTable<T> {
               children: [
                 SizedBox(width: leadingWidth),
                 for (final column in visible)
-                  Expanded(
-                    flex: column.flex,
-                    child: _dataCell(
-                      scrollContext,
-                      style,
-                      column,
-                      row,
-                      header: header,
+                  if (column.pinnedWidth case final fixedWidth?)
+                    SizedBox(
+                      width: fixedWidth,
+                      child: _dataCell(
+                        scrollContext,
+                        style,
+                        column,
+                        row,
+                        header: header,
+                      ),
+                    )
+                  else
+                    Expanded(
+                      flex: column.flex,
+                      child: _dataCell(
+                        scrollContext,
+                        style,
+                        column,
+                        row,
+                        header: header,
+                      ),
                     ),
-                  ),
                 if (rowActionsBuilder != null)
                   _actionCell(scrollContext, hit, row, header: header),
               ],

@@ -61,7 +61,12 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         list: currentList,
         action: action,
         allowedActions: actions,
-        chooseTargetList: activeController.state.query.priceListIds.length != 1,
+        chooseTargetList:
+            activeController
+                .queryFor(SalesUnitsTab.price)
+                .priceListIds
+                .length !=
+            1,
       );
     };
     if (registerPriceOpener) {
@@ -112,7 +117,7 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
               : (context, row) =>
                     rowActions.build(context, row, state.variants),
           tableController: widget.scope.salesUnitsTableController,
-          salesUnitsQuery: controller?.state.query,
+          salesUnitsQuery: controller?.queryFor(SalesUnitsTab.price),
           pendingDraftRows:
               widget.scope.latestPreviewSlice<VariantsPreviewSlice>()?.values ??
               const [],

@@ -190,6 +190,24 @@ abstract final class ProductSalesUnitsToolbarSupport {
       case SalesUnitsTab.summary:
         break;
     }
+    for (final tab in controller.inactiveFilterTabs) {
+      final label = switch (tab) {
+        SalesUnitsTab.summary => SalesUnitsKeys.tabSummary,
+        SalesUnitsTab.variants => SalesUnitsKeys.tabVariants,
+        SalesUnitsTab.price => SalesUnitsKeys.tabPrice,
+        SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
+        SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
+        SalesUnitsTab.print => SalesUnitsShellKeys.primaryLabels,
+      };
+      filters.add(
+        FilterBarFilter(
+          id: 'inactive-${tab.name}',
+          label: SalesUnitsKeys.filterNotApplied,
+          value: label.tr(context: context),
+          onRemove: () => controller.clearInactiveFilters(tab),
+        ),
+      );
+    }
     return filters;
   }
 

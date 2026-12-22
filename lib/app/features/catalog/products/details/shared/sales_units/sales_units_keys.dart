@@ -405,6 +405,7 @@ enum SalesUnitsKeys implements AppKey {
     ar: '{count} متغير فعال غير محفوظ؛ لا يدخل في إجماليات الأسعار والتكلفة والمخزون وفحوص التنبيهات.',
     en: '{count} active draft variants are excluded from saved price, cost, stock totals, and attention checks.',
   ),
+  filterNotApplied(ar: 'فلتر غير مطبق هنا', en: 'Filter not applied here'),
   summaryUnitUnavailable(
     ar: 'وحدة البيع غير متاحة',
     en: 'Selling unit unavailable',

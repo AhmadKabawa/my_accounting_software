@@ -1,8 +1,6 @@
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_scan_keys.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/ensure_variants_section.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_filters.dart';
@@ -20,8 +18,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
 
 class ProductSalesUnitsToolbar extends StatefulWidget {
   const ProductSalesUnitsToolbar({super.key, required this.scope});
@@ -35,7 +31,6 @@ class ProductSalesUnitsToolbar extends StatefulWidget {
 
 class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
   late final TextEditingController _search;
-  VariantsSectionCubit? _variants;
   bool _scanOpen = false;
 
   @override
@@ -44,18 +39,6 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
     _search = TextEditingController(
       text: widget.scope.salesUnitsViewController?.state.query.search ?? '',
     );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!widget.scope.canManage ||
-        widget.scope.readOnly ||
-        _variants != null ||
-        widget.scope.productId == null) {
-      return;
-    }
-    _variants = ensureVariantsSection(context, widget.scope);
   }
 
   @override
@@ -68,35 +51,17 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
   Widget build(BuildContext context) {
     final controller = widget.scope.salesUnitsViewController;
     if (controller == null) return const SizedBox.shrink();
-    final variants = _variants;
-    if (variants == null) {
-      return AnimatedBuilder(
-        animation: Listenable.merge([
-          controller,
-          widget.scope.salesUnitsScanBuilder,
-          widget.scope.salesUnitsTableController!,
-        ]),
-        builder: (context, _) => _toolbar(context, controller, null),
-      );
-    }
-    return BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
-      bloc: variants,
-      builder: (context, state) => AnimatedBuilder(
-        animation: Listenable.merge([
-          controller,
-          widget.scope.salesUnitsScanBuilder,
-          widget.scope.salesUnitsTableController!,
-        ]),
-        builder: (context, _) => _toolbar(context, controller, state),
-      ),
+    return AnimatedBuilder(
+      animation: Listenable.merge([
+        controller,
+        widget.scope.salesUnitsScanBuilder,
+        widget.scope.salesUnitsTableController!,
+      ]),
+      builder: (context, _) => _toolbar(context, controller),
     );
   }
 
-  Widget _toolbar(
-    BuildContext context,
-    SalesUnitsViewController controller,
-    VariantsSectionState? variants,
-  ) {
+  Widget _toolbar(BuildContext context, SalesUnitsViewController controller) {
     final viewState = controller.state;
     final query = viewState.query;
     if (_search.text != query.search) {
@@ -115,7 +80,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.price =>
         (canManagePricing && !widget.scope.readOnly) || widget.scope.canManage,
       SalesUnitsTab.print => true,
-      SalesUnitsTab.quantity => canManageCatalog || canManagePricing,
+      SalesUnitsTab.quantity => false,
       SalesUnitsTab.summary => false,
     };
     final selectedCount = viewState.selectedRowKeys.length;
@@ -196,7 +161,8 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
             ),
       filterControls: ProductSalesUnitsToolbarFilters.build(
         controller,
-        variants,
+        SalesUnitsVariantLabels.colors(widget.scope),
+        SalesUnitsVariantLabels.sizes(widget.scope),
         canViewCosts,
       ),
     );

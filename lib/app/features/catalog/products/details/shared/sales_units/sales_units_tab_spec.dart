@@ -40,8 +40,10 @@ SalesUnitsAction? salesUnitsPrimaryPanelAction(SalesUnitsTab tab) =>
     switch (tab) {
       SalesUnitsTab.price => SalesUnitsAction.price,
       SalesUnitsTab.barcode => SalesUnitsAction.generateBarcode,
-      SalesUnitsTab.print || SalesUnitsTab.quantity => SalesUnitsAction.labels,
-      SalesUnitsTab.summary || SalesUnitsTab.variants => null,
+      SalesUnitsTab.print => SalesUnitsAction.labels,
+      SalesUnitsTab.summary ||
+      SalesUnitsTab.variants ||
+      SalesUnitsTab.quantity => null,
     };
 
 void invokeSalesUnitsPanelOpener(

@@ -23,6 +23,23 @@ abstract final class SalesUnitsVariantLabels {
     return Map.unmodifiable(result);
   }
 
+  static String? swatch(ProductDetailsScope scope, String? key) {
+    if (key == null) return null;
+    final slice = scope.latestPreviewSlice<ColorsPreviewSlice>();
+    for (final color in slice?.values ?? const []) {
+      if (color['key'] != key || color['is_composite'] == true) continue;
+      final parts = color['parts'];
+      if (parts is! List || parts.length != 1) return null;
+      final part = parts.single;
+      if (part is! Map) return null;
+      final components = part['components'];
+      if (components is! List || components.length != 1) return null;
+      final component = components.single;
+      return component is Map ? component['hex'] as String? : null;
+    }
+    return null;
+  }
+
   static Map<int, String> sizes(ProductDetailsScope scope) {
     final slice = scope.latestPreviewSlice<SizesPreviewSlice>();
     if (slice == null) return const {};

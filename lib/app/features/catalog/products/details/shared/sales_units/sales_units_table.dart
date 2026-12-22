@@ -1,3 +1,4 @@
+import 'sales_units_column_widths.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -63,7 +64,7 @@ class _SalesUnitsTableState<T> extends State<SalesUnitsTable<T>> {
 
   void _listen() {
     final view = widget.controller.viewController;
-    _query = view.state.query;
+    _query = view.queryFor(widget.tab);
     _selectionMode = view.state.selectionMode;
     view.addListener(_onViewChanged);
   }
@@ -87,11 +88,13 @@ class _SalesUnitsTableState<T> extends State<SalesUnitsTable<T>> {
   }
 
   void _onViewChanged() {
-    final state = widget.controller.viewController.state;
-    if (_query == state.query && _selectionMode == state.selectionMode) return;
+    final view = widget.controller.viewController;
+    final state = view.state;
+    final query = view.queryFor(widget.tab);
+    if (_query == query && _selectionMode == state.selectionMode) return;
     setState(() {
-      if (_query != state.query) {
-        _query = state.query;
+      if (_query != query) {
+        _query = query;
         _limit = _batchSize;
         _updateBatch();
       }
@@ -149,7 +152,9 @@ class _SalesUnitsTableState<T> extends State<SalesUnitsTable<T>> {
           labelText: column.titleText,
           sortKey: column.sortKey,
           priority: column.priority,
-          flex: column.width.round().clamp(1, 12).toInt(),
+          pinnedWidth: context.ui.size.width(
+            SalesUnitsColumnWidths.tokenFor(column.width),
+          ),
           cellBuilder: (context, row) => column.buildCell(
             context,
             row,
@@ -163,7 +168,7 @@ class _SalesUnitsTableState<T> extends State<SalesUnitsTable<T>> {
           columns: columns,
           rows: _batch,
           rowId: (row) => widget.rowKeyFor(row).value,
-          showSelection: true,
+          showSelection: widget.selectionEnabled,
           selectionEnabled: selecting,
           onSelectionChanged: selecting ? _updateSelection : null,
           selectionListenable: view,

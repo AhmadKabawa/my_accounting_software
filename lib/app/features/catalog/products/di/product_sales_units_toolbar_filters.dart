@@ -4,14 +4,14 @@ import 'package:accounting_software/app/core/presentation/widgets/app_searchable
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
 
 /// One dropdown per filter. Each one listens to the controller itself, so it
 /// stays current inside the phone filter sheet too.
 abstract final class ProductSalesUnitsToolbarFilters {
   static List<Widget> build(
     SalesUnitsViewController controller,
-    VariantsSectionState? variants,
+    Map<String, String> colors,
+    Map<int, String> sizes,
     bool canViewCosts,
   ) {
     Widget filter<T extends Object>({
@@ -35,15 +35,6 @@ abstract final class ProductSalesUnitsToolbarFilters {
     );
 
     String tr(BuildContext context, AppKey key) => key.tr(context: context);
-    final colors = <String, String>{
-      if (variants != null)
-        for (final color in variants.colors) color.key: color.name,
-    };
-    final sizes = <int, String>{
-      if (variants != null)
-        for (final size in variants.sizes) size.id: size.name,
-    };
-
     return [
       if (colors.isNotEmpty)
         filter<String>(

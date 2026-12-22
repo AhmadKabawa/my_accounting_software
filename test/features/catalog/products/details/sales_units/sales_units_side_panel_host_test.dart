@@ -69,10 +69,7 @@ void main() {
       salesUnitsPrimaryPanelAction(SalesUnitsTab.barcode),
       SalesUnitsAction.generateBarcode,
     );
-    expect(
-      salesUnitsPrimaryPanelAction(SalesUnitsTab.quantity),
-      SalesUnitsAction.labels,
-    );
+    expect(salesUnitsPrimaryPanelAction(SalesUnitsTab.quantity), isNull);
     expect(salesUnitsPrimaryPanelAction(SalesUnitsTab.summary), isNull);
   });
 
@@ -229,23 +226,14 @@ void main() {
     },
   );
 
-  testWidgets('mobile selection bar remains accessible for the quantity tab', (
-    tester,
-  ) async {
+  testWidgets('mobile quantity tab has no selection actions', (tester) async {
     setScreenSize(tester, const Size(390, 844));
     final controller = SalesUnitsViewController(
       initialTab: SalesUnitsTab.quantity,
     );
     final scope = createScope(controller: controller);
     addTearDown(scope.dispose);
-    SalesUnitsAction? received;
-    var opened = false;
-    scope.salesUnitsPanelOpeners[SalesUnitsTab.quantity] = (action) {
-      opened = true;
-      received = action;
-    };
     controller.setSelectedRowKeys({'id:5'});
-
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
@@ -259,23 +247,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-
-    expect(find.text('1 selected'), findsOneWidget);
-    expect(find.text('Actions'), findsOneWidget);
-    expect(
-      tester
-          .getRect(find.text('1 selected'))
-          .overlaps(tester.getRect(find.text('quantity content'))),
-      isFalse,
-    );
-    await tester.tap(find.text('Actions'));
-    expect(opened, isTrue);
-    expect(received, isNull);
+    expect(find.text('1 selected'), findsNothing);
+    expect(find.text('Actions'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-    'an open panel follows the active tab while preserving the query and selection',
+    'open tasks follow editable tabs but not quantity; queries stay independent',
     (tester) async {
       setScreenSize(tester, const Size(1366, 900));
       final controller = SalesUnitsViewController();
@@ -299,9 +277,6 @@ void main() {
         ..setSearch('navy')
         ..setColorFilter('id:7')
         ..setStatusFilter(SalesUnitsStatusFilter.active)
-        ..setPriceListFilter({2})
-        ..setBarcodePresenceFilter(SalesUnitsBarcodePresenceFilter.missingOnly)
-        ..setQuantityFilter(SalesUnitsQuantityFilter.outOfStock)
         ..toggleSelectionMode()
         ..setSelectedRowKeys({'id:5'})
         ..toggleFilters();
@@ -340,19 +315,16 @@ void main() {
         }
         final state = controller.state;
         expect(state.activeTab, tabs[index]);
-        expect(state.query.search, 'navy');
-        expect(state.query.colorKey, 'id:7');
-        expect(state.query.status, SalesUnitsStatusFilter.active);
-        expect(state.query.priceListIds, {2});
-        expect(
-          state.query.barcodePresence,
-          SalesUnitsBarcodePresenceFilter.missingOnly,
-        );
-        expect(state.query.quantity, SalesUnitsQuantityFilter.outOfStock);
+        expect(state.query.search, index == 0 ? 'navy' : '');
+        expect(state.query.colorKey, index == 0 ? 'id:7' : null);
+        expect(state.query.priceListIds, isEmpty);
         expect(state.selectionMode, isTrue);
         expect(state.selectedRowKeys, {'id:5'});
         expect(state.showFilters, isTrue);
-        expect(find.text('Open task for ${tabs[index].name}'), findsOneWidget);
+        expect(
+          find.text('Open task for ${tabs[index].name}'),
+          index == 3 ? findsNothing : findsOneWidget,
+        );
         expect(find.text('tab ${tabs[index].name}'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
@@ -360,7 +332,6 @@ void main() {
         SalesUnitsTab.variants: SalesUnitsAction.labels,
         SalesUnitsTab.price: SalesUnitsAction.price,
         SalesUnitsTab.barcode: SalesUnitsAction.generateBarcode,
-        SalesUnitsTab.quantity: SalesUnitsAction.labels,
       });
       controller.setTab(SalesUnitsTab.summary, canViewCosts: true);
       await tester.pumpAndSettle();

@@ -27,6 +27,24 @@ class SalesUnitsViewController extends ChangeNotifier {
       };
 
   SalesUnitsViewState _state;
+  final _queries = <SalesUnitsTab, SalesUnitsQuery>{};
+
+  SalesUnitsQuery queryFor(SalesUnitsTab tab) => tab == _state.activeTab
+      ? _state.query
+      : _queries[tab] ?? SalesUnitsQuery(sorts: _defaultSortsFor(tab));
+
+  Iterable<SalesUnitsTab> get inactiveFilterTabs => SalesUnitsTab.values.where(
+    (tab) =>
+        tab != _state.activeTab &&
+        queryFor(tab).copyWith(sorts: const []) != const SalesUnitsQuery(),
+  );
+
+  void clearInactiveFilters(SalesUnitsTab tab) {
+    if (_disposed || tab == _state.activeTab) return;
+    _queries[tab] = SalesUnitsQuery(sorts: queryFor(tab).sorts);
+    notifyListeners();
+  }
+
   late final _query = ValueNotifier(_state.query);
   ValueListenable<SalesUnitsQuery> get queryListenable => _query;
   bool _disposed = false;
@@ -48,13 +66,14 @@ class SalesUnitsViewController extends ChangeNotifier {
       tab,
       canViewCosts: canViewCosts,
     );
-    final preservedSorts = _state.query.sorts
+    final nextQuery = queryFor(tab);
+    final preservedSorts = nextQuery.sorts
         .where((sort) => allowed.contains(sort.key))
         .toList(growable: false);
     _update(
       _state.copyWith(
         activeTab: tab,
-        query: _state.query.copyWith(
+        query: nextQuery.copyWith(
           sorts: preservedSorts.isEmpty
               ? _defaultSortsFor(tab)
               : preservedSorts,
@@ -233,6 +252,8 @@ class SalesUnitsViewController extends ChangeNotifier {
 
   void _update(SalesUnitsViewState next) {
     if (_disposed || next == _state) return;
+    _queries[_state.activeTab] = _state.query;
+    if (next.activeTab != _state.activeTab) _scannedRow = null;
     _state = next;
     _query.value = next.query;
     notifyListeners();

@@ -46,7 +46,7 @@ extension _QuantityTabContentPart on ProductQuantitySalesUnitsTab {
           variant: InlineBannerVariant.warning,
         );
       }
-      final query = controller.state.query;
+      final query = controller.queryFor(SalesUnitsTab.quantity);
       final List<ProductVariantPricing> rows =
           SalesUnitsQuantityFilters.applyRows(
             state.variants,

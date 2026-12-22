@@ -33,7 +33,7 @@ void main() {
   });
 
   test(
-    'keeps search, filters and saved/draft selection across tab changes',
+    'restores saved tab search and filters while retaining shared selection',
     () {
       final view = SalesUnitsViewController();
       addTearDown(view.dispose);
@@ -46,6 +46,9 @@ void main() {
       view.setTab(SalesUnitsTab.price, canViewCosts: true);
       view.setTab(SalesUnitsTab.barcode, canViewCosts: true);
 
+      expect(view.state.query.search, isEmpty);
+      expect(view.inactiveFilterTabs, [SalesUnitsTab.variants]);
+      view.setTab(SalesUnitsTab.variants, canViewCosts: true);
       expect(view.state.query.search, 'navy');
       expect(view.state.query.colorKey, 'temp:blue');
       expect(view.state.query.sizeId, 42);

@@ -26,6 +26,7 @@ class DataTableColumn<T> {
     this.sortKey,
     this.priority = DataTableColumnPriority.secondary,
     this.flex = 1,
+    this.pinnedWidth,
     this.numeric = false,
     this.labelText,
     this.loading = false,
@@ -42,6 +43,9 @@ class DataTableColumn<T> {
   final String? sortKey;
   final DataTableColumnPriority priority;
   final int flex;
+
+  /// Optional token-resolved width in a horizontally scrolling pinned table.
+  final double? pinnedWidth;
   final bool numeric;
   bool get sortable => sortKey != null;
 }

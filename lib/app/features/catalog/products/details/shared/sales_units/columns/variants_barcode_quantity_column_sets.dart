@@ -49,39 +49,12 @@ abstract final class VariantsBarcodeQuantityColumnSets {
     identityColumn: salesUnitsIdentityColumn<Object>(),
     columns: [
       SalesUnitsColumn(
-        id: 'colorName',
-        priority: DataTableColumnPriority.hiddenOnMobile,
-        titleKey: SalesUnitsKeys.colorColumn,
-        width: SalesUnitsColumnWidths.compact,
-        controlStateForRow: (_) => canManage
-            ? const SalesUnitsControlState.enabled()
-            : const SalesUnitsControlState.disabled(
-                SalesUnitsKeys.controlUnavailable,
-              ),
-        displayCellBuilder: (context, row) => AppText.raw(
-          row.colorName ?? '',
-          type: SalesUnitsTextStyles.description,
-        ),
-        editCellBuilder: colorNameEditor,
-      ),
-      SalesUnitsColumn(
         id: 'variantName',
         titleKey: SalesUnitsKeys.variantNameColumn,
         width: SalesUnitsColumnWidths.standard,
         controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
         displayCellBuilder: (context, row) => AppText.raw(
           row.variantName ?? '',
-          type: SalesUnitsTextStyles.description,
-        ),
-      ),
-      SalesUnitsColumn(
-        id: 'size',
-        priority: DataTableColumnPriority.hiddenOnMobile,
-        titleKey: SalesUnitsKeys.sizeColumn,
-        width: SalesUnitsColumnWidths.compact,
-        controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
-        displayCellBuilder: (context, row) => AppText.raw(
-          row.sizeName ?? '',
           type: SalesUnitsTextStyles.description,
         ),
       ),
@@ -94,35 +67,6 @@ abstract final class VariantsBarcodeQuantityColumnSets {
           row.unitName ?? '',
           type: SalesUnitsTextStyles.description,
         ),
-      ),
-      SalesUnitsColumn(
-        id: 'status',
-        priority: DataTableColumnPriority.hiddenOnMobile,
-        titleKey: SalesUnitsKeys.activeColumn,
-        width: SalesUnitsColumnWidths.narrow,
-        controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
-        displayCellBuilder: (context, row) => AppText(
-          row.isActive
-              ? SalesUnitsKeys.activeVariant
-              : SalesUnitsKeys.inactiveVariant,
-          type: SalesUnitsTextStyles.description,
-        ),
-      ),
-      SalesUnitsColumn(
-        id: 'default',
-        priority: DataTableColumnPriority.hiddenOnMobile,
-        titleKey: SalesUnitsKeys.defaultColumn,
-        width: SalesUnitsColumnWidths.narrow,
-        controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
-        displayCellBuilder: (context, row) => row.isDefault
-            ? const AppText(
-                SalesUnitsKeys.defaultColumn,
-                type: SalesUnitsTextStyles.description,
-              )
-            : const AppText(
-                SalesUnitsKeys.emptyCell,
-                type: SalesUnitsTextStyles.description,
-              ),
       ),
     ],
   );
@@ -166,19 +110,6 @@ abstract final class VariantsBarcodeQuantityColumnSets {
                 row.barcode ?? '',
                 type: SalesUnitsTextStyles.description,
               ),
-            ),
-          ),
-          SalesUnitsColumn(
-            id: 'status',
-            priority: DataTableColumnPriority.hiddenOnMobile,
-            titleKey: SalesUnitsKeys.activeColumn,
-            width: SalesUnitsColumnWidths.narrow,
-            controlStateForRow: (_) => const SalesUnitsControlState.enabled(),
-            displayCellBuilder: (context, row) => AppText(
-              row.isActive
-                  ? SalesUnitsKeys.activeVariant
-                  : SalesUnitsKeys.inactiveVariant,
-              type: SalesUnitsTextStyles.description,
             ),
           ),
         ],

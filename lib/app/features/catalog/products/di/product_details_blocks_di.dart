@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'product_context_summary_block.dart';
 import '../details/print/presentation/print_tab.dart';
 import '../details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
 import 'package:flutter/material.dart';
@@ -319,7 +321,9 @@ void registerProductDetailBlocks() {
 }
 
 Widget buildProductSalesUnitsSummaryBlock(ProductDetailsScope scope) =>
-    ProductSalesUnitsSummaryBlock(scope: scope);
+    AppConfig.productWorkPanel
+    ? ProductContextSummaryBlock(scope: scope)
+    : ProductSalesUnitsSummaryBlock(scope: scope);
 
 Widget buildProductQuantitySalesUnitsBlock(ProductDetailsScope scope) =>
     ProductQuantitySalesUnitsBlock(scope: scope);

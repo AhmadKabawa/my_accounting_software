@@ -42,6 +42,15 @@ class ProductQuantitySalesUnitsBlock extends StatelessWidget {
         variant: InlineBannerVariant.warning,
       );
     }
+    final access = sl<AccessCubit>();
+    if (!access.can(const Permission('pricing.manage')) &&
+        !access.can(const Permission('catalog.manage')) &&
+        !access.can(const Permission('costs.view'))) {
+      return const InlineBanner(
+        messageKey: SalesUnitsKeys.viewStateUnavailable,
+        variant: InlineBannerVariant.info,
+      );
+    }
     return BlocProvider.value(
       value: ProductPricingCubitProvider.obtain(scope),
       child: AnimatedBuilder(

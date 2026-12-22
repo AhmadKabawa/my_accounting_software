@@ -134,7 +134,8 @@ class _ProductSalesUnitsBodyLayoutState
     _pendingTaskTab =
         scope.desktopSidePanel.value != null &&
             scope.desktopSidePanelMode.value == SalesUnitsSidePanelMode.tasks &&
-            tab != SalesUnitsTab.summary
+            tab != SalesUnitsTab.summary &&
+            tab != SalesUnitsTab.quantity
         ? tab
         : null;
     _closeOnTabChange = _pendingTaskTab == null;
@@ -192,7 +193,9 @@ class _ProductSalesUnitsBodyLayoutState
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final editor =
-          _pendingTaskTab == null && _activeTab != SalesUnitsTab.summary
+          _pendingTaskTab == null &&
+              _activeTab != SalesUnitsTab.summary &&
+              _activeTab != SalesUnitsTab.quantity
           ? widget.scope.desktopSidePanel.value
           : null;
       final showPreview =
@@ -204,6 +207,7 @@ class _ProductSalesUnitsBodyLayoutState
       final showSelection =
           viewController != null &&
           viewController.state.activeTab != SalesUnitsTab.summary &&
+          viewController.state.activeTab != SalesUnitsTab.quantity &&
           !panelOpen &&
           !_sheetOpen;
       final panel = !dock

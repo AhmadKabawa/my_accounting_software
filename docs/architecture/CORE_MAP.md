@@ -280,7 +280,7 @@
 - `ListPageTemplate` أضيف إلى `app_page_template/app_page_templates.dart` (L4) ويجمع `AppPageHeader`, `FilterBar`, `AppDataTable`, `AppSkeleton`, `AppEmptyState`. في حالة الخطأ يترك عرض البانر وRetry لـ AppDataTable حتى لا يتكرر المصدر.
 - `AppPageBody` (`app_page_body/app_page_body.dart`): إطار الصفحة الموحد؛ حشوة متجاوبة، وعرض أقصى مركزي، وتمرير عمودي واحد. `ListPageTemplate` يعتمد عليه، وتنتقل إليه بقية القوالب في مراحل لاحقة من [خريطة الإصلاح](../design/UI_REMEDIATION_ROADMAP.md). المحتوى بارتفاع غير محدود: لا `Expanded` مباشرة داخله.
 - `AppDataTable` يدعم ارتفاعاً غير محدود (داخل `AppPageBody`) بلا تغيير في سلوكه عند ارتفاع محدود.
-- `AppDataTable.pinFirstColumn` يثبّت هوية الصف عند التمرير الأفقي. يمكن تحديث تحديد الصفوف عبر `selectionListenable` و`readSelectedIds` من دون بناء الصفوف التي لم يتغيّر تحديدها.
+- `AppDataTable.pinFirstColumn` يثبّت هوية الصف عند التمرير الأفقي. `DataTableColumn.pinnedWidth` اختياري لعرض بالبكسل محسوب من Tokens في الجدول المثبّت. يمكن تحديث تحديد الصفوف عبر `selectionListenable` و`readSelectedIds` من دون بناء الصفوف التي لم يتغيّر تحديدها.
 - `FilterBar.searchPanel` يعرض أداة إدخال اختيارية أسفل شريط البحث. تستخدمه وحدات البيع لعرض قارئ الباركود.
 - لا مكوّن متصل بـ Supabase أو منطق أعمال. لا شاشة CAT-07 أو ADM-01/02 أُنشئت في هذا التحديث.
 

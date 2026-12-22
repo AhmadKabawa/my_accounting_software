@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/work_panel_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -96,17 +97,17 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
     },
     builder: (context, _) => AppPageBody(
       child: !widget.module.available || !widget.access.can(widget.module.view)
-          ? const AppText(ProductTaskKeys.unavailable)
+          ? _withClose(const AppText(ProductTaskKeys.unavailable))
           : FutureBuilder<Either<Failure, ProductContext>>(
               future: _context,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: AppLoadingIndicator());
+                  return _withClose(const Center(child: AppLoadingIndicator()));
                 }
                 if (!snapshot.hasData)
-                  return _retry(const UnexpectedFailure(), _reload);
+                  return _withClose(_retry(const UnexpectedFailure(), _reload));
                 return snapshot.data!.fold(
-                  (failure) => _retry(failure, _reload),
+                  (failure) => _withClose(_retry(failure, _reload)),
                   (product) => _buildModule(product),
                 );
               },
@@ -125,7 +126,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
             spacing: context.ui.spacing.md,
             children: [
               ProductIdentityStrip(product: product),
-              const Center(child: AppLoadingIndicator()),
+              _withClose(const Center(child: AppLoadingIndicator())),
             ],
           );
         }
@@ -134,7 +135,9 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
           spacing: context.ui.spacing.md,
           children: [
             ProductIdentityStrip(product: product),
-            _retry(failure, () => setState(() => _moduleData = null)),
+            _withClose(
+              _retry(failure, () => setState(() => _moduleData = null)),
+            ),
           ],
         );
         if (!snapshot.hasData) return failed(const UnexpectedFailure());
@@ -164,6 +167,17 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
       },
     );
   }
+
+  Widget _withClose(Widget child) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: context.ui.spacing.sm,
+    children: [
+      child,
+      if (widget.onClose != null)
+        AppButton(WorkPanelKeys.close, onPressed: widget.onClose),
+    ],
+  );
 
   Widget _retry(Failure failure, VoidCallback retry) => Column(
     mainAxisSize: MainAxisSize.min,

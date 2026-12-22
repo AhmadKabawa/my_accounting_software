@@ -1,14 +1,15 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_table_controller.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
@@ -32,7 +33,6 @@ import 'variant_row_card.dart';
 import 'variant_row_labels.dart';
 import 'variant_matrix_panel.dart';
 import '../logic/variant_combination_calculator.dart';
-import 'variant_sku_status_label.dart';
 
 part 'variant_sku_preview_editor.part.dart';
 part 'variant_sku_preview_sales_units.part.dart';
@@ -75,6 +75,10 @@ class _VariantsContent extends StatefulWidget {
 }
 
 class _VariantsContentState extends State<_VariantsContent> {
+  final _fallbackView = SalesUnitsViewController();
+  late final _fallbackTable = SalesUnitsTableController(
+    viewController: _fallbackView,
+  );
   bool _dismissMissingCombinationsForSession = false;
   void _dismissMissingCombinations() {
     setState(() => _dismissMissingCombinationsForSession = true);
@@ -119,6 +123,8 @@ class _VariantsContentState extends State<_VariantsContent> {
 
   @override
   void dispose() {
+    _fallbackTable.dispose();
+    _fallbackView.dispose();
     widget.scope.openSalesUnitsAdd = null;
     widget.scope.salesUnitsPanelOpeners.remove(SalesUnitsTab.variants);
     super.dispose();

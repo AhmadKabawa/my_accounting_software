@@ -11,7 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 void main() {
   group('SalesUnitsViewController', () {
     test(
-      'preserves search, common filters, selection and drops tab-only sorts when switching tabs',
+      'stores independent tab queries, retains selection, and restores filters',
       () {
         final controller = SalesUnitsViewController(
           initialTab: SalesUnitsTab.variants,
@@ -27,13 +27,20 @@ void main() {
 
         controller.setTab(SalesUnitsTab.price, canViewCosts: false);
         expect(controller.state.activeTab, SalesUnitsTab.price);
-        expect(controller.state.query.search, 'red');
-        expect(controller.state.query.colorKey, 'id:1');
+        expect(controller.state.query.search, isEmpty);
+        expect(controller.state.query.colorKey, isNull);
+        expect(controller.inactiveFilterTabs, [SalesUnitsTab.variants]);
         expect(controller.state.selectedRowKeys, {'id:10', 'id:11'});
         expect(controller.state.selectionMode, isTrue);
-        expect(controller.state.query.sorts, [
-          const FilterBarSort(SalesUnitsSortKeys.color, true),
-        ]);
+        expect(controller.state.query.sorts, isEmpty);
+        controller.setPriceListFilter({2});
+        controller.setTab(SalesUnitsTab.variants, canViewCosts: true);
+        expect(controller.state.query.search, 'red');
+        expect(controller.state.query.colorKey, 'id:1');
+        expect(controller.state.query.priceListIds, isEmpty);
+        controller.clearInactiveFilters(SalesUnitsTab.price);
+        controller.setTab(SalesUnitsTab.price, canViewCosts: true);
+        expect(controller.state.query.priceListIds, isEmpty);
       },
     );
   });

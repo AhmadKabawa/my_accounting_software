@@ -190,7 +190,9 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                 section: section,
                 scope: scope,
                 salesUnitsQuery:
-                    scope.salesUnitsViewController?.state.query ??
+                    scope.salesUnitsViewController?.queryFor(
+                      SalesUnitsTab.barcode,
+                    ) ??
                     const SalesUnitsQuery(),
                 salesUnitsController: scope.salesUnitsViewController,
                 productName: productName,

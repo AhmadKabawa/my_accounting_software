@@ -8,7 +8,8 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
     }
     return AnimatedBuilder(
       animation: controller.queryListenable,
-      builder: (context, _) => _buildForQuery(context, controller.state.query),
+      builder: (context, _) =>
+          _buildForQuery(context, controller.queryFor(SalesUnitsTab.variants)),
     );
   }
 

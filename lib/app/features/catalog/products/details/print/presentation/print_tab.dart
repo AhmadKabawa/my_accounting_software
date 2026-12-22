@@ -246,7 +246,9 @@ class _PrintTabState extends State<PrintTab> {
         builder: (context, _) => BlocBuilder<PrintTabCubit, PrintTabState>(
           bloc: cubit,
           builder: (context, state) {
-            final query = controller.viewController.state.query;
+            final query = controller.viewController.queryFor(
+              SalesUnitsTab.print,
+            );
             final rows = SalesUnitsQuantityFilters.applyRows(
               _rows(prices),
               query: query,

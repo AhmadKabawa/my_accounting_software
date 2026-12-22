@@ -98,7 +98,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
               canViewCatalog,
               canViewCosts,
               canManageCosts,
-              controller.state.query,
+              controller.queryFor(SalesUnitsTab.price),
             ),
           ),
     );

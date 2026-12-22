@@ -64,6 +64,7 @@ void main() {
                 for (var index = 1; index <= 6; index++)
                   DataTableColumn(
                     labelKey: CatalogUiKeys.select,
+                    pinnedWidth: 140,
                     cellBuilder: (_, _) => Text('Value $index'),
                   ),
               ],
