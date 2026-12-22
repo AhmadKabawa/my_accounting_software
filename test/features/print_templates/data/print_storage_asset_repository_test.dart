@@ -160,7 +160,10 @@ void main() {
       ),
     ).thenAnswer((call) async {
       final uploaded = call.namedArguments[#data] as Uint8List;
-      expect(uploaded.length, lessThanOrEqualTo(PrintTemplateLimits.maxImageBytes));
+      expect(
+        uploaded.length,
+        lessThanOrEqualTo(PrintTemplateLimits.maxImageBytes),
+      );
       final decode = call.namedArguments[#fromJson] as JsonFactory<String>;
       return ApiSuccess(decode({}));
     });
@@ -170,7 +173,9 @@ void main() {
     expect(result, isA<ApiSuccess<String>>());
   });
 
-  testWidgets('resizes a 5000 by 5000 PNG to the print upload bound', (tester) async {
+  testWidgets(
+    'resizes a 5000 by 5000 PNG to the print upload bound',
+    (tester) async {
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
     canvas.drawRect(
@@ -204,5 +209,6 @@ void main() {
       () => assets.upload(name: '5000x5000.png', bytes: largeDimensionsPng),
     );
     expect(result, isA<ApiSuccess<String>>());
-  });
+    },
+  );
 }
