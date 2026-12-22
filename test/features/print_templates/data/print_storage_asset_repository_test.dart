@@ -67,7 +67,7 @@ void main() {
   test('returns a corrupted-file error for invalid image bytes', () async {
     final result = await assets.upload(
       name: 'broken.png',
-      bytes: Uint8List.fromList([1, 2, 3]),
+      bytes: Uint8List.fromList(png.sublist(0, 20)),
     );
     expect(
       (result as ApiFailure<String>).exception,
