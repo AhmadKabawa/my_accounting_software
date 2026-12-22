@@ -72,6 +72,7 @@ class WorkPanelShell extends StatelessWidget {
     this.onExecute,
     this.onDiscard,
     this.busy = false,
+    this.executionEnabled = true,
   });
 
   final AppKey title;
@@ -85,6 +86,7 @@ class WorkPanelShell extends StatelessWidget {
   final VoidCallback? onExecute;
   final VoidCallback? onDiscard;
   final bool busy;
+  final bool executionEnabled;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -182,7 +184,9 @@ class WorkPanelShell extends StatelessWidget {
                       if (onExecute != null)
                         AppButton(
                           WorkPanelKeys.execute,
-                          onPressed: busy || impact == null ? null : onExecute,
+                          onPressed: busy || impact == null || !executionEnabled
+                              ? null
+                              : onExecute,
                           isLoading: busy,
                         ),
                     ],

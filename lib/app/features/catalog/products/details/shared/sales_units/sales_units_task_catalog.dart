@@ -1,9 +1,12 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'sales_units_actions.dart';
 import 'sales_units_keys.dart';
 import 'sales_units_panel_keys.dart';
 import 'sales_units_query.dart';
 import 'sales_units_shell_keys.dart';
+
+enum SalesUnitsTaskGroup { data, pricing, cost, print }
 
 typedef SalesUnitsTask = ({SalesUnitsAction action, AppKey label});
 
@@ -12,13 +15,38 @@ abstract final class SalesUnitsTaskCatalog {
     SalesUnitsTab tab, {
     Set<SalesUnitsAction>? available,
   }) {
-    final tasks = _tasks(tab);
-    return available == null
-        ? tasks
-        : tasks
-              .where((task) => available.contains(task.action))
-              .toList(growable: false);
+    final tasks = _tasks(tab).where(
+      (task) =>
+          (available == null || available.contains(task.action)) &&
+          (AppConfig.marketCost ||
+              !{
+                SalesUnitsAction.marketCost,
+                SalesUnitsAction.marketCostHistory,
+              }.contains(task.action)) &&
+          (AppConfig.workPanelCostBatch ||
+              task.action != SalesUnitsAction.accountingCost),
+    );
+    return [
+      for (final group in SalesUnitsTaskGroup.values)
+        ...tasks.where((task) => groupOf(task.action) == group),
+    ];
   }
+
+  static SalesUnitsTaskGroup groupOf(SalesUnitsAction action) =>
+      switch (action) {
+        SalesUnitsAction.unit ||
+        SalesUnitsAction.color ||
+        SalesUnitsAction.size ||
+        SalesUnitsAction.status ||
+        SalesUnitsAction.generateBarcode ||
+        SalesUnitsAction.factoryBarcode => SalesUnitsTaskGroup.data,
+        SalesUnitsAction.accountingCost ||
+        SalesUnitsAction.marketCost ||
+        SalesUnitsAction.marketCostHistory => SalesUnitsTaskGroup.cost,
+        SalesUnitsAction.labels ||
+        SalesUnitsAction.priceCards => SalesUnitsTaskGroup.print,
+        _ => SalesUnitsTaskGroup.pricing,
+      };
 
   static List<SalesUnitsTask> _tasks(SalesUnitsTab tab) => switch (tab) {
     SalesUnitsTab.variants => const [

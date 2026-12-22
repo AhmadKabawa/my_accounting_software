@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/catalog/shared/data/allowed_price_lists_remote.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_module.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
@@ -66,7 +68,16 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
 import 'package:accounting_software/app/features/catalog/products/di/product_details_blocks_di.dart';
 
 void initProductsDI() {
-  sl.registerLazySingleton<ProductModuleRegistry>(ProductModuleRegistry.new);
+  sl.registerLazySingleton<ProductModuleRegistry>(() {
+    final registry = ProductModuleRegistry();
+    registerProductPriceModule(
+      registry,
+      pricing: sl<ProductPricingRepository>(),
+      lists: AllowedPriceListsRemote(sl<IApiClient>()),
+      branch: () => sl<AccessCubit>().state.selectedBranchId,
+    );
+    return registry;
+  });
   sl.registerLazySingleton<ProductContextRepository>(
     () {
       final access = sl<AccessCubit>();

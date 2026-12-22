@@ -52,3 +52,5 @@ The documentation policy update itself changed no Core code. The following entri
 - CAT-09: added adaptive WorkPanel host/shell/controller, width tokens, user/module width preference and optional fixed header on AppDetailsPanel. See [contract](../ui/work_panel.md).
 
 - CAT-09: narrow AccountingCostOperations port with preview, currency and atomic batch result contracts; composition root supplies the existing CostsRepository. No RPC in Core.
+
+- CAT-09: WorkPanelShell.executionEnabled separates a visible disabled execute action from a read-only panel.

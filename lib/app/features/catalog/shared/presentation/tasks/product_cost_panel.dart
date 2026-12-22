@@ -160,7 +160,8 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
       saveMode: WorkPanelSaveMode.immediate,
       onClose: widget.request.onClose,
       busy: _busy,
-      onExecute: !_readOnly && _valid && _previewAttempted ? _execute : null,
+      onExecute: _readOnly ? null : _execute,
+      executionEnabled: _valid && _previewAttempted,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.ui.spacing.sm,
