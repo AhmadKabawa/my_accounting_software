@@ -50,3 +50,5 @@ The documentation policy update itself changed no Core code. The following entri
 | 2026-12-20 | PaginatedResult / PaginatedParser | additive | Preserve whether a Supabase count came from the response header; consumers can reject page-length fallback for summary cards. | Parties stats; old paging behavior unchanged | Yes — exact-count regression |
 
 - CAT-09: added adaptive WorkPanel host/shell/controller, width tokens, user/module width preference and optional fixed header on AppDetailsPanel. See [contract](../ui/work_panel.md).
+
+- CAT-09: narrow AccountingCostOperations port with preview, currency and atomic batch result contracts; composition root supplies the existing CostsRepository. No RPC in Core.

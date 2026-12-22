@@ -6,8 +6,10 @@ abstract final class CostsEndpoints {
   static const productVariants = AppEndpoint('/rest/v1/product_variants');
   static const products = AppEndpoint('/rest/v1/products');
   static const adjustments = AppEndpoint('/rest/v1/cost_adjustments');
+  static const setVariantsCost = AppEndpoint('/rest/v1/rpc/set_variants_cost');
   static const setVariantCost = AppEndpoint('/rest/v1/rpc/set_variant_cost');
   static const setModelCost = AppEndpoint('/rest/v1/rpc/set_model_cost');
-  static const previewCostChange =
-      AppEndpoint('/rest/v1/rpc/preview_cost_change');
+  static const previewCostChange = AppEndpoint(
+    '/rest/v1/rpc/preview_cost_change',
+  );
 }

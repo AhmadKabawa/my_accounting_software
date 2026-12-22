@@ -69,22 +69,6 @@ class _FailingProductPricingRemoteDataSource
   ) async => ApiFailure(exception);
 
   @override
-  Future<ApiResult<int>> setModelCost(
-    int productId,
-    String cost,
-    int currencyId,
-    String reason,
-  ) async => ApiFailure(exception);
-
-  @override
-  Future<ApiResult<num>> setVariantCost(
-    int variantId,
-    String cost,
-    int currencyId,
-    String reason,
-  ) async => ApiFailure(exception);
-
-  @override
   Future<ApiResult<List<ProductPricingPriceListModel>>>
   getActivePriceLists() async => ApiFailure(exception);
 
@@ -95,12 +79,6 @@ class _FailingProductPricingRemoteDataSource
   @override
   Future<ApiResult<List<ProductPricingExchangeRateModel>>>
   getLatestApprovedExchangeRates() async => ApiFailure(exception);
-
-  @override
-  Future<ApiResult<List<ProductCostPreviewModel>>> previewCostChange(
-    List<int> ids,
-    String newCost,
-  ) async => ApiFailure(exception);
 }
 
 void main() {
@@ -149,15 +127,6 @@ void main() {
             .then((result) => result.fold((failure) => failure, (_) => null)),
         repository
             .clearVariantsPrice([1], 1)
-            .then((result) => result.fold((failure) => failure, (_) => null)),
-        repository
-            .previewCostChange([1], '10')
-            .then((result) => result.fold((failure) => failure, (_) => null)),
-        repository
-            .setModelCost(1, '10', 1, 'manual')
-            .then((result) => result.fold((failure) => failure, (_) => null)),
-        repository
-            .setVariantCost(1, '10', 1, 'manual')
             .then((result) => result.fold((failure) => failure, (_) => null)),
       ]);
 

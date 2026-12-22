@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
@@ -78,7 +79,7 @@ class ProductPricingVariantRowActions {
         ),
       ]);
     }
-    if (canManageCosts) {
+    if (canManageCosts && AppConfig.workPanelCostBatch) {
       primary.add(
         AppRowAction(
           icon: AppIcons.payment,
@@ -89,7 +90,7 @@ class ProductPricingVariantRowActions {
         ),
       );
     }
-    if (canViewCosts) {
+    if (canViewCosts && state.marketCostAvailable) {
       primary.add(
         AppRowAction(
           icon: AppIcons.info,

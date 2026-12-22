@@ -1,3 +1,6 @@
+import 'package:dartz/dartz.dart' show Left, Unit;
+import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import '../../../shared/product_pricing_contracts.dart' show PrintPricingView;
 import 'dart:async';
 
@@ -273,14 +276,17 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     required int productId,
     required ProductPricingRepository productPricing,
     ProductMarketCostRepository? marketCostPricing,
+    AccountingCostOperations? costs,
   }) : _productId = productId,
        _productPricing = productPricing,
        _marketCostPricing = marketCostPricing,
+       _costs = costs,
        super(const ProductPricingState(loading: true));
 
   final int _productId;
   final ProductPricingRepository _productPricing;
   final ProductMarketCostRepository? _marketCostPricing;
+  final AccountingCostOperations? _costs;
   int _loadGeneration = 0;
   int _marketCostHistoryGeneration = 0;
   int _productNameGeneration = 0;
@@ -540,7 +546,18 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
         state.selectedPriceList?.id != priceListId)
       return;
     final marketRepository = _marketCostPricing;
-    final marketCostsResult = marketRepository == null
+    final probeVariant = pricingResults
+        .expand(
+          (result) =>
+              result.fold((_) => <ProductVariantPricing>[], (rows) => rows),
+        )
+        .firstOrNull
+        ?.variantId;
+    final marketHistoryProbe = marketRepository == null || probeVariant == null
+        ? null
+        : await marketRepository.getVariantMarketCostHistory(probeVariant);
+    final marketCostsResult =
+        marketRepository == null || marketHistoryProbe?.isRight() != true
         ? null
         : await marketRepository.getProductMarketCosts(_productId);
     if (isClosed ||
@@ -688,23 +705,40 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     String cost,
   ) async {
     if (ids.isEmpty) return const [];
-    final result = await _productPricing.previewCostChange(ids, cost);
+    final costs = _costs;
+    if (costs == null) return null;
+    final result = await costs.previewChange(variantIds: ids, newCost: cost);
     if (isClosed) return null;
-    return result.fold((failure) {
-      emit(state.copyWith(failure: failure));
-      return null;
-    }, (preview) => preview);
+    return result.fold(
+      (failure) {
+        emit(state.copyWith(failure: failure));
+        return null;
+      },
+      (preview) => preview
+          .map(
+            (row) => ProductCostPreview(
+              variantId: row.variantId,
+              quantityOnHand: row.quantityOnHand,
+              oldAverageCost: row.oldAverageCost,
+              newAverageCost: row.newAverageCost,
+              valuationDelta: row.valuationDelta,
+            ),
+          )
+          .toList(),
+    );
   }
 
   Future<void> setModelCost(String cost, int currencyId, String reason) async {
     if (state.saving) return;
     emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
-    final result = await _productPricing.setModelCost(
-      _productId,
-      cost,
-      currencyId,
-      reason,
-    );
+    final result =
+        await (_costs?.setModelCost(
+              productId: _productId,
+              cost: cost,
+              currencyId: currencyId,
+              reason: reason,
+            ) ??
+            Future.value(const Left<Failure, Unit>(PermissionFailure())));
     if (isClosed) return;
     await result.fold<Future<void>>(
       (failure) async => emit(state.copyWith(saving: false, failure: failure)),
@@ -729,11 +763,47 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   ) async {
     if (state.saving) return;
     emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
-    final result = await _productPricing.setVariantCost(
-      variantId,
-      cost,
-      currencyId,
-      reason,
+    final result =
+        await (_costs?.setVariantCost(
+              variantId: variantId,
+              cost: cost,
+              currencyId: currencyId,
+              reason: reason,
+            ) ??
+            Future.value(const Left<Failure, Unit>(PermissionFailure())));
+    if (isClosed) return;
+    await result.fold<Future<void>>(
+      (failure) async => emit(state.copyWith(saving: false, failure: failure)),
+      (_) async {
+        emit(
+          state.copyWith(
+            saving: false,
+            successMessage: ProductPricingSuccess.costSaved,
+          ),
+        );
+        final list = state.selectedPriceList;
+        if (list != null) await _loadVariants(list.id);
+      },
+    );
+  }
+
+  Future<void> setVariantsCost(
+    List<int> ids,
+    String cost,
+    int currencyId,
+    String reason,
+  ) async {
+    if (state.saving) return;
+    if (!AppConfig.workPanelCostBatch || _costs == null) {
+      emit(state.copyWith(failure: const PermissionFailure()));
+      return;
+    }
+    emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
+    final result = await _costs.setVariantsCost(
+      variantIds: ids,
+      cost: cost,
+      currencyId: currencyId,
+      reason: reason,
     );
     if (isClosed) return;
     await result.fold<Future<void>>(

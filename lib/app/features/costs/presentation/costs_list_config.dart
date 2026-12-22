@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -152,6 +154,15 @@ final costsListConfig =
             emptyDescriptionKey: CostsKeys.emptyDescription,
             noResultsTitleKey: CostsKeys.noResults,
             noResultsDescriptionKey: CostsKeys.clearFiltersHint,
+            onRowTap: AppConfig.productWorkPanel
+                ? (row) => data.context?.push(
+                    ProductsRoutes.productTaskPath(
+                      row.productId,
+                      'cost',
+                      variantId: row.variantId,
+                    ),
+                  )
+                : null,
             extraRowActions: data.showRowActions
                 ? (context, row) => [
                     AppRowAction(

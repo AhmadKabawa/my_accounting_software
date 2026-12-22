@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,6 +47,14 @@ class _AccessRepository implements AccessRepository {
 }
 
 class _CostsRepository implements CostsRepository {
+  @override
+  Future<Either<Failure, CostBatchResult>> setVariantsCost({
+    required List<int> variantIds,
+    required String cost,
+    required int currencyId,
+    required String reason,
+  }) async =>
+      Right(CostBatchResult(batchId: 'test', affectedCount: variantIds.length));
   @override
   bool get searchWasTruncated => false;
   final entry = const CostEntry(

@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/costs/cost_input_validator.dart';
+import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
@@ -22,15 +24,19 @@ class CostsRepositoryImpl implements CostsRepository {
       (await _remote.getActiveCurrencies()).toEither();
 
   @override
-  Future<Either<Failure, PagedResult<CostEntry>>> getCosts(CostsQuery query) async {
+  Future<Either<Failure, PagedResult<CostEntry>>> getCosts(
+    CostsQuery query,
+  ) async {
     final result = await _remote.getCosts(query);
     return switch (result) {
-      ApiSuccess(:final data) => Right(PagedResult(
+      ApiSuccess(:final data) => Right(
+        PagedResult(
           items: data.items,
           totalCount: data.totalCount,
           currentPage: data.currentPage,
           totalPages: data.totalPages,
-        )),
+        ),
+      ),
       ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
     };
   }
@@ -44,43 +50,87 @@ class CostsRepositoryImpl implements CostsRepository {
     DateTime? to,
   }) async {
     final result = await _remote.getHistory(
-      page: page, pageSize: pageSize, targetType: targetType, from: from, to: to,
+      page: page,
+      pageSize: pageSize,
+      targetType: targetType,
+      from: from,
+      to: to,
     );
     return switch (result) {
-      ApiSuccess(:final data) => Right(PagedResult(
+      ApiSuccess(:final data) => Right(
+        PagedResult(
           items: data.items,
           totalCount: data.totalCount,
           currentPage: data.currentPage,
           totalPages: data.totalPages,
-        )),
+        ),
+      ),
       ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
     };
   }
 
   @override
-  Future<Either<Failure, List<int>>> getProductVariantIds(int productId) async =>
-      (await _remote.getProductVariantIds(productId)).toEither();
+  Future<Either<Failure, List<int>>> getProductVariantIds(
+    int productId,
+  ) async => (await _remote.getProductVariantIds(productId)).toEither();
 
   @override
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
-    required List<int> variantIds, required String newCost,
+    required List<int> variantIds,
+    required String newCost,
   }) async => (await _remote.previewChange(
-    variantIds: variantIds, newCost: newCost,
+    variantIds: variantIds,
+    newCost: newCost,
   )).toEither();
 
   @override
+  Future<Either<Failure, CostBatchResult>> setVariantsCost({
+    required List<int> variantIds,
+    required String cost,
+    required int currencyId,
+    required String reason,
+  }) async {
+    final ids = variantIds.toSet().toList();
+    if (CostInputValidator.validateCost(cost) != null ||
+        ids.isEmpty ||
+        ids.length > 500 ||
+        ids.any((id) => id <= 0) ||
+        reason.trim().isEmpty ||
+        reason.trim().runes.length > 500 ||
+        currencyId <= 0) {
+      return const Left(ValidationFailure());
+    }
+    return (await _remote.setVariantsCost(
+      variantIds: ids,
+      cost: cost,
+      currencyId: currencyId,
+      reason: reason,
+    )).toEither();
+  }
+
+  @override
   Future<Either<Failure, Unit>> setVariantCost({
-    required int variantId, required String cost, required int currencyId,
+    required int variantId,
+    required String cost,
+    required int currencyId,
     required String reason,
   }) async => (await _remote.setVariantCost(
-    variantId: variantId, cost: cost, currencyId: currencyId, reason: reason,
+    variantId: variantId,
+    cost: cost,
+    currencyId: currencyId,
+    reason: reason,
   )).toEither();
 
   @override
   Future<Either<Failure, Unit>> setModelCost({
-    required int productId, required String cost, required int currencyId,
+    required int productId,
+    required String cost,
+    required int currencyId,
     required String reason,
   }) async => (await _remote.setModelCost(
-    productId: productId, cost: cost, currencyId: currencyId, reason: reason,
+    productId: productId,
+    cost: cost,
+    currencyId: currencyId,
+    reason: reason,
   )).toEither();
 }

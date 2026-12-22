@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_cost_module.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
+import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
+import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
 import 'package:accounting_software/app/core/access/di/access_di.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
@@ -50,6 +54,13 @@ Future<void> initServiceLocator() async {
   initPurchaseInvoicesDI();
   initPricingDI();
   initCostsDI();
+  sl.registerLazySingleton<AccountingCostOperations>(
+    () => sl<CostsRepository>(),
+  );
+  registerProductCostModule(
+    sl<ProductModuleRegistry>(),
+    sl<AccountingCostOperations>(),
+  );
   sl.registerLazySingleton<QuickCreateLauncher>(
     () => AppQuickCreateLauncher(
       contextProvider: () =>

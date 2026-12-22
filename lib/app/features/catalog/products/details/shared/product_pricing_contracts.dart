@@ -301,22 +301,6 @@ abstract interface class ProductPricingRepository {
     List<int> ids,
     int priceListId,
   );
-  Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(
-    List<int> ids,
-    String newCost,
-  );
-  Future<Either<Failure, Unit>> setModelCost(
-    int productId,
-    String cost,
-    int currencyId,
-    String reason,
-  );
-  Future<Either<Failure, Unit>> setVariantCost(
-    int variantId,
-    String cost,
-    int currencyId,
-    String reason,
-  );
   Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists();
   Future<Either<Failure, List<ProductPricingCurrency>>> getCurrencies();
   Future<Either<Failure, List<ProductPricingExchangeRate>>>

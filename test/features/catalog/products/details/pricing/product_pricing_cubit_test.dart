@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
+import 'package:accounting_software/app/core/foundation/costs/cost_change_preview.dart';
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +9,8 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 
-class _ProductPricingFake implements ProductPricingRepository {
+class _ProductPricingFake
+    implements ProductPricingRepository, AccountingCostOperations {
   _ProductPricingFake(
     this.rows, {
     this.priceLists = const [],
@@ -145,14 +148,16 @@ class _ProductPricingFake implements ProductPricingRepository {
   }
 
   @override
-  Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(
-    List<int> ids,
-    String cost,
-  ) async {
+  Future<Either<Failure, List<CostChangePreview>>> previewChange({
+    required List<int> variantIds,
+    required String newCost,
+  }) async {
+    final ids = variantIds;
+    final cost = newCost;
     lastPreviewIds = ids;
     lastPreviewCost = cost;
     return Right([
-      ProductCostPreview(
+      CostChangePreview(
         variantId: ids.first,
         quantityOnHand: '3',
         oldAverageCost: '5',
@@ -163,19 +168,19 @@ class _ProductPricingFake implements ProductPricingRepository {
   }
 
   @override
-  Future<Either<Failure, Unit>> setModelCost(
-    int productId,
-    String cost,
-    int currencyId,
-    String reason,
-  ) async => const Right(unit);
+  Future<Either<Failure, Unit>> setModelCost({
+    required int productId,
+    required String cost,
+    required int currencyId,
+    required String reason,
+  }) async => const Right(unit);
   @override
-  Future<Either<Failure, Unit>> setVariantCost(
-    int variantId,
-    String cost,
-    int currencyId,
-    String reason,
-  ) async => const Right(unit);
+  Future<Either<Failure, Unit>> setVariantCost({
+    required int variantId,
+    required String cost,
+    required int currencyId,
+    required String reason,
+  }) async => const Right(unit);
   @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -220,7 +225,11 @@ void main() {
         [_variant(10)],
         priceLists: [_list(1), _list(2, isDefault: true)],
       );
-      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: remote,
+        costs: remote,
+      );
       await cubit.load();
       await Future<void>.delayed(Duration.zero);
       expect(cubit.state.productName, 'Test product');
@@ -238,7 +247,11 @@ void main() {
           priceLists: [_list(2, isDefault: true)],
           failProductName: true,
         );
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         await Future<void>.delayed(Duration.zero);
         expect(cubit.state.productName, isNull);
@@ -265,7 +278,11 @@ void main() {
               1: [_variant(11)],
               2: [_variant(22)],
             });
-      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: remote,
+        costs: remote,
+      );
 
       final initialLoad = cubit.load();
       await remote.firstRulePricingStarted!.future;
@@ -291,7 +308,11 @@ void main() {
           priceLists: [_list(1), _list(2, isDefault: true), _list(3)],
           failPriceListIds: {1},
         );
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         expect(remote.requestedPriceListIds, [1, 2, 3]);
         expect(cubit.state.pricesByPriceList.keys, {2, 3});
@@ -369,7 +390,11 @@ void main() {
             ),
           ],
         );
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         expect(cubit.state.baseCurrency?.id, 1);
         expect(cubit.state.exchangeRate, '0.00008333');
@@ -406,7 +431,11 @@ void main() {
         priceLists: [_list(2, isDefault: true)],
         rulePrices: [rulePrice],
       );
-      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: remote,
+        costs: remote,
+      );
       await cubit.load();
       expect(cubit.state.variants.single.manualPrice, '70');
       expect(cubit.state.rulePrices.single.rulePrice, '60');
@@ -488,7 +517,11 @@ void main() {
           failRulePricing: true,
           failApplicableRules: true,
         );
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         expect(cubit.state.variants.single.variantId, 10);
         expect(cubit.state.rulePricingUnavailable, isTrue);
@@ -512,7 +545,11 @@ void main() {
             ProductRulePricing(variantId: 10 + i, status: statuses[i]),
         ],
       );
-      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: remote,
+        costs: remote,
+      );
       await cubit.load();
       expect(
         cubit.state.rulePrices.map((row) => row.status).toList(),
@@ -555,7 +592,11 @@ void main() {
             ),
           ],
         );
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         expect(cubit.state.variants.single.originalAmount, '125.00');
         expect(cubit.state.variants.single.originalCurrencyId, 2);
@@ -570,7 +611,11 @@ void main() {
         [_variant(10), _variant(11)],
         priceLists: [_list(2, isDefault: true)],
       );
-      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: remote,
+        costs: remote,
+      );
       await cubit.load();
       await cubit.setPrice([10, 11], '35.50', currencyId: 2);
       expect(remote.lastSetIds, [10, 11]);
@@ -592,7 +637,11 @@ void main() {
             _list(3, currencyId: 7, currencyCode: 'EUR'),
           ],
         );
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         await cubit.setPrice([10], '22.00', priceListId: 3, currencyId: 7);
         expect(remote.setCalls.single.listId, 3);
@@ -612,7 +661,11 @@ void main() {
             _list(2, isDefault: true, currencyId: 1, currencyCode: 'USD'),
           ],
         );
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         await cubit.setPrice([10], '1550', currencyId: 2);
         expect(remote.setCalls.single.listId, 2);
@@ -629,7 +682,11 @@ void main() {
           [_variant(10)],
           priceLists: [_list(2, isDefault: true)],
         );
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         await cubit.clearAutomatic([10]);
         expect(remote.lastClearIds, [10]);
@@ -676,7 +733,11 @@ void main() {
                   priceSource: 'RULE',
                 ),
               ];
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         await cubit.changePricesByPercentage([10, 11], 3, '10');
         expect(remote.setCalls, hasLength(2));
@@ -714,7 +775,11 @@ void main() {
                   priceSource: 'MANUAL',
                 ),
               ];
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         await cubit.copyPricesFromList(
           [10],
@@ -737,7 +802,11 @@ void main() {
         [_variant(10)],
         priceLists: [_list(2, isDefault: true), _list(3)],
       );
-      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: remote,
+        costs: remote,
+      );
       await cubit.load();
       await cubit.clearAutomatic([10], priceListId: 3);
       expect(remote.lastClearIds, [10]);
@@ -753,7 +822,11 @@ void main() {
           [_variant(10), _variant(11), _variant(12), _variant(13)],
           priceLists: [_list(2, isDefault: true)],
         );
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         await cubit.saveMatrixPrices(
           {
@@ -785,7 +858,11 @@ void main() {
           [_variant(10)],
           priceLists: [_list(2, isDefault: true)],
         );
-        final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+        final cubit = ProductPricingCubit(
+          productId: 7,
+          productPricing: remote,
+          costs: remote,
+        );
         await cubit.load();
         final preview = await cubit.previewCostChange([10], '12.50');
         expect(remote.lastPreviewIds, [10]);

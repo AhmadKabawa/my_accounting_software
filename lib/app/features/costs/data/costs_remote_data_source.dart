@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -25,6 +26,12 @@ abstract interface class CostsRemoteDataSource {
   Future<ApiResult<List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
+  });
+  Future<ApiResult<CostBatchResult>> setVariantsCost({
+    required List<int> variantIds,
+    required String cost,
+    required int currencyId,
+    required String reason,
   });
   Future<ApiResult<Unit>> setVariantCost({
     required int variantId,
@@ -316,6 +323,29 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
         .whereType<Map<String, dynamic>>()
         .map(CostChangePreview.fromJson)
         .toList(),
+  );
+
+  @override
+  Future<ApiResult<CostBatchResult>> setVariantsCost({
+    required List<int> variantIds,
+    required String cost,
+    required int currencyId,
+    required String reason,
+  }) => _api.post(
+    CostsEndpoints.setVariantsCost,
+    data: {
+      'p_variant_ids': variantIds.toSet().toList(),
+      'p_cost': cost,
+      'p_currency': currencyId,
+      'p_reason': reason.trim(),
+    },
+    fromJsonList: (rows) {
+      final row = rows.single as Map;
+      return CostBatchResult(
+        batchId: row['batch_id'] as String,
+        affectedCount: row['affected_count'] as int,
+      );
+    },
   );
 
   @override

@@ -181,26 +181,6 @@ class ProductPricingRepositoryImpl
   ) => _mutation(() => _remote.clearVariantsPrice(ids, listId));
 
   @override
-  Future<Either<Failure, Unit>> setModelCost(
-    int productId,
-    String cost,
-    int currencyId,
-    String reason,
-  ) => _ignoreResult(
-    () => _remote.setModelCost(productId, cost, currencyId, reason),
-  );
-
-  @override
-  Future<Either<Failure, Unit>> setVariantCost(
-    int variantId,
-    String cost,
-    int currencyId,
-    String reason,
-  ) => _ignoreResult(
-    () => _remote.setVariantCost(variantId, cost, currencyId, reason),
-  );
-
-  @override
   Future<Either<Failure, List<ProductMarketCost>>> getProductMarketCosts(
     int productId,
   ) {
@@ -256,21 +236,6 @@ class ProductPricingRepositoryImpl
       )).toEither(),
     );
   }
-
-  @override
-  Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(
-    List<int> ids,
-    String cost,
-  ) => execute(() async {
-    final result = await _remote.previewCostChange(ids, cost);
-    return result.toEither().map(
-      (rows) => rows.map((row) => row.toEntity()).toList(),
-    );
-  });
-
-  Future<Either<Failure, Unit>> _ignoreResult<T>(
-    Future<ApiResult<T>> Function() action,
-  ) => execute(() async => (await action()).toEither().map((_) => unit));
 
   Future<Either<Failure, ProductPriceMutationResult>> _mutation(
     Future<ApiResult<ProductPriceMutationModel>> Function() action,

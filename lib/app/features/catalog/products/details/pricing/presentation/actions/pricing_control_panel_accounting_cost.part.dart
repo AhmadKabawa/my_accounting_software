@@ -83,14 +83,12 @@ class _AccountingCostBodyState extends State<_AccountingCostBody> {
     final currency = widget.currency;
     if (currency == null) return;
     setState(() => _busy = true);
-    for (final id in widget.variantIds) {
-      await widget.cubit.setVariantCost(
-        id,
-        _amount.text.trim(),
-        currency.id,
-        _reason.text.trim(),
-      );
-    }
+    await widget.cubit.setVariantsCost(
+      widget.variantIds,
+      _amount.text.trim(),
+      currency.id,
+      _reason.text.trim(),
+    );
     if (mounted) setState(() => _busy = false);
   }
 
@@ -99,7 +97,8 @@ class _AccountingCostBodyState extends State<_AccountingCostBody> {
     final valid =
         (Decimal.tryParse(_amount.text.trim()) ?? Decimal.zero) >
             Decimal.zero &&
-        _reason.text.trim().isNotEmpty;
+        _reason.text.trim().isNotEmpty &&
+        _reason.text.trim().runes.length <= 500;
     final currency = widget.currency;
     if (_preview != null && currency != null) {
       final delta = ProductPricingFormatters.formatLookupMoney(

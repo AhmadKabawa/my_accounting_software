@@ -32,7 +32,8 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
         SalesUnitsAction.copyModelPrice,
         SalesUnitsAction.marketCost,
       ],
-      if (canManageCosts) SalesUnitsAction.accountingCost,
+      if (canManageCosts && AppConfig.workPanelCostBatch)
+        SalesUnitsAction.accountingCost,
       if (canViewCosts) SalesUnitsAction.marketCostHistory,
       if (PricingPriceCardsPrintAction.isSupported) SalesUnitsAction.priceCards,
     };

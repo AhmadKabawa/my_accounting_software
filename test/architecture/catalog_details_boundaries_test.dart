@@ -61,6 +61,21 @@ bool _isAllowedCatalogEntityPickerImport(String importer, String target) =>
         importer ==
             'lib/app/features/catalog/products/details/attributes/presentation/sections/product_attribute_field.dart');
 
+// CAT-09: exact shared scope contracts are outside details; retain owner
+// boundaries and forbid all other catalog feature imports.
+bool _isWorkPanelContract(String importer, String target) =>
+    const <String, Set<String>>{
+      'lib/app/features/catalog/products/details/shared/sales_units/sales_units_control_panel.dart': {
+        'lib/app/features/catalog/shared/domain/variant_scope.dart',
+        'lib/app/features/catalog/shared/presentation/widgets/scope_picker.dart',
+        'lib/app/features/catalog/shared/presentation/widgets/scope_lookup_field.dart',
+      },
+      'lib/app/features/catalog/products/details/shell/presentation/widgets/product_details_header_summary.dart': {
+        'lib/app/features/catalog/shared/presentation/tasks/product_quick_actions.dart',
+      },
+    }[importer]?.contains(target) ??
+    false;
+
 Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
   final violations = <String>{};
   for (final entry in sources.entries) {
@@ -89,7 +104,8 @@ Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
           !target.startsWith(
             'lib/app/features/catalog/products/presentation/routing/',
           ) &&
-          !_isAllowedCatalogEntityPickerImport(importer, target)) {
+          !_isAllowedCatalogEntityPickerImport(importer, target) &&
+          !_isWorkPanelContract(importer, target)) {
         violations.add('$importer -> $target (catalog feature boundary)');
       }
     }

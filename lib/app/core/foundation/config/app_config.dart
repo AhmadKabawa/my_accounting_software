@@ -18,6 +18,10 @@ class AppConfig {
   static const bool productWorkPanel = bool.fromEnvironment(
     'PRODUCT_WORK_PANEL',
   );
+  static const bool workPanelCostBatch = bool.fromEnvironment(
+    'WORK_PANEL_COST_BATCH',
+  );
+  static const bool marketCost = bool.fromEnvironment('MARKET_COST_AVAILABLE');
   static const bool signupEnabled = false;
   static const bool googleSignInEnabled = false;
   static const bool forgotPasswordEnabled = false;

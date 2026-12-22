@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
 import 'package:accounting_software/app/features/catalog/shared/data/product_context_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
@@ -133,7 +136,14 @@ void initProductsDI() {
     (productId, _) => ProductPricingCubit(
       productId: productId,
       productPricing: sl<ProductPricingRepository>(),
-      marketCostPricing: sl<ProductMarketCostRepository>(),
+      marketCostPricing:
+          AppConfig.marketCost &&
+              sl<AccessCubit>().can(const Permission('costs.view'))
+          ? sl<ProductMarketCostRepository>()
+          : null,
+      costs: sl.isRegistered<AccountingCostOperations>()
+          ? sl<AccountingCostOperations>()
+          : null,
     ),
   );
   sl.registerLazySingleton<ProductStorageCleanup>(

@@ -40,24 +40,8 @@ abstract interface class ProductPricingRemoteDataSource {
     List<int> ids,
     int priceListId,
   );
-  Future<ApiResult<List<ProductCostPreviewModel>>> previewCostChange(
-    List<int> ids,
-    String newCost,
-  );
   Future<ApiResult<List<ProductPricingPriceListModel>>> getActivePriceLists();
   Future<ApiResult<List<ProductPricingCurrencyModel>>> getCurrencies();
   Future<ApiResult<List<ProductPricingExchangeRateModel>>>
   getLatestApprovedExchangeRates();
-  Future<ApiResult<int>> setModelCost(
-    int productId,
-    String cost,
-    int currencyId,
-    String reason,
-  );
-  Future<ApiResult<num>> setVariantCost(
-    int variantId,
-    String cost,
-    int currencyId,
-    String reason,
-  );
 }

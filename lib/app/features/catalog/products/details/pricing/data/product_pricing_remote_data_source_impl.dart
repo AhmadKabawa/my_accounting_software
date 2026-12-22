@@ -137,38 +137,6 @@ class ProductPricingRemoteDataSourceImpl
   );
 
   @override
-  Future<ApiResult<int>> setModelCost(
-    int productId,
-    String cost,
-    int currencyId,
-    String reason,
-  ) => _api.post(
-    ProductPricingEndpoints.setModelCost,
-    data: {
-      'p_product': productId,
-      'p_cost': cost,
-      'p_currency': currencyId,
-      'p_reason': reason,
-    },
-  );
-
-  @override
-  Future<ApiResult<num>> setVariantCost(
-    int variantId,
-    String cost,
-    int currencyId,
-    String reason,
-  ) => _api.post(
-    ProductPricingEndpoints.setVariantCost,
-    data: {
-      'p_variant': variantId,
-      'p_cost': cost,
-      'p_currency': currencyId,
-      'p_reason': reason,
-    },
-  );
-
-  @override
   Future<ApiResult<List<ProductMarketCostModel>>> getProductMarketCosts(
     int productId,
   ) => _api.post(
@@ -289,21 +257,6 @@ class ProductPricingRemoteDataSourceImpl
           (row) => ProductPricingExchangeRateModel(
             Map<String, dynamic>.from(row as Map),
           ),
-        )
-        .toList(),
-  );
-
-  @override
-  Future<ApiResult<List<ProductCostPreviewModel>>> previewCostChange(
-    List<int> ids,
-    String newCost,
-  ) => _api.post(
-    ProductPricingEndpoints.previewCostChange,
-    data: {'p_variant_ids': ids, 'p_new_cost': newCost},
-    fromJsonList: (rows) => rows
-        .map(
-          (row) =>
-              ProductCostPreviewModel(Map<String, dynamic>.from(row as Map)),
         )
         .toList(),
   );
