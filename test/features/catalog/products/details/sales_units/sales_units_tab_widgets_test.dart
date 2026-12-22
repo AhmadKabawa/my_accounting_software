@@ -221,7 +221,8 @@ void main() {
     expect(received[SalesUnitsTab.variants], isNull);
     expect(received[SalesUnitsTab.price], SalesUnitsAction.price);
     expect(received[SalesUnitsTab.barcode], SalesUnitsAction.generateBarcode);
-    expect(received[SalesUnitsTab.quantity], SalesUnitsAction.labels);
+    expect(received[SalesUnitsTab.quantity], isNull);
+    expect(received[SalesUnitsTab.print], SalesUnitsAction.labels);
     expect(received[SalesUnitsTab.summary], isNull);
   });
 
@@ -254,7 +255,9 @@ void main() {
   });
 
   testWidgets('out-of-stock excludes unknown quantities', (tester) async {
-    final controller = SalesUnitsViewController();
+    final controller = SalesUnitsViewController(
+      initialTab: SalesUnitsTab.quantity,
+    );
     addTearDown(controller.dispose);
     controller.setQuantityFilter(SalesUnitsQuantityFilter.outOfStock);
     const unknown = ProductVariantPricing(

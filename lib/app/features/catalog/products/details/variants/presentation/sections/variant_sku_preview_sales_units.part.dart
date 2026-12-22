@@ -56,7 +56,6 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
             : null;
         if (widget.scope.salesUnitsTableController != null) {
           return _buildVariantTable(
-            context,
             state,
             const [],
             canManage,
@@ -84,7 +83,7 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
             color: context.ui.theme.colors.onSurfaceVariant,
           ),
           SizedBox(height: context.ui.spacing.md),
-          _buildVariantTable(context, state, rows, canManage),
+          _buildVariantTable(state, rows, canManage),
           Builder(
             builder: (context) {
               final combinationSummary = VariantCombinationCalculator.calculate(

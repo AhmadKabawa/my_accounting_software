@@ -19,7 +19,7 @@ extension _VariantsContentEditor on _VariantsContentState {
         },
       );
 
-  void _openRowEditor(BuildContext context, String rowKey, bool canManage) {
+  void _openRowEditor(String rowKey, bool canManage) {
     final snapshot = List<VariantDraft>.unmodifiable(widget.cubit.state.rows);
     widget.scope.salesUnitsViewController?.openVariantDetails(rowKey);
     widget.scope.desktopSidePanelMode.value = SalesUnitsSidePanelMode.rowEdit;
@@ -89,7 +89,7 @@ extension _VariantsContentEditor on _VariantsContentState {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const AppText(SalesUnitsKeys.draftSaveNotice),
-                      context.ui.spacing.gap(AppSpacing.sm),
+                      panelContext.ui.spacing.gap(AppSpacing.sm),
                       AppButton(
                         ProductVariantsKeys.doneEditing,
                         size: AppButtonSize.small,

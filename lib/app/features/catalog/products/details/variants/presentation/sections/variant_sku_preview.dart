@@ -83,14 +83,6 @@ class _VariantsContentState extends State<_VariantsContent> {
     setState(() => _dismissMissingCombinationsForSession = true);
   }
 
-  void _openRowEditorTracked(
-    BuildContext context,
-    String rowKey,
-    bool canManage,
-  ) {
-    _openRowEditor(context, rowKey, canManage);
-  }
-
   @override
   Widget build(BuildContext context) {
     final controller = widget.scope.salesUnitsViewController;

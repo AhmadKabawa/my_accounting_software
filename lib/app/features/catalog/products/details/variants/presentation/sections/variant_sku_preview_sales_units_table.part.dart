@@ -2,7 +2,6 @@ part of 'variant_sku_preview.dart';
 
 extension _VariantsContentSalesUnitsTable on _VariantsContentState {
   Widget _buildVariantTable(
-    BuildContext context,
     VariantsSectionState state,
     List<VariantDraft> rows,
     bool canManage, {
@@ -53,8 +52,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
       errorState: error,
 
       selectionEnabled: canManage,
-      onRowTap: (row) =>
-          _openRowEditorTracked(context, row.key.value, canManage),
+      onRowTap: (row) => _openRowEditor(row.key.value, canManage),
     );
   }
 }
