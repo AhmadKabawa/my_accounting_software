@@ -31,7 +31,7 @@ extension _PrintTemplateEditorAssets on _PrintTemplateEditorScreenState {
     AppKey failure;
     try {
       final selected = await pickPrintImage(
-        maxBytes: PrintTemplateLimits.maxImageBytes,
+        maxBytes: 20 * 1024 * 1024,
       );
       if (selected == null || !mounted || !_canUpload) return null;
       final result = await sl<PrintAssetRepository>().upload(
