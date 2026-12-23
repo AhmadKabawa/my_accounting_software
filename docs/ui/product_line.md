@@ -27,7 +27,8 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 | Surface | Measures | Detail | Implementation |
 |---|---|---|---|
 | Product index | price, quantity | lazy variant identity | partial (no named group price facts yet) |
-| Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read through Core adapter; draft editor pending |
+| Product details | price, quantity, accounting average | contextual task scoped to the returned variant IDs | page and sales-unit headers use [context overload 43](../backend/pending_migrations/43_product_details_rollup_context.sql); pending deployment |
+| Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read and editing existing draft product/warehouse groups through the invoice editor |
 | Cost list | accounting average and last purchase | measure grid | legacy list; scoped task overlay; grouped history cursor RPC |
 | Price lists | resolved price per list | measure grid | pending |
 | Stock count | quantity | matrix | future |
@@ -35,4 +36,12 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 
 Do not treat invoice purchase amount as last-purchase or accounting cost. No unit/currency conversion is inferred. Printing/barcode operations retain variant detail. Do not group a page of raw SKU rows and pretend it represents a complete product.
 
-Release gates: `PRODUCT_ROLLUPS`, `PRODUCT_ACTIVITY`, `PRODUCT_WORK_PANEL` are off by default. B5 activity requires verified backend branch/warehouse authorization. No production migration or flag activation before CI and operational verification.
+Draft edits send the complete invoice line snapshot through the existing atomic
+save RPC. Lines outside the edited product and warehouse, including inactive
+variants outside the matrix, keep their original identifiers and amounts. The
+dialog requires existing branch, purchase, warehouse and cost access.
+
+Release gates: Cloudflare Pages preview builds opt in to the product features.
+Production defaults remain off. B5 activity requires verified backend
+branch/warehouse authorization. No production migration or flag activation
+before CI and operational verification.

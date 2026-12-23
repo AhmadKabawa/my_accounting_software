@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
-import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/base/repository_executor.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import '../domain/product_rollup_repository.dart';
+import 'product_rollup_model.dart';
 
 class ProductRollupRepositoryImpl
     with RepositoryExecutor
@@ -37,7 +37,8 @@ class ProductRollupRepositoryImpl
           'p_branch': branchId,
         },
         fromJsonList: (rows) => [
-          for (final row in rows.cast<Map<String, dynamic>>()) _parse(row),
+          for (final row in rows.cast<Map<String, dynamic>>())
+            ProductRollupModel.fromJson(row),
         ],
       );
       if (!identical(owner, session())) return const Left(PermissionFailure());
@@ -54,25 +55,4 @@ class ProductRollupRepositoryImpl
     }
     return Right(List.unmodifiable(output));
   });
-
-  static ProductRollup _parse(Map<String, dynamic> row) {
-    Decimal? decimal(String key) =>
-        row[key] == null ? null : Decimal.parse(row[key].toString());
-    return ProductRollup(
-      productId: row['product_id'] as int,
-      measure: ProductRollupMeasure.values.firstWhere(
-        (measure) => measure.code == row['measure'],
-      ),
-      currencyId: row['currency_id'] as int?,
-      unitId: row['unit_id'] as int?,
-      priceListId: row['price_list_id'] as int?,
-      minimum: decimal('minimum'),
-      maximum: decimal('maximum'),
-      total: decimal('total'),
-      distinctCount: row['distinct_count'] as int,
-      missingCount: row['missing_count'] as int,
-      variantCount: row['variant_count'] as int,
-      outOfStockCount: row['out_of_stock_count'] as int,
-    );
-  }
 }

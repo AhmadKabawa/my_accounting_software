@@ -27,5 +27,5 @@ abstract final class PurchaseInvoicesEndpoint {
   static const detailSelect =
       '$listSelect,purchase_invoice_items(id,purchase_invoice_id,variant_id,'
       'warehouse_id,quantity,discount,tax_rate_id,tax_amount,'
-      'notes,variant:product_variants(variant_name,sku,product_id))';
+      'notes,variant:product_variants(variant_name,sku,product_id,products(name)))';
 }

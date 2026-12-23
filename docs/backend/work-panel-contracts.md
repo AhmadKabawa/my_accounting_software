@@ -15,6 +15,12 @@ Target: **test vaude store with claude**, mgtkjmkaydqrugvhplci. SQL artifacts ar
 
 ## Dependency and verification
 
+The proposed [product-details context overload](pending_migrations/43_product_details_rollup_context.sql)
+adds `p_rollup_branch` to the B4 request for the product header. It returns B4
+plus B9 price, inventory and average-cost partitions with each partition's
+variant IDs. Existing callers keep the one-argument RPC. The overload is a
+test-project artifact and has not been applied.
+
 - B7 then B4, B1 (B3 schema must precede inserting batch metadata), B5. B2 and B6 held until regression evidence. Do not apply 14 as written: live `erp.pick_price_rule` is the single winner selector and legacy header columns are retired; adapted 38 preserves it. `erp.price_alerts` also consumes the last-purchase basis and must be compared before B6 activation.
 - `36_work_panel_contract_tests.sql`: rollback-only expected success, unauthenticated denial, missing ID all-or-none, batch grouping and closed period. Full role-scoped REST/JWT, rollback after a *later* variant fails inside posting, concurrent purchases and financial journal comparison still NOT_VERIFIED. No production changes.
 - `catalog.view` must join KnownPermissionCodes before using it. Existing database has six invoice-read permissions and branch check super-admin or user branch access; RLS conceals rows absent or inaccessible. Nested supplier/party relations can be null, not mandatory, and `detailSelect` has no cost table.

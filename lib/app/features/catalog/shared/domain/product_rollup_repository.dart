@@ -29,6 +29,7 @@ final class ProductRollup extends Equatable {
     this.minimum,
     this.maximum,
     this.total,
+    this.variantIds = const {},
   });
 
   final int productId;
@@ -43,6 +44,7 @@ final class ProductRollup extends Equatable {
   final Decimal? minimum;
   final Decimal? maximum;
   final Decimal? total;
+  final Set<int> variantIds;
 
   bool get uniform => distinctCount == 1 && missingCount == 0;
   @override
@@ -59,6 +61,7 @@ final class ProductRollup extends Equatable {
     minimum,
     maximum,
     total,
+    variantIds,
   ];
 }
 

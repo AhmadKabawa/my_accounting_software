@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/shared/data/product_con
 
 class _Api extends Fake implements IApiClient {
   int calls = 0;
+  final branchRequests = <int?>[];
   @override
   Future<ApiResult<T>> post<T>(
     AppEndpoint path, {
@@ -21,6 +22,8 @@ class _Api extends Fake implements IApiClient {
   }) async {
     calls++;
     expect(path.toStringPath(), '/rest/v1/rpc/get_product_context');
+    final withRollups = (data as Map).containsKey('p_rollup_branch');
+    if (withRollups) branchRequests.add(data['p_rollup_branch'] as int?);
     return ApiSuccess(
       fromJson!({
         'id': data['p_product'],
@@ -34,12 +37,52 @@ class _Api extends Fake implements IApiClient {
         'variants': [
           {'id': 1, 'sku': 'M', 'is_active': true},
         ],
+        if (withRollups)
+          'rollups': [
+            {
+              'product_id': data['p_product'],
+              'measure': 'quantity',
+              'unit_id': 3,
+              'total': '15.5',
+              'distinct_count': 1,
+              'missing_count': 0,
+              'variant_count': 1,
+              'out_of_stock_count': 0,
+              'variant_ids': [1],
+            },
+          ],
       }),
     );
   }
 }
 
 void main() {
+  test(
+    'details returns context and scoped measurements in one request',
+    () async {
+      final api = _Api();
+      final session = Object();
+      final repository = ProductContextRepositoryImpl(
+        api,
+        session: () => session,
+        sessionChanges: const Stream.empty(),
+      );
+      addTearDown(repository.dispose);
+
+      final first = await repository.getWithRollups(1, branchId: 7);
+      final model = first.getOrElse(() => throw StateError('Expected context'));
+      expect(model.name, 'Model');
+      expect(model.rollups.single.total.toString(), '15.5');
+      expect(model.rollups.single.variantIds, {1});
+      await repository.getWithRollups(1, branchId: 7);
+      expect(api.calls, 1);
+      await repository.getWithRollups(1, branchId: 8);
+      expect(api.branchRequests, [7, 8]);
+      await repository.get(1);
+      expect(api.calls, 3);
+    },
+  );
+
   test(
     'dedupes context on one session, invalidates saves and access refresh',
     () async {

@@ -22,6 +22,7 @@ class PurchaseInvoiceItem extends Equatable {
     this.taxRateId,
     this.variantLabel,
     this.productId,
+    this.productName,
     this.sku,
     this.notes,
   });
@@ -29,6 +30,7 @@ class PurchaseInvoiceItem extends Equatable {
   final int id;
   final int variantId;
   final int? productId;
+  final String? productName;
   final int warehouseId;
   final Decimal quantity;
 
@@ -47,6 +49,7 @@ class PurchaseInvoiceItem extends Equatable {
     id,
     variantId,
     productId,
+    productName,
     warehouseId,
     quantity,
     unitCost,

@@ -15,6 +15,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_configuration_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_save_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_rollup_header.dart';
 
 class ProductDetailsPageContent extends StatelessWidget {
   const ProductDetailsPageContent({
@@ -200,7 +201,16 @@ class ProductDetailsPageContent extends StatelessWidget {
         AppBreadcrumbItem.text(label: summary.name),
       ],
     ),
-    subtitle: ProductDetailsHeaderSummary(summary: summary),
+    subtitle: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.ui.spacing.sm,
+      children: [
+        ProductDetailsHeaderSummary(summary: summary),
+        if (stage != ProductStage.salesUnits ||
+            !ProductDetailsRollupHeader.belongsInTabHeader(location))
+          ProductDetailsRollupHeader(scope: scope),
+      ],
+    ),
     primaryAction: AppButton(
       ProductDetailsShellKeys.reviewProduct,
       onPressed: () => onNavigate(

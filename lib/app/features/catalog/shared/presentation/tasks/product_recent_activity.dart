@@ -7,6 +7,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_date_text/
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../../domain/product_activity.dart';
+import '../../domain/product_activity_scope.dart';
+import '../../domain/product_context.dart';
+import '../../domain/variant_scope.dart';
 import 'product_task_keys.dart';
 
 class ProductRecentActivity extends StatelessWidget {
@@ -14,10 +17,47 @@ class ProductRecentActivity extends StatelessWidget {
     super.key,
     required this.result,
     this.limit = 5,
+    this.product,
   });
 
   final int limit;
   final Future<Either<Failure, List<ProductActivity>>> result;
+  final ProductContext? product;
+
+  String _scopeLabel(BuildContext context, ProductActivity event) {
+    final model = product;
+    final scope = model == null
+        ? null
+        : ProductActivityScope.describe(event, model);
+    if (scope != null) {
+      final colors = scope.colors.join(' · ');
+      final sizes = scope.sizes.join(' · ');
+      final (key, arguments) = switch (scope.kind) {
+        VariantScopeKind.wholeProduct => (
+          ProductTaskKeys.activityWholeProduct,
+          <String, String>{},
+        ),
+        VariantScopeKind.colors => (
+          ProductTaskKeys.activityColors,
+          {'colors': colors},
+        ),
+        VariantScopeKind.sizes => (
+          ProductTaskKeys.activitySizes,
+          {'sizes': sizes},
+        ),
+        VariantScopeKind.colorSize => (
+          ProductTaskKeys.activityColorSize,
+          {'colors': colors, 'sizes': sizes},
+        ),
+        VariantScopeKind.variants => (null, <String, String>{}),
+      };
+      return key?.tr(context: context, namedArgs: arguments) ?? scope.sku!;
+    }
+    return ProductTaskKeys.affectedVariants.tr(
+      context: context,
+      namedArgs: {'count': '${event.variantCount}'},
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -52,14 +92,7 @@ class ProductRecentActivity extends StatelessWidget {
                               runSpacing: context.ui.spacing.xs,
                               children: [
                                 AppDateText(value: event.occurredAt),
-                                AppText.raw(
-                                  ProductTaskKeys.affectedVariants.tr(
-                                    context: context,
-                                    namedArgs: {
-                                      'count': '${event.variantCount}',
-                                    },
-                                  ),
-                                ),
+                                AppText.raw(_scopeLabel(context, event)),
                                 if (event.reason case final reason?)
                                   AppText.raw(reason),
                               ],

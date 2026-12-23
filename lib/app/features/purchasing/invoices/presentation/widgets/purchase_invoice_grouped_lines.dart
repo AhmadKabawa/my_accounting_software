@@ -15,10 +15,13 @@ class PurchaseInvoiceGroupedLines extends StatefulWidget {
     required this.invoice,
     required this.showCosts,
     required this.itemBuilder,
+    this.groupActionsBuilder,
   });
   final PurchaseInvoice invoice;
   final bool showCosts;
   final Widget Function(BuildContext, PurchaseInvoiceItem) itemBuilder;
+  final Widget Function(int productId, List<PurchaseInvoiceItem> items)?
+  groupActionsBuilder;
 
   @override
   State<PurchaseInvoiceGroupedLines> createState() =>
@@ -51,6 +54,9 @@ class _PurchaseInvoiceGroupedLinesState
       );
     }
     final adapter = sl<ProductLineDocumentAdapter>();
+    final launcher = sl.isRegistered<ProductTaskLauncher>()
+        ? sl<ProductTaskLauncher>()
+        : null;
     return Column(
       spacing: context.ui.spacing.md,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,7 +70,11 @@ class _PurchaseInvoiceGroupedLinesState
                 adapter.purchaseLine(
                   productId: entry.key,
                   identity: AppText.raw(
-                    '#${entry.key}',
+                    entry.value
+                            .map((item) => item.productName)
+                            .whereType<String>()
+                            .firstOrNull ??
+                        '#${entry.key}',
                     type: AppTextType.titleSmall,
                   ),
                   lines: [
@@ -80,23 +90,41 @@ class _PurchaseInvoiceGroupedLinesState
                     if (!_expanded.remove(entry.key)) _expanded.add(entry.key);
                   }),
                 ),
-                if (widget.showCosts &&
-                    sl.isRegistered<ProductTaskLauncher>() &&
-                    sl<ProductTaskLauncher>().canOpenCost)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AppButton(
-                      PurchasingInvoiceKeys.productCost,
-                      onPressed: () => sl<ProductTaskLauncher>().open(
-                        context,
-                        productId: entry.key,
-                        moduleId: 'cost',
-                        scope: entry.value
-                            .map((item) => item.variantId)
-                            .toSet(),
-                      ),
-                    ),
+                if (launcher != null)
+                  Wrap(
+                    spacing: context.ui.spacing.sm,
+                    runSpacing: context.ui.spacing.xs,
+                    children: [
+                      if (launcher.canOpen('status'))
+                        AppButton(
+                          PurchasingInvoiceKeys.productContext,
+                          variant: AppButtonVariant.outlined,
+                          onPressed: () => launcher.open(
+                            context,
+                            productId: entry.key,
+                            moduleId: 'status',
+                            scope: entry.value
+                                .map((item) => item.variantId)
+                                .toSet(),
+                          ),
+                        ),
+                      if (widget.showCosts && launcher.canOpenCost)
+                        AppButton(
+                          PurchasingInvoiceKeys.productCost,
+                          variant: AppButtonVariant.outlined,
+                          onPressed: () => launcher.open(
+                            context,
+                            productId: entry.key,
+                            moduleId: 'cost',
+                            scope: entry.value
+                                .map((item) => item.variantId)
+                                .toSet(),
+                          ),
+                        ),
+                    ],
                   ),
+                if (widget.groupActionsBuilder case final buildActions?)
+                  buildActions(entry.key, entry.value),
                 if (_expanded.contains(entry.key))
                   for (final item in entry.value)
                     widget.itemBuilder(context, item),

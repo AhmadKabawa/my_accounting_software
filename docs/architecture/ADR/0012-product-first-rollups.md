@@ -14,7 +14,12 @@ Date: 2026-12-22. Status: accepted design; implementation is partial and gated. 
 
 ## Consequences
 
-The existing product index and future document/cost/pricing adapters must use the same design rather than a second calculator or artificial per-page SKU grouping. ProductLineProfile is declarative; each new surface still requires a real adapter and backend data contract. Current concrete work is catalog table/card/tile, contextual task launch, read-only barcode/status/unit task modules and invoice matrix fill; unfinished acceptance criteria are recorded in Draft PR 284 and stage briefs.
+The product index and document, cost and pricing adapters share this design.
+ProductLineProfile declares the measurements for a surface. Each adapter uses
+the authorized data contract of its owning feature. The purchase draft matrix
+reuses the document's complete atomic save contract. Product details request
+B4 identity and B9 measurements in one scoped request via overload 43. The
+overload is pending deployment to the test project.
 
 No automatic release. Keep flags disabled until final CI, operational and responsive verification, then a single pilot role before all-role enablement.
 

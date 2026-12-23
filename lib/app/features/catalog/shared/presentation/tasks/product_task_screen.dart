@@ -161,7 +161,11 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
           children: [
             ProductIdentityStrip(product: product),
             if (_activity case final activity?)
-              ProductRecentActivity(result: activity, limit: 50)
+              ProductRecentActivity(
+                result: activity,
+                product: product,
+                limit: 50,
+              )
             else
               const AppText(ProductTaskKeys.unavailable),
           ],
@@ -224,7 +228,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
                 ),
               ),
               if (_activity case final activity?)
-                ProductRecentActivity(result: activity),
+                ProductRecentActivity(result: activity, product: product),
             ],
           ),
         );

@@ -1,4 +1,5 @@
 import '../domain/product_context.dart';
+import 'product_rollup_model.dart';
 
 abstract final class ProductContextModel {
   static ProductContext fromJson(Map<String, dynamic> json) {
@@ -33,6 +34,10 @@ abstract final class ProductContextModel {
         ),
       ),
       costUniform: cost is Map ? cost['uniform'] as bool? : null,
+      rollups: List.unmodifiable([
+        if (json['rollups'] is List)
+          for (final row in rows('rollups')) ProductRollupModel.fromJson(row),
+      ]),
       priceUniform: Map.unmodifiable({
         if (json['price_summaries'] is List)
           for (final row in rows('price_summaries'))

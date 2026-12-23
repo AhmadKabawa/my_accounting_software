@@ -26,9 +26,24 @@ class ProductContextRepositoryImpl
   late final StreamSubscription<Object?> _subscription;
   Object? _owner;
   int _revision = 0;
-  final _entries = <int, Future<Either<Failure, ProductContext>>>{};
+  final _entries =
+      <(int, bool, int?), Future<Either<Failure, ProductContext>>>{};
+
   @override
-  Future<Either<Failure, ProductContext>> get(int productId) {
+  Future<Either<Failure, ProductContext>> get(int productId) =>
+      _get(productId, false, null);
+
+  @override
+  Future<Either<Failure, ProductContext>> getWithRollups(
+    int productId, {
+    required int? branchId,
+  }) => _get(productId, true, branchId);
+
+  Future<Either<Failure, ProductContext>> _get(
+    int productId,
+    bool withRollups,
+    int? branchId,
+  ) {
     final session = _session();
     if (!identical(_owner, session)) {
       clear();
@@ -36,11 +51,15 @@ class ProductContextRepositoryImpl
     }
     if (session == null) return Future.value(const Left(PermissionFailure()));
     final version = _revision;
-    return _entries.putIfAbsent(productId, () async {
+    final request = (productId, withRollups, branchId);
+    return _entries.putIfAbsent(request, () async {
       final result = await execute<ProductContext>(() async {
         final response = await _api.post<ProductContext>(
           ProductContextEndpoints.context,
-          data: {'p_product': productId},
+          data: {
+            'p_product': productId,
+            if (withRollups) 'p_rollup_branch': branchId,
+          },
           fromJson: ProductContextModel.fromJson,
           requiresAuth: true,
         );
@@ -49,7 +68,7 @@ class ProductContextRepositoryImpl
         }
         return response.toEither();
       });
-      if (result.isLeft() && version == _revision) _entries.remove(productId);
+      if (result.isLeft() && version == _revision) _entries.remove(request);
       return result;
     });
   }

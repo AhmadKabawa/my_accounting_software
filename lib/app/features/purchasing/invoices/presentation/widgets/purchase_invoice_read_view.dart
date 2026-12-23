@@ -28,10 +28,13 @@ class PurchaseInvoiceReadView extends StatelessWidget {
     super.key,
     required this.invoice,
     required this.access,
+    this.groupActionsBuilder,
   });
 
   final PurchaseInvoice invoice;
   final AccessSnapshot access;
+  final Widget Function(int productId, List<PurchaseInvoiceItem> items)?
+  groupActionsBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +53,8 @@ class PurchaseInvoiceReadView extends StatelessWidget {
       spacing: context.ui.spacing.mdLg,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const InlineBanner(messageKey: PurchasingInvoiceKeys.readOnly),
+        if (groupActionsBuilder == null)
+          const InlineBanner(messageKey: PurchasingInvoiceKeys.readOnly),
         StatusStepper(
           steps: [
             const StatusStep(label: PurchasingInvoiceKeys.draft),
@@ -136,6 +140,7 @@ class PurchaseInvoiceReadView extends StatelessWidget {
           PurchaseInvoiceGroupedLines(
             invoice: invoice,
             showCosts: canReadCosts,
+            groupActionsBuilder: groupActionsBuilder,
             itemBuilder: (context, item) =>
                 _item(context, item, canReadCosts, showCostAction: false),
           )
