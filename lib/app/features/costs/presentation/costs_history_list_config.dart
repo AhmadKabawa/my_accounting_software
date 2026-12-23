@@ -41,8 +41,9 @@ final costsHistoryListConfig =
       screenId: 'pricing.costs-history',
       titleKey: CostsKeys.historyTitle,
       manageAccess: Permissions.costs.manage,
-      searchHintKey: CostsKeys.searchHint,
-      searchHintKey: CostsKeys.productIdFilter,
+      searchHintKey: AppConfig.productActivity
+          ? CostsKeys.productIdFilter
+          : CostsKeys.searchHint,
       addLabelKey: CostsKeys.editCost,
       createCubit: () => sl<CostsHistoryCubit>(),
       rowId: (row) => row.id,
@@ -75,34 +76,36 @@ final costsHistoryListConfig =
       filterControls: _filterControls,
       activeFilters: _activeFilters,
       onPageSizeChanged: (cubit, size) => cubit.setPageSize(size),
-      dataSection: (data) => CrudDataSection(
-        data: data,
-        columns: _columns,
-        onRowTap: AppConfig.productActivity && AppConfig.productWorkPanel
-            ? (row) {
-                final context = data.context;
-                if (context == null ||
-                    row.productId == null ||
-                    row.variantIds.isEmpty ||
-                    !sl.isRegistered<ProductTaskLauncher>())
-                  return;
-                sl<ProductTaskLauncher>().open(
-                  context,
-                  productId: row.productId!,
-                  moduleId: 'cost',
-                  scope: row.variantIds,
-                  historyOnly: true,
-                );
-              }
-            : null,
-        labels: const CrudLabels(edit: CostsKeys.editCost),
-        cardBuilder: (context, row) => costRecordCard(context, row, _columns),
-        icon: AppIcons.sale,
-        emptyTitleKey: CostsKeys.historyEmpty,
-        emptyDescriptionKey: CostsKeys.historyEmptyDescription,
-        noResultsTitleKey: CostsKeys.historyNoResults,
-        noResultsDescriptionKey: CostsKeys.clearFiltersHint,
-      ),
+      dataSection: (data) =>
+          CrudDataSection<CostAdjustment, CostsHistoryQuery, CostsHistoryCubit>(
+            data: data,
+            columns: _columns,
+            onRowTap: AppConfig.productActivity && AppConfig.productWorkPanel
+                ? (CostAdjustment row) {
+                    final context = data.context;
+                    if (context == null ||
+                        row.productId == null ||
+                        row.variantIds.isEmpty ||
+                        !sl.isRegistered<ProductTaskLauncher>())
+                      return;
+                    sl<ProductTaskLauncher>().open(
+                      context,
+                      productId: row.productId!,
+                      moduleId: 'cost',
+                      scope: row.variantIds,
+                      historyOnly: true,
+                    );
+                  }
+                : null,
+            labels: const CrudLabels(edit: CostsKeys.editCost),
+            cardBuilder: (context, row) =>
+                costRecordCard(context, row, _columns),
+            icon: AppIcons.sale,
+            emptyTitleKey: CostsKeys.historyEmpty,
+            emptyDescriptionKey: CostsKeys.historyEmptyDescription,
+            noResultsTitleKey: CostsKeys.historyNoResults,
+            noResultsDescriptionKey: CostsKeys.clearFiltersHint,
+          ),
     );
 
 typedef _HistorySlot =

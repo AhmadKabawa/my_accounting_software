@@ -16,10 +16,15 @@ void main() {
       tester.view.physicalSize = Size(width, 900);
       tester.view.devicePixelRatio = 1;
       for (final direction in TextDirection.values) {
+        final locale = direction == TextDirection.rtl
+            ? const Locale('ar')
+            : const Locale('en');
+        useTranslations(locale);
         for (final theme in [AppTheme.light(), AppTheme.dark()]) {
           for (final showCosts in [false, true]) {
             await tester.pumpWidget(
               buildTestApp(
+                locale: locale,
                 direction: direction,
                 theme: theme,
                 home: Scaffold(
