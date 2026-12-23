@@ -42,7 +42,7 @@ enum ProductTaskKeys implements AppKey {
   activitySizes(ar: '{sizes} · كل الألوان', en: '{sizes} · all colors'),
   activityColorSize(ar: '{colors} · {sizes}', en: '{colors} · {sizes}'),
   noVariants(ar: 'لا توجد متغيرات', en: 'No variants'),
-  affectedVariants(ar: '{count} متغيراً', en: '{count} variants'),
+  affectedVariants(ar: 'المتغيرات: {count}', en: 'Variants: {count}'),
   activeVariant(ar: 'فعال', en: 'Active'),
   inactiveVariant(ar: 'موقوف', en: 'Inactive'),
   print(ar: 'طباعة', en: 'Print');

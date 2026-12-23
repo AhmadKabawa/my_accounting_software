@@ -25,6 +25,7 @@ void registerProductQuantityModule(ProductModuleRegistry registry) {
       load: (_) async => const Right<Failure, Object?>(null),
       activityModule: 'quantity',
       buildPanel: (request, _) => WorkPanelShell(
+        showSizeControls: false,
         title: ProductTaskKeys.quantity,
         identity: ProductIdentityStrip(product: request.product),
         scope: Builder(

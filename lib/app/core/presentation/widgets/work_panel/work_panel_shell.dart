@@ -75,6 +75,7 @@ class WorkPanelShell extends StatelessWidget {
     this.onDiscard,
     this.busy = false,
     this.executionEnabled = true,
+    this.showSizeControls = true,
   });
 
   final AppKey title;
@@ -89,6 +90,9 @@ class WorkPanelShell extends StatelessWidget {
   final VoidCallback? onDiscard;
   final bool busy;
   final bool executionEnabled;
+
+  /// Maximize and width presets. Turn off when the host cannot honor them.
+  final bool showSizeControls;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -107,40 +111,44 @@ class WorkPanelShell extends StatelessWidget {
         header: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: context.ui.spacing.sm,
-              runSpacing: context.ui.spacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                WorkPanelSaveBadge(mode: saveMode),
-                AppButton(
-                  controller.maximized
-                      ? WorkPanelKeys.restore
-                      : WorkPanelKeys.maximize,
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.text,
-                  onPressed: controller.toggleMaximized,
-                ),
-                if (context.ui.screen.isDesktop)
-                  for (final preset in WorkPanelWidth.values)
+            if (showSizeControls ||
+                saveMode != WorkPanelSaveMode.immediate) ...[
+              Wrap(
+                spacing: context.ui.spacing.sm,
+                runSpacing: context.ui.spacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (saveMode != WorkPanelSaveMode.immediate)
+                    WorkPanelSaveBadge(mode: saveMode),
+                  if (showSizeControls) ...[
                     AppButton(
-                      switch (preset) {
-                        WorkPanelWidth.compact => WorkPanelKeys.compact,
-                        WorkPanelWidth.normal => WorkPanelKeys.normal,
-                        WorkPanelWidth.wide => WorkPanelKeys.wide,
-                      },
+                      controller.maximized
+                          ? WorkPanelKeys.restore
+                          : WorkPanelKeys.maximize,
                       size: AppButtonSize.small,
-                      variant: controller.width == preset
-                          ? AppButtonVariant.secondary
-                          : AppButtonVariant.text,
-                      onPressed: () => controller.setWidth(preset),
+                      variant: AppButtonVariant.text,
+                      onPressed: controller.toggleMaximized,
                     ),
-              ],
-            ),
-            context.ui.spacing.gap(AppSpacing.sm),
+                    if (context.ui.screen.isDesktop)
+                      for (final preset in WorkPanelWidth.values)
+                        AppButton(
+                          switch (preset) {
+                            WorkPanelWidth.compact => WorkPanelKeys.compact,
+                            WorkPanelWidth.normal => WorkPanelKeys.normal,
+                            WorkPanelWidth.wide => WorkPanelKeys.wide,
+                          },
+                          size: AppButtonSize.small,
+                          variant: controller.width == preset
+                              ? AppButtonVariant.secondary
+                              : AppButtonVariant.text,
+                          onPressed: () => controller.setWidth(preset),
+                        ),
+                  ],
+                ],
+              ),
+              context.ui.spacing.gap(AppSpacing.sm),
+            ],
             identity,
-            context.ui.spacing.gap(AppSpacing.smMd),
-            scope,
           ],
         ),
         child: SingleChildScrollView(
@@ -149,6 +157,8 @@ class WorkPanelShell extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              scope,
+              context.ui.spacing.gap(AppSpacing.mdLg),
               body,
               if (impact != null) ...[
                 context.ui.spacing.gap(AppSpacing.mdLg),

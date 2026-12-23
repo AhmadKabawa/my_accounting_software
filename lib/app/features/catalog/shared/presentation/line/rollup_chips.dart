@@ -15,12 +15,16 @@ class RollupChips extends StatelessWidget {
     required this.rollups,
     this.unavailable = false,
     this.showAll = false,
+    this.showTitle = true,
     this.actionForMeasure,
   });
 
   final List<ProductRollup> rollups;
   final bool unavailable;
   final bool showAll;
+
+  /// Off when a table header already names the measure.
+  final bool showTitle;
   final VoidCallback? Function(ProductRollup measure)? actionForMeasure;
 
   @override
@@ -33,9 +37,10 @@ class RollupChips extends StatelessWidget {
             )
           : const SizedBox.shrink();
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: context.ui.spacing.xs,
+    return Wrap(
+      spacing: context.ui.spacing.lg,
+      runSpacing: context.ui.spacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         for (
           var index = 0;
@@ -69,6 +74,14 @@ class RollupChips extends StatelessWidget {
           );
   }
 
+  bool _ambiguous(ProductRollup measure, int? Function(ProductRollup) idOf) =>
+      rollups
+          .where((row) => row.measure == measure.measure)
+          .map(idOf)
+          .toSet()
+          .length >
+      1;
+
   // The aggregate does not supply currency display precision. Preserve the
   // returned numeric scale instead of guessing the currency's rounding rule.
   String _amount(Decimal value) => value.scale <= MoneyRounding.maxDecimalPlaces
@@ -97,10 +110,12 @@ class RollupChips extends StatelessWidget {
             ? _amount(low)
             : '${_amount(low)}–${_amount(high)}');
     return [
-      '$title $value',
-      if (measure.currencyId case final id?)
+      showTitle ? '$title $value' : value,
+      if (measure.currencyId case final id?
+          when _ambiguous(measure, (row) => row.currencyId))
         tr(ProductTaskKeys.currencyReference, {'id': '$id'}),
-      if (measure.unitId case final id?)
+      if (measure.unitId case final id?
+          when _ambiguous(measure, (row) => row.unitId))
         tr(ProductTaskKeys.unitReference, {'id': '$id'}),
       if (measure.missingCount > 0)
         tr(ProductTaskKeys.missingValues, {'count': '${measure.missingCount}'}),

@@ -56,6 +56,11 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
       _currency != null &&
       CostInputValidator.validateCost(_amount.text) == null &&
       CostInputValidator.validateReason(_reason.text) == null;
+
+  /// A base-currency change needs a successful preview before it can run.
+  bool get _previewReady =>
+      _previewAttempted && (_currency?.isBase != true || _preview != null);
+
   @override
   void initState() {
     super.initState();
@@ -99,7 +104,7 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
   }
 
   Future<void> _execute() async {
-    if (_readOnly || !_valid || !_previewAttempted || _busy) return;
+    if (_readOnly || !_valid || !_previewReady || _busy) return;
     setState(() {
       _busy = true;
       _failure = null;
@@ -136,6 +141,7 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
     final ids = _ids;
     final labels = {for (final row in product.variants) row.id: row.sku};
     return WorkPanelShell(
+      showSizeControls: false,
       title: ProductTaskKeys.accountingCost,
       identity: ProductIdentityStrip(product: product),
       scope: ScopePicker<int>(
@@ -161,7 +167,7 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
       onClose: widget.request.onClose,
       busy: _busy,
       onExecute: _readOnly ? null : _execute,
-      executionEnabled: _valid && _previewAttempted,
+      executionEnabled: _valid && _previewReady,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.ui.spacing.sm,
@@ -232,15 +238,8 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
           ),
           for (final row in _preview ?? const <CostChangePreview>[])
             AppText.raw(
-              ProductCostKeys.result.tr(
-                context: context,
-                namedArgs: {
-                  'qty': row.quantityOnHand,
-                  'old': row.oldAverageCost,
-                  'new': row.newAverageCost,
-                  'delta': row.valuationDelta,
-                },
-              ),
+              '${labels[row.variantId] ?? row.variantId} · '
+              '${ProductCostKeys.result.tr(context: context, namedArgs: {'qty': row.quantityOnHand, 'old': row.oldAverageCost, 'new': row.newAverageCost, 'delta': row.valuationDelta})}',
               type: AppTextType.bodySmall,
             ),
         ],

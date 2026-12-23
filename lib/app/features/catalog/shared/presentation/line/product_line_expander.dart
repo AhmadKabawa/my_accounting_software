@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dartz/dartz.dart' show Either;
@@ -86,56 +89,110 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
   );
 
   Widget _details(ProductContext product) {
-    final colors = {for (final color in product.colors) color.id: color.name};
-    final launcher = widget.launcher;
-    final sizes = {for (final size in product.sizes) size.id: size.name};
     if (product.variants.isEmpty) {
       return const AppText(ProductTaskKeys.noVariants);
     }
+    final sizes = {for (final size in product.sizes) size.id: size.name};
+    final order = {
+      for (var i = 0; i < product.sizes.length; i++) product.sizes[i].id: i,
+    };
+    final colorIds = {for (final color in product.colors) color.id};
+    List<ProductContextVariant> sorted(
+      bool Function(ProductContextVariant) test,
+    ) => product.variants.where(test).toList()
+      ..sort(
+        (a, b) => (order[a.sizeId] ?? order.length).compareTo(
+          order[b.sizeId] ?? order.length,
+        ),
+      );
+    final uncolored = sorted((v) => !colorIds.contains(v.colorId));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.ui.spacing.md,
+      children: [
+        for (final color in product.colors)
+          if (sorted((v) => v.colorId == color.id) case final rows
+              when rows.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: context.ui.spacing.sm,
+              children: [_colorHeader(product, color), _sizeTiles(rows, sizes)],
+            ),
+        if (uncolored.isNotEmpty) _sizeTiles(uncolored, sizes),
+      ],
+    );
+  }
+
+  Widget _colorHeader(ProductContext product, ProductContextDimension color) {
+    final launcher = widget.launcher;
+    final canOpenCost =
+        launcher != null &&
+        ProductWorkPanelAccess.enabledFor(widget.access.state) &&
+        launcher.canOpenCost;
+    return Row(
       spacing: context.ui.spacing.sm,
       children: [
-        if (launcher != null &&
-            ProductWorkPanelAccess.enabledFor(widget.access.state) &&
-            launcher.canOpenCost)
-          for (final color in product.colors)
-            Row(
-              children: [
-                Expanded(child: AppText.raw(color.name)),
-                AppButton(
-                  ProductTaskKeys.accountingCost,
-                  onPressed: () async {
-                    final ids = VariantScopeResolver.resolve(
-                      ByColors<int>({color.id}),
-                      product.scopeRows,
-                    );
-                    if (ids.isEmpty) return;
-                    await launcher.open(
-                      context,
-                      moduleId: 'cost',
-                      productId: product.id,
-                      scope: ids,
-                    );
-                    if (mounted) {
-                      _reload();
-                      widget.onTaskClosed?.call();
-                    }
-                  },
-                ),
-              ],
-            ),
-        for (final variant in product.variants)
-          Wrap(
-            spacing: context.ui.spacing.md,
-            runSpacing: context.ui.spacing.xs,
-            children: [
-              if (colors[variant.colorId] case final color?) AppText.raw(color),
-              if (sizes[variant.sizeId] case final size?) AppText.raw(size),
-              AppText.raw(variant.sku, type: AppTextType.bodySmall),
-            ],
+        AppColorSwatch(hex: color.swatchHex),
+        Expanded(child: AppText.raw(color.name, type: AppTextType.titleSmall)),
+        if (canOpenCost)
+          AppIconButton(
+            AppIcons.cash,
+            tooltipKey: ProductTaskKeys.accountingCost,
+            onPressed: () async {
+              final ids = VariantScopeResolver.resolve(
+                ByColors<int>({color.id}),
+                product.scopeRows,
+              );
+              if (ids.isEmpty) return;
+              await launcher.open(
+                context,
+                moduleId: 'cost',
+                productId: product.id,
+                scope: ids,
+              );
+              if (mounted) {
+                _reload();
+                widget.onTaskClosed?.call();
+              }
+            },
           ),
       ],
     );
   }
+
+  Widget _sizeTiles(
+    List<ProductContextVariant> variants,
+    Map<int, String> sizes,
+  ) => Wrap(
+    spacing: context.ui.spacing.sm,
+    runSpacing: context.ui.spacing.sm,
+    children: [
+      for (final variant in variants)
+        DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: context.ui.theme.colors.outlineVariant),
+            borderRadius: context.ui.radius.md,
+          ),
+          child: Padding(
+            padding: context.ui.padding.all(AppSpacing.sm),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: context.ui.spacing.xs,
+              children: [
+                if (sizes[variant.sizeId] case final size?)
+                  AppText.raw(size, type: AppTextType.titleSmall),
+                AppText.raw(variant.sku, type: AppTextType.bodySmall),
+                if (!variant.active)
+                  AppText(
+                    ProductTaskKeys.inactiveVariant,
+                    type: AppTextType.bodySmall,
+                    color: context.ui.theme.colors.error,
+                  ),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
 }

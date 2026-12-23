@@ -1,3 +1,9 @@
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_rollup_repository.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/rollup_chips.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -101,37 +107,56 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
     if (oldWidget.data.query != widget.data.query) _expanded.clear();
   }
 
-  Widget _line(Product product, Widget identity, double width) {
-    final actions = visibleProductModules().isEmpty
-        ? identity
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: context.ui.spacing.sm,
-            children: [
-              identity,
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ProductQuickActions(
-                  productId: product.id,
-                  enabled: _dockedPanel == null,
-                  onOpen: (module) =>
-                      _openTask(context, product, module, width),
-                ),
-              ),
-            ],
-          );
-    if (!AppConfig.productRollups) return actions;
+  void _toggle(int id) => setState(() {
+    if (!_expanded.remove(id)) _expanded.add(id);
+  });
+
+  /// Card and grid body: identity, then the closed measures.
+  Widget _line(Product product, Widget identity) {
+    if (!AppConfig.productRollups) return identity;
     return ProductLine(
       profile: ProductLineProfile.catalog,
-      identity: actions,
+      identity: identity,
       rollups: product.rollups,
       unavailable: product.rollupsUnavailable,
       expanded: _expanded.contains(product.id),
-      onToggle: () => setState(() {
-        if (!_expanded.remove(product.id)) _expanded.add(product.id);
-      }),
+      onToggle: () => _toggle(product.id),
     );
   }
+
+  /// Name cell of the table: identity and the disclosure button only.
+  Widget _nameCell(Product product) {
+    final identity = ProductIdentity(product);
+    if (!AppConfig.productRollups) return identity;
+    final open = _expanded.contains(product.id);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: identity),
+        AppIconButton(
+          open ? AppIcons.collapse : AppIcons.expand,
+          tooltipKey: open
+              ? ProductTaskKeys.collapseVariants
+              : ProductTaskKeys.expandVariants,
+          onPressed: () => _toggle(product.id),
+        ),
+      ],
+    );
+  }
+
+  Widget _measure(Product product, ProductRollupMeasure measure) => RollupChips(
+    rollups: [
+      for (final rollup in product.rollups)
+        if (rollup.measure == measure) rollup,
+    ],
+    unavailable: product.rollupsUnavailable,
+    showTitle: false,
+  );
+
+  bool _canSee(List<Permission> permissions) =>
+      AppConfig.productRollups &&
+      sl.isRegistered<AccessCubit>() &&
+      sl<AccessCubit>().canAny(permissions);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -146,11 +171,21 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
     return CrudDataSection<Product, ProductListQuery, ProductsListCubit>(
       data: data,
       columns: productTableColumns(
-        identityBuilder: (_, item) => _line(item, ProductIdentity(item), width),
+        identityBuilder: (_, item) => _nameCell(item),
+        priceBuilder:
+            _canSee(const [
+              Permission('sales.view'),
+              Permission('pricing.manage'),
+            ])
+            ? (_, item) => _measure(item, ProductRollupMeasure.price)
+            : null,
+        quantityBuilder: _canSee(const [Permission('inventory.view')])
+            ? (_, item) => _measure(item, ProductRollupMeasure.quantity)
+            : null,
       ),
       labels: const CrudLabels(edit: ProductsKeys.productName),
-      cardBuilder: (_, item) => _line(item, ProductCard(item), width),
-      gridBuilder: (_, item) => _line(item, ProductCard.tile(item), width),
+      cardBuilder: (_, item) => _line(item, ProductCard(item)),
+      gridBuilder: (_, item) => _line(item, ProductCard.tile(item)),
       expansion: AppConfig.productRollups
           ? DataRowExpansion(
               expandedIds: Set.unmodifiable(_expanded),
@@ -164,6 +199,14 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
             )
           : null,
       extraRowActions: (context, product) => [
+        for (final module in visibleProductModules())
+          AppRowAction(
+            icon: productModuleIcon(module.id),
+            labelKey: module.title,
+            onPressed: _dockedPanel != null
+                ? null
+                : () => _openTask(context, product, module.id, width),
+          ),
         AppRowAction(
           icon: AppIcons.visibility,
           labelKey: ProductsKeys.viewDetails,

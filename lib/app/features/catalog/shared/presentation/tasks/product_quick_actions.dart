@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon_data.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'product_module.dart';
@@ -17,6 +18,16 @@ Iterable<ProductModule> visibleProductModules() {
   if (!ProductWorkPanelAccess.enabledFor(access.state)) return const [];
   return sl<ProductModuleRegistry>().visible(access.can);
 }
+
+AppIconData productModuleIcon(String id) => switch (id) {
+  'cost' => AppIcons.cash,
+  'price' => AppIcons.payment,
+  'quantity' => AppIcons.warehouses,
+  'barcode' => AppIcons.scan,
+  'unit' => AppIcons.units,
+  'status' => AppIcons.checklist,
+  _ => AppIcons.more,
+};
 
 class ProductQuickActions extends StatelessWidget {
   const ProductQuickActions({
@@ -41,15 +52,7 @@ class ProductQuickActions extends StatelessWidget {
         for (final module in modules)
           AppMenuEntry(
             label: module.title,
-            icon: switch (module.id) {
-              'cost' => AppIcons.cash,
-              'price' => AppIcons.payment,
-              'quantity' => AppIcons.warehouses,
-              'barcode' => AppIcons.scan,
-              'unit' => AppIcons.units,
-              'status' => AppIcons.checklist,
-              _ => AppIcons.more,
-            },
+            icon: productModuleIcon(module.id),
             onSelected: () {
               if (onOpen case final open?) {
                 open(module.id);

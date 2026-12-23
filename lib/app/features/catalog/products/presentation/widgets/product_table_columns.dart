@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -9,6 +10,8 @@ import 'package:accounting_software/app/features/catalog/products/presentation/w
 
 List<DataTableColumn<Product>> productTableColumns({
   Widget Function(BuildContext, Product)? identityBuilder,
+  Widget Function(BuildContext, Product)? priceBuilder,
+  Widget Function(BuildContext, Product)? quantityBuilder,
 }) => [
   DataTableColumn(
     labelKey: ProductsKeys.productName,
@@ -17,6 +20,13 @@ List<DataTableColumn<Product>> productTableColumns({
     flex: 3,
     cellBuilder: identityBuilder ?? (_, item) => ProductIdentity(item),
   ),
+  if (priceBuilder != null)
+    DataTableColumn(labelKey: ProductTaskKeys.price, cellBuilder: priceBuilder),
+  if (quantityBuilder != null)
+    DataTableColumn(
+      labelKey: ProductTaskKeys.quantity,
+      cellBuilder: quantityBuilder,
+    ),
   DataTableColumn(
     labelKey: ProductsKeys.status,
     cellBuilder: (_, item) => ProductStatusBadge(item.status),

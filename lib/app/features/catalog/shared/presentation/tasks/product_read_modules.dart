@@ -65,6 +65,7 @@ class _ReadPanel extends StatelessWidget {
       request.product.scopeRows,
     );
     return WorkPanelShell(
+      showSizeControls: false,
       title: title,
       identity: ProductIdentityStrip(product: request.product),
       scope: AppText.raw(

@@ -132,6 +132,7 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
     final product = widget.request.product;
     final ids = _ids;
     return WorkPanelShell(
+      showSizeControls: false,
       title: ProductTaskKeys.price,
       identity: ProductIdentityStrip(product: product),
       scope: ScopePicker<int>(

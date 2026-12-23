@@ -83,3 +83,4 @@ The documentation policy update itself changed no Core code. The following entri
 - 2026-12-22 — ProductLineDocumentAdapter: interface-only bridge for purchase documents to catalog-owned ProductLine; document permission and persistence remain with purchasing. [Product-line contract](../ui/product_line.md).
 
 - 2026-12-22 — ProductTaskLauncher.open gains optional historyOnly mode; catalog renders activity without mounting mutation editor. [Product-line contract](../ui/product_line.md).
+| 2026-12-23 | `core/presentation/widgets/work_panel/work_panel_shell.dart` | change | `showSizeControls` flag; scope scrolls with the body; no badge for immediate save | product work panels (cost, price, quantity, read-only) | No: layout only, the panel contract is unchanged |
