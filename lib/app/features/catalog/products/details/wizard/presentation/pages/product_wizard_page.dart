@@ -19,7 +19,9 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
 class ProductWizardPage extends StatefulWidget {
-  const ProductWizardPage({super.key});
+  const ProductWizardPage({super.key, this.quickSetup = false});
+
+  final bool quickSetup;
 
   @override
   State<ProductWizardPage> createState() => _ProductWizardPageState();
@@ -161,6 +163,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       },
       child: ProductWizardForm(
         wizard: _wizard,
+        quickSetup: widget.quickSetup,
         nameController: _name,
         modelCodeController: _modelCode,
         descriptionController: _description,
@@ -172,7 +175,9 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
         onStateChanged: _syncUnsavedGuard,
         onCreated: (context, productId) {
           context.go(
-            '${ProductsRoutes.productDetailsPath(productId)}?tab=colors',
+            widget.quickSetup
+                ? ProductsRoutes.productQuickSetupPath(productId)
+                : '${ProductsRoutes.productDetailsPath(productId)}?tab=colors',
           );
         },
       ),

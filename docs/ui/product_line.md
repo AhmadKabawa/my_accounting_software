@@ -29,7 +29,7 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 | Product index | price, quantity | lazy variant identity | partial (no named group price facts yet) |
 | Product details | price, quantity, accounting average | contextual task scoped to the returned variant IDs | page and sales-unit headers use [context overload 43](../backend/pending_migrations/43_product_details_rollup_context.sql); pending deployment |
 | Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read and editing existing draft product/warehouse groups through the invoice editor |
-| Cost list | accounting average and last purchase | measure grid | legacy list; scoped task overlay; grouped history cursor RPC |
+| Cost list | accounting average and last purchase, separately by currency | lazy variant cost rows | product paging through [RPC 44](../backend/pending_migrations/44_product_cost_page.sql); legacy view remains available when the rollout flag is off or the RPC is missing |
 | Price lists | resolved price per list | measure grid | pending |
 | Stock count | quantity | matrix | future |
 | Sales/POS/returns | permitted sale price/quantity | scoped variant picker | future |

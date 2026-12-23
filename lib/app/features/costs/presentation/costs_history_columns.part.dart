@@ -5,8 +5,17 @@ final _columns = <DataTableColumn<CostAdjustment>>[
     labelKey: CostsKeys.targetId,
     priority: DataTableColumnPriority.primary,
     flex: 2,
-    cellBuilder: (_, row) =>
-        AppText.raw(_targetName(row), type: AppTextType.titleSmall),
+    cellBuilder: (context, row) {
+      final scope = _scopeLabel(context, row);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: context.ui.spacing.xs,
+        children: [
+          AppText.raw(_targetName(row), type: AppTextType.titleSmall),
+          if (scope != null) AppText.raw(scope, type: AppTextType.bodySmall),
+        ],
+      );
+    },
   ),
   DataTableColumn(
     labelKey: CostsKeys.date,
@@ -50,6 +59,33 @@ final _columns = <DataTableColumn<CostAdjustment>>[
     cellBuilder: (_, row) => ValueOrDash(value: row.reason),
   ),
 ];
+
+String? _scopeLabel(BuildContext context, CostAdjustment row) {
+  final scope = row.scope;
+  if (scope == null) return null;
+  final (key, arguments) = switch (scope.kind) {
+    CostAdjustmentScopeKind.product => (
+      CostsKeys.scopeWholeProduct,
+      <String, String>{},
+    ),
+    CostAdjustmentScopeKind.colors when scope.colors.isNotEmpty => (
+      CostsKeys.scopeColors,
+      {'colors': scope.colors.join(' · ')},
+    ),
+    CostAdjustmentScopeKind.sizes when scope.sizes.isNotEmpty => (
+      CostsKeys.scopeSizes,
+      {'sizes': scope.sizes.join(' · ')},
+    ),
+    CostAdjustmentScopeKind.colorSize
+        when scope.colors.isNotEmpty && scope.sizes.isNotEmpty =>
+      (
+        CostsKeys.scopeColorSizes,
+        {'colors': scope.colors.join(' · '), 'sizes': scope.sizes.join(' · ')},
+      ),
+    _ => (null, <String, String>{}),
+  };
+  return key?.tr(context: context, namedArgs: arguments) ?? scope.sku;
+}
 
 Widget _baseAmount(CostAdjustment row, String? value) => costAmount(
   value,

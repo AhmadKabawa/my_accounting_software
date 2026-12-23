@@ -86,8 +86,9 @@ final costsListConfig =
       ),
       filterControls: (slot) => [
         CostCurrencyFilter(
-          list: slot.cubit,
           lookup: slot.context.read<CostsFormCubit>(),
+          currencyId: slot.state.query.currencyId,
+          onChanged: slot.cubit.setCurrency,
         ),
       ],
       activeFilters: (slot) {

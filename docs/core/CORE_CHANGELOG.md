@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- The [product cost-line adapter](../../lib/app/core/foundation/product_line/product_cost_line_adapter.dart) lets the costs feature render authorized ranges and variant scopes using the catalog's product line. [Product-line contract](../ui/product_line.md)
+
 - Product visibility flags default off in [`AppConfig`](../../lib/app/core/foundation/config/app_config.dart). Cloudflare Pages supplies their environment defaults at build time. [Deployment contract](../deployment/cloudflare-pages.md) · [Build script test](../../scripts/test-build-cloudflare-pages.sh)
 
 - Print assets use the shared `ImagePickerPort` and `ImageUploadCubit`. File picker imports for images and JSON live under `core/platform/image_picker`.

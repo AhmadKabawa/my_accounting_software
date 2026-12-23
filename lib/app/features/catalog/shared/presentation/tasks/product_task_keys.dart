@@ -17,6 +17,10 @@ enum ProductTaskKeys implements AppKey {
   accountingCost(ar: 'التكلفة المحاسبية', en: 'Accounting cost'),
   price(ar: 'السعر', en: 'Price'),
   quantity(ar: 'الكمية', en: 'Quantity'),
+  quantityActivityOnly(
+    ar: 'تُعرض حركات المخزون للقراءة فقط.',
+    en: 'Stock movements are read only.',
+  ),
   status(ar: 'الحالة', en: 'Status'),
   barcode(ar: 'الباركود', en: 'Barcode'),
   unit(ar: 'الوحدة', en: 'Unit'),

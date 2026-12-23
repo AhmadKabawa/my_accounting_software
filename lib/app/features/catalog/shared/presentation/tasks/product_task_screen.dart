@@ -139,7 +139,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
 
   Widget _buildModule(ProductContext product) {
     if (AppConfig.productActivity &&
-        widget.module.activityModule == 'cost' &&
+        const {'cost', 'quantity'}.contains(widget.module.activityModule) &&
         widget.access.can(widget.module.view) &&
         sl.isRegistered<ProductActivityRepository>()) {
       _activity ??= sl<ProductActivityRepository>().load(
@@ -167,7 +167,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
                 limit: 50,
               )
             else
-              const AppText(ProductTaskKeys.unavailable),
+              const AppText(ProductTaskKeys.activityUnavailable),
           ],
         ),
       );

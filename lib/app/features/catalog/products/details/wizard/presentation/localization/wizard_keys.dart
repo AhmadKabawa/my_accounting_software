@@ -29,6 +29,47 @@ enum ProductWizardKeys implements AppKey {
   next(ar: 'التالي', en: 'Next'),
   back(ar: 'السابق', en: 'Back'),
   create(ar: 'إنشاء المسودة', en: 'Create draft'),
+  quickCreate(ar: 'إنشاء سريع', en: 'Quick create'),
+  quickSetupCategoryRequired(
+    ar: 'اختر تصنيفًا للمنتج قبل إنشاء المسودة.',
+    en: 'Choose a category before creating the draft.',
+  ),
+  resumeQuickSetup(ar: 'متابعة الإنشاء السريع', en: 'Resume quick setup'),
+  quickSetupTitle(ar: 'السعر والتكلفة الموحدان', en: 'Uniform price and cost'),
+  quickSetupVariantStep(
+    ar: 'أضف الألوان والمقاسات وولّد المتغيرات واحفظها قبل المتابعة.',
+    en: 'Add colors and sizes, then generate and save the variants to continue.',
+  ),
+  quickSetupVariants(ar: 'فتح مصفوفة المتغيرات', en: 'Open variant matrix'),
+  quickSetupColors(
+    ar: 'فتح إعداد الألوان والمقاسات',
+    en: 'Open colors and sizes setup',
+  ),
+  quickSetupScope(
+    ar: 'سيُطبَّق السعر والتكلفة على {count} من المتغيرات المحفوظة.',
+    en: 'Price and cost apply to all {count} saved variants.',
+  ),
+  quickSetupUnavailable(
+    ar: 'إكمال الإنشاء السريع غير متاح لهذه المسودة الآن.',
+    en: 'Quick setup is currently unavailable for this draft.',
+  ),
+  quickSetupNeedsReview(
+    ar: 'تحقّق من حالة الحفظ قبل إعادة الإرسال.',
+    en: 'Check the save status before resubmitting.',
+  ),
+  quickSetupComplete(
+    ar: 'حُفظ السعر والتكلفة الموحدان. المنتج ما زال مسودة.',
+    en: 'Uniform price and cost were saved. The product is still a draft.',
+  ),
+  quickSetupCost(ar: 'التكلفة الموحدة', en: 'Uniform cost'),
+  quickSetupPrice(ar: 'السعر الموحد', en: 'Uniform price'),
+  quickSetupCurrency(ar: 'عملة التكلفة {code}', en: 'Cost currency {code}'),
+  quickSetupPriceCurrency(ar: 'عملة السعر {code}', en: 'Price currency {code}'),
+  quickSetupPriceList(ar: 'قائمة الأسعار', en: 'Price list'),
+  quickSetupReason(
+    ar: 'التكلفة الأولية عند الإنشاء السريع',
+    en: 'Initial cost from quick setup',
+  ),
   permissionTitle(
     ar: 'لا تملك صلاحية إنشاء المنتجات',
     en: 'You cannot create products',

@@ -6,11 +6,13 @@ import 'package:accounting_software/app/features/catalog/products/presentation/c
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
@@ -24,6 +26,8 @@ import 'package:accounting_software/app/features/catalog/products/presentation/w
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_catalog_stats.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
+import '../../details/wizard/presentation/localization/wizard_keys.dart';
+import '../../details/wizard/presentation/product_quick_setup_access.dart';
 
 class ProductsScreen extends StatelessWidget {
   const ProductsScreen({
@@ -52,6 +56,16 @@ class ProductsScreen extends StatelessWidget {
         searchHintKey: ProductsKeys.searchHint,
         addLabelKey: ProductsKeys.add,
         onAdd: (context) => context.push(ProductsRoutes.newProduct.path),
+        addMenuEntries: (slot) =>
+            canUseProductQuickSetup(slot.context.read<AccessCubit>())
+            ? [
+                AppMenuEntry(
+                  label: ProductWizardKeys.quickCreate,
+                  onSelected: () =>
+                      slot.context.push(ProductsRoutes.quickCreatePath),
+                ),
+              ]
+            : const [],
         viewModes: [AppViewMode.table, AppViewMode.cards, AppViewMode.grid],
         createCubit: () => sl<ProductsListCubit>(param1: query),
         onPageSizeChanged: (cubit, pageSize) => cubit.setPageSize(pageSize),

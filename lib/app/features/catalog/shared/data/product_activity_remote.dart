@@ -26,7 +26,10 @@ class ProductActivityRemote
     if (!capabilityAvailable) return const Left(PermissionFailure());
     return (await _api.post<List<ProductActivity>>(
       _endpoint,
-      queryParameters: {if (limit != null) 'limit': '$limit'},
+      queryParameters: {
+        'order': 'occurred_at.desc,event_id.desc',
+        if (limit != null) 'limit': '$limit',
+      },
       data: {
         'p_product': productId,
         'p_modules': modules.toList(),

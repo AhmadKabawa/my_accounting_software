@@ -35,6 +35,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/shared/presentation/tasks/product_task_screen.dart | detail | Lightweight module task; [Brief](../briefs/product-task-screen.md) |
 | lib/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart | detail | One scoped entity, dependent sections |
 | lib/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart | wizard | Ordered product draft workflow |
+| lib/app/features/catalog/products/details/wizard/presentation/pages/product_quick_setup_page.dart | wizard | Resumable final product setup step. [Brief](../briefs/product-quick-setup.md) |
 | lib/app/features/catalog/products/presentation/pages/products_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/seasons/presentation/pages/seasons_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/size_systems/groups/presentation/pages/size_groups_screen.dart | crud | Conventional registered engine list |

@@ -3,6 +3,22 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum CostsKeys implements AppKey {
   title(ar: 'التكاليف', en: 'Costs'),
   historyTitle(ar: 'سجل تعديلات التكلفة', en: 'Cost change history'),
+  scopeWholeProduct(ar: 'كل متغيرات المنتج', en: 'All product variants'),
+  scopeColors(ar: '{colors} · كل المقاسات', en: '{colors} · all sizes'),
+  scopeSizes(ar: '{sizes} · كل الألوان', en: '{sizes} · all colors'),
+  scopeColorSizes(ar: '{colors} · {sizes}', en: '{colors} · {sizes}'),
+  productSummaryUnavailable(
+    ar: 'تجميع تكلفة المنتجات غير متاح.',
+    en: 'Product cost summaries are unavailable.',
+  ),
+  legacyCostList(
+    ar: 'عرض قائمة تكاليف المتغيرات',
+    en: 'Show variant cost list',
+  ),
+  costDetailsTruncated(
+    ar: 'تُعرض أول 500 نتيجة من تكاليف المتغيرات.',
+    en: 'Showing the first 500 variant cost rows.',
+  ),
   searchHint(ar: 'ابحث بالمنتج أو SKU', en: 'Search product or SKU'),
   productIdFilter(ar: 'معرّف المنتج', en: 'Product ID'),
   product(ar: 'المنتج', en: 'Product'),

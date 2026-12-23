@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'cost_adjustment_scope.dart';
 
 /// Immutable audit entry. The client never inserts or updates this record.
 class CostAdjustment {
@@ -23,12 +24,14 @@ class CostAdjustment {
     this.productId,
     this.variantIds = const {},
     this.variantCount,
+    this.scope,
   });
 
   final int id;
   final int? productId;
   final Set<int> variantIds;
   final int? variantCount;
+  final CostAdjustmentScope? scope;
   final String targetType;
   final int targetId;
   final String? oldCostBase;
@@ -55,6 +58,7 @@ class CostAdjustment {
     productId: productId,
     variantIds: variantIds,
     variantCount: variantCount,
+    scope: scope,
     id: id,
     targetType: targetType,
     targetId: targetId,
@@ -85,12 +89,16 @@ class CostAdjustment {
     }
 
     final product = json['product_id'] as int;
+    final scopeData = json['scope_json'] as Map<Object?, Object?>?;
     return CostAdjustment(
       id: json['batch_cursor'] as int,
       targetType: 'PRODUCT',
       targetId: product,
       productId: product,
-      targetName: '#$product',
+      targetName: scopeData?['product_name'] as String? ?? '#$product',
+      scope: scopeData == null
+          ? null
+          : CostAdjustmentScope.fromJson(scopeData, sku: uniform('sku')),
       variantIds: {
         for (final row in changes)
           if (row['variant_id'] case final int id) id,

@@ -18,4 +18,9 @@ Project identified: **test vaude store with claude** (`mgtkjmkaydqrugvhplci`). N
 
 ## NOT_VERIFIED / next checks
 
+The [rollback-only B2 regression](pending_migrations/41_last_purchase_pricing_regression_tests.sql)
+covers a resolved last-purchase rule and a fixed-price alert against a
+last-purchase rule after a manual average-cost change. It has not been run
+and requires both fixture types on the isolated test database.
+
 Use `34_work_panel_last_purchase_cost_diff.sql` for row-level inspection in isolated test only; simulate `37_work_panel_separate_last_purchase_cost.sql` in a rollback transaction after recording `resolve_price`/rule-price/alerts and cost reports for every affected variant/list. Verify purchase after correction, same-value purchase, non-base FX, average valuation unchanged and journal balance. Verify report/price behavior when no last purchase exists. Inspect stored purchase timestamps and any returns/reversals. Only then apply migration to test, compare before/after, and subsequently enable the market-cost integration. The old market-cost Migration 14 must never be applied as written.

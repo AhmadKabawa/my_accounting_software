@@ -1,13 +1,56 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/product_line/product_cost_line_adapter.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import '../../domain/product_rollup_repository.dart';
 import 'product_line.dart';
 import 'product_line_profile.dart';
 
-class ProductLineDocumentAdapterImpl implements ProductLineDocumentAdapter {
+class ProductLineDocumentAdapterImpl
+    implements ProductLineDocumentAdapter, ProductCostLineAdapter {
   const ProductLineDocumentAdapterImpl();
+
+  @override
+  Widget costLine({
+    required int productId,
+    required Widget identity,
+    required List<ProductCostMeasure> measures,
+    required bool expanded,
+    required VoidCallback onToggle,
+    required ValueChanged<Set<int>>? onOpenCost,
+  }) => ProductLine(
+    profile: ProductLineProfile.costs,
+    identity: identity,
+    rollups: [
+      for (final measure in measures)
+        ProductRollup(
+          productId: productId,
+          measure: switch (measure.kind) {
+            ProductCostMeasureKind.average => ProductRollupMeasure.averageCost,
+            ProductCostMeasureKind.lastPurchase =>
+              ProductRollupMeasure.lastPurchaseCost,
+          },
+          currencyId: measure.currencyId,
+          minimum: measure.minimum,
+          maximum: measure.maximum,
+          distinctCount: measure.distinctCount,
+          missingCount: measure.missingCount,
+          variantCount: measure.variantCount,
+          outOfStockCount: 0,
+          variantIds: measure.variantIds,
+        ),
+    ],
+    expanded: expanded,
+    showAllMeasures: expanded,
+    onToggle: onToggle,
+    actionForMeasure: (measure) =>
+        onOpenCost == null ||
+            measure.variantIds.isEmpty ||
+            measure.variantIds.length != measure.variantCount
+        ? null
+        : () => onOpenCost(measure.variantIds),
+  );
 
   @override
   Widget purchaseLine({
