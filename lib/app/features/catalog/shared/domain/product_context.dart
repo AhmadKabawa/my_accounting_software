@@ -63,4 +63,20 @@ class ProductContext {
   final Map<int, bool> priceUniform;
   final List<ProductRollup> rollups;
   Iterable<ScopedVariant<int>> get scopeRows => variants.map((v) => v.scoped);
+
+  ProductContext withRollups(List<ProductRollup> measures) => ProductContext(
+    id: id,
+    name: name,
+    modelCode: modelCode,
+    status: status,
+    primaryImage: primaryImage,
+    activeCount: activeCount,
+    inactiveCount: inactiveCount,
+    colors: colors,
+    sizes: sizes,
+    variants: variants,
+    costUniform: costUniform,
+    priceUniform: priceUniform,
+    rollups: List.unmodifiable(measures),
+  );
 }

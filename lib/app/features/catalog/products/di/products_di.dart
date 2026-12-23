@@ -110,6 +110,7 @@ void initProductsDI() {
         sl<IApiClient>(),
         session: () => access.state.isReady ? access.state.snapshot : null,
         sessionChanges: access.stream,
+        rollupFallback: sl<ProductRollupRepository>(),
       );
     },
     dispose: (repository) =>
