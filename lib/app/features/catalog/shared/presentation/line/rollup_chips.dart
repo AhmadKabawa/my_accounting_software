@@ -23,7 +23,7 @@ class RollupChips extends StatelessWidget {
     if (rollups.isEmpty) {
       return unavailable
           ? const AppText(
-              ProductTaskKeys.unavailable,
+              ProductTaskKeys.rollupsUnavailable,
               type: AppTextType.bodySmall,
             )
           : const SizedBox.shrink();

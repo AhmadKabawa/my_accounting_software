@@ -28,9 +28,19 @@ if [[ "${CF_PAGES:-}" == 1 ]]; then
 fi
 
 flutter --suppress-analytics pub get --enforce-lockfile
+
+product_feature_default=false
+if [[ "${CF_PAGES_BRANCH:-main}" != main ]]; then
+  product_feature_default=true
+fi
+
 flutter --suppress-analytics build web --release --no-pub \
   --dart-define=PRINT_WEB_SERIAL=true \
   --dart-define="SUPABASE_URL=$SUPABASE_URL" \
   --dart-define="SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY" \
   --dart-define="GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID" \
-  --dart-define="LOGIN_EMAIL_DOMAIN=${LOGIN_EMAIL_DOMAIN:-store.local}"
+  --dart-define="LOGIN_EMAIL_DOMAIN=${LOGIN_EMAIL_DOMAIN:-store.local}" \
+  --dart-define="PRODUCT_WORK_PANEL=${PRODUCT_WORK_PANEL-$product_feature_default}" \
+  --dart-define="PRODUCT_WORK_PANEL_ALL_ROLES=${PRODUCT_WORK_PANEL_ALL_ROLES-$product_feature_default}" \
+  --dart-define="PRODUCT_ROLLUPS=${PRODUCT_ROLLUPS-$product_feature_default}" \
+  --dart-define="PRODUCT_ACTIVITY=${PRODUCT_ACTIVITY-$product_feature_default}"

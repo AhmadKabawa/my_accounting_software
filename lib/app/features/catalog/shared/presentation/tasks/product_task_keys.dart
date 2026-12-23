@@ -3,6 +3,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum ProductTaskKeys implements AppKey {
   quickActions(ar: 'إجراءات سريعة', en: 'Quick actions'),
   unavailable(ar: 'المهمة غير متاحة', en: 'Task unavailable'),
+  rollupsUnavailable(ar: 'التجميع غير متاح', en: 'Summary unavailable'),
+  activityUnavailable(ar: 'سجل النشاط غير متاح', en: 'Activity unavailable'),
   identity(ar: 'هوية الموديل', en: 'Model identity'),
   dimensions(
     ar: '{colors} ألوان × {sizes} مقاسات · {active} فعال · {inactive} موقوف',
@@ -28,6 +30,7 @@ enum ProductTaskKeys implements AppKey {
   lastPurchase(ar: 'آخر شراء', en: 'Last purchase'),
   recentActivity(ar: 'آخر التعديلات', en: 'Recent activity'),
   noActivity(ar: 'لا توجد تعديلات', en: 'No activity'),
+  noVariants(ar: 'لا توجد متغيرات', en: 'No variants'),
   affectedVariants(ar: '{count} متغيراً', en: '{count} variants'),
   activeVariant(ar: 'فعال', en: 'Active'),
   inactiveVariant(ar: 'موقوف', en: 'Inactive'),

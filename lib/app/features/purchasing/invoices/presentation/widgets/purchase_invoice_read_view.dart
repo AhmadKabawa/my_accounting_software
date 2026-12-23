@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'purchase_invoice_grouped_lines.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
@@ -39,6 +40,9 @@ class PurchaseInvoiceReadView extends StatelessWidget {
       PurchaseInvoiceAccess.costsPermission,
     );
     final cancelled = invoice.status == PurchaseInvoiceStatus.cancelled;
+    final grouped =
+        AppConfig.productRollups &&
+        sl.isRegistered<ProductLineDocumentAdapter>();
     final branch = access.viewableBranches
         .where((branch) => branch.id == invoice.branchId)
         .firstOrNull;
@@ -128,11 +132,12 @@ class PurchaseInvoiceReadView extends StatelessWidget {
           ),
         if (invoice.items.isEmpty)
           const InlineBanner(messageKey: PurchasingInvoiceKeys.noLines),
-        if (AppConfig.productWorkPanel && invoice.items.isNotEmpty)
+        if (grouped && invoice.items.isNotEmpty)
           PurchaseInvoiceGroupedLines(
             invoice: invoice,
             showCosts: canReadCosts,
-            itemBuilder: (context, item) => _item(context, item, canReadCosts),
+            itemBuilder: (context, item) =>
+                _item(context, item, canReadCosts, showCostAction: false),
           )
         else
           for (final item in invoice.items) _item(context, item, canReadCosts),
@@ -173,8 +178,9 @@ class PurchaseInvoiceReadView extends StatelessWidget {
   Widget _item(
     BuildContext context,
     PurchaseInvoiceItem item,
-    bool canReadCosts,
-  ) => AppCard(
+    bool canReadCosts, {
+    bool showCostAction = true,
+  }) => AppCard(
     child: Wrap(
       spacing: context.ui.spacing.lg,
       runSpacing: context.ui.spacing.md,
@@ -215,7 +221,8 @@ class PurchaseInvoiceReadView extends StatelessWidget {
               PurchasingInvoiceKeys.total,
               PurchaseAmountText(totalCost, invoice.currency),
             ),
-        if (canReadCosts &&
+        if (showCostAction &&
+            canReadCosts &&
             item.productId != null &&
             item.productId! > 0 &&
             sl.isRegistered<ProductTaskLauncher>() &&

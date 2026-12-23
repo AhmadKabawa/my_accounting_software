@@ -28,9 +28,21 @@ class ProductLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visible = rollups
-        .where((row) => profile.measures.contains(row.measure))
-        .toList();
+    final firstByMeasure = <ProductRollupMeasure, ProductRollup>{};
+    final additional = <ProductRollup>[];
+    for (final row in rollups) {
+      if (!profile.measures.contains(row.measure)) continue;
+      if (firstByMeasure.containsKey(row.measure)) {
+        additional.add(row);
+      } else {
+        firstByMeasure[row.measure] = row;
+      }
+    }
+    final visible = [
+      for (final measure in profile.measures)
+        if (firstByMeasure[measure] case final row?) row,
+      ...additional,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.sm,

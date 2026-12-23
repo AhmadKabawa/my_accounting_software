@@ -89,8 +89,9 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
     final colors = {for (final color in product.colors) color.id: color.name};
     final launcher = widget.launcher;
     final sizes = {for (final size in product.sizes) size.id: size.name};
-    if (product.variants.isEmpty)
-      return const AppText(ProductTaskKeys.unavailable);
+    if (product.variants.isEmpty) {
+      return const AppText(ProductTaskKeys.noVariants);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.sm,

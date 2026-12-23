@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- Product visibility flags default off in [`AppConfig`](../../lib/app/core/foundation/config/app_config.dart). Cloudflare Pages supplies their environment defaults at build time. [Deployment contract](../deployment/cloudflare-pages.md) · [Build script test](../../scripts/test-build-cloudflare-pages.sh)
+
 - Print assets use the shared `ImagePickerPort` and `ImageUploadCubit`. File picker imports for images and JSON live under `core/platform/image_picker`.
 - [`PrintImageAssetLoader.dimensionsOf`](../../lib/app/core/platform/print/template/print_image_asset_loader.dart) reads PNG, JPEG and WebP headers on web and native platforms. Asset decoding enforces image limits before creating a codec. [JSON contract](../printing/TEMPLATE_JSON.md) · [Chrome tests](../../test/browser/print_images_browser_test.dart)
 

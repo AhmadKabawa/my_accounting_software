@@ -182,7 +182,7 @@ class PurchaseVariantMatrix {
           warehouseId: warehouseId,
           quantity: quantity,
           unitCost: Money(cost, currencyId),
-          discount: Money.zero(currencyId),
+          discount: existing?.discount ?? Money.zero(currencyId),
           tax: existing?.tax ?? Money.zero(currencyId),
           taxRateId: existing?.taxRateId,
           notes: existing?.notes,

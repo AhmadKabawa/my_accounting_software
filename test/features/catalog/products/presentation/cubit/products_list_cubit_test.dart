@@ -58,6 +58,35 @@ void main() {
     expect(cubit.state.result?.items.single.id, 5);
   });
 
+  test('keeps the catalog available when its rollup RPC is missing', () async {
+    final catalog = ProductsListCubit(
+      getProducts: GetProductsUseCase(repository),
+      flashMessages: FlashMessages(),
+      initialQuery: const ProductListQuery(),
+      loadRollups: (ids) async {
+        expect(ids, [5]);
+        return const Left(NotFoundFailure());
+      },
+    );
+    addTearDown(catalog.close);
+    repository.response = const Right(
+      PaginatedResult<Product>(
+        items: [Product(id: 5, name: 'Beach set', status: ProductStatus.draft)],
+        totalCount: 1,
+        currentPage: 1,
+        totalPages: 1,
+      ),
+    );
+
+    await catalog.load();
+
+    expect(catalog.state.status, PagedListStatus.ready);
+    final product = catalog.state.result!.items.single;
+    expect(product.name, 'Beach set');
+    expect(product.rollupsUnavailable, isTrue);
+    expect(product.rollups, isEmpty);
+  });
+
   test('changing a filter resets the page and reloads from server', () async {
     await cubit.load();
     await cubit.setStatus(ProductStatusFilter.archived);

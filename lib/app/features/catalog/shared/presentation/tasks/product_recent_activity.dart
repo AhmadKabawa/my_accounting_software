@@ -35,7 +35,11 @@ class ProductRecentActivity extends StatelessWidget {
             return const Center(child: AppLoadingIndicator());
           }
           return snapshot.data?.fold(
-                (failure) => AppText(failure.messageKey),
+                (failure) => AppText(
+                  failure is NotFoundFailure
+                      ? ProductTaskKeys.activityUnavailable
+                      : failure.messageKey,
+                ),
                 (events) => events.isEmpty
                     ? const AppText(ProductTaskKeys.noActivity)
                     : Column(
@@ -63,7 +67,7 @@ class ProductRecentActivity extends StatelessWidget {
                         ],
                       ),
               ) ??
-              const AppText(ProductTaskKeys.unavailable);
+              const AppText(ProductTaskKeys.activityUnavailable);
         },
       ),
     ],

@@ -1,5 +1,11 @@
+import 'dart:async';
+
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_activity.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_recent_activity.dart';
+import 'package:dartz/dartz.dart' show Either, Left;
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +16,50 @@ import 'package:accounting_software/app/features/catalog/shared/presentation/lin
 import '../../../../helpers/localized_app.dart';
 
 void main() {
+  testWidgets('a missing activity RPC is unavailable within the panel', (
+    tester,
+  ) async {
+    const locale = Locale('en');
+    useTranslations(locale);
+    final activity = Completer<Either<Failure, List<ProductActivity>>>();
+    await tester.pumpWidget(
+      buildTestApp(
+        locale: locale,
+        home: Scaffold(body: ProductRecentActivity(result: activity.future)),
+      ),
+    );
+    expect(find.text('Recent activity'), findsOneWidget);
+    expect(find.text('Activity unavailable'), findsNothing);
+
+    activity.complete(const Left(NotFoundFailure()));
+    await tester.pump();
+
+    expect(find.text('Activity unavailable'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a missing rollup RPC leaves the product identity visible', (
+    tester,
+  ) async {
+    const locale = Locale('en');
+    useTranslations(locale);
+    await tester.pumpWidget(
+      buildTestApp(
+        locale: locale,
+        home: const Scaffold(
+          body: ProductLine(
+            profile: ProductLineProfile.catalog,
+            identity: Text('Model'),
+            rollups: [],
+            unavailable: true,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Model'), findsOneWidget);
+    expect(find.text('Summary unavailable'), findsOneWidget);
+  });
+
   testWidgets('purchase adapter never exposes denied costs', (tester) async {
     addTearDown(tester.view.reset);
     for (final width in [360.0, 600.0, 900.0, 1200.0]) {
@@ -95,6 +145,25 @@ void main() {
                     ),
                     ProductRollup(
                       productId: 1,
+                      measure: ProductRollupMeasure.price,
+                      distinctCount: 1,
+                      missingCount: 0,
+                      variantCount: 3,
+                      outOfStockCount: 0,
+                      minimum: Decimal.parse('700'),
+                      currencyId: 2,
+                    ),
+                    ProductRollup(
+                      productId: 1,
+                      measure: ProductRollupMeasure.quantity,
+                      distinctCount: 2,
+                      missingCount: 1,
+                      variantCount: 3,
+                      outOfStockCount: 1,
+                      total: Decimal.parse('120'),
+                    ),
+                    ProductRollup(
+                      productId: 1,
                       measure: ProductRollupMeasure.averageCost,
                       distinctCount: 1,
                       missingCount: 0,
@@ -110,6 +179,9 @@ void main() {
             ),
           );
           expect(find.textContaining('450'), findsOneWidget);
+          expect(find.textContaining('120'), findsOneWidget);
+          expect(find.textContaining('+1'), findsOneWidget);
+          expect(find.textContaining('700'), findsNothing);
           expect(find.textContaining('987'), findsNothing);
           expect(find.text('Model'), findsOneWidget);
           await tester.tap(

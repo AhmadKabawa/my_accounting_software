@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
@@ -9,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _Api extends Fake implements IApiClient {
   final batches = <List<int>>[];
   void Function()? onRequest;
+  bool missingRpc = false;
 
   @override
   Future<ApiResult<T>> post<T>(
@@ -27,6 +30,9 @@ class _Api extends Fake implements IApiClient {
     expect(data['p_measures'], ['price']);
     expect(data['p_branch'], 7);
     onRequest?.call();
+    if (missingRpc) {
+      return ApiFailure(ApiException.notFound(errorCode: 'PGRST202'));
+    }
     return ApiSuccess(
       fromJsonList!([
         for (final id in ids)
@@ -48,6 +54,21 @@ class _Api extends Fake implements IApiClient {
 }
 
 void main() {
+  test('an undeployed rollup function returns a typed failure', () async {
+    final api = _Api()..missingRpc = true;
+    final session = Object();
+    final repository = ProductRollupRepositoryImpl(api, session: () => session);
+    final result = await repository.get(
+      [1],
+      {ProductRollupMeasure.price},
+      branchId: 7,
+    );
+    expect(
+      result.fold<Object>((failure) => failure, (rows) => rows),
+      isA<NotFoundFailure>(),
+    );
+  });
+
   test(
     '50 products make one aggregate request, larger input is chunked',
     () async {

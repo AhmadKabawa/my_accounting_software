@@ -15,17 +15,14 @@ class AppConfig {
   static const String appVersion = '1.0.0';
 
   // Features deferred from v1 (decision 65).
-  // Test branch: expose the product work panel to the team's signed-in roles.
-  // Module permissions and backend RLS remain the authorization boundary.
+  // Preview builds opt in through the Cloudflare Pages build script.
   static const bool productWorkPanel = bool.fromEnvironment(
     'PRODUCT_WORK_PANEL',
-    defaultValue: true,
   );
   static const bool productActivity = bool.fromEnvironment('PRODUCT_ACTIVITY');
   static const bool productRollups = bool.fromEnvironment('PRODUCT_ROLLUPS');
   static const bool productWorkPanelAllRoles = bool.fromEnvironment(
     'PRODUCT_WORK_PANEL_ALL_ROLES',
-    defaultValue: true,
   );
   static const String productWorkPanelPilotRole = String.fromEnvironment(
     'PRODUCT_WORK_PANEL_PILOT_ROLE',
