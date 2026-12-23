@@ -19,8 +19,15 @@ Iterable<ProductModule> visibleProductModules() {
 }
 
 class ProductQuickActions extends StatelessWidget {
-  const ProductQuickActions({super.key, required this.productId});
+  const ProductQuickActions({
+    super.key,
+    required this.productId,
+    this.onOpen,
+    this.enabled = true,
+  });
   final int productId;
+  final ValueChanged<String>? onOpen;
+  final bool enabled;
   @override
   Widget build(BuildContext context) {
     final modules = visibleProductModules().toList();
@@ -29,13 +36,29 @@ class ProductQuickActions extends StatelessWidget {
       labelKey: ProductTaskKeys.quickActions,
       tooltipKey: ProductTaskKeys.quickActions,
       icon: AppIcons.expand,
+      enabled: enabled,
       entries: [
         for (final module in modules)
           AppMenuEntry(
             label: module.title,
-            onSelected: () => context.push(
-              ProductsRoutes.productTaskPath(productId, module.id),
-            ),
+            icon: switch (module.id) {
+              'cost' => AppIcons.cash,
+              'price' => AppIcons.payment,
+              'quantity' => AppIcons.warehouses,
+              'barcode' => AppIcons.scan,
+              'unit' => AppIcons.units,
+              'status' => AppIcons.checklist,
+              _ => AppIcons.more,
+            },
+            onSelected: () {
+              if (onOpen case final open?) {
+                open(module.id);
+              } else {
+                context.push(
+                  ProductsRoutes.productTaskPath(productId, module.id),
+                );
+              }
+            },
           ),
       ],
     );

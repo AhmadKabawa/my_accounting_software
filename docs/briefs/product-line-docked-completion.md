@@ -1,0 +1,6 @@
+# Stage 12 — product index contextual tasks
+Existing CRUD index (no route change); same server paging, filters, stats, selection and identity. ProductModuleRegistry supplies title and permissions, WholeProduct or explicit persisted IDs. No new mutation or new query. Quick actions use one AppMenu with module icons, separate from open/copy. Dock using actual available width via WorkPanelHost.canDock, otherwise guarded sheet. Panel identity, scope, task and close remain the existing ProductTaskScreen. Only one panel at once so no dirty panel replacement. Refresh list when closed.
+
+360/600: compact row with menu, sheet if available width cannot dock. 900/1200: dock when token minimum widths fit; otherwise sheet. Directional placement, standard touch targets, token gaps; keep existing two metric lines and +N. Light/dark inherit Core. Loading/empty/error and read-only remain in ProductTaskScreen; list failures do not change permissions. No print changes. Actions disabled while a docked task is open. No speculative numeric facts.
+
+Existing Core list page size options are 10, 25, 50, 100, validated by resolvePageSize. Existing AmountFormatter used in summaries; currency display metadata must be resolved from existing currency options rather than fabricated. No change to B9.

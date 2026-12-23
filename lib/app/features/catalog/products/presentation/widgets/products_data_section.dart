@@ -1,4 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_host.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_screen.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/variant_scope.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -36,6 +42,58 @@ class ProductsDataSection extends StatefulWidget {
 
 class _ProductsDataSectionState extends State<ProductsDataSection> {
   final _expanded = <Object>{};
+  Widget? _dockedPanel;
+  Completer<void>? _closed;
+
+  @override
+  void dispose() {
+    _closed?.complete();
+    super.dispose();
+  }
+
+  Future<void> _openTask(
+    BuildContext context,
+    Product product,
+    String moduleId,
+    double width,
+  ) async {
+    if (_dockedPanel != null) return;
+    if (!WorkPanelHost.canDock(context, width)) {
+      await sl<ProductTaskLauncher>().open(
+        context,
+        productId: product.id,
+        moduleId: moduleId,
+      );
+      if (mounted) widget.data.onRetry();
+      return;
+    }
+    final access = sl<AccessCubit>();
+    final module = sl<ProductModuleRegistry>().resolve(moduleId, access.can);
+    if (module == null ||
+        !module.scopes.contains(VariantScopeKind.wholeProduct))
+      return;
+    final closed = Completer<void>();
+    setState(() {
+      _closed = closed;
+      _dockedPanel = ProductTaskScreen(
+        productId: product.id,
+        module: module,
+        access: access,
+        repository: sl<ProductContextRepository>(),
+        initialScope: const WholeProduct<int>(),
+        onClose: () {
+          if (!mounted) return;
+          setState(() {
+            _dockedPanel = null;
+            _closed = null;
+          });
+          closed.complete();
+          widget.data.onRetry();
+        },
+      );
+    });
+    await closed.future;
+  }
 
   @override
   void didUpdateWidget(covariant ProductsDataSection oldWidget) {
@@ -43,11 +101,29 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
     if (oldWidget.data.query != widget.data.query) _expanded.clear();
   }
 
-  Widget _line(Product product, Widget identity) {
-    if (!AppConfig.productRollups) return identity;
+  Widget _line(Product product, Widget identity, double width) {
+    final actions = visibleProductModules().isEmpty
+        ? identity
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: context.ui.spacing.sm,
+            children: [
+              identity,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ProductQuickActions(
+                  productId: product.id,
+                  enabled: _dockedPanel == null,
+                  onOpen: (module) =>
+                      _openTask(context, product, module, width),
+                ),
+              ),
+            ],
+          );
+    if (!AppConfig.productRollups) return actions;
     return ProductLine(
       profile: ProductLineProfile.catalog,
-      identity: identity,
+      identity: actions,
       rollups: product.rollups,
       unavailable: product.rollupsUnavailable,
       expanded: _expanded.contains(product.id),
@@ -58,16 +134,23 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => WorkPanelHost(
+      panel: _dockedPanel,
+      content: _list(context, constraints.maxWidth),
+    ),
+  );
+
+  Widget _list(BuildContext context, double width) {
     final data = widget.data;
     return CrudDataSection<Product, ProductListQuery, ProductsListCubit>(
       data: data,
       columns: productTableColumns(
-        identityBuilder: (_, item) => _line(item, ProductIdentity(item)),
+        identityBuilder: (_, item) => _line(item, ProductIdentity(item), width),
       ),
       labels: const CrudLabels(edit: ProductsKeys.productName),
-      cardBuilder: (_, item) => _line(item, ProductCard(item)),
-      gridBuilder: (_, item) => _line(item, ProductCard.tile(item)),
+      cardBuilder: (_, item) => _line(item, ProductCard(item), width),
+      gridBuilder: (_, item) => _line(item, ProductCard.tile(item), width),
       expansion: AppConfig.productRollups
           ? DataRowExpansion(
               expandedIds: Set.unmodifiable(_expanded),
@@ -81,19 +164,6 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
             )
           : null,
       extraRowActions: (context, product) => [
-        for (final module in visibleProductModules())
-          AppRowAction(
-            icon: AppIcons.more,
-            labelKey: module.title,
-            onPressed: () async {
-              await sl<ProductTaskLauncher>().open(
-                context,
-                moduleId: module.id,
-                productId: product.id,
-              );
-              if (mounted) data.onRetry();
-            },
-          ),
         AppRowAction(
           icon: AppIcons.visibility,
           labelKey: ProductsKeys.viewDetails,
