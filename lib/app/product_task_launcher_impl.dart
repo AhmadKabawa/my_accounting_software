@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_work_panel_access.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_host.dart';
@@ -18,6 +19,7 @@ class ProductTaskLauncherImpl implements ProductTaskLauncher {
   final ProductContextRepository contextRepository;
   @override
   bool canOpen(String moduleId) =>
+      ProductWorkPanelAccess.enabledFor(access.state) &&
       registry.resolve(moduleId, access.can) != null;
 
   @override
@@ -39,7 +41,8 @@ class ProductTaskLauncherImpl implements ProductTaskLauncher {
     Set<int>? scope,
     bool historyOnly = false,
   }) async {
-    if (productId <= 0 ||
+    if (!canOpen(moduleId) ||
+        productId <= 0 ||
         (scope != null && (scope.isEmpty || scope.any((id) => id <= 0))))
       return;
     final module = registry.resolve(moduleId, access.can);
