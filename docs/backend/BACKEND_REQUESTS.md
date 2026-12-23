@@ -794,3 +794,11 @@ Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تع
 - **WorkPanel B6** — market-cost 13/14 not published; replace retired pricing logic safely before enabling capability.
 - **WorkPanel B7** — `catalog.view` identity read permission; existing operational roles, no manage grant.
 - **WorkPanel B8** — `get_allowed_price_lists` exists in test; integrate remote scope per ADR-0010. See also [B9 product-first rollups](product-line-rollups.md).
+
+## B-77 — معاينة أثر التكلفة بأي عملة (عالية)
+
+**مفتوح.** التنفيذ بغير العملة الأساسية موقوف في التطبيق حتى توفر المعاينة. التفاصيل: [COST_PREVIEW_CURRENCY_REQUEST](COST_PREVIEW_CURRENCY_REQUEST.md).
+
+## B-78 — أرقام المتغيرات لمنتج واحد (عالية)
+
+**مفتوح.** مطلوب لمصفوفة اللون × المقاس بالسعر والكمية والتكلفة. التفاصيل: [VARIANT_FACTS_REQUEST](VARIANT_FACTS_REQUEST.md).

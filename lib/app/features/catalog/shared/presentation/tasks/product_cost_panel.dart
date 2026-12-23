@@ -58,9 +58,12 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
       CostInputValidator.validateCost(_amount.text) == null &&
       CostInputValidator.validateReason(_reason.text) == null;
 
-  /// A base-currency change needs a successful preview before it can run.
-  bool get _previewReady =>
-      _previewAttempted && (_currency?.isBase != true || _preview != null);
+  /// The server previews base currency only, so any other currency is blocked
+  /// until it can preview the converted impact (B-77).
+  bool get _needsServerPreview => _currency != null && !_currency!.isBase;
+
+  /// Execution needs a successful preview of exactly the current inputs.
+  bool get _previewReady => !_needsServerPreview && _preview != null;
 
   @override
   void initState() {
@@ -84,11 +87,7 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
   }
 
   Future<void> _previewImpact() async {
-    if (!_valid || _busy) return;
-    if (_currency?.isBase != true) {
-      setState(() => _previewAttempted = true);
-      return;
-    }
+    if (!_valid || _busy || _needsServerPreview) return;
     final revision = _revision;
     setState(() => _busy = true);
     final result = await widget.costs.previewChange(
@@ -222,12 +221,14 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
               labelKey: ProductCostKeys.reason,
               onChanged: (_) => _changed(),
             ),
-            if (_currency?.isBase == false)
+            if (_needsServerPreview)
               const AppText(ProductCostKeys.previewBaseOnly),
             if (ids.length > 500) const AppText(ProductCostKeys.maxTargets),
             AppButton(
               ProductCostKeys.preview,
-              onPressed: _valid && !_busy ? _previewImpact : null,
+              onPressed: _valid && !_busy && !_needsServerPreview
+                  ? _previewImpact
+                  : null,
             ),
             if (_previewAttempted &&
                 _preview == null &&

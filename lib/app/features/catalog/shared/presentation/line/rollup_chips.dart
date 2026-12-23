@@ -59,7 +59,7 @@ class RollupChips extends StatelessWidget {
         ? '$label · ${ProductTaskKeys.extraMeasures.tr(context: context, namedArgs: {'count': '${rollups.length - 2}'})}'
         : label;
     final open = actionForMeasure?.call(measure);
-    return open == null
+    final value = open == null
         ? AppText.raw(
             text,
             type: AppTextType.bodySmall,
@@ -72,6 +72,22 @@ class RollupChips extends StatelessWidget {
             variant: AppButtonVariant.text,
             onPressed: open,
           );
+    if (measure.outOfStockCount == 0) return value;
+    return Wrap(
+      spacing: context.ui.spacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        value,
+        AppText.raw(
+          ProductTaskKeys.outOfStock.tr(
+            context: context,
+            namedArgs: {'count': '${measure.outOfStockCount}'},
+          ),
+          type: AppTextType.bodySmall,
+          color: context.ui.theme.colors.error,
+        ),
+      ],
+    );
   }
 
   bool _ambiguous(ProductRollup measure, int? Function(ProductRollup) idOf) =>
@@ -119,8 +135,6 @@ class RollupChips extends StatelessWidget {
         tr(ProductTaskKeys.unitReference, {'id': '$id'}),
       if (measure.missingCount > 0)
         tr(ProductTaskKeys.missingValues, {'count': '${measure.missingCount}'}),
-      if (measure.outOfStockCount > 0)
-        tr(ProductTaskKeys.outOfStock, {'count': '${measure.outOfStockCount}'}),
     ].join(' · ');
   }
 }
