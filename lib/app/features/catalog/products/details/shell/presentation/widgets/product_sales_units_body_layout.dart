@@ -87,9 +87,9 @@ class _ProductSalesUnitsBodyLayoutState
         return;
       _sheetOpen = true;
       try {
-        await WorkPanelHost.showSheet<void>(
+        await SalesUnitsSidePanelHost.showMobileSheet<void>(
           context,
-          allowDismiss: preview,
+          confirmDismiss: !preview,
           builder: (context) => preview
               ? ValueListenableBuilder<bool>(
                   valueListenable: scope.salesUnitsPreviewOpen,
