@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -41,6 +42,8 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
   ProductPricingCurrency? _currency;
   bool _busy = false;
   Failure? _failure;
+  List<ProductVariantPricing>? _current;
+  bool _currentFailed = false;
   Set<int> get _ids =>
       VariantScopeResolver.resolve(_scope, widget.request.product.scopeRows);
   bool get _valid =>
@@ -70,13 +73,43 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
       _list = selected;
       _currency = null;
       _failure = null;
+      _current = null;
+      _currentFailed = false;
       if (widget.request.initialScope is WholeProduct<int> &&
           widget.request.product.priceUniform[selected?.id] == true) {
         _scope = const WholeProduct<int>();
       }
     });
     _dirty();
-    if (selected != null) await _resolveCurrency();
+    if (selected == null) return;
+    await _resolveCurrency();
+    await _loadCurrent(selected.id);
+  }
+
+  Future<void> _loadCurrent(int listId) async {
+    final result = await widget.pricing.getProductPricing(
+      widget.request.product.id,
+      listId,
+    );
+    if (!mounted || _list?.id != listId) return;
+    setState(() {
+      result.fold((_) => _currentFailed = true, (rows) => _current = rows);
+    });
+  }
+
+  /// The price the selected variants have today, as one value or a range.
+  String? _currentRange(Set<int> ids) {
+    final values = [
+      for (final row in _current ?? const <ProductVariantPricing>[])
+        if (ids.contains(row.variantId) &&
+            row.effectiveCurrencyId == _currency?.id)
+          if (Decimal.tryParse('${row.effectivePrice}') case final value?)
+            value,
+    ]..sort();
+    if (values.isEmpty) return null;
+    return values.first == values.last
+        ? '${values.first}'
+        : '${values.first} – ${values.last}';
   }
 
   Future<void> _resolveCurrency() async {
@@ -98,6 +131,17 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
 
   Future<void> _execute() async {
     if (!_valid || _busy || widget.request.readOnly) return;
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: ProductPriceKeys.confirmTitle,
+      messageKey: ProductPriceKeys.confirmBody,
+      messageArgs: {
+        'count': '${_ids.length}',
+        'amount': _amount.text.trim(),
+        'currency': _currency!.code,
+      },
+    );
+    if (!confirmed || !mounted || !_valid || _busy) return;
     setState(() {
       _busy = true;
       _failure = null;
@@ -160,6 +204,7 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
       onClose: widget.request.onClose,
       onExecute: widget.request.readOnly ? null : _execute,
       executionEnabled: _valid,
+      executeLabel: ProductPriceKeys.apply,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.ui.spacing.sm,
@@ -195,6 +240,17 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
               onPressed: _busy ? null : _resolveCurrency,
             ),
           ],
+          if (_list != null && ids.isNotEmpty)
+            if (_currentRange(ids) case final range?)
+              AppText.raw(
+                ProductPriceKeys.current.tr(
+                  context: context,
+                  namedArgs: {'value': '$range ${_currency?.code ?? ''}'},
+                ),
+                type: AppTextType.titleSmall,
+              )
+            else if (_current != null || _currentFailed)
+              const AppText(ProductPriceKeys.noCurrent),
           AppTextField(
             controller: _amount,
             labelKey: ProductPriceKeys.amount,

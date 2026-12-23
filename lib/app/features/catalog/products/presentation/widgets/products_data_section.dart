@@ -6,7 +6,6 @@ import 'package:accounting_software/app/features/catalog/shared/presentation/lin
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_host.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_screen.dart';

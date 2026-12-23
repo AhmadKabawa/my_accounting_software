@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
@@ -105,6 +106,13 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
 
   Future<void> _execute() async {
     if (_readOnly || !_valid || !_previewReady || _busy) return;
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: ProductCostKeys.confirmTitle,
+      messageKey: ProductCostKeys.confirmBody,
+      messageArgs: {'count': '${_ids.length}'},
+    );
+    if (!confirmed || !mounted || !_valid || !_previewReady || _busy) return;
     setState(() {
       _busy = true;
       _failure = null;
@@ -168,6 +176,7 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
       busy: _busy,
       onExecute: _readOnly ? null : _execute,
       executionEnabled: _valid && _previewReady,
+      executeLabel: ProductCostKeys.apply,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.ui.spacing.sm,

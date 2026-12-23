@@ -87,14 +87,17 @@ class ProductRecentActivity extends StatelessWidget {
                         spacing: context.ui.spacing.sm,
                         children: [
                           for (final event in events.take(limit))
-                            Wrap(
-                              spacing: context.ui.spacing.md,
-                              runSpacing: context.ui.spacing.xs,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: context.ui.spacing.xs,
                               children: [
-                                AppDateText(value: event.occurredAt),
-                                AppText.raw(_scopeLabel(context, event)),
+                                AppText.raw(
+                                  _scopeLabel(context, event),
+                                  type: AppTextType.titleSmall,
+                                ),
                                 if (event.reason case final reason?)
                                   AppText.raw(reason),
+                                AppDateText(value: event.occurredAt),
                               ],
                             ),
                         ],

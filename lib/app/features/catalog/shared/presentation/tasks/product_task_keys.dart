@@ -4,7 +4,7 @@ enum ProductTaskKeys implements AppKey {
   quickActions(ar: 'إجراءات سريعة', en: 'Quick actions'),
   unavailable(ar: 'المهمة غير متاحة', en: 'Task unavailable'),
   rollupsUnavailable(ar: 'التجميع غير متاح', en: 'Summary unavailable'),
-  shownMeasures(ar: 'قياسات المنتج الحالية', en: 'Current product measures'),
+  shownMeasures(ar: 'ملخص المنتج', en: 'Product summary'),
   showAllMeasures(ar: 'عرض كل القياسات', en: 'Show all measures'),
   hideExtraMeasures(ar: 'اختصار القياسات', en: 'Show fewer measures'),
   activityUnavailable(ar: 'سجل النشاط غير متاح', en: 'Activity unavailable'),

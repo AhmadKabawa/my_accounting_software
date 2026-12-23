@@ -76,6 +76,7 @@ class WorkPanelShell extends StatelessWidget {
     this.busy = false,
     this.executionEnabled = true,
     this.showSizeControls = true,
+    this.executeLabel,
   });
 
   final AppKey title;
@@ -93,6 +94,9 @@ class WorkPanelShell extends StatelessWidget {
 
   /// Maximize and width presets. Turn off when the host cannot honor them.
   final bool showSizeControls;
+
+  /// Names the action on the primary button; defaults to "Apply".
+  final AppKey? executeLabel;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -195,7 +199,7 @@ class WorkPanelShell extends StatelessWidget {
                       ),
                       if (onExecute != null)
                         AppButton(
-                          WorkPanelKeys.execute,
+                          executeLabel ?? WorkPanelKeys.execute,
                           onPressed: busy || impact == null || !executionEnabled
                               ? null
                               : onExecute,

@@ -44,55 +44,81 @@ class _ProductCostVariantsSectionState
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => FutureBuilder<Either<Failure, ProductCostVariants>>(
-    future: _result,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done) {
-        return const Center(child: AppLoadingIndicator());
-      }
-      return snapshot.data?.fold(
-            (failure) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: context.ui.spacing.sm,
-              children: [
-                AppText(failure.messageKey),
-                AppButton(
-                  CommonKeys.retry,
-                  onPressed: () => setState(() => _result = _load()),
+  Widget build(BuildContext context) =>
+      FutureBuilder<Either<Failure, ProductCostVariants>>(
+        future: _result,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: AppLoadingIndicator());
+          }
+          return snapshot.data?.fold(
+                (failure) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: context.ui.spacing.sm,
+                  children: [
+                    AppText(failure.messageKey),
+                    AppButton(
+                      CommonKeys.retry,
+                      onPressed: () => setState(() => _result = _load()),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            (variants) => variants.rows.isEmpty
-                ? const AppText(CommonKeys.noValue)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: context.ui.spacing.sm,
-                    children: [
-                      if (variants.truncated)
-                        const InlineBanner(
-                          messageKey: CostsKeys.costDetailsTruncated,
-                        ),
-                      for (final row in variants.rows)
-                        Wrap(
-                          spacing: context.ui.spacing.md,
-                          runSpacing: context.ui.spacing.xs,
-                          children: [
-                            AppText.raw(row.variantName ?? row.sku),
-                            if (row.variantName != null && row.sku.isNotEmpty)
-                              AppText.raw(row.sku, type: AppTextType.codeMono),
-                            const AppText(CostsKeys.averageCost),
-                            _amount(row, row.averageCost),
-                            const AppText(CostsKeys.lastPurchaseCost),
-                            _amount(row, row.lastPurchaseCost),
-                          ],
-                        ),
-                    ],
-                  ),
-          ) ??
-          const AppText(CostsKeys.productSummaryUnavailable);
-    },
+                (variants) => variants.rows.isEmpty
+                    ? const AppText(CommonKeys.noValue)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: context.ui.spacing.sm,
+                        children: [
+                          if (variants.truncated)
+                            const InlineBanner(
+                              messageKey: CostsKeys.costDetailsTruncated,
+                            ),
+                          _columns(
+                            const AppText(
+                              CostsKeys.variant,
+                              type: AppTextType.bodySmall,
+                            ),
+                            const AppText(
+                              CostsKeys.averageCost,
+                              type: AppTextType.bodySmall,
+                            ),
+                            const AppText(
+                              CostsKeys.lastPurchaseCost,
+                              type: AppTextType.bodySmall,
+                            ),
+                          ),
+                          for (final row in variants.rows)
+                            _columns(
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  AppText.raw(row.variantName ?? row.sku),
+                                  if (row.variantName != null &&
+                                      row.sku.isNotEmpty)
+                                    AppText.raw(
+                                      row.sku,
+                                      type: AppTextType.bodySmall,
+                                    ),
+                                ],
+                              ),
+                              _amount(row, row.averageCost),
+                              _amount(row, row.lastPurchaseCost),
+                            ),
+                        ],
+                      ),
+              ) ??
+              const AppText(CostsKeys.productSummaryUnavailable);
+        },
+      );
+
+  Widget _columns(Widget name, Widget average, Widget last) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: context.ui.spacing.md,
+    children: [
+      Expanded(flex: 2, child: name),
+      Expanded(child: average),
+      Expanded(child: last),
+    ],
   );
 
   Widget _amount(CostEntry row, String? value) => costAmount(

@@ -10,7 +10,15 @@ enum ProductPriceKeys implements AppKey {
     ar: 'لم تُحدّد عملة القائمة بعد',
     en: 'List currency not resolved',
   ),
-  maxTargets(ar: 'اختر 500 متغير أو أقل', en: 'Select 500 variants or fewer');
+  maxTargets(ar: 'اختر 500 متغير أو أقل', en: 'Select 500 variants or fewer'),
+  current(ar: 'السعر الحالي: {value}', en: 'Current price: {value}'),
+  noCurrent(ar: 'لا يوجد سعر حالي معروض', en: 'No current price to show'),
+  apply(ar: 'تغيير السعر', en: 'Change price'),
+  confirmTitle(ar: 'تأكيد تغيير السعر', en: 'Confirm price change'),
+  confirmBody(
+    ar: 'السعر الجديد {amount} {currency}. عدد المتغيرات: {count}.',
+    en: 'New price {amount} {currency}. Variants: {count}.',
+  );
 
   const ProductPriceKeys({required this.ar, required this.en});
   @override
