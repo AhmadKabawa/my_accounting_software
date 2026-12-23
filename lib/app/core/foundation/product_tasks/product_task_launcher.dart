@@ -11,6 +11,7 @@ abstract interface class ProductTaskLauncher {
     required String moduleId,
     required int productId,
     Set<int>? scope,
+    bool historyOnly = false,
   });
 
   bool get canOpenCost;

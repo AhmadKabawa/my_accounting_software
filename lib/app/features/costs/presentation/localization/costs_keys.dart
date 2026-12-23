@@ -4,6 +4,7 @@ enum CostsKeys implements AppKey {
   title(ar: 'التكاليف', en: 'Costs'),
   historyTitle(ar: 'سجل تعديلات التكلفة', en: 'Cost change history'),
   searchHint(ar: 'ابحث بالمنتج أو SKU', en: 'Search product or SKU'),
+  productIdFilter(ar: 'معرّف المنتج', en: 'Product ID'),
   product(ar: 'المنتج', en: 'Product'),
   variant(ar: 'المتغير', en: 'Variant'),
   sku(ar: 'رمز SKU', en: 'SKU'),

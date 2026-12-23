@@ -10,8 +10,13 @@ import '../../domain/product_activity.dart';
 import 'product_task_keys.dart';
 
 class ProductRecentActivity extends StatelessWidget {
-  const ProductRecentActivity({super.key, required this.result});
+  const ProductRecentActivity({
+    super.key,
+    required this.result,
+    this.limit = 5,
+  });
 
+  final int limit;
   final Future<Either<Failure, List<ProductActivity>>> result;
 
   @override
@@ -37,7 +42,7 @@ class ProductRecentActivity extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: context.ui.spacing.sm,
                         children: [
-                          for (final event in events.take(5))
+                          for (final event in events.take(limit))
                             Wrap(
                               spacing: context.ui.spacing.md,
                               runSpacing: context.ui.spacing.xs,

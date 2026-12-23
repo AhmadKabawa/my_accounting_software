@@ -34,6 +34,7 @@ class ProductTaskScreen extends StatefulWidget {
     required this.repository,
     required this.initialScope,
     this.onClose,
+    this.historyOnly = false,
   });
   final int productId;
   final ProductModule module;
@@ -41,6 +42,7 @@ class ProductTaskScreen extends StatefulWidget {
   final ProductContextRepository repository;
   final VariantScope<int> initialScope;
   final VoidCallback? onClose;
+  final bool historyOnly;
   @override
   State<ProductTaskScreen> createState() => _ProductTaskScreenState();
 }
@@ -59,7 +61,9 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
       widget.module.id,
       widget.productId,
       widget.initialScope,
-      !widget.module.readOnly && widget.access.can(widget.module.act)
+      widget.historyOnly
+          ? WorkPanelMode.history
+          : !widget.module.readOnly && widget.access.can(widget.module.act)
           ? WorkPanelMode.action
           : WorkPanelMode.readOnly,
     );
@@ -146,7 +150,22 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
           product.scopeRows,
         ),
         capabilityAvailable: true,
-        limit: 5,
+        limit: widget.historyOnly ? 50 : 5,
+      );
+    }
+    if (widget.historyOnly) {
+      return _withClose(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.ui.spacing.md,
+          children: [
+            ProductIdentityStrip(product: product),
+            if (_activity case final activity?)
+              ProductRecentActivity(result: activity, limit: 50)
+            else
+              const AppText(ProductTaskKeys.unavailable),
+          ],
+        ),
       );
     }
     _moduleData ??= _loadModule();

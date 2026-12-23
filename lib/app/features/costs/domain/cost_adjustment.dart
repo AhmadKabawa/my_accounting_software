@@ -20,14 +20,20 @@ class CostAdjustment {
     required this.reason,
     required this.createdAt,
     this.oldCostBase,
+    this.productId,
+    this.variantIds = const {},
+    this.variantCount,
   });
 
   final int id;
+  final int? productId;
+  final Set<int> variantIds;
+  final int? variantCount;
   final String targetType;
   final int targetId;
   final String? oldCostBase;
-  final String newCostBase;
-  final String inputCost;
+  final String? newCostBase;
+  final String? inputCost;
   final int inputCurrencyId;
   final String inputCurrencyCode;
   final String? targetName;
@@ -46,34 +52,92 @@ class CostAdjustment {
     String? baseCurrencyRoundingIncrement,
     String? baseCurrencyRoundingMethod,
   }) => CostAdjustment(
-    id: id, targetType: targetType, targetId: targetId, oldCostBase: oldCostBase,
-    newCostBase: newCostBase, inputCost: inputCost, inputCurrencyId: inputCurrencyId,
-    inputCurrencyCode: inputCurrencyCode, targetName: targetName ?? this.targetName,
-    inputCurrencyDecimalPlaces: inputCurrencyDecimalPlaces, inputCurrencyRoundingIncrement: inputCurrencyRoundingIncrement,
+    productId: productId,
+    variantIds: variantIds,
+    variantCount: variantCount,
+    id: id,
+    targetType: targetType,
+    targetId: targetId,
+    oldCostBase: oldCostBase,
+    newCostBase: newCostBase,
+    inputCost: inputCost,
+    inputCurrencyId: inputCurrencyId,
+    inputCurrencyCode: inputCurrencyCode,
+    targetName: targetName ?? this.targetName,
+    inputCurrencyDecimalPlaces: inputCurrencyDecimalPlaces,
+    inputCurrencyRoundingIncrement: inputCurrencyRoundingIncrement,
     inputCurrencyRoundingMethod: inputCurrencyRoundingMethod,
-    baseCurrencyDecimalPlaces: baseCurrencyDecimalPlaces ?? this.baseCurrencyDecimalPlaces,
-    baseCurrencyRoundingIncrement: baseCurrencyRoundingIncrement ?? this.baseCurrencyRoundingIncrement,
-    baseCurrencyRoundingMethod: baseCurrencyRoundingMethod ?? this.baseCurrencyRoundingMethod,
-    reason: reason, createdAt: createdAt,
+    baseCurrencyDecimalPlaces:
+        baseCurrencyDecimalPlaces ?? this.baseCurrencyDecimalPlaces,
+    baseCurrencyRoundingIncrement:
+        baseCurrencyRoundingIncrement ?? this.baseCurrencyRoundingIncrement,
+    baseCurrencyRoundingMethod:
+        baseCurrencyRoundingMethod ?? this.baseCurrencyRoundingMethod,
+    reason: reason,
+    createdAt: createdAt,
   );
 
-  factory CostAdjustment.fromJson(Map<String, dynamic> json) =>
-      CostAdjustment(
-        id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
-        targetType: (json['target_type'] ?? '').toString(),
-        targetId: int.tryParse(json['target_id']?.toString() ?? '') ?? 0,
-        oldCostBase: json['old_cost_base'] == null
-            ? null
-            : Money.fromRaw(json['old_cost_base'], 0).toPlainString(),
-        newCostBase: Money.fromRaw(json['new_cost_base'] ?? '0', 0).toPlainString(),
-        inputCost: Money.fromRaw(json['input_cost'] ?? '0', int.tryParse(json['input_currency_id']?.toString() ?? '') ?? 0).toPlainString(),
-        inputCurrencyId:
-            int.tryParse(json['input_currency_id']?.toString() ?? '') ?? 0,
-        inputCurrencyCode: (json['currencies'] as Map<String, dynamic>?)?['code']?.toString() ?? '',
-        inputCurrencyDecimalPlaces: int.tryParse(((json['currencies'] as Map<String, dynamic>?)?['decimal_places'] ?? 2).toString()) ?? 2,
-        inputCurrencyRoundingIncrement: ((json['currencies'] as Map<String, dynamic>?)?['rounding_increment'] ?? '0').toString(),
-        inputCurrencyRoundingMethod: ((json['currencies'] as Map<String, dynamic>?)?['rounding_method'] ?? 'HALF_UP').toString(),
-        reason: (json['reason'] ?? '').toString(),
-        createdAt: DateTime.tryParse((json['created_at'] ?? '').toString()),
-      );
+  factory CostAdjustment.fromBatch(Map<String, dynamic> json) {
+    final changes = (json['changes'] as List).cast<Map<String, dynamic>>();
+    String? uniform(String key) {
+      final values = changes.map((row) => row[key]?.toString()).toSet();
+      return values.length == 1 ? values.single : null;
+    }
+
+    final product = json['product_id'] as int;
+    return CostAdjustment(
+      id: json['batch_cursor'] as int,
+      targetType: 'PRODUCT',
+      targetId: product,
+      productId: product,
+      targetName: '#$product',
+      variantIds: {
+        for (final row in changes)
+          if (row['variant_id'] case final int id) id,
+      },
+      variantCount: json['variant_count'] as int,
+      oldCostBase: uniform('old_cost'),
+      newCostBase: uniform('new_cost'),
+      inputCost: uniform('currency_id') == null ? null : uniform('input_cost'),
+      inputCurrencyId: int.tryParse(uniform('currency_id') ?? '') ?? 0,
+      reason: json['reason'] as String? ?? '',
+      createdAt: DateTime.tryParse(json['occurred_at'] as String),
+    );
+  }
+
+  factory CostAdjustment.fromJson(Map<String, dynamic> json) => CostAdjustment(
+    id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
+    targetType: (json['target_type'] ?? '').toString(),
+    targetId: int.tryParse(json['target_id']?.toString() ?? '') ?? 0,
+    oldCostBase: json['old_cost_base'] == null
+        ? null
+        : Money.fromRaw(json['old_cost_base'], 0).toPlainString(),
+    newCostBase: Money.fromRaw(json['new_cost_base'] ?? '0', 0).toPlainString(),
+    inputCost: Money.fromRaw(
+      json['input_cost'] ?? '0',
+      int.tryParse(json['input_currency_id']?.toString() ?? '') ?? 0,
+    ).toPlainString(),
+    inputCurrencyId:
+        int.tryParse(json['input_currency_id']?.toString() ?? '') ?? 0,
+    inputCurrencyCode:
+        (json['currencies'] as Map<String, dynamic>?)?['code']?.toString() ??
+        '',
+    inputCurrencyDecimalPlaces:
+        int.tryParse(
+          ((json['currencies'] as Map<String, dynamic>?)?['decimal_places'] ??
+                  2)
+              .toString(),
+        ) ??
+        2,
+    inputCurrencyRoundingIncrement:
+        ((json['currencies'] as Map<String, dynamic>?)?['rounding_increment'] ??
+                '0')
+            .toString(),
+    inputCurrencyRoundingMethod:
+        ((json['currencies'] as Map<String, dynamic>?)?['rounding_method'] ??
+                'HALF_UP')
+            .toString(),
+    reason: (json['reason'] ?? '').toString(),
+    createdAt: DateTime.tryParse((json['created_at'] ?? '').toString()),
+  );
 }

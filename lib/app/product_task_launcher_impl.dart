@@ -37,6 +37,7 @@ class ProductTaskLauncherImpl implements ProductTaskLauncher {
     required String moduleId,
     required int productId,
     Set<int>? scope,
+    bool historyOnly = false,
   }) async {
     if (productId <= 0 ||
         (scope != null && (scope.isEmpty || scope.any((id) => id <= 0))))
@@ -57,6 +58,7 @@ class ProductTaskLauncherImpl implements ProductTaskLauncher {
         access: access,
         repository: contextRepository,
         initialScope: target,
+        historyOnly: historyOnly,
         onClose: () => Navigator.of(sheetContext).pop(),
       ),
     );

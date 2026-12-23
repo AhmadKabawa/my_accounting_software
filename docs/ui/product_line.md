@@ -9,7 +9,7 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 - `ProductLine`, `RollupChips`: closed identity and up to two measurement lines. Null remains unknown; separate unit/currency partitions.
 - `DataRowExpansion<T>` in Core: owner controls stable expanded IDs; closed rows never invoke the detail builder. Selection, paging and filters remain owned by existing list engine.
 - `ProductLineExpander`: requests one ProductContext when mounted; contextual launch uses explicit persisted variant IDs.
-- `ProductTaskLauncher.open`: composition-root port, not a feature-to-feature import. Null scope means all; empty is rejected.
+- `ProductTaskLauncher.open`: composition-root port, not a feature-to-feature import. Null scope means all; empty is rejected. History-only mode never mounts the write panel.
 
 - `ProductLineDocumentAdapter`: Core interface for authorized invoice quantity and purchase unit cost; catalog implements the purchase profile, distinct from accounting costs.
 
@@ -27,8 +27,8 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 | Surface | Measures | Detail | Implementation |
 |---|---|---|---|
 | Product index | price, quantity | lazy variant identity | partial (no named group price facts yet) |
-| Purchase document | quantities, invoice unit cost, warehouse | matrix | draft fill contract only; shared adapter pending |
-| Cost list | accounting average and last purchase | measure grid | pending grouped paging |
+| Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read through Core adapter; draft editor pending |
+| Cost list | accounting average and last purchase | measure grid | legacy list; scoped task overlay; grouped history cursor RPC |
 | Price lists | resolved price per list | measure grid | pending |
 | Stock count | quantity | matrix | future |
 | Sales/POS/returns | permitted sale price/quantity | scoped variant picker | future |

@@ -1,0 +1,4 @@
+# Stage 14 — cost history and work panel
+Existing read-only CRUD list, no new route. Behind PRODUCT_ACTIVITY use server grouping by batch and legacy event; cursor pages, exact group count, date filter and product ID search. Display target, date, number of affected variants, old/new/input amounts only if identical across group, reason. Mixed amounts are unknown in the compact columns, not averages. Open scoped read-only activity via task launcher. Existing costs list row opens scoped overlay, not route. No new mutation rights. Legacy list retained when flags off.
+
+360/600 cards, 900/1200 table when existing Core fits. Token spacing, no raw buttons, existing Core date/amount formatting, RTL and theme. Existing states loading, empty, retry, read-only, denied; history-only does not mount editor. No print changes. No grouping of paginated raw SKU rows.

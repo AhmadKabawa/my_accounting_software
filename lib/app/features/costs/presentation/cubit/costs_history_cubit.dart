@@ -32,7 +32,9 @@ class CostsHistoryCubit
   ) => _repository.getHistory(
     page: query.page,
     pageSize: query.pageSize,
-    targetType: query.targetType,
+    targetType: AppConfig.productActivity
+        ? query.search.trim()
+        : query.targetType,
     from: _startOfBusinessDay(query.from),
     to: _startOfBusinessDay(query.to),
   );
