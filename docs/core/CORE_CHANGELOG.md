@@ -14,6 +14,10 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- The [product cost-line adapter](../../lib/app/core/foundation/product_line/product_cost_line_adapter.dart) lets the costs feature render authorized ranges and variant scopes using the catalog's product line. [Product-line contract](../ui/product_line.md)
+
+- Product visibility flags default off in [`AppConfig`](../../lib/app/core/foundation/config/app_config.dart). Cloudflare Pages supplies their environment defaults at build time. [Deployment contract](../deployment/cloudflare-pages.md) · [Build script test](../../scripts/test-build-cloudflare-pages.sh)
+
 - Print assets use the shared `ImagePickerPort` and `ImageUploadCubit`. File picker imports for images and JSON live under `core/platform/image_picker`.
 - [`PrintImageAssetLoader.dimensionsOf`](../../lib/app/core/platform/print/template/print_image_asset_loader.dart) reads PNG, JPEG and WebP headers on web and native platforms. Asset decoding enforces image limits before creating a codec. [JSON contract](../printing/TEMPLATE_JSON.md) · [Chrome tests](../../test/browser/print_images_browser_test.dart)
 
@@ -63,3 +67,19 @@ The documentation policy update itself changed no Core code. The following entri
 - CAT-09: WorkPanelShell.executionEnabled separates a visible disabled execute action from a read-only panel.
 
 - CAT-09: ProductTaskLauncher composition port for a permitted cost task overlay from invoice lines without importing the catalog feature.
+
+- 2026-12-22 — `AppConfig.productRollups`: additive default-off B9 capability (`PRODUCT_ROLLUPS` build define), catalog list aggregate requests only. [Backend B9](../backend/pending_migrations/39_product_line_rollups.sql); [request budget test](../../test/features/catalog/shared/data/product_rollup_repository_test.dart).
+
+- CAT-10 — `DataRowExpansion<T>` controlled lazy disclosure in AppDataTable, AppDataView and CrudDataSection (table/pinned, cards and grid). Parent record selection and pagination are unchanged; null preserves the prior behavior. [Core map](../architecture/CORE_MAP.md) · [responsive test](../../test/core/presentation/widgets/data_row_expansion_test.dart).
+
+- CAT-10 — ProductTaskLauncher.open accepts module ID, product ID and explicit variant IDs (null = whole product; empty is rejected). WorkPanelHost.showSheet allows independently disabling drag; task screens guard dirty route pops. Existing openCost remains as a compatibility adapter. [WorkPanel contract](../ui/work_panel.md).
+
+- CAT-10 — `AppConfig.productActivity` additive default-off `PRODUCT_ACTIVITY` capability; no request before B5 is verified/deployed. [Stage 14 brief](../briefs/cost-product-history.md).
+
+- CAT-10 — WorkPanelSaveMode.readOnly labels non-mutating task panels accurately; no execute/dirty-save semantics are added. [Product read modules](../briefs/product-read-modules.md).
+
+- 2026-12-22 — AppDataView card/grid expansion preserves the original unkeyed tile behavior when expansion is absent; stable parent IDs are required only for expanded views. Regression: `app_data_view_responsive_test.dart`. [Core map](../architecture/CORE_MAP.md).
+
+- 2026-12-22 — ProductLineDocumentAdapter: interface-only bridge for purchase documents to catalog-owned ProductLine; document permission and persistence remain with purchasing. [Product-line contract](../ui/product_line.md).
+
+- 2026-12-22 — ProductTaskLauncher.open gains optional historyOnly mode; catalog renders activity without mounting mutation editor. [Product-line contract](../ui/product_line.md).

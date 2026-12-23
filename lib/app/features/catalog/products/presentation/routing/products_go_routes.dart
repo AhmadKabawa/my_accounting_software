@@ -15,6 +15,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_column.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_scope.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/pages/product_quick_setup_page.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/product_quick_setup_access.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/pages/products_screen.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
@@ -38,8 +40,44 @@ List<RouteBase> buildProductsGoRoutes({
     name: ProductsRoutes.newProduct.name,
     redirect: (context, state) =>
         productCreateRedirect(accessCubit, isAuthenticated, context, state),
-    pageBuilder: (context, state) =>
-        const NoTransitionPage(child: ProductWizardPage()),
+    pageBuilder: (context, state) => NoTransitionPage(
+      child: ProductWizardPage(
+        quickSetup:
+            state.uri.queryParameters['quick'] == '1' &&
+            canUseProductQuickSetup(accessCubit),
+      ),
+    ),
+  ),
+  GoRoute(
+    path: ProductsRoutes.productQuickSetup.path,
+    name: ProductsRoutes.productQuickSetup.name,
+    onExit: (context, state) async {
+      final scope = UnsavedChangesGuardScope.maybeOf(context);
+      if (scope == null) return true;
+      final allowed = await scope.guard.confirmBranch(scope.activeBranchIndex);
+      if (!allowed || !context.mounted) return false;
+      scope.guard.discardBranch(scope.activeBranchIndex);
+      return true;
+    },
+    redirect: (context, state) async {
+      final id = int.tryParse(state.pathParameters['id'] ?? '');
+      if (id == null || id <= 0) return ProductsRoutes.products.path;
+      final redirect = await productDetailsReadRedirect(
+        accessCubit,
+        isAuthenticated,
+        context,
+        state,
+      );
+      if (redirect != null || !isAuthenticated()) return redirect;
+      return canUseProductQuickSetup(accessCubit)
+          ? null
+          : AccessRoutes.denied.path;
+    },
+    pageBuilder: (context, state) => NoTransitionPage(
+      child: ProductQuickSetupPage(
+        productId: int.parse(state.pathParameters['id']!),
+      ),
+    ),
   ),
   GoRoute(
     path: ProductsRoutes.productTask.path,

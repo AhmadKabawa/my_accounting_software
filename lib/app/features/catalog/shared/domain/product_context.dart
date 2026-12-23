@@ -1,3 +1,4 @@
+import 'product_rollup_repository.dart';
 import 'variant_scope.dart';
 
 class ProductContextDimension {
@@ -44,6 +45,7 @@ class ProductContext {
     this.primaryImage,
     this.costUniform,
     this.priceUniform = const {},
+    this.rollups = const [],
   }) : colors = List.unmodifiable(colors),
        sizes = List.unmodifiable(sizes),
        variants = List.unmodifiable(variants);
@@ -59,5 +61,22 @@ class ProductContext {
   final List<ProductContextVariant> variants;
   final bool? costUniform;
   final Map<int, bool> priceUniform;
+  final List<ProductRollup> rollups;
   Iterable<ScopedVariant<int>> get scopeRows => variants.map((v) => v.scoped);
+
+  ProductContext withRollups(List<ProductRollup> measures) => ProductContext(
+    id: id,
+    name: name,
+    modelCode: modelCode,
+    status: status,
+    primaryImage: primaryImage,
+    activeCount: activeCount,
+    inactiveCount: inactiveCount,
+    colors: colors,
+    sizes: sizes,
+    variants: variants,
+    costUniform: costUniform,
+    priceUniform: priceUniform,
+    rollups: List.unmodifiable(measures),
+  );
 }

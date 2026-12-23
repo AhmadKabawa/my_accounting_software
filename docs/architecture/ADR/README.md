@@ -27,3 +27,4 @@
 الحالات: **مقترح**، **معتمد**، **مستبدل**، أو **ملغى**.
 
 - [ADR 0011 — Product WorkPanel and VariantScope](0011-product-work-panel.md)
+- [ADR 0012 — Product-first rollups](0012-product-first-rollups.md) — accepted design, partial implementation; 2026-12-22.

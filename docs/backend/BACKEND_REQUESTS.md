@@ -793,4 +793,4 @@ Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تع
 - **WorkPanel B5** — `get_product_activity` (product/module/variant/date → grouped authorized events).
 - **WorkPanel B6** — market-cost 13/14 not published; replace retired pricing logic safely before enabling capability.
 - **WorkPanel B7** — `catalog.view` identity read permission; existing operational roles, no manage grant.
-- **WorkPanel B8** — `get_allowed_price_lists` exists in test; integrate remote scope per ADR-0010.
+- **WorkPanel B8** — `get_allowed_price_lists` exists in test; integrate remote scope per ADR-0010. See also [B9 product-first rollups](product-line-rollups.md).

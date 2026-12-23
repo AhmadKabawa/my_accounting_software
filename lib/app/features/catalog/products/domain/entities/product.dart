@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_rollup_repository.dart';
 
 enum ProductStatus { draft, published, archived }
 
@@ -16,6 +17,8 @@ class Product extends Equatable {
     this.createdAt,
     this.updatedAt,
     this.primaryImageUrl,
+    this.rollups = const [],
+    this.rollupsUnavailable = false,
   });
   final int id;
   final String name;
@@ -29,6 +32,25 @@ class Product extends Equatable {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final String? primaryImageUrl;
+  final List<ProductRollup> rollups;
+  final bool rollupsUnavailable;
+  Product withRollups(List<ProductRollup> values, {bool unavailable = false}) =>
+      Product(
+        id: id,
+        name: name,
+        status: status,
+        modelCode: modelCode,
+        brandName: brandName,
+        productTypeName: productTypeName,
+        primaryCategoryName: primaryCategoryName,
+        variantCount: variantCount,
+        colorCount: colorCount,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        primaryImageUrl: primaryImageUrl,
+        rollups: List.unmodifiable(values),
+        rollupsUnavailable: unavailable,
+      );
   @override
   List<Object?> get props => [
     id,
@@ -43,5 +65,7 @@ class Product extends Equatable {
     createdAt,
     updatedAt,
     primaryImageUrl,
+    rollups,
+    rollupsUnavailable,
   ];
 }

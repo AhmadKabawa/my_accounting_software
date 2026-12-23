@@ -1,7 +1,7 @@
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_work_panel_access.dart';
-import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -86,8 +86,9 @@ final costsListConfig =
       ),
       filterControls: (slot) => [
         CostCurrencyFilter(
-          list: slot.cubit,
           lookup: slot.context.read<CostsFormCubit>(),
+          currencyId: slot.state.query.currencyId,
+          onChanged: slot.cubit.setCurrency,
         ),
       ],
       activeFilters: (slot) {
@@ -160,13 +161,18 @@ final costsListConfig =
                 AppConfig.productWorkPanel &&
                     sl.isRegistered<AccessCubit>() &&
                     ProductWorkPanelAccess.enabledFor(sl<AccessCubit>().state)
-                ? (row) => data.context?.push(
-                    ProductsRoutes.productTaskPath(
-                      row.productId,
-                      'cost',
+                ? (row) async {
+                    final context = data.context;
+                    if (context == null ||
+                        !sl.isRegistered<ProductTaskLauncher>())
+                      return;
+                    await sl<ProductTaskLauncher>().openCost(
+                      context,
+                      productId: row.productId,
                       variantId: row.variantId,
-                    ),
-                  )
+                    );
+                    if (context.mounted) await data.cubit.onCostSaved();
+                  }
                 : null,
             extraRowActions: data.showRowActions
                 ? (context, row) => [

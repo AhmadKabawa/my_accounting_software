@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -6,13 +7,15 @@ import 'package:accounting_software/app/features/catalog/products/presentation/l
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_identity.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_status_badge.dart';
 
-List<DataTableColumn<Product>> productTableColumns() => [
+List<DataTableColumn<Product>> productTableColumns({
+  Widget Function(BuildContext, Product)? identityBuilder,
+}) => [
   DataTableColumn(
     labelKey: ProductsKeys.productName,
     sortKey: 'name',
     priority: DataTableColumnPriority.primary,
     flex: 3,
-    cellBuilder: (_, item) => ProductIdentity(item),
+    cellBuilder: identityBuilder ?? (_, item) => ProductIdentity(item),
   ),
   DataTableColumn(
     labelKey: ProductsKeys.status,

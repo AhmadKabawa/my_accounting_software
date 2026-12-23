@@ -6,6 +6,19 @@
       "request": "launch",
       "type": "dart",
       "args": ["--dart-define-from-file=config/dart_defines.json"]
+    },
+    {
+      "name": "Flutter Web (Product Preview)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--dart-define-from-file=config/dart_defines.json",
+        "--dart-define=PRODUCT_WORK_PANEL=true",
+        "--dart-define=PRODUCT_WORK_PANEL_ALL_ROLES=true",
+        "--dart-define=PRODUCT_ROLLUPS=true",
+        "--dart-define=PRODUCT_ACTIVITY=true"
+      ]
     }
   ]
 }

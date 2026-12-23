@@ -87,6 +87,8 @@ class PurchaseInvoiceModel {
       productId: variant?['product_id'] == null
           ? null
           : _requiredInt(variant!['product_id']),
+      productName:
+          (variant?['products'] as Map<String, Object?>?)?['name'] as String?,
       sku: variant?['sku'] as String?,
       notes: row['notes'] as String?,
     );

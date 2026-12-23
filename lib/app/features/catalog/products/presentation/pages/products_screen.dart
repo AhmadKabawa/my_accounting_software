@@ -1,20 +1,19 @@
-import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quick_actions.dart';
 import 'package:flutter/material.dart';
+import '../widgets/products_data_section.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -23,12 +22,12 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_card.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/products_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_catalog_stats.dart';
-import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_table_columns.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
+import '../../details/wizard/presentation/localization/wizard_keys.dart';
+import '../../details/wizard/presentation/product_quick_setup_access.dart';
 
 class ProductsScreen extends StatelessWidget {
   const ProductsScreen({
@@ -57,6 +56,16 @@ class ProductsScreen extends StatelessWidget {
         searchHintKey: ProductsKeys.searchHint,
         addLabelKey: ProductsKeys.add,
         onAdd: (context) => context.push(ProductsRoutes.newProduct.path),
+        addMenuEntries: (slot) =>
+            canUseProductQuickSetup(slot.context.read<AccessCubit>())
+            ? [
+                AppMenuEntry(
+                  label: ProductWizardKeys.quickCreate,
+                  onSelected: () =>
+                      slot.context.push(ProductsRoutes.quickCreatePath),
+                ),
+              ]
+            : const [],
         viewModes: [AppViewMode.table, AppViewMode.cards, AppViewMode.grid],
         createCubit: () => sl<ProductsListCubit>(param1: query),
         onPageSizeChanged: (cubit, pageSize) => cubit.setPageSize(pageSize),
@@ -164,51 +173,7 @@ class ProductsScreen extends StatelessWidget {
             const AppBreadcrumbItem(label: ProductsKeys.title),
           ],
         ),
-        dataSection: (data) =>
-            CrudDataSection<Product, ProductListQuery, ProductsListCubit>(
-              data: data,
-              columns: productTableColumns(),
-              labels: const CrudLabels(edit: ProductsKeys.productName),
-              cardBuilder: (_, item) => ProductCard(item),
-              gridBuilder: (_, item) => ProductCard.tile(item),
-              extraRowActions: (context, product) => [
-                for (final module in visibleProductModules())
-                  AppRowAction(
-                    icon: AppIcons.more,
-                    labelKey: module.title,
-                    onPressed: () => context.push(
-                      ProductsRoutes.productTaskPath(product.id, module.id),
-                    ),
-                  ),
-
-                AppRowAction(
-                  icon: AppIcons.visibility,
-                  labelKey: ProductsKeys.viewDetails,
-                  onPressed: () => context.push(
-                    ProductsRoutes.productDetailsPath(product.id),
-                  ),
-                ),
-                AppRowAction(
-                  icon: AppIcons.copy,
-                  labelKey: ProductsKeys.copyProduct,
-                  onPressed: () =>
-                      Clipboard.setData(ClipboardData(text: product.name)),
-                ),
-              ],
-              icon: AppIcons.products,
-              emptyTitleKey: ProductsKeys.empty,
-              emptyDescriptionKey: ProductsKeys.emptyDescription,
-              noResultsTitleKey: ProductsKeys.noResults,
-              noResultsDescriptionKey: ProductsKeys.noResultsDescription,
-              onRowTap: (product) {
-                final rowContext = data.context;
-                if (rowContext != null) {
-                  rowContext.push(
-                    ProductsRoutes.productDetailsPath(product.id),
-                  );
-                }
-              },
-            ),
+        dataSection: (data) => ProductsDataSection(data: data),
         extraBulkActions: (_, selected) => [
           BulkAction(
             labelKey: ProductsKeys.copySelected,

@@ -29,6 +29,7 @@ class _Api extends Fake implements IApiClient {
   final bool invoiceMissing;
   final bool costsHidden;
   final calls = <String>[];
+  int costReads = 0;
   Map<String, Object?>? saveBody;
   Map<String, Object?>? saveHeader;
   List<Map<String, Object?>>? saveItems;
@@ -87,6 +88,7 @@ class _Api extends Fake implements IApiClient {
       return ApiSuccess(fromJsonList!([_currency]));
     }
     if (path == PurchaseInvoicesEndpoint.itemCosts) {
+      costReads++;
       return ApiSuccess(
         fromJsonList!([
           if (!costsHidden)
@@ -157,7 +159,10 @@ PurchaseInvoiceDraft _draft({int? lineId, String invoiceNumber = 'SUP-77'}) =>
 void main() {
   test('empty RLS invoice result maps to NotFoundFailure', () async {
     final repo = PurchaseInvoicesRepositoryImpl(
-      PurchaseInvoicesRemoteDataSourceImpl(_Api(invoiceMissing: true)),
+      PurchaseInvoicesRemoteDataSourceImpl(
+        _Api(invoiceMissing: true),
+        canReadCosts: () => true,
+      ),
     );
     final result = await repo.getInvoice(9);
     expect(
@@ -167,20 +172,35 @@ void main() {
   });
 
   test('detail select never requests column-revoked line costs', () {
-    expect(
-      PurchaseInvoicesEndpoint.detailSelect,
-      isNot(contains('unit_cost')),
-    );
+    expect(PurchaseInvoicesEndpoint.detailSelect, isNot(contains('unit_cost')));
     expect(
       PurchaseInvoicesEndpoint.detailSelect,
       isNot(contains('total_cost')),
     );
   });
 
+  test(
+    'no costs.view skips the cost endpoint and keeps invoice readable',
+    () async {
+      final api = _Api();
+      final source = PurchaseInvoicesRemoteDataSourceImpl(
+        api,
+        canReadCosts: () => false,
+      );
+      final result = await source.getInvoice(9);
+      final item = (result as ApiSuccess).data.invoice.items.single;
+      expect(item.unitCost, isNull);
+      expect(item.totalCost, isNull);
+      expect(api.costReads, 0);
+      expect(api.calls, ['readInvoice']);
+    },
+  );
+
   for (final hidden in [false, true]) {
     test('line costs come from the view, hidden=$hidden', () async {
       final source = PurchaseInvoicesRemoteDataSourceImpl(
         _Api(costsHidden: hidden),
+        canReadCosts: () => true,
       );
       final result = await source.getInvoice(9);
       final item = (result as ApiSuccess).data.invoice.items.single;
@@ -193,7 +213,10 @@ void main() {
     'create uses one atomic RPC and sends only client-owned fields',
     () async {
       final api = _Api();
-      final source = PurchaseInvoicesRemoteDataSourceImpl(api);
+      final source = PurchaseInvoicesRemoteDataSourceImpl(
+        api,
+        canReadCosts: () => true,
+      );
 
       final result = await source.createDraft(_draft());
 
@@ -230,7 +253,10 @@ void main() {
     'update sends all lines in one RPC and preserves existing line ids',
     () async {
       final api = _Api();
-      final source = PurchaseInvoicesRemoteDataSourceImpl(api);
+      final source = PurchaseInvoicesRemoteDataSourceImpl(
+        api,
+        canReadCosts: () => true,
+      );
 
       final result = await source.updateDraft(9, _draft(lineId: 4));
 
@@ -243,7 +269,10 @@ void main() {
 
   test('create timeout looks up the unique supplier invoice number', () async {
     final api = _Api(saveException: ApiException.timeout());
-    final source = PurchaseInvoicesRemoteDataSourceImpl(api);
+    final source = PurchaseInvoicesRemoteDataSourceImpl(
+      api,
+      canReadCosts: () => true,
+    );
 
     final result = await source.createDraft(_draft());
 
@@ -264,7 +293,10 @@ void main() {
         saveException: ApiException.timeout(),
         timeoutCreateFound: false,
       );
-      final source = PurchaseInvoicesRemoteDataSourceImpl(api);
+      final source = PurchaseInvoicesRemoteDataSourceImpl(
+        api,
+        canReadCosts: () => true,
+      );
 
       final result = await source.createDraft(_draft());
 
@@ -275,7 +307,10 @@ void main() {
 
   test('update timeout requires reload and never retries the RPC', () async {
     final api = _Api(saveException: ApiException.timeout());
-    final source = PurchaseInvoicesRemoteDataSourceImpl(api);
+    final source = PurchaseInvoicesRemoteDataSourceImpl(
+      api,
+      canReadCosts: () => true,
+    );
 
     final result = await source.updateDraft(9, _draft(lineId: 4));
 
@@ -298,7 +333,7 @@ void main() {
         ),
       );
       final repository = PurchaseInvoicesRepositoryImpl(
-        PurchaseInvoicesRemoteDataSourceImpl(api),
+        PurchaseInvoicesRemoteDataSourceImpl(api, canReadCosts: () => true),
       );
 
       final result = await repository.createDraft(_draft());
@@ -326,7 +361,7 @@ void main() {
         ),
       );
       final repository = PurchaseInvoicesRepositoryImpl(
-        PurchaseInvoicesRemoteDataSourceImpl(api),
+        PurchaseInvoicesRemoteDataSourceImpl(api, canReadCosts: () => true),
       );
 
       final result = await repository.createDraft(_draft());

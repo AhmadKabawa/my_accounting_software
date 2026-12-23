@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -20,12 +23,15 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_adjustment_scope.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_history_query.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_history_cubit.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_list_effect.dart';
 import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 import 'package:accounting_software/app/features/costs/presentation/routing/costs_route_items.dart';
 import 'package:accounting_software/app/features/costs/presentation/widgets/cost_record_cells.dart';
+
+part 'costs_history_columns.part.dart';
 
 final costsHistoryListConfig =
     CrudListConfig<
@@ -37,14 +43,16 @@ final costsHistoryListConfig =
       screenId: 'pricing.costs-history',
       titleKey: CostsKeys.historyTitle,
       manageAccess: Permissions.costs.manage,
-      searchHintKey: CostsKeys.searchHint,
+      searchHintKey: AppConfig.productActivity
+          ? CostsKeys.productIdFilter
+          : CostsKeys.searchHint,
       addLabelKey: CostsKeys.editCost,
       createCubit: () => sl<CostsHistoryCubit>(),
       rowId: (row) => row.id,
       itemLabel: _targetName,
       capabilities: const CrudCapabilities(
         showStats: false,
-        showSearch: false,
+        showSearch: AppConfig.productActivity,
         showAddAction: false,
         showRowActions: false,
         duplicate: false,
@@ -70,40 +78,60 @@ final costsHistoryListConfig =
       filterControls: _filterControls,
       activeFilters: _activeFilters,
       onPageSizeChanged: (cubit, size) => cubit.setPageSize(size),
-      dataSection: (data) => CrudDataSection(
-        data: data,
-        columns: _columns,
-        labels: const CrudLabels(edit: CostsKeys.editCost),
-        cardBuilder: (context, row) => costRecordCard(context, row, _columns),
-        icon: AppIcons.sale,
-        emptyTitleKey: CostsKeys.historyEmpty,
-        emptyDescriptionKey: CostsKeys.historyEmptyDescription,
-        noResultsTitleKey: CostsKeys.historyNoResults,
-        noResultsDescriptionKey: CostsKeys.clearFiltersHint,
-      ),
+      dataSection: (data) =>
+          CrudDataSection<CostAdjustment, CostsHistoryQuery, CostsHistoryCubit>(
+            data: data,
+            columns: _columns,
+            onRowTap: AppConfig.productActivity && AppConfig.productWorkPanel
+                ? (CostAdjustment row) {
+                    final context = data.context;
+                    if (context == null ||
+                        row.productId == null ||
+                        row.variantIds.isEmpty ||
+                        !sl.isRegistered<ProductTaskLauncher>())
+                      return;
+                    sl<ProductTaskLauncher>().open(
+                      context,
+                      productId: row.productId!,
+                      moduleId: 'cost',
+                      scope: row.variantIds,
+                      historyOnly: true,
+                    );
+                  }
+                : null,
+            labels: const CrudLabels(edit: CostsKeys.editCost),
+            cardBuilder: (context, row) =>
+                costRecordCard(context, row, _columns),
+            icon: AppIcons.sale,
+            emptyTitleKey: CostsKeys.historyEmpty,
+            emptyDescriptionKey: CostsKeys.historyEmptyDescription,
+            noResultsTitleKey: CostsKeys.historyNoResults,
+            noResultsDescriptionKey: CostsKeys.clearFiltersHint,
+          ),
     );
 
 typedef _HistorySlot =
     CrudSlotContext<CostAdjustment, CostsHistoryQuery, CostsHistoryCubit>;
 
 List<Widget> _filterControls(_HistorySlot slot) => [
-  _filter(
-    slot.cubit,
-    (context, query) => CoreEntityPickerField<String>.fromSource(
-      label: CostsKeys.targetType.tr(context: context),
-      source: EntityPickerSource(
-        options: [
-          for (final type in const ['VARIANT', 'PRODUCT'])
-            AppEntityOption(
-              value: type,
-              label: _targetType(type).tr(context: context),
-            ),
-        ],
+  if (!AppConfig.productActivity)
+    _filter(
+      slot.cubit,
+      (context, query) => CoreEntityPickerField<String>.fromSource(
+        label: CostsKeys.targetType.tr(context: context),
+        source: EntityPickerSource(
+          options: [
+            for (final type in const ['VARIANT', 'PRODUCT'])
+              AppEntityOption(
+                value: type,
+                label: _targetType(type).tr(context: context),
+              ),
+          ],
+        ),
+        selected: [?query.targetType],
+        onChanged: (values) => slot.cubit.setTargetType(values.firstOrNull),
       ),
-      selected: [?query.targetType],
-      onChanged: (values) => slot.cubit.setTargetType(values.firstOrNull),
     ),
-  ),
   _filter(
     slot.cubit,
     (_, query) => AppDatePickerField(
@@ -175,56 +203,3 @@ CostsKeys _targetType(String type) => switch (type) {
 };
 
 String _targetName(CostAdjustment row) => row.targetName ?? '#${row.targetId}';
-
-final _columns = <DataTableColumn<CostAdjustment>>[
-  DataTableColumn(
-    labelKey: CostsKeys.targetId,
-    priority: DataTableColumnPriority.primary,
-    flex: 2,
-    cellBuilder: (_, row) =>
-        AppText.raw(_targetName(row), type: AppTextType.titleSmall),
-  ),
-  DataTableColumn(
-    labelKey: CostsKeys.date,
-    cellBuilder: (_, row) => AppDateText(value: row.createdAt),
-  ),
-  DataTableColumn(
-    labelKey: CostsKeys.targetType,
-    cellBuilder: (_, row) => AppText(_targetType(row.targetType)),
-  ),
-  DataTableColumn(
-    labelKey: CostsKeys.oldCost,
-    numeric: true,
-    cellBuilder: (_, row) => _baseAmount(row, row.oldCostBase),
-  ),
-  DataTableColumn(
-    labelKey: CostsKeys.newCost,
-    numeric: true,
-    cellBuilder: (_, row) => _baseAmount(row, row.newCostBase),
-  ),
-  DataTableColumn(
-    labelKey: CostsKeys.inputCost,
-    numeric: true,
-    cellBuilder: (_, row) => costAmount(
-      row.inputCost,
-      currencyId: row.inputCurrencyId,
-      decimalPlaces: row.inputCurrencyDecimalPlaces,
-      increment: row.inputCurrencyRoundingIncrement,
-      method: row.inputCurrencyRoundingMethod,
-      code: row.inputCurrencyCode,
-    ),
-  ),
-  DataTableColumn(
-    labelKey: CostsKeys.reason,
-    flex: 2,
-    cellBuilder: (_, row) => ValueOrDash(value: row.reason),
-  ),
-];
-
-Widget _baseAmount(CostAdjustment row, String? value) => costAmount(
-  value,
-  currencyId: 0,
-  decimalPlaces: row.baseCurrencyDecimalPlaces,
-  increment: row.baseCurrencyRoundingIncrement,
-  method: row.baseCurrencyRoundingMethod,
-);

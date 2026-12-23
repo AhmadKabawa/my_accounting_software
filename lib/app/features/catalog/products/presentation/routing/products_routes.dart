@@ -16,6 +16,13 @@ abstract final class ProductsRoutes {
     '/catalog/products/:id/tasks/:module',
     'catalog.products.task',
   );
+  static const productQuickSetup = RouteItem(
+    '/catalog/products/:id/quick-setup',
+    'catalog.products.quick-setup',
+  );
+  static String productQuickSetupPath(int id) =>
+      '/catalog/products/$id/quick-setup';
+  static String get quickCreatePath => '${newProduct.path}?quick=1';
   static String productTaskPath(int id, String module, {int? variantId}) => Uri(
     path: '/catalog/products/$id/tasks/${Uri.encodeComponent(module)}',
     queryParameters: variantId == null ? null : {'scope': 'variant:$variantId'},

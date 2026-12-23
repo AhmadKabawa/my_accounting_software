@@ -48,6 +48,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
     this.statusColumn,
     this.gridBuilder,
     this.extraRowActions,
+    this.expansion,
     this.onRowTap,
   });
 
@@ -65,6 +66,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
   final List<AppRowAction> Function(BuildContext context, T row)?
   extraRowActions;
   final ValueChanged<T>? onRowTap;
+  final DataRowExpansion<T>? expansion;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +101,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
           ),
       ],
       rows: data.rows,
+      expansion: expansion,
       rowId: data.rowId,
       mode: data.mode,
       cardBuilder: cardBuilder,

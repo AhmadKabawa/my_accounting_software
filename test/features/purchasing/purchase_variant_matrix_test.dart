@@ -1,18 +1,30 @@
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_draft.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/matrix/purchase_variant_matrix.dart';
 
 const _variants = [
   PurchaseVariantOption(
-    id: 1, productId: 4, sku: 'A', colorId: 10, colorName: 'Blue',
-    sizeId: 20, sizeName: 'S',
+    id: 1,
+    productId: 4,
+    sku: 'A',
+    colorId: 10,
+    colorName: 'Blue',
+    sizeId: 20,
+    sizeName: 'S',
   ),
   PurchaseVariantOption(
-    id: 2, productId: 4, sku: 'B', colorId: 30, colorName: 'Red',
-    sizeId: 40, sizeName: 'M',
+    id: 2,
+    productId: 4,
+    sku: 'B',
+    colorId: 30,
+    colorName: 'Red',
+    sizeId: 40,
+    sizeName: 'M',
   ),
 ];
 
@@ -37,7 +49,9 @@ void main() {
     expect(matrix.controller.stateOf(absent), MatrixCellState.disabled);
     expect(
       matrix.controller.setCell(
-        PurchaseVariantMatrix.quantityLayer, absent, '3',
+        PurchaseVariantMatrix.quantityLayer,
+        absent,
+        '3',
       ),
       isFalse,
     );
@@ -61,8 +75,60 @@ void main() {
     expect(row.unitCost.currencyId, 2);
   });
 
+  test('uniform cost and color quantities keep per-variant export', () {
+    expect(matrix.fillUnitCost(Decimal.parse('12.50')).changed, 2);
+    expect(matrix.fillQuantity(Decimal.parse('3'), colorId: 10).changed, 1);
+    expect(matrix.fillQuantity(Decimal.parse('4'), colorId: 30).changed, 1);
+    expect(matrix.fillQuantity(Decimal.one, colorId: 999).changed, 0);
+    final lines = matrix.exportLines();
+    expect(lines.map((line) => line.quantity.toString()), ['3', '4']);
+    expect(lines.map((line) => line.unitCost.toPlainString()), [
+      '12.5',
+      '12.5',
+    ]);
+    expect(
+      matrix.fillUnitCost(Decimal.zero).status,
+      MatrixApplyStatus.invalidInput,
+    );
+    matrix.fillQuantity(Decimal.zero, colorId: 10);
+    expect(matrix.exportLines().single.variantId, 2);
+  });
+
   test('nonzero quantity requires positive cost before export', () {
     matrix.incrementScannedVariant(1);
     expect(matrix.exportLines, throwsArgumentError);
+  });
+
+  test('editing existing quantities preserves line accounting metadata', () {
+    final existing = PurchaseInvoiceLineDraft(
+      id: 21,
+      variantId: 1,
+      warehouseId: 9,
+      quantity: Decimal.one,
+      unitCost: Money.parse('12.50', 2),
+      discount: Money.parse('1.50', 2),
+      tax: Money.parse('2.25', 2),
+      taxRateId: 3,
+      notes: 'Supplier note',
+    );
+    final editing = PurchaseVariantMatrix(
+      variants: _variants,
+      warehouseId: 9,
+      currencyId: 2,
+      currencyDecimalPlaces: 2,
+      noColorLabel: 'No color',
+      noSizeLabel: 'No size',
+      existingLines: [existing],
+    );
+    addTearDown(editing.dispose);
+    editing.fillQuantity(Decimal.parse('3'), colorId: 10);
+
+    final line = editing.exportLines().single;
+    expect(line.quantity, Decimal.parse('3'));
+    expect(line.id, existing.id);
+    expect(line.discount, existing.discount);
+    expect(line.tax, existing.tax);
+    expect(line.taxRateId, existing.taxRateId);
+    expect(line.notes, existing.notes);
   });
 }

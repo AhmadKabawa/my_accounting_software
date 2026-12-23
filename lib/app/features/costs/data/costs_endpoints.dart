@@ -5,6 +5,12 @@ abstract final class CostsEndpoints {
   static const variantCosts = AppEndpoint('/rest/v1/variant_costs');
   static const productVariants = AppEndpoint('/rest/v1/product_variants');
   static const products = AppEndpoint('/rest/v1/products');
+  static const adjustmentBatches = AppEndpoint(
+    '/rest/v1/rpc/get_cost_adjustment_batches',
+  );
+  static const adjustmentBatchCount = AppEndpoint(
+    '/rest/v1/rpc/get_cost_adjustment_batch_count',
+  );
   static const adjustments = AppEndpoint('/rest/v1/cost_adjustments');
   static const setVariantsCost = AppEndpoint('/rest/v1/rpc/set_variants_cost');
   static const setVariantCost = AppEndpoint('/rest/v1/rpc/set_variant_cost');

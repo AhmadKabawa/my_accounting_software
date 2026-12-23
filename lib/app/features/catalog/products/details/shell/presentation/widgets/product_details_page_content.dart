@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +17,9 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_configuration_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_save_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_rollup_header.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/product_quick_setup_access.dart';
 
 class ProductDetailsPageContent extends StatelessWidget {
   const ProductDetailsPageContent({
@@ -200,7 +205,33 @@ class ProductDetailsPageContent extends StatelessWidget {
         AppBreadcrumbItem.text(label: summary.name),
       ],
     ),
-    subtitle: ProductDetailsHeaderSummary(summary: summary),
+    subtitle: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.ui.spacing.sm,
+      children: [
+        ProductDetailsHeaderSummary(summary: summary),
+        if (summary.status == 'draft' &&
+            sl.isRegistered<AccessCubit>() &&
+            canUseProductQuickSetup(sl<AccessCubit>()))
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              ProductWizardKeys.resumeQuickSetup,
+              variant: AppButtonVariant.outlined,
+              onPressed:
+                  coordinator.state.dirtyCount != 0 ||
+                      coordinator.state.status == SaveStatus.saving
+                  ? null
+                  : () => context.push(
+                      ProductsRoutes.productQuickSetupPath(summary.id),
+                    ),
+            ),
+          ),
+        if (stage != ProductStage.salesUnits ||
+            !ProductDetailsRollupHeader.belongsInTabHeader(location))
+          ProductDetailsRollupHeader(scope: scope),
+      ],
+    ),
     primaryAction: AppButton(
       ProductDetailsShellKeys.reviewProduct,
       onPressed: () => onNavigate(

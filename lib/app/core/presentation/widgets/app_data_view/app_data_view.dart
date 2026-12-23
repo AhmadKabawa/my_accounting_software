@@ -20,6 +20,8 @@ export 'app_record_card.dart';
 export 'app_view_mode.dart';
 export 'view_mode_switcher.dart';
 
+part 'app_data_view_cards.part.dart';
+
 /// The one wrapper for a record list. It owns what the three view modes share:
 /// loading, empty, error, refreshing, pagination, selection and sort. It hands
 /// the same contract (columns, rows, selection, actions, sort) to
@@ -60,6 +62,7 @@ class AppDataView<T> extends StatelessWidget {
     this.showSelection,
     this.selectionEnabled = true,
     this.rowActionsBuilder,
+    this.expansion,
     this.onRowActivated,
     this.onRowTap,
     this.onRowLongPress,
@@ -97,6 +100,7 @@ class AppDataView<T> extends StatelessWidget {
   final bool? showSelection;
   final bool selectionEnabled;
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
+  final DataRowExpansion<T>? expansion;
   final ValueChanged<T>? onRowActivated;
   final ValueChanged<T>? onRowTap;
   final ValueChanged<T>? onRowLongPress;
@@ -167,6 +171,7 @@ class AppDataView<T> extends StatelessWidget {
             showSelection: showSelection,
             selectionEnabled: selectionEnabled,
             rowActionsBuilder: rowActionsBuilder,
+            expansion: expansion,
             onRowActivated: onRowActivated,
             onRowTap: onRowTap,
             onRowLongPress: onRowLongPress,
@@ -182,6 +187,7 @@ class AppDataView<T> extends StatelessWidget {
             selectedIds: selectedIds,
             onSelectionChanged: onSelectionChanged,
             rowActionsBuilder: rowActionsBuilder,
+            expansion: expansion,
             onRowActivated: onRowActivated,
             onRowTap: onRowTap,
           ),
@@ -227,54 +233,6 @@ class AppDataView<T> extends StatelessWidget {
       if (fit.length < 2) return AppViewMode.cards;
     }
     return fallback;
-  }
-
-  Widget _cards(BuildContext context, bool bounded) {
-    final gap = context.ui.spacing.md;
-    return ListView.separated(
-      shrinkWrap: !bounded,
-      physics: bounded ? null : const NeverScrollableScrollPhysics(),
-      itemCount: rows.length,
-      separatorBuilder: (_, _) => SizedBox(height: gap),
-      itemBuilder: (context, index) {
-        final row = rows[index];
-        final id = rowId(row);
-        final selected = selectedIds.contains(id);
-        return GestureDetector(
-          onLongPress: onRowLongPress == null
-              ? null
-              : () => onRowLongPress!(row),
-          onDoubleTap: onRowDoubleTap == null
-              ? null
-              : () => onRowDoubleTap!(row),
-          child: AppRecordCard<T>(
-            row: row,
-            columns: columns,
-            cardBuilder: cardBuilder,
-            selected: selectedIds.contains(id),
-            onSelectionChanged: onSelectionChanged == null
-                ? null
-                : (checked) {
-                    final next = Set<Object>.from(selectedIds);
-                    checked ? next.add(id) : next.remove(id);
-                    onSelectionChanged!(next);
-                  },
-            onTap: onRowTap != null
-                ? () => onRowTap!(row)
-                : onSelectionChanged != null
-                ? () {
-                    final next = Set<Object>.from(selectedIds);
-                    selected ? next.remove(id) : next.add(id);
-                    onSelectionChanged!(next);
-                  }
-                : onRowActivated == null
-                ? null
-                : () => onRowActivated!(row),
-            actions: rowActionsBuilder?.call(context, row),
-          ),
-        );
-      },
-    );
   }
 
   Widget _pagination(BuildContext context, double? availableWidth) {
@@ -336,11 +294,4 @@ class AppDataView<T> extends StatelessWidget {
       ],
     );
   }
-
-  Widget _defaultEmpty(BuildContext context) => AppEmptyState(
-    icon: AppIcons.info,
-    titleKey: CatalogUiKeys.emptyTitle,
-    descriptionKey: CatalogUiKeys.emptyDescription,
-    compact: !ScreenEngine.isMobile(context),
-  );
 }

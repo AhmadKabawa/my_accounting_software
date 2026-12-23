@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'cost_batch_history_remote.dart';
 import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
@@ -197,6 +199,17 @@ class CostsRemoteDataSourceImpl implements CostsRemoteDataSource {
     DateTime? from,
     DateTime? to,
   }) async {
+    if (AppConfig.productActivity) {
+      return CostBatchHistoryRemote(_api).load(
+        page: page,
+        pageSize: pageSize,
+        productId: targetType == null || targetType.isEmpty
+            ? null
+            : int.tryParse(targetType) ?? -1,
+        from: from,
+        to: to == null ? null : _dayAfter(to),
+      );
+    }
     final result = await _api.getPaginated<CostAdjustment>(
       CostsEndpoints.adjustments,
       fromJson: CostAdjustment.fromJson,

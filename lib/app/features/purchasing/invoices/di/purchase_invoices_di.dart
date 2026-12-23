@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/data/datasources/purchase_invoice_reference_remote_data_source.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/data/datasources/purchase_invoices_remote_data_source.dart';
@@ -13,10 +14,15 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 
 void initPurchaseInvoicesDI() {
   sl.registerLazySingleton<PurchaseInvoicesRemoteDataSource>(
-    () => PurchaseInvoicesRemoteDataSourceImpl(sl<IApiClient>()),
+    () => PurchaseInvoicesRemoteDataSourceImpl(
+      sl<IApiClient>(),
+      canReadCosts: () =>
+          sl<AccessCubit>().can(PurchaseInvoiceAccess.costsPermission),
+    ),
   );
   sl.registerLazySingleton<PurchaseInvoicesRepository>(
-    () => PurchaseInvoicesRepositoryImpl(sl<PurchaseInvoicesRemoteDataSource>()),
+    () =>
+        PurchaseInvoicesRepositoryImpl(sl<PurchaseInvoicesRemoteDataSource>()),
   );
   sl.registerLazySingleton<PurchaseInvoiceReferenceRemoteDataSource>(
     () => PurchaseInvoiceReferenceRemoteDataSource(sl<IApiClient>()),

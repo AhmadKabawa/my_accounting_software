@@ -8,6 +8,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 
+import 'data_row_expansion.dart';
+
+export 'data_row_expansion.dart';
 export 'data_table_layout.dart';
 export 'data_table_style.dart';
 
@@ -84,6 +87,7 @@ class AppDataTable<T> extends StatelessWidget {
     this.showSelection,
     this.selectionEnabled = true,
     this.rowActionsBuilder,
+    this.expansion,
     this.onRowActivated,
     this.onRowTap,
     this.onRowLongPress,
@@ -136,6 +140,7 @@ class AppDataTable<T> extends StatelessWidget {
   final bool? showSelection;
   final bool selectionEnabled;
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
+  final DataRowExpansion<T>? expansion;
   final ValueChanged<T>? onRowActivated;
 
   /// Row activation that takes precedence over selection when supplied.

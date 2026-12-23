@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum WorkPanelKeys implements AppKey {
   close(ar: 'إغلاق', en: 'Close'),
   immediate(ar: 'فوري', en: 'Immediate'),
+  readOnly(ar: 'قراءة فقط', en: 'Read only'),
   draft(ar: 'مسودة', en: 'Draft'),
   draftNotice(
     ar: 'التغييرات تُحفظ بزر الحفظ العام',

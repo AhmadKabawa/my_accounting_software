@@ -8,8 +8,20 @@ import 'package:accounting_software/app/features/costs/domain/costs_repository.d
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_list_cubit.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_history_cubit.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_form_cubit.dart';
+import '../data/product_cost_list_remote.dart';
+import '../domain/product_cost_list_repository.dart';
+import '../presentation/cubit/product_cost_list_cubit.dart';
 
 void initCostsDI() {
+  sl.registerLazySingleton<ProductCostListRepository>(
+    () => ProductCostListRemote(sl<IApiClient>()),
+  );
+  sl.registerFactory(
+    () => ProductCostListCubit(
+      sl<ProductCostListRepository>(),
+      flashMessages: sl(),
+    ),
+  );
   sl.registerLazySingleton<ProductMarketCostRemoteDataSource>(
     () => ProductMarketCostRemoteDataSourceImpl(sl<IApiClient>()),
   );

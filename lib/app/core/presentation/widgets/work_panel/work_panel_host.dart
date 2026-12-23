@@ -132,13 +132,14 @@ class WorkPanelHost extends StatelessWidget {
     BuildContext context, {
     required WidgetBuilder builder,
     bool allowDismiss = true,
+    bool? allowDrag,
     bool isScrollControlled = true,
   }) => showModalBottomSheet<T>(
     context: context,
     useSafeArea: true,
     isScrollControlled: isScrollControlled,
     isDismissible: allowDismiss,
-    enableDrag: allowDismiss,
+    enableDrag: allowDrag ?? allowDismiss,
     builder: (context) => LayoutBuilder(
       builder: (context, constraints) => ConstrainedBox(
         constraints: BoxConstraints(

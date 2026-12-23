@@ -323,7 +323,8 @@ void registerProductDetailBlocks() {
 }
 
 Widget buildProductSalesUnitsSummaryBlock(ProductDetailsScope scope) =>
-    AppConfig.productWorkPanel &&
+    !AppConfig.productRollups &&
+        AppConfig.productWorkPanel &&
         sl.isRegistered<AccessCubit>() &&
         ProductWorkPanelAccess.enabledFor(sl<AccessCubit>().state)
     ? ProductContextSummaryBlock(scope: scope)

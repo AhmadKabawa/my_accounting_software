@@ -1,0 +1,108 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
+import '../domain/costs_query.dart';
+import '../domain/product_cost_list_repository.dart';
+import 'cubit/costs_form_cubit.dart';
+import 'cubit/costs_list_effect.dart';
+import 'cubit/product_cost_list_cubit.dart';
+import 'localization/costs_keys.dart';
+import 'routing/costs_route_items.dart';
+import 'widgets/cost_currency_filter.dart';
+import 'widgets/product_cost_data_section.dart';
+
+CrudListConfig<
+  ProductCostRow,
+  CostsQuery,
+  ProductCostListCubit,
+  CostsListEffect
+>
+productCostListConfig({required void Function() showVariantList}) =>
+    CrudListConfig(
+      screenId: 'pricing.costs',
+      titleKey: CostsKeys.title,
+      manageAccess: Permissions.costs.manage,
+      searchHintKey: CostsKeys.searchHint,
+      addLabelKey: CostsKeys.editCost,
+      createCubit: () => sl<ProductCostListCubit>(),
+      rowId: (row) => row.id,
+      itemLabel: (row) => row.name,
+      capabilities: const CrudCapabilities(
+        showStats: false,
+        showAddAction: false,
+        showRowActions: false,
+        duplicate: false,
+        bulkSelection: false,
+      ),
+      viewModes: const [AppViewMode.table, AppViewMode.cards],
+      breadcrumb: (_) => const AppBreadcrumb(
+        items: [AppBreadcrumbItem(label: CostsKeys.title)],
+      ),
+      sort: CrudSortConfig(
+        options: const [
+          FilterBarSortOption(key: 'updated_at', label: CostsKeys.updatedAt),
+        ],
+        maxSorts: 1,
+        current: (query) => [FilterBarSort(query.sort, query.ascending)],
+        tableKey: (query) => query.sort,
+        tableAscending: (query) => query.ascending,
+        apply: (cubit, sorts) =>
+            cubit.setAscending(sorts.firstOrNull?.ascending ?? false),
+        applyTable: (cubit, sort) => cubit.setAscending(sort.ascending),
+      ),
+      providersWrapper: (child) => BlocProvider(
+        create: (_) => sl<CostsFormCubit>()..loadCurrencies(),
+        child: child,
+      ),
+      filterControls: (slot) => [
+        CostCurrencyFilter(
+          lookup: slot.context.read<CostsFormCubit>(),
+          currencyId: slot.state.query.currencyId,
+          onChanged: slot.cubit.setCurrency,
+        ),
+      ],
+      activeFilters: (slot) {
+        final currencyId = slot.state.query.currencyId;
+        if (currencyId == null) return const [];
+        final currencies = slot.context.watch<CostsFormCubit>().currencies;
+        return [
+          FilterBarFilter(
+            id: 'currency',
+            label: CostsKeys.currency,
+            value:
+                currencies
+                    .where((currency) => currency.id == currencyId)
+                    .firstOrNull
+                    ?.code ??
+                '#$currencyId',
+            onRemove: () => slot.cubit.setCurrency(null),
+          ),
+        ];
+      },
+      extraToolbarActions: (slot) => [
+        AppIconButton(
+          AppIcons.sale,
+          tooltipKey: CostsKeys.historyTitle,
+          onPressed: () => slot.context.push(CostsRoutes.history.path),
+        ),
+      ],
+      headerExtras: (slot) => [
+        if (slot.state.failure is NotFoundFailure)
+          AppButton(
+            CostsKeys.legacyCostList,
+            variant: AppButtonVariant.outlined,
+            onPressed: showVariantList,
+          ),
+      ],
+      dataSection: (data) => ProductCostDataSection(data: data),
+    );

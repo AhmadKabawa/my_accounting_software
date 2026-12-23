@@ -21,6 +21,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_routes.dart';
 
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_read_view.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_draft_actions.dart';
 
 class PurchaseInvoiceDetailsScreen extends StatelessWidget {
   const PurchaseInvoiceDetailsScreen({super.key, required this.id});
@@ -90,7 +91,10 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
                       ),
                       primaryAction: AppButton(
                         CommonKeys.retry,
-                        onPressed: () => cubit.load(invoiceId),
+                        onPressed:
+                            state is PurchaseInvoiceEditorReady && state.isBusy
+                            ? null
+                            : () => cubit.load(invoiceId),
                       ),
                     ),
                     context.ui.spacing.gap(AppSpacing.md),
@@ -113,22 +117,43 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
                             PurchasingInvoiceKeys.detailPermissionDenied,
                           _ => PurchasingInvoiceKeys.detailLoadFailed,
                         }),
-                      PurchaseInvoiceEditorReady(:final invoice) =>
-                        invoice == null
-                            ? const _DetailMessage(
-                                PurchasingInvoiceKeys.detailNotFound,
-                              )
-                            : !PurchaseInvoiceAccess.canView(
-                                snapshot,
-                                invoice.branchId,
-                              )
-                            ? const _DetailMessage(
-                                PurchasingInvoiceKeys.detailBranchDenied,
-                              )
-                            : PurchaseInvoiceReadView(
-                                invoice: invoice,
-                                access: snapshot,
-                              ),
+                      final PurchaseInvoiceEditorReady ready =>
+                        switch (ready.invoice) {
+                          null => const _DetailMessage(
+                            PurchasingInvoiceKeys.detailNotFound,
+                          ),
+                          final invoice =>
+                            !PurchaseInvoiceAccess.canView(
+                                  snapshot,
+                                  invoice.branchId,
+                                )
+                                ? const _DetailMessage(
+                                    PurchasingInvoiceKeys.detailBranchDenied,
+                                  )
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    spacing: context.ui.spacing.md,
+                                    children: [
+                                      if (ready.requiresReview)
+                                        const _DetailMessage(
+                                          PurchasingInvoiceKeys.saveNeedsReload,
+                                        ),
+                                      PurchaseInvoiceReadView(
+                                        invoice: invoice,
+                                        access: snapshot,
+                                        groupActionsBuilder:
+                                            purchaseInvoiceDraftActions(
+                                              context,
+                                              invoice: invoice,
+                                              access: snapshot,
+                                              state: ready,
+                                              editor: cubit,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                        },
                     },
                   ],
                 ),

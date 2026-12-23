@@ -7,7 +7,7 @@ enum WorkPanelMode { action, history, readOnly }
 
 enum WorkPanelWidth { compact, normal, wide }
 
-enum WorkPanelSaveMode { immediate, draft }
+enum WorkPanelSaveMode { immediate, draft, readOnly }
 
 /// The scope is opaque to Core; the feature's typed resolver owns its meaning.
 class WorkPanelRequest<T> {

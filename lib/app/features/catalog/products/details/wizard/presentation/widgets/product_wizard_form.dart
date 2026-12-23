@@ -30,6 +30,7 @@ class ProductWizardForm extends StatelessWidget {
     required this.genders,
     required this.onStateChanged,
     required this.onCreated,
+    this.quickSetup = false,
   });
 
   final ProductWizardCubit wizard;
@@ -43,6 +44,7 @@ class ProductWizardForm extends StatelessWidget {
   final LookupPickerCubit genders;
   final VoidCallback onStateChanged;
   final void Function(BuildContext context, int productId) onCreated;
+  final bool quickSetup;
 
   Widget _basics(BuildContext context, ProductWizardState state) =>
       ProductWizardBasicsStep(
@@ -102,12 +104,16 @@ class ProductWizardForm extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         AppText(
-                          ProductWizardKeys.pageTitle,
+                          quickSetup
+                              ? ProductWizardKeys.quickCreate
+                              : ProductWizardKeys.pageTitle,
                           type: AppTextType.titleLarge,
                         ),
                         SizedBox(height: context.ui.spacing.xs),
                         AppText(
-                          ProductWizardKeys.pageDescription,
+                          quickSetup
+                              ? ProductWizardKeys.quickSetupVariantStep
+                              : ProductWizardKeys.pageDescription,
                           type: AppTextType.bodyMedium,
                         ),
                         SizedBox(height: context.ui.spacing.lg),
@@ -137,6 +143,13 @@ class ProductWizardForm extends StatelessWidget {
                                 : state.failure!.messageKey,
                             variant: InlineBannerVariant.error,
                           ),
+                        if (quickSetup &&
+                            step == 1 &&
+                            state.categoryIds.isEmpty)
+                          const InlineBanner(
+                            messageKey:
+                                ProductWizardKeys.quickSetupCategoryRequired,
+                          ),
                         AppCard(
                           child: step == 0
                               ? _basics(context, state)
@@ -161,7 +174,11 @@ class ProductWizardForm extends StatelessWidget {
                                   ? ProductWizardKeys.next
                                   : ProductWizardKeys.create,
                               isLoading: state.isBusy,
-                              onPressed: state.isBusy
+                              onPressed:
+                                  state.isBusy ||
+                                      (quickSetup &&
+                                          step == 1 &&
+                                          state.categoryIds.isEmpty)
                                   ? null
                                   : () {
                                       if (step == 0) {

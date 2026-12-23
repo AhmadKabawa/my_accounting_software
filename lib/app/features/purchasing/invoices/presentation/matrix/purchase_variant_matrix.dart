@@ -72,14 +72,18 @@ class PurchaseVariantMatrix {
       initialStates: {
         for (final row in rows.keys)
           for (final column in columns.keys)
-            MatrixCellKey(row, column): _variants.containsKey(
-              MatrixCellKey(row, column),
-            ) ? MatrixCellState.locked : MatrixCellState.disabled,
+            MatrixCellKey(
+              row,
+              column,
+            ): _variants.containsKey(MatrixCellKey(row, column))
+                ? MatrixCellState.locked
+                : MatrixCellState.disabled,
       },
       initialValues: {
         quantityLayer: {
           for (final entry in _variants.entries)
-            if (_existing[entry.value.id] case final PurchaseInvoiceLineDraft line)
+            if (_existing[entry.value.id]
+                case final PurchaseInvoiceLineDraft line)
               entry.key: MatrixCellValue(
                 line.quantity.toString(),
                 MatrixSource.manual,
@@ -87,7 +91,8 @@ class PurchaseVariantMatrix {
         },
         costLayer: {
           for (final entry in _variants.entries)
-            if (_existing[entry.value.id] case final PurchaseInvoiceLineDraft line)
+            if (_existing[entry.value.id]
+                case final PurchaseInvoiceLineDraft line)
               entry.key: MatrixCellValue(
                 line.unitCost.toPlainString(),
                 MatrixSource.manual,
@@ -105,6 +110,36 @@ class PurchaseVariantMatrix {
   final _variants = <MatrixCellKey, PurchaseVariantOption>{};
   final _existing = <int, PurchaseInvoiceLineDraft>{};
   late final MatrixController controller;
+
+  /// Use the shared matrix operation so an all/color fill is atomic and
+  /// undoable, and unavailable color/size coordinates are never targeted.
+  MatrixApplyResult fillUnitCost(Decimal value, {int? colorId}) {
+    if (value <= Decimal.zero ||
+        value.scale > controller.layerOf(costLayer).fractionDigits) {
+      return const MatrixApplyResult(MatrixApplyStatus.invalidInput);
+    }
+    return controller.apply(
+      costLayer,
+      colorId == null ? const MatrixScope.all() : MatrixScope.row('$colorId'),
+      MatrixOperation.setValue,
+      input: value.toString(),
+      overwrite: MatrixOverwrite.all,
+    );
+  }
+
+  MatrixApplyResult fillQuantity(Decimal value, {int? colorId}) {
+    if (value < Decimal.zero ||
+        value.scale > controller.layerOf(quantityLayer).fractionDigits) {
+      return const MatrixApplyResult(MatrixApplyStatus.invalidInput);
+    }
+    return controller.apply(
+      quantityLayer,
+      colorId == null ? const MatrixScope.all() : MatrixScope.row('$colorId'),
+      MatrixOperation.setValue,
+      input: value.toString(),
+      overwrite: MatrixOverwrite.all,
+    );
+  }
 
   /// One HID scan increments quantity for a known active variant.
   bool incrementScannedVariant(int variantId) {
@@ -147,7 +182,7 @@ class PurchaseVariantMatrix {
           warehouseId: warehouseId,
           quantity: quantity,
           unitCost: Money(cost, currencyId),
-          discount: Money.zero(currencyId),
+          discount: existing?.discount ?? Money.zero(currencyId),
           tax: existing?.tax ?? Money.zero(currencyId),
           taxRateId: existing?.taxRateId,
           notes: existing?.notes,

@@ -114,6 +114,30 @@ enum PurchasingInvoiceKeys implements AppKey {
 
   variantId(ar: 'معرّف المتغير', en: 'Variant ID'),
   productCost(ar: 'تكلفة المنتج', en: 'Product cost'),
+  productContext(ar: 'سياق المنتج', en: 'Product context'),
+  editWarehouseLines(
+    ar: 'تعديل بنود {warehouse}',
+    en: 'Edit lines for {warehouse}',
+  ),
+  editDraftLines(ar: 'تعديل بنود المسودة', en: 'Edit draft lines'),
+  matrixUnavailable(
+    ar: 'بيانات المتغيرات اللازمة للتعديل غير متاحة.',
+    en: 'The variant data required for editing is unavailable.',
+  ),
+  invalidDraftLines(
+    ar: 'راجع الكمية والتكلفة والخصومات واترك بنداً صالحاً واحداً على الأقل.',
+    en: 'Check quantities, costs and discounts, and keep at least one valid line.',
+  ),
+  fillQuantity(ar: 'الكمية لكل متغير', en: 'Quantity per variant'),
+  fillCost(ar: 'التكلفة لكل متغير', en: 'Cost per variant'),
+  matrixFillEffect(
+    ar: 'يشمل التعبئة {count} من {total} متغيراً',
+    en: 'Fill applies to {count} of {total} variants',
+  ),
+  preservedDraftLines(
+    ar: 'تُحفظ {count} من البنود الحالية خارج نطاق المصفوفة كما هي.',
+    en: '{count} existing lines outside the matrix are preserved.',
+  ),
 
   warehouseId(ar: 'معرّف المستودع', en: 'Warehouse ID'),
 
