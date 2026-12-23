@@ -14,6 +14,7 @@ enum ProductPriceKeys implements AppKey {
   current(ar: 'السعر الحالي: {value}', en: 'Current price: {value}'),
   noCurrent(ar: 'لا يوجد سعر حالي معروض', en: 'No current price to show'),
   apply(ar: 'تغيير السعر', en: 'Change price'),
+  done(ar: 'تم تغيير السعر', en: 'Price changed'),
   confirmTitle(ar: 'تأكيد تغيير السعر', en: 'Confirm price change'),
   confirmBody(
     ar: 'السعر الجديد {amount} {currency}. عدد المتغيرات: {count}.',

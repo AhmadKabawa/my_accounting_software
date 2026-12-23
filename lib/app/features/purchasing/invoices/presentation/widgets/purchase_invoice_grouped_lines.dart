@@ -98,7 +98,8 @@ class _PurchaseInvoiceGroupedLinesState
                       if (launcher.canOpen('status'))
                         AppButton(
                           PurchasingInvoiceKeys.productContext,
-                          variant: AppButtonVariant.outlined,
+                          size: AppButtonSize.small,
+                          variant: AppButtonVariant.text,
                           onPressed: () => launcher.open(
                             context,
                             productId: entry.key,
@@ -111,7 +112,8 @@ class _PurchaseInvoiceGroupedLinesState
                       if (widget.showCosts && launcher.canOpenCost)
                         AppButton(
                           PurchasingInvoiceKeys.productCost,
-                          variant: AppButtonVariant.outlined,
+                          size: AppButtonSize.small,
+                          variant: AppButtonVariant.text,
                           onPressed: () => launcher.open(
                             context,
                             productId: entry.key,

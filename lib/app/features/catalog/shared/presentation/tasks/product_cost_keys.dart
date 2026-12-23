@@ -33,6 +33,7 @@ enum ProductCostKeys implements AppKey {
     en: 'Qty {qty} · {old} → {new} · valuation delta {delta}',
   ),
   apply(ar: 'تغيير التكلفة', en: 'Change cost'),
+  done(ar: 'تم تغيير التكلفة', en: 'Cost changed'),
   confirmTitle(ar: 'تأكيد تغيير التكلفة', en: 'Confirm cost change'),
   confirmBody(
     ar: 'سيعاد تقييم المخزون ويُرحّل قيد محاسبي. عدد المتغيرات: {count}.',

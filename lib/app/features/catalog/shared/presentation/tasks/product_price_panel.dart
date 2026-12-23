@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
@@ -135,6 +138,7 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
       context,
       titleKey: ProductPriceKeys.confirmTitle,
       messageKey: ProductPriceKeys.confirmBody,
+      confirmLabelKey: ProductPriceKeys.apply,
       messageArgs: {
         'count': '${_ids.length}',
         'amount': _amount.text.trim(),
@@ -159,6 +163,9 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
         _failure = failure;
       }),
       (_) {
+        if (sl.isRegistered<FlashMessages>()) {
+          sl<FlashMessages>().post(ProductPriceKeys.done, MessageType.success);
+        }
         widget.request.controller.setDirty(false);
         widget.request.invalidate();
       },
