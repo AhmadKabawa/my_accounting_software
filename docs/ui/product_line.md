@@ -11,6 +11,8 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 - `ProductLineExpander`: requests one ProductContext when mounted; contextual launch uses explicit persisted variant IDs.
 - `ProductTaskLauncher.open`: composition-root port, not a feature-to-feature import. Null scope means all; empty is rejected.
 
+- `ProductLineDocumentAdapter`: Core interface for authorized invoice quantity and purchase unit cost; catalog implements the purchase profile, distinct from accounting costs.
+
 ## Adding a surface
 
 1. Screen Design Brief: profile, permission and branch/warehouse context, editable vs read-only, real backend contract, 360/600/900/1200 RTL/LTR light/dark, loading/empty/error/partial/missing.

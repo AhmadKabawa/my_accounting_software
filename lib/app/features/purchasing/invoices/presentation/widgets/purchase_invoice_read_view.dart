@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'purchase_invoice_grouped_lines.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -126,67 +128,14 @@ class PurchaseInvoiceReadView extends StatelessWidget {
           ),
         if (invoice.items.isEmpty)
           const InlineBanner(messageKey: PurchasingInvoiceKeys.noLines),
-        for (final item in invoice.items) ...[
-          AppCard(
-            child: Wrap(
-              spacing: context.ui.spacing.lg,
-              runSpacing: context.ui.spacing.md,
-              children: [
-                _Field(
-                  PurchasingInvoiceKeys.variant,
-                  ValueOrDash(value: item.sku ?? item.variantLabel),
-                ),
-                _Field(
-                  PurchasingInvoiceKeys.variantId,
-                  AppText.raw(item.variantId.toString()),
-                ),
-                _Field(
-                  PurchasingInvoiceKeys.warehouseId,
-                  AppText.raw(item.warehouseId.toString()),
-                ),
-                _Field(
-                  PurchasingInvoiceKeys.quantity,
-                  AppText.raw(item.quantity.toString()),
-                ),
-                if (canReadCosts)
-                  if (item.unitCost case final unitCost?)
-                    _Field(
-                      PurchasingInvoiceKeys.unitCost,
-                      PurchaseAmountText(unitCost, invoice.currency),
-                    ),
-                _Field(
-                  PurchasingInvoiceKeys.discount,
-                  PurchaseAmountText(item.discount, invoice.currency),
-                ),
-                _Field(
-                  PurchasingInvoiceKeys.tax,
-                  PurchaseAmountText(item.tax, invoice.currency),
-                ),
-                if (canReadCosts)
-                  if (item.totalCost case final totalCost?)
-                    _Field(
-                      PurchasingInvoiceKeys.total,
-                      PurchaseAmountText(totalCost, invoice.currency),
-                    ),
-                if (canReadCosts &&
-                    item.productId != null &&
-                    item.productId! > 0 &&
-                    sl.isRegistered<ProductTaskLauncher>() &&
-                    sl<ProductTaskLauncher>().canOpenCost)
-                  AppButton(
-                    PurchasingInvoiceKeys.productCost,
-                    variant: AppButtonVariant.outlined,
-                    size: AppButtonSize.small,
-                    onPressed: () => sl<ProductTaskLauncher>().openCost(
-                      context,
-                      productId: item.productId!,
-                      variantId: item.variantId,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
+        if (AppConfig.productWorkPanel && invoice.items.isNotEmpty)
+          PurchaseInvoiceGroupedLines(
+            invoice: invoice,
+            showCosts: canReadCosts,
+            itemBuilder: (context, item) => _item(context, item, canReadCosts),
+          )
+        else
+          for (final item in invoice.items) _item(context, item, canReadCosts),
         StickySummaryBar(
           items: [
             StickySummaryItem(
@@ -220,6 +169,70 @@ class PurchaseInvoiceReadView extends StatelessWidget {
       ],
     );
   }
+
+  Widget _item(
+    BuildContext context,
+    PurchaseInvoiceItem item,
+    bool canReadCosts,
+  ) => AppCard(
+    child: Wrap(
+      spacing: context.ui.spacing.lg,
+      runSpacing: context.ui.spacing.md,
+      children: [
+        _Field(
+          PurchasingInvoiceKeys.variant,
+          ValueOrDash(value: item.sku ?? item.variantLabel),
+        ),
+        _Field(
+          PurchasingInvoiceKeys.variantId,
+          AppText.raw(item.variantId.toString()),
+        ),
+        _Field(
+          PurchasingInvoiceKeys.warehouseId,
+          AppText.raw(item.warehouseId.toString()),
+        ),
+        _Field(
+          PurchasingInvoiceKeys.quantity,
+          AppText.raw(item.quantity.toString()),
+        ),
+        if (canReadCosts)
+          if (item.unitCost case final unitCost?)
+            _Field(
+              PurchasingInvoiceKeys.unitCost,
+              PurchaseAmountText(unitCost, invoice.currency),
+            ),
+        _Field(
+          PurchasingInvoiceKeys.discount,
+          PurchaseAmountText(item.discount, invoice.currency),
+        ),
+        _Field(
+          PurchasingInvoiceKeys.tax,
+          PurchaseAmountText(item.tax, invoice.currency),
+        ),
+        if (canReadCosts)
+          if (item.totalCost case final totalCost?)
+            _Field(
+              PurchasingInvoiceKeys.total,
+              PurchaseAmountText(totalCost, invoice.currency),
+            ),
+        if (canReadCosts &&
+            item.productId != null &&
+            item.productId! > 0 &&
+            sl.isRegistered<ProductTaskLauncher>() &&
+            sl<ProductTaskLauncher>().canOpenCost)
+          AppButton(
+            PurchasingInvoiceKeys.productCost,
+            variant: AppButtonVariant.outlined,
+            size: AppButtonSize.small,
+            onPressed: () => sl<ProductTaskLauncher>().openCost(
+              context,
+              productId: item.productId!,
+              variantId: item.variantId,
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 class _Field extends StatelessWidget {

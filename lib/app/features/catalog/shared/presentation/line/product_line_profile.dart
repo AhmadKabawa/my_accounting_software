@@ -20,6 +20,14 @@ class ProductLineProfile {
     detail: ProductLineDetail.variants,
   );
 
+  static const purchase = ProductLineProfile(
+    measures: {
+      ProductRollupMeasure.quantity,
+      ProductRollupMeasure.purchaseUnitCost,
+    },
+    detail: ProductLineDetail.matrix,
+  );
+
   static const costs = ProductLineProfile(
     measures: {
       ProductRollupMeasure.averageCost,

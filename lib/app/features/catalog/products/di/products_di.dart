@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
 import 'product_read_modules_di.dart';
 import 'package:accounting_software/app/features/catalog/shared/data/product_activity_remote.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_activity_repository.dart';
@@ -74,6 +76,9 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
 import 'package:accounting_software/app/features/catalog/products/di/product_details_blocks_di.dart';
 
 void initProductsDI() {
+  sl.registerLazySingleton<ProductLineDocumentAdapter>(
+    () => const ProductLineDocumentAdapterImpl(),
+  );
   sl.registerLazySingleton<ProductActivityRepository>(
     () => ProductActivityRemote(sl<IApiClient>()),
   );

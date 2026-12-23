@@ -24,6 +24,7 @@ enum ProductTaskKeys implements AppKey {
   currencyReference(ar: 'عملة {id}', en: 'Currency {id}'),
   unitReference(ar: 'وحدة {id}', en: 'Unit {id}'),
   outOfStock(ar: '{count} نافدة', en: '{count} out of stock'),
+  purchaseUnitCost(ar: 'تكلفة الشراء للوحدة', en: 'Purchase unit cost'),
   lastPurchase(ar: 'آخر شراء', en: 'Last purchase'),
   recentActivity(ar: 'آخر التعديلات', en: 'Recent activity'),
   noActivity(ar: 'لا توجد تعديلات', en: 'No activity'),

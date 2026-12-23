@@ -7,7 +7,8 @@ enum ProductRollupMeasure {
   price('price'),
   quantity('quantity'),
   averageCost('average_cost'),
-  lastPurchaseCost('last_purchase_cost');
+  lastPurchaseCost('last_purchase_cost'),
+  purchaseUnitCost('purchase_unit_cost');
 
   const ProductRollupMeasure(this.code);
   final String code;

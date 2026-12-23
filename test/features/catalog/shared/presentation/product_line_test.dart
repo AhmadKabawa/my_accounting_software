@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,50 @@ import 'package:accounting_software/app/features/catalog/shared/presentation/lin
 import '../../../../helpers/localized_app.dart';
 
 void main() {
+  testWidgets('purchase adapter never exposes denied costs', (tester) async {
+    addTearDown(tester.view.reset);
+    for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      for (final direction in TextDirection.values) {
+        for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+          for (final showCosts in [false, true]) {
+            await tester.pumpWidget(
+              buildTestApp(
+                direction: direction,
+                theme: theme,
+                home: Scaffold(
+                  body: const ProductLineDocumentAdapterImpl().purchaseLine(
+                    productId: 1,
+                    identity: const Text('Model'),
+                    lines: [
+                      (
+                        quantity: Decimal.parse('2'),
+                        unitCost: Money.parse('987', 1),
+                      ),
+                      (
+                        quantity: Decimal.parse('3'),
+                        unitCost: Money.parse('987', 1),
+                      ),
+                    ],
+                    showCosts: showCosts,
+                    expanded: false,
+                    onToggle: () {},
+                  ),
+                ),
+              ),
+            );
+            expect(
+              find.textContaining('987'),
+              showCosts ? findsOneWidget : findsNothing,
+            );
+            expect(tester.takeException(), isNull);
+          }
+        }
+      }
+    }
+  });
+
   testWidgets('catalog line omits cost and supports narrow disclosure', (
     tester,
   ) async {

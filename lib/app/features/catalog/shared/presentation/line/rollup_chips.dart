@@ -59,6 +59,7 @@ class RollupChips extends StatelessWidget {
       ProductRollupMeasure.quantity => ProductTaskKeys.quantity,
       ProductRollupMeasure.averageCost => ProductTaskKeys.accountingCost,
       ProductRollupMeasure.lastPurchaseCost => ProductTaskKeys.lastPurchase,
+      ProductRollupMeasure.purchaseUnitCost => ProductTaskKeys.purchaseUnitCost,
     });
     final low = measure.minimum;
     final high = measure.maximum;
