@@ -12,7 +12,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/reposit
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_catalog_stats.dart';
-import '../../../helpers/localized_app.dart';
+import '../../../../helpers/localized_app.dart';
 
 class _ProductsRepository implements ProductsRepository {
   @override
