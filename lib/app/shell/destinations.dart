@@ -327,7 +327,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
     branchIndex: 5,
     childPermissions: {
       '/finance/accounts': FinancePermissions.financialRead,
-      '/finance/cashboxes': _financialRead,
+      '/finance/cashboxes': FinancePermissions.financialRead,
       '/finance/balances': BalanceScope.readPermission,
     },
   ),
