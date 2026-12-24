@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/shared/presentation/tas
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_host.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_screen.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/variant_scope.dart';
@@ -35,6 +36,9 @@ import '../routing/products_routes.dart';
 import 'product_card.dart';
 import 'product_identity.dart';
 import 'product_table_columns.dart';
+import 'product_grid_expansion_panel.dart';
+
+part 'products_grid_expansion.part.dart';
 
 class ProductsDataSection extends StatefulWidget {
   const ProductsDataSection({super.key, required this.data});
@@ -48,6 +52,7 @@ class ProductsDataSection extends StatefulWidget {
 class _ProductsDataSectionState extends State<ProductsDataSection> {
   final _expanded = <Object>{};
   Widget? _dockedPanel;
+  int? _gridProductId;
   Completer<void>? _closed;
 
   @override
@@ -107,19 +112,23 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
     if (oldWidget.data.query != widget.data.query) _expanded.clear();
   }
 
+  void _update(VoidCallback change) => setState(change);
+
   void _toggle(int id) => setState(() {
     if (!_expanded.remove(id)) _expanded.add(id);
   });
 
   /// Card and grid body: identity, then the closed measures.
-  Widget _line(Product product, Widget identity) {
+  Widget _line(Product product, Widget identity, {VoidCallback? gridToggle}) {
     return ProductLine(
       profile: ProductLineProfile.catalog,
       identity: identity,
       rollups: product.rollups,
       unavailable: product.rollupsUnavailable,
-      expanded: _expanded.contains(product.id),
-      onToggle: () => _toggle(product.id),
+      expanded: gridToggle == null
+          ? _expanded.contains(product.id)
+          : _gridProductId == product.id,
+      onToggle: gridToggle ?? () => _toggle(product.id),
     );
   }
 
@@ -149,6 +158,18 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
     ],
     unavailable: product.rollupsUnavailable,
     showTitle: false,
+  );
+
+  Widget _expander(Product product) => ProductLineExpander(
+    key: ValueKey(product.id),
+    productId: product.id,
+    repository: sl<ProductContextRepository>(),
+    access: sl<AccessCubit>(),
+    facts: sl.isRegistered<ProductVariantFactsRepository>()
+        ? sl<ProductVariantFactsRepository>()
+        : null,
+    launcher: sl<ProductTaskLauncher>(),
+    onTaskClosed: widget.data.onRetry,
   );
 
   bool _canSee(List<Permission> permissions) =>
@@ -181,20 +202,17 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
       ),
       labels: const CrudLabels(edit: ProductsKeys.productName),
       cardBuilder: (_, item) => _line(item, ProductCard(item)),
-      gridBuilder: (_, item) => _line(item, ProductCard.tile(item)),
-      expansion: DataRowExpansion(
-        expandedIds: Set.unmodifiable(_expanded),
-        builder: (_, item) => ProductLineExpander(
-          productId: item.id,
-          repository: sl<ProductContextRepository>(),
-          access: sl<AccessCubit>(),
-          facts: sl.isRegistered<ProductVariantFactsRepository>()
-              ? sl<ProductVariantFactsRepository>()
-              : null,
-          launcher: sl<ProductTaskLauncher>(),
-          onTaskClosed: data.onRetry,
-        ),
+      gridBuilder: (tileContext, item) => _line(
+        item,
+        ProductCard.tile(item),
+        gridToggle: () => _openGridExpansion(tileContext, item, width),
       ),
+      expansion: data.mode == AppViewMode.grid
+          ? null
+          : DataRowExpansion(
+              expandedIds: Set.unmodifiable(_expanded),
+              builder: (_, item) => _expander(item),
+            ),
       extraRowActions: (context, product) => [
         for (final module in visibleProductModules())
           AppRowAction(
