@@ -113,12 +113,6 @@ const editorExceptions = <CrudException>[
     'Existing product-dependent editor/preview with local lifecycle; retain detail context, review shared editor fit.',
   ),
   CrudException(
-    'lib/app/features/costs/presentation/cost_editor_dialog.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'CAT-05: migrate cost editor to EntityEditor.',
-  ),
-  CrudException(
     'lib/app/features/pricing/price_lists/presentation/price_list_editor_loader.dart',
     _debt,
     'Existing initial load/error dialog wrapper; preserve load context, then delegate editor lifecycle.',
