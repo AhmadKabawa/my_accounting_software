@@ -4,6 +4,7 @@ enum PricingKeys implements AppKey {
   title(ar: 'التسعير', en: 'Pricing'),
   overviewGroup(ar: 'قوائم الأسعار والقواعد', en: 'Price lists and rules'),
   costsGroup(ar: 'تكاليف المنتجات', en: 'Product costs'),
+  alertsGroup(ar: 'تنبيهات الأسعار', en: 'Price alerts'),
   overviewSubtitle(ar: 'إدارة قوائم الأسعار والقواعد والتنبيهات من مكان واحد.', en: 'Manage price lists, rules and alerts in one place.'),
   overviewSearch(ar: 'بحث في التسعير', en: 'Search pricing'),
   overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search pricing areas'),
