@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_expander.dart';
@@ -111,10 +112,10 @@ void main() {
               expect(find.text('MODEL-INK-XL'), findsOneWidget);
             } else {
               expect(
-                find.text(
-                  direction == TextDirection.rtl
-                      ? 'لا توجد متغيرات'
-                      : 'No variants',
+                find.byWidgetPredicate(
+                  (widget) =>
+                      widget is AppText &&
+                      widget.textKey == ProductTaskKeys.noVariants,
                 ),
                 findsOneWidget,
               );
