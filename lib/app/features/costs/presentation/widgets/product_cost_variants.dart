@@ -33,6 +33,7 @@ class ProductCostVariantsSection extends StatefulWidget {
 class _ProductCostVariantsSectionState
     extends State<ProductCostVariantsSection> {
   late Future<Either<Failure, ProductCostVariants>> _result;
+  bool _lastPurchase = false;
 
   Future<Either<Failure, ProductCostVariants>> _load() => widget.repository
       .variants(widget.productId, currencyId: widget.currencyId);
@@ -73,19 +74,27 @@ class _ProductCostVariantsSectionState
                             const InlineBanner(
                               messageKey: CostsKeys.costDetailsTruncated,
                             ),
-                          _columns(
-                            const AppText(
-                              CostsKeys.variant,
-                              type: AppTextType.bodySmall,
-                            ),
-                            const AppText(
-                              CostsKeys.averageCost,
-                              type: AppTextType.bodySmall,
-                            ),
-                            const AppText(
-                              CostsKeys.lastPurchaseCost,
-                              type: AppTextType.bodySmall,
-                            ),
+                          Wrap(
+                            spacing: context.ui.spacing.sm,
+                            runSpacing: context.ui.spacing.xs,
+                            children: [
+                              AppButton(
+                                CostsKeys.averageCost,
+                                size: AppButtonSize.small,
+                                variant: !_lastPurchase
+                                    ? AppButtonVariant.secondary
+                                    : AppButtonVariant.text,
+                                onPressed: () => setState(() => _lastPurchase = false),
+                              ),
+                              AppButton(
+                                CostsKeys.lastPurchaseCost,
+                                size: AppButtonSize.small,
+                                variant: _lastPurchase
+                                    ? AppButtonVariant.secondary
+                                    : AppButtonVariant.text,
+                                onPressed: () => setState(() => _lastPurchase = true),
+                              ),
+                            ],
                           ),
                           for (final row in variants.rows)
                             _columns(
@@ -101,8 +110,10 @@ class _ProductCostVariantsSectionState
                                     ),
                                 ],
                               ),
-                              _amount(row, row.averageCost),
-                              _amount(row, row.lastPurchaseCost),
+                              _amount(
+                                row,
+                                _lastPurchase ? row.lastPurchaseCost : row.averageCost,
+                              ),
                             ),
                         ],
                       ),
@@ -111,13 +122,12 @@ class _ProductCostVariantsSectionState
         },
       );
 
-  Widget _columns(Widget name, Widget average, Widget last) => Row(
+  Widget _columns(Widget name, Widget value) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: context.ui.spacing.md,
     children: [
       Expanded(flex: 2, child: name),
-      Expanded(child: average),
-      Expanded(child: last),
+      Expanded(child: value),
     ],
   );
 

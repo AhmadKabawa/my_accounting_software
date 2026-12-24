@@ -89,6 +89,7 @@ class _CostsRepository implements CostsRepository, ProductCostListRepository {
     currencyId: 1,
     currencyCode: 'USD',
     averageCost: '12.34',
+    lastPurchaseCost: '8.12',
     variantName: 'Blue / M',
     updatedAt: null,
   );
@@ -208,6 +209,32 @@ void main() {
       }
     }
   }
+
+  testWidgets('expanded cost rows show one amount at a time', (tester) async {
+    final access = await _register({const Permission('costs.view')});
+    addTearDown(() async {
+      await access.close();
+      await sl.reset();
+    });
+    await pumpScreenMatrix(
+      tester,
+      width: 360,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: Scaffold(
+        body: BlocProvider.value(value: access, child: const CostsScreen()),
+      ),
+    );
+    await tester.tap(find.byTooltip('Show variants'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12.34'), findsOneWidget);
+    expect(find.textContaining('8.12'), findsNothing);
+    await tester.tap(find.text('Last purchase cost'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12.34'), findsNothing);
+    expect(find.textContaining('8.12'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('costs screen fails closed without costs.view', (tester) async {
     final access = await _register({});
