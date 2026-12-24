@@ -10,6 +10,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 class _SupplierRepository extends Fake
     implements PurchaseInvoiceReferenceRepository {
   final requests = <(String, int, bool)>[];
+  bool failSecondPageOnce = false;
 
   @override
   Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
@@ -18,6 +19,10 @@ class _SupplierRepository extends Fake
     bool includeInactive = false,
   }) async {
     requests.add((search, page, includeInactive));
+    if (page == 2 && failSecondPageOnce) {
+      failSecondPageOnce = false;
+      return const Left(PermissionFailure());
+    }
     return Right(
       PaginatedResult(
         items: [
@@ -54,7 +59,7 @@ void main() {
   });
 
   test('supplier lookup pages through the feature reference repository', () async {
-    final repository = _SupplierRepository();
+    final repository = _SupplierRepository()..failSecondPageOnce = true;
     final cubit = PurchaseSupplierLookupCubit(
       repository: repository,
       canRead: () => true,
@@ -63,8 +68,17 @@ void main() {
 
     await cubit.load();
     await cubit.load(append: true);
+    expect(cubit.state.page, 1);
+    expect(cubit.state.hasMore, isTrue);
+    expect(cubit.state.failure, isA<PermissionFailure>());
 
-    expect(repository.requests, [('', 1, true), ('', 2, true)]);
+    await cubit.load(append: true);
+
+    expect(repository.requests, [
+      ('', 1, true),
+      ('', 2, true),
+      ('', 2, true),
+    ]);
     expect(cubit.state.items.map((item) => item.id), [1, 2]);
     expect(cubit.state.hasMore, isFalse);
   });
