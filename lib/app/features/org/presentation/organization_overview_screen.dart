@@ -19,38 +19,41 @@ class OrganizationOverviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canListBranches = OrgAccess(context.watch<AccessCubit>()).canListBranches;
+    final canListBranches =
+        OrgAccess(context.watch<AccessCubit>()).canListBranches;
+
     return AppModuleOverviewTemplate(
-    titleKey: NavKeys.organization,
-    subtitle: const AppText(OrgKeys.overviewSubtitle),
-    searchLabelKey: OrgKeys.overviewSearch,
-    searchHintKey: OrgKeys.overviewSearchHint,
-    noResultsKey: OrgKeys.overviewNoResults,
-    sections: [
-      AppModuleOverviewSection(
-        titleKey: OrgKeys.overviewGroup,
-        entries: [
-          if (canListBranches)
+      titleKey: NavKeys.organization,
+      subtitle: const AppText(OrgKeys.overviewSubtitle),
+      searchLabelKey: OrgKeys.overviewSearch,
+      searchHintKey: OrgKeys.overviewSearchHint,
+      noResultsKey: OrgKeys.overviewNoResults,
+      sections: [
+        AppModuleOverviewSection(
+          titleKey: OrgKeys.overviewGroup,
+          entries: [
+            if (canListBranches)
+              AppModuleOverviewEntry(
+                icon: AppIcons.warehouses,
+                titleKey: OrgKeys.title,
+                descriptionKey: OrgKeys.branchesDescription,
+                onOpen: () => context.go(OrgRoutes.management.path),
+              ),
             AppModuleOverviewEntry(
-            icon: AppIcons.warehouses,
-            titleKey: OrgKeys.title,
-            descriptionKey: OrgKeys.branchesDescription,
-            onOpen: () => context.go(OrgRoutes.management.path),
-          ),
-          AppModuleOverviewEntry(
-            icon: AppIcons.cash,
-            titleKey: CurrenciesKeys.title,
-            descriptionKey: OrgKeys.currenciesDescription,
-            onOpen: () => context.go(CurrenciesRoutes.currencies.path),
-          ),
-          AppModuleOverviewEntry(
-            icon: AppIcons.trendUp,
-            titleKey: ExchangeRatesKeys.title,
-            descriptionKey: OrgKeys.exchangeRatesDescription,
-            onOpen: () => context.go(ExchangeRatesRoutes.exchangeRates.path),
-          ),
-        ],
-      ),
-    ],
-  );
+              icon: AppIcons.cash,
+              titleKey: CurrenciesKeys.title,
+              descriptionKey: OrgKeys.currenciesDescription,
+              onOpen: () => context.go(CurrenciesRoutes.currencies.path),
+            ),
+            AppModuleOverviewEntry(
+              icon: AppIcons.trendUp,
+              titleKey: ExchangeRatesKeys.title,
+              descriptionKey: OrgKeys.exchangeRatesDescription,
+              onOpen: () => context.go(ExchangeRatesRoutes.exchangeRates.path),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
