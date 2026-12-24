@@ -113,11 +113,7 @@ void main() {
               expect(find.text('MODEL-INK-XL'), findsOneWidget);
             } else {
               expect(
-                find.byWidgetPredicate(
-                  (widget) =>
-                      widget is AppText &&
-                      widget.textKey == ProductTaskKeys.noVariants,
-                ),
+                find.text(ProductTaskKeys.noVariants.tr(context: tester.element(find.byType(ProductLineExpander)))),
                 findsOneWidget,
               );
             }
