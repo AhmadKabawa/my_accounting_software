@@ -8,6 +8,7 @@ abstract interface class PurchaseInvoiceReferenceRepository {
   Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
     required String search,
     required int page,
+    bool includeInactive = false,
   });
 
   Future<Either<Failure, PaginatedResult<PurchaseProductOption>>> products({

@@ -103,9 +103,15 @@ class PurchaseInvoicesListCubit extends PagedListCubit<
         ),
       );
 
-  Future<void> setSupplier(int? value) => applyQueryAndLoad(
-    state.query.copyWith(supplierId: value, clearSupplier: value == null, page: 1),
-  );
+  Future<void> setSupplier(int? value, {String? name}) =>
+      applyQueryAndLoad(
+        state.query.copyWith(
+          supplierId: value,
+          supplierName: value == null ? null : name ?? value.toString(),
+          clearSupplier: value == null,
+          page: 1,
+        ),
+      );
 
   Future<void> setBranch(int? value) => applyQueryAndLoad(
     state.query.copyWith(branchId: value, clearBranch: value == null, page: 1),

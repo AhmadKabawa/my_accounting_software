@@ -26,6 +26,7 @@ get priceListsListConfig => CrudListConfig(
   screenId: 'pricing.priceLists',
   titleKey: PricingKeys.titleLists,
   manageAccess: Permissions.pricing.manage,
+  capabilities: const CrudCapabilities(bulkSelection: false),
   searchHintKey: PricingKeys.searchLists,
   addLabelKey: PricingKeys.addList,
   createCubit: () => sl<PriceListListCubit>(),

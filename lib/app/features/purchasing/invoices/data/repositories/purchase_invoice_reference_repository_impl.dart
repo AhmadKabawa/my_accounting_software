@@ -17,7 +17,12 @@ class PurchaseInvoiceReferenceRepositoryImpl
   Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
     required String search,
     required int page,
-  }) async => (await _remote.suppliers(search: search, page: page)).toEither();
+    bool includeInactive = false,
+  }) async => (await _remote.suppliers(
+    search: search,
+    page: page,
+    includeInactive: includeInactive,
+  )).toEither();
 
   @override
   Future<Either<Failure, PaginatedResult<PurchaseProductOption>>> products({

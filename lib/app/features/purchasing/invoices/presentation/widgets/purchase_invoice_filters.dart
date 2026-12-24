@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/domain/purc
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoices_list_cubit.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_values.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_supplier_filter_field.dart';
 
 typedef PurchaseInvoiceFilterSlot = CrudSlotContext<
     PurchaseInvoice,
@@ -28,6 +29,14 @@ List<Widget> purchaseInvoiceFilters(PurchaseInvoiceFilterSlot slot) {
       context.watch<AccessCubit>().state.snapshot?.viewableBranches ??
           const <AccessBranch>[];
   return [
+    PurchaseSupplierFilterField(
+      supplierId: query.supplierId,
+      supplierName: query.supplierName,
+      onChanged: (supplier) => cubit.setSupplier(
+        supplier?.id,
+        name: supplier?.name,
+      ),
+    ),
     SearchableDropdown<PurchaseInvoiceStatus>(
       labelKey: PurchasingInvoiceKeys.documentState,
       options: PurchaseInvoiceStatus.values,
@@ -77,6 +86,13 @@ List<FilterBarFilter> purchaseInvoiceActiveFilters(PurchaseInvoiceFilterSlot slo
   final query = slot.state.query;
   final cubit = slot.cubit;
   return [
+    if (query.supplierId case final supplierId?)
+      FilterBarFilter(
+        id: 'supplier',
+        label: PurchasingInvoiceKeys.supplier,
+        value: query.supplierName ?? supplierId.toString(),
+        onRemove: () => cubit.setSupplier(null),
+      ),
     if (query.documentStatus case final status?)
       FilterBarFilter(
         id: 'doc_status',

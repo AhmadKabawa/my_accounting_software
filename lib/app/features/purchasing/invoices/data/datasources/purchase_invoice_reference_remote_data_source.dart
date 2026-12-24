@@ -17,13 +17,14 @@ class PurchaseInvoiceReferenceRemoteDataSource {
   Future<ApiResult<PaginatedResult<PurchaseSupplierOption>>> suppliers({
     required String search,
     required int page,
+    bool includeInactive = false,
   }) => _page(
     PurchaseInvoiceReferenceEndpoints.suppliers,
     PurchaseInvoiceReferenceModels.supplier,
     page,
     {
       'select': PurchaseInvoiceReferenceEndpoints.supplierSelect,
-      'is_active': 'eq.true',
+      if (!includeInactive) 'is_active': 'eq.true',
       'order': 'company_name.asc.nullslast,id.asc',
       ..._search(search, ['company_name', 'supplier_code']),
     },
