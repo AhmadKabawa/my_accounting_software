@@ -6,10 +6,22 @@ abstract final class PurchaseInvoicesRoutes {
     'purchasing.invoices',
   );
 
+  static const create = RouteItem(
+    '/purchasing/invoices/new',
+    'purchasing.invoices.new',
+  );
+
+  static const edit = RouteItem(
+    '/purchasing/invoices/:id/edit',
+    'purchasing.invoices.edit',
+  );
+
   static const detail = RouteItem(
     '/purchasing/invoices/:id',
     'purchasing.invoices.detail',
   );
+
+  static String editPath(int id) => '${detailPath(id)}/edit';
 
   static String detailPath(int id) => '${list.path}/$id';
 }

@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -15,7 +16,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import '../../domain/product_context.dart';
 import '../../domain/product_context_repository.dart';
 import '../../domain/product_variant_facts_repository.dart';
-import '../../domain/variant_scope.dart';
 import '../tasks/product_task_keys.dart';
 
 typedef _ExpandedData = (
@@ -33,6 +33,8 @@ class ProductLineExpander extends StatefulWidget {
     this.facts,
     this.launcher,
     this.onTaskClosed,
+    this.onTaskModuleClosed,
+    this.refreshRevision = 0,
   });
   final int productId;
   final ProductContextRepository repository;
@@ -40,6 +42,8 @@ class ProductLineExpander extends StatefulWidget {
   final ProductVariantFactsRepository? facts;
   final ProductTaskLauncher? launcher;
   final VoidCallback? onTaskClosed;
+  final ValueChanged<String>? onTaskModuleClosed;
+  final int refreshRevision;
 
   @override
   State<ProductLineExpander> createState() => _ProductLineExpanderState();
@@ -47,6 +51,7 @@ class ProductLineExpander extends StatefulWidget {
 
 class _ProductLineExpanderState extends State<ProductLineExpander> {
   late Future<_ExpandedData> _result;
+  bool _preserveDuringRefresh = false;
 
   @override
   void initState() {
@@ -72,7 +77,18 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
     return (await product, await facts);
   }
 
-  void _reload() => setState(() {
+  @override
+  void didUpdateWidget(ProductLineExpander oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.productId != oldWidget.productId) {
+      _reload();
+    } else if (widget.refreshRevision != oldWidget.refreshRevision) {
+      _reload(preserve: true);
+    }
+  }
+
+  void _reload({bool preserve = false}) => setState(() {
+    _preserveDuringRefresh = preserve;
     widget.repository.invalidate(widget.productId);
     _result = _load();
   });
@@ -84,6 +100,7 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
         !identical(previous.snapshot, current.snapshot) ||
         previous.selectedBranchId != current.selectedBranchId,
     listener: (_, _) => setState(() {
+      _preserveDuringRefresh = false;
       _result = _load();
     }),
     builder: (context, state) {
@@ -91,14 +108,25 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
       return FutureBuilder<_ExpandedData>(
         future: _result,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          if (snapshot.connectionState != ConnectionState.done &&
+              (!_preserveDuringRefresh || !snapshot.hasData)) {
             return const Center(child: AppLoadingIndicator());
           }
           final data = snapshot.data;
           if (data == null) return _error(context, ProductTaskKeys.unavailable);
-          return data.$1.fold(
+          final content = data.$1.fold(
             (failure) => _error(context, failure.messageKey),
             (product) => _details(product, data.$2),
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (snapshot.connectionState != ConnectionState.done)
+                const Center(child: AppLoadingIndicator())
+              else
+                const SizedBox.shrink(),
+              content,
+            ],
           );
         },
       );
@@ -137,17 +165,26 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
               const <int, ProductVariantFacts>{},
           actionFor: (moduleId, variantId) =>
               _taskAction(moduleId, {variantId}),
-          colorAction: (color) {
-            final ids = VariantScopeResolver.resolve(
-              ByColors<int>({color.id}),
-              product.scopeRows,
-            );
-            return ids.isEmpty ? null : _taskAction('cost', ids);
-          },
+          onEditPrice: _canEdit('price')
+              ? (ids) => _taskAction('price', ids)?.call()
+              : null,
+          onEditCost: _canEdit('cost')
+              ? (ids) => _taskAction('cost', ids)?.call()
+              : null,
         ),
       ],
     );
   }
+
+  bool _canEdit(String moduleId) => switch (moduleId) {
+    'price' => AppConfig.workPanelPriceBatch &&
+        (widget.launcher?.canOpen('price') ?? false) &&
+        widget.access.can(const Permission('pricing.manage')),
+    'cost' => AppConfig.workPanelCostBatch &&
+        (widget.launcher?.canOpenCost ?? false) &&
+        widget.access.can(const Permission('costs.manage')),
+    _ => false,
+  };
 
   VoidCallback? _taskAction(String moduleId, Set<int> scope) {
     final launcher = widget.launcher;
@@ -157,8 +194,11 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
         (moduleId == 'cost'
             ? launcher.canOpenCost
             : launcher.canOpen(moduleId));
-    if (!allowed) return null;
+    if (!allowed || (moduleId != 'quantity' && !_canEdit(moduleId))) {
+      return null;
+    }
     return () async {
+      if (moduleId != 'quantity' && !_canEdit(moduleId)) return;
       await launcher.open(
         context,
         moduleId: moduleId,
@@ -166,8 +206,9 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
         scope: scope,
       );
       if (mounted) {
-        _reload();
+        _reload(preserve: true);
         widget.onTaskClosed?.call();
+        widget.onTaskModuleClosed?.call(moduleId);
       }
     };
   }

@@ -15,6 +15,11 @@ class ProductModuleRequest {
     required this.controller,
     required this.invalidate,
     required this.onClose,
+    this.header,
+    this.onScopeChanged,
+    this.activity,
+    this.canEditModule,
+    this.openScoped,
   });
   final ProductContext product;
   final VariantScope<int> initialScope;
@@ -22,6 +27,11 @@ class ProductModuleRequest {
   final WorkPanelController<VariantScope<int>> controller;
   final VoidCallback invalidate;
   final VoidCallback onClose;
+  final Widget Function(bool busy)? header;
+  final ValueChanged<VariantScope<int>>? onScopeChanged;
+  final Widget? activity;
+  final bool Function(String moduleId)? canEditModule;
+  final void Function(String moduleId, Set<int> ids)? openScoped;
 }
 
 class ProductModule {

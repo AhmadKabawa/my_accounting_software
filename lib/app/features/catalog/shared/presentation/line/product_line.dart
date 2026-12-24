@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import '../../domain/product_rollup_repository.dart';
 import '../tasks/product_task_keys.dart';
 import 'product_line_profile.dart';
+import 'product_line_alert.dart';
 import 'rollup_chips.dart';
 
 /// Shared closed line. Identity is supplied by the existing surface adapter;
@@ -65,6 +66,7 @@ class ProductLine extends StatelessWidget {
                   rollups: visible,
                   unavailable: unavailable,
                   showAll: showAllMeasures,
+                  showIssueDetails: expanded,
                   actionForMeasure: actionForMeasure,
                 ),
               ),
@@ -75,6 +77,11 @@ class ProductLine extends StatelessWidget {
                   onPressed: onToggle,
                 ),
             ],
+          ),
+        if (!expanded && ProductLineAlert.labelFor(visible) != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ProductLineAlert(rollups: visible),
           ),
       ],
     );

@@ -164,6 +164,12 @@ const editorExceptions = <CrudException>[
     'Edits draft lines inside the parent purchase invoice and saves through its editor; it has no independent entity lifecycle.',
     addedOn: '2026-12-23',
   ),
+  CrudException(
+    'lib/app/features/purchasing/invoices/presentation/widgets/form/purchase_entry_dialog.dart',
+    CrudExceptionType.compositeDocument,
+    'Collects one product\'s lines for the parent purchase invoice; nothing is persisted by the dialog.',
+    addedOn: '2026-12-24',
+  ),
 ];
 
 const deprecatedExceptions = <CrudException>[

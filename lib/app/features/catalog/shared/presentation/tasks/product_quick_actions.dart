@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon_data.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
@@ -17,6 +18,7 @@ Iterable<ProductModule> visibleProductModules() {
 }
 
 AppIconData productModuleIcon(String id) => switch (id) {
+  'preview' => AppIcons.products,
   'cost' => AppIcons.cash,
   'price' => AppIcons.payment,
   'quantity' => AppIcons.warehouses,
@@ -53,6 +55,10 @@ class ProductQuickActions extends StatelessWidget {
             onSelected: () {
               if (onOpen case final open?) {
                 open(module.id);
+              } else if (sl.isRegistered<ProductTaskLauncher>()) {
+                sl<ProductTaskLauncher>().open(
+                  context, moduleId: module.id, productId: productId,
+                );
               } else {
                 context.push(
                   ProductsRoutes.productTaskPath(productId, module.id),

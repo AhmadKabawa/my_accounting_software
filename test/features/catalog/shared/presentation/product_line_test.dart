@@ -12,10 +12,37 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_rollup_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_alert.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_profile.dart';
 import '../../../../helpers/localized_app.dart';
 
 void main() {
+  test('closed line alert prioritizes stock over missing price', () {
+    const missingPrice = ProductRollup(
+      productId: 1,
+      measure: ProductRollupMeasure.price,
+      distinctCount: 0,
+      missingCount: 2,
+      variantCount: 2,
+      outOfStockCount: 0,
+    );
+    const outOfStock = ProductRollup(
+      productId: 1,
+      measure: ProductRollupMeasure.quantity,
+      distinctCount: 1,
+      missingCount: 0,
+      variantCount: 2,
+      outOfStockCount: 1,
+    );
+    expect(ProductLineAlert.labelFor([]), isNull);
+    expect(ProductLineAlert.labelFor([missingPrice]), ProductTaskKeys.priceAlert);
+    expect(
+      ProductLineAlert.labelFor([missingPrice, outOfStock]),
+      ProductTaskKeys.stockAlert,
+    );
+  });
+
   testWidgets('a missing activity RPC is unavailable within the panel', (
     tester,
   ) async {

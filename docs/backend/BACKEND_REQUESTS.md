@@ -97,7 +97,6 @@
 
 - **القرار:** لا تغيير مطلوب؛ SQLSTATE `23503` من FK كافٍ لتمييز منع الحذف. لا تعتمد الواجهة على اسم القيد وحده.
 
-
 ## CAT-07 — طلبات ومخاطر قاعدة البيانات (Categories)
 
 ### 1. منع الدورات في شجرة التصنيفات تحت التزامن — **منفَّذ**
@@ -119,7 +118,6 @@
 - الطلب: بعد تدقيق البيانات الحالية ومعالجة أي slug مخالف، أضف CHECK يطابق النمط `^[a-z0-9]+(-[a-z0-9]+)*$` مع إبقاء UNIQUE منفصلاً. اختبر القيم الفارغة، الأحرف الكبيرة، المسافات، الشرطات المتكررة/الطرفية، والأرقام.
 - ملاحظة: لا يُفترض أن قيد الواجهة يحمي REST أو أي مستهلك آخر؛ RLS لا يفرض صيغة الحقل.
 
-
 ### B-25 — صلاحية رفع صور التصنيفات (عالية — **منفَّذ؛ اختبار الصلاحيات مؤجل**)
 
 - **التنفيذ:** أُضيفت سياسة `masterdata_images_insert` (INSERT فقط) للمجلدات `brands`, `categories`, `collections` وتتطلب `masterdata.manage`. بقيت سياسات الكتابة العامة `catalog.manage` كما هي.
@@ -128,7 +126,6 @@
 - **بديل إذا تعذر فصل السياسة بالمجلد:** أنشئ bucket عاماً مستقلاً باسم `category-images`، بنفس حد 5 MB وJPEG/PNG/WebP، مع قراءة عامة وسياسة INSERT للمستخدم authenticated ذي `masterdata.manage` فقط؛ ثم نسّق مع Flutter لتغيير ثابت bucket بعد تأكيد backend.
 - **المتبقي للتحقق:** اختبار فعلي بالحسابين المحددين أعلاه؛ لم يُنفّذ بعد.
 - **حالة الواجهة:** عند 403 تعرض `CategoriesKeys.imageUploadPermission`؛ لا انهيار ولا تخفيف للتحقق. لا تعتبر الرفع الحي مكتملاً حتى تنفيذ السياسة واختبارها.
-
 
 ## CAT-07 — طلبات باك إند معتمدة من مراجعة المواصفات (B-30 إلى B-32)
 
@@ -150,7 +147,6 @@
 - **التنفيذ:** سياسة `masterdata_images_insert` تغطي مجلد `collections/` أيضاً، مع INSERT فقط وشرط `masterdata.manage`. لا تمنح UPDATE/DELETE.
 - **تكامل Flutter (2026-11-28):** أُضيف مسار رفع المجموعة عبر `AppImageUploadField` و`StorageImageUploader` إلى `product-images/collections/` مع JPEG/PNG/WebP وحد 5 MB؛ يحفظ الرابط في `collections.image`. هذا يثبت تكامل الكود فقط، ولا يثبت نجاح Storage الحي أو صلاحياته.
 
-
 ## اختبارات القبول المتبقية (2026-11-27)
 
 وجود migration أو index في القاعدة لا يعني أن اختبار القبول التشغيلي نُفّذ. البنود التالية **لم تُختبر بعد**:
@@ -165,7 +161,6 @@
 - **القرار:** مغلق — لا تُنشأ صلاحية catalog.view في v1. أي مستخدم authenticated يقرأ الكتالوج وفق RLS، والكتابة تتطلب catalog.manage.
 - **الأثر:** يُبسّط حارس CAT-01 وCAT-02 ليتوافق مع RLS؛ لا migration ولا إضافة صلاحية في Flutter أو قاعدة البيانات. لا يُعد هذا القرار تنازلاً عن RLS أو بديلاً عنها.
 - **مرجع إعادة الفتح:** X-10 في docs/OPEN_DECISIONS.md عند ظهور حاجة فعلية لحجب القراءة عن دور.
-
 
 ## B-34 — حارس حذف الماركة لأهداف الخصم polymorphic (عالية — مغلق)
 
@@ -211,9 +206,7 @@
 - **اختبارات القبول:** negative tests لكل permission boundary، وعدم قدرة مستخدم بلا `costs.view` على قراءة التكلفة عبر أي View أو RPC؛ وعدم كسر التدفقات المقصودة للمستخدم المخوّل.
 - **الحالة:** مفتوح — مراجعة Backend/Security مطلوبة. لا تعديل في قاعدة البيانات من مهمة الواجهة هذه.
 
-
 - **Units (توسعة B-36):** طلب القائمة يستخدم حالياً `product_variants(count),attributes(count)` ويجمعهما؛ عند رفض embedding بـ400 ينتقل إلى base select ويصبح الاستخدام مجهولاً. يجب إثبات الاستجابة والعدد المجمّع بحساب authenticated، وتبقى القيمة `—` عند fallback حتى يتوفر التحقق.
-
 
 ## B-39 — عقد validate_image_path ومسارات صور المنتج/اللون (عالية — تنفيذ جزئي؛ API tests مفتوحة)
 
@@ -248,7 +241,6 @@
 - **اختبارات القبول:** يمكن اختبار خصائص اختيارية/إلزامية ونسخ مقاسات النوع ومرشحات الجنس والألوان دون الاعتماد على بيانات يدوية غير مستقرة.
 - **التنفيذ:** migration dev03_02_cat02_seed_t43 (version `20261201013220`) طُبّقت على مشروع الاختبار بتاريخ 2026-11-30. مفاتيح التعريف T43_* وslugs t43-*. سُجلت أعداد seed في DATA_MODEL §16. كتلة cleanup موجودة في ملف SQL لكنها **لم تُنفَّذ**؛ لا تُعد بيانات الاختبار منظفة.
 - **الحالة:** مطبَّق (قسم seed فقط)؛ يلزم تشغيل cleanup بعد انتهاء الاختبارات وتأكيد عدم المساس ببيانات غير T43.
-
 
 ---
 
@@ -404,7 +396,6 @@
 - **السبب:** أعمدة التكلفة محجوبة على مستوى العمود عن authenticated في الجداول الأصلية: `purchase_invoice_items.unit_cost/total_cost`، `sale_items.unit_cost/unit_cost_currency_id`، `stock_movements.unit_cost`، `stock_transfer_items.unit_cost`. الـviews تشترط `costs.view` ونطاق الفرع/المستودع.
 - **التوثيق:** أضيف COMMENT على كل view لتثبيت القرار. لا تدّعِ اختبار الحماية عبر JWT؛ اختبارات إيجابية وسلبية لمستخدم يملك/لا يملك `costs.view` ما زالت مطلوبة.
 
-
 ## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
 
 > تصحيح/تحديث الحالة: لا يُعد وصف «منفَّذ» دليلاً على اختبار REST/JWT. التحديث أدناه يستند إلى تفاصيل التنفيذ واختبارات SQL التي قدمها مالك المشروع؛ لا تُدّعى اختبارات REST/JWT ما لم تُذكر صراحةً.
@@ -464,8 +455,6 @@
 | COMMENTS views التكلفة | قرار/توثيق منفَّذ | اختبارات JWT مفتوحة |
 | create_product_draft | منفَّذ + اختبار SQL مع rollback | REST/JWT غير متحقق |
 
-
-
 ## مطابقة إضافية — 2026-12-02
 
 ### B-35 — usage views
@@ -510,7 +499,6 @@
 - R8 نقل الطباعة والمسح إلى V1؛ أثر نطاق واجهة وليس طلب schema.
 - متبقيات B-39 API والملفات اليتيمة تبقى مفتوحة؛ لا تُرفع إلى متحقق دون أدلة HTTP/JWT.
 
-
 ## CAT-02 — ملخص حالة عقود Backend وفق قرارات المالك (2026-12-02)
 
 ### B-57 — الحفظ الذري الكامل لصفحة CAT-02 (مطبق SQL — REST/JWT مفتوح)
@@ -547,8 +535,6 @@
 - **المتبقي:** اختبارات REST/JWT سلوكية للمجموعات البسيطة والمركبة، ولتعديل/حذف المكونات والتحقق من المجموع 100؛ الواجهة 4/4b غير منفذة.
 - **الحالة:** منفذ بنيوياً وفق DATA_MODEL؛ اختبارات API/JWT غير مثبتة.
 
-
-
 ### B-60 — منع ربط لون غير فعال بمكوّن جديد (مطبق SQL — REST/JWT مفتوح)
 
 - **التنفيذ:** migration `20261202204531_b60_guard_new_inactive_color_component_links` أضافت `erp.guard_active_color_component()` وtrigger `trg_guard_active_color_component` على `public.product_color_components` قبل INSERT أو UPDATE OF color_id.
@@ -570,7 +556,6 @@
 - `barcode_type` يظل نوع الترميز (symbology)، ولا يستخدم لتمييز المصدر.
 - كلا المصدرين قابل للعرض والتعديل؛ المسح عبر HID أو الإدخال اليدوي. الكاميرا خيار مشروط بمراجعة مكتبة الويب والترخيص والتوافق.
 - لا يلزم تغيير schema لإضافة دور package barcode.
-
 
 ## CAT-02 — حزمة التحضير للتنفيذ (تحديث توثيقي 2026-12-02)
 
@@ -605,7 +590,6 @@
 
 **حدود هذا التحديث:** توثيق فقط؛ لا SQL، ولا تعديل على `pending_migrations`، ولا تغيير في Supabase أو Flutter.
 
-
 ### B-61 — فرض قفل نوع المنتج والتحقق من النوع الجديد (مفتوح — اكتشاف SQL 2026-12-09)
 
 - **الدليل:** اختبار V7/V8 على قاعدة الاختبار داخل transaction مع rollback، بدور `authenticated` وحساب `catalog.manage`. تغيير `product_type_id` لمنتج منشور إلى نوع يملك خاصية إلزامية نجح، وبقي المنتج منشوراً مع نقص إلزامي.
@@ -619,7 +603,6 @@
 
 حارس `product_attribute_value_guard` لا يفحص حالة المنتج. اختبارات SQL أثبتت أن تعديل قيمة خاصية على منتج منشور مسموح، وأن حذف قيمة إلزامية يمكن أن يترك المنتج منشوراً مع نقص. هذه حقيقة سلوك حالية وليست ادعاء بأن قاعدة البيانات تمنعها؛ يلزم قرار Backend مستقل إذا تقرر فرض منع تعديل/حذف القيم على المنشور. لا تضف حارساً في الواجهة يوحي بأن القاعدة تفرض ذلك.
 
-
 ## B-62 — توليد رمز الموديل من الخادم (CAT-02، 2026-12-10)
 
 **Migration versions:** `20261210213950`, `20261210214022`, `20261210214047`, `20261210215344`.
@@ -632,7 +615,6 @@
 - **الأمان النهائي:** دوال الإنشاء والحفظ والاقتراح `SECURITY INVOKER` وتحافظ على RLS. دوال العداد/المعاينة فقط `SECURITY DEFINER` مع `search_path = ''` وفحص `catalog.manage`. لا توجد صلاحيات مباشرة على جدول العداد، ولا EXECUTE على دالة prefix الداخلية. EXECUTE على next/preview ممنوح لـauthenticated/service_role كي تستدعيهما دوال invoker؛ استدعاء next مباشرة يستهلك رقماً، بينما `suggest_product_model_code` لا يحجز، والواجهة لا تستدعي next مباشرة.
 - **الترحيلات:** `20261210213950` التأسيس، `20261210214022` cast JSONB، `20261210214047` precedence، `20261210215344` إعادة SECURITY INVOKER. راجع الملفات 04–07 في `docs/backend/pending_migrations/`.
 - **الاختبارات:** `MODEL_CODE_TESTS_PASS` في معاملة ROLLBACK؛ يشمل create/save collision retry، full save B-57، NULL، وصلاحيات الأمان. جلستان متوازيتان أنشأتا رمزين متتابعين مختلفين، ثم حُذفت صفوف الاختبار. لم يُختبر REST/JWT عبر HTTP، ولم تُشغّل Flutter tests/analyze في جلسة التعديل.
-
 
 ## B-63 — All-branch variant usage status RPC (implemented on test project; SQL verified; REST/JWT open)
 
@@ -657,7 +639,6 @@
 - **تاريخ آخر شراء:** `variant_costs.last_purchase_cost_at` يتحدث عبر trigger عند تغيير `last_purchase_cost`، بما يشمل كتابة `erp.apply_purchase_cost` و`set_variant_cost` دون إعادة تعريفهما. الصفوف القديمة backfill من `updated_at` كتقدير فقط، وليس تاريخ شراء موثوقاً.
 - **بوابة التطبيق:** يجب مقارنة تعريف `public.resolve_price` الحي قبل تطبيق Migration 14؛ جسم الدالة غير محفوظ في ملفات migrations بالمستودع. التعديل guarded ويفشل إذا لم يجد الاستدعاء المتوقع. يلزم كذلك إثبات REST/JWT واختبارات الصلاحيات والتزامن.
 - **المؤجل:** سجل الشراء من الفواتير، تصنيفات فرعية للقواعد، وتسعير عدة منتجات.
-
 
 ## B-65 — Required variant option-set integrity (implemented on test project; SQL verified)
 
@@ -685,8 +666,6 @@
 - SQL acceptance passed with two price-list lines and two target types (direct product + product type), then verified both assignment and applicable-rule RPCs. A caller without `pricing.manage` was rejected with ERP16. All test rule data was rolled back.
 - Therefore, the PR #207 statement that the database lacks the multi-line/multi-target write contract is stale for the connected test project. The remaining `InMemoryPricingRulesRepository` / `PricingRulesBackendConfig.useFake = true` is an app-layer DI/repository integration issue in the PR #207 feature diff, not a missing database RPC. That UI branch is not part of the current `vscode` baseline and was not silently merged or modified here.
 - No new pricing migration was needed. The actual Flutter adapter and product-target lookup integration remain separate client work.
-
-
 
 ## B-68 — Atomic generated variant SKU suffix reservation (implemented on test project; SQL/concurrency verified)
 
@@ -720,7 +699,6 @@
 - Privileged counter mutation and permission-checked rule serialization are isolated in private `erp` SECURITY DEFINER helpers with fixed empty search paths and explicit authenticated-user/permission checks.
 - Verified anon EXECUTE denied, authenticated EXECUTE granted, both public wrappers `prosecdef=false`, and SQL acceptance passed. Existing project-wide advisor findings are not represented as fixed by this change.
 - Migration: `private_security_definer_pricing_and_sku_helpers`.
-
 
 ## B-70 — حفظ مسودة فاتورة الشراء ذرياً (مطبّق جزئياً — 2026-12-20)
 
@@ -756,7 +734,6 @@
 - **واجهة A1 مؤقتاً:** قراءة القيم الفعلية فقط؛ تفعيل Y وتحرير القيم غير الموثقة معطلان بسبب ظاهر، وDISCOUNT_MAX_PERCENT خارج مسار التعديل. تعطيل اشتراط التكلفة إلى N مع تأكيد وصلاحية settings.manage.
 - **التحقق المطلوب:** قبول/رفض حسب شروط S68، تغيّر الجاهزية بين القراءة والحفظ، REST/JWT وERP16 وأدوار القراءة. لم تُطبق migrations أو SQL.
 
-
 ## B-75 — الحفظ الذري للطرف ودوره والعناوين وعقد رصيد الطرف (مطبَّق + مختبَر SQL مُحاكى — غير متحقَّق REST/JWT)
 
 - **التنفيذ:** [b75_01_save_party_role](applied_migrations/2026-12-19/migrations/b75_01_save_party_role.sql) version `20261220004030`. `public.save_party_role(p_party_id bigint, p_party jsonb, p_role text, p_role_id bigint, p_role_data jsonb, p_addresses jsonb DEFAULT NULL) → jsonb`، SECURITY INVOKER وsearch_path فارغ، RLS قائمة، EXECUTE لـauthenticated وservice_role فقط (لا anon).
@@ -781,8 +758,6 @@
 - **حد معروف من قراءة SQL:** helper تعيد NULL أيضاً لأي source_type غير مطابق للأنواع الخمسة المعروفة؛ لا CHECK على source_type، والبيانات الحالية تحوي أنواعاً معروفة فقط. قبول أي نوع مصدر جديد يحتاج اشتقاق نطاق وفحص fail-closed قبل اعتماده. لا تدّعِ أن مصدر غير معروف محجوب تلقائياً.
 - **المطلوب في A3/A6/A7:** لا تعرض الرصيد الجزئي كإجمالي الشركة. استخدم اسم «ضمن نطاق الوصول» أو View حسب الفرع (NULL عام، -1 شذوذ لمدير النظام)، وفق [عقد API](SUPABASE_API_INTEGRATION.md). يمكن إعداد الكود على العقد المثبت؛ لا ترفع قيد إظهار الأرصدة لمستخدم محدود الفروع قبل اختبار REST/JWT وRLS المطلوب. لا معالجة client-side لتسرب تجميع. لا تعديل Flutter في هذه الدفعة.
 
-
-
 ### P4.2 application-side restriction (2026-12-20)
 
 Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تعويضاً أو تنظيفاً. المحرر يختار المفاتيح الموجودة فقط، ويعطّل الرفع برسالة «رفع الصور غير متاح حتى حسم B-76»؛ والاستيراد لا يرفع أصولاً ويعلّم المفتاح المفقود. أي حذف أو تنظيف أو تعديل Storage ينتظر قرار Backend.
@@ -804,3 +779,14 @@ Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تع
 **مطبق على مشروع الاختبار حسب العقد الموثق.** توسيع صف المنتج يقرأ قياسات المتغيرات المسموحة؛ تحقق REST/JWT مفتوح. [العقد والحالة](B77_B78_CONTRACT.md#b-78--get_product_variant_facts).
 ## WorkPanel — حفظ المتغيرات الجديدة مع وراثة القياسات
 عقد B-78 للقراءة، وحفظ تعريف المنتج B-57 وحفظ السعر والتكلفة عمليات مستقلة. الترحيل [49](pending_migrations/49_variant_inheritance_atomic_save.sql) ملف محلي يحتاج تطبيقاً وتحققاً على قاعدة الاختبار؛ يربط المتغيرات الجديدة بمراجع من متغيرات المنتج نفسه، ويتحقق من نسخة المنتج وصلاحيات القراءة والكتابة وقائمة الأسعار والفرع، ويرفض المرجع المتغير أو القيمة الناقصة. يعيد خرائط المعرّفات من B-57 ويستخدم مشغلي السعر والتكلفة الحاليين؛ يحفظ المرجع المختار عند اختلاف اللون أو المقاس، ويترك القيمة فارغة عند غياب نمط. يبقى `last_purchase_cost` تحت عقد ترحيل المشتريات.
+
+## معاينة السعر اليدوي الفعلي — متابعة CAT-10
+B-78 يعيد السعر الحالي المحلول بعملة القائمة، وليس السعر الفعلي بعد إدخال السعر اليدوي. نحتاج عقد معاينة للمعرّفات والقائمة والمبلغ والعملة يعيد الحالي والجديد بعد تقريب الخادم والفرق، مع نفس تحقق الصلاحيات والهدف. حالياً تعرض الواجهة المدخل والفرق الاسمي في نفس العملة فقط، ولا تحاكي التقريب أو الصرف.
+
+## سجل السعر وهوية المنفّذ — متابعة CAT-10
+عقد get_product_activity الموثق يعيد تكاليف مجمّعة وactor_id، لا تاريخ الأسعار أو اسم المنفّذ. نحتاج أحداث السعر المصرّح بها بنفس النطاق والقيم القديمة والجديدة وعملة الحدث، واسم عرض المنفّذ المسموح؛ لا تُعرض أحداث أو أسماء مخمّنة.
+
+## حذف المنتج نهائياً — متابعة CAT-10 (مؤجل)
+فحص قراءة فقط لمشروع الاختبار `mgtkjmkaydqrugvhplci` بتاريخ 2026-12-24: لا RPC لحذف المنتج؛ توجد سياسة DELETE لـ`catalog.manage` لكن FK من product_variants إلى products لا يحذف المتغيرات تلقائياً، وبعض العلاقات (منها variant_costs) تُحذف CASCADE. لا يكفي وصول DELETE أو غياب المتغيرات النشطة لإثبات سلامة الحذف.
+- المطلوب عقد خادمي ذري يتحقق من الصلاحية والحالة والنسخة والتبعيات (المخزون، المبيعات، المشتريات، الحركات، التكاليف والأسعار، القواعد، المراجع polymorphic وسجل التدقيق)، يمنع حذف التاريخ أو حدوث سجلات يتيمة، ويعيد سبباً ثابتاً عند الرفض. تحديد سياسة تنظيف صور Storage المشتركة دون حذف ملف ما زال مستخدماً.
+- اختبار REST/JWT: مستخدم مخوّل وغير مخوّل، منتج جديد بلا مراجع، منتج له تاريخ، تزامن إضافة مرجع، فشل في منتصف العملية مع rollback. لا DELETE مباشر من Flutter ولا زر حذف قبل تحقق العقد. تبقى أرشفة/استعادة المنتج عبر مسار المراجعة الحالي.

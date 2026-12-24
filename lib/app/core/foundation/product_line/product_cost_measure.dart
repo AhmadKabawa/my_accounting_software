@@ -5,6 +5,7 @@ enum ProductCostMeasureKind { average, lastPurchase }
 typedef ProductCostMeasure = ({
   ProductCostMeasureKind kind,
   int? currencyId,
+  String? currencyCode,
   Decimal? minimum,
   Decimal? maximum,
   int distinctCount,

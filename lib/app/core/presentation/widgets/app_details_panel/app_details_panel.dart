@@ -19,6 +19,7 @@ class AppDetailsPanel extends StatelessWidget {
     this.flexibleBody = false,
     this.footer,
     this.header,
+    this.outline = false,
   });
 
   final AppKey titleKey;
@@ -29,6 +30,10 @@ class AppDetailsPanel extends StatelessWidget {
   final bool flexibleBody;
   final Widget? footer;
   final Widget? header;
+
+  /// Use a complete perimeter for a standalone/docked work surface.
+  /// Legacy inline panels retain their leading separator by default.
+  final bool outline;
 
   @override
   Widget build(BuildContext context) => CallbackShortcuts(
@@ -41,9 +46,11 @@ class AppDetailsPanel extends StatelessWidget {
         padding: context.ui.padding.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: context.ui.theme.colors.surface,
-          border: BorderDirectional(
-            start: BorderSide(color: context.ui.theme.colors.outline),
-          ),
+          border: outline
+              ? Border.all(color: context.ui.theme.colors.outline)
+              : BorderDirectional(
+                  start: BorderSide(color: context.ui.theme.colors.outline),
+                ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

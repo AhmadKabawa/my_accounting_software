@@ -73,6 +73,7 @@ class ProductCostListRemote implements ProductCostListRepository {
         _ => throw const FormatException('Unknown product cost measure'),
       },
       currencyId: row['currency_id'] as int?,
+      currencyCode: row['currency_code'] as String?,
       minimum: decimal('minimum'),
       maximum: decimal('maximum'),
       distinctCount: row['distinct_count'] as int,

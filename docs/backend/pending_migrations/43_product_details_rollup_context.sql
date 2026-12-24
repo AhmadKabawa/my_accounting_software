@@ -16,6 +16,7 @@ begin
 
   begin
     select coalesce(jsonb_agg(to_jsonb(r) || jsonb_build_object(
+      'currency_code', (select c.code from public.currencies c where c.id = r.currency_id),
       'variant_ids', (
         select jsonb_agg(v.id order by v.id)
         from public.product_variants v
@@ -30,7 +31,8 @@ begin
   end;
 
   select coalesce(jsonb_agg(to_jsonb(r) || jsonb_build_object(
-    'variant_ids', (
+    'currency_code', (select c.code from public.currencies c where c.id = r.currency_id),
+      'variant_ids', (
       select jsonb_agg(v.id order by v.id)
       from public.product_variants v
       where v.product_id = r.product_id and v.is_active
@@ -42,6 +44,7 @@ begin
 
   if erp.has_permission('costs.view') then
     select v_measures || coalesce(jsonb_agg(to_jsonb(r) || jsonb_build_object(
+      'currency_code', (select c.code from public.currencies c where c.id = r.currency_id),
       'variant_ids', (
         select jsonb_agg(v.id order by v.id)
         from public.product_variants v

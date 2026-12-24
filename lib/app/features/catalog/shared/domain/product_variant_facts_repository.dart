@@ -6,20 +6,24 @@ class ProductVariantFacts {
   const ProductVariantFacts({
     this.price,
     this.priceCurrencyId,
+    this.priceCurrencyCode,
     this.quantity,
     this.unitId,
     this.averageCost,
     this.lastPurchaseCost,
     this.costCurrencyId,
+    this.costCurrencyCode,
   });
 
   final Decimal? price;
   final int? priceCurrencyId;
+  final String? priceCurrencyCode;
   final Decimal? quantity;
   final int? unitId;
   final Decimal? averageCost;
   final Decimal? lastPurchaseCost;
   final int? costCurrencyId;
+  final String? costCurrencyCode;
 }
 
 abstract interface class ProductVariantFactsRepository {

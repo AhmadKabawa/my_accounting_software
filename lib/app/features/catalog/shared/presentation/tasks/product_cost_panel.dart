@@ -163,7 +163,8 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
     return WorkPanelShell(
       showSizeControls: false,
       title: ProductTaskKeys.accountingCost,
-      identity: ProductIdentityStrip(product: product),
+      identity: widget.request.header?.call(_busy) ??
+          ProductIdentityStrip(product: product),
       scope: ScopePicker<int>(
         scope: _scope,
         colors: [
@@ -179,6 +180,7 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
         readOnly: _busy || _readOnly,
         onChanged: (scope) {
           _scope = scope;
+          widget.request.onScopeChanged?.call(scope);
           _changed();
         },
       ),

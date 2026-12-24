@@ -32,6 +32,7 @@ class ProductLineDocumentAdapterImpl
               ProductRollupMeasure.lastPurchaseCost,
           },
           currencyId: measure.currencyId,
+          currencyCode: measure.currencyCode,
           minimum: measure.minimum,
           maximum: measure.maximum,
           distinctCount: measure.distinctCount,

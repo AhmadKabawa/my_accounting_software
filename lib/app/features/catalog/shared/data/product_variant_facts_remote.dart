@@ -16,7 +16,7 @@ class ProductVariantFactsRemote implements ProductVariantFactsRepository {
     required int? branchId,
     int? priceListId,
   }) async => (await _api.post<Map<int, ProductVariantFacts>>(
-    const AppEndpoint('/rest/v1/rpc/get_product_variant_facts'),
+    const AppEndpoint('/rest/v1/rpc/get_product_variant_facts_with_currency'),
     data: {
       'p_product': productId,
       'p_branch': branchId,
@@ -27,11 +27,13 @@ class ProductVariantFactsRemote implements ProductVariantFactsRepository {
         row['variant_id'] as int: ProductVariantFacts(
           price: _amount(row['price']),
           priceCurrencyId: row['price_currency_id'] as int?,
+          priceCurrencyCode: row['price_currency_code'] as String?,
           quantity: _amount(row['quantity']),
           unitId: row['unit_id'] as int?,
           averageCost: _amount(row['average_cost']),
           lastPurchaseCost: _amount(row['last_purchase_cost']),
           costCurrencyId: row['cost_currency_id'] as int?,
+          costCurrencyCode: row['cost_currency_code'] as String?,
         ),
     }),
     requiresAuth: true,

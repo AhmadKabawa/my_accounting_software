@@ -12,6 +12,7 @@ abstract final class ProductRollupModel {
         (measure) => measure.code == row['measure'],
       ),
       currencyId: row['currency_id'] as int?,
+      currencyCode: row['currency_code'] as String?,
       unitId: row['unit_id'] as int?,
       priceListId: row['price_list_id'] as int?,
       minimum: decimal('minimum'),

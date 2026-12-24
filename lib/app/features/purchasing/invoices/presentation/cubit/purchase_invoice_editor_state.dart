@@ -37,7 +37,7 @@ class PurchaseInvoiceEditorLoadFailed extends PurchaseInvoiceEditorState {
   List<Object?> get props => [failure];
 }
 
-enum PurchaseInvoiceEditorOperation { idle, saving, posting }
+enum PurchaseInvoiceEditorOperation { idle, saving, posting, deleting }
 
 class PurchaseInvoiceEditorReady extends PurchaseInvoiceEditorState {
   const PurchaseInvoiceEditorReady({

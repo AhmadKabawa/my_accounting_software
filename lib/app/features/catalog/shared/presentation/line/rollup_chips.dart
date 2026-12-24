@@ -17,6 +17,7 @@ class RollupChips extends StatelessWidget {
     this.showAll = false,
     this.showTitle = true,
     this.showUniformLabel = true,
+    this.showIssueDetails = true,
     this.actionForMeasure,
   });
 
@@ -27,6 +28,7 @@ class RollupChips extends StatelessWidget {
   /// Off when a table header already names the measure.
   final bool showTitle;
   final bool showUniformLabel;
+  final bool showIssueDetails;
   final VoidCallback? Function(ProductRollup measure)? actionForMeasure;
 
   @override
@@ -74,7 +76,7 @@ class RollupChips extends StatelessWidget {
             variant: AppButtonVariant.text,
             onPressed: open,
           );
-    if (measure.outOfStockCount == 0) return value;
+    if (!showIssueDetails || measure.outOfStockCount == 0) return value;
     return Wrap(
       spacing: context.ui.spacing.sm,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -131,13 +133,14 @@ class RollupChips extends StatelessWidget {
     return [
       if (scope != null && scope.isNotEmpty) scope,
       showTitle ? '$title $value' : value,
-      if (measure.currencyId case final id?
-          when _ambiguous(measure, (row) => row.currencyId))
-        tr(ProductTaskKeys.currencyReference, {'id': '$id'}),
+      if (measure.currencyCode case final code? when code.isNotEmpty)
+        code
+      else if (measure.currencyId != null)
+        tr(ProductTaskKeys.currencyUnavailable),
       if (measure.unitId case final id?
           when _ambiguous(measure, (row) => row.unitId))
         tr(ProductTaskKeys.unitReference, {'id': '$id'}),
-      if (measure.missingCount > 0)
+      if (showIssueDetails && measure.missingCount > 0)
         tr(ProductTaskKeys.missingValues, {'count': '${measure.missingCount}'}),
     ].join(' · ');
   }

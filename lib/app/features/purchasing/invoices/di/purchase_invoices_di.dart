@@ -11,6 +11,8 @@ import 'package:accounting_software/app/features/purchasing/invoices/domain/purc
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoices_repository.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoices_list_cubit.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_editor_cubit.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_form_cubit.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_form_stash.dart';
 
 void initPurchaseInvoicesDI() {
   sl.registerLazySingleton<PurchaseInvoicesRemoteDataSource>(
@@ -35,6 +37,18 @@ void initPurchaseInvoicesDI() {
   sl.registerFactory(
     () => PurchaseInvoiceEditorCubit(
       repository: sl<PurchaseInvoicesRepository>(),
+      readAccess: () {
+        final state = sl<AccessCubit>().state;
+        return state.isReady ? state.snapshot : null;
+      },
+    ),
+  );
+  sl.registerLazySingleton(PurchaseInvoiceFormStash.new);
+  sl.registerFactory(
+    () => PurchaseInvoiceFormCubit(
+      invoices: sl<PurchaseInvoicesRepository>(),
+      references: sl<PurchaseInvoiceReferenceRepository>(),
+      stash: sl<PurchaseInvoiceFormStash>(),
       readAccess: () {
         final state = sl<AccessCubit>().state;
         return state.isReady ? state.snapshot : null;

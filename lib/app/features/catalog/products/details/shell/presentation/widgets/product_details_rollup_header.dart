@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
@@ -128,6 +129,11 @@ class _ProductDetailsMeasuresState extends State<_ProductDetailsMeasures> {
     }
     final launcher = sl<ProductTaskLauncher>();
     if (!launcher.canOpen(module)) return null;
+    final access = sl<AccessCubit>();
+    if (module == 'price' && (!AppConfig.workPanelPriceBatch ||
+        !access.can(const Permission('pricing.manage')))) return null;
+    if (module == 'cost' && (!AppConfig.workPanelCostBatch ||
+        !access.can(const Permission('costs.manage')))) return null;
     return () async {
       await launcher.open(
         context,
@@ -169,13 +175,14 @@ class _ProductDetailsMeasuresState extends State<_ProductDetailsMeasures> {
               })
                 measure,
           ];
+          if (product != null && rollups.isEmpty) return const SizedBox.shrink();
           final desktop = context.ui.screen.isDesktop;
           return AppCard(
             child: ProductLine(
               identity: const AppText(ProductTaskKeys.shownMeasures),
               profile: ProductLineProfile.details,
               rollups: rollups,
-              unavailable: rollups.isEmpty,
+              unavailable: product == null,
               expanded: _expanded,
               showAllMeasures: desktop || _expanded,
               showDetailsKey: ProductTaskKeys.showAllMeasures,

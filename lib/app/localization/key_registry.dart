@@ -40,6 +40,7 @@ import 'package:accounting_software/app/features/print_templates/presentation/lo
 import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_transfer_keys.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchase_entry_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
@@ -190,6 +191,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...FinanceKeys.values,
   ...CurrenciesKeys.values,
   ...PurchasingInvoiceKeys.values,
+  ...PurchaseEntryKeys.values,
   ...PaymentVoucherKeys.values,
   ...ExchangeRatesKeys.values,
   ...PricingKeys.values,

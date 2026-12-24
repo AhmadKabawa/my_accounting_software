@@ -3,8 +3,6 @@ import 'package:accounting_software/app/core/foundation/money/money_rounding.dar
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:decimal/decimal.dart';
@@ -13,6 +11,9 @@ import 'package:flutter/widgets.dart';
 import '../../domain/product_context.dart';
 import '../../domain/product_variant_facts_repository.dart';
 import '../tasks/product_task_keys.dart';
+import 'product_matrix_selection.dart';
+
+part 'product_matrix_value.part.dart';
 
 /// Variants of one product, showing one measure at a time.
 ///
@@ -24,7 +25,9 @@ class ProductVariantMatrix extends StatefulWidget {
     required this.product,
     required this.facts,
     required this.actionFor,
-    required this.colorAction,
+    this.onEditPrice,
+    this.onEditCost,
+    this.initialSelection = const {},
   });
 
   final ProductContext product;
@@ -35,42 +38,37 @@ class ProductVariantMatrix extends StatefulWidget {
   /// The task opened by a value, or null when the value is read-only.
   final VoidCallback? Function(String moduleId, int variantId) actionFor;
 
-  /// The colour-wide cost task, or null when not permitted.
-  final VoidCallback? Function(ProductContextDimension color) colorAction;
+  final ValueChanged<Set<int>>? onEditPrice;
+  final ValueChanged<Set<int>>? onEditCost;
+  final Set<int> initialSelection;
 
   @override
   State<ProductVariantMatrix> createState() => _ProductVariantMatrixState();
 }
 
-enum _Measure {
-  price(ProductTaskKeys.price, 'price'),
-  quantity(ProductTaskKeys.quantity, 'quantity'),
-  cost(ProductTaskKeys.accountingCost, 'cost'),
-  lastPurchase(ProductTaskKeys.lastPurchase, null);
-
-  const _Measure(this.label, this.moduleId);
-  final AppKey label;
-  final String? moduleId;
-
-  Decimal? amount(ProductVariantFacts facts) => switch (this) {
-    price => facts.price,
-    quantity => facts.quantity,
-    cost => facts.averageCost,
-    lastPurchase => facts.lastPurchaseCost,
-  };
-
-  int? currency(ProductVariantFacts facts) => switch (this) {
-    price => facts.priceCurrencyId,
-    quantity => null,
-    cost || lastPurchase => facts.costCurrencyId,
-  };
-}
-
 class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
-  static const double _cellExtent = 112;
-  static const double _labelExtent = 168;
-
   _Measure? _selected;
+  final _selection = ProductMatrixSelection();
+
+  bool get _canSelect => widget.onEditPrice != null || widget.onEditCost != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_canSelect) _selection.toggle(widget.initialSelection);
+  }
+
+  void _toggle(Set<int> ids) => setState(() => _selection.toggle(ids));
+
+  @override
+  void didUpdateWidget(ProductVariantMatrix oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.product.id != widget.product.id || !_canSelect) {
+      _selection.clear();
+    } else {
+      _selection.retain(widget.product.variants.map((row) => row.id));
+    }
+  }
 
   ProductContext get _product => widget.product;
 
@@ -89,12 +87,21 @@ class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
         final columns = _product.sizes.length;
         final grid =
             _isGrid &&
-            constraints.maxWidth >= _labelExtent + columns * _cellExtent;
+            constraints.maxWidth >=
+                AppComponentSize.matrixHeaderWidth.of(context) +
+                    columns * AppComponentSize.matrixCellWidth.of(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: context.ui.spacing.md,
           children: [
             if (measures.length > 1) _switcher(context, measures, measure),
+            if (_canSelect && _selection.ids.isNotEmpty)
+              ProductMatrixActionBar(
+                selection: _selection.ids,
+                onEditPrice: widget.onEditPrice,
+                onEditCost: widget.onEditCost,
+                onClear: () => setState(_selection.clear),
+              ),
             if (grid) _grid(context, measure) else _groups(context, measure),
           ],
         );
@@ -142,10 +149,10 @@ class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
     children: [
       Row(
         children: [
-          const SizedBox(width: _labelExtent),
+          SizedBox(width: AppComponentSize.matrixHeaderWidth.of(context)),
           for (final size in _product.sizes)
             Expanded(
-              child: AppText.raw(size.name, type: AppTextType.titleSmall),
+              child: _sizeHeader(size),
             ),
         ],
       ),
@@ -155,7 +162,7 @@ class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                width: _labelExtent,
+                width: AppComponentSize.matrixHeaderWidth.of(context),
                 child: _colorHeader(context, color),
               ),
               for (final size in _product.sizes)
@@ -215,6 +222,12 @@ class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.md,
       children: [
+        if (_canSelect && _product.sizes.isNotEmpty)
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            runSpacing: context.ui.spacing.xs,
+            children: [for (final size in _product.sizes) _sizeHeader(size)],
+          ),
         for (final color in _product.colors)
           if (sorted((v) => v.colorId == color.id) case final rows
               when rows.isNotEmpty)
@@ -229,21 +242,32 @@ class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
   }
 
   Widget _colorHeader(BuildContext context, ProductContextDimension color) {
-    final open = widget.colorAction(color);
     return Row(
       spacing: context.ui.spacing.sm,
       children: [
         AppColorSwatch(hex: color.swatchHex),
-        Expanded(child: AppText.raw(color.name, type: AppTextType.titleSmall)),
-        if (open != null)
-          AppIconButton(
-            AppIcons.cash,
-            tooltipKey: ProductTaskKeys.accountingCost,
-            onPressed: open,
+        Expanded(
+          child: _selector(
+            color.name,
+            {for (final v in _product.variants) if (v.colorId == color.id) v.id},
           ),
+        ),
       ],
     );
   }
+
+  Widget _sizeHeader(ProductContextDimension size) => _selector(
+    size.name,
+    {for (final v in _product.variants) if (v.sizeId == size.id) v.id},
+  );
+
+  Widget _selector(String label, Set<int> ids) => _canSelect && ids.isNotEmpty
+      ? ProductMatrixSelectButton(
+          label: label,
+          selected: _selection.containsAll(ids),
+          onPressed: () => _toggle(ids),
+        )
+      : AppText.raw(label, type: AppTextType.titleSmall);
 
   Widget _cell(
     BuildContext context,
@@ -257,7 +281,10 @@ class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
     children: [
       if (sizeName != null) AppText.raw(sizeName, type: AppTextType.titleSmall),
       if (measure != null) _value(context, variant.id, measure),
-      AppText.raw(variant.sku, type: AppTextType.bodySmall),
+      if (_canSelect && (measure == null || measure == _Measure.quantity))
+        _selector(variant.sku, {variant.id})
+      else
+        AppText.raw(variant.sku, type: AppTextType.bodySmall),
       if (!variant.active)
         AppText(
           ProductTaskKeys.inactiveVariant,
@@ -266,43 +293,4 @@ class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
         ),
     ],
   );
-
-  Widget _value(BuildContext context, int variantId, _Measure measure) {
-    final facts = widget.facts[variantId];
-    final amount = facts == null ? null : measure.amount(facts);
-    if (facts == null || amount == null) {
-      return const AppText(
-        ProductTaskKeys.unknownValue,
-        type: AppTextType.bodySmall,
-      );
-    }
-    final currencies = widget.facts.values.map(measure.currency).nonNulls;
-    final currency = measure.currency(facts);
-    final text = [
-      amount.scale <= MoneyRounding.maxDecimalPlaces
-          ? AmountFormatter.formatDecimal(amount, decimalPlaces: amount.scale)
-          : amount.toString(),
-      if (currency != null && currencies.toSet().length > 1)
-        ProductTaskKeys.currencyReference.tr(
-          context: context,
-          namedArgs: {'id': '$currency'},
-        ),
-    ].join(' · ');
-    final module = measure.moduleId;
-    final open = module == null ? null : widget.actionFor(module, variantId);
-    final empty = measure == _Measure.quantity && amount <= Decimal.zero;
-    if (open != null && !empty) {
-      return AppButton.raw(
-        text,
-        size: AppButtonSize.small,
-        variant: AppButtonVariant.text,
-        onPressed: open,
-      );
-    }
-    return AppText.raw(
-      text,
-      type: AppTextType.titleSmall,
-      color: empty ? context.ui.theme.colors.error : null,
-    );
-  }
 }

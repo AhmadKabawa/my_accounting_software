@@ -21,10 +21,14 @@ class ProductPreviewCard extends StatefulWidget {
     super.key,
     this.initialColorKey,
     this.onColorSelected,
+    this.visualOnly = false,
   });
 
   final ProductPreviewData data;
   final String? initialColorKey;
+
+  /// Reuse only the gallery, colors and sizes when the host owns identity.
+  final bool visualOnly;
 
   /// Called with the selected color key, or null when the selection is cleared.
   final ValueChanged<String?>? onColorSelected;
@@ -85,16 +89,15 @@ class _ProductPreviewCardState extends State<ProductPreviewCard> {
   Widget build(BuildContext context) {
     final data = widget.data;
     final completeness = data.completeness;
-    return AppCard(
-      padding: AppSpacing.lg,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProductPreviewGallery(
-            images: _images,
-            selectedIndex: _imageIndex,
-            onSelected: (index) => setState(() => _imageIndex = index),
-          ),
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProductPreviewGallery(
+          images: _images,
+          selectedIndex: _imageIndex,
+          onSelected: (index) => setState(() => _imageIndex = index),
+        ),
+        if (!widget.visualOnly) ...[
           context.ui.spacing.gap(AppSpacing.lg),
           ProductPreviewIdentity(data),
           context.ui.spacing.gap(AppSpacing.lg),
@@ -105,45 +108,49 @@ class _ProductPreviewCardState extends State<ProductPreviewCard> {
               price: data.price,
             ),
           ),
-          if (data.hasColorsSnapshot) ...[
-            context.ui.spacing.gap(AppSpacing.lg),
-            _Section(
-              title: ProductPreviewKeys.colorsTitle,
-              child: data.colors.isEmpty
-                  ? _Empty(ProductPreviewKeys.colorsEmpty)
-                  : ProductPreviewColorSelector(
-                      colors: data.colors,
-                      selectedKey: _colorKey,
-                      onSelected: _selectColor,
-                    ),
-            ),
-          ],
-          if (data.hasSizesSnapshot) ...[
-            context.ui.spacing.gap(AppSpacing.lg),
-            _Section(
-              title: ProductPreviewKeys.sizesTitle,
-              child: data.sizeLabels.isEmpty
-                  ? _Empty(ProductPreviewKeys.sizesEmpty)
-                  : ProductPreviewSizes(data.sizeLabels),
-            ),
-          ],
-          if (data.variantCount != null || data.barcodeCount != null) ...[
-            context.ui.spacing.gap(AppSpacing.lg),
-            ProductPreviewCounters(
-              variantCount: data.variantCount,
-              barcodeCount: data.barcodeCount,
-            ),
-          ],
-          if (completeness != null) ...[
-            context.ui.spacing.gap(AppSpacing.lg),
-            _Section(
-              title: ProductPreviewKeys.completenessTitle,
-              child: ProductPreviewCompletenessBar(completeness),
-            ),
-          ],
         ],
-      ),
+        if (data.hasColorsSnapshot) ...[
+          context.ui.spacing.gap(AppSpacing.lg),
+          _Section(
+            title: ProductPreviewKeys.colorsTitle,
+            child: data.colors.isEmpty
+                ? _Empty(ProductPreviewKeys.colorsEmpty)
+                : ProductPreviewColorSelector(
+                    colors: data.colors,
+                    selectedKey: _colorKey,
+                    onSelected: _selectColor,
+                  ),
+          ),
+        ],
+        if (data.hasSizesSnapshot) ...[
+          context.ui.spacing.gap(AppSpacing.lg),
+          _Section(
+            title: ProductPreviewKeys.sizesTitle,
+            child: data.sizeLabels.isEmpty
+                ? _Empty(ProductPreviewKeys.sizesEmpty)
+                : ProductPreviewSizes(data.sizeLabels),
+          ),
+        ],
+        if (!widget.visualOnly &&
+            (data.variantCount != null || data.barcodeCount != null)) ...[
+          context.ui.spacing.gap(AppSpacing.lg),
+          ProductPreviewCounters(
+            variantCount: data.variantCount,
+            barcodeCount: data.barcodeCount,
+          ),
+        ],
+        if (!widget.visualOnly && completeness != null) ...[
+          context.ui.spacing.gap(AppSpacing.lg),
+          _Section(
+            title: ProductPreviewKeys.completenessTitle,
+            child: ProductPreviewCompletenessBar(completeness),
+          ),
+        ],
+      ],
     );
+    return widget.visualOnly
+        ? content
+        : AppCard(padding: AppSpacing.lg, child: content);
   }
 }
 

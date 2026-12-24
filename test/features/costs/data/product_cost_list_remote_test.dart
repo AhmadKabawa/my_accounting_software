@@ -43,6 +43,7 @@ class _Api extends Fake implements IApiClient {
               {
                 'measure': 'average_cost',
                 'currency_id': 3,
+                'currency_code': 'EUR',
                 'minimum': '8.25',
                 'maximum': '10',
                 'distinct_count': 2,
@@ -77,6 +78,7 @@ void main() {
       expect(row.id, 9);
       expect(row.measures.single.kind, ProductCostMeasureKind.average);
       expect(row.measures.single.minimum.toString(), '8.25');
+      expect(row.measures.single.currencyCode, 'EUR');
       expect(row.measures.single.variantIds, {31, 32});
     },
   );

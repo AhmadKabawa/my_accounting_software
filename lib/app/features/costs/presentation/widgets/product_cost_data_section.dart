@@ -1,4 +1,7 @@
 import 'package:flutter/widgets.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_cost_line_adapter.dart';
@@ -48,7 +51,10 @@ class _ProductCostDataSectionState extends State<ProductCostDataSection> {
       onToggle: () => setState(() {
         if (!_expanded.remove(row.id)) _expanded.add(row.id);
       }),
-      onOpenCost: launcher == null || !launcher.canOpenCost
+      onOpenCost: launcher == null || !launcher.canOpenCost ||
+          !AppConfig.workPanelCostBatch ||
+          !sl.isRegistered<AccessCubit>() ||
+          !sl<AccessCubit>().can(const Permission('costs.manage'))
           ? null
           : (ids) async {
               await launcher.open(

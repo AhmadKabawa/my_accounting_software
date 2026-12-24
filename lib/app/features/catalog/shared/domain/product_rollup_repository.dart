@@ -24,6 +24,7 @@ final class ProductRollup extends Equatable {
     required this.variantCount,
     required this.outOfStockCount,
     this.currencyId,
+    this.currencyCode,
     this.unitId,
     this.priceListId,
     this.minimum,
@@ -40,6 +41,7 @@ final class ProductRollup extends Equatable {
   final int variantCount;
   final int outOfStockCount;
   final int? currencyId;
+  final String? currencyCode;
   final int? unitId;
   final int? priceListId;
   final Decimal? minimum;
@@ -58,6 +60,7 @@ final class ProductRollup extends Equatable {
     variantCount,
     outOfStockCount,
     currencyId,
+    currencyCode,
     unitId,
     priceListId,
     minimum,

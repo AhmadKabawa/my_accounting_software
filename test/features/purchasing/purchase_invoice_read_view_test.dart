@@ -1,4 +1,8 @@
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -50,6 +54,8 @@ void main() {
     items: [
       PurchaseInvoiceItem(
         id: 4,
+        productId: 2,
+        productName: 'Model',
         variantId: 3,
         warehouseId: 2,
         quantity: Decimal.one,
@@ -81,6 +87,32 @@ void main() {
     warehouses: [],
     posTerminals: [],
   );
+
+  testWidgets('group expansion does not nest invoice cards', (tester) async {
+    useTranslations(const Locale('en'));
+    sl.registerSingleton<ProductLineDocumentAdapter>(
+      const ProductLineDocumentAdapterImpl(),
+    );
+    addTearDown(() async => sl.reset());
+    setScreenSize(tester, const Size(360, 900));
+    await tester.pumpWidget(buildTestApp(
+      locale: const Locale('en'),
+      home: Scaffold(
+        body: AppPageBody(child: PurchaseInvoiceReadView(invoice: invoice, access: access)),
+      ),
+    ));
+    expect(find.text('SKU-1'), findsNothing);
+    final expand = find.byTooltip('Show variants');
+    await tester.ensureVisible(expand);
+    await tester.tap(expand);
+    await tester.pumpAndSettle();
+    expect(find.text('SKU-1'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AppCard), matching: find.byType(AppCard)),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final rtl in [false, true]) {
