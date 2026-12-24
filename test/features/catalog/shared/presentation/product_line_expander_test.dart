@@ -5,11 +5,9 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_expander.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,7 +111,7 @@ void main() {
               expect(find.text('MODEL-INK-XL'), findsOneWidget);
             } else {
               expect(
-                find.text(ProductTaskKeys.noVariants.tr(context: tester.element(find.byType(ProductLineExpander)))),
+                find.byKey(const ValueKey('product-line-no-variants')),
                 findsOneWidget,
               );
             }
