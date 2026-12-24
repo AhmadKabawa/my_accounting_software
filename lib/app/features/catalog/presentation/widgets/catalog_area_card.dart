@@ -77,6 +77,7 @@ class _CatalogAreaCardState extends State<CatalogAreaCard> {
                       'inactive': stats.inactive.toString(),
                     },
                   ),
+                  type: AppTextType.labelSmall,
                 );
               },
             ),
