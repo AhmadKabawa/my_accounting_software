@@ -16,7 +16,6 @@ class AppModuleOverviewEntry {
     required this.descriptionKey,
     required this.onOpen,
     this.cardBuilder,
-    this.isVisible,
   });
 
   final AppIconData icon;
@@ -28,9 +27,6 @@ class AppModuleOverviewEntry {
   /// Search and grouping remain owned by this Core template.
   final Widget Function(BuildContext context)? cardBuilder;
 
-  /// Optional feature-owned visibility rule. It affects presentation only;
-  /// the destination route must still enforce its own access policy.
-  final bool Function(BuildContext context)? isVisible;
 }
 
 /// A titled group of navigation entries on a module overview page.
@@ -85,15 +81,12 @@ class _AppModuleOverviewTemplateState
     final query = _searchController.text.trim().toLowerCase();
     final visibleSections = <AppModuleOverviewSection>[];
     for (final section in widget.sections) {
-      final availableEntries = section.entries
-          .where((entry) => entry.isVisible?.call(context) ?? true)
-          .toList(growable: false);
       final sectionMatches =
           query.isNotEmpty &&
           section.titleKey.tr(context: context).toLowerCase().contains(query);
       final entries = sectionMatches
-          ? availableEntries
-          : availableEntries.where((entry) {
+          ? section.entries
+          : section.entries.where((entry) {
               if (query.isEmpty) return true;
               return entry.titleKey
                       .tr(context: context)
