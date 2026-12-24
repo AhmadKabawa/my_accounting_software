@@ -2,6 +2,14 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum OrgKeys implements AppKey {
   title(ar: 'الفروع والمستودعات', en: 'Branches & warehouses'),
+  overviewGroup(ar: 'إدارة المؤسسة', en: 'Organization management'),
+  overviewSubtitle(ar: 'إدارة الفروع والمستودعات والبيانات التنظيمية.', en: 'Manage branches, warehouses and organization settings.'),
+  overviewSearch(ar: 'بحث في المؤسسة', en: 'Search organization'),
+  overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search organization areas'),
+  overviewNoResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching organization areas'),
+  branchesDescription(ar: 'إدارة الفروع والمستودعات ونطاقاتها التشغيلية.', en: 'Manage branches, warehouses and their operational scopes.'),
+  currenciesDescription(ar: 'إدارة العملات الأساسية وإعدادات عرض المبالغ.', en: 'Manage currencies and monetary display settings.'),
+  exchangeRatesDescription(ar: 'متابعة أسعار الصرف واعتماد الأسعار التاريخية.', en: 'Review exchange rates and historical rate approvals.'),
   branches(ar: 'الفروع', en: 'Branches'),
   warehouses(ar: 'المستودعات', en: 'Warehouses'),
   addBranch(ar: 'فرع جديد', en: 'New branch'),
