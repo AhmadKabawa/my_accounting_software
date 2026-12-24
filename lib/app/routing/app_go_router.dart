@@ -1,6 +1,11 @@
-import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_go_routes.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_go_routes.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/print_settings_screen.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/print_templates_management_screen.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/print_template_editor_screen.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/cubit/print_templates_list_cubit.dart';
+import 'package:accounting_software/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -35,9 +40,19 @@ import 'package:accounting_software/app/features/splash/presentation/routing/spl
 import 'package:accounting_software/app/shell/app_shell.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/auth/presentation/localization/auth_keys.dart';
 import 'package:accounting_software/app/features/profile/presentation/localization/profile_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
+
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_go_routes.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_go_routes.dart';
+import 'package:accounting_software/app/features/org/presentation/org_go_routes.dart';
+import 'package:accounting_software/app/features/org/presentation/org_access.dart';
+import 'package:accounting_software/app/features/parties/presentation/routing/parties_go_routes.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_go_routes.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_go_routes.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_go_routes.dart';
 
 AppMenuEntry buildSignOutMenuEntry({
   required Future<bool> Function() signOut,
@@ -84,13 +99,13 @@ class AppRouter {
       ...buildOnBoardingGoRoutes(),
       ...buildAuthGoRoutes(accessCubit: accessCubit),
       ...buildAccessGoRoutes(),
-      GoRoute(
-        path: PrintRoutes.settings.path,
-        name: PrintRoutes.settings.name,
-        builder: (_, _) => const PrintSettingsScreen(),
-      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
+          if (OrgAccess(accessCubit).hasStandaloneDestination(state.uri.path)) {
+            return FlashMessageListener(
+              child: Scaffold(body: SafeArea(child: navigationShell)),
+            );
+          }
           return AppShell(
             navigationShell: navigationShell,
             supportsCollapsibleSidebar:
@@ -102,11 +117,6 @@ class AppRouter {
                 label: ProfileKeys.title,
                 icon: AppIcons.person,
                 onSelected: () => context.go(ProfileRoutes.profile.path),
-              ),
-              AppMenuEntry(
-                label: PrintTemplateKeys.settings,
-                icon: AppIcons.attributes,
-                onSelected: () => context.push(PrintRoutes.settings.path),
               ),
               buildSignOutMenuEntry(
                 signOut: sl<SessionCubit>().signOutWithResult,
@@ -126,12 +136,71 @@ class AppRouter {
             ),
           ),
           StatefulShellBranch(
-            initialLocation: '/finance',
-            routes: buildFinanceGoRoutes(),
-          ),
-          StatefulShellBranch(
             initialLocation: '/pricing',
             routes: buildPricingGoRoutes(),
+          ),
+          StatefulShellBranch(
+            initialLocation: '/parties/customers',
+            routes: buildPartiesGoRoutes(accessCubit: accessCubit),
+          ),
+          StatefulShellBranch(routes: buildPurchaseInvoicesGoRoutes()),
+          StatefulShellBranch(
+            initialLocation: '/finance/banks',
+            routes: [
+              ...buildBanksGoRoutes(accessCubit: accessCubit),
+              ...buildCashboxesGoRoutes(accessCubit: accessCubit),
+              ...buildFinancialAccountsGoRoutes(accessCubit: accessCubit),
+              ...buildFinanceGoRoutes(),
+            ],
+          ),
+          StatefulShellBranch(
+            initialLocation: '/finance/currencies',
+            routes: [
+              ...buildOrgGoRoutes(accessCubit: accessCubit),
+              ...buildCurrenciesGoRoutes(),
+              ...buildExchangeRatesGoRoutes(),
+            ],
+          ),
+          StatefulShellBranch(
+            initialLocation: '/settings/system',
+            routes: [
+              ...buildSystemSettingsGoRoutes(accessCubit: accessCubit),
+              GoRoute(
+                path: PrintRoutes.settings.path,
+                name: PrintRoutes.settings.name,
+                builder: (_, _) => BlocProvider<PrinterSettingsCubit>(
+                  create: (_) => sl<PrinterSettingsCubit>()..load(),
+                  child: const PrintSettingsScreen(),
+                ),
+              ),
+              GoRoute(
+                path: PrintRoutes.templates.path,
+                name: PrintRoutes.templates.name,
+                builder: (_, _) => BlocProvider<AccessCubit>.value(
+                  value: accessCubit,
+                  child: const PrintTemplatesManagementScreen(),
+                ),
+              ),
+              GoRoute(
+                path: PrintRoutes.editor.path,
+                name: PrintRoutes.editor.name,
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider<AccessCubit>.value(value: accessCubit),
+                    BlocProvider<PrintTemplatesListCubit>(
+                      create: (_) => sl<PrintTemplatesListCubit>(),
+                    ),
+                  ],
+                  child: Builder(
+                    builder: (context) => PrintTemplateEditorScreen(
+                      templateId: state.pathParameters['id']!,
+                      duplicate: state.uri.queryParameters['duplicate'] == '1',
+                      cubit: context.read<PrintTemplatesListCubit>(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: buildProfileGoRoutes(
