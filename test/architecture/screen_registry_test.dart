@@ -8,7 +8,7 @@ import 'crud_exceptions.dart';
 const _registry = 'docs/ui/screen_registry.md';
 const _supportedTypes = {
   'crud', 'read-only', 'hierarchy', 'document', 'detail',
-  'settings', 'report', 'wizard', 'utility', 'embedded',
+  'settings', 'report', 'wizard', 'utility', 'embedded', 'module-overview',
 };
 
 final _spacing = RegExp(
