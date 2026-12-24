@@ -318,9 +318,3 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 
 - VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.
 
-
-- `test/core/presentation/widgets/app_module_overview_template_test.dart`: shared module overview grouping, localized search by section/title/description, no-results state and card navigation callback. Tests are added; execution is pending.
-
-- `test/routing/module_overview_routes_test.dart`: verifies that Catalog, Finance, Pricing, Parties, Purchasing, Organization and Administration root overview paths are in the registered route set.
-- `test/shell/destinations_test.dart`: verifies every child destination is assigned to a collapsible sidebar group.
-- `test/features/pricing/pricing_routes_and_sidebar_test.dart`: includes the Pricing overview route in the route/sidebar contract.
