@@ -61,21 +61,31 @@ class FinanceOverviewScreen extends StatelessWidget {
               descriptionKey: FinanceKeys.banksDescription,
               onOpen: () => context.go(BanksRoutes.banks.path),
             ),
+          ],
+        ),
+        AppModuleOverviewSection(
+          titleKey: FinanceKeys.groupAccounting,
+          entries: [
             AppModuleOverviewEntry(
               icon: AppIcons.attributes,
               titleKey: FinanceMasterKeys.title,
               descriptionKey: FinanceKeys.categoriesDescription,
               onOpen: () => context.go(FinanceMasterRoutes.categoriesReasons.path),
             ),
-            if (canReadBalances)
+          ],
+        ),
+        if (canReadBalances)
+          AppModuleOverviewSection(
+            titleKey: FinanceKeys.groupBalances,
+            entries: [
               AppModuleOverviewEntry(
                 icon: AppIcons.payment,
                 titleKey: BalanceKeys.title,
                 descriptionKey: FinanceKeys.balancesDescription,
                 onOpen: () => context.go(BalancesRoutes.balances.path),
               ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
   }
