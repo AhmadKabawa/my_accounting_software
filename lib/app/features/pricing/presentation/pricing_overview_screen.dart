@@ -5,7 +5,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
-import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 import 'package:accounting_software/app/features/costs/presentation/routing/costs_routes.dart';
 
 class PricingOverviewScreen extends StatelessWidget {
@@ -41,13 +40,13 @@ class PricingOverviewScreen extends StatelessWidget {
         entries: [
           AppModuleOverviewEntry(
             icon: AppIcons.cash,
-            titleKey: CostsKeys.title,
+            titleKey: PricingKeys.costsTitle,
             descriptionKey: PricingKeys.costsDescription,
             onOpen: () => context.go(CostsRoutes.costs.path),
           ),
           AppModuleOverviewEntry(
             icon: AppIcons.cash,
-            titleKey: CostsKeys.historyTitle,
+            titleKey: PricingKeys.costHistoryTitle,
             descriptionKey: PricingKeys.costHistoryDescription,
             onOpen: () => context.go(CostsRoutes.history.path),
           ),
