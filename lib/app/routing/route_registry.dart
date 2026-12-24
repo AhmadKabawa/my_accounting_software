@@ -93,7 +93,7 @@ List<RouteItem> buildRouteRegistry({
   ...FinancialAccountsRoutes.all,
   ...FinanceMasterRoutes.all,
   BalancesRoutes.balances,
-  PurchaseInvoicesRoutes.list,
+  ...PurchaseInvoicesRoutes.all,
 ];
 
 /// Every GoRouter destination, including dynamic detail paths that are not
