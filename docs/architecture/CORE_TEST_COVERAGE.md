@@ -317,3 +317,6 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - أُضيفت الاختبارات في B1؛ لا تُسجل ناجحة حتى يؤكد GitHub Actions نجاح المرحلة.
 
 - VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.
+
+
+- `test/core/presentation/widgets/app_module_overview_template_test.dart`: shared module overview grouping, localized search by section/title/description, no-results state and card navigation callback. Tests are added; execution is pending.
