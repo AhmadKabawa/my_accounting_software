@@ -20,37 +20,39 @@ class AdministrationOverviewScreen extends StatelessWidget {
     final canManageTemplates = context.watch<AccessCubit>().can(
       const Permission('print.templates.manage'),
     );
+
     return AppModuleOverviewTemplate(
-    titleKey: NavKeys.administration,
-    subtitle: const AppText(SystemSettingsKeys.overviewSubtitle),
-    searchLabelKey: SystemSettingsKeys.overviewSearch,
-    searchHintKey: SystemSettingsKeys.overviewSearchHint,
-    noResultsKey: SystemSettingsKeys.overviewNoResults,
-    sections: [
-      AppModuleOverviewSection(
-        titleKey: SystemSettingsKeys.overviewGroup,
-        entries: [
-          AppModuleOverviewEntry(
-            icon: AppIcons.attributes,
-            titleKey: SystemSettingsKeys.title,
-            descriptionKey: SystemSettingsKeys.description,
-            onOpen: () => context.go(SystemSettingsRoutes.settings.path),
-          ),
-          if (canManageTemplates)
+      titleKey: NavKeys.administration,
+      subtitle: const AppText(SystemSettingsKeys.overviewSubtitle),
+      searchLabelKey: SystemSettingsKeys.overviewSearch,
+      searchHintKey: SystemSettingsKeys.overviewSearchHint,
+      noResultsKey: SystemSettingsKeys.overviewNoResults,
+      sections: [
+        AppModuleOverviewSection(
+          titleKey: SystemSettingsKeys.overviewGroup,
+          entries: [
             AppModuleOverviewEntry(
-            icon: AppIcons.attributes,
-            titleKey: PrintTemplateKeys.templates,
-            descriptionKey: SystemSettingsKeys.printingTemplatesDescription,
-            onOpen: () => context.go(PrintRoutes.templates.path),
-          ),
-          AppModuleOverviewEntry(
-            icon: AppIcons.attributes,
-            titleKey: PrintTemplateKeys.settings,
-            descriptionKey: SystemSettingsKeys.printingSettingsDescription,
-            onOpen: () => context.go(PrintRoutes.settings.path),
-          ),
-        ],
-      ),
-    ],
-  );
+              icon: AppIcons.attributes,
+              titleKey: SystemSettingsKeys.title,
+              descriptionKey: SystemSettingsKeys.description,
+              onOpen: () => context.go(SystemSettingsRoutes.settings.path),
+            ),
+            if (canManageTemplates)
+              AppModuleOverviewEntry(
+                icon: AppIcons.attributes,
+                titleKey: PrintTemplateKeys.templates,
+                descriptionKey: SystemSettingsKeys.printingTemplatesDescription,
+                onOpen: () => context.go(PrintRoutes.templates.path),
+              ),
+            AppModuleOverviewEntry(
+              icon: AppIcons.attributes,
+              titleKey: PrintTemplateKeys.settings,
+              descriptionKey: SystemSettingsKeys.printingSettingsDescription,
+              onOpen: () => context.go(PrintRoutes.settings.path),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
