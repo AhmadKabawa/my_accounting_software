@@ -108,9 +108,11 @@ class _CostEditorState extends State<_CostEditor> {
       });
       return;
     }
-    final selectedCurrency = cubit.currencies
-        .where((currency) => currency.id == _currencyId)
-        .firstOrNull;
+    final matchingCurrencies = cubit.currencies
+        .where((currency) => currency.id == _currencyId);
+    final selectedCurrency = matchingCurrencies.isEmpty
+        ? null
+        : matchingCurrencies.first;
     if (selectedCurrency == null || !selectedCurrency.isBase) {
       setState(() {
         _previewError = CostsKeys.previewBaseOnly.tr(context: context);
@@ -180,9 +182,11 @@ class _CostEditorState extends State<_CostEditor> {
       BlocBuilder<CostsFormCubit, CostsFormStatus>(
         builder: (context, status) {
           final cubit = context.read<CostsFormCubit>();
-          final selectedCurrency = cubit.currencies
-              .where((currency) => currency.id == _currencyId)
-              .firstOrNull;
+          final matchingCurrencies = cubit.currencies
+              .where((currency) => currency.id == _currencyId);
+          final selectedCurrency = matchingCurrencies.isEmpty
+              ? null
+              : matchingCurrencies.first;
           final busy = status != CostsFormStatus.idle;
           return EntityEditor(
             config: EntityEditorConfig(
@@ -194,9 +198,7 @@ class _CostEditorState extends State<_CostEditor> {
               changes: _changes,
               isDirty: () => _dirty,
               saving: busy,
-              canSave: !busy &&
-                  selectedCurrency != null &&
-                  cubit.currenciesFailure == null,
+              canSave: !busy,
               legacyColumnSpacing: true,
               onSave: _save,
               builder: (context, scope) => SingleChildScrollView(
