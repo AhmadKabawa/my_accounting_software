@@ -10,6 +10,8 @@ enum PricingKeys implements AppKey {
   listsDescription(ar: 'أنشئ قوائم أسعار متعددة وحدد العملة والنوع والحالة.', en: 'Create price lists and define their currency, type and status.'),
   rulesDescription(ar: 'حدد قواعد اشتقاق أسعار البيع حسب التكلفة والنطاق والأولوية.', en: 'Define selling-price rules by cost, scope and priority.'),
   alertsDescription(ar: 'راجع تنبيهات الأسعار التي تحتاج إلى متابعة أو تصحيح.', en: 'Review pricing alerts that need attention or correction.'),
+  costsDescription(ar: 'استعرض تكاليف المنتجات ومتغيراتها وراجع صلاحية البيانات.', en: 'Review product and variant costs and their data coverage.'),
+  costHistoryDescription(ar: 'تتبع التعديلات المسجلة على تكاليف المنتجات.', en: 'Track recorded changes to product costs.'),
   ruleDraft(ar: 'مسودة', en: 'Draft'),
   ruleForced(ar: 'قسرية', en: 'Forced'),
   ruleSystem(ar: 'ثابتة', en: 'System'),
