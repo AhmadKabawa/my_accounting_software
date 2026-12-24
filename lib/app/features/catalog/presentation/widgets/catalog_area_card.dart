@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_module_overview/app_module_overview_template.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 
 class CatalogAreaStats {
@@ -68,7 +69,7 @@ class _CatalogAreaCardState extends State<CatalogAreaCard> {
               builder: (context, snapshot) {
                 final stats = snapshot.data;
                 if (stats == null) return const SizedBox.shrink();
-                return Text(
+                return AppText.raw(
                   CatalogHubKeys.countsSummary.tr(
                     context: context,
                     namedArgs: {
