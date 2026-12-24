@@ -26,7 +26,6 @@ class AppModuleOverviewEntry {
   /// Optional feature-owned rendering for real, feature-specific metadata.
   /// Search and grouping remain owned by this Core template.
   final Widget Function(BuildContext context)? cardBuilder;
-
 }
 
 /// A titled group of navigation entries on a module overview page.
@@ -80,6 +79,7 @@ class _AppModuleOverviewTemplateState
   Widget build(BuildContext context) {
     final query = _searchController.text.trim().toLowerCase();
     final visibleSections = <AppModuleOverviewSection>[];
+
     for (final section in widget.sections) {
       final sectionMatches =
           query.isNotEmpty &&
@@ -88,18 +88,20 @@ class _AppModuleOverviewTemplateState
           ? section.entries
           : section.entries.where((entry) {
               if (query.isEmpty) return true;
-              return entry.titleKey
-                      .tr(context: context)
-                      .toLowerCase()
-                      .contains(query) ||
-                  entry.descriptionKey
-                      .tr(context: context)
-                      .toLowerCase()
-                      .contains(query);
+
+              final title = entry.titleKey.tr(context: context).toLowerCase();
+              final description = entry.descriptionKey
+                  .tr(context: context)
+                  .toLowerCase();
+              return title.contains(query) || description.contains(query);
             }).toList(growable: false);
+
       if (entries.isNotEmpty) {
         visibleSections.add(
-          AppModuleOverviewSection(titleKey: section.titleKey, entries: entries),
+          AppModuleOverviewSection(
+            titleKey: section.titleKey,
+            entries: entries,
+          ),
         );
       }
     }
@@ -154,67 +156,80 @@ class AppModuleOverviewCard extends StatelessWidget {
   final Widget? supportingContent;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(
-      minWidth: context.ui.size.width(AppComponentSize.cardWidth),
-      maxWidth: context.ui.size.width(AppComponentSize.cardWidth),
-    ),
-    child: AppCard(
-      onTap: entry.onOpen,
-      semanticsLabel: '${entry.titleKey.tr(context: context)}. ${entry.descriptionKey.tr(context: context)}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: AppSurfaceShape.pill.circular(context),
-                ),
-                child: SizedBox.square(
-                  dimension: context.ui.size.width(AppComponentSize.small),
-                  child: Center(
-                    child: AppIcon(
-                      entry.icon,
-                      size: AppIconSize.lg,
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+  Widget build(BuildContext context) {
+    final colors = context.ui.theme.colors;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: context.ui.size.width(AppComponentSize.cardWidth),
+        maxWidth: context.ui.size.width(AppComponentSize.cardWidth),
+      ),
+      child: AppCard(
+        onTap: entry.onOpen,
+        semanticsLabel:
+            '${entry.titleKey.tr(context: context)}. '
+            '${entry.descriptionKey.tr(context: context)}',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: AppSurfaceShape.pill.circular(context),
+                  ),
+                  child: SizedBox.square(
+                    dimension: context.ui.size.width(AppComponentSize.small),
+                    child: Center(
+                      child: AppIcon(
+                        entry.icon,
+                        size: AppIconSize.lg,
+                        color: colorScheme.onPrimaryContainer,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-              Expanded(
-                child: AppText(
-                  entry.titleKey,
-                  type: AppTextType.titleMedium,
-                  maxLines: 2,
+                context.ui.spacing.gap(
+                  AppSpacing.sm,
+                  axis: Axis.horizontal,
                 ),
-              ),
-              context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-              AppIcon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? AppIcons.chevronStart
-                    : AppIcons.chevronEnd,
-                size: AppIconSize.md,
-                color: context.ui.theme.colors.onSurfaceVariant,
-              ),
-            ],
-          ),
-          context.ui.spacing.gap(AppSpacing.sm),
-          AppText(
-            entry.descriptionKey,
-            type: AppTextType.bodySmall,
-            color: context.ui.theme.colors.onSurfaceVariant,
-            maxLines: 3,
-          ),
-          if (supportingContent != null) ...[
+                Expanded(
+                  child: AppText(
+                    entry.titleKey,
+                    type: AppTextType.titleMedium,
+                    maxLines: 2,
+                  ),
+                ),
+                context.ui.spacing.gap(
+                  AppSpacing.xs,
+                  axis: Axis.horizontal,
+                ),
+                AppIcon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? AppIcons.chevronStart
+                      : AppIcons.chevronEnd,
+                  size: AppIconSize.md,
+                  color: colors.onSurfaceVariant,
+                ),
+              ],
+            ),
             context.ui.spacing.gap(AppSpacing.sm),
-            supportingContent!,
+            AppText(
+              entry.descriptionKey,
+              type: AppTextType.bodySmall,
+              color: colors.onSurfaceVariant,
+              maxLines: 3,
+            ),
+            if (supportingContent != null) ...[
+              context.ui.spacing.gap(AppSpacing.sm),
+              supportingContent!,
+            ],
           ],
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
