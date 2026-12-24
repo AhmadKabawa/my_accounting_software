@@ -158,16 +158,24 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     ),
   );
 
-  bool continueToCategories() {
+  bool validateBasics() {
     if (state.isBusy) {
       return false;
     }
-    if (state.name.trim().isEmpty ||
-        state.name.trim().length > 250 ||
-        state.productTypeId == null) {
+    if (!_hasValidBasics) {
       emit(state.copyWith(status: ProductWizardStatus.validationError));
       return false;
     }
+    return true;
+  }
+
+  bool get _hasValidBasics =>
+      state.name.trim().isNotEmpty &&
+      state.name.trim().length <= 250 &&
+      state.productTypeId != null;
+
+  bool continueToCategories() {
+    if (!validateBasics()) return false;
     emit(
       state.copyWith(
         step: 1,
@@ -191,11 +199,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
   }
 
   Future<void> create() async {
-    if (state.isBusy ||
-        state.name.trim().isEmpty ||
-        state.name.trim().length > 250 ||
-        state.productTypeId == null ||
-        state.step != 1) {
+    if (state.isBusy || !_hasValidBasics || state.step != 1) {
       return;
     }
 

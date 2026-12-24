@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -13,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_constraint.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
@@ -71,6 +73,8 @@ class _QuickSetupFormState extends State<_QuickSetupForm> {
 
   String get _details => ProductsRoutes.productDetailsPath(widget.productId);
 
+  void _openColors() => context.go('$_details?tab=colors');
+
   Future<void> _back() async {
     if (context.canPop()) {
       await Navigator.of(context).maybePop();
@@ -101,11 +105,12 @@ class _QuickSetupFormState extends State<_QuickSetupForm> {
               titleKey: ProductWizardKeys.quickSetupTitle,
               state: state.failure != null
                   ? AppPageState.error
-                  : state.setup == null &&
-                        state.status == ProductQuickSetupStatus.loading
+                  : state.status == ProductQuickSetupStatus.loading
                   ? AppPageState.loading
                   : AppPageState.content,
-              errorKey: state.failure?.messageKey,
+              errorKey: state.setup == null && state.failure is NotFoundFailure
+                  ? ProductWizardKeys.quickSetupUnavailable
+                  : state.failure?.messageKey,
               saving: state.status == ProductQuickSetupStatus.saving,
               dirty: state.hasInput && state.setup?.complete != true,
               onCancel: _back,
@@ -129,7 +134,18 @@ class _QuickSetupFormState extends State<_QuickSetupForm> {
   ) {
     final setup = state.setup;
     if (setup == null) {
-      return AppButton(CommonKeys.retry, onPressed: cubit.load);
+      return Wrap(
+        spacing: context.ui.spacing.sm,
+        runSpacing: context.ui.spacing.sm,
+        children: [
+          AppButton(ProductWizardKeys.quickSetupColors, onPressed: _openColors),
+          AppButton(
+            CommonKeys.retry,
+            variant: AppButtonVariant.outlined,
+            onPressed: cubit.load,
+          ),
+        ],
+      );
     }
     if (setup.complete) {
       return const InlineBanner(
@@ -144,13 +160,10 @@ class _QuickSetupFormState extends State<_QuickSetupForm> {
           const InlineBanner(
             messageKey: ProductWizardKeys.quickSetupVariantStep,
           ),
-          AppButton(
-            ProductWizardKeys.quickSetupColors,
-            variant: AppButtonVariant.outlined,
-            onPressed: () => context.go('$_details?tab=colors'),
-          ),
+          AppButton(ProductWizardKeys.quickSetupColors, onPressed: _openColors),
           AppButton(
             ProductWizardKeys.quickSetupVariants,
+            variant: AppButtonVariant.outlined,
             onPressed: () => context.go('$_details?tab=variants'),
           ),
         ],
@@ -176,7 +189,13 @@ class _QuickSetupFormState extends State<_QuickSetupForm> {
           const InlineBanner(
             messageKey: ProductWizardKeys.quickSetupNeedsReview,
           ),
-          AppButton(CommonKeys.retry, onPressed: cubit.load),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              ProductWizardKeys.quickSetupCheckStatus,
+              onPressed: cubit.load,
+            ),
+          ),
         ],
         CoreEntityPickerField<int>.fromSource(
           label: ProductWizardKeys.quickSetupPriceList.tr(context: context),
@@ -196,42 +215,69 @@ class _QuickSetupFormState extends State<_QuickSetupForm> {
         ),
         FormFieldRow(
           children: [
-            AppTextField(
+            _amountField(
+              context,
               controller: _price,
-              labelKey: ProductWizardKeys.quickSetupPrice,
-              fieldWidth: AppFieldWidth.medium,
-              enabled: editable,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
+              label: ProductWizardKeys.quickSetupPrice,
+              currencyLabel: ProductWizardKeys.quickSetupPriceCurrency,
+              currency: state.priceList?.currency,
+              error: state.price.isNotEmpty && state.priceAmount == null
+                  ? ProductWizardKeys.quickSetupInvalidPrice
+                  : null,
+              enabled: editable && state.priceList != null,
               onChanged: cubit.setPrice,
             ),
-            AppTextField(
+            _amountField(
+              context,
               controller: _cost,
-              labelKey: ProductWizardKeys.quickSetupCost,
-              fieldWidth: AppFieldWidth.medium,
+              label: ProductWizardKeys.quickSetupCost,
+              currencyLabel: ProductWizardKeys.quickSetupCurrency,
+              currency: setup.baseCurrency,
+              error: state.cost.isNotEmpty && state.costAmount == null
+                  ? ProductWizardKeys.quickSetupInvalidCost
+                  : null,
               enabled: editable,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
               onChanged: cubit.setCost,
             ),
           ],
         ),
-        if (state.priceList case final list?)
-          AppText.raw(
-            ProductWizardKeys.quickSetupPriceCurrency.tr(
-              context: context,
-              namedArgs: {'code': list.currency.code},
-            ),
-          ),
-        AppText.raw(
-          ProductWizardKeys.quickSetupCurrency.tr(
-            context: context,
-            namedArgs: {'code': setup.baseCurrency!.code},
-          ),
-        ),
       ],
     );
   }
+
+  Widget _amountField(
+    BuildContext context, {
+    required TextEditingController controller,
+    required AppKey label,
+    required AppKey currencyLabel,
+    required ProductQuickCurrency? currency,
+    required AppKey? error,
+    required bool enabled,
+    required ValueChanged<String> onChanged,
+  }) => FormFieldConstraint(
+    fieldWidth: AppFieldWidth.medium,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.ui.spacing.xs,
+      children: [
+        AppTextField(
+          controller: controller,
+          labelKey: label,
+          enabled: enabled,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: onChanged,
+        ),
+        if (currency != null)
+          AppText.raw(
+            currencyLabel.tr(
+              context: context,
+              namedArgs: {'code': currency.code},
+            ),
+            type: AppTextType.bodySmall,
+          ),
+        if (error != null)
+          InlineBanner(messageKey: error, variant: InlineBannerVariant.error),
+      ],
+    ),
+  );
 }
