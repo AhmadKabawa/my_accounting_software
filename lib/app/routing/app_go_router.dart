@@ -145,7 +145,7 @@ class AppRouter {
           ),
           StatefulShellBranch(routes: buildPurchaseInvoicesGoRoutes()),
           StatefulShellBranch(
-            initialLocation: '/finance/banks',
+            initialLocation: '/finance',
             routes: [
               ...buildBanksGoRoutes(accessCubit: accessCubit),
               ...buildCashboxesGoRoutes(accessCubit: accessCubit),
