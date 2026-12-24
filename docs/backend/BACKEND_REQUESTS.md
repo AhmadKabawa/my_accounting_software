@@ -785,31 +785,17 @@
 
 ### P4.2 application-side restriction (2026-12-20)
 
-Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تعويضاً/تنظيفاً. المحرر يختار مفاتيح موجودة فقط، ويعطّل الرفع برسالة «رفع الصور غير متاح حتى حسم B-76». الاستيراد لا يرفع أصولاً؛ والمفتاح غير الموجود يظهر كأصل مفقود. أي حذف أو تنظيف أو تعديل Storage يتطلب قرار Backend منفصلاً.
-- **WorkPanel B1** — atomic `set_variants_cost` (ids, cost, currency, reason → batch and count); [contract/status](work-panel-contracts.md).
-- **WorkPanel B2** — forward-only separation of `last_purchase_cost` is recorded in 41. Historical values remain untouched. Full consumer regression remains unverified. [Impact report](work-panel-last-purchase-impact.md).
-- **WorkPanel B3** — batch_id/scope_json for cost, price and stock; metadata on insert; legacy events unchanged.
-- **WorkPanel B4** — `get_product_context` (product → permission-filtered lightweight identity and summaries).
-- **WorkPanel B5** — `get_product_activity` (product/module/variant/date → grouped authorized events).
-- **WorkPanel B6** — market-cost 13/14 not published; replace retired pricing logic safely before enabling capability.
-- **WorkPanel B7** — `catalog.view` identity read permission; existing operational roles, no manage grant.
-- **WorkPanel B8** — `get_allowed_price_lists` exists in test; integrate remote scope per ADR-0010. See also [B9 product-first rollups](product-line-rollups.md).
+Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تعويضاً أو تنظيفاً. المحرر يختار المفاتيح الموجودة فقط، ويعطّل الرفع برسالة «رفع الصور غير متاح حتى حسم B-76»؛ والاستيراد لا يرفع أصولاً ويعلّم المفتاح المفقود. أي حذف أو تنظيف أو تعديل Storage ينتظر قرار Backend.
+- **WorkPanel B1:** atomic `set_variants_cost`؛ **B2:** فصل forward-only لـ`last_purchase_cost` مع بقاء القيم التاريخية؛ **B3:** batch_id/scope_json للتكلفة والسعر والمخزون؛ **B4:** `get_product_context` لهوية وملخصات مسموحة؛ **B5:** `get_product_activity` لأحداث مصرح بها؛ **B6:** market-cost 13/14 غير منشور حتى استبدال المنطق المتقاعد؛ **B7:** `catalog.view` لهوية القراءة دون منح إدارة؛ **B8:** `get_allowed_price_lists` موجود في الاختبار ويحتاج ربط النطاق وفق ADR-0010. [العقود والحالة](work-panel-contracts.md)، [أثر آخر تكلفة شراء](work-panel-last-purchase-impact.md)، [B9](product-line-rollups.md).
 
 ## B-77 — معاينة أثر التكلفة بأي عملة (عالية)
 
-**مطبق على مشروع الاختبار حسب العقد الموثق.** لوحة التكلفة تستدعي المعاينة بالعملة المختارة، ولا تتيح التنفيذ حتى تستلم أثر كل المتغيرات المحددة. التحقق عبر REST/JWT مفتوح. [العقد وحالة التطبيق](B77_B78_CONTRACT.md#b-77--preview_variants_cost).
+**مطبق على مشروع الاختبار حسب العقد الموثق.** لوحة التكلفة تعاين بالعملة المختارة ولا تتيح التنفيذ قبل استلام أثر كل المتغيرات المحددة؛ تحقق REST/JWT مفتوح. [العقد والحالة](B77_B78_CONTRACT.md#b-77--preview_variants_cost).
 
 ## B-78 — أرقام المتغيرات لمنتج واحد (عالية)
 
-**مطبق على مشروع الاختبار حسب العقد الموثق.** توسيع صف المنتج يقرأ قياسات المتغيرات المسموحة. التحقق عبر REST/JWT مفتوح. [العقد وحالة التطبيق](B77_B78_CONTRACT.md#b-78--get_product_variant_facts).
+**مطبق على مشروع الاختبار حسب العقد الموثق.** توسيع صف المنتج يقرأ قياسات المتغيرات المسموحة؛ تحقق REST/JWT مفتوح. [العقد والحالة](B77_B78_CONTRACT.md#b-78--get_product_variant_facts).
 
 ## WorkPanel — حفظ المتغيرات الجديدة مع وراثة القياسات
 
-عقد B-78 للقراءة، وحفظ تعريف المنتج B-57 وحفظ السعر والتكلفة عمليات مستقلة.
-الترحيل [49](pending_migrations/49_variant_inheritance_atomic_save.sql) موجود كملف
-محلي ويحتاج تطبيقًا وتحققًا على قاعدة الاختبار. يربط المتغيرات الجديدة المعرّفة بمفاتيح المسودة بقيم مرجعية
-من المتغيرات الموجودة في المنتج نفسه. يتحقق من نسخة المنتج وصلاحيات القراءة
-والكتابة وقائمة الأسعار والفرع، ويرفض المرجع المتغير أو القيمة الناقصة.
-يُعيد خرائط المعرّفات من B-57 ويستعمل مشغلي السعر والتكلفة الحاليين. عند
-اختلاف اللون أو المقاس يُحفظ المرجع الذي اختاره المستخدم، وعند غياب نمط
-تظل القيمة فارغة. يبقى `last_purchase_cost` تحت عقد ترحيل المشتريات.
+عقد B-78 للقراءة، وحفظ تعريف المنتج B-57 وحفظ السعر والتكلفة عمليات مستقلة. الترحيل [49](pending_migrations/49_variant_inheritance_atomic_save.sql) ملف محلي يحتاج تطبيقاً وتحققاً على قاعدة الاختبار؛ يربط المتغيرات الجديدة بمراجع من متغيرات المنتج نفسه، ويتحقق من نسخة المنتج وصلاحيات القراءة والكتابة وقائمة الأسعار والفرع، ويرفض المرجع المتغير أو القيمة الناقصة. يعيد خرائط المعرّفات من B-57 ويستخدم مشغلي السعر والتكلفة الحاليين؛ يحفظ المرجع المختار عند اختلاف اللون أو المقاس، ويترك القيمة فارغة عند غياب نمط. يبقى `last_purchase_cost` تحت عقد ترحيل المشتريات.
