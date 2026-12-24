@@ -25,6 +25,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
+import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
@@ -219,7 +220,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: PricingKeys.title,
       children: [
         NavBarChild(
-          group: PricingKeys.title,
+          group: PricingKeys.overviewGroup,
           label: PricingKeys.titleLists,
           icon: AppIcons.cash,
           path: '/pricing/price-lists',
@@ -258,11 +259,13 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.parties,
       children: [
         NavBarChild(
+          group: PartyKeys.overviewGroup,
           label: PartyKeys.customers,
           icon: AppIcons.customers,
           path: '/parties/customers',
         ),
         NavBarChild(
+          group: PartyKeys.overviewGroup,
           label: PartyKeys.suppliers,
           icon: AppIcons.person,
           path: '/parties/suppliers',
@@ -278,6 +281,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.purchasing,
       children: [
         NavBarChild(
+          group: PurchasingInvoiceKeys.overviewGroup,
           label: PurchasingInvoiceKeys.title,
           icon: AppIcons.purchase,
           path: '/purchasing/invoices',
@@ -293,26 +297,31 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.finance,
       children: [
         NavBarChild(
+          group: FinanceKeys.group,
           label: FinancialAccountKeys.accounts,
           icon: AppIcons.payment,
           path: '/finance/accounts',
         ),
         NavBarChild(
+          group: FinanceKeys.group,
           label: CashboxKeys.cashboxes,
           icon: AppIcons.cash,
           path: '/finance/cashboxes',
         ),
         NavBarChild(
+          group: FinanceKeys.group,
           label: BankKeys.banks,
           icon: AppIcons.cash,
           path: '/finance/banks',
         ),
         NavBarChild(
+          group: FinanceKeys.group,
           label: FinanceMasterKeys.title,
           icon: AppIcons.attributes,
           path: '/finance/categories-reasons',
         ),
         NavBarChild(
+          group: FinanceKeys.group,
           label: BalanceKeys.title,
           icon: AppIcons.payment,
           path: '/finance/balances',
@@ -332,16 +341,19 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.organization,
       children: [
         NavBarChild(
+          group: OrgKeys.overviewGroup,
           label: OrgKeys.title,
           icon: AppIcons.warehouses,
           path: OrgRoutes.managementPath,
         ),
         NavBarChild(
+          group: OrgKeys.overviewGroup,
           label: CurrenciesKeys.title,
           icon: AppIcons.cash,
           path: '/finance/currencies',
         ),
         NavBarChild(
+          group: OrgKeys.overviewGroup,
           label: ExchangeRatesKeys.title,
           icon: AppIcons.trendUp,
           path: '/finance/exchange-rates',
@@ -362,16 +374,19 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.administration,
       children: [
         NavBarChild(
+          group: SystemSettingsKeys.overviewGroup,
           label: SystemSettingsKeys.title,
           icon: AppIcons.attributes,
           path: '/settings/system',
         ),
         NavBarChild(
+          group: SystemSettingsKeys.overviewGroup,
           label: PrintTemplateKeys.templates,
           icon: AppIcons.attributes,
           path: '/settings/printing/templates',
         ),
         NavBarChild(
+          group: SystemSettingsKeys.overviewGroup,
           label: PrintTemplateKeys.settings,
           icon: AppIcons.attributes,
           path: '/settings/printing',
