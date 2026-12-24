@@ -17,6 +17,7 @@ class RollupChips extends StatelessWidget {
     this.showAll = false,
     this.showTitle = true,
     this.showUniformLabel = true,
+    this.showIssueDetails = true,
     this.actionForMeasure,
   });
 
@@ -27,6 +28,7 @@ class RollupChips extends StatelessWidget {
   /// Off when a table header already names the measure.
   final bool showTitle;
   final bool showUniformLabel;
+  final bool showIssueDetails;
   final VoidCallback? Function(ProductRollup measure)? actionForMeasure;
 
   @override
@@ -74,7 +76,7 @@ class RollupChips extends StatelessWidget {
             variant: AppButtonVariant.text,
             onPressed: open,
           );
-    if (measure.outOfStockCount == 0) return value;
+    if (!showIssueDetails || measure.outOfStockCount == 0) return value;
     return Wrap(
       spacing: context.ui.spacing.sm,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -137,7 +139,7 @@ class RollupChips extends StatelessWidget {
       if (measure.unitId case final id?
           when _ambiguous(measure, (row) => row.unitId))
         tr(ProductTaskKeys.unitReference, {'id': '$id'}),
-      if (measure.missingCount > 0)
+      if (showIssueDetails && measure.missingCount > 0)
         tr(ProductTaskKeys.missingValues, {'count': '${measure.missingCount}'}),
     ].join(' · ');
   }

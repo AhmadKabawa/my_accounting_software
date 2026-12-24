@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_rollup_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/rollup_chips.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_alert.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -143,7 +144,16 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: identity),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              identity,
+              if (!open && ProductLineAlert.labelFor(product.rollups) != null)
+                ProductLineAlert(rollups: product.rollups),
+            ],
+          ),
+        ),
         AppIconButton(
           open ? AppIcons.collapse : AppIcons.expand,
           tooltipKey: open
@@ -162,6 +172,7 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
     ],
     unavailable: product.rollupsUnavailable,
     showTitle: false,
+    showIssueDetails: _expanded.contains(product.id),
   );
 
   Widget _expander(Product product) => ProductLineExpander(

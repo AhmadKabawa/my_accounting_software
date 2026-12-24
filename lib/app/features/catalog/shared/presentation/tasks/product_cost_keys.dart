@@ -24,8 +24,8 @@ enum ProductCostKeys implements AppKey {
     en: 'Impact preview unavailable; review inputs before execution',
   ),
   unavailable(
-    ar: 'تعديل الدفعة غير متاح حتى اعتماد عقد التكلفة',
-    en: 'Batch editing is unavailable until the cost contract is verified',
+    ar: 'تعديل التكلفة غير متاح حالياً',
+    en: 'Cost editing is currently unavailable',
   ),
   maxTargets(ar: 'اختر 500 متغير أو أقل', en: 'Select 500 variants or fewer'),
   result(

@@ -3,10 +3,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum ProductTaskKeys implements AppKey {
   quickActions(ar: 'إجراءات سريعة', en: 'Quick actions'),
   unavailable(ar: 'المهمة غير متاحة', en: 'Task unavailable'),
-  rollupsUnavailable(ar: 'التجميع غير متاح', en: 'Summary unavailable'),
+  rollupsUnavailable(ar: 'ملخص المنتج غير متاح', en: 'Summary unavailable'),
   shownMeasures(ar: 'ملخص المنتج', en: 'Product summary'),
-  showAllMeasures(ar: 'عرض كل القياسات', en: 'Show all measures'),
-  hideExtraMeasures(ar: 'اختصار القياسات', en: 'Show fewer measures'),
+  showAllMeasures(ar: 'عرض المزيد', en: 'Show more'),
+  hideExtraMeasures(ar: 'عرض أقل', en: 'Show less'),
   showPriceDetails(
     ar: 'عرض تفاصيل السعر والقواعد',
     en: 'Show prices and rules',
@@ -18,7 +18,7 @@ enum ProductTaskKeys implements AppKey {
   activityUnavailable(ar: 'سجل النشاط غير متاح', en: 'Activity unavailable'),
   identity(ar: 'هوية الموديل', en: 'Model identity'),
   dimensions(
-    ar: '{colors} ألوان × {sizes} مقاسات · {active} فعال · {inactive} موقوف',
+    ar: 'الألوان: {colors} · المقاسات: {sizes} · فعّالة: {active} · موقوفة: {inactive}',
     en: '{colors} colors × {sizes} sizes · {active} active · {inactive} inactive',
   ),
   readOnly(ar: 'قراءة فقط', en: 'Read only'),
@@ -43,11 +43,13 @@ enum ProductTaskKeys implements AppKey {
   collapseVariants(ar: 'إخفاء المتغيرات', en: 'Hide variants'),
   uniformValue(ar: '{value} · للكل', en: '{value} · all'),
   unknownValue(ar: 'غير معروف', en: 'Unknown'),
-  missingValues(ar: '{count} ناقصة', en: '{count} missing'),
+  missingValues(ar: 'بلا قيمة: {count}', en: '{count} missing'),
   extraMeasures(ar: '+{count}', en: '+{count}'),
   currencyReference(ar: 'عملة {id}', en: 'Currency {id}'),
   unitReference(ar: 'وحدة {id}', en: 'Unit {id}'),
-  outOfStock(ar: '{count} نافدة', en: '{count} out of stock'),
+  stockAlert(ar: 'نافد', en: 'Out of stock'),
+  priceAlert(ar: 'بلا سعر', en: 'No price'),
+  outOfStock(ar: 'نافد: {count}', en: '{count} out of stock'),
   purchaseUnitCost(ar: 'تكلفة الشراء للوحدة', en: 'Purchase unit cost'),
   lastPurchase(ar: 'آخر شراء', en: 'Last purchase'),
   recentActivity(ar: 'آخر التعديلات', en: 'Recent activity'),
@@ -62,7 +64,7 @@ enum ProductTaskKeys implements AppKey {
   editCost(ar: 'تعديل التكلفة', en: 'Edit cost'),
   affectedVariants(ar: 'المتغيرات: {count}', en: 'Variants: {count}'),
   batchImpact(
-    ar: 'سيتأثر {count} من {total} متغيراً',
+    ar: 'المتغيرات المتأثرة: {count} من {total}',
     en: '{count} of {total} variants will change',
   ),
   batchBarcode(
@@ -70,7 +72,7 @@ enum ProductTaskKeys implements AppKey {
     en: 'Generate missing internal barcodes',
   ),
   batchSkipped(
-    ar: '{count} متغيرات في النطاق لا تحتاج التغيير أو لا تسمح به.',
+    ar: 'المتغيرات التي لا تحتاج التغيير أو لا تسمح به: {count}.',
     en: '{count} variants in scope already match or cannot be changed.',
   ),
   batchSaved(ar: 'حُفظت تعديلات المتغيرات', en: 'Variant changes saved'),
