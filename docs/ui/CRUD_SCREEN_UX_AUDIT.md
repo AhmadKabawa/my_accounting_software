@@ -367,3 +367,32 @@
 | هل المهمة مكتملة بالكامل؟ | تدقيق Core وملفات الاستعمال أعلاه مكتمل لهذه الجزئية؛ لا أزعم مسحاً شاملاً لكل استعمال AppCard في التطبيق كله أو تشغيل الاختبارات محلياً |
 
 **الإجراء المقترح لخطة الإصلاح:** اجعل `ListStatsBar + StatItem + AppStatCard` المسار الافتراضي لإحصاءات قوائم CRUD. راجع `ProductCatalogStats` أولاً لتقرر إن كان يجب نقله إلى المسار المشترك. أضف اختبار حالة عنصر واحد إلى `list_stats_bar_test.dart`. لا تنقل حسابات الإحصاءات أو Cubits أو Domain filters إلى Core.
+
+
+## 17. توسيع تدقيق الإحصاءات: عدد البطاقات والاختلافات
+
+### 17.1 معيار العد
+يُحسب عدد البطاقات من عناصر StatItem داخل كل ListStatsBar على حدة. إذا احتوت الشاشة على أكثر من ListStatsBar، تسجل المجموعات منفصلة؛ ولا تجمع أعدادها إلا إذا كانت تظهر معاً فعلياً.
+
+### 17.2 أعلى الأعداد المثبتة في الملفات المفحوصة
+| الملف/الشاشة | العدد | التنفيذ | الحكم |
+|---|---:|---|---|
+| CategoryStatsBar — catalog/categories/presentation/widgets/category_stats_bar.dart | 6 | ListStatsBar + ستة StatItem | مشترك؛ أعلى عدد مؤكد في هذه الجولة |
+| BrandStatsBar — catalog/brands/presentation/widgets/brand_stats_bar.dart | 5 | ListStatsBar + خمسة StatItem | مشترك |
+| ColorStatsSection — catalog/colors/presentation/sections/color_stats_section.dart | 5 | ListStatsBar + خمسة StatItem | مشترك |
+| FinancialAccountsListConfig | مجموعتان: 3 + 2 | ListStatsBar منفصلتان | البطاقات مشتركة؛ التجميع خاص بالشاشة |
+| ProductCatalogStats | 4 | Wrap + AppCard محلي | استثناء محلي مثبت |
+
+**شرط أكثر من 7:** لم أعثر على شاشة مثبتة بأكثر من 7 بطاقات في مجموعة واحدة ضمن الملفات التي فُحصت. أعلى حالة مؤكدة هي Categories بعدد 6. لا أنسب هذا العدد إلى كامل المشروع قبل إكمال المسح الشامل.
+
+### 17.3 عينات إضافية مفحوصة
+Attributes: 4؛ Genders: 3؛ Option Sets: 3؛ Product Types: 4؛ Size Systems: 3؛ Sports: 3؛ Tags: 3؛ Units: 3؛ Banks: 3؛ Parties: 3؛ Warehouses: 1؛ Cashboxes: 3. جميع هذه العينات تستخدم ListStatsBar وStatItem، باستثناء ProductCatalogStats المذكور أعلاه.
+
+### 17.4 اختلافات بنيوية وملاحظات
+1. اختلاف عدد العناصر والـlabels والـfilters داخل Feature wrappers اختلاف بيانات مجال، وليس تكراراً لرسم البطاقة.
+2. FinanceMasterStatsBar وFinancialAccountsListConfig يركبان مجموعات ListStatsBar متعددة. يلزم فحص ظهورها وترتيبها على الهاتف، لكن البطاقة نفسها مشتركة.
+3. ProductCatalogStats هو الاستثناء المحلي المؤكد: يستخدم Wrap وAppCard بدلاً من StatItem وListStatsBar وAppStatCard.
+4. ListStatsBar يحسب الأعمدة بحد أدنى اثنين. ملف Warehouses المفحوص يمرر عنصراً واحداً؛ لذلك يلزم اختبار حالة العنصر الواحد وتحديد ما إذا كان ينبغي عرض عمود واحد أو الإبقاء على السلوك الحالي.
+
+### 17.5 حدود هذه الجولة
+تم فحص ملفات wrappers ذات أسماء الإحصاءات وعدد من configs مباشرة، وليس كل ملفات Dart الـ2,974 بحثاً عن تنفيذ محلي قد لا يحمل اسماً يتضمن stats. لم تُشغّل Flutter tests ولم تُجرَ اختبارات runtime أو screenshots. الاستثناء المحلي للمنتجات والتوحيد في wrappers المذكورة مثبتان؛ أما عدم وجود شاشة بأكثر من 7 في كامل المشروع فلم يثبت بعد. الجولة التالية المطلوبة: مسح كل ملفات presentation بحثاً عن AppCard وCard وWrap وGridView مع تتبع النتائج حتى Widget الفعلي.
