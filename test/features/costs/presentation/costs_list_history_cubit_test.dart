@@ -154,7 +154,7 @@ void main() {
       await cubit.setDateRange(from: to, to: from);
       expect(repository.historyQueries, hasLength(requestCount));
 
-      await cubit.applyQueryAndLoad(cubit.state.query.withSearch(''));
+      await cubit.applyTestQuery(cubit.state.query.withSearch(''));
       expect(cubit.state.query.search, isEmpty);
       await cubit.close();
     },
@@ -168,7 +168,7 @@ void main() {
     );
 
     await cubit.load();
-    await cubit.applyQueryAndLoad(cubit.state.query.withSearch('7'));
+    await cubit.applyTestQuery(cubit.state.query.withSearch('7'));
     expect(cubit.state.failure, isNotNull);
     repository.failHistory = false;
     await cubit.refresh();
