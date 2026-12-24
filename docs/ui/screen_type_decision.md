@@ -46,3 +46,7 @@ If two types fit, classify the route by its purpose and its embedded sections se
 - Wizard: [ProductWizardPage](../../lib/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart).
 
 Use the conditional reading table in [AGENTS.md](../../AGENTS.md#preflight) for additional references; do not read all recipes.
+
+
+## Module overview
+Use `AppModuleOverviewTemplate` for a searchable, grouped directory of real child routes. It is a navigation surface, not a KPI dashboard: feature-owned localized titles/descriptions and route callbacks are supplied as `AppModuleOverviewSection` / `AppModuleOverviewEntry`; Core owns the page frame, search, grouping and shared `AppModuleOverviewCard`. See [module overview contract](module_overview.md).
