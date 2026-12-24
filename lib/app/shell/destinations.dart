@@ -311,13 +311,13 @@ final appDestinations = List<AppDestination>.unmodifiable([
           path: '/finance/banks',
         ),
         NavBarChild(
-          group: FinanceKeys.group,
+          group: FinanceKeys.groupAccounting,
           label: FinanceMasterKeys.title,
           icon: AppIcons.attributes,
           path: '/finance/categories-reasons',
         ),
         NavBarChild(
-          group: FinanceKeys.group,
+          group: FinanceKeys.groupBalances,
           label: BalanceKeys.title,
           icon: AppIcons.payment,
           path: '/finance/balances',
@@ -343,13 +343,13 @@ final appDestinations = List<AppDestination>.unmodifiable([
           path: OrgRoutes.managementPath,
         ),
         NavBarChild(
-          group: OrgKeys.overviewGroup,
+          group: OrgKeys.currenciesGroup,
           label: CurrenciesKeys.title,
           icon: AppIcons.cash,
           path: '/finance/currencies',
         ),
         NavBarChild(
-          group: OrgKeys.overviewGroup,
+          group: OrgKeys.currenciesGroup,
           label: ExchangeRatesKeys.title,
           icon: AppIcons.trendUp,
           path: '/finance/exchange-rates',
@@ -376,13 +376,13 @@ final appDestinations = List<AppDestination>.unmodifiable([
           path: '/settings/system',
         ),
         NavBarChild(
-          group: SystemSettingsKeys.overviewGroup,
+          group: SystemSettingsKeys.printingGroup,
           label: PrintTemplateKeys.templates,
           icon: AppIcons.attributes,
           path: '/settings/printing/templates',
         ),
         NavBarChild(
-          group: SystemSettingsKeys.overviewGroup,
+          group: SystemSettingsKeys.printingGroup,
           label: PrintTemplateKeys.settings,
           icon: AppIcons.attributes,
           path: '/settings/printing',
