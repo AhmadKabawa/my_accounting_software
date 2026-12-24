@@ -56,7 +56,6 @@
 - `template/` provides immutable JSON-schema-versioned `PrintTemplate` models and strict `PrintTemplateCodec` validation; bounds live in `PrintTemplateLimits`. `fields/` exposes typed field definitions/values and a registry without feature-specific product fields; money values use `Money` and `AmountFormatter.
 - `compose/PrintComposer` builds an immutable per-print `ComposedDocument`, reports typed omissions/invalid values, applies temporary visibility overrides, and reuses `LabelLimits` for copy/total bounds.
 - `storage/` provides built-in 50×30 label, 70×50 price-tag and A4 sheets (2×7 default, 3×8 alternate), `LocalPrintTemplateCache` over `StorageService`, and `CompositePrintTemplateRepository` with remote → cache → built-in precedence. `PrintTemplateRemoteSource` is implemented in features/print_templates. Built-in IDs are protected from remote/cache replacement.
-- `storage/PrintStorageImageAssetResolver` performs read-only GETs from the public `print-assets` bucket, rejects unsafe paths/oversized payloads, coalesces in-flight reads, and keeps a bounded in-memory byte cache. It exposes no upload/delete/cleanup API; the renderer uses it when Core network DI is available.
 - `PrinterRole` separates label, receipt and document settings. `PrinterSettingsStore` persists role settings locally and tolerates missing/unknown JSON keys while type-checking present values. `PrinterProfileResolver.resolveForRole` honors saved port/baud/name settings without comparing them to build-time values; unset roles use the system dialog, with the build-time serial fallback limited to receipts.
 - Feature consumers import the public `print.dart` barrel; `test/architecture/print_boundaries_test.dart` blocks direct feature imports from `template/`, `storage/`, `render/` and `transport/`. P1 coverage is listed in `docs/architecture/CORE_TEST_COVERAGE.md` and the implementation report.
 
@@ -280,7 +279,7 @@
 - `ListPageTemplate` أضيف إلى `app_page_template/app_page_templates.dart` (L4) ويجمع `AppPageHeader`, `FilterBar`, `AppDataTable`, `AppSkeleton`, `AppEmptyState`. في حالة الخطأ يترك عرض البانر وRetry لـ AppDataTable حتى لا يتكرر المصدر.
 - `AppPageBody` (`app_page_body/app_page_body.dart`): إطار الصفحة الموحد؛ حشوة متجاوبة، وعرض أقصى مركزي، وتمرير عمودي واحد. `ListPageTemplate` يعتمد عليه، وتنتقل إليه بقية القوالب في مراحل لاحقة من [خريطة الإصلاح](../design/UI_REMEDIATION_ROADMAP.md). المحتوى بارتفاع غير محدود: لا `Expanded` مباشرة داخله.
 - `AppDataTable` يدعم ارتفاعاً غير محدود (داخل `AppPageBody`) بلا تغيير في سلوكه عند ارتفاع محدود.
-- `AppDataTable.pinFirstColumn` يثبّت هوية الصف عند التمرير الأفقي. `DataTableColumn.pinnedWidth` اختياري لعرض بالبكسل محسوب من Tokens في الجدول المثبّت. يمكن تحديث تحديد الصفوف عبر `selectionListenable` و`readSelectedIds` من دون بناء الصفوف التي لم يتغيّر تحديدها.
+- `AppDataTable.pinFirstColumn` يثبّت هوية الصف عند التمرير الأفقي. يمكن تحديث تحديد الصفوف عبر `selectionListenable` و`readSelectedIds` من دون بناء الصفوف التي لم يتغيّر تحديدها.
 - `FilterBar.searchPanel` يعرض أداة إدخال اختيارية أسفل شريط البحث. تستخدمه وحدات البيع لعرض قارئ الباركود.
 - لا مكوّن متصل بـ Supabase أو منطق أعمال. لا شاشة CAT-07 أو ADM-01/02 أُنشئت في هذا التحديث.
 
@@ -324,7 +323,7 @@
 
 ## ملحق: نظام عرض البيانات والـ SaaS UI (توحيد الواجهات)
 
-- `widgets/app_data_view/`: `AppDataView` (جدول/بطاقات/شبكة، حالات، ترقيم، تحديد)، `ViewModeSwitcher`، `ViewModeCubit`، `AppPaginationBar`، `AppRecordCard`، `AppDataGrid`. الجدول وحده في `app_data_table/`. `DataRowExpansion<T>` (via `AppDataView.expansion` / `CrudDataSection.expansion`): controlled stable parent IDs, lazy detail builder, independent of selection and paging; the owner supplies the toggle. Without expansion, card/grid retain their original unkeyed behavior.
+- `widgets/app_data_view/`: `AppDataView` (جدول/بطاقات/شبكة، حالات، ترقيم، تحديد)، `ViewModeSwitcher`، `ViewModeCubit`، `AppPaginationBar`، `AppRecordCard`، `AppDataGrid`. الجدول وحده في `app_data_table/`.
 - `widgets/app_details_panel/app_details_panel.dart`: `AppDetailsPanel` سطح تفاصيل عام داخل قوائم CRUD؛ يمكن وضعه كلوحة جانبية داخل `Row` أو داخل Bottom Sheet/حوار. لا يفرض ارتفاعاً مرناً رأسياً، ويغلق عبر callback مع اختصار Escape.
 - يقبل `AppDetailsPanel` خيار `flexibleBody` ضمن مساحة محددة الارتفاع وتذييلاً ثابتاً عبر `footer`. يوفّر `AppFormDialog.embedded` واجهة النموذج داخل مسار صفحة، مع تأكيد إغلاق التغييرات داخل الصفحة.
 - `AppDataView.onRowTap` يمرر تفعيل الصف إلى الجدول والبطاقات؛ في الجدول يدعم صف Core Focus/Tab وArrow/Enter. استخدمه لفتح التفاصيل دون خلطه بالتحديد الجماعي.
@@ -336,7 +335,7 @@
 
 
 ### List page composition
-- `ListPageTemplate` is the shared T1 list-page frame. CrudListScreen composes it using `toolbar: ListToolbarConfig`, `stats: ListStatsBar`, and `addAction: ListAddAction`; older slots remain for compatibility (see `docs/ui/list_page_template.md`).
+- `ListPageTemplate` is the shared T1 list-page frame. New screens use `toolbar: ListToolbarConfig`, `stats: ListStatsBar`, and `addAction: ListAddAction`; older slots remain for compatibility (see `docs/ui/list_page_template.md`).
 - `ListStatsBar<F>` and `StatItem<F>` compose responsive, wrapping `AppStatCard` tiles.
 - `ListAddAction` / `ListAddButton` centralize the permission-gated list create action; the feature supplies the permission, label key, and callback.
 - `CrudEmptyState` composes `AppEmptyState` with the empty-vs-no-results distinction and optional create action.
@@ -380,7 +379,7 @@
 - CI بعد الدمج أخضر: [run 46522406731](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46522406731) على merge commit 6f9305060a837c8677e7af56d3131fd5a723259b. فحوصات PR السابقة تضمنت 1,881 اختبار Flutter ناجحاً وAnalyze ناجحاً.
 - لا يوجد مستهلك CAT-02 لهذه المكونات بعد؛ سيأتي الاستهلاك في الخطوات 3–4. لم توسّع StorageImageUploader في هذه الخطوة، وفق النطاق المحدد.
 - نجاح CI يثبت حالة الاختبارات على commit المشغّل، ولا يثبت سلوك PostgREST/RLS الحي أو الاختبار البصري اليدوي.
-- تحقق P1 الحي الجزئي وتسليم P2 موثقان في [تقرير إغلاق P1 وتسليم P2](../archive/reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md). لا تعتبر V1/V10 مغلقتين؛ اختبار POST المصفوفي وRLS عبر JWT حقيقيين ما زالا مطلوبين.
+- تحقق P1 الحي الجزئي وتسليم P2 موثقان في [تقرير إغلاق P1 وتسليم P2](../reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md). لا تعتبر V1/V10 مغلقتين؛ اختبار POST المصفوفي وRLS عبر JWT حقيقيين ما زالا مطلوبين.
 
 
 `CrudListConfig.onQueryChanged` is an optional callback invoked by `CrudListScreen` when its typed query changes, enabling deep-link query synchronization without feature-owned parallel list state.
@@ -420,7 +419,7 @@
 - Feature consumers use `AppSplitButton` for the variants, price and barcode tab primary actions; `BulkActionBar.hiddenSelectedCount` reports selected rows hidden by current filters. Bulk-action permissions and impact dialogs remain feature-owned.
 - The variants and pricing tables use `AppDataView` selection callbacks with stable variant keys. Barcode cards and the quantity table use the same controller keys so selection survives tab changes.
 - The quantity tab uses `AppMatrixEditor` in read-only mode inside `AppCollapsible`; the table/card/grid view remains available. The feature maps preview lookup labels to matrix axes; Core remains unaware of catalog colors, sizes, prices or stock.
-- `WorkPanelHost`, `WorkPanelShell`, `WorkPanelController` provide docked, non-overlapping task surfaces, scoped close protection and adaptive sheets; SalesUnits delegates its layout to the host. See [WorkPanel](../ui/work_panel.md).
+- `ProductSalesUnitsBodyLayout` places active tabs beside the preview on desktop and substitutes the scope's `AppDetailsPanel` while a variant editor is open; phone/tablet use the form sheet path.
 - `AppSplitButton`, `BulkActionBar`, `AppMatrixEditor`, `AppCollapsible` and `FilterBar` APIs were reused; no Core API or dependency direction was changed in this consumer pass.
 
 ### CAT-02 Sales Units filter adapters — 2026-12-14
@@ -430,6 +429,7 @@
 - `ProductPricingListPriceCell` formats each list using that list's currency metadata; it is a feature consumer, not a Core pricing abstraction.
 - The quantity matrix is read-only; all inventory values are display-only and do not introduce a stock mutation API.
 - The feature-level `AppSplitButton` menus navigate or invoke existing feature actions under the relevant permissions. Save timing remains unchanged: variants/barcodes wait for the global save; pricing and cost actions save immediately.
+
 
 
 #### Print foundation P1 — إضافات العقود
@@ -466,21 +466,7 @@
 - Product records carry missing/inactive variant IDs and per-variant price status. Monetary values use `Money` and `AmountFormatter`; converted values retain the `approximate` flag and display `≈`.
 
 
-## Picker consolidation — 2026-12-18
-
-- `CoreEntityPickerField<T>` هو façade Core فوق `AppEntityPicker<T>`؛ لا ينشئ نظام اختيار ثانياً.
-- يدعم single/multi، options/selected، callbacks، local/remote search، filters/sorts، quick add، loading/error/retry وpagination عبر معاملات اختيارية.
-- لا توجد توسعة جديدة في توقيعه ضمن هذا التغيير؛ المستهلكون الحاليون للعملات لم تتغير إعداداتهم.
-- `AppEntityPickerAdapter` أزيل بعد نقل مستهلك التسعير إلى الواجهة المباشرة.
-- `AppLookupPicker` وواجهات lookup القديمة المحددة أزيلت؛ `SearchableDropdown` و`LookupPickerField` و`LookupSinglePickerField` و`LocalLookupPickerField` باقية.
-
-
-## V2 Intake B — Core presentation components
-
-- `presentation/widgets/status_stepper/status_stepper.dart`: `StatusStepper` / `StatusStep` يكيّف حالات المستند التي يملكها Feature إلى `AppStepper`؛ لا يغيّر حالة المستند ولا يملك انتقالاتها.
-- `presentation/widgets/sticky_summary_bar/sticky_summary_bar.dart`: `StickySummaryBar` / `StickySummaryItem` ملخص يوضع في footer أو pinned sliver؛ القيم وحساب المطابقة في Feature.
-- `presentation/widgets/balance_strip/balance_strip.dart`: `BalanceStrip` لعرض الرصيد قبل/بعد؛ القيم واتجاه التغير يحددهما Feature.
-- `presentation/widgets/allocation_table/allocation_table.dart`: `AllocationTable` يرتب الصفوف بالأقدم أولاً مع ID لكسر التعادل؛ محرر المبلغ والحسابات في Feature.
-- `presentation/widgets/variant_matrix_entry/variant_matrix_entry.dart`: مدخل رقيق إلى `AppMatrixEditor`؛ bulk fill all/row/column/cell والتنقل بلوحة المفاتيح من المحرر المشترك، وربط اللون/المقاس يبقى في Feature.
-
-- VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.
+### Module overview template
+- `presentation/widgets/app_module_overview/app_module_overview_template.dart`: `AppModuleOverviewTemplate` owns the shared landing-page frame, localized search, grouped sections and responsive card layout. `AppModuleOverviewEntry` carries a feature-owned route callback and localized identity; optional `cardBuilder` is reserved for real feature-specific presentation such as catalog statistics.
+- `AppModuleOverviewCard` is the standard tappable navigation card. It uses `AppCard`, theme colors, responsive size/spacing tokens and `AppText`; no feature-specific data or navigation is embedded in Core.
+- Consumers: Catalog hub, Finance overview and Pricing overview. Feature routes and permission/data policy remain feature-owned.
