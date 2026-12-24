@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 
 import 'purchase_entry_plan.dart';
 import 'purchase_invoice.dart';
+import 'purchase_invoice_amounts.dart';
 import 'purchase_invoice_draft.dart';
 import 'purchase_invoice_reference_data.dart';
 
@@ -42,8 +43,18 @@ class PurchaseFormLine extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, productId, productName, variantLabel, variantId, warehouseId,
-    quantity, unitCost, discount, tax, taxRateId, notes,
+    id,
+    productId,
+    productName,
+    variantLabel,
+    variantId,
+    warehouseId,
+    quantity,
+    unitCost,
+    discount,
+    tax,
+    taxRateId,
+    notes,
   ];
 }
 
@@ -176,6 +187,36 @@ class PurchaseInvoiceForm extends Equatable {
     ],
   );
 
+  Decimal get totalQuantity =>
+      lines.fold(Decimal.zero, (sum, line) => sum + line.quantity);
+
+  /// Preview only; the server owns persisted totals. Null without a currency
+  /// or while the discount is invalid.
+  Money? get previewTotal {
+    final option = currency;
+    final value = discount.trim().isEmpty
+        ? Decimal.zero
+        : Decimal.tryParse(discount.trim());
+    if (option == null || value == null) return null;
+    try {
+      return PurchaseInvoiceAmounts.calculateInvoice(
+        currencyId: option.id,
+        invoiceDiscount: Money(value, option.id),
+        lines: [
+          for (final line in lines)
+            PurchaseInvoiceLineInput(
+              quantity: line.quantity,
+              unitCost: Money(line.unitCost, option.id),
+              discount: Money(line.discount, option.id),
+              tax: Money(line.tax, option.id),
+            ),
+        ],
+      ).total;
+    } on ArgumentError {
+      return null;
+    }
+  }
+
   /// Null while a required value is missing or the amounts are inconsistent.
   PurchaseInvoiceDraft? toDraft() {
     final option = currency;
@@ -254,7 +295,18 @@ class PurchaseInvoiceForm extends Equatable {
 
   @override
   List<Object?> get props => [
-    invoiceId, branchId, supplierId, supplierName, currency, exchangeRate,
-    invoiceDate, dueDate, invoiceNumber, notes, discount, warehouseId, lines,
+    invoiceId,
+    branchId,
+    supplierId,
+    supplierName,
+    currency,
+    exchangeRate,
+    invoiceDate,
+    dueDate,
+    invoiceNumber,
+    notes,
+    discount,
+    warehouseId,
+    lines,
   ];
 }

@@ -64,6 +64,11 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
 
   @override
   List<Object?> get props => [
-    form, baseCurrency, dirty, saving, blocked, messageKey,
+    form,
+    baseCurrency,
+    dirty,
+    saving,
+    blocked,
+    messageKey,
   ];
 }

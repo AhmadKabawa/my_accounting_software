@@ -103,8 +103,7 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
             invoice.currency == null ||
             invoice.items.any(
               (item) =>
-                  item.unitCost == null ||
-                  !allowed.contains(item.warehouseId),
+                  item.unitCost == null || !allowed.contains(item.warehouseId),
             )) {
           _denied();
           return;
@@ -143,9 +142,8 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
     final defaults = result.fold((_) => null, (value) => value);
     if (defaults == null) return;
     change(
-      (form) => form.copyWith(
-        dueDate: () => defaults.dueDateFor(form.invoiceDate),
-      ),
+      (form) =>
+          form.copyWith(dueDate: () => defaults.dueDateFor(form.invoiceDate)),
     );
     final currencyId = defaults.currencyId;
     // Saved costs are in the current currency: never switch under them.
@@ -236,6 +234,8 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
         return unsure ? failure.invoiceId : null;
       },
       (invoice) {
+        final userId = _readAccess()?.userId;
+        if (userId != null) _stash.take(userId);
         emit(current.copyWith(saving: false, dirty: false));
         return invoice.id;
       },
