@@ -776,3 +776,7 @@ final result = await sl<PrintService>().print(
 - `PrintableLabel.caption` is an optional escaped, left-to-right human-readable caption rendered below the SVG barcode. Keep SVG barcode text disabled; the caption is the escaped text path.
 - The HTML browser adapter uses the pure `repeatHtmlBody` helper only for whole-document copies. Physical printer layout and barcode readability remain unverified until tested on the target printer.
 - Per-label counts are validated by `BarcodeLabelLimits`; the adapter must not multiply these counts again after the document has expanded them.
+
+
+## Module overview pages
+Use `AppModuleOverviewTemplate` and `AppModuleOverviewCard` for a grouped, searchable module landing page. Keep localized labels, route callbacks, permissions and data in the owning feature. A custom `cardBuilder` is only for verified feature-specific content; see [module overview contract](../ui/module_overview.md).
