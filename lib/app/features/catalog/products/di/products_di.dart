@@ -110,6 +110,7 @@ void initProductsDI() {
       registry,
       pricing: sl<ProductPricingRepository>(),
       lists: sl<AllowedPriceListsRepository>(),
+      facts: sl<ProductVariantFactsRepository>(),
       branch: () => sl<AccessCubit>().state.selectedBranchId,
     );
     registerProductQuantityModule(registry);
