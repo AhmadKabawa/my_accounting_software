@@ -15,6 +15,7 @@ class ProductModuleRequest {
     required this.controller,
     required this.invalidate,
     required this.onClose,
+    this.header,
   });
   final ProductContext product;
   final VariantScope<int> initialScope;
@@ -22,6 +23,7 @@ class ProductModuleRequest {
   final WorkPanelController<VariantScope<int>> controller;
   final VoidCallback invalidate;
   final VoidCallback onClose;
+  final Widget Function(bool busy)? header;
 }
 
 class ProductModule {

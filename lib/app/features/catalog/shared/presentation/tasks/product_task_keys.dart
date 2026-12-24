@@ -23,6 +23,13 @@ enum ProductTaskKeys implements AppKey {
   ),
   readOnly(ar: 'قراءة فقط', en: 'Read only'),
   accountingCost(ar: 'التكلفة المحاسبية', en: 'Accounting cost'),
+  costTab(ar: 'التكلفة', en: 'Cost'),
+  history(ar: 'السجل', en: 'History'),
+  switchTab(ar: 'تبديل التبويب', en: 'Switch tab'),
+  discardAndSwitch(ar: 'تجاهل والتبديل', en: 'Discard and switch'),
+  actorReference(ar: 'معرّف المستخدم: {id}', en: 'User ID: {id}'),
+  previousValue(ar: 'قبل: {value}', en: 'Before: {value}'),
+  updatedValue(ar: 'بعد: {value}', en: 'After: {value}'),
   price(ar: 'السعر', en: 'Price'),
   quantity(ar: 'الكمية', en: 'Quantity'),
   quantityActivityOnly(

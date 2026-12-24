@@ -83,6 +83,7 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
       _dockedPanel = ProductTaskScreen(
         productId: product.id,
         module: module,
+        registry: sl<ProductModuleRegistry>(),
         access: access,
         repository: sl<ProductContextRepository>(),
         initialScope: const WholeProduct<int>(),

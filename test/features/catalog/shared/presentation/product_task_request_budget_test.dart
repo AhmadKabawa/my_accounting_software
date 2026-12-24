@@ -1,5 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_controller.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -38,6 +41,86 @@ class _ContextRepository extends Fake implements ProductContextRepository {
 }
 
 void main() {
+  testWidgets('switching tabs confirms dirty changes and keeps the product', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    setScreenSize(tester, const Size(360, 900));
+    final access = _Access();
+    const view = Permission('costs.view');
+    const act = Permission('costs.manage');
+    const price = Permission('pricing.manage');
+    when(() => access.state).thenReturn(const AccessState());
+    when(() => access.stream).thenAnswer((_) => const Stream.empty());
+    when(() => access.can(view)).thenReturn(true);
+    when(() => access.can(act)).thenReturn(true);
+    when(() => access.can(price)).thenReturn(true);
+    final repository = _ContextRepository();
+    final registry = ProductModuleRegistry();
+    ProductModule module(String id, ProductTaskKeys title, Permission permission) =>
+        ProductModule(
+          id: id,
+          title: title,
+          view: permission,
+          act: permission,
+          scopes: const {VariantScopeKind.wholeProduct},
+          load: (_) async => const Right<Failure, Object?>(null),
+          buildPanel: (request, _) => WorkPanelShell(
+            title: title,
+            identity: request.header!(false),
+            scope: const SizedBox.shrink(),
+            body: AppButton(
+              ProductTaskKeys.editCost,
+              onPressed: () => request.controller.setDirty(true),
+            ),
+            controller: request.controller,
+            saveMode: WorkPanelSaveMode.immediate,
+            onClose: request.onClose,
+            showSizeControls: false,
+          ),
+          activityModule: id,
+        );
+    final cost = module('cost', ProductTaskKeys.accountingCost, view);
+    registry.register(cost);
+    registry.register(module('price', ProductTaskKeys.price, price));
+    await tester.pumpWidget(
+      buildTestApp(
+        locale: const Locale('en'),
+        direction: TextDirection.ltr,
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: ProductTaskScreen(
+            productId: 7,
+            module: cost,
+            registry: registry,
+            access: access,
+            repository: repository,
+            initialScope: const WholeProduct<int>(),
+            onClose: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Test model'), findsOneWidget);
+    await tester.tap(find.text('Edit cost'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Price'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep editing'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Accounting cost'), findsOneWidget);
+    await tester.tap(find.text('Price'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard and switch'));
+    await tester.pumpAndSettle();
+    expect(find.text('Accounting cost'), findsNothing);
+    expect(find.text('Test model'), findsOneWidget);
+    expect(repository.calls, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final dark in [false, true]) {

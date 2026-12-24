@@ -95,6 +95,40 @@ class ProductRecentActivity extends StatelessWidget {
                                   _scopeLabel(context, event),
                                   type: AppTextType.titleSmall,
                                 ),
+                                if (event.module == 'cost')
+                                  const AppText(ProductTaskKeys.accountingCost),
+                                if (event.actorId case final actor?)
+                                  AppText.raw(
+                                    ProductTaskKeys.actorReference.tr(
+                                      context: context,
+                                      namedArgs: {'id': actor},
+                                    ),
+                                    type: AppTextType.bodySmall,
+                                  ),
+                                if (event.module == 'cost')
+                                  for (final change in event.changes)
+                                    Wrap(
+                                      spacing: context.ui.spacing.sm,
+                                      runSpacing: context.ui.spacing.xs,
+                                      children: [
+                                        if (change['sku'] case final String sku)
+                                          AppText.raw(sku),
+                                        if (change['old_cost'] case final old?)
+                                          AppText.raw(
+                                            ProductTaskKeys.previousValue.tr(
+                                              context: context,
+                                              namedArgs: {'value': '$old'},
+                                            ),
+                                          ),
+                                        if (change['new_cost'] case final updated?)
+                                          AppText.raw(
+                                            ProductTaskKeys.updatedValue.tr(
+                                              context: context,
+                                              namedArgs: {'value': '$updated'},
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                 if (event.reason case final reason?)
                                   AppText.raw(reason),
                                 AppDateText(value: event.occurredAt),

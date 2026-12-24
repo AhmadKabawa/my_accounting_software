@@ -57,6 +57,7 @@ class ProductTaskLauncherImpl implements ProductTaskLauncher {
       builder: (sheetContext) => ProductTaskScreen(
         productId: productId,
         module: module,
+        registry: registry,
         access: access,
         repository: contextRepository,
         initialScope: target,
