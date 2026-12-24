@@ -52,7 +52,7 @@ void main() {
 
     expect(find.byType(AppCard), findsOneWidget);
     expect(find.text(BrandsKeys.title.en), findsOneWidget);
-    expect(find.text(CatalogHubKeys.title.en), findsNothing);
+    expect(find.text(CatalogHubKeys.title.en), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
