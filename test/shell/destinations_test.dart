@@ -160,6 +160,19 @@ void main() {
     expect(registeredRoutes.map((r) => r.path), containsAll(paths));
   });
 
+
+  test('every module child is assigned to a collapsible section group', () {
+    for (final destination in appDestinations) {
+      for (final child in destination.item.children) {
+        expect(
+          child.group,
+          isNotNull,
+          reason: '${destination.item.label.key}: ${child.path}',
+        );
+      }
+    }
+  });
+
   test('branch read grants Org visibility without org.manage', () {
     List<String> orgPaths(Set<Permission> grants, {bool branchRead = false}) =>
         filterDestinations(
