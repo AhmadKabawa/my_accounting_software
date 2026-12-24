@@ -11,6 +11,16 @@ import 'package:accounting_software/app/features/costs/domain/costs_repository.d
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_history_cubit.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_list_cubit.dart';
 
+class _TestCostsHistoryCubit extends CostsHistoryCubit {
+  _TestCostsHistoryCubit({
+    required CostsRepository repository,
+    required FlashMessages flashMessages,
+  }) : super(repository: repository, flashMessages: flashMessages);
+
+  Future<void> applyTestQuery(CostsHistoryQuery query) =>
+      applyQueryAndLoad(query);
+}
+
 class _CostsRepositoryFake implements CostsRepository {
   final costQueries = <CostsQuery>[];
   final historyQueries = <CostsHistoryQuery>[];
@@ -39,7 +49,7 @@ class _CostsRepositoryFake implements CostsRepository {
   Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({
     required int page,
     required int pageSize,
-    String? targetType,
+    int? productId,
     DateTime? from,
     DateTime? to,
   }) async {
@@ -47,7 +57,7 @@ class _CostsRepositoryFake implements CostsRepository {
       CostsHistoryQuery(
         page: page,
         pageSize: pageSize,
-        targetType: targetType,
+        search: productId?.toString() ?? '',
         from: from,
         to: to,
       ),
@@ -114,10 +124,10 @@ void main() {
   });
 
   test(
-    'history target and date filters reset pagination and are retained',
+    'history product and date filters reset pagination and are retained',
     () async {
       final repository = _CostsRepositoryFake();
-      final cubit = CostsHistoryCubit(
+      final cubit = _TestCostsHistoryCubit(
         repository: repository,
         flashMessages: FlashMessages(),
       );
@@ -126,14 +136,14 @@ void main() {
 
       await cubit.load();
       await cubit.setPage(4);
-      await cubit.setTargetType('PRODUCT');
+      await cubit.applyTestQuery(cubit.state.query.withSearch('19'));
       expect(cubit.state.query.page, 1);
-      expect(cubit.state.query.targetType, 'PRODUCT');
+      expect(cubit.state.query.search, '19');
 
       await cubit.setDateRange(from: from, to: to);
       expect(cubit.state.query.from, from);
       expect(cubit.state.query.to, to);
-      expect(repository.historyQueries.last.targetType, 'PRODUCT');
+      expect(repository.historyQueries.last.search, '19');
       expect(
         repository.historyQueries.last.from,
         DateTime.utc(2025, 12, 31, 21),
@@ -144,26 +154,26 @@ void main() {
       await cubit.setDateRange(from: to, to: from);
       expect(repository.historyQueries, hasLength(requestCount));
 
-      await cubit.setTargetType(null);
-      expect(cubit.state.query.targetType, isNull);
+      await cubit.applyTestQuery(cubit.state.query.withSearch(''));
+      expect(cubit.state.query.search, isEmpty);
       await cubit.close();
     },
   );
 
-  test('history retry preserves the selected target filter', () async {
+  test('history retry preserves the selected product filter', () async {
     final repository = _CostsRepositoryFake()..failHistory = true;
-    final cubit = CostsHistoryCubit(
+    final cubit = _TestCostsHistoryCubit(
       repository: repository,
       flashMessages: FlashMessages(),
     );
 
     await cubit.load();
-    await cubit.setTargetType('VARIANT');
+    await cubit.applyTestQuery(cubit.state.query.withSearch('7'));
     expect(cubit.state.failure, isNotNull);
     repository.failHistory = false;
     await cubit.refresh();
 
-    expect(repository.historyQueries.last.targetType, 'VARIANT');
+    expect(repository.historyQueries.last.search, '7');
     expect(cubit.state.failure, isNull);
     await cubit.close();
   });

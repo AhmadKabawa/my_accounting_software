@@ -114,7 +114,7 @@ class _CostsRepository implements CostsRepository {
   Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({
     required int page,
     required int pageSize,
-    String? targetType,
+    int? productId,
     DateTime? from,
     DateTime? to,
   }) async => Right(
@@ -133,6 +133,7 @@ class _CostsRepository implements CostsRepository {
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
+    CostCurrency? currency,
   }) async => const Right([]);
   @override
   Future<Either<Failure, Unit>> setVariantCost({
@@ -195,8 +196,6 @@ void main() {
             ),
           );
           expect(find.text('Shirt · SKU-7'), findsOneWidget);
-          expect(find.text('Variant'), findsWidgets);
-          expect(find.text('Unknown target'), findsOneWidget);
           expect(find.text('#99'), findsOneWidget);
           expect(find.textContaining('USD'), findsWidgets);
           expect(find.byTooltip('Edit cost'), findsNothing);

@@ -8,7 +8,7 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 - `catalog/shared/presentation/line/product_line_profile.dart`: allowed measures and intended detail treatment; not an access grant.
 - `ProductLine`, `RollupChips`: closed identity and up to two measurement lines. Null remains unknown; separate unit/currency partitions.
 - `DataRowExpansion<T>` in Core: owner controls stable expanded IDs; closed rows never invoke the detail builder. Selection, paging and filters remain owned by existing list engine.
-- `ProductLineExpander`: requests one ProductContext when mounted; contextual launch uses explicit persisted variant IDs.
+- `ProductLineExpander`: requests ProductContext and authorized B-78 facts when mounted. Contextual launch uses explicit persisted variant IDs.
 - `ProductTaskLauncher.open`: composition-root port, not a feature-to-feature import. Null scope means all; empty is rejected. History-only mode never mounts the write panel.
 
 - `ProductLineDocumentAdapter`: Core interface for authorized invoice quantity and purchase unit cost; catalog implements the purchase profile, distinct from accounting costs.
@@ -26,11 +26,11 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 
 | Surface | Measures | Detail | Implementation |
 |---|---|---|---|
-| Product index | price, quantity | lazy variant identity | partial (no named group price facts yet) |
+| Product index | price, quantity | lazy variant identity and authorized price, quantity and cost | B9 closed rows and B-78 expansion |
 | Product details | price, quantity, accounting average | contextual task scoped to the returned variant IDs | page and sales-unit headers use [context overload 43](../backend/pending_migrations/43_product_details_rollup_context.sql); pending deployment |
-| Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read and editing existing draft product/warehouse groups through the invoice editor |
-| Cost list | accounting average and last purchase, separately by currency | lazy variant cost rows | product paging through [RPC 44](../backend/pending_migrations/44_product_cost_page.sql); legacy view remains available when the rollout flag is off or the RPC is missing |
-| Price lists | resolved price per list | measure grid | pending |
+| Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read and draft editing by product/warehouse, with all-variant or color-scoped cost fill |
+| Cost list | accounting average and last purchase, separately by currency | lazy variant cost rows | product paging through [RPC 44](../backend/pending_migrations/44_product_cost_page.sql); missing RPC shows the existing unavailable state |
+| Product pricing | resolved price for the selected list | grouped price with variant and rule details | opens the current pricing editor with the group's exact variant IDs |
 | Stock count | quantity | matrix | future |
 | Sales/POS/returns | permitted sale price/quantity | scoped variant picker | future |
 
@@ -41,7 +41,7 @@ save RPC. Lines outside the edited product and warehouse, including inactive
 variants outside the matrix, keep their original identifiers and amounts. The
 dialog requires existing branch, purchase, warehouse and cost access.
 
-Release gates: Cloudflare Pages preview builds opt in to the product features.
-Production defaults remain off. B5 activity requires verified backend
-branch/warehouse authorization. No production migration or flag activation
-before CI and operational verification.
+All builds use module permissions for visibility. Batch history uses
+branch-authorized RPCs and displays the named scope when returned.
+See the [completion brief](../briefs/product-line-completion.md) for backend
+deployment and verification status.

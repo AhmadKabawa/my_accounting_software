@@ -8,7 +8,6 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -40,8 +39,7 @@ class ProductDetailsRollupHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = scope.productId;
-    if (!AppConfig.productRollups ||
-        id == null ||
+    if (id == null ||
         !sl.isRegistered<AccessCubit>() ||
         !sl.isRegistered<ProductContextRepository>()) {
       return const SizedBox.shrink();

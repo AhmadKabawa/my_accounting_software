@@ -16,6 +16,7 @@ abstract interface class AccountingCostOperations {
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
+    CostCurrency? currency,
   });
   Future<Either<Failure, Unit>> setVariantCost({
     required int variantId,

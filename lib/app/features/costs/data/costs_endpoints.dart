@@ -18,4 +18,7 @@ abstract final class CostsEndpoints {
   static const previewCostChange = AppEndpoint(
     '/rest/v1/rpc/preview_cost_change',
   );
+  static const previewVariantsCost = AppEndpoint(
+    '/rest/v1/rpc/preview_variants_cost',
+  );
 }

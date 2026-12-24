@@ -28,16 +28,20 @@ class ProductQuickSetupState extends Equatable {
       setup?.priceLists.where((list) => list.id == priceListId).firstOrNull;
 
   bool get hasInput => price.isNotEmpty || cost.isNotEmpty;
-  bool get canFinish {
-    final list = priceList;
-    final currency = setup?.baseCurrency;
-    return status == ProductQuickSetupStatus.ready &&
-        setup?.canFinish == true &&
-        list != null &&
-        currency != null &&
-        _amount(price, list.currency.decimals, positive: true) != null &&
-        _amount(cost, currency.decimals) != null;
-  }
+  Decimal? get priceAmount => switch (priceList?.currency) {
+    final currency? => _amount(price, currency.decimals, positive: true),
+    null => null,
+  };
+  Decimal? get costAmount => switch (setup?.baseCurrency) {
+    final currency? => _amount(cost, currency.decimals),
+    null => null,
+  };
+
+  bool get canFinish =>
+      status == ProductQuickSetupStatus.ready &&
+      setup?.canFinish == true &&
+      priceAmount != null &&
+      costAmount != null;
 
   static Decimal? _amount(String input, int decimals, {bool positive = false}) {
     final text = input.trim();
@@ -149,8 +153,8 @@ class ProductQuickSetupCubit extends Cubit<ProductQuickSetupState> {
         branchId: branchId,
         variantIds: submission.setup!.variantIds,
         priceListId: submission.priceListId!,
-        price: Decimal.parse(submission.price.trim()),
-        cost: Decimal.parse(submission.cost.trim()),
+        price: submission.priceAmount!,
+        cost: submission.costAmount!,
         reason: reason,
       );
       if (isClosed) return;

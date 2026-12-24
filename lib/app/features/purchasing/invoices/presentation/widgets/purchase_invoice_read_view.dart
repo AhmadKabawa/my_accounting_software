@@ -1,4 +1,3 @@
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'purchase_invoice_grouped_lines.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -43,9 +42,7 @@ class PurchaseInvoiceReadView extends StatelessWidget {
       PurchaseInvoiceAccess.costsPermission,
     );
     final cancelled = invoice.status == PurchaseInvoiceStatus.cancelled;
-    final grouped =
-        AppConfig.productRollups &&
-        sl.isRegistered<ProductLineDocumentAdapter>();
+    final grouped = sl.isRegistered<ProductLineDocumentAdapter>();
     final branch = access.viewableBranches
         .where((branch) => branch.id == invoice.branchId)
         .firstOrNull;

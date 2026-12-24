@@ -45,14 +45,14 @@ class CostsRepositoryImpl implements CostsRepository {
   Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({
     required int page,
     required int pageSize,
-    String? targetType,
+    int? productId,
     DateTime? from,
     DateTime? to,
   }) async {
     final result = await _remote.getHistory(
       page: page,
       pageSize: pageSize,
-      targetType: targetType,
+      productId: productId,
       from: from,
       to: to,
     );
@@ -78,9 +78,11 @@ class CostsRepositoryImpl implements CostsRepository {
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
+    CostCurrency? currency,
   }) async => (await _remote.previewChange(
     variantIds: variantIds,
     newCost: newCost,
+    currency: currency,
   )).toEither();
 
   @override

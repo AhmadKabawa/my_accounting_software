@@ -30,6 +30,7 @@ final class ProductRollup extends Equatable {
     this.maximum,
     this.total,
     this.variantIds = const {},
+    this.scopeLabel,
   });
 
   final int productId;
@@ -45,6 +46,7 @@ final class ProductRollup extends Equatable {
   final Decimal? maximum;
   final Decimal? total;
   final Set<int> variantIds;
+  final String? scopeLabel;
 
   bool get uniform => distinctCount == 1 && missingCount == 0;
   @override
@@ -62,6 +64,7 @@ final class ProductRollup extends Equatable {
     maximum,
     total,
     variantIds,
+    scopeLabel,
   ];
 }
 

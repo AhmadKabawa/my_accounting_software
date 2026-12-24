@@ -45,7 +45,11 @@ class _CostsRepository implements CostsRepository {
   @override
   Future<Either<Failure, List<int>>> getProductVariantIds(int productId) async => const Right([7]);
   @override
-  Future<Either<Failure, List<CostChangePreview>>> previewChange({required List<int> variantIds, required String newCost}) async => const Right([]);
+  Future<Either<Failure, List<CostChangePreview>>> previewChange({
+    required List<int> variantIds,
+    required String newCost,
+    CostCurrency? currency,
+  }) async => const Right([]);
   @override
   Future<Either<Failure, Unit>> setVariantCost({required int variantId, required String cost, required int currencyId, required String reason}) async => const Right(unit);
   @override
@@ -53,7 +57,7 @@ class _CostsRepository implements CostsRepository {
   @override
   Future<Either<Failure, PagedResult<CostEntry>>> getCosts(CostsQuery query) async => throw UnimplementedError();
   @override
-  Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({required int page, required int pageSize, String? targetType, DateTime? from, DateTime? to}) async => throw UnimplementedError();
+  Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({required int page, required int pageSize, int? productId, DateTime? from, DateTime? to}) async => throw UnimplementedError();
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

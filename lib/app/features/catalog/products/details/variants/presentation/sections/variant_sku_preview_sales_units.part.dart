@@ -84,6 +84,19 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
           ),
           SizedBox(height: context.ui.spacing.md),
           _buildVariantTable(state, rows, canManage),
+          if (state.rows.any((row) => row.inheritance != null)) ...[
+            SizedBox(height: context.ui.spacing.sm),
+            const AppText(ProductVariantsKeys.inheritPending),
+            if (canManage)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppButton(
+                  ProductVariantsKeys.inheritDiscard,
+                  onPressed: widget.cubit.clearMatrixInheritance,
+                  variant: AppButtonVariant.text,
+                ),
+              ),
+          ],
           Builder(
             builder: (context) {
               final combinationSummary = VariantCombinationCalculator.calculate(

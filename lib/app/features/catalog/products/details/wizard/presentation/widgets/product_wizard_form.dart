@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/wizard_scaffold/wizard_scaffold.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_conflict_failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
@@ -28,7 +27,7 @@ class ProductWizardForm extends StatelessWidget {
     required this.countries,
     required this.categories,
     required this.genders,
-    required this.onStateChanged,
+    required this.onDiscard,
     required this.onCreated,
     this.quickSetup = false,
   });
@@ -42,21 +41,20 @@ class ProductWizardForm extends StatelessWidget {
   final LookupPickerCubit countries;
   final LookupPickerCubit categories;
   final LookupPickerCubit genders;
-  final VoidCallback onStateChanged;
+  final VoidCallback onDiscard;
   final void Function(BuildContext context, int productId) onCreated;
   final bool quickSetup;
 
-  Widget _basics(BuildContext context, ProductWizardState state) =>
-      ProductWizardBasicsStep(
-        state: state,
-        wizard: wizard,
-        nameController: nameController,
-        modelCodeController: modelCodeController,
-        descriptionController: descriptionController,
-        types: types,
-        brands: brands,
-        countries: countries,
-      );
+  Widget _basics(ProductWizardState state) => ProductWizardBasicsStep(
+    state: state,
+    wizard: wizard,
+    nameController: nameController,
+    modelCodeController: modelCodeController,
+    descriptionController: descriptionController,
+    types: types,
+    brands: brands,
+    countries: countries,
+  );
 
   Widget _catalog(BuildContext context, ProductWizardState state) =>
       ProductWizardCatalogStep(
@@ -82,123 +80,88 @@ class ProductWizardForm extends StatelessWidget {
             selection: TextSelection.collapsed(offset: state.modelCode.length),
           );
         }
-        onStateChanged();
         final id = state.productId;
         if (state.status == ProductWizardStatus.success && id != null) {
           onCreated(context, id);
         }
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: context.ui.screen.maxContentWidth,
-              ),
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(context.ui.spacing.lg),
-                child: BlocBuilder<ProductWizardCubit, ProductWizardState>(
-                  builder: (context, state) {
-                    final step = state.step;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AppText(
-                          quickSetup
-                              ? ProductWizardKeys.quickCreate
-                              : ProductWizardKeys.pageTitle,
-                          type: AppTextType.titleLarge,
-                        ),
-                        SizedBox(height: context.ui.spacing.xs),
-                        AppText(
-                          quickSetup
-                              ? ProductWizardKeys.quickSetupVariantStep
-                              : ProductWizardKeys.pageDescription,
-                          type: AppTextType.bodyMedium,
-                        ),
-                        SizedBox(height: context.ui.spacing.lg),
-                        AppStepper(
-                          currentIndex: step,
-                          steps: const [
-                            AppStep(label: ProductWizardKeys.basicStep),
-                            AppStep(label: ProductWizardKeys.catalogStep),
-                          ],
-                          onStepTap: (index) {
-                            if (index == 0) wizard.backToBasics();
-                          },
-                        ),
-                        SizedBox(height: context.ui.spacing.lg),
-                        if (state.status ==
-                                ProductWizardStatus.validationError &&
-                            step == 0)
-                          InlineBanner(
-                            messageKey: ProductWizardKeys.validationRequired,
-                            variant: InlineBannerVariant.warning,
-                          ),
-                        if (state.failure != null)
-                          InlineBanner(
-                            messageKey:
-                                state.failure is ProductSlugConflictFailure
-                                ? ProductWizardKeys.slugConflict
-                                : state.failure!.messageKey,
-                            variant: InlineBannerVariant.error,
-                          ),
-                        if (quickSetup &&
-                            step == 1 &&
-                            state.categoryIds.isEmpty)
-                          const InlineBanner(
-                            messageKey:
-                                ProductWizardKeys.quickSetupCategoryRequired,
-                          ),
-                        AppCard(
-                          child: step == 0
-                              ? _basics(context, state)
-                              : _catalog(context, state),
-                        ),
-                        SizedBox(height: context.ui.spacing.lg),
-                        Wrap(
-                          alignment: WrapAlignment.end,
-                          spacing: context.ui.spacing.sm,
-                          runSpacing: context.ui.spacing.sm,
-                          children: [
-                            if (step == 1)
-                              AppButton(
-                                ProductWizardKeys.back,
-                                variant: AppButtonVariant.outlined,
-                                onPressed: state.isBusy
-                                    ? null
-                                    : wizard.backToBasics,
-                              ),
-                            AppButton(
-                              step == 0
-                                  ? ProductWizardKeys.next
-                                  : ProductWizardKeys.create,
-                              isLoading: state.isBusy,
-                              onPressed:
-                                  state.isBusy ||
-                                      (quickSetup &&
-                                          step == 1 &&
-                                          state.categoryIds.isEmpty)
-                                  ? null
-                                  : () {
-                                      if (step == 0) {
-                                        wizard.continueToCategories();
-                                      } else {
-                                        wizard.create();
-                                      }
-                                    },
-                            ),
-                          ],
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
+      child: BlocBuilder<ProductWizardCubit, ProductWizardState>(
+        builder: (context, state) {
+          final failure = state.failure;
+          return WizardScaffold(
+            titleKey: quickSetup
+                ? ProductWizardKeys.quickCreate
+                : ProductWizardKeys.pageTitle,
+            steps: const [
+              AppStep(label: ProductWizardKeys.basicStep),
+              AppStep(label: ProductWizardKeys.catalogStep),
+            ],
+            currentIndex: state.step,
+            onStepChanged: (index) {
+              if (index == 0) {
+                wizard.backToBasics();
+              } else {
+                wizard.continueToCategories();
+              }
+            },
+            validateStep: (index) async => index == 0
+                ? wizard.validateBasics()
+                : !quickSetup || wizard.state.categoryIds.isNotEmpty,
+            onFinish: wizard.create,
+            dirty: _isDirty(state),
+            saving: state.isBusy,
+            canAdvance:
+                !quickSetup || state.step == 0 || state.categoryIds.isNotEmpty,
+            onDiscard: onDiscard,
+            backLabelKey: ProductWizardKeys.back,
+            nextLabelKey: ProductWizardKeys.next,
+            finishLabelKey: ProductWizardKeys.create,
+            stepBuilder: (context, step) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: context.ui.spacing.md,
+              children: [
+                if (step == 0)
+                  AppText(
+                    quickSetup
+                        ? ProductWizardKeys.quickSetupDraftStep
+                        : ProductWizardKeys.pageDescription,
+                    type: AppTextType.bodyMedium,
+                  ),
+                if (state.status == ProductWizardStatus.validationError &&
+                    step == 0)
+                  const InlineBanner(
+                    messageKey: ProductWizardKeys.validationRequired,
+                    variant: InlineBannerVariant.warning,
+                  ),
+                if (failure != null)
+                  InlineBanner(
+                    messageKey: failure is ProductSlugConflictFailure
+                        ? ProductWizardKeys.slugConflict
+                        : failure.messageKey,
+                    variant: InlineBannerVariant.error,
+                  ),
+                if (quickSetup && step == 1 && state.categoryIds.isEmpty)
+                  const InlineBanner(
+                    messageKey: ProductWizardKeys.quickSetupCategoryRequired,
+                  ),
+                if (step == 0) _basics(state) else _catalog(context, state),
+              ],
             ),
-          ),
-        ),
+          );
+        },
       ),
     ),
   );
+
+  bool _isDirty(ProductWizardState state) =>
+      state.status != ProductWizardStatus.success &&
+      (state.name.trim().isNotEmpty ||
+          state.modelCode.trim().isNotEmpty ||
+          state.description.trim().isNotEmpty ||
+          state.productTypeId != null ||
+          state.brandId != null ||
+          state.originCountryId != null ||
+          state.categoryIds.isNotEmpty ||
+          state.genderIds.isNotEmpty ||
+          state.authenticityStatus != 'unknown');
 }

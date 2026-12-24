@@ -130,6 +130,15 @@ enum PurchasingInvoiceKeys implements AppKey {
   ),
   fillQuantity(ar: 'الكمية لكل متغير', en: 'Quantity per variant'),
   fillCost(ar: 'التكلفة لكل متغير', en: 'Cost per variant'),
+  fillCostColor(ar: 'لون تعبئة التكلفة', en: 'Color for cost fill'),
+  fillCostEveryColor(
+    ar: 'للكل عند عدم اختيار لون',
+    en: 'All variants when no color is selected',
+  ),
+  matrixCostFillEffect(
+    ar: 'تعبئة التكلفة تشمل {count} من {total} متغيراً',
+    en: 'Cost fill affects {count} of {total} variants',
+  ),
   matrixFillEffect(
     ar: 'يشمل التعبئة {count} من {total} متغيراً',
     en: 'Fill applies to {count} of {total} variants',

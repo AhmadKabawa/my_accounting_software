@@ -21,16 +21,10 @@ final _columns = <DataTableColumn<CostAdjustment>>[
     labelKey: CostsKeys.date,
     cellBuilder: (_, row) => AppDateText(value: row.createdAt),
   ),
-  if (AppConfig.productActivity)
-    DataTableColumn(
-      labelKey: CostsKeys.affectedVariants,
-      cellBuilder: (_, row) => ValueOrDash(value: row.variantCount?.toString()),
-    )
-  else
-    DataTableColumn(
-      labelKey: CostsKeys.targetType,
-      cellBuilder: (_, row) => AppText(_targetType(row.targetType)),
-    ),
+  DataTableColumn(
+    labelKey: CostsKeys.affectedVariants,
+    cellBuilder: (_, row) => ValueOrDash(value: row.variantCount?.toString()),
+  ),
   DataTableColumn(
     labelKey: CostsKeys.oldCost,
     numeric: true,

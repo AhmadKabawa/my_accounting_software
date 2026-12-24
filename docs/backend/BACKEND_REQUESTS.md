@@ -785,20 +785,22 @@
 
 ### P4.2 application-side restriction (2026-12-20)
 
-Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تعويضاً/تنظيفاً. المحرر يختار مفاتيح موجودة فقط، ويعطّل الرفع برسالة «رفع الصور غير متاح حتى حسم B-76». الاستيراد لا يرفع أصولاً؛ والمفتاح غير الموجود يظهر كأصل مفقود. أي حذف أو تنظيف أو تعديل Storage يتطلب قرار Backend منفصلاً.
-- **WorkPanel B1** — atomic `set_variants_cost` (ids, cost, currency, reason → batch and count); [contract/status](work-panel-contracts.md).
-- **WorkPanel B2** — separate `last_purchase_cost`; read-only [impact report](work-panel-last-purchase-impact.md); blocked for regression verification.
-- **WorkPanel B3** — batch_id/scope_json for cost, price and stock; metadata on insert; legacy events unchanged.
-- **WorkPanel B4** — `get_product_context` (product → permission-filtered lightweight identity and summaries).
-- **WorkPanel B5** — `get_product_activity` (product/module/variant/date → grouped authorized events).
-- **WorkPanel B6** — market-cost 13/14 not published; replace retired pricing logic safely before enabling capability.
-- **WorkPanel B7** — `catalog.view` identity read permission; existing operational roles, no manage grant.
-- **WorkPanel B8** — `get_allowed_price_lists` exists in test; integrate remote scope per ADR-0010. See also [B9 product-first rollups](product-line-rollups.md).
+Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تعويضاً أو تنظيفاً. المحرر يختار المفاتيح الموجودة فقط، ويعطّل الرفع برسالة «رفع الصور غير متاح حتى حسم B-76»؛ والاستيراد لا يرفع أصولاً ويعلّم المفتاح المفقود. أي حذف أو تنظيف أو تعديل Storage ينتظر قرار Backend.
+- **WorkPanel B1:** atomic `set_variants_cost`؛ **B2:** فصل forward-only لـ`last_purchase_cost` مع بقاء القيم التاريخية؛ **B3:** batch_id/scope_json للتكلفة والسعر والمخزون؛ **B4:** `get_product_context` لهوية وملخصات مسموحة؛ **B5:** `get_product_activity` لأحداث مصرح بها؛ **B6:** market-cost 13/14 غير منشور حتى استبدال المنطق المتقاعد؛ **B7:** `catalog.view` لهوية القراءة دون منح إدارة؛ **B8:** `get_allowed_price_lists` موجود في الاختبار ويحتاج ربط النطاق وفق ADR-0010. [العقود والحالة](work-panel-contracts.md)، [أثر آخر تكلفة شراء](work-panel-last-purchase-impact.md)، [B9](product-line-rollups.md).
+
+## تحقق 2026-12-23 — migration 49/50 وREST/JWT لـ B-77/B-78
+
+- **يحلّ محل عبارة «تحقق REST/JWT مفتوح» في B-77 وB-78 أدناه:** متحقَّق على مشروع الاختبار `mgtkjmkaydqrugvhplci` بطلبات HTTP وJWT من تسجيل دخول فعلي (أُرسلت من القاعدة عبر extension `http` مؤقتاً).
+- الأدوار: بلا صلاحية، `CASHIER` (مبيعات)، `WAREHOUSE` (مخزون)، `ACCOUNTANT` (تكاليف)، و`anon`.
+- `get_product_variant_facts` (المنتج 8، 12 متغيراً): `anon` = 401/`42501`؛ بلا صلاحية = `ERP16`؛ المبيعات سعر وكمية دون تكلفة؛ المخزون كمية دون سعر أو تكلفة؛ التكاليف كل الحقول. الفرع 2 وقائمة غير مسموحة = `ERP16`.
+- `preview_variants_cost`: `anon` = 401؛ بلا صلاحية والمبيعات والمخزون = `ERP16`؛ التكاليف = 200 بالدولار والليرة (12 صفاً)، وقائمة فارغة = `ERP22`.
+- الحسابات المؤقتة والـextension حُذفت بعد الاختبار (تبقى آثارها في سجل التدقيق).
+- **`save_product_with_variant_inheritance`:** مطبَّق (`20261224025238`) مع إصلاح `"price"/"cost": null` (`20261224025310`، ملف 50)، و24 حالة SQL مع rollback. عبر REST اختُبر رفض غير المخوَّل فقط (`ERP16`)، لا حفظ ناجح.
+- **ملاحظة:** `ERP30` يغطي أيضاً تغيّر سعر/تكلفة المرجع (hint `CONFLICT`)؛ عُدّل نص Flutter ليشمل الحالتين.
 
 ## B-77 — معاينة أثر التكلفة بأي عملة (عالية)
-
-**مفتوح.** التنفيذ بغير العملة الأساسية موقوف في التطبيق حتى توفر المعاينة. التفاصيل: [COST_PREVIEW_CURRENCY_REQUEST](COST_PREVIEW_CURRENCY_REQUEST.md).
-
+**مطبق على مشروع الاختبار حسب العقد الموثق.** لوحة التكلفة تعاين بالعملة المختارة ولا تتيح التنفيذ قبل استلام أثر كل المتغيرات المحددة؛ تحقق REST/JWT مفتوح. [العقد والحالة](B77_B78_CONTRACT.md#b-77--preview_variants_cost).
 ## B-78 — أرقام المتغيرات لمنتج واحد (عالية)
-
-**مفتوح.** مطلوب لمصفوفة اللون × المقاس بالسعر والكمية والتكلفة. التفاصيل: [VARIANT_FACTS_REQUEST](VARIANT_FACTS_REQUEST.md).
+**مطبق على مشروع الاختبار حسب العقد الموثق.** توسيع صف المنتج يقرأ قياسات المتغيرات المسموحة؛ تحقق REST/JWT مفتوح. [العقد والحالة](B77_B78_CONTRACT.md#b-78--get_product_variant_facts).
+## WorkPanel — حفظ المتغيرات الجديدة مع وراثة القياسات
+عقد B-78 للقراءة، وحفظ تعريف المنتج B-57 وحفظ السعر والتكلفة عمليات مستقلة. الترحيل [49](pending_migrations/49_variant_inheritance_atomic_save.sql) ملف محلي يحتاج تطبيقاً وتحققاً على قاعدة الاختبار؛ يربط المتغيرات الجديدة بمراجع من متغيرات المنتج نفسه، ويتحقق من نسخة المنتج وصلاحيات القراءة والكتابة وقائمة الأسعار والفرع، ويرفض المرجع المتغير أو القيمة الناقصة. يعيد خرائط المعرّفات من B-57 ويستخدم مشغلي السعر والتكلفة الحاليين؛ يحفظ المرجع المختار عند اختلاف اللون أو المقاس، ويترك القيمة فارغة عند غياب نمط. يبقى `last_purchase_cost` تحت عقد ترحيل المشتريات.

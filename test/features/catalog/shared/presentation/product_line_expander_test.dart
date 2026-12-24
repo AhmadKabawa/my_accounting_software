@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
@@ -29,6 +30,7 @@ class _ContextRepository extends Fake implements ProductContextRepository {
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(const <Permission>[]));
   const ready = AccessState(
     status: AccessStatus.ready,
     snapshot: AccessSnapshot(
@@ -54,6 +56,7 @@ void main() {
           useTranslations(locale);
           final access = _Access();
           when(() => access.state).thenReturn(ready);
+          when(() => access.canAny(any())).thenReturn(false);
           when(() => access.stream).thenAnswer((_) => const Stream.empty());
           final theme = dark ? AppTheme.dark() : AppTheme.light();
 
@@ -111,11 +114,7 @@ void main() {
               expect(find.text('MODEL-INK-XL'), findsOneWidget);
             } else {
               expect(
-                find.text(
-                  direction == TextDirection.rtl
-                      ? 'لا توجد متغيرات'
-                      : 'No variants',
-                ),
+                find.byKey(const ValueKey('product-line-no-variants')),
                 findsOneWidget,
               );
             }

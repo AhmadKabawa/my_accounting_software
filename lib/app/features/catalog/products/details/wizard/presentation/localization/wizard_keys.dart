@@ -30,6 +30,10 @@ enum ProductWizardKeys implements AppKey {
   back(ar: 'السابق', en: 'Back'),
   create(ar: 'إنشاء المسودة', en: 'Create draft'),
   quickCreate(ar: 'إنشاء سريع', en: 'Quick create'),
+  quickSetupDraftStep(
+    ar: 'أدخل البيانات الأساسية والتصنيف لحفظ مسودة تتابع منها إعداد المتغيرات.',
+    en: 'Enter the basic information and category to save a draft and continue with variants.',
+  ),
   quickSetupCategoryRequired(
     ar: 'اختر تصنيفًا للمنتج قبل إنشاء المسودة.',
     en: 'Choose a category before creating the draft.',
@@ -57,12 +61,21 @@ enum ProductWizardKeys implements AppKey {
     ar: 'تحقّق من حالة الحفظ قبل إعادة الإرسال.',
     en: 'Check the save status before resubmitting.',
   ),
+  quickSetupCheckStatus(ar: 'تحقّق من حالة الحفظ', en: 'Check save status'),
   quickSetupComplete(
     ar: 'حُفظ السعر والتكلفة الموحدان. المنتج ما زال مسودة.',
     en: 'Uniform price and cost were saved. The product is still a draft.',
   ),
   quickSetupCost(ar: 'التكلفة الموحدة', en: 'Uniform cost'),
   quickSetupPrice(ar: 'السعر الموحد', en: 'Uniform price'),
+  quickSetupInvalidPrice(
+    ar: 'أدخل سعرًا أكبر من صفر وضمن دقة العملة.',
+    en: 'Enter a price greater than zero within the currency precision.',
+  ),
+  quickSetupInvalidCost(
+    ar: 'أدخل تكلفة تساوي صفرًا أو أكثر وضمن دقة العملة.',
+    en: 'Enter a cost of zero or more within the currency precision.',
+  ),
   quickSetupCurrency(ar: 'عملة التكلفة {code}', en: 'Cost currency {code}'),
   quickSetupPriceCurrency(ar: 'عملة السعر {code}', en: 'Price currency {code}'),
   quickSetupPriceList(ar: 'قائمة الأسعار', en: 'Price list'),

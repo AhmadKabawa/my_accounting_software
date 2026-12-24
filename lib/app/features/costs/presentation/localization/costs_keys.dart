@@ -3,6 +3,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum CostsKeys implements AppKey {
   title(ar: 'التكاليف', en: 'Costs'),
   historyTitle(ar: 'سجل تعديلات التكلفة', en: 'Cost change history'),
+  historyUnavailable(
+    ar: 'سجل تعديلات التكلفة غير متاح.',
+    en: 'Cost change history is unavailable.',
+  ),
   scopeWholeProduct(ar: 'كل متغيرات المنتج', en: 'All product variants'),
   scopeColors(ar: '{colors} · كل المقاسات', en: '{colors} · all sizes'),
   scopeSizes(ar: '{sizes} · كل الألوان', en: '{sizes} · all colors'),
@@ -21,6 +25,10 @@ enum CostsKeys implements AppKey {
   ),
   searchHint(ar: 'ابحث بالمنتج أو SKU', en: 'Search product or SKU'),
   productIdFilter(ar: 'معرّف المنتج', en: 'Product ID'),
+  invalidProductId(
+    ar: 'أدخل معرّف منتج صحيحًا.',
+    en: 'Enter a valid product ID.',
+  ),
   product(ar: 'المنتج', en: 'Product'),
   variant(ar: 'المتغير', en: 'Variant'),
   sku(ar: 'رمز SKU', en: 'SKU'),

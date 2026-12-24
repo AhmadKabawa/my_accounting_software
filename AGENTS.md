@@ -49,6 +49,8 @@
 
 - [build-screen](.claude/skills/build-screen/SKILL.md) ينسّق تنفيذ شاشة أو إعادة تصميمها أو ترحيلها.
 - [screen-spec](.claude/skills/screen-spec/SKILL.md) يضع مواصفة الشاشة عندما يتطلب النطاق دراسة تجربة المستخدم.
+- [screen-ux-review](.claude/skills/screen-ux-review/SKILL.md) يراجع سهولة الاستخدام والتسلسل والمشاكل وفق دليل واضح قبل/بعد التنفيذ؛ نسخة Codex في `.agents/skills/screen-ux-review/SKILL.md`.
+- [screen-layout-architect](.claude/skills/screen-layout-architect/SKILL.md) يخطط تقسيم الشاشة وعرضها وتجميع المكونات واستجابتها قبل كتابة الكود؛ نسخة Codex في `.agents/skills/screen-layout-architect/SKILL.md`.
 - [screen-builder](.claude/skills/screen-builder/SKILL.md) ينفّذ الشاشة وفق الـBrief والمواصفة عند انطباقها.
 - [ui-review](.claude/skills/ui-review/SKILL.md) يراجع عرض الشاشة المنفّذة وتفاعلها.
 - [new-feature](.claude/skills/new-feature/SKILL.md) يوجّه تأسيس ميزة بطبقاتها واعتمادياتها واختباراتها.

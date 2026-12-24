@@ -1,4 +1,3 @@
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,7 +17,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
-import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -43,16 +41,14 @@ final costsHistoryListConfig =
       screenId: 'pricing.costs-history',
       titleKey: CostsKeys.historyTitle,
       manageAccess: Permissions.costs.manage,
-      searchHintKey: AppConfig.productActivity
-          ? CostsKeys.productIdFilter
-          : CostsKeys.searchHint,
+      searchHintKey: CostsKeys.productIdFilter,
       addLabelKey: CostsKeys.editCost,
       createCubit: () => sl<CostsHistoryCubit>(),
       rowId: (row) => row.id,
       itemLabel: _targetName,
       capabilities: const CrudCapabilities(
         showStats: false,
-        showSearch: AppConfig.productActivity,
+        showSearch: true,
         showAddAction: false,
         showRowActions: false,
         duplicate: false,
@@ -82,23 +78,21 @@ final costsHistoryListConfig =
           CrudDataSection<CostAdjustment, CostsHistoryQuery, CostsHistoryCubit>(
             data: data,
             columns: _columns,
-            onRowTap: AppConfig.productActivity && AppConfig.productWorkPanel
-                ? (CostAdjustment row) {
-                    final context = data.context;
-                    if (context == null ||
-                        row.productId == null ||
-                        row.variantIds.isEmpty ||
-                        !sl.isRegistered<ProductTaskLauncher>())
-                      return;
-                    sl<ProductTaskLauncher>().open(
-                      context,
-                      productId: row.productId!,
-                      moduleId: 'cost',
-                      scope: row.variantIds,
-                      historyOnly: true,
-                    );
-                  }
-                : null,
+            onRowTap: (CostAdjustment row) {
+              final context = data.context;
+              if (context == null ||
+                  row.productId == null ||
+                  row.variantIds.isEmpty ||
+                  !sl.isRegistered<ProductTaskLauncher>())
+                return;
+              sl<ProductTaskLauncher>().open(
+                context,
+                productId: row.productId!,
+                moduleId: 'cost',
+                scope: row.variantIds,
+                historyOnly: true,
+              );
+            },
             labels: const CrudLabels(edit: CostsKeys.editCost),
             cardBuilder: (context, row) =>
                 costRecordCard(context, row, _columns),
@@ -114,24 +108,6 @@ typedef _HistorySlot =
     CrudSlotContext<CostAdjustment, CostsHistoryQuery, CostsHistoryCubit>;
 
 List<Widget> _filterControls(_HistorySlot slot) => [
-  if (!AppConfig.productActivity)
-    _filter(
-      slot.cubit,
-      (context, query) => CoreEntityPickerField<String>.fromSource(
-        label: CostsKeys.targetType.tr(context: context),
-        source: EntityPickerSource(
-          options: [
-            for (final type in const ['VARIANT', 'PRODUCT'])
-              AppEntityOption(
-                value: type,
-                label: _targetType(type).tr(context: context),
-              ),
-          ],
-        ),
-        selected: [?query.targetType],
-        onChanged: (values) => slot.cubit.setTargetType(values.firstOrNull),
-      ),
-    ),
   _filter(
     slot.cubit,
     (_, query) => AppDatePickerField(
@@ -168,17 +144,9 @@ Widget _filter(
 
 List<FilterBarFilter> _activeFilters(_HistorySlot slot) {
   final query = slot.state.query;
-  final type = query.targetType;
   final from = query.from;
   final to = query.to;
   return [
-    if (type != null)
-      FilterBarFilter(
-        id: 'targetType',
-        label: CostsKeys.targetType,
-        value: _targetType(type).tr(context: slot.context),
-        onRemove: () => slot.cubit.setTargetType(null),
-      ),
     if (from != null)
       FilterBarFilter(
         id: 'from',
@@ -195,11 +163,5 @@ List<FilterBarFilter> _activeFilters(_HistorySlot slot) {
       ),
   ];
 }
-
-CostsKeys _targetType(String type) => switch (type) {
-  'VARIANT' => CostsKeys.variantTarget,
-  'PRODUCT' => CostsKeys.productTarget,
-  _ => CostsKeys.unknownTarget,
-};
 
 String _targetName(CostAdjustment row) => row.targetName ?? '#${row.targetId}';

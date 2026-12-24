@@ -1,7 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_batch.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_controller.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context.dart';
@@ -18,11 +20,31 @@ void main() {
       final registry = ProductModuleRegistry();
       registerProductReadModules(
         registry,
-        barcodes: (_) async => const Right<Failure, ProductReadFacts>({
-          1: ['visible-code'],
-          2: ['hidden-code'],
-        }),
-        units: (_) async => const Right<Failure, ProductReadFacts>({}),
+        loadBatch: (_, kind) async => Right(
+          ProductVariantBatch(
+            kind: kind,
+            updatedAt: DateTime.utc(2026, 12, 1),
+            variants: const [
+              ProductVariantRecord(id: 1, sku: 'A'),
+              ProductVariantRecord(id: 2, sku: 'B'),
+            ],
+            barcodes: [
+              for (final (id, value) in [
+                (1, 'visible-code'),
+                (2, 'hidden-code'),
+              ])
+                ProductBarcodeEntry(
+                  variantId: id,
+                  barcode: value,
+                  barcodeType: 'EAN13',
+                  source: 'internal',
+                  isPrimary: true,
+                  isActive: true,
+                ),
+            ],
+          ),
+        ),
+        saveBatch: (_, _, _) async => const Right(unit),
       );
       final module = registry.resolve('barcode', (_) => true)!;
       final data = (await module.load(1)).getOrElse(() => null);

@@ -63,8 +63,14 @@ class _ApiClientFake implements IApiClient {
     lastPath = path;
     lastQuery = queryParameters;
     lastBody = data;
+    requests.add((path: path, query: queryParameters));
+    if (failingPaths.contains(path))
+      return ApiFailure<T>(PermissionException());
+    final response = queuedListResponses.isEmpty
+        ? listResponse
+        : queuedListResponses.removeAt(0);
     final value = fromJsonList != null
-        ? fromJsonList(listResponse)
+        ? fromJsonList(response)
         : fromJson != null
         ? fromJson(objectResponse)
         : null;
@@ -251,106 +257,55 @@ void main() {
     },
   );
 
-  test(
-    'history enriches visible variant names and selects currency rounding fields',
-    () async {
-      api.listResponse = [
+  test('history reads the named scope once per server batch', () async {
+    api.queuedListResponses.addAll([
+      [
+        {'total_count': 1},
+      ],
+      [
         {
-          'id': 1,
-          'target_type': 'VARIANT',
-          'target_id': 7,
-          'old_cost_base': '10.00',
-          'new_cost_base': '12.50',
-          'input_cost': '12.50',
-          'input_currency_id': 1,
-          'currencies': {
-            'code': 'USD',
-            'decimal_places': 2,
-            'rounding_increment': '0',
-            'rounding_method': 'HALF_UP',
+          'batch_cursor': 10,
+          'product_id': 4,
+          'scope_json': {
+            'type': 'byColors',
+            'product_name': 'Shirt',
+            'color_names': ['Blue'],
           },
-          'reason': 'Correction',
-          'created_at': '2026-12-01T10:00:00Z',
+          'variant_count': 2,
+          'occurred_at': '2026-12-01T10:00:00Z',
+          'changes': [
+            {'variant_id': 7, 'sku': 'SKU-7', 'new_cost': '12.50'},
+            {'variant_id': 8, 'sku': 'SKU-8', 'new_cost': '12.50'},
+          ],
         },
-      ];
-      api.queuedListResponses.addAll([
-        [
-          {
-            'id': 1,
-            'code': 'USD',
-            'name': 'US Dollar',
-            'is_base': true,
-            'decimal_places': 2,
-            'rounding_increment': '0.01',
-            'rounding_method': 'HALF_UP',
-          },
-        ],
-        [
-          {
-            'id': 7,
-            'sku': 'SKU-7',
-            'products': {'name': 'Shirt'},
-          },
-        ],
-      ]);
+      ],
+    ]);
 
-      final result = await source.getHistory(page: 1, pageSize: 20);
-      final item = (result as ApiSuccess<PaginatedResult<CostAdjustment>>)
-          .data
-          .items
-          .single;
+    final result = await source.getHistory(page: 1, pageSize: 20, productId: 4);
+    final item = (result as ApiSuccess<PaginatedResult<CostAdjustment>>)
+        .data
+        .items
+        .single;
+    expect(item.targetName, 'Shirt');
+    expect(item.scope?.colors, ['Blue']);
+    expect(item.variantIds, {7, 8});
+    expect(item.variantCount, 2);
+    expect(api.requests.map((request) => request.path), [
+      CostsEndpoints.adjustmentBatchCount,
+      CostsEndpoints.adjustmentBatches,
+    ]);
+    expect(api.lastBody['p_product'], 4);
+  });
 
-      expect(item.targetName, 'Shirt · SKU-7');
-      final historyRequest = api.requests.firstWhere(
-        (request) => request.path == CostsEndpoints.adjustments,
-      );
-      expect(historyRequest.query?['select'], contains('rounding_increment'));
-      expect(historyRequest.query?['select'], isNot(contains('created_by')));
-      expect(item.baseCurrencyRoundingIncrement, '0.01');
-    },
-  );
+  test('a failed batch query does not read raw adjustments', () async {
+    api.failingPaths.add(CostsEndpoints.adjustmentBatchCount);
+    final result = await source.getHistory(page: 1, pageSize: 20);
 
-  test(
-    'history name lookup failure falls back to target id without failing page',
-    () async {
-      api.listResponse = [
-        {
-          'id': 2,
-          'target_type': 'VARIANT',
-          'target_id': 88,
-          'old_cost_base': null,
-          'new_cost_base': '2.00',
-          'input_cost': '2.00',
-          'input_currency_id': 1,
-          'currencies': {'code': 'USD'},
-          'reason': 'Correction',
-          'created_at': '2026-12-01T10:00:00Z',
-        },
-      ];
-      api.queuedListResponses.addAll([
-        [
-          {
-            'id': 1,
-            'code': 'USD',
-            'name': 'US Dollar',
-            'is_base': true,
-            'decimal_places': 2,
-            'rounding_increment': '0',
-            'rounding_method': 'HALF_UP',
-          },
-        ],
-      ]);
-      api.failingPaths.add(CostsEndpoints.productVariants);
-
-      final result = await source.getHistory(page: 1, pageSize: 20);
-      final item = (result as ApiSuccess<PaginatedResult<CostAdjustment>>)
-          .data
-          .items
-          .single;
-
-      expect(item.targetName, '#88');
-    },
-  );
+    expect(result, isA<ApiFailure<PaginatedResult<CostAdjustment>>>());
+    expect(api.requests.map((request) => request.path), [
+      CostsEndpoints.adjustmentBatchCount,
+    ]);
+  });
 
   test('preview RPC sends only the documented arguments', () async {
     api.listResponse = [
@@ -407,6 +362,9 @@ void main() {
     'history end date includes the complete selected calendar day',
     () async {
       final endDate = DateTime.utc(2026, 12, 17, 21);
+      api.listResponse = [
+        {'total_count': 0},
+      ];
 
       await source.getHistory(
         page: 1,
@@ -415,13 +373,8 @@ void main() {
         to: endDate,
       );
 
-      final historyRequest = api.requests.firstWhere(
-        (request) => request.path == CostsEndpoints.adjustments,
-      );
-      expect(
-        historyRequest.query?['and'],
-        '(created_at.lt.2026-12-18T21:00:00.000Z)',
-      );
+      expect(api.lastPath, CostsEndpoints.adjustmentBatchCount);
+      expect(api.lastBody['p_to'], '2026-12-18T21:00:00.000Z');
     },
   );
 

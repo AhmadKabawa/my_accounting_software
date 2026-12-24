@@ -158,6 +158,12 @@ const editorExceptions = <CrudException>[
     'The approved save-as dialog collects a name for the composed print job without editing a persisted entity.',
     addedOn: '2026-12-21',
   ),
+  CrudException(
+    'lib/app/features/purchasing/invoices/presentation/matrix/purchase_draft_lines_dialog.dart',
+    CrudExceptionType.compositeDocument,
+    'Edits draft lines inside the parent purchase invoice and saves through its editor; it has no independent entity lifecycle.',
+    addedOn: '2026-12-23',
+  ),
 ];
 
 const deprecatedExceptions = <CrudException>[

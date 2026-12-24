@@ -7,6 +7,14 @@ enum ProductTaskKeys implements AppKey {
   shownMeasures(ar: 'ملخص المنتج', en: 'Product summary'),
   showAllMeasures(ar: 'عرض كل القياسات', en: 'Show all measures'),
   hideExtraMeasures(ar: 'اختصار القياسات', en: 'Show fewer measures'),
+  showPriceDetails(
+    ar: 'عرض تفاصيل السعر والقواعد',
+    en: 'Show prices and rules',
+  ),
+  hidePriceDetails(
+    ar: 'إخفاء تفاصيل السعر والقواعد',
+    en: 'Hide prices and rules',
+  ),
   activityUnavailable(ar: 'سجل النشاط غير متاح', en: 'Activity unavailable'),
   identity(ar: 'هوية الموديل', en: 'Model identity'),
   dimensions(
@@ -43,6 +51,20 @@ enum ProductTaskKeys implements AppKey {
   activityColorSize(ar: '{colors} · {sizes}', en: '{colors} · {sizes}'),
   noVariants(ar: 'لا توجد متغيرات', en: 'No variants'),
   affectedVariants(ar: 'المتغيرات: {count}', en: 'Variants: {count}'),
+  batchImpact(
+    ar: 'سيتأثر {count} من {total} متغيراً',
+    en: '{count} of {total} variants will change',
+  ),
+  batchBarcode(
+    ar: 'توليد الباركود الداخلي الناقص',
+    en: 'Generate missing internal barcodes',
+  ),
+  batchSkipped(
+    ar: '{count} متغيرات في النطاق لا تحتاج التغيير أو لا تسمح به.',
+    en: '{count} variants in scope already match or cannot be changed.',
+  ),
+  batchSaved(ar: 'حُفظت تعديلات المتغيرات', en: 'Variant changes saved'),
+  batchLimit(ar: 'اختر 500 متغير أو أقل', en: 'Select 500 variants or fewer'),
   activeVariant(ar: 'فعال', en: 'Active'),
   inactiveVariant(ar: 'موقوف', en: 'Inactive'),
   print(ar: 'طباعة', en: 'Print');

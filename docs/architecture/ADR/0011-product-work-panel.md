@@ -17,26 +17,21 @@ Status: accepted design; implementation is gated pending verification.
 - Scope is independent of visible rows and UI filtering. Product detail tabs
   retain independent queries, load only when activated, and show inactive
   filter markers. Quantity and summary are read-only.
-- Backend capability is separate from view/act access: unverified capability
-  defaults to hidden. No Flutter migration execution.
+- View and act checks apply to each module. Unavailable data uses the
+  panel's error state. Migrations run separately from Flutter.
 
 ## Release
 
-`PRODUCT_WORK_PANEL` defaults false. On a verified test build, set it true
-with `PRODUCT_WORK_PANEL_PILOT_ROLE=ACCOUNTANT` (default pilot role). Only
-after verification may a deployment set `PRODUCT_WORK_PANEL_ALL_ROLES=true`.
-Role flags are release criteria, never authorization. RLS and module permissions
-remain mandatory even when the all-role switch is enabled.
-
-`WORK_PANEL_COST_BATCH`, `WORK_PANEL_PRICE_BATCH` and
-`MARKET_COST_AVAILABLE` default false.
-Do not enable until relevant migration and regression evidence exists.
+Product task entry points use view permissions in all builds. Module action
+permissions and server authorization govern mutations. Cost and price batch
+execution default to enabled based on the test database's documented
+contracts. Market cost is deferred and its capability defaults to false.
 See [backend contracts](../../backend/work-panel-contracts.md).
 
 ## Consequences and incomplete adoption
 
-Legacy edit paths still exist until their contracts and scope adoption are
-verified; the flag does not certify them. No production release was performed.
+Product history uses the batch RPCs. See the completion brief for the
+deployment and endpoint verification status.
 The architecture guard enforces endpoint ownership and direct product detail
 overlay boundaries. Runtime request counts and layout regressions must pass
 before release. See [historical specification](../../design/specs/CAT-09_product_work_panel.md)

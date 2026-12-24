@@ -14,7 +14,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -23,6 +22,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_variant_facts_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_expander.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_profile.dart';
@@ -112,7 +112,6 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
 
   /// Card and grid body: identity, then the closed measures.
   Widget _line(Product product, Widget identity) {
-    if (!AppConfig.productRollups) return identity;
     return ProductLine(
       profile: ProductLineProfile.catalog,
       identity: identity,
@@ -126,7 +125,6 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
   /// Name cell of the table: identity and the disclosure button only.
   Widget _nameCell(Product product) {
     final identity = ProductIdentity(product);
-    if (!AppConfig.productRollups) return identity;
     final open = _expanded.contains(product.id);
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -153,9 +151,7 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
   );
 
   bool _canSee(List<Permission> permissions) =>
-      AppConfig.productRollups &&
-      sl.isRegistered<AccessCubit>() &&
-      sl<AccessCubit>().canAny(permissions);
+      sl.isRegistered<AccessCubit>() && sl<AccessCubit>().canAny(permissions);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -185,18 +181,19 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
       labels: const CrudLabels(edit: ProductsKeys.productName),
       cardBuilder: (_, item) => _line(item, ProductCard(item)),
       gridBuilder: (_, item) => _line(item, ProductCard.tile(item)),
-      expansion: AppConfig.productRollups
-          ? DataRowExpansion(
-              expandedIds: Set.unmodifiable(_expanded),
-              builder: (_, item) => ProductLineExpander(
-                productId: item.id,
-                repository: sl<ProductContextRepository>(),
-                access: sl<AccessCubit>(),
-                launcher: sl<ProductTaskLauncher>(),
-                onTaskClosed: data.onRetry,
-              ),
-            )
-          : null,
+      expansion: DataRowExpansion(
+        expandedIds: Set.unmodifiable(_expanded),
+        builder: (_, item) => ProductLineExpander(
+          productId: item.id,
+          repository: sl<ProductContextRepository>(),
+          access: sl<AccessCubit>(),
+          facts: sl.isRegistered<ProductVariantFactsRepository>()
+              ? sl<ProductVariantFactsRepository>()
+              : null,
+          launcher: sl<ProductTaskLauncher>(),
+          onTaskClosed: data.onRetry,
+        ),
+      ),
       extraRowActions: (context, product) => [
         for (final module in visibleProductModules())
           AppRowAction(

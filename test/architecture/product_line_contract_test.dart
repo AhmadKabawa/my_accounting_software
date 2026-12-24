@@ -28,13 +28,10 @@ void main() {
     );
   });
   test('new raw variant keyed list configurations require explicit review', () {
-    // Existing SKU lists only. Do not silently add an allow-list entry.
-    // Product details tables and impact previews are detail surfaces rather
-    // than independent CRUD lists. Printing/barcode operations are exempt.
-    const legacy = {
-      'lib/app/features/costs/presentation/costs_list_config.dart':
-          'Legacy server variant-cost paging; migrate to product paging before enabling grouped cost list.',
-    };
+    // Product details tables and impact previews are detail surfaces.
+    // Only barcode scan results, explicit SKU reports, and stock document
+    // variant lines qualify for exceptions. No independent lists need one.
+    const exceptions = <String>{};
     final rawRow = RegExp(
       r'rowId\s*:\s*\([^)]*\)\s*=>\s*\w+\.(?:variantId|sku)\b',
     );
@@ -49,17 +46,11 @@ void main() {
       if (!source.contains('CrudListConfig') ||
           !(rawRow.hasMatch(source) || skuColumn.hasMatch(source)))
         continue;
-      if (path.contains('/print/') || path.contains('/barcodes/')) continue;
       detected.add(path);
-      expect(
-        legacy[path],
-        isNotNull,
-        reason: 'Use a product-first row in $path',
-      );
     }
     expect(
       detected,
-      legacy.keys.toSet(),
+      exceptions,
       reason: 'Remove retired raw SKU list exemptions',
     );
   });

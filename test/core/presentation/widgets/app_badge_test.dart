@@ -168,4 +168,20 @@ void main() {
       expect(target.height, greaterThanOrEqualTo(minimum));
     });
   });
+  testWidgets('a narrow cell scales the badge instead of stacking letters', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        theme: AppTheme.light(),
+        direction: TextDirection.rtl,
+        home: const Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SizedBox(width: 24, child: AppBadge(label: BadgeKeys.sample)),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(AppBadge)).width, 24);
+  });
 }

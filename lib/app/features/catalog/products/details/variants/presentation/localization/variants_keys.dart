@@ -93,6 +93,42 @@ enum ProductVariantsKeys implements AppKey {
     en: 'Missing or inactive combinations: {count}',
   ),
   generateVariants(ar: 'توليد المتغيرات', en: 'Generate variants'),
+  inheritValues(ar: 'وراثة السعر والتكلفة', en: 'Inherit price and cost'),
+  inheritPrice(ar: 'مرجع السعر', en: 'Price reference'),
+  inheritCost(ar: 'مرجع التكلفة', en: 'Cost reference'),
+  inheritUniformPrice(
+    ar: 'يرث السعر {amount} من الموديل',
+    en: 'Inherits the model price of {amount}',
+  ),
+  inheritUniformCost(
+    ar: 'يرث التكلفة {amount} من الموديل',
+    en: 'Inherits the model cost of {amount}',
+  ),
+  inheritReferenceFor(
+    ar: '{measure} لـ {target}',
+    en: '{measure} for {target}',
+  ),
+  inheritMissing(
+    ar: 'لا توجد قيمة مرجعية مؤكدة. يبقى الحقل ناقصًا.',
+    en: 'There is no confirmed reference value. The field stays empty.',
+  ),
+  inheritUnavailable(
+    ar: 'تعذر تحميل القيم المرجعية. يمكنك توليد المتغيرات دون وراثة.',
+    en: 'Reference values could not load. You can generate variants without inheritance.',
+  ),
+  inheritSkip(ar: 'اترك القيمة فارغة', en: 'Leave value empty'),
+  inheritReason(
+    ar: 'وراثة قيمة الموديل لمتغير جديد',
+    en: 'Model value inherited by a new variant',
+  ),
+  inheritPending(
+    ar: 'ستُحفظ القيم المرجعية مع المتغيرات الجديدة عند حفظ المنتج.',
+    en: 'Reference values will be saved with the new variants when you save the product.',
+  ),
+  inheritDiscard(
+    ar: 'إزالة الوراثة من المسودة',
+    en: 'Remove inheritance from draft',
+  ),
   cancelGeneration(ar: 'إلغاء', en: 'Cancel'),
   selectedColors(ar: 'الألوان المحددة', en: 'Selected colors'),
   selectedSizes(ar: 'المقاسات المحددة', en: 'Selected sizes'),

@@ -8,6 +8,9 @@ abstract final class ProductsEndpoint {
   static const saveProductDefinition = AppEndpoint(
     '/rest/v1/rpc/save_product_definition_full',
   );
+  static const saveProductWithInheritance = AppEndpoint(
+    '/rest/v1/rpc/save_product_with_variant_inheritance',
+  );
   static AppEndpoint deleteProductImage(String encodedPath) =>
       AppEndpoint('/storage/v1/object/product-images/$encodedPath');
   static const select =

@@ -32,26 +32,17 @@ assert_flags() {
   done
 }
 
-assert_defaults() {
-  assert_flags "PRODUCT_WORK_PANEL=$1" "PRODUCT_WORK_PANEL_ALL_ROLES=$1" \
-    "PRODUCT_ROLLUPS=$1" "PRODUCT_ACTIVITY=$1"
+assert_build() {
+  assert_flags PRINT_WEB_SERIAL=true "SUPABASE_URL=$SUPABASE_URL"
+  if grep -Eq '^--dart-define=(PRODUCT_WORK_PANEL(_ALL_ROLES)?|PRODUCT_ROLLUPS|PRODUCT_ACTIVITY)=' "$BUILD_ARGS"; then
+    printf 'Retired product visibility flags were forwarded\n' >&2
+    return 1
+  fi
 }
 
 CF_PAGES_BRANCH=feat/example bash "$build_script"
-assert_defaults true
+assert_build
 
-CF_PAGES_BRANCH=main bash "$build_script"
-assert_defaults false
-
-bash "$build_script"
-assert_defaults false
-
-CF_PAGES_BRANCH=feat/example PRODUCT_WORK_PANEL=false PRODUCT_ROLLUPS=false \
+CF_PAGES_BRANCH=main PRODUCT_WORK_PANEL=false PRODUCT_ROLLUPS=false \
   bash "$build_script"
-assert_flags PRODUCT_WORK_PANEL=false PRODUCT_WORK_PANEL_ALL_ROLES=true \
-  PRODUCT_ROLLUPS=false PRODUCT_ACTIVITY=true
-
-CF_PAGES_BRANCH=main PRODUCT_WORK_PANEL_ALL_ROLES=true PRODUCT_ACTIVITY=true \
-  bash "$build_script"
-assert_flags PRODUCT_WORK_PANEL=false PRODUCT_WORK_PANEL_ALL_ROLES=true \
-  PRODUCT_ROLLUPS=false PRODUCT_ACTIVITY=true
+assert_build

@@ -3,27 +3,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_batch.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_read_modules.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 
 void main() {
   test(
-    'barcode/unit/status register read-only and use existing read permissions',
+    'barcode/unit/status register scoped actions with existing permissions',
     () async {
       final registry = ProductModuleRegistry();
       var barcodeReads = 0;
       registerProductReadModules(
         registry,
-        barcodes: (_) async {
-          barcodeReads++;
-          return const Right<Failure, ProductReadFacts>({
-            1: ['barcode'],
-          });
+        loadBatch: (_, kind) async {
+          if (kind == ProductVariantBatchKind.barcode) barcodeReads++;
+          return Right(
+            ProductVariantBatch(
+              kind: kind,
+              updatedAt: DateTime.utc(2026, 12, 1),
+              variants: const [],
+            ),
+          );
         },
-        units: (_) async => const Right<Failure, ProductReadFacts>({
-          1: ['unit'],
-        }),
+        saveBatch: (_, _, _) async => const Right(unit),
       );
       bool canManage(Permission permission) =>
           const Permission('catalog.manage').covers(permission);
@@ -35,8 +38,8 @@ void main() {
       );
       expect(registry.visible(canView).map((module) => module.id), ['status']);
       expect(
-        registry.visible(canManage).every((module) => module.readOnly),
-        isTrue,
+        registry.visible(canManage).any((module) => module.readOnly),
+        isFalse,
       );
       expect(barcodeReads, 0);
       await registry.resolve('barcode', canManage)!.load(1);

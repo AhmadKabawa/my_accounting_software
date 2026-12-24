@@ -26,6 +26,7 @@ class _Costs extends Fake implements AccountingCostOperations {
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
+    CostCurrency? currency,
   }) async => previewFails
       ? const Left(ServerFailure())
       : const Right([

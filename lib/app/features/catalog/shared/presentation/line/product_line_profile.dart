@@ -44,4 +44,9 @@ class ProductLineProfile {
     },
     detail: ProductLineDetail.measureGrid,
   );
+
+  static const pricing = ProductLineProfile(
+    measures: {ProductRollupMeasure.price},
+    detail: ProductLineDetail.measureGrid,
+  );
 }

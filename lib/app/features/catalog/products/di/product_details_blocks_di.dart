@@ -1,7 +1,3 @@
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
-import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/foundation/product_tasks/product_work_panel_access.dart';
-import 'product_context_summary_block.dart';
 import '../details/print/presentation/print_tab.dart';
 import '../details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
 import 'package:flutter/material.dart';
@@ -323,12 +319,7 @@ void registerProductDetailBlocks() {
 }
 
 Widget buildProductSalesUnitsSummaryBlock(ProductDetailsScope scope) =>
-    !AppConfig.productRollups &&
-        AppConfig.productWorkPanel &&
-        sl.isRegistered<AccessCubit>() &&
-        ProductWorkPanelAccess.enabledFor(sl<AccessCubit>().state)
-    ? ProductContextSummaryBlock(scope: scope)
-    : ProductSalesUnitsSummaryBlock(scope: scope);
+    ProductSalesUnitsSummaryBlock(scope: scope);
 
 Widget buildProductQuantitySalesUnitsBlock(ProductDetailsScope scope) =>
     ProductQuantitySalesUnitsBlock(scope: scope);

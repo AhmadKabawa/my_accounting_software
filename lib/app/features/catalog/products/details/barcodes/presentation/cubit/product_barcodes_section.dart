@@ -259,19 +259,14 @@ class ProductBarcodesSection extends ChangeNotifier
         : entries;
     entries = [
       ...base,
-      ProductBarcodeEntry(
+      ProductBarcodeEntry.internalGeneration(
         tempId: _tempId(),
         variantId: variantId,
         variantTempId: _variantTempIdFor(variantId),
-        barcode: '',
-        barcodeType: 'EAN13',
-        source: 'internal',
         isPrimary: !base.any(
           (item) =>
               item.variantId == variantId && item.isActive && item.isPrimary,
         ),
-        isActive: true,
-        generateInternal: true,
       ),
     ];
     notifyListeners();

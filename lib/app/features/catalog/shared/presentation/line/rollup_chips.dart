@@ -16,6 +16,7 @@ class RollupChips extends StatelessWidget {
     this.unavailable = false,
     this.showAll = false,
     this.showTitle = true,
+    this.showUniformLabel = true,
     this.actionForMeasure,
   });
 
@@ -25,6 +26,7 @@ class RollupChips extends StatelessWidget {
 
   /// Off when a table header already names the measure.
   final bool showTitle;
+  final bool showUniformLabel;
   final VoidCallback? Function(ProductRollup measure)? actionForMeasure;
 
   @override
@@ -120,12 +122,14 @@ class RollupChips extends StatelessWidget {
         (measure.total == null ? null : _amount(measure.total!)) ??
         (low == null
             ? tr(ProductTaskKeys.unknownValue)
-            : measure.uniform
+            : measure.uniform && showUniformLabel && measure.scopeLabel == null
             ? tr(ProductTaskKeys.uniformValue, {'value': _amount(low)})
             : high == null || low == high
             ? _amount(low)
             : '${_amount(low)}–${_amount(high)}');
+    final scope = measure.scopeLabel;
     return [
+      if (scope != null && scope.isNotEmpty) scope,
       showTitle ? '$title $value' : value,
       if (measure.currencyId case final id?
           when _ambiguous(measure, (row) => row.currencyId))
