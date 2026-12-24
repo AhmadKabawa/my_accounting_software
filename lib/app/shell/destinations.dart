@@ -240,7 +240,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
           path: '/pricing/costs/history',
         ),
         NavBarChild(
-          group: PricingKeys.overviewGroup,
+          group: PricingKeys.alertsGroup,
           label: PricingKeys.titleAlerts,
           icon: AppIcons.warning,
           path: '/pricing/alerts',
