@@ -56,12 +56,12 @@ class PricingOverviewScreen extends StatelessWidget {
       AppModuleOverviewSection(
         titleKey: PricingKeys.alertsGroup,
         entries: [
-                    AppModuleOverviewEntry(
-                      icon: AppIcons.warning,
-                      titleKey: PricingKeys.titleAlerts,
-                      descriptionKey: PricingKeys.alertsDescription,
-                      onOpen: () => context.go(PricingRoutes.priceAlerts.path),
-                    ),
+          AppModuleOverviewEntry(
+            icon: AppIcons.warning,
+            titleKey: PricingKeys.titleAlerts,
+            descriptionKey: PricingKeys.alertsDescription,
+            onOpen: () => context.go(PricingRoutes.priceAlerts.path),
+          ),
         ],
       ),
     ],
