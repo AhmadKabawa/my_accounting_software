@@ -11,6 +11,16 @@ import 'package:accounting_software/app/features/costs/domain/costs_repository.d
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_history_cubit.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_list_cubit.dart';
 
+class _TestCostsHistoryCubit extends CostsHistoryCubit {
+  _TestCostsHistoryCubit({
+    required super.repository,
+    required super.flashMessages,
+  });
+
+  Future<void> applyTestQuery(CostsHistoryQuery query) =>
+      applyQueryAndLoad(query);
+}
+
 class _CostsRepositoryFake implements CostsRepository {
   final costQueries = <CostsQuery>[];
   final historyQueries = <CostsHistoryQuery>[];
@@ -117,7 +127,7 @@ void main() {
     'history product and date filters reset pagination and are retained',
     () async {
       final repository = _CostsRepositoryFake();
-      final cubit = CostsHistoryCubit(
+      final cubit = _TestCostsHistoryCubit(
         repository: repository,
         flashMessages: FlashMessages(),
       );
@@ -126,7 +136,7 @@ void main() {
 
       await cubit.load();
       await cubit.setPage(4);
-      await cubit.applyQueryAndLoad(cubit.state.query.withSearch('19'));
+      await cubit.applyTestQuery(cubit.state.query.withSearch('19'));
       expect(cubit.state.query.page, 1);
       expect(cubit.state.query.search, '19');
 
@@ -152,7 +162,7 @@ void main() {
 
   test('history retry preserves the selected product filter', () async {
     final repository = _CostsRepositoryFake()..failHistory = true;
-    final cubit = CostsHistoryCubit(
+    final cubit = _TestCostsHistoryCubit(
       repository: repository,
       flashMessages: FlashMessages(),
     );
