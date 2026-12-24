@@ -24,6 +24,8 @@ void main() {
             ),
           ),
         ));
+        // The first bordered container is the panel surface itself; its
+        // close control may also own a decoration.
         final border = tester.widget<Container>(find.descendant(
           of: find.byType(AppDetailsPanel),
           matching: find.byWidgetPredicate(
@@ -31,7 +33,7 @@ void main() {
                 widget.decoration is BoxDecoration &&
                 (widget.decoration as BoxDecoration).border != null,
           ),
-        )).decoration! as BoxDecoration;
+        ).first).decoration! as BoxDecoration;
         if (outline) {
           expect(border.border, isA<Border>());
           expect((border.border! as Border).isUniform, isTrue);
