@@ -105,7 +105,9 @@ enum OrgKeys implements AppKey {
     ar: 'يمكنك إعداد مستودع تالف لاستلام التحويلات التي تتضمن تالفاً.',
     en: 'Set up a DAMAGED warehouse to receive damaged quantities in transfers.',
   ),
-  countsUnavailable(ar: 'العدّ غير متاح', en: 'Count unavailable');
+  countsUnavailable(ar: 'العدّ غير متاح', en: 'Count unavailable'),
+  currenciesTitle(ar: 'العملات', en: 'Currencies'),
+  exchangeRatesTitle(ar: 'أسعار الصرف', en: 'Exchange rates');
 
   const OrgKeys({required this.ar, required this.en});
   @override
