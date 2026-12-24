@@ -2,6 +2,12 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum PurchasingInvoiceKeys implements AppKey {
   title(ar: 'فواتير الشراء', en: 'Purchase invoices'),
+  overviewGroup(ar: 'إدارة المشتريات', en: 'Purchasing'),
+  overviewSubtitle(ar: 'الوصول إلى فواتير الشراء ومتابعة دورة المستندات.', en: 'Access purchase invoices and follow the document workflow.'),
+  overviewSearch(ar: 'بحث في المشتريات', en: 'Search purchasing'),
+  overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search purchasing areas'),
+  overviewNoResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching purchasing areas'),
+  invoicesDescription(ar: 'إنشاء ومراجعة فواتير الشراء ومتابعة حالاتها.', en: 'Create and review purchase invoices and track their status.'),
   search(
     ar: 'ابحث بالمعرّف أو رقم فاتورة المورد',
     en: 'Search ID or supplier invoice number',
