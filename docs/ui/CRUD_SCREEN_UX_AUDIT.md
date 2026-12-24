@@ -134,3 +134,163 @@
 ## 10. حدود التحقق
 
 المصدر المرجعي للتصنيف هو `docs/ui/screen_registry.md`، والعقود هي `AGENTS.md`, `screen_type_decision.md`, `new_crud_feature_recipe.md`, `editors.md` و`lists_and_crud.md`. راجع الملفات الفعلية واختبارات كل شاشة قبل تحويل «غير محسوم» إلى حكم نهائي. لم تُشغّل Flutter tests أو screenshots ضمن هذا التدقيق؛ لذلك لا توجد ادعاءات نجاح runtime.
+
+
+---
+
+## 11. فحص إعدادات القوائم الفعلية (ملفات `*_list_config.dart`)
+
+تمت قراءة ملفات الإعدادات التالية في الفرع. هذا الفحص يثبت ما يصرّح به config فقط؛ لا يثبت أن التصميم النهائي جميل أو أن كل breakpoint يعمل.
+
+### 11.1 نتائج مثبتة على مستوى المحرك
+
+| النمط | النتيجة المثبتة | التقييم |
+|---|---|---|
+| Brands | `table/cards/grid`، فلاتر وactive chips، StatsCubit، `CrudFlowsConfig` و`CrudBulkConfig`، card وgrid renderer | مرجع تطبيقي جيد مبدئياً؛ يلزم فحص العدد والموبايل |
+| Colors | نفس بنية Brands تقريباً: 3 view modes، stats، filters، flows، bulk، card/grid | مرجع ثانٍ جيد؛ لا يعني تطابق جودة المحتوى |
+| Attributes | table/cards، stats، filters، duplicate وbulk | جيد من ناحية تغطية capabilities؛ grid غير مفعّل |
+| Categories | table/cards، stats مخصص، filters، duplicate وbulk | يحتاج اختبار hierarchy وسياق الأب |
+| Product types | table/cards/grid، stats، filters، duplicate وbulk | يحتاج تدقيق كثافة البيانات وبنية السمات |
+| Genders | table/cards، stats، filters، bulk/flows | grid غير مفعّل |
+| Option sets | table/cards، stats، filters؛ duplicate وbulk معطلان | قرار معقول إذا كانت الخيارات تدار بمحرر مستقل؛ تحقق من ذلك |
+| Sports | table/cards/grid، stats، filters، bulk/flows | افحص هل grid يضيف قيمة فعلية |
+| Tags | table/cards/grid، stats، filters، bulk/flows | افحص هل grid مفيد أم مجرد تكرار |
+| Units | table/cards، stats، filters، bulk/flows | عرض البطاقات على الهاتف مرشح؛ لا حاجة مثبتة لـgrid |
+| Age groups | table/cards/grid، filters، flows؛ لا يظهر statsBuilder في config | لا تضف stats تلقائياً؛ قرر إن كانت مؤشرات العمر مفيدة |
+| Care instructions | filters، flows، bulk معطل؛ لا يظهر viewModes أو statsBuilder | راجع defaults في المحرك قبل الحكم على الواجهة |
+| Collections | table/cards/grid، filters، flows؛ لا يظهر statsBuilder | grid يحتاج تبريراً من نوع المحتوى |
+| Countries | filters، bulk/flows؛ لا يظهر viewModes أو statsBuilder | افحص default view mode في المحرك |
+| Fabric types | filters، bulk/flows؛ لا يظهر viewModes أو statsBuilder | نفس الملاحظة: لا تفترض أن غياب الخاصية يعني غيابها runtime |
+| Materials | filters، bulk/flows؛ لا يظهر viewModes أو statsBuilder | راجع قابلية تمييز المواد في cards |
+| Seasons | filters، flows؛ bulk معطل؛ لا يظهر viewModes أو statsBuilder | غالباً الجدول/البطاقات يكفيان؛ لا تضف grid دون سبب |
+| Size groups | table/cards، stats، filters، bulk/flows | تابعها ضمن سياق نظام المقاسات |
+| Sizes | table/cards، stats، filters، bulk/flows | يجب أن يوضح card المجموعة/النظام حتى لا تضيع العلاقة |
+| Size systems | table/cards، stats، filters، bulk/flows | قيّم تكرار stats بين النظام والمجموعات |
+| Currencies | table/cards، filters، flows؛ لا يظهر statsBuilder | لا توجد حاجة واضحة لمؤشرات كثيرة؛ دقة العملة/الرمز أهم |
+| Exchange rates | table/cards، filters، flows؛ لا يظهر statsBuilder | فلاتر التاريخ/العملة هي الأساس؛ تحقق من فرز التاريخ |
+| Banks | table/cards، stats، filters محدودة (filterControls فارغة) وflows | احتمال عدم اتساق: active filters موجودة لكن controls فارغة؛ افحص ما إذا كانت هناك فلاتر من مصدر آخر |
+| Bank accounts | table/cards، stats، filters، flows | تأكد أن stats ضمن البنك الحالي لا إجمالي كل البنوك |
+| Cashboxes | table/cards، 3 StatItem في ListStatsBar، filters، flows | الإحصاءات موجودة؛ تحقق من دلالتها ونطاق الصلاحية |
+| Cashbox currencies | table/cards، البحث معطل، stats معطلة، controls/chips فارغة | مقبول إن كانت القائمة صغيرة ومقيدة بالصندوق؛ غير مناسب إذا كبرت البيانات |
+| Financial accounts | table/cards، مجموعتا stats منفصلتان: حسب مؤشرات الحسابات وحسب النوع، active filters، flows | خطر ازدحام أعلى الصفحة؛ ادرس دمجها أو جعل المجموعة الثانية ثانوية |
+| Finance master (categories/reasons) | cards/table، stats، flows؛ filterControls فارغة | التبديل حسب kind query مهم؛ افحص وضوحه وظهور الفلاتر النشطة |
+| Branches | table/cards، filters، stats معطلة صراحة | مناسب إذا كان العدد صغيراً؛ لا تضف أرقاماً زخرفية |
+| Warehouses | table/cards، filters، stats من counts | تحقق من اختلاف counts حسب الفرع/النطاق |
+| Parties | table/cards، stats، filters، bulk/flows | لا تعرض رصيداً أو بيانات مالية إلا بصلاحية واضحة ومصدر موثوق |
+| Price lists | filters وflows؛ لا يظهر statsBuilder أو viewModes في config | افحص defaults؛ الفترة/العملة والحالة أهم من بطاقات شكلية |
+| Price rules | filters وflows؛ duplicate معطل؛ لا يظهر statsBuilder أو viewModes | قواعد التسعير تحتاج عرض الشروط والأولوية لا مجرد بطاقة اسم |
+| Print templates | table/cards، filters، bulk/flows | bulk يجب أن يقتصر على عمليات آمنة مثل الحالة؛ لا حذف/تعديل جماعي غير مبرر |
+
+### 11.2 ملاحظات مثبتة تحتاج قراراً
+
+1. **تفاوت viewModes:** بعض configs تعلن table/cards/grid، وبعضها table/cards، وبعضها لا يصرح بها. لا يجوز تصنيف الأخيرة مخالفة قبل مراجعة default في `CrudListConfig` و`CrudListScreen`. لكن يجب أن يسجل كل Brief الأوضاع المقصودة صراحة، خصوصاً إن كان اختلاف defaults غير مقصود.
+2. **تفاوت stats:** ليست كل القوائم بحاجة لإحصاءات. الإعدادات التي لا تحتوي `statsBuilder` أو تضبط `showStats: false` لا تعرض إحصاءات feature-specific بحسب هذا config. القرار الصحيح يعتمد على المهمة ومصدر البيانات، لا على توحيد العدد قسراً.
+3. **Bank filters:** `banks_list_config.dart` يصرح بـ`filterControls: (_) => const []` بينما يمرر `bankActiveFilters`. هذا يستحق فحصاً: قد تكون chips ناتجة عن state/مصدر آخر، لكن لا تظهر controls لإضافة الفلتر من هذا الموضع.
+4. **Financial accounts stats:** وجود مجموعتي `ListStatsBar` يرفع احتمال تضخم رأس الشاشة. يلزم فحص بصري لمعرفة هل هما مجموعتان متعاقبتان أم تبديل حسب نوع/حالة؛ لا نحكم دون رؤية التنفيذ.
+5. **Cashboxes:** ثلاث StatItem مثبتة في config. افحص قابلية قراءة الثلاث على الهاتف؛ التوصية المبدئية 2-up عند العرض الكافي، وإلا عمود/تمرير، لا تصغير النص.
+6. **الصفحات التابعة:** Bank accounts وCashbox currencies وSize groups/sizes يجب أن تبقي parent scope ظاهراً في breadcrumb/header، وتمنع فقدانه عند البحث أو التصفية.
+7. **القوائم ذات bulkSelection=false:** Care instructions وOption sets وSeasons وغيرها لا ينبغي إضافة تحديد جماعي تلقائياً. يلزم تبرير العملية الجماعية واختبارها.
+8. **القراءة فقط:** `costs_history_list_config.dart` و`balances_list_config.dart` و`purchase_invoices_list_config.dart` لا تُقاس على أنها CRUD عادي؛ read-only capabilities يجب أن تمنع mutation حتى لو استعملت نفس engine.
+
+### 11.3 سياسة الإحصاءات النهائية المقترحة
+
+| عدد البطاقات | متى يستخدم | الهاتف |
+|---|---|---|
+| 0 | لا يوجد سؤال قرار واضح أو البيانات غير موثوقة/مكلفة | لا مساحة محجوزة |
+| 1 | مؤشر تحذير/حالة حاسمة فقط | عرض كامل؛ لا تحوله إلى صف فارغ |
+| 2 | مقارنة أساسية (مثلاً نشط/موقوف) | غالباً 2-up إذا بقي العنوان والرقم واضحين |
+| 3 | ثلاث حالات متمايزة تؤثر في العمل | 2-up ثم الثالثة بعرض كامل، أو صف قابل للتمرير إذا ثبتت سهولة الوصول |
+| 4 | فقط عند وجود أربع قرارات مستقلة ومتكررة | لا تضغط أربع بطاقات في صف الهاتف |
+| أكثر من 4 | غير موصى به في رأس قائمة CRUD | انقل التفصيل إلى تقرير/لوحة مخصصة |
+
+معيار البطاقة: اسم مقياس مفهوم، قيمة وتاريخ/نطاق عند الحاجة، skeleton/error، صلاحية، مصدر خادمي، ونقرة لا تعمل إلا إذا طبقت فلترًا حقيقياً. البطاقة المعلوماتية لا توحي بأنها زر.
+
+## 12. جرد محررات الكيانات — ما ثبت من المصدر
+
+### 12.1 العقد المشترك
+
+الملف `docs/ui/editors.md` يقرر lifecycle موحداً:
+- `EntityEditor + EntityEditorConfig` للمحررات الجديدة أو `CrudEditorDialog + CrudEditorFields` للمحررات المتوافقة.
+- `AppFormDialog` غلاف عرض وليس lifecycle مستقلاً.
+- `FormSection`, `FormFieldRow`, `AppFieldWidth` لتنظيم الحقول.
+- Dirty state يشمل non-text، busy يمنع الإغلاق/الإرسال المتكرر، أخطاء backend تبقى مع المدخلات، وإعادة المحاولة لا تعيد عملية غير آمنة.
+- محرر مستقل لمستند متعدد الأسطر/المجاميع مسموح إذا كان فعلاً composite document، وليس لمجرد اختلاف بصري.
+
+### 12.2 عينة فحص ملفات فعلية
+
+| المحرر | التنفيذ المثبت | الحكم |
+|---|---|---|
+| Brand | `CrudEditorDialog`، `extraDirty` لحالة active، حقول مفصولة إلى Identity/Logo/Details sections | متوافق مع lifecycle؛ افحص helper text للشعار والوصف وslug بصرياً |
+| Color | `CrudEditorDialog` | lifecycle موحد؛ نحتاج فحص الحقول الفعلية، التباين والمعاينة |
+| Financial account | `EntityEditor`، `isDirty` بمقارنة snapshot، `EntityEditorOutcome`، `FormSection` | متوافق مع العقد؛ افحص الحقول الشرطية بحسب نوع الحساب |
+| Bank | `EntityEditor`، `FormSection`, `FormFieldRow`, `AppFieldWidth`، inline hint لرمز البنك | مرجع جيد لشرح حقل غير بديهي |
+| Cost | يستخدم `showAppFormDialog` و`AppFormDialog` مباشرة | دين تقني موثق في editors.md؛ لا يعتبر المعيار الجديد، يحتاج ترحيل lifecycle لاحقاً |
+| Party | sections مشتركة لبيانات الطرف/الشركة، صفوف هاتف وWhatsApp، widths | تقسيم جيد مبدئياً؛ افحص helper text والحقول حسب الدور والصلاحيات |
+
+### 12.3 ما لا يمكن استنتاجه بعد
+
+لم يُفحص كل محرر من الـ155 ملفاً؛ الرقم يشمل launchers, labels, helpers, field sections, editor dialogs ومحررات فرعية وليس 155 محرراً مستقلاً. الجرد الصحيح يكون على مستوى **كيان + نقطة إطلاق** لا بعدّ الملفات. العناصر التالية تحتاج فحصاً لكل كيان: حقول create مقابل edit، الحقول المطلوبة، helper text، lookup، conditional fields، validation، duplicate seed، dirty state، busy/close guard، صلاحيات الحفظ، وماذا يحدث بعد النجاح.
+
+### 12.4 خريطة المحررات ذات الأولوية
+
+| المجموعة | نقاط التدقيق |
+|---|---|
+| كتالوج أساسي | Brands, Colors, Categories, Product Types, Attributes, Option Sets: التبعية، الترجمة، الخيارات، الصور/الألوان |
+| مقاسات | Size Systems, Groups, Sizes: parent scope، ترتيب المقاسات، حدود المدى |
+| مالية | Banks, Bank Accounts, Cashboxes, Cashbox Currencies, Financial Accounts, Currencies, Exchange Rates: العملة، الفرع، النوع، precision، التواريخ، صلاحيات العرض/التعديل |
+| تنظيم | Branch, Warehouse: نطاق الفرع، المستودع المركزي، صلاحيات الإسناد |
+| أطراف | Party, Address, Supplier Note, Party Role: الحقول حسب الدور، العناوين، الخصوصية، الخطوة التالية |
+| تسعير وتكاليف | Price List, Price Rule, Cost: شروط/تواريخ/عملة/دقة، تحذير أثر السعر |
+| قوالب الطباعة | Print Template: محرر بصري مستقل، لا يُجبر على EntityEditor البسيط |
+
+## 13. تفاصيل الفلاتر والاختيار والصفحات
+
+### 13.1 معيار الفلتر
+
+لكل عنصر في `filterControls` يجب تسجيل:
+- نوعه: بحث نصي، حالة، نوع، parent/branch، currency، date range، lookup متعدد.
+- هل يغير query الخادمي فعلاً؟ وهل ينعكس في `activeFilters`؟
+- هل يمكن إزالة فلتر واحد؟ وهل Clear All يعيد query والصفحة والترتيب؟
+- هل يتعايش مع البحث والفرز؟ وهل يحتفظ بقيمة عند الرجوع من التفاصيل؟
+- هل يناسب الهاتف؟ الفلاتر المتقدمة في sheet/panel لا تكدس controls بعرض صغير.
+
+**المخالفة المؤكدة** هي فلتر ظاهر لا يغير نتيجة الاستعلام أو chip لا يمثل حالة فعالة. لا نثبت ذلك من أسماء المتغيرات وحدها؛ يحتاج تتبع Cubit/query واختبار.
+
+### 13.2 تحديد السجلات
+
+- أظهر checkbox الصف فقط إذا كان bulkSelection مفعلاً ويوجد إجراء جماعي حقيقي.
+- وضّح selected count، وأبقِ التحديد متسقاً عند تغيير الصفحة/الفلتر. عند تغير مجموعة النتائج امسح التحديد أو اشرح أن التحديد محفوظ.
+- «تحديد الصفحة» منفصل عن «تحديد كل النتائج المطابقة». الثاني يحتاج count من الخادم ونطاق query ثابتاً وتأكيداً.
+- احمِ كل عملية على مستوى use case/API/RLS، وليس زر الواجهة فقط.
+- أظهر نجاح/فشل جزئي مع عدد السجلات المتأثرة؛ لا تعرض نجاحاً عاماً إذا فشل جزء.
+
+### 13.3 حجم الصفحة
+
+المعيار المقترح 25 افتراضياً و10/25/50/100 كخيارات، لكن يجب أولاً فحص قيم `PagedQuery` و`CrudListConfig` الفعلية. لا يوجد دليل في config snippets التي تمت مراجعتها على قيمة page size موحدة لكل القوائم؛ لذلك تسجل حالياً «غير محسوم» حتى فحص محرك pagination والـCubits. لا تغيّرها قبل قياس زمن الاستعلام وحجم الصف.
+
+## 14. سجل ملاحظات قابل للتحويل إلى خطة إصلاح
+
+| ID | الملاحظة | الدليل | التقييم الحالي | الإجراء المطلوب | الأولوية |
+|---|---|---|---|---|---|
+| UX-001 | لا يوجد بعد تقرير مقارنة runtime لكل الـ37 قائمة على breakpoints | سجل الشاشة + configs | غير محسوم | screenshots/اختبارات 360,600,900,1200 وRTL/LTR والثيمين | P1 |
+| UX-002 | بعض configs لا تصرح بـviewModes | ملفات configs المذكورة أعلاه | يحتاج حسم defaults | توثيق القرار صراحة في Brief/config | P2 |
+| UX-003 | Banks يملك active filter builder لكن controls فارغة | banks_list_config.dart | ضعيف محتمل | فحص هل توجد فلاتر قابلة للإضافة؛ وإلا إزالة chips أو إضافة controls | P1 |
+| UX-004 | Financial accounts لديها مجموعتا stats | financial_accounts_list_config.dart | ازدحام محتمل | فحص العرض ودمج/تبديل مجموعة حسب السياق | P1 |
+| UX-005 | Cashboxes تعرض 3 StatItem | cashboxes_list_config.dart | موجود؛ responsiveness غير محسوم | اختبار 2-up ثم بطاقة ثالثة دون ضغط | P2 |
+| UX-006 | Cost editor يستخدم AppFormDialog مباشرة | cost_editor_dialog.dart + editors.md | دين موثق | ترحيل إلى EntityEditor مع الحفاظ على draft والقواعد | P2 |
+| UX-007 | لا توجد قاعدة موثقة لحجم الصفحة الموحد | configs + recipe | غير محسوم | تتبع PagedQuery/defaults ثم اعتماد options | P2 |
+| UX-008 | بعض القوائم تعطّل bulkSelection | configs | قرار capability وليس عيباً | تحقق أن لا checkbox أو toolbar bulk يظهر | P2 |
+| UX-009 | لا يوجد تدقيق شامل لحقول الشرح لكل محرر | editor file inventory | غير محسوم | جرد الحقول حسب الكيان وتصنيف helper text الضروري | P1 |
+| UX-010 | لا يوجد تحقق بصري موثق لـProductLine في كل أماكن الاستعمال | CAT-10 spec | غير مثبت | مراجعة التنفيذ الحالي مقابل profile لكل سياق، وعدم افتراض الجرد منفذ | P1 |
+
+## 15. معايير قبول الجرد قبل بدء خطة الإصلاح
+
+يعتبر الجرد جاهزاً عندما:
+- لكل شاشة route مسجل: config الفعلي، capabilities، filters، stats، views، row actions، bulk، editor launcher، parent scope، permissions.
+- لكل محرر كيان: field inventory مع نوع الحقل، required، helper text، validation، conditional visibility، duplicate behavior.
+- لكل قائمة: page size الافتراضي والخيارات، معنى تحديد الكل، sort contract، loading/empty/error/no-results states.
+- لكل شاشة ذات اختلاف responsive: صور/اختبارات موثقة على عرض الهاتف واللوحي والحاسوب وRTL/LTR والثيمين.
+- كل حكم «مخالف» مربوط بملف/سطر واختبار أو سلوك قابل لإعادة الإنتاج.
+- كل «غير محسوم» له طريقة تحقق محددة ومالك/أولوية قبل تحويله إلى إصلاح.
+
+**الخلاصة:** صار لدينا فحص فعلي لملفات إعدادات القوائم الأساسية وعينات محررات، مع مخالفات/مخاطر محددة. لكنه لا يدّعي إغلاق تدقيق كل حقل وكل breakpoint بعد؛ تبقى هذه بنود تحقق واضحة وليست عيوباً مفترضة.
