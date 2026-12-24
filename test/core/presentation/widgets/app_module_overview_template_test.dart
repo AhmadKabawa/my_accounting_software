@@ -53,6 +53,10 @@ void main() {
     expect(find.byType(AppCard), findsOneWidget);
     expect(find.text(BrandsKeys.title.en), findsOneWidget);
     expect(find.text(CatalogHubKeys.title.en), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'no-such-area');
+    await tester.pumpAndSettle();
+    expect(find.byType(AppCard), findsNothing);
+    expect(find.text(CatalogHubKeys.noSearchResults.en), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
