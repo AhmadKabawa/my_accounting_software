@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_module_overview/app_module_overview_template.dart';
@@ -13,7 +16,11 @@ class AdministrationOverviewScreen extends StatelessWidget {
   const AdministrationOverviewScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => AppModuleOverviewTemplate(
+  Widget build(BuildContext context) {
+    final canManageTemplates = context.watch<AccessCubit>().can(
+      const Permission('print.templates.manage'),
+    );
+    return AppModuleOverviewTemplate(
     titleKey: NavKeys.administration,
     subtitle: const AppText(SystemSettingsKeys.overviewSubtitle),
     searchLabelKey: SystemSettingsKeys.overviewSearch,
@@ -29,7 +36,8 @@ class AdministrationOverviewScreen extends StatelessWidget {
             descriptionKey: SystemSettingsKeys.description,
             onOpen: () => context.go(SystemSettingsRoutes.settings.path),
           ),
-          AppModuleOverviewEntry(
+          if (canManageTemplates)
+            AppModuleOverviewEntry(
             icon: AppIcons.attributes,
             titleKey: PrintTemplateKeys.templates,
             descriptionKey: SystemSettingsKeys.printingTemplatesDescription,
