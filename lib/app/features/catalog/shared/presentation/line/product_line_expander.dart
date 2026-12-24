@@ -1,7 +1,6 @@
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'product_variant_matrix.dart';
 import 'package:dartz/dartz.dart' show Either;
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
@@ -15,11 +14,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_loading/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../../domain/product_context.dart';
 import '../../domain/product_context_repository.dart';
-import '../../domain/product_rollup_repository.dart';
 import '../../domain/product_variant_facts_repository.dart';
 import '../../domain/variant_scope.dart';
 import '../tasks/product_task_keys.dart';
-import 'product_variant_fact_chips.dart';
 
 typedef _ExpandedData = (
   Either<Failure, ProductContext>,
@@ -127,141 +124,46 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
         key: ValueKey('product-line-no-variants'),
       );
     }
-    final sizes = {for (final size in product.sizes) size.id: size.name};
-    final order = {
-      for (var i = 0; i < product.sizes.length; i++) product.sizes[i].id: i,
-    };
-    final colorIds = {for (final color in product.colors) color.id};
-    List<ProductContextVariant> sorted(
-      bool Function(ProductContextVariant) test,
-    ) => product.variants.where(test).toList()
-      ..sort(
-        (a, b) => (order[a.sizeId] ?? order.length).compareTo(
-          order[b.sizeId] ?? order.length,
-        ),
-      );
-    final uncolored = sorted((v) => !colorIds.contains(v.colorId));
-    final measures =
-        facts?.fold((_) => null, (values) => values) ??
-        const <int, ProductVariantFacts>{};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.md,
       children: [
         if (facts?.isLeft() == true)
           _error(context, ProductTaskKeys.rollupsUnavailable),
-        for (final color in product.colors)
-          if (sorted((v) => v.colorId == color.id) case final rows
-              when rows.isNotEmpty)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: context.ui.spacing.sm,
-              children: [
-                _colorHeader(product, color),
-                _sizeTiles(rows, sizes, measures),
-              ],
-            ),
-        if (uncolored.isNotEmpty) _sizeTiles(uncolored, sizes, measures),
-      ],
-    );
-  }
-
-  Widget _colorHeader(ProductContext product, ProductContextDimension color) {
-    final launcher = widget.launcher;
-    final canOpenCost =
-        launcher != null && widget.access.state.isReady && launcher.canOpenCost;
-    return Row(
-      spacing: context.ui.spacing.sm,
-      children: [
-        AppColorSwatch(hex: color.swatchHex),
-        Expanded(child: AppText.raw(color.name, type: AppTextType.titleSmall)),
-        if (canOpenCost)
-          AppIconButton(
-            AppIcons.cash,
-            tooltipKey: ProductTaskKeys.accountingCost,
-            onPressed: () async {
-              final ids = VariantScopeResolver.resolve(
-                ByColors<int>({color.id}),
-                product.scopeRows,
-              );
-              if (ids.isEmpty) return;
-              await launcher.open(
-                context,
-                moduleId: 'cost',
-                productId: product.id,
-                scope: ids,
-              );
-              if (mounted) {
-                _reload();
-                widget.onTaskClosed?.call();
-              }
-            },
-          ),
-      ],
-    );
-  }
-
-  Widget _sizeTiles(
-    List<ProductContextVariant> variants,
-    Map<int, String> sizes,
-    Map<int, ProductVariantFacts> measures,
-  ) => Wrap(
-    spacing: context.ui.spacing.sm,
-    runSpacing: context.ui.spacing.sm,
-    children: [
-      for (final variant in variants)
-        DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(color: context.ui.theme.colors.outlineVariant),
-            borderRadius: context.ui.radius.md,
-          ),
-          child: Padding(
-            padding: context.ui.padding.all(AppSpacing.sm),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: context.ui.spacing.xs,
-              children: [
-                if (sizes[variant.sizeId] case final size?)
-                  AppText.raw(size, type: AppTextType.titleSmall),
-                AppText.raw(variant.sku, type: AppTextType.bodySmall),
-                if (measures[variant.id] case final facts?)
-                  ProductVariantFactChips(
-                    productId: widget.productId,
-                    variantId: variant.id,
-                    facts: facts,
-                    actionForMeasure: _measureAction,
-                  ),
-                if (!variant.active)
-                  AppText(
-                    ProductTaskKeys.inactiveVariant,
-                    type: AppTextType.bodySmall,
-                    color: context.ui.theme.colors.error,
-                  ),
-              ],
-            ),
-          ),
+        ProductVariantMatrix(
+          product: product,
+          facts:
+              facts?.fold((_) => null, (values) => values) ??
+              const <int, ProductVariantFacts>{},
+          actionFor: (moduleId, variantId) =>
+              _taskAction(moduleId, {variantId}),
+          colorAction: (color) {
+            final ids = VariantScopeResolver.resolve(
+              ByColors<int>({color.id}),
+              product.scopeRows,
+            );
+            return ids.isEmpty ? null : _taskAction('cost', ids);
+          },
         ),
-    ],
-  );
+      ],
+    );
+  }
 
-  VoidCallback? _measureAction(ProductRollup measure) {
-    final module = switch (measure.measure) {
-      ProductRollupMeasure.price => 'price',
-      ProductRollupMeasure.quantity => 'quantity',
-      ProductRollupMeasure.averageCost => 'cost',
-      _ => null,
-    };
+  VoidCallback? _taskAction(String moduleId, Set<int> scope) {
     final launcher = widget.launcher;
-    if (module == null || launcher == null || !launcher.canOpen(module)) {
-      return null;
-    }
+    final allowed =
+        launcher != null &&
+        widget.access.state.isReady &&
+        (moduleId == 'cost'
+            ? launcher.canOpenCost
+            : launcher.canOpen(moduleId));
+    if (!allowed) return null;
     return () async {
       await launcher.open(
         context,
-        moduleId: module,
+        moduleId: moduleId,
         productId: widget.productId,
-        scope: measure.variantIds,
+        scope: scope,
       );
       if (mounted) {
         _reload();
