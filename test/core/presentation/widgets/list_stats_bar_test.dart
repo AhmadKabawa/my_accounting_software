@@ -12,7 +12,7 @@ import '../../../helpers/test_key.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('keeps every card equal-width and fits a single card to the row', (
+  testWidgets('keeps every card equal-width without stretching a lone card', (
     tester,
   ) async {
     for (final width in [360.0, 600.0, 1200.0]) {
@@ -47,11 +47,7 @@ void main() {
           for (var index = 0; index < count; index++)
             tester.getSize(cards.at(index)).width,
         ];
-        if (count == 1) {
-          expect(cardWidths.single, closeTo(width, 0.01));
-        } else {
-          expect(cardWidths.every((value) => value < width), isTrue);
-        }
+        expect(cardWidths.every((value) => value < width), isTrue);
         for (final cardWidth in cardWidths.skip(1)) {
           expect(cardWidth, closeTo(cardWidths.first, 0.01));
         }
