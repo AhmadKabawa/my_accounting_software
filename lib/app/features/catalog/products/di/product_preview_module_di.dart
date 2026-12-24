@@ -40,10 +40,10 @@ Future<Either<Failure, ProductPreviewData>> loadQuickProductPreview(
       final productRequest = images.loadProductImages(productId);
       final colorsRequest = colors.getProductColors(productId);
       final productImages = await productRequest;
-      final productColors = await colorsRequest;
+      final colorResult = await colorsRequest;
       return productImages.fold<Future<Either<Failure, ProductPreviewData>>>(
         (failure) async => Left(failure),
-        (gallery) => productColors.fold<Future<Either<Failure, ProductPreviewData>>>(
+        (gallery) => colorResult.fold<Future<Either<Failure, ProductPreviewData>>>(
           (failure) async => Left(failure),
           (colorRows) async {
             final ids = colorRows.map((color) => color.id).whereType<int>().toList();
