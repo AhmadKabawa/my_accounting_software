@@ -24,7 +24,7 @@ class _Api extends Fake implements IApiClient {
     CancelToken? cancelToken,
     bool requiresAuth = true,
   }) async {
-    expect(path.toStringPath(), '/rest/v1/rpc/get_product_rollups');
+    expect(path.toStringPath(), '/rest/v1/rpc/get_product_rollups_with_currency');
     final ids = (data['p_product_ids'] as List).cast<int>();
     batches.add(ids);
     expect(data['p_measures'], ['price']);
@@ -40,6 +40,7 @@ class _Api extends Fake implements IApiClient {
             'product_id': id,
             'measure': 'price',
             'currency_id': 1,
+            'currency_code': 'USD',
             'price_list_id': 3,
             'minimum': '450',
             'maximum': '450',
@@ -84,6 +85,7 @@ void main() {
       expect(first.getOrElse(() => []), hasLength(50));
       expect(api.batches.map((batch) => batch.length), [50]);
       expect(first.getOrElse(() => []).first.uniform, isTrue);
+      expect(first.getOrElse(() => []).first.currencyCode, 'USD');
       await repository.get(List.generate(101, (i) => i + 1), {
         ProductRollupMeasure.price,
       }, branchId: 7);

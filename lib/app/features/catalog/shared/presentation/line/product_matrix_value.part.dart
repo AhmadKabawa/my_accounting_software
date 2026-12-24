@@ -17,6 +17,12 @@ enum _Measure {
     lastPurchase => facts.lastPurchaseCost,
   };
 
+  String? currencyCode(ProductVariantFacts facts) => switch (this) {
+    price => facts.priceCurrencyCode,
+    quantity => null,
+    cost || lastPurchase => facts.costCurrencyCode,
+  };
+
   int? currency(ProductVariantFacts facts) => switch (this) {
     price => facts.priceCurrencyId,
     quantity => null,
@@ -40,18 +46,17 @@ extension _MatrixValue on _ProductVariantMatrixState {
         type: AppTextType.bodySmall,
       );
     }
-    final currencies = widget.facts.values.map(measure.currency).nonNulls;
     final currency = measure.currency(facts);
+    final code = measure.currencyCode(facts);
     final text = [
       amount.scale <= MoneyRounding.maxDecimalPlaces
           ? AmountFormatter.formatDecimal(amount, decimalPlaces: amount.scale)
           : amount.toString(),
-      if (currency != null && currencies.toSet().length > 1)
-        ProductTaskKeys.currencyReference.tr(
-          context: context,
-          namedArgs: {'id': '$currency'},
-        ),
-    ].join(' · ');
+      if (code != null && code.isNotEmpty)
+        code
+      else if (currency != null)
+        ProductTaskKeys.currencyUnavailable.tr(context: context),
+    ].join(AmountFormatter.labelSeparator);
     if (_canSelect && measure != _Measure.quantity) {
       return _selector(text, {variantId});
     }

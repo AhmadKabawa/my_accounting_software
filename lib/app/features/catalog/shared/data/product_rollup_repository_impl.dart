@@ -13,7 +13,7 @@ class ProductRollupRepositoryImpl
   const ProductRollupRepositoryImpl(this._api, {required this.session});
   final IApiClient _api;
   final Object? Function() session;
-  static const _endpoint = AppEndpoint('/rest/v1/rpc/get_product_rollups');
+  static const _endpoint = AppEndpoint('/rest/v1/rpc/get_product_rollups_with_currency');
   static const maxBatch = 50;
 
   @override

@@ -133,9 +133,10 @@ class RollupChips extends StatelessWidget {
     return [
       if (scope != null && scope.isNotEmpty) scope,
       showTitle ? '$title $value' : value,
-      if (measure.currencyId case final id?
-          when _ambiguous(measure, (row) => row.currencyId))
-        tr(ProductTaskKeys.currencyReference, {'id': '$id'}),
+      if (measure.currencyCode case final code? when code.isNotEmpty)
+        code
+      else if (measure.currencyId != null)
+        tr(ProductTaskKeys.currencyUnavailable),
       if (measure.unitId case final id?
           when _ambiguous(measure, (row) => row.unitId))
         tr(ProductTaskKeys.unitReference, {'id': '$id'}),

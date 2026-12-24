@@ -72,14 +72,14 @@ final _context = ProductContext(
 );
 
 final _facts = {
-  5: ProductVariantFacts(price: Decimal.fromInt(30), priceCurrencyId: 1, quantity: Decimal.fromInt(9)),
-  6: ProductVariantFacts(price: Decimal.fromInt(35), priceCurrencyId: 1, quantity: Decimal.fromInt(4)),
+  5: ProductVariantFacts(price: Decimal.fromInt(30), priceCurrencyId: 1, priceCurrencyCode: 'USD', quantity: Decimal.fromInt(9)),
+  6: ProductVariantFacts(price: Decimal.fromInt(35), priceCurrencyId: 1, priceCurrencyCode: 'USD', quantity: Decimal.fromInt(4)),
 };
 
 final _rollups = [
   ProductRollup(productId: 1, measure: ProductRollupMeasure.price,
     distinctCount: 2, missingCount: 0, variantCount: 2, outOfStockCount: 0,
-    minimum: Decimal.fromInt(30), maximum: Decimal.fromInt(35), currencyId: 1),
+    minimum: Decimal.fromInt(30), maximum: Decimal.fromInt(35), currencyId: 1, currencyCode: 'USD'),
   ProductRollup(productId: 1, measure: ProductRollupMeasure.quantity,
     distinctCount: 2, missingCount: 0, variantCount: 2, outOfStockCount: 0,
     total: Decimal.fromInt(13)),

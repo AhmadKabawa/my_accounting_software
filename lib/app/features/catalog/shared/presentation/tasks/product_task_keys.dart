@@ -46,6 +46,7 @@ enum ProductTaskKeys implements AppKey {
   missingValues(ar: 'بلا قيمة: {count}', en: '{count} missing'),
   extraMeasures(ar: '+{count}', en: '+{count}'),
   currencyReference(ar: 'عملة {id}', en: 'Currency {id}'),
+  currencyUnavailable(ar: 'العملة غير متاحة', en: 'Currency unavailable'),
   unitReference(ar: 'وحدة {id}', en: 'Unit {id}'),
   stockAlert(ar: 'نافد', en: 'Out of stock'),
   priceAlert(ar: 'بلا سعر', en: 'No price'),

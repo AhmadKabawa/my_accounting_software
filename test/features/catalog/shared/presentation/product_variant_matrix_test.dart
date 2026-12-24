@@ -115,6 +115,8 @@ void main() {
             facts: {
               4: ProductVariantFacts(
                 price: Decimal.fromInt(450),
+                priceCurrencyId: 1,
+                priceCurrencyCode: 'USD',
                 quantity: Decimal.fromInt(7),
               ),
             },
@@ -124,13 +126,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('\u2066450\u2069'), findsOneWidget);
+    expect(find.text('\u2066450\u2069\u00a0USD'), findsOneWidget);
     expect(find.text('\u20667\u2069'), findsNothing);
 
     await tester.tap(find.text('Quantity'));
     await tester.pumpAndSettle();
     expect(find.text('\u20667\u2069'), findsOneWidget);
-    expect(find.text('\u2066450\u2069'), findsNothing);
+    expect(find.text('\u2066450\u2069\u00a0USD'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
