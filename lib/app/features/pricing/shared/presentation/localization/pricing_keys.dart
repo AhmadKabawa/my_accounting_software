@@ -320,7 +320,9 @@ enum PricingKeys implements AppKey {
   defaultCannotDeactivate(
     ar: 'لا يمكن إيقاف قائمة الأسعار الافتراضية',
     en: 'The default price list cannot be deactivated',
-  );
+  ),
+  costsTitle(ar: 'التكاليف', en: 'Costs'),
+  costHistoryTitle(ar: 'سجل التكاليف', en: 'Cost history');
 
   const PricingKeys({required this.ar, required this.en});
   @override
