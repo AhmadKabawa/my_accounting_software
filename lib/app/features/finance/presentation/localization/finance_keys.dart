@@ -12,7 +12,6 @@ enum FinanceKeys implements AppKey {
   banksDescription(ar: 'إدارة الحسابات البنكية ومعلوماتها المرتبطة.', en: 'Manage bank accounts and their related information.'),
   categoriesDescription(ar: 'تنظيم تصنيفات المصروفات وأسباب الدفعات.', en: 'Organize expense categories and payment reasons.'),
   balancesDescription(ar: 'مراجعة الأرصدة المالية ضمن نطاق الصلاحية المتاح.', en: 'Review financial balances within the permitted scope.'),
-  currenciesDescription(ar: 'إدارة العملات ورموزها وإعدادات التقريب والعملة الأساسية.', en: 'Manage currencies, symbols, rounding settings and the base currency.'),
   exchangeRatesDescription(ar: 'متابعة أسعار الصرف التاريخية واعتماد الأسعار بين العملات.', en: 'Review historical exchange rates and approval between currencies.');
 
   const FinanceKeys({required this.ar, required this.en});
