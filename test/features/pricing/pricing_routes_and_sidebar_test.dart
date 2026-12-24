@@ -14,6 +14,7 @@ void main() {
     expect(
       paths,
       containsAll([
+        PricingRoutes.overview.path,
         PricingRoutes.priceLists.path,
         PricingRoutes.priceRules.path,
         PricingRoutes.priceAlerts.path,
