@@ -29,16 +29,21 @@ class OrganizationOverviewScreen extends StatelessWidget {
       searchHintKey: OrgKeys.overviewSearchHint,
       noResultsKey: OrgKeys.overviewNoResults,
       sections: [
-        AppModuleOverviewSection(
-          titleKey: OrgKeys.overviewGroup,
-          entries: [
-            if (canListBranches)
+        if (canListBranches)
+          AppModuleOverviewSection(
+            titleKey: OrgKeys.overviewGroup,
+            entries: [
               AppModuleOverviewEntry(
                 icon: AppIcons.warehouses,
                 titleKey: OrgKeys.title,
                 descriptionKey: OrgKeys.branchesDescription,
                 onOpen: () => context.go(OrgRoutes.management.path),
               ),
+            ],
+          ),
+        AppModuleOverviewSection(
+          titleKey: OrgKeys.currenciesGroup,
+          entries: [
             AppModuleOverviewEntry(
               icon: AppIcons.cash,
               titleKey: CurrenciesKeys.title,
