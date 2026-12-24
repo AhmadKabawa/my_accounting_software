@@ -93,3 +93,6 @@ The documentation policy update itself changed no Core code. The following entri
 - 2026-12-22 — ProductTaskLauncher.open gains optional historyOnly mode; catalog renders activity without mounting mutation editor. [Product-line contract](../ui/product_line.md).
 | 2026-12-23 | `core/presentation/widgets/work_panel/work_panel_shell.dart` | change | `showSizeControls` flag; scope scrolls with the body; no badge for immediate save | product work panels (cost, price, quantity, read-only) | No: layout only, the panel contract is unchanged |
 | 2026-12-23 | `core/presentation/widgets/work_panel/work_panel_shell.dart` | change | optional `executeLabel` names the primary action | price and cost panels | No: additive, default label unchanged |
+
+
+- 2026-12-24 — Added `AppModuleOverviewTemplate` and `AppModuleOverviewCard` as shared Core navigation primitives. Catalog now uses the shared page frame/card contract; Finance and Pricing have explicit overview routes using the same template. Search, grouping, page frame and card structure are centralized; feature routes and localized content remain feature-owned. [Core map](../architecture/CORE_MAP.md) · [Usage](../architecture/CORE_USAGE.md) · [Module overview contract](../ui/module_overview.md) · [Core test](../../test/core/presentation/widgets/app_module_overview_template_test.dart).
