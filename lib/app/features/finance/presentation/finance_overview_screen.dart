@@ -4,10 +4,16 @@ import 'package:accounting_software/app/core/presentation/widgets/app_module_ove
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
-import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
-import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_routes.dart';
-import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
-import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_routes.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_routes.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_routes.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
+import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
+import 'package:accounting_software/app/features/finance/balances/presentation/balance_keys.dart';
+import 'package:accounting_software/app/features/finance/balances/presentation/routing/balances_routes.dart';
 
 class FinanceOverviewScreen extends StatelessWidget {
   const FinanceOverviewScreen({super.key});
@@ -24,16 +30,34 @@ class FinanceOverviewScreen extends StatelessWidget {
         titleKey: FinanceKeys.group,
         entries: [
           AppModuleOverviewEntry(
-            icon: AppIcons.cash,
-            titleKey: CurrenciesKeys.title,
-            descriptionKey: FinanceKeys.currenciesDescription,
-            onOpen: () => context.go(CurrenciesRoutes.currencies.path),
+            icon: AppIcons.payment,
+            titleKey: FinancialAccountKeys.accounts,
+            descriptionKey: FinanceKeys.accountsDescription,
+            onOpen: () => context.go(FinancialAccountsRoutes.accounts.path),
           ),
           AppModuleOverviewEntry(
-            icon: AppIcons.trendUp,
-            titleKey: ExchangeRatesKeys.title,
-            descriptionKey: FinanceKeys.exchangeRatesDescription,
-            onOpen: () => context.go(ExchangeRatesRoutes.exchangeRates.path),
+            icon: AppIcons.cash,
+            titleKey: CashboxKeys.cashboxes,
+            descriptionKey: FinanceKeys.cashboxesDescription,
+            onOpen: () => context.go(CashboxesRoutes.cashboxes.path),
+          ),
+          AppModuleOverviewEntry(
+            icon: AppIcons.cash,
+            titleKey: BankKeys.banks,
+            descriptionKey: FinanceKeys.banksDescription,
+            onOpen: () => context.go(BanksRoutes.banks.path),
+          ),
+          AppModuleOverviewEntry(
+            icon: AppIcons.attributes,
+            titleKey: FinanceMasterKeys.title,
+            descriptionKey: FinanceKeys.categoriesDescription,
+            onOpen: () => context.go(FinanceMasterRoutes.categoriesReasons.path),
+          ),
+          AppModuleOverviewEntry(
+            icon: AppIcons.payment,
+            titleKey: BalanceKeys.title,
+            descriptionKey: FinanceKeys.balancesDescription,
+            onOpen: () => context.go(BalancesRoutes.balances.path),
           ),
         ],
       ),
