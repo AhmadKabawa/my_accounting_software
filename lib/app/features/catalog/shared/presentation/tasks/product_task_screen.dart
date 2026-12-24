@@ -206,6 +206,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: context.ui.spacing.md,
             children: [
+              ProductIdentityStrip(product: product),
               WorkPanelHost(
                 content: const SizedBox.shrink(),
                 controller: _controller,
