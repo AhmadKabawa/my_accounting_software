@@ -122,7 +122,10 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
     Either<Failure, Map<int, ProductVariantFacts>>? facts,
   ) {
     if (product.variants.isEmpty) {
-      return const AppText(ProductTaskKeys.noVariants);
+      return const AppText(
+        ProductTaskKeys.noVariants,
+        key: ValueKey('product-line-no-variants'),
+      );
     }
     final sizes = {for (final size in product.sizes) size.id: size.name};
     final order = {
