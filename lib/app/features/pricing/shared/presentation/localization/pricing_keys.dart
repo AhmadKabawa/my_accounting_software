@@ -2,7 +2,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum PricingKeys implements AppKey {
   title(ar: 'التسعير', en: 'Pricing'),
-  overviewGroup(ar: 'إدارة التسعير', en: 'Pricing management'),
+  overviewGroup(ar: 'قوائم الأسعار والقواعد', en: 'Price lists and rules'),
+  costsGroup(ar: 'تكاليف المنتجات', en: 'Product costs'),
   overviewSubtitle(ar: 'إدارة قوائم الأسعار والقواعد والتنبيهات من مكان واحد.', en: 'Manage price lists, rules and alerts in one place.'),
   overviewSearch(ar: 'بحث في التسعير', en: 'Search pricing'),
   overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search pricing areas'),
