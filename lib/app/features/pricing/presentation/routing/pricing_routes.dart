@@ -15,6 +15,7 @@ abstract final class PricingRoutes {
   );
   static const priceAlerts = RouteItem('/pricing/alerts', 'pricing.alerts');
   static const List<RouteItem> all = [
+    overview,
     priceLists,
     priceRules,
     priceAlerts,
