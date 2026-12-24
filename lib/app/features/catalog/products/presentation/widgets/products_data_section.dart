@@ -53,6 +53,7 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
   final _expanded = <Object>{};
   Widget? _dockedPanel;
   int? _gridProductId;
+  final _rowRevisions = <int, int>{};
   Completer<void>? _closed;
 
   @override
@@ -74,7 +75,7 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
         productId: product.id,
         moduleId: moduleId,
       );
-      if (mounted) widget.data.onRetry();
+      if (mounted) _taskClosed(product.id, moduleId, fromExpander: false);
       return;
     }
     final access = sl<AccessCubit>();
@@ -99,7 +100,7 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
             _closed = null;
           });
           closed.complete();
-          widget.data.onRetry();
+          _taskClosed(product.id, moduleId, fromExpander: false);
         },
       );
     });
@@ -109,7 +110,10 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
   @override
   void didUpdateWidget(covariant ProductsDataSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.data.query != widget.data.query) _expanded.clear();
+    if (oldWidget.data.query != widget.data.query) {
+      _expanded.clear();
+      _rowRevisions.clear();
+    }
   }
 
   void _update(VoidCallback change) => setState(change);
@@ -169,8 +173,22 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
         ? sl<ProductVariantFactsRepository>()
         : null,
     launcher: sl<ProductTaskLauncher>(),
-    onTaskClosed: widget.data.onRetry,
+    refreshRevision: _rowRevisions[product.id] ?? 0,
+    onTaskModuleClosed: (id) => _taskClosed(product.id, id, fromExpander: true),
   );
+
+  void _taskClosed(int productId, String moduleId, {required bool fromExpander}) {
+    if (!const {'price', 'cost'}.contains(moduleId)) {
+      widget.data.onRetry();
+      return;
+    }
+    if (!fromExpander) {
+      setState(() {
+        _rowRevisions[productId] = (_rowRevisions[productId] ?? 0) + 1;
+      });
+    }
+    unawaited(widget.data.cubit.refreshProductRollups(productId));
+  }
 
   bool _canSee(List<Permission> permissions) =>
       sl.isRegistered<AccessCubit>() && sl<AccessCubit>().canAny(permissions);

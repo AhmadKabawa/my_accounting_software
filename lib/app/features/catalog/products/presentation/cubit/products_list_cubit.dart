@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
+import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
@@ -65,6 +66,46 @@ class ProductsListCubit
         );
       },
     );
+  }
+
+  final _rollupRevisions = <int, int>{};
+
+  /// Price/cost changes need fresh server facts for this product only.
+  /// Do not touch paging, selection, scroll or other rows' identities.
+  Future<void> refreshProductRollups(int productId) async {
+    final loader = loadRollups;
+    final original = state.result?.items
+        .where((row) => row.id == productId)
+        .firstOrNull;
+    if (loader == null || original == null ||
+        state.status != PagedListStatus.ready) {
+      return;
+    }
+    final query = state.query;
+    final revision = (_rollupRevisions[productId] ?? 0) + 1;
+    _rollupRevisions[productId] = revision;
+    final response = await loader([productId]);
+    if (isClosed || state.query != query ||
+        state.status != PagedListStatus.ready ||
+        _rollupRevisions[productId] != revision) {
+      return;
+    }
+    final page = state.result;
+    if (page == null || !page.items.any((row) => identical(row, original))) {
+      return;
+    }
+    final updated = response.fold(
+      (_) => original.withRollups(const [], unavailable: true),
+      (rows) => original.withRollups(
+        rows.where((row) => row.productId == productId).toList(),
+      ),
+    );
+    emit(state.copyWith(
+      result: page.copyWith(items: [
+        for (final row in page.items)
+          identical(row, original) ? updated : row,
+      ]),
+    ));
   }
 
   @override

@@ -33,6 +33,8 @@ class ProductLineExpander extends StatefulWidget {
     this.facts,
     this.launcher,
     this.onTaskClosed,
+    this.onTaskModuleClosed,
+    this.refreshRevision = 0,
   });
   final int productId;
   final ProductContextRepository repository;
@@ -40,6 +42,8 @@ class ProductLineExpander extends StatefulWidget {
   final ProductVariantFactsRepository? facts;
   final ProductTaskLauncher? launcher;
   final VoidCallback? onTaskClosed;
+  final ValueChanged<String>? onTaskModuleClosed;
+  final int refreshRevision;
 
   @override
   State<ProductLineExpander> createState() => _ProductLineExpanderState();
@@ -47,6 +51,7 @@ class ProductLineExpander extends StatefulWidget {
 
 class _ProductLineExpanderState extends State<ProductLineExpander> {
   late Future<_ExpandedData> _result;
+  bool _preserveDuringRefresh = false;
 
   @override
   void initState() {
@@ -72,7 +77,18 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
     return (await product, await facts);
   }
 
-  void _reload() => setState(() {
+  @override
+  void didUpdateWidget(ProductLineExpander oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.productId != oldWidget.productId) {
+      _reload();
+    } else if (widget.refreshRevision != oldWidget.refreshRevision) {
+      _reload(preserve: true);
+    }
+  }
+
+  void _reload({bool preserve = false}) => setState(() {
+    _preserveDuringRefresh = preserve;
     widget.repository.invalidate(widget.productId);
     _result = _load();
   });
@@ -84,6 +100,7 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
         !identical(previous.snapshot, current.snapshot) ||
         previous.selectedBranchId != current.selectedBranchId,
     listener: (_, _) => setState(() {
+      _preserveDuringRefresh = false;
       _result = _load();
     }),
     builder: (context, state) {
@@ -91,14 +108,25 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
       return FutureBuilder<_ExpandedData>(
         future: _result,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          if (snapshot.connectionState != ConnectionState.done &&
+              (!_preserveDuringRefresh || !snapshot.hasData)) {
             return const Center(child: AppLoadingIndicator());
           }
           final data = snapshot.data;
           if (data == null) return _error(context, ProductTaskKeys.unavailable);
-          return data.$1.fold(
+          final content = data.$1.fold(
             (failure) => _error(context, failure.messageKey),
             (product) => _details(product, data.$2),
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (snapshot.connectionState != ConnectionState.done)
+                const Center(child: AppLoadingIndicator())
+              else
+                const SizedBox.shrink(),
+              content,
+            ],
           );
         },
       );
@@ -178,8 +206,9 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
         scope: scope,
       );
       if (mounted) {
-        _reload();
+        _reload(preserve: moduleId == 'price' || moduleId == 'cost');
         widget.onTaskClosed?.call();
+        widget.onTaskModuleClosed?.call(moduleId);
       }
     };
   }

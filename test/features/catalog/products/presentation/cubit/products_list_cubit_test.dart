@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_rollup_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -85,6 +86,53 @@ void main() {
     expect(product.name, 'Beach set');
     expect(product.rollupsUnavailable, isTrue);
     expect(product.rollups, isEmpty);
+  });
+
+  test('single-row refresh retains query, other row and selection', () async {
+    final calls = <List<int>>[];
+    final catalog = ProductsListCubit(
+      getProducts: GetProductsUseCase(repository),
+      flashMessages: FlashMessages(),
+      initialQuery: const ProductListQuery(),
+      loadRollups: (ids) async {
+        calls.add(ids);
+        return Right([
+          if (ids.length == 1)
+            const ProductRollup(
+              productId: 5,
+              measure: ProductRollupMeasure.price,
+              distinctCount: 0,
+              missingCount: 1,
+              variantCount: 1,
+              outOfStockCount: 0,
+            ),
+        ]);
+      },
+    );
+    addTearDown(catalog.close);
+    repository.response = const Right(
+      PaginatedResult<Product>(
+        items: [
+          Product(id: 5, name: 'One', status: ProductStatus.draft),
+          Product(id: 6, name: 'Two', status: ProductStatus.draft),
+        ],
+        totalCount: 2,
+        currentPage: 1,
+        totalPages: 1,
+      ),
+    );
+    await catalog.load();
+    final other = catalog.state.result!.items.last;
+    final query = catalog.state.query;
+    catalog.selection.toggle(6);
+    await catalog.refreshProductRollups(5);
+    expect(calls, [[5, 6], [5]]);
+    expect(repository.queries, hasLength(1));
+    expect(catalog.state.query, query);
+    expect(catalog.selection.state, {6});
+    expect(catalog.state.result!.items.first.rollups.single.missingCount, 1);
+    expect(identical(catalog.state.result!.items.last, other), isTrue);
+    expect(catalog.state.status, PagedListStatus.ready);
   });
 
   test('changing a filter resets the page and reloads from server', () async {

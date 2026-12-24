@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_variant_facts_repository.dart';
 
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
@@ -23,9 +25,29 @@ class _ContextRepository extends Fake implements ProductContextRepository {
   final requestedIds = <int>[];
 
   @override
+  void invalidate(int productId) {}
+
+  @override
   Future<Either<Failure, ProductContext>> get(int productId) {
     requestedIds.add(productId);
     return request.future;
+  }
+}
+
+class _FactsRepository extends Fake implements ProductVariantFactsRepository {
+  final refresh = Completer<Either<Failure, Map<int, ProductVariantFacts>>>();
+  int calls = 0;
+
+  @override
+  Future<Either<Failure, Map<int, ProductVariantFacts>>> load(
+    int productId, {
+    required int? branchId,
+    int? priceListId,
+  }) async {
+    if (calls++ > 0) return refresh.future;
+    return Right({
+      10: ProductVariantFacts(price: Decimal.fromInt(11), quantity: Decimal.fromInt(7)),
+    });
   }
 }
 
@@ -45,6 +67,55 @@ void main() {
       posTerminals: [],
     ),
   );
+  testWidgets('refresh of the same product retains the chosen measure', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    setScreenSize(tester, const Size(360, 900));
+    final access = _Access();
+    when(() => access.state).thenReturn(ready);
+    when(() => access.canAny(any())).thenReturn(true);
+    when(() => access.stream).thenAnswer((_) => const Stream.empty());
+    final repo = _ContextRepository();
+    final facts = _FactsRepository();
+    repo.request.complete(Right(ProductContext(
+      id: 7, name: 'Model', modelCode: null, status: 'published',
+      activeCount: 1, inactiveCount: 0,
+      colors: const [], sizes: const [],
+      variants: const [ProductContextVariant(id: 10, sku: 'M-10', active: true)],
+    )));
+    Widget app(int revision) => buildTestApp(
+      locale: const Locale('en'),
+      direction: TextDirection.ltr,
+      theme: AppTheme.light(),
+      home: Scaffold(
+        body: ProductLineExpander(
+          key: const ValueKey(7),
+          productId: 7,
+          repository: repo,
+          access: access,
+          facts: facts,
+          refreshRevision: revision,
+        ),
+      ),
+    );
+    await tester.pumpWidget(app(0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quantity'));
+    await tester.pumpAndSettle();
+    expect(find.text('7'), findsOneWidget);
+    await tester.pumpWidget(app(1));
+    await tester.pump();
+    expect(find.text('7'), findsOneWidget);
+    facts.refresh.complete(Right({
+      10: ProductVariantFacts(price: Decimal.fromInt(12), quantity: Decimal.fromInt(8)),
+    }));
+    await tester.pumpAndSettle();
+    expect(find.text('8'), findsOneWidget);
+    expect(find.text('12'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final dark in [false, true]) {
