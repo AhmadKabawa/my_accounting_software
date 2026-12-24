@@ -180,6 +180,7 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
         readOnly: _busy || _readOnly,
         onChanged: (scope) {
           _scope = scope;
+          widget.request.onScopeChanged?.call(scope);
           _changed();
         },
       ),

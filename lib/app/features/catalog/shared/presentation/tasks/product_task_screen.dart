@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/localization/keys/work_panel_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_shell.dart';
 import 'package:flutter/material.dart';
@@ -61,18 +62,19 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
   Future<Either<Failure, Object?>>? _moduleData;
   Future<Either<Failure, List<ProductActivity>>>? _activity;
   late ProductModule _module;
+  late VariantScope<int> _targetScope;
   bool _historyTab = false;
   bool _switching = false;
   int _tabRevision = 0;
 
-  bool get _tabbed => widget.registry != null && !widget.historyOnly &&
-      const {'cost', 'price'}.contains(widget.module.id);
+  bool get _tabbed => widget.registry != null && !widget.historyOnly;
   bool get _history => widget.historyOnly || _historyTab;
 
   @override
   void initState() {
     super.initState();
     _module = widget.module;
+    _targetScope = widget.initialScope;
     _controller = WorkPanelController<VariantScope<int>>();
     _controller.open(
       _module.id,
@@ -157,43 +159,24 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
                 );
               },
             );
-      return _tabbed ? child : AppPageBody(child: child);
+      return _tabbed || _history ? child : AppPageBody(child: child);
     },
   );
 
   Widget _buildModule(ProductContext product) {
-    if (_tabbed && _historyTab) return _buildHistory(product);
-    if (!_tabbed && const {'cost', 'quantity'}.contains(_module.activityModule) &&
+    if (_history) return _buildHistory(product);
+    if (_module.activityModule == 'quantity' &&
         widget.access.can(_module.view) &&
         sl.isRegistered<ProductActivityRepository>()) {
       _activity ??= sl<ProductActivityRepository>().load(
         productId: product.id,
         modules: {_module.activityModule},
         variantIds: VariantScopeResolver.resolve(
-          widget.initialScope,
+          _targetScope,
           product.scopeRows,
         ),
         capabilityAvailable: true,
-        limit: widget.historyOnly ? 50 : 5,
-      );
-    }
-    if (_history) {
-      return _withClose(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: context.ui.spacing.md,
-          children: [
-            ProductIdentityStrip(product: product),
-            if (_activity case final activity?)
-              ProductRecentActivity(
-                result: activity,
-                product: product,
-                limit: 50,
-              )
-            else
-              const AppText(ProductTaskKeys.activityUnavailable),
-          ],
-        ),
+        limit: 5,
       );
     }
     _moduleData ??= _loadModule();
@@ -219,13 +202,21 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
                 child: _module.buildPanel(
                   ProductModuleRequest(
                     product: product,
-                    initialScope: widget.initialScope,
+                    initialScope: _targetScope,
                     readOnly: widget.readOnly || _module.readOnly ||
                         !widget.access.can(_module.act),
                     controller: _controller,
                     invalidate: _reload,
                     onClose: _close,
                     header: _tabbed ? (busy) => _header(product, busy: busy) : null,
+                    onScopeChanged: (scope) => _targetScope = scope,
+                    activity: _activity == null ? null : ProductRecentActivity(
+                      result: _activity!, product: product,
+                    ),
+                    canEditModule: _canEditModule,
+                    openScoped: (id, ids) => _switchTab(
+                      id, busy: false, scope: Variants<int>(ids),
+                    ),
                   ),
                   data,
                 ),
@@ -239,8 +230,6 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
               children: [
                 ProductIdentityStrip(product: product),
                 panel,
-                if (_activity case final activity?)
-                  ProductRecentActivity(result: activity, product: product),
               ],
             );
           },
@@ -257,7 +246,16 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
     }
   }
 
-  Widget _withClose(Widget child) => Column(
+  Widget _withClose(Widget child) => _tabbed || _history ? WorkPanelShell(
+    title: _module.title,
+    identity: const SizedBox.shrink(),
+    scope: const SizedBox.shrink(),
+    body: child,
+    controller: _controller,
+    saveMode: WorkPanelSaveMode.readOnly,
+    onClose: _close,
+    showSizeControls: false,
+  ) : Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: context.ui.spacing.sm,

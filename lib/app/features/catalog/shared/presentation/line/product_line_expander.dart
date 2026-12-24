@@ -206,7 +206,7 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
         scope: scope,
       );
       if (mounted) {
-        _reload(preserve: moduleId == 'price' || moduleId == 'cost');
+        _reload(preserve: true);
         widget.onTaskClosed?.call();
         widget.onTaskModuleClosed?.call(moduleId);
       }

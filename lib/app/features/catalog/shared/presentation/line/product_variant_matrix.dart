@@ -27,6 +27,7 @@ class ProductVariantMatrix extends StatefulWidget {
     required this.actionFor,
     this.onEditPrice,
     this.onEditCost,
+    this.initialSelection = const {},
   });
 
   final ProductContext product;
@@ -39,6 +40,7 @@ class ProductVariantMatrix extends StatefulWidget {
 
   final ValueChanged<Set<int>>? onEditPrice;
   final ValueChanged<Set<int>>? onEditCost;
+  final Set<int> initialSelection;
 
   @override
   State<ProductVariantMatrix> createState() => _ProductVariantMatrixState();
@@ -49,6 +51,12 @@ class _ProductVariantMatrixState extends State<ProductVariantMatrix> {
   final _selection = ProductMatrixSelection();
 
   bool get _canSelect => widget.onEditPrice != null || widget.onEditCost != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_canSelect) _selection.toggle(widget.initialSelection);
+  }
 
   void _toggle(Set<int> ids) => setState(() => _selection.toggle(ids));
 

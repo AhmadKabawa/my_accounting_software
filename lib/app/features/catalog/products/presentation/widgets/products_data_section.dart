@@ -189,10 +189,6 @@ class _ProductsDataSectionState extends State<ProductsDataSection> {
   );
 
   void _taskClosed(int productId, String moduleId, {required bool fromExpander}) {
-    if (!const {'price', 'cost'}.contains(moduleId)) {
-      widget.data.onRetry();
-      return;
-    }
     if (!fromExpander) {
       setState(() {
         _rowRevisions[productId] = (_rowRevisions[productId] ?? 0) + 1;

@@ -1,25 +1,38 @@
 part of 'product_task_screen.dart';
 
 extension _ProductTaskNavigation on _ProductTaskScreenState {
-  List<String> get _tabIds => [
-    for (final id in const ['cost', 'price'])
-      if (widget.registry?.resolve(id, widget.access.can) != null) id,
+  Map<String, AppKey> get _actions => {
+    for (final module in widget.registry?.visible(widget.access.can) ?? const <ProductModule>[])
+      if (module.scopes.contains(_targetScope.kind)) module.id: module.title,
     if (widget.registry?.resolve('cost', widget.access.can) != null &&
         sl.isRegistered<ProductActivityRepository>())
-      'history',
+      'history': ProductTaskKeys.history,
+  };
+
+  bool _canEditModule(String id) {
+    final module = widget.registry?.resolve(id, widget.access.can);
+    return !widget.readOnly && module != null && !module.readOnly &&
+        module.scopes.contains(VariantScopeKind.variants) && widget.access.can(module.act);
+  }
+
+  List<String> get _tabIds => [
+    for (final id in const ['cost', 'price'])
+      if (_actions.containsKey(id)) id,
+    if (_actions.containsKey('history')) 'history',
   ];
 
   Widget _header(ProductContext product, {bool busy = false}) =>
       ProductTaskTabs(
         product: product,
         ids: _tabIds,
+        actions: _actions,
         selected: _historyTab ? 'history' : _module.id,
         revision: _tabRevision,
         busy: busy || _switching,
         onChanged: (id) => _switchTab(id, busy: busy),
       );
 
-  Future<void> _switchTab(String id, {required bool busy}) async {
+  Future<void> _switchTab(String id, {required bool busy, VariantScope<int>? scope}) async {
     if (busy || _switching || id == (_historyTab ? 'history' : _module.id)) {
       return;
     }
@@ -27,7 +40,8 @@ extension _ProductTaskNavigation on _ProductTaskScreenState {
       id == 'history' ? 'cost' : id,
       widget.access.can,
     );
-    if (module == null || !_tabIds.contains(id)) return;
+    if (module == null || !_actions.containsKey(id) ||
+        !module.scopes.contains((scope ?? _targetScope).kind)) return;
     if (_controller.dirty) {
       _update(() => _switching = true);
       final discard = await showConfirmDialog(
@@ -47,6 +61,7 @@ extension _ProductTaskNavigation on _ProductTaskScreenState {
     }
     if (!mounted || !widget.access.can(module.view)) return;
     _update(() {
+      _targetScope = scope ?? _targetScope;
       _module = module;
       _historyTab = id == 'history';
       _moduleData = null;
@@ -55,7 +70,7 @@ extension _ProductTaskNavigation on _ProductTaskScreenState {
       _controller.open(
         module.id,
         widget.productId,
-        widget.initialScope,
+        _targetScope,
         _historyTab
             ? WorkPanelMode.history
             : widget.readOnly || module.readOnly || !widget.access.can(module.act)
@@ -87,11 +102,11 @@ extension _ProductTaskNavigation on _ProductTaskScreenState {
   }
 
   Widget _buildHistory(ProductContext product) {
-    final ids = VariantScopeResolver.resolve(widget.initialScope, product.scopeRows);
+    final ids = VariantScopeResolver.resolve(_targetScope, product.scopeRows);
     if (ids.isNotEmpty && sl.isRegistered<ProductActivityRepository>()) {
       _activity ??= sl<ProductActivityRepository>().load(
         productId: product.id,
-        modules: const {'cost'},
+        modules: {_module.activityModule},
         variantIds: ids,
         capabilityAvailable: widget.access.can(_module.view),
         limit: 50,
@@ -99,7 +114,7 @@ extension _ProductTaskNavigation on _ProductTaskScreenState {
     }
     return WorkPanelShell(
       title: ProductTaskKeys.history,
-      identity: _header(product),
+      identity: _tabbed ? _header(product) : ProductIdentityStrip(product: product, compact: true),
       scope: const SizedBox.shrink(),
       body: _activity == null
           ? const AppText(ProductTaskKeys.activityUnavailable)

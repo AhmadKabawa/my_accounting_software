@@ -25,6 +25,7 @@ extension _PricePanelView on _ProductPricePanelState {
         readOnly: _busy || widget.request.readOnly,
         onChanged: (scope) {
           _scope = scope;
+          widget.request.onScopeChanged?.call(scope);
           _dirty();
         },
       ),

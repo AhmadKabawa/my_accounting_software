@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/shared/domain/product_a
 import 'package:accounting_software/app/features/catalog/shared/data/product_rollup_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_rollup_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quantity_module.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_preview_module.dart';
 import 'package:accounting_software/app/features/catalog/shared/data/allowed_price_lists_remote.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/allowed_price_list.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_module.dart';
@@ -106,6 +107,11 @@ void initProductsDI() {
   );
   sl.registerLazySingleton<ProductModuleRegistry>(() {
     final registry = ProductModuleRegistry();
+    registerProductPreviewModule(
+      registry,
+      facts: sl<ProductVariantFactsRepository>(),
+      access: sl<AccessCubit>(),
+    );
     registerProductPriceModule(
       registry,
       pricing: sl<ProductPricingRepository>(),

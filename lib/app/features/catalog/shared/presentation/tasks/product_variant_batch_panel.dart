@@ -111,7 +111,8 @@ class _ProductVariantBatchPanelState extends State<ProductVariantBatchPanel> {
     return WorkPanelShell(
       showSizeControls: false,
       title: widget.title,
-      identity: ProductIdentityStrip(product: product),
+      identity: widget.request.header?.call(_busy) ??
+          ProductIdentityStrip(product: product, compact: true),
       scope: ScopePicker<int>(
         scope: _scope,
         colors: [
@@ -127,6 +128,7 @@ class _ProductVariantBatchPanelState extends State<ProductVariantBatchPanel> {
         ],
         readOnly: _busy,
         onChanged: (scope) {
+          widget.request.onScopeChanged?.call(scope);
           if (editable) {
             _changed(() => _scope = scope);
           } else {
@@ -207,6 +209,10 @@ class _ProductVariantBatchPanelState extends State<ProductVariantBatchPanel> {
               selected: [?_active],
               onChanged: (ids) => _changed(() => _active = ids.firstOrNull),
             ),
+          ScopeSummary(
+            total: product.variants.length,
+            selectedLabels: [for (final row in product.variants) if (ids.contains(row.id)) row.sku],
+          ),
           if (_failure case final failure?)
             InlineBanner(
               messageKey: failure.messageKey,

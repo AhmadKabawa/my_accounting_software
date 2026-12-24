@@ -34,7 +34,7 @@ class _ContextRepository extends Fake implements ProductContextRepository {
         inactiveCount: 0,
         colors: const [],
         sizes: const [],
-        variants: const [],
+        variants: const [ProductContextVariant(id: 44, sku: 'M-44', active: true)],
       ),
     );
   }
@@ -57,32 +57,47 @@ void main() {
     when(() => access.can(price)).thenReturn(true);
     final repository = _ContextRepository();
     final registry = ProductModuleRegistry();
+    final loads = <String, int>{};
+    VariantScope<int>? previewScope;
+    const denied = Permission('catalog.manage');
+    when(() => access.can(denied)).thenReturn(false);
     ProductModule module(String id, ProductTaskKeys title, Permission permission) =>
         ProductModule(
           id: id,
           title: title,
           view: permission,
           act: permission,
-          scopes: const {VariantScopeKind.wholeProduct},
-          load: (_) async => const Right<Failure, Object?>(null),
-          buildPanel: (request, _) => WorkPanelShell(
+          scopes: VariantScopeKind.values.toSet(),
+          load: (_) async {
+            loads.update(id, (count) => count + 1, ifAbsent: () => 1);
+            return const Right<Failure, Object?>(null);
+          },
+          buildPanel: (request, _) {
+            if (id == 'preview') previewScope = request.initialScope;
+            return WorkPanelShell(
             title: title,
             identity: request.header!(false),
             scope: const SizedBox.shrink(),
             body: AppButton(
               ProductTaskKeys.editCost,
-              onPressed: () => request.controller.setDirty(true),
+              onPressed: () {
+                request.onScopeChanged?.call(Variants<int>({44}));
+                request.controller.setDirty(true);
+              },
             ),
             controller: request.controller,
             saveMode: WorkPanelSaveMode.immediate,
             onClose: request.onClose,
             showSizeControls: false,
-          ),
+            );
+          },
           activityModule: id,
         );
     final cost = module('cost', ProductTaskKeys.accountingCost, view);
     registry.register(cost);
     registry.register(module('price', ProductTaskKeys.price, price));
+    registry.register(module('preview', ProductTaskKeys.preview, view));
+    registry.register(module('barcode', ProductTaskKeys.barcode, denied));
     await tester.pumpWidget(
       buildTestApp(
         locale: const Locale('en'),
@@ -116,6 +131,15 @@ void main() {
     await tester.tap(find.text('Discard and switch'));
     await tester.pumpAndSettle();
     expect(find.text('Accounting cost'), findsNothing);
+    expect(find.text('Test model'), findsOneWidget);
+    expect(loads['preview'], isNull);
+    await tester.tap(find.byKey(const ValueKey('product-task-action-menu')));
+    await tester.pumpAndSettle();
+    expect(find.text('Barcode'), findsNothing);
+    await tester.tap(find.text('Product preview'));
+    await tester.pumpAndSettle();
+    expect(loads['preview'], 1);
+    expect((previewScope as Variants<int>).ids, {44});
     expect(find.text('Test model'), findsOneWidget);
     expect(repository.calls, 1);
     expect(tester.takeException(), isNull);

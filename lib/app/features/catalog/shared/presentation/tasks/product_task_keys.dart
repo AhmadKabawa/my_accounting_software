@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductTaskKeys implements AppKey {
   quickActions(ar: 'إجراءات سريعة', en: 'Quick actions'),
+  preview(ar: 'معاينة المنتج', en: 'Product preview'),
   unavailable(ar: 'المهمة غير متاحة', en: 'Task unavailable'),
   rollupsUnavailable(ar: 'ملخص المنتج غير متاح', en: 'Summary unavailable'),
   shownMeasures(ar: 'ملخص المنتج', en: 'Product summary'),
@@ -25,7 +26,7 @@ enum ProductTaskKeys implements AppKey {
   accountingCost(ar: 'التكلفة المحاسبية', en: 'Accounting cost'),
   costTab(ar: 'التكلفة', en: 'Cost'),
   history(ar: 'السجل', en: 'History'),
-  switchTab(ar: 'تبديل التبويب', en: 'Switch tab'),
+  switchTab(ar: 'تبديل الإجراء', en: 'Switch action'),
   discardAndSwitch(ar: 'تجاهل والتبديل', en: 'Discard and switch'),
   actorReference(ar: 'معرّف المستخدم: {id}', en: 'User ID: {id}'),
   previousValue(ar: 'قبل: {value}', en: 'Before: {value}'),
