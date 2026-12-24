@@ -37,6 +37,11 @@ class AdministrationOverviewScreen extends StatelessWidget {
               descriptionKey: SystemSettingsKeys.description,
               onOpen: () => context.go(SystemSettingsRoutes.settings.path),
             ),
+          ],
+        ),
+        AppModuleOverviewSection(
+          titleKey: SystemSettingsKeys.printingGroup,
+          entries: [
             if (canManageTemplates)
               AppModuleOverviewEntry(
                 icon: AppIcons.attributes,
