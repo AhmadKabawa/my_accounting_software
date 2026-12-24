@@ -5,6 +5,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
+import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
+import 'package:accounting_software/app/features/costs/presentation/routing/costs_routes.dart';
 
 class PricingOverviewScreen extends StatelessWidget {
   const PricingOverviewScreen({super.key});
@@ -31,6 +33,18 @@ class PricingOverviewScreen extends StatelessWidget {
             titleKey: PricingKeys.titleRules,
             descriptionKey: PricingKeys.rulesDescription,
             onOpen: () => context.go(PricingRoutes.priceRules.path),
+          ),
+          AppModuleOverviewEntry(
+            icon: AppIcons.cash,
+            titleKey: CostsKeys.title,
+            descriptionKey: PricingKeys.costsDescription,
+            onOpen: () => context.go(CostsRoutes.costs.path),
+          ),
+          AppModuleOverviewEntry(
+            icon: AppIcons.cash,
+            titleKey: CostsKeys.historyTitle,
+            descriptionKey: PricingKeys.costHistoryDescription,
+            onOpen: () => context.go(CostsRoutes.history.path),
           ),
           AppModuleOverviewEntry(
             icon: AppIcons.warning,
