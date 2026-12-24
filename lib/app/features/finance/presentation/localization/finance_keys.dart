@@ -2,7 +2,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum FinanceKeys implements AppKey {
   title(ar: 'العملات وأسعار الصرف', en: 'Currencies & exchange rates'),
-  group(ar: 'إدارة العملات', en: 'Currency management'),
+  group(ar: 'إدارة الشؤون المالية', en: 'Finance management'),
   overviewSubtitle(ar: 'إدارة الحسابات النقدية والبنوك والبيانات المالية من مكان واحد.', en: 'Manage financial accounts, cashboxes, banks and finance records in one place.'),
   overviewSearch(ar: 'بحث في المالية', en: 'Search finance'),
   overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search finance areas'),
