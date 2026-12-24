@@ -21,32 +21,34 @@ class PartiesOverviewScreen extends StatelessWidget {
       ready: () => access.state.isReady,
       can: access.can,
     );
+
     return AppModuleOverviewTemplate(
-    titleKey: NavKeys.parties,
-    subtitle: const AppText(PartyKeys.overviewSubtitle),
-    searchLabelKey: PartyKeys.overviewSearch,
-    searchHintKey: PartyKeys.overviewSearchHint,
-    noResultsKey: PartyKeys.overviewNoResults,
-    sections: [
-      AppModuleOverviewSection(
-        titleKey: PartyKeys.overviewGroup,
-        entries: [
-          if (partyAccess.read(PartyKind.customer))
-            AppModuleOverviewEntry(
-            icon: AppIcons.customers,
-            titleKey: PartyKeys.customers,
-            descriptionKey: PartyKeys.customersDescription,
-            onOpen: () => context.go(PartiesRoutes.customers.path),
-          ),
-          if (partyAccess.read(PartyKind.supplier))
-            AppModuleOverviewEntry(
-            icon: AppIcons.person,
-            titleKey: PartyKeys.suppliers,
-            descriptionKey: PartyKeys.suppliersDescription,
-            onOpen: () => context.go(PartiesRoutes.suppliers.path),
-          ),
-        ],
-      ),
-    ],
-  );
+      titleKey: NavKeys.parties,
+      subtitle: const AppText(PartyKeys.overviewSubtitle),
+      searchLabelKey: PartyKeys.overviewSearch,
+      searchHintKey: PartyKeys.overviewSearchHint,
+      noResultsKey: PartyKeys.overviewNoResults,
+      sections: [
+        AppModuleOverviewSection(
+          titleKey: PartyKeys.overviewGroup,
+          entries: [
+            if (partyAccess.read(PartyKind.customer))
+              AppModuleOverviewEntry(
+                icon: AppIcons.customers,
+                titleKey: PartyKeys.customers,
+                descriptionKey: PartyKeys.customersDescription,
+                onOpen: () => context.go(PartiesRoutes.customers.path),
+              ),
+            if (partyAccess.read(PartyKind.supplier))
+              AppModuleOverviewEntry(
+                icon: AppIcons.person,
+                titleKey: PartyKeys.suppliers,
+                descriptionKey: PartyKeys.suppliersDescription,
+                onOpen: () => context.go(PartiesRoutes.suppliers.path),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
