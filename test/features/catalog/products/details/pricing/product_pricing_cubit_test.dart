@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
 import 'package:accounting_software/app/core/foundation/costs/cost_change_preview.dart';
+import 'package:accounting_software/app/core/foundation/costs/cost_currency.dart';
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
