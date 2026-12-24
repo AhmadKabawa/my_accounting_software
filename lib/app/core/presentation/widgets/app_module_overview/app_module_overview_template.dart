@@ -167,7 +167,22 @@ class AppModuleOverviewCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppIcon(entry.icon, size: AppIconSize.lg),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  borderRadius: AppSurfaceShape.pill.circular(context),
+                ),
+                child: SizedBox.square(
+                  dimension: context.ui.size.width(AppComponentSize.small),
+                  child: Center(
+                    child: AppIcon(
+                      entry.icon,
+                      size: AppIconSize.lg,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+              ),
               context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
               Expanded(
                 child: AppText(
