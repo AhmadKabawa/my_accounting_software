@@ -464,3 +464,9 @@
 - `features/print_templates/data` uses the shared `IApiClient`: PostgREST read of `print_templates` and RPC-only writes through `save_print_template`. No direct table writes.
 - `features/catalog/products/details/print` calls `get_product_print_data` in batches of at most 500 variant IDs. Selection caps price lists at 5 and currencies at 4; the loader removes price selection unless access grants `catalog.manage` or `pricing.manage`. Product field IDs are centralized in `ProductPrintFields.registry`; no cost field exists.
 - Product records carry missing/inactive variant IDs and per-variant price status. Monetary values use `Money` and `AmountFormatter`; converted values retain the `approximate` flag and display `≈`.
+
+
+### Module overview template
+- `presentation/widgets/app_module_overview/app_module_overview_template.dart`: `AppModuleOverviewTemplate` owns the shared landing-page frame, localized search, grouped sections and responsive card layout. `AppModuleOverviewEntry` carries a feature-owned route callback and localized identity; optional `cardBuilder` is reserved for real feature-specific presentation such as catalog statistics.
+- `AppModuleOverviewCard` is the standard tappable navigation card. It uses `AppCard`, theme colors, responsive size/spacing tokens and `AppText`; no feature-specific data or navigation is embedded in Core.
+- Consumers: Catalog hub, Finance overview and Pricing overview. Feature routes and permission/data policy remain feature-owned.
