@@ -160,6 +160,7 @@ class AppModuleOverviewCard extends StatelessWidget {
     ),
     child: AppCard(
       onTap: entry.onOpen,
+      semanticsLabel: '${entry.titleKey.tr(context: context)}. ${entry.descriptionKey.tr(context: context)}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -174,6 +175,12 @@ class AppModuleOverviewCard extends StatelessWidget {
                   type: AppTextType.titleMedium,
                   maxLines: 2,
                 ),
+              ),
+              context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+              AppIcon(
+                AppIcons.chevronEnd,
+                size: AppIconSize.md,
+                color: context.ui.theme.colors.onSurfaceVariant,
               ),
             ],
           ),
