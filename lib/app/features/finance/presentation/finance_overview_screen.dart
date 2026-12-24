@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_module_overview/app_module_overview_template.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -20,7 +21,7 @@ class FinanceOverviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppModuleOverviewTemplate(
-    titleKey: FinanceKeys.title,
+    titleKey: NavKeys.finance,
     subtitle: const AppText(FinanceKeys.overviewSubtitle),
     searchLabelKey: FinanceKeys.overviewSearch,
     searchHintKey: FinanceKeys.overviewSearchHint,
