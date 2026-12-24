@@ -193,7 +193,9 @@ class AppModuleOverviewCard extends StatelessWidget {
               ),
               context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
               AppIcon(
-                AppIcons.chevronEnd,
+                Directionality.of(context) == TextDirection.rtl
+                    ? AppIcons.chevronStart
+                    : AppIcons.chevronEnd,
                 size: AppIconSize.md,
                 color: context.ui.theme.colors.onSurfaceVariant,
               ),
