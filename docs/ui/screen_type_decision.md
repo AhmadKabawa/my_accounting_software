@@ -23,7 +23,8 @@ If two types fit, classify the route by its purpose and its embedded sections se
 | [Composite document](recipes/composite_document.md) | AppPageBody + AppPageHeader, AppCard, AppDataTable | Header, status, lines, totals (when financial), guarded operations | AllocationTable, summary/status components if contract fits, print | Generic CRUD mutations on posted records |
 | [Hierarchy](recipes/hierarchy.md) | Existing AppPageBody/FormPageTemplate + AppCard, AppRowActions | Parent/child context, scoped child load, states | Expand/search, deep links, counts | Treating unauthorized children as empty; flat CRUD workaround |
 | [Settings](recipes/settings.md) | SettingsPageTemplate + AppPageSection, AppTextField/AppSwitch | Scope, effective value, explanation, access, change state | Sections, overrides, confirmation, audit link | Editable unknown policy; uncontrolled switches |
-| [Report/dashboard](recipes/report_dashboard.md) | DashboardTemplate for cards; AppPageBody for report | Scope, metric definitions, states, permission | Period/filter, totals, drill-down/export | Invented calculations/charts/data |
+| [Report/dashboard](recipes/report_dashboard.md) | DashboardTemplate for metrics; AppPageBody for reports | Scope, metric definitions, states, permission | Period/filter, totals, drill-down/export | Invented calculations/charts/data |
+| Module overview | AppModuleOverviewTemplate + AppModuleOverviewCard | Real child routes, localized group/title/description, access visibility | Search, collapsible Sidebar groups, route cards | Fake KPIs, CRUD actions, duplicated navigation trees |
 | [Wizard](recipes/wizard.md) | WizardScaffold + AppStepper, form fields/UnsavedChangesGuard | Step state, validation, back/next, finish/guard | Optional steps, summary, resume if supported | Multiple side-effecting submits; bypass validation |
 
 ## Exception policy — do not bypass
@@ -46,7 +47,3 @@ If two types fit, classify the route by its purpose and its embedded sections se
 - Wizard: [ProductWizardPage](../../lib/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart).
 
 Use the conditional reading table in [AGENTS.md](../../AGENTS.md#preflight) for additional references; do not read all recipes.
-
-
-## Module overview
-Use `AppModuleOverviewTemplate` for a searchable, grouped directory of real child routes. It is a navigation surface, not a KPI dashboard: feature-owned localized titles/descriptions and route callbacks are supplied as `AppModuleOverviewSection` / `AppModuleOverviewEntry`; Core owns the page frame, search, grouping and shared `AppModuleOverviewCard`. See [module overview contract](module_overview.md).
