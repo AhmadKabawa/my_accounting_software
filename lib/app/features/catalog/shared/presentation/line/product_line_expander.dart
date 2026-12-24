@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -15,7 +16,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import '../../domain/product_context.dart';
 import '../../domain/product_context_repository.dart';
 import '../../domain/product_variant_facts_repository.dart';
-import '../../domain/variant_scope.dart';
 import '../tasks/product_task_keys.dart';
 
 typedef _ExpandedData = (
@@ -137,17 +137,26 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
               const <int, ProductVariantFacts>{},
           actionFor: (moduleId, variantId) =>
               _taskAction(moduleId, {variantId}),
-          colorAction: (color) {
-            final ids = VariantScopeResolver.resolve(
-              ByColors<int>({color.id}),
-              product.scopeRows,
-            );
-            return ids.isEmpty ? null : _taskAction('cost', ids);
-          },
+          onEditPrice: _canEdit('price')
+              ? (ids) => _taskAction('price', ids)?.call()
+              : null,
+          onEditCost: _canEdit('cost')
+              ? (ids) => _taskAction('cost', ids)?.call()
+              : null,
         ),
       ],
     );
   }
+
+  bool _canEdit(String moduleId) => switch (moduleId) {
+    'price' => AppConfig.workPanelPriceBatch &&
+        (widget.launcher?.canOpen('price') ?? false) &&
+        widget.access.can(const Permission('pricing.manage')),
+    'cost' => AppConfig.workPanelCostBatch &&
+        (widget.launcher?.canOpenCost ?? false) &&
+        widget.access.can(const Permission('costs.manage')),
+    _ => false,
+  };
 
   VoidCallback? _taskAction(String moduleId, Set<int> scope) {
     final launcher = widget.launcher;
@@ -157,8 +166,11 @@ class _ProductLineExpanderState extends State<ProductLineExpander> {
         (moduleId == 'cost'
             ? launcher.canOpenCost
             : launcher.canOpen(moduleId));
-    if (!allowed) return null;
+    if (!allowed || (moduleId != 'quantity' && !_canEdit(moduleId))) {
+      return null;
+    }
     return () async {
+      if (moduleId != 'quantity' && !_canEdit(moduleId)) return;
       await launcher.open(
         context,
         moduleId: moduleId,

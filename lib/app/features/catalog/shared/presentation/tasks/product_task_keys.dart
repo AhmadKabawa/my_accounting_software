@@ -50,6 +50,9 @@ enum ProductTaskKeys implements AppKey {
   activitySizes(ar: '{sizes} · كل الألوان', en: '{sizes} · all colors'),
   activityColorSize(ar: '{colors} · {sizes}', en: '{colors} · {sizes}'),
   noVariants(ar: 'لا توجد متغيرات', en: 'No variants'),
+  selectedVariants(ar: '{count} محددة', en: '{count} selected'),
+  editPrice(ar: 'تعديل السعر', en: 'Edit price'),
+  editCost(ar: 'تعديل التكلفة', en: 'Edit cost'),
   affectedVariants(ar: 'المتغيرات: {count}', en: 'Variants: {count}'),
   batchImpact(
     ar: 'سيتأثر {count} من {total} متغيراً',
