@@ -23,7 +23,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/genders/presentation/pages/genders_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/materials/presentation/pages/materials_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/option_sets/presentation/pages/option_sets_screen.dart | crud | Conventional registered engine list |
-| lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart | report | Catalog navigation hub, not CRUD |
+| lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart | report | `/catalog`; shared module overview template, search, grouped destinations and retained Catalog statistics; [Brief](../briefs/module-overview.md) |
 | lib/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart | detail | One scoped entity, dependent sections |
 | lib/app/features/catalog/product_types/presentation/pages/product_types_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart | embedded | Local parent-scoped relationship table, not a route |
@@ -77,3 +77,10 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart | read-only | Conventional registered engine list |
 | lib/app/features/splash/presentation/pages/splash_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/system_settings/presentation/pages/system_settings_screen.dart | settings | Policy/settings scoped page |
+
+| lib/app/features/finance/presentation/finance_overview_screen.dart | report | `/finance`; permission-aware grouped navigation hub; [Brief](../briefs/module-overview.md) |
+| lib/app/features/pricing/presentation/pricing_overview_screen.dart | report | `/pricing`; price lists/rules, costs and alerts navigation; [Brief](../briefs/module-overview.md) |
+| lib/app/features/parties/presentation/parties_overview_screen.dart | report | `/parties`; role-filtered customer/supplier navigation; [Brief](../briefs/module-overview.md) |
+| lib/app/features/purchasing/invoices/presentation/purchasing_overview_screen.dart | report | `/purchasing`; purchase-invoice navigation; [Brief](../briefs/module-overview.md) |
+| lib/app/features/org/presentation/organization_overview_screen.dart | report | `/organization`; permission-aware branch/currency navigation; [Brief](../briefs/module-overview.md) |
+| lib/app/features/system_settings/presentation/administration_overview_screen.dart | report | `/settings`; system and permission-aware printing navigation; [Brief](../briefs/module-overview.md) |
