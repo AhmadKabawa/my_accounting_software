@@ -57,7 +57,7 @@ class _CostsRepository implements CostsRepository {
   @override
   Future<Either<Failure, PagedResult<CostEntry>>> getCosts(CostsQuery query) async => throw UnimplementedError();
   @override
-  Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({required int page, required int pageSize, String? targetType, DateTime? from, DateTime? to}) async => throw UnimplementedError();
+  Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({required int page, required int pageSize, int? productId, DateTime? from, DateTime? to}) async => throw UnimplementedError();
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
