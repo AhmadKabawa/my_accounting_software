@@ -103,16 +103,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Quantity'));
     await tester.pumpAndSettle();
-    expect(find.text('7'), findsOneWidget);
+    expect(find.text('\u20667\u2069'), findsOneWidget);
     await tester.pumpWidget(app(1));
     await tester.pump();
-    expect(find.text('7'), findsOneWidget);
+    expect(find.text('\u20667\u2069'), findsOneWidget);
     facts.refresh.complete(Right({
       10: ProductVariantFacts(price: Decimal.fromInt(12), quantity: Decimal.fromInt(8)),
     }));
     await tester.pumpAndSettle();
-    expect(find.text('8'), findsOneWidget);
-    expect(find.text('12'), findsNothing);
+    expect(find.text('\u20668\u2069'), findsOneWidget);
+    expect(find.text('\u206612\u2069'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

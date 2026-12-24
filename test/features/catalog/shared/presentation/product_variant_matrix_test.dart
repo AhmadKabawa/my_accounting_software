@@ -73,7 +73,7 @@ void main() {
     expect(find.text('Edit cost'), findsNothing);
     await tester.tap(find.text('Edit price'));
     expect(opened, {5, 6});
-    await tester.tap(find.text('10'));
+    await tester.tap(find.text('\u206610\u2069'));
     await tester.pumpAndSettle();
     expect(find.text('1 selected'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -124,13 +124,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('450'), findsOneWidget);
-    expect(find.text('7'), findsNothing);
+    expect(find.text('\u2066450\u2069'), findsOneWidget);
+    expect(find.text('\u20667\u2069'), findsNothing);
 
     await tester.tap(find.text('Quantity'));
     await tester.pumpAndSettle();
-    expect(find.text('7'), findsOneWidget);
-    expect(find.text('450'), findsNothing);
+    expect(find.text('\u20667\u2069'), findsOneWidget);
+    expect(find.text('\u2066450\u2069'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
