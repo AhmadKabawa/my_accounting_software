@@ -1,0 +1,268 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import '../../domain/purchase_invoice_access.dart';
+import '../../domain/purchase_invoice_form.dart';
+import '../../domain/purchase_invoice_reference_data.dart';
+import '../../domain/purchase_invoice_reference_repository.dart';
+import '../../domain/purchase_invoice_save_failure.dart';
+import '../../domain/purchase_invoices_repository.dart';
+import '../localization/purchase_entry_keys.dart';
+import '../localization/purchasing_invoice_keys.dart';
+import 'purchase_invoice_form_stash.dart';
+import 'purchase_invoice_form_state.dart';
+
+/// Builds a new purchase invoice, or edits a saved draft, then writes the
+/// header and all lines in one repository call.
+class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
+  PurchaseInvoiceFormCubit({
+    required PurchaseInvoicesRepository invoices,
+    required PurchaseInvoiceReferenceRepository references,
+    required PurchaseInvoiceFormStash stash,
+    required AccessSnapshot? Function() readAccess,
+    DateTime Function()? today,
+  }) : _invoices = invoices,
+       _references = references,
+       _stash = stash,
+       _readAccess = readAccess,
+       _today = today ?? DateTime.now,
+       super(const PurchaseInvoiceFormLoading());
+
+  final PurchaseInvoicesRepository _invoices;
+  final PurchaseInvoiceReferenceRepository _references;
+  final PurchaseInvoiceFormStash _stash;
+  final AccessSnapshot? Function() _readAccess;
+  final DateTime Function() _today;
+  int _rateRequest = 0;
+  int _supplierRequest = 0;
+
+  PurchaseInvoiceFormReady? get _ready {
+    final current = state;
+    return current is PurchaseInvoiceFormReady && !current.saving
+        ? current
+        : null;
+  }
+
+  Future<void> start(int? invoiceId) async {
+    final access = _readAccess();
+    if (!PurchaseInvoiceAccess.can(
+      access,
+      PurchaseInvoiceAccess.costsPermission,
+    )) {
+      emit(const PurchaseInvoiceFormUnavailable(PurchaseEntryKeys.needCosts));
+      return;
+    }
+    final branches = [
+      for (final branch in access!.branches)
+        if (_canCreate(branch.id)) branch.id,
+    ];
+    if (branches.isEmpty) {
+      _denied();
+      return;
+    }
+    if (invoiceId != null) return _load(invoiceId);
+
+    final kept = _stash.take(access.userId);
+    if (kept != null && branches.contains(kept.form.branchId)) {
+      emit(kept);
+      return;
+    }
+    final base = await _references.baseCurrency();
+    if (isClosed) return;
+    final currency = base.fold((_) => null, (value) => value);
+    final now = _today();
+    emit(
+      PurchaseInvoiceFormReady(
+        baseCurrency: currency,
+        form: PurchaseInvoiceForm(
+          branchId: branches.first,
+          invoiceDate: DateTime(now.year, now.month, now.day),
+          currency: currency,
+          exchangeRate: currency == null ? '' : '1',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _load(int id) async {
+    final result = await _invoices.getInvoice(id);
+    if (isClosed) return;
+    result.fold(
+      (_) => emit(
+        const PurchaseInvoiceFormUnavailable(
+          PurchasingInvoiceKeys.detailLoadFailed,
+        ),
+      ),
+      (invoice) {
+        final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(
+          _readAccess(),
+        );
+        if (!invoice.isDraft ||
+            !_canCreate(invoice.branchId) ||
+            invoice.currency == null ||
+            invoice.items.any(
+              (item) =>
+                  item.unitCost == null || !allowed.contains(item.warehouseId),
+            )) {
+          _denied();
+          return;
+        }
+        emit(
+          PurchaseInvoiceFormReady(
+            form: PurchaseInvoiceForm.fromInvoice(invoice),
+            baseCurrency: invoice.baseCurrency,
+          ),
+        );
+      },
+    );
+  }
+
+  /// Applies a user edit.
+  void change(PurchaseInvoiceForm Function(PurchaseInvoiceForm) edit) {
+    final current = _ready;
+    if (current == null || current.blocked) return;
+    emit(
+      current.copyWith(
+        form: edit(current.form),
+        dirty: true,
+        messageKey: () => null,
+      ),
+    );
+  }
+
+  Future<void> selectSupplier(PurchaseSupplierOption supplier) async {
+    change(
+      (form) =>
+          form.copyWith(supplierId: supplier.id, supplierName: supplier.name),
+    );
+    final request = ++_supplierRequest;
+    final result = await _invoices.getSupplierDefaults(supplier.id);
+    if (isClosed || request != _supplierRequest) return;
+    final defaults = result.fold((_) => null, (value) => value);
+    if (defaults == null) return;
+    change(
+      (form) =>
+          form.copyWith(dueDate: () => defaults.dueDateFor(form.invoiceDate)),
+    );
+    final currencyId = defaults.currencyId;
+    // Saved costs are in the current currency: never switch under them.
+    if (currencyId == null || (_ready?.form.lines.isNotEmpty ?? true)) return;
+    var page = 1;
+    while (true) {
+      final found = await _references.currencies(search: '', page: page);
+      if (isClosed || request != _supplierRequest) return;
+      final options = found.fold((_) => null, (value) => value);
+      if (options == null) return;
+      final match = options.items.where((item) => item.id == currencyId);
+      if (match.isNotEmpty) return selectCurrency(match.first);
+      if (page++ >= options.totalPages) return;
+    }
+  }
+
+  Future<void> selectCurrency(PurchaseCurrencyOption currency) async {
+    change((form) => form.copyWith(currency: currency, exchangeRate: ''));
+    await _refreshRate();
+  }
+
+  Future<void> selectDate(DateTime date) async {
+    change((form) {
+      final terms = form.dueDate?.difference(form.invoiceDate).inDays;
+      return form.copyWith(
+        invoiceDate: date,
+        dueDate: () => terms == null
+            ? null
+            : DateTime(date.year, date.month, date.day + terms),
+      );
+    });
+    await _refreshRate();
+  }
+
+  Future<void> _refreshRate() async {
+    final current = _ready;
+    final from = current?.form.currency;
+    final to = current?.baseCurrency;
+    if (current == null || from == null || to == null) return;
+    final request = ++_rateRequest;
+    final result = await _invoices.getLatestApprovedRate(
+      fromCurrencyId: from.id,
+      toCurrencyId: to.id,
+      onDate: current.form.invoiceDate,
+    );
+    if (isClosed || request != _rateRequest) return;
+    result.fold((_) {
+      final latest = _ready;
+      if (latest != null) {
+        emit(latest.copyWith(messageKey: () => PurchaseEntryKeys.noRate));
+      }
+    }, (rate) => change((form) => form.copyWith(exchangeRate: '${rate.rate}')));
+  }
+
+  /// Returns the saved invoice id, or null when nothing can be opened.
+  Future<int?> save() async {
+    final current = _ready;
+    final draft = current?.form.toDraft();
+    if (current == null || current.blocked || draft == null) return null;
+    final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(_readAccess());
+    if (!_canCreate(draft.branchId) ||
+        draft.lines.any((line) => !allowed.contains(line.warehouseId))) {
+      emit(
+        current.copyWith(
+          messageKey: () => const PermissionFailure().messageKey,
+        ),
+      );
+      return null;
+    }
+    emit(current.copyWith(saving: true, messageKey: () => null));
+    final id = current.form.invoiceId;
+    final result = id == null
+        ? await _invoices.createDraft(draft)
+        : await _invoices.updateDraft(id, draft);
+    if (isClosed) return null;
+    return result.fold(
+      (failure) {
+        final unsure = failure is PurchaseInvoiceSaveFailure;
+        emit(
+          current.copyWith(
+            blocked: unsure,
+            dirty: !unsure,
+            messageKey: () => unsure
+                ? PurchasingInvoiceKeys.saveNeedsReload
+                : failure.messageKey,
+          ),
+        );
+        return unsure ? failure.invoiceId : null;
+      },
+      (invoice) {
+        final userId = _readAccess()?.userId;
+        if (userId != null) _stash.take(userId);
+        emit(current.copyWith(saving: false, dirty: false));
+        return invoice.id;
+      },
+    );
+  }
+
+  /// Keeps a new invoice before leaving to create a product or supplier.
+  bool stashNew() {
+    final current = _ready;
+    final userId = _readAccess()?.userId;
+    if (current == null || userId == null || current.form.invoiceId != null) {
+      return false;
+    }
+    _stash.keep(userId, current);
+    emit(current.copyWith(dirty: false));
+    return true;
+  }
+
+  void _denied() => emit(
+    const PurchaseInvoiceFormUnavailable(
+      PurchasingInvoiceKeys.detailPermissionDenied,
+    ),
+  );
+
+  bool _canCreate(int branchId) => PurchaseInvoiceAccess.canOperate(
+    _readAccess(),
+    branchId,
+    PurchaseInvoiceAccess.createPermission,
+  );
+}

@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import '../cubit/purchase_invoice_editor_cubit.dart';
+import '../cubit/purchase_invoice_editor_state.dart';
+import '../localization/purchase_entry_keys.dart';
+import '../localization/purchasing_invoice_keys.dart';
+import '../routing/purchase_invoices_routes.dart';
+
+/// Draft lifecycle: post (step two), edit, delete.
+class PurchaseInvoiceDocumentActions extends StatelessWidget {
+  const PurchaseInvoiceDocumentActions({
+    super.key,
+    required this.state,
+    required this.editor,
+    required this.canSeeCosts,
+  });
+
+  final PurchaseInvoiceEditorReady state;
+  final PurchaseInvoiceEditorCubit editor;
+  final bool canSeeCosts;
+
+  @override
+  Widget build(BuildContext context) {
+    final invoice = state.invoice;
+    if (invoice == null || !invoice.isDraft || state.requiresReview) {
+      return const SizedBox.shrink();
+    }
+    final idle = !state.isBusy;
+    return Wrap(
+      spacing: context.ui.spacing.sm,
+      runSpacing: context.ui.spacing.xs,
+      children: [
+        if (state.canPost)
+          AppButton(
+            PurchasingInvoiceKeys.post,
+            isLoading:
+                state.operation == PurchaseInvoiceEditorOperation.posting,
+            onPressed: idle && invoice.items.isNotEmpty
+                ? () => _post(context)
+                : null,
+          ),
+        if (state.canEdit && canSeeCosts)
+          AppButton(
+            PurchaseEntryKeys.edit,
+            icon: AppIcons.edit,
+            variant: AppButtonVariant.outlined,
+            onPressed: idle
+                ? () => context.go(PurchaseInvoicesRoutes.editPath(invoice.id))
+                : null,
+          ),
+        if (state.canEdit)
+          AppButton(
+            PurchasingInvoiceKeys.deleteDraft,
+            icon: AppIcons.delete,
+            variant: AppButtonVariant.danger,
+            isLoading:
+                state.operation == PurchaseInvoiceEditorOperation.deleting,
+            onPressed: idle ? () => _delete(context) : null,
+          ),
+      ],
+    );
+  }
+
+  Future<void> _post(BuildContext context) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: PurchasingInvoiceKeys.postConfirmTitle,
+      messageKey: PurchasingInvoiceKeys.postConfirmMessage,
+      severity: ConfirmDialogSeverity.warning,
+      confirmLabelKey: PurchasingInvoiceKeys.post,
+    );
+    if (confirmed && !editor.isClosed) await editor.postOnCredit();
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: PurchaseEntryKeys.deleteTitle,
+      messageKey: PurchaseEntryKeys.deleteMessage,
+      severity: ConfirmDialogSeverity.critical,
+      confirmLabelKey: CommonKeys.confirm,
+    );
+    if (!confirmed || editor.isClosed) return;
+    if (await editor.deleteDraft() && context.mounted) {
+      context.go(PurchaseInvoicesRoutes.list.path);
+    }
+  }
+}

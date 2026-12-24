@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -48,11 +49,16 @@ final purchaseInvoicesListConfig = CrudListConfig<
   manageAccess: PurchaseInvoiceAccess.viewPermission,
   searchHintKey: PurchasingInvoiceKeys.search,
   addLabelKey: PurchasingInvoiceKeys.add,
+  addEnabled: (_) {
+    final access = sl<AccessCubit>();
+    return access.can(PurchaseInvoiceAccess.createPermission) &&
+        access.can(PurchaseInvoiceAccess.costsPermission);
+  },
+  onAdd: (context) => context.go(PurchaseInvoicesRoutes.create.path),
   createCubit: () => sl<PurchaseInvoicesListCubit>(),
   rowId: (invoice) => invoice.id,
   itemLabel: (invoice) => invoice.invoiceNumber ?? invoice.id.toString(),
   capabilities: const CrudCapabilities(
-    showAddAction: false,
     showRowActions: false,
     duplicate: false,
     bulkSelection: false,

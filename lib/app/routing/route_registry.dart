@@ -117,6 +117,8 @@ List<RouteItem> buildRegisteredRouteRegistry({
   OrgRoutes.warehouses,
   OrgRoutes.central,
   ...PartiesRoutes.forms,
+  PurchaseInvoicesRoutes.create,
+  PurchaseInvoicesRoutes.edit,
   PurchaseInvoicesRoutes.detail,
   PrintRoutes.editor,
 ];

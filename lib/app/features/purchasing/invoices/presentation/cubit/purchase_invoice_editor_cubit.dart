@@ -212,6 +212,27 @@ class PurchaseInvoiceEditorCubit
     );
   }
 
+  /// Deletes a saved draft. False leaves the document on screen for review.
+  Future<bool> deleteDraft() async {
+    final current = state;
+    if (current is! PurchaseInvoiceEditorReady ||
+        current.isBusy ||
+        current.requiresReview ||
+        current.readOnly) {
+      return false;
+    }
+    final invoice = current.invoice;
+    if (invoice == null || !_canEdit(invoice.branchId)) return false;
+    final request = ++_request;
+    emit(_busy(current, PurchaseInvoiceEditorOperation.deleting));
+    final result = await _repository.deleteDraft(invoice.id);
+    if (!_isCurrent(request)) return false;
+    return result.fold((failure) {
+      _showFailure(current, failure);
+      return false;
+    }, (_) => true);
+  }
+
   bool _showInvoice(PurchaseInvoice invoice, {Failure? failure}) {
     final access = _readAccess();
     if (!PurchaseInvoiceAccess.canView(access, invoice.branchId)) {
