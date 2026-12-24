@@ -26,6 +26,7 @@ import 'package:accounting_software/app/features/catalog/presentation/localizati
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
+import 'package:accounting_software/app/features/finance/presentation/finance_permissions.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
@@ -68,11 +69,6 @@ class AppDestination {
 /// The shell's destinations, defined once. Keep it equal to the branches of
 /// the shell route (`AppShell` asserts this in debug). A new module is one
 /// line here plus its branch in the router.
-const _financialRead = Permission(
-  'finance.view|finance.manage|finance.payments|accounting.view|'
-  'pos.session|pos.manage|reconcile.cash|sales.post',
-);
-
 final appDestinations = List<AppDestination>.unmodifiable([
   AppDestination(
     item: NavBarItem.icons(
@@ -330,7 +326,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
     ),
     branchIndex: 5,
     childPermissions: {
-      '/finance/accounts': _financialRead,
+      '/finance/accounts': FinancePermissions.financialRead,
       '/finance/cashboxes': _financialRead,
       '/finance/balances': BalanceScope.readPermission,
     },
