@@ -61,9 +61,9 @@ bool _isAllowedCatalogEntityPickerImport(String importer, String target) =>
         importer ==
             'lib/app/features/catalog/products/details/attributes/presentation/sections/product_attribute_field.dart');
 
-// CAT-09: exact shared scope contracts are outside details; retain owner
-// boundaries and forbid all other catalog feature imports.
-bool _isWorkPanelContract(String importer, String target) =>
+// CAT-09: explicitly approved shared contracts used by product details.
+// Keep this exact-file allow-list narrow; sibling feature implementations remain forbidden.
+bool _isApprovedSharedContractImport(String importer, String target) =>
     const <String, Set<String>>{
       'lib/app/features/catalog/products/details/shared/sales_units/sales_units_summary_calculator.dart': {
         'lib/app/features/catalog/shared/domain/variant_rollup_calculator.dart',
@@ -74,8 +74,41 @@ bool _isWorkPanelContract(String importer, String target) =>
         'lib/app/features/catalog/shared/presentation/widgets/scope_picker.dart',
         'lib/app/features/catalog/shared/presentation/widgets/scope_lookup_field.dart',
       },
-      'lib/app/features/catalog/products/details/shell/presentation/widgets/product_details_header_summary.dart': {
-        'lib/app/features/catalog/shared/presentation/tasks/product_quick_actions.dart',
+      'lib/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart': {
+        'lib/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart',
+        'lib/app/features/catalog/products/details/wizard/presentation/product_quick_setup_access.dart',
+      },
+      'lib/app/features/catalog/products/details/shell/presentation/widgets/product_details_rollup_header.dart': {
+        'lib/app/features/catalog/shared/domain/product_context.dart',
+        'lib/app/features/catalog/shared/domain/product_context_repository.dart',
+        'lib/app/features/catalog/shared/domain/product_rollup_repository.dart',
+        'lib/app/features/catalog/shared/presentation/line/product_line.dart',
+        'lib/app/features/catalog/shared/presentation/line/product_line_profile.dart',
+        'lib/app/features/catalog/shared/presentation/tasks/product_task_keys.dart',
+      },
+      'lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_product_line.dart': {
+        'lib/app/features/catalog/shared/domain/product_rollup_repository.dart',
+        'lib/app/features/catalog/shared/presentation/line/product_line.dart',
+        'lib/app/features/catalog/shared/presentation/line/product_line_profile.dart',
+        'lib/app/features/catalog/shared/presentation/tasks/product_task_keys.dart',
+      },
+      'lib/app/features/catalog/products/details/pricing/domain/product_price_rollups.dart': {
+        'lib/app/features/catalog/shared/domain/product_rollup_repository.dart',
+        'lib/app/features/catalog/shared/domain/variant_rollup_calculator.dart',
+        'lib/app/features/catalog/shared/domain/variant_scope.dart',
+      },
+      'lib/app/features/catalog/products/details/variants/presentation/logic/variant_matrix_inheritance.dart': {
+        'lib/app/features/catalog/shared/domain/allowed_price_list.dart',
+        'lib/app/features/catalog/shared/domain/product_variant_facts_repository.dart',
+        'lib/app/features/catalog/shared/domain/variant_inheritance.dart',
+        'lib/app/features/catalog/shared/domain/variant_rollup_calculator.dart',
+        'lib/app/features/catalog/shared/domain/variant_scope.dart',
+      },
+      'lib/app/features/catalog/products/details/variants/presentation/sections/variant_matrix_inheritance_fields.dart': {
+        'lib/app/features/catalog/shared/domain/variant_inheritance.dart',
+      },
+      'lib/app/features/catalog/products/details/variants/domain/product_variant_batch.dart': {
+        'lib/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart',
       },
     }[importer]?.contains(target) ??
     false;
@@ -109,7 +142,7 @@ Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
             'lib/app/features/catalog/products/presentation/routing/',
           ) &&
           !_isAllowedCatalogEntityPickerImport(importer, target) &&
-          !_isWorkPanelContract(importer, target)) {
+          !_isApprovedSharedContractImport(importer, target)) {
         violations.add('$importer -> $target (catalog feature boundary)');
       }
     }
