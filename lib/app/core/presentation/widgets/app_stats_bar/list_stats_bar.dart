@@ -35,7 +35,9 @@ class ListStatsBar<F> extends StatelessWidget {
         final gap = _cardGap.of(context);
         final fit = ((availableWidth + gap) / (_minCardWidth.of(context) + gap))
             .floor();
-        final columns = math.max(2, math.min(items.length, fit)).toInt();
+        final columns = items.length == 1
+            ? 1
+            : math.max(2, math.min(items.length, fit)).toInt();
         final cardWidth = (availableWidth - gap * (columns - 1)) / columns;
 
         return Wrap(
