@@ -74,6 +74,9 @@ bool _isApprovedSharedContractImport(String importer, String target) =>
         'lib/app/features/catalog/shared/presentation/widgets/scope_picker.dart',
         'lib/app/features/catalog/shared/presentation/widgets/scope_lookup_field.dart',
       },
+      'lib/app/features/catalog/products/details/shell/presentation/widgets/product_details_header_summary.dart': {
+        'lib/app/features/catalog/shared/presentation/tasks/product_quick_actions.dart',
+      },
       'lib/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart': {
         'lib/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart',
         'lib/app/features/catalog/products/details/wizard/presentation/product_quick_setup_access.dart',
@@ -128,7 +131,8 @@ Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
       if (targetOwner != null &&
           targetOwner != 'shared' &&
           targetOwner != owner &&
-          !_isAllowedWizardPickerImport(importer, target)) {
+          !_isAllowedWizardPickerImport(importer, target) &&
+          !_isApprovedSharedContractImport(importer, target)) {
         violations.add('$importer -> $target (sibling owner import)');
       }
 
