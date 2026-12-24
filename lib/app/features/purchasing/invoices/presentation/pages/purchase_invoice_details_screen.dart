@@ -22,6 +22,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_read_view.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_draft_actions.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_document_actions.dart';
 
 class PurchaseInvoiceDetailsScreen extends StatelessWidget {
   const PurchaseInvoiceDetailsScreen({super.key, required this.id});
@@ -139,6 +140,16 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
                                         const _DetailMessage(
                                           PurchasingInvoiceKeys.saveNeedsReload,
                                         ),
+                                      if (ready.failure case final failure?)
+                                        _DetailMessage(failure.messageKey),
+                                      PurchaseInvoiceDocumentActions(
+                                        state: ready,
+                                        editor: cubit,
+                                        canSeeCosts: PurchaseInvoiceAccess.can(
+                                          snapshot,
+                                          PurchaseInvoiceAccess.costsPermission,
+                                        ),
+                                      ),
                                       PurchaseInvoiceReadView(
                                         invoice: invoice,
                                         access: snapshot,

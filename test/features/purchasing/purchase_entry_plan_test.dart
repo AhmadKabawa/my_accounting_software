@@ -20,20 +20,24 @@ final _variants = [
   _variant(4, 2, 2),
 ];
 
-PurchaseEntryPlan _plan() => PurchaseEntryPlan(
-  variants: _variants,
-  costDecimals: 2,
-  defaultWarehouseId: 7,
-)
-  ..setValue(PurchaseEntryField.quantity, 'p', '3')
-  ..setValue(PurchaseEntryField.cost, 'p', '10.50');
+PurchaseEntryPlan _plan() =>
+    PurchaseEntryPlan(
+        variants: _variants,
+        costDecimals: 2,
+        defaultWarehouseId: 7,
+      )
+      ..setValue(PurchaseEntryField.quantity, 'p', '3')
+      ..setValue(PurchaseEntryField.cost, 'p', '10.50');
 
 void main() {
   test('product level applies one value to every variant', () {
     final lines = _plan().build()!;
     expect(lines.map((line) => line.variantId), [1, 2, 3, 4]);
     expect(lines.every((line) => line.warehouseId == 7), isTrue);
-    expect(lines.every((line) => line.unitCost == Decimal.parse('10.5')), isTrue);
+    expect(
+      lines.every((line) => line.unitCost == Decimal.parse('10.5')),
+      isTrue,
+    );
   });
 
   test('excluded variants get no data', () {
@@ -46,7 +50,10 @@ void main() {
       ..setLevel(PurchaseEntryField.cost, PurchaseEntryLevel.color)
       ..setValue(PurchaseEntryField.cost, 'c2', '12');
     expect(plan.build()!.map((line) => line.unitCost.toString()), [
-      '10.5', '10.5', '12', '12',
+      '10.5',
+      '10.5',
+      '12',
+      '12',
     ]);
   });
 
@@ -58,15 +65,16 @@ void main() {
   });
 
   test('zero quantity skips a group without requiring a cost', () {
-    final plan = PurchaseEntryPlan(
-      variants: _variants,
-      costDecimals: 2,
-      defaultWarehouseId: 7,
-    )
-      ..setLevel(PurchaseEntryField.quantity, PurchaseEntryLevel.size)
-      ..setValue(PurchaseEntryField.quantity, 's1', '2')
-      ..setValue(PurchaseEntryField.quantity, 's2', '0')
-      ..setValue(PurchaseEntryField.cost, 'p', '5');
+    final plan =
+        PurchaseEntryPlan(
+            variants: _variants,
+            costDecimals: 2,
+            defaultWarehouseId: 7,
+          )
+          ..setLevel(PurchaseEntryField.quantity, PurchaseEntryLevel.size)
+          ..setValue(PurchaseEntryField.quantity, 's1', '2')
+          ..setValue(PurchaseEntryField.quantity, 's2', '0')
+          ..setValue(PurchaseEntryField.cost, 'p', '5');
     expect(plan.build()!.map((line) => line.variantId), [1, 3]);
   });
 

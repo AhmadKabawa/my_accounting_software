@@ -152,6 +152,14 @@ class _Repository extends Fake implements PurchaseInvoicesRepository {
     return Right(_invoice(PurchaseInvoiceStatus.draft));
   }
 
+  int deletes = 0;
+
+  @override
+  Future<Either<Failure, Unit>> deleteDraft(int id) async {
+    deletes++;
+    return const Right(unit);
+  }
+
   @override
   Future<Either<Failure, Map<String, Object?>>> postInvoice(int id) async {
     posts++;
@@ -177,6 +185,19 @@ void main() {
       repository: repository,
       readAccess: () => access,
     );
+  });
+
+  test('deletes a saved draft once when the branch allows it', () async {
+    await cubit.load(9);
+    expect(await cubit.deleteDraft(), isTrue);
+    expect(repository.deletes, 1);
+  });
+
+  test('never deletes a posted invoice', () async {
+    repository.posted = true;
+    await cubit.load(9);
+    expect(await cubit.deleteDraft(), isFalse);
+    expect(repository.deletes, 0);
   });
 
   tearDown(() => cubit.close());

@@ -6,13 +6,16 @@ import 'package:accounting_software/app/features/purchasing/invoices/domain/purc
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_form.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
 
-PurchaseEntryLine _entry(int variant, {int warehouse = 2, String cost = '10'}) =>
-    PurchaseEntryLine(
-      variantId: variant,
-      warehouseId: warehouse,
-      quantity: Decimal.one,
-      unitCost: Decimal.parse(cost),
-    );
+PurchaseEntryLine _entry(
+  int variant, {
+  int warehouse = 2,
+  String cost = '10',
+}) => PurchaseEntryLine(
+  variantId: variant,
+  warehouseId: warehouse,
+  quantity: Decimal.one,
+  unitCost: Decimal.parse(cost),
+);
 
 PurchaseInvoiceForm _apply(
   PurchaseInvoiceForm form,
