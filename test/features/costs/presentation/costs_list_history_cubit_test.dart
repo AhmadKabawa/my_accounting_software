@@ -13,9 +13,9 @@ import 'package:accounting_software/app/features/costs/presentation/cubit/costs_
 
 class _TestCostsHistoryCubit extends CostsHistoryCubit {
   _TestCostsHistoryCubit({
-    required super.repository,
-    required super.flashMessages,
-  });
+    required CostsRepository repository,
+    required FlashMessages flashMessages,
+  }) : super(repository: repository, flashMessages: flashMessages);
 
   Future<void> applyTestQuery(CostsHistoryQuery query) =>
       applyQueryAndLoad(query);
