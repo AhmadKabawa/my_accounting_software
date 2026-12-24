@@ -317,4 +317,3 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - أُضيفت الاختبارات في B1؛ لا تُسجل ناجحة حتى يؤكد GitHub Actions نجاح المرحلة.
 
 - VariantMatrixEntry: الخلايا غير المتاحة للمتغيرات لا يمكن إعادة تفعيلها من الواجهة (allowEnableDisabledCells=false)، مع اختبار عقد المكوّن المشترك.
-
