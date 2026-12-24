@@ -47,6 +47,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AppCard), findsNWidgets(2));
+    await tester.enterText(
+      find.byType(TextFormField),
+      CatalogHubKeys.groupProductDefinition.en,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppCard), findsNWidgets(2));
     await tester.enterText(find.byType(TextFormField), 'logos');
     await tester.pumpAndSettle();
 
