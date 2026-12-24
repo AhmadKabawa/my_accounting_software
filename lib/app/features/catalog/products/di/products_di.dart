@@ -8,11 +8,14 @@ import 'package:accounting_software/app/features/catalog/shared/data/product_rol
 import 'package:accounting_software/app/features/catalog/shared/domain/product_rollup_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quantity_module.dart';
 import 'package:accounting_software/app/features/catalog/shared/data/allowed_price_lists_remote.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/allowed_price_list.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_module.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
 import 'package:accounting_software/app/features/catalog/shared/data/product_context_repository_impl.dart';
+import 'package:accounting_software/app/features/catalog/shared/data/product_variant_facts_remote.dart';
+import 'package:accounting_software/app/features/catalog/shared/domain/product_variant_facts_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -77,6 +80,12 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
 import 'package:accounting_software/app/features/catalog/products/di/product_details_blocks_di.dart';
 
 void initProductsDI() {
+  sl.registerLazySingleton<AllowedPriceListsRepository>(
+    () => AllowedPriceListsRemote(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<ProductVariantFactsRepository>(
+    () => ProductVariantFactsRemote(sl<IApiClient>()),
+  );
   sl.registerLazySingleton<ProductLineDocumentAdapter>(
     () => const ProductLineDocumentAdapterImpl(),
   );
@@ -100,7 +109,7 @@ void initProductsDI() {
     registerProductPriceModule(
       registry,
       pricing: sl<ProductPricingRepository>(),
-      lists: AllowedPriceListsRemote(sl<IApiClient>()),
+      lists: sl<AllowedPriceListsRepository>(),
       branch: () => sl<AccessCubit>().state.selectedBranchId,
     );
     registerProductQuantityModule(registry);
@@ -238,20 +247,18 @@ void initProductsDI() {
       getProducts: sl<GetProductsUseCase>(),
       flashMessages: sl(),
       initialQuery: query,
-      loadRollups: !AppConfig.productRollups
-          ? null
-          : (ids) {
-              final access = sl<AccessCubit>();
-              return sl<ProductRollupRepository>().get(ids, {
-                if (access.canAny([
-                  const Permission('sales.view'),
-                  const Permission('pricing.manage'),
-                ]))
-                  ProductRollupMeasure.price,
-                if (access.can(const Permission('inventory.view')))
-                  ProductRollupMeasure.quantity,
-              }, branchId: access.state.selectedBranchId);
-            },
+      loadRollups: (ids) {
+        final access = sl<AccessCubit>();
+        return sl<ProductRollupRepository>().get(ids, {
+          if (access.canAny([
+            const Permission('sales.view'),
+            const Permission('pricing.manage'),
+          ]))
+            ProductRollupMeasure.price,
+          if (access.can(const Permission('inventory.view')))
+            ProductRollupMeasure.quantity,
+        }, branchId: access.state.selectedBranchId);
+      },
     ),
   );
 

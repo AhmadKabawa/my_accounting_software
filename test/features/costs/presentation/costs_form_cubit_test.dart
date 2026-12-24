@@ -24,17 +24,18 @@ class _CostsRepositoryFake implements CostsRepository {
       ]);
 
   @override
-  Future<Either<Failure, List<int>>> getProductVariantIds(int productId) async =>
-      const Right([11, 12, 13]);
+  Future<Either<Failure, List<int>>> getProductVariantIds(
+    int productId,
+  ) async => const Right([11, 12, 13]);
 
   @override
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
+    CostCurrency? currency,
   }) {
     previewCalls++;
-    return preview?.call() ??
-        Future.value(const Right(<CostChangePreview>[]));
+    return preview?.call() ?? Future.value(const Right(<CostChangePreview>[]));
   }
 
   @override

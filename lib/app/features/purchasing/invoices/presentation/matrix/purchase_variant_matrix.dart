@@ -111,6 +111,16 @@ class PurchaseVariantMatrix {
   final _existing = <int, PurchaseInvoiceLineDraft>{};
   late final MatrixController controller;
 
+  Map<int, String> get costColorGroups => {
+    for (final variant in _variants.values)
+      if (variant.colorId case final colorId?)
+        if (variant.colorName case final name?) colorId: name,
+  };
+
+  int costTargetCount(int? colorId) => controller.activeKeys
+      .where((key) => colorId == null || key.rowId == colorId.toString())
+      .length;
+
   /// Use the shared matrix operation so an all/color fill is atomic and
   /// undoable, and unavailable color/size coordinates are never targeted.
   MatrixApplyResult fillUnitCost(Decimal value, {int? colorId}) {

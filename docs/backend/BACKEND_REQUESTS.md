@@ -787,7 +787,7 @@
 
 Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تعويضاً/تنظيفاً. المحرر يختار مفاتيح موجودة فقط، ويعطّل الرفع برسالة «رفع الصور غير متاح حتى حسم B-76». الاستيراد لا يرفع أصولاً؛ والمفتاح غير الموجود يظهر كأصل مفقود. أي حذف أو تنظيف أو تعديل Storage يتطلب قرار Backend منفصلاً.
 - **WorkPanel B1** — atomic `set_variants_cost` (ids, cost, currency, reason → batch and count); [contract/status](work-panel-contracts.md).
-- **WorkPanel B2** — separate `last_purchase_cost`; read-only [impact report](work-panel-last-purchase-impact.md); blocked for regression verification.
+- **WorkPanel B2** — forward-only separation of `last_purchase_cost` is recorded in 41. Historical values remain untouched. Full consumer regression remains unverified. [Impact report](work-panel-last-purchase-impact.md).
 - **WorkPanel B3** — batch_id/scope_json for cost, price and stock; metadata on insert; legacy events unchanged.
 - **WorkPanel B4** — `get_product_context` (product → permission-filtered lightweight identity and summaries).
 - **WorkPanel B5** — `get_product_activity` (product/module/variant/date → grouped authorized events).
@@ -797,8 +797,19 @@ Flutter لا يرفع أو يحذف أصول `print-assets` ولا ينفذ تع
 
 ## B-77 — معاينة أثر التكلفة بأي عملة (عالية)
 
-**مفتوح.** التنفيذ بغير العملة الأساسية موقوف في التطبيق حتى توفر المعاينة. التفاصيل: [COST_PREVIEW_CURRENCY_REQUEST](COST_PREVIEW_CURRENCY_REQUEST.md).
+**مطبق على مشروع الاختبار حسب العقد الموثق.** لوحة التكلفة تستدعي المعاينة بالعملة المختارة، ولا تتيح التنفيذ حتى تستلم أثر كل المتغيرات المحددة. التحقق عبر REST/JWT مفتوح. [العقد وحالة التطبيق](B77_B78_CONTRACT.md#b-77--preview_variants_cost).
 
 ## B-78 — أرقام المتغيرات لمنتج واحد (عالية)
 
-**مفتوح.** مطلوب لمصفوفة اللون × المقاس بالسعر والكمية والتكلفة. التفاصيل: [VARIANT_FACTS_REQUEST](VARIANT_FACTS_REQUEST.md).
+**مطبق على مشروع الاختبار حسب العقد الموثق.** توسيع صف المنتج يقرأ قياسات المتغيرات المسموحة. التحقق عبر REST/JWT مفتوح. [العقد وحالة التطبيق](B77_B78_CONTRACT.md#b-78--get_product_variant_facts).
+
+## WorkPanel — حفظ المتغيرات الجديدة مع وراثة القياسات
+
+عقد B-78 للقراءة، وحفظ تعريف المنتج B-57 وحفظ السعر والتكلفة عمليات مستقلة.
+الترحيل [49](pending_migrations/49_variant_inheritance_atomic_save.sql) موجود كملف
+محلي ويحتاج تطبيقًا وتحققًا على قاعدة الاختبار. يربط المتغيرات الجديدة المعرّفة بمفاتيح المسودة بقيم مرجعية
+من المتغيرات الموجودة في المنتج نفسه. يتحقق من نسخة المنتج وصلاحيات القراءة
+والكتابة وقائمة الأسعار والفرع، ويرفض المرجع المتغير أو القيمة الناقصة.
+يُعيد خرائط المعرّفات من B-57 ويستعمل مشغلي السعر والتكلفة الحاليين. عند
+اختلاف اللون أو المقاس يُحفظ المرجع الذي اختاره المستخدم، وعند غياب نمط
+تظل القيمة فارغة. يبقى `last_purchase_cost` تحت عقد ترحيل المشتريات.

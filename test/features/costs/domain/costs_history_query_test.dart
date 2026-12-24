@@ -9,27 +9,23 @@ void main() {
     expect(query.hasActiveFilters, isFalse);
   });
 
-  test('target and date filters reset pagination', () {
+  test('product and date filters reset pagination', () {
     final query = const CostsHistoryQuery(page: 4).copyWith(
-      targetType: 'VARIANT',
+      search: '7',
       from: DateTime.utc(2026, 1, 1),
       to: DateTime.utc(2026, 1, 31),
       page: 1,
     );
     expect(query.page, 1);
-    expect(query.targetType, 'VARIANT');
+    expect(query.search, '7');
     expect(query.hasActiveFilters, isTrue);
   });
 
   test('clear removes history filters and preserves page size', () {
-    const query = CostsHistoryQuery(
-      page: 3,
-      pageSize: 50,
-      targetType: 'PRODUCT',
-    );
+    const query = CostsHistoryQuery(page: 3, pageSize: 50, search: '19');
     final cleared = query.cleared();
     expect(cleared.page, 1);
     expect(cleared.pageSize, 50);
-    expect(cleared.targetType, isNull);
+    expect(cleared.search, isEmpty);
   });
 }

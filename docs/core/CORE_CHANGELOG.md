@@ -16,7 +16,9 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 - The [product cost-line adapter](../../lib/app/core/foundation/product_line/product_cost_line_adapter.dart) lets the costs feature render authorized ranges and variant scopes using the catalog's product line. [Product-line contract](../ui/product_line.md)
 
-- Product visibility flags default off in [`AppConfig`](../../lib/app/core/foundation/config/app_config.dart). Cloudflare Pages supplies their environment defaults at build time. [Deployment contract](../deployment/cloudflare-pages.md) · [Build script test](../../scripts/test-build-cloudflare-pages.sh)
+- Removed the product visibility flags and pilot-role gate from `AppConfig` and the task bridge. Module permissions determine visibility across builds. [ADR 0011](../architecture/ADR/0011-product-work-panel.md) · [Deployment contract](../deployment/cloudflare-pages.md)
+- `AccountingCostOperations.previewChange` accepts a currency for confirmed B-77 previews, whose result is in base currency. `ProductTaskLauncher.open` supports a read-only request for invoice context. [Cost contract](../backend/B77_B78_CONTRACT.md) · [Panel contract](../ui/work_panel.md)
+- `WorkPanelShell` keeps its normal busy footer during an active write, even if a route close was requested. [Panel contract](../ui/work_panel.md)
 
 - Print assets use the shared `ImagePickerPort` and `ImageUploadCubit`. File picker imports for images and JSON live under `core/platform/image_picker`.
 - [`PrintImageAssetLoader.dimensionsOf`](../../lib/app/core/platform/print/template/print_image_asset_loader.dart) reads PNG, JPEG and WebP headers on web and native platforms. Asset decoding enforces image limits before creating a codec. [JSON contract](../printing/TEMPLATE_JSON.md) · [Chrome tests](../../test/browser/print_images_browser_test.dart)

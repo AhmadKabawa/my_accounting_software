@@ -29,15 +29,27 @@ class CostsHistoryCubit
   @override
   Future<Either<Failure, PagedResult<CostAdjustment>>> fetch(
     CostsHistoryQuery query,
-  ) => _repository.getHistory(
-    page: query.page,
-    pageSize: query.pageSize,
-    targetType: AppConfig.productActivity
-        ? query.search.trim()
-        : query.targetType,
-    from: _startOfBusinessDay(query.from),
-    to: _startOfBusinessDay(query.to),
-  );
+  ) async {
+    final search = query.search.trim();
+    final productId = int.tryParse(search);
+    if (search.isNotEmpty && (productId == null || productId <= 0)) {
+      return const Left(
+        ValidationFailure(messageKey: CostsKeys.invalidProductId),
+      );
+    }
+    final result = await _repository.getHistory(
+      page: query.page,
+      pageSize: query.pageSize,
+      productId: productId,
+      from: _startOfBusinessDay(query.from),
+      to: _startOfBusinessDay(query.to),
+    );
+    return result.leftMap(
+      (failure) => failure is NotFoundFailure
+          ? const NotFoundFailure(messageKey: CostsKeys.historyUnavailable)
+          : failure,
+    );
+  }
 
   @override
   Future<Either<Failure, Unit>> deleteItem(CostAdjustment item) =>
@@ -56,17 +68,6 @@ class CostsHistoryCubit
       pageSize: AppConfig.resolvePageSize(size),
     ),
   );
-
-  Future<void> setTargetType(String? value) {
-    if (isClosed) return Future.value();
-    return applyQueryAndLoad(
-      state.query.copyWith(
-        targetType: value,
-        clearTargetType: value == null,
-        page: 1,
-      ),
-    );
-  }
 
   Future<void> setDateRange({DateTime? from, DateTime? to}) {
     if (isClosed || (from != null && to != null && from.isAfter(to))) {

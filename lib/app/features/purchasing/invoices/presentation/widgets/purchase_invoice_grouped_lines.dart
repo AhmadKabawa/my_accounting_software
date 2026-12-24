@@ -104,6 +104,7 @@ class _PurchaseInvoiceGroupedLinesState
                             context,
                             productId: entry.key,
                             moduleId: 'status',
+                            readOnly: true,
                             scope: entry.value
                                 .map((item) => item.variantId)
                                 .toSet(),

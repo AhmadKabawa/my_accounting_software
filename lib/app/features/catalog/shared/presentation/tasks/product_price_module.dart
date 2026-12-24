@@ -16,7 +16,7 @@ void registerProductPriceModule(
   registry.register(
     ProductModule(
       id: 'price',
-      available: AppConfig.workPanelPriceBatch,
+      readOnly: !AppConfig.workPanelPriceBatch,
       title: ProductTaskKeys.price,
       view: const Permission('pricing.manage'),
       act: const Permission('pricing.manage'),

@@ -14,34 +14,13 @@ class AppConfig {
   static const String appName = 'Vaude';
   static const String appVersion = '1.0.0';
 
-  // Features deferred from v1 (decision 65).
-  // Preview builds opt in through the Cloudflare Pages build script.
-  static const bool productWorkPanel = bool.fromEnvironment(
-    'PRODUCT_WORK_PANEL',
-    defaultValue: true,
-  );
-  static const bool productActivity = bool.fromEnvironment(
-    'PRODUCT_ACTIVITY',
-    defaultValue: true,
-  );
-  static const bool productRollups = bool.fromEnvironment(
-    'PRODUCT_ROLLUPS',
-    defaultValue: true,
-  );
-  static const bool productWorkPanelAllRoles = bool.fromEnvironment(
-    'PRODUCT_WORK_PANEL_ALL_ROLES',
-    defaultValue: true,
-  );
-  static const String productWorkPanelPilotRole = String.fromEnvironment(
-    'PRODUCT_WORK_PANEL_PILOT_ROLE',
-    defaultValue: 'ACCOUNTANT',
-  );
   static const bool workPanelCostBatch = bool.fromEnvironment(
     'WORK_PANEL_COST_BATCH',
     defaultValue: true,
   );
   static const bool workPanelPriceBatch = bool.fromEnvironment(
     'WORK_PANEL_PRICE_BATCH',
+    defaultValue: true,
   );
   static const bool marketCost = bool.fromEnvironment('MARKET_COST_AVAILABLE');
   static const bool signupEnabled = false;

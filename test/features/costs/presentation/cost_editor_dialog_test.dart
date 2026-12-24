@@ -45,7 +45,11 @@ class _CostsRepository implements CostsRepository {
   @override
   Future<Either<Failure, List<int>>> getProductVariantIds(int productId) async => const Right([7]);
   @override
-  Future<Either<Failure, List<CostChangePreview>>> previewChange({required List<int> variantIds, required String newCost}) async => const Right([]);
+  Future<Either<Failure, List<CostChangePreview>>> previewChange({
+    required List<int> variantIds,
+    required String newCost,
+    CostCurrency? currency,
+  }) async => const Right([]);
   @override
   Future<Either<Failure, Unit>> setVariantCost({required int variantId, required String cost, required int currencyId, required String reason}) async => const Right(unit);
   @override

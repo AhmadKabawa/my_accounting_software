@@ -35,6 +35,23 @@ class ProductBarcodeEntry {
     this.generateInternal = false,
   });
 
+  factory ProductBarcodeEntry.internalGeneration({
+    required String tempId,
+    required int variantId,
+    String? variantTempId,
+    required bool isPrimary,
+  }) => ProductBarcodeEntry(
+    tempId: tempId,
+    variantId: variantId,
+    variantTempId: variantTempId,
+    barcode: '',
+    barcodeType: 'EAN13',
+    source: 'internal',
+    isPrimary: isPrimary,
+    isActive: true,
+    generateInternal: true,
+  );
+
   final int? id;
   final String? tempId;
   final int variantId;

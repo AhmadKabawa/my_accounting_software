@@ -7,7 +7,6 @@ class CostsHistoryQuery extends Equatable
     this.page = 1,
     this.pageSize = 25,
     this.search = '',
-    this.targetType,
     this.from,
     this.to,
   });
@@ -18,16 +17,16 @@ class CostsHistoryQuery extends Equatable
   final int pageSize;
   @override
   final String search;
-  final String? targetType;
   final DateTime? from;
   final DateTime? to;
 
   @override
   bool get hasActiveFilters =>
-      search.trim().isNotEmpty || targetType != null || from != null || to != null;
+      search.trim().isNotEmpty || from != null || to != null;
 
   @override
-  CostsHistoryQuery withSearch(String value) => copyWith(search: value, page: 1);
+  CostsHistoryQuery withSearch(String value) =>
+      copyWith(search: value, page: 1);
 
   @override
   CostsHistoryQuery withPage(int value) => copyWith(page: value);
@@ -39,21 +38,18 @@ class CostsHistoryQuery extends Equatable
     int? page,
     int? pageSize,
     String? search,
-    String? targetType,
     DateTime? from,
     DateTime? to,
-    bool clearTargetType = false,
     bool clearFrom = false,
     bool clearTo = false,
   }) => CostsHistoryQuery(
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
     search: search ?? this.search,
-    targetType: clearTargetType ? null : targetType ?? this.targetType,
     from: clearFrom ? null : from ?? this.from,
     to: clearTo ? null : to ?? this.to,
   );
 
   @override
-  List<Object?> get props => [page, pageSize, search, targetType, from, to];
+  List<Object?> get props => [page, pageSize, search, from, to];
 }

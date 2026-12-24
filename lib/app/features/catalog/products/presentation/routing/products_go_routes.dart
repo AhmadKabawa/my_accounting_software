@@ -1,7 +1,5 @@
-import 'package:accounting_software/app/core/foundation/product_tasks/product_work_panel_access.dart';
 import 'package:flutter/widgets.dart' show ValueKey;
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/variant_scope.dart';
@@ -84,8 +82,7 @@ List<RouteBase> buildProductsGoRoutes({
     name: ProductsRoutes.productTask.name,
     redirect: (context, state) async {
       final id = int.tryParse(state.pathParameters['id'] ?? '');
-      if (id == null || id <= 0 || !AppConfig.productWorkPanel)
-        return AccessRoutes.denied.path;
+      if (id == null || id <= 0) return AccessRoutes.denied.path;
       final accessRedirect = await productDetailsReadRedirect(
         accessCubit,
         isAuthenticated,
@@ -93,8 +90,7 @@ List<RouteBase> buildProductsGoRoutes({
         state,
       );
       if (accessRedirect != null || !isAuthenticated()) return accessRedirect;
-      if (!ProductWorkPanelAccess.enabledFor(accessCubit.state))
-        return AccessRoutes.denied.path;
+      if (!accessCubit.state.isReady) return AccessRoutes.denied.path;
       return sl<ProductModuleRegistry>().resolve(
                 state.pathParameters['module'] ?? '',
                 accessCubit.can,

@@ -151,6 +151,7 @@ class _ProductPricingFake
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
+    CostCurrency? currency,
   }) async {
     final ids = variantIds;
     final cost = newCost;

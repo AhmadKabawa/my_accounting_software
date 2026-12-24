@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
+import 'package:accounting_software/app/core/foundation/product_line/product_cost_line_adapter.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,10 +21,12 @@ import 'package:accounting_software/app/features/costs/domain/cost_currency.dart
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
+import 'package:accounting_software/app/features/costs/domain/product_cost_list_repository.dart';
 import 'package:accounting_software/app/features/costs/presentation/costs_screen.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_form_cubit.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_history_cubit.dart';
-import 'package:accounting_software/app/features/costs/presentation/cubit/costs_list_cubit.dart';
+import 'package:accounting_software/app/features/costs/presentation/cubit/product_cost_list_cubit.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
 import '../../../helpers/localized_app.dart';
 import '../../../helpers/memory_storage.dart';
 import '../../../helpers/screen_matrix.dart';
@@ -46,7 +50,27 @@ class _AccessRepository implements AccessRepository {
   );
 }
 
-class _CostsRepository implements CostsRepository {
+class _CostsRepository implements CostsRepository, ProductCostListRepository {
+  @override
+  Future<Either<Failure, PaginatedResult<ProductCostRow>>> page(
+    CostsQuery query,
+  ) async => Right(
+    PaginatedResult(
+      items: const [
+        ProductCostRow(id: 4, name: 'Shirt', updatedAt: null, measures: []),
+      ],
+      totalCount: 1,
+      currentPage: query.page,
+      totalPages: 1,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, ProductCostVariants>> variants(
+    int productId, {
+    required int? currencyId,
+  }) async => Right((rows: [row], truncated: false));
+
   @override
   Future<Either<Failure, CostBatchResult>> setVariantsCost({
     required List<int> variantIds,
@@ -88,7 +112,7 @@ class _CostsRepository implements CostsRepository {
   Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({
     required int page,
     required int pageSize,
-    String? targetType,
+    int? productId,
     DateTime? from,
     DateTime? to,
   }) async => Right(
@@ -107,6 +131,7 @@ class _CostsRepository implements CostsRepository {
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
+    CostCurrency? currency,
   }) async => const Right([]);
   @override
   Future<Either<Failure, Unit>> setVariantCost({
@@ -133,8 +158,11 @@ Future<AccessCubit> _register(Set<Permission> permissions) async {
   );
   sl.registerSingleton<AccessCubit>(access);
   final repository = _CostsRepository();
-  sl.registerFactory<CostsListCubit>(
-    () => CostsListCubit(repository: repository, flashMessages: sl()),
+  sl.registerFactory<ProductCostListCubit>(
+    () => ProductCostListCubit(repository, flashMessages: sl()),
+  );
+  sl.registerSingleton<ProductCostLineAdapter>(
+    const ProductLineDocumentAdapterImpl(),
   );
   sl.registerFactory<CostsHistoryCubit>(
     () => CostsHistoryCubit(repository: repository, flashMessages: sl()),
@@ -173,8 +201,7 @@ void main() {
             ),
           );
           expect(find.text('Shirt'), findsOneWidget);
-          expect(find.text('Blue / M'), findsOneWidget);
-          expect(find.byTooltip('Edit cost'), findsOneWidget);
+          expect(find.text('Blue / M'), findsNothing);
           expect(find.byTooltip('Cost change history'), findsOneWidget);
           expect(tester.takeException(), isNull);
         });
@@ -184,7 +211,7 @@ void main() {
 
   testWidgets('costs screen fails closed without costs.view', (tester) async {
     final access = await _register({});
-    await sl.unregister<CostsListCubit>();
+    await sl.unregister<ProductCostListCubit>();
     addTearDown(() async {
       await access.close();
       await sl.reset();

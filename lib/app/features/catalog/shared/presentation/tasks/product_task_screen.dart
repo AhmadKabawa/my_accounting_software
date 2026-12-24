@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dartz/dartz.dart' show Either, Left;
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
@@ -35,6 +34,7 @@ class ProductTaskScreen extends StatefulWidget {
     required this.initialScope,
     this.onClose,
     this.historyOnly = false,
+    this.readOnly = false,
   });
   final int productId;
   final ProductModule module;
@@ -43,6 +43,7 @@ class ProductTaskScreen extends StatefulWidget {
   final VariantScope<int> initialScope;
   final VoidCallback? onClose;
   final bool historyOnly;
+  final bool readOnly;
   @override
   State<ProductTaskScreen> createState() => _ProductTaskScreenState();
 }
@@ -63,7 +64,9 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
       widget.initialScope,
       widget.historyOnly
           ? WorkPanelMode.history
-          : !widget.module.readOnly && widget.access.can(widget.module.act)
+          : !widget.readOnly &&
+                !widget.module.readOnly &&
+                widget.access.can(widget.module.act)
           ? WorkPanelMode.action
           : WorkPanelMode.readOnly,
     );
@@ -138,8 +141,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
   );
 
   Widget _buildModule(ProductContext product) {
-    if (AppConfig.productActivity &&
-        const {'cost', 'quantity'}.contains(widget.module.activityModule) &&
+    if (const {'cost', 'quantity'}.contains(widget.module.activityModule) &&
         widget.access.can(widget.module.view) &&
         sl.isRegistered<ProductActivityRepository>()) {
       _activity ??= sl<ProductActivityRepository>().load(
@@ -212,6 +214,7 @@ class _ProductTaskScreenState extends State<ProductTaskScreen> {
                     product: product,
                     initialScope: widget.initialScope,
                     readOnly:
+                        widget.readOnly ||
                         widget.module.readOnly ||
                         !widget.access.can(widget.module.act),
                     controller: _controller,

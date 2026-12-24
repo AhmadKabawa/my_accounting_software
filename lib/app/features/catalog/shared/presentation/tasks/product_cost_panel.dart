@@ -14,7 +14,6 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_controller.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_shell.dart';
 import '../../domain/variant_scope.dart';
@@ -61,12 +60,8 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
       CostInputValidator.validateCost(_amount.text) == null &&
       CostInputValidator.validateReason(_reason.text) == null;
 
-  /// The server previews base currency only, so any other currency is blocked
-  /// until it can preview the converted impact (B-77).
-  bool get _needsServerPreview => _currency != null && !_currency!.isBase;
-
   /// Execution needs a successful preview of exactly the current inputs.
-  bool get _previewReady => !_needsServerPreview && _preview != null;
+  bool get _previewReady => _preview != null;
 
   @override
   void initState() {
@@ -90,19 +85,30 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
   }
 
   Future<void> _previewImpact() async {
-    if (!_valid || _busy || _needsServerPreview) return;
+    if (!_valid || _busy) return;
+    final ids = _ids;
     final revision = _revision;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _preview = null;
+      _failure = null;
+    });
     final result = await widget.costs.previewChange(
-      variantIds: _ids.toList(),
+      variantIds: ids.toList(),
       newCost: _amount.text.trim(),
+      currency: _currency,
     );
     if (!mounted) return;
     setState(() {
       _busy = false;
       if (revision != _revision) return;
       _previewAttempted = true;
-      _preview = result.fold((_) => null, (rows) => rows);
+      result.fold((failure) => _failure = failure, (rows) {
+        final previewIds = rows.map((row) => row.variantId).toSet();
+        if (rows.length == ids.length && previewIds.containsAll(ids)) {
+          _preview = rows;
+        }
+      });
     });
   }
 
@@ -228,18 +234,12 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
               labelKey: ProductCostKeys.reason,
               onChanged: (_) => _changed(),
             ),
-            if (_needsServerPreview)
-              const AppText(ProductCostKeys.previewBaseOnly),
             if (ids.length > 500) const AppText(ProductCostKeys.maxTargets),
             AppButton(
               ProductCostKeys.preview,
-              onPressed: _valid && !_busy && !_needsServerPreview
-                  ? _previewImpact
-                  : null,
+              onPressed: _valid && !_busy ? _previewImpact : null,
             ),
-            if (_previewAttempted &&
-                _preview == null &&
-                _currency?.isBase == true)
+            if (_previewAttempted && _preview == null && _failure == null)
               const AppText(ProductCostKeys.previewFailed),
             if (_failure case final failure?) AppText(failure.messageKey),
           ],
@@ -253,6 +253,14 @@ class _ProductCostPanelState extends State<ProductCostPanel> {
             total: product.variants.length,
             selectedLabels: [for (final id in ids) labels[id] ?? id.toString()],
           ),
+          if (widget.currencies.where((item) => item.isBase).firstOrNull
+              case final base? when _previewReady)
+            AppText.raw(
+              ProductCostKeys.previewCurrency.tr(
+                context: context,
+                namedArgs: {'code': base.code},
+              ),
+            ),
           for (final row in _preview ?? const <CostChangePreview>[])
             AppText.raw(
               '${labels[row.variantId] ?? row.variantId} · '

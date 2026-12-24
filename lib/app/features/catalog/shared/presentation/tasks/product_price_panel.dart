@@ -8,7 +8,6 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_controller.dart';
@@ -54,7 +53,7 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
       _ids.length <= 500 &&
       _list != null &&
       _currency?.id == _list?.currencyId &&
-      (Decimal.tryParse(_amount.text.trim()) ?? -Decimal.one) >= Decimal.zero;
+      (Decimal.tryParse(_amount.text.trim()) ?? Decimal.zero) > Decimal.zero;
   @override
   void initState() {
     super.initState();
@@ -145,7 +144,9 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
         'currency': _currency!.code,
       },
     );
-    if (!confirmed || !mounted || !_valid || _busy) return;
+    if (!confirmed || !mounted || !_valid || _busy || widget.request.readOnly) {
+      return;
+    }
     setState(() {
       _busy = true;
       _failure = null;

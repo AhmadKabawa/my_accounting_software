@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
+import '../../domain/variant_inheritance_copy.dart';
 
 class VariantDraft extends Equatable {
   const VariantDraft({
@@ -16,6 +17,7 @@ class VariantDraft extends Equatable {
     this.isActive = true,
     this.isDefault = false,
     this.isProtected = false,
+    this.inheritance,
   });
   final int? id;
   final String? tempId;
@@ -30,6 +32,7 @@ class VariantDraft extends Equatable {
   final bool isActive;
   final bool isDefault;
   final bool isProtected;
+  final VariantInheritanceCopy? inheritance;
   String get key =>
       SalesUnitsRowKey.fromIdentity(id: id, draftId: tempId).value;
   bool get isPersisted => id != null;
@@ -54,6 +57,8 @@ class VariantDraft extends Equatable {
     bool? isActive,
     bool? isDefault,
     bool? isProtected,
+    VariantInheritanceCopy? inheritance,
+    bool clearInheritance = false,
   }) => VariantDraft(
     id: clearId ? null : id ?? this.id,
     tempId: clearTempId ? null : tempId ?? this.tempId,
@@ -72,6 +77,7 @@ class VariantDraft extends Equatable {
     isActive: isActive ?? this.isActive,
     isDefault: isDefault ?? this.isDefault,
     isProtected: isProtected ?? this.isProtected,
+    inheritance: clearInheritance ? null : inheritance ?? this.inheritance,
   );
 
   @override
@@ -89,6 +95,7 @@ class VariantDraft extends Equatable {
     isActive,
     isDefault,
     isProtected,
+    inheritance,
   ];
 }
 

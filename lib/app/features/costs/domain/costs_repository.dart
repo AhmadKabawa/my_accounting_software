@@ -15,7 +15,7 @@ abstract interface class CostsRepository implements AccountingCostOperations {
   Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({
     required int page,
     required int pageSize,
-    String? targetType,
+    int? productId,
     DateTime? from,
     DateTime? to,
   });
@@ -23,6 +23,7 @@ abstract interface class CostsRepository implements AccountingCostOperations {
   Future<Either<Failure, List<CostChangePreview>>> previewChange({
     required List<int> variantIds,
     required String newCost,
+    CostCurrency? currency,
   });
   Future<Either<Failure, Unit>> setVariantCost({
     required int variantId,

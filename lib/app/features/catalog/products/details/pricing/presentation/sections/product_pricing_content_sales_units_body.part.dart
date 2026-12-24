@@ -88,53 +88,86 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProductPricingOverviewSection(
-          state: state,
-          canManage: canManage,
-          canViewCosts: canViewCosts,
-          showLocalFilters: false,
-          sharedSelectionEnabled: canManage || canViewCatalog,
-          onPricePressed: controller == null || !canEditPrices
+        ProductPricingProductLine(
+          productId: widget.scope.productId!,
+          priceList: priceList,
+          variants: state.variants,
+          onOpenScope: controller == null || priceList == null || !canEditPrices
               ? null
-              : (row, list) {
+              : (ids) {
+                  final rows = cubit.state.variants
+                      .where((row) => ids.contains(row.variantId))
+                      .toList();
+                  if (rows.isEmpty) return;
                   controller.setSelectedRowKeys({
-                    SavedSalesUnitsRowKey(row.variantId).value,
+                    for (final row in rows)
+                      SavedSalesUnitsRowKey(row.variantId).value,
                   });
                   openPricingControlPanel(
                     scope: widget.scope,
                     controller: controller,
                     cubit: cubit,
-                    rows: cubit.state.variants,
-                    list: list,
+                    rows: rows,
+                    list: priceList,
                     action: SalesUnitsAction.price,
-                    allowedActions: actions,
+                    allowedActions: const {SalesUnitsAction.price},
                   );
                 },
-          rowActionsBuilder:
-              rowActions == null ||
-                  (!canEditPrices && !canManageCosts && !canViewCosts)
-              ? null
-              : (context, row) =>
-                    rowActions.build(context, row, state.variants),
-          tableController: widget.scope.salesUnitsTableController,
-          salesUnitsQuery: controller?.queryFor(SalesUnitsTab.price),
-          pendingDraftRows:
-              widget.scope.latestPreviewSlice<VariantsPreviewSlice>()?.values ??
-              const [],
-          colorNamesByKey: SalesUnitsVariantLabels.colors(widget.scope),
-          sizeNamesById: SalesUnitsVariantLabels.sizes(widget.scope),
-        ),
-        gap,
-        ProductPricingRulesManagementSection(
-          productId: widget.scope.productId!,
-          priceLists: state.priceLists,
-          applicableRuleIds: state.applicableRules
-              .map((rule) => rule.ruleId)
-              .toSet(),
-          assignments: state.ruleAssignments,
-          canManage: canManage,
-          scope: widget.scope,
-          onRefresh: cubit.load,
+          details: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: context.ui.spacing.md,
+            children: [
+              ProductPricingOverviewSection(
+                state: state,
+                canManage: canManage,
+                canViewCosts: canViewCosts,
+                showLocalFilters: false,
+                sharedSelectionEnabled: canManage || canViewCatalog,
+                onPricePressed: controller == null || !canEditPrices
+                    ? null
+                    : (row, list) {
+                        controller.setSelectedRowKeys({
+                          SavedSalesUnitsRowKey(row.variantId).value,
+                        });
+                        openPricingControlPanel(
+                          scope: widget.scope,
+                          controller: controller,
+                          cubit: cubit,
+                          rows: cubit.state.variants,
+                          list: list,
+                          action: SalesUnitsAction.price,
+                          allowedActions: actions,
+                        );
+                      },
+                rowActionsBuilder:
+                    rowActions == null ||
+                        (!canEditPrices && !canManageCosts && !canViewCosts)
+                    ? null
+                    : (context, row) =>
+                          rowActions.build(context, row, state.variants),
+                tableController: widget.scope.salesUnitsTableController,
+                salesUnitsQuery: controller?.queryFor(SalesUnitsTab.price),
+                pendingDraftRows:
+                    widget.scope
+                        .latestPreviewSlice<VariantsPreviewSlice>()
+                        ?.values ??
+                    const [],
+                colorNamesByKey: SalesUnitsVariantLabels.colors(widget.scope),
+                sizeNamesById: SalesUnitsVariantLabels.sizes(widget.scope),
+              ),
+              ProductPricingRulesManagementSection(
+                productId: widget.scope.productId!,
+                priceLists: state.priceLists,
+                applicableRuleIds: state.applicableRules
+                    .map((rule) => rule.ruleId)
+                    .toSet(),
+                assignments: state.ruleAssignments,
+                canManage: canManage,
+                scope: widget.scope,
+                onRefresh: cubit.load,
+              ),
+            ],
+          ),
         ),
         gap,
         ProductPricingSuccessBanner(state: state),

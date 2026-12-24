@@ -17,6 +17,7 @@ import '../../domain/variant_unit_policy.dart';
 import '../../domain/variants_repository.dart';
 import '../localization/variants_keys.dart';
 import 'variant_draft.dart';
+import '../../domain/variant_inheritance_copy.dart';
 import 'variants_section_state.dart';
 
 class VariantsSectionCubit extends Cubit<VariantsSectionState>
@@ -386,8 +387,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
   /// Atomically reserves generated SKU candidates before applying a matrix.
   /// A failed reservation leaves the draft untouched and can be retried.
   Future<bool> preflightAndSyncMatrixSelection(
-    List<({String? colorKey, int? sizeId, String sku})> selections,
-  ) async {
+    List<({String? colorKey, int? sizeId, String sku})> selections, {
+    Map<VariantCombination, VariantInheritanceCopy>? inheritance,
+  }) async {
     if (_scope.readOnly ||
         state.status != VariantsLoadStatus.ready ||
         state.requiresVariantOptionValues)
@@ -423,7 +425,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
 
     if (candidates.isEmpty) {
       _reservedSkusBySelection.clear();
-      syncMatrixSelection(selections);
+      syncMatrixSelection(selections, inheritance: inheritance);
       return true;
     }
 
@@ -435,7 +437,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
         reservationKeys,
         reserved,
       );
-      syncMatrixSelection(selections);
+      syncMatrixSelection(selections, inheritance: inheritance);
       _reservedSkusBySelection.clear();
       return true;
     });
@@ -460,8 +462,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
   /// Reconciles selected axis combinations with the local draft rows.
   /// Persisted variants remain protected except for reactivation.
   void syncMatrixSelection(
-    List<({String? colorKey, int? sizeId, String sku})> selections,
-  ) {
+    List<({String? colorKey, int? sizeId, String sku})> selections, {
+    Map<VariantCombination, VariantInheritanceCopy>? inheritance,
+  }) {
     if (_scope.readOnly ||
         state.status != VariantsLoadStatus.ready ||
         state.requiresVariantOptionValues)
@@ -471,6 +474,11 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
         if (row.isProtected) row,
     ];
     for (final selection in selections) {
+      final inherited =
+          inheritance?[(
+            colorKey: selection.colorKey,
+            sizeId: selection.sizeId,
+          )];
       final colorMatches = state.colors.where(
         (option) => option.key == selection.colorKey,
       );
@@ -535,6 +543,10 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
           : previous?.isSkuManual ?? false;
       if (previous != null) {
         final updated = previous.copyWith(
+          inheritance: previous.isPersisted ? null : inherited,
+          clearInheritance:
+              previous.isPersisted ||
+              (inheritance != null && inherited == null),
           sku: sku,
           isSkuManual: isManual,
           variantName: previous.isVariantNameManual
@@ -561,6 +573,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
             ),
             sku: sku,
             isSkuManual: isManual,
+            inheritance: inherited,
           ),
         );
       }
@@ -578,6 +591,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
       clearProductColorId: color == null,
       productColorTempId: color?.id == null ? color?.tempId : null,
       clearProductColorTempId: color == null || color.id != null,
+      clearInheritance: true,
     );
     _replace(rowKey, _withGeneratedSku(next));
   }
@@ -644,7 +658,11 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
     _replace(
       rowKey,
       _withGeneratedSku(
-        row.copyWith(sizeId: sizeId, clearSizeId: sizeId == null),
+        row.copyWith(
+          sizeId: sizeId,
+          clearSizeId: sizeId == null,
+          clearInheritance: true,
+        ),
       ),
     );
   }
@@ -1277,6 +1295,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
                 : row.variantName.trim(),
             'is_active': row.isActive,
             'is_default': row.isDefault,
+            if (row.inheritance case final inheritance? when !row.isPersisted)
+              'inheritance': variantInheritancePayload(inheritance),
           },
       ],
     };
@@ -1327,6 +1347,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
       productColorId: colorId,
       clearProductColorTempId: colorId != null,
       isProtected: variantId != null ? true : row.isProtected,
+      clearInheritance: variantId != null,
     );
   }
 
@@ -1346,6 +1367,17 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState>
   void discard() {
     emit(state.copyWith(rows: _baseline));
     _publish();
+  }
+
+  void clearMatrixInheritance() {
+    if (_scope.readOnly) return;
+    _mutate([
+      for (final row in state.rows)
+        if (row.inheritance == null)
+          row
+        else
+          row.copyWith(clearInheritance: true),
+    ]);
   }
 
   void _publish() {

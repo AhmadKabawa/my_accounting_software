@@ -15,9 +15,9 @@ enum ProductCostKeys implements AppKey {
     en: 'Reason (required, up to 500 characters)',
   ),
   preview(ar: 'معاينة الأثر', en: 'Preview impact'),
-  previewBaseOnly(
-    ar: 'التنفيذ بهذه العملة متوقف حتى تتوفر معاينة الأثر من الخادم. اختر العملة الأساسية.',
-    en: 'Changes in this currency are paused until the server can preview the impact. Choose the base currency.',
+  previewCurrency(
+    ar: 'أثر التكلفة بالعملة الأساسية {code}',
+    en: 'Cost impact in the base currency {code}',
   ),
   previewFailed(
     ar: 'تعذرت معاينة الأثر؛ راجع المدخلات قبل التنفيذ',

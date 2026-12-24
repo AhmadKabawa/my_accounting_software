@@ -171,7 +171,7 @@ class WorkPanelShell extends StatelessWidget {
             ],
           ),
         ),
-        footer: controller.confirmingClose
+        footer: controller.confirmingClose && !busy
             ? WorkPanelCloseConfirmation(
                 onKeepEditing: controller.keepEditing,
                 onDiscard: () {
