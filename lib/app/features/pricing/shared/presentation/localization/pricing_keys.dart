@@ -2,6 +2,14 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum PricingKeys implements AppKey {
   title(ar: 'التسعير', en: 'Pricing'),
+  overviewGroup(ar: 'إدارة التسعير', en: 'Pricing management'),
+  overviewSubtitle(ar: 'إدارة قوائم الأسعار والقواعد والتنبيهات من مكان واحد.', en: 'Manage price lists, rules and alerts in one place.'),
+  overviewSearch(ar: 'بحث في التسعير', en: 'Search pricing'),
+  overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search pricing areas'),
+  overviewNoResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching pricing areas'),
+  listsDescription(ar: 'أنشئ قوائم أسعار متعددة وحدد العملة والنوع والحالة.', en: 'Create price lists and define their currency, type and status.'),
+  rulesDescription(ar: 'حدد قواعد اشتقاق أسعار البيع حسب التكلفة والنطاق والأولوية.', en: 'Define selling-price rules by cost, scope and priority.'),
+  alertsDescription(ar: 'راجع تنبيهات الأسعار التي تحتاج إلى متابعة أو تصحيح.', en: 'Review pricing alerts that need attention or correction.'),
   ruleDraft(ar: 'مسودة', en: 'Draft'),
   ruleForced(ar: 'قسرية', en: 'Forced'),
   ruleSystem(ar: 'ثابتة', en: 'System'),
