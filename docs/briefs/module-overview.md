@@ -7,7 +7,7 @@
 **Routes:** `/catalog`, `/finance`, `/pricing`, `/parties`, `/purchasing`, `/organization`, `/settings`.
 
 ## Data and permission contract
-- Entries are feature-owned, statically declared `AppModuleOverviewEntry` values with existing localized AppKeys, icons and existing GoRouter destinations. No new API, business calculation or database contract.
+- Entries are feature-owned, statically declared `AppModuleOverviewEntry` values with existing localized AppKeys, icons and the same `RouteItem` path constants used by `NavBarChild`. The Sidebar remains the canonical navigation tree; the overview is a searchable projection, not a second route authority. No new API, business calculation or database contract.
 - Catalog keeps its existing server-backed active/inactive counts in the CatalogAreaCard adapter; no new count is invented or generalized.
 - Finance cards mirror existing child visibility: shared `FinancePermissions.financialRead`, `BalanceScope.readPermission`, and always-listed bank/master-data routes.
 - Organization branch card uses `OrgAccess.canListBranches`; currency/rate entries follow the existing sidebar visibility.
