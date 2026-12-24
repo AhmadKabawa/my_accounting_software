@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- `AppBadge` scales its content down in a narrow cell instead of wrapping the label into stacked letters. [Badge](../../lib/app/core/presentation/widgets/app_badge/app_badge.dart) · [Test](../../test/core/presentation/widgets/app_badge_test.dart)
+
 - The [product cost-line adapter](../../lib/app/core/foundation/product_line/product_cost_line_adapter.dart) lets the costs feature render authorized ranges and variant scopes using the catalog's product line. [Product-line contract](../ui/product_line.md)
 
 - Removed the product visibility flags and pilot-role gate from `AppConfig` and the task bridge. Module permissions determine visibility across builds. [ADR 0011](../architecture/ADR/0011-product-work-panel.md) · [Deployment contract](../deployment/cloudflare-pages.md)
