@@ -126,11 +126,11 @@ class AppRouter {
             ),
           ),
           StatefulShellBranch(
-            initialLocation: '/finance/currencies',
+            initialLocation: '/finance',
             routes: buildFinanceGoRoutes(),
           ),
           StatefulShellBranch(
-            initialLocation: '/pricing/price-lists',
+            initialLocation: '/pricing',
             routes: buildPricingGoRoutes(),
           ),
           StatefulShellBranch(
