@@ -21,6 +21,7 @@ class ProductGridExpansionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppDetailsPanel(
     width: double.infinity,
+    outline: true,
     titleKey: ProductTaskKeys.expandVariants,
     closeLabelKey: WorkPanelKeys.close,
     onClose: onClose,

@@ -108,6 +108,7 @@ class WorkPanelShell extends StatelessWidget {
 
       return AppDetailsPanel(
         width: double.infinity,
+        outline: true,
         titleKey: title,
         closeLabelKey: WorkPanelKeys.close,
         onClose: close,

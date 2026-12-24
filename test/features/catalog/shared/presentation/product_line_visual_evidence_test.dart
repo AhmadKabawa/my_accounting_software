@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -203,6 +204,14 @@ void main() {
               controller: controller, invalidate: () {}, onClose: () {},
               header: (busy) => ProductTaskTabs(
                 product: _context, ids: const ['cost', 'price', 'history'],
+                actions: const {
+                  'preview': ProductTaskKeys.preview,
+                  'cost': ProductTaskKeys.accountingCost,
+                  'price': ProductTaskKeys.price,
+                  'quantity': ProductTaskKeys.quantity,
+                  'barcode': ProductTaskKeys.barcode,
+                  'history': ProductTaskKeys.history,
+                },
                 selected: 'price', revision: 0, busy: busy, onChanged: (_) {},
               ),
             ),

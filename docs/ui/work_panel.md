@@ -5,6 +5,7 @@ Use for contextual tasks, read-only views and history. The feature owns permissi
 - Do not use overlay portals for a persistent task panel. Dock within the content row if the actual width leaves the minimum table width; tablet uses a 40% dock when it fits. Use the Core sheet otherwise.
 - Width presets, minimum table width, height cap and resize handle are `AppComponentSize` tokens. Height follows content within available parent constraints, not window height.
 - `WorkPanelController<T>` accepts opaque typed scope, persists width by user/module when settings are provided, and does not replace dirty requests. A close request on a dirty form exposes keep/discard controls.
+- `AppDetailsPanel.outline` uses the same themed border around the entire surface in either direction. `WorkPanelShell` opts in; existing inline consumers retain the leading separator by default.
 - `WorkPanelShell` keeps identity and scope above the scrollable module, with impact and execution controls. Immediate vs draft semantics must be visible. The caller must enforce capability, permission, and mutation semantics.
 - Keep the panel dirty during an in-flight write so route pop stays guarded. The busy footer holds the close confirmation until the write resolves.
 - A draft row editor does not post; use Close while preserving its parent draft. Do not equate closing with saving the product.
