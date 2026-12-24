@@ -210,7 +210,6 @@
 - وجود API في Core لا يعني نقل منطق Feature إليه.
 - الفرض الآلي للقواعد المعمارية غير موجود حالياً (راجع `ARCHITECTURE_RULES.md`).
 
-
 ## إضافات الدفعة C (ودجتس core الجديدة)
 
 - `AppIconData` (sealed: material/svg/networkSvg/image/networkImage) و`AppIcons` (المكان الوحيد لتعريف الأيقونات؛ و`NavBarItem.icons` يأخذ `AppIconData`، والمُنشئ القديم بـ `IconData` ما زال يعمل) و`AppIcon(AppIconData, size: AppIconSize)` بحجم responsive. `AppIcon` غير قابل للضغط عمداً.
@@ -224,7 +223,6 @@
 - `RepositoryExecutor` (`foundation/base/repository_executor.dart`): mixin لنمط try/catch + `ExceptionMapper`.
 - `HiveStorageService` و`CacheManager` تُسجَّلان في core DI.
 
-
 ## تحديث 2026-11-18 — قشرة التطبيق وقوالب الصفحات
 
 - AppShell في lib/app/shell/app_shell.dart يبقى مالك التنقل المفلتر عبر AccessCubit وAccessStatusGate. أضيفت له واجهة شريط علوي اختيارية تدعم الفرع الحالي عبر ScopeSelector، فتات الخبز، قائمة المستخدم، وشارة جلسة كاشير تُمررها الميزة المالكة.
@@ -237,7 +235,6 @@
 - FormPageTemplate (T3) وDashboardTemplate (T5) في presentation/widgets/app_page_template؛ القوالب لا تقرأ الصلاحيات. الاستخدام في شاشات AUTH الطيّارة لم يُدمج بعد، لذلك لا تعد القوالب منجزة وفق R12.
 - شارة جلسة الكاشير حالياً slot من AppKey وليست اتصالاً بمصدر جلسة POS. لا توجد في AccessSnapshot حالة جلسة مفتوحة؛ مصدرها يجب أن يأتي من ميزة POS عند بنائها.
 
-
 ## متابعة تنفيذ C46/C48 — 2026-11-19
 
 - رُبط AppMenu بقائمة المستخدم داخل AppShell، وتحتوي على الانتقال إلى الملف الشخصي وتسجيل الخروج.
@@ -247,13 +244,11 @@
 - زر الرجوع الذي كان يضيفه AppShell أُزيل؛ الرجوع مسؤولية الصفحة/المسار، وتُترك معالجة PopScope للصفحة المالكة.
 - `UnsavedChangesGuard` يُحقن في AppShell؛ يسجل FormPageTemplate حالة dirty لكل فرع، ويُستشار قبل التنقل من BottomBar وRail وSidebar وورقة المزيد، وعند تغيير الفرع المؤسسي أو إجراء قائمة مستخدم معلّم بالحارس. يمنع طلب تنقل ثانياً أثناء الحوار.
 
-
 ## قوالب الصفحات والقشرة — عقود الاستخدام
 
 - `AppPageHeader`: عند ضيق العرض يُكدَّس الإجراء الأساسي تحت العنوان. شريط الإجراء السفلي ليس مسؤولية الرأس؛ يتولاه قالب الصفحة.
 - `FormPageTemplate` (T3) و`DashboardTemplate` (T5) يستعملان `AppPageState` الموحد لحالات المحتوى والتحميل والفراغ والخطأ. عند غياب `errorKey` يظهر `TemplateKeys.defaultError`.
 - جسم T3 العادي يلتف في تمرير رأسي؛ إذا مررت الشاشة `ScrollView` مثل `ListView` فيُستخدم كما هو لتجنب تمرير متداخل. زر الحفظ السفلي هو إجراء T3 الأساسي، ويعطله `saving` ويعرض التحميل.
-
 
 ## تحديث القشرة والشارات — 2026-11-19
 
@@ -263,7 +258,6 @@
 - C02: AppBadge وDocStatusBadge في core/presentation/widgets/app_badge/ (L1). DocStatusBadge يستعمل AppBadge؛ ScopeSelector (C12) يستعمل AppBadge لشارة «عرض فقط»، وAppShell (C46) يصل إليه عبر ScopeSelector.
 - AppBadge variants: AppBadgeTone (neutral/success/warning/info/error) وAppBadgeSize (small/medium)، ويحل AppBadgeStyle الألوان والحجم والمسافات من semantic colors وtokens.
 - اختبارات AppBadge وDocStatusBadge وحارس التنقل أُضيفت؛ تشغيل indexedStack واختبارات الحارس لم يُتحقق منهما بعد لأن CI توقف عند فحص format. لا يُدّعى اختبار ويب بصري أو جوال أو Windows.
-
 
 ## توثيق C02 وC46 — 2026-11-19
 
