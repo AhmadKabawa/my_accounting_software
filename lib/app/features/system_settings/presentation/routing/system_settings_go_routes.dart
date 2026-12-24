@@ -10,11 +10,17 @@ import 'package:accounting_software/app/features/system_settings/presentation/lo
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/cubit/system_settings_cubit.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/pages/system_settings_screen.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/administration_overview_screen.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_routes.dart';
 
 List<RouteBase> buildSystemSettingsGoRoutes({
   required AccessCubit accessCubit,
 }) => [
+  GoRoute(
+    path: SystemSettingsRoutes.overview.path,
+    name: SystemSettingsRoutes.overview.name,
+    builder: (_, _) => const AdministrationOverviewScreen(),
+  ),
   GoRoute(
     path: SystemSettingsRoutes.settings.path,
     name: SystemSettingsRoutes.settings.name,

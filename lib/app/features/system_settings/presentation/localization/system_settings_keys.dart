@@ -2,6 +2,14 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum SystemSettingsKeys implements AppKey {
   title(ar: 'إعدادات النظام', en: 'System settings'),
+  overviewGroup(ar: 'إعدادات النظام', en: 'System settings'),
+  printingGroup(ar: 'إعدادات الطباعة', en: 'Printing setup'),
+  overviewSubtitle(ar: 'إدارة إعدادات النظام وإعدادات الطباعة وقوالبها.', en: 'Manage system settings, printing settings and templates.'),
+  overviewSearch(ar: 'بحث في الإدارة', en: 'Search administration'),
+  overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search administration areas'),
+  overviewNoResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching administration areas'),
+  printingTemplatesDescription(ar: 'إدارة قوالب الطباعة وتصميم المستندات والملصقات.', en: 'Manage print templates and document or label layouts.'),
+  printingSettingsDescription(ar: 'إعداد الطابعات ووسائل الاتصال وخيارات الطباعة.', en: 'Configure printers, transports and printing options.'),
   description(
     ar: 'إدارة مفاتيح الإعدادات حسب النطاق العام أو الفرع أو المستخدم.',
     en: 'Manage settings keys at global, branch, or user scope.',

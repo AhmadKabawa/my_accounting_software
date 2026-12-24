@@ -2,6 +2,18 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum PricingKeys implements AppKey {
   title(ar: 'التسعير', en: 'Pricing'),
+  overviewGroup(ar: 'قوائم الأسعار والقواعد', en: 'Price lists and rules'),
+  costsGroup(ar: 'تكاليف المنتجات', en: 'Product costs'),
+  alertsGroup(ar: 'تنبيهات الأسعار', en: 'Price alerts'),
+  overviewSubtitle(ar: 'إدارة قوائم الأسعار والقواعد والتنبيهات من مكان واحد.', en: 'Manage price lists, rules and alerts in one place.'),
+  overviewSearch(ar: 'بحث في التسعير', en: 'Search pricing'),
+  overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search pricing areas'),
+  overviewNoResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching pricing areas'),
+  listsDescription(ar: 'أنشئ قوائم أسعار متعددة وحدد العملة والنوع والحالة.', en: 'Create price lists and define their currency, type and status.'),
+  rulesDescription(ar: 'حدد قواعد اشتقاق أسعار البيع حسب التكلفة والنطاق والأولوية.', en: 'Define selling-price rules by cost, scope and priority.'),
+  alertsDescription(ar: 'راجع تنبيهات الأسعار التي تحتاج إلى متابعة أو تصحيح.', en: 'Review pricing alerts that need attention or correction.'),
+  costsDescription(ar: 'استعرض تكاليف المنتجات ومتغيراتها وراجع صلاحية البيانات.', en: 'Review product and variant costs and their data coverage.'),
+  costHistoryDescription(ar: 'تتبع التعديلات المسجلة على تكاليف المنتجات.', en: 'Track recorded changes to product costs.'),
   ruleDraft(ar: 'مسودة', en: 'Draft'),
   ruleForced(ar: 'قسرية', en: 'Forced'),
   ruleSystem(ar: 'ثابتة', en: 'System'),
@@ -308,7 +320,9 @@ enum PricingKeys implements AppKey {
   defaultCannotDeactivate(
     ar: 'لا يمكن إيقاف قائمة الأسعار الافتراضية',
     en: 'The default price list cannot be deactivated',
-  );
+  ),
+  costsTitle(ar: 'التكاليف', en: 'Costs'),
+  costHistoryTitle(ar: 'سجل التكاليف', en: 'Cost history');
 
   const PricingKeys({required this.ar, required this.en});
   @override

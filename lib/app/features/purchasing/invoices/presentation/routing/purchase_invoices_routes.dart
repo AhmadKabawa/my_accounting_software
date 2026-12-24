@@ -1,10 +1,13 @@
 import 'package:accounting_software/app/core/routing/route_item.dart';
 
 abstract final class PurchaseInvoicesRoutes {
+  static const overview = RouteItem('/purchasing', 'purchasing.overview');
   static const list = RouteItem(
     '/purchasing/invoices',
     'purchasing.invoices',
   );
+
+  static const all = <RouteItem>[overview, list];
 
   static const create = RouteItem(
     '/purchasing/invoices/new',

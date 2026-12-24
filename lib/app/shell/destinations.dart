@@ -25,6 +25,8 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
+import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
+import 'package:accounting_software/app/features/finance/presentation/finance_permissions.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
@@ -67,11 +69,6 @@ class AppDestination {
 /// The shell's destinations, defined once. Keep it equal to the branches of
 /// the shell route (`AppShell` asserts this in debug). A new module is one
 /// line here plus its branch in the router.
-const _financialRead = Permission(
-  'finance.view|finance.manage|finance.payments|accounting.view|'
-  'pos.session|pos.manage|reconcile.cash|sales.post',
-);
-
 final appDestinations = List<AppDestination>.unmodifiable([
   AppDestination(
     item: NavBarItem.icons(
@@ -219,31 +216,31 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: PricingKeys.title,
       children: [
         NavBarChild(
-          group: PricingKeys.title,
+          group: PricingKeys.overviewGroup,
           label: PricingKeys.titleLists,
           icon: AppIcons.cash,
           path: '/pricing/price-lists',
         ),
         NavBarChild(
-          group: PricingKeys.title,
+          group: PricingKeys.overviewGroup,
           label: PricingKeys.titleRules,
           icon: AppIcons.trendUp,
           path: '/pricing/price-rules',
         ),
         NavBarChild(
-          group: PricingKeys.title,
+          group: PricingKeys.costsGroup,
           label: CostsKeys.title,
           icon: AppIcons.cash,
           path: '/pricing/costs',
         ),
         NavBarChild(
-          group: PricingKeys.title,
+          group: PricingKeys.costsGroup,
           label: CostsKeys.historyTitle,
           icon: AppIcons.cash,
           path: '/pricing/costs/history',
         ),
         NavBarChild(
-          group: PricingKeys.title,
+          group: PricingKeys.alertsGroup,
           label: PricingKeys.titleAlerts,
           icon: AppIcons.warning,
           path: '/pricing/alerts',
@@ -258,11 +255,13 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.parties,
       children: [
         NavBarChild(
+          group: PartyKeys.overviewGroup,
           label: PartyKeys.customers,
           icon: AppIcons.customers,
           path: '/parties/customers',
         ),
         NavBarChild(
+          group: PartyKeys.overviewGroup,
           label: PartyKeys.suppliers,
           icon: AppIcons.person,
           path: '/parties/suppliers',
@@ -278,6 +277,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.purchasing,
       children: [
         NavBarChild(
+          group: PurchasingInvoiceKeys.overviewGroup,
           label: PurchasingInvoiceKeys.title,
           icon: AppIcons.purchase,
           path: '/purchasing/invoices',
@@ -293,26 +293,31 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.finance,
       children: [
         NavBarChild(
+          group: FinanceKeys.group,
           label: FinancialAccountKeys.accounts,
           icon: AppIcons.payment,
           path: '/finance/accounts',
         ),
         NavBarChild(
+          group: FinanceKeys.group,
           label: CashboxKeys.cashboxes,
           icon: AppIcons.cash,
           path: '/finance/cashboxes',
         ),
         NavBarChild(
+          group: FinanceKeys.group,
           label: BankKeys.banks,
           icon: AppIcons.cash,
           path: '/finance/banks',
         ),
         NavBarChild(
+          group: FinanceKeys.groupAccounting,
           label: FinanceMasterKeys.title,
           icon: AppIcons.attributes,
           path: '/finance/categories-reasons',
         ),
         NavBarChild(
+          group: FinanceKeys.groupBalances,
           label: BalanceKeys.title,
           icon: AppIcons.payment,
           path: '/finance/balances',
@@ -321,8 +326,8 @@ final appDestinations = List<AppDestination>.unmodifiable([
     ),
     branchIndex: 5,
     childPermissions: {
-      '/finance/accounts': _financialRead,
-      '/finance/cashboxes': _financialRead,
+      '/finance/accounts': FinancePermissions.financialRead,
+      '/finance/cashboxes': FinancePermissions.financialRead,
       '/finance/balances': BalanceScope.readPermission,
     },
   ),
@@ -332,16 +337,19 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.organization,
       children: [
         NavBarChild(
+          group: OrgKeys.overviewGroup,
           label: OrgKeys.title,
           icon: AppIcons.warehouses,
           path: OrgRoutes.managementPath,
         ),
         NavBarChild(
+          group: OrgKeys.currenciesGroup,
           label: CurrenciesKeys.title,
           icon: AppIcons.cash,
           path: '/finance/currencies',
         ),
         NavBarChild(
+          group: OrgKeys.currenciesGroup,
           label: ExchangeRatesKeys.title,
           icon: AppIcons.trendUp,
           path: '/finance/exchange-rates',
@@ -362,16 +370,19 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.administration,
       children: [
         NavBarChild(
+          group: SystemSettingsKeys.overviewGroup,
           label: SystemSettingsKeys.title,
           icon: AppIcons.attributes,
           path: '/settings/system',
         ),
         NavBarChild(
+          group: SystemSettingsKeys.printingGroup,
           label: PrintTemplateKeys.templates,
           icon: AppIcons.attributes,
           path: '/settings/printing/templates',
         ),
         NavBarChild(
+          group: SystemSettingsKeys.printingGroup,
           label: PrintTemplateKeys.settings,
           icon: AppIcons.attributes,
           path: '/settings/printing',

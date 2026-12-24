@@ -2,6 +2,15 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum OrgKeys implements AppKey {
   title(ar: 'الفروع والمستودعات', en: 'Branches & warehouses'),
+  overviewGroup(ar: 'الهيكل التنظيمي', en: 'Organization structure'),
+  currenciesGroup(ar: 'العملات وأسعار الصرف', en: 'Currencies and exchange rates'),
+  overviewSubtitle(ar: 'إدارة الفروع والمستودعات والبيانات التنظيمية.', en: 'Manage branches, warehouses and organization settings.'),
+  overviewSearch(ar: 'بحث في المؤسسة', en: 'Search organization'),
+  overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search organization areas'),
+  overviewNoResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching organization areas'),
+  branchesDescription(ar: 'إدارة الفروع والمستودعات ونطاقاتها التشغيلية.', en: 'Manage branches, warehouses and their operational scopes.'),
+  currenciesDescription(ar: 'إدارة العملات الأساسية وإعدادات عرض المبالغ.', en: 'Manage currencies and monetary display settings.'),
+  exchangeRatesDescription(ar: 'متابعة أسعار الصرف واعتماد الأسعار التاريخية.', en: 'Review exchange rates and historical rate approvals.'),
   branches(ar: 'الفروع', en: 'Branches'),
   warehouses(ar: 'المستودعات', en: 'Warehouses'),
   addBranch(ar: 'فرع جديد', en: 'New branch'),
@@ -96,7 +105,9 @@ enum OrgKeys implements AppKey {
     ar: 'يمكنك إعداد مستودع تالف لاستلام التحويلات التي تتضمن تالفاً.',
     en: 'Set up a DAMAGED warehouse to receive damaged quantities in transfers.',
   ),
-  countsUnavailable(ar: 'العدّ غير متاح', en: 'Count unavailable');
+  countsUnavailable(ar: 'العدّ غير متاح', en: 'Count unavailable'),
+  currenciesTitle(ar: 'العملات', en: 'Currencies'),
+  exchangeRatesTitle(ar: 'أسعار الصرف', en: 'Exchange rates');
 
   const OrgKeys({required this.ar, required this.en});
   @override

@@ -4,6 +4,7 @@ import 'package:accounting_software/app/features/costs/presentation/routing/cost
 /// Pricing route declarations only. The GoRoutes are built once, in
 /// `pricing_go_routes.dart`, and mounted only on the pricing shell branch.
 abstract final class PricingRoutes {
+  static const overview = RouteItem('/pricing', 'pricing.overview');
   static const priceLists = RouteItem(
     '/pricing/price-lists',
     'pricing.price-lists',
@@ -14,6 +15,7 @@ abstract final class PricingRoutes {
   );
   static const priceAlerts = RouteItem('/pricing/alerts', 'pricing.alerts');
   static const List<RouteItem> all = [
+    overview,
     priceLists,
     priceRules,
     priceAlerts,

@@ -88,3 +88,7 @@ Existing route paths are preserved (including the currency paths under /finance)
 Sidebar filtering distinguishes branch read access from organization management.
 The module overview opens an existing readable page, not a fabricated dashboard.
 Org's authorized no-branch bootstrap remains standalone so branch creation is possible.
+
+
+## Module landing pages
+Every sidebar module with child destinations has a real root/Overview route. That route renders `AppModuleOverviewTemplate` with the same localized grouping and searchable cards as the Core sidebar. Sidebar child groups and overview entries must stay aligned; the feature owns route, permission and data policy. The shared page/card layout lives in Core so visual changes remain centralized.

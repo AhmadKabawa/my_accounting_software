@@ -9,11 +9,17 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/features/org/presentation/org_access.dart';
 import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
 import 'package:accounting_software/app/features/org/presentation/org_screen.dart';
+import 'package:accounting_software/app/features/org/presentation/organization_overview_screen.dart';
 import 'package:accounting_software/app/features/org/presentation/pages/branch_details_page.dart';
 import 'package:accounting_software/app/features/org/presentation/pages/central_warehouses_page.dart';
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 
 List<RouteBase> buildOrgGoRoutes({required AccessCubit accessCubit}) => [
+  GoRoute(
+    path: OrgRoutes.overview.path,
+    name: OrgRoutes.overview.name,
+    builder: (_, _) => const OrganizationOverviewScreen(),
+  ),
   GoRoute(
     path: OrgRoutes.legacy.path,
     name: OrgRoutes.legacy.name,

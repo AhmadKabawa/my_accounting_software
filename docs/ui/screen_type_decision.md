@@ -10,10 +10,11 @@
 4. Is it one transaction/document with header, lines, totals, balances and lifecycle? → **Composite document** (its index remains type 1/2).
 5. Does the user navigate parent-child records and child-level scope inline? → **Hierarchy** (a flat list at any level remains type 1/2).
 6. Does it explain and change system/user/branch policy, rather than maintain records? → **Settings**.
-7. Is the purpose aggregation, analysis, metrics or role-filtered navigation? → **Report/dashboard**.
-8. Does completion require ordered dependent steps with progress and validation? → **Wizard**.
+7. Is the purpose aggregation, analysis or metrics? → **Report/dashboard**.
+8. Is this a module-root landing page whose only purpose is navigating to existing child routes? → **Module overview**.
+9. Does completion require ordered dependent steps with progress and validation? → **Wizard**.
 
-If two types fit, classify the route by its purpose and its embedded sections separately; do not invent a ninth template to evade the engine.
+If two types fit, classify the route by its purpose and its embedded sections separately. Add a distinct Core template only when the route purpose is genuinely different and the existing Core foundation has a documented gap; do not duplicate an existing template.
 
 | Type / recipe | Existing Core foundation | Required sections | Optional: add only if useful | Prohibited |
 |---|---|---|---|---|
@@ -23,7 +24,8 @@ If two types fit, classify the route by its purpose and its embedded sections se
 | [Composite document](recipes/composite_document.md) | AppPageBody + AppPageHeader, AppCard, AppDataTable | Header, status, lines, totals (when financial), guarded operations | AllocationTable, summary/status components if contract fits, print | Generic CRUD mutations on posted records |
 | [Hierarchy](recipes/hierarchy.md) | Existing AppPageBody/FormPageTemplate + AppCard, AppRowActions | Parent/child context, scoped child load, states | Expand/search, deep links, counts | Treating unauthorized children as empty; flat CRUD workaround |
 | [Settings](recipes/settings.md) | SettingsPageTemplate + AppPageSection, AppTextField/AppSwitch | Scope, effective value, explanation, access, change state | Sections, overrides, confirmation, audit link | Editable unknown policy; uncontrolled switches |
-| [Report/dashboard](recipes/report_dashboard.md) | DashboardTemplate for cards; AppPageBody for report | Scope, metric definitions, states, permission | Period/filter, totals, drill-down/export | Invented calculations/charts/data |
+| [Report/dashboard](recipes/report_dashboard.md) | DashboardTemplate for metrics; AppPageBody for reports | Scope, metric definitions, states, permission | Period/filter, totals, drill-down/export | Invented calculations/charts/data |
+| Module overview | AppModuleOverviewTemplate + AppModuleOverviewCard | Real child routes, localized group/title/description, access visibility | Search, collapsible Sidebar groups, route cards | Fake KPIs, CRUD actions, duplicated navigation trees |
 | [Wizard](recipes/wizard.md) | WizardScaffold + AppStepper, form fields/UnsavedChangesGuard | Step state, validation, back/next, finish/guard | Optional steps, summary, resume if supported | Multiple side-effecting submits; bypass validation |
 
 ## Exception policy — do not bypass

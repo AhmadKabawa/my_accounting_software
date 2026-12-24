@@ -135,3 +135,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 
 
 - Task panels: compose `WorkPanelHost` and `WorkPanelShell` with a typed `WorkPanelController`; see [WorkPanel](../ui/work_panel.md).
+
+
+## Module overview pages
+Use `AppModuleOverviewTemplate` and `AppModuleOverviewCard` for a grouped, searchable module landing page. Keep localized labels, route callbacks, permissions and data in the owning feature. A custom `cardBuilder` is only for verified feature-specific content; see [module overview contract](../ui/module_overview.md).

@@ -17,10 +17,16 @@ import 'package:accounting_software/app/features/parties/presentation/party_deta
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/pages/party_detail_page.dart';
 import 'package:accounting_software/app/features/parties/presentation/pages/party_list_page.dart';
+import 'package:accounting_software/app/features/parties/presentation/parties_overview_screen.dart';
 import 'package:accounting_software/app/features/parties/presentation/widgets/party_role_editor.dart';
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 
 List<RouteBase> buildPartiesGoRoutes({required AccessCubit accessCubit}) => [
+  GoRoute(
+    path: PartiesRoutes.overview.path,
+    name: PartiesRoutes.overview.name,
+    builder: (_, _) => const PartiesOverviewScreen(),
+  ),
   ..._routes(accessCubit, PartyKind.supplier, PartiesRoutes.suppliers,
     PartiesRoutes.newSupplier, PartiesRoutes.supplierDetails),
   ..._routes(accessCubit, PartyKind.customer, PartiesRoutes.customers,

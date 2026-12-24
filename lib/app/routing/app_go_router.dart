@@ -136,16 +136,19 @@ class AppRouter {
             ),
           ),
           StatefulShellBranch(
-            initialLocation: '/pricing/price-lists',
+            initialLocation: '/pricing',
             routes: buildPricingGoRoutes(),
           ),
           StatefulShellBranch(
-            initialLocation: '/parties/customers',
+            initialLocation: '/parties',
             routes: buildPartiesGoRoutes(accessCubit: accessCubit),
           ),
-          StatefulShellBranch(routes: buildPurchaseInvoicesGoRoutes()),
           StatefulShellBranch(
-            initialLocation: '/finance/banks',
+            initialLocation: '/purchasing',
+            routes: buildPurchaseInvoicesGoRoutes(),
+          ),
+          StatefulShellBranch(
+            initialLocation: '/finance',
             routes: [
               ...buildBanksGoRoutes(accessCubit: accessCubit),
               ...buildCashboxesGoRoutes(accessCubit: accessCubit),
@@ -154,7 +157,7 @@ class AppRouter {
             ],
           ),
           StatefulShellBranch(
-            initialLocation: '/finance/currencies',
+            initialLocation: '/organization',
             routes: [
               ...buildOrgGoRoutes(accessCubit: accessCubit),
               ...buildCurrenciesGoRoutes(),
@@ -162,7 +165,7 @@ class AppRouter {
             ],
           ),
           StatefulShellBranch(
-            initialLocation: '/settings/system',
+            initialLocation: '/settings',
             routes: [
               ...buildSystemSettingsGoRoutes(accessCubit: accessCubit),
               GoRoute(
