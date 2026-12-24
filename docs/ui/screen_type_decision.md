@@ -10,10 +10,11 @@
 4. Is it one transaction/document with header, lines, totals, balances and lifecycle? → **Composite document** (its index remains type 1/2).
 5. Does the user navigate parent-child records and child-level scope inline? → **Hierarchy** (a flat list at any level remains type 1/2).
 6. Does it explain and change system/user/branch policy, rather than maintain records? → **Settings**.
-7. Is the purpose aggregation, analysis, metrics or role-filtered navigation? → **Report/dashboard**.
-8. Does completion require ordered dependent steps with progress and validation? → **Wizard**.
+7. Is the purpose aggregation, analysis or metrics? → **Report/dashboard**.
+8. Is this a module-root landing page whose only purpose is navigating to existing child routes? → **Module overview**.
+9. Does completion require ordered dependent steps with progress and validation? → **Wizard**.
 
-If two types fit, classify the route by its purpose and its embedded sections separately; do not invent a ninth template to evade the engine.
+If two types fit, classify the route by its purpose and its embedded sections separately. Add a distinct Core template only when the route purpose is genuinely different and the existing Core foundation has a documented gap; do not duplicate an existing template.
 
 | Type / recipe | Existing Core foundation | Required sections | Optional: add only if useful | Prohibited |
 |---|---|---|---|---|
