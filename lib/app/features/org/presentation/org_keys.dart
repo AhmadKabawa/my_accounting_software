@@ -2,7 +2,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum OrgKeys implements AppKey {
   title(ar: 'الفروع والمستودعات', en: 'Branches & warehouses'),
-  overviewGroup(ar: 'إدارة المؤسسة', en: 'Organization management'),
+  overviewGroup(ar: 'الهيكل التنظيمي', en: 'Organization structure'),
+  currenciesGroup(ar: 'العملات وأسعار الصرف', en: 'Currencies and exchange rates'),
   overviewSubtitle(ar: 'إدارة الفروع والمستودعات والبيانات التنظيمية.', en: 'Manage branches, warehouses and organization settings.'),
   overviewSearch(ar: 'بحث في المؤسسة', en: 'Search organization'),
   overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search organization areas'),
