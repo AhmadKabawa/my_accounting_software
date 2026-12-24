@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_expander.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
