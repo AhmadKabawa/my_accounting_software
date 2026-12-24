@@ -35,6 +35,17 @@ class PricingOverviewScreen extends StatelessWidget {
             onOpen: () => context.go(PricingRoutes.priceRules.path),
           ),
           AppModuleOverviewEntry(
+            icon: AppIcons.warning,
+            titleKey: PricingKeys.titleAlerts,
+            descriptionKey: PricingKeys.alertsDescription,
+            onOpen: () => context.go(PricingRoutes.priceAlerts.path),
+          ),
+        ],
+      ),
+      AppModuleOverviewSection(
+        titleKey: PricingKeys.costsGroup,
+        entries: [
+          AppModuleOverviewEntry(
             icon: AppIcons.cash,
             titleKey: CostsKeys.title,
             descriptionKey: PricingKeys.costsDescription,
@@ -45,12 +56,6 @@ class PricingOverviewScreen extends StatelessWidget {
             titleKey: CostsKeys.historyTitle,
             descriptionKey: PricingKeys.costHistoryDescription,
             onOpen: () => context.go(CostsRoutes.history.path),
-          ),
-          AppModuleOverviewEntry(
-            icon: AppIcons.warning,
-            titleKey: PricingKeys.titleAlerts,
-            descriptionKey: PricingKeys.alertsDescription,
-            onOpen: () => context.go(PricingRoutes.priceAlerts.path),
           ),
         ],
       ),
