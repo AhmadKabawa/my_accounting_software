@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/routing/route_item.dart';
 
 abstract final class PartiesRoutes {
+  static const overview = RouteItem('/parties', 'parties.overview');
   static const suppliers = RouteItem('/parties/suppliers', 'parties.suppliers');
   static const newSupplier =
       RouteItem('/parties/suppliers/new', 'parties.newSupplier');
@@ -12,7 +13,7 @@ abstract final class PartiesRoutes {
   static const customerDetails =
       RouteItem('/parties/customers/:id', 'parties.customerDetails');
 
-  static const all = <RouteItem>[suppliers, customers];
+  static const all = <RouteItem>[overview, suppliers, customers];
   static const forms = <RouteItem>[
     newSupplier, supplierDetails, newCustomer, customerDetails,
   ];
