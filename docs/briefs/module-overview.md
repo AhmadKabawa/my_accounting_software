@@ -1,7 +1,7 @@
 # Module overview — Screen Design Brief
 
 ## Purpose and classification
-**Type:** report/dashboard (role-filtered navigation; not a metrics dashboard).  
+**Type:** module overview (role-filtered navigation hub; not a metrics dashboard).  
 **Goal:** the Sidebar's Overview row opens a module landing page that helps users find existing child routes. Home/Profile have no child-route directory and remain unchanged.
 
 **Routes:** `/catalog`, `/finance`, `/pricing`, `/parties`, `/purchasing`, `/organization`, `/settings`.
