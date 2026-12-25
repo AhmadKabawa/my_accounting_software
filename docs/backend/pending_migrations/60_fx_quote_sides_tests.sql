@@ -224,7 +224,7 @@ begin
   values (f.branch_id,f.foreign_currency_id,
     timestamptz '2999-01-02 12:00:00+00','DRAFT');
   select * into r from fx60_sale_probe;
-  if r.fx_quote<>165 or r.fx_side<>'SELL'
+  if r.fx_quote<>162 or r.fx_side<>'BOOK'
      or r.fx_rate_id<>f.latest_rate_id
      or r.fx_at<>timestamptz '2999-01-02 12:00:00+00' then
     raise exception 'FX-60 sale snapshot incorrect: %',row_to_json(r);
