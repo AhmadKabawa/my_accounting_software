@@ -189,7 +189,7 @@ class PurchaseInvoicesRemoteDataSourceImpl
         toCurrencyId: toCurrencyId,
         rate: rate,
         source: row['source'] as String? ?? 'unknown',
-        rateId: rateId,
+        rateId: rateId ?? int.tryParse('${row['rate_id']}'),
         rateDate: rateDate,
         isStale: row['is_stale'] as bool? ?? false,
         maxAgeHours: maxAgeHours,
