@@ -31,6 +31,21 @@ void main() {
     return tester.widget<TextField>(find.byType(TextField));
   }
 
+  testWidgets('renders localized helper text below the field', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(buildTestApp(
+      home: Scaffold(body: AppTextField(
+        controller: controller,
+        labelKey: CatalogUiKeys.search,
+        helperKey: CatalogUiKeys.search,
+      )),
+    ));
+    final field = tester.widget<TextFormField>(find.byType(TextFormField));
+    expect(field.decoration?.helperText, CatalogUiKeys.search.en);
+    expect(field.decoration?.helperMaxLines, 2);
+  });
+
   testWidgets('defaults stay editable and enabled', (tester) async {
     final field = await pumpField(tester);
     expect(field.enabled, isTrue);
