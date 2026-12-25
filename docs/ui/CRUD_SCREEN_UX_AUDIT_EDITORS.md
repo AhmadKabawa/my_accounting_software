@@ -21,7 +21,7 @@
 | Color | `CrudEditorDialog` | lifecycle موحد؛ نحتاج فحص الحقول الفعلية، التباين والمعاينة |
 | Financial account | `EntityEditor`، `isDirty` بمقارنة snapshot، `EntityEditorOutcome`، `FormSection` | متوافق مع العقد؛ افحص الحقول الشرطية بحسب نوع الحساب |
 | Bank | `EntityEditor`، `FormSection`, `FormFieldRow`, `AppFieldWidth`، inline hint لرمز البنك | مرجع جيد لشرح حقل غير بديهي |
-| Cost | يستخدم `showAppFormDialog` و`AppFormDialog` مباشرة | دين تقني موثق في editors.md؛ لا يعتبر المعيار الجديد، يحتاج ترحيل lifecycle لاحقاً |
+| Cost | `EntityEditor` داخل غلاف `showAppFormDialog` | تم ترحيل lifecycle في UX-006 مع الحفاظ على قواعد التكاليف والمعاينة والحفظ |
 | Party | sections مشتركة لبيانات الطرف/الشركة، صفوف هاتف وWhatsApp، widths | تقسيم جيد مبدئياً؛ افحص helper text والحقول حسب الدور والصلاحيات |
 
 ### 12.3 ما لا يمكن استنتاجه بعد
@@ -71,13 +71,13 @@
 |---|---|---|---|---|---|
 | UX-001 | لا يوجد بعد تقرير مقارنة runtime لكل الـ37 قائمة على breakpoints | سجل الشاشة + configs | غير محسوم | screenshots/اختبارات 360,600,900,1200 وRTL/LTR والثيمين | P1 |
 | UX-002 | بعض configs لا تصرح بـviewModes | ملفات configs المذكورة أعلاه | يحتاج حسم defaults | توثيق القرار صراحة في Brief/config | P2 |
-| UX-003 | Banks يملك active filter builder لكن controls فارغة | banks_list_config.dart | ضعيف محتمل | فحص هل توجد فلاتر قابلة للإضافة؛ وإلا إزالة chips أو إضافة controls | P1 |
+| UX-003 | Banks: active filter builder مع controls فارغة | banks_list_config.dart + bank_stats_bar.dart + bank_list_controls.dart | تم التحقق: بطاقات الحالات هي الفلاتر، وchips تعكس query | لا يلزم تعديل؛ يمنع تكرار فلتر الحالة | P1 |
 | UX-004 | Financial accounts لديها مجموعتا stats | financial_accounts_list_config.dart | ازدحام محتمل | فحص العرض ودمج/تبديل مجموعة حسب السياق | P1 |
 | UX-005 | Cashboxes تعرض 3 StatItem | cashboxes_list_config.dart | موجود؛ responsiveness غير محسوم | اختبار 2-up ثم بطاقة ثالثة دون ضغط | P2 |
-| UX-006 | Cost editor يستخدم AppFormDialog مباشرة | cost_editor_dialog.dart + editors.md | دين موثق | ترحيل إلى EntityEditor مع الحفاظ على draft والقواعد | P2 |
+| UX-006 | Cost editor يستخدم AppFormDialog مباشرة | cost_editor_dialog.dart + editors.md | منجز في PR #290 | تم ترحيل lifecycle إلى EntityEditor | P2 |
 | UX-007 | لا توجد قاعدة موثقة لحجم الصفحة الموحد | configs + recipe | غير محسوم | تتبع PagedQuery/defaults ثم اعتماد options | P2 |
 | UX-008 | بعض القوائم تعطّل bulkSelection | configs | قرار capability وليس عيباً | تحقق أن لا checkbox أو toolbar bulk يظهر | P2 |
-| UX-009 | لا يوجد تدقيق شامل لحقول الشرح لكل محرر | editor file inventory | غير محسوم | جرد الحقول حسب الكيان وتصنيف helper text الضروري | P1 |
+| UX-009 | لا يوجد تدقيق شامل لحقول الشرح لكل محرر | editor file inventory | قيد التنفيذ؛ أضيف دعم helperKey إلى AppTextField وشرح لحقول مالية/تشغيلية مختارة | استكمال الجرد لكل كيان ونقطة إطلاق، ثم إضافة الشرح حيث يغيّر فهم الحقل قرار المستخدم | P1 |
 | UX-010 | لا يوجد تحقق بصري موثق لـProductLine في كل أماكن الاستعمال | CAT-10 spec | غير مثبت | مراجعة التنفيذ الحالي مقابل profile لكل سياق، وعدم افتراض الجرد منفذ | P1 |
 
 ## 15. معايير قبول الجرد قبل بدء خطة الإصلاح
@@ -91,3 +91,14 @@
 - كل «غير محسوم» له طريقة تحقق محددة ومالك/أولوية قبل تحويله إلى إصلاح.
 
 **الخلاصة:** صار لدينا فحص فعلي لملفات إعدادات القوائم الأساسية وعينات محررات، مع مخالفات/مخاطر محددة. لكنه لا يدّعي إغلاق تدقيق كل حقل وكل breakpoint بعد؛ تبقى هذه بنود تحقق واضحة وليست عيوباً مفترضة.
+
+
+### 16.5 تقدم UX-009 — دفعة الإرشادات الأولى
+
+أضيف `helperKey` إلى `AppTextField` مع تنسيق Core موحد واختبار ترجمة. أضيفت إرشادات للحقول التالية:
+- Cashbox: رمز الصندوق ونطاق الفرع.
+- Financial Account: مصدر الحساب وربط حساب الأستاذ العام.
+- Party: أيام سداد المورد وحد ائتمان الزبون.
+- Warehouse: قابلية البيع وتجهيز الطلبات الإلكترونية.
+
+هذا يغلق النواقص المثبتة في هذه العينة فقط؛ لا يعني اكتمال جرد كل محررات الكيانات. حقول Bank وBank Account كانت تملك إرشادات قائمة بالفعل.
