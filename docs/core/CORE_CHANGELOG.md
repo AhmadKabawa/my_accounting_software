@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-25 — `AppMoneyInput` and `AppMoneyText` add controlled monetary entry and render resolved monetary values using AmountFormatter; no implicit conversion or persisted value changes. [Core map](../architecture/CORE_MAP.md).
+
 - 2026-12-24 — `AppTextField.helperKey` adds localized, theme-styled helper text below a field, with a two-line cap; existing hint and validation behavior remain unchanged. [Field API](../../lib/app/core/presentation/widgets/app_text_field/app_text_field.dart) · [Style](../../lib/app/core/presentation/widgets/app_text_field/app_text_field_style.dart) · [Test](../../test/core/presentation/widgets/app_text_field_test.dart) · [Layout rules](../ui/layout_rules.md).
 
 - 2026-12-25 — New `TaskStepHeader` and price-list/currency fields under `core/presentation/widgets/work_panel/`. `WorkPanelShell` numbers the scope, value and impact sections of editable panels; product-page task panels use the same headers, outline and draft badge. No save behavior changes. [Panel contract](../ui/work_panel.md).

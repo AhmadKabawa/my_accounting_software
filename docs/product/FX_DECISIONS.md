@@ -60,3 +60,18 @@ See [FX Phase 0 integrity](../backend/FX_PHASE_0_INTEGRITY.md) for the migration
 - Fix the AppKey extension import, localized currency validation, bidi escapes,
   and use existing spacing tokens. No Core change, exception or guard change.
 - Preserve viewer-only tests and separately verify manager approval access.
+
+## Phase 2 — Screen Design Brief
+
+Keep existing cost editor (CRUD entity editor), pricing list, purchase composite
+and balances read-only list. No route, filter, permission, lifecycle or data
+mutation changes from the Core widgets. Reuse AppTextField, CoreEntityPickerField,
+AppText and AmountFormatter. The owner supplies resolved quote and equivalent;
+no quote is synthesized. Show unavailable for foreign currency without quote;
+base hides the quote row. Existing loading/retry/empty/error behavior remains.
+No additional view modes, export, bulk, duplicate or action flows.
+
+Cost adjustments resolve the operation side and store the canonical quote and
+book quote separately; valuation divides by book (manual uses supplied quote).
+Preserve four-argument RPCs and add explicit seven-argument overloads. Historic
+cost adjustments stay null; rollback refuses to erase recorded snapshots.

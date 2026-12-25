@@ -484,3 +484,5 @@
 - `presentation/widgets/app_module_overview/app_module_overview_template.dart`: `AppModuleOverviewTemplate` owns the shared landing-page frame, localized search, grouped sections and responsive card layout. `AppModuleOverviewEntry` carries a feature-owned route callback and localized identity; optional `cardBuilder` is reserved for real feature-specific presentation such as catalog statistics.
 - `AppModuleOverviewCard` is the standard tappable navigation card. It uses `AppCard`, theme colors, responsive size/spacing tokens and `AppText`; no feature-specific data or navigation is embedded in Core.
 - Consumers: Catalog, Finance, Pricing, Parties, Purchasing, Organization and Administration overview pages. Feature routes and permission/data policy remain feature-owned.
+
+- `AppMoneyInput` / `AppMoneyText` (`widgets/app_money/`): controlled currency and amount, optional resolved FX quote/equivalent and source tooltip; formatting via AmountFormatter. Currency selection does not mutate the amount. Callers own calculation, authorization and persistence.

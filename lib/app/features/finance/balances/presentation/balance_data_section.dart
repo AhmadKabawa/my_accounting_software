@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -71,9 +72,12 @@ Widget _amount(Money? money) {
   final point = exact.indexOf('.');
   final scale = point == -1 ? 0 : exact.length - point - 1;
   // Format at the exact source scale; never round the balance for display.
-  return AppText.raw(scale <= MoneyRounding.maxDecimalPlaces
-      ? AmountFormatter.formatDecimal(money.amount, decimalPlaces: scale)
-      : exact);
+  return scale <= MoneyRounding.maxDecimalPlaces
+      ? AppMoneyText(
+          money: money,
+          currency: CurrencyDisplay(currencyId: money.currencyId, decimalPlaces: scale),
+        )
+      : AppText.raw(exact);
 }
 Widget _type(BalanceRow row) {
   final label = switch (row.type) {

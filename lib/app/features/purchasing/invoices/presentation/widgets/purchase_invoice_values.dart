@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
@@ -69,14 +70,12 @@ class PurchaseAmountText extends StatelessWidget {
     if (option == null || option.id != money.currencyId) {
       return const AppText(CommonKeys.noValue);
     }
-    return AppText.raw(
-      AmountFormatter.format(
-        money,
-        currency: CurrencyDisplay.fromRounding(
-          option.rounding,
-          currencyId: option.id,
-          label: option.code,
-        ),
+    return AppMoneyText(
+      money: money,
+      currency: CurrencyDisplay.fromRounding(
+        option.rounding,
+        currencyId: option.id,
+        label: option.code,
       ),
     );
   }

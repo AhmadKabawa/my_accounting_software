@@ -9,6 +9,7 @@ import 'package:accounting_software/app/features/costs/presentation/cubit/costs_
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_history_cubit.dart';
 import 'package:accounting_software/app/features/costs/presentation/cubit/costs_form_cubit.dart';
 import '../data/product_cost_list_remote.dart';
+import '../data/cost_fx_remote.dart';
 import '../domain/product_cost_list_repository.dart';
 import '../presentation/cubit/product_cost_list_cubit.dart';
 
@@ -31,7 +32,7 @@ void initCostsDI() {
   sl.registerLazySingleton<CostsRepository>(
     () => CostsRepositoryImpl(sl<CostsRemoteDataSource>()),
   );
-  sl.registerFactory(() => CostsFormCubit(sl<CostsRepository>()));
+  sl.registerFactory(() => CostsFormCubit(sl<CostsRepository>(), fxRepository: CostFxRemote(sl<IApiClient>())));
   sl.registerFactory(
     () => CostsHistoryCubit(
       repository: sl<CostsRepository>(),

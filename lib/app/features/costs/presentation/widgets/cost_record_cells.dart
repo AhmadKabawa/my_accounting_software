@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/foundation/money/money_rounding.dar
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 
 /// Reuses each column's value and label in the phone layout.
 Widget costRecordCard<T>(
@@ -54,14 +55,12 @@ Widget costAmount(
     roundingIncrement: increment,
     roundingMethod: method,
   );
-  return AppText.raw(
-    AmountFormatter.format(
-      Money.fromRaw(value, currencyId).rounded(rounding),
-      currency: CurrencyDisplay.fromRounding(
-        rounding,
-        currencyId: currencyId,
-        label: code,
-      ),
+  return AppMoneyText(
+    money: Money.fromRaw(value, currencyId).rounded(rounding),
+    currency: CurrencyDisplay.fromRounding(
+      rounding,
+      currencyId: currencyId,
+      label: code,
     ),
   );
 }

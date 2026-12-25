@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/localization/keys/money_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/costs/presentation/widgets/cost_money_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
@@ -66,9 +66,15 @@ class _CostEditorState extends State<_CostEditor> {
     _currencyId = widget.row.currencyId;
     _changes = Listenable.merge([_cost, _reason]);
     final cubit = context.read<CostsFormCubit>();
-    cubit.loadCurrencies();
+    unawaited(cubit.loadCurrencies().then((_) => _refreshQuote(cubit)));
     if (widget.model) cubit.loadModelVariants(widget.row.productId);
     _effects = cubit.effectStream.listen(_handleEffect);
+  }
+
+  Future<void> _refreshQuote(CostsFormCubit cubit) async {
+    if (!mounted) return;
+    await cubit.loadQuote(_currencyId);
+    if (mounted) setState(() {});
   }
 
   void _handleEffect(CostsFormEffect effect) {
@@ -157,6 +163,10 @@ class _CostEditorState extends State<_CostEditor> {
       return const EntityEditorFailure(CostsKeys.currencyRequired);
     }
 
+    if (cubit.usesFxQuotes && cubit.currencies.any((c) => c.id == _currencyId && !c.isBase) &&
+        cubit.fxQuote?.currencyId != _currencyId) {
+      return const EntityEditorFailure(MoneyKeys.rateUnavailable);
+    }
     final completer = Completer<EntityEditorOutcome>();
     _saveCompleter = completer;
     if (widget.model) {
@@ -208,51 +218,23 @@ class _CostEditorState extends State<_CostEditor> {
                     AppText.raw(
                       '${widget.row.productName} · ${widget.row.sku}',
                     ),
-                    CoreEntityPickerField<int>(
-                      label: CostsKeys.currency.tr(context: context),
-                      clearable: false,
-                      options: [
-                        for (final currency in cubit.currencies)
-                          AppEntityOption<int>(
-                            value: currency.id,
-                            label: currency.label,
-                            code: currency.code,
-                          ),
-                      ],
-                      selected: _currencyId == null ? const [] : [_currencyId!],
-                      isLoading: cubit.currencies.isEmpty &&
-                          cubit.currenciesFailure == null,
-                      errorText: cubit.currenciesFailure?.messageKey.tr(
-                        context: context,
-                      ),
-                      onChanged: (values) {
-                        if (scope.busy || values.isEmpty) return;
+                    CostMoneyField(
+                      controller: _cost,
+                      cubit: cubit,
+                      currencyId: _currencyId,
+                      enabled: !scope.busy,
+                      onCurrencyChanged: (value) {
                         setState(() {
-                          _currencyId = values.first;
+                          _currencyId = value;
                           _previewError = null;
                           _previewRequested = false;
                           cubit.clearPreview();
                         });
                         scope.clearFailure();
                         scope.changed();
+                        _refreshQuote(cubit);
                       },
-                    ),
-                    AppTextField(
-                      controller: _cost,
-                      labelKey: CostsKeys.averageCost,
-                      enabled: !scope.busy,
-                      validator: (value) =>
-                          CostInputValidator.validateCost(value ?? '') == null
-                              ? null
-                              : CostsKeys.invalidCost.tr(context: context),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      textDirection: TextDirection.ltr,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ],
-                      onChanged: (_) {
+                      onAmountChanged: (_) {
                         cubit.clearPreview();
                         setState(() {
                           _previewError = null;
