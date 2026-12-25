@@ -95,7 +95,7 @@ class _CashboxEditorState extends State<CashboxEditor> {
                 fieldWidth: AppFieldWidth.small, enabled: !scope.busy,
                 onChanged: (_) => scope.clearFailure()),
             ]),
-            if (original == null)
+            if (original == null) ...[
               CashboxReferencePicker(
                 repository: cubit.repository,
                 access: cubit.access,
@@ -109,8 +109,11 @@ class _CashboxEditorState extends State<CashboxEditor> {
                   scope.changed();
                 },
               ),
-              const AppText(CashboxKeys.branchHint, type: AppTextType.bodySmall)
-            else ...[
+              const AppText(
+                CashboxKeys.branchHint,
+                type: AppTextType.bodySmall,
+              ),
+            ] else ...[
               const AppText(CashboxKeys.sourceFixed),
               if (_branch == null)
                 const AppText(CashboxKeys.unknown)
