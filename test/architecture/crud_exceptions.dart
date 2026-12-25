@@ -205,13 +205,4 @@ const deprecatedExceptions = <CrudException>[
 ];
 
 // Existing spacing findings retain the exact previous gate, not a blanket exemption.
-const spacingExceptions = <String, int>{
-  'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart:spacing:6':
-      1,
-  'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart:runSpacing:4':
-      1,
-  'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart:spacing:8':
-      1,
-  'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart:runSpacing:2':
-      1,
-};
+const spacingExceptions = <String, int>{};
