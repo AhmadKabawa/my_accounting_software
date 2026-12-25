@@ -49,6 +49,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('secondary mode consumes tap without opening parent row', (tester) async {
+    var opens = 0;
+    final primary = Money.parse('10', 1);
+    final secondary = AppMoneySecondary(
+      money: Money.parse('1520', 2),
+      currency: const CurrencyDisplay(currencyId: 2, decimalPlaces: 0, label: 'SYP'),
+      rateSource: 'Approved',
+    );
+    const currency = CurrencyDisplay(currencyId: 1, decimalPlaces: 2, label: 'USD');
+    Future<void> pump(AppMoneyDisplayMode mode) => tester.pumpWidget(buildTestApp(
+      home: Scaffold(body: InkWell(
+        onTap: () => opens++,
+        child: AppMoneyText(money: primary, currency: currency,
+          secondary: secondary, displayMode: mode),
+      )),
+    ));
+    await pump(AppMoneyDisplayMode.primaryOnly);
+    expect(find.byType(Tooltip), findsNothing);
+    expect(find.textContaining('1,520'), findsNothing);
+    await pump(AppMoneyDisplayMode.primaryWithTooltip);
+    await tester.tap(find.textContaining('10.00'));
+    await tester.pumpAndSettle();
+    expect(opens, 0);
+    expect(find.textContaining('1,520'), findsOneWidget);
+    await pump(AppMoneyDisplayMode.both);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1,520'), findsOneWidget);
+    expect(primary.toPlainString(), '10');
+  });
+
   test('approximation rounds only display and retains original amount', () {
     final money = Money.parse('10.1974', 1);
     final text = AppMoneyText.format(

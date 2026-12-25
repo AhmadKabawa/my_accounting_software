@@ -14,7 +14,8 @@ import 'package:accounting_software/app/features/system_settings/presentation/wi
 import 'package:accounting_software/app/features/system_settings/presentation/widgets/setting_card.dart';
 
 class SystemSettingsScreen extends StatelessWidget {
-  const SystemSettingsScreen({super.key});
+  const SystemSettingsScreen({super.key, this.fxPreferences});
+  final Widget? fxPreferences;
 
   @override
   Widget build(BuildContext context) => FormPageTemplate(
@@ -24,6 +25,10 @@ class SystemSettingsScreen extends StatelessWidget {
       children: [
         // Stays usable while server settings load or fail.
         const AppearanceSection(),
+        if (fxPreferences != null) ...[
+          SizedBox(height: context.ui.spacing.lg),
+          fxPreferences!,
+        ],
         SizedBox(height: context.ui.spacing.lg),
         BlocBuilder<SystemSettingsCubit, SystemSettingsState>(
           builder: (context, state) => switch (state.status) {

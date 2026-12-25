@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubit/display_preferences_cubit.dart';
+import '../widgets/display_preferences_section.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:flutter/material.dart';
@@ -41,7 +43,10 @@ List<RouteBase> buildSystemSettingsGoRoutes({
           }
           return BlocProvider(
             create: (_) => sl<SystemSettingsCubit>()..load(),
-            child: const SystemSettingsScreen(),
+            child: BlocProvider(
+              create: (_) => sl<DisplayPreferencesCubit>()..load(),
+              child: const SystemSettingsScreen(fxPreferences: DisplayPreferencesSection()),
+            ),
           );
         },
       ),

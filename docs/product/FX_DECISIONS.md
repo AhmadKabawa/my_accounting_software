@@ -80,3 +80,18 @@ Cost editor uses its existing required adjustment reason also as the manual FX r
 Only users with fx.rate.manual see the optional canonical manual quote input.
 The server remains authoritative; the client checks the exact percentage boundary.
 Cost preview results are extracted to preserve the presentation size guard.
+
+## Phase 3 — Screen Design Brief
+
+Existing system settings route: two grouped sections for resolved display
+preferences and global FX operation policy. Preserve current settings lifecycle.
+Load USER, BRANCH, GLOBAL in that order; current scope visible. Only the current
+user may save their own override, with server currency/pair and mode validation.
+Policy editing requires settings.manage, server validation, confirmation and
+busy guard; viewers see current sides. Reuse AppCard, AppButton, AppText,
+CoreEntityPickerField and fixed mode selectors. Show loading, server failure,
+retry and saved effective values; no new list, bulk, duplication, audit or export.
+A quick swap edits only the local draft until explicit Save.
+The global USD/SYP pair is switched as authorized; existing documents untouched.
+AppMoneyText renders supplied secondary values as hidden, both, or a dotted
+tap tooltip. It never recomputes historical money or persists converted prices.

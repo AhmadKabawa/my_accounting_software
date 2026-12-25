@@ -1,4 +1,7 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import '../domain/repositories/display_preferences_repository.dart';
+import '../data/repositories/display_preferences_remote.dart';
+import '../presentation/cubit/display_preferences_cubit.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -12,6 +15,14 @@ import 'package:accounting_software/app/features/system_settings/domain/usecase/
 import 'package:accounting_software/app/features/system_settings/presentation/cubit/system_settings_cubit.dart';
 
 void initSystemSettingsDI() {
+  sl.registerLazySingleton<DisplayPreferencesRepository>(
+    () => DisplayPreferencesRemote(sl<IApiClient>()),
+  );
+  sl.registerFactory(
+    () => DisplayPreferencesCubit(sl<DisplayPreferencesRepository>(),
+      sl<AccessCubit>().state.selectedBranchId,
+      () => sl<AccessCubit>().can(Permissions.settings.manage)),
+  );
   sl.registerLazySingleton<SystemSettingsRemoteDataSource>(
     () => SystemSettingsRemoteDataSourceImpl(sl<IApiClient>()),
   );
