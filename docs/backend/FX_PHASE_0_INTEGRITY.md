@@ -53,7 +53,7 @@ fingerprints. No applied migration was replayed.
   exclusion for USER-scoped policy settings.
 - SQL acceptance fixtures run inside rollback transactions. The 58/59 tests
   reuse an existing auth-linked user; the 53 suite creates only transaction-
-  scoped test fixtures. No persistent test users or settings were added.
+  scoped test fixtures. No persistent test users, transfer records or settings rows were added.
 - The test project currently has global `FX_MAX_DEVIATION_PERCENT=2` and
   `FX_MAX_AGE_HOURS=24`. These defaults still require Finance-owner approval.
 
