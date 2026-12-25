@@ -62,9 +62,8 @@ class _PurchaseExchangeState extends State<_PurchaseExchangeSection> {
     );
     final quote = widget.state.fxQuote;
     final enteredRate = Decimal.tryParse(form.exchangeRate.trim());
-    final manualOverride = quote != null &&
-        enteredRate != null &&
-        enteredRate != quote.rate ||
+    final manualOverride =
+        quote != null && enteredRate != null && enteredRate != quote.rate ||
         quote == null && form.exchangeRateReason.trim().isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,14 +99,11 @@ class _PurchaseExchangeState extends State<_PurchaseExchangeSection> {
               onChanged: (value) =>
                   cubit.change((f) => f.copyWith(exchangeRate: value)),
             ),
-            AppTextField(
+            AppMoneyInput.amount(
               controller: widget.discount,
-              labelKey: PurchaseEntryKeys.invoiceDiscount,
+              amountLabel: PurchaseEntryKeys.invoiceDiscount,
               enabled: enabled,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              onChanged: (value) =>
+              onAmountChanged: (value) =>
                   cubit.change((f) => f.copyWith(discount: value)),
             ),
           ],
@@ -129,9 +125,8 @@ class _PurchaseExchangeState extends State<_PurchaseExchangeSection> {
             labelKey: PurchaseEntryKeys.exchangeRateReason,
             enabled: enabled && quote != null && !widget.state.fxLoading,
             maxLines: 2,
-            onChanged: (value) => cubit.change(
-              (f) => f.copyWith(exchangeRateReason: value),
-            ),
+            onChanged: (value) =>
+                cubit.change((f) => f.copyWith(exchangeRateReason: value)),
           ),
       ],
     );

@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import '../../../domain/purchase_invoice_access.dart';

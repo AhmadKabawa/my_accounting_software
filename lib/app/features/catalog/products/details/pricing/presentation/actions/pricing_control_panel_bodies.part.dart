@@ -64,12 +64,12 @@ class _PriceBodyState extends State<_PriceBody> {
           enabled: !_busy,
           onChanged: (id) => setState(() => _chosenCurrencyId = id),
         ),
-      AppTextField(
+      AppMoneyInput.amount(
         density: AppDensity.compact,
         controller: _amount,
-        labelKey: SalesUnitsKeys.panelAmount,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        onChanged: (_) => setState(() {}),
+        amountLabel: SalesUnitsKeys.panelAmount,
+        enabled: !_busy,
+        onAmountChanged: (_) => setState(() {}),
         onSubmitted: _apply,
       ),
       const AppText(SalesUnitsKeys.immediateSaveNotice),

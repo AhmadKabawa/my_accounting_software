@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-25 — `AppMoneyInput.amount` supports a currency selected by the surrounding form. Monetary entry accepts the Core density and submit callback in price panels and invoice drafts. [Core map](../architecture/CORE_MAP.md).
+
 - 2026-12-25 — `PrintMoneyValue.rateAt` includes resolved source-rate time when formatting approximate prices for print. [Core map](../architecture/CORE_MAP.md).
 
 - 2026-12-25 — `AppMoneyText` accepts an owner-resolved secondary value and display mode (hidden, tap tooltip or both); the widget does not calculate FX. [Core map](../architecture/CORE_MAP.md).

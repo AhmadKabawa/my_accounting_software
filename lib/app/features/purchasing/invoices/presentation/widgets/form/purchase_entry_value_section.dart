@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
@@ -134,24 +135,31 @@ class _PurchaseEntryValueSectionState extends State<PurchaseEntryValueSection> {
     onChanged: (ids) => _set(key, '${ids.firstOrNull ?? ''}'),
   );
 
-  Widget _number(String key, String label) => Column(
-    key: ValueKey(key),
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      AppText.raw(label, type: AppTextType.bodySmall),
-      AppTextField(
-        controller: _controllers.putIfAbsent(
-          key,
-          () =>
-              TextEditingController(text: widget.plan.value(widget.field, key)),
-        ),
-        labelKey: widget.field == PurchaseEntryField.quantity
-            ? PurchasingInvoiceKeys.quantity
-            : PurchasingInvoiceKeys.unitCost,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        onChanged: (value) => _set(key, value),
-      ),
-    ],
-  );
+  Widget _number(String key, String label) {
+    final controller = _controllers.putIfAbsent(
+      key,
+      () => TextEditingController(text: widget.plan.value(widget.field, key)),
+    );
+    return Column(
+      key: ValueKey(key),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppText.raw(label, type: AppTextType.bodySmall),
+        if (widget.field == PurchaseEntryField.cost)
+          AppMoneyInput.amount(
+            controller: controller,
+            amountLabel: PurchasingInvoiceKeys.unitCost,
+            onAmountChanged: (value) => _set(key, value),
+          )
+        else
+          AppTextField(
+            controller: controller,
+            labelKey: PurchasingInvoiceKeys.quantity,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (value) => _set(key, value),
+          ),
+      ],
+    );
+  }
 }

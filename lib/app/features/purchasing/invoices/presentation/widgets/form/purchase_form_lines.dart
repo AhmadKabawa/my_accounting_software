@@ -182,10 +182,25 @@ class PurchaseFormLines extends StatelessWidget {
                     spacing: context.ui.spacing.sm,
                     children: [
                       Expanded(
-                        child: AppText.raw(
-                          '${line.variantLabel} · '
-                          '${warehouses[line.warehouseId] ?? line.warehouseId}'
-                          ' · ${line.quantity} × ${line.unitCost}',
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppText.raw(
+                              '${line.variantLabel} · '
+                              '${warehouses[line.warehouseId] ?? line.warehouseId}',
+                            ),
+                            Wrap(
+                              spacing: context.ui.spacing.xs,
+                              children: [
+                                AppText.raw('${line.quantity} ×'),
+                                if (currency != null)
+                                  PurchaseAmountText(
+                                    Money(line.unitCost, currency.id),
+                                    currency,
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                       if (currency != null)

@@ -41,6 +41,8 @@ class AppMoneyInput extends StatelessWidget {
     required this.baseCurrencyId,
     required this.onCurrencyChanged,
     this.onAmountChanged,
+    this.onSubmitted,
+    this.density,
     this.validator,
     this.inputFormatters,
     this.quote,
@@ -49,12 +51,35 @@ class AppMoneyInput extends StatelessWidget {
     this.currencyError,
   });
 
+  /// Input for a monetary amount whose currency is controlled elsewhere.
+  const AppMoneyInput.amount({
+    super.key,
+    required this.controller,
+    required this.amountLabel,
+    this.onAmountChanged,
+    this.onSubmitted,
+    this.density,
+    this.validator,
+    this.inputFormatters,
+    this.enabled = true,
+  }) : currencyLabel = null,
+       currencies = const [],
+       currencyId = null,
+       baseCurrencyId = null,
+       onCurrencyChanged = null,
+       quote = null,
+       currencyLoading = false,
+       currencyError = null;
+
   final TextEditingController controller;
-  final AppKey amountLabel, currencyLabel;
+  final AppKey amountLabel;
+  final AppKey? currencyLabel;
   final List<AppEntityOption<int>> currencies;
   final int? currencyId, baseCurrencyId;
-  final ValueChanged<int> onCurrencyChanged;
+  final ValueChanged<int>? onCurrencyChanged;
   final ValueChanged<String>? onAmountChanged;
+  final VoidCallback? onSubmitted;
+  final AppDensity? density;
   final String? Function(String?)? validator;
   final List<TextInputFormatter>? inputFormatters;
   final AppMoneyQuote? quote;
@@ -63,6 +88,21 @@ class AppMoneyInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final amount = AppTextField(
+      controller: controller,
+      labelKey: amountLabel,
+      enabled: enabled,
+      validator: validator,
+      inputFormatters: inputFormatters,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textDirection: TextDirection.ltr,
+      density: density,
+      onChanged: onAmountChanged,
+      onSubmitted: onSubmitted,
+    );
+    final currencyLabel = this.currencyLabel;
+    if (currencyLabel == null) return amount;
+
     final selected = currencyId;
     final fx = quote;
     return Column(
@@ -77,20 +117,13 @@ class AppMoneyInput extends StatelessWidget {
           isLoading: currencyLoading,
           errorText: currencyError,
           onChanged: (values) {
-            if (enabled && values.isNotEmpty) onCurrencyChanged(values.first);
+            if (enabled && values.isNotEmpty) {
+              onCurrencyChanged?.call(values.first);
+            }
           },
         ),
         context.ui.spacing.gap(AppSpacing.sm),
-        AppTextField(
-          controller: controller,
-          labelKey: amountLabel,
-          enabled: enabled,
-          validator: validator,
-          inputFormatters: inputFormatters,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          textDirection: TextDirection.ltr,
-          onChanged: onAmountChanged,
-        ),
+        amount,
         if (selected != null && selected != baseCurrencyId) ...[
           context.ui.spacing.gap(AppSpacing.xs),
           if (fx == null)

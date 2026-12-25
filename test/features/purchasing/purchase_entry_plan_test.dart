@@ -1,8 +1,13 @@
 import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_entry_plan.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/form/purchase_entry_value_section.dart';
+
+import '../../helpers/localized_app.dart';
 
 PurchaseVariantOption _variant(int id, int color, int size) =>
     PurchaseVariantOption(
@@ -30,6 +35,33 @@ PurchaseEntryPlan _plan() =>
       ..setValue(PurchaseEntryField.cost, 'p', '10.50');
 
 void main() {
+  setUpAll(() => useTranslations(const Locale('en')));
+
+  testWidgets('invoice cost entry sends exact decimals to the variant plan', (
+    tester,
+  ) async {
+    final plan = _plan();
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: PurchaseEntryValueSection(
+            plan: plan,
+            field: PurchaseEntryField.cost,
+            warehouses: const [],
+            currencyCode: 'USD',
+            onChanged: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(AppMoneyInput), findsOneWidget);
+    await tester.enterText(find.byType(EditableText), '15.25');
+    expect(
+      plan.build()!.map((line) => line.unitCost),
+      everyElement(Decimal.parse('15.25')),
+    );
+  });
+
   test('product level applies one value to every variant', () {
     final lines = _plan().build()!;
     expect(lines.map((line) => line.variantId), [1, 2, 3, 4]);

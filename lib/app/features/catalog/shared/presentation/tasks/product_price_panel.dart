@@ -8,7 +8,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_controller.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_shell.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
@@ -57,13 +57,15 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
   bool _previewAttempted = false;
   int _revision = 0;
 
-  bool get _previewReady => _preview?.matches(
-    ids: _ids,
-    listId: _list?.id,
-    currencyId: _currency?.id,
-    branchId: widget.branchId(),
-    amount: Decimal.tryParse(_amount.text.trim()),
-  ) ?? false;
+  bool get _previewReady =>
+      _preview?.matches(
+        ids: _ids,
+        listId: _list?.id,
+        currencyId: _currency?.id,
+        branchId: widget.branchId(),
+        amount: Decimal.tryParse(_amount.text.trim()),
+      ) ??
+      false;
   Set<int> get _ids =>
       VariantScopeResolver.resolve(_scope, widget.request.product.scopeRows);
   bool get _valid =>
@@ -184,8 +186,13 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
         'currency': _currency!.code,
       },
     );
-    if (!confirmed || !mounted || !_valid || !_previewReady || _busy ||
-        revision != _revision || widget.request.readOnly) {
+    if (!confirmed ||
+        !mounted ||
+        !_valid ||
+        !_previewReady ||
+        _busy ||
+        revision != _revision ||
+        widget.request.readOnly) {
       return;
     }
     setState(() {

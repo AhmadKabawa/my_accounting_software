@@ -7,7 +7,8 @@ extension _PricePanelView on _ProductPricePanelState {
     return WorkPanelShell(
       showSizeControls: false,
       title: ProductTaskKeys.price,
-      identity: widget.request.header?.call(_busy) ??
+      identity:
+          widget.request.header?.call(_busy) ??
           ProductIdentityStrip(product: product),
       scope: ScopePicker<int>(
         scope: _scope,
@@ -59,8 +60,7 @@ extension _PricePanelView on _ProductPricePanelState {
           if (_list != null && _currencies.isNotEmpty)
             ProductPriceCurrencyField(
               currencies: [
-                for (final item in _currencies)
-                  (id: item.id, code: item.code),
+                for (final item in _currencies) (id: item.id, code: item.code),
               ],
               selectedId: _currency?.id,
               enabled: !_busy,
@@ -74,11 +74,11 @@ extension _PricePanelView on _ProductPricePanelState {
               onPressed: _busy ? null : _resolveCurrency,
             ),
           ],
-          AppTextField(
+          AppMoneyInput.amount(
             controller: _amount,
-            labelKey: ProductPriceKeys.amount,
+            amountLabel: ProductPriceKeys.amount,
             enabled: !_busy && !widget.request.readOnly && _currency != null,
-            onChanged: (_) => _dirty(),
+            onAmountChanged: (_) => _dirty(),
           ),
           if (ids.length > 500) const AppText(ProductPriceKeys.maxTargets),
           if (!widget.request.readOnly && !_previewReady)
