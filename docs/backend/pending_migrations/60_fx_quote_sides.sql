@@ -488,7 +488,7 @@ begin
     from public.expenses e where e.id=new.reversal_of_id;
     return new;
   end if;
-  if new.status<>'DRAFT' then return new; end if;
+  if tg_op='UPDATE' and new.status<>'DRAFT' then return new; end if;
   if tg_op='UPDATE' and new.currency_id is not distinct from old.currency_id
      and new.expense_date is not distinct from old.expense_date then
     return new;
@@ -532,12 +532,25 @@ begin
      or new.line_type='CHANGE_GIVEN' then
     if new.parent_line_id is not null then
       select * into v_parent from public.payment_lines l where l.id=new.parent_line_id;
-      if v_parent.id is not null then
-        new.fx_quote:=v_parent.fx_quote;
-        new.fx_side:=v_parent.fx_side;
-        new.fx_rate_id:=v_parent.fx_rate_id;
-        new.fx_at:=v_parent.fx_at;
-      end if;
+    end if;
+    if v_parent.id is null and v_payment.reversal_of_payment_id is not null then
+      select * into v_parent
+      from public.payment_lines l
+      where l.payment_id=v_payment.reversal_of_payment_id
+        and l.financial_account_id=new.financial_account_id
+        and l.currency_id=new.currency_id
+        and l.amount=new.amount
+        and l.line_type=new.line_type
+      order by l.id
+      limit 1;
+    end if;
+    if v_parent.id is not null then
+      new.fx_quote:=coalesce(v_parent.fx_quote,
+        case when v_parent.exchange_rate>0 then 1/v_parent.exchange_rate end);
+      new.fx_side:=coalesce(v_parent.fx_side,'BOOK');
+      new.fx_rate_id:=v_parent.fx_rate_id;
+      select coalesce(v_parent.fx_at,p.payment_date) into new.fx_at
+      from public.payments p where p.id=v_parent.payment_id;
     end if;
     return new;
   end if;
