@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/approved_exchange_rate.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_repository.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoices_repository.dart';
@@ -12,7 +13,23 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_form_stash.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_form_state.dart';
 
-class _Invoices extends Fake implements PurchaseInvoicesRepository {}
+class _Invoices extends Fake implements PurchaseInvoicesRepository {
+  _Invoices([this.quote]);
+
+  final ApprovedExchangeRate? quote;
+  int? requestedBranchId;
+
+  @override
+  Future<Either<Failure, ApprovedExchangeRate>> getLatestApprovedRate({
+    required int fromCurrencyId,
+    required int toCurrencyId,
+    required int branchId,
+    required DateTime onDate,
+  }) async {
+    requestedBranchId = branchId;
+    return Right(quote!);
+  }
+}
 
 class _References extends Fake implements PurchaseInvoiceReferenceRepository {
   @override
@@ -79,6 +96,42 @@ void main() {
     final cubit = build(_access(costs: false));
     await cubit.start(null);
     expect(cubit.state, isA<PurchaseInvoiceFormUnavailable>());
+    await cubit.close();
+  });
+
+  test('foreign currency selection loads the branch-scoped FX quote', () async {
+    final quote = ApprovedExchangeRate(
+      fromCurrencyId: 2,
+      toCurrencyId: 1,
+      rate: Decimal.parse('0.00645'),
+      source: 'manual',
+      rateId: 12,
+      rateDate: DateTime(2026, 12, 24),
+      isStale: true,
+    );
+    final invoices = _Invoices(quote);
+    final cubit = PurchaseInvoiceFormCubit(
+      invoices: invoices,
+      references: _References(),
+      stash: stash,
+      readAccess: () => _access(),
+      today: () => DateTime(2026, 12, 24),
+    );
+    await cubit.start(null);
+    await cubit.selectCurrency(
+      PurchaseCurrencyOption(
+        id: 2,
+        code: 'SYP',
+        name: 'Syrian pound',
+        isBase: false,
+        rounding: MoneyRounding(decimalPlaces: 0),
+      ),
+    );
+    final ready = cubit.state as PurchaseInvoiceFormReady;
+    expect(invoices.requestedBranchId, 1);
+    expect(ready.fxQuote, quote);
+    expect(ready.fxQuote?.isStale, isTrue);
+    expect(ready.form.exchangeRate, '0.00645');
     await cubit.close();
   });
 
