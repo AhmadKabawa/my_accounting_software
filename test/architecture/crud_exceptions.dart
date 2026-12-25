@@ -39,6 +39,12 @@ const listExceptions = <CrudException>[
     CrudExceptionType.compositeDocument,
     'One composite purchase document; index is registered read-only list.',
   ),
+  CrudException(
+    'lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart',
+    CrudExceptionType.compositeDocument,
+    'Posts an accrual or settles one selected document through scoped transaction commands.',
+    addedOn: '2026-12-25',
+  ),
 ];
 
 // These are nested detail tables, not independent screens. Their exact
