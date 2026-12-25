@@ -23,6 +23,9 @@ import 'package:accounting_software/app/features/finance/balances/presentation/b
 import 'package:accounting_software/app/features/finance/balances/presentation/routing/balances_routes.dart';
 import 'package:accounting_software/app/features/finance/balances/domain/balance_scope.dart';
 
+import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
+import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_page.dart';
+
 class FinanceOverviewScreen extends StatelessWidget {
   const FinanceOverviewScreen({super.key});
 
@@ -69,6 +72,13 @@ class FinanceOverviewScreen extends StatelessWidget {
         AppModuleOverviewSection(
           titleKey: FinanceKeys.groupAccounting,
           entries: [
+            if (access.can(RevaluationPage.read))
+              AppModuleOverviewEntry(
+                icon: AppIcons.attributes,
+                titleKey: RevaluationKeys.title,
+                descriptionKey: RevaluationKeys.description,
+                onOpen: () => context.go(FinanceRoutes.revaluation.path),
+              ),
             if (access.can(DeferredExpensePage.read))
               AppModuleOverviewEntry(
                 icon: AppIcons.payment,

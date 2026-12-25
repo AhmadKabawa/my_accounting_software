@@ -125,6 +125,7 @@ import 'package:accounting_software/app/features/finance/shared/presentation/fin
 import 'package:accounting_software/app/features/finance/financial_accounts/domain/financial_accounts_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
+import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
 import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_keys.dart';
 import 'package:accounting_software/app/features/finance/balances/presentation/balance_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_failure_keys.dart';
@@ -193,6 +194,7 @@ final List<AppKey> allKeys = <AppKey>[
   // [catalogD:end]
   ...FinanceKeys.values,
   ...DeferredExpenseKeys.values,
+  ...RevaluationKeys.values,
   ...CurrenciesKeys.values,
   ...PurchasingInvoiceKeys.values,
   ...PurchaseEntryKeys.values,

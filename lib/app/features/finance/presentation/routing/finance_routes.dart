@@ -5,5 +5,9 @@ abstract final class FinanceRoutes {
     '/finance/deferred-expenses',
     'finance.deferredExpenses',
   );
+  static const revaluation = RouteItem(
+    '/finance/fx-revaluation',
+    'finance.revaluation',
+  );
   static const overview = RouteItem('/finance', 'finance.overview');
 }
