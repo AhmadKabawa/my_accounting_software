@@ -48,6 +48,10 @@ import 'package:accounting_software/app/features/catalog/presentation/routing/ca
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_go_routes.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_go_routes.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/cubit/display_preferences_cubit.dart';
+import 'package:accounting_software/app/features/system_settings/domain/entity/display_preferences.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
+import 'money_display_batch_remote.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/features/org/presentation/org_go_routes.dart';
@@ -56,6 +60,25 @@ import 'package:accounting_software/app/features/parties/presentation/routing/pa
 import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_go_routes.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_go_routes.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_go_routes.dart';
+
+AppMoneyDisplayMode? _moneyMode(MoneyDisplayMode? mode) => switch (mode) {
+  MoneyDisplayMode.primaryOnly => AppMoneyDisplayMode.primaryOnly,
+  MoneyDisplayMode.primaryWithTooltip => AppMoneyDisplayMode.primaryWithTooltip,
+  MoneyDisplayMode.both => AppMoneyDisplayMode.both,
+  null => null,
+};
+
+AppMoneyBatchPreferences? _moneyPreferences(
+  DisplayPreferences? value,
+  int? branchId,
+) => value == null
+    ? null
+    : (
+        primary: value.primary,
+        secondary: value.secondary,
+        branchId: branchId,
+        mode: _moneyMode(value.displayMode)!,
+      );
 
 AppMenuEntry buildSignOutMenuEntry({
   required Future<bool> Function() signOut,
@@ -127,41 +150,49 @@ class AppRouter {
                   ),
               child:
                   BlocBuilder<DisplayPreferencesCubit, DisplayPreferencesState>(
-                    builder: (context, preferences) => AppShell(
-                      navigationShell: navigationShell,
-                      supportsCollapsibleSidebar:
-                          PlatformCapabilities.supportsCollapsibleSidebar,
-                      settingsManager: settings,
-                      unsavedChangesGuard: unsavedChangesGuard,
-                      userMenuEntries: [
-                        AppMenuEntry(
-                          label: ProfileKeys.title,
-                          icon: AppIcons.person,
-                          onSelected: () =>
-                              context.go(ProfileRoutes.profile.path),
+                    builder: (context, preferences) =>
+                        AppMoneyDisplayPreferences(
+                          preferences: _moneyPreferences(
+                            preferences.saved,
+                            accessCubit.state.selectedBranchId,
+                          ),
+                          load: loadMoneyDisplayBatch,
+                          child: AppShell(
+                            navigationShell: navigationShell,
+                            supportsCollapsibleSidebar:
+                                PlatformCapabilities.supportsCollapsibleSidebar,
+                            settingsManager: settings,
+                            unsavedChangesGuard: unsavedChangesGuard,
+                            userMenuEntries: [
+                              AppMenuEntry(
+                                label: ProfileKeys.title,
+                                icon: AppIcons.person,
+                                onSelected: () =>
+                                    context.go(ProfileRoutes.profile.path),
+                              ),
+                              AppMenuEntry(
+                                label: SystemSettingsKeys.swapCurrencies,
+                                icon: AppIcons.sort,
+                                enabled: preferences.canSwap,
+                                onSelected: () {},
+                                onSelectedAsync: () async {
+                                  final failure = await context
+                                      .read<DisplayPreferencesCubit>()
+                                      .swap();
+                                  if (failure != null) {
+                                    sl<FlashMessages>().post(
+                                      failure.messageKey,
+                                      MessageType.error,
+                                    );
+                                  }
+                                },
+                              ),
+                              buildSignOutMenuEntry(
+                                signOut: sl<SessionCubit>().signOutWithResult,
+                              ),
+                            ],
+                          ),
                         ),
-                        AppMenuEntry(
-                          label: SystemSettingsKeys.swapCurrencies,
-                          icon: AppIcons.sort,
-                          enabled: preferences.canSwap,
-                          onSelected: () {},
-                          onSelectedAsync: () async {
-                            final failure = await context
-                                .read<DisplayPreferencesCubit>()
-                                .swap();
-                            if (failure != null) {
-                              sl<FlashMessages>().post(
-                                failure.messageKey,
-                                MessageType.error,
-                              );
-                            }
-                          },
-                        ),
-                        buildSignOutMenuEntry(
-                          signOut: sl<SessionCubit>().signOutWithResult,
-                        ),
-                      ],
-                    ),
                   ),
             ),
           );
@@ -187,7 +218,12 @@ class AppRouter {
           ),
           StatefulShellBranch(
             initialLocation: '/purchasing',
-            routes: buildPurchaseInvoicesGoRoutes(),
+            routes: buildPurchaseInvoicesGoRoutes(
+              displayModeOf: (context) => context.select(
+                (DisplayPreferencesCubit cubit) =>
+                    _moneyMode(cubit.state.saved?.displayMode),
+              ),
+            ),
           ),
           StatefulShellBranch(
             initialLocation: '/finance',

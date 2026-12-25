@@ -2,6 +2,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_searchable
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -111,6 +114,21 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
       ?.where((row) => row.variantId == variantId)
       .firstOrNull;
 
+  Money? _displayMoney(ProductVariantPricing row, int listCurrencyId) {
+    if (row.priceSource.toUpperCase() == 'NO_RATE') return null;
+    final original = row.fixedNonBase && row.originalCurrencyId != null;
+    final text = original ? row.originalAmount : row.effectivePrice;
+    if (text == null) return null;
+    final amount = ProductPricingFormatters.tryDecimal(text);
+    if (amount == null) return null;
+    return Money(
+      amount,
+      original
+          ? row.originalCurrencyId!
+          : row.effectiveCurrencyId ?? listCurrencyId,
+    );
+  }
+
   bool _matches(ProductVariantPricing row) {
     final query = _search.text.trim().toLowerCase();
     final text = '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}';
@@ -128,5 +146,15 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
   }
 
   @override
-  Widget build(BuildContext context) => _buildContent(context);
+  Widget build(BuildContext context) => AppMoneyDisplayBatch(
+    amounts: [
+      for (final list in state.priceLists)
+        for (final row
+            in state.pricesByPriceList[list.id] ??
+                const <ProductVariantPricing>[])
+          ?_displayMoney(row, list.currencyId),
+    ],
+    kind: AppMoneyBatchKind.price,
+    child: _buildContent(context),
+  );
 }

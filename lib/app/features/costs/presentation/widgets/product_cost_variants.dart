@@ -2,11 +2,13 @@ import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter/widgets.dart';
 
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../../domain/cost_entry.dart';
 import '../../domain/product_cost_list_repository.dart';
@@ -66,56 +68,72 @@ class _ProductCostVariantsSectionState
                 ),
                 (variants) => variants.rows.isEmpty
                     ? const AppText(CommonKeys.noValue)
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: context.ui.spacing.sm,
-                        children: [
-                          if (variants.truncated)
-                            const InlineBanner(
-                              messageKey: CostsKeys.costDetailsTruncated,
-                            ),
-                          Wrap(
-                            spacing: context.ui.spacing.sm,
-                            runSpacing: context.ui.spacing.xs,
-                            children: [
-                              AppButton(
-                                CostsKeys.averageCost,
-                                size: AppButtonSize.small,
-                                variant: !_lastPurchase
-                                    ? AppButtonVariant.secondary
-                                    : AppButtonVariant.text,
-                                onPressed: () => setState(() => _lastPurchase = false),
-                              ),
-                              AppButton(
-                                CostsKeys.lastPurchaseCost,
-                                size: AppButtonSize.small,
-                                variant: _lastPurchase
-                                    ? AppButtonVariant.secondary
-                                    : AppButtonVariant.text,
-                                onPressed: () => setState(() => _lastPurchase = true),
-                              ),
-                            ],
-                          ),
+                    : AppMoneyDisplayBatch(
+                        amounts: [
                           for (final row in variants.rows)
-                            _columns(
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  AppText.raw(row.variantName ?? row.sku),
-                                  if (row.variantName != null &&
-                                      row.sku.isNotEmpty)
-                                    AppText.raw(
-                                      row.sku,
-                                      type: AppTextType.bodySmall,
-                                    ),
-                                ],
-                              ),
-                              _amount(
-                                row,
-                                _lastPurchase ? row.lastPurchaseCost : row.averageCost,
-                              ),
-                            ),
+                            for (final value in [
+                              row.averageCost,
+                              row.lastPurchaseCost,
+                            ])
+                              if (value != null)
+                                Money.fromRaw(value, row.currencyId),
                         ],
+                        kind: AppMoneyBatchKind.book,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: context.ui.spacing.sm,
+                          children: [
+                            if (variants.truncated)
+                              const InlineBanner(
+                                messageKey: CostsKeys.costDetailsTruncated,
+                              ),
+                            Wrap(
+                              spacing: context.ui.spacing.sm,
+                              runSpacing: context.ui.spacing.xs,
+                              children: [
+                                AppButton(
+                                  CostsKeys.averageCost,
+                                  size: AppButtonSize.small,
+                                  variant: !_lastPurchase
+                                      ? AppButtonVariant.secondary
+                                      : AppButtonVariant.text,
+                                  onPressed: () =>
+                                      setState(() => _lastPurchase = false),
+                                ),
+                                AppButton(
+                                  CostsKeys.lastPurchaseCost,
+                                  size: AppButtonSize.small,
+                                  variant: _lastPurchase
+                                      ? AppButtonVariant.secondary
+                                      : AppButtonVariant.text,
+                                  onPressed: () =>
+                                      setState(() => _lastPurchase = true),
+                                ),
+                              ],
+                            ),
+                            for (final row in variants.rows)
+                              _columns(
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    AppText.raw(row.variantName ?? row.sku),
+                                    if (row.variantName != null &&
+                                        row.sku.isNotEmpty)
+                                      AppText.raw(
+                                        row.sku,
+                                        type: AppTextType.bodySmall,
+                                      ),
+                                  ],
+                                ),
+                                _amount(
+                                  row,
+                                  _lastPurchase
+                                      ? row.lastPurchaseCost
+                                      : row.averageCost,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
               ) ??
               const AppText(CostsKeys.productSummaryUnavailable);
@@ -138,5 +156,6 @@ class _ProductCostVariantsSectionState
     increment: row.currencyRoundingIncrement,
     method: row.currencyRoundingMethod,
     code: row.currencyCode,
+    useDisplayPreferences: true,
   );
 }

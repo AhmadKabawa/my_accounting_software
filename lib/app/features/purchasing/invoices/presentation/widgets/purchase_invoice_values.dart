@@ -59,10 +59,18 @@ class PurchasePaymentBadge extends StatelessWidget {
 /// Display only persisted amounts using the corresponding currency metadata.
 /// No conversion, exchange-rate estimation or average costing.
 class PurchaseAmountText extends StatelessWidget {
-  const PurchaseAmountText(this.money, this.currency, {super.key});
+  const PurchaseAmountText(
+    this.money,
+    this.currency, {
+    super.key,
+    this.secondary,
+    this.displayMode = AppMoneyDisplayMode.primaryOnly,
+  });
 
   final Money money;
   final PurchaseCurrencyOption? currency;
+  final AppMoneySecondary? secondary;
+  final AppMoneyDisplayMode displayMode;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +80,8 @@ class PurchaseAmountText extends StatelessWidget {
     }
     return AppMoneyText(
       money: money,
+      secondary: secondary,
+      displayMode: displayMode,
       currency: CurrencyDisplay.fromRounding(
         option.rounding,
         currencyId: option.id,

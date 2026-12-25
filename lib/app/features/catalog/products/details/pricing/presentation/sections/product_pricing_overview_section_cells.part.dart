@@ -184,6 +184,14 @@ extension _OverviewCells on _OverviewState {
     }
     final currency = state.currenciesById[list.currencyId];
     final isFixedNonBase = row.fixedNonBase;
+    final displayMoney = _displayMoney(row, list.currencyId);
+    final displayCurrency = state.currenciesById[displayMoney?.currencyId];
+    final displayPlaces = displayCurrency?.decimalPlaces;
+    final canDisplay =
+        AppMoneyDisplayPreferences.maybeOf(context)?.preferences != null &&
+        displayMoney != null &&
+        displayCurrency != null &&
+        displayPlaces != null;
     final amount = isFixedNonBase
         ? ProductPricingFormatters.formatBaseCurrencyApproximation(
             context,
@@ -205,7 +213,23 @@ extension _OverviewCells on _OverviewState {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        amountCell(amount),
+        if (canDisplay)
+          InkWell(
+            onTap: onEdit,
+            child: AppBatchedMoneyText(
+              money: displayMoney,
+              currency: CurrencyDisplay(
+                currencyId: displayMoney.currencyId,
+                decimalPlaces: displayPlaces,
+                label: displayCurrency.code,
+                roundingMethod: ProductPricingFormatters.roundingMethod(
+                  displayCurrency.roundingMethod,
+                ),
+              ),
+            ),
+          )
+        else
+          amountCell(amount),
         if (isFixedNonBase) ...[
           const AppBadge(
             label: ProductPricingKeys.fixedNonBaseWarning,

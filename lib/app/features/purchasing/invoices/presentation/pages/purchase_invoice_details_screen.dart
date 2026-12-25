@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_header/app_page_header.dart';
@@ -25,9 +26,14 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_document_actions.dart';
 
 class PurchaseInvoiceDetailsScreen extends StatelessWidget {
-  const PurchaseInvoiceDetailsScreen({super.key, required this.id});
+  const PurchaseInvoiceDetailsScreen({
+    super.key,
+    required this.id,
+    this.displayMode,
+  });
 
   final int? id;
+  final AppMoneyDisplayMode? displayMode;
 
   @override
   Widget build(BuildContext context) {
@@ -158,6 +164,7 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
                                         ),
                                       ),
                                       PurchaseInvoiceReadView(
+                                        displayMode: displayMode,
                                         invoice: invoice,
                                         access: snapshot,
                                         groupActionsBuilder:
