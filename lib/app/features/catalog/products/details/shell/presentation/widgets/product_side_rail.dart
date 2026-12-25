@@ -42,7 +42,7 @@ class ProductSideRail extends StatelessWidget {
 
   Widget _side(BuildContext context, bool hidden, bool isOpen) {
     final width = context.ui.size.width(
-      AppComponentSize.detailsPanelWidth,
+      AppComponentSize.salesUnitsPanelWidth,
       mode: ResponsiveMode.adaptiveOnly,
     );
     if (editor case final panel?) {
