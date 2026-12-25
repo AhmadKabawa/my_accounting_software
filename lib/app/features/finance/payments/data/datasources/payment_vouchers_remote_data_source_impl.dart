@@ -55,7 +55,7 @@ class PaymentVouchersRemoteDataSourceImpl implements PaymentVouchersRemoteDataSo
          throw const FormatException('Invalid approved payment FX rate');
        }
        final rawRateDate = row['rate_date'];
-       final rateId = int.tryParse('${row['rate_id']}');
+       final rateId = int.tryParse(row['rate_id']?.toString() ?? '');
        if (rawRateDate == null || rateId == null) {
          throw const FormatException('Missing approved payment FX quote metadata');
        }
