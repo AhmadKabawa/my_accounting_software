@@ -42,7 +42,7 @@ extension _PricePanelView on _ProductPricePanelState {
         children: [
           if (widget.request.readOnly) const AppText(ProductTaskKeys.readOnly),
           if (widget.lists.isEmpty) const AppText(ProductPriceKeys.noLists),
-          CatalogEntityPickerField<int>(
+          ProductPriceListField(
             options: [
               for (final list in widget.lists)
                 AppEntityOption(
@@ -51,18 +51,21 @@ extension _PricePanelView on _ProductPricePanelState {
                   code: list.code,
                 ),
             ],
-            selected: [if (_list case final list?) list.id],
-            label: ProductPriceKeys.list.tr(context: context),
+            selectedId: _list?.id,
             enabled: !_busy,
             readOnly: widget.request.readOnly,
-            onChanged: _selectList,
+            onChanged: (id) => _selectList([?id]),
           ),
-          if (_currency case final currency?)
-            AppText.raw(
-              ProductPriceKeys.currency.tr(
-                context: context,
-                namedArgs: {'code': currency.code},
-              ),
+          if (_list != null && _currencies.isNotEmpty)
+            ProductPriceCurrencyField(
+              currencies: [
+                for (final item in _currencies)
+                  (id: item.id, code: item.code),
+              ],
+              selectedId: _currency?.id,
+              enabled: !_busy,
+              readOnly: widget.request.readOnly,
+              onChanged: _selectCurrency,
             )
           else if (_list != null) ...[
             const AppText(ProductPriceKeys.unresolved),

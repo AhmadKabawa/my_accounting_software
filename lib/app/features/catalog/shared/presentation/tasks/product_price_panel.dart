@@ -19,6 +19,7 @@ import '../../domain/product_variant_facts_repository.dart';
 import '../widgets/catalog_entity_picker_field.dart';
 import '../widgets/scope_lookup_field.dart';
 import '../widgets/scope_picker.dart';
+import '../widgets/product_price_target_fields.dart';
 import 'product_identity_strip.dart';
 import 'product_module.dart';
 import 'product_price_keys.dart';
@@ -50,6 +51,7 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
   late VariantScope<int> _scope;
   AllowedPriceList? _list;
   ProductPricingCurrency? _currency;
+  List<ProductPricingCurrency> _currencies = const [];
   bool _busy = false;
   Failure? _failure;
   ProductPricePreview? _preview;
@@ -69,7 +71,7 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
       _ids.isNotEmpty &&
       _ids.length <= 500 &&
       _list != null &&
-      _currency?.id == _list?.currencyId &&
+      _currency != null &&
       (Decimal.tryParse(_amount.text.trim()) ?? Decimal.zero) > Decimal.zero;
   @override
   void initState() {
@@ -154,13 +156,19 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
     setState(() {
       _busy = false;
       if (_list?.id != list.id) return;
-      result.fold(
-        (failure) => _failure = failure,
-        (rows) => _currency = rows
-            .where((c) => c.id == list.currencyId && c.isActive)
-            .firstOrNull,
-      );
+      result.fold((failure) => _failure = failure, (rows) {
+        _currencies = rows.where((c) => c.isActive).toList();
+        _currency = _currencies
+            .where((c) => c.id == list.currencyId)
+            .firstOrNull;
+      });
     });
+  }
+
+  void _selectCurrency(int? id) {
+    final next = id ?? _list?.currencyId;
+    _currency = _currencies.where((c) => c.id == next).firstOrNull;
+    _dirty();
   }
 
   Future<void> _execute() async {
