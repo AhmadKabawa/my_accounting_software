@@ -18,6 +18,7 @@ class AppTextField extends StatelessWidget implements FormWidthAware {
     required this.labelKey,
     this.validator,
     this.hintKey,
+    this.helperKey,
     this.prefixIcon,
     this.suffix,
     this.keyboardType,
@@ -51,6 +52,7 @@ class AppTextField extends StatelessWidget implements FormWidthAware {
   final TextEditingController controller;
   final AppKey labelKey;
   final AppKey? hintKey;
+  final AppKey? helperKey;
   final String? Function(String?)? validator;
   final AppIconData? prefixIcon;
   final Widget? suffix;
@@ -110,6 +112,7 @@ class AppTextField extends StatelessWidget implements FormWidthAware {
       decoration: style.decoration(
         label: hideLabel ? null : labelKey.tr(context: context),
         hint: hintKey?.tr(context: context),
+        helper: helperKey?.tr(context: context),
         prefix: icon == null ? null : AppIcon(icon, color: style.iconColor),
         suffix: suffix,
       ),
