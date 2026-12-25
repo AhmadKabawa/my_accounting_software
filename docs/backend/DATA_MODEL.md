@@ -498,8 +498,8 @@ cols: id:i8*=ID, from_currency_id:i8!, to_currency_id:i8!, rate:n(20,8)!, rate_d
 fk: created_by→users; from_currency_id→currencies; to_currency_id→currencies
 uq (from_currency_id, to_currency_id, rate_date)
 ck: ck_exchange_rates_pair: from_currency_id <> to_currency_id; ck_exchange_rates_rate: rate > 0; ck_exchange_rates_reason: (source IS DISTINCT FROM 'manual') OR (NULLIF(btrim(COALESCE(note,'')), '') IS NOT NULL)
-tg: actor=set_created_by()@Bi, audit_rate=audit_rate_change()@Aiu, fx_guard=exchange_rate_guard()@Bud, set_updated_at@Bu
-rls: on | read: true | write: perm[fx.rate.manage,fx.rate.manual]
+tg: actor=set_created_by()@Bi, audit_rate=audit_rate_change()@Aiu, fx_guard=exchange_rate_guard()@Bud (only approval state mutable), fx_approval=fx_rate_approval_guard()@Bi/U(source,is_approved), set_updated_at@Bu
+rls: on | read: true | insert: perm[fx.rate.manage,fx.rate.manual] | update: perm[fx.rate.manage] (approval only) | delete: denied
 
 #### expense_categories
 cols: id:i8*=ID, name:v(100)!, code:v(50), gl_account_id:i8, is_active:b!=true +std
@@ -509,7 +509,7 @@ tg: audit=audit_row()@Aiud, set_updated_at@Bu
 rls: on | read: true | write: perm[accounting.manage,finance.manage]
 
 #### expenses
-cols: id:i8*=ID, branch_id:i8!, expense_category_id:i8!, payee_party_id:i8, reference_number:v(100), amount:n(20,4)!, currency_id:i8!, exchange_rate:n(20,8)!=1, amount_base:n(20,4)!=0, financial_account_id:i8!, status:v(20)!='POSTED', expense_date:ts!, created_by:u, notes:t, reversal_of_id:i8, reviewed_by:u, reviewed_at:ts, review_note:t, receipt_image_path:v(500) +std
+cols: id:i8*=ID, branch_id:i8!, expense_category_id:i8!, payee_party_id:i8, reference_number:v(100), amount:n(20,4)!, currency_id:i8!, exchange_rate:n(20,8)!, amount_base:n(20,4)!=0, financial_account_id:i8!, status:v(20)!='POSTED', expense_date:ts!, created_by:u, notes:t, reversal_of_id:i8, reviewed_by:u, reviewed_at:ts, review_note:t, receipt_image_path:v(500) +std
 fk: branch_id→branches; created_by→users; currency_id→currencies; expense_category_id→expense_categories; financial_account_id→financial_accounts; payee_party_id→parties; reversal_of_id→expenses; reviewed_by→users
 ux: ux_expenses_reversal_of (reversal_of_id) WHERE (reversal_of_id IS NOT NULL)
 ck: ck_expenses_amount: (amount > 0) AND (exchange_rate > 0) AND (amount_base >= 0); ck_expenses_reversal: (reversal_of_id IS NULL) OR (reversal_of_id <> id)
@@ -897,7 +897,8 @@ tg: protect_items=protect_posted_children('purchase_invoices', 'purchase_invoice
 rls: on | read: EXISTS(purchase_invoices p WHERE p.id = purchase_invoice_id) | write: perm[purchasing.create,purchasing.post] AND EXISTS(purchase_invoices p WHERE p.id = purchase_invoice_id AND can_access_branch(p.branch_id, operate))
 
 #### purchase_invoices
-cols: id:i8*=ID, supplier_id:i8!, branch_id:i8!, currency_id:i8!, exchange_rate:n(20,8)!=1, invoice_number:v(100), invoice_date:d!, due_date:d, subtotal:n(20,4)!=0, discount:n(20,4)!=0, tax:n(20,4)!=0, total_amount:n(20,4)!, total_base:n(20,4)!=0, doc_status:v(20)!='DRAFT', payment_status:v(20)!='UNPAID', notes:t, created_by:u, created_at:ts!=now, posted_at:ts +std
+cols: id:i8*=ID, supplier_id:i8!, branch_id:i8!, currency_id:i8!, exchange_rate:n(20,8)!, invoice_number:v(100), invoice_date:d!, due_date:d, subtotal:n(20,4)!=0, discount:n(20,4)!=0, tax:n(20,4)!=0, total_amount:n(20,4)!, total_base:n(20,4)!=0, doc_status:v(20)!='DRAFT', payment_status:v(20)!='UNPAID', notes:t, created_by:u, created_at:ts!=now, posted_at:ts, exchange_rate_reason:t, exchange_rate_reference:n(20,8), exchange_rate_reference_id:i8, exchange_rate_set_by:u +std
+note (FX Phase 0): exchange_rate has no database default; insert/update guards resolve the approved rate at the document timestamp. A manual purchase override requires fx.rate.manual, a non-empty exchange_rate_reason, and stores the approved reference row, reference rate and actor. The override deviation is limited by FX_MAX_DEVIATION_PERCENT; get_purchase_fx_rate returns the quote and an age warning using FX_MAX_AGE_HOURS.
 note (B-70/B-73): save_purchase_invoice_draft يحسب subtotal كصافي البنود بعد خصمها؛ discount خصم الرأس فقط؛ tax = مجموع tax_amount؛ total_amount = subtotal − discount + tax؛ total_base = round(total_amount*exchange_rate,4) عند الترحيل. لا ترسل المجاميع من Flutter. ERP22 عند اختلاف مجاميع البنود خارج سماحية 0.01؛ فرق تكلفة الوحدة المقبول ≤ 0.0001 × quantity لكل بند.
 fk: branch_id→branches; created_by→users; currency_id→currencies; supplier_id→suppliers
 uq ux_purchase_inv_supplier_number (supplier_id, invoice_number)
@@ -941,7 +942,7 @@ tg: guard=sale_item_guard()@Biu, protect_items=protect_posted_children('sales', 
 rls: on | read (p_read بدور `public` لا `authenticated`): EXISTS(sales p WHERE p.id = sale_id AND can_access_branch(p.branch_id) AND has_any_permission[sales.view,sales.create,sales.post,reports.view,accounting.view,finance.view]) | write: perm[sales.create,sales.post] AND EXISTS(sales p WHERE p.id = sale_id AND can_access_branch(p.branch_id, operate))
 
 #### sales
-cols: id:i8*=ID, branch_id:i8!, pos_terminal_id:i8, pos_session_id:i8, customer_id:i8, channel:v(20)!='POS', invoice_number:v(100)!, invoice_code:v(40), sale_date:ts!, due_date:d, currency_id:i8!, exchange_rate:n(20,8)!=1, subtotal:n(20,4)!=0, discount_id:i8, discount:n(20,4)!=0, tax:n(20,4)!=0, rounding_amount:n(20,4)!=0, total_amount:n(20,4)!, total_base:n(20,4)!=0, doc_status:v(20)!='DRAFT', payment_status:v(20)!='UNPAID', notes:t, created_by:u, created_at:ts!=now, posted_at:ts, price_list_id:i8 +std
+cols: id:i8*=ID, branch_id:i8!, pos_terminal_id:i8, pos_session_id:i8, customer_id:i8, channel:v(20)!='POS', invoice_number:v(100)!, invoice_code:v(40), sale_date:ts!, due_date:d, currency_id:i8!, exchange_rate:n(20,8)!, subtotal:n(20,4)!=0, discount_id:i8, discount:n(20,4)!=0, tax:n(20,4)!=0, rounding_amount:n(20,4)!=0, total_amount:n(20,4)!, total_base:n(20,4)!=0, doc_status:v(20)!='DRAFT', payment_status:v(20)!='UNPAID', notes:t, created_by:u, created_at:ts!=now, posted_at:ts, price_list_id:i8 +std
 fk: branch_id→branches; created_by→users; currency_id→currencies; customer_id→customers; discount_id→discounts; pos_session_id→pos_sessions; pos_terminal_id→pos_terminals; price_list_id→price_lists
 uq (invoice_code); uq (branch_id, invoice_number)
 ck: ck_sales_amounts: subtotal >= 0 AND discount >= 0 AND tax >= 0 AND total_amount >= 0 AND total_base >= 0; ck_sales_rate: exchange_rate > 0
@@ -1364,6 +1365,7 @@ from: currencies, price_lists, product_variants, variant_prices
 | `assert_session_open(p_session i8) → void` · `assert_session_owner(p_session i8, p_branch i8 = null) → void` | S |
 | `local_date(p_ts ts = now()) → date` · `base_currency_id() → i8` · `get_setting(p_key text, p_branch i8 = null, p_user uuid = null) → text` | S |
 | `get_rate(p_from i8, p_to i8, p_at ts = now()) → numeric` · `resolve_rate(p_currency i8, p_given numeric = null, p_at ts = now()) → numeric` | S |
+| `public.get_fx_rate(p_currency_id i8, p_at ts, p_branch_id i8 = null) → jsonb` · `public.get_purchase_fx_rate(p_currency_id i8, p_invoice_date date, p_branch_id i8 = null) → jsonb` | مصدرا سعر معتمد عند وقت العملية أو نهاية يوم الفاتورة المحلية، مع مرجع السعر وعمره وحدّ الانحراف |
 | `round_currency(p_amount numeric, p_currency i8) → numeric` · `rounding_tolerance(p_currency i8) → numeric` | S |
 | `gl(p_key text, p_branch i8 = null) → i8` — حلّ `gl_account_mappings` | S |
 | `post_journal(p_date date, p_branch i8, p_desc text, p_src_type text, p_src_id i8, p_lines jsonb, p_reversal_of i8 = null) → i8` · `reverse_journal(p_id i8, p_date date = null, p_desc text = null) → i8` · `jl_line(p_acct i8, p_party i8, p_cur i8, p_rate numeric, p_amount numeric, p_credit boolean, p_base numeric, p_desc text, p_plug boolean = false) → jsonb` (IMMUTABLE) | V |
