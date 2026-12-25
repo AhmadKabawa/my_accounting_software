@@ -381,7 +381,14 @@ before insert or update of sale_id,list_price,list_price_currency_id,price_excha
 on fx0_sale_item_probe for each row execute function erp.sale_item_fx_guard();
 
 do $sale_item_guard$
-declare v_branch bigint; v_end timestamptz; v_sale_id bigint; v_expected numeric;
+declare
+  v_branch bigint;
+  v_end timestamptz;
+  v_sale_id bigint;
+  v_variant bigint;
+  v_warehouse bigint;
+  v_expected numeric;
+  v_saved_rate numeric;
 begin
   select branch_id into v_branch from pg_temp.fx0_test_users;
   v_end:=((date '2999-01-02'+1)::timestamp at time zone
@@ -397,6 +404,21 @@ begin
     'sale item did not persist the full one-direction cross-rate');
   perform pg_temp.fx0_expect_error(
     format('insert into fx0_sale_item_probe values (%s,2,5100,5100,1)',v_sale_id),'ERP24');
+
+  select id into v_variant from public.product_variants where is_active order by id limit 1;
+  select id into v_warehouse from public.warehouses
+  where branch_id=v_branch and is_active and is_sellable order by id limit 1;
+  if v_variant is null or v_warehouse is null then
+    raise exception 'FX0_TEST_PREREQUISITE: active variant and sellable branch warehouse are required';
+  end if;
+  insert into public.sale_items(
+    sale_id,variant_id,warehouse_id,quantity,list_price,list_price_currency_id,
+    price_exchange_rate,unit_price,discount,tax_amount,total_price
+  ) values (
+    v_sale_id,v_variant,v_warehouse,1,5100,2,round(v_expected,8),1,0,0,1
+  ) returning price_exchange_rate into v_saved_rate;
+  perform pg_temp.fx0_assert(v_saved_rate=v_expected,
+    'real sale_items trigger chain changed the server-resolved FX rate');
 end
 $sale_item_guard$;
 
