@@ -32,13 +32,9 @@ class ExchangeRatesFilterBar {
     );
     return [
       CurrencyPickerField(
-        labelKey: ExchangeRatesKeys.from,
-        value: query.fromCurrencyId,
-        onChanged: onFromChanged,
-      ),
-      CurrencyPickerField(
-        labelKey: ExchangeRatesKeys.to,
+        labelKey: ExchangeRatesKeys.currency,
         value: query.toCurrencyId,
+        excludeBase: true,
         onChanged: onToChanged,
       ),
       CoreEntityPickerField<ExchangeRateSourceFilter>(
@@ -112,17 +108,10 @@ class ExchangeRatesFilterBar {
         value: query.search,
         onRemove: () => onSearchChanged(''),
       ),
-    if (query.fromCurrencyId != null)
-      FilterBarFilter(
-        id: 'from',
-        label: ExchangeRatesKeys.from,
-        value: currencyLabel(query.fromCurrencyId!),
-        onRemove: () => onFromChanged(null),
-      ),
     if (query.toCurrencyId != null)
       FilterBarFilter(
-        id: 'to',
-        label: ExchangeRatesKeys.to,
+        id: 'currency',
+        label: ExchangeRatesKeys.currency,
         value: currencyLabel(query.toCurrencyId!),
         onRemove: () => onToChanged(null),
       ),
