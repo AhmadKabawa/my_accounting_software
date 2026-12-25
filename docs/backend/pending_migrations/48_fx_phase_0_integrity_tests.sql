@@ -104,6 +104,8 @@ begin
     (v_manager_role,(select id from public.permissions where code='sales.post'));
   insert into public.user_roles(user_id,role_id)
   values (v_manual,v_manual_role),(v_manager,v_manager_role);
+  insert into public.user_branch_access(user_id,branch_id,can_view,can_operate)
+  values (v_manual,v_branch,true,true),(v_manager,v_branch,true,true);
   insert into pg_temp.fx0_test_users values(v_manual,v_manager,v_branch);
 end
 $fixtures$;
@@ -212,6 +214,14 @@ begin
   v_json:=public.get_fx_rate(2,v_end+interval '3 hours',v_branch);
   perform pg_temp.fx0_assert((v_json->>'rate_id')::bigint=v_manual_rate,
     'timestamp quote did not include the latest rate available at transaction time');
+  perform pg_temp.fx0_expect_error(
+    format('select public.get_fx_rate(2,%L::timestamptz,2)',v_end),
+    'ERP16'
+  );
+  perform pg_temp.fx0_expect_error(
+    'select public.get_purchase_fx_rate(2,date ''2999-01-02'',2)',
+    'ERP16'
+  );
 end
 $rate_rls$;
 reset role;
