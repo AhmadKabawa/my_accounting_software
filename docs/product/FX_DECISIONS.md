@@ -12,3 +12,21 @@ this refactor. No new exceptions. No changes to existing invoice data.
 
 Use the existing fx/phase-0 ref verified identical to merge/ci-product-ui-fx.
 Read migration statements from the test ledger only. Never replay applied fixes.
+
+## Migration inventory
+
+Move FX only, preserving file contents and suffixes. Apply in ascending order
+on fresh environments, roll back in reverse dependency order only on copies.
+
+| Previous | Current | Purpose |
+| --- | --- | --- |
+| 48 | 53 | Integrity |
+| 49 | 54 | Immutability |
+| 50 | 55 | Timestamp |
+| 51 | 56 | Branch scope |
+| 52 | 57 | Base currency |
+| 20261225022343 | 58 | Policy and transfer |
+| 20261225023209 | 59 | USER policy exclusions |
+
+The ledger's original CREATE FUNCTION in 58 is preserved verbatim.
+The unnumbered read scripts are inspection queries, never migrations.
