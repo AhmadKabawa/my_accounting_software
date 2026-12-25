@@ -40,8 +40,9 @@ class RevaluationEditorCubit extends Cubit<RevaluationState> {
   }
 
   Future<AppKey?> run(RevaluationAction action, int period) async {
-    if (_busy || isClosed || state.period != period)
+    if (_busy || isClosed || state.period != period) {
       return ErrorKeys.validation;
+    }
     _busy = true;
     try {
       final result = await remote.run(action, branch, period);

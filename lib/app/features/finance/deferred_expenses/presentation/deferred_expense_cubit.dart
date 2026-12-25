@@ -32,8 +32,8 @@ final class DeferredExpenseFailure extends DeferredExpenseState {
   List<Object?> get props => [failure];
 }
 
-class DeferredExpenseCubit extends Cubit<DeferredExpenseState> {
-  DeferredExpenseCubit(this.remote, this.branch)
+class DeferredExpenseEditorCubit extends Cubit<DeferredExpenseState> {
+  DeferredExpenseEditorCubit(this.remote, this.branch)
     : super(const DeferredExpenseLoading());
   final DeferredExpenseRemote remote;
   final int branch;
