@@ -88,6 +88,7 @@ class _ReferenceApi extends Fake implements IApiClient {
           ];
     return ApiSuccess(fromJsonList!(rows));
   }
+
 }
 
 void main() {
@@ -167,5 +168,21 @@ void main() {
     expect(value.items.single.paymentTermsDays, isNull);
     expect(value.items.single.defaultCurrencyId, 2);
     expect(api.filters.single?['is_active'], 'eq.true');
+  });
+
+  test('supplier history lookup includes inactive supplier roles', () async {
+    final api = _ReferenceApi();
+    final repository = PurchaseInvoiceReferenceRepositoryImpl(
+      PurchaseInvoiceReferenceRemoteDataSource(api),
+    );
+    final result = await repository.suppliers(
+      search: 'Old supplier',
+      page: 1,
+      includeInactive: true,
+    );
+    final value = result.fold((_) => fail('Expected supplier'), (p) => p);
+
+    expect(value.items.single.name, 'Supplier');
+    expect(api.filters.single?.containsKey('is_active'), isFalse);
   });
 }
