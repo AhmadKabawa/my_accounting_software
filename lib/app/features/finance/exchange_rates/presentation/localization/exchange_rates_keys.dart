@@ -15,6 +15,10 @@ enum ExchangeRatesKeys implements AppKey {
   buyQuote(ar: 'شراء الدولار', en: 'USD buy quote'),
   sellQuote(ar: 'بيع الدولار', en: 'USD sell quote'),
   bookQuote(ar: 'السعر الدفتري', en: 'Book quote'),
+  bookMidpointHint(
+    ar: 'يُحسب تلقائيًا من سعرَي الشراء والبيع، ويمكن تعديله.',
+    en: 'Calculated from the buy and sell rates. You can edit it.',
+  ),
   resetBookMidpoint(ar: 'استخدام السعر الوسطي', en: 'Use midpoint'),
   equation(
     ar: '\u20681 USD =\u2069 {rate} {to}',

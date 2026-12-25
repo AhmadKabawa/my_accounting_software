@@ -154,8 +154,22 @@ class _ExchangeRateEditorDialogState extends _ExchangeRateEditorDialogStateBase
                 onChanged: (_) => _updateBook(scope),
               ),
               AppTextField(
+                controller: _sell,
+                labelKey: ExchangeRatesKeys.sellQuote,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                validator: (value) =>
+                    scope.fieldErrorFor('sell_quote')?.tr(context: context) ??
+                    _quoteError(value),
+                onChanged: (_) => _updateBook(scope),
+              ),
+              AppTextField(
                 controller: _book,
                 labelKey: ExchangeRatesKeys.bookQuote,
+                helperKey: _bookEdited
+                    ? null
+                    : ExchangeRatesKeys.bookMidpointHint,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -173,17 +187,6 @@ class _ExchangeRateEditorDialogState extends _ExchangeRateEditorDialogStateBase
                   variant: AppButtonVariant.text,
                   onPressed: () => _updateBook(scope, reset: true),
                 ),
-              AppTextField(
-                controller: _sell,
-                labelKey: ExchangeRatesKeys.sellQuote,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                validator: (value) =>
-                    scope.fieldErrorFor('sell_quote')?.tr(context: context) ??
-                    _quoteError(value),
-                onChanged: (_) => _updateBook(scope),
-              ),
               if (_quoteOrderError != null) AppText.raw(_quoteOrderError!),
               AppDatePickerField(
                 label: ExchangeRatesKeys.date,

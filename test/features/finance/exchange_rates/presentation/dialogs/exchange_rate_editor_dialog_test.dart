@@ -114,13 +114,25 @@ void main() {
   ) async {
     await _openEditor(tester, canManage: true);
     final fields = find.byType(AppTextField);
-    String book() => tester.widget<AppTextField>(fields.at(1)).controller.text;
+    expect(
+      tester.widget<AppTextField>(fields.at(0)).labelKey.key,
+      endsWith('.buyQuote'),
+    );
+    expect(
+      tester.widget<AppTextField>(fields.at(1)).labelKey.key,
+      endsWith('.sellQuote'),
+    );
+    expect(
+      tester.widget<AppTextField>(fields.at(2)).labelKey.key,
+      endsWith('.bookQuote'),
+    );
+    String book() => tester.widget<AppTextField>(fields.at(2)).controller.text;
     await tester.enterText(fields.at(0), '142');
-    await tester.enterText(fields.at(2), '144');
+    await tester.enterText(fields.at(1), '144');
     await tester.pumpAndSettle();
     expect(book(), '143');
-    await tester.enterText(fields.at(1), '142.5');
-    await tester.enterText(fields.at(2), '146');
+    await tester.enterText(fields.at(2), '142.5');
+    await tester.enterText(fields.at(1), '146');
     expect(book(), '142.5');
     await tester.ensureVisible(find.text('Use midpoint'));
     await tester.tap(find.text('Use midpoint'));
@@ -176,8 +188,8 @@ void main() {
         .toList();
     expect(fields, hasLength(4));
     expect(fields[0].controller.text, seed.buyQuote);
-    expect(fields[1].controller.text, seed.bookQuote);
-    expect(fields[2].controller.text, seed.sellQuote);
+    expect(fields[2].controller.text, seed.bookQuote);
+    expect(fields[1].controller.text, seed.sellQuote);
     expect(fields[3].controller.text, seed.note);
 
     final currencyPickers = tester.widgetList<CoreEntityPickerField<int>>(
