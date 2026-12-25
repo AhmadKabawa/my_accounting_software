@@ -124,12 +124,26 @@ begin
     raise exception 'FX-60 operation-side defaults do not match the approved map';
   end if;
 
-  insert into public.settings(scope_type,setting_key,value_text,updated_by)
-  values ('GLOBAL','FX_SIDE_SALE_PRICING','BOOK',f.user_id);
-  insert into public.settings(scope_type,branch_id,setting_key,value_text,updated_by)
-  values ('BRANCH',f.branch_id,'FX_SIDE_SALE_PRICING','BUY',f.user_id);
-  insert into public.settings(scope_type,user_id,setting_key,value_text,updated_by)
-  values ('USER',f.user_id,'FX_SIDE_SALE_PRICING','BUY',f.user_id);
+  update public.settings set value_text='BOOK',updated_by=f.user_id
+  where scope_type='GLOBAL' and setting_key='FX_SIDE_SALE_PRICING';
+  if not found then
+    insert into public.settings(scope_type,setting_key,value_text,updated_by)
+    values ('GLOBAL','FX_SIDE_SALE_PRICING','BOOK',f.user_id);
+  end if;
+  update public.settings set value_text='BUY',updated_by=f.user_id
+  where scope_type='BRANCH' and branch_id=f.branch_id
+    and setting_key='FX_SIDE_SALE_PRICING';
+  if not found then
+    insert into public.settings(scope_type,branch_id,setting_key,value_text,updated_by)
+    values ('BRANCH',f.branch_id,'FX_SIDE_SALE_PRICING','BUY',f.user_id);
+  end if;
+  update public.settings set value_text='BUY',updated_by=f.user_id
+  where scope_type='USER' and user_id=f.user_id
+    and setting_key='FX_SIDE_SALE_PRICING';
+  if not found then
+    insert into public.settings(scope_type,user_id,setting_key,value_text,updated_by)
+    values ('USER',f.user_id,'FX_SIDE_SALE_PRICING','BUY',f.user_id);
+  end if;
   if erp.fx_side('SALE_PRICING')<>'BOOK' then
     raise exception 'FX-60 fx_side must read GLOBAL only';
   end if;
