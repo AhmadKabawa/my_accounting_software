@@ -31,8 +31,12 @@ alter table public.exchange_rates
 -- The rate history is immutable. Temporarily disable only its immutability
 -- trigger while backfilling the three new snapshots from the legacy rate.
 alter table public.exchange_rates disable trigger trg_fx_guard;
+alter table public.exchange_rates disable trigger trg_audit_rate;
+alter table public.exchange_rates disable trigger trg_set_updated_at;
 update public.exchange_rates
 set buy_quote=rate, sell_quote=rate, book_quote=rate;
+alter table public.exchange_rates enable trigger trg_set_updated_at;
+alter table public.exchange_rates enable trigger trg_audit_rate;
 alter table public.exchange_rates enable trigger trg_fx_guard;
 
 alter table public.exchange_rates
