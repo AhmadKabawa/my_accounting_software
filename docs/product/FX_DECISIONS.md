@@ -30,3 +30,12 @@ on fresh environments, roll back in reverse dependency order only on copies.
 
 The ledger's original CREATE FUNCTION in 58 is preserved verbatim.
 The unnumbered read scripts are inspection queries, never migrations. FX-58/59 acceptance tests use an existing auth-linked public.users fixture and roll back all test rows; they never create or retain auth accounts.
+
+
+## Decisions requiring Finance-owner approval
+
+- Confirm the global defaults `FX_MAX_DEVIATION_PERCENT=2` and `FX_MAX_AGE_HOURS=24`. The test project currently stores these values globally; this is not approval for production.
+- Confirm stale approved quotes are warnings, not automatic blockers; a missing approved quote remains a blocker.
+- Confirm manual override remains limited to purchase invoice drafts and requires `fx.rate.manual`, a reason and the configured deviation cap.
+
+See [FX Phase 0 integrity](../backend/FX_PHASE_0_INTEGRITY.md) for the migration ledger and verification record.
