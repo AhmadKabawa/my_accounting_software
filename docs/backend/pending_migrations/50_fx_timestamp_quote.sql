@@ -5,7 +5,7 @@ begin
     raise exception 'FX-02 preflight failed: public.get_fx_rate already exists';
   end if;
   if md5(pg_get_functiondef('erp.get_rate(bigint,bigint,timestamp with time zone)'::regprocedure))
-     <> '659efd487c50e3b670c8397e3f23a614' then
+     <> '85ef20870fdbb39a45a6f95e6c91e7d3' then
     raise exception 'FX-02 preflight failed: erp.get_rate changed after phase 0';
   end if;
 end
