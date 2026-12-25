@@ -8,6 +8,7 @@ class CurrencyOption extends Equatable {
     required this.name,
     this.symbol,
     required this.isActive,
+    this.isBase = false,
     required this.decimalPlaces,
     required this.roundingIncrement,
     required this.roundingMethod,
@@ -18,6 +19,7 @@ class CurrencyOption extends Equatable {
     name: c.name,
     symbol: c.symbol,
     isActive: c.isActive,
+    isBase: c.isBase,
     decimalPlaces: c.decimalPlaces,
     roundingIncrement: c.roundingIncrement.toString(),
     roundingMethod: c.roundingMethod,
@@ -25,7 +27,7 @@ class CurrencyOption extends Equatable {
   final int id, decimalPlaces;
   final String code, name, roundingIncrement, roundingMethod;
   final String? symbol;
-  final bool isActive;
+  final bool isActive, isBase;
   @override
   List<Object?> get props => [
     id,
@@ -33,6 +35,7 @@ class CurrencyOption extends Equatable {
     name,
     symbol,
     isActive,
+    isBase,
     decimalPlaces,
     roundingIncrement,
     roundingMethod,
