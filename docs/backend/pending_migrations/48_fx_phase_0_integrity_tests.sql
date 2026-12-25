@@ -138,11 +138,18 @@ begin
   insert into public.exchange_rates(from_currency_id,to_currency_id,rate,rate_date,is_approved,source,note)
   values (1,2,5300,v_end+interval '2 hours',false,'manual','FX0 unapproved manual')
   returning id into v_manual_rate;
-  update public.exchange_rates set note='FX0 edited by manual user' where id=v_manual_rate;
-  update public.exchange_rates set rate=5350 where id=v_manual_rate;
-  perform pg_temp.fx0_assert(
-    (select rate=5350 from public.exchange_rates where id=v_manual_rate),
-    'fx.rate.manual could not edit an unapproved rate');
+  perform pg_temp.fx0_expect_error(
+    format('update public.exchange_rates set note=''FX0 edited by manual user'' where id=%s',v_manual_rate),
+    'ERP06'
+  );
+  perform pg_temp.fx0_expect_error(
+    format('update public.exchange_rates set rate=5350 where id=%s',v_manual_rate),
+    'ERP06'
+  );
+  perform pg_temp.fx0_expect_error(
+    format('delete from public.exchange_rates where id=%s',v_manual_rate),
+    'ERP06'
+  );
   perform pg_temp.fx0_expect_error(
     format('update public.exchange_rates set is_approved=true where id=%s',v_manual_rate),'ERP16'
   );
@@ -154,6 +161,19 @@ begin
   perform pg_temp.fx0_expect_error(
     format('update public.exchange_rates set rate=5351 where id=%s',v_manual_rate),'ERP06'
   );
+  perform pg_temp.fx0_expect_error(
+    format('update public.exchange_rates set note=''manager note edit'' where id=%s',v_manual_rate),'ERP06'
+  );
+  perform pg_temp.fx0_assert(
+    not exists(select 1 from pg_policies where schemaname='public'
+      and tablename='exchange_rates' and policyname='p_delete'),
+    'exchange_rates still has a DELETE policy');
+  perform pg_temp.fx0_assert(
+    exists(select 1 from pg_policies where schemaname='public'
+      and tablename='exchange_rates' and policyname='p_update'
+      and qual ilike '%fx.rate.manage%' and with_check ilike '%fx.rate.manage%'
+      and qual not ilike '%fx.rate.manual%' and with_check not ilike '%fx.rate.manual%'),
+    'exchange_rates UPDATE policy is not manager-only');
 
   perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
   perform set_config('request.jwt.claims',
