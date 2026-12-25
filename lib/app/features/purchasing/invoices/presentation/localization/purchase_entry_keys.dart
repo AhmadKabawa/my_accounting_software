@@ -6,8 +6,16 @@ enum PurchaseEntryKeys implements AppKey {
     en: 'Creating or editing a purchase invoice needs the cost view permission.',
   ),
   noRate(
-    ar: 'لا يوجد سعر صرف معتمد لهذا التاريخ. أدخله يدوياً.',
-    en: 'No approved exchange rate for this date. Enter it manually.',
+    ar: 'لا يوجد سعر صرف معتمد في تاريخ الفاتورة. أضف سعراً واعتمده أو اختر تاريخاً آخر.',
+    en: 'No approved rate exists for the invoice date. Add and approve a rate or choose another date.',
+  ),
+  exchangeRateReason(
+    ar: 'سبب تعديل سعر الصرف',
+    en: 'Reason for exchange-rate override',
+  ),
+  rateIsStale(
+    ar: 'سعر الصرف المعتمد أقدم من الحد المسموح. تحقّق من السعر قبل الحفظ.',
+    en: 'The approved exchange rate is older than the allowed age. Verify it before saving.',
   ),
   newInvoice(
     ar: 'فاتورة شراء جديدة',
@@ -86,8 +94,8 @@ enum PurchaseEntryKeys implements AppKey {
     en: 'Lines',
   ),
   incompleteForm(
-    ar: 'أكمل المورد وسعر الصرف وأضف منتجاً واحداً على الأقل، وتأكد من تاريخ الاستحقاق والخصم.',
-    en: 'Complete supplier and exchange rate, add at least one product, and check due date and discount.',
+    ar: 'أكمل المورد وسعر الصرف وسبب التعديل عند تغييره، وأضف منتجاً واحداً على الأقل.',
+    en: 'Complete supplier and exchange rate, provide a reason for any override, and add at least one product.',
   ),
   variantsIncluded(
     ar: 'المتغيرات المشمولة: {count} من {total}',
