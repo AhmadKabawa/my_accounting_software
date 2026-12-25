@@ -12,7 +12,7 @@ import '../../../helpers/test_key.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('keeps every card equal-width and narrower than the row', (
+  testWidgets('keeps every card equal-width without stretching a lone card', (
     tester,
   ) async {
     for (final width in [360.0, 600.0, 1200.0]) {

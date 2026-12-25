@@ -88,4 +88,27 @@ void main() {
     expect(repository.queries, isEmpty);
     expect(cubit.state.failure, isA<PermissionFailure>());
   });
+
+  test('supplier filter keeps its label and clears with the query', () async {
+    final repository = _Repository();
+    final cubit = PurchaseInvoicesListCubit(
+      repository: repository,
+      flashMessages: FlashMessages(),
+      readAccess: _access,
+    );
+    addTearDown(cubit.close);
+    await cubit.setPage(2);
+    await cubit.setSupplier(42, name: 'Acme Supplies');
+
+    expect(cubit.state.query.supplierId, 42);
+    expect(cubit.state.query.supplierName, 'Acme Supplies');
+    expect(cubit.state.query.page, 1);
+    expect(cubit.state.query.hasActiveFilters, isTrue);
+    expect(repository.queries.last.supplierId, 42);
+
+    await cubit.setSupplier(null);
+    expect(cubit.state.query.supplierId, isNull);
+    expect(cubit.state.query.supplierName, isNull);
+    expect(cubit.state.query.hasActiveFilters, isFalse);
+  });
 }

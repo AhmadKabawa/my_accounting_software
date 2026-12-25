@@ -22,12 +22,10 @@ class _VariantChoiceBodyState<T> extends State<_VariantChoiceBody<T>> {
           : () => widget.onApply!(_selected as T),
     ),
     children: [
-      AppChipSelect<T>(
-        small: true,
-        multiple: false,
+      VariantChoiceField<T>(
         options: widget.options,
-        selected: _selected == null ? const {} : {_selected as T},
-        onChanged: (next) => setState(() => _selected = next.firstOrNull),
+        selected: _selected,
+        onChanged: (value) => setState(() => _selected = value),
       ),
       const AppText(SalesUnitsKeys.draftSaveNotice),
     ],

@@ -11,6 +11,8 @@ enum ExchangeRateValidationIssue {
   inactiveCurrency,
   manualNoteRequired,
   dateRequired,
+  quoteOrder,
+  currencyRequired,
 }
 
 abstract final class ExchangeRateDraftValidator {
@@ -21,13 +23,32 @@ abstract final class ExchangeRateDraftValidator {
       final d = Decimal.parse(s);
       final parts = s.replaceFirst('-', '').split('.');
       if (d <= Decimal.zero) return ExchangeRateValidationIssue.nonPositive;
-      if (parts.length > 1 && parts.last.length > 8)
+      if (parts.length > 1 && parts.last.length > 8) {
         return ExchangeRateValidationIssue.precision;
+      }
       if (parts.first.length > 12) return ExchangeRateValidationIssue.tooLarge;
       return null;
     } catch (_) {
       return ExchangeRateValidationIssue.nonPositive;
     }
+  }
+
+  static ExchangeRateValidationIssue? quoteOrder({
+    required String buy,
+    required String book,
+    required String sell,
+  }) {
+    final buyIssue = rate(buy);
+    if (buyIssue != null) return buyIssue;
+    final bookIssue = rate(book);
+    if (bookIssue != null) return bookIssue;
+    final sellIssue = rate(sell);
+    if (sellIssue != null) return sellIssue;
+    if (Decimal.parse(buy.trim()) > Decimal.parse(book.trim()) ||
+        Decimal.parse(book.trim()) > Decimal.parse(sell.trim())) {
+      return ExchangeRateValidationIssue.quoteOrder;
+    }
+    return null;
   }
 
   static ExchangeRateValidationIssue? pair(int? from, int? to) {
@@ -43,10 +64,12 @@ abstract final class ExchangeRateDraftValidator {
     required bool fromActive,
     required bool toActive,
   }) {
-    if (from == null || to == null || from == to)
+    if (from == null || to == null || from == to) {
       return ExchangeRateValidationIssue.sameCurrencies;
-    if (!fromActive || !toActive)
+    }
+    if (!fromActive || !toActive) {
       return ExchangeRateValidationIssue.inactiveCurrency;
+    }
     return null;
   }
 
@@ -56,6 +79,7 @@ abstract final class ExchangeRateDraftValidator {
   }) => source == 'manual' && (note?.trim().isEmpty ?? true)
       ? ExchangeRateValidationIssue.manualNoteRequired
       : null;
+
   static ExchangeRateValidationIssue? date(DateTime? value) =>
       value == null ? ExchangeRateValidationIssue.dateRequired : null;
 }

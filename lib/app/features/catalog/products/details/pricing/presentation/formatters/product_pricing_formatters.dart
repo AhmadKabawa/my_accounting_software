@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
@@ -35,7 +36,7 @@ class ProductPricingFormatters {
       );
       final raw = Money.fromRaw(amount, currency.id);
       final rounded = Money(rounding.apply(raw.amount), currency.id);
-      return AmountFormatter.format(
+      return AppMoneyText.format(
         rounded,
         currency: CurrencyDisplay(
           currencyId: currency.id,
@@ -75,7 +76,9 @@ class ProductPricingFormatters {
         baseCurrency == null) {
       return ProductPricingKeys.missingRate.tr(context: context);
     }
-    final converted = rateIsPriceToBase ? value * rate : value / rate;
+    final converted = rateIsPriceToBase
+        ? value * rate
+        : (value / rate).toDecimal(scaleOnInfinitePrecision: 18);
     final formatted = formatLookupMoney(
       context,
       converted.toString(),
@@ -110,7 +113,7 @@ class ProductPricingFormatters {
         rounding.apply(rawMoney.amount),
         list.currencyId,
       );
-      return AmountFormatter.format(
+      return AppMoneyText.format(
         roundedMoney,
         currency: CurrencyDisplay(
           currencyId: list.currencyId,

@@ -17,6 +17,7 @@ abstract interface class PurchaseInvoicesRemoteDataSource {
   Future<ApiResult<ApprovedExchangeRate>> getLatestApprovedRate({
     required int fromCurrencyId,
     required int toCurrencyId,
+    required int branchId,
     required DateTime onDate,
   });
   Future<ApiResult<PurchaseInvoiceModel>> createDraft(

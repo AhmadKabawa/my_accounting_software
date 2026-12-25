@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_control_catalog.dart';
 import 'sales_units_actions.dart';
 import 'sales_units_keys.dart';
 import 'sales_units_panel_keys.dart';
@@ -18,6 +19,10 @@ abstract final class SalesUnitsTaskCatalog {
     final tasks = _tasks(tab).where(
       (task) =>
           (available == null || available.contains(task.action)) &&
+          ProductControlCatalog.isOn(
+            ProductControlCatalog.idForAction(task.action.name),
+            ProductControlSurface.productPage,
+          ) &&
           (AppConfig.marketCost ||
               !{
                 SalesUnitsAction.marketCost,

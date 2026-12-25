@@ -1,14 +1,23 @@
 part of 'pricing_control_panel_action.dart';
 
+List<({int id, String code})> _activeCurrencies(ProductPricingCubit cubit) => [
+  for (final item in cubit.state.currenciesById.values)
+    if (item.isActive) (id: item.id, code: item.code),
+];
+
 class _PriceBody extends StatefulWidget {
   const _PriceBody({
     required this.count,
+    required this.currencies,
+    required this.listCurrencyId,
     required this.onApply,
     this.initialAmount = '',
   });
   final int count;
+  final List<({int id, String code})> currencies;
+  final int listCurrencyId;
   final String initialAmount;
-  final Future<void> Function(String amount)? onApply;
+  final Future<void> Function(String amount, int currencyId)? onApply;
 
   @override
   State<_PriceBody> createState() => _PriceBodyState();
@@ -17,14 +26,24 @@ class _PriceBody extends StatefulWidget {
 class _PriceBodyState extends State<_PriceBody> {
   late final _amount = TextEditingController(text: widget.initialAmount);
   bool _busy = false;
+  int? _chosenCurrencyId;
+  int get _currencyId => _chosenCurrencyId ?? widget.listCurrencyId;
   bool get _valid =>
       (Decimal.tryParse(_amount.text.trim()) ?? Decimal.zero) > Decimal.zero;
+
+  @override
+  void didUpdateWidget(covariant _PriceBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.listCurrencyId != widget.listCurrencyId) {
+      _chosenCurrencyId = null;
+    }
+  }
 
   void _apply() async {
     final apply = widget.onApply;
     if (apply == null || !_valid || _busy) return;
     setState(() => _busy = true);
-    await apply(_amount.text.trim());
+    await apply(_amount.text.trim(), _currencyId);
     if (mounted) setState(() => _busy = false);
   }
 
@@ -38,15 +57,22 @@ class _PriceBodyState extends State<_PriceBody> {
     ),
     children: [
       AppText.raw('${widget.count}'),
-      AppTextField(
+      if (widget.currencies.isNotEmpty)
+        ProductPriceCurrencyField(
+          currencies: widget.currencies,
+          selectedId: _currencyId,
+          enabled: !_busy,
+          onChanged: (id) => setState(() => _chosenCurrencyId = id),
+        ),
+      AppMoneyInput.amount(
         density: AppDensity.compact,
         controller: _amount,
-        labelKey: SalesUnitsKeys.panelAmount,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        onChanged: (_) => setState(() {}),
+        amountLabel: SalesUnitsKeys.panelAmount,
+        enabled: !_busy,
+        onAmountChanged: (_) => setState(() {}),
         onSubmitted: _apply,
       ),
-      const AppText(SalesUnitsKeys.draftSaveNotice),
+      const AppText(SalesUnitsKeys.immediateSaveNotice),
     ],
   );
 
@@ -117,7 +143,7 @@ class _PercentageBodyState extends State<_PercentageBody> {
         ),
         onChanged: (_) => setState(() {}),
       ),
-      const AppText(SalesUnitsKeys.draftSaveNotice),
+      const AppText(SalesUnitsKeys.immediateSaveNotice),
     ],
   );
 
@@ -175,16 +201,14 @@ class _CopyFromListBodyState extends State<_CopyFromListBody> {
               },
       ),
       children: [
-        AppChipSelect<int>(
-          small: true,
-          searchable: true,
-          multiple: false,
+        ProductPriceListField(
           options: [
             for (final item in sources)
-              AppChipOption(value: item.id, label: item.name),
+              AppEntityOption(value: item.id, label: item.name),
           ],
-          selected: _sourceId == null ? const {} : {_sourceId!},
-          onChanged: (values) => setState(() => _sourceId = values.firstOrNull),
+          selectedId: _sourceId,
+          enabled: !_busy,
+          onChanged: (id) => setState(() => _sourceId = id),
         ),
         AppText.raw(
           SalesUnitsPanelKeys.copyPriceImpact.tr(
@@ -196,7 +220,7 @@ class _CopyFromListBodyState extends State<_CopyFromListBody> {
             },
           ),
         ),
-        const AppText(SalesUnitsKeys.draftSaveNotice),
+        const AppText(SalesUnitsKeys.immediateSaveNotice),
       ],
     );
   }

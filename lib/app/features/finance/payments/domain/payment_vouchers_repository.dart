@@ -15,7 +15,7 @@ abstract interface class PaymentVouchersRepository {
  Future<Either<Failure,List<FinancialAccountOption>>> getFinancialAccounts(int branchId);
  Future<Either<Failure,List<PartyBalance>>> getPartyBalances(int partyId);
  Future<Either<Failure,MoneyRounding>> getCurrencyRounding(int currencyId);
- Future<Either<Failure,PaymentExchangeRate>> getLatestApprovedRate({required int fromCurrencyId,required int toCurrencyId,required DateTime onDate});
+ Future<Either<Failure,PaymentExchangeRate>> getLatestApprovedRate({required int fromCurrencyId,required int toCurrencyId,required int branchId,required DateTime onDate});
  Future<Either<Failure,PaymentVoucher>> createDraft(PaymentVoucherDraft d);
  Future<Either<Failure,PaymentVoucher>> updateDraft(int id,PaymentVoucherDraft d);
  Future<Either<Failure,Unit>> deleteDraft(int id);

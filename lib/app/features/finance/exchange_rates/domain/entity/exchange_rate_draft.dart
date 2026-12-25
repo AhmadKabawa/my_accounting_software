@@ -3,13 +3,20 @@ class ExchangeRateDraft {
     required this.fromCurrencyId,
     required this.toCurrencyId,
     required this.rate,
+    String? buyQuote,
+    String? sellQuote,
+    String? bookQuote,
     required this.rateDate,
     required this.source,
     this.note,
     required this.isApproved,
-  });
+  }) : buyQuote = buyQuote ?? rate,
+       sellQuote = sellQuote ?? rate,
+       bookQuote = bookQuote ?? rate;
+
   final int fromCurrencyId, toCurrencyId;
-  final String rate, rateDate, source;
+  /// Legacy rate mirrors bookQuote and is retained for old consumers.
+  final String rate, buyQuote, sellQuote, bookQuote, rateDate, source;
   final String? note;
   final bool isApproved;
 }

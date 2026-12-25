@@ -14,6 +14,25 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-25 — `AppShellTopBar.displayCurrencyAction` hosts the shell-owned display currency button across layouts. [Shell usage](../architecture/core_usage/shell_auth_catalog.md) · [Test](../../test/features/system_settings/display_preferences_test.dart).
+
+- 2026-12-25 — `AppMoneyDisplayBatch` loads server-resolved equivalents per collection for pricing, current cost and balance views. `AppMoneySecondary.approximate` distinguishes source money from converted equivalents. [Core map](../architecture/CORE_MAP.md).
+
+- 2026-12-25 — `AppMoneyInput.amount` supports a currency selected by the surrounding form. Monetary entry accepts the Core density and submit callback in price panels and invoice drafts. [Core map](../architecture/CORE_MAP.md).
+
+- 2026-12-25 — `PrintMoneyValue.rateAt` includes resolved source-rate time when formatting approximate prices for print. [Core map](../architecture/CORE_MAP.md).
+
+- 2026-12-25 — `AppMoneyText` accepts an owner-resolved secondary value and display mode (hidden, tap tooltip or both); the widget does not calculate FX. [Core map](../architecture/CORE_MAP.md).
+
+- 2026-12-25 — `AppMoneyInput` and `AppMoneyText` add controlled monetary entry and render resolved monetary values using AmountFormatter; no implicit conversion or persisted value changes. [Core map](../architecture/CORE_MAP.md).
+
+- 2026-12-24 — `AppTextField.helperKey` adds localized, theme-styled helper text below a field, with a two-line cap; existing hint and validation behavior remain unchanged. [Field API](../../lib/app/core/presentation/widgets/app_text_field/app_text_field.dart) · [Style](../../lib/app/core/presentation/widgets/app_text_field/app_text_field_style.dart) · [Test](../../test/core/presentation/widgets/app_text_field_test.dart) · [Layout rules](../ui/layout_rules.md).
+
+- 2026-12-25 — New `TaskStepHeader` and price-list/currency fields under `core/presentation/widgets/work_panel/`. `WorkPanelShell` numbers the scope, value and impact sections of editable panels; product-page task panels use the same headers, outline and draft badge. No save behavior changes. [Panel contract](../ui/work_panel.md).
+- 2026-12-24 — `AppEntityPicker.singleLine` (default off, forwarded by `CoreEntityPickerField`) summarises a multi selection on one line. Used by the product pricing price-list filter. Not covered by a dedicated Core test. [Source](../../lib/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart).
+
+- 2026-12-24 — `ProductControlCatalog` (`core/foundation/product_tasks/`) and `VariantChoiceField` (`core/presentation/widgets/app_chip_select/`) moved from `catalog/shared` so product details and quick edit share them without crossing the details boundary. Imports only; no behavior change. No other doc describes their paths. [Boundary test](../../test/architecture/catalog_details_boundaries_test.dart).
+
 - 2026-12-24 — `ProductCostMeasure` carries the server-returned `currencyCode` through the cost-list adapter. No new data calls or currency conversion; all call sites and the remote contract test use the extended record. [Product-line contract](../ui/product_line.md) · [Test](../../test/features/costs/data/product_cost_list_remote_test.dart).
 
 - 2026-12-24 — `AppDetailsPanel.outline` opts into a symmetric surface perimeter while preserving the legacy leading-only default. `WorkPanelShell` and product grid disclosure use it on phone and desktop; the close and footer remain Core controls. [Panel contract](../ui/work_panel.md) · [Test](../../test/core/presentation/widgets/app_details_panel_outline_test.dart).

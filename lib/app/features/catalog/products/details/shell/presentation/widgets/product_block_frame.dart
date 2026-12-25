@@ -34,7 +34,11 @@ class ProductBlockFrame extends StatelessWidget {
         builder: (context, _) {
           final dirtyKeys = scope.registry.dirtyKeys;
           final hasUnsaved = spec.sectionKeys.any(dirtyKeys.contains);
-          final header = _BlockHeader(spec: spec, hasUnsaved: hasUnsaved);
+          final header = _BlockHeader(
+            spec: spec,
+            scope: scope,
+            hasUnsaved: hasUnsaved,
+          );
           return Padding(
             padding: context.ui.padding.only(bottom: AppSpacing.md),
             child: TweenAnimationBuilder<double>(
@@ -77,9 +81,14 @@ class ProductBlockFrame extends StatelessWidget {
 }
 
 class _BlockHeader extends StatelessWidget {
-  const _BlockHeader({required this.spec, required this.hasUnsaved});
+  const _BlockHeader({
+    required this.spec,
+    required this.scope,
+    required this.hasUnsaved,
+  });
 
   final ProductBlockSpec spec;
+  final ProductDetailsScope scope;
   final bool hasUnsaved;
 
   @override
@@ -105,6 +114,8 @@ class _BlockHeader extends StatelessWidget {
           )
         : null;
 
+    final action = spec.headerAction?.call(context, scope);
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide =
@@ -118,6 +129,10 @@ class _BlockHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: titleBlock),
+            if (action != null) ...[
+              SizedBox(width: gap),
+              Flexible(child: action),
+            ],
             if (badge != null) ...[SizedBox(width: gap), badge],
           ],
         );
@@ -132,6 +147,13 @@ class _BlockHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     titleBlock,
+                    if (action != null) ...[
+                      context.ui.spacing.gap(
+                        AppSpacing.sm,
+                        axis: Axis.vertical,
+                      ),
+                      action,
+                    ],
                     if (badge != null) ...[
                       context.ui.spacing.gap(
                         AppSpacing.sm,

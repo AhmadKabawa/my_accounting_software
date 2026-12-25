@@ -51,6 +51,8 @@ void openBarcodeControlPanel({
       }
 
       return AppDetailsPanel(
+        width: double.infinity,
+        outline: true,
         flexibleBody: true,
         titleKey: confirmClose
             ? SalesUnitsPanelKeys.unsavedPanelCloseTitle

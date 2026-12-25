@@ -26,7 +26,62 @@ class PaymentVouchersRemoteDataSourceImpl implements PaymentVouchersRemoteDataSo
  @override Future<ApiResult<List<FinancialAccountOption>>> getFinancialAccounts(int branchId)=>_api.get(PaymentVouchersEndpoint.financialAccounts,queryParameters:{'select':'id,name,type,currency_id,branch_id,gl_account_id,is_active','is_active':'eq.true','or':'(branch_id.is.null,branch_id.eq.$branchId)','order':'name.asc'},fromJsonList:(rows)=>[for(final r in rows)FinancialAccountOption(id:_requiredInt(r['id'],'financial account id'),name:'${r['name']}',type:'${r['type']}',currencyId:_requiredInt(r['currency_id'],'financial account currency'),branchId:_int(r['branch_id']),glAccountId:_int(r['gl_account_id']),isActive:r['is_active']==true)]);
  @override Future<ApiResult<List<PartyBalance>>> getPartyBalances(int partyId)=>_api.get(PaymentVouchersEndpoint.partyBalances,queryParameters:{'select':'party_id,party_name,party_type,currency_id,currency_code,total_debit,total_credit,balance,last_entry_date','party_id':'eq.$partyId','order':'currency_id.asc'},fromJsonList:(rows)=>[for(final r in rows)_partyBalance(r)]);
  @override Future<ApiResult<MoneyRounding>> getCurrencyRounding(int currencyId)=>_api.get(PaymentVouchersEndpoint.currencies,queryParameters:{'select':'decimal_places,rounding_increment,rounding_method','id':'eq.$currencyId','limit':'1'},fromJsonList:(rows)=>PostgrestValue.single(rows,(r)=>MoneyRounding.fromCurrencyRow(decimalPlaces:_requiredInt(r['decimal_places'],'decimal places'),roundingIncrement:r['rounding_increment'],roundingMethod:'${r['rounding_method']}'),what:'currency rounding'));
- @override Future<ApiResult<PaymentExchangeRate>> getLatestApprovedRate({required int fromCurrencyId,required int toCurrencyId,required DateTime onDate}){if(fromCurrencyId==toCurrencyId)return Future.value(ApiSuccess(PaymentExchangeRate(fromCurrencyId:fromCurrencyId,toCurrencyId:toCurrencyId,rate:Decimal.one,source:'same_currency',rateDate:onDate)));final date=_date(onDate);return _api.get(PaymentVouchersEndpoint.exchangeRates,queryParameters:{'select':'from_currency_id,to_currency_id,rate,source,rate_date','or':'(and(from_currency_id.eq.$fromCurrencyId,to_currency_id.eq.$toCurrencyId),and(from_currency_id.eq.$toCurrencyId,to_currency_id.eq.$fromCurrencyId))','is_approved':'eq.true','rate_date':'lte.$date','order':'rate_date.desc','limit':'1'},fromJsonList:(rows)=>PostgrestValue.single(rows,(r){final f=_requiredInt(r['from_currency_id'],'rate from currency'),t=_requiredInt(r['to_currency_id'],'rate to currency');final raw=Decimal.parse('${r['rate']}');return PaymentExchangeRate(fromCurrencyId:fromCurrencyId,toCurrencyId:toCurrencyId,rate:f==fromCurrencyId&&t==toCurrencyId?raw:(Decimal.one/raw).toDecimal(scaleOnInfinitePrecision:18),source:'${r['source']??'unknown'}',rateDate:DateTime.parse('${r['rate_date']}'));},what:'approved exchange rate'));}
+ @override
+ Future<ApiResult<PaymentExchangeRate>> getLatestApprovedRate({
+   required int fromCurrencyId,
+   required int toCurrencyId,
+   required int branchId,
+   required DateTime onDate,
+ }) {
+   if (fromCurrencyId == toCurrencyId) {
+     return Future.value(ApiSuccess(PaymentExchangeRate(
+       fromCurrencyId: fromCurrencyId,
+       toCurrencyId: toCurrencyId,
+       rate: Decimal.one,
+       source: 'same_currency',
+       rateDate: onDate,
+     )));
+   }
+   return _api.post(
+     PaymentVouchersEndpoint.fxRate,
+     data: {
+       'p_currency_id': fromCurrencyId,
+       'p_at': onDate.toUtc().toIso8601String(),
+       'p_branch_id': branchId,
+     },
+     fromJson: (row) {
+       final rate = Decimal.parse('${row['exchange_rate']}');
+       if (rate <= Decimal.zero) {
+         throw const FormatException('Invalid approved payment FX rate');
+       }
+       final serverBaseId = int.tryParse(row['base_currency_id']?.toString() ?? '');
+       if (serverBaseId != toCurrencyId) {
+         throw const FormatException('Payment FX quote base currency mismatch');
+       }
+       final rawRateDate = row['rate_date'];
+       final rateId = int.tryParse(row['rate_id']?.toString() ?? '');
+       if (rawRateDate == null || rateId == null) {
+         throw const FormatException('Missing approved payment FX quote metadata');
+       }
+       return PaymentExchangeRate(
+         fromCurrencyId: fromCurrencyId,
+         toCurrencyId: toCurrencyId,
+         rate: rate,
+         source: row['source'] as String? ?? 'unknown',
+         rateDate: DateTime.parse('$rawRateDate'),
+         rateId: rateId,
+         isStale: row['is_stale'] as bool? ?? false,
+         maxAgeHours: row['max_age_hours'] == null
+             ? null
+             : Decimal.parse('${row['max_age_hours']}'),
+         maxDeviationPercent: row['max_deviation_percent'] == null
+             ? null
+             : Decimal.parse('${row['max_deviation_percent']}'),
+       );
+     },
+   );
+ }
+
  @override Future<ApiResult<PaymentVoucherModel>> createDraft(PaymentVoucherDraft d) async {d.validate();final h=await _api.post<int>(PaymentVouchersEndpoint.vouchers,data:_header(d),options:Options(headers:{'Prefer':'return=representation'}),fromJsonList:(rows)=>PostgrestValue.single(rows,(r)=>_requiredInt(r['id'],'payment id'),what:'payment voucher'));if(h case ApiFailure<int>(:final exception))return ApiFailure<PaymentVoucherModel>(exception);final id=(h as ApiSuccess<int>).data;final lineIds=await _insertLines(id,d);if(lineIds case ApiFailure<List<int>>(:final exception)){await _deleteHeader(id);return ApiFailure<PaymentVoucherModel>(exception);}final ids=(lineIds as ApiSuccess<List<int>>).data;final alloc=await _insertAllocations(id,d,ids);if(alloc case ApiFailure<Unit>(:final exception)){await _deleteHeader(id);return ApiFailure<PaymentVoucherModel>(exception);}return getVoucher(id);}
  @override Future<ApiResult<PaymentVoucherModel>> updateDraft(int id,PaymentVoucherDraft d) async {d.validate();final h=await _api.patch<int>(PaymentVouchersEndpoint.vouchers,queryParameters:{'id':'eq.$id','status':'eq.DRAFT'},data:_header(d),options:Options(headers:{'Prefer':'return=representation'}),fromJsonList:(rows)=>PostgrestValue.single(rows,(r)=>_requiredInt(r['id'],'payment id'),what:'payment voucher'));if(h case ApiFailure<int>(:final exception))return ApiFailure<PaymentVoucherModel>(exception);final oldA=await _api.delete(PaymentVouchersEndpoint.allocations,queryParameters:{'payment_id':'eq.$id'});if(oldA case ApiFailure<Unit>(:final exception))return ApiFailure<PaymentVoucherModel>(exception);final oldL=await _api.delete(PaymentVouchersEndpoint.lines,queryParameters:{'payment_id':'eq.$id'});if(oldL case ApiFailure<Unit>(:final exception))return ApiFailure<PaymentVoucherModel>(exception);final lineIds=await _insertLines(id,d);if(lineIds case ApiFailure<List<int>>(:final exception))return ApiFailure<PaymentVoucherModel>(exception);final ids=(lineIds as ApiSuccess<List<int>>).data;final alloc=await _insertAllocations(id,d,ids);if(alloc case ApiFailure<Unit>(:final exception))return ApiFailure<PaymentVoucherModel>(exception);return getVoucher(id);}
  @override Future<ApiResult<Unit>> deleteDraft(int id)=>_api.delete(PaymentVouchersEndpoint.vouchers,queryParameters:{'id':'eq.$id','status':'eq.DRAFT'});

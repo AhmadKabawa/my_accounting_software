@@ -88,7 +88,7 @@
 - `QuickCreateLauncher` و`QuickCreateKind` (`foundation/quick_create/quick_create_launcher.dart`): عقد مستقل عن Flutter وعن أي Feature لطلب إنشاء سريع لقيمة مرجعية وإرجاع المعرّف المنشأ؛ لا يوجد تنفيذ افتراضي مسجل في Core، ويقدّم جذر التطبيق Adapter حسب وجهة الإطلاق.
 - `Money` و`CurrencyMismatchException` (`lib/app/core/foundation/money/money.dart`): نوع المال `Money(amount, currencyId)` فوق `decimal` (قرار-70، [ADR-0005](ADR/0005-money-type-and-amount-formatter.md)). الجمع والطرح والمقارنة بعملة واحدة فقط وإلا `CurrencyMismatchException`؛ `times` و`convert` صريحان؛ ولا تقريب ضمني (`Money.rounded(MoneyRounding)`). `Money.fromRaw` يقرأ قيم PostgREST دون المرور بـ `double` حين تصل نصاً. ممنوع تسجيل قيمه في `Logger`. حالة التحقق: `NOT_RUN`.
 - `MoneyRounding` و`MoneyRoundingMethod` (`money_rounding.dart` و`money_rounding_method.dart`): إعدادات تقريب العملة من جدول `currencies` (`decimal_places` و`rounding_increment` و`rounding_method`) تُمرَّر معاملاً ولا تُثبَّت في Flutter. دلالات `rounding_increment` > 0 و`UP`/`DOWN` للسالب تحتاج مطابقة مع `erp.round_currency`. `MoneyDecimalMath` (`money_decimal_math.dart`) أدوات داخلية لا تُستعمل من الميزات.
-- `AmountFormatter` و`CurrencyDisplay` و`CurrencyLabelPlacement` (`foundation/money/amount_formatter.dart`، C13): تنسيق المبالغ بدوال خالصة: أرقام غربية، فاصل آلاف وعشري، كسور العملة لا القيمة، علامة `−`، عزل Bidi (`LRI…PDI`) حول الرقم، رمز العملة خارج العزل، بلا اختصار. التقريب في العرض لا يغيّر القيمة المحفوظة.
+- `AmountFormatter` و`CurrencyDisplay` و`CurrencyLabelPlacement` (`foundation/money/amount_formatter.dart`، C13): تنسيق المبالغ بدوال خالصة: أرقام غربية، فاصل آلاف وعشري، كسور العملة لا القيمة، علامة `−`، عزل Bidi (`LRI…PDI`) حول الرقم، رمز العملة خارج العزل، بلا اختصار. التقريب في العرض لا يغيّر القيمة المحفوظة. `AppMoneyInput` / `AppMoneyText` (`widgets/app_money/`): controlled currency and amount, optional resolved FX quote/equivalent and source tooltip; formatting via AmountFormatter. Currency selection does not mutate the amount. AppMoneyText supports primary-only, tap tooltip, or both for an owner-resolved secondary value. Callers own calculation, authorization and persistence. Use `AppMoneyInput.amount` when an existing form or document already controls currency. `AppMoneyDisplayBatch` fetches equivalents for a collection once, through an injected loader. Cells use `AppBatchedMoneyText` with the original amount as fallback and can keep it primary for balances. A secondary amount can explicitly be native.
 
 ### Localization
 - `LocaleCubit` و`LocaleState`: حالة اللغة (الحالة تحمل `Locale` فقط).
@@ -448,7 +448,7 @@
 
 ### Print composition — P2B
 - `PrintFieldDefinition.required` افتراضه `false`؛ الحقل الاختياري المفقود لا ينتج مشكلة. الحقول المطلوبة (ومنها barcode وprice في سجل المنتج) تصدر أسباب المشكلة typed.
-- `PrintMoneyValue.approximate` يعرض بادئة `≈ ` للقيم المحوّلة مع الإبقاء على `Money` و`AmountFormatter`.
+- `PrintMoneyValue (optional FX rate time for approximate output).approximate` يعرض بادئة `≈ ` للقيم المحوّلة مع الإبقاء على `Money` و`AmountFormatter`.
 - `PrintRecord.copies` يكرر نسخ السجل متتالية؛ يضربه المُركّب في `PrintCompositionOptions.copies` ويتحقق من `LabelLimits.maxCopies` و`LabelLimits.maxTotal` قبل إنتاج النتائج. فهارس المشاكل تشير إلى سجل الإدخال الأصلي.
 
 

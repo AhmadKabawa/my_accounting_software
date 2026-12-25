@@ -1,8 +1,8 @@
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'sales_units_summary_money.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
-import 'package:accounting_software/app/core/foundation/money/money.dart';
-import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -56,30 +56,37 @@ class _SalesUnitsSummaryCostsSectionState
         AppText(SalesUnitsKeys.summaryUnavailable),
       );
     }
-    return _section(
-      context,
-      SalesUnitsKeys.summaryCostTitle,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _moneySummaryLine(
-            context,
-            SalesUnitsKeys.summaryAverageCost,
-            report.averageCostGroups,
-            report.averageCostMissingCount,
-            list,
-          ),
-          SizedBox(height: context.ui.spacing.xs),
-          _moneySummaryLine(
-            context,
-            SalesUnitsKeys.summaryLastPurchase,
-            report.lastPurchaseCostGroups,
-            report.lastPurchaseCostMissingCount,
-            list,
-          ),
-          SizedBox(height: context.ui.spacing.xs),
-          _marginSummaryLine(context),
-        ],
+    return AppMoneyDisplayBatch(
+      kind: AppMoneyBatchKind.book,
+      amounts: [
+        for (final group in report.averageCostGroups) group.money,
+        for (final group in report.lastPurchaseCostGroups) group.money,
+      ],
+      child: _section(
+        context,
+        SalesUnitsKeys.summaryCostTitle,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _moneySummaryLine(
+              context,
+              SalesUnitsKeys.summaryAverageCost,
+              report.averageCostGroups,
+              report.averageCostMissingCount,
+              list,
+            ),
+            SizedBox(height: context.ui.spacing.xs),
+            _moneySummaryLine(
+              context,
+              SalesUnitsKeys.summaryLastPurchase,
+              report.lastPurchaseCostGroups,
+              report.lastPurchaseCostMissingCount,
+              list,
+            ),
+            SizedBox(height: context.ui.spacing.xs),
+            _marginSummaryLine(context),
+          ],
+        ),
       ),
     );
   }
@@ -106,27 +113,31 @@ class _SalesUnitsSummaryCostsSectionState
       );
     } else if (groups.length == 1 && missingCount == 0) {
       children.add(
-        AppText.raw(
-          '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${_formatMoney(groups.first.money, list)}',
-          type: AppTextType.bodyMedium,
-        ),
+        salesUnitsSummaryMoneyLine(context, [
+          const AppText(SalesUnitsKeys.summaryAll),
+          salesUnitsSummaryMoney(report, groups.first.money, list),
+        ]),
       );
     } else {
       if (groups.length > 1) {
         final sorted = [...groups]..sort((a, b) => a.money.compareTo(b.money));
         children.add(
-          AppText.raw(
-            '${_formatMoney(sorted.first.money, list)} – ${_formatMoney(sorted.last.money, list)}',
-            type: AppTextType.bodyMedium,
-          ),
+          salesUnitsSummaryMoneyLine(context, [
+            salesUnitsSummaryMoney(report, sorted.first.money, list),
+            const AppText.raw('–'),
+            salesUnitsSummaryMoney(report, sorted.last.money, list),
+          ]),
         );
       }
       for (final group in groups.take(_expanded ? groups.length : 3)) {
         children.add(
-          AppText.raw(
-            '${_formatMoney(group.money, list)} · ${group.variantCount} · ${group.labels.join('، ')}',
-            type: AppTextType.bodySmall,
-          ),
+          salesUnitsSummaryMoneyLine(context, [
+            salesUnitsSummaryMoney(report, group.money, list),
+            AppText.raw(
+              '${group.variantCount} · ${group.labels.join('، ')}',
+              type: AppTextType.bodySmall,
+            ),
+          ]),
         );
         if (group.moreCount > 0) {
           children.add(
@@ -238,32 +249,6 @@ class _SalesUnitsSummaryCostsSectionState
 
   String _formatPercent(Decimal value) =>
       AmountFormatter.formatDecimal(value, decimalPlaces: 2, bidiIsolate: true);
-
-  String _formatMoney(Money money, ProductPricingPriceList list) {
-    final currency = report.currenciesById[money.currencyId];
-    var rounding = MoneyRoundingMethod.halfUp;
-    final roundingCode = currency?.roundingMethod;
-    if (roundingCode != null) {
-      try {
-        rounding = MoneyRoundingMethod.fromCode(roundingCode);
-      } on FormatException {
-        rounding = MoneyRoundingMethod.halfUp;
-      }
-    }
-    return AmountFormatter.format(
-      money,
-      currency: CurrencyDisplay(
-        currencyId: money.currencyId,
-        decimalPlaces: currency?.decimalPlaces ?? 2,
-        roundingMethod: rounding,
-        label:
-            currency?.code ??
-            (money.currencyId == list.currencyId
-                ? list.currencyCode
-                : money.currencyId.toString()),
-      ),
-    );
-  }
 }
 
 Widget _section(BuildContext context, AppKey title, Widget child) => AppCard(

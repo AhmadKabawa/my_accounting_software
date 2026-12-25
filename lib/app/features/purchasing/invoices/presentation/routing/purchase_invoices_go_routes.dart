@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/pages/purchase_invoice_form_screen.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart';
@@ -6,7 +8,9 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/purchasing_overview_screen.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_routes.dart';
 
-List<RouteBase> buildPurchaseInvoicesGoRoutes() => [
+List<RouteBase> buildPurchaseInvoicesGoRoutes({
+  AppMoneyDisplayMode? Function(BuildContext)? displayModeOf,
+}) => [
   GoRoute(
     path: PurchaseInvoicesRoutes.overview.path,
     name: PurchaseInvoicesRoutes.overview.name,
@@ -33,8 +37,9 @@ List<RouteBase> buildPurchaseInvoicesGoRoutes() => [
   GoRoute(
     path: PurchaseInvoicesRoutes.detail.path,
     name: PurchaseInvoicesRoutes.detail.name,
-    builder: (_, state) => PurchaseInvoiceDetailsScreen(
+    builder: (context, state) => PurchaseInvoiceDetailsScreen(
       id: int.tryParse(state.pathParameters['id'] ?? ''),
+      displayMode: displayModeOf?.call(context),
     ),
   ),
 ];

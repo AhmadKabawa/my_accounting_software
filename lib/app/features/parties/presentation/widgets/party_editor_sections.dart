@@ -77,11 +77,13 @@ class PartyRoleFields extends StatelessWidget {
           AppTextField(controller: fields.company, labelKey: PartyKeys.company,
               enabled: enabled, onChanged: (_) => onChanged()),
           AppTextField(controller: fields.terms, labelKey: PartyKeys.terms,
+              helperKey: PartyKeys.termsHint,
               enabled: enabled, fieldWidth: AppFieldWidth.small,
               keyboardType: TextInputType.number, onChanged: (_) => onChanged()),
         ] else
           AppTextField(
             controller: fields.credit, labelKey: PartyKeys.credit,
+            helperKey: PartyKeys.creditHint,
             enabled: enabled,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textDirection: TextDirection.ltr,

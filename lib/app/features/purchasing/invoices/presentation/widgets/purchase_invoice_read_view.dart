@@ -1,5 +1,7 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'purchase_invoice_grouped_lines.dart';
+import 'purchase_invoice_summary.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -14,7 +16,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/core/presentation/widgets/status_stepper/status_stepper.dart';
-import 'package:accounting_software/app/core/presentation/widgets/sticky_summary_bar/sticky_summary_bar.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
@@ -28,10 +29,12 @@ class PurchaseInvoiceReadView extends StatelessWidget {
     required this.invoice,
     required this.access,
     this.groupActionsBuilder,
+    this.displayMode,
   });
 
   final PurchaseInvoice invoice;
   final AccessSnapshot access;
+  final AppMoneyDisplayMode? displayMode;
   final Widget Function(int productId, List<PurchaseInvoiceItem> items)?
   groupActionsBuilder;
 
@@ -143,36 +146,7 @@ class PurchaseInvoiceReadView extends StatelessWidget {
           )
         else
           for (final item in invoice.items) _item(context, item, canReadCosts),
-        StickySummaryBar(
-          items: [
-            StickySummaryItem(
-              label: PurchasingInvoiceKeys.subtotalAfterLineDiscounts,
-              value: PurchaseAmountText(
-                invoice.subtotalAfterLineDiscounts,
-                invoice.currency,
-              ),
-            ),
-            StickySummaryItem(
-              label: PurchasingInvoiceKeys.discount,
-              value: PurchaseAmountText(invoice.discount, invoice.currency),
-            ),
-            StickySummaryItem(
-              label: PurchasingInvoiceKeys.tax,
-              value: PurchaseAmountText(invoice.tax, invoice.currency),
-            ),
-            StickySummaryItem(
-              label: PurchasingInvoiceKeys.total,
-              value: PurchaseAmountText(invoice.total, invoice.currency),
-            ),
-            StickySummaryItem(
-              label: PurchasingInvoiceKeys.totalBase,
-              value: PurchaseAmountText(
-                invoice.totalBase,
-                invoice.baseCurrency,
-              ),
-            ),
-          ],
-        ),
+        PurchaseInvoiceSummary(invoice: invoice, displayMode: displayMode),
       ],
     );
   }

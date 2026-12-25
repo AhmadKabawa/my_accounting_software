@@ -22,7 +22,6 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rate_card.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rate_created_by.dart';
-import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rate_equation.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/currency_codes_builder.dart';
 
@@ -48,42 +47,33 @@ Widget exchangeRatesDataSection(
         noResultsDescriptionKey: ExchangeRatesKeys.noResultsDescription,
         columns: [
           DataTableColumn(
-            labelKey: ExchangeRatesKeys.from,
-            priority: DataTableColumnPriority.primary,
-            cellBuilder: (ctx, r) => CurrencyCodesBuilder(
-              builder: (_, code) => AppText.raw(code(r.fromCurrencyId)),
-            ),
-          ),
-          DataTableColumn(
-            labelKey: ExchangeRatesKeys.to,
+            labelKey: ExchangeRatesKeys.currency,
             priority: DataTableColumnPriority.primary,
             cellBuilder: (ctx, r) => CurrencyCodesBuilder(
               builder: (_, code) => AppText.raw(code(r.toCurrencyId)),
             ),
           ),
           DataTableColumn(
-            labelKey: ExchangeRatesKeys.rate,
+            labelKey: ExchangeRatesKeys.buyQuote,
+            numeric: true,
+            cellBuilder: (ctx, r) => AppText.raw(r.buyQuote),
+          ),
+          DataTableColumn(
+            labelKey: ExchangeRatesKeys.bookQuote,
             sortKey: 'rate',
             numeric: true,
-            cellBuilder: (ctx, r) => Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                AppText.raw(r.rate),
-                CurrencyCodesBuilder(
-                  builder: (_, code) => ExchangeRateEquation(
-                    from: code(r.fromCurrencyId),
-                    rate: r.rate,
-                    to: code(r.toCurrencyId),
-                  ),
-                ),
-              ],
-            ),
+            cellBuilder: (ctx, r) => AppText.raw(r.bookQuote),
+          ),
+          DataTableColumn(
+            labelKey: ExchangeRatesKeys.sellQuote,
+            numeric: true,
+            cellBuilder: (ctx, r) => AppText.raw(r.sellQuote),
           ),
           DataTableColumn(
             labelKey: ExchangeRatesKeys.date,
             sortKey: 'rateDate',
             cellBuilder: (ctx, r) =>
-                AppDateText(value: r.rateDate, dateOnly: true),
+                AppDateText(value: r.rateDate, dateOnly: false),
           ),
           DataTableColumn(
             labelKey: ExchangeRatesKeys.source,
@@ -118,12 +108,9 @@ Widget exchangeRatesDataSection(
           final canManage = access.can(Permissions.fxRates.manage);
           final canManual = access.can(Permissions.fxRates.manual);
           if (!canManage && !canManual) return const [];
-          final options = context.read<CurrencyOptionsCubit>().state;
-          final from = options.byId(r.fromCurrencyId),
-              to = options.byId(r.toCurrencyId);
+          final target = context.read<CurrencyOptionsCubit>().state.byId(r.toCurrencyId);
           final allowedSimilar = r.source == 'manual' ? canManual : canManage;
-          final canCopy =
-              allowedSimilar && from?.isActive == true && to?.isActive == true;
+          final canCopy = allowedSimilar && target?.isActive == true;
           return [
             if (!r.isApproved)
               AppRowAction(
@@ -162,15 +149,11 @@ Widget exchangeRatesDataSection(
             AppRowAction(
               icon: AppIcons.copy,
               labelKey: ExchangeRatesKeys.similar,
-              onPressed: canCopy
-                  ? () {
-                      _openSimilarRate(context, r);
-                    }
-                  : null,
+              onPressed: canCopy ? () => _openSimilarRate(context, r) : null,
               disabledReasonKey: !allowedSimilar
                   ? (r.source == 'manual'
-                        ? ExchangeRatesKeys.manualPermission
-                        : ExchangeRatesKeys.managePermission)
+                      ? ExchangeRatesKeys.manualPermission
+                      : ExchangeRatesKeys.managePermission)
                   : ExchangeRatesKeys.activeCurrencies,
             ),
           ];

@@ -39,6 +39,24 @@ const listExceptions = <CrudException>[
     CrudExceptionType.compositeDocument,
     'One composite purchase document; index is registered read-only list.',
   ),
+  CrudException(
+    'lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart',
+    CrudExceptionType.compositeDocument,
+    'Posts an accrual or settles one selected document through scoped transaction commands.',
+    addedOn: '2026-12-25',
+  ),
+  CrudException(
+    'lib/app/features/finance/revaluation/presentation/revaluation_page.dart',
+    CrudExceptionType.compositeDocument,
+    'Reviews one fiscal-period draft and transitions its posting and reversal lifecycle.',
+    addedOn: '2026-12-25',
+  ),
+  CrudException(
+    'lib/app/features/finance/payroll/presentation/payroll_page.dart',
+    CrudExceptionType.compositeDocument,
+    'Combines the selected employee and month with accrual, payments and advance application.',
+    addedOn: '2026-12-25',
+  ),
 ];
 
 // These are nested detail tables, not independent screens. Their exact
@@ -111,12 +129,6 @@ const editorExceptions = <CrudException>[
     'lib/app/features/catalog/products/details/variants/presentation/sections/variant_matrix_panel_state.part.dart',
     CrudExceptionType.compositeDocument,
     'Existing product-dependent editor/preview with local lifecycle; retain detail context, review shared editor fit.',
-  ),
-  CrudException(
-    'lib/app/features/costs/presentation/cost_editor_dialog.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix: 'CAT-05: migrate cost editor to EntityEditor.',
   ),
   CrudException(
     'lib/app/features/pricing/price_lists/presentation/price_list_editor_loader.dart',
@@ -211,13 +223,4 @@ const deprecatedExceptions = <CrudException>[
 ];
 
 // Existing spacing findings retain the exact previous gate, not a blanket exemption.
-const spacingExceptions = <String, int>{
-  'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart:spacing:6':
-      1,
-  'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart:runSpacing:4':
-      1,
-  'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart:spacing:8':
-      1,
-  'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart:runSpacing:2':
-      1,
-};
+const spacingExceptions = <String, int>{};

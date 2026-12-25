@@ -16,11 +16,13 @@ List<SalesUnitsPanelTask> _priceTasks(
       cubit.state.priceLists,
       (target) => _PriceBody(
         count: plan.targets.length,
+        currencies: _activeCurrencies(cubit),
+        listCurrencyId: target.currencyId,
         onApply: plan.canRun
-            ? (amount) => cubit.setPrice(
+            ? (amount, currencyId) => cubit.setPrice(
                 _savedIds(plan),
                 amount,
-                currencyId: target.currencyId,
+                currencyId: currencyId,
                 priceListId: target.id,
               )
             : null,
@@ -44,11 +46,13 @@ List<SalesUnitsPanelTask> _priceTasks(
         cubit.state.priceLists,
         (target) => _PriceBody(
           count: missingIds.length,
+          currencies: _activeCurrencies(cubit),
+          listCurrencyId: target.currencyId,
           onApply: plan.canRun && missingIds.isNotEmpty
-              ? (amount) => cubit.setPrice(
+              ? (amount, currencyId) => cubit.setPrice(
                   missingIds,
                   amount,
-                  currencyId: target.currencyId,
+                  currencyId: currencyId,
                   priceListId: target.id,
                 )
               : null,
@@ -143,11 +147,13 @@ List<SalesUnitsPanelTask> _priceTasks(
         initialAmount:
             ProductPricingFormatters.inferModelPrice(cubit.state.variants) ??
             '',
+        currencies: _activeCurrencies(cubit),
+        listCurrencyId: target.currencyId,
         onApply: plan.canRun
-            ? (amount) => cubit.setPrice(
+            ? (amount, currencyId) => cubit.setPrice(
                 _savedIds(plan),
                 amount,
-                currencyId: target.currencyId,
+                currencyId: currencyId,
                 priceListId: target.id,
               )
             : null,

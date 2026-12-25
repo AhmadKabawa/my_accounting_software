@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
@@ -118,6 +122,59 @@ void main() {
       await tester.tap(openButtons.last);
       expect(openedPriceList, isTrue);
       expect(tester.takeException(), isNull);
+
+      var loads = 0;
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AppMoneyDisplayPreferences(
+                preferences: (
+                  branchId: 1,
+                  primary: 2,
+                  secondary: 1,
+                  mode: AppMoneyDisplayMode.both,
+                ),
+                load: (amounts, targets, kind, branch) async {
+                  loads++;
+                  expect((kind, branch), (AppMoneyBatchKind.price, 1));
+                  expect(amounts, [Money.parse('5', 1)]);
+                  expect(targets, [2, 1]);
+                  return {
+                    Money.parse('5', 1): {
+                      2: AppMoneySecondary(
+                        money: Money.parse('775', 2),
+                        currency: const CurrencyDisplay(
+                          currencyId: 2,
+                          decimalPlaces: 0,
+                          label: 'SYP',
+                        ),
+                      ),
+                    },
+                  };
+                },
+                child: SalesUnitsSummaryContent(
+                  report: report,
+                  canViewPricing: true,
+                  canViewCosts: true,
+                  pricingAvailable: true,
+                  onOpenPriceAlerts: (_) {},
+                  onOpenMissingPrice: (_) {},
+                  onOpenNoRate: (_) {},
+                  onOpenBelowCost: (_) {},
+                  onOpenMissingBarcode: () {},
+                  onOpenMissingCost: () {},
+                  onOpenInactive: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(loads, 1);
+      expect(find.textContaining(RegExp(r'≈.*775.*SYP')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'5\.00.*USD')), findsOneWidget);
 
       final withoutCostAccess = SalesUnitsSummaryCalculator.compute(
         source: source,

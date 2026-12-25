@@ -15,24 +15,27 @@ class ExchangeRateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final source = _sourceKey(rate.source);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CurrencyCodesBuilder(
           builder: (_, code) => AppText.raw(
-            '1 ${code(rate.fromCurrencyId)} = ${rate.rate} ${code(rate.toCurrencyId)}',
+            '1 USD = ${code(rate.toCurrencyId)}',
             weight: FontWeight.w600,
           ),
         ),
         context.ui.spacing.gap(AppSpacing.sm),
-        AppDateText(value: rate.rateDate, dateOnly: true),
+        AppText.raw('${ExchangeRatesKeys.buyQuote.tr(context: context)}: ${rate.buyQuote}'),
+        AppText.raw('${ExchangeRatesKeys.bookQuote.tr(context: context)}: ${rate.bookQuote}'),
+        AppText.raw('${ExchangeRatesKeys.sellQuote.tr(context: context)}: ${rate.sellQuote}'),
+        context.ui.spacing.gap(AppSpacing.sm),
+        AppDateText(value: rate.rateDate, dateOnly: false),
         context.ui.spacing.gap(AppSpacing.sm),
         Wrap(
           spacing: context.ui.spacing.sm,
           runSpacing: context.ui.spacing.sm,
           children: [
-            AppBadge(label: source, tone: _sourceTone(rate.source)),
+            AppBadge(label: _sourceKey(rate.source), tone: _sourceTone(rate.source)),
             AppBadge(
               label: rate.isApproved
                   ? ExchangeRatesKeys.approved

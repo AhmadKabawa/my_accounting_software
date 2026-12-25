@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:decimal/decimal.dart';
 
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -13,9 +14,12 @@ import '../localization/purchasing_invoice_keys.dart';
 import 'purchase_invoice_form_stash.dart';
 import 'purchase_invoice_form_state.dart';
 
+part 'purchase_invoice_rates.dart';
+
 /// Builds a new purchase invoice, or edits a saved draft, then writes the
 /// header and all lines in one repository call.
-class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
+class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
+    with _PurchaseInvoiceRates {
   PurchaseInvoiceFormCubit({
     required PurchaseInvoicesRepository invoices,
     required PurchaseInvoiceReferenceRepository references,
@@ -29,14 +33,16 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
        _today = today ?? DateTime.now,
        super(const PurchaseInvoiceFormLoading());
 
+  @override
   final PurchaseInvoicesRepository _invoices;
   final PurchaseInvoiceReferenceRepository _references;
   final PurchaseInvoiceFormStash _stash;
+  @override
   final AccessSnapshot? Function() _readAccess;
   final DateTime Function() _today;
-  int _rateRequest = 0;
   int _supplierRequest = 0;
 
+  @override
   PurchaseInvoiceFormReady? get _ready {
     final current = state;
     return current is PurchaseInvoiceFormReady && !current.saving
@@ -80,6 +86,7 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
           invoiceDate: DateTime(now.year, now.month, now.day),
           currency: currency,
           exchangeRate: currency == null ? '' : '1',
+          warehouseId: _onlyWarehouse(branches.first),
         ),
       ),
     );
@@ -116,9 +123,11 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
         );
       },
     );
+    if (_ready != null) await _refreshRate(applyRate: false);
   }
 
   /// Applies a user edit.
+  @override
   void change(PurchaseInvoiceForm Function(PurchaseInvoiceForm) edit) {
     final current = _ready;
     if (current == null || current.blocked) return;
@@ -160,49 +169,29 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
     }
   }
 
-  Future<void> selectCurrency(PurchaseCurrencyOption currency) async {
-    change((form) => form.copyWith(currency: currency, exchangeRate: ''));
-    await _refreshRate();
-  }
-
-  Future<void> selectDate(DateTime date) async {
-    change((form) {
-      final terms = form.dueDate?.difference(form.invoiceDate).inDays;
-      return form.copyWith(
-        invoiceDate: date,
-        dueDate: () => terms == null
-            ? null
-            : DateTime(date.year, date.month, date.day + terms),
-      );
-    });
-    await _refreshRate();
-  }
-
-  Future<void> _refreshRate() async {
-    final current = _ready;
-    final from = current?.form.currency;
-    final to = current?.baseCurrency;
-    if (current == null || from == null || to == null) return;
-    final request = ++_rateRequest;
-    final result = await _invoices.getLatestApprovedRate(
-      fromCurrencyId: from.id,
-      toCurrencyId: to.id,
-      onDate: current.form.invoiceDate,
-    );
-    if (isClosed || request != _rateRequest) return;
-    result.fold((_) {
-      final latest = _ready;
-      if (latest != null) {
-        emit(latest.copyWith(messageKey: () => PurchaseEntryKeys.noRate));
-      }
-    }, (rate) => change((form) => form.copyWith(exchangeRate: '${rate.rate}')));
+  /// Selects the only allowed receiving warehouse when a branch has one.
+  int? _onlyWarehouse(int branchId) {
+    final access = _readAccess();
+    final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(access);
+    final ids = [
+      for (final warehouse in access?.warehouses ?? const <AccessWarehouse>[])
+        if (allowed.contains(warehouse.id) &&
+            (warehouse.branchId == null || warehouse.branchId == branchId))
+          warehouse.id,
+    ];
+    return ids.length == 1 ? ids.single : null;
   }
 
   /// Returns the saved invoice id, or null when nothing can be opened.
   Future<int?> save() async {
     final current = _ready;
-    final draft = current?.form.toDraft();
-    if (current == null || current.blocked || draft == null) return null;
+    final draft = current?.form.toDraft(
+      baseCurrencyId: current.baseCurrency?.id,
+      approvedRate: current.fxQuote,
+    );
+    if (current == null || current.blocked || current.fxLoading || draft == null) {
+      return null;
+    }
     final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(_readAccess());
     if (!_canCreate(draft.branchId) ||
         draft.lines.any((line) => !allowed.contains(line.warehouseId))) {

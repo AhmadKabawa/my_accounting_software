@@ -6,6 +6,9 @@ class ExchangeRateModel {
     required this.fromCurrencyId,
     required this.toCurrencyId,
     required this.rate,
+    required this.buyQuote,
+    required this.sellQuote,
+    required this.bookQuote,
     required this.rateDate,
     required this.source,
     this.note,
@@ -14,11 +17,12 @@ class ExchangeRateModel {
     this.createdAt,
   });
   final int id, fromCurrencyId, toCurrencyId;
-  final String rate, source;
+  final String rate, buyQuote, sellQuote, bookQuote, source;
   final DateTime rateDate;
   final String? note, createdBy;
   final bool isApproved;
   final DateTime? createdAt;
+
   factory ExchangeRateModel.fromJson(Map<String, dynamic> j) {
     int parseId(String k) {
       final v = j[k];
@@ -29,11 +33,15 @@ class ExchangeRateModel {
 
     final date = DateTime.tryParse('${j['rate_date']}');
     if (date == null) throw const FormatException('Invalid rate date');
+    final legacy = j['rate'].toString();
     return ExchangeRateModel(
       id: parseId('id'),
       fromCurrencyId: parseId('from_currency_id'),
       toCurrencyId: parseId('to_currency_id'),
-      rate: j['rate'].toString(),
+      rate: legacy,
+      buyQuote: (j['buy_quote'] ?? legacy).toString(),
+      sellQuote: (j['sell_quote'] ?? legacy).toString(),
+      bookQuote: (j['book_quote'] ?? legacy).toString(),
       rateDate: date,
       source: j['source'] as String,
       note: j['note'] as String?,
@@ -42,11 +50,15 @@ class ExchangeRateModel {
       createdAt: DateTime.tryParse('${j['created_at'] ?? ''}'),
     );
   }
+
   ExchangeRate toEntity() => ExchangeRate(
     id: id,
     fromCurrencyId: fromCurrencyId,
     toCurrencyId: toCurrencyId,
     rate: rate,
+    buyQuote: buyQuote,
+    sellQuote: sellQuote,
+    bookQuote: bookQuote,
     rateDate: rateDate,
     source: source,
     note: note,

@@ -39,7 +39,7 @@ class ExchangeRatesRemoteDataSourceImpl
             999,
           ).toIso8601String();
     return _api.getPaginated(
-      ExchangeRatesEndpoint.collection,
+      ExchangeRatesEndpoint.history,
       fromJson: ExchangeRateModel.fromJson,
       page: q.page,
       limit: q.pageSize,
@@ -84,7 +84,10 @@ class ExchangeRatesRemoteDataSourceImpl
     data: {
       'from_currency_id': d.fromCurrencyId,
       'to_currency_id': d.toCurrencyId,
-      'rate': d.rate,
+      'rate': d.bookQuote,
+      'buy_quote': d.buyQuote,
+      'sell_quote': d.sellQuote,
+      'book_quote': d.bookQuote,
       'rate_date': d.rateDate,
       'source': d.source,
       'note': PostgrestValue.nullableTrim(d.note),

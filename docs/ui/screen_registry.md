@@ -54,6 +54,9 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/finance/categories_reasons/presentation/finance_master.dart | crud | `/finance/categories-reasons?kind=payment_reason`; query-driven categories/reasons with server-count cards and per-kind columns; [Brief](../briefs/finance-categories-reasons.md) |
 | lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart | crud | Conventional registered engine list |
+| lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart | document | `/finance/deferred-expenses`; scoped posting and cash settlement with the Core document picker |
+| lib/app/features/finance/revaluation/presentation/revaluation_page.dart | document | `/finance/fx-revaluation`; fiscal-period draft, posting and opening-day reversal |
+| lib/app/features/finance/payroll/presentation/payroll_page.dart | document | `/finance/payroll`; employee salary terms, monthly accrual, payments and advance application |
 | lib/app/features/finance/shared/presentation/finance_access_page.dart | utility | Shared finance pending, denied and lookup error states |
 | lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart | crud | `/finance/accounts`; Financial accounts; [Brief](../briefs/finance-accounts.md) |
 | lib/app/features/home/presentation/pages/home_screen.dart | report | Dashboard only; navigation in shell, not CRUD |
@@ -65,7 +68,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/org/presentation/pages/central_warehouses_page.dart | crud | Permission-gated unassigned warehouse list in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
 | lib/app/features/parties/presentation/pages/party_detail_page.dart | detail | One scoped entity, dependent sections |
 | lib/app/features/parties/presentation/pages/party_list_page.dart | crud | Conventional registered engine list |
-| lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart | read-only | Paginated pricing alerts; existing feature-owned list |
+| lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart | read-only | Product-paged pricing alerts (RPC 52); feature-owned list |
 | lib/app/features/pricing/price_lists/presentation/price_lists_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/pricing/price_rules/presentation/price_rules_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/print_templates/presentation/print_settings_screen.dart | settings | Local printer role settings, device discovery and test print |

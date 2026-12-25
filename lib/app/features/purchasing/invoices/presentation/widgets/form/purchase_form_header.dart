@@ -1,3 +1,6 @@
+import 'package:decimal/decimal.dart';
+
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -7,15 +10,20 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import '../../../domain/purchase_invoice_access.dart';
+import '../../../domain/purchase_invoice_reference_data.dart';
 import '../../../domain/purchase_invoice_reference_repository.dart';
 import '../../cubit/purchase_invoice_form_cubit.dart';
 import '../../cubit/purchase_invoice_form_state.dart';
 import '../../localization/purchase_entry_keys.dart';
 import '../../localization/purchasing_invoice_keys.dart';
 import 'purchase_remote_picker.dart';
+import 'purchase_rate_mode.dart';
+
+part 'purchase_exchange_section.dart';
 
 /// Active receiving warehouses the user may use for one branch.
 List<AccessWarehouse> purchaseWarehousesFor(
@@ -53,27 +61,46 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
   late final _number = TextEditingController(
     text: widget.state.form.invoiceNumber,
   );
-  late final _rate = TextEditingController(
-    text: widget.state.form.exchangeRate,
-  );
   late final _discount = TextEditingController(
     text: widget.state.form.discount,
   );
   late final _notes = TextEditingController(text: widget.state.form.notes);
 
-  @override
-  void didUpdateWidget(PurchaseFormHeader oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Only the rate is written by the cubit; other fields belong to the user.
-    final rate = widget.state.form.exchangeRate;
-    if (rate != oldWidget.state.form.exchangeRate && rate != _rate.text) {
-      _rate.text = rate;
+  Future<void> _selectWarehouse(int? id) async {
+    final cubit = widget.cubit;
+    cubit.change((form) => form.copyWith(warehouseId: () => id));
+    final lines = widget.state.form.lines;
+    if (id == null || !lines.any((line) => line.warehouseId != id)) return;
+    if (lines.map((line) => line.variantId).toSet().length != lines.length) {
+      return;
     }
+    final apply = await showConfirmDialog(
+      context,
+      titleKey: PurchaseEntryKeys.moveLinesTitle,
+      messageKey: PurchaseEntryKeys.moveLinesMessage,
+    );
+    if (apply && !cubit.isClosed) {
+      cubit.change((form) => form.moveToWarehouse(id));
+    }
+  }
+
+  Future<void> _selectCurrency(PurchaseCurrencyOption currency) async {
+    if (currency.id == widget.state.form.currency?.id) return;
+    if (widget.state.form.lines.isNotEmpty &&
+        !await showConfirmDialog(
+          context,
+          titleKey: PurchaseEntryKeys.changeCurrencyTitle,
+          messageKey: PurchaseEntryKeys.changeCurrencyMessage,
+          severity: ConfirmDialogSeverity.warning,
+        )) {
+      return;
+    }
+    if (!widget.cubit.isClosed) await widget.cubit.selectCurrency(currency);
   }
 
   @override
   void dispose() {
-    for (final controller in [_number, _rate, _discount, _notes]) {
+    for (final controller in [_number, _discount, _notes]) {
       controller.dispose();
     }
     super.dispose();
@@ -109,7 +136,7 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
                 enabled: enabled,
                 selectedId: form.supplierId,
                 selectedName: form.supplierName,
-                load: (search, page) =>
+                load: (search, page, _) =>
                     widget.references.suppliers(search: search, page: page),
                 idOf: (item) => item.id,
                 nameOf: (item) => item.name,
@@ -180,49 +207,17 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
                   ))
                     AppEntityOption(value: warehouse.id, label: warehouse.name),
                 ],
-                onChanged: (ids) => cubit.change(
-                  (f) => f.copyWith(warehouseId: () => ids.firstOrNull),
-                ),
+                onChanged: (ids) => _selectWarehouse(ids.firstOrNull),
               ),
             ],
           ),
-          FormFieldRow(
-            children: [
-              PurchaseRemotePicker(
-                labelKey: PurchasingInvoiceKeys.currency,
-                // Line costs are typed in this currency.
-                enabled: enabled && form.lines.isEmpty,
-                selectedId: form.currency?.id,
-                selectedName: form.currency?.code,
-                load: (search, page) =>
-                    widget.references.currencies(search: search, page: page),
-                idOf: (item) => item.id,
-                nameOf: (item) => item.code,
-                onSelected: cubit.selectCurrency,
-              ),
-              AppTextField(
-                controller: _rate,
-                labelKey: PurchasingInvoiceKeys.exchangeRate,
-                enabled:
-                    enabled &&
-                    form.currency?.id != widget.state.baseCurrency?.id,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                onChanged: (value) =>
-                    cubit.change((f) => f.copyWith(exchangeRate: value)),
-              ),
-              AppTextField(
-                controller: _discount,
-                labelKey: PurchaseEntryKeys.invoiceDiscount,
-                enabled: enabled,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                onChanged: (value) =>
-                    cubit.change((f) => f.copyWith(discount: value)),
-              ),
-            ],
+          _PurchaseExchangeSection(
+            state: widget.state,
+            cubit: cubit,
+            access: widget.access,
+            references: widget.references,
+            onCurrency: _selectCurrency,
+            discount: _discount,
           ),
           AppTextField(
             controller: _notes,

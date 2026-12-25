@@ -12,6 +12,9 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_values.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
@@ -88,6 +91,73 @@ void main() {
     posTerminals: [],
   );
 
+  testWidgets(
+    'posted total displays its stored equivalent in the selected mode',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      Future<void> pump(AppMoneyDisplayMode mode) => tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: AppPageBody(
+              child: PurchaseInvoiceReadView(
+                invoice: invoice,
+                access: access,
+                displayMode: mode,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final equivalent = find.textContaining(RegExp(r'≈.*20.*SYP'));
+      await pump(AppMoneyDisplayMode.primaryOnly);
+      expect(equivalent, findsNothing);
+      await pump(AppMoneyDisplayMode.primaryWithTooltip);
+      final total = find.byWidgetPredicate(
+        (widget) => widget is AppMoneyText && widget.secondary != null,
+      );
+      expect(
+        tester.widget<AppMoneyText>(total).secondary!.money,
+        invoice.totalBase,
+      );
+      await tester.ensureVisible(total);
+      await tester.tap(total);
+      await tester.pumpAndSettle();
+      expect(equivalent, findsOneWidget);
+      await pump(AppMoneyDisplayMode.both);
+      await tester.pumpAndSettle();
+      expect(equivalent, findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'list keeps posted currency and reads the historical equivalent without an FX request',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: AppMoneyDisplayPreferences(
+              preferences: (
+                branchId: 1,
+                primary: 2,
+                secondary: 1,
+                mode: AppMoneyDisplayMode.both,
+              ),
+              load: (_, _, _, _) async =>
+                  throw StateError('Posted rows must not fetch a rate'),
+              child: PurchaseListTotalText(invoice),
+            ),
+          ),
+        ),
+      );
+      final money = tester.widgetList<AppMoneyText>(find.byType(AppMoneyText));
+      expect(money.first.money, invoice.total);
+      expect(money.first.secondary!.money, invoice.totalBase);
+      expect(find.textContaining(RegExp(r'≈.*20.*SYP')), findsOneWidget);
+    },
+  );
+
   testWidgets('group expansion does not nest invoice cards', (tester) async {
     useTranslations(const Locale('en'));
     sl.registerSingleton<ProductLineDocumentAdapter>(
@@ -95,12 +165,16 @@ void main() {
     );
     addTearDown(() async => sl.reset());
     setScreenSize(tester, const Size(360, 900));
-    await tester.pumpWidget(buildTestApp(
-      locale: const Locale('en'),
-      home: Scaffold(
-        body: AppPageBody(child: PurchaseInvoiceReadView(invoice: invoice, access: access)),
+    await tester.pumpWidget(
+      buildTestApp(
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: AppPageBody(
+            child: PurchaseInvoiceReadView(invoice: invoice, access: access),
+          ),
+        ),
       ),
-    ));
+    );
     expect(find.text('SKU-1'), findsNothing);
     final expand = find.byTooltip('Show variants');
     await tester.ensureVisible(expand);
@@ -146,9 +220,14 @@ void main() {
           expect(find.textContaining('20'), findsWidgets);
           final readOnly = PurchasingInvoiceKeys.readOnly;
           expect(find.text(rtl ? readOnly.ar : readOnly.en), findsOneWidget);
-          expect(find.text(rtl
-              ? PurchasingInvoiceKeys.post.ar
-              : PurchasingInvoiceKeys.post.en), findsNothing);
+          expect(
+            find.text(
+              rtl
+                  ? PurchasingInvoiceKeys.post.ar
+                  : PurchasingInvoiceKeys.post.en,
+            ),
+            findsNothing,
+          );
         });
       }
     }

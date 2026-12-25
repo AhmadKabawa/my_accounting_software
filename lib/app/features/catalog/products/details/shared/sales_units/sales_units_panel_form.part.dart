@@ -26,7 +26,13 @@ class SalesUnitsPanelForm extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: gap,
-      children: [if (leading != null) leading, ...children],
+      children: [
+        if (leading != null) ...[
+          leading,
+          const TaskStepHeader(WorkPanelKeys.stepValue),
+        ],
+        ...children,
+      ],
     );
     return LayoutBuilder(
       builder: (context, constraints) => Column(
@@ -38,7 +44,10 @@ class SalesUnitsPanelForm extends StatelessWidget {
             Flexible(child: SingleChildScrollView(primary: false, child: body))
           else
             body,
-          if (footer case final footer?) footer,
+          if (footer case final footer?) ...[
+            Divider(color: context.ui.theme.colors.outlineVariant),
+            footer,
+          ],
         ],
       ),
     );

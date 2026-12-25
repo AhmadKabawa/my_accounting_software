@@ -14,6 +14,7 @@ class CurrencyPickerField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.activeOnly = true,
+    this.excludeBase = false,
     this.errorText,
     this.loadErrorKey = ExchangeRatesKeys.currenciesLoadError,
     this.fieldWidth,
@@ -23,6 +24,7 @@ class CurrencyPickerField extends StatelessWidget {
   final int? value;
   final ValueChanged<int?> onChanged;
   final bool activeOnly;
+  final bool excludeBase;
   final String? errorText;
   final AppKey loadErrorKey;
   final AppFieldWidth? fieldWidth;
@@ -39,7 +41,8 @@ class CurrencyPickerField extends StatelessWidget {
             canRead: state.canRead,
             options: [
               for (final currency in state.options)
-                if (!activeOnly || currency.isActive)
+                if ((!activeOnly || currency.isActive) &&
+                    (!excludeBase || !currency.isBase))
                   AppEntityOption(
                     value: currency.id,
                     label: currency.name,

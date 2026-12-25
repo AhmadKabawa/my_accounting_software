@@ -58,7 +58,7 @@ class ColorIdentitySection extends StatelessWidget {
         controller: code,
         labelKey: ColorsKeys.code,
         textInputAction: TextInputAction.next,
-        hintKey: ColorsKeys.codeHint,
+        helperKey: ColorsKeys.codeHint,
         textDirection: TextDirection.ltr,
         validator: ColorFieldValidators.code,
         textCapitalization: TextCapitalization.characters,
@@ -80,13 +80,8 @@ class ColorIdentitySection extends StatelessWidget {
           LengthLimitingTextInputFormatter(9),
         ],
         validator: ColorFieldValidators.sortOrder,
+        helperKey: ColorsKeys.sortOrderHint,
         onChanged: (_) => onChanged(),
-      ),
-      context.ui.spacing.gap(AppSpacing.xs),
-      AppText(
-        ColorsKeys.sortOrderHint,
-        type: AppTextType.bodySmall,
-        color: context.ui.theme.colors.onSurfaceVariant,
       ),
     ],
   );

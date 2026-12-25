@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_primary_header.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_side_rail.dart';
 
 class ProductSalesUnitsBodyLayout extends StatefulWidget {
   const ProductSalesUnitsBodyLayout({
@@ -204,11 +205,13 @@ class _ProductSalesUnitsBodyLayoutState
       final dock = WorkPanelHost.canDock(context, constraints.maxWidth);
       if (panelOpen && !dock) _scheduleSheet(preview: showPreview);
       final viewController = widget.scope.salesUnitsViewController;
+      // Desktop uses the same split as the other stages.
+      final rail = dock && context.ui.screen.isDesktop;
       final showSelection =
           viewController != null &&
           viewController.state.activeTab != SalesUnitsTab.summary &&
           viewController.state.activeTab != SalesUnitsTab.quantity &&
-          !panelOpen &&
+          (rail ? editor == null : !panelOpen) &&
           !_sheetOpen;
       final panel = !dock
           ? null
@@ -221,6 +224,11 @@ class _ProductSalesUnitsBodyLayoutState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (rail)
+            ProductSalesUnitsPrimaryHeader(
+              scope: widget.scope,
+              showPreviewToggle: false,
+            ),
           if (showSelection)
             SalesUnitsSelectionBar(
               controller: viewController,
@@ -232,12 +240,20 @@ class _ProductSalesUnitsBodyLayoutState
           widget.tabs,
         ],
       );
-      final hosted = WorkPanelHost(content: content, panel: panel);
+      final Widget hosted = rail
+          ? ProductSideRail(
+              content: content,
+              collapsed: widget.scope.previewCollapsed,
+              previewOpen: widget.scope.salesUnitsPreviewOpen,
+              preview: widget.previewColumnBuilder(isDesktop: true),
+              editor: editor == null ? null : Builder(builder: editor),
+            )
+          : WorkPanelHost(content: content, panel: panel);
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ProductSalesUnitsPrimaryHeader(scope: widget.scope),
+          if (!rail) ProductSalesUnitsPrimaryHeader(scope: widget.scope),
           if (constraints.hasBoundedHeight) Flexible(child: hosted) else hosted,
         ],
       );

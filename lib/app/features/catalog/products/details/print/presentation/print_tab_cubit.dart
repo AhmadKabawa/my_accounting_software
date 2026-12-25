@@ -9,98 +9,9 @@ import '../domain/product_print_loader.dart';
 import '../domain/product_print_selection.dart';
 import '../domain/product_print_data.dart';
 
+part 'print_tab_state.dart';
+
 typedef K = PrintTemplateKeys;
-
-final class PrintTabState extends Equatable {
-  const PrintTabState({
-    required this.selection,
-    this.fields = const {},
-    this.templates,
-    this.template,
-    this.data,
-    this.document,
-    this.preview,
-    this.message,
-    this.copies = const {},
-    this.busy = false,
-    this.sending = false,
-    this.outcome,
-  });
-  final Set<String> fields;
-  final ProductPrintSelection selection;
-  final PrintTemplateCollection? templates;
-  final StoredPrintTemplate? template;
-  final ProductPrintLoadResult? data;
-  final ComposedDocument? document;
-  final RenderedPrintDocument? preview;
-  final Map<int, int> copies;
-  final AppKey? message;
-  final bool busy, sending;
-  final PrintDocumentOutcome? outcome;
-  @override
-  List<Object?> get props => [
-    fields,
-    selection,
-    templates,
-    template,
-    data,
-    document,
-    preview,
-    copies,
-    message,
-    busy,
-    sending,
-    outcome,
-  ];
-  int? sourceId(int index) {
-    final rows = data?.records;
-    return rows == null || index < 0 || index >= rows.length
-        ? null
-        : rows[index].variantId;
-  }
-
-  AppKey? readiness(int id) {
-    final result = data;
-    if (result == null) return null;
-    if (result.inactiveVariantIds.contains(id)) return K.inactive;
-    if (result.missingVariantIds.contains(id)) return K.missing;
-    final index = result.records.indexWhere((r) => r.variantId == id);
-    if (index < 0) return null;
-    for (final issue in document?.issues ?? const <PrintCompositionIssue>[]) {
-      if (issue.recordIndex != index && issue.recordIndex != -1) continue;
-      return switch (issue.reason) {
-        PrintCompositionIssueReason.missingBarcode ||
-        PrintCompositionIssueReason.invalidBarcode => K.noBarcode,
-        PrintCompositionIssueReason.missingPrice =>
-          switch (result.priceStatusByVariant[id]) {
-            'rate_missing' => K.rate,
-            'unavailable' => K.unavailable,
-            _ => K.noPrice,
-          },
-        PrintCompositionIssueReason.invalidCopies ||
-        PrintCompositionIssueReason.tooManyRecords => K.limit,
-        _ => K.missing,
-      };
-    }
-    return K.ready;
-  }
-
-  List<int> get readyVariantIds => [
-    for (final record in data?.records ?? const <ProductPrintLoadedRecord>[])
-      if (readiness(record.variantId) == K.ready) record.variantId,
-  ];
-
-  bool get canPrintReady => !busy && !sending && readyVariantIds.isNotEmpty;
-
-  bool get canPrint =>
-      !busy &&
-      !sending &&
-      preview != null &&
-      !preview!.hasBlockingIssues &&
-      preview!.pages.isNotEmpty &&
-      data?.inactiveVariantIds.isEmpty == true &&
-      data?.missingVariantIds.isEmpty == true;
-}
 
 final class PrintTabCubit extends Cubit<PrintTabState> {
   PrintTabCubit(this.loader, this.repository, this.service)
@@ -147,7 +58,7 @@ final class PrintTabCubit extends Cubit<PrintTabState> {
     }
     _selection = ProductPrintSelection(
       priceListIds: [list.id],
-      currencyIds: [list.currencyId],
+      currencyIds: loader.usesServerPreferences ? const [] : [list.currencyId],
       colorMode: _selection.colorMode,
       materialMode: _selection.materialMode,
       sizeMode: _selection.sizeMode,
@@ -279,6 +190,9 @@ final class PrintTabCubit extends Cubit<PrintTabState> {
         if (data == null) return;
         if (_cache.length >= 4) _cache.remove(_cache.keys.first);
         _cache[key] = data;
+      }
+      if (_selection.currencyIds.isEmpty && data.selectedCurrencyIds.isNotEmpty) {
+        _selection = _selection.withCurrencies(data.selectedCurrencyIds);
       }
       final loaded = loader.build(data, _selection);
       _data = loaded;

@@ -20,6 +20,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_rollup_header.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/product_quick_setup_access.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_side_rail.dart';
 
 class ProductDetailsPageContent extends StatelessWidget {
   const ProductDetailsPageContent({
@@ -227,9 +228,8 @@ class ProductDetailsPageContent extends StatelessWidget {
                     ),
             ),
           ),
-        if (stage != ProductStage.salesUnits ||
-            !ProductDetailsRollupHeader.belongsInTabHeader(location))
-          ProductDetailsRollupHeader(scope: scope),
+        // Same place on every stage and tab.
+        ProductDetailsRollupHeader(scope: scope),
       ],
     ),
     primaryAction: AppButton(
@@ -247,26 +247,13 @@ class ProductDetailsPageContent extends StatelessWidget {
     onSelected: onNavigate,
   );
 
-  Widget _desktopBody(BuildContext context, Widget blockList) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(child: blockList),
-      SizedBox(width: context.ui.spacing.lg),
-      SizedBox(
-        width: context.ui.size.width(
-          AppComponentSize.detailsPanelWidth,
-          mode: ResponsiveMode.adaptiveOnly,
-        ),
-        child: ValueListenableBuilder<WidgetBuilder?>(
-          valueListenable: scope.desktopSidePanel,
-          builder: (context, panelBuilder, _) =>
-              stage == ProductStage.salesUnits && panelBuilder != null
-              ? panelBuilder(context)
-              : previewColumnBuilder(isDesktop: true),
-        ),
-      ),
-    ],
-  );
+  Widget _desktopBody(BuildContext context, Widget blockList) =>
+      ProductSideRail(
+        content: blockList,
+        collapsed: scope.previewCollapsed,
+        previewOpen: scope.salesUnitsPreviewOpen,
+        preview: previewColumnBuilder(isDesktop: true),
+      );
 
   Widget _mobileBody(BuildContext context, Widget blockList) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

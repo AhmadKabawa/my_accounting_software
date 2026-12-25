@@ -22,6 +22,7 @@ class PurchaseInvoiceListQuery extends Equatable
     this.documentStatus,
     this.paymentStatus,
     this.supplierId,
+    this.supplierName,
     this.branchId,
     this.dateFrom,
     this.dateTo,
@@ -38,6 +39,9 @@ class PurchaseInvoiceListQuery extends Equatable
   final PurchaseInvoiceStatus? documentStatus;
   final PurchaseInvoicePaymentStatus? paymentStatus;
   final int? supplierId;
+
+  /// Display-only supplier label; the repository filters by [supplierId].
+  final String? supplierName;
   final int? branchId;
   final DateTime? dateFrom;
   final DateTime? dateTo;
@@ -79,6 +83,7 @@ class PurchaseInvoiceListQuery extends Equatable
     PurchaseInvoicePaymentStatus? paymentStatus,
     bool clearPaymentStatus = false,
     int? supplierId,
+    String? supplierName,
     bool clearSupplier = false,
     int? branchId,
     bool clearBranch = false,
@@ -94,8 +99,13 @@ class PurchaseInvoiceListQuery extends Equatable
     documentStatus: clearDocumentStatus
         ? null
         : documentStatus ?? this.documentStatus,
-    paymentStatus: clearPaymentStatus ? null : paymentStatus ?? this.paymentStatus,
+    paymentStatus: clearPaymentStatus
+        ? null
+        : paymentStatus ?? this.paymentStatus,
     supplierId: clearSupplier ? null : supplierId ?? this.supplierId,
+    supplierName: clearSupplier
+        ? null
+        : supplierName ?? this.supplierName,
     branchId: clearBranch ? null : branchId ?? this.branchId,
     dateFrom: clearDateFrom ? null : dateFrom ?? this.dateFrom,
     dateTo: clearDateTo ? null : dateTo ?? this.dateTo,
@@ -106,7 +116,16 @@ class PurchaseInvoiceListQuery extends Equatable
 
   @override
   List<Object?> get props => [
-    search, documentStatus, paymentStatus, supplierId, branchId, dateFrom,
-    dateTo, sort, page, pageSize,
+    search,
+    documentStatus,
+    paymentStatus,
+    supplierId,
+    supplierName,
+    branchId,
+    dateFrom,
+    dateTo,
+    sort,
+    page,
+    pageSize,
   ];
 }

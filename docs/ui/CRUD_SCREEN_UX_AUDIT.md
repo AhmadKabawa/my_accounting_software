@@ -2,6 +2,13 @@
 
 > النطاق: الفرع `feat/product-line-ux-completion`، المستودع `AhmadKabawa/my_accounting_software`. الجرد مبني على `docs/ui/screen_registry.md` ومراجعة العقود المشتركة وعينات التنفيذ (Brands وProducts). هذا تدقيق مصدر/معمارية؛ لا أدّعي اختبار كل شاشة بصرياً على كل جهاز. أي نقطة لا يثبتها المصدر موسومة «غير محسوم» لا «موجود».
 
+## حالة الإصلاحات حتى PR #290 وما بعده
+
+- UX-006: محرر التكاليف يستخدم `EntityEditor` الآن.
+- UX-003: فلتر Banks متحقق منه؛ بطاقات الحالات تحدّث query والـactive chip قابل للإزالة، ولا حاجة إلى `filterControls` إضافية.
+- بطاقات إحصاءات CRUD: `ProductCatalogStats` نُقل إلى `ListStatsBar + StatItem`؛ معيار البطاقة الواحدة هو `AppStatCard` من Core.
+- UX-009: أضيف `AppTextField.helperKey` وإرشادات لحقول مالية/تشغيلية مختارة؛ الجرد الشامل لبقية المحررات ما زال جارياً ولا يصنف كمنجز.
+
 ## 1. الخلاصة التنفيذية
 
 - سجل المشروع يحتوي **37 شاشة CRUD** مصنفة في سجل الشاشات. المرجع الإلزامي لها `CrudListScreen + CrudListConfig + CrudDataSection`؛ لا نحتاج قالب قائمة موازياً.

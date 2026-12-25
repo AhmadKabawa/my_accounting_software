@@ -11,7 +11,8 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_header/app_page_header.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
@@ -25,16 +26,21 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_document_actions.dart';
 
 class PurchaseInvoiceDetailsScreen extends StatelessWidget {
-  const PurchaseInvoiceDetailsScreen({super.key, required this.id});
+  const PurchaseInvoiceDetailsScreen({
+    super.key,
+    required this.id,
+    this.displayMode,
+  });
 
   final int? id;
+  final AppMoneyDisplayMode? displayMode;
 
   @override
   Widget build(BuildContext context) {
     final access = context.watch<AccessCubit>().state;
     if (access.status == AccessStatus.loading ||
         access.status == AccessStatus.initial) {
-      return const AppPageBody(child: Center(child: AppLoadingIndicator()));
+      return const AppPageBody(child: Center(child: AppSkeleton.card()));
     }
     if (access.status == AccessStatus.failure) {
       return const AppPageBody(
@@ -90,34 +96,34 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      primaryAction: AppButton(
-                        CommonKeys.retry,
-                        onPressed:
-                            state is PurchaseInvoiceEditorReady && state.isBusy
-                            ? null
-                            : () => cubit.load(invoiceId),
-                      ),
                     ),
                     context.ui.spacing.gap(AppSpacing.md),
                     switch (state) {
                       PurchaseInvoiceEditorInitial() ||
-                      PurchaseInvoiceEditorLoading() => const Center(
-                        child: AppLoadingIndicator(),
-                      ),
+                      PurchaseInvoiceEditorLoading() =>
+                        const AppSkeleton.card(),
                       PurchaseInvoiceEditorDenied(:final branchDenied) =>
                         _DetailMessage(
                           branchDenied
                               ? PurchasingInvoiceKeys.detailBranchDenied
                               : PurchasingInvoiceKeys.detailPermissionDenied,
                         ),
-                      PurchaseInvoiceEditorLoadFailed(:final failure) =>
-                        _DetailMessage(switch (failure) {
-                          NotFoundFailure() =>
-                            PurchasingInvoiceKeys.detailNotFound,
-                          PermissionFailure() || UnauthorizedFailure() =>
-                            PurchasingInvoiceKeys.detailPermissionDenied,
-                          _ => PurchasingInvoiceKeys.detailLoadFailed,
-                        }),
+                      PurchaseInvoiceEditorLoadFailed(:final failure) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _DetailMessage(switch (failure) {
+                            NotFoundFailure() =>
+                              PurchasingInvoiceKeys.detailNotFound,
+                            PermissionFailure() || UnauthorizedFailure() =>
+                              PurchasingInvoiceKeys.detailPermissionDenied,
+                            _ => PurchasingInvoiceKeys.detailLoadFailed,
+                          }),
+                          AppButton(
+                            CommonKeys.retry,
+                            onPressed: () => cubit.load(invoiceId),
+                          ),
+                        ],
+                      ),
                       final PurchaseInvoiceEditorReady ready =>
                         switch (ready.invoice) {
                           null => const _DetailMessage(
@@ -136,10 +142,17 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
                                         CrossAxisAlignment.stretch,
                                     spacing: context.ui.spacing.md,
                                     children: [
-                                      if (ready.requiresReview)
+                                      if (ready.requiresReview) ...[
                                         const _DetailMessage(
                                           PurchasingInvoiceKeys.saveNeedsReload,
                                         ),
+                                        AppButton(
+                                          CommonKeys.retry,
+                                          onPressed: ready.isBusy
+                                              ? null
+                                              : () => cubit.load(invoiceId),
+                                        ),
+                                      ],
                                       if (ready.failure case final failure?)
                                         _DetailMessage(failure.messageKey),
                                       PurchaseInvoiceDocumentActions(
@@ -151,6 +164,7 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
                                         ),
                                       ),
                                       PurchaseInvoiceReadView(
+                                        displayMode: displayMode,
                                         invoice: invoice,
                                         access: snapshot,
                                         groupActionsBuilder:

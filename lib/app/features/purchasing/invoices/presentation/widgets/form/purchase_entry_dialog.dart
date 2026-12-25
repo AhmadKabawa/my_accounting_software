@@ -7,7 +7,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../../../domain/purchase_entry_plan.dart';
 import '../../../domain/purchase_invoice_form.dart';
@@ -139,7 +139,7 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
       onSave: _apply,
       child: plan == null
           ? _error == null
-                ? const Center(child: AppLoadingIndicator())
+                ? const AppSkeleton.card()
                 : AppButton(
                     CommonKeys.retry,
                     onPressed: () {
@@ -207,6 +207,7 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
             plan: plan,
             field: field,
             warehouses: widget.warehouses,
+            currencyCode: widget.form.currency!.code,
             onChanged: _changed,
           ),
         if (plan.incompleteCount > 0)

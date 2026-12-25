@@ -5,11 +5,10 @@ import 'package:accounting_software/app/core/presentation/widgets/app_confirm_di
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_controller.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_shell.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
@@ -19,6 +18,7 @@ import '../../domain/product_variant_facts_repository.dart';
 import '../widgets/catalog_entity_picker_field.dart';
 import '../widgets/scope_lookup_field.dart';
 import '../widgets/scope_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/price_target_fields.dart';
 import 'product_identity_strip.dart';
 import 'product_module.dart';
 import 'product_price_keys.dart';
@@ -50,26 +50,29 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
   late VariantScope<int> _scope;
   AllowedPriceList? _list;
   ProductPricingCurrency? _currency;
+  List<ProductPricingCurrency> _currencies = const [];
   bool _busy = false;
   Failure? _failure;
   ProductPricePreview? _preview;
   bool _previewAttempted = false;
   int _revision = 0;
 
-  bool get _previewReady => _preview?.matches(
-    ids: _ids,
-    listId: _list?.id,
-    currencyId: _currency?.id,
-    branchId: widget.branchId(),
-    amount: Decimal.tryParse(_amount.text.trim()),
-  ) ?? false;
+  bool get _previewReady =>
+      _preview?.matches(
+        ids: _ids,
+        listId: _list?.id,
+        currencyId: _currency?.id,
+        branchId: widget.branchId(),
+        amount: Decimal.tryParse(_amount.text.trim()),
+      ) ??
+      false;
   Set<int> get _ids =>
       VariantScopeResolver.resolve(_scope, widget.request.product.scopeRows);
   bool get _valid =>
       _ids.isNotEmpty &&
       _ids.length <= 500 &&
       _list != null &&
-      _currency?.id == _list?.currencyId &&
+      _currency != null &&
       (Decimal.tryParse(_amount.text.trim()) ?? Decimal.zero) > Decimal.zero;
   @override
   void initState() {
@@ -154,13 +157,19 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
     setState(() {
       _busy = false;
       if (_list?.id != list.id) return;
-      result.fold(
-        (failure) => _failure = failure,
-        (rows) => _currency = rows
-            .where((c) => c.id == list.currencyId && c.isActive)
-            .firstOrNull,
-      );
+      result.fold((failure) => _failure = failure, (rows) {
+        _currencies = rows.where((c) => c.isActive).toList();
+        _currency = _currencies
+            .where((c) => c.id == list.currencyId)
+            .firstOrNull;
+      });
     });
+  }
+
+  void _selectCurrency(int? id) {
+    final next = id ?? _list?.currencyId;
+    _currency = _currencies.where((c) => c.id == next).firstOrNull;
+    _dirty();
   }
 
   Future<void> _execute() async {
@@ -177,8 +186,13 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
         'currency': _currency!.code,
       },
     );
-    if (!confirmed || !mounted || !_valid || !_previewReady || _busy ||
-        revision != _revision || widget.request.readOnly) {
+    if (!confirmed ||
+        !mounted ||
+        !_valid ||
+        !_previewReady ||
+        _busy ||
+        revision != _revision ||
+        widget.request.readOnly) {
       return;
     }
     setState(() {

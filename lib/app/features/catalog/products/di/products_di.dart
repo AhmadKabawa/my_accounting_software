@@ -133,13 +133,14 @@ void initProductsDI() {
         (repository as ProductContextRepositoryImpl).dispose(),
   );
   sl.registerLazySingleton<ProductPrintRemoteDataSource>(
-    () => ProductPrintRemoteDataSourceImpl(sl<IApiClient>()),
+    () => ProductPrintRemoteDataSourceImpl(sl<IApiClient>(), useFx: true),
   );
   sl.registerLazySingleton<ProductPrintRepository>(
     () => ProductPrintRepositoryImpl(sl<ProductPrintRemoteDataSource>()),
   );
   sl.registerFactory<ProductPrintLoader>(
     () => ProductPrintLoader(
+      usesServerPreferences: true,
       repository: sl<ProductPrintRepository>(),
       access: sl<AccessCubit>(),
     ),

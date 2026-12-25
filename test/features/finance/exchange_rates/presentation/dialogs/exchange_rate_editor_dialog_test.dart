@@ -24,6 +24,9 @@ import '../../../support/fake_finance_repositories.dart';
 import '../../../../../helpers/localized_app.dart';
 
 class _NoAccessRepository implements AccessRepository {
+  _NoAccessRepository({this.canManage = false});
+
+  final bool canManage;
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
     AccessSnapshot(
@@ -32,7 +35,11 @@ class _NoAccessRepository implements AccessRepository {
       email: null,
       isSuperAdmin: false,
       roles: [],
-      permissions: {Permissions.finance.view},
+      permissions: {
+        Permissions.finance.view,
+        if (canManage) Permissions.fxRates.manage,
+        if (canManage) Permissions.fxRates.manual,
+      },
       branches: [],
       warehouses: [],
       posTerminals: [],
@@ -44,9 +51,10 @@ Future<void> _openEditor(
   WidgetTester tester, {
   ExchangeRate? seed,
   bool duplicate = false,
+  bool canManage = false,
 }) async {
   final access = AccessCubit(
-    getMyAccess: GetMyAccessUseCase(_NoAccessRepository()),
+    getMyAccess: GetMyAccessUseCase(_NoAccessRepository(canManage: canManage)),
   );
   await access.load();
   final currencies = CurrencyOptionsCubit(
@@ -101,17 +109,25 @@ Future<void> _openEditor(
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('add dialog starts with empty rate and note fields', (
+  testWidgets('add dialog starts with empty buy book sell and note fields', (
     tester,
   ) async {
     await _openEditor(tester);
 
-    expect(find.byType(AppTextField), findsNWidgets(2));
-    final fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
-    expect(fields, hasLength(2));
-    expect(fields.first.controller.text, isEmpty);
-    expect(fields.last.controller.text, isEmpty);
+    expect(find.byType(AppTextField), findsNWidgets(4));
+    final fields = tester.widgetList<AppTextField>(find.byType(AppTextField)).toList();
+    expect(fields, hasLength(4));
+    expect(fields.every((field) => field.controller.text.isEmpty), isTrue);
     expect(find.byType(AppSwitch), findsOneWidget);
+    expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).onChanged, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('manager can approve a new quote', (tester) async {
+    await _openEditor(tester, canManage: true);
+    final control = tester.widget<AppSwitch>(find.byType(AppSwitch));
+    expect(control.value, isFalse);
+    expect(control.onChanged, isNotNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -123,6 +139,9 @@ void main() {
       fromCurrencyId: 10,
       toCurrencyId: 20,
       rate: '1.23456789',
+      buyQuote: '1.20000000',
+      bookQuote: '1.23456789',
+      sellQuote: '1.25000000',
       rateDate: DateTime.utc(2001, 2, 3),
       source: 'manual',
       note: 'copied note',
@@ -130,18 +149,19 @@ void main() {
     );
     await _openEditor(tester, seed: seed, duplicate: true);
 
-    expect(find.byType(AppTextField), findsNWidgets(2));
-    final fields = tester.widgetList<AppTextField>(find.byType(AppTextField));
-    expect(fields, hasLength(2));
-    expect(fields.first.controller.text, seed.rate);
-    expect(fields.last.controller.text, seed.note);
+    expect(find.byType(AppTextField), findsNWidgets(4));
+    final fields = tester.widgetList<AppTextField>(find.byType(AppTextField)).toList();
+    expect(fields, hasLength(4));
+    expect(fields[0].controller.text, seed.buyQuote);
+    expect(fields[1].controller.text, seed.bookQuote);
+    expect(fields[2].controller.text, seed.sellQuote);
+    expect(fields[3].controller.text, seed.note);
 
     final currencyPickers = tester.widgetList<CoreEntityPickerField<int>>(
       find.byType(CoreEntityPickerField<int>),
     );
-    expect(currencyPickers, hasLength(2));
-    expect(currencyPickers.first.selected, [seed.fromCurrencyId]);
-    expect(currencyPickers.last.selected, [seed.toCurrencyId]);
+    expect(currencyPickers, hasLength(1));
+    expect(currencyPickers.single.selected, [seed.toCurrencyId]);
 
     final dateField = tester.widget<AppDatePickerField>(
       find.byType(AppDatePickerField),
@@ -150,6 +170,7 @@ void main() {
 
     final approvedSwitch = tester.widget<AppSwitch>(find.byType(AppSwitch));
     expect(approvedSwitch.value, isFalse);
+    expect(approvedSwitch.onChanged, isNull);
     expect(tester.takeException(), isNull);
   });
 }

@@ -213,6 +213,7 @@ class _WarehouseEditorState extends State<WarehouseEditor> {
                       ? null
                       : (value) => _change(scope, () => _sellable = value),
                 ),
+                const AppText(OrgKeys.sellableHint, type: AppTextType.bodySmall),
                 AppSwitch(
                   value: _online,
                   labelKey: OrgKeys.online,
@@ -220,6 +221,7 @@ class _WarehouseEditorState extends State<WarehouseEditor> {
                       ? null
                       : (value) => _change(scope, () => _online = value),
                 ),
+                const AppText(OrgKeys.onlineHint, type: AppTextType.bodySmall),
               ],
             ),
           ],

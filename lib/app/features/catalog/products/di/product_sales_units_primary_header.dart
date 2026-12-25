@@ -1,6 +1,5 @@
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -13,22 +12,27 @@ import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_m
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_header.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_row_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_task_catalog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_control_catalog.dart';
 
 /// The section header is outside AppTabs; tab navigation therefore never
 /// pushes the primary action or preview control below the tab strip.
 class ProductSalesUnitsPrimaryHeader extends StatefulWidget {
-  const ProductSalesUnitsPrimaryHeader({super.key, required this.scope});
+  const ProductSalesUnitsPrimaryHeader({
+    super.key,
+    required this.scope,
+    this.showPreviewToggle = true,
+  });
 
   final ProductDetailsScope scope;
+
+  /// Off when the side rail already carries the preview button.
+  final bool showPreviewToggle;
 
   @override
   State<ProductSalesUnitsPrimaryHeader> createState() =>
@@ -51,23 +55,6 @@ class _ProductSalesUnitsPrimaryHeaderState
     return AnimatedBuilder(
       animation: Listenable.merge(listenables),
       builder: (context, _) => _header(context, controller.state),
-    );
-  }
-
-  Widget _pricingHeader(BuildContext context) {
-    final controller = scope.salesUnitsViewController;
-    if (!sl.isRegistered<ProductPricingCubit>()) return const SizedBox.shrink();
-    final cubit = ProductPricingCubitProvider.obtain(scope);
-    return BlocBuilder<ProductPricingCubit, ProductPricingState>(
-      bloc: cubit,
-      builder: (context, state) => ProductPricingHeader(
-        state: state,
-        selectedPriceListIds:
-            controller?.state.query.priceListIds ?? const <int>{},
-        onPriceListIdsChanged: (ids) => controller?.setPriceListFilter(ids),
-        onOpenAlerts: () =>
-            scope.salesUnitsAlertsOpeners[SalesUnitsTab.price]?.call(),
-      ),
     );
   }
 
@@ -155,8 +142,6 @@ class _ProductSalesUnitsPrimaryHeaderState
                 ),
             ],
           ),
-          if (tab == SalesUnitsTab.price && scope.productId != null)
-            _pricingHeader(context),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -186,6 +171,9 @@ class _ProductSalesUnitsPrimaryHeaderState
                       for (final task in tasks)
                         AppMenuEntry(
                           label: task.label,
+                          icon: ProductControlCatalog.iconOf(
+                            ProductControlCatalog.idForAction(task.action.name),
+                          ),
                           onSelected: () => panelOpener?.call(task.action),
                           enabled: canOpenPanel && panelOpener != null,
                         ),
@@ -193,7 +181,8 @@ class _ProductSalesUnitsPrimaryHeaderState
                   ),
                 ),
               SizedBox(width: context.ui.spacing.xs),
-              ValueListenableBuilder<bool>(
+              if (widget.showPreviewToggle)
+                ValueListenableBuilder<bool>(
                 valueListenable: scope.salesUnitsPreviewOpen,
                 builder: (context, open, _) => AppIconButton(
                   open ? AppIcons.visibilityOff : AppIcons.visibility,

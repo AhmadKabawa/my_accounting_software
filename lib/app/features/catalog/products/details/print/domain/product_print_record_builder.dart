@@ -196,6 +196,11 @@ abstract final class ProductPrintRecordBuilder {
           money,
           display,
           approximate: row['approximate'] == true,
+          rateAt: [
+            if (row['source_rate_at'] != null) row['source_rate_at'].toString(),
+            if (row['target_rate_at'] != null && row['target_rate_at'] != row['source_rate_at'])
+              row['target_rate_at'].toString(),
+          ].join(' / '),
         );
         firstPrice ??= value;
         final formattedValue = value.format();

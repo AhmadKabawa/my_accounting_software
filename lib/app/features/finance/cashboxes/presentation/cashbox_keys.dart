@@ -5,6 +5,14 @@ enum CashboxKeys implements AppKey {
   currencies(ar: 'عملات الصندوق', en: 'Cashbox currencies'),
   name(ar: 'اسم الصندوق', en: 'Cashbox name'),
   code(ar: 'رمز الصندوق', en: 'Cashbox code'),
+  codeHint(
+    ar: 'رمز مختصر يساعد على تمييز الصندوق في القوائم.',
+    en: 'A short code that helps distinguish this cashbox in lists.',
+  ),
+  branchHint(
+    ar: 'يرتبط الصندوق بفرع واحد، وتُحدد الخيارات وفق صلاحياتك.',
+    en: 'A cashbox belongs to one branch; available choices follow your access.',
+  ),
   currencyName(ar: 'اسم العملة', en: 'Currency name'),
   currencyCode(ar: 'رمز العملة', en: 'Currency code'),
   branch(ar: 'الفرع', en: 'Branch'),

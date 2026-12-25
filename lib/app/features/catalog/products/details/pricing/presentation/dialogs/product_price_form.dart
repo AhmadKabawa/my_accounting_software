@@ -7,7 +7,7 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
@@ -127,12 +127,10 @@ class _ProductPriceFormState extends State<ProductPriceForm> {
             messageKey: ProductPricingKeys.fixedNonBaseWarning,
             variant: InlineBannerVariant.warning,
           ),
-        AppTextField(
+        AppMoneyInput.amount(
           controller: _amount,
-          labelKey: ProductPricingKeys.amount,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          textDirection: TextDirection.ltr,
-          onChanged: (_) => setState(() => _error = null),
+          amountLabel: ProductPricingKeys.amount,
+          onAmountChanged: (_) => setState(() => _error = null),
         ),
         if (_currencyId == widget.baseCurrencyId &&
             widget.decimalPlaces != null &&

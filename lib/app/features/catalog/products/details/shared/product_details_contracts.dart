@@ -766,6 +766,9 @@ class ProductDetailsScope {
   /// The product preview is closed until the user asks for it.
   final ValueNotifier<bool> salesUnitsPreviewOpen = ValueNotifier(false);
 
+  /// Desktop rail fold state, kept while moving between stages.
+  final ValueNotifier<bool> previewCollapsed = ValueNotifier(false);
+
   final Map<SalesUnitsTab, void Function(SalesUnitsAction? action)>
   salesUnitsPanelOpeners = {};
   final salesUnitsAvailableActions = <SalesUnitsTab, Set<SalesUnitsAction>>{};
@@ -803,6 +806,7 @@ class ProductDetailsScope {
     desktopSidePanel.dispose();
     desktopSidePanelMode.dispose();
     salesUnitsPreviewOpen.dispose();
+    previewCollapsed.dispose();
     salesUnitsViewController?.dispose();
   }
 
@@ -938,6 +942,7 @@ class ProductBlockSpec {
     this.badgeKey,
     this.sectionKeys = const {},
     this.collapsibleByDefault = false,
+    this.headerAction,
     this.saveMode = ProductBlockSaveMode.definition,
   });
 
@@ -952,6 +957,9 @@ class ProductBlockSpec {
   final AppKey? badgeKey;
   final Set<ProductSectionKey> sectionKeys;
   final bool collapsibleByDefault;
+
+  /// View controls shown beside the block title.
+  final ProductBlockBuilder? headerAction;
   final String anchorId;
   final ProductStage stage;
   final ProductStageGroup? stageGroup;

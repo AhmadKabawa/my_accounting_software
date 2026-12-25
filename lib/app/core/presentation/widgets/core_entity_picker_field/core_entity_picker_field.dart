@@ -52,6 +52,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     this.unknownItemLabel,
     this.inactiveItemLabelKey,
     this.fieldWidth,
+    this.singleLine = false,
   });
 
   /// Use the canonical source rather than distributing its query and policy
@@ -74,6 +75,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     bool showSelectAll = false,
     int? maxSelected,
     AppFieldWidth? fieldWidth,
+    bool singleLine = false,
   }) => CoreEntityPickerField<T>(
     key: key,
     options: source.canRead ? source.options : <AppEntityOption<T>>[],
@@ -105,6 +107,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     unknownItemLabel: source.unknownItemLabel,
     inactiveItemLabelKey: source.inactiveItemLabelKey,
     fieldWidth: fieldWidth,
+    singleLine: singleLine,
   );
 
   final List<AppEntityOption<T>> options;
@@ -135,6 +138,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
   final AppEntityQueryChanged? onQueryChanged;
   final String? unknownItemLabel;
   final AppKey? inactiveItemLabelKey;
+  final bool singleLine;
 
   @override
   final AppFieldWidth? fieldWidth;
@@ -190,6 +194,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
       onQueryChanged: source.onQueryChanged,
       unknownItemLabel: source.unknownItemLabel,
       inactiveItemLabelKey: source.inactiveItemLabelKey,
+      singleLine: singleLine,
     );
     return FormFieldConstraint.apply(fieldWidth, field);
   }

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../widgets/display_preferences_section.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:flutter/material.dart';
@@ -32,16 +33,24 @@ List<RouteBase> buildSystemSettingsGoRoutes({
             return FormPageTemplate(
               titleKey: SystemSettingsKeys.title,
               state: access.status == AccessStatus.failure
-                  ? AppPageState.content : AppPageState.loading,
-              child: Column(children: [
-                const AppText(ErrorKeys.permission),
-                AppButton(SystemSettingsKeys.retry, onPressed: accessCubit.retry),
-              ]),
+                  ? AppPageState.content
+                  : AppPageState.loading,
+              child: Column(
+                children: [
+                  const AppText(ErrorKeys.permission),
+                  AppButton(
+                    SystemSettingsKeys.retry,
+                    onPressed: accessCubit.retry,
+                  ),
+                ],
+              ),
             );
           }
           return BlocProvider(
             create: (_) => sl<SystemSettingsCubit>()..load(),
-            child: const SystemSettingsScreen(),
+            child: const SystemSettingsScreen(
+              fxPreferences: DisplayPreferencesSection(),
+            ),
           );
         },
       ),

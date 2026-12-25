@@ -48,6 +48,7 @@ class PurchaseInvoiceDraft extends Equatable {
     this.dueDate,
     this.receivingWarehouseId,
     this.notes,
+    this.exchangeRateReason = '',
   });
 
   final int supplierId;
@@ -62,6 +63,7 @@ class PurchaseInvoiceDraft extends Equatable {
   final int? receivingWarehouseId;
   final Money invoiceDiscount;
   final String? notes;
+  final String exchangeRateReason;
   final List<PurchaseInvoiceLineDraft> lines;
 
   void validate() {
@@ -109,6 +111,7 @@ class PurchaseInvoiceDraft extends Equatable {
   @override
   List<Object?> get props => [
     supplierId, branchId, currencyId, exchangeRate, invoiceDate, dueDate,
-    invoiceNumber, receivingWarehouseId, invoiceDiscount, notes, lines,
+    invoiceNumber, receivingWarehouseId, invoiceDiscount, notes,
+    exchangeRateReason, lines,
   ];
 }

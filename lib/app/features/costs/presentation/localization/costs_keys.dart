@@ -89,6 +89,8 @@ enum CostsKeys implements AppKey {
     ar: 'العرض فقط؛ لا تملك صلاحية تعديل التكلفة',
     en: 'Read only; you do not have permission to change costs',
   ),
+  manualCostRate(ar: 'سعر يدوي: 1 USD =', en: 'Manual rate: 1 USD ='),
+  manualCostRateInvalid(ar: 'السعر اليدوي خارج الحد المسموح أو السبب مفقود', en: 'Manual rate exceeds the allowed deviation or lacks a reason'),
   currencyRequired(ar: 'اختر عملة نشطة', en: 'Choose an active currency'),
   previewBaseOnly(
     ar: 'معاينة الأثر متاحة عند اختيار العملة الأساسية فقط',

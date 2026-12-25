@@ -22,6 +22,7 @@ class AppShellTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.breadcrumbs = const [],
     this.cashierSessionKey,
     this.leading,
+    this.displayCurrencyAction,
   });
 
   final AppKey titleKey;
@@ -33,6 +34,7 @@ class AppShellTopBar extends StatelessWidget implements PreferredSizeWidget {
   final List<AppBreadcrumbItem> breadcrumbs;
   final AppKey? cashierSessionKey;
   final Widget? leading;
+  final Widget? displayCurrencyAction;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -94,6 +96,7 @@ class AppShellTopBar extends StatelessWidget implements PreferredSizeWidget {
               child: AppText(cashierSessionKey!, type: AppTextType.labelMedium),
             ),
           ),
+        ?displayCurrencyAction,
         AppIconButton(
           AppIcons.notifications,
           tooltipKey: ShellKeys.notificationsUnavailable,

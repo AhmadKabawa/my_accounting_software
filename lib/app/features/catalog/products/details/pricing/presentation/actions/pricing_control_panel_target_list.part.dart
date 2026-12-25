@@ -28,16 +28,13 @@ class _PriceListTargetPicker extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const AppText(SalesUnitsPanelKeys.choosePriceList),
-      AppChipSelect<int>(
-        small: true,
-        searchable: true,
-        multiple: false,
+      ProductPriceListField(
         options: [
           for (final item in lists)
-            AppChipOption(value: item.id, label: item.name),
+            AppEntityOption(value: item.id, label: item.name),
         ],
-        selected: selectedId == null ? const {} : {selectedId!},
-        onChanged: (values) => onChanged(values.firstOrNull),
+        selectedId: selectedId,
+        onChanged: onChanged,
       ),
     ],
   );

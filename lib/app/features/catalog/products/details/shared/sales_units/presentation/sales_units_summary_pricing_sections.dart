@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
-import 'package:accounting_software/app/core/foundation/money/money.dart';
-import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'sales_units_summary_money.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_summary_calculator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/presentation/sales_units_summary_price_list_line.dart';
@@ -24,41 +22,58 @@ class SalesUnitsSummaryPricingSection extends StatelessWidget {
   final bool pricingAvailable;
 
   @override
-  Widget build(BuildContext context) => _section(
-    context,
-    SalesUnitsKeys.summaryPricesTitle,
-    !canViewPricing
-        ? AppText(SalesUnitsKeys.summaryUnavailable)
-        : !pricingAvailable
-        ? AppText(SalesUnitsKeys.summaryPriceUnavailable)
-        : report.priceListRows.isEmpty
-        ? AppText(SalesUnitsKeys.summaryNoLists)
-        : report.allPriceListsSame && report.sharedPrice != null
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppText.raw(
-                '${SalesUnitsKeys.summaryAllPriceLists.tr(context: context)}: ${_formatMoney(report, report.sharedPrice!, report.priceListRows.first.priceList)}',
-                type: AppTextType.bodyMedium,
-              ),
-              for (final row in report.priceListRows)
-                AppText.raw(
-                  '${row.priceList.name} · ${_sourceLabel(context, row)}',
-                  type: AppTextType.bodySmall,
-                ),
-            ],
-          )
-        : Column(
-            children: [
-              for (final row in report.priceListRows)
-                SalesUnitsSummaryPriceListLine(
-                  row: row,
-                  activeVariantCount: report.activeVariantCount,
-                  formatMoney: (money, list) =>
-                      _formatMoney(report, money, list),
-                ),
-            ],
-          ),
+  Widget build(BuildContext context) => AppMoneyDisplayBatch(
+    kind: AppMoneyBatchKind.price,
+    amounts: [
+      if (canViewPricing && pricingAvailable) ...[
+        ?report.sharedPrice,
+        for (final row in report.priceListRows) ...[
+          for (final group in row.groups) group.money,
+          ?row.minimum,
+          ?row.maximum,
+        ],
+      ],
+    ],
+    child: _section(
+      context,
+      SalesUnitsKeys.summaryPricesTitle,
+      !canViewPricing
+          ? AppText(SalesUnitsKeys.summaryUnavailable)
+          : !pricingAvailable
+          ? AppText(SalesUnitsKeys.summaryPriceUnavailable)
+          : report.priceListRows.isEmpty
+          ? AppText(SalesUnitsKeys.summaryNoLists)
+          : report.allPriceListsSame && report.sharedPrice != null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                salesUnitsSummaryMoneyLine(context, [
+                  const AppText(SalesUnitsKeys.summaryAllPriceLists),
+                  salesUnitsSummaryMoney(
+                    report,
+                    report.sharedPrice!,
+                    report.priceListRows.first.priceList,
+                  ),
+                ]),
+                for (final row in report.priceListRows)
+                  AppText.raw(
+                    '${row.priceList.name} · ${_sourceLabel(context, row)}',
+                    type: AppTextType.bodySmall,
+                  ),
+              ],
+            )
+          : Column(
+              children: [
+                for (final row in report.priceListRows)
+                  SalesUnitsSummaryPriceListLine(
+                    row: row,
+                    activeVariantCount: report.activeVariantCount,
+                    moneyText: (money, list) =>
+                        salesUnitsSummaryMoney(report, money, list),
+                  ),
+              ],
+            ),
+    ),
   );
 
   static String _sourceLabel(BuildContext context, PriceListSummaryRow row) {
@@ -70,36 +85,6 @@ class SalesUnitsSummaryPricingSection extends StatelessWidget {
     if (row.ruleCount > 0)
       return SalesUnitsKeys.summaryRuleSource.tr(context: context);
     return SalesUnitsKeys.summaryUnavailable.tr(context: context);
-  }
-
-  static String _formatMoney(
-    SalesUnitsSummaryReport report,
-    Money money,
-    ProductPricingPriceList list,
-  ) {
-    final currency = report.currenciesById[money.currencyId];
-    var rounding = MoneyRoundingMethod.halfUp;
-    final roundingCode = currency?.roundingMethod;
-    if (roundingCode != null) {
-      try {
-        rounding = MoneyRoundingMethod.fromCode(roundingCode);
-      } on FormatException {
-        rounding = MoneyRoundingMethod.halfUp;
-      }
-    }
-    return AmountFormatter.format(
-      money,
-      currency: CurrencyDisplay(
-        currencyId: money.currencyId,
-        decimalPlaces: currency?.decimalPlaces ?? 2,
-        roundingMethod: rounding,
-        label:
-            currency?.code ??
-            (money.currencyId == list.currencyId
-                ? list.currencyCode
-                : money.currencyId.toString()),
-      ),
-    );
   }
 }
 

@@ -11,12 +11,8 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/product_details_sales_tabs_mapper.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_rollup_repository.dart';
@@ -28,14 +24,6 @@ class ProductDetailsRollupHeader extends StatelessWidget {
   const ProductDetailsRollupHeader({super.key, required this.scope});
 
   final ProductDetailsScope scope;
-
-  static bool belongsInTabHeader(ProductDetailsLocation location) =>
-      switch (ProductDetailsSalesTabsMapper.tabFromLocation(location)) {
-        SalesUnitsTab.variants ||
-        SalesUnitsTab.price ||
-        SalesUnitsTab.quantity => true,
-        _ => false,
-      };
 
   @override
   Widget build(BuildContext context) {
@@ -130,10 +118,14 @@ class _ProductDetailsMeasuresState extends State<_ProductDetailsMeasures> {
     final launcher = sl<ProductTaskLauncher>();
     if (!launcher.canOpen(module)) return null;
     final access = sl<AccessCubit>();
-    if (module == 'price' && (!AppConfig.workPanelPriceBatch ||
-        !access.can(const Permission('pricing.manage')))) return null;
-    if (module == 'cost' && (!AppConfig.workPanelCostBatch ||
-        !access.can(const Permission('costs.manage')))) return null;
+    if (module == 'price' &&
+        (!AppConfig.workPanelPriceBatch ||
+            !access.can(const Permission('pricing.manage'))))
+      return null;
+    if (module == 'cost' &&
+        (!AppConfig.workPanelCostBatch ||
+            !access.can(const Permission('costs.manage'))))
+      return null;
     return () async {
       await launcher.open(
         context,
@@ -146,53 +138,63 @@ class _ProductDetailsMeasuresState extends State<_ProductDetailsMeasures> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      FutureBuilder<Either<Failure, ProductContext>>(
-        future: _result,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const AppCard(child: AppSkeleton.tableRow(columns: 2));
-          }
-          final product = snapshot.data?.fold(
-            (_) => null,
-            (product) => product,
-          );
-          final access = sl<AccessCubit>();
-          final rollups = [
-            for (final measure in product?.rollups ?? const <ProductRollup>[])
-              if (switch (measure.measure) {
-                ProductRollupMeasure.price => access.canAny(const [
-                  Permission('sales.view'),
-                  Permission('pricing.manage'),
-                ]),
-                ProductRollupMeasure.quantity => access.can(
-                  const Permission('inventory.view'),
-                ),
-                ProductRollupMeasure.averageCost => access.can(
-                  const Permission('costs.view'),
-                ),
-                _ => false,
-              })
-                measure,
-          ];
-          if (product != null && rollups.isEmpty) return const SizedBox.shrink();
-          final desktop = context.ui.screen.isDesktop;
-          return AppCard(
-            child: ProductLine(
-              identity: const AppText(ProductTaskKeys.shownMeasures),
-              profile: ProductLineProfile.details,
-              rollups: rollups,
-              unavailable: product == null,
-              expanded: _expanded,
-              showAllMeasures: desktop || _expanded,
-              showDetailsKey: ProductTaskKeys.showAllMeasures,
-              hideDetailsKey: ProductTaskKeys.hideExtraMeasures,
-              onToggle: desktop || rollups.length <= 2
-                  ? null
-                  : () => setState(() => _expanded = !_expanded),
-              actionForMeasure: _actionFor,
+  Widget build(
+    BuildContext context,
+  ) => FutureBuilder<Either<Failure, ProductContext>>(
+    future: _result,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const AppSkeleton.tableRow(columns: 2);
+      }
+      final product = snapshot.data?.fold((_) => null, (product) => product);
+      final access = sl<AccessCubit>();
+      final rollups = [
+        for (final measure in product?.rollups ?? const <ProductRollup>[])
+          if (switch (measure.measure) {
+            ProductRollupMeasure.price => access.canAny(const [
+              Permission('sales.view'),
+              Permission('pricing.manage'),
+            ]),
+            ProductRollupMeasure.quantity => access.can(
+              const Permission('inventory.view'),
             ),
-          );
-        },
+            ProductRollupMeasure.averageCost => access.can(
+              const Permission('costs.view'),
+            ),
+            _ => false,
+          })
+            measure,
+      ];
+      if (product != null && rollups.isEmpty) return const SizedBox.shrink();
+      final desktop = context.ui.screen.isDesktop;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.ui.theme.colors.surfaceContainerHighest,
+          borderRadius: context.ui.radius.md,
+        ),
+        child: Padding(
+          // ProductLine already leaves a small gap above its values.
+          padding: EdgeInsetsDirectional.only(
+            start: context.ui.spacing.md,
+            end: context.ui.spacing.sm,
+            bottom: context.ui.spacing.sm,
+          ),
+          child: ProductLine(
+            identity: const SizedBox.shrink(),
+            profile: ProductLineProfile.details,
+            rollups: rollups,
+            unavailable: product == null,
+            expanded: _expanded,
+            showAllMeasures: desktop || _expanded,
+            showDetailsKey: ProductTaskKeys.showAllMeasures,
+            hideDetailsKey: ProductTaskKeys.hideExtraMeasures,
+            onToggle: desktop || rollups.length <= 2
+                ? null
+                : () => setState(() => _expanded = !_expanded),
+            actionForMeasure: _actionFor,
+          ),
+        ),
       );
+    },
+  );
 }

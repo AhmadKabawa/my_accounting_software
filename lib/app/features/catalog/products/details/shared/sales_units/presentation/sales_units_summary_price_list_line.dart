@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'sales_units_summary_money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -13,12 +14,12 @@ class SalesUnitsSummaryPriceListLine extends StatefulWidget {
     super.key,
     required this.row,
     required this.activeVariantCount,
-    required this.formatMoney,
+    required this.moneyText,
   });
 
   final PriceListSummaryRow row;
   final int? activeVariantCount;
-  final String Function(Money, ProductPricingPriceList) formatMoney;
+  final Widget Function(Money, ProductPricingPriceList) moneyText;
 
   @override
   State<SalesUnitsSummaryPriceListLine> createState() =>
@@ -83,19 +84,20 @@ class _SalesUnitsSummaryPriceListLineState
         row.missingCount == 0 &&
         row.noRateCount == 0) {
       lines.add(
-        AppText.raw(
-          '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${widget.formatMoney(row.groups.first.money, row.priceList)}',
-          type: AppTextType.bodyMedium,
-        ),
+        salesUnitsSummaryMoneyLine(context, [
+          const AppText(SalesUnitsKeys.summaryAll),
+          widget.moneyText(row.groups.first.money, row.priceList),
+        ]),
       );
     } else if (row.groups.length == 1) {
       lines.add(_groupLine(context, row.groups.first));
     } else if (row.kind == PriceListUniformityKind.unifiedExcept) {
       lines.add(
-        AppText.raw(
-          '${SalesUnitsKeys.summaryAll.tr(context: context)}: ${widget.formatMoney(row.groups.first.money, row.priceList)} · ${SalesUnitsKeys.summaryExcept.tr(context: context)}',
-          type: AppTextType.bodyMedium,
-        ),
+        salesUnitsSummaryMoneyLine(context, [
+          const AppText(SalesUnitsKeys.summaryAll),
+          widget.moneyText(row.groups.first.money, row.priceList),
+          const AppText(SalesUnitsKeys.summaryExcept),
+        ]),
       );
       final exceptions = row.groups.skip(1).toList(growable: false);
       final visible = _expanded ? exceptions : exceptions.take(3).toList();
@@ -121,10 +123,11 @@ class _SalesUnitsSummaryPriceListLineState
       }
       if (row.minimum != null && row.maximum != null) {
         lines.add(
-          AppText.raw(
-            '${widget.formatMoney(row.minimum!, row.priceList)} – ${widget.formatMoney(row.maximum!, row.priceList)}',
-            type: AppTextType.bodyMedium,
-          ),
+          salesUnitsSummaryMoneyLine(context, [
+            widget.moneyText(row.minimum!, row.priceList),
+            const AppText.raw('–'),
+            widget.moneyText(row.maximum!, row.priceList),
+          ]),
         );
       }
       final visible = _expanded ? row.groups : row.groups.take(3).toList();
@@ -188,10 +191,13 @@ class _SalesUnitsSummaryPriceListLineState
   Widget _groupLine(BuildContext context, SalesUnitsPriceGroup group) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      AppText.raw(
-        '${widget.formatMoney(group.money, widget.row.priceList)} · ${group.variantCount} · ${group.labels.join('، ')}',
-        type: AppTextType.bodySmall,
-      ),
+      salesUnitsSummaryMoneyLine(context, [
+        widget.moneyText(group.money, widget.row.priceList),
+        AppText.raw(
+          '${group.variantCount} · ${group.labels.join('، ')}',
+          type: AppTextType.bodySmall,
+        ),
+      ]),
       if (group.moreCount > 0)
         AppText.raw(
           SalesUnitsKeys.summaryOtherGroups.tr(

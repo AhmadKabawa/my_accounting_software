@@ -17,13 +17,27 @@ class PurchaseInvoiceReferenceRepositoryImpl
   Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
     required String search,
     required int page,
-  }) async => (await _remote.suppliers(search: search, page: page)).toEither();
+    Set<int> currencyIds = const {},
+    bool includeInactive = false,
+  }) async => (await _remote.suppliers(
+    search: search,
+    page: page,
+    currencyIds: currencyIds,
+    includeInactive: includeInactive,
+  )).toEither();
 
   @override
   Future<Either<Failure, PaginatedResult<PurchaseProductOption>>> products({
     required String search,
     required int page,
-  }) async => (await _remote.products(search: search, page: page)).toEither();
+    Set<int> brandIds = const {},
+    Set<int> typeIds = const {},
+  }) async => (await _remote.products(
+    search: search,
+    page: page,
+    brandIds: brandIds,
+    typeIds: typeIds,
+  )).toEither();
 
   @override
   Future<Either<Failure, PaginatedResult<PurchaseVariantOption>>> variants({
@@ -31,7 +45,9 @@ class PurchaseInvoiceReferenceRepositoryImpl
     required int page,
     int? productId,
   }) async => (await _remote.variants(
-    search: search, page: page, productId: productId,
+    search: search,
+    page: page,
+    productId: productId,
   )).toEither();
 
   @override
@@ -55,7 +71,9 @@ class PurchaseInvoiceReferenceRepositoryImpl
     required int page,
     required String search,
   }) async => (await _remote.warehouses(
-    allowedIds: allowedIds, page: page, search: search,
+    allowedIds: allowedIds,
+    page: page,
+    search: search,
   )).toEither();
 
   @override
@@ -65,6 +83,13 @@ class PurchaseInvoiceReferenceRepositoryImpl
     required int page,
     required String search,
   }) async => (await _remote.accounts(
-    branchId: branchId, currencyId: currencyId, page: page, search: search,
+    branchId: branchId,
+    currencyId: currencyId,
+    page: page,
+    search: search,
   )).toEither();
+
+  @override
+  Future<Either<Failure, PurchaseProductFilters>> productFilters() async =>
+      (await _remote.productFilters()).toEither();
 }

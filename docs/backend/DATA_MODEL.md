@@ -120,8 +120,9 @@
 | `guard_ccy` | `account_currency_guard()` | عملة السطر = عملة الحساب المالي (ERP10/ERP20). |
 | `set_updated_at` | `set_updated_at()` | `updated_at = now()`. |
 
-**علَم النظام:** `erp.sys_begin()` = `set_config('erp.system_post','on', true)` (محلي بالمعاملة)، و`erp.sys_active()` = `current_setting('erp.system_post', true) = 'on'`. تستعمله دوال SECURITY DEFINER لتجاوز الحُرّاس، ويبقى فعّالاً حتى نهاية المعاملة (مهم عند الاختبار داخل معاملة واحدة). بعد B-71 لا EXECUTE على `erp.sys_begin()` لـPUBLIC/anon/authenticated/service_role؛ حارس B-71 يشترط كذلك current_user=postgres، فلا تكفي GUC مزوّرة من authenticated.
+### 3.3 سلامة أسعار الصرف (FX Phase 0) — راجع [تفاصيل التنفيذ والاختبارات](BACKEND_REQUESTS.md#fx-phase-0--transaction-time-exchange-rate-integrity)؛ الأسعار تاريخية append-only، والحلّ حسب timestamp العملية، والتجاوز اليدوي يتطلب صلاحية وسبباً ويخضع لحد الانحراف؛ العملة الأساسية ثابتة عند 1.
 
+**علَم النظام:** `erp.sys_begin()` = `set_config('erp.system_post','on', true)` (محلي بالمعاملة)، و`erp.sys_active()` = `current_setting('erp.system_post', true) = 'on'`. تستعمله دوال SECURITY DEFINER لتجاوز الحُرّاس، ويبقى فعّالاً حتى نهاية المعاملة (مهم عند الاختبار داخل معاملة واحدة). بعد B-71 لا EXECUTE على `erp.sys_begin()` لـPUBLIC/anon/authenticated/service_role؛ حارس B-71 يشترط كذلك current_user=postgres، فلا تكفي GUC مزوّرة من authenticated.
 ### 3.3 الترقيم
 `erp.next_doc_number(doc_type, branch)` يخزّن العدّاد في `document_sequences (doc_type, branch_id, fiscal_year)` (UNIQUE NULLS NOT DISTINCT) ولا يصل إليه أحد مباشرة (سياسة `deny_direct_access`). الأنواع المستعملة عبر triggers: `SALE`, `RETURN`, `ADJUSTMENT`, `BALANCE_ADJUSTMENT`, `TRANSFER`, `JOURNAL`؛ ومن دوال: `PAYMENT` (لمستندات `apply_advance`، يُخزَّن في `payments.reference_number`). **لا يوجد عمود `payment_number`** في `payments`.
 
@@ -472,6 +473,7 @@ fk: branch_id→branches; primary_currency_id→currencies; secondary_currency_i
 ux: ux_display_pref_branch (branch_id) WHERE (scope_type = 'BRANCH'); ux_display_pref_global ((1)) WHERE (scope_type = 'GLOBAL'); ux_display_pref_user (user_id) WHERE (scope_type = 'USER')
 ck: ck_display_pref_currencies: (secondary_currency_id IS NULL) OR (secondary_currency_id <> primary_currency_id); ck_display_pref_scope_cols: (scope_type='GLOBAL' AND branch_id IS NULL AND user_id IS NULL) OR (scope_type='BRANCH' AND branch_id IS NOT NULL AND user_id IS NULL) OR (scope_type='USER' AND user_id IS NOT NULL AND branch_id IS NULL)
 tg: audit=audit_row()@Aiud, set_updated_at@Bu
+note: FX defaults are seeded globally: FX_MAX_DEVIATION_PERCENT=2 and FX_MAX_AGE_HOURS=24; branch/user settings may override through get_setting().
 rls: on | read: scope_type='GLOBAL' OR (scope_type='BRANCH' AND can_access_branch(branch_id)) OR (scope_type='USER' AND user_id = auth.uid()) OR perm[settings.manage] | write: perm[settings.manage] OR (scope_type='USER' AND user_id = auth.uid())
 
 #### document_sequences
@@ -498,8 +500,8 @@ cols: id:i8*=ID, from_currency_id:i8!, to_currency_id:i8!, rate:n(20,8)!, rate_d
 fk: created_by→users; from_currency_id→currencies; to_currency_id→currencies
 uq (from_currency_id, to_currency_id, rate_date)
 ck: ck_exchange_rates_pair: from_currency_id <> to_currency_id; ck_exchange_rates_rate: rate > 0; ck_exchange_rates_reason: (source IS DISTINCT FROM 'manual') OR (NULLIF(btrim(COALESCE(note,'')), '') IS NOT NULL)
-tg: actor=set_created_by()@Bi, audit_rate=audit_rate_change()@Aiu, fx_guard=exchange_rate_guard()@Bud, set_updated_at@Bu
-rls: on | read: true | write: perm[fx.rate.manage,fx.rate.manual]
+tg: actor=set_created_by()@Bi, audit_rate=audit_rate_change()@Aiu, fx_guard=exchange_rate_guard()@Bud (only approval state mutable), fx_approval=fx_rate_approval_guard()@Bi/U(source,is_approved), set_updated_at@Bu
+rls: on | read: true | insert: perm[fx.rate.manage,fx.rate.manual] | update: perm[fx.rate.manage] (approval only) | delete: denied
 
 #### expense_categories
 cols: id:i8*=ID, name:v(100)!, code:v(50), gl_account_id:i8, is_active:b!=true +std
@@ -509,11 +511,11 @@ tg: audit=audit_row()@Aiud, set_updated_at@Bu
 rls: on | read: true | write: perm[accounting.manage,finance.manage]
 
 #### expenses
-cols: id:i8*=ID, branch_id:i8!, expense_category_id:i8!, payee_party_id:i8, reference_number:v(100), amount:n(20,4)!, currency_id:i8!, exchange_rate:n(20,8)!=1, amount_base:n(20,4)!=0, financial_account_id:i8!, status:v(20)!='POSTED', expense_date:ts!, created_by:u, notes:t, reversal_of_id:i8, reviewed_by:u, reviewed_at:ts, review_note:t, receipt_image_path:v(500) +std
+cols: id:i8*=ID, branch_id:i8!, expense_category_id:i8!, payee_party_id:i8, reference_number:v(100), amount:n(20,4)!, currency_id:i8!, exchange_rate:n(20,8)!, amount_base:n(20,4)!=0, financial_account_id:i8!, status:v(20)!='POSTED', expense_date:ts!, created_by:u, notes:t, reversal_of_id:i8, reviewed_by:u, reviewed_at:ts, review_note:t, receipt_image_path:v(500) +std
 fk: branch_id→branches; created_by→users; currency_id→currencies; expense_category_id→expense_categories; financial_account_id→financial_accounts; payee_party_id→parties; reversal_of_id→expenses; reviewed_by→users
 ux: ux_expenses_reversal_of (reversal_of_id) WHERE (reversal_of_id IS NOT NULL)
 ck: ck_expenses_amount: (amount > 0) AND (exchange_rate > 0) AND (amount_base >= 0); ck_expenses_reversal: (reversal_of_id IS NULL) OR (reversal_of_id <> id)
-tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, forbid_direct_post('status', 'reversal_of_id')@Biu, guard_ccy=account_currency_guard()@Biu, guard_perm=guard_status_permission('status', 'finance.expenses', 'finance.manage')@Biu, protect_posted=protect_posted_doc('status', 'reviewed_by,reviewed_at,review_note,receipt_image_path')@Bud, receipt_guard=expense_receipt_guard()@Bu(of receipt_image_path), review_guard=expense_review_guard()@Biu, set_updated_at@Bu
+tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, forbid_direct_post('status', 'reversal_of_id')@Biu, guard_ccy=account_currency_guard()@Biu, guard_perm=guard_status_permission('status', 'finance.expenses', 'finance.manage')@Biu, protect_posted=protect_posted_doc('status', 'reviewed_by,reviewed_at,review_note,receipt_image_path')@Bud, receipt_guard=expense_receipt_guard()@Bu(of receipt_image_path), review_guard=expense_review_guard()@Biu, fx_rate=trg_00_fx_rate_guard(expense_fx_guard)@Bi/U(currency_id,exchange_rate,expense_date,reversal_of_id), set_updated_at@Bu
 rls: on | read: perm[finance.view,finance.expenses,accounting.view,reports.view] AND can_access_branch(branch_id) | write: perm[finance.expenses] AND can_access_branch(branch_id, operate)
 
 #### fabric_types
@@ -602,7 +604,7 @@ cols: id:i8*=ID, from_account_id:i8!, to_account_id:i8!, from_amount:n(20,4)!, t
 fk: created_by→users; from_account_id→financial_accounts; related_party_id→parties; reversal_of_id→money_transfers; to_account_id→financial_accounts
 ux: ux_money_transfers_reversal_of (reversal_of_id) WHERE (reversal_of_id IS NOT NULL)
 ck: ck_money_transfers_accounts: from_account_id <> to_account_id; ck_money_transfers_amounts: from_amount > 0 AND to_amount > 0; ck_money_transfers_fx: (exchange_rate IS NULL) OR (exchange_rate > 0); ck_money_transfers_reversal: (reversal_of_id IS NULL) OR (reversal_of_id <> id)
-tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, forbid_direct_post('status', 'reversal_of_id')@Biu, guard=money_transfer_guard()@Biu, guard_perm=guard_status_permission('status', 'finance.manage')@Biu, protect_posted=protect_posted_doc('status')@Bud, set_updated_at@Bu
+tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, forbid_direct_post('status', 'reversal_of_id')@Biu, fx_rate=trg_00_fx_rate_guard(money_transfer_fx_guard)@Bi/U(from_account_id,to_account_id,from_amount,to_amount,exchange_rate), guard=money_transfer_guard()@Biu, guard_perm=guard_status_permission('status', 'finance.manage')@Biu, protect_posted=protect_posted_doc('status')@Bud, set_updated_at@Bu
 rls: on | read: perm[finance.view,finance.manage,accounting.view] AND (EXISTS(financial_accounts a WHERE a.id = from_account_id) OR EXISTS(financial_accounts a WHERE a.id = to_account_id)) | write: perm[finance.manage] AND EXISTS(financial_accounts a WHERE a.id = from_account_id) AND EXISTS(financial_accounts a WHERE a.id = to_account_id)
 
 #### option_sets
@@ -644,14 +646,14 @@ rls: on | read: perm[parties.view,accounting.view,finance.view,reports.view] AND
 cols: id:i8*=ID, payment_id:i8!, payment_line_id:i8, parent_allocation_id:i8, party_id:i8, sale_id:i8, purchase_invoice_id:i8, sales_return_id:i8, purchase_return_id:i8, debt_currency_id:i8!, source_currency_id:i8!, settled_amount:n(20,4)!, source_amount:n(20,4)!, exchange_rate:n(20,8), allocation_type:v(25)!, notes:t +std
 fk: debt_currency_id→currencies; parent_allocation_id→payment_allocations; party_id→parties; payment_id→payments/cascade; payment_line_id→payment_lines; purchase_invoice_id→purchase_invoices; purchase_return_id→purchase_returns; sale_id→sales; sales_return_id→sales_returns; source_currency_id→currencies
 ck: ck_payment_alloc_amounts: settled_amount > 0 AND source_amount > 0; ck_payment_alloc_doc_by_type: (allocation_type = 'ADVANCE' AND num_nonnulls(sale_id, purchase_invoice_id, sales_return_id, purchase_return_id) = 0 AND party_id IS NOT NULL) OR (allocation_type IN ('DEBT','REFUND','ADVANCE_APPLICATION') AND num_nonnulls(sale_id, purchase_invoice_id, sales_return_id, purchase_return_id) = 1); ck_payment_alloc_fx: (exchange_rate IS NULL) OR (exchange_rate > 0); ck_payment_alloc_one_doc: num_nonnulls(sale_id, purchase_invoice_id, sales_return_id, purchase_return_id) <= 1; ck_payment_alloc_parent: (allocation_type <> 'ADVANCE_APPLICATION') OR (parent_allocation_id IS NOT NULL)
-tg: audit=audit_row()@Aiud, guard=payment_allocation_guard()@Biu, protect_items=protect_posted_children('payments', 'payment_id', 'status', 'Y')@Biud, set_updated_at@Bu
+tg: audit=audit_row()@Aiud, fx_rate=trg_00_fx_rate_guard(payment_allocation_fx_guard)@Bi/U(payment_id,allocation_type,source_currency_id,debt_currency_id,source_amount,settled_amount,exchange_rate,payment_line_id,parent_allocation_id), guard=payment_allocation_guard()@Biu, protect_items=protect_posted_children('payments', 'payment_id', 'status', 'Y')@Biud, set_updated_at@Bu
 rls: on | read: EXISTS(payments p WHERE p.id = payment_id) | write: perm[finance.payments,payment.cancel] AND EXISTS(payments p WHERE p.id = payment_id AND can_access_branch(p.branch_id, operate))
 
 #### payment_lines
 cols: id:i8*=ID, payment_id:i8!, financial_account_id:i8!, currency_id:i8!, amount:n(20,4)!, direction:v(3)!, line_type:v(30)!='PAYMENT', parent_line_id:i8, payment_method:v(30)='CASH', exchange_rate:n(20,8), reference_number:v(100), notes:t +std
 fk: currency_id→currencies; financial_account_id→financial_accounts; parent_line_id→payment_lines; payment_id→payments/cascade
 ck: ck_payment_lines_amount: amount > 0; ck_payment_lines_change: (line_type <> 'CHANGE_GIVEN') OR (parent_line_id IS NOT NULL); ck_payment_lines_fx: (exchange_rate IS NULL) OR (exchange_rate > 0); ck_payment_lines_method: (payment_method IS NULL) OR payment_method IN ('CASH','CARD','BANK_TRANSFER','CHEQUE','E_WALLET'); ck_payment_lines_parent: (parent_line_id IS NULL) OR (parent_line_id <> id)
-tg: guard=payment_line_guard()@Biu, guard_ccy=account_currency_guard()@Biu, protect_items=protect_posted_children('payments', 'payment_id', 'status', 'Y')@Biud, set_updated_at@Bu
+tg: fx_rate=trg_00_fx_rate_guard(payment_line_fx_guard)@Bi/U(payment_id,currency_id,exchange_rate,line_type,parent_line_id), guard=payment_line_guard()@Biu, guard_ccy=account_currency_guard()@Biu, protect_items=protect_posted_children('payments', 'payment_id', 'status', 'Y')@Biud, set_updated_at@Bu
 rls: on | read: EXISTS(payments p WHERE p.id = payment_id) | write: perm[finance.payments,payment.cancel] AND EXISTS(payments p WHERE p.id = payment_id AND can_access_branch(p.branch_id, operate))
 
 #### payment_reasons
@@ -897,12 +899,13 @@ tg: protect_items=protect_posted_children('purchase_invoices', 'purchase_invoice
 rls: on | read: EXISTS(purchase_invoices p WHERE p.id = purchase_invoice_id) | write: perm[purchasing.create,purchasing.post] AND EXISTS(purchase_invoices p WHERE p.id = purchase_invoice_id AND can_access_branch(p.branch_id, operate))
 
 #### purchase_invoices
-cols: id:i8*=ID, supplier_id:i8!, branch_id:i8!, currency_id:i8!, exchange_rate:n(20,8)!=1, invoice_number:v(100), invoice_date:d!, due_date:d, subtotal:n(20,4)!=0, discount:n(20,4)!=0, tax:n(20,4)!=0, total_amount:n(20,4)!, total_base:n(20,4)!=0, doc_status:v(20)!='DRAFT', payment_status:v(20)!='UNPAID', notes:t, created_by:u, created_at:ts!=now, posted_at:ts +std
+cols: id:i8*=ID, supplier_id:i8!, branch_id:i8!, currency_id:i8!, exchange_rate:n(20,8)!, invoice_number:v(100), invoice_date:d!, due_date:d, subtotal:n(20,4)!=0, discount:n(20,4)!=0, tax:n(20,4)!=0, total_amount:n(20,4)!, total_base:n(20,4)!=0, doc_status:v(20)!='DRAFT', payment_status:v(20)!='UNPAID', notes:t, created_by:u, created_at:ts!=now, posted_at:ts, exchange_rate_reason:t, exchange_rate_reference:n(20,8), exchange_rate_reference_id:i8, exchange_rate_set_by:u +std
+note (FX Phase 0): exchange_rate has no database default; insert/update guards resolve the approved rate at the document timestamp. A manual purchase override requires fx.rate.manual, a non-empty exchange_rate_reason, and stores the approved reference row, reference rate and actor. The override deviation is limited by FX_MAX_DEVIATION_PERCENT; get_purchase_fx_rate returns the quote and an age warning using FX_MAX_AGE_HOURS.
 note (B-70/B-73): save_purchase_invoice_draft يحسب subtotal كصافي البنود بعد خصمها؛ discount خصم الرأس فقط؛ tax = مجموع tax_amount؛ total_amount = subtotal − discount + tax؛ total_base = round(total_amount*exchange_rate,4) عند الترحيل. لا ترسل المجاميع من Flutter. ERP22 عند اختلاف مجاميع البنود خارج سماحية 0.01؛ فرق تكلفة الوحدة المقبول ≤ 0.0001 × quantity لكل بند.
 fk: branch_id→branches; created_by→users; currency_id→currencies; supplier_id→suppliers
 uq ux_purchase_inv_supplier_number (supplier_id, invoice_number)
 ck: ck_purchase_inv_amounts: subtotal >= 0 AND discount >= 0 AND tax >= 0 AND total_amount >= 0 AND total_base >= 0; ck_purchase_inv_due: (due_date IS NULL) OR (due_date >= invoice_date); ck_purchase_inv_rate: exchange_rate > 0; ck_purchase_inv_total: total_amount = (subtotal - discount) + tax
-tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, guard_perm=guard_status_permission('doc_status', 'purchasing.post', 'purchasing.return')@Biu, protect_posted=protect_posted_doc('doc_status', 'payment_status')@Bud, set_updated_at@Bu, trg_b71_status_context=erp.b71_guard_document_status('doc_status')@Bi/Bu(of doc_status)
+tg: actor=set_created_by()@Bi, audit=audit_row()@Aiud, guard_perm=guard_status_permission('doc_status', 'purchasing.post', 'purchasing.return')@Biu, protect_posted=protect_posted_doc('doc_status', 'payment_status')@Bud, fx_rate=trg_00_fx_rate_guard(purchase_invoice_fx_guard)@Bi/U(currency_id,exchange_rate,invoice_date,exchange_rate_reason,audit_fields), set_updated_at@Bu, trg_b71_status_context=erp.b71_guard_document_status('doc_status')@Bi/Bu(of doc_status)
 rls: on | read: perm[purchasing.view,purchasing.create,purchasing.post,accounting.view,reports.view,finance.view] AND can_access_branch(branch_id) | write: perm[purchasing.create,purchasing.post] AND can_access_branch(branch_id, operate)
 
 #### purchase_return_items
@@ -937,15 +940,15 @@ rls: on | read: true | write: perm[users.manage]
 cols: id:i8*=ID, sale_id:i8!, variant_id:i8!, warehouse_id:i8!, quantity:n(20,4)!, list_price:n(20,4)!, list_price_currency_id:i8!, price_exchange_rate:n(20,8), unit_price:n(20,4)!, unit_cost:n(20,4), unit_cost_currency_id:i8, discount_id:i8, discount:n(20,4)!=0, tax_rate_id:i8, tax_amount:n(20,4)!=0, total_price:n(20,4)! +std
 fk: discount_id→discounts; list_price_currency_id→currencies; sale_id→sales/cascade; tax_rate_id→tax_rates; unit_cost_currency_id→currencies; variant_id→product_variants; warehouse_id→warehouses
 ck: ck_sale_items: quantity > 0 AND list_price >= 0 AND unit_price >= 0 AND discount >= 0 AND tax_amount >= 0 AND total_price >= 0; ck_sale_items_cost: (unit_cost IS NULL) OR (unit_cost >= 0 AND unit_cost_currency_id IS NOT NULL); ck_sale_items_fx: (price_exchange_rate IS NULL) OR (price_exchange_rate > 0)
-tg: guard=sale_item_guard()@Biu, protect_items=protect_posted_children('sales', 'sale_id', 'doc_status')@Biud, set_updated_at@Bu
+tg: fx_rate=trg_00_fx_rate_guard(sale_item_fx_guard)@Bi/U(sale_id,list_price,list_price_currency_id,price_exchange_rate,unit_price), guard=sale_item_guard()@Biu, protect_items=protect_posted_children('sales', 'sale_id', 'doc_status')@Biud, set_updated_at@Bu
 rls: on | read (p_read بدور `public` لا `authenticated`): EXISTS(sales p WHERE p.id = sale_id AND can_access_branch(p.branch_id) AND has_any_permission[sales.view,sales.create,sales.post,reports.view,accounting.view,finance.view]) | write: perm[sales.create,sales.post] AND EXISTS(sales p WHERE p.id = sale_id AND can_access_branch(p.branch_id, operate))
 
 #### sales
-cols: id:i8*=ID, branch_id:i8!, pos_terminal_id:i8, pos_session_id:i8, customer_id:i8, channel:v(20)!='POS', invoice_number:v(100)!, invoice_code:v(40), sale_date:ts!, due_date:d, currency_id:i8!, exchange_rate:n(20,8)!=1, subtotal:n(20,4)!=0, discount_id:i8, discount:n(20,4)!=0, tax:n(20,4)!=0, rounding_amount:n(20,4)!=0, total_amount:n(20,4)!, total_base:n(20,4)!=0, doc_status:v(20)!='DRAFT', payment_status:v(20)!='UNPAID', notes:t, created_by:u, created_at:ts!=now, posted_at:ts, price_list_id:i8 +std
+cols: id:i8*=ID, branch_id:i8!, pos_terminal_id:i8, pos_session_id:i8, customer_id:i8, channel:v(20)!='POS', invoice_number:v(100)!, invoice_code:v(40), sale_date:ts!, due_date:d, currency_id:i8!, exchange_rate:n(20,8)!, subtotal:n(20,4)!=0, discount_id:i8, discount:n(20,4)!=0, tax:n(20,4)!=0, rounding_amount:n(20,4)!=0, total_amount:n(20,4)!, total_base:n(20,4)!=0, doc_status:v(20)!='DRAFT', payment_status:v(20)!='UNPAID', notes:t, created_by:u, created_at:ts!=now, posted_at:ts, price_list_id:i8 +std
 fk: branch_id→branches; created_by→users; currency_id→currencies; customer_id→customers; discount_id→discounts; pos_session_id→pos_sessions; pos_terminal_id→pos_terminals; price_list_id→price_lists
 uq (invoice_code); uq (branch_id, invoice_number)
 ck: ck_sales_amounts: subtotal >= 0 AND discount >= 0 AND tax >= 0 AND total_amount >= 0 AND total_base >= 0; ck_sales_rate: exchange_rate > 0
-tg: actor=set_created_by()@Bi, assign_code=assign_invoice_code()@Bi, assign_number=assign_doc_number('invoice_number', 'SALE')@Bi, audit=audit_row()@Aiud, guard_perm=guard_status_permission('doc_status', 'sales.post', 'sales.return')@Biu, protect_posted=protect_posted_doc('doc_status', 'payment_status')@Bud, sale_guard=sale_header_guard()@Biu, set_updated_at@Bu
+tg: actor=set_created_by()@Bi, assign_code=assign_invoice_code()@Bi, assign_number=assign_doc_number('invoice_number', 'SALE')@Bi, audit=audit_row()@Aiud, guard_perm=guard_status_permission('doc_status', 'sales.post', 'sales.return')@Biu, protect_posted=protect_posted_doc('doc_status', 'payment_status')@Bud, fx_rate=trg_00_fx_rate_guard(sale_header_fx_guard)@Bi/U(currency_id,exchange_rate,sale_date), sale_guard=sale_header_guard()@Biu, set_updated_at@Bu
 rls: on | read: perm[sales.view,sales.create,sales.post,reports.view,accounting.view,finance.view] AND can_access_branch(branch_id) | write: perm[sales.create,sales.post] AND can_access_branch(branch_id, operate)
 
 #### sales_return_items
@@ -1364,6 +1367,7 @@ from: currencies, price_lists, product_variants, variant_prices
 | `assert_session_open(p_session i8) → void` · `assert_session_owner(p_session i8, p_branch i8 = null) → void` | S |
 | `local_date(p_ts ts = now()) → date` · `base_currency_id() → i8` · `get_setting(p_key text, p_branch i8 = null, p_user uuid = null) → text` | S |
 | `get_rate(p_from i8, p_to i8, p_at ts = now()) → numeric` · `resolve_rate(p_currency i8, p_given numeric = null, p_at ts = now()) → numeric` | S |
+| `public.get_fx_rate(p_currency_id i8, p_at ts, p_branch_id i8 = null) → jsonb` · `public.get_purchase_fx_rate(p_currency_id i8, p_invoice_date date, p_branch_id i8 = null) → jsonb` | مصدرا سعر معتمد عند وقت العملية أو نهاية يوم الفاتورة المحلية، مع مرجع السعر وعمره وحدّ الانحراف |
 | `round_currency(p_amount numeric, p_currency i8) → numeric` · `rounding_tolerance(p_currency i8) → numeric` | S |
 | `gl(p_key text, p_branch i8 = null) → i8` — حلّ `gl_account_mappings` | S |
 | `post_journal(p_date date, p_branch i8, p_desc text, p_src_type text, p_src_id i8, p_lines jsonb, p_reversal_of i8 = null) → i8` · `reverse_journal(p_id i8, p_date date = null, p_desc text = null) → i8` · `jl_line(p_acct i8, p_party i8, p_cur i8, p_rate numeric, p_amount numeric, p_credit boolean, p_base numeric, p_desc text, p_plug boolean = false) → jsonb` (IMMUTABLE) | V |

@@ -3,19 +3,22 @@ part of 'exchange_rate_editor_dialog.dart';
 abstract class _ExchangeRateEditorDialogStateBase
     extends State<ExchangeRateEditorDialog> {
   late final CrudEditorFields _fields;
-  int? _from, _to, _initialFrom, _initialTo;
+  int? _currency, _initialCurrency;
   DateTime? _date, _initialDate;
+  TimeOfDay? _time, _initialTime;
   late ExchangeRateSource _source, _initialSource;
   bool _approved = false, _initialApproved = false;
-  String? _fromError, _toError, _dateError, _permissionError;
+  String? _currencyError, _dateError, _permissionError, _quoteOrderError;
 
-  TextEditingController get _rate => _fields['rate'];
+  TextEditingController get _buy => _fields['buy_quote'];
+  TextEditingController get _book => _fields['book_quote'];
+  TextEditingController get _sell => _fields['sell_quote'];
   TextEditingController get _note => _fields['note'];
 
   bool get _extraDirty =>
-      _from != _initialFrom ||
-      _to != _initialTo ||
+      _currency != _initialCurrency ||
       _date != _initialDate ||
+      _time != _initialTime ||
       _source != _initialSource ||
       _approved != _initialApproved;
 
@@ -29,17 +32,17 @@ mixin _ExchangeRateEditorDialogLogic
     on _ExchangeRateEditorDialogStateBase {
   void _changed(CrudEditorScope scope) {
     setState(() {
-      _fromError = null;
-      _toError = null;
+      _currencyError = null;
       _dateError = null;
       _permissionError = null;
+      _quoteOrderError = null;
     });
     scope
       ..clearFailure()
       ..changed();
   }
 
-  String? _rateError(String? value) {
+  String? _quoteError(String? value) {
     final required = AppValidator.validate(
       value,
       [ValidationRule.required],
@@ -50,9 +53,8 @@ mixin _ExchangeRateEditorDialogLogic
       null => null,
       ExchangeRateValidationIssue.precision =>
         ExchangeRatesKeys.ratePrecision.tr(context: context),
-      ExchangeRateValidationIssue.tooLarge => ExchangeRatesKeys.rateTooLarge.tr(
-        context: context,
-      ),
+      ExchangeRateValidationIssue.tooLarge =>
+        ExchangeRatesKeys.rateTooLarge.tr(context: context),
       _ => ExchangeRatesKeys.positiveRate.tr(context: context),
     };
   }
@@ -66,17 +68,6 @@ mixin _ExchangeRateEditorDialogLogic
           },
         )
       : null;
-
-  String? _pairError(ExchangeRateValidationIssue? issue) => switch (issue) {
-    ExchangeRateValidationIssue.fromRequired =>
-      ExchangeRatesKeys.fromRequired.tr(context: context),
-    ExchangeRateValidationIssue.toRequired => ExchangeRatesKeys.toRequired.tr(
-      context: context,
-    ),
-    ExchangeRateValidationIssue.sameCurrencies =>
-      ExchangeRatesKeys.differentCurrencies.tr(context: context),
-    _ => null,
-  };
 
   List<AppEntityOption<ExchangeRateSource>> _sources(BuildContext context) => [
     if (_canManual)
@@ -101,69 +92,76 @@ mixin _ExchangeRateEditorDialogLogic
   ];
 
   Future<void> _save() async {
-    final pairIssue = ExchangeRateDraftValidator.pair(_from, _to);
-    if (pairIssue != null) {
-      final message = _pairError(pairIssue);
-      setState(() {
-        _fromError =
-            pairIssue == ExchangeRateValidationIssue.fromRequired ||
-                pairIssue == ExchangeRateValidationIssue.sameCurrencies
-            ? message
-            : null;
-        _toError =
-            pairIssue == ExchangeRateValidationIssue.toRequired ||
-                pairIssue == ExchangeRateValidationIssue.sameCurrencies
-            ? message
-            : null;
-      });
+    if (_currency == null) {
+      setState(() => _currencyError =
+          ExchangeRatesKeys.currencyRequired.tr(context: context));
       return;
     }
-    if (_date == null) {
-      setState(
-        () => _dateError = ExchangeRatesKeys.dateInvalid.tr(context: context),
-      );
+    if (_date == null || _time == null) {
+      setState(() => _dateError =
+          ExchangeRatesKeys.dateInvalid.tr(context: context));
       return;
     }
     final options = context.read<CurrencyOptionsCubit>().state;
-    final from = options.byId(_from), to = options.byId(_to);
-    if (from == null || to == null || !from.isActive || !to.isActive) {
-      setState(() {
-        _fromError = ExchangeRatesKeys.activeCurrencies.tr(context: context);
-        _toError = ExchangeRatesKeys.activeCurrencies.tr(context: context);
-      });
+    final baseOptions = options.options.where((item) => item.isBase).toList();
+    final base = baseOptions.isEmpty ? null : baseOptions.first;
+    final currency = options.byId(_currency);
+    if (base == null || currency == null || !currency.isActive ||
+        currency.isBase) {
+      setState(() => _currencyError =
+          ExchangeRatesKeys.activeCurrencies.tr(context: context));
       return;
     }
     final canCreate = _source == ExchangeRateSource.manual
         ? _canManual
         : _canManage;
     if (!canCreate || (_approved && !_canManage)) {
-      setState(
-        () => _permissionError =
-            (_source == ExchangeRateSource.manual
-                    ? ExchangeRatesKeys.manualPermission
-                    : ExchangeRatesKeys.managePermission)
-                .tr(context: context),
-      );
+      setState(() => _permissionError =
+          (_source == ExchangeRateSource.manual
+                  ? ExchangeRatesKeys.manualPermission
+                  : ExchangeRatesKeys.managePermission)
+              .tr(context: context));
       return;
     }
-    final rateIssue = ExchangeRateDraftValidator.rate(_rate.text);
-    final noteIssue = ExchangeRateDraftValidator.note(
-      source: _source.code,
-      note: _note.text,
+    final buyIssue = ExchangeRateDraftValidator.rate(_buy.text);
+    final bookIssue = ExchangeRateDraftValidator.rate(_book.text);
+    final sellIssue = ExchangeRateDraftValidator.rate(_sell.text);
+    if (buyIssue != null || bookIssue != null || sellIssue != null) return;
+    final orderIssue = ExchangeRateDraftValidator.quoteOrder(
+      buy: _buy.text,
+      book: _book.text,
+      sell: _sell.text,
     );
-    if (rateIssue != null || noteIssue != null) return;
-    final rate = Decimal.parse(_rate.text.trim());
-    final date = DateTime.utc(
+    if (orderIssue == ExchangeRateValidationIssue.quoteOrder) {
+      setState(() => _quoteOrderError =
+          ExchangeRatesKeys.quoteOrder.tr(context: context));
+      return;
+    }
+    if (ExchangeRateDraftValidator.note(
+          source: _source.code,
+          note: _note.text,
+        ) !=
+        null) {
+      return;
+    }
+
+    final localAt = DateTime(
       _date!.year,
       _date!.month,
       _date!.day,
-    ).toIso8601String();
+      _time!.hour,
+      _time!.minute,
+    );
+    final timestamp = localAt.toUtc().toIso8601String();
     await context.read<ExchangeRateFormCubit>().save(
       ExchangeRateDraft(
-        fromCurrencyId: _from!,
-        toCurrencyId: _to!,
-        rate: rate.toString(),
-        rateDate: date,
+        fromCurrencyId: base.id,
+        toCurrencyId: currency.id,
+        rate: _book.text.trim(),
+        buyQuote: _buy.text.trim(),
+        bookQuote: _book.text.trim(),
+        sellQuote: _sell.text.trim(),
+        rateDate: timestamp,
         source: _source.code,
         note: _note.text.trim().isEmpty ? null : _note.text.trim(),
         isApproved: _approved,
@@ -173,41 +171,41 @@ mixin _ExchangeRateEditorDialogLogic
 
   void _resetFeature() {
     setState(() {
-      _from = _initialFrom;
-      _to = _initialTo;
+      _currency = _initialCurrency;
       _date = _initialDate;
+      _time = _initialTime;
       _source = _initialSource;
       _approved = _initialApproved;
-      _fromError = null;
-      _toError = null;
+      _currencyError = null;
       _dateError = null;
       _permissionError = null;
+      _quoteOrderError = null;
     });
   }
 
   VoidCallback? _clearFeature() {
-    final oldFrom = _from,
-        oldTo = _to,
-        oldDate = _date,
-        oldSource = _source,
-        oldApproved = _approved;
+    final oldCurrency = _currency;
+    final oldDate = _date;
+    final oldTime = _time;
+    final oldSource = _source;
+    final oldApproved = _approved;
     setState(() {
-      _from = null;
-      _to = null;
+      _currency = null;
       _date = null;
+      _time = null;
       _source = _canManual
           ? ExchangeRateSource.manual
           : ExchangeRateSource.system;
       _approved = false;
-      _fromError = null;
-      _toError = null;
+      _currencyError = null;
       _dateError = null;
       _permissionError = null;
+      _quoteOrderError = null;
     });
     return () => setState(() {
-      _from = oldFrom;
-      _to = oldTo;
+      _currency = oldCurrency;
       _date = oldDate;
+      _time = oldTime;
       _source = oldSource;
       _approved = oldApproved;
     });

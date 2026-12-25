@@ -27,6 +27,7 @@ import 'product_module.dart';
 import 'product_identity_strip.dart';
 import 'product_task_keys.dart';
 import 'product_task_tabs.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_control_catalog.dart';
 
 part 'product_task_screen_tabs.part.dart';
 

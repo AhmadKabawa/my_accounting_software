@@ -9,6 +9,7 @@
 - AppPageHeader: عنوان AppKey، وعدد اختياري، وslot للإجراء الأساسي والفتات.
 - FormPageTemplate هو T3 (حد 720) وDashboardTemplate هو T5 (حد AppPageBody). استخدم DetailPageTemplate أو SettingsPageTemplate للتفاصيل والإعدادات الجديدة. الشاشة المالكة تمرر المحتوى والحالة والبطاقات؛ لا تضع الصلاحيات أو منطق الأعمال داخل القالب. AUTH-04 يفلتر DashboardCardDefinition باستخدام AccessCubit وصلاحية البطاقة وسجل allRoutes قبل تمرير البطاقات إلى T5.
 - AppShell يقبل beforeBranchChange ليقرر صاحب الشاشة ما إذا كان تغيير الفرع مسموحاً بعد تأكيد C07. لا يعرف Shell شيئاً عن سلة البيع.
+- يمرّر AppRouter زر عملة العرض إلى `AppShellTopBar.displayCurrencyAction`. يبدّل الزر ترتيب العملتين في عرض الجلسة الحالية. اختيار الفرع يعيد عرض التفضيلات المحفوظة له. تُحفظ التفضيلات من صفحة الإعدادات.
 - على Windows يمرر AppRouter قدرة supportsCollapsibleSidebar من PlatformCapabilities وAppSettingsManager؛ لا يستعمل الويب هذه القدرة، ويبقى Sidebar موسعاً. زر الرجوع الداخلي يستخدم go_router.
 - `UnsavedChangesGuard` يمرر من AppRouter إلى AppShell. FormPageTemplate يسجل نفسه تلقائياً عندما `dirty=true` أو `saving=true` داخل نطاق القشرة، ويستعمل ConfirmDialog نفسه لحارس PopScope ولتغيير الفرع/الوجهة.
 - علّم عنصر قائمة المستخدم الذي يجب أن يطلب تأكيد التغييرات بـ `requiresUnsavedChangesCheck: true` (يُستخدم لتسجيل الخروج). يمكن للمالك تمرير `beforeDestinationChange` لتقرير السماح بتغيير الوجهة قبل سؤال الحارس.

@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_module_overview/app_module_overview_template.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/features/finance/presentation/finance_permissions.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
@@ -16,9 +17,17 @@ import 'package:accounting_software/app/features/finance/financial_accounts/pres
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_routes.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_keys.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart';
 import 'package:accounting_software/app/features/finance/balances/presentation/balance_keys.dart';
 import 'package:accounting_software/app/features/finance/balances/presentation/routing/balances_routes.dart';
 import 'package:accounting_software/app/features/finance/balances/domain/balance_scope.dart';
+
+import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
+import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_page.dart';
+
+import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_keys.dart';
+import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
 
 class FinanceOverviewScreen extends StatelessWidget {
   const FinanceOverviewScreen({super.key});
@@ -66,11 +75,33 @@ class FinanceOverviewScreen extends StatelessWidget {
         AppModuleOverviewSection(
           titleKey: FinanceKeys.groupAccounting,
           entries: [
+            if (access.can(PayrollPage.read))
+              AppModuleOverviewEntry(
+                icon: AppIcons.payment,
+                titleKey: PayrollKeys.title,
+                descriptionKey: PayrollKeys.description,
+                onOpen: () => context.go(FinanceRoutes.payroll.path),
+              ),
+            if (access.can(RevaluationPage.read))
+              AppModuleOverviewEntry(
+                icon: AppIcons.attributes,
+                titleKey: RevaluationKeys.title,
+                descriptionKey: RevaluationKeys.description,
+                onOpen: () => context.go(FinanceRoutes.revaluation.path),
+              ),
+            if (access.can(DeferredExpensePage.read))
+              AppModuleOverviewEntry(
+                icon: AppIcons.payment,
+                titleKey: DeferredExpenseKeys.title,
+                descriptionKey: DeferredExpenseKeys.description,
+                onOpen: () => context.go(FinanceRoutes.deferredExpenses.path),
+              ),
             AppModuleOverviewEntry(
               icon: AppIcons.attributes,
               titleKey: FinanceMasterKeys.title,
               descriptionKey: FinanceKeys.categoriesDescription,
-              onOpen: () => context.go(FinanceMasterRoutes.categoriesReasons.path),
+              onOpen: () =>
+                  context.go(FinanceMasterRoutes.categoriesReasons.path),
             ),
           ],
         ),

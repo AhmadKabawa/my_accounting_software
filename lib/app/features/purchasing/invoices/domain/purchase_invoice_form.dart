@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 
+import 'approved_exchange_rate.dart';
 import 'purchase_entry_plan.dart';
 import 'purchase_invoice.dart';
 import 'purchase_invoice_amounts.dart';
@@ -41,6 +42,21 @@ class PurchaseFormLine extends Equatable {
   final int? taxRateId;
   final String? notes;
 
+  PurchaseFormLine inWarehouse(int target) => PurchaseFormLine(
+    id: id,
+    productId: productId,
+    productName: productName,
+    variantLabel: variantLabel,
+    variantId: variantId,
+    warehouseId: target,
+    quantity: quantity,
+    unitCost: unitCost,
+    discount: discount,
+    tax: tax,
+    taxRateId: taxRateId,
+    notes: notes,
+  );
+
   @override
   List<Object?> get props => [
     id,
@@ -69,6 +85,9 @@ class PurchaseInvoiceForm extends Equatable {
     this.supplierName,
     this.currency,
     this.exchangeRate = '',
+    this.exchangeRateReason = '',
+    this.initialExchangeRate,
+    this.initialExchangeRateReason,
     this.dueDate,
     this.invoiceNumber = '',
     this.notes = '',
@@ -85,6 +104,9 @@ class PurchaseInvoiceForm extends Equatable {
         supplierName: invoice.supplierName,
         currency: invoice.currency,
         exchangeRate: invoice.exchangeRate.toString(),
+        exchangeRateReason: invoice.exchangeRateReason ?? '',
+        initialExchangeRate: invoice.exchangeRate.toString(),
+        initialExchangeRateReason: invoice.exchangeRateReason ?? '',
         invoiceDate: invoice.invoiceDate,
         dueDate: invoice.dueDate,
         invoiceNumber: invoice.invoiceNumber ?? '',
@@ -117,6 +139,9 @@ class PurchaseInvoiceForm extends Equatable {
   final String? supplierName;
   final PurchaseCurrencyOption? currency;
   final String exchangeRate;
+  final String exchangeRateReason;
+  final String? initialExchangeRate;
+  final String? initialExchangeRateReason;
   final DateTime invoiceDate;
   final DateTime? dueDate;
   final String invoiceNumber;
@@ -217,8 +242,22 @@ class PurchaseInvoiceForm extends Equatable {
     }
   }
 
+  /// Estimate only: the server writes total_base when it posts.
+  Money? previewBaseTotal(PurchaseCurrencyOption base) {
+    final total = previewTotal;
+    final rate = Decimal.tryParse(exchangeRate.trim());
+    if (total == null || rate == null || rate <= Decimal.zero) return null;
+    return Money(base.rounding.apply(total.amount * rate), base.id);
+  }
+
+  PurchaseInvoiceForm moveToWarehouse(int id) =>
+      copyWith(lines: [for (final line in lines) line.inWarehouse(id)]);
+
   /// Null while a required value is missing or the amounts are inconsistent.
-  PurchaseInvoiceDraft? toDraft() {
+  PurchaseInvoiceDraft? toDraft({
+    int? baseCurrencyId,
+    ApprovedExchangeRate? approvedRate,
+  }) {
     final option = currency;
     final supplier = supplierId;
     final rate = Decimal.tryParse(exchangeRate.trim());
@@ -232,6 +271,32 @@ class PurchaseInvoiceForm extends Equatable {
         discountValue.scale > option.rounding.decimalPlaces) {
       return null;
     }
+    final baseId = baseCurrencyId ??
+        (option.isBase ? option.id : approvedRate?.toCurrencyId);
+    if (!option.isBase && baseId == null && invoiceId == null) return null;
+    if (baseId != null) {
+      if (option.id == baseId && rate != Decimal.one) return null;
+      if (option.id != baseId) {
+        if (approvedRate == null && invoiceId == null) return null;
+        if (approvedRate != null &&
+            (approvedRate.fromCurrencyId != option.id ||
+                approvedRate.toCurrencyId != baseId)) {
+          return null;
+        }
+        final initialRate = initialExchangeRate == null
+            ? null
+            : Decimal.tryParse(initialExchangeRate!.trim());
+        final persistedRateUnchanged = invoiceId != null &&
+            initialRate == rate &&
+            initialExchangeRateReason?.trim() == exchangeRateReason.trim();
+        if (approvedRate != null &&
+            rate != approvedRate.rate &&
+            exchangeRateReason.trim().isEmpty &&
+            !persistedRateUnchanged) {
+          return null;
+        }
+      }
+    }
     Money money(Decimal value) => Money(value, option.id);
     try {
       return PurchaseInvoiceDraft(
@@ -243,6 +308,7 @@ class PurchaseInvoiceForm extends Equatable {
         dueDate: dueDate,
         invoiceNumber: invoiceNumber,
         notes: notes,
+        exchangeRateReason: exchangeRateReason.trim(),
         invoiceDiscount: money(discountValue),
         lines: [
           for (final line in lines)
@@ -265,11 +331,15 @@ class PurchaseInvoiceForm extends Equatable {
   }
 
   PurchaseInvoiceForm copyWith({
+    int? invoiceId,
     int? branchId,
     int? supplierId,
     String? supplierName,
     PurchaseCurrencyOption? currency,
     String? exchangeRate,
+    String? exchangeRateReason,
+    String? initialExchangeRate,
+    String? initialExchangeRateReason,
     DateTime? invoiceDate,
     DateTime? Function()? dueDate,
     String? invoiceNumber,
@@ -278,12 +348,16 @@ class PurchaseInvoiceForm extends Equatable {
     int? Function()? warehouseId,
     List<PurchaseFormLine>? lines,
   }) => PurchaseInvoiceForm(
-    invoiceId: invoiceId,
+    invoiceId: invoiceId ?? this.invoiceId,
     branchId: branchId ?? this.branchId,
     supplierId: supplierId ?? this.supplierId,
     supplierName: supplierName ?? this.supplierName,
     currency: currency ?? this.currency,
     exchangeRate: exchangeRate ?? this.exchangeRate,
+    exchangeRateReason: exchangeRateReason ?? this.exchangeRateReason,
+    initialExchangeRate: initialExchangeRate ?? this.initialExchangeRate,
+    initialExchangeRateReason:
+        initialExchangeRateReason ?? this.initialExchangeRateReason,
     invoiceDate: invoiceDate ?? this.invoiceDate,
     dueDate: dueDate == null ? this.dueDate : dueDate(),
     invoiceNumber: invoiceNumber ?? this.invoiceNumber,
@@ -301,6 +375,9 @@ class PurchaseInvoiceForm extends Equatable {
     supplierName,
     currency,
     exchangeRate,
+    exchangeRateReason,
+    initialExchangeRate,
+    initialExchangeRateReason,
     invoiceDate,
     dueDate,
     invoiceNumber,

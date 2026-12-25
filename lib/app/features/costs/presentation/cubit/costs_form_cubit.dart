@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_currency.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_fx_quote.dart';
 import 'package:accounting_software/app/features/costs/domain/costs_repository.dart';
 
 enum CostsFormStatus { idle, loadingCurrencies, previewing, saving }
@@ -25,7 +26,29 @@ class CostsSaved extends CostsFormEffect {
 }
 
 class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
-  CostsFormCubit(this._repository) : super(CostsFormStatus.idle);
+  CostsFormCubit(this._repository, {CostFxRepository? fxRepository})
+    : _fxRepository = fxRepository, super(CostsFormStatus.idle);
+  final CostFxRepository? _fxRepository;
+  CostFxQuote? fxQuote;
+  String manualRate = '';
+
+  CostFxQuote? effectiveQuote(String reason) => manualRate.trim().isEmpty
+      ? fxQuote
+      : fxQuote?.manual(manualRate, reason);
+  int _quoteRequest = 0;
+
+  bool get usesFxQuotes => _fxRepository != null;
+
+  Future<void> loadQuote(int? currencyId) async {
+    final request = ++_quoteRequest;
+    fxQuote = null;
+    manualRate = '';
+    if (currencyId == null || _fxRepository == null ||
+        currencies.any((c) => c.id == currencyId && c.isBase)) return;
+    final result = await _fxRepository.load(currencyId);
+    if (isClosed || request != _quoteRequest) return;
+    result.fold((_) {}, (quote) => fxQuote = quote);
+  }
   final CostsRepository _repository;
   List<CostChangePreview> preview = const [];
   Failure? previewFailure;
@@ -93,8 +116,15 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
     required String reason,
   }) async {
     if (state != CostsFormStatus.idle) return;
+    final quote = effectiveQuote(reason);
+    if (manualRate.trim().isNotEmpty && (quote == null || quote.currencyId != currencyId)) {
+      emitEffect(const CostsFormFailed(ValidationFailure()));
+      return;
+    }
     emit(CostsFormStatus.saving);
-    final result = await _repository.setVariantCost(
+    final result = quote != null && quote.currencyId == currencyId && _fxRepository != null
+        ? await _fxRepository.save(id: variantId, model: false, cost: cost, reason: reason, quote: quote)
+        : await _repository.setVariantCost(
       variantId: variantId,
       cost: cost,
       currencyId: currencyId,
@@ -115,8 +145,15 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
     required String reason,
   }) async {
     if (state != CostsFormStatus.idle) return;
+    final quote = effectiveQuote(reason);
+    if (manualRate.trim().isNotEmpty && (quote == null || quote.currencyId != currencyId)) {
+      emitEffect(const CostsFormFailed(ValidationFailure()));
+      return;
+    }
     emit(CostsFormStatus.saving);
-    final result = await _repository.setModelCost(
+    final result = quote != null && quote.currencyId == currencyId && _fxRepository != null
+        ? await _fxRepository.save(id: productId, model: true, cost: cost, reason: reason, quote: quote)
+        : await _repository.setModelCost(
       productId: productId,
       cost: cost,
       currencyId: currencyId,

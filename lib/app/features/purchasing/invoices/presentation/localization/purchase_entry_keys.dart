@@ -6,8 +6,20 @@ enum PurchaseEntryKeys implements AppKey {
     en: 'Creating or editing a purchase invoice needs the cost view permission.',
   ),
   noRate(
-    ar: 'لا يوجد سعر صرف معتمد لهذا التاريخ. أدخله يدوياً.',
-    en: 'No approved exchange rate for this date. Enter it manually.',
+    ar: 'لا يوجد سعر صرف معتمد في تاريخ الفاتورة. أضف سعراً واعتمده أو اختر تاريخاً آخر.',
+    en: 'No approved rate exists for the invoice date. Add and approve a rate or choose another date.',
+  ),
+  exchangeRateReason(
+    ar: 'سبب تعديل سعر الصرف',
+    en: 'Reason for exchange-rate override',
+  ),
+  rateIsStale(
+    ar: 'سعر الصرف المعتمد أقدم من الحد المسموح. تحقّق من السعر قبل الحفظ.',
+    en: 'The approved exchange rate is older than the allowed age. Verify it before saving.',
+  ),
+  savedRateNeedsReview(
+    ar: 'سعر الصرف المحفوظ لا يطابق السعر المعتمد. يلزم تصحيحه بصلاحية تعديل سعر الصرف قبل ترحيل الفاتورة.',
+    en: 'The saved rate differs from the approved quote. A user with manual FX permission must correct it before posting.',
   ),
   newInvoice(
     ar: 'فاتورة شراء جديدة',
@@ -86,9 +98,41 @@ enum PurchaseEntryKeys implements AppKey {
     en: 'Lines',
   ),
   incompleteForm(
-    ar: 'أكمل المورد وسعر الصرف وأضف منتجاً واحداً على الأقل، وتأكد من تاريخ الاستحقاق والخصم.',
-    en: 'Complete supplier and exchange rate, add at least one product, and check due date and discount.',
+    ar: 'أكمل المورد وسعر الصرف وسبب التعديل عند تغييره، وأضف منتجاً واحداً على الأقل.',
+    en: 'Complete supplier and exchange rate, provide a reason for any override, and add at least one product.',
   ),
+  manualRate(
+    ar: 'إدخال سعر الصرف يدوياً',
+    en: 'Enter the exchange rate manually',
+  ),
+  rateApproved(
+    ar: 'آخر سعر معتمد بتاريخ {date}. يتحدث مع تاريخ الفاتورة.',
+    en: 'Latest approved rate dated {date}. Follows the invoice date.',
+  ),
+  rateManual(
+    ar: 'سعر يدوي لهذه الفاتورة، لا يتغير تلقائياً.',
+    en: 'Manual rate for this invoice; it does not change by itself.',
+  ),
+  rateRequired(
+    ar: 'أدخل سعر الصرف: لا يمكن الحفظ بدونه.',
+    en: 'Enter the exchange rate: saving needs it.',
+  ),
+  estimatedBaseTotal(
+    ar: 'الإجمالي بالعملة الأساسية (تقديري)',
+    en: 'Base currency total (estimate)',
+  ),
+  moveLinesTitle(ar: 'تغيير مستودع البنود', en: 'Move the lines'),
+  moveLinesMessage(
+    ar: 'هل تنقل كل البنود المضافة إلى هذا المستودع أيضاً؟',
+    en: 'Move all added lines to this warehouse too?',
+  ),
+  changeCurrencyTitle(ar: 'تغيير العملة', en: 'Change currency'),
+  changeCurrencyMessage(
+    ar: 'أسعار البنود تبقى بنفس الأرقام ولا تُحوَّل. راجعها بعد التغيير.',
+    en: 'Line costs keep the same numbers and are not converted. Review them.',
+  ),
+  brand(ar: 'الماركة', en: 'Brand'),
+  productType(ar: 'نوع المنتج', en: 'Product type'),
   variantsIncluded(
     ar: 'المتغيرات المشمولة: {count} من {total}',
     en: 'Included variants: {count} of {total}',
