@@ -83,6 +83,10 @@ class AppTextFieldStyle {
   TextStyle get errorStyle =>
       context.ui.text.of(AppTextType.bodySmall).copyWith(color: _scheme.error);
 
+  TextStyle get helperStyle => context.ui.text
+      .of(AppTextType.bodySmall)
+      .copyWith(color: _scheme.onSurfaceVariant);
+
   OutlineInputBorder _border(Color color, {bool emphasized = false}) =>
       OutlineInputBorder(
         borderRadius: radius,
@@ -98,6 +102,7 @@ class AppTextFieldStyle {
   InputDecoration decoration({
     String? label,
     String? hint,
+    String? helper,
     Widget? prefix,
     Widget? suffix,
   }) {
@@ -105,6 +110,9 @@ class AppTextFieldStyle {
     return InputDecoration(
       labelText: label,
       hintText: hint,
+      helperText: helper,
+      helperStyle: helperStyle,
+      helperMaxLines: 2,
       prefixIcon: prefix,
       suffixIcon: suffix,
       isDense: isDense ? true : null,
