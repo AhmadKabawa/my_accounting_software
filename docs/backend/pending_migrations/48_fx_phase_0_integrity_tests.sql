@@ -232,7 +232,8 @@ select set_config('request.jwt.claims','{}',true);
 do $core$
 declare
   v_end timestamptz; v_expected numeric; v_returned numeric; v_base numeric;
-  v_branch bigint; v_invoice28 numeric; v_def text;
+  v_branch bigint; v_invoice28 numeric; v_invoice_currency bigint;
+  v_invoice_branch bigint; v_invoice_date date; v_invoice_at timestamptz; v_def text;
 begin
   select branch_id into v_branch from pg_temp.fx0_test_users;
   v_end:=((date '2999-01-02'+1)::timestamp at time zone
@@ -266,8 +267,18 @@ begin
   perform pg_temp.fx0_assert(position('coalesce((p_header ->> ''exchange_rate'')::numeric, 1)' in v_def)=0,
     'save_purchase_invoice_draft still defaults missing FX to one');
 
-  select exchange_rate into v_invoice28 from public.purchase_invoices where id=28;
+  select exchange_rate,currency_id,branch_id,invoice_date
+    into v_invoice28,v_invoice_currency,v_invoice_branch,v_invoice_date
+  from public.purchase_invoices where id=28;
   perform pg_temp.fx0_assert(v_invoice28=140,'purchase invoice 28 was modified');
+  v_invoice_at:=((v_invoice_date+1)::timestamp at time zone
+    coalesce(nullif(erp.get_setting('TIMEZONE',v_invoice_branch,null),''),'UTC'))
+    - interval '1 microsecond';
+  perform pg_temp.fx0_expect_error(
+    format('select erp.resolve_rate(%s,%s,%L::timestamptz)',
+      v_invoice_currency,v_invoice28,v_invoice_at),
+    'ERP15'
+  );
   perform pg_temp.fx0_assert((select column_default is null from information_schema.columns
     where table_schema='public' and table_name='sales' and column_name='exchange_rate'),
     'sales.exchange_rate still has a default');
