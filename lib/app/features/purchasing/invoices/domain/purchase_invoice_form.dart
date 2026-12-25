@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 
+import 'approved_exchange_rate.dart';
 import 'purchase_entry_plan.dart';
 import 'purchase_invoice.dart';
 import 'purchase_invoice_amounts.dart';
@@ -69,6 +70,7 @@ class PurchaseInvoiceForm extends Equatable {
     this.supplierName,
     this.currency,
     this.exchangeRate = '',
+    this.exchangeRateReason = '',
     this.dueDate,
     this.invoiceNumber = '',
     this.notes = '',
@@ -85,6 +87,7 @@ class PurchaseInvoiceForm extends Equatable {
         supplierName: invoice.supplierName,
         currency: invoice.currency,
         exchangeRate: invoice.exchangeRate.toString(),
+        exchangeRateReason: invoice.exchangeRateReason ?? '',
         invoiceDate: invoice.invoiceDate,
         dueDate: invoice.dueDate,
         invoiceNumber: invoice.invoiceNumber ?? '',
@@ -117,6 +120,7 @@ class PurchaseInvoiceForm extends Equatable {
   final String? supplierName;
   final PurchaseCurrencyOption? currency;
   final String exchangeRate;
+  final String exchangeRateReason;
   final DateTime invoiceDate;
   final DateTime? dueDate;
   final String invoiceNumber;
@@ -218,7 +222,10 @@ class PurchaseInvoiceForm extends Equatable {
   }
 
   /// Null while a required value is missing or the amounts are inconsistent.
-  PurchaseInvoiceDraft? toDraft() {
+  PurchaseInvoiceDraft? toDraft({
+    int? baseCurrencyId,
+    ApprovedExchangeRate? approvedRate,
+  }) {
     final option = currency;
     final supplier = supplierId;
     final rate = Decimal.tryParse(exchangeRate.trim());
@@ -232,6 +239,23 @@ class PurchaseInvoiceForm extends Equatable {
         discountValue.scale > option.rounding.decimalPlaces) {
       return null;
     }
+    final baseId = baseCurrencyId ?? (option.isBase ? option.id : null);
+    if (baseId != null) {
+      if (option.id == baseId && rate != Decimal.one) return null;
+      if (option.id != baseId) {
+        if (approvedRate == null && invoiceId == null) return null;
+        if (approvedRate != null &&
+            (approvedRate.fromCurrencyId != option.id ||
+                approvedRate.toCurrencyId != baseId)) {
+          return null;
+        }
+        if (approvedRate != null &&
+            rate != approvedRate.rate &&
+            exchangeRateReason.trim().isEmpty) {
+          return null;
+        }
+      }
+    }
     Money money(Decimal value) => Money(value, option.id);
     try {
       return PurchaseInvoiceDraft(
@@ -243,6 +267,7 @@ class PurchaseInvoiceForm extends Equatable {
         dueDate: dueDate,
         invoiceNumber: invoiceNumber,
         notes: notes,
+        exchangeRateReason: exchangeRateReason.trim(),
         invoiceDiscount: money(discountValue),
         lines: [
           for (final line in lines)
@@ -270,6 +295,7 @@ class PurchaseInvoiceForm extends Equatable {
     String? supplierName,
     PurchaseCurrencyOption? currency,
     String? exchangeRate,
+    String? exchangeRateReason,
     DateTime? invoiceDate,
     DateTime? Function()? dueDate,
     String? invoiceNumber,
@@ -284,6 +310,7 @@ class PurchaseInvoiceForm extends Equatable {
     supplierName: supplierName ?? this.supplierName,
     currency: currency ?? this.currency,
     exchangeRate: exchangeRate ?? this.exchangeRate,
+    exchangeRateReason: exchangeRateReason ?? this.exchangeRateReason,
     invoiceDate: invoiceDate ?? this.invoiceDate,
     dueDate: dueDate == null ? this.dueDate : dueDate(),
     invoiceNumber: invoiceNumber ?? this.invoiceNumber,
@@ -301,6 +328,7 @@ class PurchaseInvoiceForm extends Equatable {
     supplierName,
     currency,
     exchangeRate,
+    exchangeRateReason,
     invoiceDate,
     dueDate,
     invoiceNumber,
