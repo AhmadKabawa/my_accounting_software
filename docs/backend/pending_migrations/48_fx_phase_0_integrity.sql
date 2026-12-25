@@ -870,7 +870,7 @@ begin
 end
 $function$;
 
-create or replace function public.refresh_draft_line_prices(p_sale_id bigint,p_line_ids bigint[])
+create or replace function public.refresh_draft_line_prices(p_sale_id bigint,p_line_ids bigint[] default null)
 returns jsonb language plpgsql security definer set search_path to ''
 as $function$
 declare
