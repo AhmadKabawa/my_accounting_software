@@ -60,9 +60,9 @@ void main() {
         tester.widget<TextFormField>(input).controller?.selection,
         const TextSelection(baseOffset: 0, extentOffset: 3),
       );
-      await tester.enterText(input, '147');
+      await tester.enterText(input, '١٤٧');
       await tester.pumpAndSettle();
-      expect(selection.value.side, FxRateSide.manual);
+      expect(selection.value?.side, FxRateSide.manual);
       expect(find.text('Allowed range 141.12–146.88 (±2%)'), findsOneWidget);
       expect(
         find.text('Enter a rate between 141.12 and 146.88'),
@@ -71,7 +71,7 @@ void main() {
       expect(find.text('Manual rate reason (optional)'), findsOneWidget);
       await tester.enterText(input, '143');
       await tester.pumpAndSettle();
-      expect(selection.value.side, FxRateSide.book);
+      expect(selection.value?.side, FxRateSide.book);
       expect(find.text('Manual rate reason (optional)'), findsNothing);
     },
   );
@@ -98,14 +98,24 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.byType(PopupMenuButton<FxRateSide>));
-    await tester.pumpAndSettle();
-    expect(find.text('Book 143'), findsOneWidget);
-    expect(find.text('Sell 144'), findsOneWidget);
-    await tester.tap(find.text('Buy 142'));
-    await tester.pumpAndSettle();
-    expect(selection.value.side, FxRateSide.buy);
-    expect(selection.value.text, '142');
+    for (final (label, side, quote) in [
+      ('Buy 142', FxRateSide.buy, '142'),
+      ('Book 143', FxRateSide.book, '143'),
+      ('Sell 144', FxRateSide.sell, '144'),
+    ]) {
+      await tester.tap(find.byIcon(Icons.expand_more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(selection.value?.side, side);
+      expect(
+        tester
+            .widget<TextFormField>(find.byType(TextFormField))
+            .controller
+            ?.text,
+        quote,
+      );
+    }
   });
   testWidgets('a missing quote still shows an editable manual rate', (
     tester,
@@ -119,13 +129,13 @@ void main() {
     final input = find.byType(TextFormField).first;
     await tester.enterText(input, '144');
     await tester.pumpAndSettle();
-    expect(selection.value.side, FxRateSide.manual);
-    expect(selection.value.isValidManual, isTrue);
+    expect(selection.value?.side, FxRateSide.manual);
+    expect(selection.value?.isValidManual, isTrue);
     expect(find.text('Manual rate reason (optional)'), findsOneWidget);
     expect(find.textContaining('No reference is available'), findsOneWidget);
     await tester.enterText(input, '0');
     await tester.pumpAndSettle();
-    expect(selection.value.isValidManual, isFalse);
+    expect(selection.value?.isValidManual, isFalse);
     expect(find.textContaining('Enter a positive rate'), findsOneWidget);
   });
 
@@ -150,33 +160,27 @@ void main() {
   );
 }
 
-Future<ValueNotifier<FxRateSelection>> _pumpField(
+Future<ValueNotifier<FxRateSelection?>> _pumpField(
   WidgetTester tester, {
   required bool canManual,
   FxRateOptions? options,
   FxRateSelection? legacyRate,
 }) async {
   useTranslations(const Locale('en'));
-  final selection = ValueNotifier(
-    options?.approved(options.defaultSide) ??
-        legacyRate ??
-        const FxRateSelection(FxRateSide.manual, ''),
-  );
+  final selection = ValueNotifier<FxRateSelection?>(null);
   addTearDown(selection.dispose);
   await tester.pumpWidget(
     buildTestApp(
       locale: const Locale('en'),
       home: Scaffold(
-        body: ValueListenableBuilder<FxRateSelection>(
+        body: ValueListenableBuilder<FxRateSelection?>(
           valueListenable: selection,
           builder: (_, value, _) => AppFxRateField(
             baseLabel: 'USD',
             options: options,
             legacyRate: legacyRate,
             onAddRate: () {},
-            selection: legacyRate == null && value.text.isNotEmpty
-                ? value
-                : null,
+            selection: value,
             reason: '',
             canManual: canManual,
             onChanged: (next) => selection.value = next,

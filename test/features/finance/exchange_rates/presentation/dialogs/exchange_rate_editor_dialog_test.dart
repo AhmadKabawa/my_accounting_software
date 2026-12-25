@@ -127,11 +127,11 @@ void main() {
       endsWith('.bookQuote'),
     );
     String book() => tester.widget<AppTextField>(fields.at(2)).controller.text;
-    await tester.enterText(fields.at(0), '142');
-    await tester.enterText(fields.at(1), '144');
+    await tester.enterText(fields.at(0), '١٤٢');
+    await tester.enterText(fields.at(1), '۱۴۴');
     await tester.pumpAndSettle();
     expect(book(), '143');
-    await tester.enterText(fields.at(2), '142.5');
+    await tester.enterText(fields.at(2), '١٤٢٫٥');
     await tester.enterText(fields.at(1), '146');
     expect(book(), '142.5');
     await tester.ensureVisible(find.text('Use midpoint'));

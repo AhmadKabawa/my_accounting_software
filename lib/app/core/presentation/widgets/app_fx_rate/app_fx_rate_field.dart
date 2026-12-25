@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../../foundation/formatters/fx_rate_input_formatter.dart';
 import '../../../foundation/money/fx_rate.dart';
 import '../../../localization/keys/money_keys.dart';
 import '../../../localization/translations/app_key.dart';
 import '../../design_system/responsive/extension/ui_extension.dart';
 import '../app_button/app_button.dart';
+import '../app_icon/app_icon.dart';
 import '../app_text/app_text.dart';
 import '../app_text_field/app_text_field.dart';
 import 'app_fx_rate_badge.dart';
@@ -42,8 +43,15 @@ class AppFxRateField extends StatefulWidget {
 }
 
 class _AppFxRateFieldState extends State<AppFxRateField> {
-  String get _rateText =>
-      widget.selection?.text ?? widget.legacyRate?.text ?? '';
+  FxRateSelection? get _currentSelection {
+    final options = widget.options;
+    return widget.selection ??
+        (options == null
+            ? widget.legacyRate
+            : options.approved(options.defaultSide));
+  }
+
+  String get _rateText => _currentSelection?.text ?? '';
   late final _rate = TextEditingController(text: _rateText);
   late final _reason = TextEditingController(text: widget.reason);
   late final _focus = FocusNode()..addListener(_selectOnFocus);
@@ -86,11 +94,7 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
   @override
   Widget build(BuildContext context) {
     final options = widget.options;
-    final side =
-        widget.selection?.side ??
-        options?.defaultSide ??
-        widget.legacyRate?.side ??
-        FxRateSide.manual;
+    final side = _currentSelection?.side ?? FxRateSide.manual;
     final noRate =
         options == null &&
         widget.legacyRate == null &&
@@ -131,9 +135,7 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
+                inputFormatters: const [FxRateInputFormatter()],
                 onTap: _selectAll,
                 onChanged: (value) => widget.onChanged(
                   options?.typed(value, side) ??
@@ -146,7 +148,8 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
               AppFxRateBadge(side: side)
             else
               PopupMenuButton<FxRateSide>(
-                enabled: widget.enabled,
+                enabled: widget.enabled && !widget.loading,
+                initialValue: side,
                 tooltip: MoneyKeys.chooseRateSide.tr(context: context),
                 onSelected: (choice) =>
                     widget.onChanged(options.approved(choice)),
@@ -160,7 +163,13 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
                       ),
                     ),
                 ],
-                child: AppFxRateBadge(side: side),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppFxRateBadge(side: side),
+                    const AppIcon(AppIcons.expand, size: AppIconSize.sm),
+                  ],
+                ),
               ),
           ],
         ),

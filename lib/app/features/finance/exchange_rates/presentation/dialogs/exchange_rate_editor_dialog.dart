@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/formatters/fx_rate_input_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -144,6 +145,7 @@ class _ExchangeRateEditorDialogState extends _ExchangeRateEditorDialogStateBase
               ),
               AppTextField(
                 controller: _buy,
+                inputFormatters: const [FxRateInputFormatter()],
                 labelKey: ExchangeRatesKeys.buyQuote,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -155,6 +157,7 @@ class _ExchangeRateEditorDialogState extends _ExchangeRateEditorDialogStateBase
               ),
               AppTextField(
                 controller: _sell,
+                inputFormatters: const [FxRateInputFormatter()],
                 labelKey: ExchangeRatesKeys.sellQuote,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -166,6 +169,7 @@ class _ExchangeRateEditorDialogState extends _ExchangeRateEditorDialogStateBase
               ),
               AppTextField(
                 controller: _book,
+                inputFormatters: const [FxRateInputFormatter()],
                 labelKey: ExchangeRatesKeys.bookQuote,
                 helperKey: _bookEdited
                     ? null
