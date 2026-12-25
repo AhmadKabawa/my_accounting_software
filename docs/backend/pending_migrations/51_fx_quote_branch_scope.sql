@@ -63,8 +63,7 @@ begin
     'rate_date',v_rate_date,'source',v_source,'is_stale',v_age>v_max_age,
     'max_age_hours',v_max_age,'max_deviation_percent',v_max_deviation);
 end
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_fx_rate(p_currency_id bigint, p_at timestamp with time zone, p_branch_id bigint DEFAULT NULL::bigint)
  RETURNS jsonb
@@ -128,7 +127,7 @@ begin
     'max_age_hours',v_max_age,'max_deviation_percent',v_max_deviation
   );
 end
-$function$
+$function$;
 
 
 notify pgrst,'reload schema';
