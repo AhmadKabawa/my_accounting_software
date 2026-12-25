@@ -74,25 +74,29 @@ class PurchaseInvoicesRemoteDataSourceImpl
     }
     final itemCosts =
         (costs as ApiSuccess<Map<int, Map<String, Object?>>>).data;
-    final result = await _api.get<PurchaseInvoiceModel?>(
-      PurchaseInvoicesEndpoint.invoices,
-      queryParameters: {
-        'select': PurchaseInvoicesEndpoint.detailSelect,
-        'id': 'eq.$id',
-        'limit': '1',
-      },
-      fromJsonList: (rows) => rows.isEmpty
-          ? null
-          : PostgrestValue.single(
-              rows,
-              (row) => PurchaseInvoiceModel.fromJson(
-                _withItemCosts(row, canReadCosts() ? itemCosts : const {}),
-                baseCurrencyId: baseCurrency.id,
-                baseCurrency: baseCurrency,
-              ),
-              what: 'purchase invoice',
-            ),
-    );
+    Future<ApiResult<PurchaseInvoiceModel?>> read(String select) =>
+        _api.get<PurchaseInvoiceModel?>(
+          PurchaseInvoicesEndpoint.invoices,
+          queryParameters: {'select': select, 'id': 'eq.$id', 'limit': '1'},
+          fromJsonList: (rows) => rows.isEmpty
+              ? null
+              : PostgrestValue.single(
+                  rows,
+                  (row) => PurchaseInvoiceModel.fromJson(
+                    _withItemCosts(row, canReadCosts() ? itemCosts : const {}),
+                    baseCurrencyId: baseCurrency.id,
+                    baseCurrency: baseCurrency,
+                  ),
+                  what: 'purchase invoice',
+                ),
+        );
+
+    var result = await read(PurchaseInvoicesEndpoint.detailSelectWithFx);
+    if (result case ApiFailure<PurchaseInvoiceModel?>(
+      exception: ApiException(errorCode: '42703', :final message),
+    ) when message.contains('fx_selection')) {
+      result = await read(PurchaseInvoicesEndpoint.detailSelect);
+    }
     return result.when(
       success: (model) => model == null
           ? ApiFailure(ApiException.notFound())

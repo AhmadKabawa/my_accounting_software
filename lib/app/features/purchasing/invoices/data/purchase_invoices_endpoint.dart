@@ -28,7 +28,9 @@ abstract final class PurchaseInvoicesEndpoint {
       'currency:currencies(${PurchaseInvoiceReferenceEndpoints.currencySelect})';
 
   static const detailSelect =
-      '$listSelect,exchange_rate_reason,fx_selection,purchase_invoice_items(id,purchase_invoice_id,variant_id,'
+      '$listSelect,exchange_rate_reason,purchase_invoice_items(id,purchase_invoice_id,variant_id,'
       'warehouse_id,quantity,discount,tax_rate_id,tax_amount,'
       'notes,variant:product_variants(variant_name,sku,product_id,products(name)))';
+
+  static const detailSelectWithFx = '$detailSelect,fx_selection';
 }

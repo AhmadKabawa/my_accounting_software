@@ -24,12 +24,14 @@ class _Api extends Fake implements IApiClient {
     this.timeoutCreateFound = true,
     this.invoiceMissing = false,
     this.costsHidden = false,
+    this.legacyDetail = false,
   });
 
   final AppException? saveException;
   final bool timeoutCreateFound;
   final bool invoiceMissing;
   final bool costsHidden;
+  final bool legacyDetail;
   final calls = <String>[];
   int costReads = 0;
   Map<String, Object?>? fxBody;
@@ -112,6 +114,16 @@ class _Api extends Fake implements IApiClient {
       );
     }
     calls.add('readInvoice');
+    if (legacyDetail &&
+        queryParameters?['select'] ==
+            PurchaseInvoicesEndpoint.detailSelectWithFx) {
+      return ApiFailure(
+        ApiException.badRequest(
+          errorCode: '42703',
+          serverMessage: 'column purchase_invoices.fx_selection does not exist',
+        ),
+      );
+    }
     return ApiSuccess(fromJsonList!(invoiceMissing ? [] : [_invoice]));
   }
 
@@ -181,6 +193,24 @@ PurchaseInvoiceDraft _draft({int? lineId, String invoiceNumber = 'SUP-77'}) =>
     );
 
 void main() {
+  test(
+    'invoice detail reads the deployed schema without the FX column',
+    () async {
+      final api = _Api(legacyDetail: true);
+      final repo = PurchaseInvoicesRepositoryImpl(
+        PurchaseInvoicesRemoteDataSourceImpl(api, canReadCosts: () => true),
+      );
+      final result = await repo.getInvoice(9);
+      final invoice = result.getOrElse(
+        () => throw StateError('Invoice failed to load'),
+      );
+      expect(invoice.id, 9);
+      expect(invoice.fxSelection, isNull);
+      expect(api.calls, ['readInvoice', 'readInvoice']);
+      expect(api.costReads, 1);
+    },
+  );
+
   test('empty RLS invoice result maps to NotFoundFailure', () async {
     final repo = PurchaseInvoicesRepositoryImpl(
       PurchaseInvoicesRemoteDataSourceImpl(
