@@ -39,6 +39,12 @@ const listExceptions = <CrudException>[
     CrudExceptionType.compositeDocument,
     'One composite purchase document; index is registered read-only list.',
   ),
+  CrudException(
+    'lib/app/features/finance/revaluation/presentation/revaluation_page.dart',
+    CrudExceptionType.compositeDocument,
+    'Reviews one fiscal-period draft and transitions its posting and reversal lifecycle.',
+    addedOn: '2026-12-25',
+  ),
 ];
 
 // These are nested detail tables, not independent screens. Their exact

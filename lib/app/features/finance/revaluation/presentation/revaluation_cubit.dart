@@ -16,8 +16,8 @@ class RevaluationState extends Equatable {
   List<Object?> get props => [period, data, error];
 }
 
-class RevaluationCubit extends Cubit<RevaluationState> {
-  RevaluationCubit(this.remote, this.branch) : super(const RevaluationState());
+class RevaluationEditorCubit extends Cubit<RevaluationState> {
+  RevaluationEditorCubit(this.remote, this.branch) : super(const RevaluationState());
   final RevaluationRemote remote;
   final int branch;
   int _load = 0;

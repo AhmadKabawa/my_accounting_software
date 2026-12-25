@@ -43,7 +43,7 @@ class RevaluationPage extends StatelessWidget {
     }
     return BlocProvider(
       key: ValueKey(branch),
-      create: (_) => RevaluationCubit(remote, branch)..read(null),
+      create: (_) => RevaluationEditorCubit(remote, branch)..read(null),
       child: _RevaluationContent(canManage: access.canOperate(manage)),
     );
   }
@@ -55,8 +55,8 @@ class _RevaluationContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<RevaluationCubit>();
-    return BlocBuilder<RevaluationCubit, RevaluationState>(
+    final cubit = context.read<RevaluationEditorCubit>();
+    return BlocBuilder<RevaluationEditorCubit, RevaluationState>(
       builder: (context, state) {
         final data = state.data;
         final error = state.error;
@@ -166,7 +166,7 @@ class _RevaluationContent extends StatelessWidget {
     RevaluationKeys title,
     RevaluationKeys message,
   ) async {
-    final cubit = context.read<RevaluationCubit>();
+    final cubit = context.read<RevaluationEditorCubit>();
     if (await showConfirmDialog(
           context,
           titleKey: title,
