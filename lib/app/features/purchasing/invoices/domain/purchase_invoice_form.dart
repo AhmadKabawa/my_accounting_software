@@ -71,6 +71,8 @@ class PurchaseInvoiceForm extends Equatable {
     this.currency,
     this.exchangeRate = '',
     this.exchangeRateReason = '',
+    this.initialExchangeRate,
+    this.initialExchangeRateReason,
     this.dueDate,
     this.invoiceNumber = '',
     this.notes = '',
@@ -88,6 +90,8 @@ class PurchaseInvoiceForm extends Equatable {
         currency: invoice.currency,
         exchangeRate: invoice.exchangeRate.toString(),
         exchangeRateReason: invoice.exchangeRateReason ?? '',
+        initialExchangeRate: invoice.exchangeRate.toString(),
+        initialExchangeRateReason: invoice.exchangeRateReason ?? '',
         invoiceDate: invoice.invoiceDate,
         dueDate: invoice.dueDate,
         invoiceNumber: invoice.invoiceNumber ?? '',
@@ -121,6 +125,8 @@ class PurchaseInvoiceForm extends Equatable {
   final PurchaseCurrencyOption? currency;
   final String exchangeRate;
   final String exchangeRateReason;
+  final String? initialExchangeRate;
+  final String? initialExchangeRateReason;
   final DateTime invoiceDate;
   final DateTime? dueDate;
   final String invoiceNumber;
@@ -251,9 +257,16 @@ class PurchaseInvoiceForm extends Equatable {
                 approvedRate.toCurrencyId != baseId)) {
           return null;
         }
+        final initialRate = initialExchangeRate == null
+            ? null
+            : Decimal.tryParse(initialExchangeRate!.trim());
+        final persistedRateUnchanged = invoiceId != null &&
+            initialRate == rate &&
+            initialExchangeRateReason?.trim() == exchangeRateReason.trim();
         if (approvedRate != null &&
             rate != approvedRate.rate &&
-            exchangeRateReason.trim().isEmpty) {
+            exchangeRateReason.trim().isEmpty &&
+            !persistedRateUnchanged) {
           return null;
         }
       }
@@ -298,6 +311,8 @@ class PurchaseInvoiceForm extends Equatable {
     PurchaseCurrencyOption? currency,
     String? exchangeRate,
     String? exchangeRateReason,
+    String? initialExchangeRate,
+    String? initialExchangeRateReason,
     DateTime? invoiceDate,
     DateTime? Function()? dueDate,
     String? invoiceNumber,
@@ -313,6 +328,9 @@ class PurchaseInvoiceForm extends Equatable {
     currency: currency ?? this.currency,
     exchangeRate: exchangeRate ?? this.exchangeRate,
     exchangeRateReason: exchangeRateReason ?? this.exchangeRateReason,
+    initialExchangeRate: initialExchangeRate ?? this.initialExchangeRate,
+    initialExchangeRateReason:
+        initialExchangeRateReason ?? this.initialExchangeRateReason,
     invoiceDate: invoiceDate ?? this.invoiceDate,
     dueDate: dueDate == null ? this.dueDate : dueDate(),
     invoiceNumber: invoiceNumber ?? this.invoiceNumber,
@@ -331,6 +349,8 @@ class PurchaseInvoiceForm extends Equatable {
     currency,
     exchangeRate,
     exchangeRateReason,
+    initialExchangeRate,
+    initialExchangeRateReason,
     invoiceDate,
     dueDate,
     invoiceNumber,
