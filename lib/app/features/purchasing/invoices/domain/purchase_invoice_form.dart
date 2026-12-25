@@ -42,6 +42,21 @@ class PurchaseFormLine extends Equatable {
   final int? taxRateId;
   final String? notes;
 
+  PurchaseFormLine inWarehouse(int target) => PurchaseFormLine(
+    id: id,
+    productId: productId,
+    productName: productName,
+    variantLabel: variantLabel,
+    variantId: variantId,
+    warehouseId: target,
+    quantity: quantity,
+    unitCost: unitCost,
+    discount: discount,
+    tax: tax,
+    taxRateId: taxRateId,
+    notes: notes,
+  );
+
   @override
   List<Object?> get props => [
     id,
@@ -226,6 +241,17 @@ class PurchaseInvoiceForm extends Equatable {
       return null;
     }
   }
+
+  /// Estimate only: the server writes total_base when it posts.
+  Money? previewBaseTotal(PurchaseCurrencyOption base) {
+    final total = previewTotal;
+    final rate = Decimal.tryParse(exchangeRate.trim());
+    if (total == null || rate == null || rate <= Decimal.zero) return null;
+    return Money(base.rounding.apply(total.amount * rate), base.id);
+  }
+
+  PurchaseInvoiceForm moveToWarehouse(int id) =>
+      copyWith(lines: [for (final line in lines) line.inWarehouse(id)]);
 
   /// Null while a required value is missing or the amounts are inconsistent.
   PurchaseInvoiceDraft? toDraft({
