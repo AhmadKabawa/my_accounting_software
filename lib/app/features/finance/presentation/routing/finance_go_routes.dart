@@ -17,6 +17,9 @@ import 'package:accounting_software/app/features/finance/deferred_expenses/prese
 import 'package:accounting_software/app/features/finance/revaluation/data/revaluation_remote.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_page.dart';
 
+import 'package:accounting_software/app/features/finance/payroll/data/payroll_remote.dart';
+import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
+
 List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
     path: FinanceRoutes.overview.path,
@@ -34,6 +37,11 @@ List<RouteBase> buildFinanceGoRoutes() => [
     name: FinanceRoutes.revaluation.name,
     builder: (_, _) =>
         RevaluationPage(remote: RevaluationRemote(sl<IApiClient>())),
+  ),
+  GoRoute(
+    path: FinanceRoutes.payroll.path,
+    name: FinanceRoutes.payroll.name,
+    builder: (_, _) => PayrollPage(remote: PayrollRemote(sl<IApiClient>())),
   ),
   GoRoute(
     path: BalancesRoutes.balances.path,

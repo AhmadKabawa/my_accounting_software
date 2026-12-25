@@ -9,5 +9,6 @@ abstract final class FinanceRoutes {
     '/finance/fx-revaluation',
     'finance.revaluation',
   );
+  static const payroll = RouteItem('/finance/payroll', 'finance.payroll');
   static const overview = RouteItem('/finance', 'finance.overview');
 }

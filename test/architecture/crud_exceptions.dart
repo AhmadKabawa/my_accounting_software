@@ -45,6 +45,12 @@ const listExceptions = <CrudException>[
     'Posts an accrual or settles one selected document through scoped transaction commands.',
     addedOn: '2026-12-25',
   ),
+  CrudException(
+    'lib/app/features/finance/payroll/presentation/payroll_page.dart',
+    CrudExceptionType.compositeDocument,
+    'Combines the selected employee and month with accrual, payments and advance application.',
+    addedOn: '2026-12-25',
+  ),
 ];
 
 // These are nested detail tables, not independent screens. Their exact

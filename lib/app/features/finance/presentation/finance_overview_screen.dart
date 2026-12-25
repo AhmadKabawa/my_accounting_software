@@ -26,6 +26,9 @@ import 'package:accounting_software/app/features/finance/balances/domain/balance
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_page.dart';
 
+import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_keys.dart';
+import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
+
 class FinanceOverviewScreen extends StatelessWidget {
   const FinanceOverviewScreen({super.key});
 
@@ -72,6 +75,13 @@ class FinanceOverviewScreen extends StatelessWidget {
         AppModuleOverviewSection(
           titleKey: FinanceKeys.groupAccounting,
           entries: [
+            if (access.can(PayrollPage.read))
+              AppModuleOverviewEntry(
+                icon: AppIcons.payment,
+                titleKey: PayrollKeys.title,
+                descriptionKey: PayrollKeys.description,
+                onOpen: () => context.go(FinanceRoutes.payroll.path),
+              ),
             if (access.can(RevaluationPage.read))
               AppModuleOverviewEntry(
                 icon: AppIcons.attributes,
