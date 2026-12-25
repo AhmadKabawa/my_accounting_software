@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -31,6 +33,7 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     required this.form,
     this.baseCurrency,
     this.fxQuote,
+    this.fxFailure,
     this.fxLoading = false,
     this.dirty = false,
     this.saving = false,
@@ -42,6 +45,11 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
   final PurchaseInvoiceForm form;
   final PurchaseCurrencyOption? baseCurrency;
   final ApprovedExchangeRate? fxQuote;
+  final Failure? fxFailure;
+
+  bool get missingApprovedRate =>
+      fxFailure?.messageKey == ErpErrorKeys.transferRateInvalid;
+
   final bool fxLoading;
   final bool dirty;
   final bool saving;
@@ -58,13 +66,18 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
       !saving &&
       !blocked &&
       !fxLoading &&
-      form.toDraft(baseCurrencyId: baseCurrency?.id, approvedRate: fxQuote) !=
+      form.toDraft(
+            baseCurrencyId: baseCurrency?.id,
+            approvedRate: fxQuote,
+            allowUnreferencedManual: missingApprovedRate,
+          ) !=
           null;
 
   PurchaseInvoiceFormReady copyWith({
     PurchaseInvoiceForm? form,
     PurchaseCurrencyOption? baseCurrency,
     ApprovedExchangeRate? Function()? fxQuote,
+    Failure? Function()? fxFailure,
     bool? fxLoading,
     bool? dirty,
     bool? saving,
@@ -75,6 +88,7 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     form: form ?? this.form,
     baseCurrency: baseCurrency ?? this.baseCurrency,
     fxQuote: fxQuote == null ? this.fxQuote : fxQuote(),
+    fxFailure: fxFailure == null ? this.fxFailure : fxFailure(),
     fxLoading: fxLoading ?? this.fxLoading,
     dirty: dirty ?? this.dirty,
     saving: saving ?? this.saving,
@@ -88,6 +102,7 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     form,
     baseCurrency,
     fxQuote,
+    fxFailure,
     fxLoading,
     dirty,
     saving,

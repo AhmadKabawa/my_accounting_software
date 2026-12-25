@@ -55,4 +55,25 @@ void main() {
       expect(manual('143')?.side, 'BOOK');
     },
   );
+  test(
+    'an unreferenced manual quote computes the cost without a book quote',
+    () {
+      final manual = CostFxQuote.withoutReference(
+        2,
+        const FxRateSelection(FxRateSide.manual, '144'),
+        '',
+      );
+      expect(manual?.bookQuote, isNull);
+      expect(manual?.manualReason, isNull);
+      expect(manual?.equivalent('1440', 1)?.amount, Decimal.fromInt(10));
+      expect(
+        CostFxQuote.withoutReference(
+          2,
+          const FxRateSelection(FxRateSide.manual, '0'),
+          '',
+        ),
+        isNull,
+      );
+    },
+  );
 }

@@ -24,11 +24,14 @@ class AppFxRateField extends StatefulWidget {
     this.enabled = true,
     this.loading = false,
     this.onAddRate,
+    this.legacyRate,
+    this.loadError,
   });
 
   final String baseLabel, reason;
   final FxRateOptions? options;
-  final FxRateSelection? selection;
+  final FxRateSelection? selection, legacyRate;
+  final AppKey? loadError;
   final ValueChanged<FxRateSelection> onChanged;
   final ValueChanged<String> onReasonChanged;
   final bool canManual, enabled, loading;
@@ -39,17 +42,25 @@ class AppFxRateField extends StatefulWidget {
 }
 
 class _AppFxRateFieldState extends State<AppFxRateField> {
-  String get _rateText => widget.selection?.text ?? '';
+  String get _rateText =>
+      widget.selection?.text ?? widget.legacyRate?.text ?? '';
   late final _rate = TextEditingController(text: _rateText);
   late final _reason = TextEditingController(text: widget.reason);
   late final _focus = FocusNode()..addListener(_selectOnFocus);
+
+  bool get _editable =>
+      widget.enabled &&
+      !widget.loading &&
+      widget.canManual &&
+      widget.legacyRate == null &&
+      widget.loadError == null;
 
   void _selectOnFocus() {
     if (_focus.hasFocus) _selectAll();
   }
 
   void _selectAll() {
-    if (widget.canManual && widget.enabled) {
+    if (_editable) {
       _rate.selection = TextSelection(
         baseOffset: 0,
         extentOffset: _rate.text.length,
@@ -74,30 +85,25 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.loading) return const AppText(MoneyKeys.loadingRate);
     final options = widget.options;
-    if (options == null) {
-      return Wrap(
-        spacing: context.ui.spacing.sm,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          const AppText(MoneyKeys.rateUnavailable),
-          if (widget.onAddRate != null)
-            AppButton(
-              MoneyKeys.addRate,
-              variant: AppButtonVariant.text,
-              onPressed: widget.onAddRate,
-            ),
-        ],
-      );
-    }
-    final side = widget.selection?.side ?? options.defaultSide;
-    final manual = side == FxRateSide.manual;
-    final bounds = {
-      'min': formatFxRate(options.minimum),
-      'max': formatFxRate(options.maximum),
-      'percent': formatFxRate(options.deviationPercent),
-    };
+    final side =
+        widget.selection?.side ??
+        options?.defaultSide ??
+        widget.legacyRate?.side ??
+        FxRateSide.manual;
+    final noRate =
+        options == null &&
+        widget.legacyRate == null &&
+        !widget.loading &&
+        widget.loadError == null;
+    final manual = side == FxRateSide.manual && _editable;
+    final bounds = options == null
+        ? null
+        : {
+            'min': formatFxRate(options.minimum),
+            'max': formatFxRate(options.maximum),
+            'percent': formatFxRate(options.deviationPercent),
+          };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.xs,
@@ -119,8 +125,8 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
                 controller: _rate,
                 focusNode: _focus,
                 labelKey: MoneyKeys.rateValue,
-                enabled: widget.enabled,
-                readOnly: !widget.canManual,
+                enabled: widget.enabled && !widget.loading,
+                readOnly: !_editable,
                 textDirection: TextDirection.ltr,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -129,39 +135,77 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                 ],
                 onTap: _selectAll,
-                onChanged: (value) =>
-                    widget.onChanged(options.typed(value, side)),
+                onChanged: (value) => widget.onChanged(
+                  options?.typed(value, side) ??
+                      FxRateSelection(FxRateSide.manual, value),
+                ),
               ),
             ),
             SizedBox(width: context.ui.spacing.sm),
-            PopupMenuButton<FxRateSide>(
-              enabled: widget.enabled,
-              tooltip: MoneyKeys.chooseRateSide.tr(context: context),
-              onSelected: (choice) =>
-                  widget.onChanged(options.approved(choice)),
-              itemBuilder: (_) => [
-                for (final entry in options.quotes.entries)
-                  PopupMenuItem(
-                    value: entry.key,
-                    child: AppFxRateBadge(side: entry.key, amount: entry.value),
-                  ),
-              ],
-              child: AppFxRateBadge(side: side),
-            ),
+            if (options == null)
+              AppFxRateBadge(side: side)
+            else
+              PopupMenuButton<FxRateSide>(
+                enabled: widget.enabled,
+                tooltip: MoneyKeys.chooseRateSide.tr(context: context),
+                onSelected: (choice) =>
+                    widget.onChanged(options.approved(choice)),
+                itemBuilder: (_) => [
+                  for (final entry in options.quotes.entries)
+                    PopupMenuItem(
+                      value: entry.key,
+                      child: AppFxRateBadge(
+                        side: entry.key,
+                        amount: entry.value,
+                      ),
+                    ),
+                ],
+                child: AppFxRateBadge(side: side),
+              ),
           ],
         ),
-        if (!widget.canManual) const AppText(MoneyKeys.manualRateReadOnly),
-        if (manual) ...[
-          AppText.raw(
-            MoneyKeys.manualRateBounds.tr(context: context, namedArgs: bounds),
+        if (widget.loading) const AppText(MoneyKeys.loadingRate),
+        if (widget.loadError case final error?) AppText(error),
+        if (noRate)
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const AppText(MoneyKeys.noApprovedRate),
+              if (widget.onAddRate != null)
+                AppButton(
+                  MoneyKeys.addRate,
+                  variant: AppButtonVariant.text,
+                  onPressed: widget.onAddRate,
+                ),
+            ],
           ),
-          if (widget.selection case final selection?
-              when !options.accepts(selection, canManual: widget.canManual))
+        if (!widget.canManual && !widget.loading)
+          AppText(
+            options == null
+                ? MoneyKeys.manualRatePermission
+                : MoneyKeys.manualRateReadOnly,
+          ),
+        if (manual) ...[
+          if (bounds == null)
+            const AppText(MoneyKeys.manualRateWithoutReference)
+          else
             AppText.raw(
-              MoneyKeys.manualRateInvalid.tr(
+              MoneyKeys.manualRateBounds.tr(
                 context: context,
                 namedArgs: bounds,
               ),
+            ),
+          if (widget.selection case final selection?
+              when !(options?.accepts(selection, canManual: widget.canManual) ??
+                  selection.isValidManual))
+            AppText.raw(
+              bounds == null
+                  ? MoneyKeys.manualRatePositive.tr(context: context)
+                  : MoneyKeys.manualRateInvalid.tr(
+                      context: context,
+                      namedArgs: bounds,
+                    ),
               color: context.ui.theme.colors.error,
             ),
           AppTextField(

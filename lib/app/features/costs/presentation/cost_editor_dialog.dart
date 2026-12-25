@@ -168,9 +168,9 @@ class _CostEditorState extends State<_CostEditor> {
       return const EntityEditorFailure(CostsKeys.currencyRequired);
     }
 
-    if (cubit.usesFxQuotes &&
-        cubit.currencies.any((c) => c.id == _currencyId && !c.isBase) &&
-        cubit.fxQuote?.currencyId != _currencyId) {
+    if (cubit.requiresQuote(_currencyId) &&
+        cubit.effectiveQuote?.currencyId != _currencyId &&
+        cubit.rateSelection?.side != FxRateSide.manual) {
       return const EntityEditorFailure(MoneyKeys.rateUnavailable);
     }
     if (cubit.rateSelection?.side == FxRateSide.manual &&

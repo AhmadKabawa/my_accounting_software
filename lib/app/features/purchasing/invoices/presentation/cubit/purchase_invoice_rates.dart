@@ -24,6 +24,7 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
         latest.copyWith(
           manualRate: false,
           fxQuote: () => null,
+          fxFailure: () => null,
           fxLoading: false,
         ),
       );
@@ -37,9 +38,10 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
         current.blocked ||
         current.saving ||
         current.fxLoading ||
-        current.fxQuote?.options == null)
+        (current.fxQuote?.options == null && !current.missingApprovedRate))
       return;
     final manual = selection.side == FxRateSide.manual;
+    if (!manual && current.fxQuote?.options == null) return;
     if (manual &&
         !PurchaseInvoiceAccess.can(
           _readAccess(),
@@ -108,6 +110,7 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
                 )
               : current.form,
           fxQuote: () => null,
+          fxFailure: () => null,
           fxLoading: false,
           manualRate: false,
           messageKey: () => null,
@@ -122,6 +125,7 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
             ? current.form.copyWith(exchangeRate: '', exchangeRateReason: '')
             : current.form,
         fxQuote: () => null,
+        fxFailure: () => null,
         fxLoading: true,
         manualRate: applyRate ? false : current.manualRate,
         messageKey: () => null,
@@ -137,17 +141,19 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
     final latest = _ready;
     if (latest == null) return;
     result.fold(
-      (_) => emit(
+      (failure) => emit(
         latest.copyWith(
           form: applyRate
               ? latest.form.copyWith(exchangeRate: '', exchangeRateReason: '')
               : latest.form,
           fxQuote: () => null,
+          fxFailure: () => failure,
           fxLoading: false,
           manualRate: applyRate
               ? false
-              : latest.form.exchangeRateReason.trim().isNotEmpty,
-          messageKey: () => PurchaseEntryKeys.noRate,
+              : latest.manualRate ||
+                    latest.form.exchangeRateReason.trim().isNotEmpty,
+          messageKey: () => null,
         ),
       ),
       (quote) {

@@ -188,6 +188,9 @@ class PurchaseInvoicesRemoteDataSourceImpl
       final maxDeviation = row['max_deviation_percent'] == null
           ? null
           : Decimal.parse('${row['max_deviation_percent']}');
+      final options = FxRateOptions.tryFromJson(row);
+      final direct = Decimal.tryParse(row['quote'].toString());
+      final side = row['side'];
       return ApprovedExchangeRate(
         fromCurrencyId: fromCurrencyId,
         toCurrencyId: toCurrencyId,
@@ -198,7 +201,10 @@ class PurchaseInvoicesRemoteDataSourceImpl
         isStale: row['is_stale'] as bool? ?? false,
         maxAgeHours: maxAgeHours,
         maxDeviationPercent: maxDeviation,
-        options: FxRateOptions.tryFromJson(row),
+        options: options,
+        legacyRate: options == null && direct != null && side is String
+            ? FxRateSelection(FxRateSide.fromCode(side), formatFxRate(direct))
+            : null,
       );
     },
   );

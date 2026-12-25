@@ -263,6 +263,7 @@ class PurchaseInvoiceForm extends Equatable {
   PurchaseInvoiceDraft? toDraft({
     int? baseCurrencyId,
     ApprovedExchangeRate? approvedRate,
+    bool allowUnreferencedManual = false,
   }) {
     final option = currency;
     final supplier = supplierId;
@@ -284,7 +285,10 @@ class PurchaseInvoiceForm extends Equatable {
     if (baseId != null) {
       if (option.id == baseId && rate != Decimal.one) return null;
       if (option.id != baseId) {
-        if (approvedRate == null && invoiceId == null) return null;
+        if (approvedRate == null &&
+            invoiceId == null &&
+            !(allowUnreferencedManual && rateSelectionEdited))
+          return null;
         if (approvedRate != null &&
             (approvedRate.fromCurrencyId != option.id ||
                 approvedRate.toCurrencyId != baseId)) {
@@ -300,10 +304,13 @@ class PurchaseInvoiceForm extends Equatable {
         final options = approvedRate?.options;
         final selection = rateSelection;
         if (rateSelectionEdited) {
-          if (options == null ||
-              selection == null ||
-              !options.accepts(selection, canManual: true))
-            return null;
+          if (selection == null) return null;
+          final valid =
+              options?.accepts(selection, canManual: true) ??
+              (approvedRate == null &&
+                  allowUnreferencedManual &&
+                  selection.isValidManual);
+          if (!valid) return null;
         } else if (options == null &&
             approvedRate != null &&
             rate != approvedRate.rate &&

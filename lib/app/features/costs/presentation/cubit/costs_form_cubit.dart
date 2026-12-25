@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
@@ -35,12 +36,21 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
   FxRateSelection? rateSelection;
   String rateReason = '';
   bool fxLoading = false;
+  Failure? fxFailure;
+  int? _quoteCurrencyId;
+
+  bool get missingApprovedRate =>
+      fxFailure?.messageKey == ErpErrorKeys.transferRateInvalid;
 
   CostFxQuote? get effectiveQuote {
     final selection = rateSelection;
-    return selection == null
-        ? fxQuote
-        : fxQuote?.selected(selection, rateReason);
+    if (selection == null) return fxQuote;
+    final quote = fxQuote;
+    if (quote != null) return quote.selected(selection, rateReason);
+    final currencyId = _quoteCurrencyId;
+    return missingApprovedRate && currencyId != null
+        ? CostFxQuote.withoutReference(currencyId, selection, rateReason)
+        : null;
   }
 
   void selectRate(FxRateSelection selection) {
@@ -60,6 +70,8 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
   Future<void> loadQuote(int? currencyId) async {
     final request = ++_quoteRequest;
     fxQuote = null;
+    fxFailure = null;
+    _quoteCurrencyId = currencyId;
     rateSelection = null;
     rateReason = '';
     fxLoading = false;
@@ -68,7 +80,7 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
     final result = await _fxRepository!.load(currencyId);
     if (isClosed || request != _quoteRequest) return;
     fxLoading = false;
-    result.fold((_) {}, (quote) {
+    result.fold((failure) => fxFailure = failure, (quote) {
       fxQuote = quote;
       if (quote.options case final rates?) {
         rateSelection = rates.approved(rates.defaultSide);

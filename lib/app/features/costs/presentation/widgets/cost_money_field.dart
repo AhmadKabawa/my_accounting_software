@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -57,67 +58,86 @@ class CostMoneyField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      AppMoneyInput(
-        controller: controller,
-        amountLabel: CostsKeys.averageCost,
-        currencyLabel: CostsKeys.currency,
-        currencyId: currencyId,
-        baseCurrencyId: cubit.currencies.where((c) => c.isBase).firstOrNull?.id,
-        currencies: [
-          for (final currency in cubit.currencies)
-            AppEntityOption<int>(
-              value: currency.id,
-              label: currency.label,
-              code: currency.code,
-            ),
-        ],
-        currencyLoading:
-            cubit.currencies.isEmpty && cubit.currenciesFailure == null,
-        currencyError: cubit.currenciesFailure?.messageKey.tr(context: context),
-        enabled: enabled,
-        onCurrencyChanged: onCurrencyChanged,
-        validator: (value) =>
-            CostInputValidator.validateCost(value ?? '') == null
-            ? null
-            : CostsKeys.invalidCost.tr(context: context),
-        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-        onAmountChanged: onAmountChanged,
-      ),
-      if (_equivalent case final equivalent?) equivalent,
-      if (cubit.requiresQuote(currencyId))
-        AppFxRateField(
-          baseLabel:
-              cubit.currencies.where((c) => c.isBase).firstOrNull?.code ?? '',
-          options: cubit.fxQuote?.options,
-          selection: cubit.rateSelection,
-          reason: cubit.rateReason,
+  Widget build(BuildContext context) {
+    final quote = cubit.fxQuote;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppMoneyInput(
+          controller: controller,
+          amountLabel: CostsKeys.averageCost,
+          currencyLabel: CostsKeys.currency,
+          currencyId: currencyId,
+          baseCurrencyId: cubit.currencies
+              .where((c) => c.isBase)
+              .firstOrNull
+              ?.id,
+          currencies: [
+            for (final currency in cubit.currencies)
+              AppEntityOption<int>(
+                value: currency.id,
+                label: currency.label,
+                code: currency.code,
+              ),
+          ],
+          currencyLoading:
+              cubit.currencies.isEmpty && cubit.currenciesFailure == null,
+          currencyError: cubit.currenciesFailure?.messageKey.tr(
+            context: context,
+          ),
           enabled: enabled,
-          loading: cubit.fxLoading,
-          canManual: sl<AccessCubit>().can(Permissions.fxRates.manual),
-          onChanged: (value) {
-            cubit.selectRate(value);
-            onAmountChanged(controller.text);
-          },
-          onReasonChanged: (value) {
-            cubit.rateReason = value;
-            onAmountChanged(controller.text);
-          },
-          onAddRate:
-              sl<AccessCubit>().can(Permissions.fxRates.manual) ||
-                  sl<AccessCubit>().can(Permissions.fxRates.manage)
-              ? () async {
-                  await context.push(ExchangeRatesRoutes.addLocation);
-                  if (cubit.isClosed || !context.mounted) return;
-                  final request = cubit.loadQuote(currencyId);
-                  onAmountChanged(controller.text);
-                  await request;
-                  if (context.mounted) onAmountChanged(controller.text);
-                }
-              : null,
+          onCurrencyChanged: onCurrencyChanged,
+          validator: (value) =>
+              CostInputValidator.validateCost(value ?? '') == null
+              ? null
+              : CostsKeys.invalidCost.tr(context: context),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+          ],
+          onAmountChanged: onAmountChanged,
         ),
-    ],
-  );
+        if (_equivalent case final equivalent?) equivalent,
+        if (cubit.requiresQuote(currencyId))
+          AppFxRateField(
+            baseLabel:
+                cubit.currencies.where((c) => c.isBase).firstOrNull?.code ?? '',
+            options: cubit.fxQuote?.options,
+            legacyRate: quote != null && quote.options == null
+                ? FxRateSelection(
+                    FxRateSide.fromCode(quote.side),
+                    formatFxRate(quote.quote),
+                  )
+                : null,
+            loadError: cubit.missingApprovedRate
+                ? null
+                : cubit.fxFailure?.messageKey,
+            selection: cubit.rateSelection,
+            reason: cubit.rateReason,
+            enabled: enabled,
+            loading: cubit.fxLoading,
+            canManual: sl<AccessCubit>().can(Permissions.fxRates.manual),
+            onChanged: (value) {
+              cubit.selectRate(value);
+              onAmountChanged(controller.text);
+            },
+            onReasonChanged: (value) {
+              cubit.rateReason = value;
+              onAmountChanged(controller.text);
+            },
+            onAddRate:
+                sl<AccessCubit>().can(Permissions.fxRates.manual) ||
+                    sl<AccessCubit>().can(Permissions.fxRates.manage)
+                ? () async {
+                    await context.push(ExchangeRatesRoutes.addLocation);
+                    if (cubit.isClosed || !context.mounted) return;
+                    final request = cubit.loadQuote(currencyId);
+                    onAmountChanged(controller.text);
+                    await request;
+                    if (context.mounted) onAmountChanged(controller.text);
+                  }
+                : null,
+          ),
+      ],
+    );
+  }
 }

@@ -189,6 +189,7 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
     final draft = current?.form.toDraft(
       baseCurrencyId: current.baseCurrency?.id,
       approvedRate: current.fxQuote,
+      allowUnreferencedManual: current.missingApprovedRate,
     );
     if (current == null ||
         current.blocked ||
@@ -196,8 +197,14 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
         draft == null) {
       return null;
     }
-    final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(_readAccess());
+    final access = _readAccess();
+    final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(access);
     if (!_canCreate(draft.branchId) ||
+        (draft.fxSelection?.side == FxRateSide.manual &&
+            !PurchaseInvoiceAccess.can(
+              access,
+              PurchaseInvoiceAccess.manualFxPermission,
+            )) ||
         draft.lines.any((line) => !allowed.contains(line.warehouseId))) {
       emit(
         current.copyWith(

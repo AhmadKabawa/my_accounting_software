@@ -32,7 +32,8 @@ class CostFxQuote {
       );
 
   final int currencyId;
-  final Decimal quote, bookQuote;
+  final Decimal quote;
+  final Decimal? bookQuote;
   final String side, source;
   final bool stale;
   final Decimal? maxDeviationPercent;
@@ -57,6 +58,22 @@ class CostFxQuote {
       options: options,
     );
   }
+
+  static CostFxQuote? withoutReference(
+    int currencyId,
+    FxRateSelection selection,
+    String reason,
+  ) => selection.isValidManual
+      ? CostFxQuote(
+          currencyId: currencyId,
+          quote: selection.amount!,
+          bookQuote: null,
+          side: FxRateSide.manual.code,
+          source: FxRateSide.manual.code,
+          stale: false,
+          manualReason: reason.trim().isEmpty ? null : reason.trim(),
+        )
+      : null;
 
   Money? equivalent(String amount, int baseCurrencyId) {
     if (quote <= Decimal.zero) return null;

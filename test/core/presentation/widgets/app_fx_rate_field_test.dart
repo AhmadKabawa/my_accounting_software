@@ -48,7 +48,11 @@ void main() {
   testWidgets(
     'typing selects the rate, shows the limits and clears manual when restored',
     (tester) async {
-      final selection = await _pumpField(tester, canManual: true);
+      final selection = await _pumpField(
+        tester,
+        canManual: true,
+        options: _rates,
+      );
       final input = find.byType(TextFormField).first;
       await tester.tap(input);
       await tester.pump();
@@ -75,7 +79,11 @@ void main() {
   testWidgets('read-only number still allows selecting any approved side', (
     tester,
   ) async {
-    final selection = await _pumpField(tester, canManual: false);
+    final selection = await _pumpField(
+      tester,
+      canManual: false,
+      options: _rates,
+    );
     expect(
       tester.widget<TextFormField>(find.byType(TextFormField)).controller?.text,
       '144',
@@ -99,14 +107,61 @@ void main() {
     expect(selection.value.side, FxRateSide.buy);
     expect(selection.value.text, '142');
   });
+  testWidgets('a missing quote still shows an editable manual rate', (
+    tester,
+  ) async {
+    final selection = await _pumpField(tester, canManual: true, options: null);
+    expect(
+      find.text('No approved exchange rate for this date.'),
+      findsOneWidget,
+    );
+    expect(find.text('Add exchange rate'), findsOneWidget);
+    final input = find.byType(TextFormField).first;
+    await tester.enterText(input, '144');
+    await tester.pumpAndSettle();
+    expect(selection.value.side, FxRateSide.manual);
+    expect(selection.value.isValidManual, isTrue);
+    expect(find.text('Manual rate reason (optional)'), findsOneWidget);
+    expect(find.textContaining('No reference is available'), findsOneWidget);
+    await tester.enterText(input, '0');
+    await tester.pumpAndSettle();
+    expect(selection.value.isValidManual, isFalse);
+    expect(find.textContaining('Enter a positive rate'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a legacy approved quote remains visible without a missing-rate message',
+    (tester) async {
+      await _pumpField(
+        tester,
+        options: null,
+        canManual: true,
+        legacyRate: const FxRateSelection(FxRateSide.sell, '144'),
+      );
+      final number = tester.widget<EditableText>(find.byType(EditableText));
+      expect(number.controller.text, '144');
+      expect(number.readOnly, isTrue);
+      expect(find.text('Sell'), findsOneWidget);
+      expect(
+        find.text('No approved exchange rate for this date.'),
+        findsNothing,
+      );
+    },
+  );
 }
 
 Future<ValueNotifier<FxRateSelection>> _pumpField(
   WidgetTester tester, {
   required bool canManual,
+  FxRateOptions? options,
+  FxRateSelection? legacyRate,
 }) async {
   useTranslations(const Locale('en'));
-  final selection = ValueNotifier(_rates.approved(_rates.defaultSide));
+  final selection = ValueNotifier(
+    options?.approved(options.defaultSide) ??
+        legacyRate ??
+        const FxRateSelection(FxRateSide.manual, ''),
+  );
   addTearDown(selection.dispose);
   await tester.pumpWidget(
     buildTestApp(
@@ -116,8 +171,12 @@ Future<ValueNotifier<FxRateSelection>> _pumpField(
           valueListenable: selection,
           builder: (_, value, _) => AppFxRateField(
             baseLabel: 'USD',
-            options: _rates,
-            selection: value,
+            options: options,
+            legacyRate: legacyRate,
+            onAddRate: () {},
+            selection: legacyRate == null && value.text.isNotEmpty
+                ? value
+                : null,
             reason: '',
             canManual: canManual,
             onChanged: (next) => selection.value = next,

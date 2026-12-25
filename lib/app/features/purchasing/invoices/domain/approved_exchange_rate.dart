@@ -15,6 +15,7 @@ class ApprovedExchangeRate extends Equatable {
     this.maxAgeHours,
     this.maxDeviationPercent,
     this.options,
+    this.legacyRate,
   });
 
   final int fromCurrencyId;
@@ -27,6 +28,7 @@ class ApprovedExchangeRate extends Equatable {
   final Decimal? maxAgeHours;
   final Decimal? maxDeviationPercent;
   final FxRateOptions? options;
+  final FxRateSelection? legacyRate;
 
   @override
   List<Object?> get props => [
@@ -40,5 +42,6 @@ class ApprovedExchangeRate extends Equatable {
     maxAgeHours,
     maxDeviationPercent,
     options,
+    legacyRate,
   ];
 }

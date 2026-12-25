@@ -51,6 +51,10 @@ class _PurchaseExchangeSection extends StatelessWidget {
               AppFxRateField(
                 baseLabel: base.symbol ?? base.code,
                 options: quote?.options,
+                legacyRate: quote?.legacyRate,
+                loadError: state.missingApprovedRate
+                    ? null
+                    : state.fxFailure?.messageKey,
                 selection: form.rateSelection,
                 reason: form.exchangeRateReason,
                 loading: state.fxLoading,

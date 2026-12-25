@@ -8,11 +8,11 @@ declare
   v_key text:='FX71-'||substr(v_limited::text,1,8);
   v_email text:='fx71-'||v_limited||'@example.invalid';
   v_base bigint:=erp.base_currency_id();
-  v_cur bigint; v_currency_code text;
+  v_cur bigint; v_unquoted bigint; v_currency_code text;
   v_branch bigint; v_wh bigint; v_supplier bigint; v_party bigint;
   v_employee bigint; v_role bigint; v_product bigint; v_variant bigint; v_cost_variant bigint;
   v_rate_id bigint; v_invoice bigint; v_date date;
-  v_header jsonb; v_lines jsonb; v_out jsonb; v_quotes jsonb;
+  v_header jsonb; v_unquoted_header jsonb; v_lines jsonb; v_out jsonb; v_quotes jsonb;
   v_case record; v_purchase public.purchase_invoices; v_cost public.cost_adjustments;
   v_original jsonb;
 begin
@@ -36,6 +36,9 @@ begin
   select code into strict v_currency_code from unnest(array['XFR','XFY','XFZ']) as codes(code)
   where not exists(select 1 from public.currencies c where c.code=codes.code) limit 1;
   insert into public.currencies(code,name) values(v_currency_code,'FX-71 fixture currency') returning id into v_cur;
+  select code into strict v_currency_code from unnest(array['XFR','XFY','XFZ']) as codes(code)
+  where not exists(select 1 from public.currencies c where c.code=codes.code) limit 1;
+  insert into public.currencies(code,name) values(v_currency_code,'FX-71 unquoted currency') returning id into v_unquoted;
   insert into public.exchange_rates(from_currency_id,to_currency_id,rate,buy_quote,book_quote,sell_quote,rate_date,is_approved,source,note)
   values(v_base,v_cur,143,142,143,144,now()-interval '1 minute',true,'manual','FX-71 fixture rates') returning id into v_rate_id;
   insert into public.parties(code,party_type,name) values(v_key,'COMPANY','FX-71 supplier') returning id into v_party;
@@ -79,11 +82,23 @@ begin
   end if;
   if public.get_cost_fx_quote(v_cur)->>'default_side' is distinct from 'SELL' then raise exception 'Cost did not follow policy change'; end if;
   v_header:=jsonb_build_object('supplier_id',v_supplier,'branch_id',v_branch,'currency_id',v_cur,'invoice_date',v_date);
+  v_unquoted_header:=v_header||jsonb_build_object('currency_id',v_unquoted,'fx_selection',
+    jsonb_build_object('side','MANUAL','quote',144,'rate_id',null));
   v_lines:=jsonb_build_array(jsonb_build_object('variant_id',v_variant,'warehouse_id',v_wh,'quantity',1,'unit_cost',1440));
 
   perform set_config('request.jwt.claim.sub',v_limited::text,true);
   perform set_config('request.jwt.claims',jsonb_build_object('sub',v_limited,'role','authenticated')::text,true);
   if erp.has_permission('fx.rate.manual') then raise exception 'Limited fixture has manual FX permission'; end if;
+  begin
+    perform public.save_purchase_invoice_draft(null,v_unquoted_header,v_lines);
+    raise exception 'Unprivileged operator saved a purchase without a reference';
+  exception when sqlstate 'ERP16' then null;
+  end;
+  begin
+    perform public.set_variant_cost(v_cost_variant,1440,v_unquoted,v_key,144,'MANUAL',null);
+    raise exception 'Unprivileged operator saved a cost without a reference';
+  exception when sqlstate 'ERP16' then null;
+  end;
   for v_case in select * from (values('BUY',142::numeric),('BOOK',143),('SELL',144)) q(side,quote) loop
     if public.set_variant_cost(v_cost_variant,1440,v_cur,v_key,v_case.quote,v_case.side,null)
       is distinct from round(1440/v_case.quote,4) then raise exception 'Cost did not use selected side %',v_case.side; end if;
@@ -155,6 +170,34 @@ begin
     exception when sqlstate 'ERP15' then null;
     end;
   end loop;
+  begin
+    perform public.get_purchase_fx_rate(v_cur,v_date-1,v_branch);
+    raise exception 'Quote lookup used a future rate for a backdated invoice';
+  exception when sqlstate 'ERP15' then null;
+  end;
+  begin
+    perform public.save_purchase_invoice_draft(null,v_unquoted_header-'fx_selection',v_lines);
+    raise exception 'Missing reference implicitly became a manual rate';
+  exception when sqlstate 'ERP15' then null;
+  end;
+  v_out:=public.save_purchase_invoice_draft(null,v_unquoted_header,v_lines);
+  v_invoice:=(v_out->>'invoice_id')::bigint;
+  if not exists(select 1 from public.purchase_invoices where id=v_invoice and fx_quote=144
+    and fx_side='SELL' and fx_rate_id is null and exchange_rate_set_by=v_admin
+    and exchange_rate_reference is null and exchange_rate_reference_id is null
+    and exchange_rate_reason is null and fx_selection->>'side'='MANUAL') then
+    raise exception 'Manual purchase without an approved reference lost audit data';
+  end if;
+  if (public.post_purchase_invoice(v_invoice)->>'total_base')::numeric is distinct from 10 then
+    raise exception 'Posting did not use the unreferenced manual quote';
+  end if;
+  if public.set_variant_cost(v_cost_variant,1440,v_unquoted,v_key,144,'MANUAL',null)
+    is distinct from 10 then raise exception 'Cost did not use the unreferenced manual quote'; end if;
+  if not exists(select 1 from public.cost_adjustments where reason=v_key and fx_manual_by=v_admin
+    and fx_quote=144 and fx_side='MANUAL' and fx_reference_quote is null and fx_rate_id is null
+    and fx_book_quote is null and fx_reason is null and input_currency_id=v_unquoted) then
+    raise exception 'Manual cost without an approved reference lost audit data';
+  end if;
   if v_original is distinct from (select to_jsonb(p) from public.purchase_invoices p where id=28) then
     raise exception 'Historical purchase invoice changed';
   end if;

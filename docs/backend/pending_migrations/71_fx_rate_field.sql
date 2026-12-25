@@ -7,6 +7,10 @@ alter table public.purchase_invoices add constraint purchase_invoice_manual_fx_m
     and exchange_rate_reference_id is null and exchange_rate_set_by is null)
   or (exchange_rate_reference is not null and exchange_rate_reference > 0
     and exchange_rate_reference_id is not null and exchange_rate_set_by is not null)
+  or (exchange_rate_set_by is not null and exchange_rate_reference is null
+    and exchange_rate_reference_id is null and fx_rate_id is null
+    and fx_quote is not null and fx_quote > 0
+    and (fx_selection->>'side') is not distinct from 'MANUAL')
 );
 
 alter table public.cost_adjustments
@@ -16,25 +20,37 @@ alter table public.cost_adjustments drop constraint cost_adjustments_fx_snapshot
 alter table public.cost_adjustments add constraint cost_adjustments_fx_snapshot_check check (
   (fx_quote is null and fx_side is null and fx_rate_id is null and fx_at is null
     and fx_reason is null and fx_book_quote is null and fx_manual_by is null and fx_reference_quote is null)
-  or (fx_quote is not null and fx_quote > 0 and fx_book_quote is not null and fx_book_quote > 0
-    and fx_at is not null and fx_side is not null and fx_side in ('BUY','BOOK','SELL','MANUAL')
-    and ((fx_side <> 'MANUAL' and fx_manual_by is null and fx_reference_quote is null)
-      or (fx_side = 'MANUAL' and (
-        (fx_manual_by is null and fx_reference_quote is null and nullif(btrim(fx_reason),'') is not null)
-        or (fx_manual_by is not null and fx_reference_quote is not null and fx_reference_quote > 0
-          and fx_rate_id is not null)))))
+  or (fx_quote is not null and fx_quote > 0 and fx_at is not null and fx_side is not null and (
+    (fx_side in ('BUY','BOOK','SELL') and fx_book_quote is not null and fx_book_quote > 0
+      and fx_manual_by is null and fx_reference_quote is null)
+    or (fx_side = 'MANUAL' and (
+      (fx_book_quote is not null and fx_book_quote > 0 and fx_manual_by is null
+        and fx_reference_quote is null and nullif(btrim(fx_reason),'') is not null)
+      or (fx_manual_by is not null and (
+        (fx_rate_id is not null and fx_reference_quote is not null and fx_reference_quote > 0
+          and fx_book_quote is not null and fx_book_quote > 0)
+        or (fx_rate_id is null and fx_reference_quote is null and fx_book_quote is null)))))))
 );
+
 
 create function erp.fx_operation_rates(p_currency bigint, p_operation text, p_at timestamptz, p_branch bigint)
 returns jsonb language plpgsql stable security definer set search_path to ''
 as $fx$
 declare
   v_side text:=erp.fx_side(p_operation);
-  v_rate jsonb:=erp.fx_quote(p_currency,v_side,p_at,p_branch);
+  v_rate jsonb;
   v_row public.exchange_rates;
-  v_default numeric:=(v_rate->>'quote')::numeric;
-  v_fraction numeric:=(v_rate->>'max_deviation_percent')::numeric/100;
+  v_default numeric;
+  v_fraction numeric;
 begin
+  begin
+    v_rate:=erp.fx_quote(p_currency,v_side,p_at,p_branch);
+  exception when sqlstate 'ERP15' then
+    -- The canonical quote resolver uses ERP15 when the dated pair has no approved rate.
+    return jsonb_build_object('default_side',v_side,'unreferenced',true);
+  end;
+  v_default:=(v_rate->>'quote')::numeric;
+  v_fraction:=(v_rate->>'max_deviation_percent')::numeric/100;
   select * into v_row from public.exchange_rates where id=(v_rate->>'rate_id')::bigint;
   return v_rate || jsonb_build_object(
     'default_side',v_side,
@@ -53,6 +69,7 @@ declare
   v_value numeric:=p_quote;
   v_reason text:=nullif(btrim(p_reason),'');
   v_candidate text;
+  v_unreferenced boolean:=coalesce((p_rates->>'unreferenced')::boolean,false);
 begin
   if v_side not in ('BUY','BOOK','SELL','MANUAL')
      or (v_value is not null and (v_value<=0 or v_value::text in ('NaN','Infinity','-Infinity')
@@ -70,12 +87,16 @@ begin
   end if;
   if v_side='MANUAL' then
     perform erp.require_perm(array['fx.rate.manual']);
-    if v_value is null or p_rates->>'rate_id' is null or length(v_reason)>500
-       or v_value not between (p_rates->>'min_quote')::numeric and (p_rates->>'max_quote')::numeric then
+    if v_value is null or length(v_reason)>500
+       or (not v_unreferenced and (p_rates->>'rate_id' is null
+         or v_value not between (p_rates->>'min_quote')::numeric and (p_rates->>'max_quote')::numeric)) then
       perform erp.raise_err('ERP15','TRANSFER_RATE_INVALID','Manual exchange rate is outside the allowed range',
         format('min_quote=%s;max_quote=%s',p_rates->>'min_quote',p_rates->>'max_quote'));
     end if;
   else
+    if v_unreferenced then
+      perform erp.raise_err('ERP15','TRANSFER_RATE_INVALID','No approved exchange rate for this date');
+    end if;
     if v_value is not null and v_value is distinct from (p_rates->>(lower(v_side)||'_quote'))::numeric then
       perform erp.raise_err('ERP15','TRANSFER_RATE_INVALID','Approved exchange rate changed; reload the quotes');
     end if;
@@ -129,6 +150,10 @@ begin
   v_at:=((new.invoice_date+1)::timestamp at time zone
     coalesce(nullif(erp.get_setting('TIMEZONE',new.branch_id,v_user),''),'UTC'))-interval '1 microsecond';
   v_rates:=erp.fx_operation_rates(new.currency_id,'COST_PURCHASE',v_at,new.branch_id);
+  if (v_rates->>'unreferenced')::boolean is true
+     and (new.fx_selection->>'side') is distinct from 'MANUAL' then
+    perform erp.raise_err('ERP15','TRANSFER_RATE_INVALID','No approved exchange rate for this date');
+  end if;
   if new.fx_selection is not null then
     if jsonb_typeof(new.fx_selection)<>'object' or new.fx_selection->>'side' is null
        or new.fx_selection->>'quote' is null or (new.fx_selection->>'rate_id')::bigint is distinct from (v_rates->>'rate_id')::bigint then
@@ -155,6 +180,9 @@ begin
   v_choice:=erp.fx_select_operation_rate(v_rates,v_side,v_quote,new.exchange_rate_reason);
   v_quote:=(v_choice->>'quote')::numeric;
   v_side:=v_choice->>'side';
+  if round(1/v_quote,8)<=0 then
+    perform erp.raise_err('ERP15','TRANSFER_RATE_INVALID','Exchange rate exceeds invoice precision');
+  end if;
   new.fx_quote:=v_quote;
   new.fx_side:=case when v_side='MANUAL' then v_rates->>'default_side' else v_side end;
   new.fx_rate_id:=(v_rates->>'rate_id')::bigint;
@@ -201,6 +229,9 @@ begin
     coalesce(nullif(erp.get_setting('TIMEZONE',p_branch_id,auth.uid()),''),'UTC'))
     - interval '1 microsecond';
   v_result:=erp.fx_operation_rates(p_currency_id,'COST_PURCHASE',v_at,p_branch_id);
+  if (v_result->>'unreferenced')::boolean is true then
+    return erp.fx_quote(p_currency_id,v_result->>'default_side',v_at,p_branch_id);
+  end if;
   return v_result;
 end
 $function$;
@@ -211,10 +242,16 @@ CREATE OR REPLACE FUNCTION public.get_cost_fx_quote(p_currency bigint)
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
+declare
+  v_result jsonb;
 begin
   if auth.uid() is null then perform erp.raise_err('ERP16','PERMISSION_DENIED','Login required'); end if;
   perform erp.require_perm(array['costs.manage']);
-  return erp.fx_operation_rates(p_currency,'COST_PURCHASE',now(),null);
+  v_result:=erp.fx_operation_rates(p_currency,'COST_PURCHASE',now(),null);
+  if (v_result->>'unreferenced')::boolean is true then
+    return erp.fx_quote(p_currency,v_result->>'default_side',now(),null);
+  end if;
+  return v_result;
 end
 $function$;
 

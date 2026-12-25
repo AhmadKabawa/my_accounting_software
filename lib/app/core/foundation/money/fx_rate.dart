@@ -95,6 +95,14 @@ class FxRateSelection extends Equatable {
   final String text;
   Decimal? get amount => Decimal.tryParse(text.trim());
 
+  bool get isValidManual {
+    final value = amount;
+    return side == FxRateSide.manual &&
+        value != null &&
+        value > Decimal.zero &&
+        value.scale <= 12;
+  }
+
   @override
   List<Object?> get props => [side, text];
 }

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
@@ -16,9 +17,10 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_form_state.dart';
 
 class _Invoices extends Fake implements PurchaseInvoicesRepository {
-  _Invoices([this.quote]);
+  _Invoices([this.quote, this.failure]);
 
   final ApprovedExchangeRate? quote;
+  final Failure? failure;
   int? requestedBranchId;
 
   @override
@@ -29,7 +31,8 @@ class _Invoices extends Fake implements PurchaseInvoicesRepository {
     required DateTime onDate,
   }) async {
     requestedBranchId = branchId;
-    return Right(quote!);
+    final error = failure;
+    return error == null ? Right(quote!) : Left(error);
   }
 }
 
@@ -80,8 +83,9 @@ void main() {
   PurchaseInvoiceFormCubit build(
     AccessSnapshot access, {
     ApprovedExchangeRate? quote,
+    Failure? failure,
   }) => PurchaseInvoiceFormCubit(
-    invoices: _Invoices(quote),
+    invoices: _Invoices(quote, failure),
     references: _References(),
     stash: stash,
     readAccess: () => access,
@@ -215,6 +219,48 @@ void main() {
         options.approved(FxRateSide.buy),
       );
       await withoutManual.close();
+    },
+  );
+
+  test(
+    'a missing approved rate supports manual input only with permission',
+    () async {
+      const missing = ValidationFailure(
+        messageKey: ErpErrorKeys.transferRateInvalid,
+      );
+      final currency = PurchaseCurrencyOption(
+        id: 2,
+        code: 'SYP',
+        name: 'Syrian pound',
+        isBase: false,
+        rounding: MoneyRounding(decimalPlaces: 0),
+      );
+      const manual = FxRateSelection(FxRateSide.manual, '144');
+      for (final canManual in [false, true]) {
+        final cubit = build(_access(manualFx: canManual), failure: missing);
+        await cubit.start(null);
+        await cubit.selectCurrency(currency);
+        cubit.change((form) => form.copyWith(supplierId: 7));
+        cubit.selectRate(manual);
+        final current = cubit.state as PurchaseInvoiceFormReady;
+        expect(current.missingApprovedRate, isTrue);
+        expect(current.form.rateSelection, canManual ? manual : null);
+        expect(current.form.exchangeRateReason, isEmpty);
+        expect(current.form.exchangeRate, canManual ? isNotEmpty : isEmpty);
+        await cubit.close();
+      }
+
+      final offline = build(
+        _access(manualFx: true),
+        failure: const NetworkFailure(),
+      );
+      await offline.start(null);
+      await offline.selectCurrency(currency);
+      offline.selectRate(manual);
+      final current = offline.state as PurchaseInvoiceFormReady;
+      expect(current.missingApprovedRate, isFalse);
+      expect(current.form.rateSelection, isNull);
+      await offline.close();
     },
   );
 

@@ -4,7 +4,8 @@ do $fx$
 begin
   if exists(select 1 from public.purchase_invoices where
        doc_status='DRAFT' and (fx_selection is not null or exchange_rate_set_by is not null and exchange_rate_reason is null))
-     or exists(select 1 from public.purchase_invoices where exchange_rate_set_by is not null and exchange_rate_reason is null)
+     or exists(select 1 from public.purchase_invoices where exchange_rate_set_by is not null
+       and (exchange_rate_reason is null or exchange_rate_reference_id is null))
      or exists(select 1 from public.cost_adjustments where fx_manual_by is not null) then
     raise exception 'FX-71 rollback would discard recorded FX audit data or invalidate a saved draft';
   end if;
@@ -488,8 +489,8 @@ on public.purchase_invoices for each row execute function erp.purchase_invoice_f
 create trigger trg_z_fx_snapshot before insert or update on public.purchase_invoices
 for each row execute function erp.fx_snapshot_purchase();
 
-alter table public.purchase_invoices drop column fx_selection;
 alter table public.purchase_invoices drop constraint purchase_invoice_manual_fx_metadata_ck;
+alter table public.purchase_invoices drop column fx_selection;
 alter table public.purchase_invoices add constraint purchase_invoice_manual_fx_metadata_ck check (
   (exchange_rate_reason is null and exchange_rate_reference is null
     and exchange_rate_reference_id is null and exchange_rate_set_by is null)
