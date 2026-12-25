@@ -116,6 +116,7 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
         );
       },
     );
+    if (_ready != null) await _refreshRate(applyRate: false);
   }
 
   /// Applies a user edit.
@@ -161,7 +162,11 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
   }
 
   Future<void> selectCurrency(PurchaseCurrencyOption currency) async {
-    change((form) => form.copyWith(currency: currency, exchangeRate: ''));
+    change((form) => form.copyWith(
+      currency: currency,
+      exchangeRate: '',
+      exchangeRateReason: '',
+    ));
     await _refreshRate();
   }
 
@@ -170,6 +175,8 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
       final terms = form.dueDate?.difference(form.invoiceDate).inDays;
       return form.copyWith(
         invoiceDate: date,
+        exchangeRate: '',
+        exchangeRateReason: '',
         dueDate: () => terms == null
             ? null
             : DateTime(date.year, date.month, date.day + terms),
@@ -178,31 +185,93 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
     await _refreshRate();
   }
 
-  Future<void> _refreshRate() async {
+  Future<void> _refreshRate({bool applyRate = true}) async {
     final current = _ready;
-    final from = current?.form.currency;
-    final to = current?.baseCurrency;
-    if (current == null || from == null || to == null) return;
+    if (current == null) return;
     final request = ++_rateRequest;
+    final from = current.form.currency;
+    final to = current.baseCurrency;
+    if (from == null || to == null) return;
+
+    if (from.id == to.id) {
+      emit(
+        current.copyWith(
+          form: applyRate
+              ? current.form.copyWith(
+                  exchangeRate: '1',
+                  exchangeRateReason: '',
+                )
+              : current.form,
+          fxQuote: () => null,
+          fxLoading: false,
+          messageKey: () => null,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      current.copyWith(
+        form: applyRate
+            ? current.form.copyWith(
+                exchangeRate: '',
+                exchangeRateReason: '',
+              )
+            : current.form,
+        fxQuote: () => null,
+        fxLoading: true,
+        messageKey: () => null,
+      ),
+    );
     final result = await _invoices.getLatestApprovedRate(
       fromCurrencyId: from.id,
       toCurrencyId: to.id,
+      branchId: current.form.branchId,
       onDate: current.form.invoiceDate,
     );
     if (isClosed || request != _rateRequest) return;
-    result.fold((_) {
-      final latest = _ready;
-      if (latest != null) {
-        emit(latest.copyWith(messageKey: () => PurchaseEntryKeys.noRate));
-      }
-    }, (rate) => change((form) => form.copyWith(exchangeRate: '${rate.rate}')));
+    final latest = _ready;
+    if (latest == null) return;
+    result.fold(
+      (_) => emit(
+        latest.copyWith(
+          form: applyRate
+              ? latest.form.copyWith(
+                  exchangeRate: '',
+                  exchangeRateReason: '',
+                )
+              : latest.form,
+          fxQuote: () => null,
+          fxLoading: false,
+          messageKey: () => PurchaseEntryKeys.noRate,
+        ),
+      ),
+      (quote) => emit(
+        latest.copyWith(
+          form: applyRate
+              ? latest.form.copyWith(
+                  exchangeRate: quote.rate.toString(),
+                  exchangeRateReason: '',
+                )
+              : latest.form,
+          fxQuote: () => quote,
+          fxLoading: false,
+          messageKey: () => null,
+        ),
+      ),
+    );
   }
 
   /// Returns the saved invoice id, or null when nothing can be opened.
   Future<int?> save() async {
     final current = _ready;
-    final draft = current?.form.toDraft();
-    if (current == null || current.blocked || draft == null) return null;
+    final draft = current?.form.toDraft(
+      baseCurrencyId: current.baseCurrency?.id,
+      approvedRate: current.fxQuote,
+    );
+    if (current == null || current.blocked || current.fxLoading || draft == null) {
+      return null;
+    }
     final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(_readAccess());
     if (!_canCreate(draft.branchId) ||
         draft.lines.any((line) => !allowed.contains(line.warehouseId))) {
