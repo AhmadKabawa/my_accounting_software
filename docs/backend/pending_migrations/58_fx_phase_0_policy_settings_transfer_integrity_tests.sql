@@ -2,8 +2,13 @@ begin;
 do $test$
 declare
   u uuid;
+  b bigint;
 begin
-  select id into u from public.users order by created_at limit 1;
+  select usr.id,uba.branch_id into u,b
+  from public.users usr
+  join public.user_branch_access uba on uba.user_id=usr.id and uba.can_operate
+  order by usr.created_at,uba.branch_id
+  limit 1;
   if u is null then
     raise exception 'FX-58 test fixture missing: create an authenticated test user first';
   end if;
@@ -24,8 +29,13 @@ begin
   end if;
   insert into public.settings(scope_type,user_id,setting_key,value_text)
   values ('USER',u,'FX_MAX_DEVIATION_PERCENT','99');
+  insert into public.settings(scope_type,branch_id,setting_key,value_text)
+  values ('BRANCH',b,'FX_MAX_DEVIATION_PERCENT','3');
   if erp.fx_max_deviation_percent(null,u) is distinct from 2 then
     raise exception 'User override bypassed global deviation cap';
+  end if;
+  if erp.fx_max_deviation_percent(b,u) is distinct from 3 then
+    raise exception 'Branch policy override was not retained ahead of the global default';
   end if;
 end
 $test$;
