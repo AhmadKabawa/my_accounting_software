@@ -8,7 +8,8 @@ abstract interface class PurchaseInvoiceReferenceRepository {
   Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
     required String search,
     required int page,
-    Set<int> currencyIds,
+    Set<int> currencyIds = const {},
+    bool includeInactive = false,
   });
 
   Future<Either<Failure, PaginatedResult<PurchaseProductOption>>> products({
