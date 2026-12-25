@@ -45,7 +45,7 @@ class _References extends Fake implements PurchaseInvoiceReferenceRepository {
   );
 }
 
-AccessSnapshot _access({bool costs = true}) => AccessSnapshot(
+AccessSnapshot _access({bool costs = true, bool manualFx = false}) => AccessSnapshot(
   userId: 'buyer',
   username: 'buyer',
   email: null,
@@ -55,6 +55,7 @@ AccessSnapshot _access({bool costs = true}) => AccessSnapshot(
     const Permission('purchasing.view'),
     const Permission('purchasing.create'),
     if (costs) const Permission('costs.view'),
+    if (manualFx) const Permission('fx.rate.manual'),
   },
   branches: const [
     AccessBranch(
@@ -74,9 +75,12 @@ void main() {
 
   setUp(() => stash = PurchaseInvoiceFormStash());
 
-  PurchaseInvoiceFormCubit build(AccessSnapshot access) =>
+  PurchaseInvoiceFormCubit build(
+    AccessSnapshot access, {
+    ApprovedExchangeRate? quote,
+  }) =>
       PurchaseInvoiceFormCubit(
-        invoices: _Invoices(),
+        invoices: _Invoices(quote),
         references: _References(),
         stash: stash,
         readAccess: () => access,
@@ -90,6 +94,16 @@ void main() {
     expect(ready.form.currency?.id, 1);
     expect(ready.form.exchangeRate, '1');
     expect(ready.canSave, isFalse);
+    await cubit.close();
+  });
+
+  test('the base currency keeps rate one without a manual switch', () async {
+    final cubit = build(_access());
+    await cubit.start(null);
+    final ready = cubit.state as PurchaseInvoiceFormReady;
+    expect(ready.isBaseCurrency, isTrue);
+    expect(ready.manualRate, isFalse);
+    expect(ready.form.exchangeRate, '1');
     await cubit.close();
   });
 
@@ -133,6 +147,44 @@ void main() {
     expect(ready.fxQuote, quote);
     expect(ready.fxQuote?.isStale, isTrue);
     expect(ready.form.exchangeRate, '0.00645');
+    await cubit.close();
+  });
+
+  test('a permitted manual FX override survives an invoice date change', () async {
+    final quote = ApprovedExchangeRate(
+      fromCurrencyId: 2,
+      toCurrencyId: 1,
+      rate: Decimal.parse('0.00645'),
+      source: 'manual',
+      rateId: 12,
+      rateDate: DateTime(2026, 12, 24),
+    );
+    final cubit = build(_access(manualFx: true), quote: quote);
+    await cubit.start(null);
+    await cubit.selectCurrency(
+      PurchaseCurrencyOption(
+        id: 2,
+        code: 'SYP',
+        name: 'Syrian pound',
+        isBase: false,
+        rounding: MoneyRounding(decimalPlaces: 0),
+      ),
+    );
+    await cubit.setManualRate(true);
+    cubit.change((form) => form.copyWith(
+      exchangeRate: '0.0065',
+      exchangeRateReason: 'Supplier invoice quote',
+    ));
+    await cubit.selectDate(DateTime(2026, 12, 1));
+    final ready = cubit.state as PurchaseInvoiceFormReady;
+    expect(ready.manualRate, isTrue);
+    expect(ready.form.exchangeRate, '0.0065');
+    expect(ready.form.exchangeRateReason, 'Supplier invoice quote');
+    await cubit.setManualRate(false);
+    final reverted = cubit.state as PurchaseInvoiceFormReady;
+    expect(reverted.manualRate, isFalse);
+    expect(reverted.form.exchangeRate, '0.00645');
+    expect(reverted.form.exchangeRateReason, '');
     await cubit.close();
   });
 
