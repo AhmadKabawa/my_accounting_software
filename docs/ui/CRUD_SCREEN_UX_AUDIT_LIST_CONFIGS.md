@@ -49,7 +49,7 @@
 
 1. **تفاوت viewModes:** بعض configs تعلن table/cards/grid، وبعضها table/cards، وبعضها لا يصرح بها. لا يجوز تصنيف الأخيرة مخالفة قبل مراجعة default في `CrudListConfig` و`CrudListScreen`. لكن يجب أن يسجل كل Brief الأوضاع المقصودة صراحة، خصوصاً إن كان اختلاف defaults غير مقصود.
 2. **تفاوت stats:** ليست كل القوائم بحاجة لإحصاءات. الإعدادات التي لا تحتوي `statsBuilder` أو تضبط `showStats: false` لا تعرض إحصاءات feature-specific بحسب هذا config. القرار الصحيح يعتمد على المهمة ومصدر البيانات، لا على توحيد العدد قسراً.
-3. **Bank filters:** `banks_list_config.dart` يصرح بـ`filterControls: (_) => const []` بينما يمرر `bankActiveFilters`. هذا يستحق فحصاً: قد تكون chips ناتجة عن state/مصدر آخر، لكن لا تظهر controls لإضافة الفلتر من هذا الموضع.
+3. **Bank filters (تم التحقق):** لا توجد مخالفة. بطاقات الحالة في `BankStatsBar` هي أدوات الفلترة نفسها؛ اختيار all/active/inactive يحدّث `BankQuery.active`، و`bankActiveFilters` يعرض chip قابلاً للإزالة. لذلك `filterControls: (_) => const []` صحيح ولا ينبغي إضافة فلتر حالة مكرر في FilterBar.
 4. **Financial accounts stats:** وجود مجموعتي `ListStatsBar` يرفع احتمال تضخم رأس الشاشة. يلزم فحص بصري لمعرفة هل هما مجموعتان متعاقبتان أم تبديل حسب نوع/حالة؛ لا نحكم دون رؤية التنفيذ.
 5. **Cashboxes:** ثلاث StatItem مثبتة في config. افحص قابلية قراءة الثلاث على الهاتف؛ التوصية المبدئية 2-up عند العرض الكافي، وإلا عمود/تمرير، لا تصغير النص.
 6. **الصفحات التابعة:** Bank accounts وCashbox currencies وSize groups/sizes يجب أن تبقي parent scope ظاهراً في breadcrumb/header، وتمنع فقدانه عند البحث أو التصفية.
