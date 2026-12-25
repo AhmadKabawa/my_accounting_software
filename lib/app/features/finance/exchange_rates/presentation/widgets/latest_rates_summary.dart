@@ -9,18 +9,19 @@ import 'package:accounting_software/app/core/presentation/widgets/app_date_text/
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/latest_rates_cubit.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/exchange_rate_cross_preview.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 
 class LatestRatesSummary extends StatelessWidget {
   const LatestRatesSummary({super.key});
+
   @override
-  Widget build(
-    BuildContext context,
-  ) => BlocBuilder<LatestRatesCubit, LatestRatesState>(
+  Widget build(BuildContext context) => BlocBuilder<LatestRatesCubit, LatestRatesState>(
     builder: (context, state) {
-      if (state.loading && state.items.isEmpty)
+      if (state.loading && state.items.isEmpty) {
         return const LinearProgressIndicator();
-      if (state.failure != null)
+      }
+      if (state.failure != null) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -31,8 +32,14 @@ class LatestRatesSummary extends StatelessWidget {
             ),
           ],
         );
+      }
       if (state.items.isEmpty) return AppText(ExchangeRatesKeys.noLatest);
       final currencies = context.watch<CurrencyOptionsCubit>().state;
+      final canonical = state.items.where((rate) =>
+        currencies.byId(rate.fromCurrencyId)?.isBase == true
+      ).toList();
+      if (canonical.isEmpty) return AppText(ExchangeRatesKeys.noLatest);
+
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -41,17 +48,20 @@ class LatestRatesSummary extends StatelessWidget {
             spacing: AppSpacing.sm.of(context),
             runSpacing: AppSpacing.sm.of(context),
             children: [
-              for (final r in state.items)
+              for (final rate in canonical)
                 AppCard(
                   padding: AppSpacing.sm,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AppText.raw(
-                        '1 ${currencies.byId(r.fromCurrencyId)?.code ?? r.fromCurrencyId} = ${r.rate} ${currencies.byId(r.toCurrencyId)?.code ?? r.toCurrencyId}',
+                        '1 USD = ${currencies.byId(rate.toCurrencyId)?.code ?? rate.toCurrencyId}',
                         weight: FontWeight.w600,
                       ),
-                      AppDateText(value: r.rateDate, dateOnly: true),
+                      AppText.raw('${ExchangeRatesKeys.buyQuote.en}: ${rate.buyQuote}'),
+                      AppText.raw('${ExchangeRatesKeys.bookQuote.en}: ${rate.bookQuote}'),
+                      AppText.raw('${ExchangeRatesKeys.sellQuote.en}: ${rate.sellQuote}'),
+                      AppDateText(value: rate.rateDate, dateOnly: false),
                       const AppBadge(
                         label: ExchangeRatesKeys.approved,
                         tone: AppBadgeTone.success,
@@ -61,6 +71,8 @@ class LatestRatesSummary extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: 12),
+          ExchangeRateCrossPreview(rates: canonical, currencies: currencies),
         ],
       );
     },
