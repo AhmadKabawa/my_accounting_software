@@ -33,8 +33,16 @@ enum OrgKeys implements AppKey {
   returns(ar: 'مرتجعات', en: 'Returns'),
   damaged(ar: 'تالف', en: 'Damaged'),
   sellable(ar: 'قابل للبيع', en: 'Sellable'),
+  sellableHint(
+    ar: 'عند تعطيله لا يمكن بيع الأصناف من هذا المستودع.',
+    en: 'When disabled, items in this warehouse cannot be sold.',
+  ),
   notSellable(ar: 'غير قابل للبيع', en: 'Not sellable'),
   online(ar: 'تجهيز طلبات أونلاين', en: 'Online fulfillment'),
+  onlineHint(
+    ar: 'فعّله إذا كان هذا المستودع يجهّز طلبات المتجر الإلكتروني.',
+    en: 'Enable when this warehouse fulfills online store orders.',
+  ),
   active(ar: 'فعّال', en: 'Active'),
   inactive(ar: 'معطّل', en: 'Inactive'),
   all(ar: 'الكل', en: 'All'),
