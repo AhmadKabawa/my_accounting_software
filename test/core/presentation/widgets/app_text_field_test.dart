@@ -41,9 +41,9 @@ void main() {
         helperKey: CatalogUiKeys.search,
       )),
     ));
-    final field = tester.widget<TextFormField>(find.byType(TextFormField));
-    expect(field.decoration?.helperText, CatalogUiKeys.search.en);
-    expect(field.decoration?.helperMaxLines, 2);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.decoration.helperText, CatalogUiKeys.search.en);
+    expect(field.decoration.helperMaxLines, 2);
   });
 
   testWidgets('defaults stay editable and enabled', (tester) async {
