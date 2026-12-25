@@ -252,7 +252,8 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
               !canManualFx &&
               form.exchangeRateReason.trim().isEmpty)
             const AppText(PurchaseEntryKeys.savedRateNeedsReview),
-          if (canManualFx && manualOverride)
+          if (canManualFx &&
+              (manualOverride || form.exchangeRateReason.trim().isNotEmpty))
             AppTextField(
               controller: _rateReason,
               labelKey: PurchaseEntryKeys.exchangeRateReason,
