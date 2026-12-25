@@ -6,10 +6,16 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 enum AppMoneyDisplayMode { primaryOnly, primaryWithTooltip, both }
 
 class AppMoneySecondary {
-  const AppMoneySecondary({required this.money, required this.currency, this.rateSource});
+  const AppMoneySecondary({
+    required this.money,
+    required this.currency,
+    this.rateSource,
+    this.approximate = true,
+  });
   final Money money;
   final CurrencyDisplay currency;
   final String? rateSource;
+  final bool approximate;
 }
 
 /// Displays an already-resolved monetary value. Never converts or changes it.
@@ -44,16 +50,26 @@ class AppMoneyText extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = format(money, currency: currency, approximate: approximate);
     final second = secondary;
-    if (second != null && displayMode == AppMoneyDisplayMode.primaryWithTooltip) {
-      final secondaryText = format(second.money, currency: second.currency, approximate: true);
+    if (second != null &&
+        displayMode == AppMoneyDisplayMode.primaryWithTooltip) {
+      final secondaryText = format(
+        second.money,
+        currency: second.currency,
+        approximate: second.approximate,
+      );
       final source = second.rateSource;
       return Tooltip(
         triggerMode: TooltipTriggerMode.tap,
-        message: source == null || source.isEmpty ? secondaryText : '$secondaryText · $source',
-        child: AppText.raw(text, style: const TextStyle(
-          decoration: TextDecoration.underline,
-          decorationStyle: TextDecorationStyle.dotted,
-        )),
+        message: source == null || source.isEmpty
+            ? secondaryText
+            : '$secondaryText · $source',
+        child: AppText.raw(
+          text,
+          style: const TextStyle(
+            decoration: TextDecoration.underline,
+            decorationStyle: TextDecorationStyle.dotted,
+          ),
+        ),
       );
     }
     if (second != null && displayMode == AppMoneyDisplayMode.both) {
@@ -61,8 +77,18 @@ class AppMoneyText extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppMoneyText(money: money, currency: currency, approximate: approximate, rateSource: rateSource),
-          AppMoneyText(money: second.money, currency: second.currency, approximate: true, rateSource: second.rateSource),
+          AppMoneyText(
+            money: money,
+            currency: currency,
+            approximate: approximate,
+            rateSource: rateSource,
+          ),
+          AppMoneyText(
+            money: second.money,
+            currency: second.currency,
+            approximate: second.approximate,
+            rateSource: second.rateSource,
+          ),
         ],
       );
     }
