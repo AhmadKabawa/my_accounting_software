@@ -51,13 +51,10 @@ class BrandIdentitySection extends StatelessWidget {
           AppTextField(
             controller: slug,
             labelKey: BrandsKeys.slug,
+            helperKey: showSlugHint ? BrandsKeys.slugFormat : null,
             validator: (v) => BrandFieldValidators.slug(v),
             onChanged: onSlugChanged,
           ),
-          if (showSlugHint) ...[
-            context.ui.spacing.gap(AppSpacing.xs),
-            AppText(BrandsKeys.slugLatinHint, type: AppTextType.bodySmall),
-          ],
           if (onRegenerateSlug != null) ...[
             context.ui.spacing.gap(AppSpacing.xs),
             Align(
