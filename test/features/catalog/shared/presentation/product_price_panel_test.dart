@@ -5,7 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/allowed_price_list.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_keys.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_variant_facts_repository.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_preview.dart';
@@ -123,9 +123,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final picker = tester.widget<CatalogEntityPickerField<int>>(
+    final picker = tester.widget<CoreEntityPickerField<int>>(
       find.byWidgetPredicate((widget) =>
-          widget is CatalogEntityPickerField<int> && widget.label == 'Price list'),
+          widget is CoreEntityPickerField<int> && widget.label == 'Price list'),
     );
     picker.onChanged([3]);
     await tester.pumpAndSettle();
