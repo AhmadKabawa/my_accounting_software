@@ -17,6 +17,10 @@ enum PurchaseEntryKeys implements AppKey {
     ar: 'سعر الصرف المعتمد أقدم من الحد المسموح. تحقّق من السعر قبل الحفظ.',
     en: 'The approved exchange rate is older than the allowed age. Verify it before saving.',
   ),
+  savedRateNeedsReview(
+    ar: 'سعر الصرف المحفوظ لا يطابق السعر المعتمد. يلزم تصحيحه بصلاحية تعديل سعر الصرف قبل ترحيل الفاتورة.',
+    en: 'The saved rate differs from the approved quote. A user with manual FX permission must correct it before posting.',
+  ),
   newInvoice(
     ar: 'فاتورة شراء جديدة',
     en: 'New purchase invoice',
