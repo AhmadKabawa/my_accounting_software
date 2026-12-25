@@ -802,3 +802,12 @@ B-78 يعيد السعر الحالي المحلول بعملة القائمة،
 - **Configuration:** global seeds are \`FX_MAX_DEVIATION_PERCENT=2\` and \`FX_MAX_AGE_HOURS=24\`; branch/user overrides are read through \`erp.get_setting\`.
 - **Files:** migrations and rollbacks 48–51 plus SQL acceptance script are under \`pending_migrations/\`. The acceptance script ran successfully on test project \`mgtkjmkaydqrugvhplci\` inside a rollback transaction; it covers rate ordering, stale quotes, RLS permissions, immutable rows, purchase overrides, sales/expense/payment guards, large cross-currency amounts, transfers, and preservation of purchase invoice 28.
 - **Not yet verified:** real PostgREST HTTP/JWT role matrix, Flutter format/analyze/tests and CI, browser/desktop/mobile UI, and a production rollout. No production migration or operational invoice/payment was changed. Run the SQL acceptance script after migrations 48–50 on the target test environment before any production deployment.
+
+
+### قرارات تحتاج اعتماد مالك المالية (FX-01)
+
+1. **حد الانحراف الافتراضي 2% وعمر السعر 24 ساعة.** التوصية: إبقاؤهما كقيم عامة ابتدائية قابلة للتجاوز على مستوى الفرع/المستخدم. يلزم تأكيدهما من مالك المالية قبل الإنتاج.
+2. **السعر المتقادم تحذير وليس منعاً تلقائياً.** التوصية: السماح بالحفظ بالسعر المعتمد التاريخي مع إظهار التحذير؛ وأي تجاوز له يتطلب صلاحية \`fx.rate.manual\` وسبباً ويبقى ضمن حد الانحراف. إذا لم يوجد سعر معتمد عند التاريخ، يمنع الحفظ حتى إضافة واعتماد سعر.
+3. **نطاق السعر اليدوي.** التوصية: يقتصر في Phase 0 على مسودة فاتورة الشراء؛ أسعار المبيعات والمصروفات والدفعات تُحل من السعر المعتمد عند timestamp العملية، والتحويل النقدي يستمد نسبته من المبلغين.
+
+تظل هذه القرارات موسومة «تحتاج اعتماداً»؛ لا تغيّرها الواجهة ولا ترفع الحدود تلقائياً.
