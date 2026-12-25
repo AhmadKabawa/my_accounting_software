@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'widgets/cost_preview_results.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -47,6 +48,7 @@ class _CostEditor extends StatefulWidget {
 class _CostEditorState extends State<_CostEditor> {
   late final TextEditingController _cost;
   final _reason = TextEditingController();
+  final _manualRate = TextEditingController();
   late final Listenable _changes;
   bool _previewRequested = false;
   String? _previewError;
@@ -56,7 +58,7 @@ class _CostEditorState extends State<_CostEditor> {
 
   bool get _dirty =>
       _cost.text.trim() != widget.row.averageCost.trim() ||
-      _reason.text.isNotEmpty ||
+      _reason.text.isNotEmpty || _manualRate.text.isNotEmpty ||
       _currencyId != widget.row.currencyId;
 
   @override
@@ -64,7 +66,7 @@ class _CostEditorState extends State<_CostEditor> {
     super.initState();
     _cost = TextEditingController(text: widget.row.averageCost);
     _currencyId = widget.row.currencyId;
-    _changes = Listenable.merge([_cost, _reason]);
+    _changes = Listenable.merge([_cost, _reason, _manualRate]);
     final cubit = context.read<CostsFormCubit>();
     unawaited(cubit.loadCurrencies().then((_) => _refreshQuote(cubit)));
     if (widget.model) cubit.loadModelVariants(widget.row.productId);
@@ -103,6 +105,7 @@ class _CostEditorState extends State<_CostEditor> {
     _effects?.cancel();
     _cost.dispose();
     _reason.dispose();
+    _manualRate.dispose();
     super.dispose();
   }
 
@@ -167,6 +170,10 @@ class _CostEditorState extends State<_CostEditor> {
         cubit.fxQuote?.currencyId != _currencyId) {
       return const EntityEditorFailure(MoneyKeys.rateUnavailable);
     }
+    if (cubit.manualRate.trim().isNotEmpty &&
+        (!sl<AccessCubit>().can(Permissions.fxRates.manual) || cubit.effectiveQuote(_reason.text) == null)) {
+      return const EntityEditorFailure(CostsKeys.manualCostRateInvalid);
+    }
     final completer = Completer<EntityEditorOutcome>();
     _saveCompleter = completer;
     if (widget.model) {
@@ -220,12 +227,15 @@ class _CostEditorState extends State<_CostEditor> {
                     ),
                     CostMoneyField(
                       controller: _cost,
+                      manualController: _manualRate,
+                      reasonController: _reason,
                       cubit: cubit,
                       currencyId: _currencyId,
                       enabled: !scope.busy,
                       onCurrencyChanged: (value) {
                         setState(() {
                           _currencyId = value;
+                          _manualRate.clear();
                           _previewError = null;
                           _previewRequested = false;
                           cubit.clearPreview();
@@ -257,7 +267,7 @@ class _CostEditorState extends State<_CostEditor> {
                             ? CostsKeys.reasonTooLong.tr(context: context)
                             : CostsKeys.reasonRequired.tr(context: context);
                       },
-                      onChanged: (_) => scope.clearFailure(),
+                      onChanged: (_) { setState(() {}); scope.clearFailure(); },
                     ),
                     if (selectedCurrency != null && !selectedCurrency.isBase)
                       const AppText(CostsKeys.previewBaseOnly),
@@ -268,26 +278,10 @@ class _CostEditorState extends State<_CostEditor> {
                       variant: AppButtonVariant.outlined,
                       onPressed: busy ? null : _preview,
                     ),
-                    if (widget.model && cubit.modelLookupFailure != null)
-                      const AppText(CostsKeys.previewUnavailable),
-                    if (widget.model && cubit.modelVariantIds.isNotEmpty)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const AppText(CostsKeys.affectedVariants),
-                          AppText.raw(cubit.modelVariantIds.length.toString()),
-                        ],
-                      ),
-                    if (_previewRequested && cubit.previewFailure != null)
-                      const AppText(CostsKeys.previewUnavailable),
-                    if (cubit.preview.isNotEmpty) ...[
-                      const AppText(CostsKeys.quantityOnHand),
-                      for (final item in cubit.preview)
-                        AppText.raw(
-                          '${item.quantityOnHand} · ${item.oldAverageCost} → '
-                          '${item.newAverageCost} · ${item.valuationDelta}',
-                        ),
-                    ],
+                    CostPreviewResults(
+                      model: widget.model, cubit: cubit,
+                      previewRequested: _previewRequested,
+                    ),
                   ],
                 ),
               ),

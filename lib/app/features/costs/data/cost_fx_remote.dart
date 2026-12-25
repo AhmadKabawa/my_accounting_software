@@ -34,7 +34,7 @@ class CostFxRemote implements CostFxRepository {
       'p_reason': reason,
       'p_fx_quote': quote.quote.toString(),
       'p_fx_side': quote.side,
-      'p_fx_reason': null,
+      'p_fx_reason': quote.manualReason,
     },
     fromJson: (_) => unit,
   )).toEither();

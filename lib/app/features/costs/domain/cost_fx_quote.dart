@@ -11,6 +11,8 @@ class CostFxQuote {
     required this.side,
     required this.source,
     required this.stale,
+    this.maxDeviationPercent,
+    this.manualReason,
   });
 
   factory CostFxQuote.fromJson(int currencyId, Map<String, dynamic> json) =>
@@ -21,12 +23,31 @@ class CostFxQuote {
         side: json['side'] as String,
         source: json['source'] as String,
         stale: json['is_stale'] == true,
+        maxDeviationPercent: Decimal.tryParse(json['max_deviation_percent'].toString()),
       );
 
   final int currencyId;
   final Decimal quote, bookQuote;
   final String side, source;
   final bool stale;
+  final Decimal? maxDeviationPercent;
+  final String? manualReason;
+
+  CostFxQuote? manual(String text, String reason) {
+    final value = Decimal.tryParse(text.trim());
+    final limit = maxDeviationPercent;
+    if (value == null || value <= Decimal.zero || quote <= Decimal.zero ||
+        limit == null || limit < Decimal.zero ||
+        (value - quote).abs() * Decimal.fromInt(100) > quote * limit ||
+        reason.trim().isEmpty || reason.trim().length > 500) {
+      return null;
+    }
+    return CostFxQuote(
+      currencyId: currencyId, quote: value, bookQuote: value,
+      side: 'MANUAL', source: 'MANUAL', stale: stale,
+      maxDeviationPercent: limit, manualReason: reason.trim(),
+    );
+  }
 
   Money? equivalent(String amount, int baseCurrencyId) {
     if (bookQuote <= Decimal.zero) return null;

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/core/localization/keys/money_keys.dart';
@@ -14,6 +18,8 @@ class CostMoneyField extends StatelessWidget {
   const CostMoneyField({
     super.key,
     required this.controller,
+    required this.manualController,
+    required this.reasonController,
     required this.cubit,
     required this.currencyId,
     required this.enabled,
@@ -21,7 +27,7 @@ class CostMoneyField extends StatelessWidget {
     required this.onAmountChanged,
   });
 
-  final TextEditingController controller;
+  final TextEditingController controller, manualController, reasonController;
   final CostsFormCubit cubit;
   final int? currencyId;
   final bool enabled;
@@ -30,7 +36,7 @@ class CostMoneyField extends StatelessWidget {
 
   AppMoneyQuote? get _quote {
     final base = cubit.currencies.where((c) => c.isBase).firstOrNull;
-    final fx = cubit.fxQuote;
+    final fx = cubit.effectiveQuote(reasonController.text);
     if (base == null || fx == null || fx.currencyId != currencyId) return null;
     final equivalent = fx.equivalent(controller.text, base.id);
     if (equivalent == null) return null;
@@ -55,7 +61,9 @@ class CostMoneyField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => AppMoneyInput(
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [AppMoneyInput(
     controller: controller,
     amountLabel: CostsKeys.averageCost,
     currencyLabel: CostsKeys.currency,
@@ -83,5 +91,19 @@ class CostMoneyField extends StatelessWidget {
       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
     ],
     onAmountChanged: onAmountChanged,
+  ),
+  if (cubit.fxQuote?.currencyId == currencyId && cubit.fxQuote != null &&
+      sl<AccessCubit>().can(Permissions.fxRates.manual))
+    AppTextField(
+      controller: manualController,
+      labelKey: CostsKeys.manualCostRate,
+      enabled: enabled,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      onChanged: (value) {
+        cubit.manualRate = value;
+        onAmountChanged(controller.text);
+      },
+    ),
+  ],
   );
 }

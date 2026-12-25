@@ -30,6 +30,11 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
     : _fxRepository = fxRepository, super(CostsFormStatus.idle);
   final CostFxRepository? _fxRepository;
   CostFxQuote? fxQuote;
+  String manualRate = '';
+
+  CostFxQuote? effectiveQuote(String reason) => manualRate.trim().isEmpty
+      ? fxQuote
+      : fxQuote?.manual(manualRate, reason);
   int _quoteRequest = 0;
 
   bool get usesFxQuotes => _fxRepository != null;
@@ -37,6 +42,7 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
   Future<void> loadQuote(int? currencyId) async {
     final request = ++_quoteRequest;
     fxQuote = null;
+    manualRate = '';
     if (currencyId == null || _fxRepository == null ||
         currencies.any((c) => c.id == currencyId && c.isBase)) return;
     final result = await _fxRepository.load(currencyId);
@@ -110,8 +116,12 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
     required String reason,
   }) async {
     if (state != CostsFormStatus.idle) return;
+    final quote = effectiveQuote(reason);
+    if (manualRate.trim().isNotEmpty && (quote == null || quote.currencyId != currencyId)) {
+      emitEffect(const CostsFormFailed(ValidationFailure()));
+      return;
+    }
     emit(CostsFormStatus.saving);
-    final quote = fxQuote;
     final result = quote != null && quote.currencyId == currencyId && _fxRepository != null
         ? await _fxRepository.save(id: variantId, model: false, cost: cost, reason: reason, quote: quote)
         : await _repository.setVariantCost(
@@ -135,8 +145,12 @@ class CostsFormCubit extends BaseCubit<CostsFormStatus, CostsFormEffect> {
     required String reason,
   }) async {
     if (state != CostsFormStatus.idle) return;
+    final quote = effectiveQuote(reason);
+    if (manualRate.trim().isNotEmpty && (quote == null || quote.currencyId != currencyId)) {
+      emitEffect(const CostsFormFailed(ValidationFailure()));
+      return;
+    }
     emit(CostsFormStatus.saving);
-    final quote = fxQuote;
     final result = quote != null && quote.currencyId == currencyId && _fxRepository != null
         ? await _fxRepository.save(id: productId, model: true, cost: cost, reason: reason, quote: quote)
         : await _repository.setModelCost(

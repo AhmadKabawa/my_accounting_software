@@ -75,3 +75,8 @@ Cost adjustments resolve the operation side and store the canonical quote and
 book quote separately; valuation divides by book (manual uses supplied quote).
 Preserve four-argument RPCs and add explicit seven-argument overloads. Historic
 cost adjustments stay null; rollback refuses to erase recorded snapshots.
+
+Cost editor uses its existing required adjustment reason also as the manual FX reason.
+Only users with fx.rate.manual see the optional canonical manual quote input.
+The server remains authoritative; the client checks the exact percentage boundary.
+Cost preview results are extracted to preserve the presentation size guard.
