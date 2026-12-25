@@ -76,7 +76,7 @@ begin
   if v_to_rate is null or v_to_rate<=0 then
     raise exception 'FX-58 transfer fixture missing: approved foreign-currency quote required';
   end if;
-  v_to_amount:=1/v_to_rate+1;
+  v_to_amount:=2/v_to_rate;
   insert into public.money_transfers(
     from_account_id,to_account_id,from_amount,to_amount,exchange_rate,
     transfer_date,status,notes
