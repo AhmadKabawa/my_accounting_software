@@ -50,7 +50,7 @@ class DeferredExpensePage extends StatelessWidget {
     final canAccrue = access.canOperate(accrue);
     return BlocProvider(
       key: ValueKey(branch),
-      create: (_) => DeferredExpenseCubit(remote, branch)..read(),
+      create: (_) => DeferredExpenseEditorCubit(remote, branch)..read(),
       child: _DeferredExpenseContent(
         canAccrue: canAccrue,
         canSettle: canAccrue && access.can(pay),
@@ -78,8 +78,8 @@ class _DeferredExpenseContentState extends State<_DeferredExpenseContent> {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<DeferredExpenseCubit>();
-    return BlocBuilder<DeferredExpenseCubit, DeferredExpenseState>(
+    final cubit = context.read<DeferredExpenseEditorCubit>();
+    return BlocBuilder<DeferredExpenseEditorCubit, DeferredExpenseState>(
       builder: (context, state) => switch (state) {
         DeferredExpenseLoading() => const FinanceStatusPage(
           titleKey: DeferredExpenseKeys.title,
@@ -102,7 +102,7 @@ class _DeferredExpenseContentState extends State<_DeferredExpenseContent> {
 
   Widget _content(
     BuildContext context,
-    DeferredExpenseCubit cubit,
+    DeferredExpenseEditorCubit cubit,
     DeferredExpenseBatch batch,
     bool hasPrevious,
   ) {
@@ -182,6 +182,6 @@ class _DeferredExpenseContentState extends State<_DeferredExpenseContent> {
 
   void _onPosted() {
     setState(() => _posted = true);
-    context.read<DeferredExpenseCubit>().refreshAfterPosting();
+    context.read<DeferredExpenseEditorCubit>().refreshAfterPosting();
   }
 }

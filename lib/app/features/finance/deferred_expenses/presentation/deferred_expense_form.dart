@@ -27,7 +27,7 @@ class DeferredExpenseForm extends StatefulWidget {
   });
 
   final DeferredExpenseBatch batch;
-  final DeferredExpenseCubit cubit;
+  final DeferredExpenseEditorCubit cubit;
   final DeferredExpense? expense;
   final VoidCallback onPosted;
 
