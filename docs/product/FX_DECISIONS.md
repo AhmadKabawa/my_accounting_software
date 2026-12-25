@@ -39,3 +39,15 @@ The unnumbered read scripts are inspection queries, never migrations. FX-58/59 a
 - Confirm manual override remains limited to purchase invoice drafts and requires `fx.rate.manual`, a reason and the configured deviation cap.
 
 See [FX Phase 0 integrity](../backend/FX_PHASE_0_INTEGRITY.md) for the migration ledger and verification record.
+
+
+## Phase 1 — Quote model and document snapshots
+
+- Canonical input is always 1 USD = X foreign currency. The legacy exchange_rates.rate column mirrors book_quote; new rows must satisfy buy_quote <= book_quote <= sell_quote. Existing rows were backfilled with all three values equal to rate. The immutability trigger was disabled only for this one backfill, with audit and updated_at triggers also suppressed to avoid false history, then all three triggers were re-enabled in the same migration.
+- Operational quote lookup selects only approved USD-to-foreign rows available at the transaction timestamp, ordered by rate_date DESC, id DESC. Reverse-direction rows remain in the database as history and are not operational quotes. The list reads canonical USD history through a read-only view.
+- fx_quote stores the canonical local-units-per-USD quote; legacy exchange_rate remains its old reciprocal meaning. New document snapshots store fx_quote, fx_side, fx_rate_id and fx_at. Existing documents, including purchase invoice 28, remain empty and unchanged.
+- fx_side reads FX_SIDE_<OPERATION> from GLOBAL only; otherwise it uses the fixed operation map. Branch and USER values do not override the global operation policy.
+- Cross-rate display is read-only and uses buy(A->B)=buy_B/sell_A and sell(A->B)=sell_B/buy_A; book uses book_B/book_A.
+- Generic cash expenses use BOOK_VALUATION=BOOK because the agreed SELL mapping is explicitly EXPENSE_SALARY. Payroll-specific salary expense will use EXPENSE_SALARY in Phase 5.
+- A return/reversal copies its source FX snapshot. If the source predates snapshots, the new reversal stores a BOOK fallback derived from the source legacy exchange_rate; the old source document itself remains untouched.
+- The editor stores a local date/time converted to UTC at save. The table still stores its existing rate_date timestamp.
