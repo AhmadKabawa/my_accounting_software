@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate.dart';
@@ -39,9 +40,9 @@ class ExchangeRateCrossPreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppText.raw('$aCode / $bCode', weight: FontWeight.w600),
-                AppText.raw('${ExchangeRatesKeys.crossBuy.en}: $buy'),
-                AppText.raw('${ExchangeRatesKeys.crossBook.en}: $book'),
-                AppText.raw('${ExchangeRatesKeys.crossSell.en}: $sell'),
+                AppText.raw('${ExchangeRatesKeys.crossBuy.tr(context: context)}: $buy'),
+                AppText.raw('${ExchangeRatesKeys.crossBook.tr(context: context)}: $book'),
+                AppText.raw('${ExchangeRatesKeys.crossSell.tr(context: context)}: $sell'),
               ],
             ),
           ),
