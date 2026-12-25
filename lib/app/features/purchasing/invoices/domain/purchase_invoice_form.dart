@@ -239,7 +239,9 @@ class PurchaseInvoiceForm extends Equatable {
         discountValue.scale > option.rounding.decimalPlaces) {
       return null;
     }
-    final baseId = baseCurrencyId ?? (option.isBase ? option.id : null);
+    final baseId = baseCurrencyId ??
+        (option.isBase ? option.id : approvedRate?.toCurrencyId);
+    if (!option.isBase && baseId == null && invoiceId == null) return null;
     if (baseId != null) {
       if (option.id == baseId && rate != Decimal.one) return null;
       if (option.id != baseId) {
