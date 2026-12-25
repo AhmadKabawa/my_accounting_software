@@ -79,6 +79,25 @@ void main() {
     expect(form.toDraft(), isNull);
   });
 
+  test('the base estimate converts the total with the invoice rate', () {
+    final form = _apply(empty, [_entry(1)]).copyWith(exchangeRate: '1.5');
+    final base = PurchaseCurrencyOption(
+      id: 2,
+      code: 'EUR',
+      name: 'Euro',
+      isBase: true,
+      rounding: MoneyRounding(decimalPlaces: 2),
+    );
+    expect(form.previewBaseTotal(base)!.amount, Decimal.parse('15'));
+    expect(form.copyWith(exchangeRate: '').previewBaseTotal(base), isNull);
+  });
+
+  test('moving the warehouse keeps every other line value', () {
+    final form = _apply(empty, [_entry(1), _entry(2)]).moveToWarehouse(9);
+    expect(form.lines.map((line) => line.warehouseId), [9, 9]);
+    expect(form.lines.map((line) => line.variantId), [1, 2]);
+  });
+
   test('new foreign-currency invoices require a server-approved quote', () {
     final foreign = PurchaseCurrencyOption(
       id: 2,
