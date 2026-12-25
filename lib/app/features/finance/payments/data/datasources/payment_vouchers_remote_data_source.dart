@@ -15,7 +15,7 @@ abstract interface class PaymentVouchersRemoteDataSource {
  Future<ApiResult<List<FinancialAccountOption>>> getFinancialAccounts(int branchId);
  Future<ApiResult<List<PartyBalance>>> getPartyBalances(int partyId);
  Future<ApiResult<MoneyRounding>> getCurrencyRounding(int currencyId);
- Future<ApiResult<PaymentExchangeRate>> getLatestApprovedRate({required int fromCurrencyId,required int toCurrencyId,required DateTime onDate});
+ Future<ApiResult<PaymentExchangeRate>> getLatestApprovedRate({required int fromCurrencyId,required int toCurrencyId,required int branchId,required DateTime onDate});
  Future<ApiResult<PaymentVoucherModel>> createDraft(PaymentVoucherDraft d);
  Future<ApiResult<PaymentVoucherModel>> updateDraft(int id,PaymentVoucherDraft d);
  Future<ApiResult<Unit>> deleteDraft(int id);
