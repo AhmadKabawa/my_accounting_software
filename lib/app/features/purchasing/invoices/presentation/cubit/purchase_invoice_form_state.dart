@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import '../../domain/approved_exchange_rate.dart';
 import '../../domain/purchase_invoice_form.dart';
 import '../../domain/purchase_invoice_reference_data.dart';
 
@@ -29,6 +30,8 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
   const PurchaseInvoiceFormReady({
     required this.form,
     this.baseCurrency,
+    this.fxQuote,
+    this.fxLoading = false,
     this.dirty = false,
     this.saving = false,
     this.blocked = false,
@@ -37,6 +40,8 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
 
   final PurchaseInvoiceForm form;
   final PurchaseCurrencyOption? baseCurrency;
+  final ApprovedExchangeRate? fxQuote;
+  final bool fxLoading;
   final bool dirty;
   final bool saving;
 
@@ -44,11 +49,18 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
   final bool blocked;
   final AppKey? messageKey;
 
-  bool get canSave => !saving && !blocked && form.toDraft() != null;
+  bool get canSave =>
+      !saving &&
+      !blocked &&
+      !fxLoading &&
+      form.toDraft(baseCurrencyId: baseCurrency?.id, approvedRate: fxQuote) !=
+          null;
 
   PurchaseInvoiceFormReady copyWith({
     PurchaseInvoiceForm? form,
     PurchaseCurrencyOption? baseCurrency,
+    ApprovedExchangeRate? Function()? fxQuote,
+    bool? fxLoading,
     bool? dirty,
     bool? saving,
     bool? blocked,
@@ -56,6 +68,8 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
   }) => PurchaseInvoiceFormReady(
     form: form ?? this.form,
     baseCurrency: baseCurrency ?? this.baseCurrency,
+    fxQuote: fxQuote == null ? this.fxQuote : fxQuote(),
+    fxLoading: fxLoading ?? this.fxLoading,
     dirty: dirty ?? this.dirty,
     saving: saving ?? this.saving,
     blocked: blocked ?? this.blocked,
@@ -66,6 +80,8 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
   List<Object?> get props => [
     form,
     baseCurrency,
+    fxQuote,
+    fxLoading,
     dirty,
     saving,
     blocked,
