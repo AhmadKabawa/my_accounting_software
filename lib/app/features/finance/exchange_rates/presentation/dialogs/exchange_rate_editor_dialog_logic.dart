@@ -8,13 +8,17 @@ abstract class _ExchangeRateEditorDialogStateBase
   TimeOfDay? _time, _initialTime;
   late ExchangeRateSource _source, _initialSource;
   bool _approved = false, _initialApproved = false;
-  bool _bookEdited = false;
+  bool _bookEdited = false, _initialBookEdited = false;
+  bool _defaultCurrencyApplied = false;
   String? _currencyError, _dateError, _permissionError, _quoteOrderError;
 
   TextEditingController get _buy => _fields['buy_quote'];
   TextEditingController get _book => _fields['book_quote'];
   TextEditingController get _sell => _fields['sell_quote'];
   TextEditingController get _note => _fields['note'];
+
+  String _quote(TextEditingController field) =>
+      FxRateInputFormatter.ungroup(field.text).trim();
 
   bool get _extraDirty =>
       _currency != _initialCurrency ||
@@ -42,17 +46,57 @@ mixin _ExchangeRateEditorDialogLogic on _ExchangeRateEditorDialogStateBase {
       ..changed();
   }
 
+  /// Preselects the Syrian pound once the currencies arrive; the user's own
+  /// choice (including clearing it) is never overridden afterwards.
+  void _applyDefaultCurrency(CurrencyOptionsState state) {
+    if (_defaultCurrencyApplied || state.options.isEmpty) return;
+    _defaultCurrencyApplied = true;
+    if (_currency != null) return;
+    for (final option in state.options) {
+      if (option.code == _defaultCurrencyCode &&
+          option.isActive &&
+          !option.isBase) {
+        _currency = _initialCurrency = option.id;
+        return;
+      }
+    }
+  }
+
+  /// A stored book value that differs from the midpoint was typed on purpose.
+  bool _isCustomBook() {
+    final book = Decimal.tryParse(_quote(_book));
+    return book != null &&
+        book !=
+            ExchangeRateDraftValidator.bookMidpoint(
+              _quote(_buy),
+              _quote(_sell),
+            );
+  }
+
   void _updateBook(CrudEditorScope scope, {bool reset = false}) {
     if (reset) _bookEdited = false;
     if (!_bookEdited) {
-      _book.text =
-          ExchangeRateDraftValidator.bookMidpoint(
-            _buy.text,
-            _sell.text,
-          )?.toString() ??
-          '';
+      final midpoint = ExchangeRateDraftValidator.bookMidpoint(
+        _quote(_buy),
+        _quote(_sell),
+      );
+      _book.text = FxRateInputFormatter.group(midpoint?.toString() ?? '');
     }
     _changed(scope);
+    // Say why there is no midpoint while typing, not only on save.
+    final buy = Decimal.tryParse(_quote(_buy));
+    final sell = Decimal.tryParse(_quote(_sell));
+    // A shorter sell quote is most likely still being typed.
+    final typedEnough =
+        _quote(_sell).split('.').first.length >=
+        _quote(_buy).split('.').first.length;
+    if (buy != null && sell != null && typedEnough && buy > sell) {
+      setState(
+        () => _quoteOrderError = ExchangeRatesKeys.quoteOrder.tr(
+          context: context,
+        ),
+      );
+    }
   }
 
   String? _quoteError(String? value) {
@@ -62,7 +106,8 @@ mixin _ExchangeRateEditorDialogLogic on _ExchangeRateEditorDialogStateBase {
       customKeys: {ValidationRule.required: ExchangeRatesKeys.required},
     );
     if (required != null) return required;
-    return switch (ExchangeRateDraftValidator.rate(value)) {
+    final raw = FxRateInputFormatter.ungroup(value ?? '');
+    return switch (ExchangeRateDraftValidator.rate(raw)) {
       null => null,
       ExchangeRateValidationIssue.precision =>
         ExchangeRatesKeys.ratePrecision.tr(context: context),
@@ -148,14 +193,14 @@ mixin _ExchangeRateEditorDialogLogic on _ExchangeRateEditorDialogStateBase {
       );
       return;
     }
-    final buyIssue = ExchangeRateDraftValidator.rate(_buy.text);
-    final bookIssue = ExchangeRateDraftValidator.rate(_book.text);
-    final sellIssue = ExchangeRateDraftValidator.rate(_sell.text);
+    final buyIssue = ExchangeRateDraftValidator.rate(_quote(_buy));
+    final bookIssue = ExchangeRateDraftValidator.rate(_quote(_book));
+    final sellIssue = ExchangeRateDraftValidator.rate(_quote(_sell));
     if (buyIssue != null || bookIssue != null || sellIssue != null) return;
     final orderIssue = ExchangeRateDraftValidator.quoteOrder(
-      buy: _buy.text,
-      book: _book.text,
-      sell: _sell.text,
+      buy: _quote(_buy),
+      book: _quote(_book),
+      sell: _quote(_sell),
     );
     if (orderIssue == ExchangeRateValidationIssue.quoteOrder) {
       setState(
@@ -185,10 +230,10 @@ mixin _ExchangeRateEditorDialogLogic on _ExchangeRateEditorDialogStateBase {
       ExchangeRateDraft(
         fromCurrencyId: base.id,
         toCurrencyId: currency.id,
-        rate: _book.text.trim(),
-        buyQuote: _buy.text.trim(),
-        bookQuote: _book.text.trim(),
-        sellQuote: _sell.text.trim(),
+        rate: _quote(_book),
+        buyQuote: _quote(_buy),
+        bookQuote: _quote(_book),
+        sellQuote: _quote(_sell),
         rateDate: timestamp,
         source: _source.code,
         note: _note.text.trim().isEmpty ? null : _note.text.trim(),
@@ -199,7 +244,7 @@ mixin _ExchangeRateEditorDialogLogic on _ExchangeRateEditorDialogStateBase {
 
   void _resetFeature() {
     setState(() {
-      _bookEdited = widget.seed != null;
+      _bookEdited = _initialBookEdited;
       _currency = _initialCurrency;
       _date = _initialDate;
       _time = _initialTime;

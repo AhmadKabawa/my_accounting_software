@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../../../foundation/formatters/fx_rate_input_formatter.dart';
 import '../../../foundation/money/fx_rate.dart';
 import '../../../localization/keys/money_keys.dart';
 import '../../../localization/translations/app_key.dart';
 import '../../design_system/responsive/extension/ui_extension.dart';
+import '../../design_system/responsive/engine/app_enums.dart';
 import '../app_button/app_button.dart';
-import '../app_icon/app_icon.dart';
+import '../app_chip_select/app_chip_select.dart';
 import '../app_text/app_text.dart';
 import '../app_text_field/app_text_field.dart';
 import 'app_fx_rate_badge.dart';
@@ -51,7 +53,8 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
             : options.approved(options.defaultSide));
   }
 
-  String get _rateText => _currentSelection?.text ?? '';
+  String get _rateText =>
+      FxRateInputFormatter.group(_currentSelection?.text ?? '');
   late final _rate = TextEditingController(text: _rateText);
   late final _reason = TextEditingController(text: widget.reason);
   late final _focus = FocusNode()..addListener(_selectOnFocus);
@@ -112,65 +115,83 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.xs,
       children: [
-        Row(
+        Wrap(
+          spacing: context.ui.spacing.sm,
+          runSpacing: context.ui.spacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: AppText.raw(
-                MoneyKeys.rateEquation.tr(
-                  context: context,
-                  namedArgs: {'base': widget.baseLabel},
-                ),
-              ),
-            ),
-            SizedBox(width: context.ui.spacing.sm),
-            Expanded(
-              child: AppTextField(
-                controller: _rate,
-                focusNode: _focus,
-                labelKey: MoneyKeys.rateValue,
-                enabled: widget.enabled && !widget.loading,
-                readOnly: !_editable,
-                textDirection: TextDirection.ltr,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: const [FxRateInputFormatter()],
-                onTap: _selectAll,
-                onChanged: (value) => widget.onChanged(
-                  options?.typed(value, side) ??
-                      FxRateSelection(FxRateSide.manual, value),
-                ),
-              ),
-            ),
-            SizedBox(width: context.ui.spacing.sm),
-            if (options == null)
-              AppFxRateBadge(side: side)
-            else
-              PopupMenuButton<FxRateSide>(
-                enabled: widget.enabled && !widget.loading,
-                initialValue: side,
-                tooltip: MoneyKeys.chooseRateSide.tr(context: context),
-                onSelected: (choice) =>
-                    widget.onChanged(options.approved(choice)),
-                itemBuilder: (_) => [
-                  for (final entry in options.quotes.entries)
-                    PopupMenuItem(
-                      value: entry.key,
-                      child: AppFxRateBadge(
-                        side: entry.key,
-                        amount: entry.value,
-                      ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: AppText.raw(
+                    MoneyKeys.rateEquation.tr(
+                      context: context,
+                      namedArgs: {'base': widget.baseLabel},
                     ),
-                ],
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppFxRateBadge(side: side),
-                    const AppIcon(AppIcons.expand, size: AppIconSize.sm),
+                  ),
+                ),
+                SizedBox(width: context.ui.spacing.sm),
+                SizedBox(
+                  width: AppFieldWidth.small.of(context),
+                  child: AppTextField(
+                    controller: _rate,
+                    focusNode: _focus,
+                    labelKey: MoneyKeys.rateValue,
+                    enabled: widget.enabled && !widget.loading,
+                    readOnly: !_editable,
+                    textDirection: TextDirection.ltr,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: const [FxRateInputFormatter()],
+                    onTap: _selectAll,
+                    onChanged: (text) {
+                      final value = FxRateInputFormatter.ungroup(text);
+                      widget.onChanged(
+                        options?.typed(value, side) ??
+                            FxRateSelection(FxRateSide.manual, value),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+            if (options != null)
+              Semantics(
+                label: MoneyKeys.chooseRateSide.tr(context: context),
+                child: AppChipSelect<FxRateSide>(
+                  multiple: false,
+                  small: true,
+                  enabled: widget.enabled && !widget.loading,
+                  options: [
+                    for (final entry in options.quotes.entries)
+                      AppChipOption(
+                        value: entry.key,
+                        label: MoneyKeys.rateWithSide.tr(
+                          context: context,
+                          namedArgs: {
+                            'side': fxRateSideLabel(entry.key)
+                                .tr(context: context),
+                            'rate': FxRateInputFormatter.group(
+                              formatFxRate(entry.value),
+                            ),
+                          },
+                        ),
+                      ),
                   ],
+                  selected: {if (side != FxRateSide.manual) side},
+                  // Tapping the active chip empties the set: keep the choice.
+                  onChanged: (sides) {
+                    if (sides.isNotEmpty) {
+                      widget.onChanged(options.approved(sides.first));
+                    }
+                  },
                 ),
               ),
+            if (options == null || side == FxRateSide.manual)
+              AppFxRateBadge(side: side),
           ],
         ),
         if (widget.loading) const AppText(MoneyKeys.loadingRate),

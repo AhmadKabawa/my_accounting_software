@@ -20,6 +20,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/dialogs/exchange_rate_editor_launcher.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
+
 import '../../../support/fake_finance_repositories.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -138,6 +139,24 @@ void main() {
     await tester.tap(find.text('Use midpoint'));
     await tester.pumpAndSettle();
     expect(book(), '144');
+  });
+
+  testWidgets('quotes are grouped and a deleted book follows the midpoint', (
+    tester,
+  ) async {
+    await _openEditor(tester, canManage: true);
+    final fields = find.byType(AppTextField);
+    String text(int index) =>
+        tester.widget<AppTextField>(fields.at(index)).controller.text;
+    expect(text(3), 'Rate from the money exchanger');
+    await tester.enterText(fields.at(0), '14000');
+    await tester.enterText(fields.at(1), '14200');
+    expect(text(0), '14,000');
+    expect(text(2), '14,100');
+    await tester.enterText(fields.at(2), '14050');
+    await tester.enterText(fields.at(2), '');
+    await tester.enterText(fields.at(1), '14400');
+    expect(text(2), '14,200');
   });
 
   testWidgets('add dialog starts with empty buy book sell and note fields', (

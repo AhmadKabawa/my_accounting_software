@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
@@ -10,7 +12,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_constraint.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
+
 import '../../../domain/purchase_invoice_access.dart';
 import '../../../domain/purchase_invoice_reference_data.dart';
 import '../../../domain/purchase_invoice_reference_repository.dart';
@@ -19,6 +23,7 @@ import '../../cubit/purchase_invoice_form_state.dart';
 import '../../localization/purchase_entry_keys.dart';
 import '../../localization/purchasing_invoice_keys.dart';
 import 'purchase_remote_picker.dart';
+
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_fx_rate/app_fx_rate_field.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_routes.dart';

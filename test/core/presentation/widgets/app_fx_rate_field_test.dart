@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/formatters/fx_rate_input_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_fx_rate/app_fx_rate_field.dart';
 import 'package:decimal/decimal.dart';
@@ -103,8 +104,6 @@ void main() {
       ('Book 143', FxRateSide.book, '143'),
       ('Sell 144', FxRateSide.sell, '144'),
     ]) {
-      await tester.tap(find.byIcon(Icons.expand_more));
-      await tester.pumpAndSettle();
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(selection.value?.side, side);
@@ -117,6 +116,21 @@ void main() {
       );
     }
   });
+  test('thousands separators group the integer part only', () {
+    expect(FxRateInputFormatter.group('14000.12345'), '14,000.12345');
+    expect(FxRateInputFormatter.group('1234567'), '1,234,567');
+    expect(FxRateInputFormatter.ungroup('14٬000,5'), '140005');
+    final typed = const FxRateInputFormatter().formatEditUpdate(
+      TextEditingValue.empty,
+      const TextEditingValue(
+        text: '١٤٠٠٠',
+        selection: TextSelection.collapsed(offset: 5),
+      ),
+    );
+    expect(typed.text, '14,000');
+    expect(typed.selection.baseOffset, 6);
+  });
+
   testWidgets('a missing quote still shows an editable manual rate', (
     tester,
   ) async {

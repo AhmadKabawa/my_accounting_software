@@ -34,50 +34,72 @@ class _PurchaseExchangeSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.md,
       children: [
-        FormFieldRow(
-          children: [
-            PurchaseRemotePicker(
-              labelKey: PurchasingInvoiceKeys.currency,
-              enabled: enabled,
-              selectedId: form.currency?.id,
-              selectedName: form.currency?.code,
-              load: (search, page, _) =>
-                  references.currencies(search: search, page: page),
-              idOf: (item) => item.id,
-              nameOf: (item) => item.code,
-              onSelected: onCurrency,
-            ),
-            if (form.currency != null && base != null && !state.isBaseCurrency)
-              AppFxRateField(
-                baseLabel: base.symbol ?? base.code,
-                options: quote?.options,
-                legacyRate: quote?.legacyRate,
-                loadError: state.missingApprovedRate
-                    ? null
-                    : state.fxFailure?.messageKey,
-                selection: form.rateSelection,
-                reason: form.exchangeRateReason,
-                loading: state.fxLoading,
+        // Currency, rate and quote sides share one line when there is room.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final wide =
+                ScreenEngine.screenTypeForWidth(constraints.maxWidth) !=
+                ScreenType.mobile;
+            final currency = FormFieldConstraint(
+              fieldWidth: AppFieldWidth.small,
+              child: PurchaseRemotePicker(
+                labelKey: PurchasingInvoiceKeys.currency,
                 enabled: enabled,
-                canManual: canManual,
-                onChanged: cubit.selectRate,
-                onReasonChanged: (value) =>
-                    cubit.change((f) => f.copyWith(exchangeRateReason: value)),
-                onAddRate: canAdd
-                    ? () async {
-                        await context.push(ExchangeRatesRoutes.addLocation);
-                        if (!cubit.isClosed) await cubit.reloadRate();
-                      }
-                    : null,
+                selectedId: form.currency?.id,
+                selectedName: form.currency?.code,
+                load: (search, page, _) =>
+                    references.currencies(search: search, page: page),
+                idOf: (item) => item.id,
+                nameOf: (item) => item.code,
+                onSelected: onCurrency,
               ),
-            AppMoneyInput.amount(
-              controller: discount,
-              amountLabel: PurchaseEntryKeys.invoiceDiscount,
-              enabled: enabled,
-              onAmountChanged: (value) =>
-                  cubit.change((f) => f.copyWith(discount: value)),
-            ),
-          ],
+            );
+            final rate =
+                form.currency != null && base != null && !state.isBaseCurrency
+                ? AppFxRateField(
+                    baseLabel: base.symbol ?? base.code,
+                    options: quote?.options,
+                    legacyRate: quote?.legacyRate,
+                    loadError: state.missingApprovedRate
+                        ? null
+                        : state.fxFailure?.messageKey,
+                    selection: form.rateSelection,
+                    reason: form.exchangeRateReason,
+                    loading: state.fxLoading,
+                    enabled: enabled,
+                    canManual: canManual,
+                    onChanged: cubit.selectRate,
+                    onReasonChanged: (value) => cubit.change(
+                      (f) => f.copyWith(exchangeRateReason: value),
+                    ),
+                    onAddRate: canAdd
+                        ? () async {
+                            await context.push(ExchangeRatesRoutes.addLocation);
+                            if (!cubit.isClosed) await cubit.reloadRate();
+                          }
+                        : null,
+                  )
+                : null;
+            return Flex(
+              direction: wide ? Axis.horizontal : Axis.vertical,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: context.ui.spacing.smMd,
+              children: [
+                currency,
+                if (rate != null) wide ? Expanded(child: rate) : rate,
+              ],
+            );
+          },
+        ),
+        FormFieldConstraint(
+          fieldWidth: AppFieldWidth.medium,
+          child: AppMoneyInput.amount(
+            controller: discount,
+            amountLabel: PurchaseEntryKeys.invoiceDiscount,
+            enabled: enabled,
+            onAmountChanged: (value) =>
+                cubit.change((f) => f.copyWith(discount: value)),
+          ),
         ),
         if (quote?.isStale == true)
           const AppText(PurchaseEntryKeys.rateIsStale),
