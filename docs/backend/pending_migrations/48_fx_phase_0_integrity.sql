@@ -51,6 +51,10 @@ begin
   ) then
     raise exception 'FX phase 0 preflight failed: FX guard trigger name already exists';
   end if;
+  if md5(pg_get_functiondef('erp.exchange_rate_guard()'::regprocedure))
+     <> '464db5555d79792f5d6d821827223956' then
+    raise exception 'FX phase 0 preflight failed: live definition changed: erp.exchange_rate_guard()';
+  end if;
 end
 $preflight$;
 
