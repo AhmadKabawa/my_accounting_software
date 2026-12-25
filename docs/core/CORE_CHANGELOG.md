@@ -16,6 +16,11 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 - 2026-12-24 — `AppTextField.helperKey` adds localized, theme-styled helper text below a field, with a two-line cap; existing hint and validation behavior remain unchanged. [Field API](../../lib/app/core/presentation/widgets/app_text_field/app_text_field.dart) · [Style](../../lib/app/core/presentation/widgets/app_text_field/app_text_field_style.dart) · [Test](../../test/core/presentation/widgets/app_text_field_test.dart) · [Layout rules](../ui/layout_rules.md).
 
+- 2026-12-25 — New `TaskStepHeader` and price-list/currency fields under `core/presentation/widgets/work_panel/`. `WorkPanelShell` numbers the scope, value and impact sections of editable panels; product-page task panels use the same headers, outline and draft badge. No save behavior changes. [Panel contract](../ui/work_panel.md).
+- 2026-12-24 — `AppEntityPicker.singleLine` (default off, forwarded by `CoreEntityPickerField`) summarises a multi selection on one line. Used by the product pricing price-list filter. Not covered by a dedicated Core test. [Source](../../lib/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart).
+
+- 2026-12-24 — `ProductControlCatalog` (`core/foundation/product_tasks/`) and `VariantChoiceField` (`core/presentation/widgets/app_chip_select/`) moved from `catalog/shared` so product details and quick edit share them without crossing the details boundary. Imports only; no behavior change. No other doc describes their paths. [Boundary test](../../test/architecture/catalog_details_boundaries_test.dart).
+
 - 2026-12-24 — `ProductCostMeasure` carries the server-returned `currencyCode` through the cost-list adapter. No new data calls or currency conversion; all call sites and the remote contract test use the extended record. [Product-line contract](../ui/product_line.md) · [Test](../../test/features/costs/data/product_cost_list_remote_test.dart).
 
 - 2026-12-24 — `AppDetailsPanel.outline` opts into a symmetric surface perimeter while preserving the legacy leading-only default. `WorkPanelShell` and product grid disclosure use it on phone and desktop; the close and footer remain Core controls. [Panel contract](../ui/work_panel.md) · [Test](../../test/core/presentation/widgets/app_details_panel_outline_test.dart).
@@ -95,3 +100,6 @@ The documentation policy update itself changed no Core code. The following entri
 - 2026-12-22 — ProductTaskLauncher.open gains optional historyOnly mode; catalog renders activity without mounting mutation editor. [Product-line contract](../ui/product_line.md).
 | 2026-12-23 | `core/presentation/widgets/work_panel/work_panel_shell.dart` | change | `showSizeControls` flag; scope scrolls with the body; no badge for immediate save | product work panels (cost, price, quantity, read-only) | No: layout only, the panel contract is unchanged |
 | 2026-12-23 | `core/presentation/widgets/work_panel/work_panel_shell.dart` | change | optional `executeLabel` names the primary action | price and cost panels | No: additive, default label unchanged |
+
+
+- 2026-12-24 — Added `AppModuleOverviewTemplate` and `AppModuleOverviewCard` as shared Core navigation primitives. Catalog, Finance, Pricing, Parties, Purchasing, Organization and Administration now use the shared page frame/card contract with explicit overview routes. Search, grouping, page frame and card structure are centralized; feature routes and localized content remain feature-owned. [Core map](../architecture/CORE_MAP.md) · [Usage](../architecture/CORE_USAGE.md) · [Module overview contract](../ui/module_overview.md) · [Core test](../../test/core/presentation/widgets/app_module_overview_template_test.dart).
