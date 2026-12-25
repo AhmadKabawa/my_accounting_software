@@ -1,4 +1,6 @@
 import 'package:decimal/decimal.dart';
+
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -17,6 +19,7 @@ import '../../cubit/purchase_invoice_form_state.dart';
 import '../../localization/purchase_entry_keys.dart';
 import '../../localization/purchasing_invoice_keys.dart';
 import 'purchase_remote_picker.dart';
+import 'purchase_rate_mode.dart';
 
 /// Active receiving warehouses the user may use for one branch.
 List<AccessWarehouse> purchaseWarehousesFor(
@@ -64,6 +67,38 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
     text: widget.state.form.discount,
   );
   late final _notes = TextEditingController(text: widget.state.form.notes);
+
+  Future<void> _selectWarehouse(int? id) async {
+    final cubit = widget.cubit;
+    cubit.change((form) => form.copyWith(warehouseId: () => id));
+    final lines = widget.state.form.lines;
+    if (id == null || !lines.any((line) => line.warehouseId != id)) return;
+    if (lines.map((line) => line.variantId).toSet().length != lines.length) {
+      return;
+    }
+    final apply = await showConfirmDialog(
+      context,
+      titleKey: PurchaseEntryKeys.moveLinesTitle,
+      messageKey: PurchaseEntryKeys.moveLinesMessage,
+    );
+    if (apply && !cubit.isClosed) {
+      cubit.change((form) => form.moveToWarehouse(id));
+    }
+  }
+
+  Future<void> _selectCurrency(PurchaseCurrencyOption currency) async {
+    if (currency.id == widget.state.form.currency?.id) return;
+    if (widget.state.form.lines.isNotEmpty &&
+        !await showConfirmDialog(
+          context,
+          titleKey: PurchaseEntryKeys.changeCurrencyTitle,
+          messageKey: PurchaseEntryKeys.changeCurrencyMessage,
+          severity: ConfirmDialogSeverity.warning,
+        )) {
+      return;
+    }
+    if (!widget.cubit.isClosed) await widget.cubit.selectCurrency(currency);
+  }
 
   @override
   void didUpdateWidget(PurchaseFormHeader oldWidget) {
@@ -199,9 +234,7 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
                   ))
                     AppEntityOption(value: warehouse.id, label: warehouse.name),
                 ],
-                onChanged: (ids) => cubit.change(
-                  (f) => f.copyWith(warehouseId: () => ids.firstOrNull),
-                ),
+                onChanged: (ids) => _selectWarehouse(ids.firstOrNull),
               ),
             ],
           ),
@@ -210,14 +243,14 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
               PurchaseRemotePicker(
                 labelKey: PurchasingInvoiceKeys.currency,
                 // Line costs are typed in this currency.
-                enabled: enabled && form.lines.isEmpty,
+                enabled: enabled,
                 selectedId: form.currency?.id,
                 selectedName: form.currency?.code,
                 load: (search, page) =>
                     widget.references.currencies(search: search, page: page),
                 idOf: (item) => item.id,
                 nameOf: (item) => item.code,
-                onSelected: cubit.selectCurrency,
+                onSelected: _selectCurrency,
               ),
               AppTextField(
                 controller: _rate,
@@ -225,6 +258,7 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
                 enabled:
                     enabled &&
                     canManualFx &&
+                    widget.state.manualRate &&
                     !widget.state.fxLoading &&
                     quote != null &&
                     form.currency?.id != widget.state.baseCurrency?.id,
@@ -246,6 +280,10 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
               ),
             ],
           ),
+          if (canManualFx &&
+              quote != null &&
+              form.currency?.id != widget.state.baseCurrency?.id)
+            PurchaseRateMode(state: widget.state, cubit: cubit),
           if (quote?.isStale == true)
             const AppText(PurchaseEntryKeys.rateIsStale),
           if (manualOverride &&
