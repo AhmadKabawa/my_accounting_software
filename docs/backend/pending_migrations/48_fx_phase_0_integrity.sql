@@ -1335,3 +1335,65 @@ create trigger trg_00_fx_rate_guard
 before insert or update of currency_id,exchange_rate,invoice_date,exchange_rate_reason,
   exchange_rate_reference,exchange_rate_reference_id,exchange_rate_set_by
 on public.purchase_invoices for each row execute function erp.purchase_invoice_fx_guard();
+
+
+-- Fingerprint the original live immutability guard before replacing its update policy.
+do $preflight_exchange_rate_guard$
+begin
+  if md5(pg_get_functiondef('erp.exchange_rate_guard()'::regprocedure))
+     <> '464db5555d79792f5d6d821827223956' then
+    raise exception 'FX phase 0 preflight failed: live definition changed: erp.exchange_rate_guard()';
+  end if;
+end
+$preflight_exchange_rate_guard$;
+
+create or replace function erp.exchange_rate_guard()
+returns trigger language plpgsql set search_path to ''
+as $function$
+declare
+  v_rate_fields_changed boolean;
+begin
+  if tg_op='DELETE' then
+    perform erp.raise_err('ERP06','FX_RATE_IMMUTABLE',
+      'أسعار الصرف لا تُحذف — أضف سعراً جديداً أو أوقف السعر');
+  end if;
+
+  if new.source is distinct from old.source then
+    perform erp.raise_err('ERP06','FX_RATE_IMMUTABLE',
+      'مصدر سعر الصرف لا يتغير بعد إنشائه');
+  end if;
+
+  if new.is_approved is distinct from old.is_approved
+     and not erp.has_any_permission(array['fx.rate.manage']) then
+    perform erp.raise_err('ERP16','PERMISSION_DENIED',
+      'اعتماد أو إيقاف اعتماد سعر الصرف يتطلب صلاحية fx.rate.manage');
+  end if;
+
+  v_rate_fields_changed :=
+    new.from_currency_id is distinct from old.from_currency_id
+    or new.to_currency_id is distinct from old.to_currency_id
+    or new.rate is distinct from old.rate
+    or new.rate_date is distinct from old.rate_date;
+
+  if old.is_approved and v_rate_fields_changed then
+    perform erp.raise_err('ERP06','FX_RATE_IMMUTABLE',
+      'السعر المعتمد لا يُعدَّل؛ أضف سعراً جديداً');
+  end if;
+
+  if not old.is_approved and v_rate_fields_changed
+     and not erp.has_any_permission(array['fx.rate.manual','fx.rate.manage']) then
+    perform erp.raise_err('ERP16','PERMISSION_DENIED',
+      'تعديل سعر غير معتمد يتطلب صلاحية fx.rate.manual');
+  end if;
+
+  if (to_jsonb(new)-array['is_approved','note','updated_at',
+      'from_currency_id','to_currency_id','rate','rate_date'])
+     is distinct from
+     (to_jsonb(old)-array['is_approved','note','updated_at',
+      'from_currency_id','to_currency_id','rate','rate_date']) then
+    perform erp.raise_err('ERP06','FX_RATE_IMMUTABLE',
+      'لا يمكن تعديل حقول سعر الصرف الأخرى');
+  end if;
+  return new;
+end
+$function$;
