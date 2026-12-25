@@ -93,7 +93,15 @@ begin
   insert into public.role_permissions(role_id,permission_id)
   values
     (v_manual_role,v_fx_manual),(v_manual_role,v_pv),(v_manual_role,v_pc),(v_manual_role,v_pp),
-    (v_manager_role,v_fx_manage),(v_manager_role,v_pv),(v_manager_role,v_pc),(v_manager_role,v_pp);
+    (v_manual_role,(select id from public.permissions where code='finance.payments')),
+    (v_manual_role,(select id from public.permissions where code='finance.expenses')),
+    (v_manual_role,(select id from public.permissions where code='sales.create')),
+    (v_manual_role,(select id from public.permissions where code='sales.post')),
+    (v_manager_role,v_fx_manage),(v_manager_role,v_pv),(v_manager_role,v_pc),(v_manager_role,v_pp),
+    (v_manager_role,(select id from public.permissions where code='finance.payments')),
+    (v_manager_role,(select id from public.permissions where code='finance.expenses')),
+    (v_manager_role,(select id from public.permissions where code='sales.create')),
+    (v_manager_role,(select id from public.permissions where code='sales.post'));
   insert into public.user_roles(user_id,role_id)
   values (v_manual,v_manual_role),(v_manager,v_manager_role);
   insert into pg_temp.fx0_test_users values(v_manual,v_manager,v_branch);
@@ -198,6 +206,12 @@ begin
   v_json:=public.get_purchase_fx_rate(2,date '2999-01-05',v_branch);
   perform pg_temp.fx0_assert((v_json->>'is_stale')::boolean=true,
     'old quote was not marked stale after FX_MAX_AGE_HOURS');
+  v_json:=public.get_fx_rate(2,v_end,v_branch);
+  perform pg_temp.fx0_assert((v_json->>'rate_id')::bigint=v_second,
+    'timestamp quote included a rate that was entered after the transaction time');
+  v_json:=public.get_fx_rate(2,v_end+interval '3 hours',v_branch);
+  perform pg_temp.fx0_assert((v_json->>'rate_id')::bigint=v_manual_rate,
+    'timestamp quote did not include the latest rate available at transaction time');
 end
 $rate_rls$;
 reset role;
