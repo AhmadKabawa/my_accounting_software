@@ -230,7 +230,7 @@ void main() {
           .text,
       isEmpty,
     );
-    expect(find.text(BrandsKeys.slugLatinHint.en), findsOneWidget);
+    expect(find.text(BrandsKeys.slugFormat.en), findsOneWidget);
   });
 
   testWidgets('editing a brand does not replace its existing slug', (
