@@ -7,7 +7,7 @@ import '../../cubit/purchase_invoice_form_cubit.dart';
 import '../../cubit/purchase_invoice_form_state.dart';
 import '../../localization/purchase_entry_keys.dart';
 
-/// Explicitly enables a permission-gated override of the server quote.
+/// Says where the exchange rate comes from, and lets the user override it.
 class PurchaseRateMode extends StatelessWidget {
   const PurchaseRateMode({super.key, required this.state, required this.cubit});
 
@@ -15,9 +15,6 @@ class PurchaseRateMode extends StatelessWidget {
   final PurchaseInvoiceFormCubit cubit;
 
   String _hint(BuildContext context) {
-    if (state.manualRate) {
-      return PurchaseEntryKeys.rateManual.tr(context: context);
-    }
     final date = state.rateDate;
     if (date != null) {
       return PurchaseEntryKeys.rateApproved.tr(
@@ -27,7 +24,10 @@ class PurchaseRateMode extends StatelessWidget {
         },
       );
     }
-    return PurchaseEntryKeys.rateRequired.tr(context: context);
+    return (state.form.exchangeRate.trim().isEmpty
+            ? PurchaseEntryKeys.rateRequired
+            : PurchaseEntryKeys.rateManual)
+        .tr(context: context);
   }
 
   @override
@@ -37,9 +37,7 @@ class PurchaseRateMode extends StatelessWidget {
       AppSwitch(
         labelKey: PurchaseEntryKeys.manualRate,
         value: state.manualRate,
-        onChanged: state.saving || state.blocked || state.fxQuote == null
-            ? null
-            : cubit.setManualRate,
+        onChanged: state.saving || state.blocked ? null : cubit.setManualRate,
       ),
       AppText.raw(_hint(context), type: AppTextType.bodySmall),
     ],
