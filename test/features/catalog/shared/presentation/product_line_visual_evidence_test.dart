@@ -25,7 +25,7 @@ import 'package:accounting_software/app/features/catalog/shared/presentation/tas
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_panel.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_preview.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_tabs.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/price_target_fields.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
@@ -221,12 +221,10 @@ void main() {
             )],
           )));
           await tester.pumpAndSettle();
-          final picker = tester.widget<CatalogEntityPickerField<int>>(
-            find.byWidgetPredicate((widget) => widget is CatalogEntityPickerField<int> &&
-                widget.label == (direction == TextDirection.rtl
-                    ? ProductPriceKeys.list.ar : ProductPriceKeys.list.en)),
+          final picker = tester.widget<ProductPriceListField>(
+            find.byType(ProductPriceListField),
           );
-          picker.onChanged([2]);
+          picker.onChanged(2);
           await tester.pumpAndSettle();
           final field = tester.widget<AppTextField>(find.byWidgetPredicate(
             (widget) => widget is AppTextField && widget.labelKey == ProductPriceKeys.amount,

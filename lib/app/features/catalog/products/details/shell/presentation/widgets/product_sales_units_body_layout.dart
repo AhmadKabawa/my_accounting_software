@@ -244,6 +244,7 @@ class _ProductSalesUnitsBodyLayoutState
           ? ProductSideRail(
               content: content,
               collapsed: widget.scope.previewCollapsed,
+              previewOpen: widget.scope.salesUnitsPreviewOpen,
               preview: widget.previewColumnBuilder(isDesktop: true),
               editor: editor == null ? null : Builder(builder: editor),
             )

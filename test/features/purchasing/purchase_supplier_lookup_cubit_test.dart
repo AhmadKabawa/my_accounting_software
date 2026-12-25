@@ -16,6 +16,7 @@ class _SupplierRepository extends Fake
   Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
     required String search,
     required int page,
+    Set<int> currencyIds = const {},
     bool includeInactive = false,
   }) async {
     requests.add((search, page, includeInactive));

@@ -11,12 +11,14 @@ class ProductSideRail extends StatelessWidget {
     super.key,
     required this.content,
     required this.collapsed,
+    required this.previewOpen,
     required this.preview,
     this.editor,
   });
 
   final Widget content;
   final ValueNotifier<bool> collapsed;
+  final ValueNotifier<bool> previewOpen;
   final Widget preview;
 
   /// Takes the preview's place while a task is open, even when folded.
@@ -24,18 +26,21 @@ class ProductSideRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: collapsed,
-    builder: (context, hidden, _) => Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: content),
-        SizedBox(width: context.ui.spacing.lg),
-        _side(context, hidden),
-      ],
+    valueListenable: previewOpen,
+    builder: (context, isOpen, _) => ValueListenableBuilder<bool>(
+      valueListenable: collapsed,
+      builder: (context, hidden, _) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: content),
+          SizedBox(width: context.ui.spacing.lg),
+          _side(context, hidden, isOpen),
+        ],
+      ),
     ),
   );
 
-  Widget _side(BuildContext context, bool hidden) {
+  Widget _side(BuildContext context, bool hidden, bool isOpen) {
     final width = context.ui.size.width(
       AppComponentSize.detailsPanelWidth,
       mode: ResponsiveMode.adaptiveOnly,
@@ -54,14 +59,22 @@ class ProductSideRail extends StatelessWidget {
         ),
       );
     }
+    final showToggle = !isOpen || hidden;
     final toggle = AppIconButton(
-      hidden ? AppIcons.visibility : AppIcons.visibilityOff,
-      tooltipKey: hidden
+      showToggle ? AppIcons.visibility : AppIcons.visibilityOff,
+      tooltipKey: showToggle
           ? SalesUnitsKeys.showPreview
           : SalesUnitsKeys.hidePreview,
-      onPressed: () => collapsed.value = !hidden,
+      onPressed: () {
+        if (!isOpen) {
+          previewOpen.value = true;
+          collapsed.value = false;
+        } else {
+          collapsed.value = !hidden;
+        }
+      },
     );
-    if (hidden) return toggle;
+    if (!isOpen || hidden) return toggle;
     return SizedBox(
       width: width,
       child: Column(
