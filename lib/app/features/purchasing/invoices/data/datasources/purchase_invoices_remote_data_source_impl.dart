@@ -160,60 +160,43 @@ class PurchaseInvoicesRemoteDataSourceImpl
   Future<ApiResult<ApprovedExchangeRate>> getLatestApprovedRate({
     required int fromCurrencyId,
     required int toCurrencyId,
+    required int branchId,
     required DateTime onDate,
-  }) {
-    if (fromCurrencyId == toCurrencyId) {
-      return Future.value(
-        ApiSuccess(
-          ApprovedExchangeRate(
-            fromCurrencyId: fromCurrencyId,
-            toCurrencyId: toCurrencyId,
-            rate: Decimal.one,
-            source: 'same_currency',
-            rateDate: onDate,
-          ),
-        ),
+  }) => _api.post(
+    PurchaseInvoicesEndpoint.purchaseFxRate,
+    data: {
+      'p_currency_id': fromCurrencyId,
+      'p_invoice_date': PurchaseInvoiceQueryParameters.date(onDate),
+      'p_branch_id': branchId,
+    },
+    fromJson: (row) {
+      final rate = Decimal.parse('${row['exchange_rate']}');
+      if (rate <= Decimal.zero) {
+        throw const FormatException('Invalid approved exchange rate');
+      }
+      final rateId = _optionalInt(row['rate_id']);
+      final rateDate = row['rate_date'] == null
+          ? null
+          : DateTime.parse('${row['rate_date']}');
+      final maxAgeHours = row['max_age_hours'] == null
+          ? null
+          : Decimal.parse('${row['max_age_hours']}');
+      final maxDeviation = row['max_deviation_percent'] == null
+          ? null
+          : Decimal.parse('${row['max_deviation_percent']}');
+      return ApprovedExchangeRate(
+        fromCurrencyId: fromCurrencyId,
+        toCurrencyId: toCurrencyId,
+        rate: rate,
+        source: row['source'] as String? ?? 'unknown',
+        rateId: rateId,
+        rateDate: rateDate,
+        isStale: row['is_stale'] as bool? ?? false,
+        maxAgeHours: maxAgeHours,
+        maxDeviationPercent: maxDeviation,
       );
-    }
-    final nextDay = DateTime(onDate.year, onDate.month, onDate.day + 1);
-    final exclusiveEnd = PurchaseInvoiceQueryParameters.date(nextDay);
-    return _api.get(
-      PurchaseInvoicesEndpoint.exchangeRates,
-      queryParameters: {
-        'select': 'from_currency_id,to_currency_id,rate,source,rate_date',
-        'or':
-            '(and(from_currency_id.eq.$fromCurrencyId,'
-            'to_currency_id.eq.$toCurrencyId),'
-            'and(from_currency_id.eq.$toCurrencyId,'
-            'to_currency_id.eq.$fromCurrencyId))',
-        'is_approved': 'eq.true',
-        'rate_date': 'lt.$exclusiveEnd',
-        'order': 'rate_date.desc,id.desc',
-        'limit': '1',
-      },
-      fromJsonList: (rows) => PostgrestValue.single(rows, (row) {
-        final from = _requiredInt(row['from_currency_id']);
-        final to = _requiredInt(row['to_currency_id']);
-        final rate = Decimal.parse('${row['rate']}');
-        if (rate <= Decimal.zero) {
-          throw const FormatException('Invalid exchange rate');
-        }
-        if (!(from == fromCurrencyId && to == toCurrencyId) &&
-            !(from == toCurrencyId && to == fromCurrencyId)) {
-          throw const FormatException('Unexpected currency pair');
-        }
-        return ApprovedExchangeRate(
-          fromCurrencyId: fromCurrencyId,
-          toCurrencyId: toCurrencyId,
-          rate: from == fromCurrencyId
-              ? rate
-              : (Decimal.one / rate).toDecimal(scaleOnInfinitePrecision: 8),
-          source: row['source'] as String? ?? 'unknown',
-          rateDate: DateTime.parse('${row['rate_date']}'),
-        );
-      }, what: 'approved exchange rate'),
-    );
-  }
+    },
+  );
 
   @override
   Future<ApiResult<PurchaseInvoiceModel>> createDraft(
@@ -349,6 +332,7 @@ class PurchaseInvoicesRemoteDataSourceImpl
     'branch_id': draft.branchId,
     'currency_id': draft.currencyId,
     'exchange_rate': draft.exchangeRate.toString(),
+    'exchange_rate_reason': PostgrestValue.nullableTrim(draft.exchangeRateReason),
     'invoice_number': PostgrestValue.nullableTrim(draft.invoiceNumber),
     'invoice_date': PurchaseInvoiceQueryParameters.date(draft.invoiceDate),
     'due_date': draft.dueDate == null
