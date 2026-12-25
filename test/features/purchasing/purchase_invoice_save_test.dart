@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/data/dataso
 import 'package:accounting_software/app/features/purchasing/invoices/data/models/purchase_invoice_save_exception.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/data/purchase_invoices_endpoint.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/data/repositories/purchase_invoices_repository_impl.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/approved_exchange_rate.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_draft.dart';
 
 class _Api extends Fake implements IApiClient {
@@ -30,6 +31,7 @@ class _Api extends Fake implements IApiClient {
   final bool costsHidden;
   final calls = <String>[];
   int costReads = 0;
+  Map<String, Object?>? fxBody;
   Map<String, Object?>? saveBody;
   Map<String, Object?>? saveHeader;
   List<Map<String, Object?>>? saveItems;
@@ -123,6 +125,21 @@ class _Api extends Fake implements IApiClient {
     CancelToken? cancelToken,
     bool requiresAuth = true,
   }) async {
+    if (path == PurchaseInvoicesEndpoint.purchaseFxRate) {
+      calls.add('purchaseFxRateRpc');
+      fxBody = data as Map<String, Object?>;
+      return ApiSuccess(
+        fromJson!({
+          'rate_id': 12,
+          'exchange_rate': '0.00645',
+          'rate_date': '2026-12-24T20:59:59Z',
+          'source': 'manual',
+          'is_stale': true,
+          'max_age_hours': 24,
+          'max_deviation_percent': 2,
+        }),
+      );
+    }
     expect(path, PurchaseInvoicesEndpoint.saveDraft);
     calls.add('saveDraftRpc');
     saveBody = data as Map<String, Object?>;
@@ -177,6 +194,35 @@ void main() {
       PurchaseInvoicesEndpoint.detailSelect,
       isNot(contains('total_cost')),
     );
+  });
+
+  test('purchase FX quote uses the server RPC and exposes staleness', () async {
+    final api = _Api();
+    final source = PurchaseInvoicesRemoteDataSourceImpl(
+      api,
+      canReadCosts: () => true,
+    );
+
+    final result = await source.getLatestApprovedRate(
+      fromCurrencyId: 2,
+      toCurrencyId: 1,
+      branchId: 2,
+      onDate: DateTime(2026, 12, 24),
+    );
+
+    expect(result, isA<ApiSuccess<ApprovedExchangeRate>>());
+    expect(api.calls, ['purchaseFxRateRpc']);
+    expect(api.fxBody, {
+      'p_currency_id': 2,
+      'p_invoice_date': '2026-12-24',
+      'p_branch_id': 2,
+    });
+    final quote = (result as ApiSuccess<ApprovedExchangeRate>).data;
+    expect(quote.rate, Decimal.parse('0.00645'));
+    expect(quote.rateId, 12);
+    expect(quote.isStale, isTrue);
+    expect(quote.maxAgeHours, Decimal.fromInt(24));
+    expect(quote.maxDeviationPercent, Decimal.fromInt(2));
   });
 
   test(
