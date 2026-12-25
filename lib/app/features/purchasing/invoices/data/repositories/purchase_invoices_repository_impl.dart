@@ -53,10 +53,12 @@ class PurchaseInvoicesRepositoryImpl implements PurchaseInvoicesRepository {
   Future<Either<Failure, ApprovedExchangeRate>> getLatestApprovedRate({
     required int fromCurrencyId,
     required int toCurrencyId,
+    required int branchId,
     required DateTime onDate,
   }) async => (await _remote.getLatestApprovedRate(
     fromCurrencyId: fromCurrencyId,
     toCurrencyId: toCurrencyId,
+    branchId: branchId,
     onDate: onDate,
   )).toEither();
 
