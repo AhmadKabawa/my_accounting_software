@@ -18,13 +18,14 @@ class PurchaseInvoiceReferenceRemoteDataSource {
     required String search,
     required int page,
     Set<int> currencyIds = const {},
+    bool includeInactive = false,
   }) => _page(
     PurchaseInvoiceReferenceEndpoints.suppliers,
     PurchaseInvoiceReferenceModels.supplier,
     page,
     {
       'select': PurchaseInvoiceReferenceEndpoints.supplierSelect,
-      'is_active': 'eq.true',
+      if (!includeInactive) 'is_active': 'eq.true',
       'order': 'company_name.asc.nullslast,id.asc',
       if (currencyIds.isNotEmpty)
         'default_currency_id': 'in.(${currencyIds.join(',')})',
