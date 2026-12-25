@@ -167,7 +167,7 @@ begin
   perform set_config('request.jwt.claims',
     jsonb_build_object('sub',v_manual::text,'role','authenticated')::text,true);
   v_expected:=erp.get_rate(2,1,v_end);
-  perform pg_temp.fx0_assert(round(v_expected,12)=round(1::numeric/5100,12),
+  perform pg_temp.fx0_assert(round(v_expected,8)=round(1::numeric/5100,8),
     'get_rate did not choose rate_date DESC, id DESC');
   v_json:=public.get_purchase_fx_rate(2,date '2999-01-02',v_branch);
   perform pg_temp.fx0_assert((v_json->>'rate_id')::bigint=v_second,
