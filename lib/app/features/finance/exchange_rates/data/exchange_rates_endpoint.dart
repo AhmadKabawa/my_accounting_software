@@ -6,5 +6,5 @@ abstract final class ExchangeRatesEndpoint {
     '/rest/v1/v_latest_approved_exchange_rates',
   );
   static const select =
-      'id,from_currency_id,to_currency_id,rate:rate::text,rate_date,source,note,is_approved,created_by,created_at';
+      'id,from_currency_id,to_currency_id,rate:rate::text,buy_quote:buy_quote::text,sell_quote:sell_quote::text,book_quote:book_quote::text,rate_date,source,note,is_approved,created_by,created_at';
 }
