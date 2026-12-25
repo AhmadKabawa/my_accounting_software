@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -58,9 +59,9 @@ class LatestRatesSummary extends StatelessWidget {
                         '1 USD = ${currencies.byId(rate.toCurrencyId)?.code ?? rate.toCurrencyId}',
                         weight: FontWeight.w600,
                       ),
-                      AppText.raw('${ExchangeRatesKeys.buyQuote.en}: ${rate.buyQuote}'),
-                      AppText.raw('${ExchangeRatesKeys.bookQuote.en}: ${rate.bookQuote}'),
-                      AppText.raw('${ExchangeRatesKeys.sellQuote.en}: ${rate.sellQuote}'),
+                      AppText.raw('${ExchangeRatesKeys.buyQuote.tr(context: context)}: ${rate.buyQuote}'),
+                      AppText.raw('${ExchangeRatesKeys.bookQuote.tr(context: context)}: ${rate.bookQuote}'),
+                      AppText.raw('${ExchangeRatesKeys.sellQuote.tr(context: context)}: ${rate.sellQuote}'),
                       AppDateText(value: rate.rateDate, dateOnly: false),
                       const AppBadge(
                         label: ExchangeRatesKeys.approved,
