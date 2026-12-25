@@ -16,7 +16,9 @@ abstract final class PurchaseInvoicesEndpoint {
     '/rest/v1/rpc/save_purchase_invoice_draft',
   );
   static const postInvoice = AppEndpoint('/rest/v1/rpc/post_purchase_invoice');
-  static const purchaseFxRate = AppEndpoint('/rest/v1/rpc/get_purchase_fx_rate');
+  static const purchaseFxRate = AppEndpoint(
+    '/rest/v1/rpc/get_purchase_fx_rate',
+  );
 
   static const listSelect =
       'id,supplier_id,branch_id,currency_id,exchange_rate,invoice_number,'
@@ -26,7 +28,7 @@ abstract final class PurchaseInvoicesEndpoint {
       'currency:currencies(${PurchaseInvoiceReferenceEndpoints.currencySelect})';
 
   static const detailSelect =
-      '$listSelect,exchange_rate_reason,purchase_invoice_items(id,purchase_invoice_id,variant_id,'
+      '$listSelect,exchange_rate_reason,fx_selection,purchase_invoice_items(id,purchase_invoice_id,variant_id,'
       'warehouse_id,quantity,discount,tax_rate_id,tax_amount,'
       'notes,variant:product_variants(variant_name,sku,product_id,products(name)))';
 }

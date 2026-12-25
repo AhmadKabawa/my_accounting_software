@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
@@ -41,7 +42,7 @@ get exchangeRatesListConfig => CrudListConfig(
   addLabelKey: ExchangeRatesKeys.add,
   createCubit: () => sl<ExchangeRatesListCubit>(),
   rowId: (r) => r.id,
-  itemLabel: (r) => '${r.rate} · ${r.rateDate}',
+  itemLabel: (r) => '${formatFxRate(r.rate)} · ${r.rateDate}',
   sort: CrudSortConfig<ExchangeRateListQuery, ExchangeRatesListCubit>(
     options: ExchangeRatesFilterBar.sortOptions,
     current: (q) => [FilterBarSort(q.sortField.name, q.sortAscending)],
@@ -99,7 +100,7 @@ get exchangeRatesListConfig => CrudListConfig(
       return id != null;
     },
     onSaved: (c, {required isNew}) => c.onSaved(),
-    itemLabel: (r) => '${r.rate} · ${r.rateDate}',
+    itemLabel: (r) => '${formatFxRate(r.rate)} · ${r.rateDate}',
     labels: _labels,
   ),
   headerExtras: (slot) => const [LatestRatesSummary()],
@@ -114,5 +115,6 @@ String _currencyLabel(
   CrudSlotContext<ExchangeRate, ExchangeRateListQuery, ExchangeRatesListCubit>
   slot,
   int id,
-) => slot.context.read<CurrencyOptionsCubit>().state.byId(id)?.code ??
+) =>
+    slot.context.read<CurrencyOptionsCubit>().state.byId(id)?.code ??
     CommonKeys.noValue.tr(context: slot.context);

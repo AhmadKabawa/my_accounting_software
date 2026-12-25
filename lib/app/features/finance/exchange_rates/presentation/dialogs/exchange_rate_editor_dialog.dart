@@ -38,13 +38,13 @@ class ExchangeRateEditorDialog extends StatefulWidget {
       _ExchangeRateEditorDialogState();
 }
 
-class _ExchangeRateEditorDialogState
-    extends _ExchangeRateEditorDialogStateBase
+class _ExchangeRateEditorDialogState extends _ExchangeRateEditorDialogStateBase
     with _ExchangeRateEditorDialogLogic {
   @override
   void initState() {
     super.initState();
     final seed = widget.seed;
+    _bookEdited = seed != null;
     final now = DateTime.now();
     final canManual = context.read<AccessCubit>().can(
       Permissions.fxRates.manual,
@@ -94,135 +94,156 @@ class _ExchangeRateEditorDialogState
   Widget build(
     BuildContext context,
   ) => BlocBuilder<CurrencyOptionsCubit, CurrencyOptionsState>(
-    builder: (context, _) => CrudEditorDialog<
-      ExchangeRateFormCubit,
-      ExchangeRateFormStatus,
-      ExchangeRateFormEffect
-    >(
-      cubit: context.read<ExchangeRateFormCubit>(),
-      fields: _fields,
-      mode: widget.duplicate
-          ? CrudEditorMode.duplicate
-          : CrudEditorMode.add,
-      labels: const CrudEditorLabels(
-        addTitle: ExchangeRatesKeys.addTitle,
-        editTitle: ExchangeRatesKeys.addTitle,
-        duplicateTitle: ExchangeRatesKeys.similarTitle,
-        subtitle: ExchangeRatesKeys.title,
-        save: ExchangeRatesKeys.add,
-        cancel: CommonKeys.cancel,
-      ),
-      isSaving: (s) => s == ExchangeRateFormStatus.saving,
-      outcome: (e) => switch (e) {
-        ExchangeRateSavedEffect(:final id) => CrudEditorSuccess(id),
-        ExchangeRateSaveFailedEffect(:final messageKey, :final fieldErrors) =>
-          CrudEditorFailure(messageKey, fieldErrors: fieldErrors),
-      },
-      onSave: _save,
-      extraDirty: _extraDirty,
-      onReset: _resetFeature,
-      onClearAll: _clearFeature,
-      builder: (context, scope) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppText(ExchangeRatesKeys.baseEquation),
-          CurrencyPickerField(
-            labelKey: ExchangeRatesKeys.currency,
-            value: _currency,
-            excludeBase: true,
-            errorText: _currencyError ??
-                scope.fieldErrorFor('to_currency_id')?.tr(context: context),
-            onChanged: (value) {
-              setState(() => _currency = value);
-              _changed(scope);
-            },
+    builder: (context, _) =>
+        CrudEditorDialog<
+          ExchangeRateFormCubit,
+          ExchangeRateFormStatus,
+          ExchangeRateFormEffect
+        >(
+          cubit: context.read<ExchangeRateFormCubit>(),
+          fields: _fields,
+          mode: widget.duplicate
+              ? CrudEditorMode.duplicate
+              : CrudEditorMode.add,
+          labels: const CrudEditorLabels(
+            addTitle: ExchangeRatesKeys.addTitle,
+            editTitle: ExchangeRatesKeys.addTitle,
+            duplicateTitle: ExchangeRatesKeys.similarTitle,
+            subtitle: ExchangeRatesKeys.title,
+            save: ExchangeRatesKeys.add,
+            cancel: CommonKeys.cancel,
           ),
-          AppTextField(
-            controller: _buy,
-            labelKey: ExchangeRatesKeys.buyQuote,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            validator: (value) =>
-                scope.fieldErrorFor('buy_quote')?.tr(context: context) ??
-                _quoteError(value),
-            onChanged: (_) => _changed(scope),
-          ),
-          AppTextField(
-            controller: _book,
-            labelKey: ExchangeRatesKeys.bookQuote,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            validator: (value) =>
-                scope.fieldErrorFor('book_quote')?.tr(context: context) ??
-                _quoteError(value),
-            onChanged: (_) => _changed(scope),
-          ),
-          AppTextField(
-            controller: _sell,
-            labelKey: ExchangeRatesKeys.sellQuote,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            validator: (value) =>
-                scope.fieldErrorFor('sell_quote')?.tr(context: context) ??
-                _quoteError(value),
-            onChanged: (_) => _changed(scope),
-          ),
-          if (_quoteOrderError != null) AppText.raw(_quoteOrderError!),
-          AppDatePickerField(
-            label: ExchangeRatesKeys.date,
-            value: _date,
-            onChanged: (value) {
-              setState(() => _date = value);
-              _changed(scope);
-            },
-            errorText: _dateError ??
-                scope.fieldErrorFor('rate_date')?.tr(context: context),
-            validator: (value) => value == null
-                ? ExchangeRatesKeys.dateInvalid.tr(context: context)
-                : null,
-          ),
-          Row(
+          isSaving: (s) => s == ExchangeRateFormStatus.saving,
+          outcome: (e) => switch (e) {
+            ExchangeRateSavedEffect(:final id) => CrudEditorSuccess(id),
+            ExchangeRateSaveFailedEffect(
+              :final messageKey,
+              :final fieldErrors,
+            ) =>
+              CrudEditorFailure(messageKey, fieldErrors: fieldErrors),
+          },
+          onSave: _save,
+          extraDirty: _extraDirty,
+          onReset: _resetFeature,
+          onClearAll: _clearFeature,
+          builder: (context, scope) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppButton(
-                ExchangeRatesKeys.time,
-                onPressed: () => _pickTime(scope),
+              AppText(ExchangeRatesKeys.baseEquation),
+              CurrencyPickerField(
+                labelKey: ExchangeRatesKeys.currency,
+                value: _currency,
+                excludeBase: true,
+                errorText:
+                    _currencyError ??
+                    scope.fieldErrorFor('to_currency_id')?.tr(context: context),
+                onChanged: (value) {
+                  setState(() => _currency = value);
+                  _changed(scope);
+                },
               ),
-              context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
-              AppText.raw(_time?.format(context) ?? '--:--'),
-            ],
-          ),
-          CoreEntityPickerField<ExchangeRateSource>(
-            label: ExchangeRatesKeys.source.tr(context: context),
-            options: _sources(context),
-            selected: _canManage || _canManual ? [_source] : const [],
-            enabled: _canManage || _canManual,
-            clearable: false,
-            onChanged: (values) {
-              if (values.isNotEmpty) {
-                setState(() => _source = values.first);
-                _changed(scope);
-              }
-            },
-          ),
-          AppTextField(
-            controller: _note,
-            labelKey: ExchangeRatesKeys.note,
-            maxLines: 2,
-            validator: _noteError,
-            onChanged: (_) => _changed(scope),
-          ),
-          if (_permissionError != null) AppText.raw(_permissionError!),
-          AppSwitch(
-            value: _approved,
-            labelKey: _approved
-                ? ExchangeRatesKeys.approved
-                : ExchangeRatesKeys.pending,
-            onChanged: _canManage
-                ? (value) {
-                    setState(() => _approved = value);
+              AppTextField(
+                controller: _buy,
+                labelKey: ExchangeRatesKeys.buyQuote,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                validator: (value) =>
+                    scope.fieldErrorFor('buy_quote')?.tr(context: context) ??
+                    _quoteError(value),
+                onChanged: (_) => _updateBook(scope),
+              ),
+              AppTextField(
+                controller: _book,
+                labelKey: ExchangeRatesKeys.bookQuote,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                validator: (value) =>
+                    scope.fieldErrorFor('book_quote')?.tr(context: context) ??
+                    _quoteError(value),
+                onChanged: (_) {
+                  _bookEdited = true;
+                  _changed(scope);
+                },
+              ),
+              if (_bookEdited)
+                AppButton(
+                  ExchangeRatesKeys.resetBookMidpoint,
+                  variant: AppButtonVariant.text,
+                  onPressed: () => _updateBook(scope, reset: true),
+                ),
+              AppTextField(
+                controller: _sell,
+                labelKey: ExchangeRatesKeys.sellQuote,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                validator: (value) =>
+                    scope.fieldErrorFor('sell_quote')?.tr(context: context) ??
+                    _quoteError(value),
+                onChanged: (_) => _updateBook(scope),
+              ),
+              if (_quoteOrderError != null) AppText.raw(_quoteOrderError!),
+              AppDatePickerField(
+                label: ExchangeRatesKeys.date,
+                value: _date,
+                onChanged: (value) {
+                  setState(() => _date = value);
+                  _changed(scope);
+                },
+                errorText:
+                    _dateError ??
+                    scope.fieldErrorFor('rate_date')?.tr(context: context),
+                validator: (value) => value == null
+                    ? ExchangeRatesKeys.dateInvalid.tr(context: context)
+                    : null,
+              ),
+              Row(
+                children: [
+                  AppButton(
+                    ExchangeRatesKeys.time,
+                    onPressed: () => _pickTime(scope),
+                  ),
+                  context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
+                  AppText.raw(_time?.format(context) ?? '--:--'),
+                ],
+              ),
+              CoreEntityPickerField<ExchangeRateSource>(
+                label: ExchangeRatesKeys.source.tr(context: context),
+                options: _sources(context),
+                selected: _canManage || _canManual ? [_source] : const [],
+                enabled: _canManage || _canManual,
+                clearable: false,
+                onChanged: (values) {
+                  if (values.isNotEmpty) {
+                    setState(() => _source = values.first);
                     _changed(scope);
                   }
-                : null,
+                },
+              ),
+              AppTextField(
+                controller: _note,
+                labelKey: ExchangeRatesKeys.note,
+                maxLines: 2,
+                validator: _noteError,
+                onChanged: (_) => _changed(scope),
+              ),
+              if (_permissionError != null) AppText.raw(_permissionError!),
+              AppSwitch(
+                value: _approved,
+                labelKey: _approved
+                    ? ExchangeRatesKeys.approved
+                    : ExchangeRatesKeys.pending,
+                onChanged: _canManage
+                    ? (value) {
+                        setState(() => _approved = value);
+                        _changed(scope);
+                      }
+                    : null,
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
+        ),
   );
 }

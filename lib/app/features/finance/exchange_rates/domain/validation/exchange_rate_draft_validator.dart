@@ -33,6 +33,14 @@ abstract final class ExchangeRateDraftValidator {
     }
   }
 
+  static Decimal? bookMidpoint(String buy, String sell) {
+    if (rate(buy) != null || rate(sell) != null) return null;
+    final left = Decimal.parse(buy.trim());
+    final right = Decimal.parse(sell.trim());
+    if (left > right) return null;
+    return ((left + right) / Decimal.fromInt(2)).toDecimal().round(scale: 8);
+  }
+
   static ExchangeRateValidationIssue? quoteOrder({
     required String buy,
     required String book,

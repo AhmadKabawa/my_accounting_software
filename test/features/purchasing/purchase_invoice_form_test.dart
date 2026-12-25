@@ -120,13 +120,10 @@ void main() {
       rateId: 12,
       rateDate: DateTime(2026, 12, 24),
     );
-    expect(
-      form.toDraft(baseCurrencyId: 1, approvedRate: quote),
-      isNotNull,
-    );
+    expect(form.toDraft(baseCurrencyId: 1, approvedRate: quote), isNotNull);
   });
 
-  test('a changed FX rate requires a non-empty audit reason', () {
+  test('a legacy FX response still requires a non-empty audit reason', () {
     final foreign = PurchaseCurrencyOption(
       id: 2,
       code: 'SYP',
@@ -146,10 +143,7 @@ void main() {
       empty.copyWith(currency: foreign, exchangeRate: '0.0065'),
       [_entry(1)],
     );
-    expect(
-      changed.toDraft(baseCurrencyId: 1, approvedRate: quote),
-      isNull,
-    );
+    expect(changed.toDraft(baseCurrencyId: 1, approvedRate: quote), isNull);
     expect(
       changed
           .copyWith(exchangeRateReason: 'Supplier invoice quote')
@@ -158,35 +152,38 @@ void main() {
     );
   });
 
-  test('unchanged saved FX remains editable when the current quote changes', () {
-    final foreign = PurchaseCurrencyOption(
-      id: 2,
-      code: 'SYP',
-      name: 'Syrian pound',
-      isBase: false,
-      rounding: MoneyRounding(decimalPlaces: 0),
-    );
-    final quote = ApprovedExchangeRate(
-      fromCurrencyId: 2,
-      toCurrencyId: 1,
-      rate: Decimal.parse('0.0065'),
-      source: 'manual',
-      rateId: 13,
-      rateDate: DateTime(2026, 12, 24),
-    );
-    final existing = _apply(
-      empty.copyWith(
-        invoiceId: 28,
-        currency: foreign,
-        exchangeRate: '0.00645',
-        initialExchangeRate: '0.00645',
-        initialExchangeRateReason: '',
-      ),
-      [_entry(1)],
-    );
-    expect(
-      existing.toDraft(baseCurrencyId: 1, approvedRate: quote),
-      isNotNull,
-    );
-  });
+  test(
+    'unchanged saved FX remains editable when the current quote changes',
+    () {
+      final foreign = PurchaseCurrencyOption(
+        id: 2,
+        code: 'SYP',
+        name: 'Syrian pound',
+        isBase: false,
+        rounding: MoneyRounding(decimalPlaces: 0),
+      );
+      final quote = ApprovedExchangeRate(
+        fromCurrencyId: 2,
+        toCurrencyId: 1,
+        rate: Decimal.parse('0.0065'),
+        source: 'manual',
+        rateId: 13,
+        rateDate: DateTime(2026, 12, 24),
+      );
+      final existing = _apply(
+        empty.copyWith(
+          invoiceId: 28,
+          currency: foreign,
+          exchangeRate: '0.00645',
+          initialExchangeRate: '0.00645',
+          initialExchangeRateReason: '',
+        ),
+        [_entry(1)],
+      );
+      expect(
+        existing.toDraft(baseCurrencyId: 1, approvedRate: quote),
+        isNotNull,
+      );
+    },
+  );
 }

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:equatable/equatable.dart';
 
@@ -13,6 +14,7 @@ class ApprovedExchangeRate extends Equatable {
     this.isStale = false,
     this.maxAgeHours,
     this.maxDeviationPercent,
+    this.options,
   });
 
   final int fromCurrencyId;
@@ -24,6 +26,7 @@ class ApprovedExchangeRate extends Equatable {
   final bool isStale;
   final Decimal? maxAgeHours;
   final Decimal? maxDeviationPercent;
+  final FxRateOptions? options;
 
   @override
   List<Object?> get props => [
@@ -36,5 +39,6 @@ class ApprovedExchangeRate extends Equatable {
     isStale,
     maxAgeHours,
     maxDeviationPercent,
+    options,
   ];
 }

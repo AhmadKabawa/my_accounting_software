@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:equatable/equatable.dart';
 
@@ -30,8 +31,15 @@ class PurchaseInvoiceLineDraft extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, variantId, warehouseId, quantity, unitCost, discount, tax,
-    taxRateId, notes,
+    id,
+    variantId,
+    warehouseId,
+    quantity,
+    unitCost,
+    discount,
+    tax,
+    taxRateId,
+    notes,
   ];
 }
 
@@ -49,6 +57,8 @@ class PurchaseInvoiceDraft extends Equatable {
     this.receivingWarehouseId,
     this.notes,
     this.exchangeRateReason = '',
+    this.fxSelection,
+    this.fxRateId,
   });
 
   final int supplierId;
@@ -64,6 +74,8 @@ class PurchaseInvoiceDraft extends Equatable {
   final Money invoiceDiscount;
   final String? notes;
   final String exchangeRateReason;
+  final FxRateSelection? fxSelection;
+  final int? fxRateId;
   final List<PurchaseInvoiceLineDraft> lines;
 
   void validate() {
@@ -110,8 +122,19 @@ class PurchaseInvoiceDraft extends Equatable {
 
   @override
   List<Object?> get props => [
-    supplierId, branchId, currencyId, exchangeRate, invoiceDate, dueDate,
-    invoiceNumber, receivingWarehouseId, invoiceDiscount, notes,
-    exchangeRateReason, lines,
+    supplierId,
+    branchId,
+    currencyId,
+    exchangeRate,
+    invoiceDate,
+    dueDate,
+    invoiceNumber,
+    receivingWarehouseId,
+    invoiceDiscount,
+    notes,
+    exchangeRateReason,
+    fxSelection,
+    fxRateId,
+    lines,
   ];
 }

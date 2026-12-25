@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'dart:async';
 import 'widgets/cost_preview_results.dart';
 
@@ -48,7 +49,6 @@ class _CostEditor extends StatefulWidget {
 class _CostEditorState extends State<_CostEditor> {
   late final TextEditingController _cost;
   final _reason = TextEditingController();
-  final _manualRate = TextEditingController();
   late final Listenable _changes;
   bool _previewRequested = false;
   String? _previewError;
@@ -58,7 +58,7 @@ class _CostEditorState extends State<_CostEditor> {
 
   bool get _dirty =>
       _cost.text.trim() != widget.row.averageCost.trim() ||
-      _reason.text.isNotEmpty || _manualRate.text.isNotEmpty ||
+      _reason.text.isNotEmpty ||
       _currencyId != widget.row.currencyId;
 
   @override
@@ -66,7 +66,7 @@ class _CostEditorState extends State<_CostEditor> {
     super.initState();
     _cost = TextEditingController(text: widget.row.averageCost);
     _currencyId = widget.row.currencyId;
-    _changes = Listenable.merge([_cost, _reason, _manualRate]);
+    _changes = Listenable.merge([_cost, _reason]);
     final cubit = context.read<CostsFormCubit>();
     unawaited(cubit.loadCurrencies().then((_) => _refreshQuote(cubit)));
     if (widget.model) cubit.loadModelVariants(widget.row.productId);
@@ -75,7 +75,9 @@ class _CostEditorState extends State<_CostEditor> {
 
   Future<void> _refreshQuote(CostsFormCubit cubit) async {
     if (!mounted) return;
-    await cubit.loadQuote(_currencyId);
+    final request = cubit.loadQuote(_currencyId);
+    setState(() {});
+    await request;
     if (mounted) setState(() {});
   }
 
@@ -105,7 +107,6 @@ class _CostEditorState extends State<_CostEditor> {
     _effects?.cancel();
     _cost.dispose();
     _reason.dispose();
-    _manualRate.dispose();
     super.dispose();
   }
 
@@ -117,8 +118,9 @@ class _CostEditorState extends State<_CostEditor> {
       });
       return;
     }
-    final matchingCurrencies = cubit.currencies
-        .where((currency) => currency.id == _currencyId);
+    final matchingCurrencies = cubit.currencies.where(
+      (currency) => currency.id == _currencyId,
+    );
     final selectedCurrency = matchingCurrencies.isEmpty
         ? null
         : matchingCurrencies.first;
@@ -166,12 +168,14 @@ class _CostEditorState extends State<_CostEditor> {
       return const EntityEditorFailure(CostsKeys.currencyRequired);
     }
 
-    if (cubit.usesFxQuotes && cubit.currencies.any((c) => c.id == _currencyId && !c.isBase) &&
+    if (cubit.usesFxQuotes &&
+        cubit.currencies.any((c) => c.id == _currencyId && !c.isBase) &&
         cubit.fxQuote?.currencyId != _currencyId) {
       return const EntityEditorFailure(MoneyKeys.rateUnavailable);
     }
-    if (cubit.manualRate.trim().isNotEmpty &&
-        (!sl<AccessCubit>().can(Permissions.fxRates.manual) || cubit.effectiveQuote(_reason.text) == null)) {
+    if (cubit.rateSelection?.side == FxRateSide.manual &&
+        (!sl<AccessCubit>().can(Permissions.fxRates.manual) ||
+            cubit.effectiveQuote == null)) {
       return const EntityEditorFailure(CostsKeys.manualCostRateInvalid);
     }
     final completer = Completer<EntityEditorOutcome>();
@@ -195,98 +199,101 @@ class _CostEditorState extends State<_CostEditor> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<CostsFormCubit, CostsFormStatus>(
-        builder: (context, status) {
-          final cubit = context.read<CostsFormCubit>();
-          final matchingCurrencies = cubit.currencies
-              .where((currency) => currency.id == _currencyId);
-          final selectedCurrency = matchingCurrencies.isEmpty
-              ? null
-              : matchingCurrencies.first;
-          final busy = status != CostsFormStatus.idle;
-          return EntityEditor(
-            config: EntityEditorConfig(
-              titleKey: widget.model
-                  ? CostsKeys.editModelCost
-                  : CostsKeys.editCost,
-              isEditing: true,
-              requireDirtyToSave: true,
-              changes: _changes,
-              isDirty: () => _dirty,
-              saving: busy,
-              canSave: !busy,
-              legacyColumnSpacing: true,
-              onSave: _save,
-              builder: (context, scope) => SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppText.raw(
-                      '${widget.row.productName} · ${widget.row.sku}',
-                    ),
-                    CostMoneyField(
-                      controller: _cost,
-                      manualController: _manualRate,
-                      reasonController: _reason,
-                      cubit: cubit,
-                      currencyId: _currencyId,
-                      enabled: !scope.busy,
-                      onCurrencyChanged: (value) {
-                        setState(() {
-                          _currencyId = value;
-                          _manualRate.clear();
-                          _previewError = null;
-                          _previewRequested = false;
-                          cubit.clearPreview();
-                        });
-                        scope.clearFailure();
-                        scope.changed();
-                        _refreshQuote(cubit);
-                      },
-                      onAmountChanged: (_) {
-                        cubit.clearPreview();
-                        setState(() {
-                          _previewError = null;
-                          _previewRequested = false;
-                        });
-                        scope.clearFailure();
-                      },
-                    ),
-                    AppTextField(
-                      controller: _reason,
-                      labelKey: CostsKeys.reason,
-                      enabled: !scope.busy,
-                      maxLines: 3,
-                      validator: (value) {
-                        final error = CostInputValidator.validateReason(
-                          value ?? '',
-                        );
-                        if (error == null) return null;
-                        return error == 'reason_too_long'
-                            ? CostsKeys.reasonTooLong.tr(context: context)
-                            : CostsKeys.reasonRequired.tr(context: context);
-                      },
-                      onChanged: (_) { setState(() {}); scope.clearFailure(); },
-                    ),
-                    if (selectedCurrency != null && !selectedCurrency.isBase)
-                      const AppText(CostsKeys.previewBaseOnly),
-                    if (_previewError != null)
-                      AppText.raw(_previewError!),
-                    AppButton(
-                      CostsKeys.preview,
-                      variant: AppButtonVariant.outlined,
-                      onPressed: busy ? null : _preview,
-                    ),
-                    CostPreviewResults(
-                      model: widget.model, cubit: cubit,
-                      previewRequested: _previewRequested,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<CostsFormCubit, CostsFormStatus>(
+    builder: (context, status) {
+      final cubit = context.read<CostsFormCubit>();
+      final matchingCurrencies = cubit.currencies.where(
+        (currency) => currency.id == _currencyId,
       );
+      final selectedCurrency = matchingCurrencies.isEmpty
+          ? null
+          : matchingCurrencies.first;
+      final busy = status != CostsFormStatus.idle;
+      return EntityEditor(
+        config: EntityEditorConfig(
+          titleKey: widget.model ? CostsKeys.editModelCost : CostsKeys.editCost,
+          isEditing: true,
+          requireDirtyToSave: true,
+          changes: _changes,
+          isDirty: () => _dirty,
+          saving: busy,
+          canSave:
+              !busy &&
+              !cubit.fxLoading &&
+              (!cubit.requiresQuote(_currencyId) ||
+                  cubit.effectiveQuote != null),
+          legacyColumnSpacing: true,
+          onSave: _save,
+          builder: (context, scope) => SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppText.raw('${widget.row.productName} · ${widget.row.sku}'),
+                CostMoneyField(
+                  controller: _cost,
+                  cubit: cubit,
+                  currencyId: _currencyId,
+                  enabled: !scope.busy,
+                  onCurrencyChanged: (value) {
+                    setState(() {
+                      _currencyId = value;
+                      _previewError = null;
+                      _previewRequested = false;
+                      cubit.clearPreview();
+                    });
+                    scope.clearFailure();
+                    scope.changed();
+                    _refreshQuote(cubit);
+                  },
+                  onAmountChanged: (_) {
+                    cubit.clearPreview();
+                    setState(() {
+                      _previewError = null;
+                      _previewRequested = false;
+                    });
+                    scope.clearFailure();
+                    scope.changed();
+                  },
+                ),
+                AppTextField(
+                  controller: _reason,
+                  labelKey: CostsKeys.reason,
+                  enabled: !scope.busy,
+                  maxLines: 3,
+                  validator: (value) {
+                    final error = CostInputValidator.validateReason(
+                      value ?? '',
+                    );
+                    if (error == null) return null;
+                    return error == 'reason_too_long'
+                        ? CostsKeys.reasonTooLong.tr(context: context)
+                        : CostsKeys.reasonRequired.tr(context: context);
+                  },
+                  onChanged: (_) {
+                    setState(() {});
+                    scope.clearFailure();
+                  },
+                ),
+                if (selectedCurrency != null && !selectedCurrency.isBase)
+                  const AppText(CostsKeys.previewBaseOnly),
+                if (_previewError != null) AppText.raw(_previewError!),
+                AppButton(
+                  CostsKeys.preview,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: busy ? null : _preview,
+                ),
+                CostPreviewResults(
+                  model: widget.model,
+                  cubit: cubit,
+                  previewRequested: _previewRequested,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }

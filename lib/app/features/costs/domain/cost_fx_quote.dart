@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -13,6 +14,7 @@ class CostFxQuote {
     required this.stale,
     this.maxDeviationPercent,
     this.manualReason,
+    this.options,
   });
 
   factory CostFxQuote.fromJson(int currencyId, Map<String, dynamic> json) =>
@@ -23,7 +25,10 @@ class CostFxQuote {
         side: json['side'] as String,
         source: json['source'] as String,
         stale: json['is_stale'] == true,
-        maxDeviationPercent: Decimal.tryParse(json['max_deviation_percent'].toString()),
+        maxDeviationPercent: Decimal.tryParse(
+          json['max_deviation_percent'].toString(),
+        ),
+        options: FxRateOptions.tryFromJson(json),
       );
 
   final int currencyId;
@@ -33,27 +38,34 @@ class CostFxQuote {
   final Decimal? maxDeviationPercent;
   final String? manualReason;
 
-  CostFxQuote? manual(String text, String reason) {
-    final value = Decimal.tryParse(text.trim());
-    final limit = maxDeviationPercent;
-    if (value == null || value <= Decimal.zero || quote <= Decimal.zero ||
-        limit == null || limit < Decimal.zero ||
-        (value - quote).abs() * Decimal.fromInt(100) > quote * limit ||
-        reason.trim().isEmpty || reason.trim().length > 500) {
+  final FxRateOptions? options;
+
+  CostFxQuote? selected(FxRateSelection selection, String reason) {
+    final rates = options;
+    if (rates == null || !rates.accepts(selection, canManual: true))
       return null;
-    }
+    final manual = selection.side == FxRateSide.manual;
     return CostFxQuote(
-      currencyId: currencyId, quote: value, bookQuote: value,
-      side: 'MANUAL', source: 'MANUAL', stale: stale,
-      maxDeviationPercent: limit, manualReason: reason.trim(),
+      currencyId: currencyId,
+      quote: selection.amount!,
+      bookQuote: bookQuote,
+      side: selection.side.code,
+      source: manual ? 'MANUAL' : source,
+      stale: stale,
+      maxDeviationPercent: maxDeviationPercent,
+      manualReason: manual && reason.trim().isNotEmpty ? reason.trim() : null,
+      options: options,
     );
   }
 
   Money? equivalent(String amount, int baseCurrencyId) {
-    if (bookQuote <= Decimal.zero) return null;
+    if (quote <= Decimal.zero) return null;
     try {
       final value = Decimal.parse(amount);
-      return Money((value / bookQuote).toDecimal(scaleOnInfinitePrecision: 18), baseCurrencyId);
+      return Money(
+        (value / quote).toDecimal(scaleOnInfinitePrecision: 18),
+        baseCurrencyId,
+      );
     } on FormatException {
       return null;
     }

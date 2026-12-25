@@ -1,5 +1,3 @@
-import 'package:decimal/decimal.dart';
-
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 
@@ -21,7 +19,10 @@ import '../../cubit/purchase_invoice_form_state.dart';
 import '../../localization/purchase_entry_keys.dart';
 import '../../localization/purchasing_invoice_keys.dart';
 import 'purchase_remote_picker.dart';
-import 'purchase_rate_mode.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_fx_rate/app_fx_rate_field.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_routes.dart';
+import 'package:go_router/go_router.dart';
 
 part 'purchase_exchange_section.dart';
 

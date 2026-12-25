@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:equatable/equatable.dart';
 
@@ -85,6 +86,7 @@ class PurchaseInvoice extends Equatable {
     this.supplierName,
     this.notes,
     this.exchangeRateReason,
+    this.fxSelection,
     this.postedAt,
     this.currency,
     this.baseCurrency,
@@ -102,6 +104,7 @@ class PurchaseInvoice extends Equatable {
   final String? supplierName;
   final String? notes;
   final String? exchangeRateReason;
+  final FxRateSelection? fxSelection;
   final DateTime? postedAt;
   final PurchaseCurrencyOption? currency;
   final PurchaseCurrencyOption? baseCurrency;
@@ -134,6 +137,7 @@ class PurchaseInvoice extends Equatable {
     supplierName,
     notes,
     exchangeRateReason,
+    fxSelection,
     postedAt,
     currency,
     baseCurrency,

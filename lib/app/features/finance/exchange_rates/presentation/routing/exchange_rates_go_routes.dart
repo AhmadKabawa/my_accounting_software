@@ -6,7 +6,10 @@ List<RouteBase> buildExchangeRatesGoRoutes() => [
   GoRoute(
     path: ExchangeRatesRoutes.exchangeRates.path,
     name: ExchangeRatesRoutes.exchangeRates.name,
-    pageBuilder: (context, state) =>
-        const NoTransitionPage(child: ExchangeRatesScreen()),
+    pageBuilder: (context, state) => NoTransitionPage(
+      child: ExchangeRatesScreen(
+        openEditor: state.uri.queryParameters['add'] == '1',
+      ),
+    ),
   ),
 ];

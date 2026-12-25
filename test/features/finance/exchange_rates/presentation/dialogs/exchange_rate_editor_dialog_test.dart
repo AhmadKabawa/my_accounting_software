@@ -109,13 +109,34 @@ Future<void> _openEditor(
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
+  testWidgets('book follows the midpoint until edited and can be reset', (
+    tester,
+  ) async {
+    await _openEditor(tester, canManage: true);
+    final fields = find.byType(AppTextField);
+    String book() => tester.widget<AppTextField>(fields.at(1)).controller.text;
+    await tester.enterText(fields.at(0), '142');
+    await tester.enterText(fields.at(2), '144');
+    await tester.pumpAndSettle();
+    expect(book(), '143');
+    await tester.enterText(fields.at(1), '142.5');
+    await tester.enterText(fields.at(2), '146');
+    expect(book(), '142.5');
+    await tester.ensureVisible(find.text('Use midpoint'));
+    await tester.tap(find.text('Use midpoint'));
+    await tester.pumpAndSettle();
+    expect(book(), '144');
+  });
+
   testWidgets('add dialog starts with empty buy book sell and note fields', (
     tester,
   ) async {
     await _openEditor(tester);
 
     expect(find.byType(AppTextField), findsNWidgets(4));
-    final fields = tester.widgetList<AppTextField>(find.byType(AppTextField)).toList();
+    final fields = tester
+        .widgetList<AppTextField>(find.byType(AppTextField))
+        .toList();
     expect(fields, hasLength(4));
     expect(fields.every((field) => field.controller.text.isEmpty), isTrue);
     expect(find.byType(AppSwitch), findsOneWidget);
@@ -150,7 +171,9 @@ void main() {
     await _openEditor(tester, seed: seed, duplicate: true);
 
     expect(find.byType(AppTextField), findsNWidgets(4));
-    final fields = tester.widgetList<AppTextField>(find.byType(AppTextField)).toList();
+    final fields = tester
+        .widgetList<AppTextField>(find.byType(AppTextField))
+        .toList();
     expect(fields, hasLength(4));
     expect(fields[0].controller.text, seed.buyQuote);
     expect(fields[1].controller.text, seed.bookQuote);

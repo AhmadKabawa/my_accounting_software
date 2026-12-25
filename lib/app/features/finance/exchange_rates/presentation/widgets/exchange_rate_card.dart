@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_fx_rate/app_fx_rate_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -25,9 +27,9 @@ class ExchangeRateCard extends StatelessWidget {
           ),
         ),
         context.ui.spacing.gap(AppSpacing.sm),
-        AppText.raw('${ExchangeRatesKeys.buyQuote.tr(context: context)}: ${rate.buyQuote}'),
-        AppText.raw('${ExchangeRatesKeys.bookQuote.tr(context: context)}: ${rate.bookQuote}'),
-        AppText.raw('${ExchangeRatesKeys.sellQuote.tr(context: context)}: ${rate.sellQuote}'),
+        AppFxRateBadge(side: FxRateSide.buy, amount: rate.buyQuote),
+        AppFxRateBadge(side: FxRateSide.book, amount: rate.bookQuote),
+        AppFxRateBadge(side: FxRateSide.sell, amount: rate.sellQuote),
         context.ui.spacing.gap(AppSpacing.sm),
         AppDateText(value: rate.rateDate, dateOnly: false),
         context.ui.spacing.gap(AppSpacing.sm),
@@ -35,7 +37,10 @@ class ExchangeRateCard extends StatelessWidget {
           spacing: context.ui.spacing.sm,
           runSpacing: context.ui.spacing.sm,
           children: [
-            AppBadge(label: _sourceKey(rate.source), tone: _sourceTone(rate.source)),
+            AppBadge(
+              label: _sourceKey(rate.source),
+              tone: _sourceTone(rate.source),
+            ),
             AppBadge(
               label: rate.isApproved
                   ? ExchangeRatesKeys.approved

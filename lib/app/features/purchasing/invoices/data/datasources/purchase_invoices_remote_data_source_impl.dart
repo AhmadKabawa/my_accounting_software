@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
 
@@ -193,6 +194,7 @@ class PurchaseInvoicesRemoteDataSourceImpl
         isStale: row['is_stale'] as bool? ?? false,
         maxAgeHours: maxAgeHours,
         maxDeviationPercent: maxDeviation,
+        options: FxRateOptions.tryFromJson(row),
       );
     },
   );
@@ -331,7 +333,15 @@ class PurchaseInvoicesRemoteDataSourceImpl
     'branch_id': draft.branchId,
     'currency_id': draft.currencyId,
     'exchange_rate': draft.exchangeRate.toString(),
-    'exchange_rate_reason': PostgrestValue.nullableTrim(draft.exchangeRateReason),
+    'exchange_rate_reason': PostgrestValue.nullableTrim(
+      draft.exchangeRateReason,
+    ),
+    if (draft.fxSelection case final selected?)
+      'fx_selection': {
+        'side': selected.side.code,
+        'quote': selected.amount.toString(),
+        'rate_id': draft.fxRateId,
+      },
     'invoice_number': PostgrestValue.nullableTrim(draft.invoiceNumber),
     'invoice_date': PurchaseInvoiceQueryParameters.date(draft.invoiceDate),
     'due_date': draft.dueDate == null

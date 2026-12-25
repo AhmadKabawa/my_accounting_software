@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,6 +138,12 @@ class _Api extends Fake implements IApiClient {
           'is_stale': true,
           'max_age_hours': 24,
           'max_deviation_percent': 2,
+          'default_side': 'SELL',
+          'buy_quote': '142',
+          'book_quote': '143',
+          'sell_quote': '144',
+          'min_quote': '141.12',
+          'max_quote': '146.88',
         }),
       );
     }
@@ -188,6 +195,46 @@ void main() {
     );
   });
 
+  test(
+    'save sends the selected quote and its reference without audit fields or a required reason',
+    () async {
+      final api = _Api();
+      final source = PurchaseInvoicesRemoteDataSourceImpl(
+        api,
+        canReadCosts: () => true,
+      );
+      final draft = PurchaseInvoiceDraft(
+        supplierId: 1,
+        branchId: 2,
+        currencyId: 2,
+        exchangeRate: Decimal.parse('0.00684931506849315'),
+        invoiceDate: DateTime(2026, 12, 25),
+        invoiceDiscount: Money.parse('0', 2),
+        fxSelection: const FxRateSelection(FxRateSide.manual, '146'),
+        fxRateId: 12,
+        lines: [
+          PurchaseInvoiceLineDraft(
+            variantId: 3,
+            warehouseId: 2,
+            quantity: Decimal.one,
+            unitCost: Money.parse('1460', 2),
+            discount: Money.parse('0', 2),
+            tax: Money.parse('0', 2),
+          ),
+        ],
+      );
+      final result = await source.createDraft(draft);
+      expect(result, isA<ApiSuccess<Object?>>());
+      expect(api.saveHeader!['fx_selection'], {
+        'side': 'MANUAL',
+        'quote': '146',
+        'rate_id': 12,
+      });
+      expect(api.saveHeader!['exchange_rate_reason'], isNull);
+      expect(api.saveHeader, isNot(contains('exchange_rate_set_by')));
+    },
+  );
+
   test('detail select never requests column-revoked line costs', () {
     expect(PurchaseInvoicesEndpoint.detailSelect, isNot(contains('unit_cost')));
     expect(
@@ -223,6 +270,9 @@ void main() {
     expect(quote.isStale, isTrue);
     expect(quote.maxAgeHours, Decimal.fromInt(24));
     expect(quote.maxDeviationPercent, Decimal.fromInt(2));
+    expect(quote.options?.defaultSide, FxRateSide.sell);
+    expect(quote.options?.minimum, Decimal.parse('141.12'));
+    expect(quote.options?.maximum, Decimal.parse('146.88'));
   });
 
   test(

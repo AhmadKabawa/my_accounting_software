@@ -6,5 +6,8 @@ abstract final class ExchangeRatesRoutes {
     'finance.exchange_rates',
   );
 
+  static String get addLocation =>
+      Uri(path: exchangeRates.path, queryParameters: {'add': '1'}).toString();
+
   static const List<RouteItem> all = [exchangeRates];
 }

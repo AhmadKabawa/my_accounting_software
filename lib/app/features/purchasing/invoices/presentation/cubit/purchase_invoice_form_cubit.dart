@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:decimal/decimal.dart';
 
@@ -189,7 +190,10 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
       baseCurrencyId: current.baseCurrency?.id,
       approvedRate: current.fxQuote,
     );
-    if (current == null || current.blocked || current.fxLoading || draft == null) {
+    if (current == null ||
+        current.blocked ||
+        current.fxLoading ||
+        draft == null) {
       return null;
     }
     final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(_readAccess());

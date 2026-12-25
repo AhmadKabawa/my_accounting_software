@@ -1,7 +1,8 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_fx_rate/app_fx_rate_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -17,7 +18,9 @@ class LatestRatesSummary extends StatelessWidget {
   const LatestRatesSummary({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<LatestRatesCubit, LatestRatesState>(
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<LatestRatesCubit, LatestRatesState>(
     builder: (context, state) {
       if (state.loading && state.items.isEmpty) {
         return const LinearProgressIndicator();
@@ -36,9 +39,9 @@ class LatestRatesSummary extends StatelessWidget {
       }
       if (state.items.isEmpty) return AppText(ExchangeRatesKeys.noLatest);
       final currencies = context.watch<CurrencyOptionsCubit>().state;
-      final canonical = state.items.where((rate) =>
-        currencies.byId(rate.fromCurrencyId)?.isBase == true
-      ).toList();
+      final canonical = state.items
+          .where((rate) => currencies.byId(rate.fromCurrencyId)?.isBase == true)
+          .toList();
       if (canonical.isEmpty) return AppText(ExchangeRatesKeys.noLatest);
 
       return Column(
@@ -59,9 +62,18 @@ class LatestRatesSummary extends StatelessWidget {
                         '1 USD = ${currencies.byId(rate.toCurrencyId)?.code ?? rate.toCurrencyId}',
                         weight: FontWeight.w600,
                       ),
-                      AppText.raw('${ExchangeRatesKeys.buyQuote.tr(context: context)}: ${rate.buyQuote}'),
-                      AppText.raw('${ExchangeRatesKeys.bookQuote.tr(context: context)}: ${rate.bookQuote}'),
-                      AppText.raw('${ExchangeRatesKeys.sellQuote.tr(context: context)}: ${rate.sellQuote}'),
+                      AppFxRateBadge(
+                        side: FxRateSide.buy,
+                        amount: rate.buyQuote,
+                      ),
+                      AppFxRateBadge(
+                        side: FxRateSide.book,
+                        amount: rate.bookQuote,
+                      ),
+                      AppFxRateBadge(
+                        side: FxRateSide.sell,
+                        amount: rate.sellQuote,
+                      ),
                       AppDateText(value: rate.rateDate, dateOnly: false),
                       const AppBadge(
                         label: ExchangeRatesKeys.approved,

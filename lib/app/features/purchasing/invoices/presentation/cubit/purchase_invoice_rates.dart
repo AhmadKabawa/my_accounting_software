@@ -9,44 +9,66 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
   int _rateRequest = 0;
 
   Future<void> selectCurrency(PurchaseCurrencyOption currency) async {
-    change((form) => form.copyWith(
-      currency: currency,
-      exchangeRate: '',
-      exchangeRateReason: '',
-    ));
+    change(
+      (form) => form.copyWith(
+        currency: currency,
+        exchangeRate: '',
+        exchangeRateReason: '',
+        rateSelection: () => null,
+        rateSelectionEdited: false,
+      ),
+    );
     final latest = _ready;
     if (latest != null) {
-      emit(latest.copyWith(
-        manualRate: false,
-        fxQuote: () => null,
-        fxLoading: false,
-      ));
+      emit(
+        latest.copyWith(
+          manualRate: false,
+          fxQuote: () => null,
+          fxLoading: false,
+        ),
+      );
     }
     await _refreshRate();
   }
 
-  /// Enables a controlled override against the current approved quote.
-  Future<void> setManualRate(bool manual) async {
+  void selectRate(FxRateSelection selection) {
     final current = _ready;
     if (current == null ||
         current.blocked ||
-        current.fxQuote == null ||
-        current.isBaseCurrency ||
+        current.saving ||
+        current.fxLoading ||
+        current.fxQuote?.options == null)
+      return;
+    final manual = selection.side == FxRateSide.manual;
+    if (manual &&
         !PurchaseInvoiceAccess.can(
           _readAccess(),
           PurchaseInvoiceAccess.manualFxPermission,
-        )) {
+        ))
       return;
-    }
-    emit(current.copyWith(manualRate: manual, messageKey: () => null));
-    if (!manual) {
-      final quote = current.fxQuote!;
-      change((form) => form.copyWith(
-        exchangeRate: quote.rate.toString(),
-        exchangeRateReason: '',
-      ));
-    }
+    final amount = selection.amount;
+    final reciprocal = amount != null && amount > Decimal.zero
+        ? (Decimal.one / amount)
+              .toDecimal(scaleOnInfinitePrecision: 18)
+              .toString()
+        : '';
+    emit(
+      current.copyWith(
+        form: current.form.copyWith(
+          exchangeRate: reciprocal,
+          exchangeRateReason: manual ? current.form.exchangeRateReason : '',
+          rateSelection: () => selection,
+          rateSelectionEdited: true,
+        ),
+        dirty: true,
+        manualRate: manual,
+        messageKey: () => null,
+      ),
+    );
   }
+
+  Future<void> reloadRate() =>
+      _refreshRate(applyRate: !(_ready?.manualRate ?? false));
 
   Future<void> selectDate(DateTime date) async {
     final keepManual = _ready?.manualRate ?? false;
@@ -56,6 +78,8 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
         invoiceDate: date,
         exchangeRate: keepManual ? form.exchangeRate : '',
         exchangeRateReason: keepManual ? form.exchangeRateReason : '',
+        rateSelection: () => keepManual ? form.rateSelection : null,
+        rateSelectionEdited: keepManual && form.rateSelection != null,
         dueDate: () => terms == null
             ? null
             : DateTime(date.year, date.month, date.day + terms),
@@ -79,6 +103,8 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
               ? current.form.copyWith(
                   exchangeRate: '1',
                   exchangeRateReason: '',
+                  rateSelection: () => null,
+                  rateSelectionEdited: false,
                 )
               : current.form,
           fxQuote: () => null,
@@ -93,10 +119,7 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
     emit(
       current.copyWith(
         form: applyRate
-            ? current.form.copyWith(
-                exchangeRate: '',
-                exchangeRateReason: '',
-              )
+            ? current.form.copyWith(exchangeRate: '', exchangeRateReason: '')
             : current.form,
         fxQuote: () => null,
         fxLoading: true,
@@ -117,10 +140,7 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
       (_) => emit(
         latest.copyWith(
           form: applyRate
-              ? latest.form.copyWith(
-                  exchangeRate: '',
-                  exchangeRateReason: '',
-                )
+              ? latest.form.copyWith(exchangeRate: '', exchangeRateReason: '')
               : latest.form,
           fxQuote: () => null,
           fxLoading: false,
@@ -131,8 +151,48 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
         ),
       ),
       (quote) {
+        final options = quote.options;
+        if (options != null) {
+          final form = latest.form;
+          final existing = form.rateSelection;
+          final previousRate = Decimal.tryParse(form.exchangeRate.trim());
+          final selection = applyRate || previousRate == null
+              ? options.approved(options.defaultSide)
+              : existing != null
+              ? form.rateSelectionEdited
+                    ? options.typed(existing.text, existing.side)
+                    : existing
+              : _selectionForStoredRate(options, previousRate);
+          final changed =
+              applyRate || form.rateSelectionEdited || previousRate == null;
+          final direct = selection.amount;
+          final rate = direct != null && direct > Decimal.zero
+              ? (Decimal.one / direct)
+                    .toDecimal(scaleOnInfinitePrecision: 18)
+                    .toString()
+              : '';
+          emit(
+            latest.copyWith(
+              form: form.copyWith(
+                exchangeRate: changed ? rate : form.exchangeRate,
+                exchangeRateReason:
+                    changed && selection.side != FxRateSide.manual
+                    ? ''
+                    : form.exchangeRateReason,
+                rateSelection: () => selection,
+                rateSelectionEdited: changed,
+              ),
+              fxQuote: () => quote,
+              fxLoading: false,
+              manualRate: selection.side == FxRateSide.manual,
+              messageKey: () => null,
+            ),
+          );
+          return;
+        }
         final savedRate = Decimal.tryParse(latest.form.exchangeRate.trim());
-        final isManual = !applyRate &&
+        final isManual =
+            !applyRate &&
             (latest.form.exchangeRateReason.trim().isNotEmpty ||
                 (savedRate != null && savedRate != quote.rate));
         emit(
@@ -151,5 +211,20 @@ mixin _PurchaseInvoiceRates on Cubit<PurchaseInvoiceFormState> {
         );
       },
     );
+  }
+
+  FxRateSelection _selectionForStoredRate(FxRateOptions options, Decimal rate) {
+    for (final side in [options.defaultSide, ...options.quotes.keys]) {
+      final value = options.quotes[side]!;
+      if ((Decimal.one / value)
+              .toDecimal(scaleOnInfinitePrecision: 18)
+              .round(scale: 8) ==
+          rate.round(scale: 8)) {
+        return options.approved(side);
+      }
+    }
+    if (rate <= Decimal.zero) return options.approved(options.defaultSide);
+    final direct = (Decimal.one / rate).toDecimal(scaleOnInfinitePrecision: 12);
+    return FxRateSelection(FxRateSide.manual, formatFxRate(direct));
   }
 }

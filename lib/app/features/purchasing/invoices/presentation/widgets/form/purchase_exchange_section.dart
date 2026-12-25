@@ -1,6 +1,6 @@
 part of 'purchase_form_header.dart';
 
-class _PurchaseExchangeSection extends StatefulWidget {
+class _PurchaseExchangeSection extends StatelessWidget {
   const _PurchaseExchangeSection({
     required this.state,
     required this.cubit,
@@ -18,53 +18,18 @@ class _PurchaseExchangeSection extends StatefulWidget {
   final TextEditingController discount;
 
   @override
-  State<_PurchaseExchangeSection> createState() => _PurchaseExchangeState();
-}
-
-class _PurchaseExchangeState extends State<_PurchaseExchangeSection> {
-  late final _rate = TextEditingController(
-    text: widget.state.form.exchangeRate,
-  );
-  late final _rateReason = TextEditingController(
-    text: widget.state.form.exchangeRateReason,
-  );
-
-  @override
-  void didUpdateWidget(_PurchaseExchangeSection oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // The cubit refreshes the quote and clears its reason; other fields belong to the user.
-    final rate = widget.state.form.exchangeRate;
-    if (rate != oldWidget.state.form.exchangeRate && rate != _rate.text) {
-      _rate.text = rate;
-    }
-    final reason = widget.state.form.exchangeRateReason;
-    if (reason != oldWidget.state.form.exchangeRateReason &&
-        reason != _rateReason.text) {
-      _rateReason.text = reason;
-    }
-  }
-
-  @override
-  void dispose() {
-    _rate.dispose();
-    _rateReason.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final form = widget.state.form;
-    final cubit = widget.cubit;
-    final enabled = !widget.state.saving && !widget.state.blocked;
-    final canManualFx = PurchaseInvoiceAccess.can(
-      widget.access,
+    final form = state.form;
+    final enabled = !state.saving && !state.blocked;
+    final canManual = PurchaseInvoiceAccess.can(
+      access,
       PurchaseInvoiceAccess.manualFxPermission,
     );
-    final quote = widget.state.fxQuote;
-    final enteredRate = Decimal.tryParse(form.exchangeRate.trim());
-    final manualOverride =
-        quote != null && enteredRate != null && enteredRate != quote.rate ||
-        quote == null && form.exchangeRateReason.trim().isNotEmpty;
+    final canAdd =
+        canManual ||
+        PurchaseInvoiceAccess.can(access, Permissions.fxRates.manage);
+    final base = state.baseCurrency;
+    final quote = state.fxQuote;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.md,
@@ -73,34 +38,36 @@ class _PurchaseExchangeState extends State<_PurchaseExchangeSection> {
           children: [
             PurchaseRemotePicker(
               labelKey: PurchasingInvoiceKeys.currency,
-              // Line costs are typed in this currency.
               enabled: enabled,
               selectedId: form.currency?.id,
               selectedName: form.currency?.code,
               load: (search, page, _) =>
-                  widget.references.currencies(search: search, page: page),
+                  references.currencies(search: search, page: page),
               idOf: (item) => item.id,
               nameOf: (item) => item.code,
-              onSelected: widget.onCurrency,
+              onSelected: onCurrency,
             ),
-            AppTextField(
-              controller: _rate,
-              labelKey: PurchasingInvoiceKeys.exchangeRate,
-              enabled:
-                  enabled &&
-                  canManualFx &&
-                  widget.state.manualRate &&
-                  !widget.state.fxLoading &&
-                  quote != null &&
-                  form.currency?.id != widget.state.baseCurrency?.id,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+            if (form.currency != null && base != null && !state.isBaseCurrency)
+              AppFxRateField(
+                baseLabel: base.symbol ?? base.code,
+                options: quote?.options,
+                selection: form.rateSelection,
+                reason: form.exchangeRateReason,
+                loading: state.fxLoading,
+                enabled: enabled,
+                canManual: canManual,
+                onChanged: cubit.selectRate,
+                onReasonChanged: (value) =>
+                    cubit.change((f) => f.copyWith(exchangeRateReason: value)),
+                onAddRate: canAdd
+                    ? () async {
+                        await context.push(ExchangeRatesRoutes.addLocation);
+                        if (!cubit.isClosed) await cubit.reloadRate();
+                      }
+                    : null,
               ),
-              onChanged: (value) =>
-                  cubit.change((f) => f.copyWith(exchangeRate: value)),
-            ),
             AppMoneyInput.amount(
-              controller: widget.discount,
+              controller: discount,
               amountLabel: PurchaseEntryKeys.invoiceDiscount,
               enabled: enabled,
               onAmountChanged: (value) =>
@@ -108,26 +75,8 @@ class _PurchaseExchangeState extends State<_PurchaseExchangeSection> {
             ),
           ],
         ),
-        if (canManualFx &&
-            quote != null &&
-            form.currency?.id != widget.state.baseCurrency?.id)
-          PurchaseRateMode(state: widget.state, cubit: cubit),
         if (quote?.isStale == true)
           const AppText(PurchaseEntryKeys.rateIsStale),
-        if (manualOverride &&
-            !canManualFx &&
-            form.exchangeRateReason.trim().isEmpty)
-          const AppText(PurchaseEntryKeys.savedRateNeedsReview),
-        if (canManualFx &&
-            (manualOverride || form.exchangeRateReason.trim().isNotEmpty))
-          AppTextField(
-            controller: _rateReason,
-            labelKey: PurchaseEntryKeys.exchangeRateReason,
-            enabled: enabled && quote != null && !widget.state.fxLoading,
-            maxLines: 2,
-            onChanged: (value) =>
-                cubit.change((f) => f.copyWith(exchangeRateReason: value)),
-          ),
       ],
     );
   }

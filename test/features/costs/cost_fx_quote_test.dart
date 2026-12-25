@@ -1,24 +1,58 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
+import 'package:accounting_software/app/features/costs/domain/cost_fx_quote.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/features/costs/domain/cost_fx_quote.dart';
 
 void main() {
-  final quote = CostFxQuote(
-    currencyId: 2, quote: Decimal.parse('150'), bookQuote: Decimal.parse('152'),
-    side: 'BUY', source: 'APPROVED', stale: true,
-    maxDeviationPercent: Decimal.fromInt(2),
+  final quote = CostFxQuote.fromJson(2, {
+    'quote': '144',
+    'side': 'SELL',
+    'source': 'approved',
+    'is_stale': true,
+    'default_side': 'SELL',
+    'buy_quote': '142',
+    'book_quote': '143',
+    'sell_quote': '144',
+    'min_quote': '141.12',
+    'max_quote': '146.88',
+    'max_deviation_percent': '2',
+  });
+  final options = quote.options!;
+
+  test(
+    'the policy side and each approved selection compute the base equivalent',
+    () {
+      expect(quote.equivalent('1440', 1)?.amount, Decimal.fromInt(10));
+      for (final side in options.quotes.keys) {
+        final selected = quote.selected(options.approved(side), '');
+        expect(selected?.side, side.code);
+        expect(
+          selected
+              ?.equivalent(
+                (options.quotes[side]! * Decimal.fromInt(10)).toString(),
+                1,
+              )
+              ?.amount,
+          Decimal.fromInt(10),
+        );
+      }
+    },
   );
-  test('approved equivalent uses the book quote, not the side', () {
-    expect(quote.equivalent('1520', 1)?.amount, Decimal.fromInt(10));
-  });
-  test('manual quote requires reason and respects exact deviation boundary', () {
-    final manual = quote.manual('153', 'verified');
-    expect(manual?.side, 'MANUAL');
-    expect(manual?.manualReason, 'verified');
-    expect(manual?.stale, isTrue);
-    expect(manual?.equivalent('1530', 1)?.amount, Decimal.fromInt(10));
-    expect(quote.manual('153.0001', 'verified'), isNull);
-    expect(quote.manual('146.9999', 'verified'), isNull);
-    expect(quote.manual('150', ' '), isNull);
-  });
+
+  test(
+    'manual cost quote allows an empty reason and respects server bounds',
+    () {
+      CostFxQuote? manual(String value) =>
+          quote.selected(options.typed(value, FxRateSide.sell), '');
+      expect(manual('146.88')?.side, 'MANUAL');
+      expect(manual('146.88')?.manualReason, isNull);
+      expect(
+        manual('146.88')?.equivalent('1468.8', 1)?.amount,
+        Decimal.fromInt(10),
+      );
+      expect(manual('146.8801'), isNull);
+      expect(manual('141.1199'), isNull);
+      expect(manual('143')?.side, 'BOOK');
+    },
+  );
 }

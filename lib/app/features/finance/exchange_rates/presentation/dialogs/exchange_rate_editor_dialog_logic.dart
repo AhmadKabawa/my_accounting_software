@@ -8,6 +8,7 @@ abstract class _ExchangeRateEditorDialogStateBase
   TimeOfDay? _time, _initialTime;
   late ExchangeRateSource _source, _initialSource;
   bool _approved = false, _initialApproved = false;
+  bool _bookEdited = false;
   String? _currencyError, _dateError, _permissionError, _quoteOrderError;
 
   TextEditingController get _buy => _fields['buy_quote'];
@@ -28,8 +29,7 @@ abstract class _ExchangeRateEditorDialogStateBase
       context.read<AccessCubit>().can(Permissions.fxRates.manual);
 }
 
-mixin _ExchangeRateEditorDialogLogic
-    on _ExchangeRateEditorDialogStateBase {
+mixin _ExchangeRateEditorDialogLogic on _ExchangeRateEditorDialogStateBase {
   void _changed(CrudEditorScope scope) {
     setState(() {
       _currencyError = null;
@@ -40,6 +40,19 @@ mixin _ExchangeRateEditorDialogLogic
     scope
       ..clearFailure()
       ..changed();
+  }
+
+  void _updateBook(CrudEditorScope scope, {bool reset = false}) {
+    if (reset) _bookEdited = false;
+    if (!_bookEdited) {
+      _book.text =
+          ExchangeRateDraftValidator.bookMidpoint(
+            _buy.text,
+            _sell.text,
+          )?.toString() ??
+          '';
+    }
+    _changed(scope);
   }
 
   String? _quoteError(String? value) {
@@ -53,8 +66,9 @@ mixin _ExchangeRateEditorDialogLogic
       null => null,
       ExchangeRateValidationIssue.precision =>
         ExchangeRatesKeys.ratePrecision.tr(context: context),
-      ExchangeRateValidationIssue.tooLarge =>
-        ExchangeRatesKeys.rateTooLarge.tr(context: context),
+      ExchangeRateValidationIssue.tooLarge => ExchangeRatesKeys.rateTooLarge.tr(
+        context: context,
+      ),
       _ => ExchangeRatesKeys.positiveRate.tr(context: context),
     };
   }
@@ -93,34 +107,45 @@ mixin _ExchangeRateEditorDialogLogic
 
   Future<void> _save() async {
     if (_currency == null) {
-      setState(() => _currencyError =
-          ExchangeRatesKeys.currencyRequired.tr(context: context));
+      setState(
+        () => _currencyError = ExchangeRatesKeys.currencyRequired.tr(
+          context: context,
+        ),
+      );
       return;
     }
     if (_date == null || _time == null) {
-      setState(() => _dateError =
-          ExchangeRatesKeys.dateInvalid.tr(context: context));
+      setState(
+        () => _dateError = ExchangeRatesKeys.dateInvalid.tr(context: context),
+      );
       return;
     }
     final options = context.read<CurrencyOptionsCubit>().state;
     final baseOptions = options.options.where((item) => item.isBase).toList();
     final base = baseOptions.isEmpty ? null : baseOptions.first;
     final currency = options.byId(_currency);
-    if (base == null || currency == null || !currency.isActive ||
+    if (base == null ||
+        currency == null ||
+        !currency.isActive ||
         currency.isBase) {
-      setState(() => _currencyError =
-          ExchangeRatesKeys.activeCurrencies.tr(context: context));
+      setState(
+        () => _currencyError = ExchangeRatesKeys.activeCurrencies.tr(
+          context: context,
+        ),
+      );
       return;
     }
     final canCreate = _source == ExchangeRateSource.manual
         ? _canManual
         : _canManage;
     if (!canCreate || (_approved && !_canManage)) {
-      setState(() => _permissionError =
-          (_source == ExchangeRateSource.manual
-                  ? ExchangeRatesKeys.manualPermission
-                  : ExchangeRatesKeys.managePermission)
-              .tr(context: context));
+      setState(
+        () => _permissionError =
+            (_source == ExchangeRateSource.manual
+                    ? ExchangeRatesKeys.manualPermission
+                    : ExchangeRatesKeys.managePermission)
+                .tr(context: context),
+      );
       return;
     }
     final buyIssue = ExchangeRateDraftValidator.rate(_buy.text);
@@ -133,8 +158,11 @@ mixin _ExchangeRateEditorDialogLogic
       sell: _sell.text,
     );
     if (orderIssue == ExchangeRateValidationIssue.quoteOrder) {
-      setState(() => _quoteOrderError =
-          ExchangeRatesKeys.quoteOrder.tr(context: context));
+      setState(
+        () => _quoteOrderError = ExchangeRatesKeys.quoteOrder.tr(
+          context: context,
+        ),
+      );
       return;
     }
     if (ExchangeRateDraftValidator.note(
@@ -171,6 +199,7 @@ mixin _ExchangeRateEditorDialogLogic
 
   void _resetFeature() {
     setState(() {
+      _bookEdited = widget.seed != null;
       _currency = _initialCurrency;
       _date = _initialDate;
       _time = _initialTime;
@@ -184,12 +213,14 @@ mixin _ExchangeRateEditorDialogLogic
   }
 
   VoidCallback? _clearFeature() {
+    final oldBookEdited = _bookEdited;
     final oldCurrency = _currency;
     final oldDate = _date;
     final oldTime = _time;
     final oldSource = _source;
     final oldApproved = _approved;
     setState(() {
+      _bookEdited = false;
       _currency = null;
       _date = null;
       _time = null;
@@ -203,6 +234,7 @@ mixin _ExchangeRateEditorDialogLogic
       _quoteOrderError = null;
     });
     return () => setState(() {
+      _bookEdited = oldBookEdited;
       _currency = oldCurrency;
       _date = oldDate;
       _time = oldTime;

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:equatable/equatable.dart';
 
@@ -86,6 +87,8 @@ class PurchaseInvoiceForm extends Equatable {
     this.currency,
     this.exchangeRate = '',
     this.exchangeRateReason = '',
+    this.rateSelection,
+    this.rateSelectionEdited = false,
     this.initialExchangeRate,
     this.initialExchangeRateReason,
     this.dueDate,
@@ -105,6 +108,7 @@ class PurchaseInvoiceForm extends Equatable {
         currency: invoice.currency,
         exchangeRate: invoice.exchangeRate.toString(),
         exchangeRateReason: invoice.exchangeRateReason ?? '',
+        rateSelection: invoice.fxSelection,
         initialExchangeRate: invoice.exchangeRate.toString(),
         initialExchangeRateReason: invoice.exchangeRateReason ?? '',
         invoiceDate: invoice.invoiceDate,
@@ -140,6 +144,8 @@ class PurchaseInvoiceForm extends Equatable {
   final PurchaseCurrencyOption? currency;
   final String exchangeRate;
   final String exchangeRateReason;
+  final FxRateSelection? rateSelection;
+  final bool rateSelectionEdited;
   final String? initialExchangeRate;
   final String? initialExchangeRateReason;
   final DateTime invoiceDate;
@@ -271,7 +277,8 @@ class PurchaseInvoiceForm extends Equatable {
         discountValue.scale > option.rounding.decimalPlaces) {
       return null;
     }
-    final baseId = baseCurrencyId ??
+    final baseId =
+        baseCurrencyId ??
         (option.isBase ? option.id : approvedRate?.toCurrencyId);
     if (!option.isBase && baseId == null && invoiceId == null) return null;
     if (baseId != null) {
@@ -286,13 +293,23 @@ class PurchaseInvoiceForm extends Equatable {
         final initialRate = initialExchangeRate == null
             ? null
             : Decimal.tryParse(initialExchangeRate!.trim());
-        final persistedRateUnchanged = invoiceId != null &&
+        final persistedRateUnchanged =
+            invoiceId != null &&
             initialRate == rate &&
             initialExchangeRateReason?.trim() == exchangeRateReason.trim();
-        if (approvedRate != null &&
+        final options = approvedRate?.options;
+        final selection = rateSelection;
+        if (rateSelectionEdited) {
+          if (options == null ||
+              selection == null ||
+              !options.accepts(selection, canManual: true))
+            return null;
+        } else if (options == null &&
+            approvedRate != null &&
             rate != approvedRate.rate &&
             exchangeRateReason.trim().isEmpty &&
             !persistedRateUnchanged) {
+          // Older deployments still require a reason for legacy manual rates.
           return null;
         }
       }
@@ -309,6 +326,8 @@ class PurchaseInvoiceForm extends Equatable {
         invoiceNumber: invoiceNumber,
         notes: notes,
         exchangeRateReason: exchangeRateReason.trim(),
+        fxSelection: rateSelectionEdited ? rateSelection : null,
+        fxRateId: rateSelectionEdited ? approvedRate?.options?.rateId : null,
         invoiceDiscount: money(discountValue),
         lines: [
           for (final line in lines)
@@ -338,6 +357,8 @@ class PurchaseInvoiceForm extends Equatable {
     PurchaseCurrencyOption? currency,
     String? exchangeRate,
     String? exchangeRateReason,
+    FxRateSelection? Function()? rateSelection,
+    bool? rateSelectionEdited,
     String? initialExchangeRate,
     String? initialExchangeRateReason,
     DateTime? invoiceDate,
@@ -355,6 +376,8 @@ class PurchaseInvoiceForm extends Equatable {
     currency: currency ?? this.currency,
     exchangeRate: exchangeRate ?? this.exchangeRate,
     exchangeRateReason: exchangeRateReason ?? this.exchangeRateReason,
+    rateSelection: rateSelection == null ? this.rateSelection : rateSelection(),
+    rateSelectionEdited: rateSelectionEdited ?? this.rateSelectionEdited,
     initialExchangeRate: initialExchangeRate ?? this.initialExchangeRate,
     initialExchangeRateReason:
         initialExchangeRateReason ?? this.initialExchangeRateReason,
@@ -376,6 +399,8 @@ class PurchaseInvoiceForm extends Equatable {
     currency,
     exchangeRate,
     exchangeRateReason,
+    rateSelection,
+    rateSelectionEdited,
     initialExchangeRate,
     initialExchangeRateReason,
     invoiceDate,

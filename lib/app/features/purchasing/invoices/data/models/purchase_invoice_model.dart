@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:decimal/decimal.dart';
 
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -16,6 +17,7 @@ class PurchaseInvoiceModel {
     required int baseCurrencyId,
     PurchaseCurrencyOption? baseCurrency,
   }) {
+    final selection = json['fx_selection'] as Map<String, Object?>?;
     final id = _requiredInt(json['id']);
     final supplierId = _requiredInt(json['supplier_id']);
     final branchId = _requiredInt(json['branch_id']);
@@ -57,6 +59,12 @@ class PurchaseInvoiceModel {
         supplierName: supplierName,
         notes: json['notes'] as String?,
         exchangeRateReason: json['exchange_rate_reason'] as String?,
+        fxSelection: selection == null
+            ? null
+            : FxRateSelection(
+                FxRateSide.fromCode(selection['side'] as String),
+                formatFxRate(selection['quote']!),
+              ),
         postedAt: DateTime.tryParse('${json['posted_at'] ?? ''}'),
         status: _status('${json['doc_status']}'),
         paymentStatus: _paymentStatus('${json['payment_status']}'),
