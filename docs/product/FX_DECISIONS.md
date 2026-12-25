@@ -29,4 +29,4 @@ on fresh environments, roll back in reverse dependency order only on copies.
 | 20261225023209 | 59 | USER policy exclusions |
 
 The ledger's original CREATE FUNCTION in 58 is preserved verbatim.
-The unnumbered read scripts are inspection queries, never migrations.
+The unnumbered read scripts are inspection queries, never migrations. FX-58/59 acceptance tests use an existing auth-linked public.users fixture and roll back all test rows; they never create or retain auth accounts.
