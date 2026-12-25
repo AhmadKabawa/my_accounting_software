@@ -305,6 +305,7 @@ class PurchaseInvoiceForm extends Equatable {
   }
 
   PurchaseInvoiceForm copyWith({
+    int? invoiceId,
     int? branchId,
     int? supplierId,
     String? supplierName,
@@ -321,7 +322,7 @@ class PurchaseInvoiceForm extends Equatable {
     int? Function()? warehouseId,
     List<PurchaseFormLine>? lines,
   }) => PurchaseInvoiceForm(
-    invoiceId: invoiceId,
+    invoiceId: invoiceId ?? this.invoiceId,
     branchId: branchId ?? this.branchId,
     supplierId: supplierId ?? this.supplierId,
     supplierName: supplierName ?? this.supplierName,
