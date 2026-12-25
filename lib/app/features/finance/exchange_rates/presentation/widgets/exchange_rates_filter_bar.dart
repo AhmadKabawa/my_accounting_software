@@ -13,7 +13,7 @@ class ExchangeRatesFilterBar {
 
   static const sortOptions = [
     FilterBarSortOption(key: 'rateDate', label: ExchangeRatesKeys.date),
-    FilterBarSortOption(key: 'rate', label: ExchangeRatesKeys.rate),
+    FilterBarSortOption(key: 'rate', label: ExchangeRatesKeys.bookQuote),
   ];
 
   static List<Widget> controls(
