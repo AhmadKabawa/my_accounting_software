@@ -37,11 +37,13 @@ final class ProductPrintLoader {
   const ProductPrintLoader({
     required ProductPrintRepository repository,
     required AccessCubit access,
+    this.usesServerPreferences = false,
   }) : _repository = repository,
        _access = access;
 
   final ProductPrintRepository _repository;
   final AccessCubit _access;
+  final bool usesServerPreferences;
 
   Future<Either<Failure, ProductPrintLoadResult>> load(
     List<int> variantIds,
@@ -71,7 +73,8 @@ final class ProductPrintLoader {
     ProductPrintSelection selection,
   ) {
     final effectiveSelection = canReadPrices
-        ? selection
+        ? (selection.currencyIds.isEmpty && data.selectedCurrencyIds.isNotEmpty
+            ? selection.withCurrencies(data.selectedCurrencyIds) : selection)
         : selection.withoutPrices();
     final records = <ProductPrintLoadedRecord>[];
     final inactive = <int>[];

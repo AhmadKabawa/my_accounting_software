@@ -14,7 +14,8 @@ abstract interface class ProductPrintRemoteDataSource {
 
 final class ProductPrintRemoteDataSourceImpl
     implements ProductPrintRemoteDataSource {
-  const ProductPrintRemoteDataSourceImpl(this._api);
+  const ProductPrintRemoteDataSourceImpl(this._api, {this.useFx = false});
+  final bool useFx;
 
   final IApiClient _api;
 
@@ -41,6 +42,14 @@ final class ProductPrintRemoteDataSourceImpl
       requiresAuth: true,
     );
 
+    if (useFx) {
+      return _api.post<Map<String, Object?>>(
+        const AppEndpoint('/rest/v1/rpc/get_product_print_data_fx'),
+        data: {...body, 'p_branch': branchId},
+        fromJson: (json) => Map<String, Object?>.from(json),
+        requiresAuth: true,
+      );
+    }
     if (branchId == null || priceListIds.isEmpty) return request(body);
     final result = await request({...body, 'p_branch': branchId});
     return switch (result) {

@@ -29,6 +29,11 @@ final class ProductPrintSelection {
     sizeMode: sizeMode,
   );
 
+  ProductPrintSelection withCurrencies(Iterable<int> ids) => ProductPrintSelection(
+    priceListIds: priceListIds, currencyIds: ids, branchId: branchId,
+    colorMode: colorMode, materialMode: materialMode, sizeMode: sizeMode,
+  );
+
   ProductPrintSelection withoutPrices() => ProductPrintSelection(
     colorMode: colorMode,
     materialMode: materialMode,

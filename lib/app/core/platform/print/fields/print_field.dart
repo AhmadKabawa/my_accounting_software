@@ -38,11 +38,14 @@ final class PrintTextValue extends PrintValue {
 }
 
 final class PrintMoneyValue extends PrintValue {
-  const PrintMoneyValue(this.value, this.display, {this.approximate = false});
+  const PrintMoneyValue(this.value, this.display, {this.approximate = false, this.rateAt});
 
   final Money value;
   final CurrencyDisplay display;
   final bool approximate;
+  final String? rateAt;
+
+  String get _rateSuffix => approximate && rateAt != null && rateAt!.isNotEmpty ? ' ($rateAt)' : '';
 
   /// Keep the approximation sign before the digits even with an Arabic suffix.
   String formatForPrint() {
@@ -52,12 +55,12 @@ final class PrintMoneyValue extends PrintValue {
       currency: display,
       bidiIsolate: false,
     );
-    return '${AmountFormatter.leftToRightIsolate}≈ $amount${AmountFormatter.popDirectionalIsolate}';
+    return '${AmountFormatter.leftToRightIsolate}≈ $amount${AmountFormatter.popDirectionalIsolate}$_rateSuffix';
   }
 
   String format() {
     final formatted = AmountFormatter.format(value, currency: display);
-    return approximate ? '≈ $formatted' : formatted;
+    return approximate ? '≈ $formatted$_rateSuffix' : formatted;
   }
 }
 

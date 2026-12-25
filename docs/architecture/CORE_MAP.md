@@ -448,7 +448,7 @@
 
 ### Print composition — P2B
 - `PrintFieldDefinition.required` افتراضه `false`؛ الحقل الاختياري المفقود لا ينتج مشكلة. الحقول المطلوبة (ومنها barcode وprice في سجل المنتج) تصدر أسباب المشكلة typed.
-- `PrintMoneyValue.approximate` يعرض بادئة `≈ ` للقيم المحوّلة مع الإبقاء على `Money` و`AmountFormatter`.
+- `PrintMoneyValue (optional FX rate time for approximate output).approximate` يعرض بادئة `≈ ` للقيم المحوّلة مع الإبقاء على `Money` و`AmountFormatter`.
 - `PrintRecord.copies` يكرر نسخ السجل متتالية؛ يضربه المُركّب في `PrintCompositionOptions.copies` ويتحقق من `LabelLimits.maxCopies` و`LabelLimits.maxTotal` قبل إنتاج النتائج. فهارس المشاكل تشير إلى سجل الإدخال الأصلي.
 
 

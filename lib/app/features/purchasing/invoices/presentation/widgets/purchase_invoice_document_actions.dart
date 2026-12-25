@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import '../cubit/purchase_invoice_editor_cubit.dart';
+import 'purchase_invoice_print_action.dart';
 import '../cubit/purchase_invoice_editor_state.dart';
 import '../localization/purchase_entry_keys.dart';
 import '../localization/purchasing_invoice_keys.dart';
@@ -27,6 +28,9 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final invoice = state.invoice;
+    if (invoice != null && invoice.isPosted && canSeeCosts && !state.requiresReview) {
+      return PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy);
+    }
     if (invoice == null || !invoice.isDraft || state.requiresReview) {
       return const SizedBox.shrink();
     }

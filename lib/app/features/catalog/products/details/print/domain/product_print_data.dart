@@ -71,6 +71,7 @@ final class ProductPrintData {
     required this.priceLists,
     required this.missingVariantIds,
     required this.items,
+    this.selectedCurrencyIds = const [],
   });
 
   final DateTime? generatedAt;
@@ -79,6 +80,7 @@ final class ProductPrintData {
   final List<ProductPrintPriceList> priceLists;
   final List<int> missingVariantIds;
   final List<ProductPrintItem> items;
+  final List<int> selectedCurrencyIds;
 
   factory ProductPrintData.fromJson(Map<String, Object?> json) {
     final currencies = <ProductPrintCurrency>[];
@@ -148,6 +150,10 @@ final class ProductPrintData {
       priceLists: List.unmodifiable(lists),
       missingVariantIds: List.unmodifiable(missing),
       items: List.unmodifiable(items),
+      selectedCurrencyIds: List.unmodifiable([
+        for (final value in (json['selected_currency_ids'] as List? ?? const []))
+          if (_asInt(value) case final int id) id,
+      ]),
     );
   }
 

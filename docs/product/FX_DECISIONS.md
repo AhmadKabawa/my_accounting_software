@@ -95,3 +95,18 @@ A quick swap edits only the local draft until explicit Save.
 The global USD/SYP pair is switched as authorized; existing documents untouched.
 AppMoneyText renders supplied secondary values as hidden, both, or a dotted
 tap tooltip. It never recomputes historical money or persists converted prices.
+
+## Phase 4 — Screen Design Brief
+
+Keep existing product/label print panel and selection lifecycle. Default
+selection comes from server-resolved display preferences; per-job override
+does not save preferences. Preserve blocked, restricted, missing, retry and
+print outcomes. Purchase posted details add one guarded print action and a
+shared form dialog for one or two currencies; only cost viewers with branch
+access may print. Use existing PrintComposer and PrintDocumentService, no new
+printer transport, sale route, template editor or persisted invoice changes.
+A4 pages contain original line costs and totals, plus selected historical
+equivalents in the summary. Old records without a stored quote time show
+unknown time, not a current invented rate. Product prices use server conversion
+with source/target quote dates. New wrapper preserves existing print RPCs
+because the test project still has the older four-argument implementation.
