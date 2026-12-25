@@ -25,10 +25,12 @@ end $$;
 
 do $fixtures$
 declare
-  v_manual uuid;
-  v_manager uuid;
-  v_employee_manual bigint;
-  v_employee_manager bigint;
+  v_manual uuid:=gen_random_uuid();
+  v_manager uuid:=gen_random_uuid();
+  v_manual_party bigint;
+  v_manager_party bigint;
+  v_manual_employee bigint;
+  v_manager_employee bigint;
   v_manual_role bigint;
   v_manager_role bigint;
   v_fx_manual bigint;
@@ -39,35 +41,8 @@ declare
   v_branch bigint;
 begin
   select id into v_branch from public.branches where is_active order by id limit 1;
-  select u.id into v_manual
-  from public.users u join auth.users a on a.id=u.id
-  where u.is_active and not coalesce(a.is_super_admin,false)
-    and not exists (
-      select 1 from public.user_roles ur
-      join public.role_permissions rp on rp.role_id=ur.role_id
-      join public.permissions p on p.id=rp.permission_id
-      where ur.user_id=u.id and p.code in ('fx.rate.manual','fx.rate.manage')
-    )
-  order by u.id limit 1;
-  select u.id into v_manager
-  from public.users u join auth.users a on a.id=u.id
-  where u.is_active and u.id is distinct from v_manual
-    and not coalesce(a.is_super_admin,false)
-    and not exists (
-      select 1 from public.user_roles ur
-      join public.role_permissions rp on rp.role_id=ur.role_id
-      join public.permissions p on p.id=rp.permission_id
-      where ur.user_id=u.id and p.code in ('fx.rate.manual','fx.rate.manage')
-    )
-  order by u.id limit 1;
-  if v_branch is null or v_manual is null or v_manager is null then
-    raise exception 'FX0_TEST_PREREQUISITE: two active users without FX permissions and one active branch are required';
-  end if;
-
-  select employee_id into v_employee_manual from public.users where id=v_manual;
-  select employee_id into v_employee_manager from public.users where id=v_manager;
-  if v_employee_manual is null or v_employee_manager is null then
-    raise exception 'FX0_TEST_PREREQUISITE: test users must be linked to employees';
+  if v_branch is null then
+    raise exception 'FX0_TEST_PREREQUISITE: an active branch is required';
   end if;
 
   select id into v_fx_manual from public.permissions where code='fx.rate.manual';
@@ -78,6 +53,35 @@ begin
   if v_fx_manual is null or v_fx_manage is null or v_pv is null or v_pc is null or v_pp is null then
     raise exception 'FX0_TEST_PREREQUISITE: required permission catalog entries are missing';
   end if;
+
+  insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,
+    confirmed_at,raw_app_meta_data,raw_user_meta_data)
+  values
+    (v_manual,'authenticated','authenticated','fx0-manual-'||v_manual||'@example.invalid',
+      '',now(),now(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb),
+    (v_manager,'authenticated','authenticated','fx0-manager-'||v_manager||'@example.invalid',
+      '',now(),now(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb);
+
+  insert into public.parties(code,party_type,name)
+  values ('FX0-'||substr(v_manual::text,1,8),'PERSON','FX0 manual test employee')
+  returning id into v_manual_party;
+  insert into public.parties(code,party_type,name)
+  values ('FX0-'||substr(v_manager::text,1,8),'PERSON','FX0 manager test employee')
+  returning id into v_manager_party;
+
+  insert into public.employees(party_id,employee_code,branch_id)
+  values (v_manual_party,'FX0-'||substr(v_manual::text,1,8),v_branch)
+  returning id into v_manual_employee;
+  insert into public.employees(party_id,employee_code,branch_id)
+  values (v_manager_party,'FX0-'||substr(v_manager::text,1,8),v_branch)
+  returning id into v_manager_employee;
+
+  insert into public.users(id,employee_id,username,email,is_active)
+  values
+    (v_manual,v_manual_employee,'fx0_manual_'||substr(v_manual::text,1,8),
+      'fx0-manual-'||v_manual||'@example.invalid',true),
+    (v_manager,v_manager_employee,'fx0_manager_'||substr(v_manager::text,1,8),
+      'fx0-manager-'||v_manager||'@example.invalid',true);
 
   insert into public.roles(code,name,is_system_role,is_active)
   values ('FX0_MANUAL_'||substr(v_manual::text,1,8),'FX0 manual rate test',false,true)
@@ -111,7 +115,7 @@ begin
   select manual_user,manager_user,branch_id into v_manual,v_manager,v_branch
   from pg_temp.fx0_test_users;
   v_end:=((date '2999-01-02'+1)::timestamp at time zone
-    coalesce(nullif(erp.get_setting('TIMEZONE',v_branch,v_manager),''),'UTC'))
+    coalesce(nullif(erp.get_setting('TIMEZONE',v_branch,v_manual),''),'UTC'))
     - interval '1 microsecond';
   v_before:=v_end-interval '1 hour';
 
@@ -398,14 +402,9 @@ begin
   v_expected:=erp.get_rate(2,1,v_end);
 
   perform erp.sys_begin();
-  select id into v_payment from public.payments
-  where status='DRAFT' and payment_type='CUSTOMER_RECEIPT'
-    and reversal_of_payment_id is null order by id limit 1;
-  if v_payment is null then
-    insert into public.payments(branch_id,payment_type,payment_date,status)
-    values (v_branch,'CUSTOMER_RECEIPT',v_end-interval '30 minutes','DRAFT')
-    returning id into v_payment;
-  end if;
+  insert into public.payments(branch_id,payment_type,payment_date,status)
+  values (v_branch,'CUSTOMER_RECEIPT',v_end-interval '30 minutes','DRAFT')
+  returning id into v_payment;
 
   insert into fx0_payment_line_probe values(v_payment,2,round(v_expected,8),'PAYMENT',null);
   perform pg_temp.fx0_assert(
