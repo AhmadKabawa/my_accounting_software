@@ -56,6 +56,7 @@ class PurchaseInvoiceModel {
         invoiceNumber: json['invoice_number'] as String?,
         supplierName: supplierName,
         notes: json['notes'] as String?,
+        exchangeRateReason: json['exchange_rate_reason'] as String?,
         postedAt: DateTime.tryParse('${json['posted_at'] ?? ''}'),
         status: _status('${json['doc_status']}'),
         paymentStatus: _paymentStatus('${json['payment_status']}'),

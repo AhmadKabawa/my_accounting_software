@@ -84,6 +84,7 @@ class PurchaseInvoice extends Equatable {
     this.dueDate,
     this.supplierName,
     this.notes,
+    this.exchangeRateReason,
     this.postedAt,
     this.currency,
     this.baseCurrency,
@@ -100,6 +101,7 @@ class PurchaseInvoice extends Equatable {
   final String? invoiceNumber;
   final String? supplierName;
   final String? notes;
+  final String? exchangeRateReason;
   final DateTime? postedAt;
   final PurchaseCurrencyOption? currency;
   final PurchaseCurrencyOption? baseCurrency;
@@ -131,6 +133,7 @@ class PurchaseInvoice extends Equatable {
     invoiceNumber,
     supplierName,
     notes,
+    exchangeRateReason,
     postedAt,
     currency,
     baseCurrency,

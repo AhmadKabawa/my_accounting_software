@@ -17,6 +17,7 @@ abstract interface class PurchaseInvoicesRepository {
   Future<Either<Failure, ApprovedExchangeRate>> getLatestApprovedRate({
     required int fromCurrencyId,
     required int toCurrencyId,
+    required int branchId,
     required DateTime onDate,
   });
   Future<Either<Failure, PurchaseInvoice>> createDraft(

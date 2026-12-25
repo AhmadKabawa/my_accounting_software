@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/approved_exchange_rate.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_entry_plan.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_form.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
@@ -95,5 +96,97 @@ void main() {
     final form = _apply(empty, [_entry(1), _entry(2)]).moveToWarehouse(9);
     expect(form.lines.map((line) => line.warehouseId), [9, 9]);
     expect(form.lines.map((line) => line.variantId), [1, 2]);
+  });
+
+  test('new foreign-currency invoices require a server-approved quote', () {
+    final foreign = PurchaseCurrencyOption(
+      id: 2,
+      code: 'SYP',
+      name: 'Syrian pound',
+      isBase: false,
+      rounding: MoneyRounding(decimalPlaces: 0),
+    );
+    final form = _apply(
+      empty.copyWith(currency: foreign, exchangeRate: '0.00645'),
+      [_entry(1)],
+    );
+    expect(form.toDraft(baseCurrencyId: 1), isNull);
+
+    final quote = ApprovedExchangeRate(
+      fromCurrencyId: 2,
+      toCurrencyId: 1,
+      rate: Decimal.parse('0.00645'),
+      source: 'manual',
+      rateId: 12,
+      rateDate: DateTime(2026, 12, 24),
+    );
+    expect(
+      form.toDraft(baseCurrencyId: 1, approvedRate: quote),
+      isNotNull,
+    );
+  });
+
+  test('a changed FX rate requires a non-empty audit reason', () {
+    final foreign = PurchaseCurrencyOption(
+      id: 2,
+      code: 'SYP',
+      name: 'Syrian pound',
+      isBase: false,
+      rounding: MoneyRounding(decimalPlaces: 0),
+    );
+    final quote = ApprovedExchangeRate(
+      fromCurrencyId: 2,
+      toCurrencyId: 1,
+      rate: Decimal.parse('0.00645'),
+      source: 'manual',
+      rateId: 12,
+      rateDate: DateTime(2026, 12, 24),
+    );
+    final changed = _apply(
+      empty.copyWith(currency: foreign, exchangeRate: '0.0065'),
+      [_entry(1)],
+    );
+    expect(
+      changed.toDraft(baseCurrencyId: 1, approvedRate: quote),
+      isNull,
+    );
+    expect(
+      changed
+          .copyWith(exchangeRateReason: 'Supplier invoice quote')
+          .toDraft(baseCurrencyId: 1, approvedRate: quote),
+      isNotNull,
+    );
+  });
+
+  test('unchanged saved FX remains editable when the current quote changes', () {
+    final foreign = PurchaseCurrencyOption(
+      id: 2,
+      code: 'SYP',
+      name: 'Syrian pound',
+      isBase: false,
+      rounding: MoneyRounding(decimalPlaces: 0),
+    );
+    final quote = ApprovedExchangeRate(
+      fromCurrencyId: 2,
+      toCurrencyId: 1,
+      rate: Decimal.parse('0.0065'),
+      source: 'manual',
+      rateId: 13,
+      rateDate: DateTime(2026, 12, 24),
+    );
+    final existing = _apply(
+      empty.copyWith(
+        invoiceId: 28,
+        currency: foreign,
+        exchangeRate: '0.00645',
+        initialExchangeRate: '0.00645',
+        initialExchangeRateReason: '',
+      ),
+      [_entry(1)],
+    );
+    expect(
+      existing.toDraft(baseCurrencyId: 1, approvedRate: quote),
+      isNotNull,
+    );
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:decimal/decimal.dart';
 
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -113,12 +114,11 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
           PurchaseInvoiceFormReady(
             form: PurchaseInvoiceForm.fromInvoice(invoice),
             baseCurrency: invoice.baseCurrency,
-            // The stored rate stays until the user asks for the approved one.
-            manualRate: true,
           ),
         );
       },
     );
+    if (_ready != null) await _refreshRate(applyRate: false);
   }
 
   /// Applies a user edit.
@@ -164,84 +164,151 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
   }
 
   Future<void> selectCurrency(PurchaseCurrencyOption currency) async {
-    final current = _ready;
-    if (current == null || current.blocked) return;
-    final base = currency.id == current.baseCurrency?.id;
-    emit(current.copyWith(manualRate: false, rateDate: () => null));
-    change(
-      (form) =>
-          form.copyWith(currency: currency, exchangeRate: base ? '1' : ''),
-    );
-    if (!base) await _refreshRate();
+    change((form) => form.copyWith(
+      currency: currency,
+      exchangeRate: '',
+      exchangeRateReason: '',
+    ));
+    final latest = _ready;
+    if (latest != null) {
+      emit(latest.copyWith(
+        manualRate: false,
+        fxQuote: () => null,
+        fxLoading: false,
+      ));
+    }
+    await _refreshRate();
   }
 
-  /// Off returns to the latest approved rate for the invoice date.
+  /// Enables a controlled override against the current approved quote.
   Future<void> setManualRate(bool manual) async {
     final current = _ready;
-    if (current == null || current.blocked) return;
-    emit(
-      current.copyWith(
-        manualRate: manual,
-        rateDate: () => null,
-        messageKey: () => null,
-      ),
-    );
+    if (current == null ||
+        current.blocked ||
+        current.fxQuote == null ||
+        current.isBaseCurrency ||
+        !PurchaseInvoiceAccess.can(
+          _readAccess(),
+          PurchaseInvoiceAccess.manualFxPermission,
+        )) {
+      return;
+    }
+    emit(current.copyWith(manualRate: manual, messageKey: () => null));
     if (!manual) {
-      change((form) => form.copyWith(exchangeRate: ''));
-      await _refreshRate();
+      final quote = current.fxQuote!;
+      change((form) => form.copyWith(
+        exchangeRate: quote.rate.toString(),
+        exchangeRateReason: '',
+      ));
     }
   }
 
   Future<void> selectDate(DateTime date) async {
+    final keepManual = _ready?.manualRate ?? false;
     change((form) {
       final terms = form.dueDate?.difference(form.invoiceDate).inDays;
       return form.copyWith(
         invoiceDate: date,
+        exchangeRate: keepManual ? form.exchangeRate : '',
+        exchangeRateReason: keepManual ? form.exchangeRateReason : '',
         dueDate: () => terms == null
             ? null
             : DateTime(date.year, date.month, date.day + terms),
       );
     });
-    await _refreshRate();
+    await _refreshRate(applyRate: !keepManual);
   }
 
-  Future<void> _refreshRate() async {
+  Future<void> _refreshRate({bool applyRate = true}) async {
     final current = _ready;
-    final from = current?.form.currency;
-    final to = current?.baseCurrency;
-    if (current == null || from == null || to == null) return;
-    if (current.manualRate || current.isBaseCurrency) return;
+    if (current == null) return;
     final request = ++_rateRequest;
+    final from = current.form.currency;
+    final to = current.baseCurrency;
+    if (from == null || to == null) return;
+
+    if (from.id == to.id) {
+      emit(
+        current.copyWith(
+          form: applyRate
+              ? current.form.copyWith(
+                  exchangeRate: '1',
+                  exchangeRateReason: '',
+                )
+              : current.form,
+          fxQuote: () => null,
+          fxLoading: false,
+          manualRate: false,
+          messageKey: () => null,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      current.copyWith(
+        form: applyRate
+            ? current.form.copyWith(
+                exchangeRate: '',
+                exchangeRateReason: '',
+              )
+            : current.form,
+        fxQuote: () => null,
+        fxLoading: true,
+        manualRate: applyRate ? false : current.manualRate,
+        messageKey: () => null,
+      ),
+    );
     final result = await _invoices.getLatestApprovedRate(
       fromCurrencyId: from.id,
       toCurrencyId: to.id,
+      branchId: current.form.branchId,
       onDate: current.form.invoiceDate,
     );
     if (isClosed || request != _rateRequest) return;
+    final latest = _ready;
+    if (latest == null) return;
     result.fold(
-      (_) {
-        final latest = _ready;
-        if (latest == null || latest.manualRate) return;
-        // No approved rate: clear any stale one and ask for a manual value.
+      (_) => emit(
+        latest.copyWith(
+          form: applyRate
+              ? latest.form.copyWith(
+                  exchangeRate: '',
+                  exchangeRateReason: '',
+                )
+              : latest.form,
+          fxQuote: () => null,
+          fxLoading: false,
+          manualRate: applyRate
+              ? false
+              : latest.form.exchangeRateReason.trim().isNotEmpty,
+          messageKey: () => PurchaseEntryKeys.noRate,
+        ),
+      ),
+      (quote) {
+        final savedRate = Decimal.tryParse(latest.form.exchangeRate.trim());
+        final isManual = !applyRate &&
+            (latest.form.exchangeRateReason.trim().isNotEmpty ||
+                (savedRate != null && savedRate != quote.rate));
         emit(
           latest.copyWith(
-            form: latest.form.copyWith(exchangeRate: ''),
-            manualRate: true,
-            rateDate: () => null,
-            messageKey: () => PurchaseEntryKeys.noRate,
+            form: applyRate
+                ? latest.form.copyWith(
+                    exchangeRate: quote.rate.toString(),
+                    exchangeRateReason: '',
+                  )
+                : latest.form,
+            fxQuote: () => quote,
+            fxLoading: false,
+            manualRate: isManual,
+            messageKey: () => null,
           ),
         );
-      },
-      (rate) {
-        final latest = _ready;
-        if (latest == null || latest.manualRate) return;
-        emit(latest.copyWith(rateDate: () => rate.rateDate));
-        change((form) => form.copyWith(exchangeRate: '${rate.rate}'));
       },
     );
   }
 
-  /// The single receiving warehouse of a branch, when there is no choice.
+  /// Selects the only allowed receiving warehouse when a branch has one.
   int? _onlyWarehouse(int branchId) {
     final access = _readAccess();
     final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(access);
@@ -257,8 +324,13 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState> {
   /// Returns the saved invoice id, or null when nothing can be opened.
   Future<int?> save() async {
     final current = _ready;
-    final draft = current?.form.toDraft();
-    if (current == null || current.blocked || draft == null) return null;
+    final draft = current?.form.toDraft(
+      baseCurrencyId: current.baseCurrency?.id,
+      approvedRate: current.fxQuote,
+    );
+    if (current == null || current.blocked || current.fxLoading || draft == null) {
+      return null;
+    }
     final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(_readAccess());
     if (!_canCreate(draft.branchId) ||
         draft.lines.any((line) => !allowed.contains(line.warehouseId))) {
