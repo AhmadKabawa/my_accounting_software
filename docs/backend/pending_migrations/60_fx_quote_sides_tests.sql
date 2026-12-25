@@ -167,9 +167,10 @@ begin
     raise exception 'FX-60 changed historical purchase invoice 28 snapshot fields';
   end if;
   if exists(select 1 from public.exchange_rates where
-      buy_quote is distinct from rate or sell_quote is distinct from rate
-      or book_quote is distinct from rate
-      and is_approved=false and from_currency_id=f.foreign_currency_id) then
+      from_currency_id=f.base_currency_id and to_currency_id=f.foreign_currency_id
+      and id not in (f.first_rate_id,f.latest_rate_id)
+      and (buy_quote is distinct from rate or sell_quote is distinct from rate
+        or book_quote is distinct from rate)) then
     raise exception 'FX-60 legacy history was not backfilled from rate';
   end if;
 end
