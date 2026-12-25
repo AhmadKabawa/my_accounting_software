@@ -14,6 +14,8 @@ enum FinancialAccountKeys implements AppKey {
   branch(ar: 'الفرع', en: 'Branch'),
   global(ar: 'بلا فرع', en: 'No branch'),
   glAccount(ar: 'حساب الدليل', en: 'GL account'),
+  sourceHint(ar: 'اختر صندوقاً أو حساباً بنكياً فعالاً؛ تُحدد العملة والفرع من المصدر المختار.', en: 'Choose an active cashbox or bank account; currency and branch come from that source.'),
+  glAccountHint(ar: 'الربط يحدد حساب الأستاذ المستخدم عند الترحيل المحاسبي.', en: 'This mapping selects the general-ledger account used for accounting postings.'),
   clearMapping(ar: 'إزالة الربط المحاسبي', en: 'Clear GL mapping'),
   missingGl(ar: 'لا ربط محاسبي؛ قد يفشل الترحيل بـERP09.',
       en: 'No GL mapping; posting may fail with ERP09.'),
