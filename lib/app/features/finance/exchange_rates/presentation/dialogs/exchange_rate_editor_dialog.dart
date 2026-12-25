@@ -139,7 +139,6 @@ class _ExchangeRateEditorDialogState
             controller: _buy,
             labelKey: ExchangeRatesKeys.buyQuote,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textDirection: TextDirection.ltr,
             validator: (value) =>
                 scope.fieldErrorFor('buy_quote')?.tr(context: context) ??
                 _quoteError(value),
@@ -149,7 +148,6 @@ class _ExchangeRateEditorDialogState
             controller: _book,
             labelKey: ExchangeRatesKeys.bookQuote,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textDirection: TextDirection.ltr,
             validator: (value) =>
                 scope.fieldErrorFor('book_quote')?.tr(context: context) ??
                 _quoteError(value),
@@ -159,7 +157,6 @@ class _ExchangeRateEditorDialogState
             controller: _sell,
             labelKey: ExchangeRatesKeys.sellQuote,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textDirection: TextDirection.ltr,
             validator: (value) =>
                 scope.fieldErrorFor('sell_quote')?.tr(context: context) ??
                 _quoteError(value),
