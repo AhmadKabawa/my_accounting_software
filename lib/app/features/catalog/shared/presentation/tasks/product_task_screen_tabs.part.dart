@@ -2,7 +2,11 @@ part of 'product_task_screen.dart';
 
 extension _ProductTaskNavigation on _ProductTaskScreenState {
   Map<String, AppKey> get _actions => {
-    for (final module in widget.registry?.visible(widget.access.can) ?? const <ProductModule>[])
+    for (final module in ProductControlCatalog.arrange(
+      widget.registry?.visible(widget.access.can) ?? const <ProductModule>[],
+      (module) => module.id,
+      ProductControlSurface.quickEdit,
+    ))
       if (module.scopes.contains(_targetScope.kind)) module.id: module.title,
     if (widget.registry?.resolve('cost', widget.access.can) != null &&
         sl.isRegistered<ProductActivityRepository>())

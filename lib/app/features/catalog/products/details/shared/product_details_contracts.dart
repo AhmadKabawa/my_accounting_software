@@ -766,6 +766,9 @@ class ProductDetailsScope {
   /// The product preview is closed until the user asks for it.
   final ValueNotifier<bool> salesUnitsPreviewOpen = ValueNotifier(false);
 
+  /// Desktop rail fold state, kept while moving between stages.
+  final ValueNotifier<bool> previewCollapsed = ValueNotifier(false);
+
   final Map<SalesUnitsTab, void Function(SalesUnitsAction? action)>
   salesUnitsPanelOpeners = {};
   final salesUnitsAvailableActions = <SalesUnitsTab, Set<SalesUnitsAction>>{};
@@ -803,6 +806,7 @@ class ProductDetailsScope {
     desktopSidePanel.dispose();
     desktopSidePanelMode.dispose();
     salesUnitsPreviewOpen.dispose();
+    previewCollapsed.dispose();
     salesUnitsViewController?.dispose();
   }
 

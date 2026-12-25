@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_m
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon_data.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
+import 'product_control_catalog.dart';
 import 'product_module.dart';
 import 'product_task_keys.dart';
 
@@ -14,19 +15,14 @@ Iterable<ProductModule> visibleProductModules() {
   if (!sl.isRegistered<AccessCubit>()) return const [];
   final access = sl<AccessCubit>();
   if (!access.state.isReady) return const [];
-  return sl<ProductModuleRegistry>().visible(access.can);
+  return ProductControlCatalog.arrange(
+    sl<ProductModuleRegistry>().visible(access.can),
+    (module) => module.id,
+    ProductControlSurface.quickEdit,
+  );
 }
 
-AppIconData productModuleIcon(String id) => switch (id) {
-  'preview' => AppIcons.products,
-  'cost' => AppIcons.cash,
-  'price' => AppIcons.payment,
-  'quantity' => AppIcons.warehouses,
-  'barcode' => AppIcons.scan,
-  'unit' => AppIcons.units,
-  'status' => AppIcons.checklist,
-  _ => AppIcons.more,
-};
+AppIconData productModuleIcon(String id) => ProductControlCatalog.iconOf(id);
 
 class ProductQuickActions extends StatelessWidget {
   const ProductQuickActions({

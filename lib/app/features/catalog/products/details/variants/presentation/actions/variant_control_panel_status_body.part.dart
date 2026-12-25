@@ -26,40 +26,27 @@ class _VariantStatusBodyState extends State<_VariantStatusBody> {
         ? widget.onDeactivate
         : null;
     return SalesUnitsPanelForm(
-      footer: Wrap(
-        spacing: context.ui.spacing.sm,
-        children: [
-          if (_nextActive == null) ...[
-            AppButton(
-              SalesUnitsKeys.bulkActivate,
-              size: AppButtonSize.small,
-              onPressed: widget.onActivate == null
-                  ? null
-                  : () => setState(() => _nextActive = true),
-            ),
-            AppButton(
-              SalesUnitsKeys.bulkDeactivate,
-              size: AppButtonSize.small,
-              onPressed: widget.onDeactivate == null
-                  ? null
-                  : () => setState(() => _nextActive = false),
-            ),
-          ] else ...[
-            AppButton(
-              SalesUnitsPanelKeys.back,
-              variant: AppButtonVariant.outlined,
-              size: AppButtonSize.small,
-              onPressed: () => setState(() => _nextActive = null),
-            ),
-            AppButton(
-              SalesUnitsKeys.panelRun,
-              size: AppButtonSize.small,
-              onPressed: action,
-            ),
-          ],
-        ],
+      footer: AppButton(
+        SalesUnitsKeys.panelRun,
+        size: AppButtonSize.small,
+        onPressed: action,
       ),
       children: [
+        VariantChoiceField<bool>(
+          enabled: widget.onActivate != null,
+          options: [
+            AppChipOption(
+              value: true,
+              label: SalesUnitsKeys.bulkActivate.tr(context: context),
+            ),
+            AppChipOption(
+              value: false,
+              label: SalesUnitsKeys.bulkDeactivate.tr(context: context),
+            ),
+          ],
+          selected: _nextActive,
+          onChanged: (value) => setState(() => _nextActive = value),
+        ),
         if (_nextActive case final active?) ...[
           AppText.raw(
             SalesUnitsPanelKeys.statusChangeImpact.tr(

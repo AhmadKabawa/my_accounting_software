@@ -27,6 +27,7 @@ import 'product_module.dart';
 import 'product_identity_strip.dart';
 import 'product_task_keys.dart';
 import 'product_task_tabs.dart';
+import 'product_control_catalog.dart';
 
 part 'product_task_screen_tabs.part.dart';
 

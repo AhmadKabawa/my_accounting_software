@@ -8,13 +8,14 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_controller.dart';
 import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_shell.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_batch.dart';
 import '../../domain/variant_scope.dart';
 import '../widgets/scope_lookup_field.dart';
 import '../widgets/scope_picker.dart';
+import '../widgets/variant_choice_field.dart';
 import 'product_identity_strip.dart';
 import 'product_module.dart';
 import 'product_read_modules.dart';
@@ -177,38 +178,36 @@ class _ProductVariantBatchPanelState extends State<ProductVariantBatchPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.ui.spacing.sm,
         children: [
-          if (editable && kind == ProductVariantBatchKind.unit)
-            CoreEntityPickerField<int>.fromSource(
-              label: ProductTaskKeys.unit.tr(context: context),
-              source: EntityPickerSource(
-                canRead: !_busy,
-                options: [
-                  for (final unit in widget.data.units)
-                    AppEntityOption(value: unit.id, label: unit.label),
-                ],
-              ),
-              selected: [?_unit],
-              onChanged: (ids) => _changed(() => _unit = ids.firstOrNull),
+          if (editable && kind == ProductVariantBatchKind.unit) ...[
+            const AppText(ProductTaskKeys.unit),
+            VariantChoiceField<int>(
+              enabled: !_busy,
+              options: [
+                for (final unit in widget.data.units)
+                  AppChipOption(value: unit.id, label: unit.label),
+              ],
+              selected: _unit,
+              onChanged: (value) => _changed(() => _unit = value),
             ),
-          if (editable && kind == ProductVariantBatchKind.status)
-            CoreEntityPickerField<bool>.fromSource(
-              label: ProductTaskKeys.status.tr(context: context),
-              source: EntityPickerSource(
-                canRead: !_busy,
-                options: [
-                  AppEntityOption(
-                    value: true,
-                    label: ProductTaskKeys.activeVariant.tr(context: context),
-                  ),
-                  AppEntityOption(
-                    value: false,
-                    label: ProductTaskKeys.inactiveVariant.tr(context: context),
-                  ),
-                ],
-              ),
-              selected: [?_active],
-              onChanged: (ids) => _changed(() => _active = ids.firstOrNull),
+          ],
+          if (editable && kind == ProductVariantBatchKind.status) ...[
+            const AppText(ProductTaskKeys.status),
+            VariantChoiceField<bool>(
+              enabled: !_busy,
+              options: [
+                AppChipOption(
+                  value: true,
+                  label: ProductTaskKeys.activeVariant.tr(context: context),
+                ),
+                AppChipOption(
+                  value: false,
+                  label: ProductTaskKeys.inactiveVariant.tr(context: context),
+                ),
+              ],
+              selected: _active,
+              onChanged: (value) => _changed(() => _active = value),
             ),
+          ],
           ScopeSummary(
             total: product.variants.length,
             selectedLabels: [for (final row in product.variants) if (ids.contains(row.id)) row.sku],
