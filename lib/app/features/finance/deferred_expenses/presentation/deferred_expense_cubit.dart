@@ -71,8 +71,9 @@ class DeferredExpenseCubit extends Cubit<DeferredExpenseState> {
   }
 
   Future<AppKey?> submit(Future<ApiResult<int>> Function() action) async {
-    if (_posting || isClosed)
+    if (_posting || isClosed) {
       throw StateError('Posting is already in progress');
+    }
     _posting = true;
     try {
       final result = await action();
