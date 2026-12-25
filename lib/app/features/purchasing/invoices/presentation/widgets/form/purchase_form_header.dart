@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -56,6 +57,9 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
   late final _rate = TextEditingController(
     text: widget.state.form.exchangeRate,
   );
+  late final _rateReason = TextEditingController(
+    text: widget.state.form.exchangeRateReason,
+  );
   late final _discount = TextEditingController(
     text: widget.state.form.discount,
   );
@@ -69,11 +73,16 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
     if (rate != oldWidget.state.form.exchangeRate && rate != _rate.text) {
       _rate.text = rate;
     }
+    final reason = widget.state.form.exchangeRateReason;
+    if (reason != oldWidget.state.form.exchangeRateReason &&
+        reason != _rateReason.text) {
+      _rateReason.text = reason;
+    }
   }
 
   @override
   void dispose() {
-    for (final controller in [_number, _rate, _discount, _notes]) {
+    for (final controller in [_number, _rate, _rateReason, _discount, _notes]) {
       controller.dispose();
     }
     super.dispose();
@@ -84,6 +93,16 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
     final form = widget.state.form;
     final cubit = widget.cubit;
     final enabled = !widget.state.saving && !widget.state.blocked;
+    final canManualFx = PurchaseInvoiceAccess.can(
+      widget.access,
+      PurchaseInvoiceAccess.manualFxPermission,
+    );
+    final quote = widget.state.fxQuote;
+    final enteredRate = Decimal.tryParse(form.exchangeRate.trim());
+    final manualOverride = quote != null &&
+        enteredRate != null &&
+        enteredRate != quote.rate ||
+        quote == null && form.exchangeRateReason.trim().isNotEmpty;
     final branches = [
       for (final branch in widget.access.branches)
         if (PurchaseInvoiceAccess.canOperate(
@@ -205,6 +224,9 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
                 labelKey: PurchasingInvoiceKeys.exchangeRate,
                 enabled:
                     enabled &&
+                    canManualFx &&
+                    !widget.state.fxLoading &&
+                    quote != null &&
                     form.currency?.id != widget.state.baseCurrency?.id,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -224,6 +246,18 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
               ),
             ],
           ),
+          if (quote?.isStale == true)
+            const AppText(PurchaseEntryKeys.rateIsStale),
+          if (canManualFx && manualOverride)
+            AppTextField(
+              controller: _rateReason,
+              labelKey: PurchaseEntryKeys.exchangeRateReason,
+              enabled: enabled && quote != null && !widget.state.fxLoading,
+              maxLines: 2,
+              onChanged: (value) => cubit.change(
+                (f) => f.copyWith(exchangeRateReason: value),
+              ),
+            ),
           AppTextField(
             controller: _notes,
             labelKey: PurchaseEntryKeys.notes,
