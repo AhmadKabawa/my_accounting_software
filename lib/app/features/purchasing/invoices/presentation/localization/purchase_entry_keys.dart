@@ -101,6 +101,38 @@ enum PurchaseEntryKeys implements AppKey {
     ar: 'أكمل المورد وسعر الصرف وسبب التعديل عند تغييره، وأضف منتجاً واحداً على الأقل.',
     en: 'Complete supplier and exchange rate, provide a reason for any override, and add at least one product.',
   ),
+  manualRate(
+    ar: 'إدخال سعر الصرف يدوياً',
+    en: 'Enter the exchange rate manually',
+  ),
+  rateApproved(
+    ar: 'آخر سعر معتمد بتاريخ {date}. يتحدث مع تاريخ الفاتورة.',
+    en: 'Latest approved rate dated {date}. Follows the invoice date.',
+  ),
+  rateManual(
+    ar: 'سعر يدوي لهذه الفاتورة، لا يتغير تلقائياً.',
+    en: 'Manual rate for this invoice; it does not change by itself.',
+  ),
+  rateRequired(
+    ar: 'أدخل سعر الصرف: لا يمكن الحفظ بدونه.',
+    en: 'Enter the exchange rate: saving needs it.',
+  ),
+  estimatedBaseTotal(
+    ar: 'الإجمالي بالعملة الأساسية (تقديري)',
+    en: 'Base currency total (estimate)',
+  ),
+  moveLinesTitle(ar: 'تغيير مستودع البنود', en: 'Move the lines'),
+  moveLinesMessage(
+    ar: 'هل تنقل كل البنود المضافة إلى هذا المستودع أيضاً؟',
+    en: 'Move all added lines to this warehouse too?',
+  ),
+  changeCurrencyTitle(ar: 'تغيير العملة', en: 'Change currency'),
+  changeCurrencyMessage(
+    ar: 'أسعار البنود تبقى بنفس الأرقام ولا تُحوَّل. راجعها بعد التغيير.',
+    en: 'Line costs keep the same numbers and are not converted. Review them.',
+  ),
+  brand(ar: 'الماركة', en: 'Brand'),
+  productType(ar: 'نوع المنتج', en: 'Product type'),
   variantsIncluded(
     ar: 'المتغيرات المشمولة: {count} من {total}',
     en: 'Included variants: {count} of {total}',
