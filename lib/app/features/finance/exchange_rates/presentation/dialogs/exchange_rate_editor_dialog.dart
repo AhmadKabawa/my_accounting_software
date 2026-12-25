@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
@@ -182,14 +184,16 @@ class _ExchangeRateEditorDialogState
                 ExchangeRatesKeys.time,
                 onPressed: () => _pickTime(scope),
               ),
-              const SizedBox(width: 12),
+              context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
               AppText.raw(_time?.format(context) ?? '--:--'),
             ],
           ),
           CoreEntityPickerField<ExchangeRateSource>(
             label: ExchangeRatesKeys.source.tr(context: context),
             options: _sources(context),
-            selected: [_source],
+            selected: _canManage || _canManual ? [_source] : const [],
+            enabled: _canManage || _canManual,
+            clearable: false,
             onChanged: (values) {
               if (values.isNotEmpty) {
                 setState(() => _source = values.first);

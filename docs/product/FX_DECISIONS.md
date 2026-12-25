@@ -51,3 +51,12 @@ See [FX Phase 0 integrity](../backend/FX_PHASE_0_INTEGRITY.md) for the migration
 - Generic cash expenses use BOOK_VALUATION=BOOK because the agreed SELL mapping is explicitly EXPENSE_SALARY. Payroll-specific salary expense will use EXPENSE_SALARY in Phase 5.
 - A return/reversal copies its source FX snapshot. If the source predates snapshots, the new reversal stores a BOOK fallback derived from the source legacy exchange_rate; the old source document itself remains untouched.
 - The editor stores a local date/time converted to UTC at save. The table still stores its existing rate_date timestamp.
+
+## CI repair — existing FX editor and list
+
+- Keep the existing CRUD list and CrudEditorDialog; no route, list capabilities,
+  fields, data contracts or lifecycle changes. Retain loading/retry/empty/error,
+  approval/manual permissions, duplicate behavior and the existing filters.
+- Fix the AppKey extension import, localized currency validation, bidi escapes,
+  and use existing spacing tokens. No Core change, exception or guard change.
+- Preserve viewer-only tests and separately verify manager approval access.

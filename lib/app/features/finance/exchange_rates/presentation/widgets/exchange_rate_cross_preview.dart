@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -54,7 +55,11 @@ class ExchangeRateCrossPreview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppText(ExchangeRatesKeys.crossRates),
-        Wrap(spacing: 8, runSpacing: 8, children: pairs),
+        Wrap(
+          spacing: AppSpacing.sm.of(context),
+          runSpacing: AppSpacing.sm.of(context),
+          children: pairs,
+        ),
       ],
     );
   }

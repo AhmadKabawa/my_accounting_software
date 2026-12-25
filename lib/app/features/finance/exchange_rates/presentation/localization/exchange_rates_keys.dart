@@ -8,6 +8,7 @@ enum ExchangeRatesKeys implements AppKey {
   similar(ar: 'سعر جديد مشابه', en: 'New similar rate'),
   from(ar: 'من عملة', en: 'From currency'),
   to(ar: 'إلى عملة', en: 'To currency'),
+  currencyRequired(ar: 'اختر العملة', en: 'Choose a currency'),
   currency(ar: 'العملة', en: 'Currency'),
   baseEquation(ar: '1 USD =', en: '1 USD ='),
   rate(ar: 'السعر الدفتري', en: 'Book quote'),

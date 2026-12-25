@@ -72,7 +72,7 @@ class LatestRatesSummary extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSpacing.md.of(context)),
           ExchangeRateCrossPreview(rates: canonical, currencies: currencies),
         ],
       );
