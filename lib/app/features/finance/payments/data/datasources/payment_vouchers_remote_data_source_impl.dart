@@ -54,6 +54,10 @@ class PaymentVouchersRemoteDataSourceImpl implements PaymentVouchersRemoteDataSo
        if (rate <= Decimal.zero) {
          throw const FormatException('Invalid approved payment FX rate');
        }
+       final serverBaseId = int.tryParse(row['base_currency_id']?.toString() ?? '');
+       if (serverBaseId != toCurrencyId) {
+         throw const FormatException('Payment FX quote base currency mismatch');
+       }
        final rawRateDate = row['rate_date'];
        final rateId = int.tryParse(row['rate_id']?.toString() ?? '');
        if (rawRateDate == null || rateId == null) {
