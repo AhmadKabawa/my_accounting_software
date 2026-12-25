@@ -174,7 +174,6 @@ class PurchaseInvoicesRemoteDataSourceImpl
       if (rate <= Decimal.zero) {
         throw const FormatException('Invalid approved exchange rate');
       }
-      final rateId = _optionalInt(row['rate_id']);
       final rateDate = row['rate_date'] == null
           ? null
           : DateTime.parse('${row['rate_date']}');
@@ -189,7 +188,7 @@ class PurchaseInvoicesRemoteDataSourceImpl
         toCurrencyId: toCurrencyId,
         rate: rate,
         source: row['source'] as String? ?? 'unknown',
-        rateId: rateId ?? int.tryParse('${row['rate_id']}'),
+        rateId: int.tryParse(row['rate_id']?.toString() ?? ''),
         rateDate: rateDate,
         isStale: row['is_stale'] as bool? ?? false,
         maxAgeHours: maxAgeHours,
