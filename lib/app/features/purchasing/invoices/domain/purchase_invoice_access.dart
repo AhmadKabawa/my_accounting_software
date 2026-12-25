@@ -16,6 +16,7 @@ abstract final class PurchaseInvoiceAccess {
   static const postPermission = Permission('purchasing.post');
   static const centralPermission = Permission('warehouse.central.access');
   static const costsPermission = Permission('costs.view');
+  static const manualFxPermission = Permission('fx.rate.manual');
   static const paymentsPermission = Permission('finance.payments');
 
   static bool can(AccessSnapshot? access, Permission permission) =>
