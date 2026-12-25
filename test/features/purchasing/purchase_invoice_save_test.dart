@@ -274,6 +274,7 @@ void main() {
         'branch_id',
         'currency_id',
         'exchange_rate',
+        'exchange_rate_reason',
         'invoice_number',
         'invoice_date',
         'due_date',
