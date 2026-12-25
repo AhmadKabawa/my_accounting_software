@@ -1,11 +1,13 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -20,8 +22,11 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
-import 'package:accounting_software/app/features/pricing/shared/domain/pricing_ui_status.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/price_alerts/domain/product_price_alerts.dart';
+
+import 'widgets/price_alert_labels.dart';
+import 'widgets/price_alerts_list.dart';
 
 class PriceAlertsScreen extends StatelessWidget {
   const PriceAlertsScreen({super.key});
@@ -47,220 +52,6 @@ class PriceAlertsScreen extends StatelessWidget {
   );
 }
 
-class PriceAlertRow {
-  const PriceAlertRow({
-    required this.priceListId,
-    required this.productId,
-    required this.variantId,
-    required this.sku,
-    required this.alertType,
-    required this.status,
-    this.effectivePrice,
-    this.currencyId,
-    this.fixedAmount,
-    this.fixedCurrencyId,
-    this.rulePrice,
-    this.difference,
-    this.costBase,
-    this.marginPercent,
-    this.minMarginPercent,
-  });
-
-  final int priceListId, productId, variantId;
-  final String sku, alertType;
-  final PricingUiStatus status;
-  final String? effectivePrice,
-      fixedAmount,
-      rulePrice,
-      difference,
-      costBase,
-      marginPercent,
-      minMarginPercent;
-  final int? currencyId, fixedCurrencyId;
-
-  factory PriceAlertRow.fromJson(Map<String, dynamic> json) => PriceAlertRow(
-    priceListId: int.parse(json['price_list_id']?.toString() ?? '0'),
-    productId: int.parse(json['product_id'].toString()),
-    variantId: int.parse(json['variant_id'].toString()),
-    sku: (json['sku'] ?? '').toString(),
-    alertType: (json['alert_type'] ?? '').toString(),
-    status: PricingUiStatus.fromServer(json['status']),
-    effectivePrice: json['effective_price']?.toString(),
-    currencyId: json['currency_id'] == null
-        ? null
-        : int.tryParse(json['currency_id'].toString()),
-    fixedAmount: json['fixed_amount']?.toString(),
-    fixedCurrencyId: json['fixed_currency_id'] == null
-        ? null
-        : int.tryParse(json['fixed_currency_id'].toString()),
-    rulePrice: json['rule_price']?.toString(),
-    difference: json['difference']?.toString(),
-    costBase: json['cost_base']?.toString(),
-    marginPercent: json['margin_percent']?.toString(),
-    minMarginPercent: json['min_margin_percent']?.toString(),
-  );
-}
-
-class PriceAlertsList extends StatelessWidget {
-  const PriceAlertsList({
-    super.key,
-    required this.alerts,
-    required this.productNames,
-    required this.visibleCount,
-    this.onLoadMore,
-  });
-  final List<PriceAlertRow> alerts;
-  final Map<int, String> productNames;
-  final int visibleCount;
-  final VoidCallback? onLoadMore;
-
-  @override
-  Widget build(BuildContext context) {
-    if (alerts.isEmpty)
-      return const Center(child: AppText(PricingKeys.alertsEmpty));
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 1200
-            ? 3
-            : constraints.maxWidth >= 900
-            ? 2
-            : 1;
-        final count = math.min(visibleCount, alerts.length).toInt();
-        return NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification.metrics.extentAfter < 400 && onLoadMore != null)
-              onLoadMore!.call();
-            return false;
-          },
-          child: GridView.builder(
-            padding: EdgeInsets.all(AppSpacing.md.of(context)),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              crossAxisSpacing: AppSpacing.smMd.of(context),
-              mainAxisSpacing: AppSpacing.smMd.of(context),
-              mainAxisExtent: AppComponentSize.cardHeight.of(context),
-            ),
-            itemCount: count + (onLoadMore != null ? 1 : 0),
-            itemBuilder: (context, index) {
-              if (index == count) {
-                return Center(
-                  child: AppButton(
-                    PricingKeys.alertLoadMore,
-                    onPressed: onLoadMore,
-                  ),
-                );
-              }
-              final row = alerts[index];
-              return Card(
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.md.of(context)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        productNames[row.productId] ?? '#${row.productId}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      SizedBox(height: AppSpacing.xs.of(context)),
-                      Text(
-                        row.sku,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textDirection: TextDirection.ltr,
-                      ),
-                      const Spacer(),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          Chip(
-                            label: Text(
-                              _alertTypeLabel(context, row.alertType),
-                            ),
-                          ),
-                          Chip(label: Text(_statusLabel(context, row.status))),
-                        ],
-                      ),
-                      Text(
-                        row.effectivePrice ??
-                            PricingKeys.notAvailable.tr(context: context),
-                        textDirection: TextDirection.ltr,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      if (row.fixedAmount != null ||
-                          row.rulePrice != null ||
-                          row.difference != null ||
-                          row.costBase != null ||
-                          row.marginPercent != null)
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 2,
-                          children: [
-                            if (row.fixedAmount != null)
-                              Text(
-                                '${PricingKeys.alertFixedPrice.tr(context: context)}: ${row.fixedAmount} (${row.fixedCurrencyId?.toString() ?? PricingKeys.notAvailable.tr(context: context)})',
-                              ),
-                            if (row.rulePrice != null)
-                              Text(
-                                '${PricingKeys.alertRulePrice.tr(context: context)}: ${row.rulePrice}',
-                              ),
-                            if (row.difference != null)
-                              Text(
-                                '${PricingKeys.alertDifference.tr(context: context)}: ${row.difference}',
-                              ),
-                            if (row.costBase != null)
-                              Text(
-                                '${PricingKeys.alertCostBase.tr(context: context)}: ${row.costBase}',
-                              ),
-                            if (row.marginPercent != null)
-                              Text(
-                                '${PricingKeys.alertMargin.tr(context: context)}: ${row.marginPercent}% / ${row.minMarginPercent ?? PricingKeys.notAvailable.tr(context: context)}%',
-                              ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-
-  static String _statusLabel(BuildContext context, PricingUiStatus status) =>
-      switch (status) {
-        PricingUiStatus.ok => PricingKeys.alertStatusOk.tr(context: context),
-        PricingUiStatus.noRule => PricingKeys.alertStatusNoRule.tr(
-          context: context,
-        ),
-        PricingUiStatus.noCost => PricingKeys.alertStatusNoCost.tr(
-          context: context,
-        ),
-        PricingUiStatus.noRate => PricingKeys.alertStatusNoRate.tr(
-          context: context,
-        ),
-        PricingUiStatus.unknown => PricingKeys.alertStatusUnknown.tr(
-          context: context,
-        ),
-      };
-
-  static String _alertTypeLabel(BuildContext context, String type) =>
-      switch (type.toUpperCase()) {
-        'BELOW_COST' => PricingKeys.alertBelowCost.tr(context: context),
-        'BELOW_MIN_MARGIN' => PricingKeys.alertBelowMargin.tr(context: context),
-        'DIFFERS_FROM_RULE' => PricingKeys.alertDiffersFromRule.tr(
-          context: context,
-        ),
-        'FIXED_NON_BASE' => PricingKeys.alertFixedNonBase.tr(context: context),
-        'CHECK_SKIPPED' => PricingKeys.alertCheckSkipped.tr(context: context),
-        _ => PricingKeys.alertUnknown.tr(context: context),
-      };
-}
-
 class _PriceAlertsContent extends StatefulWidget {
   const _PriceAlertsContent();
   @override
@@ -268,21 +59,19 @@ class _PriceAlertsContent extends StatefulWidget {
 }
 
 class _PriceAlertsContentState extends State<_PriceAlertsContent> {
+  static const _pageSize = 20;
   final IApiClient _api = sl<IApiClient>();
   final PricingRepository _pricing = sl<PricingRepository>();
+  final _search = TextEditingController();
   List<PricingRulePriceList> _lists = const [];
-  List<PriceAlertRow> _alerts = const [];
-  final Map<int, String> _productNames = {};
-  int? _selectedListId;
-  bool _hasMoreAlerts = false;
-  bool _loadingLists = true,
-      _loadingAlerts = false,
-      _loadingMoreAlerts = false,
-      _loadingNames = false;
-  Failure? _failure, _loadMoreFailure;
-  bool _nameFailure = false;
-  final Set<int> _requestedProductIds = {};
-  AppKey? _nameFailureKey;
+  final List<ProductPriceAlerts> _products = [];
+  PriceAlertsPage? _page;
+  int? _listId;
+  String? _type;
+  String _query = '';
+  bool _loading = true;
+  Failure? _failure;
+  int _request = 0;
 
   @override
   void initState() {
@@ -290,9 +79,15 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
     unawaited(_loadLists());
   }
 
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadLists() async {
     setState(() {
-      _loadingLists = true;
+      _loading = true;
       _failure = null;
     });
     final result = await _pricing.getActivePricingRuleLists();
@@ -300,128 +95,59 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
     result.fold(
       (failure) => setState(() {
         _failure = failure;
-        _loadingLists = false;
+        _loading = false;
       }),
       (lists) {
-        setState(() {
-          _lists = lists;
-          _selectedListId = lists.isEmpty ? null : lists.first.id;
-          _loadingLists = false;
-        });
-        if (_selectedListId != null) unawaited(_loadAlerts(_selectedListId!));
+        _lists = lists;
+        _listId = lists.isEmpty ? null : lists.first.id;
+        if (_listId == null) {
+          setState(() => _loading = false);
+        } else {
+          unawaited(_load());
+        }
       },
     );
   }
 
-  Future<void> _loadAlerts(int listId, {bool append = false}) async {
-    final offset = append ? _alerts.length : 0;
+  /// Without [append] the results restart; late answers are ignored.
+  Future<void> _load({bool append = false}) async {
+    final listId = _listId;
+    if (listId == null || (append && _loading)) return;
+    final request = ++_request;
     setState(() {
-      if (append) {
-        _loadingMoreAlerts = true;
-        _loadMoreFailure = null;
-      } else {
-        _loadingAlerts = true;
-        _failure = null;
-        _loadMoreFailure = null;
-        _alerts = const [];
-        _hasMoreAlerts = false;
-        _productNames.clear();
-        _requestedProductIds.clear();
-        _nameFailure = false;
-        _nameFailureKey = null;
+      _loading = true;
+      _failure = null;
+      if (!append) {
+        _products.clear();
+        _page = null;
       }
     });
-    final result = await _api.post<List<Map<String, dynamic>>>(
-      AppEndpoint('/rest/v1/rpc/get_price_alerts'),
-      data: {'p_price_list_id': listId},
-      queryParameters: {
-        'limit': '41',
-        'offset': offset.toString(),
-        'order': 'product_id.asc,variant_id.asc',
+    final result = await _api.post<Map<String, dynamic>>(
+      AppEndpoint('/rest/v1/rpc/get_price_alerts_by_product'),
+      data: {
+        'p_price_list_id': listId,
+        'p_alert_type': _type,
+        'p_search': _query,
+        'p_offset': _products.length,
+        'p_limit': _pageSize,
       },
-      fromJsonList: (rows) =>
-          rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(),
+      fromJson: (json) => json,
     );
-    if (!mounted) return;
-    switch (result) {
-      case ApiSuccess(:final data):
-        final page = data.take(40).map(PriceAlertRow.fromJson).toList();
-        setState(() {
-          _alerts = append ? [..._alerts, ...page] : page;
-          _hasMoreAlerts = data.length > 40;
-          _loadingAlerts = false;
-          _loadingMoreAlerts = false;
-        });
-        unawaited(_loadVisibleProductNames());
-      case ApiFailure(:final exception):
-        final failure = _mapFailure(exception);
-        setState(() {
-          if (append)
-            _loadMoreFailure = failure;
-          else
-            _failure = failure;
-          _loadingAlerts = false;
-          _loadingMoreAlerts = false;
-        });
-    }
-  }
-
-  void _loadMoreAlerts() {
-    if (!_hasMoreAlerts || _loadingMoreAlerts || _selectedListId == null)
-      return;
-    unawaited(_loadAlerts(_selectedListId!, append: true));
-  }
-
-  Future<void> _loadVisibleProductNames() async {
-    if (_loadingNames || _alerts.isEmpty) return;
-    final ids = _alerts
-        .map((row) => row.productId)
-        .toSet()
-        .where(
-          (id) =>
-              !_productNames.containsKey(id) &&
-              !_requestedProductIds.contains(id),
-        )
-        .toList();
-    if (ids.isEmpty) return;
-    _requestedProductIds.addAll(ids);
+    if (!mounted || request != _request) return;
     setState(() {
-      _loadingNames = true;
-      _nameFailure = false;
-      _nameFailureKey = null;
+      _loading = false;
+      switch (result) {
+        case ApiSuccess(:final data):
+          final page = PriceAlertsPage.fromJson(data);
+          _page = page;
+          final known = {for (final p in _products) p.productId};
+          _products.addAll(
+            page.items.where((p) => !known.contains(p.productId)),
+          );
+        case ApiFailure(:final exception):
+          _failure = _mapFailure(exception);
+      }
     });
-    final result = await _api.get<List<Map<String, dynamic>>>(
-      AppEndpoint('/rest/v1/products'),
-      queryParameters: {
-        'select': 'id,name',
-        'id': 'in.(${ids.join(',')})',
-        'limit': ids.length.toString(),
-      },
-      fromJsonList: (rows) =>
-          rows.map((row) => Map<String, dynamic>.from(row as Map)).toList(),
-    );
-    if (!mounted) return;
-    switch (result) {
-      case ApiSuccess(:final data):
-        for (final row in data) {
-          final id = int.tryParse(row['id'].toString());
-          final name = row['name']?.toString().trim();
-          if (id != null && name != null && name.isNotEmpty)
-            _productNames[id] = name;
-        }
-        setState(() {
-          _loadingNames = false;
-        });
-        if (mounted) unawaited(_loadVisibleProductNames());
-      case ApiFailure(:final exception):
-        _requestedProductIds.removeAll(ids);
-        final failure = _mapFailure(exception);
-        setState(() {
-          _loadingNames = false;
-          _nameFailure = true;
-          _nameFailureKey = failure.messageKey;
-        });
-    }
   }
 
   Failure _mapFailure(AppException exception) {
@@ -436,109 +162,126 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
     return ExceptionMapper.map(exception);
   }
 
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          AppSpacing.md.of(context),
-          AppSpacing.md.of(context),
-          AppSpacing.md.of(context),
-          AppSpacing.sm.of(context),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const AppText(
-              PricingKeys.titleAlerts,
-              type: AppTextType.titleMedium,
-            ),
-            SizedBox(height: AppSpacing.smMd.of(context)),
-            DropdownButtonFormField<int>(
-              value: _selectedListId,
-              decoration: InputDecoration(
-                labelText: PricingKeys.priceList.tr(context: context),
-              ),
-              items: [
-                for (final list in _lists)
-                  DropdownMenuItem(value: list.id, child: Text(list.name)),
-              ],
-              onChanged: _loadingAlerts
-                  ? null
-                  : (value) {
-                      if (value != null) {
-                        setState(() => _selectedListId = value);
-                        unawaited(_loadAlerts(value));
-                      }
-                    },
-            ),
-            if (_nameFailure)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AppButton(
-                  PricingKeys.retry,
-                  onPressed: _loadVisibleProductNames,
-                  variant: AppButtonVariant.secondary,
-                ),
-              ),
-            if (_nameFailure)
-              AppText(_nameFailureKey ?? PricingKeys.alertNamesUnavailable),
-            if (_loadingNames || _loadingMoreAlerts)
-              const LinearProgressIndicator(),
-            if (_loadMoreFailure != null)
-              Row(
-                children: [
-                  Expanded(child: AppText(_loadMoreFailure!.messageKey)),
-                  AppButton(
-                    PricingKeys.retry,
-                    onPressed: _loadMoreAlerts,
-                    variant: AppButtonVariant.secondary,
-                  ),
-                ],
-              ),
-          ],
-        ),
+  Future<void> _fixPrice(ProductPriceAlerts product) async {
+    await sl<ProductTaskLauncher>().open(
+      context,
+      moduleId: 'price',
+      productId: product.productId,
+      scope: product.variantIds,
+    );
+    if (mounted) await _load();
+  }
+
+  Widget _filter(String? type, AppKey label, int count) => ChoiceChip(
+    label: AppText.raw(
+      PricingKeys.alertTypeCount.tr(
+        context: context,
+        namedArgs: {
+          'type': label.tr(context: context),
+          'count': '$count',
+        },
       ),
-      if (_loadingLists || _loadingAlerts)
-        const Expanded(child: Center(child: CircularProgressIndicator())),
-      if (!_loadingLists && !_loadingAlerts && _failure != null)
-        Expanded(
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
+    ),
+    selected: _type == type,
+    onSelected: (_) {
+      _type = type;
+      unawaited(_load());
+    },
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final gap = AppSpacing.sm.of(context);
+    final page = _page;
+    final canFix =
+        sl.isRegistered<ProductTaskLauncher>() &&
+        sl<ProductTaskLauncher>().canOpen('price');
+    final hasMore = page != null && _products.length < page.totalCount;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.all(AppSpacing.md.of(context)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const AppText(
+                PricingKeys.titleAlerts,
+                type: AppTextType.titleMedium,
+              ),
+              SizedBox(height: gap),
+              DropdownButtonFormField<int>(
+                value: _listId,
+                decoration: InputDecoration(
+                  labelText: PricingKeys.priceList.tr(context: context),
+                ),
+                items: [
+                  for (final list in _lists)
+                    DropdownMenuItem(value: list.id, child: Text(list.name)),
+                ],
+                onChanged: (value) {
+                  _listId = value;
+                  unawaited(_load());
+                },
+              ),
+              SizedBox(height: gap),
+              AppTextField(
+                controller: _search,
+                labelKey: PricingKeys.alertSearch,
+                prefixIcon: AppIcons.search,
+                textInputAction: TextInputAction.search,
+                onSubmitted: () {
+                  _query = _search.text.trim();
+                  unawaited(_load());
+                },
+              ),
+              if (page != null) ...[
+                SizedBox(height: gap),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    spacing: gap,
+                    children: [
+                      _filter(null, PricingKeys.alertFilterAll, page.allCount),
+                      for (final type in priceAlertTypes)
+                        if ((page.typeCounts[type] ?? 0) > 0 || type == _type)
+                          _filter(
+                            type,
+                            priceAlertTypeKey(type),
+                            page.typeCounts[type] ?? 0,
+                          ),
+                    ],
+                  ),
+                ),
+              ],
+              if (_loading) const LinearProgressIndicator(),
+              if (_failure != null) ...[
                 AppText(_failure!.messageKey),
                 AppButton(
                   PricingKeys.retry,
-                  onPressed: _selectedListId == null
-                      ? _loadLists
-                      : () => _loadAlerts(_selectedListId!),
                   variant: AppButtonVariant.secondary,
+                  onPressed: _listId == null
+                      ? _loadLists
+                      : () => _load(append: _products.isNotEmpty),
                 ),
               ],
+            ],
+          ),
+        ),
+        if (!_loading && _failure == null && _lists.isEmpty)
+          const Expanded(child: Center(child: AppText(PricingKeys.listEmpty))),
+        if (page != null)
+          Expanded(
+            child: PriceAlertsList(
+              products: _products,
+              baseCurrencyCode: page.baseCurrencyCode,
+              onFixPrice: canFix ? _fixPrice : null,
+              onLoadMore: hasMore && !_loading
+                  ? () => _load(append: true)
+                  : null,
             ),
           ),
-        ),
-      if (!_loadingLists &&
-          !_loadingAlerts &&
-          _failure == null &&
-          _lists.isEmpty)
-        const Expanded(child: Center(child: AppText(PricingKeys.listEmpty))),
-      if (!_loadingLists &&
-          !_loadingAlerts &&
-          _failure == null &&
-          _lists.isNotEmpty)
-        Expanded(
-          child: PriceAlertsList(
-            alerts: _alerts,
-            productNames: _productNames,
-            visibleCount: _alerts.length,
-            onLoadMore: _hasMoreAlerts && !_loadingMoreAlerts
-                ? _loadMoreAlerts
-                : null,
-          ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }

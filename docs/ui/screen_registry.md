@@ -65,7 +65,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/org/presentation/pages/central_warehouses_page.dart | crud | Permission-gated unassigned warehouse list in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
 | lib/app/features/parties/presentation/pages/party_detail_page.dart | detail | One scoped entity, dependent sections |
 | lib/app/features/parties/presentation/pages/party_list_page.dart | crud | Conventional registered engine list |
-| lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart | read-only | Paginated pricing alerts; existing feature-owned list |
+| lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart | read-only | Product-paged pricing alerts (RPC 52); feature-owned list |
 | lib/app/features/pricing/price_lists/presentation/price_lists_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/pricing/price_rules/presentation/price_rules_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/print_templates/presentation/print_settings_screen.dart | settings | Local printer role settings, device discovery and test print |
