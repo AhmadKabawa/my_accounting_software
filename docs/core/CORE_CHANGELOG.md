@@ -14,6 +14,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-25 — `AppFxRateBadge`, `FxRateOptions`, and `AppFxRateField` share quote formatting, approved-side choices, and inline manual entry across exchange rates, purchasing and costs. [Core map](../architecture/CORE_MAP.md) · [Test](../../test/core/presentation/widgets/app_fx_rate_field_test.dart).
 - 2026-12-25 — `AppShellTopBar.displayCurrencyAction` hosts the shell-owned display currency button across layouts. [Shell usage](../architecture/core_usage/shell_auth_catalog.md) · [Test](../../test/features/system_settings/display_preferences_test.dart).
 
 - 2026-12-25 — `AppMoneyDisplayBatch` loads server-resolved equivalents per collection for pricing, current cost and balance views. `AppMoneySecondary.approximate` distinguishes source money from converted equivalents. [Core map](../architecture/CORE_MAP.md).
