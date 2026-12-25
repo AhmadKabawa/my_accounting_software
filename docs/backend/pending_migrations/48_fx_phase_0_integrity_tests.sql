@@ -135,6 +135,10 @@ begin
   values (1,2,5300,v_end+interval '2 hours',false,'manual','FX0 unapproved manual')
   returning id into v_manual_rate;
   update public.exchange_rates set note='FX0 edited by manual user' where id=v_manual_rate;
+  update public.exchange_rates set rate=5350 where id=v_manual_rate;
+  perform pg_temp.fx0_assert(
+    (select rate=5350 from public.exchange_rates where id=v_manual_rate),
+    'fx.rate.manual could not edit an unapproved rate');
   perform pg_temp.fx0_expect_error(
     format('update public.exchange_rates set is_approved=true where id=%s',v_manual_rate),'ERP16'
   );
@@ -143,6 +147,9 @@ begin
   perform set_config('request.jwt.claims',
     jsonb_build_object('sub',v_manager::text,'role','authenticated')::text,true);
   update public.exchange_rates set is_approved=true where id=v_manual_rate;
+  perform pg_temp.fx0_expect_error(
+    format('update public.exchange_rates set rate=5351 where id=%s',v_manual_rate),'ERP06'
+  );
 
   perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
   perform set_config('request.jwt.claims',
