@@ -68,7 +68,7 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
   @override
   void didUpdateWidget(PurchaseFormHeader oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Only the rate is written by the cubit; other fields belong to the user.
+    // The cubit refreshes the quote and clears its reason; other fields belong to the user.
     final rate = widget.state.form.exchangeRate;
     if (rate != oldWidget.state.form.exchangeRate && rate != _rate.text) {
       _rate.text = rate;
