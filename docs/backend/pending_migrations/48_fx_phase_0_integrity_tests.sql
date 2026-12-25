@@ -55,12 +55,12 @@ begin
   end if;
 
   insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,
-    confirmed_at,raw_app_meta_data,raw_user_meta_data)
+    raw_app_meta_data,raw_user_meta_data)
   values
     (v_manual,'authenticated','authenticated','fx0-manual-'||v_manual||'@example.invalid',
-      '',now(),now(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb),
+      '',now(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb),
     (v_manager,'authenticated','authenticated','fx0-manager-'||v_manager||'@example.invalid',
-      '',now(),now(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb);
+      '',now(),'{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb);
 
   insert into public.parties(code,party_type,name)
   values ('FX0-'||substr(v_manual::text,1,8),'PERSON','FX0 manual test employee')
