@@ -8,12 +8,15 @@ abstract interface class PurchaseInvoiceReferenceRepository {
   Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
     required String search,
     required int page,
+    Set<int> currencyIds = const {},
     bool includeInactive = false,
   });
 
   Future<Either<Failure, PaginatedResult<PurchaseProductOption>>> products({
     required String search,
     required int page,
+    Set<int> brandIds,
+    Set<int> typeIds,
   });
 
   Future<Either<Failure, PaginatedResult<PurchaseVariantOption>>> variants({
@@ -43,4 +46,7 @@ abstract interface class PurchaseInvoiceReferenceRepository {
     required int page,
     required String search,
   });
+
+  /// Choices for the product picker's filters.
+  Future<Either<Failure, PurchaseProductFilters>> productFilters();
 }
