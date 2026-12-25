@@ -36,6 +36,7 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     this.saving = false,
     this.blocked = false,
     this.messageKey,
+    this.manualRate = false,
   });
 
   final PurchaseInvoiceForm form;
@@ -48,6 +49,10 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
   /// The last write may have reached the server: never write again from here.
   final bool blocked;
   final AppKey? messageKey;
+  final bool manualRate;
+
+  bool get isBaseCurrency => form.currency?.id == baseCurrency?.id;
+  DateTime? get rateDate => fxQuote?.rateDate;
 
   bool get canSave =>
       !saving &&
@@ -65,6 +70,7 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     bool? saving,
     bool? blocked,
     AppKey? Function()? messageKey,
+    bool? manualRate,
   }) => PurchaseInvoiceFormReady(
     form: form ?? this.form,
     baseCurrency: baseCurrency ?? this.baseCurrency,
@@ -74,6 +80,7 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     saving: saving ?? this.saving,
     blocked: blocked ?? this.blocked,
     messageKey: messageKey == null ? this.messageKey : messageKey(),
+    manualRate: manualRate ?? this.manualRate,
   );
 
   @override
@@ -86,5 +93,6 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     saving,
     blocked,
     messageKey,
+    manualRate,
   ];
 }
