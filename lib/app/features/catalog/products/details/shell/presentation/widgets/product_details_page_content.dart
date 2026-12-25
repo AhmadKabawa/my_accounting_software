@@ -228,9 +228,8 @@ class ProductDetailsPageContent extends StatelessWidget {
                     ),
             ),
           ),
-        if (stage != ProductStage.salesUnits ||
-            !ProductDetailsRollupHeader.belongsInTabHeader(location))
-          ProductDetailsRollupHeader(scope: scope),
+        // Same place on every stage and tab.
+        ProductDetailsRollupHeader(scope: scope),
       ],
     ),
     primaryAction: AppButton(

@@ -15,6 +15,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 ## Log
 
 - 2026-12-25 — New `TaskStepHeader` and price-list/currency fields under `core/presentation/widgets/work_panel/`. `WorkPanelShell` numbers the scope, value and impact sections of editable panels; product-page task panels use the same headers, outline and draft badge. No save behavior changes. [Panel contract](../ui/work_panel.md).
+- 2026-12-24 — `AppEntityPicker.singleLine` (default off, forwarded by `CoreEntityPickerField`) summarises a multi selection on one line. Used by the product pricing price-list filter. Not covered by a dedicated Core test. [Source](../../lib/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart).
 
 - 2026-12-24 — `ProductControlCatalog` (`core/foundation/product_tasks/`) and `VariantChoiceField` (`core/presentation/widgets/app_chip_select/`) moved from `catalog/shared` so product details and quick edit share them without crossing the details boundary. Imports only; no behavior change. No other doc describes their paths. [Boundary test](../../test/architecture/catalog_details_boundaries_test.dart).
 

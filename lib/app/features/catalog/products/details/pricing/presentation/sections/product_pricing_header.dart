@@ -40,40 +40,48 @@ class ProductPricingHeader extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: context.ui.size.width(
-            AppComponentSize.filterControlWidth,
-            mode: ResponsiveMode.adaptiveOnly,
+      Flexible(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: context.ui.size.width(
+              AppComponentSize.filterControlWidth,
+              mode: ResponsiveMode.adaptiveOnly,
+            ),
           ),
-        ),
-        child: SharedCatalogMultiSelectPicker<int>(
-          label: selectedPriceListIds.isEmpty
-              ? ProductPricingKeys.allListsView.tr(context: context)
-              : ProductPricingKeys.priceList.tr(context: context),
-          options: [
-            for (final item in state.priceLists)
-              SharedCatalogPickerOption<int>(
-                value: item.id,
-                label: ProductPricingKeys.priceListOption.tr(
-                  context: context,
-                  namedArgs: {'name': item.name, 'currency': item.currencyCode},
+          child: SharedCatalogMultiSelectPicker<int>(
+            singleLine: true,
+            label: selectedPriceListIds.isEmpty
+                ? ProductPricingKeys.allListsView.tr(context: context)
+                : ProductPricingKeys.priceList.tr(context: context),
+            options: [
+              for (final item in state.priceLists)
+                SharedCatalogPickerOption<int>(
+                  value: item.id,
+                  label: ProductPricingKeys.priceListOption.tr(
+                    context: context,
+                    namedArgs: {
+                      'name': item.name,
+                      'currency': item.currencyCode,
+                    },
+                  ),
+                  subtitle: item.isDefault
+                      ? ProductPricingKeys.defaultList.tr(context: context)
+                      : item.priceType,
                 ),
-                subtitle: item.isDefault
-                    ? ProductPricingKeys.defaultList.tr(context: context)
-                    : item.priceType,
-              ),
-          ],
-          selected: selectedPriceListIds.isEmpty
-              ? state.priceLists.map((item) => item.id).toList(growable: false)
-              : selectedPriceListIds.toList(growable: false),
-          showSelectAll: true,
-          onChanged: (values) {
-            final selected = values.toSet();
-            onPriceListIdsChanged(
-              selected.length == state.priceLists.length ? <int>{} : selected,
-            );
-          },
+            ],
+            selected: selectedPriceListIds.isEmpty
+                ? state.priceLists
+                      .map((item) => item.id)
+                      .toList(growable: false)
+                : selectedPriceListIds.toList(growable: false),
+            showSelectAll: true,
+            onChanged: (values) {
+              final selected = values.toSet();
+              onPriceListIdsChanged(
+                selected.length == state.priceLists.length ? <int>{} : selected,
+              );
+            },
+          ),
         ),
       ),
       if (_warningCount > 0) ...[

@@ -14,7 +14,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_rollup_header.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
 
@@ -66,7 +65,6 @@ class ProductDetailsPageBody extends StatelessWidget {
     required Widget barcodeContent,
     required Widget quantityContent,
     required Widget printContent,
-    Widget? measuresHeader,
     bool variantsDirty = false,
     bool barcodesDirty = false,
     bool hasUnsavedDrafts = false,
@@ -82,11 +80,7 @@ class ProductDetailsPageBody extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: context.ui.spacing.sm),
           child: activeTab == SalesUnitsTab.summary
               ? const SizedBox.shrink()
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: context.ui.spacing.sm,
-                  children: [?measuresHeader, toolbar],
-                ),
+              : toolbar,
         ),
       ),
       onChanged: (index) =>
@@ -185,10 +179,6 @@ class ProductDetailsPageBody extends StatelessWidget {
                     onNavigate(next);
                   },
                   toolbar: buildProductSalesUnitsToolbarBlock(scope),
-                  measuresHeader:
-                      ProductDetailsRollupHeader.belongsInTabHeader(location)
-                      ? ProductDetailsRollupHeader(scope: scope)
-                      : null,
                   summaryContent: buildProductSalesUnitsSummaryBlock(scope),
                   variantsContent: blockListForSalesTab(
                     ProductDetailsTab.variants,

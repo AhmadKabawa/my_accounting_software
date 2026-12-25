@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/products/di/product_pricing_header_action.dart';
 import '../details/print/presentation/print_tab.dart';
 import '../details/pricing/presentation/cubit/product_pricing_cubit_provider.dart';
 import 'package:flutter/material.dart';
@@ -297,6 +298,7 @@ void registerProductDetailBlocks() {
       section: null,
       order: 10,
       builder: (_, scope) => ProductPricingBlock(scope: scope),
+      headerAction: (_, scope) => ProductPricingHeaderAction(scope: scope),
       titleKey: ProductPricingKeys.title,
       descriptionKey: ProductPricingKeys.description,
       anchorId: 'block-04-9',

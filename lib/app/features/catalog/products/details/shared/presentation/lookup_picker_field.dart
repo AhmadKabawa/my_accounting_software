@@ -194,6 +194,7 @@ class SharedCatalogMultiSelectPicker<T> extends StatelessWidget {
     this.clearable = false,
     this.enabled = true,
     this.readOnly = false,
+    this.singleLine = false,
   });
 
   final List<SharedCatalogPickerOption<T>> options;
@@ -204,6 +205,9 @@ class SharedCatalogMultiSelectPicker<T> extends StatelessWidget {
   final bool clearable;
   final bool enabled;
   final bool readOnly;
+
+  /// Summary on one line, without the label above the field.
+  final bool singleLine;
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +224,9 @@ class SharedCatalogMultiSelectPicker<T> extends StatelessWidget {
       selectionMode: AppEntitySelectionMode.multi,
       showSelectAll: showSelectAll,
       clearable: clearable,
-      label: label,
+      label: singleLine ? null : label,
+      hint: singleLine ? label : null,
+      singleLine: singleLine,
       enabled: enabled,
       readOnly: readOnly,
       onChanged: onChanged,

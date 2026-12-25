@@ -32,6 +32,7 @@ class AppEntityPicker<T> extends StatefulWidget {
     this.searchDebounce = AppEntityPickerTokens.searchDebounce,
     this.unknownItemLabel,
     this.inactiveItemLabelKey,
+    this.singleLine = false,
     this.optionLeadingSize,
     this.valueLeadingSize,
     this.optionContentBuilder,
@@ -89,6 +90,9 @@ class AppEntityPicker<T> extends StatefulWidget {
   /// يظهر عندما تشير قيمة محفوظة إلى عنصر لم يعد موجوداً.
   final String? unknownItemLabel;
   final AppKey? inactiveItemLabelKey;
+
+  /// Multi selection shows a one-line summary instead of wrapping chips.
+  final bool singleLine;
 
   /// حجم [AppEntityOption.leading] داخل صفوف القائمة (لون، صورة، لوغو).
   /// null = حجم الأيقونة المتوسط الافتراضي (السلوك السابق).
@@ -923,6 +927,15 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                   CommonKeys.noValue.tr(context: context),
             ),
     ];
+    if (widget.singleLine) {
+      final names = selectedOptions.map((option) => option.label).join(' · ');
+      return Text(
+        '${selected.length} ${CatalogUiKeys.selected.tr(context: context)} · $names',
+        style: context.ui.text.of(AppTextType.bodyMedium),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
     final rest = selectedOptions.length - 2;
     return Wrap(
       spacing: context.ui.spacing.xs,
