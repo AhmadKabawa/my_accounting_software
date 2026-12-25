@@ -52,8 +52,7 @@ import 'package:accounting_software/app/features/system_settings/domain/entity/d
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'money_display_batch_remote.dart';
-import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/widgets/display_currency_switch.dart';
 import 'package:accounting_software/app/features/org/presentation/org_go_routes.dart';
 import 'package:accounting_software/app/features/org/presentation/org_access.dart';
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_go_routes.dart';
@@ -153,7 +152,7 @@ class AppRouter {
                     builder: (context, preferences) =>
                         AppMoneyDisplayPreferences(
                           preferences: _moneyPreferences(
-                            preferences.saved,
+                            preferences.effectiveDisplay,
                             accessCubit.state.selectedBranchId,
                           ),
                           load: loadMoneyDisplayBatch,
@@ -163,29 +162,14 @@ class AppRouter {
                                 PlatformCapabilities.supportsCollapsibleSidebar,
                             settingsManager: settings,
                             unsavedChangesGuard: unsavedChangesGuard,
+                            displayCurrencyAction:
+                                const DisplayCurrencySwitch(),
                             userMenuEntries: [
                               AppMenuEntry(
                                 label: ProfileKeys.title,
                                 icon: AppIcons.person,
                                 onSelected: () =>
                                     context.go(ProfileRoutes.profile.path),
-                              ),
-                              AppMenuEntry(
-                                label: SystemSettingsKeys.swapCurrencies,
-                                icon: AppIcons.sort,
-                                enabled: preferences.canSwap,
-                                onSelected: () {},
-                                onSelectedAsync: () async {
-                                  final failure = await context
-                                      .read<DisplayPreferencesCubit>()
-                                      .swap();
-                                  if (failure != null) {
-                                    sl<FlashMessages>().post(
-                                      failure.messageKey,
-                                      MessageType.error,
-                                    );
-                                  }
-                                },
                               ),
                               buildSignOutMenuEntry(
                                 signOut: sl<SessionCubit>().signOutWithResult,

@@ -11,15 +11,26 @@ class DisplayPreferencesState extends Equatable {
     this.policy = const {},
     this.busy = false,
     this.failure,
+    this.displaySwapped = false,
   });
   final DisplayPreferences? saved, draft;
   final Map<String, String> policy;
   final bool busy;
   final Failure? failure;
+  final bool displaySwapped;
   bool get dirty => draft != saved;
-  bool get canSwap => !busy && !dirty && saved?.secondary != null;
+  bool get canSwapDisplay => !busy && saved?.secondary != null;
+  DisplayPreferences? get effectiveDisplay =>
+      displaySwapped ? saved?.swapped() : saved;
   @override
-  List<Object?> get props => [saved, draft, policy, busy, failure];
+  List<Object?> get props => [
+    saved,
+    draft,
+    policy,
+    busy,
+    failure,
+    displaySwapped,
+  ];
 }
 
 class DisplayPreferencesCubit extends Cubit<DisplayPreferencesState> {
@@ -76,28 +87,20 @@ class DisplayPreferencesCubit extends Cubit<DisplayPreferencesState> {
         saved: state.saved,
         draft: draft,
         policy: state.policy,
+        displaySwapped: state.displaySwapped,
       ),
     );
   }
 
   Future<void> save() async {
     final draft = state.draft;
-    if (state.busy || draft == null || !draft.valid || !state.dirty || isClosed) {
+    if (state.busy ||
+        draft == null ||
+        !draft.valid ||
+        !state.dirty ||
+        isClosed) {
       return;
     }
-    await _save(draft, draftOnFailure: draft);
-  }
-
-  Future<Failure?> swap() async {
-    final saved = state.saved;
-    if (!state.canSwap || saved == null || isClosed) return null;
-    return _save(saved.swapped(), draftOnFailure: saved);
-  }
-
-  Future<Failure?> _save(
-    DisplayPreferences draft, {
-    required DisplayPreferences draftOnFailure,
-  }) async {
     final revision = _scopeRevision;
     emit(
       DisplayPreferencesState(
@@ -105,24 +108,25 @@ class DisplayPreferencesCubit extends Cubit<DisplayPreferencesState> {
         draft: draft,
         policy: state.policy,
         busy: true,
+        displaySwapped: state.displaySwapped,
       ),
     );
     final request = repository.save(draft, _branch);
     _pendingWrite = request;
     final result = await request;
     if (identical(_pendingWrite, request)) _pendingWrite = null;
-    if (isClosed || revision != _scopeRevision) return null;
-    return result.fold(
+    if (isClosed || revision != _scopeRevision) return;
+    result.fold(
       (failure) {
         emit(
           DisplayPreferencesState(
             saved: state.saved,
-            draft: draftOnFailure,
+            draft: draft,
             policy: state.policy,
             failure: failure,
+            displaySwapped: state.displaySwapped,
           ),
         );
-        return failure;
       },
       (value) {
         emit(
@@ -132,8 +136,20 @@ class DisplayPreferencesCubit extends Cubit<DisplayPreferencesState> {
             policy: state.policy,
           ),
         );
-        return null;
       },
+    );
+  }
+
+  void toggleDisplayCurrencies() {
+    if (isClosed || !state.canSwapDisplay) return;
+    emit(
+      DisplayPreferencesState(
+        saved: state.saved,
+        draft: state.draft,
+        policy: state.policy,
+        failure: state.failure,
+        displaySwapped: !state.displaySwapped,
+      ),
     );
   }
 
@@ -151,6 +167,7 @@ class DisplayPreferencesCubit extends Cubit<DisplayPreferencesState> {
         draft: state.draft,
         policy: state.policy,
         busy: true,
+        displaySwapped: state.displaySwapped,
       ),
     );
     final request = repository.savePolicy(operation, side);
@@ -165,6 +182,7 @@ class DisplayPreferencesCubit extends Cubit<DisplayPreferencesState> {
           draft: state.draft,
           policy: state.policy,
           failure: failure,
+          displaySwapped: state.displaySwapped,
         ),
       ),
       (value) => emit(
@@ -172,6 +190,7 @@ class DisplayPreferencesCubit extends Cubit<DisplayPreferencesState> {
           saved: state.saved,
           draft: state.draft,
           policy: value,
+          displaySwapped: state.displaySwapped,
         ),
       ),
     );

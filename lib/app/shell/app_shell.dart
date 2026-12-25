@@ -72,6 +72,7 @@ class AppShell extends StatelessWidget {
   breadcrumbBuilder;
   final Future<bool> Function(ScopeOption)? beforeBranchChange;
   final AppKey? cashierSessionKey;
+  final Widget? displayCurrencyAction;
   final bool supportsCollapsibleSidebar;
   final AppSettingsManager? settingsManager;
   final UnsavedChangesGuard? unsavedChangesGuard;
@@ -86,6 +87,7 @@ class AppShell extends StatelessWidget {
     this.breadcrumbBuilder,
     this.beforeBranchChange,
     this.cashierSessionKey,
+    this.displayCurrencyAction,
     this.supportsCollapsibleSidebar = false,
     this.settingsManager,
     this.unsavedChangesGuard,
@@ -264,6 +266,7 @@ class AppShell extends StatelessWidget {
                 : confirmBranchChange,
             breadcrumbs: routeBreadcrumbs,
             cashierSessionKey: cashierSessionKey,
+            displayCurrencyAction: displayCurrencyAction,
             userMenuEntries: guardedUserMenuEntries,
           )
         : null;

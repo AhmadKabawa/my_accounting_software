@@ -1,4 +1,5 @@
--- Run within BEGIN/ROLLBACK. All invoice and product reads are read-only.
+-- All invoice and product reads are read-only.
+begin;
 do $$
 declare v_user uuid; v_usd bigint; v_syp bigint; v_q jsonb; v_expected numeric; v_value jsonb;
   v_at timestamptz:=now(); v_doc public.purchase_invoices; v_result jsonb;
@@ -31,3 +32,4 @@ begin
   if to_jsonb(v_doc) is distinct from (select to_jsonb(p) from public.purchase_invoices p where p.id=v_doc.id) then
     raise exception 'Print modified a historical source document'; end if;
 end $$;
+rollback;

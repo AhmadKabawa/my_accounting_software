@@ -1,5 +1,6 @@
--- Test against mgtkjmkaydqrugvhplci: run BEGIN, FX-66, and this file together.
--- The final ROLLBACK reverts the migration and all fixtures.
+-- Run against mgtkjmkaydqrugvhplci after FX-66 is installed.
+-- The final ROLLBACK removes all fixtures.
+begin;
 
 create temp table fx66_sale_item_probe(
   sale_id bigint,list_price_currency_id bigint,list_price numeric,

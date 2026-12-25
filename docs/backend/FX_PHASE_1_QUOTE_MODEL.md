@@ -35,6 +35,8 @@ EXPENSE_SALARY=SELL in Phase 5.
 
 ## Files and migrations
 
+The [applied FX migration archive](applied_migrations/2026-12-25/README.md) records the SQL files, tests and database versions.
+
 | File | Ledger name | Purpose |
 |---|---|---|
 | 60_fx_quote_sides.sql | fx_quote_sides | Quote columns, helpers, document snapshots and RPC compatibility |

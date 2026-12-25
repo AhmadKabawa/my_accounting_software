@@ -119,7 +119,7 @@ set local role authenticated;
 do $rate_rls$
 declare
   v_manual uuid; v_manager uuid; v_branch bigint;
-  v_first bigint; v_second bigint; v_manual_rate bigint;
+  v_first bigint; v_canonical bigint; v_second bigint; v_manual_rate bigint;
   v_end timestamptz; v_before timestamptz; v_expected numeric; v_json jsonb;
 begin
   select manual_user,manager_user,branch_id into v_manual,v_manager,v_branch
@@ -133,10 +133,15 @@ begin
   perform set_config('request.jwt.claims',
     jsonb_build_object('sub',v_manager::text,'role','authenticated')::text,true);
   insert into public.exchange_rates(from_currency_id,to_currency_id,rate,rate_date,is_approved,source,note)
-  values (1,2,5000,v_before,true,'manual','FX0 tie first') returning id into v_first;
+  values (1,2,5000,v_before-interval '1 minute',true,'manual','FX0 earlier canonical')
+  returning id into v_first;
+  insert into public.exchange_rates(from_currency_id,to_currency_id,rate,rate_date,is_approved,source,note)
+  values (1,2,5050,v_before,true,'manual','FX0 canonical at tie time')
+  returning id into v_canonical;
   insert into public.exchange_rates(from_currency_id,to_currency_id,rate,rate_date,is_approved,source,note)
   values (2,1,1::numeric/5100,v_before,true,'manual','FX0 tie second') returning id into v_second;
-  perform pg_temp.fx0_assert(v_second>v_first,'rate fixture ids are not increasing');
+  perform pg_temp.fx0_assert(v_second>v_canonical and v_canonical>v_first,
+    'rate fixture ids are not increasing');
 
   -- A later approved row just after the configured local day must be excluded.
   insert into public.exchange_rates(from_currency_id,to_currency_id,rate,rate_date,is_approved,source,note)
@@ -201,16 +206,16 @@ begin
   perform pg_temp.fx0_assert(round(v_expected,8)=round(1::numeric/5100,8),
     'get_rate did not choose rate_date DESC, id DESC');
   v_json:=public.get_purchase_fx_rate(2,date '2999-01-02',v_branch);
-  perform pg_temp.fx0_assert((v_json->>'rate_id')::bigint=v_second,
-    'purchase quote did not choose the latest id at local day end');
+  perform pg_temp.fx0_assert((v_json->>'rate_id')::bigint=v_canonical,
+    'purchase quote did not choose the latest canonical rate at local day end');
   perform pg_temp.fx0_assert((v_json->>'is_stale')::boolean=false,
     'same-day quote unexpectedly marked stale');
   v_json:=public.get_purchase_fx_rate(2,date '2999-01-05',v_branch);
   perform pg_temp.fx0_assert((v_json->>'is_stale')::boolean=true,
     'old quote was not marked stale after FX_MAX_AGE_HOURS');
   v_json:=public.get_fx_rate(2,v_end,v_branch);
-  perform pg_temp.fx0_assert((v_json->>'rate_id')::bigint=v_second,
-    'timestamp quote included a rate that was entered after the transaction time');
+  perform pg_temp.fx0_assert((v_json->>'rate_id')::bigint=v_canonical,
+    'timestamp quote did not use the latest canonical rate at the transaction time');
   v_json:=public.get_fx_rate(2,v_end+interval '3 hours',v_branch);
   perform pg_temp.fx0_assert((v_json->>'rate_id')::bigint=v_manual_rate,
     'timestamp quote did not include the latest rate available at transaction time');
@@ -415,23 +420,23 @@ declare
   v_sale_id bigint;
   v_variant bigint;
   v_warehouse bigint;
-  v_expected numeric;
+  v_local_list_price constant numeric:=5050;
+  v_expected constant numeric:=1/v_local_list_price;
   v_saved_rate numeric;
 begin
   select branch_id into v_branch from pg_temp.fx0_test_users;
   v_end:=((date '2999-01-02'+1)::timestamp at time zone
     coalesce(nullif(erp.get_setting('TIMEZONE',v_branch,null),''),'UTC'))
     - interval '1 microsecond';
-  v_expected:=erp.get_rate(2,1,v_end);
   insert into public.sales(branch_id,invoice_number,sale_date,currency_id,total_amount)
   values (v_branch,'FX0-'||replace(gen_random_uuid()::text,'-',''),v_end-interval '30 minutes',1,0)
   returning id into v_sale_id;
-  insert into fx0_sale_item_probe values(v_sale_id,2,5100,round(v_expected,8),1);
+  insert into fx0_sale_item_probe values(v_sale_id,2,v_local_list_price,round(v_expected,8),1);
   perform pg_temp.fx0_assert(
     (select price_exchange_rate=v_expected from fx0_sale_item_probe where sale_id=v_sale_id),
     'sale item did not persist the full one-direction cross-rate');
   perform pg_temp.fx0_expect_error(
-    format('insert into fx0_sale_item_probe values (%s,2,5100,5100,1)',v_sale_id),'ERP24');
+    format('insert into fx0_sale_item_probe values (%s,2,%s,5100,1)',v_sale_id,v_local_list_price),'ERP24');
 
   select id into v_variant from public.product_variants where is_active order by id limit 1;
   select id into v_warehouse from public.warehouses
@@ -443,10 +448,10 @@ begin
     sale_id,variant_id,warehouse_id,quantity,list_price,list_price_currency_id,
     price_exchange_rate,unit_price,discount,tax_amount,total_price
   ) values (
-    v_sale_id,v_variant,v_warehouse,1,5100,2,round(v_expected,8),1,0,0,1
+    v_sale_id,v_variant,v_warehouse,1,v_local_list_price,2,round(v_expected,8),1,0,0,1
   ) returning price_exchange_rate into v_saved_rate;
-  perform pg_temp.fx0_assert(v_saved_rate=v_expected,
-    'real sale_items trigger chain changed the server-resolved FX rate');
+  perform pg_temp.fx0_assert(v_saved_rate=round(v_expected,8),
+    'real sale_items trigger chain did not store the canonical FX rate at column precision');
 end
 $sale_item_guard$;
 
@@ -479,6 +484,7 @@ do $payment_transfer_guards$
 declare
   v_branch bigint; v_end timestamptz; v_expected numeric; v_payment bigint;
   v_usd_account bigint; v_syp_account bigint; v_usd_amount numeric;
+  v_allocation_rate constant numeric:=1::numeric/5050;
 begin
   select branch_id into v_branch from pg_temp.fx0_test_users;
   v_end:=((date '2999-01-02'+1)::timestamp at time zone
@@ -498,13 +504,13 @@ begin
   perform pg_temp.fx0_expect_error(
     format('insert into fx0_payment_line_probe values (%s,2,0.0003,''PAYMENT'',null)',v_payment),'ERP15');
 
-  v_usd_amount:=erp.round_currency(10000000*v_expected,1);
+  v_usd_amount:=erp.round_currency(10000000*v_allocation_rate,1);
   insert into fx0_payment_allocation_probe(
     payment_id,allocation_type,source_currency_id,debt_currency_id,
     source_amount,settled_amount,exchange_rate
-  ) values (v_payment,'DEBT',2,1,10000000,v_usd_amount,round(v_expected,8));
+  ) values (v_payment,'DEBT',2,1,10000000,v_usd_amount,round(v_allocation_rate,8));
   perform pg_temp.fx0_assert(
-    (select exchange_rate=v_expected from fx0_payment_allocation_probe where allocation_type='DEBT'),
+    (select exchange_rate=v_allocation_rate from fx0_payment_allocation_probe where allocation_type='DEBT'),
     'large SYP payment allocation did not store full approved rate');
   perform pg_temp.fx0_expect_error(
     format('insert into fx0_payment_allocation_probe(payment_id,allocation_type,source_currency_id,debt_currency_id,source_amount,settled_amount,exchange_rate) values (%s,''DEBT'',2,1,10000000,%s,0.0003)',

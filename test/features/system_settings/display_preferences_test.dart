@@ -1,12 +1,20 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_shell/app_shell_top_bar.dart';
 import 'package:accounting_software/app/features/system_settings/domain/entity/display_preferences.dart';
 import 'package:accounting_software/app/features/system_settings/domain/repositories/display_preferences_repository.dart';
 import 'package:accounting_software/app/features/system_settings/data/repositories/display_preferences_remote.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/cubit/display_preferences_cubit.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/widgets/display_currency_switch.dart';
+
+import '../../helpers/localized_app.dart';
 
 void main() {
   final raw = {
@@ -47,35 +55,78 @@ void main() {
     );
   });
 
-  test(
-    'quick swap persists the effective pair and publishes the server value',
-    () async {
+  testWidgets(
+    'top bar swaps the display pair without saving and resets on branch change',
+    (tester) async {
+      const locale = Locale('en');
+      useTranslations(locale);
       final old = DisplayPreferencesRemote.parse(raw);
-      final serverValue = DisplayPreferencesRemote.parse({
-        ...raw,
-        'scope': 'USER',
-        'primary_currency_id': 2,
-        'secondary_currency_id': 1,
-      });
+      final singleCurrency = old.copyWith(
+        secondary: () => null,
+        displayMode: MoneyDisplayMode.primaryOnly,
+      );
+      var writes = 0;
       final repository = _PreferencesRepository(
-        onLoad: (_) async => Right(old),
-        onSave: (draft, branch) async {
-          expect(branch, 4);
-          expect(draft, old.swapped());
-          return Right(serverValue);
+        onLoad: (branch) async => Right(branch == 6 ? singleCurrency : old),
+        onSave: (draft, _) async {
+          writes++;
+          return Right(draft);
         },
       );
       final cubit = DisplayPreferencesCubit(repository, 4, () => false);
       addTearDown(cubit.close);
       await cubit.load();
-      cubit.edit(old.copyWith(displayMode: MoneyDisplayMode.both));
-      expect(cubit.state.canSwap, isFalse);
-      await cubit.swap();
+      final draft = old.copyWith(displayMode: MoneyDisplayMode.both);
+      cubit.edit(draft);
+      await tester.pumpWidget(
+        buildTestApp(
+          locale: locale,
+          direction: TextDirection.ltr,
+          home: BlocProvider.value(
+            value: cubit,
+            child: Scaffold(
+              appBar: AppShellTopBar(
+                titleKey: NavKeys.home,
+                snapshot: const AccessSnapshot(
+                  userId: 'fx-test',
+                  username: 'operator',
+                  email: null,
+                  isSuperAdmin: false,
+                  roles: [],
+                  permissions: {},
+                  branches: [],
+                  warehouses: [],
+                  posTerminals: [],
+                ),
+                selectedBranchId: 4,
+                onBranchChanged: (_) {},
+                userMenuEntries: const [],
+                displayCurrencyAction: const DisplayCurrencySwitch(),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byTooltip('Temporarily display in SYP'), findsOneWidget);
+      await tester.tap(find.text('USD'));
+      await tester.pumpAndSettle();
+      expect(find.text('SYP'), findsOneWidget);
+      expect(find.byTooltip('Temporarily display in USD'), findsOneWidget);
+      expect(cubit.state.effectiveDisplay, old.swapped());
       expect(cubit.state.saved, old);
-      cubit.edit(old);
-      await cubit.swap();
-      expect(cubit.state.saved, serverValue);
-      expect(cubit.state.draft, serverValue);
+      expect(cubit.state.draft, draft);
+      await tester.tap(find.text('SYP'));
+      await tester.pumpAndSettle();
+      expect(cubit.state.effectiveDisplay, old);
+      await tester.tap(find.text('USD'));
+      await tester.pumpAndSettle();
+      await cubit.selectScope(ready: true, branch: 5);
+      await tester.pumpAndSettle();
+      expect(cubit.state.effectiveDisplay, old);
+      await cubit.selectScope(ready: true, branch: 6);
+      await tester.pumpAndSettle();
+      expect(find.text('USD'), findsNothing);
+      expect(writes, 0);
     },
   );
 
