@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stat_card/app_stat_card.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
@@ -172,6 +173,7 @@ void main() {
 
               expect(find.byType(ProductsScreen), findsOneWidget);
               expect(find.text('Beach set'), findsWidgets);
+              expect(find.byType(AppStatCard), findsNWidgets(4));
               expect(find.text('New product'), findsNothing);
               expect(find.textContaining('{'), findsNothing);
               expect(tester.takeException(), isNull);
