@@ -18,7 +18,7 @@
 | [FormPageTemplate](../../lib/app/core/presentation/widgets/app_page_template/app_page_templates.dart) | full-page form, centered 720 cap, dirty guard, states and optional shared FormActionBar with save/cancel; page presentation of unified entity editor, with busy and dirty route protection |
 | [Brands](../../lib/app/features/catalog/brands/presentation/dialogs/brand_editor_dialog.dart) / [Colors](../../lib/app/features/catalog/colors/presentation/dialogs/color_editor_dialog.dart) | reference feature-owned fields and common CrudEditorDialog lifecycle |
 
-**Debt:** [Costs editor](../../lib/app/features/costs/presentation/cost_editor_dialog.dart) instantiates AppFormDialog; compare its CAT-05 spec. Do not call those independent editors the new standard. AppFormDialog is a visual shell, not a central lifecycle by itself. Do not rewrite them in the Core foundation step; migrate separately using the plan below.
+**Migration completed (UX-006 / PR #290):** [Costs editor](../../lib/app/features/costs/presentation/cost_editor_dialog.dart) now uses `EntityEditor` inside the existing `showAppFormDialog` presentation wrapper. The feature draft, cost precision, currency rules, preview, permission gate and save outcomes remain feature-owned. `AppFormDialog` remains a visual shell, not an independent lifecycle. Do not rewrite them in the Core foundation step; migrate separately using the plan below.
 
 ## Mandatory lifecycle checklist
 
@@ -57,7 +57,7 @@ Use paths relative to `lib/app/features/` and existing tests under `test/feature
 | finance/exchange_rates/presentation/dialogs/exchange_rate_editor_dialog.dart | Adopt generic lifecycle; keep effective-date/rate validation | exchange rates tests; date/rate constraints |
 | org/presentation/dialogs/branch_editor.dart | Already uses EntityEditor; verify parent/branch permission and non-text changes | org/org_cubit_test.dart plus editor widget regression |
 | org/presentation/dialogs/warehouse_editor.dart | Already uses EntityEditor; verify branch and status validation | org/org_cubit_test.dart plus warehouse editor regression |
-| costs/presentation/cost_editor_dialog.dart | Same engine; keep cost adjustment, precision, currency and target validation | costs/presentation/cost_editor_dialog_test.dart |
+| costs/presentation/cost_editor_dialog.dart | Migrated to EntityEditor in UX-006 / PR #290; keep cost adjustment, precision, currency and target validation | costs/presentation/cost_editor_dialog_test.dart |
 | parties/presentation/dialogs/address_editor.dart | Migrated to EntityEditor; retain role/location draft and privacy | parties/party_save_test.dart plus editor widget regression |
 | parties/presentation/dialogs/supplier_note_editor.dart | Migrated to EntityEditor; retain supplier context and permission | parties/party_save_test.dart plus note widget regression |
 | parties/presentation/widgets/party_role_editor.dart | Migrated to EntityEditor page/dialog; retain post-save address step and partial recovery | parties/party_save_test.dart plus page/wizard regression |
