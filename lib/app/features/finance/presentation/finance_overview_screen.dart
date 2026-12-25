@@ -16,6 +16,8 @@ import 'package:accounting_software/app/features/finance/financial_accounts/pres
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_routes.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_keys.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart';
 import 'package:accounting_software/app/features/finance/balances/presentation/balance_keys.dart';
 import 'package:accounting_software/app/features/finance/balances/presentation/routing/balances_routes.dart';
 import 'package:accounting_software/app/features/finance/balances/domain/balance_scope.dart';
@@ -66,11 +68,19 @@ class FinanceOverviewScreen extends StatelessWidget {
         AppModuleOverviewSection(
           titleKey: FinanceKeys.groupAccounting,
           entries: [
+            if (access.can(DeferredExpensePage.read))
+              AppModuleOverviewEntry(
+                icon: AppIcons.payment,
+                titleKey: DeferredExpenseKeys.title,
+                descriptionKey: DeferredExpenseKeys.description,
+                onOpen: () => context.go(FinanceRoutes.deferredExpenses.path),
+              ),
             AppModuleOverviewEntry(
               icon: AppIcons.attributes,
               titleKey: FinanceMasterKeys.title,
               descriptionKey: FinanceKeys.categoriesDescription,
-              onOpen: () => context.go(FinanceMasterRoutes.categoriesReasons.path),
+              onOpen: () =>
+                  context.go(FinanceMasterRoutes.categoriesReasons.path),
             ),
           ],
         ),

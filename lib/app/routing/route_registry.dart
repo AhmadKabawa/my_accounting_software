@@ -78,6 +78,7 @@ List<RouteItem> buildRouteRegistry({
   ...SeasonsRoutes.all,
   ...CollectionsRoutes.all,
   FinanceRoutes.overview,
+  FinanceRoutes.deferredExpenses,
   ...CurrenciesRoutes.all,
   ...ExchangeRatesRoutes.all,
   ...PricingRoutes.all,

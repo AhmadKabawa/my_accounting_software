@@ -10,11 +10,21 @@ import 'package:accounting_software/app/features/finance/categories_reasons/doma
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/routing/finance_master_routes.dart';
 
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/data/deferred_expense_remote.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart';
+
 List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
     path: FinanceRoutes.overview.path,
     name: FinanceRoutes.overview.name,
     builder: (_, _) => const FinanceOverviewScreen(),
+  ),
+  GoRoute(
+    path: FinanceRoutes.deferredExpenses.path,
+    name: FinanceRoutes.deferredExpenses.name,
+    builder: (_, _) =>
+        DeferredExpensePage(remote: DeferredExpenseRemote(sl<IApiClient>())),
   ),
   GoRoute(
     path: BalancesRoutes.balances.path,
