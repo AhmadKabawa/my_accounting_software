@@ -140,6 +140,10 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
             AppTextField(
               controller: _code,
               labelKey: ProductTypesKeys.codeLabel,
+              helperKey: !widget.duplicate &&
+                      (widget.productType?.codeLocked ?? false)
+                  ? ProductTypesKeys.codeLocked
+                  : null,
               readOnly:
                   !widget.duplicate &&
                   (widget.productType?.codeLocked ?? false),
