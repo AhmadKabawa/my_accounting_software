@@ -801,7 +801,8 @@ B-78 يعيد السعر الحالي المحلول بعملة القائمة،
 - **Guards:** sales header/line, expense, purchase invoice, payment line/allocation and money-transfer guards enforce the document timestamp and currency direction. \`post_payment_core\` uses currency-aware rounding tolerance. The internal \`erp.post_journal\` primitive is no longer directly executable by API roles.
 - **Configuration:** global seeds are \`FX_MAX_DEVIATION_PERCENT=2\` and \`FX_MAX_AGE_HOURS=24\`; branch/user overrides are read through \`erp.get_setting\`.
 - **Files:** migrations and rollbacks 48–52 plus SQL acceptance script are under \`pending_migrations/\`. The acceptance script ran successfully on test project \`mgtkjmkaydqrugvhplci\` inside a rollback transaction; it covers rate ordering, stale quotes, RLS permissions, immutable rows, purchase overrides, sales/expense/payment guards, large cross-currency amounts, transfers, and preservation of purchase invoice 28.
-- **Not yet verified:** real PostgREST HTTP/JWT role matrix, Flutter format/analyze/tests and CI, browser/desktop/mobile UI, and a production rollout. No production migration or operational invoice/payment was changed. Run the SQL acceptance script after migrations 48–50 on the target test environment before any production deployment.
+- **Rollback order:** apply rollback scripts in descending order: 52 → 51 → 50 → 49 → 48.
+- **Not yet verified:** real PostgREST HTTP/JWT role matrix, Flutter format/analyze/tests and CI, browser/desktop/mobile UI, and a production rollout. No production migration or operational invoice/payment was changed. Run the SQL acceptance script after migrations 48–52 on the target test environment before any production deployment.
 
 
 ### قرارات تحتاج اعتماد مالك المالية (FX-01)
