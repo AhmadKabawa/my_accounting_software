@@ -91,6 +91,7 @@ class _CashboxEditorState extends State<CashboxEditor> {
               AppTextField(controller: _name, labelKey: CashboxKeys.name,
                 enabled: !scope.busy, onChanged: (_) => scope.clearFailure()),
               AppTextField(controller: _code, labelKey: CashboxKeys.code,
+                helperKey: CashboxKeys.codeHint,
                 fieldWidth: AppFieldWidth.small, enabled: !scope.busy,
                 onChanged: (_) => scope.clearFailure()),
             ]),
@@ -107,7 +108,8 @@ class _CashboxEditorState extends State<CashboxEditor> {
                   scope.clearFailure();
                   scope.changed();
                 },
-              )
+              ),
+              const AppText(CashboxKeys.branchHint, type: AppTextType.bodySmall)
             else ...[
               const AppText(CashboxKeys.sourceFixed),
               if (_branch == null)
