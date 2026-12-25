@@ -1254,3 +1254,84 @@ grant execute on function erp.post_journal(date,bigint,text,text,bigint,jsonb,bi
   to service_role;
 
 notify pgrst,'reload schema';
+
+
+-- Final purchase FX guard definition: audit fields are server-owned and cannot
+-- be forged through direct REST updates. The trigger itself fills these fields.
+create or replace function erp.purchase_invoice_fx_guard()
+returns trigger language plpgsql security definer set search_path to ''
+as $function$
+declare
+  v_at timestamptz;
+  v_expected numeric;
+  v_reference_id bigint;
+  v_rate numeric;
+  v_user uuid:=auth.uid();
+begin
+  if tg_op='INSERT' and (
+       new.exchange_rate_reference is not null
+       or new.exchange_rate_reference_id is not null
+       or new.exchange_rate_set_by is not null
+     ) then
+    perform erp.raise_err('ERP16','PERMISSION_DENIED',
+      'بيانات مرجع السعر اليدوي يحددها الخادم فقط');
+  end if;
+  if tg_op='UPDATE' and (
+       new.exchange_rate_reference is distinct from old.exchange_rate_reference
+       or new.exchange_rate_reference_id is distinct from old.exchange_rate_reference_id
+       or new.exchange_rate_set_by is distinct from old.exchange_rate_set_by
+     ) then
+    perform erp.raise_err('ERP16','PERMISSION_DENIED',
+      'بيانات مرجع السعر اليدوي يحددها الخادم فقط');
+  end if;
+
+  if new.doc_status<>'DRAFT' then return new; end if;
+  if tg_op='UPDATE'
+     and new.currency_id is not distinct from old.currency_id
+     and new.invoice_date is not distinct from old.invoice_date
+     and new.exchange_rate is not distinct from old.exchange_rate
+     and new.exchange_rate_reason is not distinct from old.exchange_rate_reason then
+    return new;
+  end if;
+
+  v_at:=((new.invoice_date+1)::timestamp at time zone
+    coalesce(nullif(erp.get_setting('TIMEZONE',new.branch_id,v_user),''),'UTC'))
+    - interval '1 microsecond';
+  v_expected:=erp.resolve_rate(new.currency_id,null,v_at);
+  v_rate:=erp.resolve_purchase_rate(new.currency_id,new.exchange_rate,v_at,
+    new.exchange_rate_reason,new.branch_id,v_user);
+
+  if round(v_rate,8)=round(v_expected,8) then
+    new.exchange_rate:=v_expected;
+    new.exchange_rate_reason:=null;
+    new.exchange_rate_reference:=null;
+    new.exchange_rate_reference_id:=null;
+    new.exchange_rate_set_by:=null;
+    return new;
+  end if;
+
+  select e.id into v_reference_id
+  from public.exchange_rates e
+  where e.is_approved and e.rate_date<=v_at
+    and ((e.from_currency_id=new.currency_id and e.to_currency_id=erp.base_currency_id())
+      or (e.from_currency_id=erp.base_currency_id() and e.to_currency_id=new.currency_id))
+  order by e.rate_date desc,e.id desc limit 1;
+  if v_reference_id is null then
+    perform erp.raise_err('ERP15','TRANSFER_RATE_INVALID',
+      'لا يوجد سعر صرف معتمد يمكن استخدامه مرجعاً للسعر اليدوي');
+  end if;
+
+  new.exchange_rate:=v_rate;
+  new.exchange_rate_reason:=nullif(btrim(new.exchange_rate_reason),'');
+  new.exchange_rate_reference:=v_expected;
+  new.exchange_rate_reference_id:=v_reference_id;
+  new.exchange_rate_set_by:=v_user;
+  return new;
+end
+$function$;
+
+drop trigger if exists trg_00_fx_rate_guard on public.purchase_invoices;
+create trigger trg_00_fx_rate_guard
+before insert or update of currency_id,exchange_rate,invoice_date,exchange_rate_reason,
+  exchange_rate_reference,exchange_rate_reference_id,exchange_rate_set_by
+on public.purchase_invoices for each row execute function erp.purchase_invoice_fx_guard();
