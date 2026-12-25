@@ -164,7 +164,7 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
                 enabled: enabled,
                 selectedId: form.supplierId,
                 selectedName: form.supplierName,
-                load: (search, page) =>
+                load: (search, page, _) =>
                     widget.references.suppliers(search: search, page: page),
                 idOf: (item) => item.id,
                 nameOf: (item) => item.name,
@@ -247,7 +247,7 @@ class _PurchaseFormHeaderState extends State<PurchaseFormHeader> {
                 enabled: enabled,
                 selectedId: form.currency?.id,
                 selectedName: form.currency?.code,
-                load: (search, page) =>
+                load: (search, page, _) =>
                     widget.references.currencies(search: search, page: page),
                 idOf: (item) => item.id,
                 nameOf: (item) => item.code,
