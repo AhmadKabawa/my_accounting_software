@@ -1,7 +1,12 @@
 begin;
 do $test$
-declare u uuid := gen_random_uuid();
+declare
+  u uuid;
 begin
+  select id into u from public.users order by created_at limit 1;
+  if u is null then
+    raise exception 'FX-58 test fixture missing: create an authenticated test user first';
+  end if;
   if md5(pg_get_functiondef('erp.get_setting(text,bigint,uuid)'::regprocedure)) is distinct from 'c8fcfc47e68886cb3591ba3663fdc942' then
     raise exception 'Unexpected definition of erp.get_setting(text,bigint,uuid)';
   end if;
