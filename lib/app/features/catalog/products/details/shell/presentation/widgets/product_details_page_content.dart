@@ -251,6 +251,7 @@ class ProductDetailsPageContent extends StatelessWidget {
       ProductSideRail(
         content: blockList,
         collapsed: scope.previewCollapsed,
+        previewOpen: scope.salesUnitsPreviewOpen,
         preview: previewColumnBuilder(isDesktop: true),
       );
 
