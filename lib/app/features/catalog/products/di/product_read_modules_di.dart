@@ -11,7 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/product_definition_repository.dart';
-import 'package:accounting_software/app/features/catalog/products/details/print/presentation/print_quick_module.dart';
+import 'package:accounting_software/app/features/catalog/products/di/print_quick_module.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_module.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_read_modules.dart';
 

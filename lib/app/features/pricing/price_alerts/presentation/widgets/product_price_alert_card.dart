@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -130,7 +131,7 @@ class _VariantAlert extends StatelessWidget {
       if (row.marginPercent != null)
         (
           PricingKeys.alertMargin,
-          '\u2066${row.marginPercent}% / ${row.minMarginPercent ?? '—'}%\u2069',
+          '\u2066${row.marginPercent}% / ${row.minMarginPercent ?? PricingKeys.notAvailable.tr(context: context)}%\u2069',
         ),
     ];
     final gap = AppSpacing.sm.of(context);

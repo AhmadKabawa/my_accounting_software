@@ -1,6 +1,6 @@
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_control_catalog.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_control_catalog.dart';
 import 'sales_units_actions.dart';
 import 'sales_units_keys.dart';
 import 'sales_units_panel_keys.dart';

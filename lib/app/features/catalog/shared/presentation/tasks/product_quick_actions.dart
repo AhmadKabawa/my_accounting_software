@@ -7,7 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_m
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon_data.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
-import 'product_control_catalog.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_control_catalog.dart';
 import 'product_module.dart';
 import 'product_task_keys.dart';
 

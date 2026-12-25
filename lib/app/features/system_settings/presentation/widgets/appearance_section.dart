@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/cubit/locale_cubit.dart';
-import 'package:accounting_software/app/core/localization/cubit/locale_state.dart';
 import 'package:accounting_software/app/core/localization/translations/app_language.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/cubit/theme_cubit.dart';

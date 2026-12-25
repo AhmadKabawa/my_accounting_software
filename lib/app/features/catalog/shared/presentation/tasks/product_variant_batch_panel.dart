@@ -15,7 +15,7 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import '../../domain/variant_scope.dart';
 import '../widgets/scope_lookup_field.dart';
 import '../widgets/scope_picker.dart';
-import '../widgets/variant_choice_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/variant_choice_field.dart';
 import 'product_identity_strip.dart';
 import 'product_module.dart';
 import 'product_read_modules.dart';

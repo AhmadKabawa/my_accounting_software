@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-24 — `ProductControlCatalog` (`core/foundation/product_tasks/`) and `VariantChoiceField` (`core/presentation/widgets/app_chip_select/`) moved from `catalog/shared` so product details and quick edit share them without crossing the details boundary. Imports only; no behavior change. No other doc describes their paths. [Boundary test](../../test/architecture/catalog_details_boundaries_test.dart).
+
 - 2026-12-24 — `ProductCostMeasure` carries the server-returned `currencyCode` through the cost-list adapter. No new data calls or currency conversion; all call sites and the remote contract test use the extended record. [Product-line contract](../ui/product_line.md) · [Test](../../test/features/costs/data/product_cost_list_remote_test.dart).
 
 - 2026-12-24 — `AppDetailsPanel.outline` opts into a symmetric surface perimeter while preserving the legacy leading-only default. `WorkPanelShell` and product grid disclosure use it on phone and desktop; the close and footer remain Core controls. [Panel contract](../ui/work_panel.md) · [Test](../../test/core/presentation/widgets/app_details_panel_outline_test.dart).

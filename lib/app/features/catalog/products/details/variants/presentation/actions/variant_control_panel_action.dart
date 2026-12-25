@@ -19,7 +19,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_labels_task.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/variant_choice_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/variant_choice_field.dart';
 
 part 'variant_control_panel_status_body.part.dart';
 part 'variant_control_panel_add.part.dart';

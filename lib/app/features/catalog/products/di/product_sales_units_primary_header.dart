@@ -22,7 +22,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_task_catalog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_text_styles.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_control_catalog.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_control_catalog.dart';
 
 /// The section header is outside AppTabs; tab navigation therefore never
 /// pushes the primary action or preview control below the tab strip.
