@@ -12,6 +12,8 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_values.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
@@ -125,6 +127,34 @@ void main() {
       await pump(AppMoneyDisplayMode.both);
       await tester.pumpAndSettle();
       expect(equivalent, findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'list keeps posted currency and reads the historical equivalent without an FX request',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: AppMoneyDisplayPreferences(
+              preferences: (
+                branchId: 1,
+                primary: 2,
+                secondary: 1,
+                mode: AppMoneyDisplayMode.both,
+              ),
+              load: (_, _, _, _) async =>
+                  throw StateError('Posted rows must not fetch a rate'),
+              child: PurchaseListTotalText(invoice),
+            ),
+          ),
+        ),
+      );
+      final money = tester.widgetList<AppMoneyText>(find.byType(AppMoneyText));
+      expect(money.first.money, invoice.total);
+      expect(money.first.secondary!.money, invoice.totalBase);
+      expect(find.textContaining(RegExp(r'≈.*20.*SYP')), findsOneWidget);
     },
   );
 

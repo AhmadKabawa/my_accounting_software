@@ -1,5 +1,9 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/widgets.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -33,7 +37,8 @@ class ProductPricePreview {
     required int? currencyId,
     required int? branchId,
     required Decimal? amount,
-  }) => this.listId == listId &&
+  }) =>
+      this.listId == listId &&
       this.currencyId == currencyId &&
       this.branchId == branchId &&
       this.amount == amount &&
@@ -57,27 +62,50 @@ class ProductPricePreviewTable extends StatelessWidget {
     super.key,
     required this.preview,
     required this.labels,
+    required this.currencyCode,
   });
 
   final ProductPricePreview preview;
   final Map<int, String> labels;
+  final String currencyCode;
 
   @override
   Widget build(BuildContext context) {
-    Widget cell(Widget child) => Padding(
-      padding: context.ui.padding.all(AppSpacing.xs),
-      child: child,
-    );
+    Widget cell(Widget child) =>
+        Padding(padding: context.ui.padding.all(AppSpacing.xs), child: child);
 
-    Widget value(Decimal? amount) => amount == null
-        ? const AppText(ProductTaskKeys.unknownValue, type: AppTextType.bodySmall)
-        : AppText.raw(amount.toString(), type: AppTextType.bodySmall);
+    Widget value(Decimal? amount) {
+      if (amount == null) {
+        return const AppText(
+          ProductTaskKeys.unknownValue,
+          type: AppTextType.bodySmall,
+        );
+      }
+      final money = Money(amount, preview.currencyId);
+      final raw = money.toPlainString();
+      final point = raw.indexOf('.');
+      final decimals = point < 0 ? 0 : raw.length - point - 1;
+      if (decimals > MoneyRounding.maxDecimalPlaces) {
+        return AppText.raw(raw, type: AppTextType.bodySmall);
+      }
+      return AppMoneyText(
+        money: money,
+        currency: CurrencyDisplay(
+          currencyId: money.currencyId,
+          decimalPlaces: decimals,
+          label: currencyCode,
+        ),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.xs,
       children: [
-        const AppText(ProductPriceKeys.previewNote, type: AppTextType.bodySmall),
+        const AppText(
+          ProductPriceKeys.previewNote,
+          type: AppTextType.bodySmall,
+        ),
         Table(
           border: TableBorder(
             horizontalInside: BorderSide(
@@ -99,7 +127,12 @@ class ProductPricePreviewTable extends StatelessWidget {
             for (final id in preview.ids)
               TableRow(
                 children: [
-                  cell(AppText.raw(labels[id] ?? '$id', type: AppTextType.bodySmall)),
+                  cell(
+                    AppText.raw(
+                      labels[id] ?? '$id',
+                      type: AppTextType.bodySmall,
+                    ),
+                  ),
                   cell(value(preview.current(id))),
                   cell(value(preview.amount)),
                   cell(value(preview.difference(id))),

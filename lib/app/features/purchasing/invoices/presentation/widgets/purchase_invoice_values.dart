@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
@@ -87,6 +88,54 @@ class PurchaseAmountText extends StatelessWidget {
         currencyId: option.id,
         label: option.code,
       ),
+    );
+  }
+}
+
+/// A posted total uses its own book snapshot. Drafts may display a current
+/// equivalent supplied by the list's batch without changing the saved draft.
+class PurchaseListTotalText extends StatelessWidget {
+  const PurchaseListTotalText(this.invoice, {super.key});
+  final PurchaseInvoice invoice;
+
+  @override
+  Widget build(BuildContext context) {
+    final native = invoice.currency;
+    if (native == null || native.id != invoice.total.currencyId) {
+      return const AppText(CommonKeys.noValue);
+    }
+    if (invoice.isDraft) {
+      return AppBatchedMoneyText(
+        money: invoice.total,
+        currency: CurrencyDisplay.fromRounding(
+          native.rounding,
+          currencyId: native.id,
+          label: native.code,
+        ),
+      );
+    }
+
+    final base = invoice.baseCurrency;
+    final mode = AppMoneyDisplayPreferences.maybeOf(context)?.preferences?.mode;
+    final equivalent =
+        invoice.isPosted &&
+            base != null &&
+            base.id != native.id &&
+            invoice.totalBase.currencyId == base.id
+        ? AppMoneySecondary(
+            money: invoice.totalBase,
+            currency: CurrencyDisplay.fromRounding(
+              base.rounding,
+              currencyId: base.id,
+              label: base.code,
+            ),
+          )
+        : null;
+    return PurchaseAmountText(
+      invoice.total,
+      native,
+      secondary: equivalent,
+      displayMode: mode ?? AppMoneyDisplayMode.primaryOnly,
     );
   }
 }

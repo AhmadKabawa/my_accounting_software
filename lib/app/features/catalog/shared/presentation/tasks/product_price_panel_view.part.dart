@@ -106,6 +106,7 @@ extension _PricePanelView on _ProductPricePanelState {
           if (_previewReady)
             ProductPricePreviewTable(
               preview: _preview!,
+              currencyCode: _currency!.code,
               labels: {for (final row in product.variants) row.id: row.sku},
             ),
         ],
