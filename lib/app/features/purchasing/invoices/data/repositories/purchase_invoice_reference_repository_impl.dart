@@ -18,10 +18,12 @@ class PurchaseInvoiceReferenceRepositoryImpl
     required String search,
     required int page,
     Set<int> currencyIds = const {},
+    bool includeInactive = false,
   }) async => (await _remote.suppliers(
     search: search,
     page: page,
     currencyIds: currencyIds,
+    includeInactive: includeInactive,
   )).toEither();
 
   @override
