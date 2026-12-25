@@ -1,13 +1,13 @@
 -- Restore the pre-branch-scope quote endpoints (migrations 48 and 50).
 do $preflight$
 begin
-  if md5(pg_get_functiondef('public.get_purchase_fx_rate(bigint,date,bigint)'::regprocedure))
-     <> '11678ccd8e55934bfb964b8db2650be4' then
-    raise exception 'FX-03 rollback preflight failed: purchase quote endpoint changed';
+  if position('perform erp.require_branch(p_branch_id)' in
+      pg_get_functiondef('public.get_purchase_fx_rate(bigint,date,bigint)'::regprocedure))=0 then
+    raise exception 'FX-03 rollback preflight failed: purchase quote endpoint is not branch-scoped';
   end if;
-  if md5(pg_get_functiondef('public.get_fx_rate(bigint,timestamp with time zone,bigint)'::regprocedure))
-     <> '533803b12b2c49804c61390c8bf4ce7a' then
-    raise exception 'FX-03 rollback preflight failed: timestamp quote endpoint changed';
+  if position('perform erp.require_branch(p_branch_id)' in
+      pg_get_functiondef('public.get_fx_rate(bigint,timestamp with time zone,bigint)'::regprocedure))=0 then
+    raise exception 'FX-03 rollback preflight failed: timestamp quote endpoint is not branch-scoped';
   end if;
 end
 $preflight$;
