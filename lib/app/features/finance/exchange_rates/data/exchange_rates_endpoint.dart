@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 
 abstract final class ExchangeRatesEndpoint {
   static const collection = AppEndpoint('/rest/v1/exchange_rates');
+  static const history = AppEndpoint('/rest/v1/v_exchange_rate_history');
   static const latest = AppEndpoint(
     '/rest/v1/v_latest_approved_exchange_rates',
   );
