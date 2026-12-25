@@ -145,7 +145,10 @@ class _FinancialAccountEditorState extends State<FinancialAccountEditor> {
                   scope.changed();
                 },
               ),
-              const AppText(FinancialAccountKeys.sourceHint, type: AppTextType.bodySmall),
+              const AppText(
+                FinancialAccountKeys.sourceHint,
+                type: AppTextType.bodySmall,
+              ),
             ] else ...[
               const AppText(FinancialAccountKeys.sourceFixed),
               if (source?.name.isNotEmpty == true)
@@ -184,7 +187,10 @@ class _FinancialAccountEditorState extends State<FinancialAccountEditor> {
                 scope.changed();
               },
             ),
-            const AppText(FinancialAccountKeys.glAccountHint, type: AppTextType.bodySmall),
+            const AppText(
+              FinancialAccountKeys.glAccountHint,
+              type: AppTextType.bodySmall,
+            ),
             if (_glId != null)
               AppButton(
                 FinancialAccountKeys.clearMapping,
