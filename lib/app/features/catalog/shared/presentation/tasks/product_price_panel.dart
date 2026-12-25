@@ -19,7 +19,7 @@ import '../../domain/product_variant_facts_repository.dart';
 import '../widgets/catalog_entity_picker_field.dart';
 import '../widgets/scope_lookup_field.dart';
 import '../widgets/scope_picker.dart';
-import '../widgets/product_price_target_fields.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/price_target_fields.dart';
 import 'product_identity_strip.dart';
 import 'product_module.dart';
 import 'product_price_keys.dart';

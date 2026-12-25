@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/localization/keys/work_panel_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/task_step_header.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_controller.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_shell.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
 import 'package:flutter/foundation.dart' show setEquals;
@@ -155,6 +159,7 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.ui.spacing.sm,
         children: [
+          const TaskStepHeader(WorkPanelKeys.stepScope),
           _SalesUnitsScopeSelection(
             controller: widget.controller,
             items: widget.items,
@@ -195,12 +200,25 @@ class _SalesUnitsControlPanelState extends State<SalesUnitsControlPanel> {
           final bounded = constraints.hasBoundedHeight;
           final content = task.pinsExecution
               ? _SalesUnitsFormScope(leading: leading, child: body)
-              : SalesUnitsPanelForm(children: [leading, body]);
+              : SalesUnitsPanelForm(
+                  children: [
+                    leading,
+                    const TaskStepHeader(WorkPanelKeys.stepValue),
+                    body,
+                  ],
+                );
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               menu,
+              // Same contract as WorkPanelShell: only drafts carry a badge.
+              if (tab == SalesUnitsTab.variants &&
+                  task.action != SalesUnitsAction.labels)
+                const Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WorkPanelSaveBadge(mode: WorkPanelSaveMode.draft),
+                ),
               if (bounded) Flexible(child: content) else content,
             ],
           );

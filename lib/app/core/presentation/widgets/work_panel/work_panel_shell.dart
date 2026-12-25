@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'work_panel_controller.dart';
+import 'task_step_header.dart';
 
 class WorkPanelSaveBadge extends StatelessWidget {
   const WorkPanelSaveBadge({super.key, required this.mode});
@@ -162,11 +163,17 @@ class WorkPanelShell extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (onExecute != null)
+                const TaskStepHeader(WorkPanelKeys.stepScope),
               scope,
               context.ui.spacing.gap(AppSpacing.mdLg),
+              if (onExecute != null)
+                const TaskStepHeader(WorkPanelKeys.stepValue),
               body,
               if (impact != null) ...[
                 context.ui.spacing.gap(AppSpacing.mdLg),
+                if (onExecute != null)
+                  const TaskStepHeader(WorkPanelKeys.stepImpact),
                 impact!,
               ],
             ],

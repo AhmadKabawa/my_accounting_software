@@ -21,7 +21,12 @@ enum WorkPanelKeys implements AppKey {
   normal(ar: 'عادي', en: 'Normal'),
   wide(ar: 'واسع', en: 'Wide'),
   resize(ar: 'تغيير عرض اللوحة', en: 'Resize panel'),
-  execute(ar: 'تنفيذ', en: 'Apply');
+  execute(ar: 'تنفيذ', en: 'Apply'),
+  priceList(ar: 'قائمة الأسعار', en: 'Price list'),
+  currency(ar: 'العملة', en: 'Currency'),
+  stepScope(ar: '1 · على ماذا؟', en: '1 · Apply to'),
+  stepValue(ar: '2 · ما القيمة؟', en: '2 · New value'),
+  stepImpact(ar: '3 · ما الأثر؟', en: '3 · Impact');
 
   const WorkPanelKeys({required this.ar, required this.en});
   @override

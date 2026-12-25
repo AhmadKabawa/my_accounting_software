@@ -57,6 +57,8 @@ void openVariantsControlPanel({
       }
 
       return AppDetailsPanel(
+        width: double.infinity,
+        outline: true,
         flexibleBody: true,
         titleKey: confirmClose
             ? SalesUnitsPanelKeys.unsavedPanelCloseTitle

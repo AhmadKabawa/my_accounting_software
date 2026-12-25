@@ -24,8 +24,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_selection_scope.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/product_price_target_fields.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/price_target_fields.dart';
 
 part 'pricing_control_panel_bodies.part.dart';
 part 'pricing_control_panel_market_cost.part.dart';
@@ -59,6 +59,8 @@ void openPricingControlPanel({
     initialTargetListId: chooseTargetList ? null : list.id,
     builder: (context, selectedTargetListId, onTargetChanged) =>
         AppDetailsPanel(
+          width: double.infinity,
+          outline: true,
           flexibleBody: true,
           titleKey: SalesUnitsKeys.panelTitle,
           closeLabelKey: SalesUnitsKeys.panelClose,

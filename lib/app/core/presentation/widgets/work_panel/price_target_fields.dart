@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
+import 'package:accounting_software/app/core/localization/keys/work_panel_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import '../tasks/product_price_keys.dart';
-import 'catalog_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 
 /// Price-list selector shared by quick edit and the product page.
 class ProductPriceListField extends StatelessWidget {
@@ -21,10 +21,10 @@ class ProductPriceListField extends StatelessWidget {
   final bool readOnly;
 
   @override
-  Widget build(BuildContext context) => CatalogEntityPickerField<int>(
-    options: options,
+  Widget build(BuildContext context) => CoreEntityPickerField<int>.fromSource(
+    source: EntityPickerSource<int>(options: options),
     selected: [?selectedId],
-    label: ProductPriceKeys.list.tr(context: context),
+    label: WorkPanelKeys.priceList.tr(context: context),
     enabled: enabled,
     readOnly: readOnly,
     onChanged: (ids) => onChanged(ids.firstOrNull),
@@ -50,22 +50,17 @@ class ProductPriceCurrencyField extends StatelessWidget {
   final bool readOnly;
 
   @override
-  Widget build(BuildContext context) {
-    final code =
-        currencies.where((item) => item.id == selectedId).firstOrNull?.code;
-    return CatalogEntityPickerField<int>(
+  Widget build(BuildContext context) => CoreEntityPickerField<int>.fromSource(
+    source: EntityPickerSource<int>(
       options: [
         for (final item in currencies)
           AppEntityOption(value: item.id, label: item.code),
       ],
-      selected: [?selectedId],
-      label: ProductPriceKeys.currency.tr(
-        context: context,
-        namedArgs: {'code': code ?? ''},
-      ),
-      enabled: enabled,
-      readOnly: readOnly,
-      onChanged: (ids) => onChanged(ids.firstOrNull),
-    );
-  }
+    ),
+    selected: [?selectedId],
+    label: WorkPanelKeys.currency.tr(context: context),
+    enabled: enabled,
+    readOnly: readOnly,
+    onChanged: (ids) => onChanged(ids.firstOrNull),
+  );
 }
