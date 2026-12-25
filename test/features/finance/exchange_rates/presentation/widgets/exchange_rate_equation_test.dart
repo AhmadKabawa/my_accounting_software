@@ -27,7 +27,6 @@ void main() {
                   theme: dark ? AppTheme.dark() : AppTheme.light(),
                   home: const Scaffold(
                     body: ExchangeRateEquation(
-                      from: 'USD',
                       rate: '1.234567',
                       to: 'EUR',
                     ),
