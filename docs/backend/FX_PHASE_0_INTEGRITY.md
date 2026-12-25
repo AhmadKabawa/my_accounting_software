@@ -47,7 +47,9 @@ fingerprints. No applied migration was replayed.
   purchase overrides, sales/expense/payment guards, large cross-currency
   amounts, transfers and preservation of purchase invoice 28.
 - FX-58 verifies that a USER-scoped deviation value cannot override the
-  global cap. FX-59 verifies manager-level SELECT/INSERT/UPDATE/DELETE
+  global cap. It also posts a cross-currency transfer inside the rollback
+  transaction and verifies its two financial movements, FX gain line and
+  balanced journal. FX-59 verifies manager-level SELECT/INSERT/UPDATE/DELETE
   exclusion for USER-scoped policy settings.
 - SQL acceptance fixtures run inside rollback transactions. The 58/59 tests
   reuse an existing auth-linked user; the 53 suite creates only transaction-
