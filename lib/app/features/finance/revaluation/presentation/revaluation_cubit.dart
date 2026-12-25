@@ -16,8 +16,8 @@ class RevaluationState extends Equatable {
   List<Object?> get props => [period, data, error];
 }
 
-class RevaluationCubit extends Cubit<RevaluationState> {
-  RevaluationCubit(this.remote, this.branch) : super(const RevaluationState());
+class RevaluationEditorCubit extends Cubit<RevaluationState> {
+  RevaluationEditorCubit(this.remote, this.branch) : super(const RevaluationState());
   final RevaluationRemote remote;
   final int branch;
   int _load = 0;
@@ -40,8 +40,9 @@ class RevaluationCubit extends Cubit<RevaluationState> {
   }
 
   Future<AppKey?> run(RevaluationAction action, int period) async {
-    if (_busy || isClosed || state.period != period)
+    if (_busy || isClosed || state.period != period) {
       return ErrorKeys.validation;
+    }
     _busy = true;
     try {
       final result = await remote.run(action, branch, period);

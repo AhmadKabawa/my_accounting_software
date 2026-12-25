@@ -46,6 +46,12 @@ const listExceptions = <CrudException>[
     addedOn: '2026-12-25',
   ),
   CrudException(
+    'lib/app/features/finance/revaluation/presentation/revaluation_page.dart',
+    CrudExceptionType.compositeDocument,
+    'Reviews one fiscal-period draft and transitions its posting and reversal lifecycle.',
+    addedOn: '2026-12-25',
+  ),
+  CrudException(
     'lib/app/features/finance/payroll/presentation/payroll_page.dart',
     CrudExceptionType.compositeDocument,
     'Combines the selected employee and month with accrual, payments and advance application.',
