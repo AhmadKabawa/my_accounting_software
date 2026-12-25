@@ -44,11 +44,15 @@ begin
   join public.user_branch_access uba on uba.user_id=u.id and uba.can_operate
   where u.is_active and p.code='fx.rate.manage'
   order by u.id,uba.branch_id limit 1;
-  if v_actor is null or v_other is null then
-    raise exception 'FX-66 requires an FX manager with branch access and two active foreign currencies';
+  if v_actor is null then
+    raise exception 'FX-66 requires an FX manager with branch access';
   end if;
   perform set_config('request.jwt.claim.sub',v_actor::text,true);
   perform set_config('request.jwt.claims',jsonb_build_object('sub',v_actor,'role','authenticated')::text,true);
+  if v_other is null then
+    insert into public.currencies(code,name) values('XTS','FX Test Currency')
+    returning id into v_other;
+  end if;
 
   if erp.fx_side('SALE_PRICING')<>'SELL' or erp.fx_side('LOCAL_PRICE_IN_USD')<>'BUY'
     or erp.fx_side('RECEIPT_LOCAL')<>'SELL' or erp.fx_side('RECEIPT_USD')<>'BUY'

@@ -11,7 +11,7 @@ declare
 begin
   select e.id into strict v_id
   from public.journal_entries e
-  where e.source_type=p_type and e.source_id=p_document;
+  where e.source_type=p_type and e.source_id=p_document and e.reversal_of_id is null;
   select sum(debit_base),sum(credit_base) into v_debit,v_credit
   from public.journal_entry_lines where journal_entry_id=v_id;
   if v_debit is null or v_debit<=0 or v_debit is distinct from v_credit then
@@ -19,6 +19,42 @@ begin
       p_type,p_document,v_debit,v_credit;
   end if;
   return v_id;
+end $$;
+
+create function pg_temp.fx_assert_reversed_journal(p_type text,p_document bigint,p_reversal bigint)
+returns void language plpgsql as $$
+declare
+  v_original bigint:=pg_temp.fx_assert_posted_journal(p_type,p_document);
+  v_debit numeric;
+  v_credit numeric;
+begin
+  if not exists(
+    select 1 from public.journal_entries
+    where id=p_reversal and source_type=p_type and source_id=p_document
+      and reversal_of_id=v_original and status='POSTED'
+  ) then
+    raise exception 'Missing linked reversal journal for % %',p_type,p_document;
+  end if;
+  select sum(debit_base),sum(credit_base) into v_debit,v_credit
+  from public.journal_entry_lines where journal_entry_id=p_reversal;
+  if v_debit is null or v_debit<=0 or v_debit is distinct from v_credit then
+    raise exception 'Unbalanced or empty reversal journal for % %',p_type,p_document;
+  end if;
+  if exists(
+    (select gl_account_id,party_id,currency_id,debit,credit,debit_base,credit_base
+     from public.journal_entry_lines where journal_entry_id=v_original
+     except all
+     select gl_account_id,party_id,currency_id,credit,debit,credit_base,debit_base
+     from public.journal_entry_lines where journal_entry_id=p_reversal)
+    union all
+    (select gl_account_id,party_id,currency_id,credit,debit,credit_base,debit_base
+     from public.journal_entry_lines where journal_entry_id=p_reversal
+     except all
+     select gl_account_id,party_id,currency_id,debit,credit,debit_base,credit_base
+     from public.journal_entry_lines where journal_entry_id=v_original)
+  ) then
+    raise exception 'Reversal lines do not mirror the original journal for % %',p_type,p_document;
+  end if;
 end $$;
 
 do $test$
@@ -60,6 +96,7 @@ declare
   v_gain numeric;
   v_key text:='FX-'||replace(gen_random_uuid()::text,'-','');
   v_applied jsonb;
+  v_reversed jsonb;
   v_invoice_28 jsonb;
 begin
   select id into strict v_syp from public.currencies where code='SYP' and is_active;
@@ -75,7 +112,7 @@ begin
       erp.has_permission('purchasing.create') and erp.has_permission('purchasing.post')
       and erp.has_permission('purchasing.return') and erp.has_permission('finance.payments')
       and erp.has_permission('payment.cancel') and erp.has_permission('finance.expenses')
-      and erp.has_permission('finance.manage')
+      and erp.has_permission('finance.manage') and erp.has_permission('accounting.post')
       and erp.has_permission('fx.rate.manual') and erp.has_permission('fx.rate.manage')
       and erp.has_permission('sales.create') and erp.has_permission('sales.post')
       and erp.has_permission('sales.return') and erp.has_permission('parties.manage')
@@ -172,10 +209,13 @@ begin
       raise exception 'Unexpected purchase balance after payment %',v_payment;
     end if;
 
-    perform public.reverse_payment(v_payment,'FX acceptance reversal');
+    v_reversed:= public.reverse_payment(v_payment,'FX acceptance reversal');
     select id into strict v_reverse from public.payments
     where reversal_of_payment_id=v_payment and status='POSTED';
-    perform pg_temp.fx_assert_posted_journal('PAYMENT',v_reverse);
+    if v_reverse is distinct from (v_reversed->>'reversal_payment_id')::bigint then
+    raise exception 'Payment reversal ID differs from the RPC response';
+  end if;
+  perform pg_temp.fx_assert_reversed_journal('PAYMENT',v_payment,(v_reversed->>'reversal_journal_id')::bigint);
     select o_due,o_paid into v_document_due,v_document_paid
     from erp.doc_due_paid('PURCHASE',v_invoice);
     if (v_document_due-v_document_paid) is distinct from v_fixture.invoice_total then
@@ -219,18 +259,24 @@ begin
      or (v_applied->>'remaining_advance_balance')::numeric is distinct from 0::numeric then
     raise exception 'Supplier advance application did not consume the advance and reduce the invoice balance';
   end if;
-  perform public.reverse_payment(v_application,'FX acceptance advance application reversal');
+  v_reversed:= public.reverse_payment(v_application,'FX acceptance advance application reversal');
   select id into strict v_reverse from public.payments
   where reversal_of_payment_id=v_application and status='POSTED';
-  perform pg_temp.fx_assert_posted_journal('PAYMENT',v_reverse);
+  if v_reverse is distinct from (v_reversed->>'reversal_payment_id')::bigint then
+    raise exception 'Payment reversal ID differs from the RPC response';
+  end if;
+  perform pg_temp.fx_assert_reversed_journal('PAYMENT',v_application,(v_reversed->>'reversal_journal_id')::bigint);
   select o_due,o_paid into v_document_due,v_document_paid from erp.doc_due_paid('PURCHASE',v_invoice);
   if (v_document_due-v_document_paid) is distinct from 3100::numeric then
     raise exception 'Purchase balance did not recover after reversing the advance application';
   end if;
-  perform public.reverse_payment(v_advance,'FX acceptance advance reversal');
+  v_reversed:= public.reverse_payment(v_advance,'FX acceptance advance reversal');
   select id into strict v_reverse from public.payments
   where reversal_of_payment_id=v_advance and status='POSTED';
-  perform pg_temp.fx_assert_posted_journal('PAYMENT',v_reverse);
+  if v_reverse is distinct from (v_reversed->>'reversal_payment_id')::bigint then
+    raise exception 'Payment reversal ID differs from the RPC response';
+  end if;
+  perform pg_temp.fx_assert_reversed_journal('PAYMENT',v_advance,(v_reversed->>'reversal_journal_id')::bigint);
 
   insert into public.sales(branch_id,customer_id,channel,invoice_number,sale_date,
     currency_id,subtotal,total_amount)
@@ -264,10 +310,13 @@ begin
       and gl_account_id=erp.gl('FX_GAIN',v_branch) and round(credit_base,2)=0.13) then
     raise exception 'Customer receipt did not leave 50 SYP and recognize a gain of 0.13 USD';
   end if;
-  perform public.reverse_payment(v_payment,'FX acceptance customer receipt reversal');
+  v_reversed:= public.reverse_payment(v_payment,'FX acceptance customer receipt reversal');
   select id into strict v_reverse from public.payments
   where reversal_of_payment_id=v_payment and status='POSTED';
-  perform pg_temp.fx_assert_posted_journal('PAYMENT',v_reverse);
+  if v_reverse is distinct from (v_reversed->>'reversal_payment_id')::bigint then
+    raise exception 'Payment reversal ID differs from the RPC response';
+  end if;
+  perform pg_temp.fx_assert_reversed_journal('PAYMENT',v_payment,(v_reversed->>'reversal_journal_id')::bigint);
 
   insert into public.sales_returns(return_number,sale_id,customer_id,branch_id,warehouse_id,
     currency_id,return_date)
@@ -293,10 +342,13 @@ begin
     and round(amount_base,2)=1 and fx_quote=152) then
     raise exception 'Expense did not post at the book quote';
   end if;
-  perform public.reverse_expense(v_expense,'FX acceptance expense reversal');
+  v_reversed:=public.reverse_expense(v_expense,'FX acceptance expense reversal');
   select id into strict v_expense_reverse from public.expenses
   where reversal_of_id=v_expense and status='POSTED';
-  perform pg_temp.fx_assert_posted_journal('EXPENSE',v_expense_reverse);
+  if v_expense_reverse is distinct from (v_reversed->>'reversal_expense_id')::bigint then
+    raise exception 'Expense reversal ID differs from the RPC response';
+  end if;
+  perform pg_temp.fx_assert_reversed_journal('EXPENSE',v_expense,(v_reversed->>'reversal_journal_id')::bigint);
   if v_invoice_28 is distinct from (select to_jsonb(p) from public.purchase_invoices p where id=28) then
     raise exception 'Fixture changed purchase invoice 28';
   end if;

@@ -49,6 +49,7 @@ do $patch$
 declare
   p record;
   v_body text;
+  v_definitions jsonb:='{}'::jsonb;
   v_matches integer;
   v_pricing_matches integer:=0;
 begin
@@ -74,29 +75,43 @@ begin
           al.source_currency_id,al.debt_currency_id,pay.payment_date,pay.branch_id,
           case when pay.payment_type='CUSTOMER_RECEIPT' then 'RECEIPT' else 'PAYMENT' end
         )->>'rate')::numeric$new$,null),
-    ('erp.fx_print_amount(numeric,bigint,bigint,timestamptz,bigint)',$old$declare v_from jsonb; v_to jsonb; v_amount numeric;$old$,$new$declare v_conversion jsonb; v_amount numeric;$new$,null),
-    ('erp.fx_print_amount(numeric,bigint,bigint,timestamptz,bigint)',$old$  v_from:=erp.fx_quote(p_from,erp.fx_side('LOCAL_PRICE_IN_USD'),p_at,p_branch);
+    ('erp.fx_print_amount(numeric,bigint,bigint,timestamptz,bigint)',$old$declare v_from jsonb; v_to jsonb; v_amount numeric;
+begin
+  if p_from=p_to then
+    return jsonb_build_object('currency_id',p_to,'amount',p_amount,'approximate',false);
+  end if;
+  v_from:=erp.fx_quote(p_from,erp.fx_side('LOCAL_PRICE_IN_USD'),p_at,p_branch);
   v_to:=erp.fx_quote(p_to,erp.fx_side('SALE_PRICING'),p_at,p_branch);
   v_amount:=erp.round_currency(p_amount/(v_from->>'quote')::numeric*(v_to->>'quote')::numeric,p_to);
   return jsonb_build_object('currency_id',p_to,'amount',v_amount,'approximate',true,
     'source_rate_at',v_from->'rate_date','target_rate_at',v_to->'rate_date','price_at',p_at,
-    'source_side',v_from->>'side','target_side',v_to->>'side');$old$,$new$  v_conversion:=erp.fx_operational_conversion(p_from,p_to,p_at,p_branch,'PRICE');
+    'source_side',v_from->>'side','target_side',v_to->>'side');$old$,$new$declare v_conversion jsonb; v_amount numeric;
+begin
+  if p_from=p_to then
+    return jsonb_build_object('currency_id',p_to,'amount',p_amount,'approximate',false);
+  end if;
+  v_conversion:=erp.fx_operational_conversion(p_from,p_to,p_at,p_branch,'PRICE');
   v_amount:=erp.round_currency(p_amount*(v_conversion->>'rate')::numeric,p_to);
   return v_conversion - 'rate' || jsonb_build_object(
     'currency_id',p_to,'amount',v_amount,'approximate',true,'price_at',p_at);$new$,null)
   ) as patches(signature,before_text,after_text,pricing_target)
   loop
-    v_body:=replace(pg_get_functiondef(p.signature::regprocedure),E'\r\n',E'\n');
+    v_body:=coalesce(v_definitions->>p.signature,
+      replace(pg_get_functiondef(p.signature::regprocedure),E'\r\n',E'\n'));
     v_matches:=(length(v_body)-length(replace(v_body,p.before_text,'')))/length(p.before_text);
     if p.pricing_target is not null and v_matches=0 then continue; end if;
     if v_matches<>1 then
       raise exception 'FX-66 expected one match in %, got %',p.signature,v_matches;
     end if;
     if p.pricing_target is not null then v_pricing_matches:=v_pricing_matches+1; end if;
-    execute replace(v_body,p.before_text,p.after_text);
+    v_definitions:=v_definitions||jsonb_build_object(p.signature,
+      replace(v_body,p.before_text,p.after_text));
   end loop;
   if v_pricing_matches<>1 then
     raise exception 'FX-66 expected exactly one known price conversion expression';
   end if;
+  for v_body in select value from jsonb_each_text(v_definitions) loop
+    execute v_body;
+  end loop;
 end
 $patch$;
