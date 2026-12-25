@@ -47,6 +47,9 @@ import 'package:accounting_software/app/features/catalog/presentation/routing/ca
 
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_go_routes.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_go_routes.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/cubit/display_preferences_cubit.dart';
+import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/features/org/presentation/org_go_routes.dart';
 import 'package:accounting_software/app/features/org/presentation/org_access.dart';
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_go_routes.dart';
@@ -106,22 +109,61 @@ class AppRouter {
               child: Scaffold(body: SafeArea(child: navigationShell)),
             );
           }
-          return AppShell(
-            navigationShell: navigationShell,
-            supportsCollapsibleSidebar:
-                PlatformCapabilities.supportsCollapsibleSidebar,
-            settingsManager: settings,
-            unsavedChangesGuard: unsavedChangesGuard,
-            userMenuEntries: [
-              AppMenuEntry(
-                label: ProfileKeys.title,
-                icon: AppIcons.person,
-                onSelected: () => context.go(ProfileRoutes.profile.path),
-              ),
-              buildSignOutMenuEntry(
-                signOut: sl<SessionCubit>().signOutWithResult,
-              ),
-            ],
+          return BlocProvider(
+            create: (_) {
+              final cubit = sl<DisplayPreferencesCubit>();
+              if (accessCubit.state.isReady) cubit.load();
+              return cubit;
+            },
+            child: BlocListener<AccessCubit, AccessState>(
+              bloc: accessCubit,
+              listenWhen: (previous, current) =>
+                  previous.isReady != current.isReady ||
+                  previous.selectedBranchId != current.selectedBranchId,
+              listener: (context, access) =>
+                  context.read<DisplayPreferencesCubit>().selectScope(
+                    ready: access.isReady,
+                    branch: access.selectedBranchId,
+                  ),
+              child:
+                  BlocBuilder<DisplayPreferencesCubit, DisplayPreferencesState>(
+                    builder: (context, preferences) => AppShell(
+                      navigationShell: navigationShell,
+                      supportsCollapsibleSidebar:
+                          PlatformCapabilities.supportsCollapsibleSidebar,
+                      settingsManager: settings,
+                      unsavedChangesGuard: unsavedChangesGuard,
+                      userMenuEntries: [
+                        AppMenuEntry(
+                          label: ProfileKeys.title,
+                          icon: AppIcons.person,
+                          onSelected: () =>
+                              context.go(ProfileRoutes.profile.path),
+                        ),
+                        AppMenuEntry(
+                          label: SystemSettingsKeys.swapCurrencies,
+                          icon: AppIcons.sort,
+                          enabled: preferences.canSwap,
+                          onSelected: () {},
+                          onSelectedAsync: () async {
+                            final failure = await context
+                                .read<DisplayPreferencesCubit>()
+                                .swap();
+                            if (failure != null) {
+                              sl<FlashMessages>().post(
+                                failure.messageKey,
+                                MessageType.error,
+                              );
+                            }
+                          },
+                        ),
+                        buildSignOutMenuEntry(
+                          signOut: sl<SessionCubit>().signOutWithResult,
+                        ),
+                      ],
+                    ),
+                  ),
+            ),
           );
         },
         branches: [
