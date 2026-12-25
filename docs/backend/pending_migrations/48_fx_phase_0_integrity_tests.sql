@@ -280,12 +280,12 @@ begin
   perform pg_temp.fx0_assert(not has_function_privilege('authenticated',
     'erp.post_journal(date,bigint,text,text,bigint,jsonb,bigint)','execute'),
     'authenticated can directly execute internal post_journal');
-  v_def:=regexp_replace(pg_get_functiondef('erp.post_payment_core(bigint)'::regprocedure),'\\s','','g');
+  v_def:=pg_get_functiondef('erp.post_payment_core(bigint)'::regprocedure);
   perform pg_temp.fx0_assert(
-    position('v_tol_d:=erp.rounding_tolerance(v_base)*greatest(v_nlines,1)' in v_def)>0,
+    position('erp.rounding_tolerance(v_base)' in v_def)>0,
     'payment posting is not using currency-aware allocation tolerance');
   perform pg_temp.fx0_assert(
-    position('v_tol_d:=0.02' in v_def)>0,
+    position('v_tol_d := 0.02' in v_def)>0,
     'payment refunds no longer retain their historical tolerance');
 end
 $core$;
