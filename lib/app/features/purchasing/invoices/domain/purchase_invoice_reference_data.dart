@@ -19,7 +19,11 @@ class PurchaseSupplierOption extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, partyId, name, defaultCurrencyId, paymentTermsDays,
+    id,
+    partyId,
+    name,
+    defaultCurrencyId,
+    paymentTermsDays,
   ];
 }
 
@@ -28,14 +32,18 @@ class PurchaseProductOption extends Equatable {
     required this.id,
     required this.name,
     this.modelCode,
+    this.brandId,
+    this.productTypeId,
   });
 
   final int id;
   final String name;
   final String? modelCode;
+  final int? brandId;
+  final int? productTypeId;
 
   @override
-  List<Object?> get props => [id, name, modelCode];
+  List<Object?> get props => [id, name, modelCode, brandId, productTypeId];
 }
 
 class PurchaseVariantOption extends Equatable {
@@ -61,7 +69,14 @@ class PurchaseVariantOption extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, productId, sku, name, colorId, colorName, sizeId, sizeName,
+    id,
+    productId,
+    sku,
+    name,
+    colorId,
+    colorName,
+    sizeId,
+    sizeName,
   ];
 }
 
@@ -123,5 +138,27 @@ class PurchaseAccountOption extends Equatable {
   final int? glAccountId;
 
   @override
-  List<Object?> get props => [id, name, currencyId, type, branchId, glAccountId];
+  List<Object?> get props => [
+    id,
+    name,
+    currencyId,
+    type,
+    branchId,
+    glAccountId,
+  ];
 }
+
+class PurchaseFilterOption extends Equatable {
+  const PurchaseFilterOption(this.id, this.name);
+
+  final int id;
+  final String name;
+
+  @override
+  List<Object?> get props => [id, name];
+}
+
+typedef PurchaseProductFilters = ({
+  List<PurchaseFilterOption> brands,
+  List<PurchaseFilterOption> types,
+});

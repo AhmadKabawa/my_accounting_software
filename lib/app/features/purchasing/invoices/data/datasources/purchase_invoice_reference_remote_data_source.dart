@@ -17,6 +17,7 @@ class PurchaseInvoiceReferenceRemoteDataSource {
   Future<ApiResult<PaginatedResult<PurchaseSupplierOption>>> suppliers({
     required String search,
     required int page,
+    Set<int> currencyIds = const {},
   }) => _page(
     PurchaseInvoiceReferenceEndpoints.suppliers,
     PurchaseInvoiceReferenceModels.supplier,
@@ -25,6 +26,8 @@ class PurchaseInvoiceReferenceRemoteDataSource {
       'select': PurchaseInvoiceReferenceEndpoints.supplierSelect,
       'is_active': 'eq.true',
       'order': 'company_name.asc.nullslast,id.asc',
+      if (currencyIds.isNotEmpty)
+        'default_currency_id': 'in.(${currencyIds.join(',')})',
       ..._search(search, ['company_name', 'supplier_code']),
     },
   );
@@ -32,15 +35,50 @@ class PurchaseInvoiceReferenceRemoteDataSource {
   Future<ApiResult<PaginatedResult<PurchaseProductOption>>> products({
     required String search,
     required int page,
+    Set<int> brandIds = const {},
+    Set<int> typeIds = const {},
   }) => _page(
     PurchaseInvoiceReferenceEndpoints.products,
     PurchaseInvoiceReferenceModels.product,
     page,
     {
-      'select': 'id,name,model_code',
+      'select': 'id,name,model_code,brand_id,product_type_id',
       'order': 'name.asc,id.asc',
+      if (brandIds.isNotEmpty) 'brand_id': 'in.(${brandIds.join(',')})',
+      if (typeIds.isNotEmpty) 'product_type_id': 'in.(${typeIds.join(',')})',
       ..._search(search, ['name', 'model_code']),
     },
+  );
+
+  Future<ApiResult<PurchaseProductFilters>> productFilters() async {
+    final brands = await _choices(PurchaseInvoiceReferenceEndpoints.brands);
+    if (brands case ApiFailure(:final exception)) return ApiFailure(exception);
+    final types = await _choices(
+      PurchaseInvoiceReferenceEndpoints.productTypes,
+    );
+    if (types case ApiFailure(:final exception)) return ApiFailure(exception);
+    return ApiSuccess((
+      brands: (brands as ApiSuccess<List<PurchaseFilterOption>>).data,
+      types: (types as ApiSuccess<List<PurchaseFilterOption>>).data,
+    ));
+  }
+
+  Future<ApiResult<List<PurchaseFilterOption>>> _choices(
+    AppEndpoint endpoint,
+  ) => _api.get(
+    endpoint,
+    queryParameters: {
+      'select': 'id,name',
+      'is_active': 'eq.true',
+      'order': 'name.asc,id.asc',
+      'limit': '200',
+    },
+    fromJsonList: (rows) => [
+      for (final row in rows)
+        PurchaseInvoiceReferenceModels.filterOption(
+          row as Map<String, Object?>,
+        ),
+    ],
   );
 
   Future<ApiResult<PaginatedResult<PurchaseVariantOption>>> variants({
@@ -60,7 +98,9 @@ class PurchaseInvoiceReferenceRemoteDataSource {
     },
   );
 
-  Future<ApiResult<PurchaseVariantOption>> variantForBarcode(String code) async {
+  Future<ApiResult<PurchaseVariantOption>> variantForBarcode(
+    String code,
+  ) async {
     final barcode = code.trim();
     if (barcode.isEmpty) return ApiFailure(ApiException.validationError());
     final result = await _api.get<List<int>>(

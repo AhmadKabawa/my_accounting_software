@@ -7,14 +7,12 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
-import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 import '../../domain/purchase_invoice_reference_repository.dart';
 import '../cubit/purchase_invoice_form_cubit.dart';
 import '../cubit/purchase_invoice_form_state.dart';
@@ -36,7 +34,7 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
     final access = context.watch<AccessCubit>().state;
     final snapshot = access.isReady ? access.snapshot : null;
     if (snapshot == null) {
-      return const AppPageBody(child: Center(child: AppLoadingIndicator()));
+      return const AppPageBody(child: AppSkeleton.card());
     }
     return BlocProvider(
       key: ValueKey((id, snapshot)),
@@ -46,7 +44,7 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
           final cubit = context.read<PurchaseInvoiceFormCubit>();
           return switch (state) {
             PurchaseInvoiceFormLoading() => const AppPageBody(
-              child: Center(child: AppLoadingIndicator()),
+              child: AppSkeleton.card(),
             ),
             PurchaseInvoiceFormUnavailable(:final messageKey) => AppPageBody(
               child: InlineBanner(
@@ -73,33 +71,6 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
                       messageKey: messageKey,
                       variant: InlineBannerVariant.error,
                     ),
-                  if (id == null)
-                    Wrap(
-                      spacing: context.ui.spacing.sm,
-                      runSpacing: context.ui.spacing.xs,
-                      children: [
-                        AppButton(
-                          PurchaseEntryKeys.newSupplier,
-                          icon: AppIcons.add,
-                          variant: AppButtonVariant.text,
-                          onPressed: () => _create(
-                            context,
-                            cubit,
-                            PartiesRoutes.newSupplier.path,
-                          ),
-                        ),
-                        AppButton(
-                          PurchaseEntryKeys.newProduct,
-                          icon: AppIcons.add,
-                          variant: AppButtonVariant.text,
-                          onPressed: () => _create(
-                            context,
-                            cubit,
-                            '${ProductsRoutes.newProduct.path}?quick=1',
-                          ),
-                        ),
-                      ],
-                    ),
                   PurchaseFormHeader(
                     state: state,
                     cubit: cubit,
@@ -111,6 +82,13 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
                     cubit: cubit,
                     references: sl<PurchaseInvoiceReferenceRepository>(),
                     access: snapshot,
+                    onCreateProduct: id == null
+                        ? () => _create(
+                            context,
+                            cubit,
+                            '${ProductsRoutes.newProduct.path}?quick=1',
+                          )
+                        : null,
                   ),
                   if (!state.canSave && !state.saving && !state.blocked)
                     const InlineBanner(

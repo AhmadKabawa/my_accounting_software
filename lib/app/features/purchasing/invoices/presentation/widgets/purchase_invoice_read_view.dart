@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchase_entry_keys.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'purchase_invoice_grouped_lines.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -164,13 +166,29 @@ class PurchaseInvoiceReadView extends StatelessWidget {
               label: PurchasingInvoiceKeys.total,
               value: PurchaseAmountText(invoice.total, invoice.currency),
             ),
-            StickySummaryItem(
-              label: PurchasingInvoiceKeys.totalBase,
-              value: PurchaseAmountText(
-                invoice.totalBase,
-                invoice.baseCurrency,
+            // The server writes total_base when it posts; a draft shows an
+            // estimate from its stored rate instead of a misleading zero.
+            if (invoice.isDraft && invoice.baseCurrency != null)
+              StickySummaryItem(
+                label: PurchaseEntryKeys.estimatedBaseTotal,
+                value: PurchaseAmountText(
+                  Money(
+                    invoice.baseCurrency!.rounding.apply(
+                      invoice.total.amount * invoice.exchangeRate,
+                    ),
+                    invoice.baseCurrency!.id,
+                  ),
+                  invoice.baseCurrency,
+                ),
+              )
+            else
+              StickySummaryItem(
+                label: PurchasingInvoiceKeys.totalBase,
+                value: PurchaseAmountText(
+                  invoice.totalBase,
+                  invoice.baseCurrency,
+                ),
               ),
-            ),
           ],
         ),
       ],

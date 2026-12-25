@@ -33,6 +33,8 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     this.saving = false,
     this.blocked = false,
     this.messageKey,
+    this.manualRate = false,
+    this.rateDate,
   });
 
   final PurchaseInvoiceForm form;
@@ -44,6 +46,15 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
   final bool blocked;
   final AppKey? messageKey;
 
+  /// False: the rate follows the latest approved one. True: typed by the user
+  /// or already stored with the draft, and never overwritten silently.
+  final bool manualRate;
+
+  /// Date of the approved rate in use; null when manual or unknown.
+  final DateTime? rateDate;
+
+  bool get isBaseCurrency => form.currency?.id == baseCurrency?.id;
+
   bool get canSave => !saving && !blocked && form.toDraft() != null;
 
   PurchaseInvoiceFormReady copyWith({
@@ -53,6 +64,8 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     bool? saving,
     bool? blocked,
     AppKey? Function()? messageKey,
+    bool? manualRate,
+    DateTime? Function()? rateDate,
   }) => PurchaseInvoiceFormReady(
     form: form ?? this.form,
     baseCurrency: baseCurrency ?? this.baseCurrency,
@@ -60,6 +73,8 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     saving: saving ?? this.saving,
     blocked: blocked ?? this.blocked,
     messageKey: messageKey == null ? this.messageKey : messageKey(),
+    manualRate: manualRate ?? this.manualRate,
+    rateDate: rateDate == null ? this.rateDate : rateDate(),
   );
 
   @override
@@ -70,5 +85,7 @@ class PurchaseInvoiceFormReady extends PurchaseInvoiceFormState {
     saving,
     blocked,
     messageKey,
+    manualRate,
+    rateDate,
   ];
 }

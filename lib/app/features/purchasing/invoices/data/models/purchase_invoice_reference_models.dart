@@ -22,7 +22,12 @@ abstract final class PurchaseInvoiceReferenceModels {
         id: _id(row['id']),
         name: row['name'] as String,
         modelCode: row['model_code'] as String?,
+        brandId: _optionalId(row['brand_id']),
+        productTypeId: _optionalId(row['product_type_id']),
       );
+
+  static PurchaseFilterOption filterOption(Map<String, Object?> row) =>
+      PurchaseFilterOption(_id(row['id']), row['name'] as String);
 
   static PurchaseVariantOption variant(Map<String, Object?> row) =>
       PurchaseVariantOption(
@@ -69,7 +74,8 @@ abstract final class PurchaseInvoiceReferenceModels {
         glAccountId: _optionalId(row['gl_account_id']),
       );
 
-  static int barcodeVariantId(Map<String, Object?> row) => _id(row['variant_id']);
+  static int barcodeVariantId(Map<String, Object?> row) =>
+      _id(row['variant_id']);
 
   static int _id(Object? value) {
     final result = _int(value);

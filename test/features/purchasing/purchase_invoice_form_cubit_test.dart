@@ -99,4 +99,23 @@ void main() {
     expect((third.state as PurchaseInvoiceFormReady).form.notes, '');
     await third.close();
   });
+
+  test('the base currency keeps rate one without a manual switch', () async {
+    final cubit = build(_access());
+    await cubit.start(null);
+    final ready = cubit.state as PurchaseInvoiceFormReady;
+    expect(ready.isBaseCurrency, isTrue);
+    expect(ready.manualRate, isFalse);
+    await cubit.close();
+  });
+
+  test('a manual rate survives a date change', () async {
+    final cubit = build(_access());
+    await cubit.start(null);
+    await cubit.setManualRate(true);
+    cubit.change((form) => form.copyWith(exchangeRate: '3.5'));
+    await cubit.selectDate(DateTime(2026, 12, 1));
+    expect((cubit.state as PurchaseInvoiceFormReady).form.exchangeRate, '3.5');
+    await cubit.close();
+  });
 }

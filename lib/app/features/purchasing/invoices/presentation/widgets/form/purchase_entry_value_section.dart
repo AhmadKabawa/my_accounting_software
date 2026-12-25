@@ -22,12 +22,14 @@ class PurchaseEntryValueSection extends StatefulWidget {
     required this.field,
     required this.warehouses,
     required this.onChanged,
+    required this.currencyCode,
   });
 
   final PurchaseEntryPlan plan;
   final PurchaseEntryField field;
   final List<AccessWarehouse> warehouses;
   final VoidCallback onChanged;
+  final String currencyCode;
 
   @override
   State<PurchaseEntryValueSection> createState() =>
@@ -80,6 +82,8 @@ class _PurchaseEntryValueSectionState extends State<PurchaseEntryValueSection> {
           PurchaseEntryField.cost => PurchaseEntryKeys.costBy,
           PurchaseEntryField.warehouse => PurchaseEntryKeys.warehouseBy,
         }, type: AppTextType.titleSmall),
+        if (widget.field == PurchaseEntryField.cost)
+          AppText.raw(widget.currencyCode, type: AppTextType.bodySmall),
         if (levels.length > 1)
           AppChipSelect<PurchaseEntryLevel>(
             multiple: false,

@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/purchase_quick_create.dart';
+import 'package:accounting_software/app/purchase_quick_create_impl.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/features/catalog/shared/domain/product_context_repository.dart';
@@ -60,6 +62,9 @@ Future<void> initServiceLocator() async {
   initCostsDI();
   sl.registerLazySingleton<AccountingCostOperations>(
     () => sl<CostsRepository>(),
+  );
+  sl.registerLazySingleton<PurchaseQuickCreate>(
+    () => const PurchaseQuickCreateImpl(),
   );
   sl.registerLazySingleton<ProductTaskLauncher>(
     () => ProductTaskLauncherImpl(

@@ -20,8 +20,8 @@ import '../../localization/purchase_entry_keys.dart';
 import '../../localization/purchasing_invoice_keys.dart';
 import '../purchase_invoice_values.dart';
 import 'purchase_entry_dialog.dart';
-import 'purchase_form_header.dart';
-import 'purchase_remote_picker.dart';
+import 'purchase_warehouses.dart';
+import 'purchase_product_picker.dart';
 
 /// Add-product entry point, one card per product, and the running totals.
 class PurchaseFormLines extends StatelessWidget {
@@ -31,12 +31,16 @@ class PurchaseFormLines extends StatelessWidget {
     required this.cubit,
     required this.references,
     required this.access,
+    this.onCreateProduct,
   });
 
   final PurchaseInvoiceFormReady state;
   final PurchaseInvoiceFormCubit cubit;
   final PurchaseInvoiceReferenceRepository references;
   final AccessSnapshot access;
+
+  /// Leaves for the product screen; null when the invoice cannot be kept.
+  final VoidCallback? onCreateProduct;
 
   bool get _enabled => !state.saving && !state.blocked;
 
@@ -65,6 +69,7 @@ class PurchaseFormLines extends StatelessWidget {
       groups.putIfAbsent(key, () => []).add(line);
     }
     final total = form.previewTotal;
+    final base = state.baseCurrency;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.md,
@@ -73,14 +78,10 @@ class PurchaseFormLines extends StatelessWidget {
           PurchaseEntryKeys.productsSection,
           type: AppTextType.titleMedium,
         ),
-        PurchaseRemotePicker(
-          labelKey: PurchaseEntryKeys.addProduct,
+        PurchaseProductPicker(
+          references: references,
           enabled: _enabled && form.currency != null,
-          load: (search, page) =>
-              references.products(search: search, page: page),
-          idOf: (item) => item.id,
-          nameOf: (item) => item.name,
-          codeOf: (item) => item.modelCode,
+          onCreate: onCreateProduct,
           onSelected: (product) {
             if (form.lines.any((line) => line.productId == product.id) &&
                 !form.canReenter(product.id)) {
@@ -113,6 +114,12 @@ class PurchaseFormLines extends StatelessWidget {
                   label: PurchasingInvoiceKeys.total,
                   value: PurchaseAmountText(total, form.currency),
                 ),
+              if (base != null && !state.isBaseCurrency)
+                if (form.previewBaseTotal(base) case final baseTotal?)
+                  StickySummaryItem(
+                    label: PurchaseEntryKeys.estimatedBaseTotal,
+                    value: PurchaseAmountText(baseTotal, base),
+                  ),
             ],
           ),
       ],
