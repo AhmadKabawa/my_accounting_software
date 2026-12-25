@@ -91,10 +91,11 @@ class _CashboxEditorState extends State<CashboxEditor> {
               AppTextField(controller: _name, labelKey: CashboxKeys.name,
                 enabled: !scope.busy, onChanged: (_) => scope.clearFailure()),
               AppTextField(controller: _code, labelKey: CashboxKeys.code,
+                helperKey: CashboxKeys.codeHint,
                 fieldWidth: AppFieldWidth.small, enabled: !scope.busy,
                 onChanged: (_) => scope.clearFailure()),
             ]),
-            if (original == null)
+            if (original == null) ...[
               CashboxReferencePicker(
                 repository: cubit.repository,
                 access: cubit.access,
@@ -107,8 +108,12 @@ class _CashboxEditorState extends State<CashboxEditor> {
                   scope.clearFailure();
                   scope.changed();
                 },
-              )
-            else ...[
+              ),
+              const AppText(
+                CashboxKeys.branchHint,
+                type: AppTextType.bodySmall,
+              ),
+            ] else ...[
               const AppText(CashboxKeys.sourceFixed),
               if (_branch == null)
                 const AppText(CashboxKeys.unknown)
