@@ -3,6 +3,13 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum PartyKeys implements AppKey {
   suppliers(ar: 'الموردون', en: 'Suppliers'),
   customers(ar: 'الزبائن', en: 'Customers'),
+  overviewGroup(ar: 'إدارة الأطراف', en: 'Party management'),
+  overviewSubtitle(ar: 'إدارة الزبائن والموردين وبيانات التعامل معهم.', en: 'Manage customers, suppliers and their business details.'),
+  overviewSearch(ar: 'بحث في الأطراف', en: 'Search parties'),
+  overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search party areas'),
+  overviewNoResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching party areas'),
+  customersDescription(ar: 'استعرض بيانات الزبائن وأدر أدوارهم ومعلومات التواصل.', en: 'Browse customers and manage their roles and contact details.'),
+  suppliersDescription(ar: 'استعرض بيانات الموردين وأدر أدوارهم ومعلومات التواصل.', en: 'Browse suppliers and manage their roles and contact details.'),
   newSupplier(ar: 'مورد جديد', en: 'New supplier'),
   newCustomer(ar: 'زبون جديد', en: 'New customer'),
   details(ar: 'التفاصيل', en: 'Details'),
