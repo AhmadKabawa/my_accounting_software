@@ -50,7 +50,7 @@ class PaymentVouchersRemoteDataSourceImpl implements PaymentVouchersRemoteDataSo
        'p_branch_id': branchId,
      },
      fromJson: (row) {
-       final rate = Decimal.parse('\${row['exchange_rate']}');
+       final rate = Decimal.parse('${row['exchange_rate']}');
        if (rate <= Decimal.zero) {
          throw const FormatException('Invalid approved payment FX rate');
        }
@@ -63,17 +63,17 @@ class PaymentVouchersRemoteDataSourceImpl implements PaymentVouchersRemoteDataSo
          toCurrencyId: toCurrencyId,
          rate: rate,
          source: row['source'] as String? ?? 'unknown',
-         rateDate: DateTime.parse('\$rawRateDate'),
+         rateDate: DateTime.parse('$rawRateDate'),
          rateId: row['rate_id'] == null
              ? null
              : _requiredInt(row['rate_id'], 'rate id'),
          isStale: row['is_stale'] as bool? ?? false,
          maxAgeHours: row['max_age_hours'] == null
              ? null
-             : Decimal.parse('\${row['max_age_hours']}'),
+             : Decimal.parse('${row['max_age_hours']}'),
          maxDeviationPercent: row['max_deviation_percent'] == null
              ? null
-             : Decimal.parse('\${row['max_deviation_percent']}'),
+             : Decimal.parse('${row['max_deviation_percent']}'),
        );
      },
    );
