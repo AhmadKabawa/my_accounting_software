@@ -39,7 +39,7 @@ class ExchangeRatesRemoteDataSourceImpl
             999,
           ).toIso8601String();
     return _api.getPaginated(
-      ExchangeRatesEndpoint.collection,
+      ExchangeRatesEndpoint.history,
       fromJson: ExchangeRateModel.fromJson,
       page: q.page,
       limit: q.pageSize,
