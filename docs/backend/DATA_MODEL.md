@@ -120,15 +120,9 @@
 | `guard_ccy` | `account_currency_guard()` | عملة السطر = عملة الحساب المالي (ERP10/ERP20). |
 | `set_updated_at` | `set_updated_at()` | `updated_at = now()`. |
 
-### 3.3 سلامة أسعار الصرف (FX Phase 0)
-- `exchange_rates` سجل تاريخي append-only: يمكن لـ`fx.rate.manual` إنشاء سعر يدوي مع `note`، لكن لا تعديل أو حذف لأي صف؛ `fx.rate.manage` وحدها تغيّر `is_approved` (اعتماد/إيقاف). أضف صفاً جديداً لتصحيح السعر أو التاريخ أو المصدر.
-- `erp.resolve_rate(currency, given, at)` يختار آخر سعر معتمد عند `at` بترتيب `rate_date DESC, id DESC`، يتحقق من السعر الوارد بدقة 8 منازل، ثم يعيد السعر الكامل من القاعدة. العملة الأساسية دائماً 1.
-- `sales.exchange_rate` و`expenses.exchange_rate` و`purchase_invoices.exchange_rate` بلا default في القاعدة؛ حراس FX يملؤون/يتحققون من السعر قبل الحفظ. حراس السطور والتخصيصات يستخدمون timestamp المستند نفسه، والتحويل النقدي يحسب النسبة من المبلغين المدخلين.
-- `get_fx_rate` يعيد السعر عند timestamp العملية؛ `get_purchase_fx_rate` يستخدم نهاية يوم الفاتورة حسب إعداد `TIMEZONE`. كلاهما يعيد تاريخ/مصدر السعر وتحذير العمر. تعديل سعر فاتورة الشراء يدوياً لعملة أجنبية يتطلب `fx.rate.manual` وسبباً، ويسجل المرجع والمستخدم ويخضع لحد الانحراف؛ العملة الأساسية لا تقبل أي تجاوز عن 1.
-- إعدادا `FX_MAX_DEVIATION_PERCENT` (2%) و`FX_MAX_AGE_HOURS` (24 ساعة) قيمتان عامتان ابتدائيتان، قابلتان للتجاوز حسب الفرع/المستخدم عبر `settings`.
+### 3.3 سلامة أسعار الصرف (FX Phase 0) — راجع [تفاصيل التنفيذ والاختبارات](BACKEND_REQUESTS.md#fx-phase-0--transaction-time-exchange-rate-integrity)؛ الأسعار تاريخية append-only، والحلّ حسب timestamp العملية، والتجاوز اليدوي يتطلب صلاحية وسبباً ويخضع لحد الانحراف؛ العملة الأساسية ثابتة عند 1.
 
 **علَم النظام:** `erp.sys_begin()` = `set_config('erp.system_post','on', true)` (محلي بالمعاملة)، و`erp.sys_active()` = `current_setting('erp.system_post', true) = 'on'`. تستعمله دوال SECURITY DEFINER لتجاوز الحُرّاس، ويبقى فعّالاً حتى نهاية المعاملة (مهم عند الاختبار داخل معاملة واحدة). بعد B-71 لا EXECUTE على `erp.sys_begin()` لـPUBLIC/anon/authenticated/service_role؛ حارس B-71 يشترط كذلك current_user=postgres، فلا تكفي GUC مزوّرة من authenticated.
-
 ### 3.3 الترقيم
 `erp.next_doc_number(doc_type, branch)` يخزّن العدّاد في `document_sequences (doc_type, branch_id, fiscal_year)` (UNIQUE NULLS NOT DISTINCT) ولا يصل إليه أحد مباشرة (سياسة `deny_direct_access`). الأنواع المستعملة عبر triggers: `SALE`, `RETURN`, `ADJUSTMENT`, `BALANCE_ADJUSTMENT`, `TRANSFER`, `JOURNAL`؛ ومن دوال: `PAYMENT` (لمستندات `apply_advance`، يُخزَّن في `payments.reference_number`). **لا يوجد عمود `payment_number`** في `payments`.
 
