@@ -1,26 +1,7 @@
--- FX phase 0 integrity rollback.
--- Function bodies, triggers and RLS policies below were captured from the live
--- test database immediately before the phase-0 migration. Do not edit by hand.
+-- FX phase 0 rollback; original function bodies and triggers captured from the live test database.
 begin;
 
-drop function if exists public.get_purchase_fx_rate(bigint,date,bigint);
-drop function if exists erp.resolve_purchase_rate(bigint,numeric,timestamp with time zone,text,bigint,uuid);
-drop function if exists erp.fx_max_deviation_percent(bigint,uuid);
-drop function if exists erp.fx_max_age_hours(bigint,uuid);
-drop function if exists erp.expense_fx_guard();
-drop function if exists erp.purchase_invoice_fx_guard();
-
-alter table public.purchase_invoices
-  drop constraint if exists purchase_invoice_manual_fx_metadata_ck,
-  drop column if exists exchange_rate_reason,
-  drop column if exists exchange_rate_reference,
-  drop column if exists exchange_rate_reference_id,
-  drop column if exists exchange_rate_set_by;
-
-alter table public.sales alter column exchange_rate set default 1;
-alter table public.expenses alter column exchange_rate set default 1;
-alter table public.purchase_invoices alter column exchange_rate set default 1;
-
+-- Drop triggers first so their new functions can be removed without CASCADE.
 do $$ declare r record; begin for r in select tgname from pg_trigger where tgrelid='public.exchange_rates'::regclass and not tgisinternal loop execute format('drop trigger if exists %I on public.exchange_rates',r.tgname); end loop; end $$;
 do $$ declare r record; begin for r in select tgname from pg_trigger where tgrelid='public.sales'::regclass and not tgisinternal loop execute format('drop trigger if exists %I on public.sales',r.tgname); end loop; end $$;
 do $$ declare r record; begin for r in select tgname from pg_trigger where tgrelid='public.sale_items'::regclass and not tgisinternal loop execute format('drop trigger if exists %I on public.sale_items',r.tgname); end loop; end $$;
@@ -29,6 +10,32 @@ do $$ declare r record; begin for r in select tgname from pg_trigger where tgrel
 do $$ declare r record; begin for r in select tgname from pg_trigger where tgrelid='public.payment_lines'::regclass and not tgisinternal loop execute format('drop trigger if exists %I on public.payment_lines',r.tgname); end loop; end $$;
 do $$ declare r record; begin for r in select tgname from pg_trigger where tgrelid='public.payment_allocations'::regclass and not tgisinternal loop execute format('drop trigger if exists %I on public.payment_allocations',r.tgname); end loop; end $$;
 do $$ declare r record; begin for r in select tgname from pg_trigger where tgrelid='public.money_transfers'::regclass and not tgisinternal loop execute format('drop trigger if exists %I on public.money_transfers',r.tgname); end loop; end $$;
+
+drop function if exists public.get_purchase_fx_rate(bigint,date,bigint);
+drop function if exists erp.resolve_purchase_rate(bigint,numeric,timestamp with time zone,text,bigint,uuid);
+drop function if exists erp.fx_max_deviation_percent(bigint,uuid);
+drop function if exists erp.fx_max_age_hours(bigint,uuid);
+drop function if exists erp.fx_rate_approval_guard();
+drop function if exists erp.sale_header_fx_guard();
+drop function if exists erp.sale_item_fx_guard();
+drop function if exists erp.expense_fx_guard();
+drop function if exists erp.purchase_invoice_fx_guard();
+drop function if exists erp.payment_line_fx_guard();
+drop function if exists erp.payment_allocation_fx_guard();
+drop function if exists erp.money_transfer_fx_guard();
+
+alter table public.purchase_invoices
+  drop constraint if exists purchase_invoice_manual_fx_metadata_ck,
+  drop constraint if exists purchase_invoice_manual_fx_reference_fk,
+  drop constraint if exists purchase_invoice_manual_fx_user_fk,
+  drop column if exists exchange_rate_reason,
+  drop column if exists exchange_rate_reference,
+  drop column if exists exchange_rate_reference_id,
+  drop column if exists exchange_rate_set_by;
+
+alter table public.sales alter column exchange_rate set default 1;
+alter table public.expenses alter column exchange_rate set default 1;
+alter table public.purchase_invoices alter column exchange_rate set default 1;
 
 drop policy if exists p_delete on public.exchange_rates;
 create policy p_delete on public.exchange_rates for delete to authenticated
@@ -887,8 +894,5 @@ CREATE TRIGGER trg_sale_guard BEFORE INSERT OR UPDATE ON public.sales FOR EACH R
 CREATE TRIGGER trg_set_updated_at BEFORE UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION erp.set_updated_at();
 
 grant execute on function erp.post_journal(date,bigint,text,text,bigint,jsonb,bigint) to public;
-
--- FX_MAX_* seed rows are additive global defaults. They are intentionally
--- retained on rollback so an operator's later settings edits are never deleted.
-notify pgrst, 'reload schema';
+notify pgrst,'reload schema';
 commit;
