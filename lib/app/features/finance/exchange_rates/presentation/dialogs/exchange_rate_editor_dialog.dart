@@ -13,6 +13,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate_draft.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate_list_query.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/validation/exchange_rate_draft_validator.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rate_form_cubit.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
@@ -91,7 +92,7 @@ class _ExchangeRateEditorDialogState
   Widget build(
     BuildContext context,
   ) => BlocBuilder<CurrencyOptionsCubit, CurrencyOptionsState>(
-    builder: (context, options) => CrudEditorDialog<
+    builder: (context, _) => CrudEditorDialog<
       ExchangeRateFormCubit,
       ExchangeRateFormStatus,
       ExchangeRateFormEffect
