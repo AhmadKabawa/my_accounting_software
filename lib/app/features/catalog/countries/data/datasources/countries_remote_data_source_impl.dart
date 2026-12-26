@@ -28,7 +28,8 @@ class CountriesRemoteDataSourceImpl implements CountriesRemoteDataSource {
       parser: PaginatedParserPresets.supabase,
       queryParameters: {
         'select': CountriesEndpoint.select,
-        'order': 'name.asc,id.asc',
+        'order':
+            '${query.sort.name}.${query.ascending ? 'asc' : 'desc'},id.asc',
         if (term.isNotEmpty)
           'or': '(name.ilike."*$term*",code.ilike."*$term*")',
         if (query.status == CountryStatusFilter.active) 'is_active': 'eq.true',

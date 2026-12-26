@@ -9,8 +9,6 @@ The records below freeze existing violations from the integration baseline. Coun
 
 | Source | Rule | Count | Reason and retirement condition |
 |---|---|---:|---|
-| `lib/app/features/catalog/countries/presentation/countries_list_config.dart` | empty-sort | 1 | Pre-existing integration debt. Replace the empty handler with two real query sort keys. |
-| `lib/app/features/catalog/countries/presentation/countries_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/catalog/fabric_types/presentation/fabric_types_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/catalog/materials/presentation/materials_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/catalog/seasons/presentation/seasons_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |

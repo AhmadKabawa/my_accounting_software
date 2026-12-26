@@ -19,12 +19,14 @@ Widget buildCountriesDataSection(
   columns: [
     DataTableColumn(
       labelKey: CountriesKeys.countryName,
+      sortKey: 'name',
       priority: DataTableColumnPriority.primary,
       flex: 3,
       cellBuilder: (_, country) => AppText.raw(country.name),
     ),
     DataTableColumn(
       labelKey: CountriesKeys.code,
+      sortKey: 'code',
       priority: DataTableColumnPriority.secondary,
       cellBuilder: (_, country) => Directionality(
         textDirection: TextDirection.ltr,
