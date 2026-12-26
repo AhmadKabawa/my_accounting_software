@@ -4,9 +4,9 @@
 in a disposable clone first. Back up the current view definition and ACL
 and verify the 17 existing types, security_invoker and grants. Apply
 `56_reorder_levels.sql`, then run `56_reorder_levels_tests.sql` as a
-privileged test identity with authorized JWT claims and a warehouse/variant
-without a balance. Exercise an unauthorized authenticated identity and verify
-both views hide inaccessible warehouses. Do not use production for fixtures.
+privileged role after setting `b9.test_owner_id` to an authorized disposable test
+account's UUID. Tests set authenticated role and check row scope plus the
+missing-balance/no-limit cases and reject an empty JWT. Do not use production for fixtures.
 Rollback: `56_reorder_levels_rollback.sql` (data unaffected); reload schema.
 The old low-stock boundary is inclusive (available <= min), including zero.
 The new view uses invoker RLS and explicitly requires inventory.view and
