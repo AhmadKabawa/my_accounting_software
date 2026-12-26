@@ -89,7 +89,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/profile/presentation/pages/profile_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart` | N/A | N/A | N/A | Batch wired; review | Core inputs; review | Review |
 | `lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_form_screen.dart` | N/A | N/A | N/A | Batch wired; review | Core inputs; review | Review |
-| `lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart` | Gap | Engine | Wired; verify two keys | Batch wired; review | Core inputs; review | N/A |
+| `lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart` | Scoped draft, posted and cancelled counts | Engine | Wired; verify two keys | Batch wired; review | Core inputs; review | N/A |
 | `lib/app/features/splash/presentation/pages/splash_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/system_settings/presentation/pages/system_settings_screen.dart` | N/A | N/A | N/A | N/A | Review layout | Review |
 | `lib/app/features/finance/presentation/finance_overview_screen.dart` | Navigation | Navigation | N/A | Gap | Core inputs; review | N/A |

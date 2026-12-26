@@ -5,7 +5,7 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_range_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -16,10 +16,12 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_values.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_supplier_filter_field.dart';
 
-typedef PurchaseInvoiceFilterSlot = CrudSlotContext<
-    PurchaseInvoice,
-    PurchaseInvoiceListQuery,
-    PurchaseInvoicesListCubit>;
+typedef PurchaseInvoiceFilterSlot =
+    CrudSlotContext<
+      PurchaseInvoice,
+      PurchaseInvoiceListQuery,
+      PurchaseInvoicesListCubit
+    >;
 
 List<Widget> purchaseInvoiceFilters(PurchaseInvoiceFilterSlot slot) {
   final context = slot.context;
@@ -27,15 +29,13 @@ List<Widget> purchaseInvoiceFilters(PurchaseInvoiceFilterSlot slot) {
   final cubit = slot.cubit;
   final branches =
       context.watch<AccessCubit>().state.snapshot?.viewableBranches ??
-          const <AccessBranch>[];
+      const <AccessBranch>[];
   return [
     PurchaseSupplierFilterField(
       supplierId: query.supplierId,
       supplierName: query.supplierName,
-      onChanged: (supplier) => cubit.setSupplier(
-        supplier?.id,
-        name: supplier?.name,
-      ),
+      onChanged: (supplier) =>
+          cubit.setSupplier(supplier?.id, name: supplier?.name),
     ),
     SearchableDropdown<PurchaseInvoiceStatus>(
       labelKey: PurchasingInvoiceKeys.documentState,
@@ -59,29 +59,23 @@ List<Widget> purchaseInvoiceFilters(PurchaseInvoiceFilterSlot slot) {
       labelKey: PurchasingInvoiceKeys.branch,
       options: branches,
       optionLabel: (branch) => branch.name,
-      value: branches.where((branch) => branch.id == query.branchId)
+      value: branches
+          .where((branch) => branch.id == query.branchId)
           .firstOrNull,
       onChanged: (branch) => cubit.setBranch(branch?.id),
       mode: SearchableDropdownMode.panel,
     ),
-    AppDatePickerField(
-      label: PurchasingInvoiceKeys.dateFrom,
-      value: query.dateFrom,
-      lastDate: query.dateTo,
-      clearable: true,
-      onChanged: (date) => cubit.setDates(from: date, to: query.dateTo),
-    ),
-    AppDatePickerField(
-      label: PurchasingInvoiceKeys.dateTo,
-      value: query.dateTo,
-      firstDate: query.dateFrom,
-      clearable: true,
-      onChanged: (date) => cubit.setDates(from: query.dateFrom, to: date),
+    AppDateRangeField.openEnded(
+      start: query.dateFrom,
+      end: query.dateTo,
+      onDatesChanged: (start, end) => cubit.setDates(from: start, to: end),
     ),
   ];
 }
 
-List<FilterBarFilter> purchaseInvoiceActiveFilters(PurchaseInvoiceFilterSlot slot) {
+List<FilterBarFilter> purchaseInvoiceActiveFilters(
+  PurchaseInvoiceFilterSlot slot,
+) {
   final context = slot.context;
   final query = slot.state.query;
   final cubit = slot.cubit;
@@ -111,8 +105,15 @@ List<FilterBarFilter> purchaseInvoiceActiveFilters(PurchaseInvoiceFilterSlot slo
       FilterBarFilter(
         id: 'branch',
         label: PurchasingInvoiceKeys.branch,
-        value: context.watch<AccessCubit>().state.snapshot?.viewableBranches
-                .where((branch) => branch.id == id).firstOrNull?.name ??
+        value:
+            context
+                .watch<AccessCubit>()
+                .state
+                .snapshot
+                ?.viewableBranches
+                .where((branch) => branch.id == id)
+                .firstOrNull
+                ?.name ??
             id.toString(),
         onRemove: () => cubit.setBranch(null),
       ),
