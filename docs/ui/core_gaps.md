@@ -60,3 +60,5 @@ See [enforcement.md](enforcement.md) for precise test blind spots. Do not implem
 
 - Core now supports the field shell, inclusive date range, standard list cards, split-menu descriptions, fixed transaction footer, responsive detail layout and posted-money display. Adoption follows the [screen standard](screen_standard.md).
 - Finance summary cards require scoped server aggregates. Until deployed, use server counts only and track missing financial aggregation in [backend requests](../backend/BACKEND_REQUESTS.md).
+
+- A7: PDF/Excel statement export deferred; needs a shared export pipeline with branch scope and native currency.

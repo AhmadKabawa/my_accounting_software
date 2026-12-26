@@ -85,6 +85,9 @@ List<RouteItem> buildRouteRegistry({
   FinanceRoutes.expenseReview,
   FinanceRoutes.revaluation,
   FinanceRoutes.payments,
+  FinanceRoutes.statement,
+  FinanceRoutes.balanceAdjustments,
+  FinanceRoutes.adjustmentDetail,
   FinanceRoutes.newPayment,
   FinanceRoutes.paymentDetail,
   FinanceRoutes.payroll,
@@ -106,6 +109,7 @@ List<RouteItem> buildRouteRegistry({
   BalancesRoutes.balances,
   ...PurchaseInvoicesRoutes.all,
   InventoryRoutes.balances,
+  InventoryRoutes.adjustments,
 ];
 
 /// Every GoRouter destination, including dynamic detail paths that are not
@@ -136,6 +140,8 @@ List<RouteItem> buildRegisteredRouteRegistry({
   PurchaseInvoicesRoutes.detail,
   PrintRoutes.editor,
   InventoryRoutes.history,
+  InventoryRoutes.newAdjustment,
+  InventoryRoutes.adjustment,
 ];
 
 /// Stable feature destinations (dynamic detail routes are excluded).

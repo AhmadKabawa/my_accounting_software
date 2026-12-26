@@ -52,6 +52,9 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/costs/presentation/costs_history_screen.dart` | Server current and previous month counts | Product ID | Batch cursor; [date and product sort requested](../backend/pending_migrations/list_sorting_request.md) | Saved costs through batch | Core inputs; review | N/A |
 | `lib/app/features/costs/presentation/costs_screen.dart` | Server product counts for all and base currency | Name, variant and SKU | Updated date; [name sort requested](../backend/pending_migrations/list_sorting_request.md) | Batch for current costs | Core inputs; review | Review |
 | `lib/app/features/finance/balances/presentation/balances_page.dart` | Scoped counts; branch party counts need backend | Name | Name and currency | Batch wired | Core inputs; review | N/A |
+| `lib/app/features/finance/statements/presentation/statement_page.dart` | Ledger totals, complete keyset read | Document | Date and amount | Native batch | Period/type | Advance dialog |
+| `lib/app/features/finance/balance_adjustments/presentation/adjustments_page.dart` | Exact server counts by status | Number and party | Date, number, amount in currency, status | Batch; posted native | Party, currency, side, period | Transaction dialog |
+| `lib/app/features/finance/balance_adjustments/presentation/adjustment_detail_page.dart` | N/A | N/A | N/A | Native posted batch | Detail header and fields | Mandatory reversal reason |
 | `lib/app/features/finance/banks/presentation/pages/banks_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
@@ -73,6 +76,10 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/home/presentation/pages/home_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/inventory/adjustments/presentation/count_list_page.dart` | Exact warehouse-scoped server counts | Number and notes | Date, number, status | N/A | Warehouse, reason, status, type, period | N/A |
+| `lib/app/features/inventory/adjustments/presentation/count_document_page.dart` | N/A | N/A | N/A | Permission scoped | Routes to editor/detail | Opening context, stored user/branch, stable eligible warehouse |
+| `lib/app/features/inventory/adjustments/presentation/count_editor_page.dart` | Quantity summary by sales unit | Product and variant | Difference, product, recent | Cost only after authorized missing-cost rejection | Core picker, date, scan, matrix, count | Valid context, stored preference, eligible warehouse, today |
+| `lib/app/features/inventory/adjustments/presentation/count_detail_page.dart` | Quantity summary by sales unit | Product and variant | Difference, product, recent | Authorized persisted movement costs | Detail header, fields, grouped lines and movements | N/A |
 | `lib/app/features/inventory/presentation/inventory_page.dart` | Scoped counts by stock view or movement direction | Product, SKU and transfer or movement references | Product/date and quantity | Authorized history unit costs batched | Core inputs | N/A |
 | `lib/app/features/org/employees/presentation/employees_page.dart` | Scoped active and inactive counts | Name and employee code | Name and code | N/A | Core inputs | Editable operating branch and today |
 | `lib/app/features/org/presentation/org_screen.dart` | Server counts by branch status | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |

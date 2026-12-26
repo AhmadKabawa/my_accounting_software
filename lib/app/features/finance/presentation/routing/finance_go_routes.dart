@@ -1,3 +1,11 @@
+import 'package:accounting_software/app/core/storage/shared_preferences/prefs_storage_service.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_repository.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_lookups.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustments_page.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_detail_page.dart';
+import 'package:accounting_software/app/features/finance/statements/presentation/statement_page.dart';
+import 'package:accounting_software/app/features/finance/statements/data/statement_repository.dart';
+import 'package:accounting_software/app/features/finance/statements/data/statement_documents_repository.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_vouchers_repository.dart';
 import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
@@ -35,6 +43,44 @@ import 'package:accounting_software/app/features/finance/expenses/data/expense_r
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_page.dart';
 
 List<RouteBase> buildFinanceGoRoutes() => [
+  GoRoute(
+    path: FinanceRoutes.balanceAdjustments.path,
+    name: FinanceRoutes.balanceAdjustments.name,
+    builder: (_, _) => AdjustmentsPage(
+      access: sl<AccessCubit>(),
+      repository: AdjustmentRepository(sl<IApiClient>()),
+      lookups: AdjustmentLookups(
+        sl<IApiClient>(),
+        preferences: sl<PrefsStorageService>(),
+      ),
+      messages: sl<FlashMessages>(),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.adjustmentDetail.path,
+    name: FinanceRoutes.adjustmentDetail.name,
+    builder: (_, state) => AdjustmentDetailPage(
+      id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+      access: sl<AccessCubit>(),
+      repository: AdjustmentRepository(sl<IApiClient>()),
+      lookups: AdjustmentLookups(
+        sl<IApiClient>(),
+        preferences: sl<PrefsStorageService>(),
+      ),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.statement.path,
+    name: FinanceRoutes.statement.name,
+    builder: (_, state) => StatementPage(
+      partyId: int.tryParse(state.pathParameters['partyId'] ?? '') ?? -1,
+      currencyId: int.tryParse(state.uri.queryParameters['currency'] ?? ''),
+      access: sl<AccessCubit>(),
+      repository: StatementRepository(sl<IApiClient>()),
+      documents: StatementDocumentsRepository(sl<IApiClient>()),
+      messages: sl<FlashMessages>(),
+    ),
+  ),
   GoRoute(
     path: FinanceRoutes.payments.path,
     name: FinanceRoutes.payments.name,

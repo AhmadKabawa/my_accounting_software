@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
@@ -103,6 +104,20 @@ class PartyDetailPage extends StatelessWidget {
                                 );
                                 if (!cubit.isClosed) await cubit.load();
                               },
+                      ),
+                    if (role.party != null &&
+                        FinanceRoutes.canStatement(
+                          context.read<AccessCubit?>(),
+                        ))
+                      AppButton(
+                        FinanceRoutes.statementLabel,
+                        icon: AppIcons.info,
+                        onPressed: () async {
+                          await context.push(
+                            FinanceRoutes.statementPath(role.partyId),
+                          );
+                          if (!cubit.isClosed) await cubit.load();
+                        },
                       ),
                     if (cubit.access.write(cubit.kind)) ...[
                       AppButton(

@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
@@ -87,6 +88,19 @@ Widget balanceDataSection(
           ),
       ],
       extraRowActions: (context, row) => [
+        if (!account &&
+            !row.isAccount &&
+            FinanceRoutes.canStatement(data.cubit.access))
+          AppRowAction(
+            icon: AppIcons.info,
+            labelKey: FinanceRoutes.statementLabel,
+            onPressed: () async {
+              await context.push(
+                FinanceRoutes.statementPath(row.id, currencyId: row.currencyId),
+              );
+              if (!data.cubit.isClosed) await data.cubit.refresh();
+            },
+          ),
         if (!account &&
             !row.isAccount &&
             FinanceRoutes.paymentBranch(

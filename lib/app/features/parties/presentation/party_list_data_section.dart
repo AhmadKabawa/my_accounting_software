@@ -58,6 +58,16 @@ Widget partyListDataSection(
       if (context != null) showPartyDetails(context, data.cubit, row.role.id);
     },
     extraRowActions: (context, row) => [
+      if (row.role.party != null &&
+          FinanceRoutes.canStatement(context.read<AccessCubit?>()))
+        AppRowAction(
+          icon: AppIcons.info,
+          labelKey: FinanceRoutes.statementLabel,
+          onPressed: () async {
+            await context.push(FinanceRoutes.statementPath(row.role.partyId));
+            if (!data.cubit.isClosed) await data.cubit.refresh();
+          },
+        ),
       if (row.role.active &&
           row.role.party?.active == true &&
           FinanceRoutes.paymentBranch(context.read<AccessCubit?>()) != null)
