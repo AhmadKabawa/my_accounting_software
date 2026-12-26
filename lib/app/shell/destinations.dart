@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/domain/stock_adjustment.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/domain/adjustment_access.dart';
@@ -497,6 +498,11 @@ final appDestinations = List<AppDestination>.unmodifiable([
     permission: CountScope.read,
     childPermissions: {'/inventory/balances': InventoryScope.read,
       '/inventory/adjustments': CountScope.read},
+  ),
+  AppDestination(
+    item: NavBarItem.icons(icon: AppIcons.cash, label: PosKeys.title),
+    branchIndex: 10,
+    permission: Permission('pos.session|pos.manage'),
   ),
 ]);
 

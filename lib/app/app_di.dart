@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/pos/di/pos_di.dart';
 import 'package:accounting_software/app/features/finance/payments/di/payment_vouchers_di.dart';
 import 'package:accounting_software/app/features/inventory/di/inventory_di.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/purchase_quick_create.dart';
@@ -62,6 +63,7 @@ Future<void> initServiceLocator() async {
   initPaymentVouchersDI();
   initBalancesDI();
   initExpensesDI();
+  initPosDI();
   initInventoryDI();
   initPurchaseInvoicesDI();
   initPricingDI();

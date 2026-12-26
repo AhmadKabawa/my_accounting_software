@@ -43,7 +43,9 @@ bool isCompositeDocument(String path, String source) =>
     (source.contains('AppPageBody(') ||
         source.contains('DetailPageTemplate(')) &&
     RegExp(r'\b\w+EditorCubit\b').hasMatch(source) &&
-    !engineConstruction.hasMatch(source);
+    !engineConstruction.hasMatch(source)
+    || (screenName.hasMatch(path) && source.contains('PosLayout(') &&
+        RegExp(r'\bPosController\b').hasMatch(source) && !engineConstruction.hasMatch(source));
 
 // A direct feature-owned AppFormDialog remains a deviation even when the
 // same file also has a shared editor; it can still bypass the lifecycle.
