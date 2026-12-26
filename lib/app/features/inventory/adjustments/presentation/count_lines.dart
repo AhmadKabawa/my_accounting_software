@@ -28,6 +28,19 @@ class _CountLinesState extends State<CountLines>{
   final _search=TextEditingController();
   final _expanded=<int>{};
   List<int> _order=[];
+  final _countNodes=<int,FocusNode>{};
+  List<int> _visibleCounts=[];
+  void _registerCount(int id,FocusNode? node){
+    if(node==null){_countNodes.remove(id);}else{_countNodes[id]=node;}
+  }
+  void _nextCount(int id){
+    final index=_visibleCounts.indexOf(id);
+    for(final next in _visibleCounts.skip(index+1)){
+      final node=_countNodes[next];
+      if(node!=null && node.canRequestFocus){node.requestFocus();return;}
+    }
+    _countNodes[id]?.unfocus();
+  }
   int? _lastHighlight;
   bool _resort=true;
   @override
@@ -64,6 +77,8 @@ class _CountLinesState extends State<CountLines>{
       _resort=false;
     }
     _order=[..._order.where(groups.containsKey),...groups.keys.where((id)=>!_order.contains(id))];
+    _visibleCounts=[for(final product in _order)if(_expanded.contains(product))
+      for(final line in groups[product]!)line.variantId];
     String label(AppKey k)=>k.tr(context:context);
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,spacing:context.ui.spacing.sm,children:[
       AppTextField(controller:_search,labelKey:CountKeys.lineSearch,onChanged:(_)=>setState(()=>_resort=true)),
@@ -83,19 +98,22 @@ class _CountLinesState extends State<CountLines>{
           lines:groups[product]!,catalog:widget.catalog,editor:editor,
           expanded:_expanded.contains(product),
           onToggle:()=>setState(()=>_expanded.contains(product)?_expanded.remove(product):_expanded.add(product)),
-          onCommitted:()=>setState(()=>_resort=true)),
+          onCommitted:()=>setState(()=>_resort=true),registerCount:_registerCount,nextCount:_nextCount),
     ]);
   }
 }
 class _CountGroup extends StatefulWidget{
   const _CountGroup({super.key,required this.name,required this.lines,required this.catalog,
-    required this.expanded,required this.onToggle,required this.onCommitted,this.editor});
+    required this.expanded,required this.onToggle,required this.onCommitted,
+    required this.registerCount,required this.nextCount,this.editor});
   final String name;
   final List<CountLine> lines;
   final CountCatalog catalog;
   final CountEditorCubit? editor;
   final bool expanded;
   final VoidCallback onToggle,onCommitted;
+  final void Function(int,FocusNode?) registerCount;
+  final ValueChanged<int> nextCount;
   @override
   State<_CountGroup> createState()=>_CountGroupState();
 }
@@ -122,7 +140,7 @@ class _CountGroupState extends State<_CountGroup>{
           if((_color==null || widget.catalog.variants[line.variantId]?.colorId==_color) &&
              (_size==null || widget.catalog.variants[line.variantId]?.sizeId==_size))
             CountLineCard(key:ValueKey(line.variantId),line:line,variant:widget.catalog.variants[line.variantId],
-              editor:widget.editor,onCommitted:widget.onCommitted),
+              editor:widget.editor,onCommitted:widget.onCommitted,registerCount:widget.registerCount,nextCount:widget.nextCount),
       ],
     ]));
   }

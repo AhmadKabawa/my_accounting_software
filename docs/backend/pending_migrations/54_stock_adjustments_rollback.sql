@@ -1,5 +1,6 @@
 -- Restore the pre-B7 posting body. Existing saved drafts are retained.
 begin;
+drop function if exists public.stock_adjustment_movements(bigint);
 drop function if exists public.stock_adjustment_balances(bigint);
 drop function if exists public.save_stock_adjustment(bigint,jsonb,jsonb,timestamptz);
 CREATE OR REPLACE FUNCTION public.post_stock_adjustment(p_adjustment_id bigint)

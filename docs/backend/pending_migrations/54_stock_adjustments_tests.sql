@@ -1,6 +1,6 @@
 -- Owner-run on a disposable test DB only, after migration 54.
 -- Requires a test account with inventory.adjust and warehouse operate.
--- Uses existing super-admin fixture and non-production inventory.
+-- Uses existing super-admin fixture, open accounting period and non-production inventory.
 begin;
 do $$
 declare
@@ -13,10 +13,13 @@ declare
   retry jsonb;
   actual numeric;
   old_version timestamptz;
+  invalid_uuid uuid := gen_random_uuid();
   failed boolean;
 begin
   if has_function_privilege('anon','public.save_stock_adjustment(bigint,jsonb,jsonb,timestamptz)','execute')
-     or has_function_privilege('anon','public.post_stock_adjustment(bigint)','execute') then
+     or has_function_privilege('anon','public.post_stock_adjustment(bigint)','execute')
+     or has_function_privilege('anon','public.stock_adjustment_balances(bigint)','execute')
+     or has_function_privilege('anon','public.stock_adjustment_movements(bigint)','execute') then
     raise exception 'anon execute granted';
   end if;
   select id into wh from public.warehouses where is_active order by id limit 1;
@@ -44,11 +47,13 @@ begin
   if not failed then raise exception 'stale version accepted'; end if;
   failed := false;
   begin
-    perform public.save_stock_adjustment(null,h || jsonb_build_object('uuid',gen_random_uuid()),
+    perform public.save_stock_adjustment(null,h || jsonb_build_object('uuid',invalid_uuid),
       items || jsonb_build_array(jsonb_build_object('variant_id',v,'counted_quantity',-1)),null);
   exception when others then failed := true;
   end;
-  if not failed then raise exception 'invalid duplicate accepted'; end if;
+  if not failed or exists(select 1 from public.stock_adjustments where uuid=invalid_uuid) then
+    raise exception 'invalid duplicate was not rejected atomically';
+  end if;
   if (select count(*) from public.stock_adjustments where uuid=(h->>'uuid')::uuid) <> 1 then
     raise exception 'duplicate draft';
   end if;

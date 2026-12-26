@@ -106,7 +106,7 @@ class CountEditorCubit extends Cubit<int> {
       }
       return false;
     }
-    final row=result.getOrElse(()=>{});
+    final row=result.getOrElse(()=> <String,dynamic>{});
     draft.id=row['id'] as int;draft.number=row['adjustment_number'] as String;
     draft.version=row['updated_at'] as String;
     var changedStock=false;

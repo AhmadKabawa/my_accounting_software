@@ -19,7 +19,7 @@ import 'count_editor_page.dart';
 import 'count_keys.dart';
 import 'count_list_page.dart';
 
-typedef _Document=({StockAdjustment? row,CountCatalog catalog,List<CountLine> lines});
+typedef _Document=({StockAdjustment? row,CountCatalog catalog,List<CountLine> lines,int? defaultWarehouse});
 class CountDocumentPage extends StatelessWidget{
   const CountDocumentPage({super.key,required this.repository,required this.access,required this.messages,this.id,this.warehouse});
   final int? id,warehouse;
@@ -32,7 +32,7 @@ class CountDocumentPage extends StatelessWidget{
     if(!scope.canRead || (id==null && scope.writable.isEmpty))return DetailPageTemplate(
       titleKey:CountKeys.detail,breadcrumb:countBreadcrumb(context,detail:true),sections:const [],
       state:state.isReady?AppPageState.error:AppPageState.loading,errorKey:ErrorKeys.permission,onRetry:access.retry);
-    return _DocumentBody(key:ValueKey((id,state.snapshot)),repository:repository,access:access,
+    return _DocumentBody(key:ValueKey((id,state.snapshot,state.selectedBranchId)),repository:repository,access:access,
       messages:messages,id:id,warehouse:warehouse);
   });
 }
@@ -64,9 +64,10 @@ class _DocumentBodyState extends State<_DocumentBody>{
       if(lineFailure!=null)return Left(lineFailure);
       lines=resultLines.getOrElse(()=>[]);
     }
+    final preferred=row==null?await widget.repository.defaultWarehouse(s,widget.access.state.selectedBranchId,widget.warehouse):row.warehouse;
     final catalog=await widget.repository.catalog();
     if(s.snapshot!=_scope.snapshot)return const Left(PermissionFailure());
-    return catalog.map((c)=>(row:row,catalog:c,lines:lines));
+    return catalog.map((c)=>(row:row,catalog:c,lines:lines,defaultWarehouse:preferred));
   }
   void _reload(){
     _editor?.close();_editor=null;
@@ -88,13 +89,14 @@ class _DocumentBodyState extends State<_DocumentBody>{
           return CountDetailPage(repository:widget.repository,access:widget.access,row:row,catalog:doc.catalog,
             lines:doc.lines,onChanged:_reload);
         }
-        final preferred=widget.warehouse;
-        final wh=row?.warehouse??(preferred!=null && _scope.operates(preferred)?preferred:_scope.writable.firstOrNull?.id);
+        final wh=doc.defaultWarehouse;
         _editor??=CountEditorCubit(widget.repository,widget.access,doc.catalog,
           CountDraft(uuid:row?.uuid??CountDraft.newUuid(),warehouse:wh,date:row?.date??CountDates.today(),
             reason:row?.reason??CountReason.countCorrection,notes:row?.notes??'',id:row?.id,
             version:row?.version,number:row?.number,initial:doc.lines))..loadBalances();
         return CountEditorPage(editor:_editor!,onSaved:(id,posted){
+          final warehouse=_editor?.draft.warehouse;
+          if(warehouse!=null)widget.repository.rememberWarehouse(_scope,widget.access.state.selectedBranchId,warehouse);
           widget.messages.post(posted?CountKeys.postedSuccess:CountKeys.saved,MessageType.success);
           if(widget.id==id)_reload();else context.replace(InventoryRoutes.adjustmentPath(id));
         },onDelete:(id)async{

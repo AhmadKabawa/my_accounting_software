@@ -17,7 +17,7 @@ extension CountMovementCosts on CountRepository {
       final r=await all('v_stock_movements_costs',{'select':'id,unit_cost:unit_cost::text,currency_id,quantity:quantity::text',
         'id':'in.($ids)','warehouse_id':'eq.$warehouse','order':'id.asc'});
       if(!current())return const Left(PermissionFailure());
-      if(r.isLeft())return r.map((_)=>{});
+      if(r.isLeft())return r.map((_)=> <int,CountMovementCost>{});
       costs.addAll(r.getOrElse(()=>[]));
     }
     final currencies=await all('currencies',{'select':'id,code,decimal_places','order':'id.asc'});

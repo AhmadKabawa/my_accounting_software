@@ -10,6 +10,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_form_dialo
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
@@ -50,7 +52,11 @@ class _CountDetailPageState extends State<CountDetailPage>{
       ()=>mounted && before.snapshot==scope.snapshot);
     final related=await widget.repository.related(widget.row.id);
     if(!mounted || before.snapshot!=scope.snapshot)return const Left(PermissionFailure());
-    return Right((rows:rows,costs:costs.getOrElse(()=>{}),related:related.getOrElse(()=>[])));
+    final costFailure=costs.fold<Failure?>((f)=>f,(_)=>null);
+    final relationFailure=related.fold<Failure?>((f)=>f,(_)=>null);
+    if(costFailure!=null)return Left(costFailure);
+    if(relationFailure!=null)return Left(relationFailure);
+    return Right((rows:rows,costs:costs.getOrElse(()=> <int,CountMovementCost>{}),related:related.getOrElse(()=>[])));
   }
   Future<void> _reverse()async{
     if(_busy || !scope.operates(widget.row.warehouse))return;
@@ -87,11 +93,14 @@ class _CountDetailPageState extends State<CountDetailPage>{
         const AppText(CountKeys.movements),
         FutureBuilder<Either<Failure,_Movements>>(future:_data,builder:(context,snapshot){
           final data=snapshot.data;
-          if(data==null)return const AppText(CountKeys.movements);
+          if(snapshot.connectionState==ConnectionState.waiting)return const AppSkeleton.block();
+          if(data==null)return Column(children:[
+            const AppText(ErrorKeys.unknown),AppButton(CountKeys.refresh,onPressed:()=>setState(()=>_data=_load()))]);
           return data.fold((f)=>Column(children:[
             AppText(f.messageKey),AppButton(CountKeys.refresh,onPressed:()=>setState(()=>_data=_load()))]),
             (m)=>AppMoneyDisplayBatch(kind:AppMoneyBatchKind.book,amounts:const [],child:Column(
               crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                if(m.rows.isEmpty)const AppText(CountKeys.noResults),
                 for(final link in m.related) AppButton(CountKeys.reversal,
                   onPressed:()=>context.push(InventoryRoutes.adjustmentPath(link['id'] as int))),
                 for(final movement in m.rows) ...[

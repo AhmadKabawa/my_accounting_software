@@ -800,4 +800,4 @@ Owner approval and application of `pending_migrations/54_stock_adjustments.sql` 
 
 `stock_adjustment_items.unit_cost` is readable by anyone who can read the parent, including reversal rows. Omitting it from the UI projection does not protect it. Restrict direct cost access and expose only a permission-checked projection; review the direct draft DML path as part of this change.
 
-The same pending migration exposes a narrow stock_adjustment_balances RPC (on-hand only) for adjust-only users, since inventory_balances table RLS does not include inventory.adjust independently.
+The same pending migration exposes a narrow stock_adjustment_balances RPC (on-hand only) for adjust-only users, since inventory_balances table RLS does not include inventory.adjust independently. It also exposes a document-scoped stock_adjustment_movements RPC excluding costs, since stock_movements does not independently grant inventory.adjust read.

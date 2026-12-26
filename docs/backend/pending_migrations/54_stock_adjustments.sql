@@ -138,6 +138,28 @@ end $function$;
 revoke all on function public.stock_adjustment_balances(bigint) from public, anon;
 grant execute on function public.stock_adjustment_balances(bigint) to authenticated;
 
+-- A document reader may have inventory.adjust but not general stock movement
+-- read permission. Return only non-cost movement facts for an accessible count.
+create or replace function public.stock_adjustment_movements(p_adjustment_id bigint)
+returns table(id bigint,variant_id bigint,quantity text,direction text,movement_date timestamptz)
+language plpgsql stable security definer set search_path to ''
+as $function$
+begin
+  perform erp.require_perm(array['inventory.view','inventory.adjust','accounting.view']);
+  if not exists (
+    select 1 from public.stock_adjustments a
+    where a.id=p_adjustment_id and erp.can_access_warehouse(a.warehouse_id,false)
+  ) then
+    perform erp.raise_err('ERP01','PERMISSION_DENIED','لا يوجد وصول إلى مستند الجرد');
+  end if;
+  return query select m.id,m.variant_id,m.quantity::text,m.direction::text,m.movement_date
+    from public.stock_movements m
+    join public.stock_adjustments a on a.id=m.reference_id and a.warehouse_id=m.warehouse_id
+    where m.reference_type='STOCK_ADJ' and a.id=p_adjustment_id;
+end $function$;
+revoke all on function public.stock_adjustment_movements(bigint) from public, anon;
+grant execute on function public.stock_adjustment_movements(bigint) to authenticated;
+
 -- Preserve the deployed posting function, adding the stock snapshot guard.
 CREATE OR REPLACE FUNCTION public.post_stock_adjustment(p_adjustment_id bigint)
  RETURNS jsonb

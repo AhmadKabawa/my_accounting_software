@@ -9,6 +9,8 @@ import 'package:accounting_software/app/core/foundation/types/paginated_result.d
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
+import 'package:accounting_software/app/core/storage/storage_key.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
@@ -34,8 +36,24 @@ class CountMissingCost extends Failure {
 }
 
 class CountRepository {
-  const CountRepository(this.api);
+  const CountRepository(this.api,{this.preferences});
   final IApiClient api;
+  final StorageService? preferences;
+  StorageKey _warehouseKey(CountScope s,int? branch) =>
+    StorageKey('inventory.stock_count.warehouse.${s.snapshot!.userId}.${branch??"all"}');
+  Future<int?> defaultWarehouse(CountScope s,int? branch,int? contextWarehouse) async {
+    if(contextWarehouse!=null && s.operates(contextWarehouse))return contextWarehouse;
+    if(s.snapshot==null)return null;
+    final last=await preferences?.read<int>(_warehouseKey(s,branch));
+    if(last!=null && s.operates(last))return last;
+    final inBranch=s.writable.where((w)=>w.branchId==branch);
+    return inBranch.firstOrNull?.id??s.writable.firstOrNull?.id;
+  }
+  Future<void> rememberWarehouse(CountScope s,int? branch,int warehouse) async {
+    if(s.snapshot!=null && s.operates(warehouse)){
+      await preferences?.write<int>(_warehouseKey(s,branch),warehouse);
+    }
+  }
   static const endpoint = AppEndpoint('/rest/v1/stock_adjustments');
   static const fields = 'id,uuid,adjustment_number,warehouse_id,adjustment_date,status,reason,notes,'
       'updated_at,posted_at,reversal_of_id,creator:users!stock_adjustments_created_by_fkey(username),'
@@ -71,14 +89,14 @@ class CountRepository {
   Future<Either<Failure,PaginatedResult<StockAdjustment>>> list(CountQuery q,CountScope s,{CancelToken? token}) async {
     if(!s.canRead) return const Left(PermissionFailure());
     if(_empty(q,s)) return Right(PaginatedResult(items:const [],totalCount:0,currentPage:q.page,totalPages:1));
-    return (await api.getPaginated(endpoint,fromJson:StockAdjustment.fromJson,
+    return (await api.getPaginated<StockAdjustment>(endpoint,fromJson:StockAdjustment.fromJson,
       queryParameters:parameters(q,s.warehouses.map((w)=>w.id).toList()),
       parser:PaginatedParserPresets.supabase,page:q.page,limit:q.pageSize,cancelToken:token)).toEither();
   }
   Future<Either<Failure,int?>> count(CountQuery q,CountScope s) async {
     if(!s.canRead) return const Left(PermissionFailure());
     if(_empty(q,s)) return const Right(0);
-    return (await api.getPaginated(endpoint,fromJson:(r)=>r['id'] as int,
+    return (await api.getPaginated<int>(endpoint,fromJson:(r)=>r['id'] as int,
       queryParameters:parameters(q,s.warehouses.map((w)=>w.id).toList(),countOnly:true),
       parser:PaginatedParserPresets.supabase,page:1,limit:1)).toEither()
       .map((r)=>r.totalIsExact?r.totalCount:null);
@@ -126,13 +144,18 @@ class CountRepository {
   }
   Future<Either<Failure,Unit>> deleteDraft(StockAdjustment row,CountScope s) async {
     if(!s.operates(row.warehouse) || !row.draft) return const Left(PermissionFailure());
-    return (await api.delete(endpoint,queryParameters:{'id':'eq.${row.id}','status':'eq.DRAFT',
+    final deleted=(await api.delete(endpoint,queryParameters:{'id':'eq.${row.id}','status':'eq.DRAFT',
       'updated_at':'eq.${row.version}'})).toEither();
+    if(deleted.isLeft())return deleted;
+    final remaining=await detail(row.id,s);
+    return remaining.fold(
+      (f)=>f is NotFoundFailure?const Right(unit):Left(f),
+      (_)=>const Left(ValidationFailure(messageKey:CountKeys.versionConflict)));
   }
 
   Future<Either<Failure,CountRow>> _rpc(String name,Map<String,Object?> payload) async {
     final result=await api.post<CountRow>(AppEndpoint('/rest/v1/rpc/$name'),data:payload,fromJson:(r)=>r);
-    return result.when(success:Right.new,failure:(e){
+    return result.when<Either<Failure,CountRow>>(success:(r)=>Right(r),failure:(e){
       if(e is ApiException){
         if(e.message=='STOCK_CHANGED'){
           Set<int> ids={};
@@ -164,8 +187,7 @@ class CountRepository {
     (await all('barcodes',{'select':'variant_id','barcode':'eq.$barcode','is_active':'eq.true','order':'id.asc'}))
       .map((r)=>r.firstOrNull?['variant_id'] as int?);
   Future<Either<Failure,List<CountRow>>> movements(int id) =>
-    all('stock_movements',{'select':'id,variant_id,quantity,direction,movement_date',
-      'reference_type':'eq.STOCK_ADJ','reference_id':'eq.$id','order':'id.asc'});
+    all('rpc/stock_adjustment_movements',{'p_adjustment_id':id,'order':'id.asc'});
   Future<Either<Failure,List<CountRow>>> related(int id) => all('stock_adjustments',{
     'select':'id,adjustment_number','reversal_of_id':'eq.$id','order':'id.asc'});
 }

@@ -15,11 +15,13 @@ import 'count_editor_cubit.dart';
 import 'count_keys.dart';
 
 class CountLineCard extends StatefulWidget{
-  const CountLineCard({super.key,required this.line,required this.variant,this.editor,required this.onCommitted});
+  const CountLineCard({super.key,required this.line,required this.variant,this.editor,required this.onCommitted,required this.registerCount,required this.nextCount});
   final CountLine line;
   final CountVariant? variant;
   final CountEditorCubit? editor;
   final VoidCallback onCommitted;
+  final void Function(int,FocusNode?) registerCount;
+  final ValueChanged<int> nextCount;
   @override
   State<CountLineCard> createState()=>_CountLineCardState();
 }
@@ -29,7 +31,7 @@ class _CountLineCardState extends State<CountLineCard>{
   late final _cost=TextEditingController(text:widget.line.overrideCost?.toString()??'');
   final _focus=FocusNode();
   @override
-  void initState(){super.initState();_focus.addListener(_focusChanged);}
+  void initState(){super.initState();_focus.addListener(_focusChanged);if(widget.editor!=null)widget.registerCount(widget.line.variantId,_focus);}
   void _focusChanged(){if(!_focus.hasFocus)widget.onCommitted();}
   @override
   void didUpdateWidget(covariant CountLineCard oldWidget){
@@ -37,7 +39,7 @@ class _CountLineCardState extends State<CountLineCard>{
     if(!_focus.hasFocus && _count.text!=(widget.line.counted?.toString()??''))_count.text=widget.line.counted?.toString()??'';
   }
   @override
-  void dispose(){_focus.removeListener(_focusChanged);_focus.dispose();_count.dispose();_notes.dispose();_cost.dispose();super.dispose();}
+  void dispose(){_focus.removeListener(_focusChanged);if(widget.editor!=null)widget.registerCount(widget.line.variantId,null);_focus.dispose();_count.dispose();_notes.dispose();_cost.dispose();super.dispose();}
   void _quantity(String text){
     final value=Decimal.tryParse(text);
     widget.line.invalidCount=text.trim().isNotEmpty && (value==null || value<Decimal.zero || value.scale>4);
@@ -67,7 +69,7 @@ class _CountLineCardState extends State<CountLineCard>{
             Expanded(child:AppTextField(controller:_count,labelKey:CountKeys.counted,focusNode:_focus,
               enabled:editable,keyboardType:const TextInputType.numberWithOptions(decimal:true),
               validator:(_)=>l.invalidCount?CountKeys.invalidQuantity.tr(context:context):null,
-              onChanged:_quantity,onSubmitted:(){widget.onCommitted();FocusScope.of(context).nextFocus();})),
+              onChanged:_quantity,onSubmitted:(){widget.nextCount(l.variantId);widget.onCommitted();})),
             AppIconButton(const AppIconData.material(Icons.remove),tooltipKey:CountKeys.shortage,onPressed:editable?(){
               final value=(l.counted??Decimal.zero)-Decimal.one;
               _count.text=(value<Decimal.zero?Decimal.zero:value).toString();_quantity(_count.text);
