@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:equatable/equatable.dart';
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -14,10 +16,11 @@ import 'package:accounting_software/app/features/finance/payments/domain/payment
 import 'package:accounting_software/app/features/finance/payments/domain/advance_application_draft.dart';
 
 part 'payment_editor_draft.dart';
+part 'payment_editor_state.dart';
 
 typedef KeyText = PaymentVoucherKeys;
 
-class PaymentEditorCubit extends Cubit<int> {
+class PaymentEditorCubit extends Cubit<PaymentEditorState> {
   PaymentEditorCubit(
     this.repo,
     this.refs,
@@ -27,7 +30,7 @@ class PaymentEditorCubit extends Cubit<int> {
     this.invoice,
     this.supplier,
     this.openingParty,
-  }) : super(0);
+  }) : super(const PaymentEditorLoading());
   final PaymentVouchersRepository repo;
   final PaymentLookups refs;
   final int? invoice, supplier, openingParty;
@@ -94,7 +97,13 @@ class PaymentEditorCubit extends Cubit<int> {
   PaymentDistribution get plan =>
       PaymentDistribution(type, refs.base, refs.rounding, quotes, refs.policy);
   void refresh() {
-    if (!isClosed) emit(state + 1);
+    if (isClosed) return;
+    final data = PaymentEditorData._(this);
+    if (!ready) {
+      emit(busy ? PaymentEditorLoading(data) : PaymentEditorUnavailable(data));
+    } else {
+      emit(editable ? PaymentEditorEditing(data) : PaymentEditorReadOnly(data));
+    }
   }
 
   void change() {

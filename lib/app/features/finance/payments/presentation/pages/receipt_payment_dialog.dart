@@ -42,7 +42,7 @@ Future<({PaymentTask? pay})?> chooseReceiptPayment(
   try {
     return await showAppFormDialog<({PaymentTask? pay})>(
       context,
-      (context) => BlocBuilder<PaymentEditorCubit, int>(
+      (context) => BlocBuilder<PaymentEditorCubit, PaymentEditorState>(
         bloc: c,
         builder: (context, _) {
           final a = entry.account;

@@ -1,6 +1,45 @@
 part of 'payment_editor_cubit.dart';
 
 extension PaymentDraftBuilder on PaymentEditorCubit {
+  PaymentSummaryAmounts get summary =>
+      plan.summarize(lines, docs, balances, customerRefund: customerRefund);
+
+  List<Doc> get advanceDocuments {
+    final currencies =
+        saved?.allocations
+            .where((a) => a.kind == PaymentAllocationKind.advance)
+            .map((a) => a.sourceCurrencyId)
+            .toSet() ??
+        const <int>{};
+    return docs.where((doc) => currencies.contains(doc.currencyId)).toList();
+  }
+
+  AdvanceApplicationDraft? prepareAdvance(Doc doc) {
+    final amount = Money(
+      Decimal.tryParse(advanceInputs[doc.id] ?? '') ?? Decimal.zero,
+      doc.currencyId,
+    );
+    if (!advanceDocuments.contains(doc) ||
+        !amount.isPositive ||
+        amount > doc.remaining ||
+        party == null) {
+      error = KeyText.overAllocated;
+      refresh();
+      return null;
+    }
+    return AdvanceApplicationDraft(
+      partyId: party!,
+      currencyId: doc.currencyId,
+      allocations: [
+        AdvanceApplicationLineDraft(
+          documentId: doc.id,
+          documentKind: doc.documentKind,
+          amount: amount,
+        ),
+      ],
+    );
+  }
+
   InvalidAllocation? get invalidAllocation {
     try {
       plan.distribute(lines, docs);

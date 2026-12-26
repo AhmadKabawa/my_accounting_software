@@ -1,6 +1,11 @@
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import 'package:flutter/material.dart';
-import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_distribution.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/sticky_summary_bar/sticky_summary_bar.dart';
@@ -8,163 +13,116 @@ import 'package:accounting_software/app/core/presentation/widgets/app_confirm_di
 import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_editor_cubit.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/voucher_input.dart';
-import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher.dart';
-import 'package:accounting_software/app/features/finance/payments/domain/payment_allocation_plan.dart';
-import 'package:accounting_software/app/features/finance/payments/domain/advance_application_draft.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 
-class PaymentSummary extends StatelessWidget {
-  const PaymentSummary(this.c, {super.key});
+class PaymentSummaryValues extends StatelessWidget {
+  const PaymentSummaryValues(this.c, {super.key});
   final PaymentEditorCubit c;
+
   @override
   Widget build(BuildContext context) {
-    final paid = <int, Money>{},
-        applied = <int, Money>{},
-        advance = <int, Money>{},
-        before = {for (final b in c.balances) b.currencyId: b.balance};
-    void add(Map<int, Money> map, Money m) {
-      map[m.currencyId] = (map[m.currencyId] ?? Money.zero(m.currencyId)) + m;
-    }
-
-    for (final l in c.lines) {
-      if (l.account != null) add(paid, l.amount);
-    }
-    K? problem;
-    try {
-      for (final a in c.plan.distribute(c.lines, c.docs)) {
-        add(
-          a.kind == PaymentAllocationKind.advance ? advance : applied,
-          a.settledAmount,
-        );
-      }
-    } on ArgumentError {
-      problem = K.overAllocated;
-    } catch (_) {
-      problem = K.fxRequired;
-    }
-    if (c.refund && advance.isNotEmpty) problem = K.fullyAllocate;
-    final after = {...before};
-    final out =
-        c.type == PaymentVoucherType.supplierPayment ||
-        c.refund && c.customerRefund;
-    for (final m in [...applied.values, ...advance.values]) {
-      if (before.containsKey(m.currencyId)) add(after, out ? m : -m);
-    }
-    StickySummaryItem item(K k, Map<int, Money> values) => StickySummaryItem(
-      label: k,
-      value: values.isEmpty
-          ? const AppText(K.unavailable)
-          : AppText.raw(
-              values.values
-                  .map(
-                    (m) => '${m.toPlainString()} ${c.refs.codes[m.currencyId]}',
-                  )
-                  .join(' · '),
+    final summary = c.summary;
+    final problem = switch (summary.problem) {
+      PaymentSummaryProblem.overAllocated => K.overAllocated,
+      PaymentSummaryProblem.fxRequired => K.fxRequired,
+      PaymentSummaryProblem.unallocatedRefund => K.fullyAllocate,
+      null => null,
+    };
+    if (problem != null) return AppText(problem);
+    final fields = {
+      K.before: summary.before,
+      K.amount: summary.paid,
+      K.settled: summary.applied,
+      K.advance: summary.advance,
+      K.after: summary.after,
+    };
+    return AppMoneyDisplayBatch(
+      kind: AppMoneyBatchKind.book,
+      amounts: [for (final values in fields.values) ...values.values],
+      child: StickySummaryBar(
+        items: [
+          for (final (label, values) in fields.entries.map(
+            (e) => (e.key, e.value),
+          ))
+            StickySummaryItem(
+              label: label,
+              value: values.isEmpty
+                  ? const AppText(K.unavailable)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final money in values.values)
+                          AppBatchedMoneyText(
+                            money: money,
+                            currency: paymentCurrency(context, c, money),
+                            keepNative: true,
+                          ),
+                      ],
+                    ),
             ),
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (problem != null)
-          AppText(problem)
-        else
-          StickySummaryBar(
-            items: [
-              item(K.before, before),
-              item(K.amount, paid),
-              item(K.settled, applied),
-              item(K.advance, advance),
-              item(K.after, after),
-            ],
-          ),
-        AppButtonGroup(
-          buttons: [
-            AppButton(
-              K.saveDraft,
-              variant: AppButtonVariant.outlined,
-              onPressed: problem == null ? () => c.save(false) : null,
-            ),
-            AppButton(
-              K.post,
-              onPressed: problem == null
-                  ? () async {
-                      if (await showConfirmDialog(
-                        context,
-                        titleKey: K.post,
-                        messageKey: K.postConfirm,
-                        severity: ConfirmDialogSeverity.warning,
-                      ))
-                        await c.save(true);
-                    }
-                  : null,
-            ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
+
+CurrencyDisplay paymentCurrency(
+  BuildContext context,
+  PaymentEditorCubit c,
+  Money money,
+) => CurrencyDisplay(
+  currencyId: money.currencyId,
+  label: c.refs.codes[money.currencyId] ?? K.unavailable.tr(context: context),
+  decimalPlaces:
+      c.refs.rounding[money.currencyId]?.decimalPlaces ??
+      money.amount.scale.clamp(0, MoneyRounding.maxDecimalPlaces),
+);
 
 class PaymentAdvance extends StatelessWidget {
   const PaymentAdvance(this.c, {super.key});
   final PaymentEditorCubit c;
   @override
   Widget build(BuildContext context) {
-    final currencies = c.saved!.allocations
-        .where((a) => a.kind == PaymentAllocationKind.advance)
-        .map((a) => a.sourceCurrencyId)
-        .toSet();
-    return Column(
-      children: [
-        for (final d in c.docs)
-          if (currencies.contains(d.currencyId)) ...[
-            AppText.raw(
-              '${d.documentNumber ?? ''} · ${d.remaining.toPlainString()} ${c.refs.codes[d.currencyId]}',
+    final documents = c.advanceDocuments;
+    return AppMoneyDisplayBatch(
+      kind: AppMoneyBatchKind.book,
+      amounts: [for (final doc in documents) doc.remaining],
+      child: Column(
+        children: [
+          for (final doc in documents) ...[
+            ValueOrDash(value: doc.documentNumber),
+            AppBatchedMoneyText(
+              money: doc.remaining,
+              currency: paymentCurrency(context, c, doc.remaining),
             ),
             VoucherInput(
               K.advance,
-              c.advanceInputs[d.id] ?? '',
+              c.advanceInputs[doc.id] ?? '',
               (s) {
-                c.advanceInputs[d.id] = s;
+                c.advanceInputs[doc.id] = s;
                 c.refresh();
               },
-              code: c.refs.codes[d.currencyId],
+              code: c.refs.codes[doc.currencyId],
             ),
             AppButton(
               K.apply,
               variant: AppButtonVariant.outlined,
               onPressed: () async {
-                final amount = Money(
-                  Decimal.tryParse(c.advanceInputs[d.id] ?? '') ?? Decimal.zero,
-                  d.currencyId,
-                );
-                if (!amount.isPositive || amount > d.remaining) {
-                  c.error = K.overAllocated;
-                  c.refresh();
-                  return;
+                final advance = c.prepareAdvance(doc);
+                if (advance != null &&
+                    await showConfirmDialog(
+                      context,
+                      titleKey: K.apply,
+                      messageKey: K.postConfirm,
+                    )) {
+                  await c.apply(advance);
                 }
-                if (await showConfirmDialog(
-                  context,
-                  titleKey: K.apply,
-                  messageKey: K.postConfirm,
-                ))
-                  await c.apply(
-                    AdvanceApplicationDraft(
-                      partyId: c.party!,
-                      currencyId: d.currencyId,
-                      allocations: [
-                        AdvanceApplicationLineDraft(
-                          documentId: d.id,
-                          documentKind: d.documentKind,
-                          amount: amount,
-                        ),
-                      ],
-                    ),
-                  );
               },
             ),
           ],
-      ],
+        ],
+      ),
     );
   }
 }

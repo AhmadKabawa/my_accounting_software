@@ -33,8 +33,6 @@ The records below freeze existing violations from the integration baseline. Coun
 | `lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/finance/financial_accounts/presentation/widgets/financial_account_row_view.dart` | plain-money-text | 1 | Pre-existing integration debt. Replace direct decimal text with the shared monetary display. |
 | `lib/app/features/finance/payments/presentation/pages/payment_editor_lines.dart` | plain-money-text | 2 | Pre-existing integration debt. Replace direct decimal text with the shared monetary display. |
-| `lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart` | plain-money-text | 2 | Pre-existing integration debt. Replace direct decimal text with the shared monetary display. |
-| `lib/app/features/finance/payments/presentation/pages/payment_summary.dart` | plain-money-text | 2 | Pre-existing integration debt. Replace direct decimal text with the shared monetary display. |
 | `lib/app/features/inventory/presentation/inventory_list_config.dart` | empty-sort | 1 | Pre-existing integration debt. Replace the empty handler with two real query sort keys. |
 | `lib/app/features/inventory/presentation/inventory_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/inventory/presentation/inventory_list_config.dart` | search-disabled | 1 | Pre-existing integration debt. Enable search after defining supported scoped search fields. |

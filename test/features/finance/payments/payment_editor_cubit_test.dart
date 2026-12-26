@@ -10,6 +10,30 @@ import 'payment_fixture.dart';
 
 void main() {
   test(
+    'editor emissions retain immutable values when the draft changes',
+    () async {
+      final editor = PaymentEditorCubit(
+        VoucherRepo(),
+        VoucherRefs(),
+        1,
+        openingParty: 1,
+      );
+      addTearDown(editor.close);
+      expect(editor.state, isA<PaymentEditorLoading>());
+      await editor.load();
+      final before = editor.state as PaymentEditorEditing;
+      editor.lines.single.text = '25';
+      editor.change();
+      expect(editor.state.data?.lines.single.text, '25');
+      expect(before.data?.lines.single.text, isEmpty);
+      expect(
+        () => before.data!.lines.single.sources[8] = '2',
+        throwsUnsupportedError,
+      );
+    },
+  );
+
+  test(
     'only a valid contextual party is preselected and defaults stay editable',
     () async {
       final suppliers = PaymentEditorCubit(VoucherRepo(), VoucherRefs(), 1);

@@ -32,6 +32,17 @@ class InvalidAllocation extends ArgumentError {
   final bool invalidInput;
 }
 
+enum PaymentSummaryProblem { overAllocated, fxRequired, unallocatedRefund }
+
+typedef PaymentSummaryAmounts = ({
+  Map<int, Money> before,
+  Map<int, Money> paid,
+  Map<int, Money> applied,
+  Map<int, Money> advance,
+  Map<int, Money> after,
+  PaymentSummaryProblem? problem,
+});
+
 class PaymentDistribution {
   PaymentDistribution(
     this.type,
@@ -64,6 +75,66 @@ class PaymentDistribution {
     final source = quote(from, side);
     final target = quote(to, policy['${operation}_USD']!);
     return (target / source).toDecimal(scaleOnInfinitePrecision: 24);
+  }
+
+  PaymentSummaryAmounts summarize(
+    List<PaymentEntry> lines,
+    List<Doc> documents,
+    List<PartyBalance> balances, {
+    required bool customerRefund,
+  }) {
+    final paid = <int, Money>{};
+    final applied = <int, Money>{};
+    final advance = <int, Money>{};
+    final before = {
+      for (final balance in balances) balance.currencyId: balance.balance,
+    };
+
+    void add(Map<int, Money> totals, Money amount) {
+      totals.update(
+        amount.currencyId,
+        (current) => current + amount,
+        ifAbsent: () => amount,
+      );
+    }
+
+    for (final line in lines) {
+      if (line.account != null) add(paid, line.amount);
+    }
+    PaymentSummaryProblem? problem;
+    try {
+      for (final allocation in distribute(lines, documents)) {
+        add(
+          allocation.kind == PaymentAllocationKind.advance ? advance : applied,
+          allocation.settledAmount,
+        );
+      }
+    } on ArgumentError {
+      problem = PaymentSummaryProblem.overAllocated;
+    } catch (_) {
+      problem = PaymentSummaryProblem.fxRequired;
+    }
+    final refund = type == PaymentVoucherType.refund;
+    if (refund && advance.isNotEmpty) {
+      problem = PaymentSummaryProblem.unallocatedRefund;
+    }
+    final after = {...before};
+    final outgoing =
+        type == PaymentVoucherType.supplierPayment ||
+        (refund && customerRefund);
+    for (final amount in [...applied.values, ...advance.values]) {
+      if (before.containsKey(amount.currencyId)) {
+        add(after, outgoing ? amount : -amount);
+      }
+    }
+    return (
+      before: Map.unmodifiable(before),
+      paid: Map.unmodifiable(paid),
+      applied: Map.unmodifiable(applied),
+      advance: Map.unmodifiable(advance),
+      after: Map.unmodifiable(after),
+      problem: problem,
+    );
   }
 
   List<Allocation> distribute(
