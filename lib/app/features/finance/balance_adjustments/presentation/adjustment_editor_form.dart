@@ -21,6 +21,8 @@ import 'adjustment_keys.dart';
 import 'adjustment_options_cubit.dart';
 import 'adjustment_money.dart';
 
+part 'adjustment_picker.dart';
+
 class AdjustmentEditorForm extends StatefulWidget {
   const AdjustmentEditorForm({
     super.key,
@@ -279,22 +281,13 @@ class _AdjustmentEditorFormState extends State<AdjustmentEditorForm> {
     int? id,
     List<AdjustmentOption> options,
     ValueChanged<int?> onChanged,
-  ) => CoreEntityPickerField<int>.fromSource(
-    label: label.tr(context: context),
-    enabled: !_busy,
-    selected: id == null ? const [] : [id],
-    source: EntityPickerSource<int>(
-      canRead:
-          label != AdjustmentKeys.party ||
-          widget.access.can(AdjustmentAccess.readParties),
-      unknownItemLabel: AdjustmentKeys.unavailable.tr(context: context),
-      options: [
-        for (final o in options) AppEntityOption(value: o.id, label: o.label),
-      ],
-    ),
-    onChanged: (values) {
-      if (!_busy) onChanged(values.firstOrNull);
-    },
+  ) => _AdjustmentPicker(
+    label: label,
+    id: id,
+    options: options,
+    onChanged: onChanged,
+    busy: _busy,
+    canReadParties: widget.access.can(AdjustmentAccess.readParties),
   );
 
   @override

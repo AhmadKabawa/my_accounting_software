@@ -29,6 +29,9 @@ import 'count_lines.dart';
 import 'count_summary_bar.dart';
 import 'count_matrix.dart';
 
+part 'count_context_fields.dart';
+part 'count_catalog_fields.dart';
+
 class CountEditorPage extends StatefulWidget {
   const CountEditorPage({
     super.key,
@@ -184,7 +187,6 @@ class _CountEditorPageState extends State<CountEditorPage> {
     listener: (_, _) => _syncGuard(),
     builder: (context, _) {
       final enabled = !editor.busy && !editor.scanning;
-      String label(AppKey k) => k.tr(context: context);
       return PopScope(
         canPop: !editor.dirty && enabled,
         onPopInvokedWithResult: (didPop, _) async {
@@ -228,75 +230,12 @@ class _CountEditorPageState extends State<CountEditorPage> {
                           variant: InlineBannerVariant.error,
                           onDismiss: () => editor.setFailure(null),
                         ),
-                      AppCard(
-                        child: FormSection(
-                          children: [
-                            CoreEntityPickerField<int>.fromSource(
-                              label: label(CountKeys.warehouse),
-                              source: EntityPickerSource(
-                                canRead: editor.scope.canRead,
-                                options: [
-                                  for (final w in editor.scope.writable)
-                                    AppEntityOption(
-                                      value: w.id,
-                                      label: w.name,
-                                      code: w.code,
-                                    ),
-                                ],
-                              ),
-                              isRequired: true,
-                              enabled: enabled,
-                              selected: draft.warehouse == null
-                                  ? []
-                                  : [draft.warehouse!],
-                              onChanged: (v) => _warehouse(v.firstOrNull),
-                            ),
-                            AppDatePickerField(
-                              label: CountKeys.date,
-                              value: draft.date,
-                              lastDate: CountDates.today(),
-                              enabled: enabled,
-                              isRequired: true,
-                              onChanged: (v) {
-                                if (v != null) {
-                                  draft.date = v;
-                                  editor.changed();
-                                }
-                              },
-                            ),
-                            CoreEntityPickerField<CountReason>(
-                              label: label(CountKeys.reason),
-                              selected: [draft.reason],
-                              enabled: enabled,
-                              clearable: false,
-                              isRequired: true,
-                              options: [
-                                for (final v in CountReason.values)
-                                  AppEntityOption(
-                                    value: v,
-                                    label: label(CountKeys.reasonKey(v)),
-                                  ),
-                              ],
-                              onChanged: (v) {
-                                draft.reason =
-                                    v.firstOrNull ??
-                                    CountReason.countCorrection;
-                                editor.changed();
-                              },
-                            ),
-                            AppTextField(
-                              controller: _notes,
-                              labelKey: CountKeys.notes,
-                              isRequired: draft.reason == CountReason.other,
-                              enabled: enabled,
-                              maxLines: 3,
-                              onChanged: (v) {
-                                draft.notes = v;
-                                editor.changed();
-                              },
-                            ),
-                          ],
-                        ),
+                      _CountContextFields(
+                        editor: editor,
+                        draft: draft,
+                        notes: _notes,
+                        enabled: enabled,
+                        onWarehouse: _warehouse,
                       ),
                       if (!editor.balancesReady && draft.warehouse != null)
                         AppButton(
@@ -309,53 +248,7 @@ class _CountEditorPageState extends State<CountEditorPage> {
                                 }
                               : null,
                         ),
-                      AppCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: context.ui.spacing.sm,
-                          children: [
-                            CoreEntityPickerField<int>(
-                              label: label(CountKeys.product),
-                              selected: const [],
-                              enabled: editor.canSave,
-                              options: [
-                                for (final e in editor.catalog.products.entries)
-                                  AppEntityOption(value: e.key, label: e.value),
-                              ],
-                              onChanged: (v) {
-                                if (v.firstOrNull case final product?)
-                                  showCountMatrix(context, editor, product);
-                              },
-                            ),
-                            CoreEntityPickerField<int>(
-                              label: label(CountKeys.addCategory),
-                              selected: const [],
-                              enabled: editor.canSave,
-                              options: [
-                                for (final e
-                                    in editor.catalog.categories.entries)
-                                  AppEntityOption(value: e.key, label: e.value),
-                              ],
-                              onChanged: (v) {
-                                if (v.firstOrNull case final id?)
-                                  editor.category(id);
-                              },
-                            ),
-                            AppButton(
-                              CountKeys.refresh,
-                              icon: AppIcons.refresh,
-                              onPressed: enabled && editor.canEdit
-                                  ? () async {
-                                      editor.setBusy(true);
-                                      await editor.loadBalances(refresh: true);
-                                      if (!editor.isClosed)
-                                        editor.setBusy(false);
-                                    }
-                                  : null,
-                            ),
-                          ],
-                        ),
-                      ),
+                      _CountCatalogFields(editor: editor, enabled: enabled),
                       CountLines(
                         draft: draft,
                         catalog: editor.catalog,
