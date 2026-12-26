@@ -62,6 +62,8 @@ class AppComponentSize extends ResponsiveToken {
   /// Mobile: 480px | Tablet: 600px | Desktop: 720px
   static const formDialogWidth = AppComponentSize(480, 600, 720);
 
+  static const transactionDialogWidth = AppComponentSize(480, 720, 960);
+
   /// Content caps for full-page forms, settings and details.
   static const formContentWidth = AppComponentSize(720, 720, 720);
   static const settingsContentWidth = AppComponentSize(840, 840, 840);

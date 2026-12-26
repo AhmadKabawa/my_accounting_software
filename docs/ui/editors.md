@@ -65,3 +65,5 @@ Use paths relative to `lib/app/features/` and existing tests under `test/feature
 Finance bank, bank account, cashbox, cashbox currency, financial account and categories/reasons editors now use EntityEditor. Retain Brands/Colors as compatibility references. New direct editors group related fields in FormSection / FormFieldRow; the compatibility adapter keeps the historical direct Column spacing and footer. Do not apply the new footer to existing CRUD dialogs by default.
 
 Page editors with a dependent saved-record step or direct-link destination can supply `EntityEditorConfig.onSuccess` (called once after durable success) and `onPageCancel` (called after shared dirty confirmation). Defaults retain the existing Navigator behavior.
+
+Short operations can use `showTransactionDialog` with `EntityEditorConfig.footerSummary` and an optional `EntityEditorSecondaryAction`. Both submit actions use shared validation, busy protection and outcomes. The header close action retains the dirty guard.

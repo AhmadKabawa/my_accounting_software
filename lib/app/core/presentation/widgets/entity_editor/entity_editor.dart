@@ -38,7 +38,9 @@ class EntityEditorState extends State<EntityEditor> {
   EntityEditorConfig get _config => widget.config;
   bool get _busy => _saving || _config.saving;
   bool get _enabled =>
-      !_busy && !_finished && _config.canSave &&
+      !_busy &&
+      !_finished &&
+      _config.canSave &&
       _config.state == AppPageState.content;
 
   @override
@@ -100,12 +102,32 @@ class EntityEditorState extends State<EntityEditor> {
     }
   }
 
-  Future<void> _save() async {
-    if (!_enabled || _formKey.currentState?.validate() != true) return;
-    if (_config.requireDirtyToSave && !_config.isDirty()) return;
+  Future<void> _save() => _submit(
+    _config.onSave,
+    enabled: _enabled && (!_config.requireDirtyToSave || _config.isDirty()),
+  );
+
+  bool get _secondaryEnabled =>
+      !_busy &&
+      !_finished &&
+      _config.state == AppPageState.content &&
+      (_config.secondaryAction?.enabled ?? false);
+
+  Future<void> _submitSecondary() async {
+    final secondary = _config.secondaryAction;
+    if (secondary != null) {
+      await _submit(secondary.submit, enabled: _secondaryEnabled);
+    }
+  }
+
+  Future<void> _submit(
+    Future<EntityEditorOutcome?> Function() action, {
+    required bool enabled,
+  }) async {
+    if (!enabled || _formKey.currentState?.validate() != true) return;
     setState(() => _saving = true);
     try {
-      final outcome = await _config.onSave();
+      final outcome = await action();
       if (outcome != null) handleOutcome(outcome);
     } catch (_) {
       handleOutcome(const EntityEditorFailure(CommonKeys.unknownError));
@@ -232,6 +254,10 @@ class EntityEditorState extends State<EntityEditor> {
       isEditing: _config.isEditing,
       requireDirtyToSave: _config.requireDirtyToSave,
       useFormActionBar: !_config.legacyColumnSpacing,
+      footerSummary: _config.footerSummary,
+      secondaryLabelKey: _config.secondaryAction?.labelKey,
+      onSecondary: _config.secondaryAction == null ? null : _submitSecondary,
+      secondaryEnabled: _secondaryEnabled,
       onClearAll: _config.onClearAll == null ? null : _clearAll,
       onRestoreOriginal: _config.onRestoreOriginal == null
           ? null

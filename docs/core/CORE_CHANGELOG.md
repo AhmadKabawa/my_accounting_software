@@ -56,6 +56,7 @@ The documentation policy update itself changed no Core code. The following entri
 
 | Date (YYYY-MM-DD) | Component/path | Type | Reason | Affected screens/consumers | Doc update required? |
 |---|---|---|---|---|---|
+| 2026-12-25 | showTransactionDialog / EntityEditorSecondaryAction | additive | Reuse one guarded modal scroll with a fixed summary and independently enabled secondary submission | Short operations | Yes — [editor contract](../ui/editors.md) |
 | 2026-12-25 | AppDateRangeField | additive | Provide one date range control with confirmed calendar shortcuts and explicit clearing | Lists backed by inclusive date filters | Yes — [engine configuration](../ui/recipes/crud_engine_configuration.md) |
 | 2026-12-25 | AppFieldShell / standard form inputs | additive | Align external labels and single-line controls while retaining inline validation | Text, date, entity, dropdown, money, and FX inputs | Yes — [layout rules](../ui/layout_rules.md) |
 | 2026-12-25 | ListStatsBar.standard / AppStatCard | additive | Standard summary uses two to four prominent metrics and a distinct unavailable state | CRUD list statsBuilder | Yes — [engine configuration](../ui/recipes/crud_engine_configuration.md) |
