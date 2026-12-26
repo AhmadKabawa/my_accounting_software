@@ -8,6 +8,19 @@ abstract final class EmployeeAccess {
   static const partyRead = Permission('parties.view');
   static bool canManage(AccessCubit access) =>
       access.canAll([read, hrManage, partyManage, partyRead]);
+  static int? defaultBranch(AccessCubit access) {
+    final selected = access.state.selectedBranchId;
+    if (selected != null && canOperate(access, selected)) return selected;
+    final eligible =
+        access.state.snapshot?.viewableBranches
+            .where((branch) => branch.canOperate)
+            .map((branch) => branch.id)
+            .toList() ??
+        [];
+    eligible.sort();
+    return canManage(access) ? eligible.firstOrNull : null;
+  }
+
   static bool canOperate(AccessCubit access, int branch) =>
       canManage(access) &&
       (access.state.snapshot?.branches.any(

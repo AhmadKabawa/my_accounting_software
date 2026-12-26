@@ -42,6 +42,25 @@ class EmployeesCubit
   }
 
   Future<void> setQuery(EmployeeQuery query) => applyQueryAndLoad(query);
+  Future<void> setActive(bool? active) => setQuery(
+    state.query.copyWith(active: active, clearActive: active == null, page: 1),
+  );
+
+  Future<void> setSort(String? key, bool ascending) => setQuery(
+    state.query.copyWith(
+      sort: key == 'name' ? EmployeeSort.name : EmployeeSort.code,
+      ascending: ascending,
+      page: 1,
+    ),
+  );
+
+  Future<List<int?>> countByStatus(EmployeeQuery query) => Future.wait([
+    for (final active in [true, false])
+      fetch(
+        query.copyWith(active: active, page: 1, pageSize: 1),
+      ).then((result) => result.fold((_) => null, (page) => page.totalCount)),
+  ]);
+
   @override
   Future<Either<Failure, Unit>> deleteItem(Employee item) async =>
       const Left(PermissionFailure());

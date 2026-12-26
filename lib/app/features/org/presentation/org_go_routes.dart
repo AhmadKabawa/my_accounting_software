@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/features/org/presentation/org_access.dart';
@@ -30,6 +31,7 @@ List<RouteBase> buildOrgGoRoutes({required AccessCubit accessCubit}) => [
     builder: (_, _) => EmployeesPage(
       access: accessCubit,
       repository: sl<EmployeesRepository>(),
+      flashMessages: sl<FlashMessages>(),
     ),
   ),
   GoRoute(

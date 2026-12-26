@@ -37,10 +37,6 @@ The records below freeze existing violations from the integration baseline. Coun
 | `lib/app/features/inventory/presentation/inventory_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/inventory/presentation/inventory_list_config.dart` | search-disabled | 1 | Pre-existing integration debt. Enable search after defining supported scoped search fields. |
 | `lib/app/features/inventory/presentation/inventory_list_config.dart` | summary-disabled | 1 | Pre-existing integration debt. Enable summary cards after wiring the authorized count source. |
-| `lib/app/features/org/employees/presentation/employees_list_config.dart` | empty-sort | 1 | Pre-existing integration debt. Replace the empty handler with two real query sort keys. |
-| `lib/app/features/org/employees/presentation/employees_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
-| `lib/app/features/org/employees/presentation/employees_list_config.dart` | search-disabled | 1 | Pre-existing integration debt. Enable search after defining supported scoped search fields. |
-| `lib/app/features/org/employees/presentation/employees_list_config.dart` | summary-disabled | 1 | Pre-existing integration debt. Enable summary cards after wiring the authorized count source. |
 | `lib/app/features/org/presentation/branches_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/org/presentation/branches_list_config.dart` | summary-disabled | 1 | Pre-existing integration debt. Enable summary cards after wiring the authorized count source. |
 | `lib/app/features/parties/presentation/widgets/party_balance_view.dart` | plain-money-text | 2 | Pre-existing integration debt. Replace direct decimal text with the shared monetary display. |

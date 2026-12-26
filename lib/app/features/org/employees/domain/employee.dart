@@ -77,22 +77,52 @@ class EmployeeSaveResult {
   bool get succeeded => employee != null && failure == null;
 }
 
+enum EmployeeSort { code, name }
+
 class EmployeeQuery extends Equatable implements PagedQuery<EmployeeQuery> {
-  const EmployeeQuery({this.page = 1, this.pageSize = 25, this.active});
+  const EmployeeQuery({
+    this.page = 1,
+    this.pageSize = 25,
+    this.active,
+    this.search = '',
+    this.sort = EmployeeSort.code,
+    this.ascending = true,
+  });
+
   @override
   final int page, pageSize;
   final bool? active;
   @override
-  String get search => '';
+  final String search;
+  final EmployeeSort sort;
+  final bool ascending;
+
   @override
-  bool get hasActiveFilters => active != null;
+  bool get hasActiveFilters => active != null || search.isNotEmpty;
+
+  EmployeeQuery copyWith({
+    int? page,
+    int? pageSize,
+    bool? active,
+    bool clearActive = false,
+    String? search,
+    EmployeeSort? sort,
+    bool? ascending,
+  }) => EmployeeQuery(
+    page: page ?? this.page,
+    pageSize: pageSize ?? this.pageSize,
+    active: clearActive ? null : active ?? this.active,
+    search: search ?? this.search,
+    sort: sort ?? this.sort,
+    ascending: ascending ?? this.ascending,
+  );
+
   @override
-  EmployeeQuery withPage(int value) =>
-      EmployeeQuery(page: value, pageSize: pageSize, active: active);
+  EmployeeQuery withPage(int value) => copyWith(page: value);
   @override
-  EmployeeQuery withSearch(String value) => this;
+  EmployeeQuery withSearch(String value) => copyWith(search: value, page: 1);
   @override
-  EmployeeQuery cleared() => EmployeeQuery(pageSize: pageSize);
+  EmployeeQuery cleared() => copyWith(clearActive: true, search: '', page: 1);
   @override
-  List<Object?> get props => [page, pageSize, active];
+  List<Object?> get props => [page, pageSize, active, search, sort, ascending];
 }

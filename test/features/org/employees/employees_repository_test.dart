@@ -52,6 +52,28 @@ class _Repo extends EmployeesRepository {
 }
 
 void main() {
+  test(
+    'employee search keeps branch scope and sorts by the visible party name',
+    () {
+      final query = const EmployeeQuery(
+        page: 3,
+        active: true,
+        sort: EmployeeSort.name,
+        ascending: false,
+      ).withSearch('Staff');
+      final params = EmployeesRepository.listParameters(query, [2, 4]);
+      expect(query.page, 1);
+      expect(params['order'], 'party(name).desc.nullslast,id.asc');
+      expect(params['party_search.name'], 'ilike."*Staff*"');
+      expect(
+        params['and'],
+        contains('or(branch_id.in.(2,4),branch_id.is.null)'),
+      );
+      expect(params['and'], contains('employee_code.ilike."*Staff*"'));
+      expect(params['is_active'], 'eq.true');
+    },
+  );
+
   const draft = EmployeeDraft(name: 'New employee', branch: 4, active: true);
   test(
     'compensates a known failed employee insert, only for newly created party',

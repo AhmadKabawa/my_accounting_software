@@ -62,8 +62,9 @@ class _EmployeeEditorState extends State<EmployeeEditor> {
   );
   late final _code = TextEditingController(text: widget.original?.code);
   late final _job = TextEditingController(text: widget.original?.job);
-  late int? _branch =
-      widget.original?.branch ?? widget.access.state.selectedBranchId;
+  late int? _branch = widget.original == null
+      ? EmployeeAccess.defaultBranch(widget.access)
+      : widget.original?.branch ?? EmployeeAccess.defaultBranch(widget.access);
   late DateTime? _date = widget.original == null
       ? DateTime.now()
       : widget.original?.hireDate;

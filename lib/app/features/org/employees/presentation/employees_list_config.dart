@@ -10,6 +10,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
@@ -31,15 +34,13 @@ employeesListConfig(
   screenId: 'org.employees',
   titleKey: EmployeeKeys.title,
   manageAccess: EmployeeAccess.hrManage,
-  searchHintKey: EmployeeKeys.name,
+  searchHintKey: EmployeeKeys.search,
   addLabelKey: EmployeeKeys.add,
   createCubit: createCubit,
   rowId: (row) => row.id,
   itemLabel: (row) => row.party?.name ?? '',
   capabilities: CrudCapabilities(
     showAddAction: canAdd,
-    showSearch: false,
-    showStats: false,
     showRowActions: false,
     duplicate: false,
     bulkSelection: false,
@@ -62,12 +63,47 @@ employeesListConfig(
     ],
   ),
   sort: CrudSortConfig(
-    current: (_) => const [],
-    tableKey: (_) => null,
-    tableAscending: (_) => true,
-    apply: (_, _) {},
-    applyTable: (_, _) {},
+    options: const [
+      FilterBarSortOption(key: 'code', label: EmployeeKeys.code),
+      FilterBarSortOption(key: 'name', label: EmployeeKeys.name),
+    ],
+    maxSorts: 1,
+    current: (q) => [FilterBarSort(q.sort.name, q.ascending)],
+    tableKey: (q) => q.sort.name,
+    tableAscending: (q) => q.ascending,
+    apply: (cubit, sorts) {
+      final sort = sorts.firstOrNull;
+      cubit.setSort(sort?.key, sort?.ascending ?? true);
+    },
+    applyTable: (cubit, sort) => cubit.setSort(sort.key, sort.ascending),
   ),
+  statsBuilder: (slot) {
+    final query = slot.state.query;
+    return ListQueryStats<bool>(
+      requestKey: (slot.cubit, query.search),
+      items: const [
+        StatItem(
+          labelKey: EmployeeKeys.active,
+          value: null,
+          icon: AppIcons.check,
+          tone: AppBadgeTone.success,
+          filter: true,
+        ),
+        StatItem(
+          labelKey: EmployeeKeys.inactive,
+          value: null,
+          icon: AppIcons.close,
+          tone: AppBadgeTone.neutral,
+          filter: false,
+        ),
+      ],
+      loadCounts: () => slot.cubit.countByStatus(query),
+      selected: query.active,
+      refreshing: slot.state.isRefreshing,
+      onSelected: (value) =>
+          slot.cubit.setActive(query.active == value ? null : value),
+    );
+  },
   filterControls: (slot) => [
     CoreEntityPickerField<bool>(
       label: EmployeeKeys.status.tr(context: slot.context),
@@ -84,18 +120,12 @@ employeesListConfig(
           label: EmployeeKeys.inactive.tr(context: slot.context),
         ),
       ],
-      onChanged: (values) => slot.cubit.setQuery(
-        EmployeeQuery(
-          active: values.firstOrNull,
-          pageSize: slot.state.query.pageSize,
-        ),
-      ),
+      onChanged: (values) => slot.cubit.setActive(values.firstOrNull),
     ),
   ],
   activeFilters: (_) => const [],
-  onPageSizeChanged: (cubit, size) => cubit.setQuery(
-    EmployeeQuery(active: cubit.state.query.active, pageSize: size),
-  ),
+  onPageSizeChanged: (cubit, size) =>
+      cubit.setQuery(cubit.state.query.copyWith(pageSize: size, page: 1)),
   dataSection: (data) =>
       CrudDataSection<Employee, EmployeeQuery, EmployeesCubit>(
         data: data,
@@ -108,11 +138,13 @@ employeesListConfig(
         columns: [
           DataTableColumn(
             labelKey: EmployeeKeys.name,
+            sortKey: 'name',
             priority: DataTableColumnPriority.primary,
             cellBuilder: (_, row) => _value(row.party?.name),
           ),
           DataTableColumn(
             labelKey: EmployeeKeys.code,
+            sortKey: 'code',
             cellBuilder: (_, row) => _value(row.code),
           ),
           DataTableColumn(

@@ -1,6 +1,10 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum EmployeeKeys implements AppKey {
+  search(
+    ar: 'ابحث بالاسم أو رمز الموظف',
+    en: 'Search by name or employee code',
+  ),
   title(ar: 'الموظفون', en: 'Employees'),
   description(
     ar: 'إدارة بيانات الموظفين للعمل والرواتب',

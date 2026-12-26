@@ -148,7 +148,11 @@ void main() {
             direction: direction,
             dark: dark,
             home: Scaffold(
-              body: EmployeesPage(repository: _Repository(), access: access),
+              body: EmployeesPage(
+                repository: _Repository(),
+                access: access,
+                flashMessages: FlashMessages(),
+              ),
             ),
           );
           expect(
@@ -178,7 +182,11 @@ void main() {
       direction: TextDirection.ltr,
       dark: false,
       home: Scaffold(
-        body: EmployeesPage(repository: _Repository(), access: access),
+        body: EmployeesPage(
+          repository: _Repository(),
+          access: access,
+          flashMessages: FlashMessages(),
+        ),
       ),
     );
     expect(find.text(EmployeeKeys.add.en), findsNothing);

@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee.dart';
 
 class EmployeesRepository {
@@ -48,15 +49,36 @@ class EmployeesRepository {
     return (await api.getPaginated<Employee>(
       employees,
       fromJson: decode,
-      queryParameters: {
-        'select': fields,
-        'order': 'employee_code.asc.nullslast,id.asc',
-        'or': '(branch_id.in.(${branches.join(',')}),branch_id.is.null)',
-        if (query.active != null) 'is_active': 'eq.${query.active}',
-      },
+      queryParameters: listParameters(query, branches),
       page: query.page,
       limit: query.pageSize,
     )).toEither();
+  }
+
+  static Map<String, dynamic> listParameters(
+    EmployeeQuery query,
+    List<int> branches,
+  ) {
+    final branchScope =
+        '(branch_id.in.(${branches.join(',')}),branch_id.is.null)';
+    final term = PostgrestValue.escapeLike(query.search.trim());
+    final sort = switch (query.sort) {
+      EmployeeSort.code => 'employee_code',
+      EmployeeSort.name => 'party(name)',
+    };
+    final order = query.ascending ? 'asc' : 'desc';
+    return {
+      'select': term.isEmpty ? fields : '$fields,party_search:parties()',
+      'order': '$sort.$order.nullslast,id.asc',
+      if (term.isEmpty)
+        'or': branchScope
+      else ...{
+        'party_search.name': 'ilike."*$term*"',
+        'and':
+            '(or$branchScope,or(employee_code.ilike."*$term*",party_search.not.is.null))',
+      },
+      if (query.active != null) 'is_active': 'eq.${query.active}',
+    };
   }
 
   Future<Either<Failure, List<EmployeeParty>>> availableParties() async {

@@ -73,7 +73,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/inventory/presentation/inventory_page.dart` | Gap | Gap | Gap | N/A | Core inputs; review | N/A |
-| `lib/app/features/org/employees/presentation/employees_page.dart` | Gap | Gap | Gap | N/A | Core inputs; review | Review |
+| `lib/app/features/org/employees/presentation/employees_page.dart` | Scoped active and inactive counts | Name and employee code | Name and code | N/A | Core inputs | Editable operating branch and today |
 | `lib/app/features/org/presentation/org_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/org/presentation/pages/branch_details_page.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
 | `lib/app/features/org/presentation/pages/branch_warehouses_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
