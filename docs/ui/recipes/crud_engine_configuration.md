@@ -15,7 +15,7 @@ Use only after the [Brief](../screen_capabilities.md) and [CRUD recipe](../new_c
 | Paging | Query and Cubit, config.onPageSizeChanged if supported |
 | Selection | capabilities.bulkSelection; engine wires mode/permission |
 | Status | optional CrudStatusColumnConfig + flows and labels |
-| Filters | filterControls, activeFilters, extraFilterControls; engine ListToolbarConfig |
+| Filters | filterControls, activeFilters, extraFilterControls; engine ListToolbarConfig. Use AppDateRangeField for inclusive date ranges. |
 | Empty/content/header extras | emptyStateBuilder, headerExtras; dataSection for genuinely unusual section |
 | Image | [image fields](crud_image_fields.md) |
 
