@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dartz/dartz.dart' hide State;
@@ -82,8 +83,8 @@ class _CountDetailPageState extends State<CountDetailPage>{
           AppDetailField(CountKeys.warehouse,AppText.raw(scope.warehouseName(r.warehouse))),
           AppDetailField(CountKeys.date,AppDateText(value:r.date,dateOnly:true)),
           AppDetailField(CountKeys.reason,AppText(CountKeys.reasonKey(r.reason))),
-          AppDetailField(CountKeys.notes,AppText.raw(r.notes??'—')),
-          AppDetailField(CountKeys.creator,AppText.raw(r.creator??'—')),
+          AppDetailField(CountKeys.notes,r.notes==null?const AppText(CommonKeys.noValue):AppText.raw(r.notes!)),
+          AppDetailField(CountKeys.creator,r.creator==null?const AppText(CommonKeys.noValue):AppText.raw(r.creator!)),
           if(r.postedAt!=null)AppDetailField(CountKeys.postedAt,AppDateText(value:r.postedAt!)),
         ]),
         if(r.reversalOf!=null)AppButton(CountKeys.original,onPressed:()=>context.push(InventoryRoutes.adjustmentPath(r.reversalOf!))),

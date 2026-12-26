@@ -76,6 +76,10 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/home/presentation/pages/home_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/inventory/adjustments/presentation/count_list_page.dart` | Exact warehouse-scoped server counts | Number and notes | Date, number, status | N/A | Warehouse, reason, status, type, period | N/A |
+| `lib/app/features/inventory/adjustments/presentation/count_document_page.dart` | N/A | N/A | N/A | Permission scoped | Routes to editor/detail | Opening context, stored user/branch, stable eligible warehouse |
+| `lib/app/features/inventory/adjustments/presentation/count_editor_page.dart` | Quantity summary by sales unit | Product and variant | Difference, product, recent | Cost only after authorized missing-cost rejection | Core picker, date, scan, matrix, count | Valid context, stored preference, eligible warehouse, today |
+| `lib/app/features/inventory/adjustments/presentation/count_detail_page.dart` | Quantity summary by sales unit | Product and variant | Difference, product, recent | Authorized persisted movement costs | Detail header, fields, grouped lines and movements | N/A |
 | `lib/app/features/inventory/presentation/inventory_page.dart` | Scoped counts by stock view or movement direction | Product, SKU and transfer or movement references | Product/date and quantity | Authorized history unit costs batched | Core inputs | N/A |
 | `lib/app/features/org/employees/presentation/employees_page.dart` | Scoped active and inactive counts | Name and employee code | Name and code | N/A | Core inputs | Editable operating branch and today |
 | `lib/app/features/org/presentation/org_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |

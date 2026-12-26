@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -59,9 +60,9 @@ class _CountLineCardState extends State<CountLineCard>{
         Wrap(spacing:context.ui.spacing.md,children:[
           AppText.raw('${CountKeys.expected.tr(context:context)}: ${l.expected}'),
           if(l.previousExpected!=null)AppText.raw('${l.previousExpected} → ${l.expected}'),
-          if(editor==null)AppText.raw('${CountKeys.counted.tr(context:context)}: ${l.counted??"—"}'),
+          if(editor==null)AppText.raw('${CountKeys.counted.tr(context:context)}: ${l.counted??CommonKeys.noValue.tr(context:context)}'),
           AppBadge(label:type,tone:type==CountKeys.gain?AppBadgeTone.success:type==CountKeys.shortage?AppBadgeTone.error:AppBadgeTone.neutral),
-          AppText.raw(l.difference==null?'—':l.difference!>Decimal.zero?'+${l.difference}':'${l.difference}'),
+          AppText.raw(l.difference==null?CommonKeys.noValue.tr(context:context):l.difference!>Decimal.zero?'+${l.difference}':'${l.difference}'),
         ]),
         if(editor!=null)...[
           if(l.invalidCount)const AppText(CountKeys.invalidQuantity),
@@ -70,7 +71,7 @@ class _CountLineCardState extends State<CountLineCard>{
               enabled:editable,keyboardType:const TextInputType.numberWithOptions(decimal:true),
               validator:(_)=>l.invalidCount?CountKeys.invalidQuantity.tr(context:context):null,
               onChanged:_quantity,onSubmitted:(){widget.nextCount(l.variantId);widget.onCommitted();})),
-            AppIconButton(const AppIconData.material(Icons.remove),tooltipKey:CountKeys.shortage,onPressed:editable?(){
+            AppIconButton(AppIcons.remove,tooltipKey:CountKeys.shortage,onPressed:editable?(){
               final value=(l.counted??Decimal.zero)-Decimal.one;
               _count.text=(value<Decimal.zero?Decimal.zero:value).toString();_quantity(_count.text);
             }:null),

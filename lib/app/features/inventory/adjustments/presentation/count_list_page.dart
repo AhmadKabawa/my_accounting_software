@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -119,7 +120,7 @@ Widget _data(CrudDataContext<StockAdjustment,CountQuery,CountListCubit> d){
       DataTableColumn(labelKey:CountKeys.reason,cellBuilder:(_,r)=>AppText(CountKeys.reasonKey(r.reason))),
       DataTableColumn(labelKey:CountKeys.itemCount,numeric:true,cellBuilder:(_,r)=>AppText.raw(r.itemCount.toString())),
       DataTableColumn(labelKey:CountKeys.status,sortKey:'status',cellBuilder:(_,r)=>countStatus(r)),
-      DataTableColumn(labelKey:CountKeys.creator,cellBuilder:(_,r)=>AppText.raw(r.creator??'—')),
+      DataTableColumn(labelKey:CountKeys.creator,cellBuilder:(_,r)=>r.creator==null?const AppText(CommonKeys.noValue):AppText.raw(r.creator!)),
     ],
     cardBuilder:(_,r)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       AppText.raw(r.number),countStatus(r),AppText.raw(d.cubit.scope.warehouseName(r.warehouse)),

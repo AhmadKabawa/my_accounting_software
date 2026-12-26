@@ -139,7 +139,10 @@ void main() {
       for (final d in appDestinations)
         d.item.label.key: d.item.children.map((c) => c.path).toList(),
     };
-    expect(children['nav.inventory'], ['/inventory/balances']);
+    expect(children['nav.inventory'], [
+      '/inventory/balances',
+      '/inventory/adjustments',
+    ]);
     expect(children['nav.parties'], [
       '/parties/customers',
       '/parties/suppliers',
