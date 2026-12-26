@@ -19,7 +19,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/catalog/age_groups/presentation/pages/age_groups_screen.dart` | Server counts by active status | Engine | Wired; verify two keys | N/A | Editor | Review |
 | `lib/app/features/catalog/attributes/presentation/pages/attributes_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/brands/presentation/pages/brands_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
-| `lib/app/features/catalog/care_instructions/presentation/pages/care_instructions_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/care_instructions/presentation/pages/care_instructions_screen.dart` | Server counts by active status | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/categories/presentation/categories_list_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/collections/presentation/pages/collections_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/colors/presentation/pages/colors_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
