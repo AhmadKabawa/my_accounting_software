@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -43,10 +44,28 @@ class _PosSaleState extends State<PosSale> {
   void initState(){
     super.initState();
     _focus();_heldCount();
+    FocusManager.instance.addListener(_focusChanged);
     timer=Timer.periodic(const Duration(seconds:15),(_){if(mounted)c.checkNetwork();});
   }
   @override
-  void dispose(){timer?.cancel();flashTimer?.cancel();scanFocus.dispose();searchFocus.dispose();super.dispose();}
+  void dispose(){
+    FocusManager.instance.removeListener(_focusChanged);
+    timer?.cancel();
+    flashTimer?.cancel();
+    scanFocus.dispose();
+    searchFocus.dispose();
+    super.dispose();
+  }
+
+  bool get _textEditing {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    return focused?.widget is EditableText ||
+        focused?.findAncestorStateOfType<EditableTextState>() != null;
+  }
+
+  void _focusChanged() {
+    if (mounted) setState(() {});
+  }
   void _focus()=>WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted&&!modal&&c.editable)scanFocus.requestFocus();});
   Future<void> _heldCount()async{
     try{final rows=await c.repo.rows('pos_held_drafts',{'p_session':c.session});
@@ -59,11 +78,17 @@ class _PosSaleState extends State<PosSale> {
     finally{modal=false;_focus();}
   }
   Future<void> _scan(ScanEvent event)async{
-    await c.scan(event.value);
-    if(!mounted)return;
-    if(c.sound)await SystemSound.play(c.notice==null?SystemSoundType.click:SystemSoundType.alert);
-    if(c.basket!.lines.isNotEmpty)setState(()=>selected=c.basket!.lines.length-1);
-    if(c.notice==null){
+    final changedId = await c.scan(event.value);
+    if (!mounted) return;
+    if (changedId != null) {
+      final index = c.basket!.lines.indexWhere((line) => line.variant.id == changedId);
+      if (index >= 0) setState(() => selected = index);
+    }
+    if (c.sound) {
+      await SystemSound.play(changedId == null ? SystemSoundType.alert : SystemSoundType.click);
+    }
+    if (!mounted) return;
+    if(changedId != null){
       flashTimer?.cancel();setState(()=>scanFlash=true);
       flashTimer=Timer(const Duration(milliseconds:500),(){if(mounted)setState(()=>scanFlash=false);});
     }
@@ -123,7 +148,7 @@ class _PosSaleState extends State<PosSale> {
         title:const AppText(PosKeys.priceChanged),
         content:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           for(final row in next.lines) ...[
-            AppText.raw(row.variant.title),
+            AppText.raw(row.variant.title ?? PosKeys.unknownProduct.tr(context:context)),
             Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
               posMoney(c,old.lines.firstWhere((l)=>l.variant.id==row.variant.id).variant.price!),
               posMoney(c,row.variant.price!),
@@ -140,7 +165,7 @@ class _PosSaleState extends State<PosSale> {
   }
   void _adjust(bool increment){
     final lines=c.basket!.lines;
-    if(c.editable&&selected<lines.length){
+    if(!_textEditing&&!modal&&c.editable&&selected>=0&&selected<lines.length){
       final value=lines[selected].quantity+(increment?Decimal.one:-Decimal.one);
       if(value>Decimal.zero)c.quantity(selected,value);
     }
@@ -158,10 +183,19 @@ class _PosSaleState extends State<PosSale> {
       const SingleActivator(LogicalKeyboardKey.f6):()=>_discount(),
       const SingleActivator(LogicalKeyboardKey.f8):_pay,
       const SingleActivator(LogicalKeyboardKey.f9):_hold,
-      const SingleActivator(LogicalKeyboardKey.numpadAdd):()=>_adjust(true),
-      const SingleActivator(LogicalKeyboardKey.numpadSubtract):()=>_adjust(false),
-      const SingleActivator(LogicalKeyboardKey.delete):(){if(selected<basket.lines.length)_remove(selected);},
-      const SingleActivator(LogicalKeyboardKey.escape):widget.onExit,
+      if (!_textEditing && !modal) ...{
+        const SingleActivator(LogicalKeyboardKey.numpadAdd): () => _adjust(true),
+        const SingleActivator(LogicalKeyboardKey.numpadSubtract): () => _adjust(false),
+        const SingleActivator(LogicalKeyboardKey.delete): () {
+          if (!_textEditing && !modal && c.editable &&
+              selected >= 0 && selected < c.basket!.lines.length) {
+            _remove(selected);
+          }
+        },
+      },
+      // Dialogs/sheets own their focused subtree. With no overlay open a
+      // cashier must use the explicit exit action; Escape is harmless.
+      const SingleActivator(LogicalKeyboardKey.escape): () {},
     },child:PosLayout(
       header:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Wrap(spacing:context.ui.spacing.sm,runSpacing:context.ui.spacing.xs,
@@ -186,7 +220,7 @@ class _PosSaleState extends State<PosSale> {
           ]),
           Row(children:[Expanded(child:PosPicker<int>(label:PosKeys.priceList,selected:basket.listId,enabled:c.editable,
             options:c.priceLists.map((p)=>AppEntityOption(value:p['price_list_id'] as int,
-              label:'${p['name']} · ${p['price_type']}')).toList(),
+              label:'${p['name']} · ${(p['price_type']=='RETAIL'?PosKeys.retail: p['price_type']=='WHOLESALE'?PosKeys.wholesale:PosKeys.priceList).tr(context:context)}')).toList(),
             onChanged:(id)async{
               if(id==null||id==basket.listId)return;
               final list=c.priceLists.firstWhere((p)=>p['price_list_id']==id);
@@ -212,6 +246,10 @@ class _PosSaleState extends State<PosSale> {
       summary:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         const AppText(PosKeys.estimated),
         posMoney(c,basket.estimate,large:true,approx:true),
+        if(c.draft?['tax'] case final Object tax)...[
+          const AppText(PosKeys.tax),
+          posMoney(c,Money.fromRaw(tax,basket.currency)),
+        ],
         if(basket.pending!=null)PosAction(PosKeys.recover,primary:true,large:true,onPressed:c.busy||!c.online?null:c.recover)
         else...[
           Wrap(spacing:context.ui.spacing.xs,runSpacing:context.ui.spacing.xs,children:[
@@ -225,8 +263,13 @@ class _PosSaleState extends State<PosSale> {
               await _dialog(()async{if(await posConfirm(context,PosKeys.clearConfirm))await c.clear();});}:null,
               variant:AppButtonVariant.outlined),
           ]),
-          if(c.can('sales.post')&&c.can('finance.payments'))
-            PosAction(PosKeys.pay,primary:true,large:true,onPressed:c.canPay?_pay:null),
+          if (!c.online)
+            const AppText(PosKeys.offline)
+          else if (!c.can('sales.post') || !c.can('finance.payments') || !c.can('sales.create'))
+            const AppText(PosKeys.payNotAllowed)
+          else if (basket.lines.isEmpty)
+            const AppText(PosKeys.payEmpty),
+          PosAction(PosKeys.pay,primary:true,large:true,onPressed:c.canPay?_pay:null),
         ],
         if(!PosLayout.compact(context))const AppText(PosKeys.shortcuts,type:AppTextType.bodySmall),
       ]),

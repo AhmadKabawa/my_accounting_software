@@ -95,9 +95,10 @@ class _Repo extends PosRepository {
   Future<PosJson> rpc(String name, PosJson args) async {
     switch (name) {
       case 'pos_shift_summary':
-        return {'invoice_count': 1, 'held_count': 0, 'sales': [], 'tenders': []};
+        return {'invoice_count': 1, 'held_count': 0, 'sales': [], 'tenders': [], 'count_recorded': false};
       case 'pos_payment_preview':
-        return {'paid': '0', 'tenders': [], 'change': null};
+        final plan = <String,dynamic>{'paid': '0', 'tenders': [], 'change': null};
+        return {...plan, 'total': '25', 'remaining': '25', 'plan': plan};
       case 'pos_catalog_facets':
         return {'colors': ['Blue', 'Red'], 'sizes': ['L', 'M'], 'category_ids': []};
       default:

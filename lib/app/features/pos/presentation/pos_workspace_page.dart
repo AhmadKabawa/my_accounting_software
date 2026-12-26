@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
@@ -58,7 +59,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
   Future<void> _close(PosJson session)async{
     if(c.basket?.pending!=null)return;
     if(c.basket?.lines.isNotEmpty??false){
-      if(c.basket?.receipt==null){c.notice=PosKeys.hold;c.changed();return;}
+      if(c.basket?.receipt==null){c.notice=PosKeys.basketMustBeHeldOrCleared;c.changed();return;}
     }
     final closed=await showDialog<bool>(context:context,barrierDismissible:false,
       builder:(_)=>PosClose(controller:c,session:session['id'] as int));
@@ -93,7 +94,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
           const AppText(PosKeys.title,type:AppTextType.titleLarge),
           AppButton(PosKeys.exit,onPressed:()=>context.go('/home'),variant:AppButtonVariant.outlined),
         ]),
-        cart:opening?const Center(child:CircularProgressIndicator()):
+        cart:opening?const Center(child:AppLoadingIndicator()):
           PosShiftOpen(controller:c,onClose:_close),
         summary:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           PosNotice(controller:c),

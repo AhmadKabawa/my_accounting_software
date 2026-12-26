@@ -16,6 +16,7 @@ import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 
 part 'pos_controller_refresh.dart';
+part 'pos_controller_scan.dart';
 
 class PosController extends Cubit<int> {
   PosController({required this.repo,required this.access,required this.storage,required this.network})
@@ -104,39 +105,6 @@ class PosController extends Cubit<int> {
     draft=null;
     changed();
     await persist();
-  }
-  Future<void> scan(String raw) => scans.add(() async {
-    if(!editable) return;
-    try {
-      for(final code in posBarcodeCandidates(raw)) {
-        final cached=_barcodeCache[code];
-        var variant=cached!=null&&DateTime.now().difference(cached.$2)<const Duration(seconds:60)?cached.$1:null;
-        if(variant==null) {
-          final matches=await repo.catalog(session!,basket!.listId,code,barcode:true,available:false,invoiceCurrency:basket!.currency);
-          if(matches.length!=1) continue;
-          variant=matches.single;
-          _barcodeCache[code]=(variant,DateTime.now());
-        }
-        await add(variant);
-        return;
-      }
-      notice=PosKeys.notFound; changed();
-    } catch(e) { report(e); }
-  });
-  Future<void> add(PosVariant variant) async {
-    if(!editable)return;
-    if(variant.price==null) { notice=PosKeys.noPrice; changed(); return; }
-    final lines=basket!.lines.toList();
-    final index=lines.indexWhere((l)=>l.variant.id==variant.id);
-    final qty=index<0?Decimal.one:lines[index].quantity+Decimal.one;
-    if(qty>variant.available) { notice=PosKeys.lowStock; changed(); return; }
-    if(index<0) {
-      lines.add(PosLine(variant:variant,quantity:qty,discount:Decimal.zero));
-    } else {
-      lines[index]=lines[index].change(quantity:qty);
-    }
-    notice=null;
-    await _update(basket!.change(lines:lines));
   }
   Future<void> replaceVariant(int index,PosVariant variant) async {
     if(!editable||variant.price==null)return;

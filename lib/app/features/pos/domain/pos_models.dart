@@ -47,7 +47,8 @@ final class PosVariant {
   int? get productId => json['product_id'] as int?;
   int get warehouse => json['warehouse_id'] as int;
   int get currency => json['currency_id'] as int;
-  String get title => json['product_name']?.toString() ?? '#$id';
+  String? get title => json['product_name']?.toString() ??
+      json['sku']?.toString();
   String get details => [json['color_name'], json['size_name'], json['sku']]
       .where((v) => v != null && v.toString().isNotEmpty).join(' · ');
   Decimal get available => posDecimal(json['available'] ?? '0');

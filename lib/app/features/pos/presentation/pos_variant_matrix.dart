@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -16,7 +17,7 @@ Future<PosVariant?> showPosMatrix(BuildContext context,PosController c,PosVarian
   final colors=variants.map((v)=>v.json['color_name']?.toString()??'').toSet().toList();
   final sizes=variants.map((v)=>v.json['size_name']?.toString()??'').toSet().toList();
   return showDialog<PosVariant>(context:context,builder:(context)=>AlertDialog(
-    title:AppText.raw(current.title),
+    title:AppText.raw(current.title ?? PosKeys.unknownProduct.tr(context:context)),
     content:SingleChildScrollView(child:SingleChildScrollView(scrollDirection:Axis.horizontal,
       child:Table(defaultColumnWidth:IntrinsicColumnWidth(),
         defaultVerticalAlignment:TableCellVerticalAlignment.middle,children:[

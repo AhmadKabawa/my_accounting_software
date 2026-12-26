@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -30,7 +31,7 @@ class PosCart extends StatelessWidget {
             child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
               Row(children:[
                 Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                  AppText.raw(line.variant.title,type:AppTextType.titleMedium,maxLines:2),
+                  AppText.raw(line.variant.title ?? PosKeys.unknownProduct.tr(context:context),type:AppTextType.titleMedium,maxLines:2),
                   AppText.raw(line.variant.details,maxLines:2),
                 ])),
                 posMoney(c,line.total),

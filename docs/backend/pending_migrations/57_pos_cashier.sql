@@ -952,6 +952,33 @@ create policy pos_blind_read_v57 on public.journal_entry_lines
 create policy pos_blind_read_v57 on public.party_ledger_entries
   as restrictive for select to authenticated using (not erp.pos_hide_payment_source(source_type,source_id));
 
+-- A partial general-ledger balance is not a valid financial statement.
+-- The journal RLS above hides the source rows; omit any affected GL account
+-- from the shared aggregate while that actor is waiting for a blind count.
+create function erp.pos_gl_has_hidden_journal(p_gl bigint) returns boolean
+language sql stable security definer set search_path to ''
+as $$
+  select exists(select 1 from public.journal_entry_lines l
+    join public.journal_entries j on j.id=l.journal_entry_id
+    where l.gl_account_id=p_gl
+      and erp.pos_hide_payment_source(j.source_type,j.source_id))
+$$;
+revoke all on function erp.pos_gl_has_hidden_journal(bigint) from public, anon, authenticated;
+grant execute on function erp.pos_gl_has_hidden_journal(bigint) to authenticated;
+
+create or replace view public.v_account_balances with (security_invoker=true) as
+  select a.id as gl_account_id,a.code,a.name,a.account_type,a.normal_balance,a.parent_id,a.is_postable,
+    coalesce(sum(l.debit_base),0::numeric) as debit_base,
+    coalesce(sum(l.credit_base),0::numeric) as credit_base,
+    coalesce(sum(case a.normal_balance when 'DEBIT' then l.debit_base-l.credit_base
+      else l.credit_base-l.debit_base end),0::numeric) as balance_base
+  from public.gl_accounts a
+  left join (public.journal_entry_lines l join public.journal_entries e
+    on e.id=l.journal_entry_id and e.status::text=any(array['POSTED','REVERSED']))
+    on l.gl_account_id=a.id
+  where not erp.pos_gl_has_hidden_journal(a.id)
+  group by a.id,a.code,a.name,a.account_type,a.normal_balance,a.parent_id,a.is_postable;
+
 -- Audit log rows may contain both old and new values, including deleted rows.
 -- Fail closed on amount-bearing audit entity types during a blind count. This
 -- intentionally pauses those audit records for the affected actor only.

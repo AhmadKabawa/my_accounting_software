@@ -26,6 +26,10 @@ class PosRepository {
       rows('pos_customer_search',{'p_session':session,'p_query':query,'p_offset':offset});
   Future<PosJson> customerContext(int session,int customer,int currency) =>
       rpc('pos_customer_context',{'p_session':session,'p_customer':customer,'p_currency':currency});
+  Future<PosJson> catalogFacets(int session, int list) => rpc(
+    'pos_catalog_facets',
+    {'p_session': session, 'p_list': list},
+  );
   Future<List<PosJson>> categories() => _get(PosEndpoints.categories,{'select':'id,name','order':'name'});
   Future<List<PosJson>> lists(int branch,int terminal,{int? customer}) =>
       rows('get_allowed_price_lists',{'p_branch':branch,'p_terminal':terminal,'p_customer':customer});
