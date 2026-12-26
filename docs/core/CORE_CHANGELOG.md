@@ -117,3 +117,5 @@ The documentation policy update itself changed no Core code. The following entri
 
 
 - 2026-12-24 — Added `AppModuleOverviewTemplate` and `AppModuleOverviewCard` as shared Core navigation primitives. Catalog, Finance, Pricing, Parties, Purchasing, Organization and Administration now use the shared page frame/card contract with explicit overview routes. Search, grouping, page frame and card structure are centralized; feature routes and localized content remain feature-owned. [Core map](../architecture/CORE_MAP.md) · [Usage](../architecture/CORE_USAGE.md) · [Module overview contract](../ui/module_overview.md) · [Core test](../../test/core/presentation/widgets/app_module_overview_template_test.dart).
+
+- AllocationTable supports overdue dates and switches to document cards in compact constraints. The feature supplies the currency-aware editor.
