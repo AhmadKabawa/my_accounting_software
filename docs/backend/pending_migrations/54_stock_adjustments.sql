@@ -123,6 +123,21 @@ end $function$;
 revoke all on function public.save_stock_adjustment(bigint,jsonb,jsonb,timestamptz) from public, anon;
 grant execute on function public.save_stock_adjustment(bigint,jsonb,jsonb,timestamptz) to authenticated;
 
+-- inventory.adjust alone can operate a warehouse but inventory_balances
+-- RLS may not grant table-level SELECT; expose only scoped on-hand facts.
+create or replace function public.stock_adjustment_balances(p_warehouse_id bigint)
+returns table(variant_id bigint, quantity_on_hand text)
+language plpgsql stable security definer set search_path to ''
+as $function$
+begin
+  perform erp.require_perm(array['inventory.adjust']);
+  perform erp.require_warehouse(p_warehouse_id);
+  return query select b.variant_id,b.quantity_on_hand::text
+    from public.inventory_balances b where b.warehouse_id=p_warehouse_id;
+end $function$;
+revoke all on function public.stock_adjustment_balances(bigint) from public, anon;
+grant execute on function public.stock_adjustment_balances(bigint) to authenticated;
+
 -- Preserve the deployed posting function, adding the stock snapshot guard.
 CREATE OR REPLACE FUNCTION public.post_stock_adjustment(p_adjustment_id bigint)
  RETURNS jsonb
