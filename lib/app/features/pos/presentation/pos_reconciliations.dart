@@ -12,28 +12,41 @@ import 'pos_controller.dart';
 import 'pos_widgets.dart';
 
 class PosReconciliations extends StatefulWidget {
-  const PosReconciliations({super.key,required this.controller});
+  const PosReconciliations({super.key, required this.controller});
   final PosController controller;
   @override
-  State<PosReconciliations> createState()=>_PosReconciliationsState();
+  State<PosReconciliations> createState() => _PosReconciliationsState();
 }
+
 class _PosReconciliationsState extends State<PosReconciliations> {
-  PosController get c=>widget.controller;
-  List<PosJson> records=[];
-  bool busy=true;
+  PosController get c => widget.controller;
+  List<PosJson> records = [];
+  bool busy = true;
   @override
-  void initState(){super.initState();_load();}
-  Future<void> _load()async{
-    try{
-      final rows=await c.repo.rows('pos_reconciliations',{'p_branch':c.access.state.selectedBranchId});
-      if(mounted)setState(()=>records=rows);
-    }catch(e){c.report(e);}
-    finally{if(mounted)setState(()=>busy=false);}
+  void initState() {
+    super.initState();
+    _load();
   }
+
+  Future<void> _load() async {
+    try {
+      final rows = await c.repo.rows('pos_reconciliations', {
+        'p_branch': c.access.state.selectedBranchId,
+      });
+      if (mounted) setState(() => records = rows);
+    } catch (e) {
+      c.report(e);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> _reverse(PosJson row) async {
     try {
       final reason = await posReasonDialog(
-        context, title: PosKeys.reverse, label: PosKeys.reverseReason,
+        context,
+        title: PosKeys.reverse,
+        label: PosKeys.reverseReason,
       );
       if (!mounted || reason == null) return;
       setState(() => busy = true);
@@ -56,22 +69,61 @@ class _PosReconciliationsState extends State<PosReconciliations> {
   };
 
   @override
-  Widget build(BuildContext context)=>AlertDialog(title:const AppText(PosKeys.reconcileHistory),
-    content:SizedBox(width:AppComponentSize.transactionDialogWidth.of(context),
-      child:Column(mainAxisSize:MainAxisSize.min,children:[
-        if(busy)const Center(child:AppLoadingIndicator()),
-        Flexible(child:ListView(shrinkWrap:true,children:[
-          for(final row in records)AppCard(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-            AppDateText(value: DateTime.tryParse(row['count_date'].toString())),
-            AppText(_status(row['status'])),
-            const AppText(PosKeys.difference),
-            posMoney(c,Money.fromRaw(row['difference_amount'],row['currency_id'] as int)),
-            if(row['reason']!=null)AppText.raw(row['reason'].toString()),
-            if(row['status']=='POSTED'&&row['reversal_of_id']==null)
-              AppButton(PosKeys.reverse,onPressed:busy?null:()=>_reverse(row),variant:AppButtonVariant.outlined),
-          ])),
-        ])),
-        PosNotice(controller:c),
-      ])),
-    actions:[AppButton(PosKeys.cancel,onPressed:busy?null:()=>Navigator.pop(context))]);
+  Widget build(BuildContext context) => AlertDialog(
+    title: const AppText(PosKeys.reconcileHistory),
+    content: SizedBox(
+      width: AppComponentSize.transactionDialogWidth.of(context),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (busy) const Center(child: AppLoadingIndicator()),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                for (final row in records)
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppDateText(
+                          value: DateTime.tryParse(
+                            row['count_date'].toString(),
+                          ),
+                        ),
+                        AppText(_status(row['status'])),
+                        const AppText(PosKeys.difference),
+                        posMoney(
+                          c,
+                          Money.fromRaw(
+                            row['difference_amount'],
+                            row['currency_id'] as int,
+                          ),
+                        ),
+                        if (row['reason'] != null)
+                          AppText.raw(row['reason'].toString()),
+                        if (row['status'] == 'POSTED' &&
+                            row['reversal_of_id'] == null)
+                          AppButton(
+                            PosKeys.reverse,
+                            onPressed: busy ? null : () => _reverse(row),
+                            variant: AppButtonVariant.outlined,
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          PosNotice(controller: c),
+        ],
+      ),
+    ),
+    actions: [
+      AppButton(
+        PosKeys.cancel,
+        onPressed: busy ? null : () => Navigator.pop(context),
+      ),
+    ],
+  );
 }

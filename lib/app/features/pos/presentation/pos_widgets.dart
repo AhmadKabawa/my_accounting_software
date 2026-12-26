@@ -18,17 +18,32 @@ import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
 
-CurrencyDisplay posCurrency(PosController controller,int id) {
-  final info=controller.currencies[id]!;
-  return CurrencyDisplay(currencyId:id,decimalPlaces:info['decimal_places'] as int,
-    label:info['code'] as String,
-    roundingMethod:MoneyRoundingMethod.fromCode(info['rounding_method'] as String));
+CurrencyDisplay posCurrency(PosController controller, int id) {
+  final info = controller.currencies[id]!;
+  return CurrencyDisplay(
+    currencyId: id,
+    decimalPlaces: info['decimal_places'] as int,
+    label: info['code'] as String,
+    roundingMethod: MoneyRoundingMethod.fromCode(
+      info['rounding_method'] as String,
+    ),
+  );
 }
-Widget posMoney(PosController controller,Money money,{bool large=false,bool approx=false}) =>
-    AppBatchedMoneyText(money:money,keepNative:true,currency:posCurrency(controller,money.currencyId),
-      textType:large?AppTextType.amountKpi:AppTextType.amountTable,nativeApproximate:approx);
 
-String posCurrencyName(PosController controller,int id) =>
+Widget posMoney(
+  PosController controller,
+  Money money, {
+  bool large = false,
+  bool approx = false,
+}) => AppBatchedMoneyText(
+  money: money,
+  keepNative: true,
+  currency: posCurrency(controller, money.currencyId),
+  textType: large ? AppTextType.amountKpi : AppTextType.amountTable,
+  nativeApproximate: approx,
+);
+
+String posCurrencyName(PosController controller, int id) =>
     controller.currencies[id]?['code']?.toString() ??
     PosKeys.unknownCurrency.tr();
 
@@ -41,15 +56,28 @@ PosKeys posMethodKey(Object? method) => switch (method) {
 };
 
 class PosAction extends StatelessWidget {
-  const PosAction(this.label,{super.key,required this.onPressed,this.primary=false,this.large=false});
+  const PosAction(
+    this.label, {
+    super.key,
+    required this.onPressed,
+    this.primary = false,
+    this.large = false,
+  });
   final AppKey label;
   final VoidCallback? onPressed;
-  final bool primary,large;
+  final bool primary, large;
   @override
-  Widget build(BuildContext context)=>SizedBox(
-    height:(large?AppComponentSize.posPay:AppComponentSize.large).of(context),
-    child:AppButton(label,onPressed:onPressed,size:AppButtonSize.large,
-      variant:primary?AppButtonVariant.primary:AppButtonVariant.outlined));
+  Widget build(BuildContext context) => SizedBox(
+    height: (large ? AppComponentSize.posPay : AppComponentSize.large).of(
+      context,
+    ),
+    child: AppButton(
+      label,
+      onPressed: onPressed,
+      size: AppButtonSize.large,
+      variant: primary ? AppButtonVariant.primary : AppButtonVariant.outlined,
+    ),
+  );
 }
 
 Future<bool> posConfirm(BuildContext context, AppKey prompt) =>
@@ -67,7 +95,12 @@ Future<String?> posAmountDialog(
   String initial,
 ) => showTransactionDialog<String>(
   context,
-  (_) => _PosValueDialog(title: label, label: label, initial: initial, quantity: true),
+  (_) => _PosValueDialog(
+    title: label,
+    label: label,
+    initial: initial,
+    quantity: true,
+  ),
 );
 
 Future<String?> posReasonDialog(
@@ -99,9 +132,8 @@ class _PosValueDialog extends StatefulWidget {
 class _PosValueDialogState extends State<_PosValueDialog> {
   late final value = TextEditingController(text: widget.initial);
 
-  String get _normalized => widget.quantity
-      ? posNumber(value.text)
-      : value.text.trim();
+  String get _normalized =>
+      widget.quantity ? posNumber(value.text) : value.text.trim();
 
   bool get _valid {
     if (_normalized.isEmpty) return false;
@@ -173,18 +205,29 @@ class _PosValueDialogState extends State<_PosValueDialog> {
 }
 
 class PosPicker<T> extends StatelessWidget {
-  const PosPicker({super.key,required this.label,required this.options,
-    required this.selected,required this.onChanged,this.enabled=true,this.clearable=false});
+  const PosPicker({
+    super.key,
+    required this.label,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+    this.enabled = true,
+    this.clearable = false,
+  });
   final AppKey label;
   final List<AppEntityOption<T>> options;
   final T? selected;
   final ValueChanged<T?> onChanged;
-  final bool enabled,clearable;
+  final bool enabled, clearable;
   @override
-  Widget build(BuildContext context)=>CoreEntityPickerField<T>(
-    label:label.tr(context:context),options:options,selected:[if(selected!=null)selected as T],
-    clearable:clearable,enabled:enabled,
-    onChanged:(values)=>onChanged(values.isEmpty?null:values.first));
+  Widget build(BuildContext context) => CoreEntityPickerField<T>(
+    label: label.tr(context: context),
+    options: options,
+    selected: [if (selected != null) selected as T],
+    clearable: clearable,
+    enabled: enabled,
+    onChanged: (values) => onChanged(values.isEmpty ? null : values.first),
+  );
 }
 
 class PosNotice extends StatelessWidget {

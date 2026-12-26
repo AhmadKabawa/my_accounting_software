@@ -4,7 +4,8 @@ typedef _QuickCustomer = ({String name, String phone});
 
 Future<PosJson?> _quick(BuildContext context, PosController c) async {
   final value = await showTransactionDialog<_QuickCustomer>(
-    context, (_) => const _QuickCustomerDialog(),
+    context,
+    (_) => const _QuickCustomerDialog(),
   );
   if (value == null) return null;
   return c.repo.rpc('quick_add_customer', {
@@ -82,10 +83,9 @@ class _QuickCustomerDialogState extends State<_QuickCustomerDialog> {
 
   void _finish() {
     if (valid) {
-      Navigator.of(context).pop((
-        name: name.text.trim(),
-        phone: phone.text.trim(),
-      ));
+      Navigator.of(
+        context,
+      ).pop((name: name.text.trim(), phone: phone.text.trim()));
     }
   }
 }
