@@ -1,5 +1,10 @@
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/receipt_payment_dialog.dart';
 import 'package:accounting_software/app/core/routing/route_item.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 abstract final class FinanceRoutes {
   static const choosePayment = chooseReceiptPayment;
@@ -17,6 +22,41 @@ abstract final class FinanceRoutes {
       if (partyId != null) 'party': '$partyId',
     },
   ).toString();
+
+  static int? paymentBranch(AccessCubit? access, {int? branch}) {
+    if (access == null ||
+        !access.state.isReady ||
+        !access.can(Permissions.finance.payments)) {
+      return null;
+    }
+    final eligible =
+        access.state.snapshot?.viewableBranches
+            .where((scope) => scope.canOperate)
+            .map((scope) => scope.id)
+            .toList() ??
+        [];
+    if (branch != null) return eligible.contains(branch) ? branch : null;
+    final selected = access.state.selectedBranchId;
+    if (eligible.contains(selected)) return selected;
+    eligible.sort();
+    return eligible.firstOrNull;
+  }
+
+  static Future<void> launchPayment(
+    BuildContext context, {
+    required bool customer,
+    int? branch,
+    int? partyId,
+    int? supplierRoleId,
+    int? invoiceId,
+  }) async {
+    final allowed = paymentBranch(context.read<AccessCubit?>(), branch: branch);
+    if (allowed == null || !context.mounted) return;
+    final path = supplierRoleId != null && invoiceId != null
+        ? supplierPayment(allowed, supplierRoleId, invoiceId)
+        : openNewPayment(branch: allowed, customer: customer, partyId: partyId);
+    await context.push(path);
+  }
 
   static const expenses = RouteItem('/finance/expenses', 'finance.expenses');
   static const expenseReview = RouteItem(
