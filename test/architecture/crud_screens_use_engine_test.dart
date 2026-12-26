@@ -32,6 +32,17 @@ void main() {
   late Map<String, String> sources;
   setUpAll(() => sources = readFeatureSources());
 
+  test('B feature lists use CrudListScreen', () {
+    for (final path in [
+      'lib/app/features/finance/expenses/presentation/expenses_page.dart',
+      'lib/app/features/finance/expenses/presentation/expense_review_page.dart',
+      'lib/app/features/org/employees/presentation/employees_page.dart',
+      'lib/app/features/inventory/presentation/inventory_page.dart',
+    ]) {
+      expect(engineConstruction.hasMatch(sources[path] ?? ''), isTrue, reason: path);
+    }
+  });
+
   test('CRUD screens use the engine or a reviewed exact-file exception', () {
     expect(sources, isNotEmpty, reason: 'No feature sources found.');
     _validateRecords(listExceptions);

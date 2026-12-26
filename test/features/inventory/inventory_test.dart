@@ -91,7 +91,9 @@ void main() {
           expect(find.byWidgetPredicate((w) => w is CrudListScreen), findsOneWidget);
           if (variant == null) {
             for (final key in [InventoryKeys.low, InventoryKeys.transit]) {
-              await tester.tap(find.text(direction == TextDirection.rtl ? key.ar : key.en).first);
+              final tab = find.text(direction == TextDirection.rtl ? key.ar : key.en).first;
+              await tester.ensureVisible(tab);
+              await tester.tap(tab);
               await tester.pumpAndSettle();
               expect(tester.takeException(), isNull);
             }

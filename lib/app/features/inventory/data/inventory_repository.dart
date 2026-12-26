@@ -34,7 +34,7 @@ class InventoryRepository {
     if (!scope.canRead) return const Left(PermissionFailure());
     final ids = scope.ids(q);
     if (ids.isEmpty || (q.tab == StockTab.transit && q.product != null && !options.variants.any((v) => v.product == q.product))) {
-      return Right(PaginatedResult(items: const [], totalCount: 0, currentPage: q.page, totalPages: 0));
+      return Right(PaginatedResult(items: const [], totalCount: 0, currentPage: q.page, totalPages: 1));
     }
     final page = await api.getPaginated<StockRow>(AppEndpoint('/rest/v1/${endpoint(q)}'),
       fromJson: (j) => j, queryParameters: parameters(q, ids, options),

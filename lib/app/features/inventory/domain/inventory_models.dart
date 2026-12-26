@@ -11,7 +11,7 @@ class InventoryScope {
   bool get canRead => can(read);
   bool get canSeeCosts => canRead && can(const Permission('costs.view'));
   List<AccessWarehouse> get warehouses => !canRead ? const [] : snapshot!.warehouses.where((w) =>
-    w.branchId == null ? can(const Permission('warehouse.central.access')) :
+    (w.branchId == null || w.type == 'CENTRAL') ? can(const Permission('warehouse.central.access')) :
     snapshot!.viewableBranches.any((b) => b.id == w.branchId)).toList();
   List<int> ids(InventoryQuery q) => warehouses.where((w) =>
     (q.warehouse == null || w.id == q.warehouse) && (!q.damaged || w.type == 'DAMAGED')).map((w) => w.id).toList();

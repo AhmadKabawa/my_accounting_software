@@ -162,10 +162,10 @@ Widget _data(_Data data) {
       if (transit) ...[DataTableColumn(labelKey: InventoryKeys.source, cellBuilder: (_, r) => _text(r['transfer_number'])), DataTableColumn(labelKey: InventoryKeys.date, cellBuilder: (_, r) => date(r))],
     ],
   ];
-  return CrudDataSection(data: data, labels: const CrudLabels(edit: InventoryKeys.history), icon: AppIcons.warehouses,
+  return CrudDataSection<StockRow, InventoryQuery, InventoryCubit>(data: data, labels: const CrudLabels(edit: InventoryKeys.history), icon: AppIcons.warehouses,
     emptyTitleKey: q.history ? InventoryKeys.noMoves : transit ? InventoryKeys.noTransit : low ? InventoryKeys.noLow : InventoryKeys.noRows,
     emptyDescriptionKey: InventoryKeys.scoped, noResultsTitleKey: InventoryKeys.noResults, noResultsDescriptionKey: InventoryKeys.clear,
     columns: columns, cardBuilder: (context, r) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (final c in columns) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: AppText(c.labelKey)), Expanded(child: c.cellBuilder(context, r))]),
-    ]), onRowTap: q.history ? null : (r) => data.context?.push(InventoryRoutes.historyPath(r['variant_id'] as int)));
+    ]), onRowTap: q.history ? null : (StockRow r) { data.context?.push(InventoryRoutes.historyPath(r['variant_id'] as int)); });
 }

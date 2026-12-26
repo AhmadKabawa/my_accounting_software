@@ -24,6 +24,11 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 import '../support/fake_finance_repositories.dart';
+import '../expenses/expense_test_support.dart';
+import 'package:accounting_software/app/core/network/storage/storage_image_uploader.dart';
+import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_editor.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_submission.dart';
 import '../../../helpers/localized_app.dart';
 import '../../../helpers/memory_storage.dart';
 import '../../../helpers/screen_matrix.dart';
@@ -68,6 +73,18 @@ void main() {
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
       for (final dark in [false, true]) {
+        testWidgets('expense editor $width / $direction / dark=$dark', (tester) async {
+          final access = await expenseAccess();
+          final repository = ExpensesFake();
+          final submission = ExpenseSubmission(repository, access, 4, originalId: 8);
+          final lookups = (await repository.lookups(4, readParties: true)).getOrElse(() => throw StateError('lookups'));
+          final api = ExpenseApiFake();
+          addTearDown(() async { await submission.close(); await access.close(); });
+          await pumpScreenMatrix(tester, width: width, direction: direction, dark: dark,
+            home: Scaffold(body: ExpenseEditor(submission: submission, lookups: lookups,
+              receipts: ExpenseReceipts(api, StorageImageUploader(api)), original: sampleExpense())));
+          expect(find.byType(ExpenseEditor), findsOneWidget);
+        });
         testWidgets(
           'currencies screen renders at $width / $direction / dark=$dark',
           (tester) async {

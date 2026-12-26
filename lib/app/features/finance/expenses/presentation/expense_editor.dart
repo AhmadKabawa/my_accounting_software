@@ -145,6 +145,7 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
         titleKey: widget.original == null ? ExpenseKeys.add : ExpenseKeys.detail,
         saveLabelKey: state.posted ? ExpenseKeys.attach : ExpenseKeys.post,
         isDirty: () => _dirty && !state.completed,
+        requireDirtyToSave: false,
         saving: state.busy || _imageBusy,
         canSave: authorized && valid && !_loading,
         isEditing: widget.original != null,
@@ -163,6 +164,7 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
                 _loadQuote();
               }, subtitle: (a) => lookups.currency(a.currencyId)?.code),
           ]),
+          AppText.raw('${ExpenseKeys.branch.tr(context: context)}: ${submission.access.state.snapshot?.viewableBranches.where((b) => b.id == submission.branch).firstOrNull?.name ?? CommonKeys.noValue.tr(context: context)}'),
           if (currency != null) AppText.raw(lookups.currency(currency)?.code ?? ''),
           if (_quote != null && currency != _quote!.baseCurrencyId)
             AppFxRateField(baseLabel: lookups.currency(_quote!.baseCurrencyId)?.code ?? '',

@@ -36,6 +36,7 @@ class _ReviewDialogState extends State<_ReviewDialog> {
     titleKey: ExpenseReviewKeys.mark,
     saveLabelKey: ExpenseReviewKeys.mark,
     isDirty: () => widget.note.text.isNotEmpty,
+    requireDirtyToSave: false,
     changes: widget.note,
     canSave: widget.cubit.canMark(widget.row),
     builder: (context, scope) => FormSection(children: [

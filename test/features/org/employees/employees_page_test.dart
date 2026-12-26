@@ -17,6 +17,7 @@ import 'package:accounting_software/app/core/storage/shared_preferences/app_sett
 import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
+import 'package:accounting_software/app/features/org/employees/presentation/employee_editor.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employees_page.dart';
 import '../../../helpers/localized_app.dart';
 import '../../../helpers/memory_storage.dart';
@@ -26,6 +27,8 @@ class _Access extends Mock implements AccessRepository {}
 class _Api extends Mock implements IApiClient {}
 class _Repository extends EmployeesRepository {
   _Repository() : super(_Api());
+  @override
+  Future<Either<Failure, List<EmployeeParty>>> availableParties() async => const Right([]);
   @override
   Future<Either<Failure, PaginatedResult<Employee>>> list(EmployeeQuery query, List<int> branches) async =>
     Right(PaginatedResult(items: const [
@@ -51,6 +54,16 @@ void main() {
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final dark in [false, true]) {
+        testWidgets('employee editor $width $direction dark=$dark', (tester) async {
+          useTranslations(Locale(direction == TextDirection.rtl ? 'ar' : 'en'));
+          final access = await _access(true);
+          addTearDown(access.close);
+          await pumpScreenMatrix(tester, width: width, direction: direction, dark: dark,
+            home: Scaffold(body: EmployeeEditor(repository: _Repository(), access: access,
+              original: const Employee(id: 8, partyId: 7, party: EmployeeParty(id: 7, name: 'Very long employee name for responsive layout'),
+                code: 'EMPLOYEE-VERY-LONG-CODE', job: 'Very long employee job title', branch: 4, active: true))));
+          expect(find.byType(EmployeeEditor), findsOneWidget);
+        });
         testWidgets('employees $width $direction dark=$dark', (tester) async {
           useTranslations(Locale(direction == TextDirection.rtl ? 'ar' : 'en'));
           final access = await _access(true);
