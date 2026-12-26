@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -10,7 +9,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_chip_selec
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_allocation_plan.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_distribution.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher_draft.dart';
@@ -24,37 +22,23 @@ typedef PaymentTask = Future<void> Function();
 
 Future<({PaymentTask? pay})?> chooseReceiptPayment(
   BuildContext context, {
-  required int branch,
-  required int supplier,
+  required PaymentEditorCubit editor,
   required int invoice,
   required Money total,
   required AppKey title,
   required AppKey impact,
   required AppKey post,
-}) async {
-  final editor = PaymentEditorCubit(
-    sl(),
-    sl<PaymentLookups>(),
-    branch,
-    supplier: supplier,
+}) => showTransactionDialog<({PaymentTask? pay})>(
+  context,
+  (_) => _ReceiptPaymentDialog(
+    editor: editor,
+    total: total,
     invoice: invoice,
-  );
-  try {
-    return await showTransactionDialog<({PaymentTask? pay})>(
-      context,
-      (_) => _ReceiptPaymentDialog(
-        editor: editor,
-        total: total,
-        invoice: invoice,
-        title: title,
-        impact: impact,
-        post: post,
-      ),
-    );
-  } finally {
-    await editor.close();
-  }
-}
+    title: title,
+    impact: impact,
+    post: post,
+  ),
+);
 
 class _ReceiptPaymentDialog extends StatefulWidget {
   const _ReceiptPaymentDialog({

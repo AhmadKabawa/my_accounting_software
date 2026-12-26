@@ -1,4 +1,6 @@
 import '../payments/payment_fixture.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart'
     show PaymentVouchersScreen;
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_editor_screen.dart';
@@ -78,6 +80,60 @@ class _StaticCurrencyOptionsCubit extends CurrencyOptionsCubit {
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
+  testWidgets('a supplier opens a voucher over the originating route', (
+    tester,
+  ) async {
+    final access = AccessCubit(
+      getMyAccess: GetMyAccessUseCase(_VoucherAccess()),
+    );
+    await access.load();
+    final repository = VoucherRepo();
+    sl.registerSingleton<PaymentVouchersRepository>(repository);
+    sl.registerFactory<PaymentLookups>(VoucherRefs.new);
+    addTearDown(() async {
+      await access.close();
+      await sl.reset();
+    });
+    await tester.pumpWidget(
+      buildTestApp(
+        home: BlocProvider.value(
+          value: access,
+          child: Scaffold(
+            body: Builder(
+              builder: (context) => Column(
+                children: [
+                  const Text('Supplier profile'),
+                  GestureDetector(
+                    onTap: () => FinanceRoutes.launchPayment(
+                      context,
+                      customer: false,
+                      branch: 1,
+                      partyId: 1,
+                    ),
+                    child: const Text('Open voucher'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open voucher'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supplier profile'), findsOneWidget);
+    expect(find.byType(EntityEditor), findsOneWidget);
+    expect(repository.reads, 0);
+    final navigator = Navigator.of(
+      tester.element(find.text('Supplier profile')),
+    );
+    expect(navigator.canPop(), isTrue);
+    await navigator.maybePop();
+    await tester.pumpAndSettle();
+    expect(find.byType(EntityEditor), findsNothing);
+    expect(find.text('Supplier profile'), findsOneWidget);
+    expect(navigator.canPop(), isFalse);
+  });
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
       for (final dark in [false, true]) {

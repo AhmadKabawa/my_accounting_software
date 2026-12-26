@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -65,6 +66,13 @@ Future<bool?> showPaymentTransaction(
             return EntityEditor(
               config: EntityEditorConfig(
                 titleKey: K.values.byName(editor.type.name),
+                state: !allowed || state is PaymentEditorUnavailable
+                    ? AppPageState.error
+                    : state is PaymentEditorLoading
+                    ? AppPageState.loading
+                    : AppPageState.content,
+                loadError: allowed ? editor.error : ErrorKeys.permission,
+                onRetry: allowed ? editor.load : null,
                 saveLabelKey: K.post,
                 onSave: () => submit(true),
                 canSave: canSubmit,

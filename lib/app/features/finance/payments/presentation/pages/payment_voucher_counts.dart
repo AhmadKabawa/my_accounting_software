@@ -94,7 +94,10 @@ class _PaymentVoucherCountsState extends State<PaymentVoucherCounts> {
               _ => q,
             })
             .then(
-              (result) => result.fold((_) => null, (page) => page.totalCount),
+              (result) => result.fold(
+                (_) => null,
+                (page) => page.totalIsExact ? page.totalCount : null,
+              ),
             ),
     ]);
   }

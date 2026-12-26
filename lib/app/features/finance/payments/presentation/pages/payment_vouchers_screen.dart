@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:flutter/material.dart';
 import 'payment_voucher_counts.dart';
@@ -99,8 +100,34 @@ Future<void> _navigate(BuildContext context, String path) async {
   if (!cubit.isClosed) await cubit.refresh();
 }
 
-void _open(BuildContext context, V v) =>
-    _navigate(context, '/finance/payments/${v.id}');
+Future<void> _open(BuildContext context, V v) async {
+  if (v.status != PaymentVoucherStatus.draft ||
+      FinanceRoutes.paymentBranch(
+            context.read<AccessCubit?>(),
+            branch: v.branchId,
+          ) ==
+          null) {
+    await _navigate(context, '/finance/payments/${v.id}');
+    return;
+  }
+  await _openDialog(context, v.type, draft: v);
+}
+
+Future<void> _openDialog(
+  BuildContext context,
+  PaymentVoucherType type, {
+  V? draft,
+}) async {
+  final cubit = context.read<C>();
+  await FinanceRoutes.openVoucher(
+    context,
+    type: type,
+    branch: draft?.branchId,
+    draftId: draft?.id,
+  );
+  if (!cubit.isClosed) await cubit.refresh();
+}
+
 PaymentVoucherSort _sortForKey(String? key) =>
     PaymentVoucherSort.values
         .where((option) => option.name == key)
@@ -115,7 +142,7 @@ CrudListConfig<V, Q, C, PaymentVouchersListEffect> _config(
   manageAccess: Permissions.finance.payments,
   searchHintKey: K.search,
   addLabelKey: K.supplierPayment,
-  onAdd: (context) => _navigate(context, '/finance/payments/new'),
+  onAdd: (context) => _openDialog(context, PaymentVoucherType.supplierPayment),
   addMenuEntries: (s) => [
     for (final t in PaymentVoucherType.values)
       AppMenuEntry(
@@ -128,8 +155,7 @@ CrudListConfig<V, Q, C, PaymentVouchersListEffect> _config(
           PaymentVoucherType.customerReceipt => K.customerReceiptDescription,
           PaymentVoucherType.refund => K.refundDescription,
         },
-        onSelected: () =>
-            _navigate(s.context, '/finance/payments/new?type=${t.name}'),
+        onSelected: () => _openDialog(s.context, t),
       ),
   ],
   createCubit: createCubit,
