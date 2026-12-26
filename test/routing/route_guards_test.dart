@@ -26,6 +26,9 @@ Iterable<File> _featureRouteFiles() => Directory('lib/app/features')
     });
 
 void main() {
+  test('voucher routes require a session', () {
+    expect(protectedRoutes, containsAll(['/finance/payments','/finance/payments/new','/finance/payments/:id']));
+  });
   const unauth = SessionUnauthenticated();
 
   String? run(

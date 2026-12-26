@@ -1,6 +1,8 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PurchasingInvoiceKeys implements AppKey {
+  paymentVoucher(ar: 'سند دفع', en: 'Payment voucher'),
+  retryPayment(ar: 'إعادة محاولة الدفع', en: 'Retry payment'),
   printInvoice(ar: 'طباعة الفاتورة', en: 'Print invoice'),
   printRetry(ar: 'إعادة المحاولة', en: 'Retry'),
   printCurrencyHint(ar: 'تغيير العملة لهذه الطباعة فقط؛ تبقى بنود الفاتورة بعملتها الأصلية.', en: 'Currency changes apply only to this print; invoice lines retain their original currency.'),

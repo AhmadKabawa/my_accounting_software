@@ -276,6 +276,29 @@ void main() {
     expect(repository.reads, 2);
   });
 
+  test('payment retry never posts the purchase twice', () async {
+    access = _access(
+      permissions: const {
+        Permission('purchasing.view'),
+        Permission('purchasing.post'),
+        Permission('finance.payments'),
+      },
+    );
+    await cubit.load(9);
+    var attempts = 0;
+    await cubit.postWithPayment(() async {
+      if (++attempts == 1) throw const NetworkFailure();
+    });
+    expect(cubit.pendingPayment(9), isTrue);
+    expect(
+      (cubit.state as PurchaseInvoiceEditorReady).invoice!.isPosted,
+      isTrue,
+    );
+    await cubit.retryPayment();
+    expect(attempts, 2);
+    expect(repository.posts, 1);
+    expect(cubit.pendingPayment(9), isFalse);
+  });
   test('posting rechecks permission at request time', () async {
     await cubit.load(9);
     access = _access(post: false);

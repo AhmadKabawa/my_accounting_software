@@ -35,6 +35,7 @@ void main() {
     final registry = <String, String>{
       for (final record in records) record[0]: record[1],
     };
+    expect(registry['lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart'], 'document');
     expect(registry.length, records.length, reason: 'Duplicate registry path');
     for (final record in records) {
       expect(record, hasLength(3));
