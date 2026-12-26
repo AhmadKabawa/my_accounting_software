@@ -3,7 +3,7 @@ part of 'pos_customer.dart';
 typedef _QuickCustomer = ({String name, String phone});
 
 Future<PosJson?> _quick(BuildContext context, PosController c) async {
-  final value = await showAppFormDialog<_QuickCustomer>(
+  final value = await showTransactionDialog<_QuickCustomer>(
     context, (_) => const _QuickCustomerDialog(),
   );
   if (value == null) return null;
@@ -34,34 +34,58 @@ class _QuickCustomerDialogState extends State<_QuickCustomerDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AppFormDialog(
-    titleKey: PosKeys.quickCustomer,
-    saveLabelKey: PosKeys.confirm,
-    cancelLabelKey: PosKeys.cancel,
-    requireDirtyToSave: false,
-    saveEnabled: valid,
-    onSave: () async {
-      if (valid) {
-        Navigator.of(context).pop((name: name.text.trim(), phone: phone.text.trim()));
-      }
-    },
+  Widget build(BuildContext context) => AppCard(
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const AppText(PosKeys.quickCustomer, type: AppTextType.titleLarge),
+        context.ui.spacing.gap(AppSpacing.sm),
         AppTextField(
           controller: name,
           labelKey: PosKeys.customerName,
           isRequired: true,
           onChanged: (_) => setState(() {}),
         ),
+        context.ui.spacing.gap(AppSpacing.sm),
         AppTextField(
           controller: phone,
           labelKey: PosKeys.phone,
           keyboardType: TextInputType.phone,
+          textInputAction: TextInputAction.done,
           isRequired: true,
           onChanged: (_) => setState(() {}),
+          onSubmitted: _finish,
+        ),
+        context.ui.spacing.gap(AppSpacing.md),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: context.ui.spacing.sm,
+          runSpacing: context.ui.spacing.xs,
+          children: [
+            AppButton(
+              PosKeys.cancel,
+              onPressed: () => Navigator.of(context).pop(),
+              variant: AppButtonVariant.outlined,
+              size: AppButtonSize.large,
+            ),
+            AppButton(
+              PosKeys.confirm,
+              onPressed: valid ? _finish : null,
+              size: AppButtonSize.large,
+            ),
+          ],
         ),
       ],
     ),
   );
+
+  void _finish() {
+    if (valid) {
+      Navigator.of(context).pop((
+        name: name.text.trim(),
+        phone: phone.text.trim(),
+      ));
+    }
+  }
 }
