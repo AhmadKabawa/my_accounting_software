@@ -75,6 +75,28 @@ class _ExpenseList extends StatefulWidget {
 
 class _ExpenseListState extends State<_ExpenseList> {
   late Future<Either<Failure, ExpenseLookups>> _lookups = _load();
+  late Future<List<ExpenseOption>> _quick = _loadQuick();
+
+  Future<List<ExpenseOption>> _loadQuick() async {
+    final lookups = (await _lookups).fold<ExpenseLookups?>(
+      (_) => null,
+      (data) => data,
+    );
+    if (!mounted ||
+        lookups == null ||
+        !ExpenseAccess.canWrite(widget.access, widget.branch))
+      return [];
+    return ExpensesRepository.quickCategories(
+      widget.repository,
+      widget.branch,
+      lookups.categories,
+    );
+  }
+
+  void _retry() => setState(() {
+    _lookups = _load();
+    _quick = _loadQuick();
+  });
   Future<Either<Failure, ExpenseLookups>> _load() => widget.repository.lookups(
     widget.branch,
     readParties: widget.access.can(ExpenseAccess.parties),
@@ -89,27 +111,31 @@ class _ExpenseListState extends State<_ExpenseList> {
             return FinanceStatusPage(
               titleKey: ExpenseKeys.title,
               loading: !snapshot.hasError,
-              onRetry: () => setState(() => _lookups = _load()),
+              onRetry: _retry,
             );
           }
           return data.fold(
             (failure) => FinanceStatusPage(
               titleKey: ExpenseKeys.title,
               messageKey: failure.messageKey,
-              onRetry: () => setState(() => _lookups = _load()),
+              onRetry: _retry,
             ),
             (lookups) => BlocProvider.value(
               value: widget.access,
-              child: CrudListScreen(
-                config: expensesListConfig(
-                  () => ExpensesCubit(
-                    widget.repository,
-                    widget.access,
-                    widget.branch,
-                    widget.flashMessages,
+              child: FutureBuilder<List<ExpenseOption>>(
+                future: _quick,
+                builder: (context, usage) => CrudListScreen(
+                  config: expensesListConfig(
+                    () => ExpensesCubit(
+                      widget.repository,
+                      widget.access,
+                      widget.branch,
+                      widget.flashMessages,
+                    ),
+                    lookups,
+                    widget.receipts,
+                    quickCategories: usage.data ?? const [],
                   ),
-                  lookups,
-                  widget.receipts,
                 ),
               ),
             ),

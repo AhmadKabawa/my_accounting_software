@@ -41,8 +41,9 @@ CrudListConfig<Expense, ExpenseQuery, ExpensesCubit, PagedMutationKind>
 expensesListConfig(
   ExpensesCubit Function() createCubit,
   ExpenseLookups lookups,
-  ExpenseReceipts receipts,
-) => CrudListConfig(
+  ExpenseReceipts receipts, {
+  List<ExpenseOption> quickCategories = const [],
+}) => CrudListConfig(
   screenId: 'finance.expenses',
   titleKey: ExpenseKeys.title,
   manageAccess: ExpenseAccess.manage,
@@ -69,7 +70,8 @@ expensesListConfig(
     else if (!lookups.categories.any((a) => a.active))
       const AppText(ExpenseKeys.noCategories),
   ],
-  addMenuEntries: (slot) => _createEntries(slot, lookups, receipts),
+  addMenuEntries: (slot) =>
+      _createEntries(slot, lookups, receipts, quickCategories),
   onAdd: (context) =>
       _edit(context, context.read<ExpensesCubit>(), lookups, receipts),
   breadcrumb: (_) => const FinanceBreadcrumb(section: ExpenseKeys.title),

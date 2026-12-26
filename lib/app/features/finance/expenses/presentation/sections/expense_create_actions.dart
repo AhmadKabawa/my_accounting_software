@@ -4,20 +4,13 @@ List<AppMenuEntry> _createEntries(
   _Slot slot,
   ExpenseLookups lookups,
   ExpenseReceipts receipts,
+  List<ExpenseOption> quickCategories,
 ) {
   final cubit = slot.cubit;
   final context = slot.context;
-  final categories =
-      lookups.categories.where((option) => option.active).toList()
-        ..sort((first, second) {
-          final label = first.name.toLowerCase().compareTo(
-            second.name.toLowerCase(),
-          );
-          return label == 0 ? first.id.compareTo(second.id) : label;
-        });
   final canCreate =
       cubit.canWrite &&
-      categories.isNotEmpty &&
+      lookups.categories.any((option) => option.active) &&
       lookups.accounts.any((option) => option.active);
   return [
     AppMenuEntry(
@@ -27,7 +20,7 @@ List<AppMenuEntry> _createEntries(
       enabled: canCreate,
       onSelected: () => _edit(context, cubit, lookups, receipts),
     ),
-    for (final category in categories)
+    for (final category in quickCategories)
       AppMenuEntry(
         label: ExpenseKeys.quickCategoryTitle,
         labelArgs: {'category': category.name},
@@ -37,6 +30,13 @@ List<AppMenuEntry> _createEntries(
         onSelected: () =>
             _edit(context, cubit, lookups, receipts, categoryId: category.id),
       ),
+    AppMenuEntry(
+      label: ExpenseKeys.otherCategory,
+      description: ExpenseKeys.otherCategoryHint,
+      icon: AppIcons.attributes,
+      enabled: canCreate,
+      onSelected: () => _edit(context, cubit, lookups, receipts),
+    ),
     if (cubit.access.can(PayrollPage.read))
       AppMenuEntry(
         label: ExpenseKeys.payrollShortcut,

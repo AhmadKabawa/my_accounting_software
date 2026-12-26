@@ -13,6 +13,11 @@ enum ExpenseKeys implements AppKey {
     ar: 'اختر التصنيف داخل نموذج المصروف',
     en: 'Choose the category in the expense form',
   ),
+  otherCategory(ar: 'تصنيف آخر', en: 'Other category'),
+  otherCategoryHint(
+    ar: 'اختر من كل تصنيفات المصروفات المتاحة.',
+    en: 'Choose from all available expense categories.',
+  ),
   quickCategoryTitle(ar: '{category}', en: '{category}'),
   quickCategoryHint(
     ar: 'ابدأ مصروفاً بهذا التصنيف',

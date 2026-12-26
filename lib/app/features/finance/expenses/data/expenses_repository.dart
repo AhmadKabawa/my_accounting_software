@@ -123,6 +123,46 @@ class ExpensesRepository {
     limit: query.pageSize,
   )).toEither();
 
+  static Future<List<ExpenseOption>> quickCategories(
+    ExpensesRepository repository,
+    int branch,
+    List<ExpenseOption> categories,
+  ) async {
+    final active = categories.where((category) => category.active).toList();
+    final counted = <(ExpenseOption, int)>[];
+    const limit = 5;
+    for (var start = 0; start < active.length; start += limit) {
+      final results = await Future.wait([
+        for (final category in active.skip(start).take(limit))
+          repository
+              .list(
+                branch,
+                ExpenseQuery(
+                  categoryId: category.id,
+                  status: 'POSTED',
+                  pageSize: 1,
+                ),
+              )
+              .then(
+                (result) => result.fold<int?>(
+                  (_) => null,
+                  (page) => page.totalIsExact ? page.totalCount : null,
+                ),
+              ),
+      ]);
+      if (results.any((count) => count == null)) return [];
+      for (var index = 0; index < results.length; index++) {
+        final count = results[index]!;
+        if (count > 0) counted.add((active[start + index], count));
+      }
+    }
+    counted.sort((a, b) {
+      final rank = b.$2.compareTo(a.$2);
+      return rank == 0 ? a.$1.id.compareTo(b.$1.id) : rank;
+    });
+    return [for (final entry in counted.take(limit)) entry.$1];
+  }
+
   Future<Either<Failure, Expense>> detail(int branch, int id) async {
     final result = await api.get<List<Expense>>(
       endpoint,
