@@ -55,6 +55,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/finance/expenses/presentation/expenses_page.dart | crud | `/finance/expenses`; scoped draft, post and receipt flow |
+| lib/app/features/finance/expenses/presentation/expense_review_page.dart | read-only | `/finance/expenses/review`; cashier expense review RPC and scoped mark action |
 | lib/app/features/finance/expenses/presentation/expense_detail_page.dart | detail | `/finance/expenses/:id`; scoped amount, receipt and reversal |
 | lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart | document | `/finance/deferred-expenses`; scoped posting and cash settlement with the Core document picker |
 | lib/app/features/finance/revaluation/presentation/revaluation_page.dart | document | `/finance/fx-revaluation`; fiscal-period draft, posting and opening-day reversal |

@@ -15,10 +15,11 @@ import 'package:accounting_software/app/features/finance/expenses/domain/expense
 class ExpenseApiFake extends Mock implements IApiClient {}
 class _Access extends Mock implements AccessRepository {}
 
-Future<AccessCubit> expenseAccess({bool write = true}) async {
+Future<AccessCubit> expenseAccess({bool write = true, String? role, String userId = 'u'}) async {
   final repository = _Access();
   when(repository.getMyAccess).thenAnswer((_) async => Right(AccessSnapshot(
-    userId: 'u', username: 'test', email: null, isSuperAdmin: false, roles: const [],
+    userId: userId, username: 'test', email: null, isSuperAdmin: false,
+    roles: [if (role != null) AccessRole(code: role, name: role)],
     permissions: {const Permission('finance.view'), if (write) const Permission('finance.expenses')},
     branches: [AccessBranch(id: 4, code: 'A', name: 'Branch A', canView: true, canOperate: write)],
     warehouses: const [], posTerminals: const [],

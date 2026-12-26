@@ -32,6 +32,9 @@ import 'package:accounting_software/app/features/finance/payroll/presentation/pa
 import 'package:accounting_software/app/features/finance/expenses/domain/expense_access.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
 
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_review.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_keys.dart';
+
 class FinanceOverviewScreen extends StatelessWidget {
   const FinanceOverviewScreen({super.key});
 
@@ -98,6 +101,13 @@ class FinanceOverviewScreen extends StatelessWidget {
                 titleKey: ExpenseKeys.title,
                 descriptionKey: ExpenseKeys.description,
                 onOpen: () => context.go(FinanceRoutes.expenses.path),
+              ),
+            if (access.can(ExpenseReviewAccess.read))
+              AppModuleOverviewEntry(
+                icon: AppIcons.checklist,
+                titleKey: ExpenseReviewKeys.title,
+                descriptionKey: ExpenseReviewKeys.description,
+                onOpen: () => context.go(FinanceRoutes.expenseReview.path),
               ),
             if (access.can(DeferredExpensePage.read))
               AppModuleOverviewEntry(

@@ -21,6 +21,7 @@ void main() {
         FinanceRoutes.overview.path,
         FinanceRoutes.expenses.path,
         FinanceRoutes.expenseDetail.path,
+        FinanceRoutes.expenseReview.path,
         PricingRoutes.overview.path,
         PartiesRoutes.overview.path,
         PurchaseInvoicesRoutes.overview.path,

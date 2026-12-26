@@ -25,6 +25,9 @@ import 'package:accounting_software/app/features/finance/expenses/data/expense_r
 import 'package:accounting_software/app/features/finance/expenses/presentation/expenses_page.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_detail_page.dart';
 
+import 'package:accounting_software/app/features/finance/expenses/data/expense_review_repository.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_page.dart';
+
 List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
     path: FinanceRoutes.overview.path,
@@ -36,6 +39,14 @@ List<RouteBase> buildFinanceGoRoutes() => [
     name: FinanceRoutes.expenses.name,
     builder: (_, _) => ExpensesPage(
       repository: sl<ExpensesRepository>(), access: sl<AccessCubit>(),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.expenseReview.path,
+    name: FinanceRoutes.expenseReview.name,
+    builder: (_, _) => ExpenseReviewPage(
+      access: sl<AccessCubit>(), repository: sl<ExpenseReviewRepository>(),
+      expenses: sl<ExpensesRepository>(),
     ),
   ),
   GoRoute(

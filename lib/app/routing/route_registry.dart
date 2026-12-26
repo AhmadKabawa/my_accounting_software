@@ -81,6 +81,7 @@ List<RouteItem> buildRouteRegistry({
   FinanceRoutes.deferredExpenses,
   FinanceRoutes.expenses,
   FinanceRoutes.expenseDetail,
+  FinanceRoutes.expenseReview,
   FinanceRoutes.revaluation,
   FinanceRoutes.payroll,
   ...CurrenciesRoutes.all,

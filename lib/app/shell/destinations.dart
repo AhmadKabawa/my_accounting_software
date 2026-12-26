@@ -34,6 +34,8 @@ import 'package:accounting_software/app/features/finance/balances/presentation/b
 import 'package:accounting_software/app/features/finance/balances/domain/balance_scope.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense_access.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_review.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
@@ -320,6 +322,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: FinanceKeys.groupAccounting,
+          label: ExpenseReviewKeys.title,
+          icon: AppIcons.checklist,
+          path: '/finance/expenses/review',
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
           label: FinanceMasterKeys.title,
           icon: AppIcons.attributes,
           path: '/finance/categories-reasons',
@@ -338,6 +346,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       '/finance/cashboxes': FinancePermissions.financialRead,
       '/finance/balances': BalanceScope.readPermission,
       '/finance/expenses': ExpenseAccess.read,
+      '/finance/expenses/review': ExpenseReviewAccess.read,
     },
   ),
   AppDestination(

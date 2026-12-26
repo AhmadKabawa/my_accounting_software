@@ -4,7 +4,10 @@ import 'package:accounting_software/app/core/network/storage/storage_image_uploa
 import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
 
+import 'package:accounting_software/app/features/finance/expenses/data/expense_review_repository.dart';
+
 void initExpensesDI() {
+  sl.registerLazySingleton<ExpenseReviewRepository>(() => ExpenseReviewRepository(sl<IApiClient>()));
   sl.registerLazySingleton<ExpensesRepository>(() => ExpensesRepository(sl<IApiClient>()));
   sl.registerLazySingleton<ExpenseReceipts>(() => ExpenseReceipts(sl<IApiClient>(), sl<StorageImageUploader>()));
 }

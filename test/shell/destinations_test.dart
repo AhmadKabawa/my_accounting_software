@@ -143,6 +143,7 @@ void main() {
       '/finance/cashboxes',
       '/finance/banks',
       '/finance/expenses',
+      '/finance/expenses/review',
       '/finance/categories-reasons',
       '/finance/balances',
     ]);
