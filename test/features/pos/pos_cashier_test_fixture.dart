@@ -1,0 +1,176 @@
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/network_info/network_info.dart';
+import 'package:accounting_software/app/core/storage/storage_key.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
+import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _Access extends Mock implements AccessCubit {}
+class _Api extends Mock implements IApiClient {}
+
+class _Network implements NetworkInfo {
+  @override
+  Future<bool> get isConnected async => true;
+}
+
+class _Storage implements StorageService {
+  final values = <String, Object?>{};
+
+  @override
+  Future<void> clearAll() async {
+    values.clear();
+  }
+
+  @override
+  Future<bool> containsKey(StorageKey key) async =>
+      values.containsKey(key.value);
+
+  @override
+  Future<void> delete(StorageKey key) async {
+    values.remove(key.value);
+  }
+
+  @override
+  Future<T?> read<T>(StorageKey key) async => values[key.value] as T?;
+
+  @override
+  Future<void> write<T>(StorageKey key, T value) async {
+    values[key.value] = value;
+  }
+}
+
+PosVariant _variant(int id) => PosVariant({
+  'variant_id': id,
+  'product_id': id,
+  'warehouse_id': 2,
+  'currency_id': 3,
+  'unit_price': '12.50',
+  'available': '100',
+  'product_name': 'Item $id',
+  'sku': 'SKU-$id',
+});
+
+class _Repo extends PosRepository {
+  _Repo() : super(_Api());
+
+  @override
+  Future<List<PosJson>> rows(String name, PosJson args) async {
+    if (name == 'pos_held_drafts') return [];
+    throw StateError('Unexpected RPC: $name');
+  }
+
+  @override
+  Future<List<PosJson>> categories() async => [];
+
+  @override
+  Future<List<PosJson>> customers(
+    int session,
+    String query, {
+    int offset = 0,
+  }) async => [
+    {'id': 6, 'name': 'Alice Example', 'phone': '5550100'},
+  ];
+
+  @override
+  Future<List<PosVariant>> catalog(
+    int session,
+    int list,
+    String query, {
+    bool barcode = false,
+    bool available = true,
+    int? category,
+    String? color,
+    String? size,
+    int offset = 0,
+    int? product,
+    int? invoiceCurrency,
+  }) async => barcode && query == 'SKU-10' ? [_variant(10)] : [];
+}
+
+PosController cashierController() {
+  final access = _Access();
+  const snapshot = AccessSnapshot(
+    userId: 'cashier',
+    username: 'Cashier',
+    email: null,
+    isSuperAdmin: false,
+    roles: [],
+    permissions: {
+      Permission('pos.session'),
+      Permission('sales.create'),
+      Permission('sales.post'),
+      Permission('finance.payments'),
+    },
+    branches: [
+      AccessBranch(id: 1, code: 'B', name: 'Branch', canView: true, canOperate: true),
+    ],
+    warehouses: [],
+    posTerminals: [
+      AccessPosTerminal(id: 8, code: 'T', name: 'Till', branchId: 1, isDefault: true),
+    ],
+  );
+  when(() => access.state).thenReturn(
+    const AccessState(
+      status: AccessStatus.ready,
+      snapshot: snapshot,
+      selectedBranchId: 1,
+    ),
+  );
+  when(() => access.canOperate(any())).thenAnswer(
+    (invocation) => snapshot.permissions.contains(
+      invocation.positionalArguments.single,
+    ),
+  );
+  final controller = PosController(
+    repo: _Repo(),
+    access: access,
+    storage: _Storage(),
+    network: _Network(),
+  );
+  controller
+    ..sound = false
+    ..shift = {
+      'id': 7,
+      'pos_terminal_id': 8,
+      'cashier_user_id': 'cashier',
+      'opened_at': '2026-12-26T08:00:00Z',
+      'pos_terminals': {'name': 'Till', 'branch_id': 1},
+    }
+    ..basket = PosBasket(
+      uuid: posUuid(),
+      listId: 5,
+      currency: 3,
+      lines: [
+        for (final id in [10, 11])
+          PosLine(
+            variant: _variant(id),
+            quantity: Decimal.fromInt(2),
+            discount: Decimal.zero,
+          ),
+      ],
+    );
+  controller.currencies[3] = {
+    'id': 3,
+    'code': 'BASE',
+    'decimal_places': 2,
+    'rounding_method': 'HALF_UP',
+    'is_active': true,
+  };
+  controller.priceLists.add({
+    'price_list_id': 5,
+    'currency_id': 3,
+    'name': 'Retail',
+    'price_type': 'RETAIL',
+    'is_default': true,
+  });
+  addTearDown(controller.close);
+  return controller;
+}
+

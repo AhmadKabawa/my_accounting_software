@@ -87,3 +87,6 @@ Prohibited/out of scope: returns, sales history, offline checkout, loyalty, tran
 - Receipt snapshot branch name from branches and cashier username from users; store commercial name missing from inspected organization schema/settings. No hardcoded name or new column before owner decision. Roll template remains stage 5; source store identity must be approved and snapshotted.
 - Out of scope: returns, previous debt collection, cash withdrawals/deposits while open, sales history, offline sales and loyalty. No added workflow.
 - Gate: rollback schema/contract/RLS checks passed, but full SQL suite refuses to run without safe fixtures. No persistent migration; changed RPC signatures not yet integrated into Dart. See [follow-up evidence and function audit](pos-cashier-ux-sql-review.md).
+
+## Frontend-first sequencing (owner follow-up)
+Owner requests frontend priority with SQL checks in parallel while CI runs. Stage 2 begins with tests against unchanged widgets; only fix demonstrated red regressions. Start with notice reactivity, Escape, text-focus shortcuts, repeat-scan selection, dialog controller lifecycle and customer selection. Server-dependent facets/payment/receipt contracts remain pending integration and no persistent deployment. Track CI by SHA; stop for review after stage 2, not after each test batch.
