@@ -5,7 +5,7 @@ Classify every route and independently usable screen in the [decision tree](scre
 ## List
 
 1. Use CrudListScreen and CrudListConfig for the header, scope and authorized create action. Use addMenuEntries with a localized title, icon and short description for each create variant.
-2. Place two to four summary cards below the header using statsBuilder and ListStatsBar.standard. Each card has an icon, title, prominent value, loading state and unavailable state. A clickable card must apply a real filter, reflect selection and allow clearing it.
+2. Place two to four summary cards below the header using statsBuilder and ListStatsBar.standard. Each card has an icon, title, prominent value, loading state and unavailable state. A clickable card must apply a real filter, reflect selection and allow clearing it. Use ListQueryStats to bind asynchronous server counts to the summary bar.
 3. Put search, filters, sorting and the view selector above the data. Search and at least two usable sort keys are required. Apply search and filters before paging, with stable server ordering and a unique tie-break. Use AppDateRangeField where the query supports an inclusive range. Use its open-ended constructor for queries that support a single bound.
 4. Use the engine for data, pagination, loading, failure with retry, empty results and matching no-results. Preserve row identity and permissions across views.
 
