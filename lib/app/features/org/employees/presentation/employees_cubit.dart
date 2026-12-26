@@ -56,9 +56,12 @@ class EmployeesCubit
 
   Future<List<int?>> countByStatus(EmployeeQuery query) => Future.wait([
     for (final active in [true, false])
-      fetch(
-        query.copyWith(active: active, page: 1, pageSize: 1),
-      ).then((result) => result.fold((_) => null, (page) => page.totalCount)),
+      fetch(query.copyWith(active: active, page: 1, pageSize: 1)).then(
+        (result) => result.fold(
+          (_) => null,
+          (page) => page.totalIsExact ? page.totalCount : null,
+        ),
+      ),
   ]);
 
   @override
