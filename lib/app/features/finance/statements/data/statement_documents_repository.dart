@@ -133,7 +133,8 @@ class StatementDocumentsRepository {
         final details = exception.details ?? '';
         Money? read(String field) {
           final match = RegExp(
-            '$field\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)',
+            '(?:^|[;,\\s])$field\\s*[=:]\\s*'
+            '([0-9]+(?:\\.[0-9]+)?)(?=\$|[;,\\s])',
           ).firstMatch(details);
           return match == null ? null : Money.parse(match.group(1)!, draft.currencyId);
         }

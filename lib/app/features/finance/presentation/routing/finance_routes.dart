@@ -79,8 +79,7 @@ abstract final class FinanceRoutes {
     int? id, String? number) {
     if (id == null || number == null) return null;
     return switch (type) {
-      'PAYMENT' when access.can(Permissions.finance.view) ||
-          access.can(Permissions.finance.payments) => '/finance/payments/$id',
+      'PAYMENT' when paymentBranch(access) != null => '/finance/payments/$id',
       'PURCHASE' when access.can(Permissions.purchases.view) => '/purchasing/invoices/$id',
       'BALANCE_ADJUSTMENT' when access.can(AdjustmentAccess.read) => adjustmentPath(id),
       _ => null,

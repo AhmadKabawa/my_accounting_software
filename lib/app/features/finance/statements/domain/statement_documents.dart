@@ -74,6 +74,10 @@ class StatementAdvanceApplication {
 
   Money get total => Money.sum(currencyId, allocations.map((a) => a.amount));
 
+  /// Preview of invoice remainders, not of cross-branch advance consumption.
+  Money get documentsRemainingAfter => Money.sum(currencyId,
+    allocations.map((a) => a.document.remaining - a.amount));
+
   bool isValid(Set<int> operableBranches) {
     if (allocations.isEmpty) return false;
     final first = allocations.first.document;

@@ -55,6 +55,8 @@ enum StatementKeys implements AppKey {
   allocation(ar: 'المبلغ المطبّق', en: 'Amount to apply'),
   before(ar: 'قبل التطبيق', en: 'Before application'),
   after(ar: 'بعد التطبيق', en: 'After application'),
+  documentRemainingAfter(ar: 'متبقي المستندات بعد التطبيق', en: 'Document remainder after application'),
+  advanceAfterRefresh(ar: 'يتحدد رصيد السلف بعد التطبيق وتحديث الكشف.', en: 'The advance balance is determined after application and refresh.'),
   requested(ar: 'المطلوب', en: 'Requested'),
   available(ar: 'المتاح من الخادم', en: 'Available on server'),
   confirmApply(ar: 'تطبيق السلفة لا ينشئ حركة نقدية. متابعة؟', en: 'Applying an advance creates no cash movement. Continue?'),
