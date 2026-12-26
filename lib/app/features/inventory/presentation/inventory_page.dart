@@ -78,7 +78,9 @@ CrudListConfig<StockRow, InventoryQuery, InventoryCubit, PagedMutationKind> inve
   screenId: variant == null ? 'inventory.balances' : 'inventory.history', titleKey: variant == null ? InventoryKeys.title : InventoryKeys.history,
   manageAccess: InventoryScope.read, searchHintKey: InventoryKeys.product, addLabelKey: InventoryKeys.title,
   createCubit: create, rowId: (r) => r['id'] ?? r['transfer_item_id'] ?? '${r['variant_id']}:${r['warehouse_id']}',
-  itemLabel: (r) => r['sku']?.toString() ?? '',
+  itemLabel: (r) => (r['product_name'] ??
+      options.productName(options.variant(r['variant_id'] as int)?.product) ??
+      r['variant_name'] ?? '').toString(),
   capabilities: const CrudCapabilities(showAddAction: false, showRowActions: false, duplicate: false, bulkSelection: false, showStats: false, showSearch: false),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   sort: CrudSortConfig(current: (_) => const [], tableKey: (_) => null, tableAscending: (_) => false, apply: (_, _) {}, applyTable: (_, _) {}),
@@ -136,6 +138,22 @@ Widget _data(_Data data) {
   final options = data.cubit.options;
   Widget product(StockRow r) => _text(r['product_name'] ?? options.productName(options.variant(r['variant_id'] as int)?.product));
   Widget name(StockRow r) => _text(options.variant(r['variant_id'] as int)?.displayName ?? r['variant_name']);
+  // Product-first identity: SKU is supplementary, not a standalone list column.
+  Widget identity(BuildContext context, StockRow r) {
+    final sku = r['sku'] ?? options.variant(r['variant_id'] as int)?.sku;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        product(r),
+        name(r),
+        if (sku != null && sku.toString().isNotEmpty)
+          AppText.raw(
+            '${InventoryKeys.sku.tr(context: context)}: $sku',
+            type: AppTextType.bodySmall,
+          ),
+      ],
+    );
+  }
   Widget wh(StockRow r) => transit ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_warehouse(data, r['from_warehouse_id'] as int?), _warehouse(data, r['to_warehouse_id'] as int?)]) : _warehouse(data, r['warehouse_id'] as int?);
   Widget date(StockRow r) => AppDateText(value: DateTime.tryParse((r['movement_date'] ?? r['shipped_at'] ?? '').toString())?.toLocal());
   Widget qty(StockRow r) => q.history ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [AppText.raw('${r['direction'] == 'IN' ? '+' : '-'}${r['quantity']}'), AppText(r['direction'] == 'IN' ? InventoryKeys.inDirection : InventoryKeys.outDirection)]) : _text(r[transit ? 'quantity_in_transit' : 'quantity_available']);
@@ -152,9 +170,11 @@ Widget _data(_Data data) {
       DataTableColumn(labelKey: InventoryKeys.source, cellBuilder: source),
       if (data.cubit.scope.canSeeCosts) DataTableColumn(labelKey: InventoryKeys.cost, cellBuilder: (_, r) => _text(r['display_cost'])),
     ] else ...[
-      DataTableColumn(labelKey: InventoryKeys.product, priority: DataTableColumnPriority.primary, cellBuilder: (_, r) => product(r)),
-      DataTableColumn(labelKey: InventoryKeys.variant, cellBuilder: (_, r) => name(r)),
-      DataTableColumn(labelKey: InventoryKeys.sku, cellBuilder: (_, r) => _text(r['sku'])),
+      DataTableColumn(
+        labelKey: InventoryKeys.product,
+        priority: DataTableColumnPriority.primary,
+        cellBuilder: identity,
+      ),
       DataTableColumn(labelKey: InventoryKeys.warehouse, cellBuilder: (_, r) => wh(r)),
       DataTableColumn(labelKey: transit ? InventoryKeys.transit : InventoryKeys.available, numeric: true, cellBuilder: (_, r) => qty(r)),
       if (!transit) DataTableColumn(labelKey: InventoryKeys.reserved, numeric: true, cellBuilder: (_, r) => _text(r['quantity_reserved'])),

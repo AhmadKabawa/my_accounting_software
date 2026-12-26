@@ -91,12 +91,19 @@ void main() {
             home: Scaffold(body: InventoryPage(repository: _Repository(), access: access, variant: variant)));
           expect(find.byWidgetPredicate((w) => w is CrudListScreen), findsOneWidget);
           if (variant == null) {
+            void expectIdentity() {
+              expect(find.text(_lookups.products.first.name), findsWidgets);
+              expect(find.text(_lookups.variants.first.displayName), findsWidgets);
+              expect(find.text('SKU: LONG-SKU-000001'), findsWidgets);
+            }
+            expectIdentity();
             for (final key in [InventoryKeys.low, InventoryKeys.transit]) {
               final tab = find.text(direction == TextDirection.rtl ? key.ar : key.en).first;
               await tester.ensureVisible(tab);
               await tester.tap(tab);
               await tester.pumpAndSettle();
               expect(tester.takeException(), isNull);
+              expectIdentity();
             }
           }
         });
