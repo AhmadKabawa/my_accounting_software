@@ -283,7 +283,16 @@ final class PrintTemplate extends Equatable {
     }
   }
 
-  /// Physical page height. Sheet templates may omit an explicit height;
+  /// A receipt-role label without a predetermined height is continuous roll
+  /// media. Other label and price-tag templates still require a fixed height.
+  bool get isContinuousReceiptRoll =>
+      kind == PrintTemplateKind.label &&
+      printerRole == PrinterRole.receipt &&
+      heightMm == null &&
+      sheet == null;
+
+  /// Physical page height. Continuous receipts are measured by the renderer.
+  /// Sheet templates may omit an explicit height;
   /// in that case the grid plus margins defines the page height.
   double? get resolvedHeightMm {
     final explicitHeight = heightMm;

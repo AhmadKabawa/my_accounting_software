@@ -225,6 +225,7 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 
 ## تغطية طباعة القوالب في وحدات البيع
 
+- `test/core/platform/print/receipt_roll_test.dart`: variable-height runtime receipt, one logical page, PDF encoding, fixed-height label guard (physical hardware not covered).
 - يغطي test/core/platform/print التحقق من الباركود، تركيب النسخ وفهارسها، ترميز القالب، المعاينة، PDF، ESC/POS، نواتج الإرسال، الإعدادات والتخزين.
 - يغطي print_tab_test.dart إعادة التركيب والتحديد والجاهزية واللوحة بالعربية والإنجليزية عند 390 و800 و1366 وحفظ إعدادات الجهاز وإعادة الافتراضيات.
 - يتحقق print_migration_characterization_test.dart من الحقول الإلزامية للقالبين. راجع تقرير P3 للفحوصات المادية المتبقية.

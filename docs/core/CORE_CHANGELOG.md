@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-26 — Runtime receipt-role label templates with no fixed height are measured as a continuous roll by `PrintTemplateRenderer`; PDF uses the measured height and ESC/POS retains the shared page raster. Fixed-height labels and sheet validation are unchanged. Oversized rasters fail visibly rather than truncate. [Printing contract](../architecture/core_usage/printing_picker_documents.md) · [Roll test](../../test/core/platform/print/receipt_roll_test.dart) · [POS receipt](../../lib/app/features/pos/presentation/pos_receipt.dart) (physical printer not verified).
+
 - 2026-12-26 — `PlatformCapabilities.supportsDesktopEditing` owns native desktop/web editor availability; `FilterBar` lets the complete search suffix wrap at its natural width instead of forcing it into the search-field width; `ListPageTemplate` retains its existing selection/extra-action ordering and slot contract. [B9 brief](../briefs/inventory-reorder-levels-b9.md) · [platform test](../../test/core/platform/platform_capabilities_test.dart) · [layout matrix](../../test/features/inventory/reorder_levels/reorder_layout_test.dart).
 
 - 2026-12-26 — Add `PosLayout` and `AppComponentSize.posPay` for fixed cashier summary and 64dp settlement action. [POS brief](../briefs/pos-cashier.md) · [Layout test](../../test/core/presentation/widgets/pos_layout_test.dart).

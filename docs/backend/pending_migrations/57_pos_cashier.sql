@@ -979,6 +979,44 @@ create or replace view public.v_account_balances with (security_invoker=true) as
   where not erp.pos_gl_has_hidden_journal(a.id)
   group by a.id,a.code,a.name,a.account_type,a.normal_balance,a.parent_id,a.is_postable;
 
+-- These generic ledger views must not report a partial customer balance
+-- when blind-count RLS has withheld payment entries. POS uses the
+-- separately authorized pos_customer_context company aggregate.
+create function erp.pos_party_has_hidden_payment(p_party bigint,p_currency bigint) returns boolean
+language sql stable security definer set search_path to ''
+as $$
+  select exists(select 1 from public.party_ledger_entries l
+    where l.party_id=p_party and l.currency_id=p_currency
+      and erp.pos_hide_payment_source(l.source_type,l.source_id))
+$$;
+revoke all on function erp.pos_party_has_hidden_payment(bigint,bigint) from public, anon, authenticated;
+grant execute on function erp.pos_party_has_hidden_payment(bigint,bigint) to authenticated;
+
+create or replace view public.v_party_balances with (security_invoker=true) as
+  select l.party_id,p.name as party_name,p.party_type,
+    exists(select 1 from public.customers c where c.party_id=l.party_id) as is_customer,
+    exists(select 1 from public.suppliers s where s.party_id=l.party_id) as is_supplier,
+    l.currency_id,cu.code as currency_code,
+    sum(l.debit) as total_debit,sum(l.credit) as total_credit,
+    sum(l.debit-l.credit) as balance,max(l.entry_date) as last_entry_date
+  from public.party_ledger_entries l
+  left join public.parties p on p.id=l.party_id
+  left join public.currencies cu on cu.id=l.currency_id
+  where not erp.pos_party_has_hidden_payment(l.party_id,l.currency_id)
+  group by l.party_id,p.name,p.party_type,l.currency_id,cu.code;
+
+create or replace view public.v_party_balances_by_branch with (security_invoker=true) as
+  select l.party_id,p.name as party_name,p.party_type,l.currency_id,cu.code as currency_code,
+    erp.ledger_entry_branch_id(l.source_type::text,l.source_id) as branch_id,
+    sum(l.debit) as total_debit,sum(l.credit) as total_credit,
+    sum(l.debit-l.credit) as balance,max(l.entry_date) as last_entry_date,count(*) as entries_count
+  from public.party_ledger_entries l
+  left join public.parties p on p.id=l.party_id
+  left join public.currencies cu on cu.id=l.currency_id
+  where not erp.pos_party_has_hidden_payment(l.party_id,l.currency_id)
+  group by l.party_id,p.name,p.party_type,l.currency_id,cu.code,
+    erp.ledger_entry_branch_id(l.source_type::text,l.source_id);
+
 -- Audit log rows may contain both old and new values, including deleted rows.
 -- Fail closed on amount-bearing audit entity types during a blind count. This
 -- intentionally pauses those audit records for the affected actor only.
@@ -1427,9 +1465,10 @@ begin
   end if;
   return jsonb_build_object('id',c.id,'name',p.name,'balance',debt::text,'currency_id',p_currency,
     'balances',coalesce((select jsonb_agg(jsonb_build_object(
-      'currency_id',b.currency_id,'balance',b.balance::text) order by b.currency_id)
+      'currency_id',balances_by_currency.currency_id,'balance',balances_by_currency.balance::text)
+      order by balances_by_currency.currency_id)
       from (select e.currency_id,sum(e.debit-e.credit) balance from public.party_ledger_entries e
-        where e.party_id=p.id group by e.currency_id) b),'[]'::jsonb),
+        where e.party_id=p.id group by e.currency_id) balances_by_currency),'[]'::jsonb),
     'credit_limit',v_limit::text,'credit_limit_currency_id',c.credit_limit_currency_id,
     'credit_used',v_total::text,'invoice_to_limit_rate',
       v_invoice_rate::text);

@@ -151,7 +151,7 @@ final class PrintTemplateRenderer {
     final pages = <RenderedPrintPage>[];
     final pageWidth = _pixels(template.widthMm, dpi);
     final effectiveHeight = template.resolvedHeightMm;
-    if (effectiveHeight == null) {
+    if (effectiveHeight == null && !template.isContinuousReceiptRoll) {
       return RenderedPrintDocument(
         template: template,
         dpi: dpi,
@@ -168,7 +168,6 @@ final class PrintTemplateRenderer {
         ],
       );
     }
-    final pageHeight = _pixels(effectiveHeight, dpi);
     final preparedRecords = <ComposedRecord, List<_CellBlock>>{};
     final loadedImages = <String, ui.Image>{};
     final references = <String, PrintImageReference>{};
@@ -228,6 +227,41 @@ final class PrintTemplateRenderer {
     }
 
     for (var pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+      final int pageHeight;
+      if (template.isContinuousReceiptRoll) {
+        final record = document.records[pageIndex];
+        final cellWidth = pageWidth.toDouble() -
+            _pixels(template.margins.leftMm + template.margins.rightMm, dpi);
+        final padding = _pixels(1, dpi).toDouble();
+        final blocks = _prepareRecord(
+          record,
+          recordIndex: pageIndex,
+          width: cellWidth,
+          horizontalPadding: padding,
+          dpi: dpi,
+          issues: issues,
+          preparedRecords: preparedRecords,
+          loadedImages: loadedImages,
+        );
+        pageHeight = (_blocksHeight(blocks, padding) +
+            padding * 2 +
+            _pixels(template.margins.topMm + template.margins.bottomMm, dpi))
+            .ceil();
+        // Bound raster memory and texture size. An oversized receipt fails
+        // explicitly; never silently truncate or split it into paper sheets.
+        if (pageHeight > 16384 || pageWidth * pageHeight > 16000000) {
+          issues.add(PrintLayoutIssue(
+            sourceRecordIndex: record.sourceIndex,
+            recordIndex: pageIndex,
+            elementIndex: -1,
+            reason: PrintLayoutIssueReason.contentOverflow,
+            blocking: true,
+          ));
+          continue;
+        }
+      } else {
+        pageHeight = _pixels(effectiveHeight!, dpi);
+      }
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder);
       canvas.drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
@@ -364,76 +398,16 @@ final class PrintTemplateRenderer {
   }) {
     final horizontalPadding = _pixels(paddingMm, dpi).toDouble();
     final verticalPadding = _pixels(paddingMm, dpi).toDouble();
-    final contentWidth = (width - horizontalPadding * 2)
-        .clamp(1.0, width)
-        .toDouble();
-    final blocks = preparedRecords.putIfAbsent(record, () {
-      final preparedBlocks = <_CellBlock>[];
-      for (var index = 0; index < record.elements.length; index++) {
-        final composed = record.elements[index];
-        if (!composed.visible) continue;
-        final element = composed.templateElement;
-        if (element is PrintTwoColumnRowElement &&
-            composed.children.length == 2) {
-          final totalRatio = element.leftRatio + element.rightRatio;
-          final leftWidth = contentWidth * element.leftRatio / totalRatio;
-          final left = _prepare(
-            record.sourceIndex,
-            composed.children[0],
-            recordIndex: recordIndex,
-            elementIndex: index,
-            width: leftWidth,
-            order: index * 2,
-            dpi: dpi,
-            issues: issues,
-            loadedImages: loadedImages,
-          );
-          final right = _prepare(
-            record.sourceIndex,
-            composed.children[1],
-            recordIndex: recordIndex,
-            elementIndex: index,
-            width: contentWidth - leftWidth,
-            order: index * 2 + 1,
-            dpi: dpi,
-            issues: issues,
-            loadedImages: loadedImages,
-          );
-          preparedBlocks.add(
-            _CellBlock([
-              if (left != null) _PositionedContent(left, 0),
-              if (right != null) _PositionedContent(right, leftWidth),
-            ]),
-          );
-        } else {
-          final preparedContent = _prepare(
-            record.sourceIndex,
-            composed,
-            recordIndex: recordIndex,
-            elementIndex: index,
-            width: contentWidth,
-            order: index * 2,
-            dpi: dpi,
-            issues: issues,
-            loadedImages: loadedImages,
-          );
-          if (preparedContent != null) {
-            preparedBlocks.add(
-              _CellBlock([_PositionedContent(preparedContent, 0)]),
-            );
-          }
-        }
-      }
-      return preparedBlocks;
-    });
-    // Dropped state is cell-specific. Reset it before reusing the immutable
-    // prepared layout for another printed copy of the same source record.
-    for (final block in blocks) {
-      for (final positioned in block.contents) {
-        final content = positioned.content;
-        if (content is _PreparedText) content.dropped = false;
-      }
-    }
+    final blocks = _prepareRecord(
+      record,
+      recordIndex: recordIndex,
+      width: width,
+      horizontalPadding: horizontalPadding,
+      dpi: dpi,
+      issues: issues,
+      preparedRecords: preparedRecords,
+      loadedImages: loadedImages,
+    );
 
     canvas.save();
     canvas.clipRect(ui.Rect.fromLTWH(x, y, width, height));
@@ -509,6 +483,90 @@ final class PrintTemplateRenderer {
       }
     }
     canvas.restore();
+  }
+
+  List<_CellBlock> _prepareRecord(
+    ComposedRecord record, {
+    required int recordIndex,
+    required double width,
+    required double horizontalPadding,
+    required int dpi,
+    required List<PrintLayoutIssue> issues,
+    required Map<ComposedRecord, List<_CellBlock>> preparedRecords,
+    required Map<String, ui.Image> loadedImages,
+  }) {
+    final contentWidth = (width - horizontalPadding * 2)
+        .clamp(1.0, width)
+        .toDouble();
+    final blocks = preparedRecords.putIfAbsent(record, () {
+      final preparedBlocks = <_CellBlock>[];
+      for (var index = 0; index < record.elements.length; index++) {
+        final composed = record.elements[index];
+        if (!composed.visible) continue;
+        final element = composed.templateElement;
+        if (element is PrintTwoColumnRowElement &&
+            composed.children.length == 2) {
+          final totalRatio = element.leftRatio + element.rightRatio;
+          final leftWidth = contentWidth * element.leftRatio / totalRatio;
+          final left = _prepare(
+            record.sourceIndex,
+            composed.children[0],
+            recordIndex: recordIndex,
+            elementIndex: index,
+            width: leftWidth,
+            order: index * 2,
+            dpi: dpi,
+            issues: issues,
+            loadedImages: loadedImages,
+          );
+          final right = _prepare(
+            record.sourceIndex,
+            composed.children[1],
+            recordIndex: recordIndex,
+            elementIndex: index,
+            width: contentWidth - leftWidth,
+            order: index * 2 + 1,
+            dpi: dpi,
+            issues: issues,
+            loadedImages: loadedImages,
+          );
+          preparedBlocks.add(
+            _CellBlock([
+              if (left != null) _PositionedContent(left, 0),
+              if (right != null) _PositionedContent(right, leftWidth),
+            ]),
+          );
+        } else {
+          final preparedContent = _prepare(
+            record.sourceIndex,
+            composed,
+            recordIndex: recordIndex,
+            elementIndex: index,
+            width: contentWidth,
+            order: index * 2,
+            dpi: dpi,
+            issues: issues,
+            loadedImages: loadedImages,
+          );
+          if (preparedContent != null) {
+            preparedBlocks.add(
+              _CellBlock([_PositionedContent(preparedContent, 0)]),
+            );
+          }
+        }
+      }
+      return preparedBlocks;
+    });
+    // Dropped state is cell-specific. Reset it before reusing the immutable
+    // prepared layout for another printed copy of the same source record.
+    for (final block in blocks) {
+      for (final positioned in block.contents) {
+        final content = positioned.content;
+        if (content is _PreparedText) content.dropped = false;
+      }
+    }
+
+    return blocks;
   }
 
   _PreparedContent? _prepare(
