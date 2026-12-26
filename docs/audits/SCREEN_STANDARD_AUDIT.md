@@ -83,7 +83,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/parties/presentation/pages/party_list_page.dart` | Scoped counts | Role search | Name and role code | Batch credit limit; net balance unavailable per contract | Core fields | Launch uses operating branch and actual party role |
 | `lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart` | Gap | Review custom | Review custom | N/A | Core inputs; review | N/A |
 | `lib/app/features/pricing/price_lists/presentation/price_lists_screen.dart` | Server counts by active status | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
-| `lib/app/features/pricing/price_rules/presentation/price_rules_screen.dart` | Gap | Engine | Gap | N/A | Core inputs; review | Review |
+| `lib/app/features/pricing/price_rules/presentation/price_rules_screen.dart` | Server counts by rule status | Engine | Fixed priority; [priority and name sort requested](../backend/pending_migrations/list_sorting_request.md) | N/A | Core inputs; review | Review |
 | `lib/app/features/print_templates/presentation/print_settings_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
 | `lib/app/features/print_templates/presentation/print_templates_management_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/print_templates/presentation/print_template_editor_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |

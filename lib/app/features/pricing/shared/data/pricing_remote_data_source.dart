@@ -159,14 +159,15 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       return ApiFailure<PaginatedResult<PricingRuleRow>>(result.exception);
     }
     final data = (result as ApiSuccess<List<PricingRuleRow>>).data;
-    final total = data.isEmpty
-        ? 0
-        : int.tryParse(data.first.json['total_count']?.toString() ?? '') ??
-              data.length;
+    final exact = data.isEmpty
+        ? (q.page == 1 ? 0 : null)
+        : int.tryParse(data.first.json['total_count']?.toString() ?? '');
+    final total = exact ?? data.length;
     return ApiSuccess(
       PaginatedResult<PricingRuleRow>(
         items: data,
         totalCount: total,
+        totalIsExact: exact != null,
         currentPage: q.page,
         totalPages: total == 0 ? 0 : (total / q.pageSize).ceil(),
       ),
