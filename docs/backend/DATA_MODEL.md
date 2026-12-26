@@ -1910,3 +1910,7 @@ This section records the confirmed function behavior supplied after direct Supab
 - الاختيارات `BUY` و`BOOK` و`SELL` و`MANUAL`. السعر اليدوي المختلف يتطلب `fx.rate.manual`؛ سبب التجاوز اختياري، بينما سبب تعديل التكلفة الأساسي مطلوب.
 - يغيّر FX-71 القرار السابق الذي كان يشترط سبباً للتجاوز اليدوي في فواتير الشراء.
 - اختبار SQL rollback-only اجتاز دون SQL error؛ لم يُنفّذ تحقق REST/PostgREST أو JWT عبر HTTP.
+
+### Pending (not applied): B7 / INV-03 migration 54
+
+Atomic `save_stock_adjustment(bigint,jsonb,jsonb,timestamptz) → jsonb` returns id, adjustment_number, uuid, updated_at, items (variant_id, system_quantity, counted_quantity, difference_quantity, notes), without costs. Validates inventory.adjust and warehouse operate, uses client UUID for idempotent create, compares version on edits, derives quantity_on_hand (missing row = zero). Existing post_stock_adjustment locks the balance keys, rejects changed on-hand with message STOCK_CHANGED and detail variant_ids. No live application authorized. See pending_migrations/54_stock_adjustments.sql and tests/rollback siblings.

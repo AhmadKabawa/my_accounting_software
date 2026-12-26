@@ -1,0 +1,70 @@
+-- Owner-run on a disposable test DB only, after migration 54.
+-- Requires a test account with inventory.adjust and warehouse operate.
+-- Uses existing super-admin fixture and non-production inventory.
+begin;
+do $$
+declare
+  u uuid := 'e509914b-a309-4da1-8dab-210860c32e35';
+  wh bigint;
+  v bigint;
+  h jsonb;
+  items jsonb;
+  saved jsonb;
+  retry jsonb;
+  actual numeric;
+  old_version timestamptz;
+  failed boolean;
+begin
+  if has_function_privilege('anon','public.save_stock_adjustment(bigint,jsonb,jsonb,timestamptz)','execute')
+     or has_function_privilege('anon','public.post_stock_adjustment(bigint)','execute') then
+    raise exception 'anon execute granted';
+  end if;
+  select id into wh from public.warehouses where is_active order by id limit 1;
+  select id into v from public.product_variants order by id limit 1;
+  if wh is null or v is null then raise exception 'fixture missing'; end if;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
+  h := jsonb_build_object('uuid',gen_random_uuid(),'warehouse_id',wh,
+    'adjustment_date',now(),'reason','COUNT_CORRECTION');
+  select coalesce((select quantity_on_hand from public.inventory_balances where variant_id=v and warehouse_id=wh),0) into actual;
+  items := jsonb_build_array(jsonb_build_object('variant_id',v,'counted_quantity',0,'system_quantity',999999));
+  saved := public.save_stock_adjustment(null,h,items,null);
+  retry := public.save_stock_adjustment(null,h,items,null);
+  if saved is distinct from retry or (saved->'items'->0->>'system_quantity')::numeric <> actual
+     or (saved->'items'->0->>'counted_quantity')::numeric <> 0 then
+    raise exception 'snapshot or uuid retry failed';
+  end if;
+  old_version := (saved->>'updated_at')::timestamptz;
+  failed := false;
+  begin
+    perform public.save_stock_adjustment((saved->>'id')::bigint,h,items,old_version - interval '1 second');
+  exception when others then
+    if sqlerrm <> 'ERP22' then raise; end if;
+    failed := true;
+  end;
+  if not failed then raise exception 'stale version accepted'; end if;
+  failed := false;
+  begin
+    perform public.save_stock_adjustment(null,h || jsonb_build_object('uuid',gen_random_uuid()),
+      items || jsonb_build_array(jsonb_build_object('variant_id',v,'counted_quantity',-1)),null);
+  exception when others then failed := true;
+  end;
+  if not failed then raise exception 'invalid duplicate accepted'; end if;
+  if (select count(*) from public.stock_adjustments where uuid=(h->>'uuid')::uuid) <> 1 then
+    raise exception 'duplicate draft';
+  end if;
+  -- Simulate another stock write, including the absent-balance case.
+  insert into public.inventory_balances(warehouse_id,variant_id,quantity_on_hand)
+    values(wh,v,actual+1) on conflict(variant_id,warehouse_id)
+    do update set quantity_on_hand=excluded.quantity_on_hand;
+  failed := false;
+  begin
+    perform public.post_stock_adjustment((saved->>'id')::bigint);
+  exception when others then
+    if sqlerrm <> 'STOCK_CHANGED' then raise; end if;
+    failed := true;
+  end;
+  if not failed or (select status from public.stock_adjustments where id=(saved->>'id')::bigint) <> 'DRAFT' then
+    raise exception 'stale post was not rejected atomically';
+  end if;
+end $$;
+rollback;

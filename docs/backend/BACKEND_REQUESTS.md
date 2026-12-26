@@ -791,3 +791,11 @@ B-78 يعيد السعر الحالي المحلول بعملة القائمة،
 - المطلوب عقد خادمي ذري يتحقق من الصلاحية والحالة والنسخة والتبعيات (المخزون، المبيعات، المشتريات، الحركات، التكاليف والأسعار، القواعد، المراجع polymorphic وسجل التدقيق)، يمنع حذف التاريخ أو حدوث سجلات يتيمة، ويعيد سبباً ثابتاً عند الرفض. تحديد سياسة تنظيف صور Storage المشتركة دون حذف ملف ما زال مستخدماً.
 - اختبار REST/JWT: مستخدم مخوّل وغير مخوّل، منتج جديد بلا مراجع، منتج له تاريخ، تزامن إضافة مرجع، فشل في منتصف العملية مع rollback. لا DELETE مباشر من Flutter ولا زر حذف قبل تحقق العقد. تبقى أرشفة/استعادة المنتج عبر مسار المراجعة الحالي.
 **FX Phase 0:** [Implementation notes, migration scope, and verification status](FX_PHASE_0_INTEGRITY.md).
+
+### B7 — Stock count atomic save and posting guard (pending / not deployed)
+
+Owner approval and application of `pending_migrations/54_stock_adjustments.sql` are required before merging INV-03. Atomic `save_stock_adjustment(p_id,p_header,p_items,p_expected_updated_at)` derives on-hand, returns identity/version and safe line projection, serializes UUID retries and rejects stale versions. Posting locks all counted balance keys (creates zero rows for missing keys transactionally) and returns `STOCK_CHANGED` with JSON variant_ids; existing journal and movement logic retained. Run 54 tests on test DB, verify scoped JWT permissions, concurrent first-balance writes and original/reversal regression; rollback file restores the previous posting body.
+
+### B7 — Cost projection access (separate backend request)
+
+`stock_adjustment_items.unit_cost` is readable by anyone who can read the parent, including reversal rows. Omitting it from the UI projection does not protect it. Restrict direct cost access and expose only a permission-checked projection; review the direct draft DML path as part of this change.
