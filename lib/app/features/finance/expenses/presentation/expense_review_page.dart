@@ -1,8 +1,12 @@
+import 'package:accounting_software/app/core/localization/keys/date_picker_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_range_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_count_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -29,16 +33,20 @@ import 'package:accounting_software/app/features/finance/expenses/presentation/e
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
+part 'sections/expense_review_filters.dart';
+
 class ExpenseReviewPage extends StatelessWidget {
   const ExpenseReviewPage({
     super.key,
     required this.access,
     required this.repository,
     required this.expenses,
+    required this.flashMessages,
   });
   final AccessCubit access;
   final ExpenseReviewRepository repository;
   final ExpensesRepository expenses;
+  final FlashMessages flashMessages;
   @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
     bloc: access,
@@ -60,7 +68,7 @@ class ExpenseReviewPage extends StatelessWidget {
               expenses,
               access,
               branch,
-              sl<FlashMessages>(),
+              flashMessages,
             ),
           ),
         ),
@@ -79,7 +87,7 @@ _config(ExpenseReviewCubit Function() createCubit) => CrudListConfig(
   screenId: 'finance.expenses.review',
   titleKey: ExpenseReviewKeys.title,
   manageAccess: ExpenseReviewAccess.accountingManage,
-  searchHintKey: ExpenseReviewKeys.title,
+  searchHintKey: ExpenseKeys.searchDocuments,
   addLabelKey: ExpenseReviewKeys.title,
   createCubit: createCubit,
   rowId: (row) => row.id,
@@ -87,41 +95,15 @@ _config(ExpenseReviewCubit Function() createCubit) => CrudListConfig(
   capabilities: const CrudCapabilities(
     showAddAction: false,
     showRowActions: false,
-    showStats: false,
-    showSearch: false,
     duplicate: false,
     bulkSelection: false,
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   breadcrumb: (_) => const FinanceBreadcrumb(section: ExpenseReviewKeys.title),
-  sort: CrudSortConfig(
-    current: (_) => const [],
-    tableKey: (_) => null,
-    tableAscending: (_) => false,
-    apply: (_, _) {},
-    applyTable: (_, _) {},
-  ),
-  filterControls: (slot) => [
-    CoreEntityPickerField<bool>(
-      label: ExpenseKeys.status.tr(context: slot.context),
-      selected: [slot.state.query.reviewed],
-      clearable: false,
-      options: [
-        AppEntityOption(
-          value: false,
-          label: ExpenseReviewKeys.pending.tr(context: slot.context),
-        ),
-        AppEntityOption(
-          value: true,
-          label: ExpenseReviewKeys.reviewed.tr(context: slot.context),
-        ),
-      ],
-      onChanged: (values) {
-        if (values.isNotEmpty) slot.cubit.setReviewed(values.single);
-      },
-    ),
-  ],
-  activeFilters: (_) => const [],
+  sort: _reviewSortConfig,
+  statsBuilder: _reviewCounts,
+  filterControls: _reviewFilters,
+  activeFilters: _reviewChips,
   onPageSizeChanged: (cubit, size) => cubit.setPageSize(size),
   dataSection: (data) => AppMoneyDisplayBatch(
     amounts: const [],
@@ -150,10 +132,12 @@ _config(ExpenseReviewCubit Function() createCubit) => CrudListConfig(
         ),
         DataTableColumn(
           labelKey: ExpenseKeys.date,
+          sortKey: 'date',
           cellBuilder: (_, row) => AppDateText(value: row.date, dateOnly: true),
         ),
         DataTableColumn(
           labelKey: ExpenseKeys.amount,
+          sortKey: 'amount',
           numeric: true,
           cellBuilder: (_, row) => _amount(row),
         ),

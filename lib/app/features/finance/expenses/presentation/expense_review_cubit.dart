@@ -43,7 +43,7 @@ class ExpenseReviewCubit
   Future<void> setReviewed(bool reviewed) async {
     emit(
       state.copyWith(
-        query: ReviewQuery(reviewed: reviewed, pageSize: state.query.pageSize),
+        query: state.query.copyWith(reviewed: reviewed, page: 1),
         clearResult: true,
         clearFailure: true,
       ),
@@ -51,9 +51,10 @@ class ExpenseReviewCubit
     await load();
   }
 
-  Future<void> setPageSize(int size) => applyQueryAndLoad(
-    ReviewQuery(reviewed: state.query.reviewed, pageSize: size),
-  );
+  Future<void> setQuery(ReviewQuery query) => applyQueryAndLoad(query);
+
+  Future<void> setPageSize(int size) =>
+      setQuery(state.query.copyWith(page: 1, pageSize: size));
 
   Future<Either<Failure, Unit>> mark(ExpenseReview row, String? note) async {
     if (!canMark(row)) return const Left(PermissionFailure());

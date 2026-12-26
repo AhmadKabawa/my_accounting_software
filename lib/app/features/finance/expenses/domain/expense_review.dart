@@ -85,21 +85,62 @@ abstract final class ExpenseReviewAccess {
 }
 
 class ReviewQuery extends Equatable implements PagedQuery<ReviewQuery> {
-  const ReviewQuery({this.reviewed = false, this.page = 1, this.pageSize = 25});
-  final bool reviewed;
+  const ReviewQuery({
+    this.reviewed = false,
+    this.page = 1,
+    this.pageSize = 25,
+    this.search = '',
+    this.start,
+    this.end,
+    this.sort = ExpenseSort.date,
+    this.ascending = false,
+  });
+  final bool reviewed, ascending;
+  final DateTime? start, end;
+  final ExpenseSort sort;
   @override
   final int page, pageSize;
   @override
-  String get search => '';
+  final String search;
   @override
-  bool get hasActiveFilters => reviewed;
+  bool get hasActiveFilters => reviewed || search.isNotEmpty || start != null;
   @override
-  ReviewQuery withSearch(String value) => this;
+  ReviewQuery withSearch(String value) => copyWith(search: value, page: 1);
   @override
-  ReviewQuery withPage(int value) =>
-      ReviewQuery(reviewed: reviewed, page: value, pageSize: pageSize);
+  ReviewQuery withPage(int value) => copyWith(page: value);
   @override
   ReviewQuery cleared() => ReviewQuery(pageSize: pageSize);
+
+  ReviewQuery copyWith({
+    bool? reviewed,
+    bool? ascending,
+    int? page,
+    int? pageSize,
+    String? search,
+    DateTime? start,
+    DateTime? end,
+    ExpenseSort? sort,
+    bool clearRange = false,
+  }) => ReviewQuery(
+    reviewed: reviewed ?? this.reviewed,
+    ascending: ascending ?? this.ascending,
+    page: page ?? this.page,
+    pageSize: pageSize ?? this.pageSize,
+    search: search ?? this.search,
+    start: clearRange ? null : start ?? this.start,
+    end: clearRange ? null : end ?? this.end,
+    sort: sort ?? this.sort,
+  );
+
   @override
-  List<Object?> get props => [reviewed, page, pageSize];
+  List<Object?> get props => [
+    reviewed,
+    page,
+    pageSize,
+    search,
+    start,
+    end,
+    sort,
+    ascending,
+  ];
 }

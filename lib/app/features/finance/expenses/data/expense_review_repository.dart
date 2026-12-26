@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -12,11 +13,30 @@ class ExpenseReviewRepository {
   const ExpenseReviewRepository(this.api);
   final IApiClient api;
 
-  static Map<String, dynamic> parameters(int branch, ReviewQuery query) => {
-    'p_branch_id': branch,
-    'review_status': query.reviewed ? 'ilike.REVIEWED' : 'not.ilike.REVIEWED',
-    'order': 'expense_date.desc,expense_id.desc',
-  };
+  static Map<String, dynamic> parameters(int branch, ReviewQuery query) {
+    final term = PostgrestValue.escapeLike(query.search.trim());
+    final start = query.start;
+    final end = query.end ?? start;
+    final direction = query.ascending ? 'asc' : 'desc';
+    final order = switch (query.sort) {
+      ExpenseSort.date => 'expense_date.$direction',
+      ExpenseSort.reference => 'reference_number.$direction.nullslast',
+      ExpenseSort.amount => 'currency_id.asc,amount.$direction',
+      ExpenseSort.status => 'review_status.$direction',
+    };
+    return {
+      'p_branch_id': branch,
+      'review_status': query.reviewed ? 'ilike.REVIEWED' : 'not.ilike.REVIEWED',
+      'order': '$order,expense_id.desc',
+      if (term.isNotEmpty)
+        'or':
+            '(reference_number.ilike."*$term*",notes.ilike."*$term*",cashier_name.ilike."*$term*")',
+      if (start != null && end != null)
+        'and':
+            '(expense_date.gte.${DateTime(start.year, start.month, start.day).toUtc().toIso8601String()},'
+            'expense_date.lt.${DateTime(end.year, end.month, end.day + 1).toUtc().toIso8601String()})',
+    };
+  }
 
   Future<Either<Failure, PaginatedResult<ExpenseReview>>> list(
     int branch,

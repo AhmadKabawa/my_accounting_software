@@ -105,6 +105,7 @@ void main() {
             dark: dark,
             home: Scaffold(
               body: ExpenseReviewPage(
+                flashMessages: FlashMessages(),
                 access: access,
                 repository: _ReviewRepository(),
                 expenses: ExpensesFake(),

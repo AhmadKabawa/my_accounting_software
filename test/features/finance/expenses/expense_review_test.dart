@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/expenses/domain/expense.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expense_review_repository.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense_review.dart';
@@ -43,6 +44,22 @@ void main() {
       expect(reviewed.cashier, row.cashier);
     },
   );
+  test('review range, search and amount order reach the server RPC', () {
+    final query = ReviewQuery(
+      search: 'receipt',
+      start: DateTime(2026, 12, 1),
+      end: DateTime(2026, 12, 9),
+      sort: ExpenseSort.amount,
+    );
+    final parameters = ExpenseReviewRepository.parameters(4, query);
+    expect(parameters['or'], contains('notes.ilike'));
+    expect(
+      parameters['and'],
+      contains(DateTime(2026, 12, 10).toUtc().toIso8601String()),
+    );
+    expect(parameters['order'], 'currency_id.asc,amount.desc,expense_id.desc');
+    expect(query.withPage(2).search, 'receipt');
+  });
   test('manager can mark, cashier/auditor and self-review cannot', () async {
     final manager = await expenseAccess(role: 'MANAGER');
     expect(ExpenseReviewAccess.canMark(manager, 4, row), isTrue);

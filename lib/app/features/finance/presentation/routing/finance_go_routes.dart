@@ -72,6 +72,7 @@ List<RouteBase> buildFinanceGoRoutes() => [
       access: sl<AccessCubit>(),
       repository: sl<ExpenseReviewRepository>(),
       expenses: sl<ExpensesRepository>(),
+      flashMessages: sl<FlashMessages>(),
     ),
   ),
   GoRoute(
