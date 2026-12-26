@@ -3,6 +3,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
 
 void main() {
+  testWidgets('landscape width 600 uses two panes even with short height',(tester)async{
+    tester.view.physicalSize=const Size(600,400);
+    tester.view.devicePixelRatio=1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(home:PosLayout(header:Text('shift'),
+      cart:Text('cart'),summary:Text('pay'),catalog:Text('catalog'),mobileCatalogAction:Text('search'))));
+    expect(find.text('catalog'),findsOneWidget);
+    expect(find.text('pay'),findsOneWidget);
+    expect(find.text('search'),findsNothing);
+    expect(tester.takeException(),isNull);
+  });
+
   for(final width in [360.0,600.0,900.0,1200.0]) {
     for(final direction in TextDirection.values) {
       testWidgets('POS layout $width $direction keeps summary visible',(tester)async {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 
 /// Full-screen transaction workspace. The cart body may scroll, but its
@@ -8,6 +9,9 @@ class PosLayout extends StatelessWidget {
     required this.summary,this.catalog,this.mobileCatalogAction});
   final Widget header,cart,summary;
   final Widget? catalog,mobileCatalogAction;
+
+  /// Cashier breakpoint follows available width, including landscape terminals.
+  static bool compact(BuildContext context) => ScreenEngine.screenTypeForWidth(MediaQuery.sizeOf(context).width)==ScreenType.mobile;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -20,7 +24,7 @@ class PosLayout extends StatelessWidget {
             header,
             context.ui.spacing.gap(AppSpacing.sm),
             Expanded(child: LayoutBuilder(builder:(context,constraints) {
-              if(catalog==null || context.ui.screen.isMobile) {
+              if(catalog==null || compact(context)) {
                 return Column(children:[
                   if(mobileCatalogAction!=null) mobileCatalogAction!,
                   Expanded(child:cart),

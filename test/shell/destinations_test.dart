@@ -132,7 +132,7 @@ void main() {
   test('ERP modules and routes have one sidebar owner each', () {
     expect(
       appDestinations.map((d) => d.branchIndex),
-      List.generate(10, (i) => i),
+      [...List.generate(10, (i) => i), 10],
     );
     expect(appDestinations.first.item.children, isEmpty);
     final children = {
@@ -176,6 +176,16 @@ void main() {
     final paths = children.values.expand((paths) => paths).toList();
     expect(paths.toSet().length, paths.length);
     expect(registeredRoutes.map((r) => r.path), containsAll(paths));
+  });
+
+  test('POS is a distinct, permission-scoped standalone destination', () {
+    final pos = appDestinations.singleWhere((d) => d.item.label.key == 'pos.title');
+    expect(pos.branchIndex, 10);
+    expect(pos.item.children, isEmpty);
+    expect(registeredRoutes.map((r) => r.path), containsAll(['/pos', '/pos/sale']));
+    expect(filterDestinations(appDestinations, const Permission('pos.session').covers), contains(pos));
+    expect(filterDestinations(appDestinations, const Permission('pos.manage').covers), contains(pos));
+    expect(filterDestinations(appDestinations, const Permission('inventory.view').covers), isNot(contains(pos)));
   });
 
   test('every module child is assigned to a collapsible section group', () {
