@@ -86,6 +86,8 @@ List<RouteItem> buildRouteRegistry({
   FinanceRoutes.revaluation,
   FinanceRoutes.payments,
   FinanceRoutes.statement,
+  FinanceRoutes.balanceAdjustments,
+  FinanceRoutes.adjustmentDetail,
   FinanceRoutes.newPayment,
   FinanceRoutes.paymentDetail,
   FinanceRoutes.payroll,

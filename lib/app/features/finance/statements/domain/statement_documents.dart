@@ -35,6 +35,9 @@ class StatementAdvance extends Equatable {
     required this.remaining,
   });
 
+  static Money balance(int currencyId, Iterable<StatementAdvance> rows) =>
+      Money.sum(currencyId, rows.map((a) => a.remaining));
+
   final int id, paymentId;
   final DateTime date;
   final String? number;

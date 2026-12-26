@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
@@ -71,6 +72,11 @@ statementListConfig(StatementListCubit Function() createCubit) => CrudListConfig
   ],
   filterControls: _filters,
   activeFilters: (slot) => [
+    if (slot.state.query.period != StatementPeriod.thisMonth(DateTime.now()))
+      FilterBarFilter(id: 'period', label: StatementKeys.period,
+        value: '${DateOnly.format(slot.context, slot.state.query.period.start)} – ${DateOnly.format(slot.context, slot.state.query.period.through)}',
+        onRemove: () => slot.cubit.setQuery(slot.state.query.copyWith(page: 1,
+          period: StatementPeriod.thisMonth(DateTime.now())))),
     if (slot.state.query.type != null)
       FilterBarFilter(id: 'type', label: StatementKeys.type,
         value: StatementKeys.entryType(slot.state.query.type!).tr(context: slot.context),

@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/finance/balance_adjustments/domain/adjustment_access.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/core/access/permissions.dart'
     show Permissions;
@@ -135,15 +137,20 @@ class FinanceOverviewScreen extends StatelessWidget {
             ),
           ],
         ),
-        if (canReadBalances)
+        if (canReadBalances || access.can(AdjustmentAccess.read))
           AppModuleOverviewSection(
             titleKey: FinanceKeys.groupBalances,
             entries: [
-              AppModuleOverviewEntry(
+              if (canReadBalances) AppModuleOverviewEntry(
                 icon: AppIcons.payment,
                 titleKey: BalanceKeys.title,
                 descriptionKey: FinanceKeys.balancesDescription,
                 onOpen: () => context.go(BalancesRoutes.balances.path),
+              ),
+              if (access.can(AdjustmentAccess.read)) AppModuleOverviewEntry(
+                icon: AppIcons.payment, titleKey: AdjustmentKeys.title,
+                descriptionKey: AdjustmentKeys.nativeOnly,
+                onOpen: () => context.go(FinanceRoutes.balanceAdjustments.path),
               ),
             ],
           ),

@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/finance/balance_adjustments/domain/adjustment_access.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_page.dart';
 import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_keys.dart';
@@ -374,6 +376,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
           icon: AppIcons.payment,
           path: '/finance/balances',
         ),
+        NavBarChild(
+          group: FinanceKeys.groupBalances,
+          label: AdjustmentKeys.title,
+          icon: AppIcons.payment,
+          path: FinanceRoutes.balanceAdjustments.path,
+        ),
       ],
     ),
     branchIndex: 5,
@@ -382,6 +390,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       '/finance/cashboxes': FinancePermissions.financialRead,
       '/finance/payments': const Permission('finance.payments'),
       '/finance/balances': BalanceScope.readPermission,
+      FinanceRoutes.balanceAdjustments.path: AdjustmentAccess.read,
       '/finance/expenses': ExpenseAccess.read,
       '/finance/expenses/review': ExpenseReviewAccess.read,
       FinanceRoutes.deferredExpenses.path: DeferredExpensePage.read,

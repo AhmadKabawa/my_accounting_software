@@ -50,7 +50,8 @@ class StatementQuery extends Equatable implements PagedQuery<StatementQuery> {
       type == null && search.trim().isEmpty;
 
   @override
-  bool get hasActiveFilters => type != null || search.trim().isNotEmpty;
+  bool get hasActiveFilters => type != null || search.trim().isNotEmpty ||
+      period != StatementPeriod.thisMonth(DateTime.now());
   @override
   StatementQuery withSearch(String value) => copyWith(search: value, page: 1);
   @override

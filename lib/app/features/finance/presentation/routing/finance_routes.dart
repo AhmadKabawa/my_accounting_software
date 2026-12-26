@@ -1,3 +1,10 @@
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/storage/shared_preferences/prefs_storage_service.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/domain/adjustment_access.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_repository.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_lookups.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_editor.dart';
 import 'package:accounting_software/app/features/finance/statements/domain/statement_access.dart';
 import 'package:accounting_software/app/features/finance/statements/presentation/statement_keys.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/receipt_payment_dialog.dart';
@@ -75,9 +82,20 @@ abstract final class FinanceRoutes {
       'PAYMENT' when access.can(Permissions.finance.view) ||
           access.can(Permissions.finance.payments) => '/finance/payments/$id',
       'PURCHASE' when access.can(Permissions.purchases.view) => '/purchasing/invoices/$id',
+      'BALANCE_ADJUSTMENT' when access.can(AdjustmentAccess.read) => adjustmentPath(id),
       _ => null,
     };
   }
+
+  static const balanceAdjustments = RouteItem('/finance/balance-adjustments', 'finance.balanceAdjustments');
+  static const adjustmentDetail = RouteItem('/finance/balance-adjustments/:id', 'finance.adjustmentDetail');
+  static String adjustmentPath(int id) => '/finance/balance-adjustments/$id';
+  static bool canAdjust(AccessCubit access) => access.can(AdjustmentAccess.manage);
+  static Future<bool?> launchAdjustment(BuildContext context, AccessCubit access,
+    {required int partyId, int? currencyId}) => showAdjustmentEditor(context,
+      access: access, repository: AdjustmentRepository(sl<IApiClient>()),
+      lookups: AdjustmentLookups(sl<IApiClient>(), preferences: sl<PrefsStorageService>()),
+      partyId: partyId, currencyId: currencyId);
 
   static const expenses = RouteItem('/finance/expenses', 'finance.expenses');
   static const expenseReview = RouteItem(

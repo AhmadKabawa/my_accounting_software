@@ -1,3 +1,8 @@
+import 'package:accounting_software/app/core/storage/shared_preferences/prefs_storage_service.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_repository.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_lookups.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustments_page.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_detail_page.dart';
 import 'package:accounting_software/app/features/finance/statements/presentation/statement_page.dart';
 import 'package:accounting_software/app/features/finance/statements/data/statement_repository.dart';
 import 'package:accounting_software/app/features/finance/statements/data/statement_documents_repository.dart';
@@ -38,6 +43,20 @@ import 'package:accounting_software/app/features/finance/expenses/data/expense_r
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_page.dart';
 
 List<RouteBase> buildFinanceGoRoutes() => [
+  GoRoute(
+    path: FinanceRoutes.balanceAdjustments.path, name: FinanceRoutes.balanceAdjustments.name,
+    builder: (_, _) => AdjustmentsPage(access: sl<AccessCubit>(),
+      repository: AdjustmentRepository(sl<IApiClient>()),
+      lookups: AdjustmentLookups(sl<IApiClient>(), preferences: sl<PrefsStorageService>()),
+      messages: sl<FlashMessages>()),
+  ),
+  GoRoute(
+    path: FinanceRoutes.adjustmentDetail.path, name: FinanceRoutes.adjustmentDetail.name,
+    builder: (_, state) => AdjustmentDetailPage(
+      id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+      access: sl<AccessCubit>(), repository: AdjustmentRepository(sl<IApiClient>()),
+      lookups: AdjustmentLookups(sl<IApiClient>(), preferences: sl<PrefsStorageService>())),
+  ),
   GoRoute(
     path: FinanceRoutes.statement.path,
     name: FinanceRoutes.statement.name,

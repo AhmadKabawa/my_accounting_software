@@ -26,13 +26,19 @@ class StatementHeader extends StatelessWidget {
         if (party.employee) const AppText(StatementKeys.employee),
         if (party.phone != null) AppText.raw(party.phone!),
       ]),
-      if (FinanceRoutes.paymentBranch(access) != null)
+      if (FinanceRoutes.paymentBranch(access) != null || FinanceRoutes.canAdjust(access))
         Wrap(spacing: context.ui.spacing.sm, runSpacing: context.ui.spacing.sm,
           children: [
-            if (party.customer) AppButton(StatementKeys.collect,
+            if (party.customer && FinanceRoutes.paymentBranch(access) != null) AppButton(StatementKeys.collect,
               onPressed: () => _payment(context, true)),
-            if (party.supplier) AppButton(StatementKeys.pay,
+            if (party.supplier && FinanceRoutes.paymentBranch(access) != null) AppButton(StatementKeys.pay,
               onPressed: () => _payment(context, false)),
+            if (FinanceRoutes.canAdjust(access)) AppButton(StatementKeys.adjust,
+              onPressed: () async {
+                final changed = await FinanceRoutes.launchAdjustment(context, access,
+                  partyId: party.id, currencyId: currencyId);
+                if (context.mounted && changed == true) onChanged?.call();
+              }),
           ]),
     ]),
   );

@@ -49,7 +49,7 @@ class StatementListCubit extends PagedListCubit<StatementMovement,
         if (b.canOperate) b.id,
   };
   Money? get advanceBalance => advances?.fold((_) => null,
-    (rows) => Money.sum(currency.id, rows.map((a) => a.remaining)));
+    (rows) => StatementAdvance.balance(currency.id, rows));
 
   @override
   Future<Either<Failure, PaginatedResult<StatementMovement>>> fetch(

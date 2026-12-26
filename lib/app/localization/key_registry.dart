@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/statements/presentation/statement_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quantity_keys.dart';
@@ -228,6 +229,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...FinanceMasterKeys.values,
   ...BalanceKeys.values,
   ...StatementKeys.values,
+  ...AdjustmentKeys.values,
   ...FinanceMasterFailureKeys.values,
   ...PartyKeys.values,
   ...CurrencyFailureKeys.values,

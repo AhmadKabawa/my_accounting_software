@@ -31,20 +31,19 @@ class _AdvanceEditor extends StatefulWidget {
 }
 
 class _AdvanceEditorState extends State<_AdvanceEditor> {
-  final _amount = TextEditingController();
-  StatementOpenDocument? _document;
+  final _amounts = <StatementOpenDocument, TextEditingController>{};
+  List<StatementOpenDocument> _selected = [];
   DateTime _date = DateTime.now();
   AdvanceApplicationFailure? _failure;
   bool _busy = false;
 
   StatementAdvanceApplication? get _draft {
-    final document = _document;
-    if (document == null) return null;
+    if (_selected.isEmpty) return null;
     try {
       return StatementAdvanceApplication(partyId: widget.cubit.party.id,
-        currencyId: document.remaining.currencyId, date: _date,
-        allocations: [StatementAllocation(document,
-          Money.parse(_amount.text, document.remaining.currencyId))]);
+        currencyId: widget.cubit.currency.id, date: _date,
+        allocations: [for (final document in _selected) StatementAllocation(document,
+          Money.parse(_amounts[document]!.text, document.remaining.currencyId))]);
     } on FormatException {
       return null;
     }
@@ -77,12 +76,17 @@ class _AdvanceEditorState extends State<_AdvanceEditor> {
     final draft = _draft;
     return EntityEditor(config: EntityEditorConfig(
       titleKey: StatementKeys.applyAdvance, saveLabelKey: StatementKeys.applyAdvance,
-      isDirty: () => _document != null || _amount.text.isNotEmpty,
+      isDirty: () => _selected.isNotEmpty,
       canSave: !_busy && (draft?.isValid(widget.cubit.operableBranches) ?? false),
       saving: _busy, onSave: _save,
       footerSummary: AppMoneyDisplayBatch(amounts: const [], kind: AppMoneyBatchKind.book,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (draft != null) statementAmount(draft.total, c),
+          if (widget.cubit.advanceBalance case final before?) ...[
+            const AppText(StatementKeys.before), statementAmount(before, c),
+          ],
+          if (draft != null) ...[
+            const AppText(StatementKeys.requested), statementAmount(draft.total, c),
+          ],
           if (_failure case final failure?) ...[
             const AppText(StatementKeys.available), statementAmount(failure.available, c),
             const AppText(StatementKeys.requested), statementAmount(failure.requested, c),
@@ -90,17 +94,30 @@ class _AdvanceEditorState extends State<_AdvanceEditor> {
         ])),
       builder: (_, scope) => FormSection(children: [
         const AppText(StatementKeys.advanceScope),
+        const AppText(StatementKeys.advanceSelect),
         CoreEntityPickerField<StatementOpenDocument>(
           label: StatementKeys.document.tr(context: context),
-          selected: _document == null ? const [] : [_document!],
+          selected: _selected,
+          selectionMode: AppEntitySelectionMode.multi,
+          enabled: !_busy,
           options: [for (final doc in widget.documents)
-            AppEntityOption(value: doc, label: doc.number)],
+            if (_selected.isEmpty || (doc.branchId == _selected.first.branchId &&
+                doc.kind == _selected.first.kind))
+              AppEntityOption(value: doc, label: doc.number)],
           onChanged: (values) => setState(() {
-            _document = values.firstOrNull; _amount.clear(); _failure = null;
+            _selected = values;
+            for (final doc in values) {
+              _amounts.putIfAbsent(doc, TextEditingController.new);
+            }
+            _failure = null;
           })),
-        AppTextField(controller: _amount, labelKey: StatementKeys.allocation,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          enabled: !_busy, onChanged: (_) => setState(() => _failure = null)),
+        for (final doc in _selected) ...[
+          AppText.raw(doc.number),
+          statementAmount(doc.remaining, c),
+          AppTextField(controller: _amounts[doc]!, labelKey: StatementKeys.allocation,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            enabled: !_busy, onChanged: (_) => setState(() => _failure = null)),
+        ],
         AppDatePickerField(label: StatementKeys.date, value: _date,
           enabled: !_busy, onChanged: (date) {
             if (date != null) setState(() => _date = date);
@@ -110,5 +127,8 @@ class _AdvanceEditorState extends State<_AdvanceEditor> {
   }
 
   @override
-  void dispose() { _amount.dispose(); super.dispose(); }
+  void dispose() {
+    for (final controller in _amounts.values) { controller.dispose(); }
+    super.dispose();
+  }
 }
